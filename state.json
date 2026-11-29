@@ -11,7 +11,7 @@
       "id": "UX047-143",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 143,
-      "status": "included_in_qualified_140_combination_own_linux_job_still_running",
+      "status": "merged_main",
       "head": "aed9ee9d834e6e3a478e989199f5334178d7a316",
       "tree": "2b7258b8b479a5b2afcde6643b6b5075b53f1ea8",
       "run_id": 46238646696,
@@ -20,13 +20,14 @@
         143
       ],
       "includes": "notice categories, saved-zone session expiry and shared title-length catalogue mapping",
-      "hosted_browser_passes": 598
+      "hosted_browser_passes": 598,
+      "merge_sha": "a6a8231947bcc90ea28914a282067678df7b2a88"
     },
     {
       "id": "MAINT-140",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 140,
-      "status": "qualified_combined_candidate_direct_main_plan_approved",
+      "status": "merged_main",
       "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
       "run_id": 46239041357,
@@ -36,7 +37,8 @@
       ],
       "depends_on": 143,
       "base_branch": "fix/ux047-session-expiry-text-20261127",
-      "includes": "SQLite1.63.0, generated licence inventory and verified action pins"
+      "includes": "SQLite1.63.0, generated licence inventory and verified action pins",
+      "merge_sha": "a6a8231947bcc90ea28914a282067678df7b2a88"
     },
     {
       "id": "UX024-nil-viewer-zone",
@@ -66,14 +68,13 @@
       "acceptance": "real HTTP red/green blank,4001runes;4000 accepted;accessible escaped errors,no failed persistence/audit,terms control,literal fallback;independent review"
     }
   ],
-  "checkpoint": "One combined candidate (#140) passed all seven applicable hosted jobs, matches direct-main merge tree and preserves four PR histories; independent review approved direct integration. Time-zone fix passed seven additional real-HTTP race tests on SQLite1.63; announcement correction underway before follow-up publication.",
-  "next": "Owner active: retarget/qualify/merge #140 and reconcile source PRs; finish one combined UI follow-up. Do not duplicate code or CI.",
-  "updated_at": "2026-11-29 08:12:41 UTC",
+  "checkpoint": "Four existing PRs integrated in one guarded merge; actual main tree and all source ancestries verified. No new product PR/branch yet. One combined UI follow-up local; nine-job main qualification running.",
+  "next": "Owner active: finish/publish one combined UI follow-up; monitor actual-main required CI; preserve/release state before turn ends.",
+  "updated_at": "2026-11-29 08:15:37 UTC",
   "integration_order": [
-    "Retarget #140 directly to main: independent composition review approved; native merge-tree(main fc34afbe, head 1128db8) equals qualified tree e0cef5e and preserves original #140/#141/#142/#143.",
-    "Recheck ownership, main/head, actual PR merge tree, required CI/reviews; merge #140 normally with expected head 1128db8. Never merge into a feature base.",
-    "Verify main tree/ancestry, reconcile #141/#142/#143 as included and monitor actual-main native qualification.",
-    "Publish reviewed shared-shell-zone and announcement-validation follow-up as one coherent candidate based on 1128db8 or preserving its actual-main merge; qualify the combined tree."
+    "#140/#141/#142/#143 integrated and GitHub marks all merged; do not reimplement/remerge.",
+    "Track actual-main run46241577603 including Windows/macOS; preserve precise results.",
+    "Finish/review one combined shared-shell-zone and announcement-validation follow-up on main; qualify and merge normally when eligible."
   ],
   "census": {
     "snapshot_utc": "2026-11-29T07:38:41.971918+00:00",
@@ -146,5 +147,27 @@
       "receipt": "evidence/pr140-hosted-ci-summary.json",
       "native_pr_matrix": "conditional skip; actual-main native qualification remains"
     }
-  }
+  },
+  "current_main": "a6a8231947bcc90ea28914a282067678df7b2a88",
+  "current_main_tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+  "merged_in_trial": [
+    {
+      "via_pr": 140,
+      "merge_sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
+      "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+      "integrated_prs": [
+        140,
+        141,
+        142,
+        143
+      ],
+      "original_and_refreshed_ancestors_verified": true,
+      "all_four_github_merged": true,
+      "qualified_run": 46239041357,
+      "actual_main_run": 46241577603,
+      "actual_main_qualification": "nine applicable jobs running; native Windows/macOS required",
+      "scorecard_run": 46241577638,
+      "scorecard": "success"
+    }
+  ]
 }
