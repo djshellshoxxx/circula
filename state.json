@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "status": "active",
-  "owner": "circula-trial-f95305ace72c",
+  "status": "idle",
+  "owner": null,
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
   "started_at": "2026-11-29T07:22:35.066851+00:00",
   "baseline_main": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
-  "integration_owner": "circula-trial-f95305ace72c",
+  "integration_owner": null,
   "tasks": [
     {
       "id": "UX047-143",
-      "owner": "circula-trial-f95305ace72c",
+      "owner": null,
       "destination_pr": 143,
       "status": "merged_main",
       "head": "aed9ee9d834e6e3a478e989199f5334178d7a316",
@@ -25,7 +25,7 @@
     },
     {
       "id": "MAINT-140",
-      "owner": "circula-trial-f95305ace72c",
+      "owner": null,
       "destination_pr": 140,
       "status": "merged_main",
       "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
@@ -42,8 +42,8 @@
     },
     {
       "id": "UX024-nil-viewer-zone",
-      "owner": "circula-trial-f95305ace72c/followup_integration",
-      "status": "reviewed_green_stacking_on_final_maintenance_tree",
+      "owner": null,
+      "status": "implementation_complete_published_in_145",
       "scope": "saved-zone initial warnings on account/time-zone and password pages; no edits to frozen published candidates",
       "base": "aed9ee9d834e6e3a478e989199f5334178d7a316",
       "local_commit": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
@@ -56,28 +56,53 @@
         "affected_web": 23,
         "messages": 4,
         "race": true
-      }
+      },
+      "destination_pr": 145,
+      "published_head": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
+      "independent_review": "approved"
     },
     {
       "id": "UX047-announcement-body",
-      "owner": "circula-trial-f95305ace72c/announcement_validation",
-      "status": "implemented_red_green_independent_review_pending",
+      "owner": null,
+      "status": "implementation_complete_published_in_145",
       "base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "scope": "announcement-message constraint catalogue and Message label; preserve terms/domain/API/fallbacks",
       "destination": "one follow-up with shared-shell zone correction",
       "acceptance": "real HTTP red/green blank,4001runes;4000 accepted;accessible escaped errors,no failed persistence/audit,terms control,literal fallback;independent review",
       "local_commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
       "local_tree": "427c3ca31ed9854e7115079e798211bb5b23d3cf",
-      "review_owner": "circula-trial-f95305ace72c/followup_review"
+      "review_owner": "circula-trial-f95305ace72c/followup_review",
+      "destination_pr": 145,
+      "published_head": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
+      "independent_review": "approved"
+    },
+    {
+      "id": "UX047-145-integration",
+      "owner": null,
+      "status": "awaiting_current_hosted_CI",
+      "destination_pr": 145,
+      "branch": "fix/ux047-shared-page-validation-20261129",
+      "head": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
+      "tree": "390aa7b58e4d1151d2385d11c2ffd0b0e20b34da",
+      "base_branch": "main",
+      "base": "a6a8231947bcc90ea28914a282067678df7b2a88",
+      "synthetic_merge": "1f28d1ddf9212d56a61a63a16379ee66571527e2",
+      "synthetic_tree_verified_equal": true,
+      "run_id": 46243443314,
+      "observed_ci": "3 of 7 applicable jobs passed; four running; conditional native PR matrix skipped",
+      "independent_review": "exact final local b8d1ba3/tree390aa7 approved; all nine source/test blobs and evidence hashes verified",
+      "local_combined_race": "4 top-level plus11 subtests passed, zero failures/skips; final hosted qualification remains required",
+      "next": "Refresh head/main/CI/reviews and ownership; repair real failures without weakening gates; merge normally into main once eligible and verify actual-main results. Do not push status-only changes or rerun unchanged CI."
     }
   ],
-  "checkpoint": "Four existing PRs integrated in one guarded merge; actual main tree and all source ancestries verified. No new product PR/branch yet. One combined UI follow-up local; nine-job main qualification running.",
-  "next": "Owner active: finish/publish one combined UI follow-up; monitor actual-main required CI; preserve/release state before turn ends.",
-  "updated_at": "2026-11-29 08:25:19 UTC",
+  "checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start.",
+  "next": "Hourly continuation is authorized and enabled. Claim released state; reconcile live CI and merge #145 when completed. Resume the explicit queue without repeating merged #140/#141/#142/#143, completed title-length mapping, either #145 implementation, blocked unchanged local browser download, or #144 qualification.",
+  "updated_at": "2026-11-29 08:40:03 UTC",
   "integration_order": [
-    "#140/#141/#142/#143 integrated and GitHub marks all merged; do not reimplement/remerge.",
-    "Track actual-main run46241577603 including Windows/macOS; preserve precise results.",
-    "Finish/review one combined shared-shell-zone and announcement-validation follow-up on main; qualify and merge normally when eligible."
+    "Claim idle coordinator via observed-parent guarded update before shared mutations.",
+    "Monitor actual-main run46241577603 macOS and #145 run46243443314; preserve accurate results.",
+    "Qualify and normally merge #145 into main when eligible; verify resulting tree/ancestry and actual-main checks.",
+    "Advance unclaimed approved UX047 work, starting with the concrete pending catalogue detail; preserve policy/future-module holds."
   ],
   "census": {
     "snapshot_utc": "2026-11-29T07:38:41.971918+00:00",
@@ -140,8 +165,8 @@
       "archive_sha256": "b9c90c12583bb579a29472bc49d3f606565980946f38b43c4df374fdcc867f54",
       "timezone_commit": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
       "announcement_commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
-      "announcement_review": "pending fresh reviewer",
-      "combined_qualification": "pending integration handoff"
+      "announcement_review": "fresh independent reviewer and separate standards reviewer approved; no blockers",
+      "combined_qualification": "4 top-level/11 HTTP subtests passed on combined product; final source and docs independently approved. Published PR145 full CI pending."
     }
   },
   "integration_plan_reason": "Final maintenance CI tested the full feature+maintenance tree successfully. Direct-main merge-tree is identical, allowing one qualified integration for four PRs without first landing the old-SQLite standalone candidate. Independent review approved. No source change or gate reduction.",
@@ -195,14 +220,69 @@
   "main_qualification": {
     "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
     "run_id": 46241577603,
-    "passed_jobs": 7,
+    "passed_jobs": 8,
     "pending_jobs": [
-      "Linux race",
       "macOS race"
     ],
+    "linux": "success",
     "windows": "success",
     "browser": "success",
-    "observed_at": "2026-11-29 08:25:19 UTC",
+    "observed_at": "2026-11-29 08:37:46 UTC",
     "fully_qualified": false
-  }
+  },
+  "last_owner": "circula-trial-f95305ace72c",
+  "released_at": "2026-11-29 08:40:03 UTC",
+  "pending_queue": [
+    {
+      "id": "UX047-announcement-title-control-detail",
+      "owner": null,
+      "status": "source_confirmed_gap_runtime_reproduction_pending",
+      "scope": "Announcement title detail 'must not contain control characters' remains a literal application-authored fallback; distinct from completed 1-to-120 title-length mapping.",
+      "source": "internal/service/announcements.go cleanAnnouncement -> announcementCreate -> fieldDetail",
+      "next": "After preserving current integration, confirm current source/spec, reproduce an interior control-character title through real HTTP, add only the exact catalogue detail mapping and acceptance controls. Do not change title validation, service/API errors, literal fallback or policy. This pre-existing gap does not block #145."
+    }
+  ],
+  "publication_map": {
+    "timezone": {
+      "local": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
+      "published": "836f9440d82b95a4185246cdd4ab1010dbbfea5d",
+      "tree": "8ab0b706d9f1ac61b46caf2e96f33ab7db3e9a6c"
+    },
+    "announcement": {
+      "local": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
+      "published": "d1a78531334b67cf4b45c999bb2135b6da46f77d",
+      "tree": "427c3ca31ed9854e7115079e798211bb5b23d3cf"
+    },
+    "product": {
+      "local": "3eec7c1dee14e7a11711d9ad7b8c84ae9dfdb8ed",
+      "published": "a8a0a81b3167bd0c16ef820b97b814ee8d3ed40a",
+      "tree": "683cedc9d8c5e9e100c4b3ec8c8dee29872c9328"
+    },
+    "final": {
+      "local": "b8d1ba38cbf98ef9a6472d972be48fd4e4cd6f87",
+      "published": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
+      "tree": "390aa7b58e4d1151d2385d11c2ffd0b0e20b34da"
+    },
+    "verification": "Native fetched published head and synthetic merge match exact reviewed final tree; actual main and both published source counterparts verified ancestors."
+  },
+  "trial_metrics": {
+    "open_prs_before": 9,
+    "open_prs_after": 6,
+    "merged_existing_prs": [
+      140,
+      141,
+      142,
+      143
+    ],
+    "new_product_prs": [
+      145
+    ],
+    "branches_before": 176,
+    "branches_after": 176,
+    "new_product_branches": 1,
+    "new_coordination_branches": 1,
+    "maintenance_refs_absent_after_merge": 2,
+    "explicit_deletions_by_run": 0
+  },
+  "workers_finished": true
 }
