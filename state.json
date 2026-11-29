@@ -73,7 +73,7 @@
   ],
   "checkpoint": "Four existing PRs integrated in one guarded merge; actual main tree and all source ancestries verified. No new product PR/branch yet. One combined UI follow-up local; nine-job main qualification running.",
   "next": "Owner active: finish/publish one combined UI follow-up; monitor actual-main required CI; preserve/release state before turn ends.",
-  "updated_at": "2026-11-29 08:21:48 UTC",
+  "updated_at": "2026-11-29 08:25:19 UTC",
   "integration_order": [
     "#140/#141/#142/#143 integrated and GitHub marks all merged; do not reimplement/remerge.",
     "Track actual-main run46241577603 including Windows/macOS; preserve precise results.",
@@ -181,5 +181,28 @@
       "scorecard_run": 46241577638,
       "scorecard": "success"
     }
-  ]
+  ],
+  "ref_changes_after_merge": {
+    "observed_head_count": 175,
+    "absent_refs": [
+      "dependabot/github_actions/actions-3bd965de4c",
+      "dependabot/go_modules/modernc.org/sqlite-1.63.0"
+    ],
+    "explicit_branch_deletions_by_this_run": 0,
+    "all_original_and_final_source_commits_preserved_in_main": true,
+    "action": "Keep immutable source identities/evidence; do not recreate completed maintenance refs without a concrete unfinished-work need."
+  },
+  "main_qualification": {
+    "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
+    "run_id": 46241577603,
+    "passed_jobs": 7,
+    "pending_jobs": [
+      "Linux race",
+      "macOS race"
+    ],
+    "windows": "success",
+    "browser": "success",
+    "observed_at": "2026-11-29 08:25:19 UTC",
+    "fully_qualified": false
+  }
 }
