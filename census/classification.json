@@ -1,0 +1,1375 @@
+{
+  "main": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
+  "active_candidates": {
+    "fix/ux047-session-expiry-text-20261127": "aed9ee9d834e6e3a478e989199f5334178d7a316",
+    "dependabot/go_modules/modernc.org/sqlite-1.63.0": "97ddc61c932af288356b44464c68e226fa1c9d4e",
+    "dependabot/github_actions/actions-3bd965de4c": "26777cb73460d44bf3c40981e04b0d688368b2e2"
+  },
+  "remote_branch_count": 177,
+  "historical_baseline_path": "docs/consolidation/evidence/branch-refresh-20261120.json",
+  "category_counts": {
+    "evidence_or_docs_only": 10,
+    "future_hold": 44,
+    "policy_or_interface_hold": 7,
+    "main_ancestor": 82,
+    "coordinator_metadata": 1,
+    "historical_disposition_reused": 29,
+    "active_pr_ancestor": 4
+  },
+  "historical_state_counts": {
+    "new": 29,
+    "unchanged": 133,
+    "advanced": 15
+  },
+  "branches": [
+    {
+      "branch": "audit/core127-final-evidence-20261120",
+      "head_sha": "8f936b6eb4eefbe85250ee5cf44a839ad361e4ce",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 139,
+      "changed_paths_sha256": "072c7a2b50ba2d85ffe60df6ed586562baf1e069b3940c7ed09e37513007a830",
+      "changed_path_examples": [
+        "docs/consolidation/CORE_POSTMERGE_CONTINUATION_20261120.md",
+        "docs/consolidation/FINALIZATION_CONTINUATION_20261120.md",
+        "docs/consolidation/LOADING_AND_EVIDENCE_CONTINUATION_20261120.md",
+        "docs/consolidation/QUALIFICATION_CHECKPOINT_20261120.md",
+        "docs/consolidation/evidence/core-containment-20261120/README.md"
+      ]
+    },
+    {
+      "branch": "audit/federation-readme-20261119",
+      "head_sha": "d55554408ef591371768259905c70ca58d68facb",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "audit/future-feed-cursors-20261119",
+      "head_sha": "5f46b0cfeadda140b1b29d120766100d7e3da735",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "audit/future-notifications-binding-20261119",
+      "head_sha": "9c794a5b9e6ff7aa4eaa57c6e8fb5e2b145307ae",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "audit/future-notifications-bounded-core-20261119",
+      "head_sha": "3bdef17a87b421b1b43a666d58453749a7b06d02",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "audit/future-pwa-browser-20261119",
+      "head_sha": "0b2bb7a4dea18dbb3f125f41565b096d637e47f3",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "audit/gov021-final-core-refresh-20261119",
+      "head_sha": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "audit/gov021-fixture-20261119",
+      "head_sha": "d922d4f880059f939aeca40cbcb77c60201ff0c7",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "audit/read-only-security-20261119",
+      "head_sha": "896d69f472652ed54c051ec82efcb7f162d1d2c4",
+      "historical_disposition": "audit_record_preserved_for_reconciliation",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "audit/sec026-independent-20261119",
+      "head_sha": "45b596f12876e3f91c30b996457f7096e1fffe24",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "audit/ux047-independent-wiring-20261127",
+      "head_sha": "513ce1f0f495c556f6ed969dc1c5049a77d0a195",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "682b6ea3c9a42ce3bce3f9db7fed6687defbed019090cfa8a89b520a0e4d247e",
+      "changed_path_examples": [
+        "docs/qa/UX047-independent-wiring-2026-11-27.md",
+        "docs/qa/UX047-independent-wiring-notes-2026-11-27.md"
+      ]
+    },
+    {
+      "branch": "audit/ux047-platform-notices-qualification-20261127",
+      "head_sha": "fdb476e0d9c25b47110b37b51dfff88691f991fa",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "b0287d85cb39eca7d8e9ad279be95bdeaaf4c4856ac8426b570026763c1d7929",
+      "changed_path_examples": [
+        "docs/qa/UX047-platform-notices-provider-2026-11-27.md",
+        "docs/qa/evidence/UX047-platform-notices-provider-2026-11-27.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-role-provider-20261128",
+      "head_sha": "ca1183766775806ed7af77992c096fb0d4a944b2",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 4,
+      "changed_paths_sha256": "aa549bf9285df4ee4e05aab3a4a5f6f2260d0674c75880f68742d2b3d3e73fb9",
+      "changed_path_examples": [
+        "docs/qa/UX047-role-corrected-browser-2026-11-28.md",
+        "docs/qa/UX047-role-provider-checkpoint-2026-11-28.md",
+        "docs/qa/evidence/UX047-role-corrected-browser-2026-11-28.tar.gz",
+        "docs/qa/evidence/UX047-role-provider-checkpoint-2026-11-28.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-rule-quantities-evidence-20261123",
+      "head_sha": "547d24b62a6b23ab2c8d9851e23d4a4e152182f8",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "da07f120aba8300589d426c3f5e9843fcc02ca1b3a83ed3de27f3d0dacd2b5b7",
+      "changed_path_examples": [
+        "docs/qa/UX047-rule-quantities-integration-2026-11-23.md",
+        "docs/qa/evidence/UX047-rule-quantities-integration-2026-11-23.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-session-warning-provider-20261127",
+      "head_sha": "6c2b653d1e6a43a332cc21142ea61723785e97f0",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "78ebd329e15d6d83abe234b371695e5aebd6e94696b12c3e0ce8740c0cb2bece",
+      "changed_path_examples": [
+        "docs/qa/UX047-session-warning-provider-2026-11-27.md",
+        "docs/qa/evidence/UX047-session-warning-provider-2026-11-27.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-setup-precision-evidence-20261120",
+      "head_sha": "048b51940f4533d746e48dc3acf69e548ee61f09",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "7de5ec1da1f4b5f4ae67ab97730e275d955c9750c1626c49ead11740e8005411",
+      "changed_path_examples": [
+        "docs/qa/UX047-setup-precision-integration-2026-11-20.md",
+        "docs/qa/evidence/UX047-setup-precision-integration-2026-11-20.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-title-qualification-20261123",
+      "head_sha": "e8292b2af49ec43fa94c409ab29b0d8678dbb42d",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 5,
+      "changed_paths_sha256": "eb3c8984cfe0924ad357ca923b146ed7d2c3b577dea40ca23f86414020ae4652",
+      "changed_path_examples": [
+        "HANDOFF.md",
+        "docs/TODO.md",
+        "docs/qa/UX047-title-qualification-2026-11-23.md",
+        "docs/qa/evidence/UX047-title-evidence-2026-11-23.tar.gz",
+        "docs/specs/08-ux-accessibility.md"
+      ]
+    },
+    {
+      "branch": "audit/ux047-unit-suffix-evidence-20261123",
+      "head_sha": "bf2f18a151671481543119724d99901ce3edd2ec",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "ff4d78f0a30a619a9178f02ac5cf9461e5a3c9a862201a54ad4a17ced38e895b",
+      "changed_path_examples": [
+        "docs/qa/UX047-unit-suffix-integration-2026-11-23.md",
+        "docs/qa/evidence/UX047-unit-suffix-integration-2026-11-23.tar.gz"
+      ]
+    },
+    {
+      "branch": "audit/ux047-validation-boundary-20261128",
+      "head_sha": "3d719ac212b67864f40887ea320ae97f81f71e79",
+      "historical_state": "new",
+      "category": "evidence_or_docs_only",
+      "changed_path_count": 2,
+      "changed_paths_sha256": "b94ca16a9a96820563e79ae20fb00144d27753df71ec469f75d13a2d7b506681",
+      "changed_path_examples": [
+        "docs/qa/UX047-validation-boundary-2026-11-28.md",
+        "docs/qa/evidence/UX047-validation-boundary-2026-11-28.tar.gz"
+      ]
+    },
+    {
+      "branch": "automation/circula-coordinator",
+      "head_sha": "cf25dc70a6b7752b41afaa2c8f88ecaba5ce8bc9",
+      "historical_state": "new",
+      "category": "coordinator_metadata"
+    },
+    {
+      "branch": "chatgpt/circula-consolidation-review-20261111",
+      "head_sha": "02f9f0a7bb87f54611e2fe0b0837a519d2bcca9e",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-departure-pagination-20261115",
+      "head_sha": "8abff32c1b4a30507497d1e43dc4f88d0c7e6eab",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-erasure-notification-20261115",
+      "head_sha": "26b57163d96534e79e3d35d471573d609af8a415",
+      "historical_disposition": "patch_equivalent_history",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-expiry-starvation-20261115",
+      "head_sha": "2eacf7718f5bb3da3be5a288024af879076a9597",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/circula-ledger-auth-guard-20261115",
+      "head_sha": "29e46e5016a05a0b633a4cb23cab6a4dea38e1ca",
+      "historical_disposition": "exact_noop_merge",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-mfa-decider-20261115",
+      "head_sha": "4ffb5c78d6b44e6f964f1018ed2fea16cd742abd",
+      "historical_disposition": "exact_noop_merge",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-qa042-traceability-audit-20261114",
+      "head_sha": "fe832faced826ed2234fcd9ba0ce7f7321f04df5",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-secure-json-write-20261115",
+      "head_sha": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/circula-security-audit-20261115",
+      "head_sha": "36a80335abf54ec8d965cb350b157443ef7f2fec",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/consolidation-delta-qualification-20261114",
+      "head_sha": "8f742877fb53cc39aea5e189a5452d924d8c08c8",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/favorites-owner-scoped-collection-20261116",
+      "head_sha": "372a8f97ae01c0af3b4a96c4a5ce8b1bcc75cd8d",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "chatgpt/feed-signed-cursors-20261116",
+      "head_sha": "7a528c611bffdf92ef9f8cbddb98e8b088eb5036",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "chatgpt/zero-codex-continuation-spec-20261109",
+      "head_sha": "3d9c56196625fc0c158b4652cbe2b9716c7af97b",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "chatgpt/zero-codex/audit-20261110-a",
+      "head_sha": "2e729346d6297075b6ff1f7828d48681d48320b6",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/ci-macos-race-budget-20261110",
+      "head_sha": "2078bf0964353892e80214b4601211e36818b889",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/ci-macos15-retirement-20261110",
+      "head_sha": "1760551f5b03a89ec64d09269d631e72f2e95959",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/cookie-policy-adapter-20261110-b",
+      "head_sha": "7e8481004801c01aea5d22f4720e1ead7381c4f7",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/decidable-expiry-20261110-a",
+      "head_sha": "b61a8e719030ff56044d71fee632b5ba824d7698",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/docs-20261110-a",
+      "head_sha": "a376a4ed592451d90d2ff7b4d3db1489a2231f96",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/qualify-pr19-20261110-a",
+      "head_sha": "63b033d842a2fa40b56ff9d79e69c259db951c83",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "chatgpt/zero-codex/terms-return-20261110-b",
+      "head_sha": "7620d7f51913363dd013b80cc682eb670eeff3a5",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "checkpoint/circula-handoff-20261025",
+      "head_sha": "3d0080a9c43680f69f81217af3b42374e7160bf8",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/aud4-auth-fixes",
+      "head_sha": "82dc18e07f6b22b9c34ef026f833391705b30067",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/aud4-f02-reviewer-reset-policy",
+      "head_sha": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "claude/aud4-f03-dispute-timelines",
+      "head_sha": "b6275747df66ede81ee4267e2cd6a2595f3bd680",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/awesome-darwin-y6eaiz",
+      "head_sha": "827e651fe151f49659cc20aefe85d4af67bdaa97",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/backup-path-hardening",
+      "head_sha": "09ef8a5aa25f11ee4d96f043e7d686e97598b7e3",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/charming-gauss-19fbfa",
+      "head_sha": "8b4c8ba23c99d4418348d76ff8cb38a72e7b958d",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-beta-completion-1npjw6",
+      "head_sha": "bffcede8c7dca0d702e1a5cd5b5e8b5d363c7c3b",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-build",
+      "head_sha": "fc488445af5f43165a7103f1c1fd12483b39d448",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-completeness",
+      "head_sha": "fcd9fc5878482e1e4d340a3448a0d2294a33eb5b",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/circula-consolidation-audit-0sydm1",
+      "head_sha": "0e5296a71f3f3802f36e14d847c0abf7b1dbf882",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-finish",
+      "head_sha": "d350474e49522c34213d90a66904b296b9509f6c",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-pr-consolidation-q6q18n",
+      "head_sha": "163fe1596bd7cfb8c2a22891629fc4459e6b639c",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/circula-security-features",
+      "head_sha": "f8278a047392541a077d57c560823471053d1e1d",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/compassionate-cannon-txdlz1",
+      "head_sha": "047e92e88a0ccf7ed8b4c6ed1a1df78a90cc523a",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/cool-gauss-vdxlod",
+      "head_sha": "64fa4f685780b93a349a862e3741df5b4db067cc",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/cool-ramanujan-n2peag",
+      "head_sha": "c033cfa448fb89d1a5cc0ca87458b40d2709fa2e",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/fnet-204-signed-cursors",
+      "head_sha": "0952c94a5dbab4044d7673ce9d51cec9063ab97f",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "claude/gov-021-admin-recovery",
+      "head_sha": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "claude/gracious-ptolemy-dscc7v",
+      "head_sha": "1d165989e2176e214536dd22b05f7b3a4cb2f48f",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/happy-babbage-dcumwz",
+      "head_sha": "dc97f7d5b0ae64306a8e2b1e57ec83f233d3d09d",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/happy-noether-444cum",
+      "head_sha": "34ccb81a54ab63875d4a5305076437d6b3221049",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/kind-einstein-v5ycss",
+      "head_sha": "3bfb2f78fb0aad03ec3533af5985c394d64c1898",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/laughing-volta-o03zyg",
+      "head_sha": "3faeed76c41467a75b09bc75e7185a98a92f8219",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/lucid-archimedes-upisa8",
+      "head_sha": "d2c1c6090a053b62dc75002464dc96bb542d6c78",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/quirky-babbage-y9fpmm",
+      "head_sha": "af69702be08aaf14cbe9a705ddf7f08796d5e976",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/quirky-einstein-l9ni8m",
+      "head_sha": "4a8db9e80509d23d3937c68575c632f4650576aa",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/relaxed-hopper-8q4vhq",
+      "head_sha": "2da1a293ebf2f28f349fcae9bf32184737bc8619",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/sec-026-abuse-signals",
+      "head_sha": "4d349c4d03bfb81760d471a2a7ef4ac4338d9c45",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "claude/sharp-archimedes-tu76rh",
+      "head_sha": "eb4bb08b15d41295aa2c4b9f93040124ce4d66e9",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/sweet-turing-m3ftja",
+      "head_sha": "01b6e5c7cfc5bd9d660b80aaafe2b35de3912904",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "claude/ux-047-auth-catalogue",
+      "head_sha": "dd3e82e27ddb3d1cbf03460e6a5fc879f16691db",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "claude/vibrant-brahmagupta-3uofnj",
+      "head_sha": "33b200e00c088c86ffb0d0d8176f1575376a9b49",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/api036-completion-20261119",
+      "head_sha": "f7ac6d22a1bd1718f6f4e3a840da7a28c83d0cb0",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/api036-cursor-hardening-20261119",
+      "head_sha": "94fcd018ac4227ea5a5eb803478b3bb0a1aa3677",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/api036-qualification-20261119",
+      "head_sha": "45356ca10e1ecd6e6441e0171910dd918b36f5d9",
+      "historical_disposition": "core_peer_recovered_with_documentary_or_test_alternative",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "codex/circula-checkpoint-recovery-20261116",
+      "head_sha": "12175ec348d5234c27e1c72dc8df96a091cd111c",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-common-ui-catalog-20261116",
+      "head_sha": "a112c979932bc7b9e209455d3df14dfebc60243a",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-consolidate-20261030",
+      "head_sha": "7643fb616208cc318939ded809e6cada66bb7415",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-core-checkpoint-20261116",
+      "head_sha": "15375a8dc87544849b4a85fa128ce77be1103814",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-core-completion-20261116",
+      "head_sha": "e3c60a62c065567ff67fc2e219a724b6fd91ca76",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-evidence-20261116",
+      "head_sha": "f6ea3213e663c7e37d678b018861b6703947e3e0",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-financial-messages-20261116",
+      "head_sha": "cf5abf5cfb00638e1772a7e34014a352048d6b35",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-integration-plan-20261030",
+      "head_sha": "127943ba7aa2cb154d3e65d13279e739b901416f",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "codex/circula-message-catalogs-20261116",
+      "head_sha": "96059bb4b8ae23ad6e4e45428bf69288bec4c182",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-noscript-qa",
+      "head_sha": "ba57512918195423b25bc7958ff0b8af6df7ed7a",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-qualification-20261116",
+      "head_sha": "dc89212a8bf1e1207e5443ffc719670623de70e1",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-responsive-qa",
+      "head_sha": "04e11989b811b4541a20b4e06e7a020beabb6af3",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-resume-20261024",
+      "head_sha": "f4bfe6bc3f81c94b859abeae902ae862ea6e143e",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-staging-refresh-docs",
+      "head_sha": "9c0bc500cb19f11f18694c76d134f4bfebf896e7",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/circula-support-boundaries-20261028",
+      "head_sha": "837d51b0d5374822b28f1b3a9206f9e2d23bd60c",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/dashboard-amounts-meter-20261116",
+      "head_sha": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "historical_disposition": "exact_noop_merge",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "codex/ux047-rule-quantities-20261123",
+      "head_sha": "a2b4229031cb18ff3517ad429b86e54c9edc329a",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/ux047-setup-precision-20261120",
+      "head_sha": "81f6bf5d0e073d4be78118f5baf3d8946b8347d5",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/ux047-unit-suffix-20261123",
+      "head_sha": "980609562395bea7234474ba4359acc1ca145f51",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "codex/ux047-windows-qualification-20261123",
+      "head_sha": "ae4f369b5f8e506e804bebc386d010cb66a189c7",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "consolidation/http-persistence-regressions-20261116",
+      "head_sha": "050798c9cf94598efd0fff15f7a8a74bb3c4f4a1",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "consolidation/recover-future-specifications",
+      "head_sha": "3a776e6304551c21ff372a8ae962606108dde4ff",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "dependabot/github_actions/actions-3bd965de4c",
+      "head_sha": "26777cb73460d44bf3c40981e04b0d688368b2e2",
+      "historical_state": "new",
+      "category": "active_pr_ancestor",
+      "covered_by": [
+        "dependabot/go_modules/modernc.org/sqlite-1.63.0",
+        "dependabot/github_actions/actions-3bd965de4c"
+      ]
+    },
+    {
+      "branch": "dependabot/go_modules/github.com/getkin/kin-openapi-0.153.0",
+      "head_sha": "3fa76cdb590182eaff42fc4044cf3538275eea6b",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "dependabot/go_modules/golang.org/x/text-0.44.0",
+      "head_sha": "4a6ea9ab3dff3bdf1f3597e98abd449b203afb11",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "dependabot/go_modules/modernc.org/sqlite-1.63.0",
+      "head_sha": "97ddc61c932af288356b44464c68e226fa1c9d4e",
+      "historical_state": "new",
+      "category": "active_pr_ancestor",
+      "covered_by": [
+        "dependabot/go_modules/modernc.org/sqlite-1.63.0"
+      ]
+    },
+    {
+      "branch": "docs/fnet-203-optional-trade-receipts",
+      "head_sha": "3d6ed55b2e44d31f7350814d87ba44564e8344c0",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "docs/foundational-spec-shells",
+      "head_sha": "d96f2e75634bff074d26965ae93c2fe00c6f7f24",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "docs/foundational-specifications",
+      "head_sha": "22e9202f19f55aa46be4b115edbe84178e9cee0b",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "docs/future-usability-network-specs-20261111",
+      "head_sha": "f4a051c1c1af815e7bb6a902929108e155145c97",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "docs/readme-and-wiki",
+      "head_sha": "db7826495ec2e8bd3f5459afa5f619cdc8fe8def",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "feature/core-catalogue-continuation-20261119",
+      "head_sha": "5db3efc084e6a807bb4702c09d3235490d42b71d",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "feature/fnet-204-completion-parallel",
+      "head_sha": "a8aecfe8782df4782af256bbcecdf5fd1469f783",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "fix/catalogue-page-titles",
+      "head_sha": "73c5afb0eeebb54c3cf7645c0300fee12cd1d733",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "fix/dashboard-amount-messages",
+      "head_sha": "fa696ebed9a9941651455116c0126c643f06c10f",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "fix/dated-notification-bodies",
+      "head_sha": "efea7f99a8b6e353c5222ec5a1210f48e41a683f",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "fix/fnet207-ci-proven-20261119",
+      "head_sha": "ccf30e6a819d570d90d2aa02c91ec8d635040563",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "fix/member-display-time-zones",
+      "head_sha": "80543191ebb150448ee9e5ed616625a37e7e0678",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "fix/ux047-platform-notice-categories-20261126",
+      "head_sha": "78e254f4f1b8283c124274e0a6a1ba2b82959a0f",
+      "historical_state": "new",
+      "category": "active_pr_ancestor",
+      "covered_by": [
+        "fix/ux047-session-expiry-text-20261127"
+      ]
+    },
+    {
+      "branch": "fix/ux047-semantic-member-roles-20261128",
+      "head_sha": "9f7d98d4917bb7243ea7cefc79033e34053d8e3a",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "fix/ux047-session-expiry-text-20261127",
+      "head_sha": "aed9ee9d834e6e3a478e989199f5334178d7a316",
+      "historical_state": "new",
+      "category": "active_pr_ancestor",
+      "covered_by": [
+        "fix/ux047-session-expiry-text-20261127"
+      ]
+    },
+    {
+      "branch": "future/fnet-201-matching-20261116",
+      "head_sha": "12850290c6bca7720853c33689662d751aced160",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-202-favorites-20261116",
+      "head_sha": "efc9d696eea2dd3260ecb6c5091802ef31e20572",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-203-receipts-20261116",
+      "head_sha": "5200c5bf940f051a86d6e502787af06892200974",
+      "historical_head": "bd2fbdbd3adf77b27fa12335ff2827359423aea3",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-204-feed-20261116",
+      "head_sha": "108107435645db687f8ac380e6571319f419fa32",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-205-analytics-20261116",
+      "head_sha": "64f1fef75d167ca322179e3e120214f9a56c6583",
+      "historical_head": "0b2965101e1d5d1e3e6447e7c24197efc7f0cb9f",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-206-areas-20261116",
+      "head_sha": "6aac35e226135a53d69c1e6ce74e340dcfe1d85f",
+      "historical_head": "8b444b20139e3e687db494b3fe36bb3643148e5b",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-207-recurring-20261116",
+      "head_sha": "89c6aeb6b4f73292d38a4a0803146ff5b9386e6f",
+      "historical_head": "94deb0a20df07a3b38c8a905254645d6cd3019f2",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-208-governance-20261116",
+      "head_sha": "5eac085005361e973ca8f358e01f039aea718bed",
+      "historical_head": "b4f511372ec26dc63d005bb50d87c56e18fc1a88",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fnet-209-federation-20261116",
+      "head_sha": "0aeb5a1446798019141a3f6f5bcb1e7a24b70c47",
+      "historical_head": "1b3c92e03007e35e3f190e719a1ea78a807d4102",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-101-pwa-20261116",
+      "head_sha": "3415fe24df7b87a2803552b37ca31bf898f7aa8e",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-102-qr-20261116",
+      "head_sha": "6028dae56723b8488db6e52e25c83da7888777c1",
+      "historical_head": "9db8a323d7dcf430d1a58a4a4d10ca3628aeb401",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-103-discovery-20261116",
+      "head_sha": "34d0f889631e2d133149a89a276cf9c71fd261a9",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-104-notifications-20261116",
+      "head_sha": "54a41b12a314e7652802b71d693e2594c37f172f",
+      "historical_head": "9d861d51b6ca0f3393795a126928fdf4317ca4eb",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-105-messaging-20261116",
+      "head_sha": "54d3af51aa32c022562e8041d1baa149da071db3",
+      "historical_head": "7f92251cdb0d6ed5d9559730045a021a173a278b",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/fux-106-onboarding-20261116",
+      "head_sha": "4c3ce1d7b7f2b4ed809669985d5e38981408494b",
+      "historical_head": "473cab2fb45a7b67ea0001f9fdc7833ffda45eb9",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "future/module-catalog-20261116",
+      "head_sha": "dfa4779d05a47bc0397110ecfbb14659ce3884d7",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "haiku/circula-consolidation",
+      "head_sha": "6fbfa13fb696d38e8e120377c0eee09af1ac44f0",
+      "historical_disposition": "historically_recovered_or_superseded",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "integration/admin-grant-notice-pagination-20261117",
+      "head_sha": "cb25b41febd43273cd4aa856072406b210089d81",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/backup-private-staging-20261117",
+      "head_sha": "faed4906f5419f573181bd7cf3ffdf0bdfb9992b",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/browser-parity-clock-20261117",
+      "head_sha": "2f6b3e4f1b70d8c787c4de886cf085f5a3295002",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/circula-master-consolidation-20261119",
+      "head_sha": "bcdc569cbc483761bf2d0e2d7594636ac1713d7d",
+      "historical_disposition": "core_peer_recovered_with_documentary_or_test_alternative",
+      "historical_state": "unchanged",
+      "category": "historical_disposition_reused"
+    },
+    {
+      "branch": "integration/comprehensive-audit-20261119",
+      "head_sha": "839e86935767288e594914ad711486616a604eca",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/consolidation-execution-record-20261118",
+      "head_sha": "73244357ca136874452a6cd826ffa91ac8c3c434",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/core-completion-audits-20261119",
+      "head_sha": "22c767a90f69d286642ef96e6b3c174836637a3c",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/core-consolidation-20261119",
+      "head_sha": "9674b1a9d86d702e412779295db8425e9e5a8c82",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/core-recovery-20261119",
+      "head_sha": "f29ebb01ff681a1276f385b8b568e41355b83505",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/core-ui-completion-20261119",
+      "head_sha": "7462138fb4f7110ea4f705c6f09742a2b5a253e4",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/erasure-fixture-stability-20261117",
+      "head_sha": "fc31dc9a6b8c102fe612f47bc543e94e8114df0f",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/release-threshold-check-20261117",
+      "head_sha": "ec98caba7328790ef36f0f2c144644bc05155d6b",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/store-untrusted-schema-20261117",
+      "head_sha": "b1cd8f38450ae966cfea99d59a131175d7b798dd",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/throttle-documentation-20261117",
+      "head_sha": "83de536ee373a7c4997222cf58ff563c53c8cbbc",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/unique-core-completion-20261120",
+      "head_sha": "3ef43ac1e05360d2a1641742dc056afe8871879b",
+      "historical_head": "d6843366dc06d723f8d9efe07242997c858a6b3f",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "advanced",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "integration/ux047-notifications-20261124",
+      "head_sha": "8326f3851a47a364f72f416d91bd91e1ae7b8983",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "main",
+      "head_sha": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
+      "historical_head": "aa01563fcc891da60fefebb8335eca27855678e8",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "advanced",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "master/fnet207-recurring-remote-20261119",
+      "head_sha": "9bf260d63f454868e27d2d85a3d9fb5dce4beeae",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/fnet209-utf8-20261119",
+      "head_sha": "059b0e4508a6c4f8e29f6a4cccd06f92b14ea115",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/fux102-camera-lifecycle-20261119",
+      "head_sha": "a91bb5fdc97fc540a1617538073e92509ceba485",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/fux106-retention-20261119",
+      "head_sha": "20e6c8479459f837915eb31a5d668e2bd470e5a8",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/messaging-windows-private-storage-20261119",
+      "head_sha": "ef4a11975ab9159f44bcb8fa10fa6d2a1d585c45",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/notification-transport-tests-20261119",
+      "head_sha": "66b23f8e9e37ce6efddf56c0215c6f29f741d489",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-analytics-20261119",
+      "head_sha": "0b67eb44811165e947d8db5ba25a3d868af892ff",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-areas-20261119",
+      "head_sha": "52cf9c3afadb950e4dd428807319e3c96f3004a9",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-federation-20261119",
+      "head_sha": "d00b5ca897ad7b6fbebed6572a9270845ef9c2c0",
+      "historical_head": "267aa7d08bbc41e89a429eec7a077c5c0b1f9778",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-governance-20261119",
+      "head_sha": "711833c510b14e84c3a7441b3b63f2f990bc8368",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-messaging-20261119",
+      "head_sha": "d232d6507cb198081434284084a4ced7ed6df27c",
+      "historical_head": "d12805cac1d6c52d94b04800a53d6911bd8ab94f",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-receipts-20261119",
+      "head_sha": "6186416ddd83c365405a798130999cb1e4df0f31",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "master/recover-recurring-20261119",
+      "head_sha": "18741aa25c364e7294de8bec0ff714d0dc1ed9fc",
+      "historical_head": "1e0e7e2f12a77d6d8969d1593ecdb6309bb13c48",
+      "historical_disposition": "future_module_only",
+      "historical_state": "advanced",
+      "category": "future_hold"
+    },
+    {
+      "branch": "nodata/doc-sweep-20261118",
+      "head_sha": "866adc8f2c30abd294843e43a2ba42a6fe5f7b67",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "planning/future-cli-specs-20261110",
+      "head_sha": "8e2372c064258fb8c53554ae8f6b81957932e885",
+      "historical_disposition": "policy_or_interface_hold",
+      "historical_state": "unchanged",
+      "category": "policy_or_interface_hold"
+    },
+    {
+      "branch": "repair/core127-e2e-observer-20261120",
+      "head_sha": "11739c7f8f59455b4dc480294cab4d79f7933cb9",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "repair/core127-loading-regression-syntax-20261120",
+      "head_sha": "bea5de25cf76b66d87689034e2529f9b40c6dff6",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "repair/core127-sync-loading-20261120",
+      "head_sha": "e5f7664c505a67fc1aa21c8d4609b55708991457",
+      "historical_state": "new",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "repair/core99-currenthead-ci-20261119",
+      "head_sha": "cb5920df14b716751195584f7adf9c9e43c65615",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    },
+    {
+      "branch": "repair/fnet204-feed-final-ci-20261119",
+      "head_sha": "80c76940ce8c38226e8b917bf840541f2d845f9c",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "repair/fnet204-feed-golden-scanner-20261119",
+      "head_sha": "80c76940ce8c38226e8b917bf840541f2d845f9c",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "repair/fnet204-qualifier-evidence-digest-20261119",
+      "head_sha": "6c49dbccc90c1a2be03fec05fe6e5fa9292d801c",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "repair/fux101-final-ci-20261119",
+      "head_sha": "aab3bfda4812c4e99882c8efd00cd2d9328a444e",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "repair/fux104-final-ci-20261119",
+      "head_sha": "409a00b0b36daa343cd70521b5acc2c9af9eb7c0",
+      "historical_disposition": "future_module_only",
+      "historical_state": "unchanged",
+      "category": "future_hold"
+    },
+    {
+      "branch": "work/spec-completion",
+      "head_sha": "d39bfef12d4ac1430815fa49ad799fb1c4bf9964",
+      "historical_disposition": "ancestor_of_candidate",
+      "historical_state": "unchanged",
+      "category": "main_ancestor"
+    }
+  ],
+  "baseline_candidate_sha": "025ad9d3b23abd29c99dbe3ea376ff1622844313",
+  "baseline_candidate_is_ancestor_of_main": null,
+  "historical_baseline_sha256": "e37ef88165f9da84860aa27286f099008423053eb3b8d6e1186b4ff5593240b2",
+  "coordinator_changed_paths": [
+    "PROTOCOL.md",
+    "state.json"
+  ],
+  "observed_at_utc": "2026-11-29T07:38:41.971918+00:00",
+  "unknown_unique_core_heads": [],
+  "limitations": [
+    "Ancestry/classification receipt, not runtime qualification or whole-project completion.",
+    "Unchanged historical human dispositions are reused, not re-audited for semantic completeness.",
+    "Future/policy branches remain held; future source was not reviewed or executed.",
+    "Documentation/evidence-only classification describes changed paths, not acceptance or need to merge every archive.",
+    "No remote writes, branch deletion, history rewrite, or new audit branch/PR.",
+    "Historical local-only candidate 025ad9d3b23abd29c99dbe3ea376ff1622844313 is unavailable; its ancestry and original no-op/equivalence calculations were not independently rerun. Its published parent d6843366dc06d723f8d9efe07242997c858a6b3f is an exact ancestor of current main."
+  ],
+  "baseline_candidate_object_available": false,
+  "baseline_published_parent": {
+    "sha": "d6843366dc06d723f8d9efe07242997c858a6b3f",
+    "object_available": true,
+    "is_ancestor_of_main": true
+  },
+  "snapshot_sha256": "dc5d37c546cfdceabe672a0071a2c38ce55528227c067c91da0db93607a7be0d",
+  "coverage": {
+    "classified_head_count": 177,
+    "current_head_objects_available": 177,
+    "unclassified_current_core_heads": [],
+    "historical_baseline_head_count": 148,
+    "historical_names_removed": [],
+    "changed_historical_heads_are_descendants": true,
+    "changed_historical_head_categories": {
+      "future_hold": 13,
+      "main_ancestor": 2
+    },
+    "future_module_root_count": 15
+  },
+  "historical_reused_disposition_counts": {
+    "historically_recovered_or_superseded": 23,
+    "patch_equivalent_history": 1,
+    "exact_noop_merge": 3,
+    "core_peer_recovered_with_documentary_or_test_alternative": 2
+  }
+}

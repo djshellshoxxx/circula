@@ -8,40 +8,77 @@
   "integration_owner": "circula-trial-f95305ace72c",
   "tasks": [
     {
-      "id": "UX047-142-143",
+      "id": "UX047-143",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 143,
-      "status": "focused_race_passed_combination",
-      "local_commit": "3049383c6b4008112757b0a99237c7a51aed6097",
-      "tree": "5446d7b0853c3e21feab4cc762b6cdab2eccfe2a",
-      "scope": "notice categories, session expiry, shared catalogue/HANDOFF/TODO"
+      "status": "hosted_CI_in_progress",
+      "head": "aed9ee9d834e6e3a478e989199f5334178d7a316",
+      "tree": "2b7258b8b479a5b2afcde6643b6b5075b53f1ea8",
+      "run_id": 46238646696,
+      "preserves_prs": [
+        142,
+        143
+      ],
+      "includes": "notice categories, saved-zone session expiry and shared title-length catalogue mapping"
     },
     {
-      "id": "UX047-listing-detail",
-      "owner": "circula-trial-f95305ace72c/listing",
-      "destination_pr": 143,
-      "status": "focused_verification",
-      "scope": "exact title detail mapping and create/edit HTTP regressions"
-    },
-    {
-      "id": "CI-141",
-      "owner": "circula-trial-f95305ace72c",
-      "destination_pr": 141,
-      "status": "published_waiting_required_CI",
-      "head": "26777cb73460d44bf3c40981e04b0d688368b2e2",
-      "scope": "13 action pin updates"
-    },
-    {
-      "id": "DEPS-140",
+      "id": "MAINT-140",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 140,
-      "status": "local_repaired_reviewed",
-      "local_commit": "2df6e25319fb619ed9ee2c5dc996cb4bbfb260e4",
-      "tree": "6b14a46c9d4359d42d41ef2244b850d4aac02c36",
-      "scope": "existing sqlite update and regenerated licence inventory"
+      "status": "hosted_CI_queued",
+      "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+      "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+      "run_id": 46239041357,
+      "preserves_prs": [
+        140,
+        141
+      ],
+      "depends_on": 143,
+      "base_branch": "fix/ux047-session-expiry-text-20261127",
+      "includes": "SQLite1.63.0, generated licence inventory and verified action pins"
     }
   ],
-  "checkpoint": "#144 main qualification finalized. #141 refreshed through an expected-head fast-forward; CI pending. #142/#143 composed locally with original ancestry, helper/static checks and focused Go race passes. #140 inventory repaired and verified; listing detail focused verification active.",
-  "next": "Active trial coordinator owns publication/integration of these PRs. Do not duplicate work or mutate these refs; await explicit release.",
-  "updated_at": "2026-11-29 07:27:51 UTC"
+  "checkpoint": "Two existing candidates published, no new product PRs/branches. #142/#141 retained as draft provenance sources until main integration. #144 actual-main qualification finalized.",
+  "next": "Active trial owns both candidates. Do not duplicate implementation, retry unchanged blocked browser setup, republish or restart unchanged CI. Await explicit release.",
+  "updated_at": "2026-11-29 07:46:13 UTC",
+  "integration_order": [
+    "Qualify and merge #143 to main; verify #142 ancestry and actual-main checks.",
+    "After #143 merges, retarget #140 to main. Verify intended combined tree, current head, required CI/reviews and ownership. Never merge #140 into its temporary feature base.",
+    "Merge qualified #140 to main; verify #141 ancestry and actual-main checks. Preserve source branches."
+  ],
+  "census": {
+    "snapshot_utc": "2026-11-29T07:38:41.971918+00:00",
+    "path": "census/classification.json",
+    "readme": "census/README.md",
+    "total": 177,
+    "main_ancestors": 82,
+    "active_candidates": 4,
+    "future_held": 44,
+    "policy_interface_held": 7,
+    "historical_reused": 29,
+    "evidence_only": 10,
+    "coordination": 1,
+    "limits": "29 unchanged historical semantic dispositions reused, not re-proven; old local anchor unavailable. Refresh #140/coordinator heads advanced since snapshot."
+  },
+  "local_evidence": {
+    "combined_race": "passed both focused messages/web packages on local3049383",
+    "title_addition": "25 named focused race passes with no failures/skips; independent review approved local5393c1c",
+    "helpers": {
+      "node": 26,
+      "export_reader": 49,
+      "qa_runner": 4,
+      "thresholds": 8,
+      "hygiene_python": 4
+    },
+    "traceability": "generated and check passed",
+    "build": {
+      "source": "5b58198954c1b0e437d5df27ddb4bc350886a4c9",
+      "tree": "2b7258b8b479a5b2afcde6643b6b5075b53f1ea8",
+      "go": "1.26.11",
+      "clean_vcs": true,
+      "sha256": "93b55711491d40e1d196b5d56011c37cbcfb417863b58d3a5158437cdcc38480"
+    },
+    "browser": "0 local tests executed: missing browser; pinned CDN download HTTP403. 23 discovered only. Hosted e2e required.",
+    "store_race": "running on final maintenance tree, no completed result yet"
+  }
 }
