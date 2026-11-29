@@ -11,7 +11,7 @@
       "id": "UX047-143",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 143,
-      "status": "hosted_CI_in_progress",
+      "status": "six_of_seven_CI_passed_linux_race_running",
       "head": "aed9ee9d834e6e3a478e989199f5334178d7a316",
       "tree": "2b7258b8b479a5b2afcde6643b6b5075b53f1ea8",
       "run_id": 46238646696,
@@ -19,13 +19,14 @@
         142,
         143
       ],
-      "includes": "notice categories, saved-zone session expiry and shared title-length catalogue mapping"
+      "includes": "notice categories, saved-zone session expiry and shared title-length catalogue mapping",
+      "hosted_browser_passes": 598
     },
     {
       "id": "MAINT-140",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 140,
-      "status": "hosted_CI_queued",
+      "status": "six_of_seven_CI_passed_linux_race_running",
       "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
       "run_id": 46239041357,
@@ -36,11 +37,18 @@
       "depends_on": 143,
       "base_branch": "fix/ux047-session-expiry-text-20261127",
       "includes": "SQLite1.63.0, generated licence inventory and verified action pins"
+    },
+    {
+      "id": "UX024-nil-viewer-zone",
+      "owner": "circula-trial-f95305ace72c/timezone",
+      "status": "isolated_followup_regression_and_review",
+      "scope": "saved-zone initial warnings on account/time-zone and password pages; no edits to frozen published candidates",
+      "base": "aed9ee9d834e6e3a478e989199f5334178d7a316"
     }
   ],
   "checkpoint": "Two existing candidates published, no new product PRs/branches. #142/#141 retained as draft provenance sources until main integration. #144 actual-main qualification finalized.",
   "next": "Active trial owns both candidates. Do not duplicate implementation, retry unchanged blocked browser setup, republish or restart unchanged CI. Await explicit release.",
-  "updated_at": "2026-11-29 07:46:13 UTC",
+  "updated_at": "2026-11-29 07:59:28 UTC",
   "integration_order": [
     "Qualify and merge #143 to main; verify #142 ancestry and actual-main checks.",
     "After #143 merges, retarget #140 to main. Verify intended combined tree, current head, required CI/reviews and ownership. Never merge #140 into its temporary feature base.",
@@ -79,6 +87,27 @@
       "sha256": "93b55711491d40e1d196b5d56011c37cbcfb417863b58d3a5158437cdcc38480"
     },
     "browser": "0 local tests executed: missing browser; pinned CDN download HTTP403. 23 discovered only. Hosted e2e required.",
-    "store_race": "running on final maintenance tree, no completed result yet"
+    "store_race": {
+      "full": {
+        "result": "timed_out",
+        "exit_code": 1,
+        "seconds": 600.045,
+        "named_pass_events": 129,
+        "top_level_passes": 35,
+        "no_assertion_or_race_failure_observed": true,
+        "not_a_full_pass": true
+      },
+      "focused": {
+        "result": "passed",
+        "tests": 14,
+        "failures": 0,
+        "skips": 0,
+        "seconds": 21.529
+      },
+      "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+      "receipt": "evidence/maintenance-store-qualification.json",
+      "archive": "evidence/maintenance-store-qualification.tar.gz",
+      "archive_sha256": "67f227a3a0cc636bdb703abade9288b49ad623baa12168e50ffe37fec60f8547"
+    }
   }
 }

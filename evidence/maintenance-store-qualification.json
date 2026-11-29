@@ -1,0 +1,100 @@
+{
+  "head": "c0e04fb35bef9366d6a2dd5a227877f16a47ec89",
+  "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+  "published_head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+  "published_tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+  "worktree_clean": true,
+  "generated_at_utc": "2026-11-29T07:54:08.789755+00:00",
+  "runs": {
+    "full": {
+      "exit_code": 1,
+      "named_test_events": {
+        "pass": 129
+      },
+      "top_level_outcomes": {
+        "pass": 35
+      },
+      "package_terminal": [
+        {
+          "Time": "2026-11-28T23:52:41.102214266-08:00",
+          "Action": "fail",
+          "Package": "github.com/djshellshoxxx/circula/internal/store",
+          "Elapsed": 600.045
+        }
+      ],
+      "timeout_observed": true,
+      "race_warning_observed": false,
+      "test_assertion_failure_marker_observed": false,
+      "stderr_bytes": 0,
+      "event_log": "/workspace/scratch/f95305ace72c/trial-evidence/maintenance-store-race.jsonl",
+      "event_log_sha256": "85c97d5c254f916593c3e46161be383770aa4eccb34c77a221d2b4aa3a310298",
+      "event_log_bytes": 142508
+    },
+    "focused": {
+      "exit_code": 0,
+      "named_test_events": {
+        "pass": 14
+      },
+      "top_level_outcomes": {
+        "pass": 14
+      },
+      "package_terminal": [
+        {
+          "Time": "2026-11-28T23:53:46.888863989-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/store",
+          "Elapsed": 21.529
+        }
+      ],
+      "timeout_observed": false,
+      "race_warning_observed": false,
+      "test_assertion_failure_marker_observed": false,
+      "stderr_bytes": 0,
+      "event_log": "/workspace/scratch/f95305ace72c/trial-evidence/maintenance-store-focused-race.jsonl",
+      "event_log_sha256": "6a310a0a75955a586d3c4167281cec57d040061db4926152ecf53189b322a166",
+      "event_log_bytes": 12567
+    }
+  },
+  "focused_receipt": {
+    "head": "c0e04fb35bef9366d6a2dd5a227877f16a47ec89",
+    "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+    "command": [
+      "/workspace/scratch/f95305ace72c/runtime/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-p=1",
+      "-timeout=5m",
+      "-json",
+      "-run",
+      "^(TestMigrationsIdempotentAndVersioned|TestTransactionIntegrityTriggers|TestCrossNetworkReferencesRejected|TestUpdateRollsBackOnError|TestFreshDatabaseRecordsEveryMigration|TestMigratingAgainIsANoOp|TestFailingMigrationRollsBackAndReopensCleanly|TestCommittedPostingsSurviveReopenAndVerify|TestPostingFailingMidwayLeavesNoPartialRows|TestMultiRowWriteIsAllOrNothing|TestConcurrentWritersNeverSilentlyLoseWrites|TestFailingHeadMigrationRollsBackAndReopensCleanly|TestNotificationDateMigrationAndErasure|TestSessionMigrationFailureRollsBackAndRetries)$",
+      "./internal/store"
+    ],
+    "selected": [
+      "TestMigrationsIdempotentAndVersioned",
+      "TestTransactionIntegrityTriggers",
+      "TestCrossNetworkReferencesRejected",
+      "TestUpdateRollsBackOnError",
+      "TestFreshDatabaseRecordsEveryMigration",
+      "TestMigratingAgainIsANoOp",
+      "TestFailingMigrationRollsBackAndReopensCleanly",
+      "TestCommittedPostingsSurviveReopenAndVerify",
+      "TestPostingFailingMidwayLeavesNoPartialRows",
+      "TestMultiRowWriteIsAllOrNothing",
+      "TestConcurrentWritersNeverSilentlyLoseWrites",
+      "TestFailingHeadMigrationRollsBackAndReopensCleanly",
+      "TestNotificationDateMigrationAndErasure",
+      "TestSessionMigrationFailureRollsBackAndRetries"
+    ],
+    "already_passed_not_repeated": [
+      "TestCommitAcknowledgmentFailurePreservesPostingAndReplay",
+      "TestMigrationBaselineReadFailurePreventsDDL",
+      "TestMigrationRejectsNewLedgerFindingsBeforeCommit"
+    ],
+    "start_utc": "2026-11-29T07:53:23.239737+00:00",
+    "timeout_seconds": 480,
+    "exit_code": 0,
+    "wall_seconds": 23.658,
+    "end_utc": "2026-11-29T07:53:46.898606+00:00"
+  }
+}
