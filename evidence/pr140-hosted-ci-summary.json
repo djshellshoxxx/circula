@@ -1,0 +1,97 @@
+{
+  "run_id": 46239041357,
+  "linux_job_id": 141271527019,
+  "browser_job_id": 141271526801,
+  "artifact_id": 15301582712,
+  "artifact_sha256": "5c079822dbe9c07b0e90b73afc536c6df1fb9f7be2555f3a92d7e45091beca6e",
+  "artifact_bytes": 139482,
+  "head": "e2b7bed92b5b12d6ee8eb88720d5f551dea82cd6",
+  "dirty": false,
+  "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+  "parents": [
+    "aed9ee9d834e6e3a478e989199f5334178d7a316",
+    "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e"
+  ],
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-race",
+    "-timeout",
+    "30m",
+    "./..."
+  ],
+  "exit_code": 0,
+  "total_terminal_results": 3352,
+  "named_test_results": {
+    "pass": 3328,
+    "skip": 6
+  },
+  "package_results": {
+    "pass": 16,
+    "skip": 2
+  },
+  "skips": [
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestBackupStagingRefusesForeignOwnedParent"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestBackupWorkLeaseChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestRestoreSwapCrashChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestLoadConcurrentTrades"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestLoginTimingStatistical"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestQA010CrashChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/storetest",
+      "test": ""
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/testutil",
+      "test": ""
+    }
+  ],
+  "store_named_results": {
+    "pass": 225
+  },
+  "store_package": [
+    {
+      "Time": "2026-11-29T07:57:43.705465759Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/store",
+      "Test": ""
+    }
+  ],
+  "golden_tests": [
+    {
+      "Time": "2026-11-29T07:55:43.606286628Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/store",
+      "Test": "TestGoldenMigrationDetectsDamagedFixture"
+    },
+    {
+      "Time": "2026-11-29T07:52:06.382512695Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/store",
+      "Test": "TestGoldenMigrationV1With10000Transactions"
+    }
+  ],
+  "browser_passed": 598,
+  "browser_summary": "598 passed (6.5m)",
+  "source_digest": "cd2052e55b5ed5a833e674ca8f3667b3bb6f1e50525455b3371c7049e40a8f79"
+}

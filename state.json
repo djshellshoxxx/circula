@@ -11,7 +11,7 @@
       "id": "UX047-143",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 143,
-      "status": "six_of_seven_CI_passed_linux_race_running",
+      "status": "included_in_qualified_140_combination_own_linux_job_still_running",
       "head": "aed9ee9d834e6e3a478e989199f5334178d7a316",
       "tree": "2b7258b8b479a5b2afcde6643b6b5075b53f1ea8",
       "run_id": 46238646696,
@@ -26,7 +26,7 @@
       "id": "MAINT-140",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 140,
-      "status": "all_seven_applicable_CI_passed_awaiting_143_main",
+      "status": "qualified_combined_candidate_direct_main_plan_approved",
       "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
       "run_id": 46239041357,
@@ -55,15 +55,25 @@
         "messages": 4,
         "race": true
       }
+    },
+    {
+      "id": "UX047-announcement-body",
+      "owner": "circula-trial-f95305ace72c/announcement_validation",
+      "status": "isolated_implementation",
+      "base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+      "scope": "announcement-message constraint catalogue and Message label; preserve terms/domain/API/fallbacks",
+      "destination": "one follow-up with shared-shell zone correction",
+      "acceptance": "real HTTP red/green blank,4001runes;4000 accepted;accessible escaped errors,no failed persistence/audit,terms control,literal fallback;independent review"
     }
   ],
-  "checkpoint": "#140 all seven applicable hosted jobs succeeded. #143 Linux race remains running; other six succeeded. Reviewed saved-zone shared-shell follow-up is being integrated separately on exact final maintenance tree to preserve frozen candidate checks.",
-  "next": "Owner continues. Prepare/publish one coherent shared-shell-zone follow-up, then qualify #143 → main, retarget #140 → main, merge #140 only after current guarded checks. Do not duplicate source work or CI.",
-  "updated_at": "2026-11-29 08:06:50 UTC",
+  "checkpoint": "One combined candidate (#140) passed all seven applicable hosted jobs, matches direct-main merge tree and preserves four PR histories; independent review approved direct integration. Time-zone fix passed seven additional real-HTTP race tests on SQLite1.63; announcement correction underway before follow-up publication.",
+  "next": "Owner active: retarget/qualify/merge #140 and reconcile source PRs; finish one combined UI follow-up. Do not duplicate code or CI.",
+  "updated_at": "2026-11-29 08:12:41 UTC",
   "integration_order": [
-    "Qualify and merge #143 to main; verify #142 ancestry and actual-main checks.",
-    "After #143 merges, retarget #140 to main. Verify intended combined tree, current head, required CI/reviews and ownership. Never merge #140 into its temporary feature base.",
-    "Merge qualified #140 to main; verify #141 ancestry and actual-main checks. Preserve source branches."
+    "Retarget #140 directly to main: independent composition review approved; native merge-tree(main fc34afbe, head 1128db8) equals qualified tree e0cef5e and preserves original #140/#141/#142/#143.",
+    "Recheck ownership, main/head, actual PR merge tree, required CI/reviews; merge #140 normally with expected head 1128db8. Never merge into a feature base.",
+    "Verify main tree/ancestry, reconcile #141/#142/#143 as included and monitor actual-main native qualification.",
+    "Publish reviewed shared-shell-zone and announcement-validation follow-up as one coherent candidate based on 1128db8 or preserving its actual-main merge; qualify the combined tree."
   ],
   "census": {
     "snapshot_utc": "2026-11-29T07:38:41.971918+00:00",
@@ -119,6 +129,22 @@
       "receipt": "evidence/maintenance-store-qualification.json",
       "archive": "evidence/maintenance-store-qualification.tar.gz",
       "archive_sha256": "67f227a3a0cc636bdb703abade9288b49ad623baa12168e50ffe37fec60f8547"
+    }
+  },
+  "integration_plan_reason": "Final maintenance CI tested the full feature+maintenance tree successfully. Direct-main merge-tree is identical, allowing one qualified integration for four PRs without first landing the old-SQLite standalone candidate. Independent review approved. No source change or gate reduction.",
+  "hosted_evidence": {
+    "maintenance": {
+      "run_id": 46239041357,
+      "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
+      "all_seven_jobs_passed": true,
+      "linux_named_pass": 3328,
+      "linux_named_skip": 6,
+      "linux_failure": 0,
+      "packages_pass": 16,
+      "packages_skip": 2,
+      "browser_pass": 598,
+      "receipt": "evidence/pr140-hosted-ci-summary.json",
+      "native_pr_matrix": "conditional skip; actual-main native qualification remains"
     }
   }
 }
