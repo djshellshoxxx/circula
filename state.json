@@ -61,16 +61,19 @@
     {
       "id": "UX047-announcement-body",
       "owner": "circula-trial-f95305ace72c/announcement_validation",
-      "status": "isolated_implementation",
+      "status": "implemented_red_green_independent_review_pending",
       "base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "scope": "announcement-message constraint catalogue and Message label; preserve terms/domain/API/fallbacks",
       "destination": "one follow-up with shared-shell zone correction",
-      "acceptance": "real HTTP red/green blank,4001runes;4000 accepted;accessible escaped errors,no failed persistence/audit,terms control,literal fallback;independent review"
+      "acceptance": "real HTTP red/green blank,4001runes;4000 accepted;accessible escaped errors,no failed persistence/audit,terms control,literal fallback;independent review",
+      "local_commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
+      "local_tree": "427c3ca31ed9854e7115079e798211bb5b23d3cf",
+      "review_owner": "circula-trial-f95305ace72c/followup_review"
     }
   ],
   "checkpoint": "Four existing PRs integrated in one guarded merge; actual main tree and all source ancestries verified. No new product PR/branch yet. One combined UI follow-up local; nine-job main qualification running.",
   "next": "Owner active: finish/publish one combined UI follow-up; monitor actual-main required CI; preserve/release state before turn ends.",
-  "updated_at": "2026-11-29 08:15:37 UTC",
+  "updated_at": "2026-11-29 08:21:48 UTC",
   "integration_order": [
     "#140/#141/#142/#143 integrated and GitHub marks all merged; do not reimplement/remerge.",
     "Track actual-main run46241577603 including Windows/macOS; preserve precise results.",
@@ -130,6 +133,15 @@
       "receipt": "evidence/maintenance-store-qualification.json",
       "archive": "evidence/maintenance-store-qualification.tar.gz",
       "archive_sha256": "67f227a3a0cc636bdb703abade9288b49ad623baa12168e50ffe37fec60f8547"
+    },
+    "ui_followup": {
+      "receipt": "evidence/ux-followup-source-evidence.json",
+      "archive": "evidence/ux-followup-source-evidence.tar.gz",
+      "archive_sha256": "b9c90c12583bb579a29472bc49d3f606565980946f38b43c4df374fdcc867f54",
+      "timezone_commit": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
+      "announcement_commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
+      "announcement_review": "pending fresh reviewer",
+      "combined_qualification": "pending integration handoff"
     }
   },
   "integration_plan_reason": "Final maintenance CI tested the full feature+maintenance tree successfully. Direct-main merge-tree is identical, allowing one qualified integration for four PRs without first landing the old-SQLite standalone candidate. Independent review approved. No source change or gate reduction.",

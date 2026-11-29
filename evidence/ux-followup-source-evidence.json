@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "scope": "Source-bound local evidence for shared-shell saved-zone and announcement validation follow-up; combined candidate qualification recorded separately.",
+  "timezone": {
+    "commit": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
+    "tree": "8ab0b706d9f1ac61b46caf2e96f33ab7db3e9a6c",
+    "base": "aed9ee9d834e6e3a478e989199f5334178d7a316",
+    "red_http_tests_failed_as_expected": 3,
+    "green_http_tests_passed": 3,
+    "affected_web_tests_passed": 23,
+    "affected_message_tests_passed": 4,
+    "runtime": "Go1.26.11, race enabled, explicit source/worktree binding (worker report; raw logs attached)",
+    "review": "independent exact-source review approved"
+  },
+  "announcement": {
+    "commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
+    "tree": "427c3ca31ed9854e7115079e798211bb5b23d3cf",
+    "base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+    "receipt": "announcement/receipt.json",
+    "review": "independent review pending when archive created"
+  },
+  "limits": "Controlled red failures demonstrate regressions. Focused green results do not claim a complete repository suite, browser execution or final combined CI. Prior base143 full candidate differs from maintenance1128; final integration checks must bind their own source.",
+  "files": {
+    "timezone/circula-timezone-review-red.log": {
+      "bytes": 10487,
+      "sha256": "7ca47429c26481b0bdc3b9191f886042b9135359108c589f78bf7b04b90d691f"
+    },
+    "timezone/circula-timezone-review-green.log": {
+      "bytes": 988,
+      "sha256": "7e354ff398a5107ba00a4d88a97cbbfc27a280f8893279b5c61f72851f6586ea"
+    },
+    "timezone/circula-timezone-review-focused.log": {
+      "bytes": 5486,
+      "sha256": "a9543071e8da8473cac5f3b8586ae5ce7fb3656b311b1144382050db20e6ca9d"
+    },
+    "announcement/receipt.json": {
+      "bytes": 39005,
+      "sha256": "ae06d070e947446b7ada2f455b8bf2791843815b64d1e3f4b8bb8fb7cd2f4804"
+    },
+    "announcement/red-tests.patch": {
+      "bytes": 6876,
+      "sha256": "6133c87e16b569d5e3c68225f9ac455f37192085ed7e595f2a66f6791fccd2cf"
+    },
+    "announcement/red.jsonl": {
+      "bytes": 25573,
+      "sha256": "a70e3895aa34b618858010f75a24442901418fc00ca6d5f8da9526c989378b87"
+    },
+    "announcement/red.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "announcement/green-messages.jsonl": {
+      "bytes": 385657,
+      "sha256": "e9520f3c5106bf7ba458931dcee93cde7c55b348286afb07abc6c73ebe8bdd4b"
+    },
+    "announcement/green-messages.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "announcement/green-regressions.jsonl": {
+      "bytes": 40940,
+      "sha256": "5a570d8f12b1998d0e53ddb67634df16b6aa207958294e8ced67ed9bfa8ea608"
+    },
+    "announcement/green-regressions.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "announcement/static-checks.json": {
+      "bytes": 559,
+      "sha256": "07d802d2717e402e8f3c9dbec1efb6102a77dadf8097c71f6e864b947e53fef4"
+    }
+  }
+}
