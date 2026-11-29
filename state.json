@@ -11,17 +11,37 @@
       "id": "UX047-142-143",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 143,
-      "status": "local_combination_review",
-      "scope": "platform notice categories and session expiry presentation; catalogue/HANDOFF/TODO"
+      "status": "focused_race_passed_combination",
+      "local_commit": "3049383c6b4008112757b0a99237c7a51aed6097",
+      "tree": "5446d7b0853c3e21feab4cc762b6cdab2eccfe2a",
+      "scope": "notice categories, session expiry, shared catalogue/HANDOFF/TODO"
+    },
+    {
+      "id": "UX047-listing-detail",
+      "owner": "circula-trial-f95305ace72c/listing",
+      "destination_pr": 143,
+      "status": "focused_verification",
+      "scope": "exact title detail mapping and create/edit HTTP regressions"
     },
     {
       "id": "CI-141",
-      "owner": "circula-trial-f95305ace72c/actions",
+      "owner": "circula-trial-f95305ace72c",
       "destination_pr": 141,
-      "status": "local_main_refresh",
-      "scope": "action pins and allowlist"
+      "status": "published_waiting_required_CI",
+      "head": "26777cb73460d44bf3c40981e04b0d688368b2e2",
+      "scope": "13 action pin updates"
+    },
+    {
+      "id": "DEPS-140",
+      "owner": "circula-trial-f95305ace72c",
+      "destination_pr": 140,
+      "status": "local_repaired_reviewed",
+      "local_commit": "2df6e25319fb619ed9ee2c5dc996cb4bbfb260e4",
+      "tree": "6b14a46c9d4359d42d41ef2244b850d4aac02c36",
+      "scope": "existing sqlite update and regenerated licence inventory"
     }
   ],
-  "checkpoint": "#144 and nine actual-main jobs already complete. Trial preparing #142/#143 in existing #143 and #141 in its existing branch. No merge claimed.",
-  "next": "Await active coordinator release; review-only or clearly disjoint unclaimed work may proceed. Do not duplicate or publish to these PRs."
+  "checkpoint": "#144 main qualification finalized. #141 refreshed through an expected-head fast-forward; CI pending. #142/#143 composed locally with original ancestry, helper/static checks and focused Go race passes. #140 inventory repaired and verified; listing detail focused verification active.",
+  "next": "Active trial coordinator owns publication/integration of these PRs. Do not duplicate work or mutate these refs; await explicit release.",
+  "updated_at": "2026-11-29 07:27:51 UTC"
 }
