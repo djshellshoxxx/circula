@@ -26,7 +26,7 @@
       "id": "MAINT-140",
       "owner": "circula-trial-f95305ace72c",
       "destination_pr": 140,
-      "status": "six_of_seven_CI_passed_linux_race_running",
+      "status": "all_seven_applicable_CI_passed_awaiting_143_main",
       "head": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
       "tree": "e0cef5ed8a590a847037a4c88ba96dedf8cd6f74",
       "run_id": 46239041357,
@@ -40,15 +40,26 @@
     },
     {
       "id": "UX024-nil-viewer-zone",
-      "owner": "circula-trial-f95305ace72c/timezone",
-      "status": "isolated_followup_regression_and_review",
+      "owner": "circula-trial-f95305ace72c/followup_integration",
+      "status": "reviewed_green_stacking_on_final_maintenance_tree",
       "scope": "saved-zone initial warnings on account/time-zone and password pages; no edits to frozen published candidates",
-      "base": "aed9ee9d834e6e3a478e989199f5334178d7a316"
+      "base": "aed9ee9d834e6e3a478e989199f5334178d7a316",
+      "local_commit": "2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf",
+      "local_tree": "8ab0b706d9f1ac61b46caf2e96f33ab7db3e9a6c",
+      "intended_base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+      "review": "independent inventory reviewer approved exact four source/test blobs; root production diff reviewed",
+      "tests": {
+        "red_http": 3,
+        "green_http": 3,
+        "affected_web": 23,
+        "messages": 4,
+        "race": true
+      }
     }
   ],
-  "checkpoint": "Two existing candidates published, no new product PRs/branches. #142/#141 retained as draft provenance sources until main integration. #144 actual-main qualification finalized.",
-  "next": "Active trial owns both candidates. Do not duplicate implementation, retry unchanged blocked browser setup, republish or restart unchanged CI. Await explicit release.",
-  "updated_at": "2026-11-29 07:59:28 UTC",
+  "checkpoint": "#140 all seven applicable hosted jobs succeeded. #143 Linux race remains running; other six succeeded. Reviewed saved-zone shared-shell follow-up is being integrated separately on exact final maintenance tree to preserve frozen candidate checks.",
+  "next": "Owner continues. Prepare/publish one coherent shared-shell-zone follow-up, then qualify #143 → main, retarget #140 → main, merge #140 only after current guarded checks. Do not duplicate source work or CI.",
+  "updated_at": "2026-11-29 08:06:50 UTC",
   "integration_order": [
     "Qualify and merge #143 to main; verify #142 ancestry and actual-main checks.",
     "After #143 merges, retarget #140 to main. Verify intended combined tree, current head, required CI/reviews and ownership. Never merge #140 into its temporary feature base.",
