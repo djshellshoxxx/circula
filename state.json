@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "active",
+  "owner": "circula-trial-f95305ace72c",
+  "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
+  "started_at": "2026-11-29T07:22:35.066851+00:00",
+  "baseline_main": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
+  "integration_owner": "circula-trial-f95305ace72c",
+  "tasks": [
+    {
+      "id": "UX047-142-143",
+      "owner": "circula-trial-f95305ace72c",
+      "destination_pr": 143,
+      "status": "local_combination_review",
+      "scope": "platform notice categories and session expiry presentation; catalogue/HANDOFF/TODO"
+    },
+    {
+      "id": "CI-141",
+      "owner": "circula-trial-f95305ace72c/actions",
+      "destination_pr": 141,
+      "status": "local_main_refresh",
+      "scope": "action pins and allowlist"
+    }
+  ],
+  "checkpoint": "#144 and nine actual-main jobs already complete. Trial preparing #142/#143 in existing #143 and #141 in its existing branch. No merge claimed.",
+  "next": "Await active coordinator release; review-only or clearly disjoint unclaimed work may proceed. Do not duplicate or publish to these PRs."
+}
