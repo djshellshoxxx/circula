@@ -117,6 +117,11 @@ var machineChoices = regexp.MustCompile(`^(required, )?(must be )?(one of )?[a-z
 // detail that only lists the stored values is put in plain words instead, so the member
 // never sees values such as "rule_breach" (UX-020, UX-021).
 func fieldDetail(f domain.FieldError) string {
+	// Translate only the known application-authored title constraint. Other
+	// details are literal data, even when they happen to mention the same range.
+	if f.Field == "title" && f.Detail == "must be 1 to 120 characters" {
+		return messages.Text("validation.detail.title_length")
+	}
 	if _, choice := choiceFixes[f.Field]; choice && machineChoices.MatchString(f.Detail) {
 		if strings.HasPrefix(f.Detail, "required") {
 			return messages.Text("validation.detail.choice_required")

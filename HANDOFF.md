@@ -1,5 +1,77 @@
 # Circula handoff
 
+## 2026-11-28 Pacific: consolidated UX-047 integration candidate (#142 / #143)
+
+[Combined source review and local checks](docs/qa/UX047-combined-integration-2026-11-28.md).
+
+The owner's current instruction authorizes completing and normally merging eligible
+existing PRs after review and required checks. The integration coordinator owns
+this combined candidate in the existing #143 workstream. The old generic merge
+permission and shared-file ownership checkpoints below are historical; substantive
+policy, module-activation, licence, release and deployment gates are unchanged.
+
+Starting main is `fc34afbe96da80d4b03690e83037bc01ba4d619f`, the completed #144
+member-role integration. [Actual-main run 46139205212](https://github.com/djshellshoxxx/circula/actions/runs/46139205212)
+passed all nine applicable jobs on attempt 1, including Linux/macOS race and
+native Windows. Do not repeat that source patch or its completed qualification.
+
+This candidate preserves both original heads as ancestors: #142
+`78e254f4f1b8283c124274e0a6a1ba2b82959a0f` and #143
+`bfbfb79020942394457966c1e72b329e65bb06dd`. Their product changes are disjoint;
+only this handoff and the current-work record required semantic-union resolution.
+The existing source passes ([#142 run 45836478829](https://github.com/djshellshoxxx/circula/actions/runs/45836478829)
+and [#143 run 46099555002](https://github.com/djshellshoxxx/circula/actions/runs/46099555002))
+remain source evidence. Required CI on the combined candidate and later actual-main
+qualification remain pending until their own results are recorded.
+
+The same candidate now completes the previously proven title-length catalogue
+gap: only the exact known title/detail pair uses the shared catalogue entry.
+Listing create/edit HTTP regressions pass; announcement titles intentionally
+share the identical constraint. Visible English and domain/API validation are
+unchanged. Unknown details retain their literal fallback and escaping.
+Independent source review approved the bounded delta. Focused Go race checks
+passed on the combined source and on the title-message addition; see the linked
+acceptance record for exact commands and limitations.
+
+After acceptance, verify that both source heads are included in main and reconcile
+both existing PRs. Do not repeat the title-detail investigation or completed patch.
+UX-047 remains partial; select the next unclaimed approved gap from live evidence.
+Keep #83/#85/#86/#94/#107 policy-held and all fifteen future modules isolated/HOLD.
+The dated source checkpoints below retain their original evidence and limitations.
+
+## 2026-11-27 Pacific: session-warning expiry presentation (UX-047 / UX-024)
+
+The bounded current slice on `fix/ux047-session-expiry-text-20261127` starts from
+`3faeed76c41467a75b09bc75e7185a98a92f8219`. Session warnings now consume
+catalogue-formatted server expiry text where viewer context is available;
+the extension route explicitly loads the saved display zone. Numeric expiry,
+timers, authentication and CSRF retain their contracts. Nil-viewer pages retain
+an explicit UTC fallback; broader selected-zone wiring remains an assessment.
+
+The [source qualification](docs/qa/UX047-session-warning-2026-11-27.md) records two failing Node regressions,
+26 passing corrected helper tests and the added native Go regressions.
+Go/compiler/browser execution is unavailable locally; exact-head CI is required.
+Keep this slice active until native gates are verified. #142 is independently
+qualified but remains draft under its separate owner merge-authorization gate.
+Do not duplicate its owned inbox work or any completed #130–#139 slice.
+UX-047 remains partial; locale/manual/external/policy and future-module gates stay open.
+
+## 2026-11-26 Pacific: UX-047 platform-suspension inbox categories
+
+The bounded continuation on `fix/ux047-platform-notice-categories-20261126`
+starts from `main@3faeed76c41467a75b09bc75e7185a98a92f8219`. Platform-suspension
+notices now use the existing readable category labels in the HTML inbox.
+Only the exact known stored format is recognized; operator reasons, historical
+records and API responses remain unchanged. Unknown and erased records keep
+their stored wording. No migration or suspension-policy change is introduced.
+
+The [qualification record](docs/qa/UX047-platform-notices-2026-11-26.md)
+preserves the failing regression source, passing local checks and independent
+review. The resulting PR's current-head checks remain the integration gate.
+UX-047 is still partial. Main merges require separate owner authorization;
+the five policy-held PRs, future modules and release/deployment gates remain
+unchanged. The completed #130–#139 work below is historical context.
+
 ## 2026-11-24 Pacific: UX-047 notification/dashboard integration complete (#134–#138)
 
 Every non-held Core branch is merged and main is qualified. Current main is

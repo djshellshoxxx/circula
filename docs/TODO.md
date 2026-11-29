@@ -1,6 +1,57 @@
 # Circula current work
 
-## 2026-11-23 Pacific: active UX-047 unit-suffix continuation (#133)
+## 2026-11-28 Pacific: active consolidated UX-047 integration (#142 / #143)
+
+[Combined source review and local checks](qa/UX047-combined-integration-2026-11-28.md).
+
+- [x] Verify #144 merged at `fc34afbe96da80d4b03690e83037bc01ba4d619f` and
+  [actual-main run 46139205212](https://github.com/djshellshoxxx/circula/actions/runs/46139205212)
+  passed all nine applicable jobs on attempt 1. Its product and qualification work is complete.
+- [x] Compose the existing #142 inbox wording and #143 session-expiry changes with
+  that main, preserving both source heads and resolving only overlapping handoff text.
+- [ ] Qualify the final combined candidate at its exact source/tree with independent
+  review and every applicable CI job; do not substitute either original source pass.
+- [ ] Normally merge the qualified existing PR under the owner's current authorization,
+  verify both source heads in main, reconcile their PRs and verify actual-main checks.
+- [x] Complete the proven shared title-length catalogue gap with exact field/detail
+  matching and real listing create/edit HTTP regressions. Focused race checks and
+  independent source review passed; unknown text, escaping, English and service/API
+  behavior are preserved. Final combined hosted qualification remains pending above.
+
+The integration coordinator owns the combined #143 workstream and shared handoff
+files. Earlier generic merge-permission/ownership checkpoints below are historical.
+UX-047 remains partial; five policy-held PRs, fifteen isolated future modules, and
+locale/manual/external/licence/release/deployment decisions retain their gates.
+
+## 2026-11-27 Pacific: session-warning expiry presentation (UX-047 / UX-024)
+
+The bounded current slice on `fix/ux047-session-expiry-text-20261127` starts from
+`3faeed76c41467a75b09bc75e7185a98a92f8219`. Session warnings now consume
+catalogue-formatted server expiry text where viewer context is available;
+the extension route explicitly loads the saved display zone. Numeric expiry,
+timers, authentication and CSRF retain their contracts. Nil-viewer pages retain
+an explicit UTC fallback; broader selected-zone wiring remains an assessment.
+
+The [source qualification](qa/UX047-session-warning-2026-11-27.md) records two failing Node regressions,
+26 passing corrected helper tests and the added native Go regressions.
+Go/compiler/browser execution is unavailable locally; exact-head CI is required.
+Keep this slice active until native gates are verified. #142 is independently
+qualified but remains draft under its separate owner merge-authorization gate.
+Do not duplicate its owned inbox work or any completed #130–#139 slice.
+UX-047 remains partial; locale/manual/external/policy and future-module gates stay open.
+
+## 2026-11-26 Pacific: platform-suspension inbox wording
+
+UX-047 remains partial. The current bounded continuation is
+`fix/ux047-platform-notice-categories-20261126`, from `main@3faeed76`.
+It presents the four known platform-suspension categories through the existing
+English catalogue while preserving reasons, stored history and API responses.
+The [source qualification](qa/UX047-platform-notices-2026-11-26.md) records the
+regression, local race/build checks and independent review. Complete the
+resulting PR's current-head gates before seeking owner merge authorization.
+Do not repeat #130–#139 or change the five policy-held PRs or future modules.
+
+## 2026-11-23 Pacific: unit-suffix continuation (#133, historical)
 
 The completed #130 precision and #131/#132 quantity/native qualification slices
 are not repeated. Starting main is `9cb4cc0250db487d6fd4760227ce906c4ea5f58f`,
