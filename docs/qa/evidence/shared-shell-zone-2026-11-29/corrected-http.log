@@ -1,0 +1,16 @@
+=== RUN   TestSessionWarningHTTPUsesSavedDisplayZone
+=== RUN   TestSessionWarningHTTPUsesSavedDisplayZone/default_UTC
+=== RUN   TestSessionWarningHTTPUsesSavedDisplayZone/half-hour_zone
+=== RUN   TestSessionWarningHTTPUsesSavedDisplayZone/winter
+=== RUN   TestSessionWarningHTTPUsesSavedDisplayZone/summer
+--- PASS: TestSessionWarningHTTPUsesSavedDisplayZone (6.70s)
+    --- PASS: TestSessionWarningHTTPUsesSavedDisplayZone/default_UTC (1.66s)
+    --- PASS: TestSessionWarningHTTPUsesSavedDisplayZone/half-hour_zone (1.69s)
+    --- PASS: TestSessionWarningHTTPUsesSavedDisplayZone/winter (1.60s)
+    --- PASS: TestSessionWarningHTTPUsesSavedDisplayZone/summer (1.74s)
+=== RUN   TestSharedShellWarningRetainsSavedZoneOnValidation
+--- PASS: TestSharedShellWarningRetainsSavedZoneOnValidation (2.10s)
+=== RUN   TestSharedShellWarningAuthenticationAndFallbacks
+--- PASS: TestSharedShellWarningAuthenticationAndFallbacks (1.88s)
+PASS
+ok  	github.com/djshellshoxxx/circula/internal/web	11.719s
