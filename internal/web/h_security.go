@@ -54,11 +54,9 @@ type securityData struct {
 }
 
 // secBanner fills the "new security notices" count shown in the page header.
-func (s *server) secBanner(r *http.Request, p *page) {
-	if a, _, ok := s.authenticate(r); ok {
-		if n, err := s.svc.CountUnseenSecurityNotices(r.Context(), a); err == nil {
-			p.SecUnseen = n
-		}
+func (s *server) secBanner(r *http.Request, a domain.Actor, p *page) {
+	if n, err := s.svc.CountUnseenSecurityNotices(r.Context(), a); err == nil {
+		p.SecUnseen = n
 	}
 }
 

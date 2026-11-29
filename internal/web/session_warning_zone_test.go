@@ -95,23 +95,17 @@ func TestSessionWarningHTTPUsesSavedDisplayZone(t *testing.T) {
 				h.ServeHTTP(out, r)
 				return out
 			}
-			pageResponse := request(http.MethodGet, "/account/sessions", false)
-			if pageResponse.Code != http.StatusOK {
-				t.Fatalf("sessions page returned %d: %s", pageResponse.Code, pageResponse.Body.String())
-			}
 			wantAttribute := `data-expires-text="` + template.HTMLEscapeString(tc.want) + `"`
-			if !strings.Contains(pageResponse.Body.String(), wantAttribute) {
-				t.Errorf("account page omitted saved-zone expiry %q", wantAttribute)
-			}
-			// The password handler deliberately renders without a viewer context.
-			// This bounded change keeps that existing UTC fallback explicit.
-			fallback := request(http.MethodGet, "/account/password", false)
-			if fallback.Code != http.StatusOK {
-				t.Fatalf("password page returned %d: %s", fallback.Code, fallback.Body.String())
-			}
-			wantUTC := `data-expires-text="` + tc.at.UTC().Format("2 Jan 2006, 15:04 MST") + `"`
-			if !strings.Contains(fallback.Body.String(), wantUTC) {
-				t.Errorf("nil-viewer page omitted UTC fallback %q", wantUTC)
+			for _, path := range []string{"/account/sessions", "/account/time-zone", "/account/password"} {
+				pageResponse := request(http.MethodGet, path, false)
+				if pageResponse.Code != http.StatusOK {
+					t.Fatalf("%s returned %d: %s", path, pageResponse.Code, pageResponse.Body.String())
+				}
+				for _, want := range []string{wantAttribute, `data-expires="` + strconv.FormatInt(tc.at.Unix(), 10) + `"`, `data-extendable="true"`} {
+					if !strings.Contains(pageResponse.Body.String(), want) {
+						t.Errorf("%s omitted saved-zone expiry attribute %q", path, want)
+					}
+				}
 			}
 			extension := request(http.MethodPost, "/session/extend", true)
 			if extension.Code != http.StatusOK {
