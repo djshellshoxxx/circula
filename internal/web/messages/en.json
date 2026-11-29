@@ -1009,6 +1009,9 @@
   "validation.detail.title_length": {
     "other": "must be 1 to 120 characters"
   },
+  "validation.detail.announcement_body_length": {
+    "other": "must be 1 to 4000 characters"
+  },
   "validation.fix.required": {
     "other": "Fill it in and try again."
   },
