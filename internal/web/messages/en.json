@@ -1006,6 +1006,9 @@
   "validation.detail.choice_invalid": {
     "other": "that choice is not on the list"
   },
+  "validation.detail.title_length": {
+    "other": "must be 1 to 120 characters"
+  },
   "validation.fix.required": {
     "other": "Fill it in and try again."
   },
@@ -3951,6 +3954,12 @@
   },
   "admin.network.category_hosting_agreement": {
     "other": "Hosting agreement"
+  },
+  "inbox.platform_suspension.title": {
+    "other": "The platform has suspended this network"
+  },
+  "inbox.platform_suspension.body": {
+    "other": "Category: %[1]s. Reason: %[2]s. Members can still read balances and history and download their data."
   },
   "erasure.action": {
     "other": "Erase personal data"
