@@ -123,7 +123,46 @@ func fieldDetail(f domain.FieldError) string {
 		}
 		return messages.Text("validation.detail.choice_invalid")
 	}
+	if text, ok := boundDetail(f.Detail); ok {
+		return text
+	}
 	return f.Detail
+}
+
+// boundDetail is the catalogue text for the service's bound descriptions (UX-047). Each
+// rule matches one exact service phrase and keeps its numbers as arguments, so the English
+// wording is unchanged and translators receive whole sentences. Unlisted details pass through.
+var boundDetailRules = []struct {
+	re  *regexp.Regexp
+	key string
+}{
+	{regexp.MustCompile(`^must be (\d+) to (\d+) characters$`), "validation.detail.length_range"},
+	{regexp.MustCompile(`^must be (\d+) to (\d+)$`), "validation.detail.range"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) to (\d+)$`), "validation.detail.disabled_or_to"},
+	{regexp.MustCompile(`^must be 0 \(no waiting period\) to (\d+)$`), "validation.detail.no_wait_or_to"},
+	{regexp.MustCompile(`^must be 0 \(no rule\) or (\d+) to (\d+)$`), "validation.detail.no_rule_or_range"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) or a positive amount$`), "validation.detail.disabled_or_positive"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) or a positive amount within platform maximum$`), "validation.detail.disabled_or_positive_max"},
+	{regexp.MustCompile(`^must be >= 0 and within platform maximum$`), "validation.detail.nonnegative_max"},
+	{regexp.MustCompile(`^must be >= 1 minor unit and within platform maximum$`), "validation.detail.minor_unit_max"},
+	{regexp.MustCompile(`^must be invite, approval or open$`), "validation.detail.join_mode"},
+	{regexp.MustCompile(`^must be retain or settle-to-zero$`), "validation.detail.departure_rule"},
+	{regexp.MustCompile(`^only members-only is supported$`), "validation.detail.members_only"},
+}
+
+func boundDetail(d string) (string, bool) {
+	for _, r := range boundDetailRules {
+		m := r.re.FindStringSubmatch(d)
+		if m == nil {
+			continue
+		}
+		args := make([]any, len(m)-1)
+		for i, v := range m[1:] {
+			args[i] = v
+		}
+		return messages.Text(r.key, args...), true
+	}
+	return "", false
 }
 
 // fieldFix suggests how to correct one field error (UX-021: identify the field, describe the

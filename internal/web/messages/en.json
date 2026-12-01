@@ -1006,6 +1006,42 @@
   "validation.detail.choice_invalid": {
     "other": "that choice is not on the list"
   },
+  "validation.detail.length_range": {
+    "other": "must be %[1]s to %[2]s characters"
+  },
+  "validation.detail.range": {
+    "other": "must be %[1]s to %[2]s"
+  },
+  "validation.detail.disabled_or_to": {
+    "other": "must be 0 (disabled) to %[1]s"
+  },
+  "validation.detail.no_wait_or_to": {
+    "other": "must be 0 (no waiting period) to %[1]s"
+  },
+  "validation.detail.no_rule_or_range": {
+    "other": "must be 0 (no rule) or %[1]s to %[2]s"
+  },
+  "validation.detail.disabled_or_positive": {
+    "other": "must be 0 (disabled) or a positive amount"
+  },
+  "validation.detail.disabled_or_positive_max": {
+    "other": "must be 0 (disabled) or a positive amount within platform maximum"
+  },
+  "validation.detail.nonnegative_max": {
+    "other": "must be >= 0 and within platform maximum"
+  },
+  "validation.detail.minor_unit_max": {
+    "other": "must be >= 1 minor unit and within platform maximum"
+  },
+  "validation.detail.join_mode": {
+    "other": "must be invite, approval or open"
+  },
+  "validation.detail.departure_rule": {
+    "other": "must be retain or settle-to-zero"
+  },
+  "validation.detail.members_only": {
+    "other": "only members-only is supported"
+  },
   "validation.fix.required": {
     "other": "Fill it in and try again."
   },

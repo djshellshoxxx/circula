@@ -111,6 +111,10 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{1000, "1,000"}
 		case "auth.codes.count":
 			args = []any{1000}
+		case "validation.detail.length_range", "validation.detail.range", "validation.detail.no_rule_or_range":
+			args = []any{"1", "8"}
+		case "validation.detail.disabled_or_to", "validation.detail.no_wait_or_to":
+			args = []any{"90"}
 		case "time_zone.display":
 			args = []any{"19 Nov 2026, 17:30 IST", "Asia/Kolkata"}
 		case "terms.accepted_flash", "terms.accept_version", "terms.accepted_version", "terms.admin.published_flash",
