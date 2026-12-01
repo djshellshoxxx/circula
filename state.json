@@ -99,27 +99,56 @@
     {
       "id": "UX047-policy-bound-details-146",
       "owner": "circula-essential-20261201-5d800fd3ada5",
-      "status": "composing_with_main_and_validation_acceptance",
+      "status": "awaiting_final_published_head_CI",
       "destination_pr": 146,
       "branch": "claude/epic-bell-q86pcj",
-      "head": "8d4dfb3a49e93aa78da889d890eee08c11bb13b6",
-      "run_id": 46609535833,
-      "observed_ci": "All seven applicable jobs passed; refresh/composition still required",
-      "independent_review": "Approved source; preserve union of catalogue additions and regenerate traceability.",
+      "head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+      "run_id": 46630754151,
+      "observed_ci": {
+        "passed": 1,
+        "running": [
+          "test (ubuntu-24.04)"
+        ],
+        "queued": [
+          "e2e (Playwright, axe, keyboard)",
+          "reproducible build (two builds, same sha256)",
+          "build release targets",
+          "vet, gofmt, golangci-lint, govulncheck",
+          "API contract and load smoke"
+        ],
+        "skipped": [
+          "test (${{ matrix.os }})"
+        ],
+        "failures": []
+      },
+      "independent_review": "approved product, routing tests, browser scenario and evidence",
       "local_integration_commit": "d2dcc65",
-      "source_run_id": 46609535833
+      "source_run_id": 46609535833,
+      "tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+      "base": "765c11455408b383853c72b697bc4de29f5c874c",
+      "local_aggregate_web_race": "315 top-level tests;946 named pass events;0 failures/skips;exit0;web814.971s/messages35.687s",
+      "includes": [
+        "policy-bound detail catalogue",
+        "announcement title-control catalogue",
+        "stale replacement error correction",
+        "routing mutation and HTTP/browser acceptance"
+      ]
     },
     {
       "id": "UX021-announcement-stale-replacement",
       "owner": "circula-essential-20261201-5d800fd3ada5/essential_feature_audit",
-      "status": "reproducing_and_implementing",
+      "status": "implemented_reviewed_published",
       "destination_pr": 146,
-      "scope": "Keep stale replacement selection visible and correctable with inline/ARIA errors, matching field label and normal retry; no service or policy changes."
+      "scope": "Keep stale replacement selection visible and correctable with inline/ARIA errors, matching field label and normal retry; no service or policy changes.",
+      "head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+      "local_source": "42b75076a2a0ba37e2f38903911e3d446b8f9b25",
+      "independent_review": "approved",
+      "tests": "failing baseline;passing focused race;included in passing complete web race;browser pending hosted CI"
     }
   ],
-  "checkpoint": "Merged reviewed/green #145 normally at 765c114; actual-main CI started. Existing #146 source independently reviewed, now composed locally with main. Parallel bounded acceptance: exact title control catalogue mapping, stale replacement selection accessibility, policy routing regression.",
-  "next": "Finish tests/review on one consolidated #146 continuation, publish to existing branch preserving source ancestry, qualify exact head, integrate normally when eligible, and verify actual-main results.",
-  "updated_at": "2026-12-01T10:29:28.962Z",
+  "checkpoint": "Published the independently reviewed essential validation continuation to existing PR146 at 2f8189d/tree33b0572. All original source/main ancestry preserved; full local web/messages race passed315 top-level/946 named events, zero failures/skips. Final-head hosted CI is running; no merge claim.",
+  "next": "Freeze current PR146 product head while its required CI runs. Refresh live head/main/ownership/reviews; merge normally only after all seven applicable jobs pass, then verify exact resulting tree/ancestry and actual-main native gates. Do not repeat completed announcement or policy catalogue work.",
+  "updated_at": "2026-12-01T10:58:41.423Z",
   "integration_order": [
     "Claim idle coordinator via observed-parent guarded update before shared mutations.",
     "Monitor actual-main run46241577603 macOS and #145 run46243443314; preserve accurate results.",
@@ -189,6 +218,18 @@
       "announcement_commit": "1e30dc6bd78b266798bc3ce91458073d536ede0f",
       "announcement_review": "fresh independent reviewer and separate standards reviewer approved; no blockers",
       "combined_qualification": "4 top-level/11 HTTP subtests passed on combined product; final source and docs independently approved. Published PR145 full CI pending."
+    },
+    "essential_validation": {
+      "receipt": "essential-validation-20261201/final-local-verification.json",
+      "log": "essential-validation-20261201/combined-web-race.jsonl.gz",
+      "log_sha256": "f4a406cf872789522a2972f67efc1eae4bfa855a0b6f58d8fcddfc52824b0a21",
+      "full_web_race": "pass",
+      "top_level_passes": 315,
+      "named_test_subtest_passes": 946,
+      "failures": 0,
+      "skips": 0,
+      "independent_reviews": "approved source, scenario and evidence",
+      "browser": "syntax/discovery only locally; final hosted execution required"
     }
   },
   "integration_plan_reason": "Final maintenance CI tested the full feature+maintenance tree successfully. Direct-main merge-tree is identical, allowing one qualified integration for four PRs without first landing the old-SQLite standalone candidate. Independent review approved. No source change or gate reduction.",
@@ -243,8 +284,20 @@
     "sha": "765c11455408b383853c72b697bc4de29f5c874c",
     "run_id": 46626471967,
     "fully_qualified": false,
-    "observed": "Queued after normal #145 merge; exact reviewed source tree and both parents verified.",
-    "observed_at": "2026-12-01T10:29:28.962Z"
+    "passed": 3,
+    "running": [
+      "test (windows-2022)",
+      "test (ubuntu-24.04)"
+    ],
+    "queued": [
+      "test (macos-15-intel)",
+      "fuzz smoke (RB-017)",
+      "build release targets",
+      "vet, gofmt, golangci-lint, govulncheck"
+    ],
+    "skipped": [],
+    "failures": [],
+    "observed_at": "2026-12-01T10:58:41.423Z"
   },
   "last_owner": "circula-trial-f95305ace72c",
   "released_at": "2026-11-29 08:40:03 UTC",
@@ -252,11 +305,12 @@
     {
       "id": "UX047-announcement-title-control-detail",
       "owner": "circula-essential-20261201-5d800fd3ada5",
-      "status": "regression_reproduction",
+      "status": "implemented_reviewed_published",
       "scope": "Announcement title detail 'must not contain control characters' remains a literal application-authored fallback; distinct from completed 1-to-120 title-length mapping.",
       "source": "internal/service/announcements.go cleanAnnouncement -> announcementCreate -> fieldDetail",
-      "next": "After preserving current integration, confirm current source/spec, reproduce an interior control-character title through real HTTP, add only the exact catalogue detail mapping and acceptance controls. Do not change title validation, service/API errors, literal fallback or policy. This pre-existing gap does not block #145.",
-      "destination_pr": 146
+      "next": "Do not reimplement; complete final PR146 CI/integration.",
+      "destination_pr": 146,
+      "head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180"
     }
   ],
   "publication_map": {
@@ -280,7 +334,15 @@
       "published": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
       "tree": "390aa7b58e4d1151d2385d11c2ffd0b0e20b34da"
     },
-    "verification": "Native fetched published head and synthetic merge match exact reviewed final tree; actual main and both published source counterparts verified ancestors."
+    "verification": "Native fetched published head and synthetic merge match exact reviewed final tree; actual main and both published source counterparts verified ancestors.",
+    "essential_validation": {
+      "local_composition": "d2dcc65",
+      "published_composition": "217ef58e32a27eb87fb894c913872dcca0e70509",
+      "local_final": "f8b9e36fa6e1e97c61031d758e38154020bdbd26",
+      "published_final": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+      "tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+      "verification": "Fetched published head matches local final tree exactly; original PR146 and current main are ancestors; all tested internal source equals tested local runtime."
+    }
   },
   "trial_metrics": {
     "open_prs_before": 9,
@@ -313,5 +375,12 @@
     "browser": "success",
     "observed_at": "2026-12-01T10:23:40.323096+00:00",
     "fully_qualified": true
+  },
+  "source_workers_finished": true,
+  "continuation_automation": {
+    "id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
+    "enabled_verified": true,
+    "next_observed": "2026-12-01T03:39:16-08:00",
+    "schedule_changed": false
   }
 }

@@ -1,0 +1,96 @@
+{
+  "observed_at": "2026-12-01T10:54:34.013575+00:00",
+  "published_head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+  "published_tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+  "local_product": "fbb6391b79e38bb30642ae976ebdfe538883a726",
+  "local_final": "f8b9e36fa6e1e97c61031d758e38154020bdbd26",
+  "runtime_preservation": "All tested Go production/test/template/catalogue blobs match published head; later edits are documentation/evidence and browser comment citations. Published complete tree equals local final. Original PR146 and merged main are verified ancestors.",
+  "command": "go test -race -count=1 -p=2 -timeout=15m -json ./internal/web/messages ./internal/web",
+  "exit_code": 0,
+  "packages": {
+    "github.com/djshellshoxxx/circula/internal/web": {
+      "top_level_passes": 265,
+      "named_test_subtest_passes": 577,
+      "named_failures": 0,
+      "named_skips": 0,
+      "result": "pass",
+      "elapsed": 814.971
+    },
+    "github.com/djshellshoxxx/circula/internal/web/messages": {
+      "top_level_passes": 50,
+      "named_test_subtest_passes": 369,
+      "named_failures": 0,
+      "named_skips": 0,
+      "result": "pass",
+      "elapsed": 35.687
+    }
+  },
+  "log": {
+    "path": "essential-validation-20261201/combined-web-race.jsonl.gz",
+    "raw_sha256": "a02d2006ce7022166cc128778a0b7071b2a1697e8fe5dfd4f1ba10a2cb1c9b47",
+    "raw_bytes": 891695,
+    "gzip_sha256": "f4a406cf872789522a2972f67efc1eae4bfa855a0b6f58d8fcddfc52824b0a21",
+    "gzip_bytes": 62849
+  },
+  "static_checks": {
+    "vet": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "result": "pass"
+    },
+    "final-web-vet": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "result": "pass"
+    },
+    "lint": {
+      "sha256": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47",
+      "bytes": 10,
+      "result": "pass"
+    },
+    "vuln": {
+      "sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5",
+      "bytes": 26,
+      "result": "pass"
+    },
+    "build": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "result": "pass"
+    },
+    "node-helpers": {
+      "sha256": "02b32e0ae3355e1631234f22555289073faee1ce40963f2fea045e758b699ad7",
+      "bytes": 2602,
+      "result": "pass"
+    },
+    "export-reader": {
+      "sha256": "f71a3ee3aa42a25aa1c1a32d41ec9e02e84043186d41e1d4cbe9a39a21e0b045",
+      "bytes": 149,
+      "result": "pass"
+    },
+    "qa-runner": {
+      "sha256": "d5a4270ab72d9fb45c45a71ccea54c2e63488aaf64eb0c6b2aec407ecc26a0ae",
+      "bytes": 102,
+      "result": "pass"
+    },
+    "thresholds": {
+      "sha256": "2b29c1c43fd2cb42cd83c1b5e19b06396585ba201d155b1b572e798c0c7f2b21",
+      "bytes": 106,
+      "result": "pass"
+    },
+    "hygiene": {
+      "sha256": "d73668eb666d28d3df07751c7dfdbb61919c3077aff0e7f8315096fbe009cb3b",
+      "bytes": 121,
+      "result": "pass"
+    },
+    "action-pins": {
+      "sha256": "9353c7b345cda410e4d8d1110ace2932403381722b51df6065fea429ad158cd2",
+      "bytes": 32,
+      "result": "pass"
+    }
+  },
+  "browser_runtime": "not executed locally; required in final-head CI46630754151",
+  "hosted_status_at_publication": "PR146 queued; main765 CI46626471967 has started but is incomplete",
+  "tested_runtime_tree": "b311cffdf43a04598a5f8625451b01b9f39027e6",
+  "internal_source_equal_to_tested_runtime": true
+}
