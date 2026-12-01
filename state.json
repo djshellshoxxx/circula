@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "status": "idle",
-  "owner": null,
+  "status": "active",
+  "owner": "codex-autonomous-01a2318d-20261201",
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
-  "started_at": "2026-12-01T10:23:40.323096+00:00",
+  "started_at": "2026-12-01T12:48:38.511529+00:00",
   "baseline_main": "a6a8231947bcc90ea28914a282067678df7b2a88",
-  "integration_owner": null,
+  "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
       "id": "UX047-143",
@@ -179,9 +179,9 @@
       }
     }
   ],
-  "checkpoint": "Released after PR145 and PR146 integrated normally; PR146 exact-head seven jobs and599 browser tests passed. Main e6ebcbe/tree33b0572 is verified. Complete reviewed join-terms successor PR147 remains frozen at3aa3be0/tree5368239 with bounded race acceptance and complete source/evidence review; seven applicable hosted jobs are queued. All writers and auditors finished. Hourly continuation remains enabled.",
+  "checkpoint": "Claimed PR147 repair and qualification. Six applicable jobs passed, e2e failed. Independent review found incorrect canonical dashboard URL expectations. Repair same branch and qualify final head before ordinary integration. All policy/future holds preserved.",
   "next": "Claim this explicitly released state with an observed-parent guarded update. Reconcile live main, PR147 head/base/reviews and run46635631738; retain its frozen source. Merge PR147 normally only after all seven applicable jobs pass and the actual merge tree matches5368239, then verify resulting tree/ancestry and actual-main native qualification. Track main146 run46635894243 and preceding main145 macOS outcome separately. Do not reimplement completed corrections or claim queued/skipped checks as passing. After finishing this candidate, the read-only storage audit provides a specific unclaimed L9 qualification proposal; no new storage code has been written.",
-  "updated_at": "2026-12-01T11:34:27.130Z",
+  "updated_at": "2026-12-01T12:48:38.511529+00:00",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
