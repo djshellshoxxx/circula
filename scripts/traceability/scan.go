@@ -263,7 +263,7 @@ type legacyRow struct {
 
 func parseLegacy(src string) []legacyRow {
 	var out []legacyRow
-	for _, line := range strings.Split(src, "\n") {
+	for _, line := range strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}

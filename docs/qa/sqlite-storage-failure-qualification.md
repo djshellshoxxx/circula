@@ -1,6 +1,6 @@
 # SQLite storage-failure qualification
 
-L9 has real SQLite engine-capacity and Linux WAL-write failure regressions in addition to store-interface faults and process crashes. **Read, fsync and general device-failure qualification remain open; checkpoint coverage is limited to the specific write failure below.** `SQLITE_FULL` and `SQLITE_IOERR_WRITE` exercise different boundaries; neither regression exhausts the host filesystem.
+L9 has real SQLite engine-capacity and Linux WAL-write failure regressions in addition to store-interface faults and process crashes. **Read, fsync and general device-failure qualification remain open.** Observed kernel-error checkpoint coverage is limited to the specific database-write failure below; the final WAL truncate section adds bounded local injected-VFS qualification. `SQLITE_FULL` and `SQLITE_IOERR_WRITE` exercise different boundaries; neither regression exhausts the host filesystem.
 
 ## Covered failure
 
@@ -54,6 +54,15 @@ The regression requires unchanged committed live SQL state, unchanged WAL bytes 
 
 Focused normal and race runs passed locally on Linux with Go 1.26.11 on 2026-11-16. This establishes recovery for a committed WAL after this checkpoint write failure. It does not cover checkpoint sync/truncate failures, arbitrary device faults or power-loss durability.
 
+## Final WAL truncate: bounded local checkpoint
+
+The [December1 source and qualification record](sqlite-checkpoint-truncate-2026-12-01.md)
+adds a child-isolated native Unix-VFS truncate-failure regression against pinned
+SQLite 1.63.0/libc 1.80.1. Final normal/repeated, GC-stderr and focused race runs
+passed; exact-source independent review found no actionable findings. Final-head
+provider gates remain pending at this source checkpoint. It is an injected writable-VFS
+failure, not observed kernel/device malfunction, and does not close L9.
+
 ## Evidence boundaries
 
 | Mechanism | Evidence | Boundary |
@@ -64,9 +73,10 @@ Focused normal and race runs passed locally on Linux with Go 1.26.11 on 2026-11-
 | Linux file-size-limit write failure during WAL commit | `sqlite_ioerr_linux_test.go` | Actual `EFBIG` produces `SQLITE_IOERR_WRITE` during a partial WAL-frame append. Covers this specific pre-commit-marker write failure and restart/retry recovery. |
 | OS read/fsync/truncate and other write/device errors | Not covered by these tests | Still needs a writable VFS fault harness or an isolated filesystem/device fault environment. |
 | Linux checkpoint database-growth write failure | `sqlite_checkpoint_linux_test.go` | Actual `EFBIG` produces `SQLITE_IOERR_WRITE` after the trade has committed. Committed WAL preservation, restart, idempotent replay, checkpoint retry and reopen are checked. |
-| Other checkpoint I/O and uncertain commit outcomes | Not covered by these tests | No claim is made about sync/truncate failures, errors after a complete commit frame or power-loss durability. |
+| Linux final checkpoint WAL truncate injection | `sqlite_checkpoint_truncate_linux_test.go`, `sqlite_vfs_fault_linux_test.go` | Child-isolated native VFS callback returns one EIO for the actual WAL descriptor at length zero; real SQLite returns `SQLITE_IOERR_TRUNCATE`. Committed state, abrupt restart, replay, checkpoint retry and reopen are checked. This is injected VFS failure, not observed kernel/device malfunction. |
+| Other checkpoint I/O and uncertain commit outcomes | Not covered by these tests | No claim is made about checkpoint sync, other truncate failures, errors after a complete commit frame or power-loss durability. |
 
-## Driver source inspected
+## Historical driver source inspected (v1.60.1)
 
 The implementation was checked against the locally installed primary source for the pinned `modernc.org/sqlite v1.60.1` dependency:
 

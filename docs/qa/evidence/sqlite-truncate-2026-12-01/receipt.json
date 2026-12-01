@@ -1,0 +1,212 @@
+{
+  "base": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+  "final_go_sources": {
+    "test_git_blob": "ac5ce23d1d909ce9399cadc62b815c77f4999ddd",
+    "hook_git_blob": "564411a60308152534d1904277a37a304e2c584d"
+  },
+  "source_inspection": {
+    "baseline": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+    "sqlite": "v1.63.0",
+    "libc": "v1.80.1",
+    "go": "1.26.11",
+    "source_sha256": {
+      "modernc.org/sqlite@v1.63.0/lib/sqlite.go": "52bc3f273707189d2520acfeea48b7c15d2005165f46aca37f82f475be583c03",
+      "modernc.org/sqlite@v1.63.0/lib/sqlite_g_0000000000007f80.go": "a675a11d152fac7554b2f1bdd7c027a47ee32bbe2cdc8257a7d2f8eaf0d0284a",
+      "modernc.org/sqlite@v1.63.0/lib/sqlite_g_000000000003fd6b.go": "4d6b3919c8021a4a264568249efa5723cd4f52c9c4d8a7f862af0375e3f65778",
+      "modernc.org/sqlite@v1.63.0/sqlite.go": "962d9ed24124c1ef8b70c261fa159fa4ea31e2a88e8393479df24beb5a9f9921",
+      "modernc.org/libc@v1.80.1/libc.go": "ad0d24c0b0092d6ffdd05df4a1d85875f00dd75732271735de44b9912b88ea60",
+      "modernc.org/libc@v1.80.1/libc_linux_amd64.go": "dcd007415b80deb200fffddf52c13e003dd3d369edd47fe8d4bb46d2235b14dd"
+    },
+    "inspection": [
+      "Native callback signature func(*libc.TLS,int32,sqlite3.Toff_t)int32; offset int64 on selected Linux port.",
+      "Only EINTR retried; native truncate error maps to SQLITE_IOERR_TRUNCATE1546 using caller TLS errno.",
+      "Use static named function-value representation, child-isolated shared syscall table, exact getter-confirmed restoration.",
+      "Checkpoint backfills and may resize/sync DB, resets SHM header, then truncates WAL to0; require WAL and logical state preservation, no DB/SHM byte equality."
+    ],
+    "caveats": [
+      "Injected writable-VFS failure, not observed kernel/device or power-loss behavior.",
+      "Complete nonvolatile snapshot intentionally excludes sessions, api_tokens and person_activity.",
+      "Local baseline ENOSPC was build environment failure, not a product test result.",
+      "Initial race build could not allocate memory before test execution. Retuned compiler memory passed with race/checkptr checks intact."
+    ],
+    "compiler_env": {
+      "GOCACHE": "/mnt/c/Users/new/Documents/ChatGPT/circula/.tools/go-cache-linux",
+      "GOTMPDIR": "/mnt/c/Users/new/Documents/ChatGPT/circula/.tools/go-build-work",
+      "GOPATH": "/tmp/circula-tools/gopath",
+      "GOMAXPROCS": "1",
+      "GOMEMLIMIT": "2GiB"
+    },
+    "red_sources": {
+      "directory": "C:/Users/new/AppData/Local/Temp/circula-l9-checkpoint-truncate-28caef7",
+      "checkpoint_sha256": "51a120fe07e963f5d87cfd41d3bf6a7e39390f41517f0467fad4bccd586f4441",
+      "hook_sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0"
+    },
+    "successful_race_env": {
+      "GOMEMLIMIT": "768MiB",
+      "GOGC": "30",
+      "CGO_ENABLED": "1",
+      "race_detector": true,
+      "default_vet": true
+    }
+  },
+  "local_results": {
+    "unarmed_control": "expected failure, exit1; real checkpoint success, failed0forwarded1",
+    "wrong_inode_control": "expected failure, exit1; real checkpoint success, failed0forwarded0",
+    "intermediate_green": "passed3.286s before removing unnecessary post-reopen guard",
+    "final_affected_repeats": {
+      "exit_code": 0,
+      "top_level_pass_events": 12,
+      "subtest_pass_events": 9,
+      "failures": 0,
+      "skips": 0,
+      "package_seconds": 71.155
+    },
+    "final_gc_trace": {
+      "exit_code": 0,
+      "package_seconds": 3.091
+    },
+    "race": {
+      "exit_code": 0,
+      "test_seconds": 13.19,
+      "package_seconds": 14.586,
+      "race_or_checkptr_findings": 0,
+      "initial_build": "environment ENOMEM before tests; archived separately",
+      "successful_memory_limit": "768MiB",
+      "successful_gogc": "30"
+    },
+    "traceability": "full tests46.141s, vet/gofmt and generation/check passed"
+  },
+  "independent_review": {
+    "service_sources": "approved exact final source blobs and three-line contract correction",
+    "tooling_sources": "approved one-line CRLF normalization and unchanged strict resolver validation",
+    "actionable_findings": 0
+  },
+  "remaining": "All published-head gates, ordinary integration and resulting-main qualification. L9 overall remains partial.",
+  "files": {
+    "final-affected-repeat.command.txt": {
+      "sha256": "7748e66443e706d3aa190303c596eabf5b40306872e8f6579152b61a7bf81484",
+      "archive": "final-affected-repeat.command.txt.gz",
+      "archive_sha256": "6f1686b698d4fdd23d502fc05a3d3b329d024ca48a57b9223f66ed84f9511656"
+    },
+    "final-affected-repeat.out": {
+      "sha256": "6778bb3a3d5729d23df13a4e685dcb8f00c44ba0cd38a80912c3e35513c90d4d",
+      "archive": "final-affected-repeat.out.gz",
+      "archive_sha256": "b3f43b19c92cae1e77cd9a08e069c64768aad260def15343e679f6739432247b"
+    },
+    "final-gctrace.command.txt": {
+      "sha256": "1f1577340061e35d240dc2bbf5620304c8d28d9baa2652e0ca274de63478ccb2",
+      "archive": "final-gctrace.command.txt.gz",
+      "archive_sha256": "ab971b5ec4124af253eb849d86cd2e0be7b65852387eb68ac3f6d6997f013794"
+    },
+    "final-gctrace.out": {
+      "sha256": "4062248458c061645af9ef0db811ab26f825b6a9aa17830adf273d2340ec7057",
+      "archive": "final-gctrace.out.gz",
+      "archive_sha256": "58e709715985c0994afb2c6802c108314ed2f4177edeb6cd4734bcdcec650c6e"
+    },
+    "final-race.command.txt": {
+      "sha256": "88e00279cd67a666921f7df326783d1debd04174f00bdf1dd6d8ea4bafbe00c6",
+      "archive": "final-race.command.txt.gz",
+      "archive_sha256": "647adeb498bbb7ff6a03535604b7d9acb40c12c652db9d5bb025819dbbc3ebc6"
+    },
+    "final-race.out": {
+      "sha256": "fa0335b1b6ca684ef77e5f880244332b3222ed250c97622d517bbc92ca589c20",
+      "archive": "final-race.out.gz",
+      "archive_sha256": "334519de5c3ec15f117865e2e751b3cd576f951c0d533a9a8b6fa48819ea1144"
+    },
+    "final.checkpoint.go": {
+      "sha256": "fd72f9d7cd967be782ee4559410ac2d8df1f522ae1068d9d44f4e7ad1eb1cb20",
+      "archive": "final.checkpoint.go.gz",
+      "archive_sha256": "71827e272839e52cecbfbe282461fa78546570b985ad21530a7641447b42100d"
+    },
+    "final.hook.go": {
+      "sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0",
+      "archive": "final.hook.go.gz",
+      "archive_sha256": "d2b611be818a85c2bcb9f259466f9e0aa8c8dab89eebe550febe64cdf852b860"
+    },
+    "green.checkpoint.go": {
+      "sha256": "9df90c80f79597d869174dd5292531a080b3ecb2cdf639a3ba9f57577e459103",
+      "archive": "green.checkpoint.go.gz",
+      "archive_sha256": "a73e1876fab99bdbb4f9d2205e97940136e4af53302eec0be6a5061da82fe205"
+    },
+    "green.command.txt": {
+      "sha256": "82d9833e06c1ef0ac9e1c2707695161c70864536046929e4215de9a427d001ff",
+      "archive": "green.command.txt.gz",
+      "archive_sha256": "076d55ce192be231d869328d7997d2292c0bcbaea37a0d5b0149d13cc7652004"
+    },
+    "green.hook.go": {
+      "sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0",
+      "archive": "green.hook.go.gz",
+      "archive_sha256": "d2b611be818a85c2bcb9f259466f9e0aa8c8dab89eebe550febe64cdf852b860"
+    },
+    "green.out": {
+      "sha256": "4c742a6b331be446118d73ae5f7d355db01fe1b2e85988cd6e38121f52cf5570",
+      "archive": "green.out.gz",
+      "archive_sha256": "a462853c2930e2f87c4d894a01998221c19cfbf1aee1b2563370c4a70a669723"
+    },
+    "race-enomem.command.txt": {
+      "sha256": "4d8590ffb0182021c263726d79e5667c27485240ab2d2e4d0bb27e46d32751ee",
+      "archive": "race-enomem.command.txt.gz",
+      "archive_sha256": "82a62679c5638867e5a8de30dc74cb1cdf374be36b1f1fd9c16bebba6ce85c1b"
+    },
+    "race-enomem.out": {
+      "sha256": "fb35e378e81f683a5ca1ef6c934421cf79b43af1295f231cc36553c971a72127",
+      "archive": "race-enomem.out.gz",
+      "archive_sha256": "09330c50d6db7c3dba4d3ebe951b63ed81df2fa7948fffed29337c52ecc2a2bc"
+    },
+    "red.checkpoint.go": {
+      "sha256": "51a120fe07e963f5d87cfd41d3bf6a7e39390f41517f0467fad4bccd586f4441",
+      "archive": "red.checkpoint.go.gz",
+      "archive_sha256": "e2d26338671127f22e4c401b50ef78cbde11d237c0770c7edcf9b9589e8771ff"
+    },
+    "red.command.txt": {
+      "sha256": "cd16f3fc73df8b1f392475d12b6bf6bb6d186aadbcc1b51b4361044308dab869",
+      "archive": "red.command.txt.gz",
+      "archive_sha256": "94f791df0226b87e9d4d03addfd8b4363793c8dc37545e4055033f4a9d2e6308"
+    },
+    "red.hook.go": {
+      "sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0",
+      "archive": "red.hook.go.gz",
+      "archive_sha256": "d2b611be818a85c2bcb9f259466f9e0aa8c8dab89eebe550febe64cdf852b860"
+    },
+    "red.out": {
+      "sha256": "a7cee2294e4173aaaed887b2b1211cc662219223a3627dcece67495c58dabf5d",
+      "archive": "red.out.gz",
+      "archive_sha256": "539f895b3a41509b9b1c1d4c575028a5d8264d500b30c1f93fb35f59c9241704"
+    },
+    "wrong-inode.command.txt": {
+      "sha256": "a338e77536a378d3f24d70a6de09ea14b639f77b1100f3d56ac23abafe7c679a",
+      "archive": "wrong-inode.command.txt.gz",
+      "archive_sha256": "be6446f3ff97381421da4f1b0a5f594320caee13f2bb5077a3d91b21107b1e14"
+    },
+    "wrong-inode.hook.go": {
+      "sha256": "bfbcf78f0cf99730a7193346912a98f9912d4d41b753fdcb31ba3678ddacd0a3",
+      "archive": "wrong-inode.hook.go.gz",
+      "archive_sha256": "ea3c75da104f5660c92f7c331eb495b268a4e9e6c31f4a71adead01db2ae7222"
+    },
+    "wrong-inode.out": {
+      "sha256": "48bae312c9b6707e6ea514cff4901ad7ea90ca15d4f0a6ebb0673780a4a6f65b",
+      "archive": "wrong-inode.out.gz",
+      "archive_sha256": "dfacd20ca3dbba0bae55671b8203f7963e19591c374a9d7792172b8142b30827"
+    },
+    "wrong-inode.overlay.json": {
+      "sha256": "4c409b15c44c7e22aa0cc7ed14d910082a3d5a25b7bd83acfc53f108d8195d2d",
+      "archive": "wrong-inode.overlay.json.gz",
+      "archive_sha256": "12551d8ac668910fba5d410e739a2e875dbcb350002537d60cdb8b36ed059c95"
+    },
+    "traceability-red.log": {
+      "sha256": "25d2b14d66c2ff9580e07301e50f58a915451e48f8913c7f898cf39c122747e1",
+      "archive": "traceability-red.log.gz",
+      "archive_sha256": "1ce0eb0889a6cd870e561d7a47ca3262ca4085793f9c71d57db269e3e8f19266"
+    },
+    "traceability-green.log": {
+      "sha256": "4beee9f71abbd64e3c3e590b732ad7c5a1ab4c4cbc31dfcef77d5ee30d08ab9c",
+      "archive": "traceability-green.log.gz",
+      "archive_sha256": "02004447f0bee854b8190cde93df48db683cf65438970afc1309770c27c9fa4a"
+    },
+    "traceability-run.sh": {
+      "sha256": "85f7d1f488274271583cc81a798de554a2083fe347c7fa60875082552c3b7de9",
+      "archive": "traceability-run.sh.gz",
+      "archive_sha256": "d76088d93a093bd6176ff8e674a75248b5b6028938dce582145478ab68d3df7a"
+    }
+  }
+}
