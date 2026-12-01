@@ -117,10 +117,13 @@ var machineChoices = regexp.MustCompile(`^(required, )?(must be )?(one of )?[a-z
 // detail that only lists the stored values is put in plain words instead, so the member
 // never sees values such as "rule_breach" (UX-020, UX-021).
 func fieldDetail(f domain.FieldError) string {
-	// Translate only the known application-authored title constraint. Other
-	// details are literal data, even when they happen to mention the same range.
+	// Translate only exact known application-authored constraints. Other details
+	// are literal data, even when they happen to mention the same range.
 	if f.Field == "title" && f.Detail == "must be 1 to 120 characters" {
 		return messages.Text("validation.detail.title_length")
+	}
+	if f.Field == "body" && f.Detail == "must be 1 to 4000 characters" {
+		return messages.Text("validation.detail.announcement_body_length")
 	}
 	if _, choice := choiceFixes[f.Field]; choice && machineChoices.MatchString(f.Detail) {
 		if strings.HasPrefix(f.Detail, "required") {
@@ -164,6 +167,12 @@ func (c *rc) fieldFix(f domain.FieldError) string {
 // refuse turns a service error into summary text and field errors.
 // ok is false when the error is not a form-level refusal (use fail instead).
 func (c *rc) refuse(err error) (summary string, fields []fieldErr, ok bool) {
+	return c.refuseWithLabels(err, nil)
+}
+
+// refuseWithLabels lets a form name shared service fields using its own visible
+// labels. Field identifiers and the original domain error remain unchanged.
+func (c *rc) refuseWithLabels(err error, labels map[string]string) (summary string, fields []fieldErr, ok bool) {
 	var de *domain.Error
 	if !errors.As(err, &de) {
 		return "", nil, false
@@ -171,7 +180,11 @@ func (c *rc) refuse(err error) (summary string, fields []fieldErr, ok bool) {
 	switch de.Code {
 	case domain.CodeValidation:
 		for _, f := range de.Fields {
-			fields = append(fields, fieldErr{Field: f.Field, Text: messages.Text("validation.field.message", label(f.Field), fieldDetail(f), c.fieldFix(f))})
+			fieldLabel := label(f.Field)
+			if override, exists := labels[f.Field]; exists {
+				fieldLabel = override
+			}
+			fields = append(fields, fieldErr{Field: f.Field, Text: messages.Text("validation.field.message", fieldLabel, fieldDetail(f), c.fieldFix(f))})
 		}
 		if len(fields) == 0 { // no field to point at, for example an amount the accounts cannot record
 			if strings.Contains(de.Msg, "overflows") {

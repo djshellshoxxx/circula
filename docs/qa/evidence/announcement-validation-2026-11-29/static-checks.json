@@ -1,0 +1,27 @@
+{
+  "base": "1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e",
+  "protected_paths_unchanged": [
+    "internal/service",
+    "internal/api",
+    "internal/domain",
+    "internal/store",
+    "internal/web/templates",
+    "go.mod",
+    "go.sum",
+    ".github",
+    "docs",
+    "HANDOFF.md",
+    "TODO.md"
+  ],
+  "gofmt": "pass",
+  "git_diff_check": "pass",
+  "catalogue": {
+    "base_entries": 1485,
+    "current_entries": 1486,
+    "added": [
+      "validation.detail.announcement_body_length"
+    ],
+    "changed_existing_entries": [],
+    "duplicate_keys": []
+  }
+}

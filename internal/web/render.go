@@ -231,7 +231,16 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
 		if at, ext, ok := s.expiry(r); ok {
 			p.ExpiresAt, p.Extendable = at, ext
 		}
-		s.secBanner(r, p)
+		if a, _, ok := s.authenticate(r); ok {
+			// Shared pages may omit the viewer context. Reuse the shell's
+			// authenticated actor for their zone; failed reads retain UTC.
+			if c == nil {
+				viewer := &rc{s: s, ctx: r.Context(), actor: a}
+				viewer.loadDisplayZone()
+				p.displayZone = viewer.loc
+			}
+			s.secBanner(r, a, p)
+		}
 	}
 	if p.V == nil {
 		p.V = map[string]string{}

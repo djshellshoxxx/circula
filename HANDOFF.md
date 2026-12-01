@@ -1,6 +1,57 @@
 # Circula handoff
 
-## 2026-11-28 Pacific: consolidated UX-047 integration candidate (#142 / #143)
+## 2026-11-29 UTC: shared-page display zone and announcement validation
+
+Two reviewed presentation corrections now follow the integrated Core and
+maintenance work. Read the [acceptance and integration record](docs/qa/UX047-followup-integration-2026-11-29.md)
+before continuing. The ordinary source merge authorization is active; dated
+generic stop, merge-permission and shared-file ownership checkpoints below are
+historical where superseded by this checkpoint.
+
+Combined #140 was normally merged directly to `main` at
+`a6a8231947bcc90ea28914a282067678df7b2a88`, 2026-11-29 08:13:30 UTC. Its tree
+`e0cef5ed8a590a847037a4c88ba96dedf8cd6f74` exactly matches the qualified
+`1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e` candidate. The coordinator recorded
+all seven applicable candidate jobs passed: 3,328 named Go passes, six explicit
+skips, zero failures and 598 browser passes. All original #140/#141/#142/#143
+heads are preserved; their PR reconciliation is coordinated separately.
+[Actual-main run 46241577603](https://github.com/djshellshoxxx/circula/actions/runs/46241577603)
+has seven of nine jobs passed, including native Windows and browser checks;
+Linux and macOS race jobs remain pending at this source checkpoint.
+Do not repeat an intermediate #143 integration or merge this follow-up into a
+feature base. Its next integration target is `main` after applicable final-head
+checks and review.
+
+The follow-up normally merges reviewed time-zone source
+`2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf` onto that #140 head, retaining both
+parents. Actual main `a6a8231` is also merged into the follow-up with no tree
+change. Its four implementation/test files are byte-identical to the reviewed
+source. Shared account and authenticated public pages reuse the shell's existing
+authenticated actor to load the saved display zone, so initial session-warning
+text agrees with the extension response. Numeric expiry, authentication, CSRF
+and security-notice behavior retain their contracts; anonymous and failed-read
+fallbacks are covered.
+
+The second source, `1e30dc6bd78b266798bc3ce91458073d536ede0f`, adds the exact
+known announcement-body constraint to the catalogue and scopes the announcement
+form's validation label to its visible “Message” label. Terms retain “Terms text”;
+unknown details, retained escaping, stored data and service/API validation are
+preserved. All five source blobs match the independently reviewed change.
+
+Both corrections have genuine failing-baseline evidence and passing corrected
+checks. A bounded combined HTTP race run passed all four top-level tests (15
+including subtests) on the final combined product source with SQLite 1.63.0.
+The source runs, stable-input execution receipt, exact merge identities and
+regenerated requirement citations are recorded in the acceptance report.
+Full hosted checks, browser qualification and actual-main qualification are
+separate gates; no unrun result or full UX-047 completion is claimed.
+
+Do not repeat the completed member-role, inbox, expiry-message or title-detail
+patches. UX-047 remains partial. Keep #83/#85/#86/#94/#107 policy-held, preserve
+SEC-026/GOV-021 decisions and all fifteen isolated future modules on HOLD, and
+retain the licence, locale, manual/external, release and deployment gates.
+
+## 2026-11-28 Pacific: consolidated UX-047 integration candidate (#142 / #143, historical source checkpoint)
 
 [Combined source review and local checks](docs/qa/UX047-combined-integration-2026-11-28.md).
 
@@ -450,7 +501,7 @@ and under `docs/audit/`.
 - DEC-005, DEC-006 and DEC-011 values. DECISIONS.md rows DEC-051, DEC-064 and DEC-065 are stale
   against the built mechanisms; they are owner records and were not edited.
 
-## Paused 2026-11-11 (owner instruction)
+## Paused 2026-11-11 (historical owner instruction)
 - Work stopped at the owner's request. No agents or workflows are running.
 - Unmerged, unreviewed slice work is preserved as patch series in
   [docs/audit/wip-slices-2026-11-11/](docs/audit/wip-slices-2026-11-11/README.md), with base, head,
@@ -465,7 +516,7 @@ and under `docs/audit/`.
 - Last CI result: `76e2c89` passed every job (push and PR runs). CI for later heads had not
   finished when work was paused.
 
-## Owner gates (not decided here)
+## Historical owner gates (current authorization is recorded above)
 - Licence; DEC-005, DEC-011, DEC-013, DEC-014, DEC-021, DEC-022, DEC-023 and DEC-025; UX-047 locale scope.
 - Release thresholds; pilot jurisdictions; the manual screen-reader run (UX-056, QA-035).
 - Independent security review (SEC-033); A3-F02 break-glass scope.

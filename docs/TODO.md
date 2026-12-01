@@ -1,6 +1,46 @@
 # Circula current work
 
-## 2026-11-28 Pacific: active consolidated UX-047 integration (#142 / #143)
+## 2026-11-29 UTC: shared-page display zone and announcement validation
+
+[Acceptance, exact source identities and execution evidence](qa/UX047-followup-integration-2026-11-29.md).
+
+- [x] Compose the independently reviewed four-file display-zone correction
+  `2c1b5a6208d86d80ef98ba4847479bacbc8fa2bf` on maintenance candidate
+  `1128db8a8c7b321c1ebf3d2e4ec1835f6ef2084e` with a normal merge preserving
+  both parents. Preserve the reviewed implementation and test blobs exactly.
+- [x] Retain the three genuine failing-baseline HTTP regressions and their
+  corrected passes, plus 23 affected web and four message race-test passes.
+- [x] Normally merge independently reviewed announcement source `1e30dc6` while
+  retaining its five exact implementation/test blobs. The Message error label
+  is form-scoped; the exact known body-length detail uses the catalogue. Preserve
+  Terms text, escaped values, original field identifiers and service/API rules.
+- [x] Qualify the new combination with bounded affected HTTP race tests against
+  SQLite 1.63.0; regenerate and check deterministic requirement traceability.
+- [x] Integrate combined #140 directly to `main` at
+  `a6a8231947bcc90ea28914a282067678df7b2a88`. Its tree exactly matches qualified
+  `1128db8`; all seven applicable candidate jobs passed and all original
+  #140/#141/#142/#143 heads are preserved. No intermediate #143 merge is needed.
+- [x] Merge that actual-main history into this follow-up without changing its
+  source tree. Both original source parents remain preserved.
+- [x] Record the coordinator's verification that every original/final
+  #140/#141/#142/#143 source commit is preserved in main. Their current provider
+  dispositions remain the coordinator's record; branch-name retention is not claimed.
+- [ ] Finish actual-main Linux/macOS race qualification in
+  [run 46241577603](https://github.com/djshellshoxxx/circula/actions/runs/46241577603).
+  Seven of nine jobs have passed, including native Windows and browser checks.
+- [ ] Publish this follow-up to `main`, verify all
+  applicable final-head checks, then normally merge and record actual-main
+  qualification. Never merge it into a feature base.
+
+The coordinator owns publication and integration under the owner's
+existing authorization. Earlier generic STOP, merge-permission and ownership
+checkpoints are historical where superseded here. Browser execution was not
+performed for this follow-up; local focused results do not qualify every suite.
+UX-047 remains partial. Held #83/#85/#86/#94/#107, SEC-026/GOV-021 choices, all
+fifteen future modules, and licence/locale/manual/external/release/deployment
+decisions retain their gates.
+
+## 2026-11-28 Pacific: consolidated UX-047 integration (#142 / #143, historical source checkpoint)
 
 [Combined source review and local checks](qa/UX047-combined-integration-2026-11-28.md).
 
@@ -163,7 +203,7 @@ The following records preserve the comprehensive audit's original state. Their p
 ## Remaining specification and qualification work
 
 - SEC-026 is implemented on an isolated repaired branch with no automatic trade blocking. It is default off and independent of GOV-021; current-head qualification, subject visibility, threshold authority and retention decisions remain. Existing login/join throttles are not this feature.
-- UX-047 remains partial. The English catalogue contains 1,458 entries and covers the successive flows documented in [UI messages](dev/MESSAGES.md). This continuation corrects setup amount-validation singular/plural selection and adds message and real-handler regressions for both amount fields at precisions 0, 1, 2 and 4; see the [setup precision qualification note](qa/UX047-setup-precision-2026-11-20.md). Further work should start from the integrated source and a bounded gap investigation rather than the historical missing-flow lists. Whole-UI completion is not claimed; translation and locale scope require product confirmation.
+- UX-047 remains partial. The English catalogue covers the successive flows documented in [UI messages](dev/MESSAGES.md); the current bounded corrections and exact qualification are recorded in the [follow-up acceptance note](qa/UX047-followup-integration-2026-11-29.md). Further work should start from the integrated source and a bounded gap investigation rather than the historical missing-flow lists. Whole-UI completion is not claimed; translation and locale scope require product confirmation.
 - GOV-021 administrator-unavailable recovery needs its specified dual approval, member-identity verification, network-wide notice and no-balance-change qualification, aligned with the unresolved break-glass scope. Do not count generic operator break-glass as this complete recovery flow.
 
 - Confirm QA-001 release budgets/thresholds (DEC-023) and reference-hardware performance criteria.
