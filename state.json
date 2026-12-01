@@ -216,12 +216,33 @@
         "all exact-head CI gates",
         "normal qualified integration",
         "resulting-main native qualification"
-      ]
+      ],
+      "observed_ci": {
+        "passed": 6,
+        "active": [
+          "test (ubuntu-24.04)"
+        ],
+        "failed": [],
+        "run_id": 46674312058
+      },
+      "local_successor": {
+        "scope": "Same-L9 main database checkpoint xSync failure with default WAL/NORMAL",
+        "status": "implementation_unpublished_separate_files",
+        "base": "69dc932c0f94a4c53c6416b717c76df876632d67",
+        "files": [
+          "internal/service/sqlite_checkpoint_sync_linux_test.go",
+          "internal/service/sqlite_vfs_sync_fault_linux_test.go"
+        ],
+        "plan": "C:/Users/new/Documents/ChatGPT/circula/.tools/l9-checkpoint-sync-plan.md",
+        "recovery": "No existing sync injector surfaced in1067 locally reachable commits; reuse public SQLite auto-extension/file-control capture and per-file rooted method copy. Existing ftruncate syscall hook cannot intercept sync.",
+        "boundary": "Injected VFS IOERR_FSYNC1034, not native errno/device/power-loss evidence; no production or dependency/default changes.",
+        "publication_gate": "Finish and normally integrate current PR148 only after exact-head CI; successor remains unpublished until then."
+      }
     }
   ],
-  "checkpoint": "PR147 merged normally at28caef7; actual-main run46657537073 attempt1 passed all9 jobs. Next bounded L9 final-WAL-truncate qualification is published as PR148 head69dc932c0f94a4c53c6416b717c76df876632d67 treee63636ece6a3c63782aeba5f468d3d9bc7680a98. Local normal/repeated/GC/race, negative controls, service/tooling vet, hygiene, inventory and independent source/evidence reviews passed. Full final-head run46674312058 is pending. L9 remains PARTIAL; original checkout README/demo WIP preserved.",
+  "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
   "next": "Observe PR148 exact-head full CI; fix any failures without weakening tests, integrate normally only after all applicable gates pass, then qualify resulting main separately. Continue remaining approved Core/L9 work; do not close overall L9.",
-  "updated_at": "2026-12-01T15:03:09.235165+00:00",
+  "updated_at": "2026-12-01T15:17:07.849774+00:00",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
@@ -442,7 +463,7 @@
     "maintenance_refs_absent_after_merge": 2,
     "explicit_deletions_by_run": 0
   },
-  "workers_finished": true,
+  "workers_finished": false,
   "previous_checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start.",
   "previous_main_qualification": {
     "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
@@ -491,8 +512,8 @@
   },
   "worker_ownership": {
     "integration": "codex-autonomous-01a2318d-20261201 active CI/qualification coordinator",
-    "implementation": "wal_truncate_implementation (primary GPT6.2astra), finished",
-    "audit": "wal_truncate_design_audit (primary GPT6.2sol), finished; source approved and two record wording findings resolved",
+    "implementation": "wal_truncate_implementation (primary GPT6.2astra), active only on two new local sync-test files",
+    "audit": "wal_truncate_design_audit (primary GPT6.2sol), completed exact prior audit and next-seam source design; available for independent sync audit",
     "tooling": "tooling_probe (primary GPT6.2sol), finished",
     "optional_haiku": "unavailable; none used"
   }
