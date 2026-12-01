@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "scope": "Shared join-terms error correction and version-safe consent retention",
+  "baseline": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+  "implementation_commit": "fc11bb70b1bbacfa9def1a4117118e62294f1bec",
+  "implementation_tree": "795176aba8e3507e66992472a8e5c423160d5404",
+  "browser_commits": [
+    "7d5cb90ee240f278d217f51e7544abb74e68f01b",
+    "2a9099ffcf40a318d279f7b319f1b925e5391cbd"
+  ],
+  "local_combination": "fc1f406cf3bb931d8cb1da6df5b06c9132366206",
+  "combined_runtime_identical_to_implementation": true,
+  "go": "go1.26.11",
+  "race": true,
+  "test_cache": false,
+  "default_vet": true,
+  "GOMAXPROCS": 2,
+  "package_parallelism": 2,
+  "red": {
+    "http_and_template": {
+      "expected_failure": true,
+      "seconds": 5.703
+    },
+    "concurrent_publication": {
+      "expected_failure": true,
+      "seconds": 1.664
+    }
+  },
+  "green": {
+    "new_regressions_seconds": 10.364,
+    "before_final_css_class_correction": true
+  },
+  "final_acceptance": {
+    "result": "passed",
+    "seconds": 32.425,
+    "selected_top_level_functions": 12,
+    "selection": "^(TestJoinTerms(CorrectionHTTP|ConsentRetentionGuards)|TestJoinInvitationRefreshesTermsAfterRefusal|TestTermsPages|TestTermsPagesCatalogue|TestInvitationsAndApprovalJoin|TestJoinByInvitationLink|TestInvitationOnlyJoinHidesNetworkFromNonmembers|TestPublicJoinModesRemainAccessible|TestNetworkJoinLimitRefusalIsThrottledInWeb|TestJoinRateLimited|TestCSRFRejections)$",
+    "command": "go test -race -count=1 -p=2 -timeout=5m ./internal/web -run <selection>"
+  },
+  "independent_review": {
+    "production_and_http": "approved exact fc11bb70",
+    "browser_source": "approved exact2a9099ff including7d5cb90"
+  },
+  "browser_local": {
+    "syntax": "pass",
+    "discovery": {
+      "tests": 1,
+      "files": 1
+    },
+    "runtime_executed": false,
+    "reason": "Pinned browser download previously returned HTTP403; no installed browser binary. Hosted CI execution required."
+  },
+  "limits": [
+    "The bounded local selection is not the complete repository suite.",
+    "The previous315-top-level web/messages race result belongs to frozenPR146 source2f8189d; it is not a full-suite result for this continuation.",
+    "Refused-join tests compare membership, acceptance, audit, invitation-use and ledger counts. Successful same-person retries assert only membership, acceptance and invitation-use counts.",
+    "Hosted final-head CI and resulting-main native qualification remain required.",
+    "Whole UX022/UX038/UX047 and release completeness are not claimed."
+  ],
+  "files": [
+    {
+      "file": "join-terms-red.log.gz",
+      "raw_bytes": 5130,
+      "raw_sha256": "8aeffc21e38269ed80fa33827137ccb4924774179cffa3066f4f6a5d555548e9",
+      "compressed_bytes": 456,
+      "compressed_sha256": "f75026a2390fc04ce98d8502b8b92da010d0dab5f71acd485b12efe8e9e03272"
+    },
+    {
+      "file": "join-terms-red-test.go.gz",
+      "raw_bytes": 6367,
+      "raw_sha256": "a509753a96c64bba015055dfe57f970e82d94719ed58f4ae741657dbf44aeb80",
+      "compressed_bytes": 2306,
+      "compressed_sha256": "77623cd8af3060487b1f0b5e89582cc6b2d43e5ba6f38b3a23c12d4e2b715f3e"
+    },
+    {
+      "file": "join-terms-boundary-red.log.gz",
+      "raw_bytes": 797,
+      "raw_sha256": "d7e888c7fc51c6761bc3bd0c7915e6af4d9793d37b9ba743aebb2e5ab9d4b04c",
+      "compressed_bytes": 372,
+      "compressed_sha256": "8d97a213295f6ec979c479b1181089dfb8ebbfd7fef4b16b56652fd9d9a7f76c"
+    },
+    {
+      "file": "join-terms-boundary-red-test.go.gz",
+      "raw_bytes": 9010,
+      "raw_sha256": "8cd1e51d86a120d6ea3f389350361eb186103b53a85a49c31b1db09a86d39554",
+      "compressed_bytes": 3101,
+      "compressed_sha256": "61137db5809c65ea053bb8732b6db7c75774b1b9f4baf3fb09a0da66d3d83003"
+    },
+    {
+      "file": "join-terms-green.log.gz",
+      "raw_bytes": 59,
+      "raw_sha256": "12692500b59b096c76727e591e723ff6d1070830d54a31b439ec0a861cb2e952",
+      "compressed_bytes": 79,
+      "compressed_sha256": "56aea8cdf1cb0fd1af9d36645de280bd42146afc09d1065069a234021f4de166"
+    },
+    {
+      "file": "join-terms-acceptance.log.gz",
+      "raw_bytes": 59,
+      "raw_sha256": "2529fd19342fc88de05bd03d71921eab408cb114a6e3143dd59662fa47094098",
+      "compressed_bytes": 79,
+      "compressed_sha256": "212bd6884bd7d43a504c838d41104ded8306eb2850fbd267b3eef90f96de0f48"
+    },
+    {
+      "file": "join-terms-lint.log.gz",
+      "raw_bytes": 10,
+      "raw_sha256": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47",
+      "compressed_bytes": 30,
+      "compressed_sha256": "ae7034bbac02a59e3837b03fecefe9d619f8d38f6ddd573b180069614180fe71"
+    }
+  ],
+  "combined_lint": {
+    "version": "2.15.0",
+    "result": "pass",
+    "issues": 0,
+    "command": "GOMAXPROCS=2 golangci-lint run"
+  },
+  "traceability": {
+    "generation": "pass",
+    "check": "pass",
+    "ids": 531,
+    "unknown": 0,
+    "duplicates": 0,
+    "built_without_direct_test_citation": 13
+  }
+}

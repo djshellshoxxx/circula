@@ -1,5 +1,29 @@
 # Circula handoff
 
+## 2026-12-01 Pacific: shared join-terms correction
+
+The [join-terms source and acceptance record](docs/qa/join-terms-correction-2026-12-01.md)
+documents the next bounded Core correction from frozen PR #146 head
+`2f8189d2801ff34617bbd995e3185f0f5fdc9180`. All three join modes now target the
+visible consent checkbox, retain consent only for the same displayed version
+without a terms error, and clear it for revised terms. Invitation refusals load
+current terms after the service rejects the submission, closing a reproduced
+publication-during-redemption race. No service or consent-policy change is made.
+
+The exact production/HTTP source and browser scenario are independently
+reviewed. Genuine pre-fix failures and final bounded race acceptance are saved;
+the final selection passed in 32.425 seconds. Browser syntax/discovery passed,
+with hosted runtime execution still required at this source checkpoint.
+
+Keep PR #146 frozen while its checks complete. Qualify this separately owned
+successor, preserve the existing head's ancestry, and integrate in the order
+recorded by the [live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json).
+Refresh actual heads, reviews and all required CI before merging; record
+resulting-main qualification separately. The prior source checkpoint below
+describes completed implementation and must be reconciled with the live record.
+Do not repeat either validation slice or widen this correction into held policy
+work. Whole-feature/manual/external and future-module gates remain open.
+
 ## 2026-12-01 Pacific: essential validation completion in existing PR #146
 
 The current source/acceptance record is [essential validation completion](docs/qa/essential-validation-2026-12-01.md).

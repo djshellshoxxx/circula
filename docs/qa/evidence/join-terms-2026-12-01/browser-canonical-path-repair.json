@@ -1,0 +1,33 @@
+{
+  "source_head": "3aa3be06500277e7130cb537bd3f093306069bb0",
+  "run_id": 46635631738,
+  "job_id": 142601246647,
+  "job_url": "https://github.com/djshellshoxxx/circula/actions/runs/46635631738/job/142601246647",
+  "downloaded_log_sha256": "32bf0420bb8ad862cd160b0d46a72b2bdd8c747a96226c0ce54e8799f6193372",
+  "observed_failure": {
+    "file": "e2e/tests/join-terms-correction.spec.js",
+    "line": 33,
+    "received_path": "/n/terms-correction/",
+    "expected_path": "/n/terms-correction",
+    "failed_tests": 1
+  },
+  "repair": {
+    "test_blob": "b0ba55aad23eea48b22cfe4f628dfe9eb927c1e0",
+    "lines": [
+      33,
+      95
+    ],
+    "behavior": "Require exact canonical dashboard pathname including trailing slash.",
+    "independent_review": "Approved exact two-line diff; all behavioral assertions preserved."
+  },
+  "local_verification": {
+    "node_syntax": "passed",
+    "git_diff_check": "passed",
+    "browser_helper_tests": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "remaining": "Corrected candidate runtime browser, full final-head CI, ordinary integration and actual-main native qualification remain required."
+}
