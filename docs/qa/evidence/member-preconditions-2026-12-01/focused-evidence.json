@@ -71,7 +71,8 @@
         "--",
         "sh",
         "/mnt/c/Users/new/.codex/cache/circula-go1.26.11/final-membership-race.sh"
-      ]
+      ],
+      "go_command": "go test -race -v -p=1 -mod=readonly -buildvcs=false -count=1 -timeout=15m ./internal/api -run '^TestMember(ActionsRequireIfMatch|ActionETagLifecycle|ConditionalWriteRejectsInterveningServiceEdit|ConditionalWriteChecksRevisionBeforeStatus|ConditionalRemovalPreservesSelfDeparture)$'"
     }
   ],
   "notes": [
