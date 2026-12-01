@@ -145,7 +145,7 @@
     {
       "id": "UX021-join-terms-correction",
       "owner": "codex-autonomous-01a2318d-20261201",
-      "status": "qualified_awaiting_integration",
+      "status": "merged_main",
       "scope": "Shared invitation/open/approval join terms: target and describe the visible consent checkbox, retain affirmative consent only for the same displayed version without a terms error; preserve existing consent/service/CSRF/invitation semantics.",
       "base": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
       "destination": "main after prerequisite146 integration and own exact-head CI",
@@ -165,18 +165,36 @@
         "running": [],
         "queued": [],
         "skipped": [
-          "test conditional native PR matrix"
+          "conditional native PR matrix"
         ],
         "failures": []
       },
       "previous_failed_head": "3aa3be06500277e7130cb537bd3f093306069bb0",
       "previous_failed_run": 46635631738,
-      "repair_test_blob": "b0ba55aad23eea48b22cfe4f628dfe9eb927c1e0"
+      "repair_test_blob": "b0ba55aad23eea48b22cfe4f628dfe9eb927c1e0",
+      "merge_sha": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+      "actual_main_run": 46657537073,
+      "actual_main_qualification": "pending native qualification separately"
+    },
+    {
+      "id": "L9-checkpoint-truncate",
+      "owner": "codex-autonomous-01a2318d-20261201",
+      "status": "implementation",
+      "scope": "Real native VFS final WAL truncate failure after committed posting; child-isolated callback, complete durable SQL state and replay/checkpoint recovery. Missing qualification, not established production defect.",
+      "base": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+      "branch": "codex/sqlite-checkpoint-truncate-20261201",
+      "workspace": "C:/Users/new/.codex/worktrees/circula-qualification/circula",
+      "depends_on": 147,
+      "files": [
+        "internal/service/sqlite_checkpoint_truncate_linux_test.go",
+        "internal/service/sqlite_vfs_fault_linux_test.go"
+      ],
+      "acceptance": "Real IOERR_TRUNCATE at actual WALfd length0, one-shot/proven forwarding/restoration, committed state live+restart+idempotent replay+empty healthy checkpoint+reopen integrity/ledger/audit, no duplicate metrics/sink; hook-disabled sensitivity; normal/race/stress; independent audit; L9 stays partial."
     }
   ],
-  "checkpoint": "PR147 exact head4bc1e948a851e2faffb0275c2cae49c0cd0cebf6/treef0467645cbe2425b80e390a6d905902eee231057 passed all seven applicable jobs in46651062079, including full browser and Linux race. Fresh independent product and two-line repair reviews approved; exact merge tree verified. Guarded ordinary integration next. Root README/demo edits preserved; clean managed checkout prepared at C:/Users/new/.codex/worktrees/circula-qualification/circula.",
-  "next": "Integrate qualified PR147 normally with expected head and exact resulting tree; verify provider result, ancestry and actual-main native qualification. Then advance L9 storage failure coverage in isolated worktree. All held policy/future/manual/release gates remain.",
-  "updated_at": "2026-12-01T13:28:24.762489+00:00",
+  "checkpoint": "PR147 integrated normally at28caef7b0db59a3133df044cb4b3ce21cc296bc9 with exact qualified treef0467645cbe2425b80e390a6d905902eee231057; original and repaired heads preserved. All seven exact-head jobs passed in46651062079, independent product/repair reviews approved; provider confirms merged. Actual-main run46657537073 is separate and pending. Began next bounded L9 WAL-truncate qualification in clean managed checkout; existing checkpoint branch is already an ancestor and its fixture is reused. Original README/demo WIP preserved.",
+  "next": "Qualify genuine final WAL truncate failure after committed posting via child-isolated native VFS hook, real SQLITE_IOERR_TRUNCATE and live/restart/replay/healthy-checkpoint invariants; independent review and full final-head CI before integration. Track PR147 actual-main nine-job qualification separately; do not close L9 overall.",
+  "updated_at": "2026-12-01T13:39:12.118641+00:00",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
@@ -286,8 +304,8 @@
       "native_pr_matrix": "conditional skip; resulting-main native qualification tracked separately"
     }
   },
-  "current_main": "e6ebcbe8d5bf713f53994519c3e3550aef3b2e33",
-  "current_main_tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+  "current_main": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+  "current_main_tree": "f0467645cbe2425b80e390a6d905902eee231057",
   "merged_in_trial": [
     {
       "via_pr": 140,
@@ -319,11 +337,10 @@
     "action": "Keep immutable source identities/evidence; do not recreate completed maintenance refs without a concrete unfinished-work need."
   },
   "main_qualification": {
-    "sha": "e6ebcbe8d5bf713f53994519c3e3550aef3b2e33",
-    "run_id": 46635894243,
+    "sha": "28caef7b0db59a3133df044cb4b3ce21cc296bc9",
+    "run_id": 46657537073,
     "status": "pending",
-    "fully_qualified": false,
-    "observed_at": "2026-12-01T11:34:27.130Z"
+    "fully_qualified": false
   },
   "last_owner": "circula-essential-20261201-5d800fd3ada5",
   "released_at": "2026-12-01T11:34:27.130Z",
@@ -395,7 +412,7 @@
     "maintenance_refs_absent_after_merge": 2,
     "explicit_deletions_by_run": 0
   },
-  "workers_finished": true,
+  "workers_finished": false,
   "previous_checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start.",
   "previous_main_qualification": {
     "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
@@ -444,7 +461,8 @@
   },
   "worker_ownership": {
     "integration": "codex-autonomous-01a2318d-20261201",
-    "independent_audit": "completed exact product and repaired browser reviews",
-    "tooling": "completed prior-main census; all probes closed"
+    "implementation": "wal_truncate_implementation (primary GPT6.2astra)",
+    "audit": "wal_truncate_design_audit (primary GPT6.2sol)",
+    "optional_haiku": "unavailable; none used"
   }
 }
