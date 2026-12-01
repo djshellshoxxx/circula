@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "head": "3eec7c1dee14e7a11711d9ad7b8c84ae9dfdb8ed",
+  "dirty": true,
+  "source_digest": "dba7cb36cada2899380467dcfc1a363d204e9421731e92221690b31814b44de3",
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-race",
+    "-p=1",
+    "-timeout=5m",
+    "-run",
+    "^(TestSessionWarningHTTPUsesSavedDisplayZone|TestSharedShellWarningRetainsSavedZoneOnValidation|TestSharedShellWarningAuthenticationAndFallbacks|TestAnnouncementBodyValidationCatalogueHTTP)$",
+    "./internal/web"
+  ],
+  "exit_code": 0,
+  "results": [
+    {
+      "Time": "2026-11-29T08:20:32.858075838Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": ""
+    },
+    {
+      "Time": "2026-11-29T08:20:22.004332422Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.576318223Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/4001_Unicode_characters"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.657455255Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/4001_characters_with_markup"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.395418688Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/empty"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.734118028Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/terms_keeps_its_label"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.475130732Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/trimmed_whitespace"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.87646894Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/valid_1_Unicode_characters"
+    },
+    {
+      "Time": "2026-11-29T08:20:21.996639578Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestAnnouncementBodyValidationCatalogueHTTP/valid_4000_Unicode_characters"
+    },
+    {
+      "Time": "2026-11-29T08:20:28.509643278Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSessionWarningHTTPUsesSavedDisplayZone"
+    },
+    {
+      "Time": "2026-11-29T08:20:23.584284709Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSessionWarningHTTPUsesSavedDisplayZone/default_UTC"
+    },
+    {
+      "Time": "2026-11-29T08:20:25.271658868Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSessionWarningHTTPUsesSavedDisplayZone/half-hour_zone"
+    },
+    {
+      "Time": "2026-11-29T08:20:28.509630718Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSessionWarningHTTPUsesSavedDisplayZone/summer"
+    },
+    {
+      "Time": "2026-11-29T08:20:26.992115679Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSessionWarningHTTPUsesSavedDisplayZone/winter"
+    },
+    {
+      "Time": "2026-11-29T08:20:31.850636477Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSharedShellWarningAuthenticationAndFallbacks"
+    },
+    {
+      "Time": "2026-11-29T08:20:30.274589907Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/internal/web",
+      "Test": "TestSharedShellWarningRetainsSavedZoneOnValidation"
+    }
+  ]
+}

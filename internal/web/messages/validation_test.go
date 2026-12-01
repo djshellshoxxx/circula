@@ -11,9 +11,12 @@ func TestValidationMessages(t *testing.T) {
 		want string
 	}{
 		{"validation.label.related_transaction_id", nil, "Related trade reference"},
+		{"validation.label.body", nil, "Terms text"},
+		{"admin.announcements.body_label", nil, "Message"},
 		{"validation.detail.choice_required", nil, "nothing was chosen"},
 		{"validation.detail.choice_invalid", nil, "that choice is not on the list"},
 		{"validation.detail.title_length", nil, "must be 1 to 120 characters"},
+		{"validation.detail.announcement_body_length", nil, "must be 1 to 4000 characters"},
 		{"validation.choice.related_transaction_id", nil, "Choose a posted trade involving this member, or leave the reference empty."},
 		{"validation.field.message", []any{"Amount", "not a number", "Enter digits only, for example 12.50."}, "Amount: not a number. Enter digits only, for example 12.50."},
 		{"validation.field.message", []any{"Name", "Zoë <img src=x> 100%", "Check the value and try again."}, "Name: Zoë <img src=x> 100%. Check the value and try again."},
