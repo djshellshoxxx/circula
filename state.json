@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "status": "active",
-  "owner": "circula-essential-20261201-5d800fd3ada5",
+  "status": "idle",
+  "owner": null,
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
   "started_at": "2026-12-01T10:23:40.323096+00:00",
   "baseline_main": "a6a8231947bcc90ea28914a282067678df7b2a88",
-  "integration_owner": "circula-essential-20261201-5d800fd3ada5",
+  "integration_owner": null,
   "tasks": [
     {
       "id": "UX047-143",
@@ -144,7 +144,7 @@
     },
     {
       "id": "UX021-join-terms-correction",
-      "owner": "circula-essential-20261201-5d800fd3ada5",
+      "owner": null,
       "status": "awaiting_final_published_head_CI",
       "scope": "Shared invitation/open/approval join terms: target and describe the visible consent checkbox, retain affirmative consent only for the same displayed version without a terms error; preserve existing consent/service/CSRF/invitation semantics.",
       "base": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
@@ -159,14 +159,31 @@
       "independent_review": "approved exact source, browser, docs and all seven evidence archives",
       "local_acceptance": "12 selected top-level web tests with -race -count1 and default vet passed32.425s; lint0issues; traceability generation/check pass",
       "browser": "one browser test added; syntax/discovery only locally; hosted execution required",
-      "source_workers_finished": true
+      "source_workers_finished": true,
+      "observed_ci": {
+        "passed": 0,
+        "running": [],
+        "queued": [
+          "test (ubuntu-24.04)",
+          "reproducible build (two builds, same sha256)",
+          "e2e (Playwright, axe, keyboard)",
+          "vet, gofmt, golangci-lint, govulncheck",
+          "API contract and load smoke",
+          "fuzz smoke (RB-017)",
+          "build release targets"
+        ],
+        "skipped": [
+          "test (${{ matrix.os }})"
+        ],
+        "failures": []
+      }
     }
   ],
-  "checkpoint": "PR146 merged normally at e6ebcbe after all seven exact-head CI jobs passed, including599 browser tests. Actual tree33b0572 and both parent identities verified. Independently reviewed join-terms successor published asPR147 at3aa3be0/tree5368239 with exact local source/evidence binding; its own CI46635631738 is queued. No unfinished source claim for completed slices.",
-  "next": "Finish exact-head PR147 CI and ordinary integration; preserve tested source and avoid evidence-only product commits. Verify native actual-main qualification separately, then select a new unclaimed Core gap.",
-  "updated_at": "2026-12-01T11:25:52.622Z",
+  "checkpoint": "Released after PR145 and PR146 integrated normally; PR146 exact-head seven jobs and599 browser tests passed. Main e6ebcbe/tree33b0572 is verified. Complete reviewed join-terms successor PR147 remains frozen at3aa3be0/tree5368239 with bounded race acceptance and complete source/evidence review; seven applicable hosted jobs are queued. All writers and auditors finished. Hourly continuation remains enabled.",
+  "next": "Claim this explicitly released state with an observed-parent guarded update. Reconcile live main, PR147 head/base/reviews and run46635631738; retain its frozen source. Merge PR147 normally only after all seven applicable jobs pass and the actual merge tree matches5368239, then verify resulting tree/ancestry and actual-main native qualification. Track main146 run46635894243 and preceding main145 macOS outcome separately. Do not reimplement completed corrections or claim queued/skipped checks as passing. After finishing this candidate, the read-only storage audit provides a specific unclaimed L9 qualification proposal; no new storage code has been written.",
+  "updated_at": "2026-12-01T11:34:27.130Z",
   "integration_order": [
-    "Verify actual-main run46635894243 while retaining preceding-main run46626471967 outcome.",
+    "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
     "Before PR147 merge refresh head/base/reviews/coordination; verify the actual merge tree equals5368239 and all seven exact-head CI jobs pass.",
     "Merge normally with expected-head guard, verify resulting tree/ancestry, and record actual-main native qualification separately."
@@ -311,10 +328,10 @@
     "run_id": 46635894243,
     "status": "pending",
     "fully_qualified": false,
-    "observed_at": "2026-12-01T11:25:52.622Z"
+    "observed_at": "2026-12-01T11:34:27.130Z"
   },
-  "last_owner": "circula-trial-f95305ace72c",
-  "released_at": "2026-11-29 08:40:03 UTC",
+  "last_owner": "circula-essential-20261201-5d800fd3ada5",
+  "released_at": "2026-12-01T11:34:27.130Z",
   "pending_queue": [
     {
       "id": "UX047-announcement-title-control-detail",
@@ -383,7 +400,7 @@
     "maintenance_refs_absent_after_merge": 2,
     "explicit_deletions_by_run": 0
   },
-  "workers_finished": false,
+  "workers_finished": true,
   "previous_checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start.",
   "previous_main_qualification": {
     "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
@@ -414,6 +431,20 @@
     "skipped": [],
     "failures": [],
     "fully_qualified": false,
-    "observed_at": "2026-12-01T11:25:52.622Z"
+    "observed_at": "2026-12-01T11:34:27.130Z"
+  },
+  "read_only_storage_audit": {
+    "source": "3aa3be06500277e7130cb537bd3f093306069bb0",
+    "tree": "536823955e48d9628d66af9430a80665abf913d6",
+    "record": "essential-validation-20261201/storage-next-boundary.md",
+    "source_hashes": "essential-validation-20261201/storage-inspected-source-hashes.json",
+    "classification": "missing failure-mode qualification; no production defect established",
+    "tests_or_fault_experiments_run": false,
+    "next_candidate": "final WAL truncate during checkpoint; first prove child-isolated native VFS callback bridge",
+    "avoid_duplication": [
+      "existing COMMIT acknowledgment boundary tests",
+      "existing late member/migration row-read tests",
+      "qualified partial WAL-write and checkpoint database-write cases"
+    ]
   }
 }

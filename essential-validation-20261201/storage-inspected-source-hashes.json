@@ -1,0 +1,24 @@
+{
+  "source_ref": "3aa3be06500277e7130cb537bd3f093306069bb0",
+  "sqlite": "1.63.0",
+  "libc": "1.80.1",
+  "inspected_at": "2026-12-01T11:34:27.130Z",
+  "files": [
+    {
+      "file": "modernc.org/sqlite@v1.63.0/lib/sqlite_g_000000000003fd6b.go",
+      "sha256": "4d6b3919c8021a4a264568249efa5723cd4f52c9c4d8a7f862af0375e3f65778"
+    },
+    {
+      "file": "modernc.org/sqlite@v1.63.0/lib/sqlite_g_0000000000007f80.go",
+      "sha256": "a675a11d152fac7554b2f1bdd7c027a47ee32bbe2cdc8257a7d2f8eaf0d0284a"
+    },
+    {
+      "file": "modernc.org/sqlite@v1.63.0/lib/sqlite_g_000000000003fffc.go",
+      "sha256": "0b2fba0f530a7987320be3fa7863348a754919506f7eeefb3ebb16052b3506b9"
+    },
+    {
+      "file": "modernc.org/sqlite@v1.63.0/lib/sqlite.go",
+      "sha256": "52bc3f273707189d2520acfeea48b7c15d2005165f46aca37f82f475be583c03"
+    }
+  ]
+}
