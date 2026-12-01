@@ -144,11 +144,19 @@
       "local_source": "42b75076a2a0ba37e2f38903911e3d446b8f9b25",
       "independent_review": "approved",
       "tests": "failing baseline;passing focused race;included in passing complete web race;browser pending hosted CI"
+    },
+    {
+      "id": "UX021-join-terms-correction",
+      "owner": "circula-essential-20261201-5d800fd3ada5/essential_feature_audit",
+      "status": "implementation_local",
+      "scope": "Shared invitation/open/approval join terms: target and describe the visible consent checkbox, retain affirmative consent only for the same displayed version without a terms error; preserve existing consent/service/CSRF/invitation semantics.",
+      "base": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+      "destination": "Separate bounded continuation after frozen PR146; do not change PR146 while CI runs."
     }
   ],
-  "checkpoint": "Published the independently reviewed essential validation continuation to existing PR146 at 2f8189d/tree33b0572. All original source/main ancestry preserved; full local web/messages race passed315 top-level/946 named events, zero failures/skips. Final-head hosted CI is running; no merge claim.",
-  "next": "Freeze current PR146 product head while its required CI runs. Refresh live head/main/ownership/reviews; merge normally only after all seven applicable jobs pass, then verify exact resulting tree/ancestry and actual-main native gates. Do not repeat completed announcement or policy catalogue work.",
-  "updated_at": "2026-12-01T10:58:41.423Z",
+  "checkpoint": "PR146 remains frozen at 2f8189d/tree33b0572 with complete local web race passing; hosted qualification progressing. A source-confirmed shared join-terms correction is reserved for isolated local implementation and independent review.",
+  "next": "Finish exact-head PR146 CI/integration; independently implement and review bounded shared join-terms correction without changing PR146 or consent policy.",
+  "updated_at": "2026-12-01T11:04:06.706Z",
   "integration_order": [
     "Claim idle coordinator via observed-parent guarded update before shared mutations.",
     "Monitor actual-main run46241577603 macOS and #145 run46243443314; preserve accurate results.",
@@ -376,7 +384,7 @@
     "observed_at": "2026-12-01T10:23:40.323096+00:00",
     "fully_qualified": true
   },
-  "source_workers_finished": true,
+  "source_workers_finished": false,
   "continuation_automation": {
     "id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
     "enabled_verified": true,
