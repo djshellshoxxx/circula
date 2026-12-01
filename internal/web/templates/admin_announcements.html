@@ -5,8 +5,9 @@
   {{template "field" dict "P" . "Name" "title" "Label" (msg "admin.announcements.title_label") "Hint" (msg "admin.announcements.title_hint") "Max" 120 "Req" true}}
   {{template "field" dict "P" . "Name" "body" "Label" (msg "admin.announcements.body_label") "Hint" (msg "admin.announcements.body_hint") "Type" "textarea" "Max" 4000 "Req" true}}
   {{template "field" dict "P" . "Name" "days" "Label" (msg "admin.announcements.days_label") "Hint" (msg "admin.announcements.days_hint") "Mode" "numeric"}}
-  {{if .D.Options}}<div class="field"><label for="f-supersedes_id">{{msg "admin.announcements.supersedes"}}</label>
-  <select id="f-supersedes_id" name="supersedes_id"><option value="">{{msg "admin.announcements.none"}}</option>{{range .D.Options}}<option value="{{.Value}}"{{if eq ($.Val "supersedes_id") .Value}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>{{end}}
+  {{if or .D.Options (.Err "supersedes_id")}}<div class="field{{if .Err "supersedes_id"}} has-error{{end}}"><label for="f-supersedes_id">{{msg "admin.announcements.supersedes"}}</label>
+  {{with .Err "supersedes_id"}}<p class="error" id="e-supersedes_id"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+  <select id="f-supersedes_id" name="supersedes_id"{{if .Err "supersedes_id"}} aria-invalid="true" aria-describedby="e-supersedes_id"{{end}}><option value="">{{msg "admin.announcements.none"}}</option>{{range .D.Options}}<option value="{{.Value}}"{{if eq ($.Val "supersedes_id") .Value}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>{{end}}
   <div class="actions"><button type="submit">{{msg "admin.announcements.publish"}}</button></div>
 </form>
 <h2>{{msg "admin.announcements.current"}}</h2>

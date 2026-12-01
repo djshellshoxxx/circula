@@ -1,5 +1,24 @@
 # Circula current work
 
+## 2026-12-01 Pacific: source checkpoint for essential validation
+
+[Acceptance and current-state analysis](qa/essential-validation-2026-12-01.md).
+Live completion/ownership is maintained in the
+[coordinator record](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json).
+
+- [x] Refresh actual main, both non-held PRs and the released coordinator; preserve existing work.
+- [x] Independently review and normally merge #145 after seven applicable source CI passes; verify its exact resulting tree/ancestry.
+- [x] Compose existing #146 with main, retaining all catalogue additions and original source history.
+- [x] Reproduce and correct the stale announcement replacement selector's missing correction/error associations; verify safe retry and unchanged request protections.
+- [x] Complete the exact title-control catalogue detail and verify actual HTTP routing with a distinct temporary catalogue marker.
+- [x] Add policy-routing fault-detection checks and a browser scenario for stale replacement, error navigation and retry; obtain independent source review.
+- [ ] Qualify the final published #146 head with all applicable CI jobs, including the new browser scenario, and integrate normally when eligible.
+- [ ] Verify actual-main qualification and record the final outcome/next unclaimed Core task in the coordinator.
+
+The final two checkboxes describe this checked-in source checkpoint; consult the
+linked live record before treating them as unfinished. UX-047 is still partial;
+policy holds and future-module holds are unchanged.
+
 ## 2026-11-29 UTC: shared-page display zone and announcement validation
 
 [Acceptance, exact source identities and execution evidence](qa/UX047-followup-integration-2026-11-29.md).

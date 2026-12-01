@@ -1,5 +1,37 @@
 # Circula handoff
 
+## 2026-12-01 Pacific: essential validation completion in existing PR #146
+
+The current source/acceptance record is [essential validation completion](docs/qa/essential-validation-2026-12-01.md).
+The [coordinator state](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
+records the latest exact published heads, qualification results and ownership.
+This section is a source checkpoint; its implementation evidence is not a claim
+that a later published head or resulting main has passed CI.
+
+PR #145 is merged normally at `765c11455408b383853c72b697bc4de29f5c874c`
+after all seven applicable source jobs passed. Its main tree exactly matches
+the reviewed `390aa7b58e4d1151d2385d11c2ffd0b0e20b34da`. Do not repeat its
+saved-zone or announcement-body corrections. Actual-main run
+[46626471967](https://github.com/djshellshoxxx/circula/actions/runs/46626471967)
+is separately tracked by the coordinator.
+
+Continue the existing [PR #146](https://github.com/djshellshoxxx/circula/pull/146)
+and `claude/epic-bell-q86pcj` branch. The composed candidate preserves its original
+`8d4dfb3a49e93aa78da889d890eee08c11bb13b6` and current main. It retains all
+12 policy bound-detail entries, adds the exact announcement title-control detail,
+and fixes the stale replacement selector so its field error remains reachable
+and correctable. Real HTTP failures were reproduced before the fixes; routing
+mutation checks, focused race tests and independent source review passed.
+One new browser regression exercises two tabs, keyboard error navigation and
+safe retry. Its syntax/discovery checks are distinct from browser execution.
+
+Next: refresh live refs, checks and ownership. Finish the same candidate's
+required checks and normal integration, then verify actual-main results. If
+already integrated and qualified, do not repeat these slices; select the next
+unclaimed, reproducible Core requirement. UX-047 remains partial. Preserve
+#83/#85/#86/#94/#107, substantive recovery/activity policy decisions, all fifteen
+isolated future modules and the manual/external/licence/release gates.
+
 ## 2026-11-29 UTC: shared-page display zone and announcement validation
 
 Two reviewed presentation corrections now follow the integrated Core and

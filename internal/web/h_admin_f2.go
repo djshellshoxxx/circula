@@ -315,7 +315,9 @@ func (s *server) announcementCreate(w http.ResponseWriter, r *http.Request, c *r
 		in.EffectiveAt = s.opts.Clock.Now().Add(time.Duration(n) * 24 * time.Hour)
 	}
 	if _, err := s.svc.CreateAnnouncement(r.Context(), c.actor, c.netID(), in); err != nil {
-		if sum, fe, ok := c.refuseWithLabels(err, map[string]string{"body": messages.Text("admin.announcements.body_label")}); ok {
+		if sum, fe, ok := c.refuseWithLabels(err, map[string]string{
+			"body": messages.Text("admin.announcements.body_label"), "supersedes_id": messages.Text("admin.announcements.supersedes"),
+		}); ok {
 			p.Summary, p.Errors = sum, fe
 			s.renderAnnouncements(w, r, c, 422, p)
 			return
