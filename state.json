@@ -144,44 +144,39 @@
     },
     {
       "id": "UX021-join-terms-correction",
-      "owner": null,
-      "status": "awaiting_final_published_head_CI",
+      "owner": "codex-autonomous-01a2318d-20261201",
+      "status": "qualified_awaiting_integration",
       "scope": "Shared invitation/open/approval join terms: target and describe the visible consent checkbox, retain affirmative consent only for the same displayed version without a terms error; preserve existing consent/service/CSRF/invitation semantics.",
       "base": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
       "destination": "main after prerequisite146 integration and own exact-head CI",
       "destination_pr": 147,
       "branch": "fix/join-terms-correction-20261201",
-      "head": "3aa3be06500277e7130cb537bd3f093306069bb0",
-      "tree": "536823955e48d9628d66af9430a80665abf913d6",
-      "run_id": 46635631738,
+      "head": "4bc1e948a851e2faffb0275c2cae49c0cd0cebf6",
+      "tree": "f0467645cbe2425b80e390a6d905902eee231057",
+      "run_id": 46651062079,
       "local_implementation": "fc11bb70b1bbacfa9def1a4117118e62294f1bec",
       "local_final": "68285e446b49b2bfe56e1be93d4c4fc7ed1867f7",
-      "independent_review": "approved exact source, browser, docs and all seven evidence archives",
+      "independent_review": "Fresh product security/bug audit and exact two-line canonical-path repair approved; all behavioral assertions retained.",
       "local_acceptance": "12 selected top-level web tests with -race -count1 and default vet passed32.425s; lint0issues; traceability generation/check pass",
-      "browser": "one browser test added; syntax/discovery only locally; hosted execution required",
+      "browser": "Corrected published-head browser job142655061337 passed in run46651062079. Full Linux race job pending. Local syntax/discovery passed; redundant local build/race interrupted and not claimed as passes.",
       "source_workers_finished": true,
       "observed_ci": {
-        "passed": 0,
+        "passed": 7,
         "running": [],
-        "queued": [
-          "test (ubuntu-24.04)",
-          "reproducible build (two builds, same sha256)",
-          "e2e (Playwright, axe, keyboard)",
-          "vet, gofmt, golangci-lint, govulncheck",
-          "API contract and load smoke",
-          "fuzz smoke (RB-017)",
-          "build release targets"
-        ],
+        "queued": [],
         "skipped": [
-          "test (${{ matrix.os }})"
+          "test conditional native PR matrix"
         ],
         "failures": []
-      }
+      },
+      "previous_failed_head": "3aa3be06500277e7130cb537bd3f093306069bb0",
+      "previous_failed_run": 46635631738,
+      "repair_test_blob": "b0ba55aad23eea48b22cfe4f628dfe9eb927c1e0"
     }
   ],
-  "checkpoint": "Claimed PR147 repair and qualification. Six applicable jobs passed, e2e failed. Independent review found incorrect canonical dashboard URL expectations. Repair same branch and qualify final head before ordinary integration. All policy/future holds preserved.",
-  "next": "Claim this explicitly released state with an observed-parent guarded update. Reconcile live main, PR147 head/base/reviews and run46635631738; retain its frozen source. Merge PR147 normally only after all seven applicable jobs pass and the actual merge tree matches5368239, then verify resulting tree/ancestry and actual-main native qualification. Track main146 run46635894243 and preceding main145 macOS outcome separately. Do not reimplement completed corrections or claim queued/skipped checks as passing. After finishing this candidate, the read-only storage audit provides a specific unclaimed L9 qualification proposal; no new storage code has been written.",
-  "updated_at": "2026-12-01T12:48:38.511529+00:00",
+  "checkpoint": "PR147 exact head4bc1e948a851e2faffb0275c2cae49c0cd0cebf6/treef0467645cbe2425b80e390a6d905902eee231057 passed all seven applicable jobs in46651062079, including full browser and Linux race. Fresh independent product and two-line repair reviews approved; exact merge tree verified. Guarded ordinary integration next. Root README/demo edits preserved; clean managed checkout prepared at C:/Users/new/.codex/worktrees/circula-qualification/circula.",
+  "next": "Integrate qualified PR147 normally with expected head and exact resulting tree; verify provider result, ancestry and actual-main native qualification. Then advance L9 storage failure coverage in isolated worktree. All held policy/future/manual/release gates remain.",
+  "updated_at": "2026-12-01T13:28:24.762489+00:00",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
@@ -446,5 +441,10 @@
       "existing late member/migration row-read tests",
       "qualified partial WAL-write and checkpoint database-write cases"
     ]
+  },
+  "worker_ownership": {
+    "integration": "codex-autonomous-01a2318d-20261201",
+    "independent_audit": "completed exact product and repaired browser reviews",
+    "tooling": "completed prior-main census; all probes closed"
   }
 }
