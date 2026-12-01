@@ -105,5 +105,13 @@ graph TD
 
 ## Estimate
 
-Engineering estimate (recounted 2026-11-16). Every one of the 45 rows above is COMPLETE; the rows that remain open name owner gates or the exercises listed in their Remaining column. This counts the beta feature list in this file, not every requirement in `docs/specs/` (`docs/specs/12-quality-test-plan.md` still lists 22 P0 items as partial and 6 as not built). Owner gates are not engineering work
-and are not counted.
+This is a dated beta inventory, not a current overall completion percentage.
+The L9 storage-failure qualification row is explicitly **PARTIAL**; several
+COMPLETE rows also retain manual, platform, owner or release qualifications in
+their Remaining columns. The previous claim that every row was complete was
+inconsistent with that L9 row and is withdrawn.
+
+For the December 1 source checkpoint, see
+[essential validation completion](../qa/essential-validation-2026-12-01.md) and
+the current root handoff. Historical requirements tables and test-symbol
+citations alone do not establish current execution or full specification acceptance.

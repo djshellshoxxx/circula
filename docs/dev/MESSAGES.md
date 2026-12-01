@@ -1,5 +1,27 @@
 # UI messages (UX-047)
 
+## Essential validation continuation — 2026-12-01 Pacific
+
+The composed catalogue has 1,499 entries: all 1,486 entries from the #145 main
+are preserved, along with #146's twelve policy-bound entries and the new
+`validation.detail.announcement_title_control` entry. Only the exact service
+pair `title` / `must not contain control characters` uses the new entry.
+Related listing constraints, different fields and unrecognized details retain
+their literal fallback. Existing English and service/API validation are unchanged.
+
+The announcement form uses its visible labels for both Message and
+Replaces an earlier announcement errors. A stale replacement keeps a visible
+selector and linked inline error even when no current choices remain. The
+administrator can choose None and retry; no invalid announcement or publication audit
+event is written by the rejected submission.
+
+The policy-routing regression uses a distinct catalogue marker to prove both
+dispatch and field scoping; deleting dispatch or removing scoping each fails
+the regression. A separate temporary-marker HTTP probe proves actual title
+catalogue routing before/after its correction. Source and verification details
+are in [the acceptance record](../qa/essential-validation-2026-12-01.md).
+This completes these bounded paths only; UX-047 and locale scope remain open.
+
 ## Platform-suspension inbox continuation — 2026-11-26 Pacific
 
 `inbox.platform_suspension.title` and `inbox.platform_suspension.body` render

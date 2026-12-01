@@ -50,9 +50,9 @@ func TestBoundDetailLeavesUnlistedWordingAlone(t *testing.T) {
 	if _, ok := boundDetail("must be 1 minute"); ok {
 		t.Fatal("unlisted phrase matched a bound rule")
 	}
-	// Only application-authored policy fields are translated; a listed phrase on any
-	// other field is literal data and keeps its wording.
-	f := domain.FieldError{Field: "title", Detail: "must be 1 to 120 characters"}
+	// A policy-bound phrase on an unrelated field is literal data and keeps its
+	// wording. Known title constraints have their own catalogue mapping.
+	f := domain.FieldError{Field: "description", Detail: "must be 1 to 40 characters"}
 	if got := fieldDetail(f); got != f.Detail {
 		t.Fatalf("non-policy field was translated: %q", got)
 	}

@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-01",
+  "timezone": "America/Vancouver",
+  "base_main": "a6a8231947bcc90ea28914a282067678df7b2a88",
+  "merged_145": "765c11455408b383853c72b697bc4de29f5c874c",
+  "original_146_head": "8d4dfb3a49e93aa78da889d890eee08c11bb13b6",
+  "local_product_commit": "dc578f2cd473a11a4363d10fabc1bee1541d333d",
+  "local_product_tree": "26c5ba1f26439d6c29561444d56db8ec5295fd9c",
+  "publication": "Final published SHA/tree and actual-main evidence are maintained in automation/circula-coordinator/state.json; no later CI result is claimed by this source checkpoint.",
+  "toolchain": {
+    "go": "1.26.11",
+    "golangci-lint": "2.15.0",
+    "govulncheck": "1.1.4",
+    "module_pins_changed": false
+  },
+  "focused": {
+    "title_controls": {
+      "normal_source_packages_passed": 2,
+      "named_pass_events": 28,
+      "failures": 0,
+      "skips": 0,
+      "routing_marker_baseline": "four HTTP cases fail",
+      "routing_marker_corrected": "pass",
+      "marker_restored": true
+    },
+    "replacement": {
+      "baseline_seconds": 9.637,
+      "same_regression_green_seconds": 9.416,
+      "expanded_race_selection_seconds": 16.963,
+      "expanded_exit": 0
+    },
+    "policy_routing": {
+      "green_seconds": 1.192,
+      "missing_dispatch_mutation": "expected assertion failure",
+      "unscoped_dispatch_mutation": "expected assertion failure"
+    }
+  },
+  "static": {
+    "vet": "pass",
+    "final_web_vet": "pass",
+    "golangci_lint": "0 issues",
+    "govulncheck": "No vulnerabilities found",
+    "node_helpers": 26,
+    "python_export_reader": 49,
+    "python_qa_runner": 4,
+    "python_thresholds": 8,
+    "python_hygiene": 4,
+    "action_pins": "pass",
+    "production_build": "pass: go build -p=2 -trimpath -o bin/circula ./cmd/circula"
+  },
+  "browser": {
+    "spec": "e2e/tests/announcement-replacement.spec.js",
+    "syntax": "pass",
+    "discovery_tests": 1,
+    "local_execution": "not executed: exact browser download HTTP403; system launcher binary missing",
+    "required": "final combined-head hosted CI"
+  },
+  "aggregate_web_race": {
+    "command": "go test -race -count=1 -p=2 -timeout=15m -json ./internal/web/messages ./internal/web",
+    "status": "running at source checkpoint; final result must be read from coordinator evidence",
+    "not_a_full_pass": true
+  },
+  "artifacts": {
+    "title-control-red.jsonl.gz": {
+      "source_sha256": "338ebc6533a0943cc4b18130df47e97e27c1f8349c81461353773e035b2fb4b1",
+      "gzip_sha256": "caf2e54da3a70ff02c8e07bd1bde9c87b5ecba9a3301b3f04ce864b4f04e034e",
+      "source_bytes": 18734,
+      "gzip_bytes": 1603
+    },
+    "title-control-routing-red.jsonl.gz": {
+      "source_sha256": "c844ee34c7529fe8d64d74f64d06d296f928a4b079154fcef38f1b28a0c09761",
+      "gzip_sha256": "91dfb4be75abe8d06dd24817ceda2e185ebd2940a344d370095105bf021bafed",
+      "source_bytes": 7995,
+      "gzip_bytes": 853
+    },
+    "title-control-routing-green.jsonl.gz": {
+      "source_sha256": "36f3cad957e8d70d68cfcf772052cc1c615778bac5fabfefec2305bca3917218",
+      "gzip_sha256": "e2acdc1948f8bb27db1316e333587f0301b2863dbab3ae6524eb4311040272bc",
+      "source_bytes": 5910,
+      "gzip_bytes": 677
+    },
+    "title-control-green.jsonl.gz": {
+      "source_sha256": "02d94b04f591cb23ba731df3d47056e65a7194c3ab6b4601b21a84bf39fd814b",
+      "gzip_sha256": "ac7960c9f78d7ad04e963c9ff75fc6ee369a912d88331bb6528c2c43fbf1f0a1",
+      "source_bytes": 27267,
+      "gzip_bytes": 2003
+    },
+    "replacement-red.log.gz": {
+      "source_sha256": "6abba64c2500b7d9e409acc014d067bb4f8cdfdcad0bdbb11fc28ebbbac7cd2a",
+      "gzip_sha256": "2cd5c0529dac714f69a24f52b2c5e5826068c951addac46b6718de5fdd1e73d5",
+      "source_bytes": 2336,
+      "gzip_bytes": 480
+    },
+    "replacement-green.log.gz": {
+      "source_sha256": "36e2a81c06356a3cf43dfcecce6849f6bacbf9a04e3a0de2b2ace43cb7fec139",
+      "gzip_sha256": "d3b8e59ef2a9d0fbcb9e2a83b4443765a319ed4016c6160dc643d7922663a10d",
+      "source_bytes": 58,
+      "gzip_bytes": 78
+    },
+    "replacement-acceptance.log.gz": {
+      "source_sha256": "d09a681a168115acfbf9806f4442fe538e0c3eeab446ee910128937c8eeb5423",
+      "gzip_sha256": "cd8d10086f7e966e370a32b80eea7aa85ba26909c55ad8dad097d9f391a92796",
+      "source_bytes": 59,
+      "gzip_bytes": 79
+    },
+    "replacement-red-test.go.gz": {
+      "source_sha256": "43cb63901919cb2c6b324c3334cbb3b1474ae6225c3f1edb013b232aff878099",
+      "gzip_sha256": "258ac6115a879a5ee51e47484c7ddcea7372c866bea7c4e023dc3600ba8e3c68",
+      "source_bytes": 4233,
+      "gzip_bytes": 1720
+    },
+    "policy-missing-dispatch.log.gz": {
+      "source_sha256": "3247811a0e824f69f577dfab4262c15189f6aacb2ce133a407de71e9a1e04b72",
+      "gzip_sha256": "ba7547223fa9db75454f06e6aba8806c497c01f0707cf05927484567470f67b2",
+      "source_bytes": 454,
+      "gzip_bytes": 272
+    },
+    "policy-unscoped-dispatch.log.gz": {
+      "source_sha256": "679237290a7a3a03316e20e3d4fd1afb016e587c284e08f3e639fb2eda47b3ff",
+      "gzip_sha256": "6697e9a623bc648280643d0e0f7ca5ee9688335dc85605b307fe0c3239513837",
+      "source_bytes": 1666,
+      "gzip_bytes": 365
+    }
+  },
+  "observed_at": "2026-12-01T10:49:16.372868+00:00"
+}

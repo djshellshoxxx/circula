@@ -122,6 +122,9 @@ func fieldDetail(f domain.FieldError) string {
 	if f.Field == "title" && f.Detail == "must be 1 to 120 characters" {
 		return messages.Text("validation.detail.title_length")
 	}
+	if f.Field == "title" && f.Detail == "must not contain control characters" {
+		return messages.Text("validation.detail.announcement_title_control")
+	}
 	if f.Field == "body" && f.Detail == "must be 1 to 4000 characters" {
 		return messages.Text("validation.detail.announcement_body_length")
 	}
