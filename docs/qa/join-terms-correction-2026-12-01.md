@@ -132,3 +132,22 @@ storage-fault boundaries, policy-held #83/#85/#86/#94/#107, all fifteen isolated
 future modules, locale scope, manual accessibility, external security, licence
 and release decisions keep their recorded gates. The standalone member terms
 page is outside this bounded join-flow correction.
+
+## Hosted browser failure and canonical-path repair
+
+Hosted run [46635631738](https://github.com/djshellshoxxx/circula/actions/runs/46635631738)
+passed its six non-browser applicable jobs. Its browser job failed on this new
+scenario at line 33: setup successfully reached /n/terms-correction/, while
+the assertion required the bare path. The registered dashboard route requires
+the trailing slash. The later successful-join assertion contained the same
+defect. Both now require the exact canonical path. All response-status, consent,
+keyboard, terms-version and membership assertions remain intact.
+
+An independent review approved the exact two-line repair. Node syntax, diff
+whitespace, and all 26 browser-helper tests passed locally. The
+[repair receipt](evidence/join-terms-2026-12-01/browser-canonical-path-repair.json)
+binds the hosted failure and reviewed test blob. The original production
+correction is unchanged by this repair. Local focused race/browser execution
+and all checks on the corrected published head are separate pending gates;
+the failed original run does not qualify the repaired candidate. Ordinary
+integration and resulting-main native checks remain required.

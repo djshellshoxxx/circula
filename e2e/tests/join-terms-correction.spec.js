@@ -30,7 +30,7 @@ test('join terms correction preserves only consent to the displayed version', as
     await admin.getByLabel('Sign-up grant').fill('0.00');
     await admin.getByLabel('How people join').selectOption('open');
     await submit(admin, 'Create network');
-    await expect(admin).toHaveURL((url) => url.pathname === network);
+    await expect(admin).toHaveURL((url) => url.pathname === `${network}/`);
     await admin.goto(`${network}/admin/terms`);
     await admin.getByLabel('Terms text').fill(firstTerms);
     await submit(admin, 'Publish new version');
@@ -92,7 +92,7 @@ test('join terms correction preserves only consent to the displayed version', as
     await expect(name).toHaveValue(displayName);
     await checkbox.check();
     expect(await join()).toBe(303);
-    await expect(page).toHaveURL((url) => url.pathname === network);
+    await expect(page).toHaveURL((url) => url.pathname === `${network}/`);
     await page.goto(`${network}/terms`);
     await expect(page.getByText('You accepted version 2.', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Accept these terms', exact: true })).toHaveCount(0);

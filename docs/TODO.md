@@ -11,7 +11,9 @@ Published heads, integration order and later CI outcomes are maintained in the
 - [x] Reproduce publication during invitation redemption and reload current terms after refusal.
 - [x] Verify refusal side effects, exact version-2 acceptance, membership status, retry, invitation privacy, joining limits and CSRF with the final bounded race selection.
 - [x] Independently review the exact implementation and browser scenario; preserve both failing baselines and passing evidence.
-- [ ] Finish prerequisite #146 qualification/integration using its unchanged published head.
+- [x] Integrate prerequisite #146 at e6ebcbe8 after its seven applicable source checks passed; track resulting-main native checks separately.
+- [x] Diagnose the hosted browser failure from the job log and independently review both exact canonical dashboard-path corrections.
+- [ ] Execute and qualify the corrected browser scenario on the repaired published head.
 - [ ] Qualify the successor's exact published head, including browser execution, integrate normally, and verify resulting-main native checks.
 
 These open items describe the checked-in source checkpoint; consult the live
