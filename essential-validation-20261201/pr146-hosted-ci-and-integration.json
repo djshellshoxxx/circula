@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "observed_at": "2026-12-01T11:25:52.622Z",
+  "pr": 146,
+  "head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+  "tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+  "run_id": 46630754151,
+  "applicable_jobs_passed": 7,
+  "jobs": [
+    {
+      "id": 142584337373,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T10:53:45Z",
+      "completed_at": "2026-12-01T10:55:52Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337373"
+    },
+    {
+      "id": 142584337693,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T10:55:55Z",
+      "completed_at": "2026-12-01T11:21:14Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337693"
+    },
+    {
+      "id": 142584337720,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T11:07:02Z",
+      "completed_at": "2026-12-01T11:18:05Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337720"
+    },
+    {
+      "id": 142584337784,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T10:58:56Z",
+      "completed_at": "2026-12-01T11:00:34Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337784"
+    },
+    {
+      "id": 142584337812,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T11:10:16Z",
+      "completed_at": "2026-12-01T11:12:11Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337812"
+    },
+    {
+      "id": 142584337865,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T11:14:36Z",
+      "completed_at": "2026-12-01T11:16:18Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337865"
+    },
+    {
+      "id": 142584337878,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T11:16:54Z",
+      "completed_at": "2026-12-01T11:17:19Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584337878"
+    },
+    {
+      "id": 142584339606,
+      "name": "test (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-01T10:51:33Z",
+      "completed_at": "2026-12-01T10:51:33Z",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/46630754151/job/142584339606"
+    }
+  ],
+  "browser": {
+    "job_id": 142584337720,
+    "passed": 599,
+    "duration": "9.9m",
+    "source": "decoded successful job log"
+  },
+  "linux": {
+    "job_id": 142584337693,
+    "terminal_results": 3398,
+    "source": "traceability recorder summary in successful job log",
+    "per_test_breakdown_retrieved": false
+  },
+  "merge": {
+    "sha": "e6ebcbe8d5bf713f53994519c3e3550aef3b2e33",
+    "tree": "33b0572dd4ff31ca4b9781e9951af7005622ec6a",
+    "parents": [
+      "765c11455408b383853c72b697bc4de29f5c874c",
+      "2f8189d2801ff34617bbd995e3185f0f5fdc9180"
+    ],
+    "expected_head_guard": true,
+    "normal_merge": true,
+    "review_threads": 0,
+    "review_submissions": 0,
+    "independent_source_review": "approved"
+  },
+  "actual_main": {
+    "run_id": 46635894243,
+    "status": "pending",
+    "fully_qualified": false
+  },
+  "limits": [
+    "Conditional native PR matrix skipped by existing workflow; actual-main Windows/macOS checks remain required.",
+    "3398 is the count of terminal results, not a count of passing tests."
+  ]
+}
