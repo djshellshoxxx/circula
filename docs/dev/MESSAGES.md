@@ -839,3 +839,16 @@ escaping contract, and the existing catalogue completeness test supplies its
 string argument. The focused native red proof failed on the absent key before
 implementation; see the [current source/acceptance record](../qa/UX047-unit-suffix-2026-11-23.md).
 Full corrected-head and actual-main qualification remain required.
+
+## Policy bound-detail continuation — 2026-12-01 Pacific
+
+Bound descriptions for the sixteen application-authored policy fields
+(`Policy.Validate`) now render from the catalogue through `boundDetail` in
+`internal/web/refusal.go`, scoped by `policyFields` so other fields' details stay
+literal data. Each rule matches one exact service phrase and passes its numbers as
+arguments; the English wording is unchanged, so existing UX-021 refusal text is identical.
+Twelve `validation.detail.*` rules/entries were added. Other service detail phrases
+(many remaining, such as "is not correct" and "unknown listing") still reach members
+as domain English.
+`TestBoundDetailsMatchServicePolicyPhrases` fails if a policy phrase has no rule.
+UX-047 remains partial.

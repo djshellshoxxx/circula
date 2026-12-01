@@ -128,7 +128,58 @@ func fieldDetail(f domain.FieldError) string {
 		}
 		return messages.Text("validation.detail.choice_invalid")
 	}
+	if policyFields[f.Field] {
+		if text, ok := boundDetail(f.Detail); ok {
+			return text
+		}
+	}
 	return f.Detail
+}
+
+// policyFields are the policy fields whose bound descriptions (Policy.Validate) the
+// application authors. Only these details are translated; other details stay literal data.
+var policyFields = map[string]bool{
+	"currency_name": true, "decimals": true, "default_credit_limit": true, "max_tx_amount": true,
+	"proposal_expiry_days": true, "dispute_window_days": true, "join_mode": true, "departure_rule": true,
+	"signup_grant": true, "limit_warning_days": true, "dual_control_threshold": true,
+	"response_period_days": true, "re_review_window_days": true, "limit_warning_percent": true,
+	"inactivity_days": true, "directory_visibility": true,
+}
+
+// boundDetail is the catalogue text for a policy field's bound description (UX-047). Each
+// rule matches one exact service phrase and keeps its numbers as arguments, so the English
+// wording is unchanged and translators receive whole sentences. Unlisted phrases pass through.
+var boundDetailRules = []struct {
+	re  *regexp.Regexp
+	key string
+}{
+	{regexp.MustCompile(`^must be (\d+) to (\d+) characters$`), "validation.detail.length_range"},
+	{regexp.MustCompile(`^must be (\d+) to (\d+)$`), "validation.detail.range"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) to (\d+)$`), "validation.detail.disabled_or_to"},
+	{regexp.MustCompile(`^must be 0 \(no waiting period\) to (\d+)$`), "validation.detail.no_wait_or_to"},
+	{regexp.MustCompile(`^must be 0 \(no rule\) or (\d+) to (\d+)$`), "validation.detail.no_rule_or_range"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) or a positive amount$`), "validation.detail.disabled_or_positive"},
+	{regexp.MustCompile(`^must be 0 \(disabled\) or a positive amount within platform maximum$`), "validation.detail.disabled_or_positive_max"},
+	{regexp.MustCompile(`^must be >= 0 and within platform maximum$`), "validation.detail.nonnegative_max"},
+	{regexp.MustCompile(`^must be >= 1 minor unit and within platform maximum$`), "validation.detail.minor_unit_max"},
+	{regexp.MustCompile(`^must be invite, approval or open$`), "validation.detail.join_mode"},
+	{regexp.MustCompile(`^must be retain or settle-to-zero$`), "validation.detail.departure_rule"},
+	{regexp.MustCompile(`^only members-only is supported$`), "validation.detail.members_only"},
+}
+
+func boundDetail(d string) (string, bool) {
+	for _, r := range boundDetailRules {
+		m := r.re.FindStringSubmatch(d)
+		if m == nil {
+			continue
+		}
+		args := make([]any, len(m)-1)
+		for i, v := range m[1:] {
+			args[i] = v
+		}
+		return messages.Text(r.key, args...), true
+	}
+	return "", false
 }
 
 // fieldFix suggests how to correct one field error (UX-021: identify the field, describe the
