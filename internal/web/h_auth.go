@@ -293,9 +293,10 @@ func termsVersion(r *http.Request) int {
 
 func (s *server) joinInvitePost(w http.ResponseWriter, r *http.Request, c *rc) {
 	tok := r.PathValue("token")
-	p := &page{Title: messages.Text("join.invitation.title"), D: s.inviteData(r, tok), V: formValues(r)}
+	p := &page{Title: messages.Text("join.invitation.title"), V: formValues(r)}
 	m, err := s.svc.RedeemInvitationTerms(r.Context(), c.actor, tok, r.PostFormValue("display_name"), termsVersion(r))
 	if err != nil {
+		p.D = s.inviteData(r, tok)
 		if s.networkFull(w, r, err, "join", p) {
 			return
 		}

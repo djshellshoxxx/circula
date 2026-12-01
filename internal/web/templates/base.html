@@ -92,8 +92,8 @@
 <section aria-labelledby="terms-h"><h2 id="terms-h">{{msg "join.terms.heading" (printf "%d" .Version)}}</h2>
 {{range $.D.Paras}}<p>{{.}}</p>{{end}}</section>
 {{with $.Err "terms_version"}}<p class="error" id="e-terms_version"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
-<div class="field" id="f-terms_version"><input type="hidden" name="terms_version" value="{{.Version}}">
-  <label><input type="checkbox" name="accept_terms" value="1"> {{msg "terms.accept"}}</label></div>
+<div class="field{{if $.Err "terms_version"}} has-error{{end}}"><input type="hidden" name="terms_version" value="{{.Version}}">
+  <label><input id="f-terms_version" type="checkbox" name="accept_terms" value="1"{{if and (eq ($.Val "accept_terms") "1") (eq ($.Val "terms_version") (printf "%d" .Version)) (not ($.Err "terms_version"))}} checked{{end}}{{if $.Err "terms_version"}} aria-invalid="true" aria-describedby="e-terms_version"{{end}}> {{msg "terms.accept"}}</label></div>
 {{end}}{{end}}
 
 {{define "historical_limit_coverage"}}
