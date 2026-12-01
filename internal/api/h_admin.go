@@ -1,6 +1,9 @@
 package api
 
 import (
+	"errors"
+	"strings"
+
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
@@ -122,29 +125,42 @@ func (s *server) memberAction(action string) handlerFunc { // API-059
 			return err
 		}
 		id, ctx := c.r.PathValue("id"), c.r.Context()
-		if h := c.r.Header.Get("If-Match"); h != "" { // optional for these actions (see report)
-			m, err := s.adminMember(c, id)
-			if err != nil {
-				return err
-			}
-			if err := c.requireIfMatch(memberETag(m)); err != nil {
-				return err
+		current, err := s.svc.AdminGetMember(ctx, c.actor, c.netID, id)
+		// The existing removal command treats the caller's own membership
+		// as voluntary departure, independently of administrator authority.
+		if action == "remove" && c.member.ID == id {
+			current, err = s.svc.GetMember(ctx, c.actor, c.netID, id)
+		}
+		if err != nil {
+			return err
+		}
+		if err := c.requireIfMatch(memberETag(current)); err != nil {
+			return err
+		}
+		expected := service.MemberRevision(current)
+		for _, tag := range strings.Split(c.r.Header.Get("If-Match"), ",") {
+			if strings.TrimSpace(tag) == "*" {
+				expected = ""
+				break
 			}
 		}
+		update := service.MembershipUpdate{MemberID: id, Reason: in.Reason, ExpectedRevision: expected}
 		var m *domain.Member
-		var err error
 		switch action {
 		case "approve":
-			m, err = s.svc.DecideJoinRequest(ctx, c.actor, c.netID, id, true, in.Reason)
+			m, err = s.svc.DecideMembership(ctx, c.actor, c.netID, update, true)
 		case "deny":
-			m, err = s.svc.DecideJoinRequest(ctx, c.actor, c.netID, id, false, in.Reason)
+			m, err = s.svc.DecideMembership(ctx, c.actor, c.netID, update, false)
 		case "suspend":
-			err = s.svc.SuspendMember(ctx, c.actor, c.netID, id, in.Reason)
+			m, err = s.svc.UpdateMemberStatus(ctx, c.actor, c.netID, update, domain.MemberSuspended)
 		case "reinstate":
-			err = s.svc.RestoreMember(ctx, c.actor, c.netID, id, in.Reason)
+			m, err = s.svc.UpdateMemberStatus(ctx, c.actor, c.netID, update, domain.MemberActive)
 		case "remove":
 			m, err = s.svc.DepartMember(ctx, c.actor, c.netID, service.DepartInput{MemberID: id, ReasonCode: rm.ReasonCode,
-				Reason: rm.Reason, MatterTxID: rm.TransactionID})
+				Reason: rm.Reason, MatterTxID: rm.TransactionID, ExpectedRevision: expected})
+		}
+		if errors.Is(err, service.ErrMemberChanged) {
+			return &apiError{status: 412, code: "precondition-failed", detail: "If-Match does not match the current version"}
 		}
 		if err != nil {
 			return err

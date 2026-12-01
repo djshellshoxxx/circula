@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `28caef7` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `58c7077` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -36,7 +36,7 @@ Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, 
 |---|---|
 | IDs in the matrix | 531 |
 | IDs with at least one code citation | 454 |
-| IDs with at least one test citation | 436 |
+| IDs with at least one test citation | 437 |
 | Built requirements with no test citation of any kind | 13 |
 | Built requirements with no test that names the ID (legacy and spec-note citations not counted) | 121 |
 | IDs cited in code but not defined in the specs or DECISIONS.md | 0 |
@@ -340,7 +340,7 @@ Source: [07-api-contract.md](specs/07-api-contract.md) · IDs: 85 · no status r
 | API-023 | P0 | Reusing a key with a different request body (after normalisation) MUST return 422... | - | - | `internal/service/idempotency_test.go:TestIdempotencyKeyReusedWithDifferentPayload` † | service | not recorded | - |
 | API-024 | P0 | If a request with the same key is still in progress, the second request MUST return 409... | - | `internal/api/idem.go` † | `internal/api/regress_internal_test.go:TestInProgressIdempotencyKeyIs409UntilFinished`<br>`internal/api/internal_test.go:TestPanicReleasesIdempotencyKey` † | api | not recorded | - |
 | API-025 | P0 | A command that fails without changing state (for example, validation error or... | - | `internal/api/idem.go`<br>`internal/service/idempotency.go` (idempotent) | `internal/service/idempotency_test.go:TestFailedCommandDoesNotConsumeKey` | service | not recorded | - |
-| API-026 | P0 | Responses for mutable resources with conflict risk (policy, listing, credit limit,... | - | `internal/api/decode.go` (requireIfMatch)<br>`internal/api/h_policy.go` (policyETag)<br>`internal/web/h_admin.go` † | - | - | not recorded | - |
+| API-026 | P0 | Responses for mutable resources with conflict risk (policy, listing, credit limit,... | - | `internal/api/decode.go` (requireIfMatch)<br>`internal/api/h_policy.go` (policyETag)<br>`internal/web/h_admin.go` † | `internal/api/member_revision_test.go:TestMemberActionsRequireIfMatch` | api | not recorded | - |
 | API-027 | P0 | A mismatched `If-Match` MUST return 412 (`precondition-failed`) and no change. A missing... | - | `internal/api/decode.go` †<br>`internal/api/h_admin.go` (memberAction) † | `internal/api/credit_limit_revision_test.go:TestCreditLimitConditionalWriteRejectsInterveningServiceEdit`<br>`internal/api/listing_revision_test.go:TestListingConditionalWriteRejectsInterveningOwnerEdit`<br>`internal/api/policy_revision_test.go:TestPolicyConditionalWriteRejectsInterveningChange`<br>`internal/service/listing_revision_test.go:TestListingConcurrentConditionalOwnerEdits` | api, service | not recorded | - |
 | API-028 | P0 | Transaction actions MUST be validated against the current status inside the atomic unit... | - | `internal/api/h_tx.go` (txActionError) | `internal/api/trade_test.go:TestFullTradeFlow`<br>`internal/domain/statemachine_test.go:TestTxStateMachineExhaustive` † | api, domain | not recorded | - |
 | API-029 | P0 | All error responses MUST use `application/problem+json` as defined by RFC 9457 with the... | - | `internal/api/respond.go` (apiError) | `internal/api/hardening_test.go:TestInvalidHeaderTitleIsJSON` † | api | not recorded | - |

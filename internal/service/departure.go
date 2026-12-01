@@ -11,7 +11,8 @@ import (
 
 // DepartInput ends a membership, voluntarily or administratively.
 type DepartInput struct {
-	MemberID string // empty = the caller departs voluntarily
+	ExpectedRevision string `json:"-"` // optional snapshot for conditional removal
+	MemberID         string // empty = the caller departs voluntarily
 	// ReasonCode is mandatory when an administrator removes someone else: one
 	// of domain.RemovalReasons (GOV-011). Ignored for a voluntary departure.
 	ReasonCode string
@@ -65,6 +66,9 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
 			if target, err = tx.GetMember(netID, in.MemberID); err != nil {
 				return domain.NotFound("member")
 			}
+		}
+		if err := checkMemberRevision(target, in.ExpectedRevision); err != nil {
+			return err
 		}
 		if target.Status != domain.MemberActive && target.Status != domain.MemberSuspended {
 			return domain.InvalidState("member is %s", target.Status)

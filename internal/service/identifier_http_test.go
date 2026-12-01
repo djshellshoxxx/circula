@@ -41,6 +41,11 @@ func identifierHTTP(h http.Handler, method, path, session string, body any, form
 		r.Header.Set("X-CSRF-Token", httpx.CSRF{Key: identifierCSRFKey}.Token(session))
 	}
 	r.Header.Set("Idempotency-Key", "identifier-"+method+"-"+path)
+	// This fixture exercises identifier validation after ordinary request
+	// preconditions, rather than testing membership version conflicts.
+	if method == "POST" && strings.HasPrefix(path, "/api/v1/admin/members/") && strings.HasSuffix(path, "/remove") {
+		r.Header.Set("If-Match", "*")
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, r)
 	return rec

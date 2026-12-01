@@ -185,6 +185,27 @@ func memberAuditCount(t *testing.T, w *world) int {
 	return n
 }
 
+// The existing removal endpoint also accepts the caller's own member id as
+// voluntary departure, just like /me/membership/departure.
+func TestMemberConditionalRemovalPreservesSelfDeparture(t *testing.T) {
+	w := newWorld(t)
+	read := w.get(w.aliceT, "/members/"+w.aliceM.ID)
+	wantStatus(t, read, 200)
+	before := memberAuditCount(t, w)
+	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
+		body: m{"reason": "voluntary departure"}, hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
+	result := w.do(r)
+	wantStatus(t, result, 200)
+	if got := decode[map[string]any](t, result); got["status"] != "departed" {
+		t.Fatal("member did not depart")
+	}
+	replay := w.do(r)
+	wantStatus(t, replay, 200)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
+		t.Fatal("self-departure was not replayed once")
+	}
+}
+
 type memberRevisionStore struct {
 	store.Store
 	target    string

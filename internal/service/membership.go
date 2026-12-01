@@ -103,16 +103,25 @@ func lastAdminGuard(tx store.Tx, netID string, target *domain.Member) error {
 // SuspendMember freezes a member (-> suspended) with a mandatory reason.
 // Balances and history are untouched (FR-061, DOM-004, DOM-039).
 func (s *Service) SuspendMember(ctx context.Context, actor domain.Actor, netID, memberID, reason string) error {
-	return s.setMemberStatus(ctx, actor, netID, memberID, reason, domain.MemberSuspended)
+	_, err := s.UpdateMemberStatus(ctx, actor, netID, MembershipUpdate{MemberID: memberID, Reason: reason}, domain.MemberSuspended)
+	return err
 }
 
 // RestoreMember returns a suspended member to active.
 func (s *Service) RestoreMember(ctx context.Context, actor domain.Actor, netID, memberID, reason string) error {
-	return s.setMemberStatus(ctx, actor, netID, memberID, reason, domain.MemberActive)
+	_, err := s.UpdateMemberStatus(ctx, actor, netID, MembershipUpdate{MemberID: memberID, Reason: reason}, domain.MemberActive)
+	return err
 }
 
-func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID, memberID, reason string, to domain.MemberStatus) error {
-	return s.update(ctx, func(tx store.Tx) error {
+// UpdateMemberStatus suspends or reinstates a member with an optional revision.
+// The returned membership is read inside the same write transaction.
+func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, netID string, in MembershipUpdate, to domain.MemberStatus) (*domain.Member, error) {
+	if to != domain.MemberActive && to != domain.MemberSuspended {
+		return nil, domain.Invalid("status", "must be active or suspended")
+	}
+	memberID, reason := in.MemberID, in.Reason
+	var out *domain.Member
+	err := s.update(ctx, func(tx store.Tx) error {
 		p, m, err := s.adminOnMember(tx, actor, netID, memberID, false)
 		if err != nil {
 			return err
@@ -121,6 +130,9 @@ func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID
 			if err := p.requireLasting(); err != nil { // A3-02
 				return err
 			}
+		}
+		if err := checkMemberRevision(m, in.ExpectedRevision); err != nil {
+			return err
 		}
 		if err := requireReason(reason); err != nil {
 			return err
@@ -145,9 +157,37 @@ func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID
 		if err := s.adminNotice(tx, netID, m.ID, kind, title, body, "/"); err != nil {
 			return err
 		}
-		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: action, TargetType: "member", TargetID: m.ID,
-			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: map[string]any{"status": to}})
+		if err := s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: action, TargetType: "member", TargetID: m.ID,
+			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: map[string]any{"status": to}}); err != nil {
+			return err
+		}
+		out, err = tx.GetMember(netID, m.ID)
+		return err
 	})
+	return out, err
+}
+
+// AdminGetMember reads a membership of any status after current admin checks.
+func (s *Service) AdminGetMember(ctx context.Context, actor domain.Actor, netID, memberID string) (*domain.Member, error) {
+	var out *domain.Member
+	err := s.view(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeRead)
+		if err != nil {
+			return err
+		}
+		if err := p.requireAdmin(); err != nil {
+			return err
+		}
+		if !domain.ValidRecordID(memberID) {
+			return domain.NotFound("member")
+		}
+		out, err = tx.GetMember(netID, memberID)
+		if err != nil {
+			return domain.NotFound("member")
+		}
+		return nil
+	})
+	return out, err
 }
 
 // AssignRole grants admin or reviewer to an active member (FR-065, FR-069).
