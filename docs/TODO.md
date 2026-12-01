@@ -1,5 +1,23 @@
 # Circula current work
 
+## 2026-12-01 Pacific: L9 final WAL truncate qualification (in progress)
+
+The bounded next storage slice targets a failed final WAL truncate after an
+already committed trade. This is missing failure-mode qualification; no new
+production defect is established. L9 remains PARTIAL.
+
+- [x] Recover the existing committed-trade checkpoint fixture; its source branch is already an ancestor of current main.
+- [x] Independently inspect pinned SQLite 1.63.0/libc 1.80.1 callback ABI, error mapping, checkpoint ordering and restoration requirements.
+- [x] Prove an isolated, one-shot native VFS hook reaches the actual WAL descriptor at length zero and produces real SQLITE_IOERR_TRUNCATE.
+- [x] Verify committed nonvolatile SQL state, WAL preservation, restart, same-key replay, healthy checkpoint and second-reopen integrity/ledger/audit invariants.
+- [x] Complete harness sensitivity, focused normal/race and repeated qualification; independently audit the exact tested files.
+- [ ] Publish and integrate only after final-head checks pass; record resulting-main qualification separately.
+
+Owner: the [live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json).
+Source base: 28caef7b0db59a3133df044cb4b3ce21cc296bc9. The original checkout's
+README/demo work is preserved in a separate checkout.
+
+
 ## 2026-12-01 Pacific: shared join-terms correction
 
 [Source, acceptance and remaining gates](qa/join-terms-correction-2026-12-01.md).
@@ -13,8 +31,9 @@ Published heads, integration order and later CI outcomes are maintained in the
 - [x] Independently review the exact implementation and browser scenario; preserve both failing baselines and passing evidence.
 - [x] Integrate prerequisite #146 at e6ebcbe8 after its seven applicable source checks passed; track resulting-main native checks separately.
 - [x] Diagnose the hosted browser failure from the job log and independently review both exact canonical dashboard-path corrections.
-- [ ] Execute and qualify the corrected browser scenario on the repaired published head.
-- [ ] Qualify the successor's exact published head, including browser execution, integrate normally, and verify resulting-main native checks.
+- [x] Execute the corrected browser scenario in passing final-head CI run 46651062079.
+- [x] Qualify repaired head 4bc1e94 with all seven applicable checks and normally merge at 28caef7; verify exact resulting tree and source ancestry.
+- [x] Verify resulting main28caef7 in run46657537073: all nine jobs passed on attempt1, including native Linux/Windows/macOS.
 
 These open items describe the checked-in source checkpoint; consult the live
 record before treating them as unfinished. The prior full web/messages race

@@ -207,15 +207,26 @@ func TestResolveLegacyDropsMissingTargets(t *testing.T) {
 		"a/a_test.go": "package a\n\nfunc TestKeep(t *testing.T) {}\n// TestGone is only a comment\n",
 		"e2e/t.js":    "test('balance lookup', () => {})\n",
 	})
-	rows := parseLegacy("# header\nFR-001\tcode\ta/a.go\tkeep\nFR-001\tcode\ta/a.go\tgone\nFR-001\ttest\ta/a_test.go\tTestKeep\n" +
-		"FR-001\ttest\ta/a_test.go\tTestGone\nFR-001\ttest\te2e/t.js\tbalance lookup\nFR-001\tcode\tmissing.go\t\nFR-002\tcode\ta/a.go\n")
-	var got []string
-	for _, c := range resolveLegacy(root, rows) {
-		got = append(got, c.ID+" "+c.Path+" "+c.Symbol)
-	}
+	legacy := "# header\nFR-001\tcode\ta/a.go\tkeep\nFR-001\tcode\ta/a.go\tgone\nFR-001\ttest\ta/a_test.go\tTestKeep\n" +
+		"FR-001\ttest\ta/a_test.go\tTestGone\nFR-001\ttest\te2e/t.js\tbalance lookup\nFR-001\tcode\tmissing.go\t\nFR-002\tcode\ta/a.go\n"
 	want := []string{"FR-001 a/a.go keep", "FR-001 a/a_test.go TestKeep", "FR-001 e2e/t.js balance lookup", "FR-002 a/a.go "}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("resolved = %q, want %q", got, want)
+	for _, lineEnding := range []struct {
+		name  string
+		value string
+	}{
+		{"LF", "\n"},
+		{"CRLF", "\r\n"},
+	} {
+		t.Run(lineEnding.name, func(t *testing.T) {
+			rows := parseLegacy(strings.ReplaceAll(legacy, "\n", lineEnding.value))
+			var got []string
+			for _, c := range resolveLegacy(root, rows) {
+				got = append(got, c.ID+" "+c.Path+" "+c.Symbol)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("resolved = %q, want %q", got, want)
+			}
+		})
 	}
 }
 
