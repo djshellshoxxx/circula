@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "status": "idle",
-  "owner": null,
+  "status": "active",
+  "owner": "circula-essential-20261201-5d800fd3ada5",
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
-  "started_at": "2026-11-29T07:22:35.066851+00:00",
-  "baseline_main": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
-  "integration_owner": null,
+  "started_at": "2026-12-01T10:23:40.323096+00:00",
+  "baseline_main": "a6a8231947bcc90ea28914a282067678df7b2a88",
+  "integration_owner": "circula-essential-20261201-5d800fd3ada5",
   "tasks": [
     {
       "id": "UX047-143",
@@ -78,8 +78,8 @@
     },
     {
       "id": "UX047-145-integration",
-      "owner": null,
-      "status": "awaiting_current_hosted_CI",
+      "owner": "circula-essential-20261201-5d800fd3ada5",
+      "status": "reviewing_for_integration",
       "destination_pr": 145,
       "branch": "fix/ux047-shared-page-validation-20261129",
       "head": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
@@ -89,15 +89,25 @@
       "synthetic_merge": "1f28d1ddf9212d56a61a63a16379ee66571527e2",
       "synthetic_tree_verified_equal": true,
       "run_id": 46243443314,
-      "observed_ci": "3 of 7 applicable jobs passed; four running; conditional native PR matrix skipped",
+      "observed_ci": "All seven applicable jobs passed in run46243443314; conditional native PR matrix skipped",
       "independent_review": "exact final local b8d1ba3/tree390aa7 approved; all nine source/test blobs and evidence hashes verified",
       "local_combined_race": "4 top-level plus11 subtests passed, zero failures/skips; final hosted qualification remains required",
       "next": "Refresh head/main/CI/reviews and ownership; repair real failures without weakening gates; merge normally into main once eligible and verify actual-main results. Do not push status-only changes or rerun unchanged CI."
+    },
+    {
+      "id": "UX047-policy-bound-details-146",
+      "owner": "circula-essential-20261201-5d800fd3ada5",
+      "status": "independent_review",
+      "destination_pr": 146,
+      "branch": "claude/epic-bell-q86pcj",
+      "head": "8d4dfb3a49e93aa78da889d890eee08c11bb13b6",
+      "run_id": 46609535833,
+      "observed_ci": "All seven applicable jobs passed; refresh/composition still required"
     }
   ],
-  "checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start.",
+  "checkpoint": "Claimed released state for authorized essential-feature continuation: fresh exact-head review/integration of #145, review/composition of #146, then queued announcement title-control catalogue acceptance.",
   "next": "Hourly continuation is authorized and enabled. Claim released state; reconcile live CI and merge #145 when completed. Resume the explicit queue without repeating merged #140/#141/#142/#143, completed title-length mapping, either #145 implementation, blocked unchanged local browser download, or #144 qualification.",
-  "updated_at": "2026-11-29 08:40:03 UTC",
+  "updated_at": "2026-12-01T10:23:40.323096+00:00",
   "integration_order": [
     "Claim idle coordinator via observed-parent guarded update before shared mutations.",
     "Monitor actual-main run46241577603 macOS and #145 run46243443314; preserve accurate results.",
@@ -220,23 +230,21 @@
   "main_qualification": {
     "sha": "a6a8231947bcc90ea28914a282067678df7b2a88",
     "run_id": 46241577603,
-    "passed_jobs": 8,
-    "pending_jobs": [
-      "macOS race"
-    ],
+    "passed_jobs": 9,
+    "pending_jobs": [],
     "linux": "success",
     "windows": "success",
     "browser": "success",
-    "observed_at": "2026-11-29 08:37:46 UTC",
-    "fully_qualified": false
+    "observed_at": "2026-12-01T10:23:40.323096+00:00",
+    "fully_qualified": true
   },
   "last_owner": "circula-trial-f95305ace72c",
   "released_at": "2026-11-29 08:40:03 UTC",
   "pending_queue": [
     {
       "id": "UX047-announcement-title-control-detail",
-      "owner": null,
-      "status": "source_confirmed_gap_runtime_reproduction_pending",
+      "owner": "circula-essential-20261201-5d800fd3ada5",
+      "status": "reserved_for_reproduction_after_existing_integration",
       "scope": "Announcement title detail 'must not contain control characters' remains a literal application-authored fallback; distinct from completed 1-to-120 title-length mapping.",
       "source": "internal/service/announcements.go cleanAnnouncement -> announcementCreate -> fieldDetail",
       "next": "After preserving current integration, confirm current source/spec, reproduce an interior control-character title through real HTTP, add only the exact catalogue detail mapping and acceptance controls. Do not change title validation, service/API errors, literal fallback or policy. This pre-existing gap does not block #145."
@@ -284,5 +292,6 @@
     "maintenance_refs_absent_after_merge": 2,
     "explicit_deletions_by_run": 0
   },
-  "workers_finished": true
+  "workers_finished": false,
+  "previous_checkpoint": "Released after four PRs integrated into main and one independently reviewed follow-up published as #145. All writers/reviewers completed. Eight of nine actual-main jobs passed; macOS running. #145 CI has three of seven applicable jobs passed; four running. Six open PRs: #145 plus five held. 176 remote heads, unchanged net from trial start."
 }
