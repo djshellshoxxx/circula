@@ -276,12 +276,13 @@
       "id": "API-bodyless-contract-isolated-20261202",
       "owner": "circula-isolated-contract-20261202-root",
       "status": "active_isolated_preparation",
-      "scope": "Prepare/test the exact OpenAPI optional-body correction and bodyless self-removal regression on source005d in an isolated worktree; no product branch publication or integration authority.",
+      "scope": "Prepare/test the exact OpenAPI optional-body correction and bodyless self-removal regression on source005d in an isolated worktree; no product branch publication or integration authority. Include the required generated traceability citation for the added contract regression; all changes stay isolated.",
       "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
       "owned_paths": [
         "isolated worktree: docs/api/openapi.yaml",
         "isolated worktree: internal/api/member_revision_test.go",
         "isolated worktree: internal/contract/contract_test.go",
+        "isolated worktree: docs/TRACEABILITY.md (derived API-059 regression citation only)",
         "reconciliation/2026-12-02-api-bodyless-followup"
       ],
       "acceptance": "Real API no-body own removal with If-Match/idempotency, replay once; other-member missing-reason rejection; schema contract regression, exact patch/review/provenance.",
