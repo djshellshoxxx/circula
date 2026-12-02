@@ -1,0 +1,117 @@
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index 22b3d208..07a45889 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `58c7077` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `005d758` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -373,7 +373,7 @@ Source: [07-api-contract.md](specs/07-api-contract.md) · IDs: 85 · no status r
+ | API-056 | P1 | `POST /admin/transactions/{id}/reversal` | - | `internal/api/h_admin.go` (adminReverse)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence` | contract | not recorded | - |
+ | API-057 | P1 | `POST /admin/adjustments` | - | `internal/api/h_admin.go` (adminAdjust)<br>`internal/api/h_dualcontrol.go` (dualControlRoutes)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence` | contract | not recorded | - |
+ | API-058 | P0 | `GET /admin/policy`, `PATCH /admin/policy` | - | `internal/api/h_policy.go` (getPolicy)<br>`internal/api/h_policy.go` (patchPolicy)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence`<br>`internal/api/more_test.go:TestPolicyAndListingETags` † | api, contract | not recorded | - |
+-| API-059 | P0 | `GET /admin/members`, `POST /admin/members/{id}/approve`, `/deny`, `/suspend`,... | - | `internal/api/h_admin.go` (adminListMembers)<br>`internal/api/h_admin.go` (memberAction)<br>`internal/api/routes.go` (routes) | `internal/api/hardening_test.go:TestAPIDenyJoinRequest`<br>`internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence` | api, contract | not recorded | - |
++| API-059 | P0 | `GET /admin/members`, `POST /admin/members/{id}/approve`, `/deny`, `/suspend`,... | - | `internal/api/h_admin.go` (adminListMembers)<br>`internal/api/h_admin.go` (memberAction)<br>`internal/api/routes.go` (routes) | `internal/api/hardening_test.go:TestAPIDenyJoinRequest`<br>`internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence`<br>`internal/contract/contract_test.go:TestBodylessSelfRemovalMatchesOpenAPI` | api, contract | not recorded | - |
+ | API-060 | P0 | `PUT /admin/accounts/{id}/credit-limit` | - | `internal/api/h_accounts.go` (putCreditLimit)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence`<br>`internal/api/more_test.go:TestCreditLimitAndMemberAdmin` † | api, contract | not recorded | - |
+ | API-061 | P1 | `POST /admin/invitations`, `POST /invitations/{token}/accept` | - | `internal/api/h_ops.go` (acceptInvitation)<br>`internal/api/h_ops.go` (createInvitation)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence`<br>`internal/service/membership_test.go:TestInvitations` † | contract, service | not recorded | - |
+ | API-062 | P0 | `GET /admin/audit-events` | - | `internal/api/h_ops.go` (listAudit)<br>`internal/api/routes.go` (routes) | `internal/contract/adapter_inventory_test.go:mvpAdapterInventory`<br>`internal/contract/adapter_mvp_test.go:TestMVPAdapterEquivalence` | contract | not recorded | - |
+diff --git a/docs/api/openapi.yaml b/docs/api/openapi.yaml
+index 612a0fde..b5b11490 100644
+--- a/docs/api/openapi.yaml
++++ b/docs/api/openapi.yaml
+@@ -2201,7 +2201,7 @@ paths:
+         - $ref: '#/components/parameters/IdempotencyKeyRequired'
+         - $ref: '#/components/parameters/IfMatch'
+       requestBody:
+-        required: true
++        required: false
+         content:
+           application/json:
+             schema:
+diff --git a/internal/api/member_revision_test.go b/internal/api/member_revision_test.go
+index 540a94ae..a63e767c 100644
+--- a/internal/api/member_revision_test.go
++++ b/internal/api/member_revision_test.go
+@@ -206,6 +206,41 @@ func TestMemberConditionalRemovalPreservesSelfDeparture(t *testing.T) {
+ 	}
+ }
+ 
++// An omitted body is distinct from JSON null: self-departure accepts it, while
++// administrator removal of another member still needs a listed reason code.
++func TestMemberConditionalRemovalWithoutBody(t *testing.T) {
++	w := newWorld(t)
++	adminRead := w.get(w.adminT, "/members/"+w.aliceM.ID)
++	wantStatus(t, adminRead, 200)
++	before := memberAuditCount(t, w)
++	p := wantProblem(t, w.do(req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.adminT,
++		hdr: map[string]string{"If-Match": adminRead.Header().Get("ETag"), "Idempotency-Key": w.key()}}), 422, "validation-failed")
++	if len(p.Errors) != 1 || p.Errors[0].Pointer != "/reason_code" || memberAuditCount(t, w) != before {
++		t.Fatal("bodyless administrator refusal lost its reason field or changed audit")
++	}
++	member := testutil.Must(w.env.Svc.GetMember(w.env.Ctx, w.admin, w.net.ID, w.aliceM.ID))
++	if member.Status != domain.MemberActive {
++		t.Fatal("refused removal changed status")
++	}
++	read := w.get(w.aliceT, "/members/"+w.aliceM.ID)
++	wantStatus(t, read, 200)
++	if read.Header().Get("ETag") == "" {
++		t.Fatal("missing current revision")
++	}
++	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
++		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
++	result := w.do(r)
++	wantStatus(t, result, 200)
++	if decode[map[string]any](t, result)["status"] != "departed" || result.Header().Get("ETag") == "" {
++		t.Fatal("bodyless self-departure lost status or revision")
++	}
++	replay := w.do(r)
++	wantStatus(t, replay, 200)
++	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Header().Get("ETag") != result.Header().Get("ETag") || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
++		t.Fatal("bodyless self-departure did not replay exactly once")
++	}
++}
++
+ type memberRevisionStore struct {
+ 	store.Store
+ 	target    string
+diff --git a/internal/contract/contract_test.go b/internal/contract/contract_test.go
+index a906f87e..fe6d907c 100644
+--- a/internal/contract/contract_test.go
++++ b/internal/contract/contract_test.go
+@@ -201,6 +201,31 @@ type idOnly struct {
+ 	MemberID string `json:"member_id"`
+ }
+ 
++// API-059 preserves the voluntary-departure alias without a JSON body. Validate
++// the actual bodyless request against the document as well as the running API.
++func TestBodylessSelfRemovalMatchesOpenAPI(t *testing.T) {
++	h := newHarness(t)
++	t.Cleanup(func() { api.CloseHandler(h.h) })
++	admin := h.env.Person("admin")
++	net, _ := h.env.Network(admin, "bodyless", nil)
++	alice, member := h.env.Member(admin, net, "alice")
++	token := h.token(alice, domain.ScopeRead, domain.ScopeWrite)
++	read := h.do(200, call{method: "GET", path: "/members/" + member.ID, token: token})
++	if read.Header().Get("ETag") == "" {
++		t.Fatal("missing current revision")
++	}
++	r := call{method: "POST", path: "/admin/members/" + member.ID + "/remove", token: token,
++		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": h.key()}}
++	result := h.do(200, r)
++	if get[map[string]any](t, result)["status"] != "departed" {
++		t.Fatal("member did not depart")
++	}
++	replay := h.do(200, r)
++	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || replay.Header().Get("ETag") != result.Header().Get("ETag") {
++		t.Fatal("bodyless departure did not replay")
++	}
++}
++
+ func TestAPIMatchesOpenAPI(t *testing.T) {
+ 	h := newHarness(t)
+ 	env := h.env

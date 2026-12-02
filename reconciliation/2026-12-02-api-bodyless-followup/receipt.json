@@ -1,0 +1,198 @@
+{
+  "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
+  "baseline_branch": "codex/complete-api-features",
+  "product_main": "91905df494392680d8737fd53cf6c31423bc56c3",
+  "regression_only_local_tree": "b1a36f20bcb77764c06ce640f269ffe87b7808e6",
+  "prepared_local_tree": "b18733a1a1e4c33990f7e392ef83d54527e6f236",
+  "prepared_commit": null,
+  "product_ref_published": false,
+  "source_blobs": {
+    "docs/api/openapi.yaml": {
+      "git_blob": "b5b11490fabcd9e7298aea904e30c1974df108ca",
+      "bytes": 210540,
+      "sha256": "d666bb142501af23deab0dddd3a75061222347f48b467c729cd1f2cc674cc94a"
+    },
+    "internal/api/member_revision_test.go": {
+      "git_blob": "a63e767c0edfeac4aa5cd608f38310b366c386b6",
+      "bytes": 10850,
+      "sha256": "79f12e8c2b87a3c91c858c6872b278b14383f086382898ec58ea428b406cb5cc"
+    },
+    "internal/contract/contract_test.go": {
+      "git_blob": "fe6d907ca005fdc18cd4db1248d4e7061a3db4b1",
+      "bytes": 38484,
+      "sha256": "036a580727c9e02cd16b2f0b4530f45d62f546d87ab1ac5d057db80079d8e523"
+    },
+    "docs/TRACEABILITY.md": {
+      "git_blob": "07a4588992e14e3ddc3eb95aa0db0f1c517b2de2",
+      "bytes": 263085,
+      "sha256": "20952463d6059db003a053287bc3d9fef115ab9d6a9962ff897a531807bdf260"
+    }
+  },
+  "environment": {
+    "GIT_DIR": "/workspace/scratch/95ea9c3691cf/circula/.git/worktrees/circula-api-bodyless-20261202",
+    "GIT_WORK_TREE": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202",
+    "GOMOD": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202/go.mod",
+    "GO": "/workspace/scratch/95ea9c3691cf/go-runtime-20261202/go/bin/go",
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "768MiB",
+    "GOGC": "30",
+    "go_version": "go1.26.11 linux/amd64",
+    "system_go_is_gnu_go": true,
+    "vcs_stamp": "Enabled: correct baseline revision and vcs.modified=true; see vcs-stamp.txt",
+    "sdk_archive": {
+      "filename": "go1.26.11.linux-amd64.tar.gz",
+      "os": "linux",
+      "arch": "amd64",
+      "version": "go1.26.11",
+      "sha256": "9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec",
+      "size": 66999944,
+      "kind": "archive"
+    },
+    "binary_not_archived": {
+      "bytes": 26141668,
+      "sha256": "6883c1a8b6e16a3035cebb5409f31a7cc60cc1b1e36a7d949fe1bb938dc43b6a"
+    }
+  },
+  "checks": {
+    "red": {
+      "command": "go test -p=1 -count=1 -json -timeout=10m ./internal/api ./internal/contract -run '^(TestMemberConditionalRemovalWithoutBody|TestBodylessSelfRemovalMatchesOpenAPI)$'",
+      "exit": 1,
+      "terminal_events": {
+        "pass_named": 1,
+        "pass_package": 1,
+        "fail_named": 1,
+        "fail_package": 1
+      },
+      "top_level_pass_events": 1,
+      "packages": [
+        {
+          "Time": "2026-12-01T22:47:40.482865596-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/api",
+          "Elapsed": 0.061
+        },
+        {
+          "Time": "2026-12-01T22:47:48.733183259-08:00",
+          "Action": "fail",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Elapsed": 0.198
+        }
+      ],
+      "failures": [
+        {
+          "Time": "2026-12-01T22:47:48.732928967-08:00",
+          "Action": "fail",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Test": "TestBodylessSelfRemovalMatchesOpenAPI",
+          "Elapsed": 0.18
+        },
+        {
+          "Time": "2026-12-01T22:47:48.733183259-08:00",
+          "Action": "fail",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Elapsed": 0.198
+        }
+      ],
+      "bytes": 4451,
+      "sha256": "3346f3b25c5235e71aec54b379e2dee5078c907f2d086800056639563f640818"
+    },
+    "green": {
+      "command": "go test -p=1 -count=1 -json -timeout=10m ./internal/api ./internal/contract -run '^(TestMemberConditionalRemovalWithoutBody|TestMemberConditionalRemovalPreservesSelfDeparture|TestRemoveMemberNeedsListedReasonAPI|TestBodylessSelfRemovalMatchesOpenAPI|TestAPIMatchesOpenAPI)$'",
+      "exit": 0,
+      "terminal_events": {
+        "pass_named": 5,
+        "pass_package": 2
+      },
+      "top_level_pass_events": 5,
+      "packages": [
+        {
+          "Time": "2026-12-01T22:48:04.498203401-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/api",
+          "Elapsed": 0.336
+        },
+        {
+          "Time": "2026-12-01T22:48:05.86627561-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Elapsed": 0.835
+        }
+      ],
+      "failures": [],
+      "bytes": 5602,
+      "sha256": "5be00cc04dd5b5835258917e167d7f20caeff02d717ca343b21d707481b5c76c"
+    },
+    "full_race": {
+      "command": "go test -p=1 -race -count=1 -json -timeout=15m ./internal/api ./internal/contract",
+      "exit": 0,
+      "terminal_events": {
+        "pass_named": 498,
+        "pass_package": 2
+      },
+      "top_level_pass_events": 153,
+      "packages": [
+        {
+          "Time": "2026-12-01T22:56:55.913011576-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/api",
+          "Elapsed": 406.456
+        },
+        {
+          "Time": "2026-12-01T22:57:51.335352058-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Elapsed": 43.657
+        }
+      ],
+      "failures": [],
+      "bytes": 419099,
+      "sha256": "f6097a37a1265333ad07b8b1034857aa456104b3b05e8a2ffe12a1fe059190e3"
+    },
+    "vet": {
+      "command": "go vet ./internal/api ./internal/contract",
+      "exit": 0,
+      "log": "vet.log"
+    },
+    "build": {
+      "command": "go build -p=1 -o /workspace/scratch/95ea9c3691cf/bodyless-circula ./cmd/circula",
+      "exit": 0,
+      "log": "build.log",
+      "stamp_command": "go version -m /workspace/scratch/95ea9c3691cf/bodyless-circula"
+    },
+    "traceability_initial": {
+      "command": "go run ./scripts/traceability -check -o docs/TRACEABILITY.md",
+      "exit": 1,
+      "reason": "New API-059 contract citation missing before generated refresh"
+    },
+    "traceability_generate": {
+      "command": "go run ./scripts/traceability -head 005d758 -o /workspace/scratch/95ea9c3691cf/bodyless-TRACEABILITY-generated.md",
+      "exit": 0,
+      "note": "Copied exact generated document to isolated docs/TRACEABILITY.md"
+    },
+    "traceability_final": {
+      "command": "go run ./scripts/traceability -check -o docs/TRACEABILITY.md",
+      "exit": 0
+    },
+    "format_diff_patch": {
+      "exit": 0,
+      "log": "quality.log",
+      "scope": "Both changed Go files gofmt clean, diff check, forward/reverse cached application; four candidate-index blobs equal worktree"
+    }
+  },
+  "execution_notes": [
+    "go is the absolute verified SDK path above; commands run from GIT_WORK_TREE with recorded environment.",
+    "Red used regression-only tree; green used the same three source paths as full race. Only generated traceability documentation changed during full race; all compiled/API/schema inputs stayed fixed.",
+    "Vet/build exit0 observed from native tool receipts; empty standard logs do not independently prove their exits. Actual stamped executable retained locally, no binary release.",
+    "Initial packaging selected an empty temporary index before first diff and yielded a bad deletion-only patch. Stat/blob checks caught it; regenerated using normal worktree index, no worktree/product-ref changes. Only corrected four-file patch preserved."
+  ],
+  "review": "Independent native agent approved exact source/tests/derived traceability, red/green/full-race logs, stamp and corrected four-file patch/tree; source/log inspection is not reviewer-executed tests.",
+  "limits": [
+    "Local Linux API+contract race only, not full project or hosted exact-candidate CI.",
+    "No new Windows/macOS/browser/device/manual screen-reader execution or deployment/release.",
+    "Inherited main91905 qualification is not candidate evidence.",
+    "No API product ref/PR publication, readiness mutation, merge or actual-main candidate checks.",
+    "Global coordinator and its Windows-local same-L9 successor remain separately owned/unreconciled; no elapsed-time takeover.",
+    "Policy/future-module holds unchanged; no future source inspection; 29 historical dispositions reused and unavailable old anchor uncertainty retained."
+  ],
+  "next": "Recorded coordinator reconciles source ownership, refreshes source/main, applies patch to existing candidate without overwriting other work, qualifies actual combined head via all required source gates/reviews, merges normally under serialization/protections, then qualifies actual main/native platforms."
+}

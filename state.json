@@ -274,8 +274,8 @@
     },
     {
       "id": "API-bodyless-contract-isolated-20261202",
-      "owner": "circula-isolated-contract-20261202-root",
-      "status": "active_isolated_preparation",
+      "owner": null,
+      "status": "released_prepared_repair_locally_qualified",
       "scope": "Prepare/test the exact OpenAPI optional-body correction and bodyless self-removal regression on source005d in an isolated worktree; no product branch publication or integration authority. Include the required generated traceability citation for the added contract regression; all changes stay isolated.",
       "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
       "owned_paths": [
@@ -286,7 +286,45 @@
         "reconciliation/2026-12-02-api-bodyless-followup"
       ],
       "acceptance": "Real API no-body own removal with If-Match/idempotency, replay once; other-member missing-reason rejection; schema contract regression, exact patch/review/provenance.",
-      "handoff": "Do not overwrite codex/complete-api-features remote or inherit global integration ownership; preserve work for serialized coordinator."
+      "handoff": "Prepared four-file tested repair supersedes earlier one-line proposal; do not reimplement. Global integration owner and Windows-local same-L9 successor remain unreconciled. Recorded coordinator must reconcile API source ownership, refresh source/main, apply exact patch to existing branch without overwriting work, qualify actual combined head/required hosted gates, merge normally under serialization/protections and qualify actual-main/native platforms. No product publication or integration authority inherited.",
+      "last_owner": "circula-isolated-contract-20261202-root",
+      "released_at": "2026-12-02 07:06:04 UTC",
+      "receipt": "reconciliation/2026-12-02-api-bodyless-followup/README.md",
+      "local_worktree": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202",
+      "prepared_local_tree": "b18733a1a1e4c33990f7e392ef83d54527e6f236",
+      "prepared_patch": "reconciliation/2026-12-02-api-bodyless-followup/prepared-repair.patch",
+      "observed_main": "91905df494392680d8737fd53cf6c31423bc56c3",
+      "local_qualification": {
+        "red": {
+          "pass": 1,
+          "fail": 1,
+          "expected_failure": "OpenAPI required-body mismatch"
+        },
+        "green_named_pass": 5,
+        "full_api_contract_race": {
+          "named_pass": 498,
+          "fail": 0,
+          "skip": 0,
+          "packages": 2
+        },
+        "vet": "pass",
+        "build": "pass; correct VCS stamp",
+        "format_diff": "pass",
+        "traceability": "initial missing-citation failure repaired; final check pass",
+        "independent_source_and_evidence_review": "approved"
+      },
+      "product_ref_mutations": 0,
+      "archive": {
+        "path": "reconciliation/2026-12-02-api-bodyless-followup/evidence.tar.gz",
+        "bytes": 50762,
+        "sha256": "805f7bd9c9897dd2bfe7ece207d61ffee7150ae0779d4c16b27f05bc15ff5887"
+      },
+      "remaining": [
+        "source ownership and recorded integration coordinator reconciliation",
+        "exact published candidate full hosted CI/reviews",
+        "normal serialized integration",
+        "separate actual-main/native qualification"
+      ]
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
