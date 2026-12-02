@@ -1,0 +1,57 @@
+{
+  "source": {
+    "main": "c00bcb71084e609853132f874939711e6b8fca15",
+    "api_source": "005d7585750314887b972e33d85b017d43dc5f2a",
+    "prior_composed_tree": "60fee38f12aa94022327401fd09e4247472da62a",
+    "new_composed_tree": "f5900910365664aabd84d3c66d80633fb7517e39",
+    "only_new_composition_path": [
+      "e2e/tests/contrast.spec.js"
+    ],
+    "source_git_blob": "af9f8b46d6b1df87da04c39dc5956c078853fbec",
+    "source_sha256": "428209d7e38cf1359da14cbb33760fa7ef4f6a82d409f7194d97edb571f68b1c",
+    "patch_bytes": 2279,
+    "patch_sha256": "3676903fb80e94a7c6b0b175d4e783205d3d7800269e7b9fde587a5ac8e8993e",
+    "source_baseline_same_on_api_and_main": true
+  },
+  "commands": {
+    "runtime": "NODE_PATH=/home/agent/circula-branding-node/node_modules CIRCULA_BIN=/home/agent/circula-branding-frozen TMPDIR=/home/agent/circula-branding-tmp node runner.cjs",
+    "control": "same runner with CSSOM_MAIN_CONTROL=1; route intercept returns exact mainc00 stylesheet",
+    "syntax": "node --check e2e/tests/contrast.spec.js",
+    "hygiene": "git diff --check"
+  },
+  "results": {
+    "red": {
+      "exit": 1,
+      "contrast_pass": 4,
+      "contrast_assertion_fail": 2,
+      "later_error": "Firefox Target crashed during redundant geometry axe check; preserved, not declared fixed"
+    },
+    "green": {
+      "exit": 0,
+      "contrast_pass": 6,
+      "fail": 0,
+      "scope": "Only six actual contrast.spec callbacks against real HTTP app; no geometry/fullsuite/device run"
+    },
+    "main_css_control": {
+      "exit": 1,
+      "expected_failure": false,
+      "meaningful_assertion_reached": false,
+      "error": "page.goto: Page crashed before the colour assertion; infrastructure failure, not a semantic sensitivity result"
+    },
+    "syntax_and_diff_exit": 0
+  },
+  "runtime": {
+    "browser": "installed Firefox157.0",
+    "playwright": "1.63.0 from isolated exact lockfile installation",
+    "application": "Prior actually built native Go1.26.11 /home/agent/circula-branding-frozen, unchanged; no new Go build/test invocation; existing HTTP binary executed",
+    "chromium": "Unavailable underlying executable/pinned CDN403 unchanged; not retried",
+    "actual_reused_binary_stamp": "/home/agent/circula-branding-frozen: go1.26.11\n\tpath\tgithub.com/djshellshoxxx/circula/cmd/circula\n\tmod\tgithub.com/djshellshoxxx/circula\t(devel)\t\n\tdep\tgithub.com/dustin/go-humanize\tv1.1.0\th1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/crypto\tv0.59.0\th1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=\n\tdep\tgolang.org/x/sys\tv0.50.0\th1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=\n\tdep\tgolang.org/x/text\tv0.44.0\th1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=\n\tdep\tmodernc.org/libc\tv1.80.1\th1:ejn7HtTV3GknNKbklqWQ1nvUrfX8mTxs1D+xp/JQwy4=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.12.1\th1:nFMiWrpStgZczNl6XI9GnIk/rWhYIyHGUaR04pGbp9g=\n\tdep\tmodernc.org/sqlite\tv1.63.0\th1:ClxazqRFNfr7XPHTVLbyzTVz2PjWPz+BfJNu2e8JDMs=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=b800dd1516185c08351d1d1fc30bf9ab1a4d7f22\n\tbuild\tvcs.time=2026-12-02T07:38:47Z\n\tbuild\tvcs.modified=true\n5c6e1897f87ea7c294ecd26b75e5b53fb2cd7b3997e239698b36686832349c86  /home/agent/circula-branding-frozen\n"
+  },
+  "limits": [
+    "No product Go/CSS/HTML/auth/API/policy changes",
+    "No new hosted/current-main/Windows/macOS/fullChromium/600suite/manual/device qualification",
+    "Prior geometry crash remains separate, not fixed by this reader change",
+    "No product ref publication/integration owner takeover; recorded global owner unreconciled"
+  ],
+  "reviews": "Independent final source review approved af9f8b46; reviewer executed no tests"
+}

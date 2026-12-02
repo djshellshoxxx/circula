@@ -527,8 +527,8 @@
     },
     {
       "id": "QA036-transparent-cssom-20261202",
-      "owner": "circula-cssom-20261202-root",
-      "status": "active_isolated_regression",
+      "owner": null,
+      "status": "released_isolated_reader_repair_firefox_qualified",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "private_composed_tree": "60fee38f12aa94022327401fd09e4247472da62a",
       "owned_paths": [
@@ -536,7 +536,43 @@
         "reconciliation/2026-12-02-transparent-cssom"
       ],
       "scope": "Independent qualification lane: correct verified Firefox CSSOM transparent serialization false positive without relaxing any visible-colour/opacity guard; no product-ref publication or integration takeover.",
-      "acceptance": "Real browser failing regression first; exact canonical transparent exemption; opaque/semitransparent/mixed gradient literal controls retained; independent source/evidence review."
+      "acceptance": "Real browser failing regression first; exact canonical transparent exemption; opaque/semitransparent/mixed gradient literal controls retained; independent source/evidence review.",
+      "last_owner": "circula-cssom-20261202-root",
+      "workers_finished": true,
+      "receipt": "reconciliation/2026-12-02-transparent-cssom/README.md",
+      "patch": {
+        "paths": 1,
+        "bytes": 2279,
+        "sha256": "3676903fb80e94a7c6b0b175d4e783205d3d7800269e7b9fde587a5ac8e8993e"
+      },
+      "prepared_tree": "f5900910365664aabd84d3c66d80633fb7517e39",
+      "results": {
+        "genuine_red": {
+          "pass": 4,
+          "assertion_fail": 2,
+          "later_axe_browser_crash": true,
+          "exit": 1
+        },
+        "green_firefox_contrast": {
+          "pass": 6,
+          "fail": 0,
+          "exit": 0
+        },
+        "main_css_control": {
+          "exit": 1,
+          "meaningful_assertion_reached": false,
+          "error": "navigation Page crashed; not semantic proof"
+        },
+        "syntax_diff": "pass",
+        "independent_source_and_evidence_review": "approved after correcting failed-control classification"
+      },
+      "archive": {
+        "bytes": 15198,
+        "sha256": "f566a4e7b9bf01bf1d676cc6f810b04a410f34e2e20904456b7febc003c9ae24",
+        "payloads": 18
+      },
+      "product_refs_mutated": false,
+      "handoff": "One-path companion normalizes only canonical transparent RGBA; visible-colour controls retained. Six Firefox contrast callbacks green, no Chromium/fullsuite/native/hosted claim. Browser crashes retained separately, not fixed. Compose with already prepared branding/API patches through recorded owner after ownership reconciliation, qualify actual published combination, integrate serially, verify actual main. No global owner takeover."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
