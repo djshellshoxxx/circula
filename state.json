@@ -367,6 +367,18 @@
         "sha256": "5a80547263c0bf684d0539921cef537f80b79e4c94b130b1277431739ab71606",
         "payloads": 9
       }
+    },
+    {
+      "id": "API-prepared-service-race-20261202",
+      "owner": "circula-service-qualification-20261202-root",
+      "status": "active_isolated_verification",
+      "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
+      "prepared_tree": "25a2e8b99a24ca4903400ada9d93dd288edf1d33",
+      "scope": "Run previously unexecuted-by-this-coordinator full native service race on prepared API+tooling tree; independent incremental membership-service acceptance review. No product edits or publication/integration takeover.",
+      "owned_paths": [
+        "reconciliation/2026-12-02-api-service-qualification"
+      ],
+      "acceptance": "Actual full service-package result or exact failure diagnostics; unchanged tree and runtime provenance; no prior source/main CI inferred."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
