@@ -1,0 +1,11 @@
+# Independent reviews
+
+Native final_provider_review independently verified baseline:nonrace3659namedpass/0fail/6skip,16packagepass+2no-tests,exit0;whole race3240namedpass/0namedfail/6skip,14packagepass+CLI/store2killedFAIL+2no-tests,exit1,all18terminals. Two interruptedstartedtests and two signal:killed messages,zero data-race warnings; missingnever-startedtestsare not enumeratedbythislist. Baseline fullnonrace3287250bytes/SHA97df70e8d2b520a478750f8b3fbe2b36798079b77d4b2854e207e04c8d362259. Before/after wholef590tree,12sourcehashes,HEAD/config/index match. Existing race-mode differences202events resolved exactly QA001253to53 and ledgerproperty5to3; external XTestGoFiles lists and race_on/offsource captured.
+
+Freshdiagnostic independently verifiedCLI8namedpasses/7crashstages+parent;Storekilledbeforeterminal,exit1,11.283s;raw9278bytes SHAdb2021361cdc6935d6c63c412b6d19df17d545ddf0c312949df09224ea2c990e. RUSAGE_CHILDREN maxrss599744KiB is not combinedpeak/OOMproof.
+
+Native bodyless_api_test_design independently inspected both failing fixtures and approved ONE explicit existing fixture Argon field for the export-only helper. Default dummy-hash cost is unrelated to SystemActor export/assertionpurpose. Exact implementation blob0e099f9d562ae6d8e056f047156fe2ad9fdfd6d0 preserves Clock, every checksum/migration/byte assertion and production defaults; no architecture change. Targeted changed-fixture race actual1.69s/package2.728s/exit0 verified.
+
+Final_provider_review then independently verified entire changed-store race225namedpasses0fail/skip,715.078s,exit0,209063bytes/SHA62100cfc9d36f66ebfcce5ec8dd930b4b9557c471fec40c2dee45b19cd2072bf. Names exactly match baseline store nonrace. Treef590to08c changes only reviewedfixture6insertions1deletion,951-bytepatch SHA3aa7c4a3d7b1ff087a661f4dcba3e2c2e36a136c82a8d329097ef838069c2841;afterfixture source/head/config/indexproof verified. Requested exact new-phase command/source/exit fields and wording clarification were added before publication.
+
+No reviewer execution/build/write/refmutation is inferred. All results remain bounded by actual source and command; original whole-race FAIL remains. No formal external/Chromium/hosted/platform qualification or proven kill cause.

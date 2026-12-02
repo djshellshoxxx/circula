@@ -1,0 +1,10 @@
+{
+  "base_tree": "f5900910365664aabd84d3c66d80633fb7517e39",
+  "new_tree": "08c38b502afd1835478cac355d8c23ca7b2dab47",
+  "only_changed_path": "internal/store/event_order_test.go",
+  "source_blob": "0e099f9d562ae6d8e056f047156fe2ad9fdfd6d0",
+  "source_sha256": "ec359cfbc12c5bf53453103e8629b59aa533f1df6de5febc605477fae709e2fc",
+  "patch_bytes": 951,
+  "patch_sha256": "3aa7c4a3d7b1ff087a661f4dcba3e2c2e36a136c82a8d329097ef838069c2841",
+  "baseline_same_on_main_and_api": true
+}

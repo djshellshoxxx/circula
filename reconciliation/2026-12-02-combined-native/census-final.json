@@ -1,0 +1,36 @@
+{
+  "pages": [
+    100,
+    80
+  ],
+  "total": 180,
+  "exact_unchanged": 179,
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "sha": "e123294223133cdd84955279e365028340045397"
+    }
+  ],
+  "new_names": [],
+  "removed": [],
+  "open_prs_before": [
+    83,
+    85,
+    86,
+    94,
+    107
+  ],
+  "open_prs_after": [
+    83,
+    85,
+    86,
+    94,
+    107
+  ],
+  "product_changes": {
+    "branches": 0,
+    "prs": 0,
+    "merges": 0
+  },
+  "limits": "Metadata census; inherited29historical semantic dispositions not re-proven, unavailable old anchor uncertainty retained. No future/policy source inspection."
+}
