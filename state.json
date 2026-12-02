@@ -344,6 +344,19 @@
       "local_tree": "b18733a1a1e4c33990f7e392ef83d54527e6f236",
       "results": "Whole-core vet/format/hygiene/actionpins pass; SBOM7pass; initial traceability3fail from inherited Git binding; env-cleared/framed traceability25pass0fail/skip. Full APIrace prior498 unchanged reused.",
       "handoff": "Prepared source unchanged; local fixture commit preserved. Shared local Git identity overwritten by fixture, original unknown; reconcile identity before native commits. Compile bound, execute subrepo fixtures with Git overrides cleared and -test.v=test2json. No product refs/integration authority. Recorded owner must reconcile source and qualify hosted combination."
+    },
+    {
+      "id": "QA042-git-root-isolation-20261202",
+      "owner": "circula-git-isolation-20261202-root",
+      "status": "active_isolated_repair",
+      "baseline_local": "b800dd1516185c08351d1d1fc30bf9ab1a4d7f22",
+      "scope": "Repair confirmed traceability gitOutput root isolation; decoy-repository red/green regression, no product publication/integration takeover.",
+      "owned_paths": [
+        "isolated worktree scripts/traceability/evidence.go",
+        "isolated worktree scripts/traceability/git_environment_test.go",
+        "reconciliation/2026-12-02-git-root-isolation"
+      ],
+      "acceptance": "Explicit root wins over inherited repository selectors; disposable decoy config/index unchanged; actual evidence fixture and complete tooling race green."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
