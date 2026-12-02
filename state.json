@@ -271,6 +271,21 @@
         "linux_failure": 0,
         "browser_pass": 600
       }
+    },
+    {
+      "id": "API-bodyless-contract-isolated-20261202",
+      "owner": "circula-isolated-contract-20261202-root",
+      "status": "active_isolated_preparation",
+      "scope": "Prepare/test the exact OpenAPI optional-body correction and bodyless self-removal regression on source005d in an isolated worktree; no product branch publication or integration authority.",
+      "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
+      "owned_paths": [
+        "isolated worktree: docs/api/openapi.yaml",
+        "isolated worktree: internal/api/member_revision_test.go",
+        "isolated worktree: internal/contract/contract_test.go",
+        "reconciliation/2026-12-02-api-bodyless-followup"
+      ],
+      "acceptance": "Real API no-body own removal with If-Match/idempotency, replay once; other-member missing-reason rejection; schema contract regression, exact patch/review/provenance.",
+      "handoff": "Do not overwrite codex/complete-api-features remote or inherit global integration ownership; preserve work for serialized coordinator."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
