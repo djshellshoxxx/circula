@@ -469,9 +469,10 @@
         "private internal/web/templates/base.html",
         "private internal/web/a11y_test.go",
         "private internal/web/branding_resources_test.go",
-        "reconciliation/2026-12-02-branding-integration-repair"
+        "reconciliation/2026-12-02-branding-integration-repair",
+        "private internal/web/security_test.go (same external navigation/resource guard)"
       ],
-      "acceptance": "Existing CI red preserved, local render guard red before repair; declarative token-only CSS/decorative local mark; navigation allowed but external loads/inline code still rejected with controls; focused/full web and real browser only where available."
+      "acceptance": "Existing CI red preserved, local render guard red before repair; declarative token-only CSS/decorative local mark; navigation allowed but external loads/inline code still rejected with controls; focused/full web and real browser only where available. Preserve unchanged UX049 footer placement assertion by keeping credits/help as first/second paragraphs. Regression controls for duplicate attributes and quoted greater-than."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
