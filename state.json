@@ -238,6 +238,20 @@
         "boundary": "Injected VFS IOERR_FSYNC1034, not native errno/device/power-loss evidence; no production or dependency/default changes.",
         "publication_gate": "Finish and normally integrate current PR148 only after exact-head CI; successor remains unpublished until then."
       }
+    },
+    {
+      "id": "L9-independent-main-reconciliation-20261202",
+      "owner": "circula-independent-reconcile-20261202-root",
+      "status": "active",
+      "run": "current scheduled invocation",
+      "scope": "Read-only PR148 resulting-main provider qualification; isolated correction proposal for stale completed-item handoffs. No production/active sync test edits or integration authority.",
+      "baseline": "91905df494392680d8737fd53cf6c31423bc56c3",
+      "owned_paths": [
+        "reconciliation/2026-12-02-main-qualification.md",
+        "reconciliation/2026-12-02-completed-records.patch"
+      ],
+      "acceptance": "Original main run all nine jobs, exact tree/source ancestry, preserve old owner and live work; independently review doc proposal.",
+      "handoff": "Do not recover active integration owner or local sync successor based on timestamps."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
