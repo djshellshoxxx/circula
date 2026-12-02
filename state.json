@@ -347,8 +347,8 @@
     },
     {
       "id": "QA042-git-root-isolation-20261202",
-      "owner": "circula-git-isolation-20261202-root",
-      "status": "active_isolated_repair",
+      "owner": null,
+      "status": "released_prepared_repair_native_qualified",
       "baseline_local": "b800dd1516185c08351d1d1fc30bf9ab1a4d7f22",
       "scope": "Repair confirmed traceability gitOutput root isolation; decoy-repository red/green regression, no product publication/integration takeover.",
       "owned_paths": [
@@ -356,7 +356,17 @@
         "isolated worktree scripts/traceability/git_environment_test.go",
         "reconciliation/2026-12-02-git-root-isolation"
       ],
-      "acceptance": "Explicit root wins over inherited repository selectors; disposable decoy config/index unchanged; actual evidence fixture and complete tooling race green."
+      "acceptance": "Explicit root wins over inherited repository selectors; disposable decoy config/index unchanged; actual evidence fixture and complete tooling race green.",
+      "last_owner": "circula-git-isolation-20261202-root",
+      "receipt": "reconciliation/2026-12-02-git-root-isolation/README.md",
+      "local_tree": "25a2e8b99a24ca4903400ada9d93dd288edf1d33",
+      "results": "Disposable decoy red1fail; initial green33pass; exact final traceability26pass0fail/skip with inherited decoy selectors and unchanged config/index; full vet/freshness/format pass; independent review approved",
+      "handoff": "Do not repeat proof. Companion two-file tooling patch overlocalb800 is preserved; coordinator must reconcile source, compose with existing API repair, qualify exact published combination and integrate serially. No product ref/integration takeover. Prior unknown local Git identity still needs reconciliation.",
+      "archive": {
+        "bytes": 11949,
+        "sha256": "5a80547263c0bf684d0539921cef537f80b79e4c94b130b1277431739ab71606",
+        "payloads": 9
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
