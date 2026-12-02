@@ -1,0 +1,78 @@
+{
+  "baseline": "2026-11-29T07:38:41.971918+00:00",
+  "baseline_heads": 177,
+  "current_main": "91905df494392680d8737fd53cf6c31423bc56c3",
+  "paginated_heads": 180,
+  "unchanged_exact_tips": 173,
+  "new_heads": 5,
+  "changed_existing": 2,
+  "removed_names": [
+    {
+      "branch": "dependabot/github_actions/actions-3bd965de4c",
+      "category": "active_pr_ancestor"
+    },
+    {
+      "branch": "dependabot/go_modules/modernc.org/sqlite-1.63.0",
+      "category": "active_pr_ancestor"
+    }
+  ],
+  "future_and_policy_source_reviewed": false,
+  "historical_reused_dispositions": 29,
+  "limits": [
+    "Unchanged historical semantic dispositions reused; unavailable historical anchor remains unavailable.",
+    "Four new published feature heads checked as main ancestors; API branch content is unique and awaits independent review/ownership/hosted integration gates.",
+    "Remote metadata listing is not new future-module review or activation.",
+    "Coordinator metadata head includes this invocation's additive review claim."
+  ],
+  "deltas": [
+    {
+      "branch": "automation/circula-coordinator",
+      "head": "2cac3119fa73868efec74bc30d3b6ac5a8a9bd80",
+      "previous": "cf25dc70a6b7752b41afaa2c8f88ecaba5ce8bc9",
+      "prior_category": "coordinator_metadata",
+      "classification": "coordination"
+    },
+    {
+      "branch": "claude/epic-bell-q86pcj",
+      "head": "2f8189d2801ff34617bbd995e3185f0f5fdc9180",
+      "previous": null,
+      "prior_category": null,
+      "classification": "main_ancestor"
+    },
+    {
+      "branch": "codex/complete-api-features",
+      "head": "005d7585750314887b972e33d85b017d43dc5f2a",
+      "previous": null,
+      "prior_category": null,
+      "classification": "unique_unintegrated_review_lane"
+    },
+    {
+      "branch": "codex/sqlite-checkpoint-truncate-20261201",
+      "head": "69dc932c0f94a4c53c6416b717c76df876632d67",
+      "previous": null,
+      "prior_category": null,
+      "classification": "main_ancestor"
+    },
+    {
+      "branch": "fix/join-terms-correction-20261201",
+      "head": "4bc1e948a851e2faffb0275c2cae49c0cd0cebf6",
+      "previous": null,
+      "prior_category": null,
+      "classification": "main_ancestor"
+    },
+    {
+      "branch": "fix/ux047-shared-page-validation-20261129",
+      "head": "62c68484bd07e57bd89fa2e4556a11d1a27d1909",
+      "previous": null,
+      "prior_category": null,
+      "classification": "main_ancestor"
+    },
+    {
+      "branch": "main",
+      "head": "91905df494392680d8737fd53cf6c31423bc56c3",
+      "previous": "fc34afbe96da80d4b03690e83037bc01ba4d619f",
+      "prior_category": "main_ancestor",
+      "classification": "main"
+    }
+  ]
+}
