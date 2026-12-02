@@ -1,0 +1,257 @@
+{
+  "objective": "Repair actual-main branding integration blockers privately; no integration-owner takeover",
+  "source": {
+    "main": "c00bcb71084e609853132f874939711e6b8fca15",
+    "api_source": "005d7585750314887b972e33d85b017d43dc5f2a",
+    "branding_only_tree": "aea54da48fb234d63253f29e0f85c51bc9ee4af9",
+    "combined_tree": "60fee38f12aa94022327401fd09e4247472da62a",
+    "repair_paths": [
+      "internal/web/a11y_test.go",
+      "internal/web/security_test.go",
+      "internal/web/branding_resources_test.go",
+      "internal/web/static/style.css",
+      "internal/web/templates/base.html"
+    ],
+    "repair_patch_sha256": "5ffeccf0dde4121cb96b457b1a0624d4332056b303fae63710ca6d5223f91512",
+    "repair_patch_bytes": 10245,
+    "source_sha256": {
+      "internal/web/a11y_test.go": "ff491f126a57690504b4e1553177d5d20b1146877c000e7cfb76f3ffb786d60e",
+      "internal/web/security_test.go": "99deb0f7fbe1418a48c22fb1f4a13398a863605b420d2631e08e08b670bfb7dc",
+      "internal/web/branding_resources_test.go": "0bd5141ec782a981951c7037999c1d275b573cb7e5d7d1d8ad192a159a70f61b",
+      "internal/web/static/style.css": "f03e7eff52e57e5f10483d85c1069d4961cdb8bab2f3ec87db27851e5f27d0e5",
+      "internal/web/templates/base.html": "a527e307a009fe7e069850879c947fb77a61fdc973a8b1f7a75f3524d6359ae4"
+    },
+    "source_git_blobs": {
+      "internal/web/a11y_test.go": "20ad1ab4cbc0912c861a6b97165707a286aa2b31",
+      "internal/web/security_test.go": "19107d8b8e235d16d4cce4ad49337bb791c30be3",
+      "internal/web/branding_resources_test.go": "76ab8883946f28dc2a309eea969369354fcdc87d",
+      "internal/web/static/style.css": "e204fdfa128a93b958a1ad99f3a7ebae950aee69",
+      "internal/web/templates/base.html": "f5ced8695e56c586b14a40565fa09a1a2ea4f97f"
+    },
+    "combined_paths_from_91905": [
+      "README.md",
+      "docs/TRACEABILITY.md",
+      "docs/api/membership-status-updates.md",
+      "docs/api/openapi.yaml",
+      "docs/plans/api-membership-preconditions-2026-12-01.md",
+      "docs/qa/evidence/member-preconditions-2026-12-01/final-full-go-tests.jsonl.gz",
+      "docs/qa/evidence/member-preconditions-2026-12-01/final-membership-race.log.gz",
+      "docs/qa/evidence/member-preconditions-2026-12-01/final-qualification.json",
+      "docs/qa/evidence/member-preconditions-2026-12-01/final-service-tests.jsonl.gz",
+      "docs/qa/evidence/member-preconditions-2026-12-01/focused-evidence.json",
+      "docs/qa/evidence/member-preconditions-2026-12-01/member-race-before-fix.log.gz",
+      "docs/qa/evidence/member-preconditions-2026-12-01/membership-red-native.log.gz",
+      "docs/qa/evidence/member-preconditions-2026-12-01/self-removal-before-fix.log.gz",
+      "docs/qa/membership-status-preconditions-2026-12-01.md",
+      "docs/specs/07-api-contract.md",
+      "internal/api/dto.go",
+      "internal/api/h_admin.go",
+      "internal/api/h_core.go",
+      "internal/api/hardening_test.go",
+      "internal/api/helpers_test.go",
+      "internal/api/member_revision_test.go",
+      "internal/api/more_test.go",
+      "internal/api/removal_test.go",
+      "internal/contract/contract_test.go",
+      "internal/service/departure.go",
+      "internal/service/identifier_http_test.go",
+      "internal/service/join.go",
+      "internal/service/member_revision.go",
+      "internal/service/membership.go",
+      "internal/web/a11y_test.go",
+      "internal/web/branding_resources_test.go",
+      "internal/web/security_test.go",
+      "internal/web/static/cdl-mark.svg",
+      "internal/web/static/style.css",
+      "internal/web/templates/base.html",
+      "scripts/traceability/evidence.go",
+      "scripts/traceability/git_environment_test.go"
+    ],
+    "repair_stat": " internal/web/a11y_test.go               |  2 +-\n internal/web/branding_resources_test.go | 87 +++++++++++++++++++++++++++++++++\n internal/web/security_test.go           | 34 ++++++++++++-\n internal/web/static/style.css           | 12 ++---\n internal/web/templates/base.html        |  2 +-\n 5 files changed, 128 insertions(+), 9 deletions(-)\n",
+    "firefox_transparency_control": {
+      "main_c00": "button.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:.65rem .75rem;font-weight:400}",
+      "main_91905": "button.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:.65rem .75rem;font-weight:400}",
+      "prepared": "button.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:.65rem .75rem;font-weight:400}"
+    },
+    "main_svg_unchanged": true,
+    "readme_unchanged_from_current_main": true,
+    "combined_paths_from_main_count": 35
+  },
+  "runtime": {
+    "go": "1.26.11",
+    "sdk": "/workspace/scratch/95ea9c3691cf/go-runtime-20261202/go/bin",
+    "GOMOD": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202/go.mod",
+    "GIT_DIR": "/workspace/scratch/95ea9c3691cf/circula/.git/worktrees/circula-api-bodyless-20261202",
+    "GIT_WORK_TREE": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202",
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "512MiB",
+    "GOGC": "20",
+    "TMPDIR": "/home/agent/circula-branding-tmp",
+    "GOTMPDIR": "/home/agent/circula-branding-tmp",
+    "system_go": "GNU Go; not used"
+  },
+  "main_provider": {
+    "run_id": 46855367811,
+    "head": "c00bcb71084e609853132f874939711e6b8fca15",
+    "passed_jobs": 5,
+    "failed_jobs": 4,
+    "linux_full_suite_executed": false,
+    "browser": {
+      "pass": 599,
+      "fail": 1
+    },
+    "original_job_logs": [
+      143370459726,
+      143370459793,
+      143370459665,
+      143370459159
+    ]
+  },
+  "observed_exits": {
+    "guard_red": 1,
+    "guard_green": 0,
+    "guard_final": 0,
+    "web_messages_first": 1,
+    "web_messages_final": 0,
+    "web_messages_frozen": 0,
+    "focused_race": 0,
+    "focused_race_final": 0,
+    "vet": 0,
+    "build_frozen": 0,
+    "npm_ci": 0,
+    "chromium_install": 1,
+    "firefox_readiness": 0,
+    "firefox_original_contrast": 1,
+    "firefox_all_callbacks": 1,
+    "firefox_frozen": 1,
+    "focused_race_frozen": 0
+  },
+  "test_results": {
+    "guard-red.jsonl": {
+      "command-line-arguments": {
+        "fail_named": 4,
+        "pass_named": 8,
+        "fail_package": 1
+      }
+    },
+    "guard-green.jsonl": {
+      "command-line-arguments": {
+        "pass_named": 12,
+        "pass_package": 1
+      }
+    },
+    "guard-final.jsonl": {
+      "command-line-arguments": {
+        "pass_named": 15,
+        "pass_package": 1
+      }
+    },
+    "web-messages.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 608,
+        "fail_named": 3,
+        "fail_package": 1
+      },
+      "github.com/djshellshoxxx/circula/internal/web/messages": {
+        "pass_named": 369,
+        "pass_package": 1
+      }
+    },
+    "web-messages-final.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 617,
+        "pass_package": 1
+      },
+      "github.com/djshellshoxxx/circula/internal/web/messages": {
+        "pass_named": 369,
+        "pass_package": 1
+      }
+    },
+    "web-messages-frozen.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 621,
+        "pass_package": 1
+      },
+      "github.com/djshellshoxxx/circula/internal/web/messages": {
+        "pass_named": 369,
+        "pass_package": 1
+      }
+    },
+    "focused-race.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 24,
+        "pass_package": 1
+      }
+    },
+    "focused-race-final.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 29,
+        "pass_package": 1
+      }
+    },
+    "focused-race-frozen.jsonl": {
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "pass_named": 29,
+        "pass_package": 1
+      }
+    }
+  },
+  "browser_scope": {
+    "engine": "Firefox157.0, installed executable successfully launched",
+    "runner": "Unchanged contrast.spec.js callbacks via isolated alternate runner and actual built HTTP server; not Playwright configured Chromium suite",
+    "contrast_pass": 4,
+    "contrast_fail": 1,
+    "acceptance_pass": 2,
+    "acceptance": "Actual login footer44px/name/noreferrer/local asset and axe light+dark at320px/1280px",
+    "remaining_failure": "Existing button.link background:none normalized by Firefox CSSOM to rgba(0,0,0,0), rejected by unchanged literal guard. Rule identical in91905,c00,prepared. Overall browser command exit1 retained.",
+    "chromium": "/usr/bin/chromium wrapper exists but /usr/lib/chromium/chromium missing; pinned1.63.0 browser CDN403; no full600suite execution"
+  },
+  "commands": {
+    "full_native": "go test -count=1 -json ./internal/web ./internal/web/messages",
+    "focused_race": "go test -race -count=1 -json ./internal/web -run 'TestBranding|TestHeadersAndCookies|TestEveryPageTemplateHasHelpLink|TestEveryRouteHasHelpLinkInFooter|TestRulesCatalogueRowsAndStates|TestPageStructure|TestFormLabelsAndAutocomplete'",
+    "vet": "go vet ./internal/web",
+    "build": "go build -o /home/agent/circula-branding-frozen ./cmd/circula",
+    "format": "gofmt -l internal/web/a11y_test.go internal/web/security_test.go internal/web/branding_resources_test.go",
+    "hygiene": "git diff --check",
+    "node": "npm ci --prefix /home/agent/circula-branding-node --ignore-scripts --no-audit --no-fund",
+    "firefox": "NODE_PATH=/home/agent/circula-branding-node/node_modules CIRCULA_BIN=/home/agent/circula-branding-frozen TMPDIR=/home/agent/circula-branding-tmp node contrast-firefox.cjs"
+  },
+  "ownership": {
+    "own_task": "CORE-branding-integration-repair-20261202",
+    "global_owner": "codex-autonomous-01a2318d-20261201",
+    "global_workers_finished": false,
+    "integration_authority_inherited": false,
+    "product_refs_mutated": false
+  },
+  "limits": [
+    "Not a general HTML sanitizer; existing CSP/contextual escaping unchanged",
+    "No full-project race, hosted corrected head, Windows/macOS or Chromium suite qualification",
+    "No manual screen reader/device/formal external acceptance",
+    "Earlier API/source and historical91905 native results do not qualify this combination",
+    "Source5path review approved; reviewer did not execute tests",
+    "Global integration/source and Windows-local L9 ownership unreconciled"
+  ],
+  "terminal_receipts": [
+    {
+      "native_exec_session": 26564,
+      "completion_output": "web_messages_final_exit=0"
+    },
+    {
+      "native_exec_session": 76662,
+      "completion_output": "web_messages_frozen_exit=0"
+    },
+    {
+      "native_exec_session": 41069,
+      "completion_output": "focused_race_final_exit=0"
+    },
+    {
+      "native_exec_session": 35118,
+      "completion_output": "focused_race_frozen_exit=0"
+    },
+    {
+      "native_exec_session": 39878,
+      "completion_output": "vet_exit=0\nbuild_frozen_exit=0\nfirefox_frozen_exit=1",
+      "note": "Directly observed command-completion output; empty build/vet logs alone are not treated as evidence of success."
+    }
+  ]
+}

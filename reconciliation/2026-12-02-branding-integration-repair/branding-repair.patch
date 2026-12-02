@@ -1,0 +1,191 @@
+diff --git a/internal/web/a11y_test.go b/internal/web/a11y_test.go
+index 4984fc40..20ad1ab4 100644
+--- a/internal/web/a11y_test.go
++++ b/internal/web/a11y_test.go
+@@ -105,7 +105,7 @@ func checkStructure(t *testing.T, path string, p *pg) {
+ 		}
+ 	}
+ 	// No inline script/style, no external resources.
+-	if regexp.MustCompile(`(?i)<script\b[^>]*>[^<]`).MatchString(b) || strings.Contains(b, " style=") || regexp.MustCompile(`(src|href)="https?://`).MatchString(b) {
++	if hasUnsafePageResources(b) {
+ 		fail("inline or external code/style")
+ 	}
+ 	if !strings.Contains(b, `name="viewport"`) {
+diff --git a/internal/web/branding_resources_test.go b/internal/web/branding_resources_test.go
+new file mode 100644
+index 00000000..76ab8883
+--- /dev/null
++++ b/internal/web/branding_resources_test.go
+@@ -0,0 +1,87 @@
++package web
++
++import (
++	"html"
++	"regexp"
++	"strings"
++	"testing"
++)
++
++// This structural test guard permits the owner-approved navigation destination,
++// while keeping remotely loaded resources and inline code/style forbidden.
++func hasUnsafePageResources(body string) bool {
++	if regexp.MustCompile(`(?is)<style\b|<script\b[^>]*>[^<]`).MatchString(body) {
++		return true
++	}
++	tags := regexp.MustCompile(`(?is)<([a-z][a-z0-9-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>`)
++	attrs := regexp.MustCompile(`(?i)([a-z][a-z0-9_-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?`)
++	for _, tag := range tags.FindAllStringSubmatch(body, -1) {
++		values := map[string]string{}
++		for _, attr := range attrs.FindAllStringSubmatch(tag[2], -1) {
++			name := strings.ToLower(attr[1])
++			if name == "style" {
++				return true
++			}
++			value := attr[2] + attr[3] + attr[4]
++			if _, duplicate := values[name]; duplicate {
++				return true
++			}
++			values[name] = html.UnescapeString(value)
++		}
++		if strings.EqualFold(tag[1], "script") && strings.TrimSpace(values["src"]) == "" {
++			return true
++		}
++		for _, name := range []string{"src", "href"} {
++			value := values[name]
++			lower := strings.ToLower(strings.TrimSpace(value))
++			if !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") && !strings.HasPrefix(lower, "//") {
++				continue
++			}
++			allowed := strings.EqualFold(tag[1], "a") && name == "href" && value == "https://djshellshoxxx.github.io/circuitdriftlabs/"
++			referrerProtected := false
++			for _, rel := range strings.Fields(values["rel"]) {
++				if strings.EqualFold(rel, "noreferrer") {
++					referrerProtected = true
++				}
++			}
++			if !allowed || !referrerProtected {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func TestBrandingResourceBoundary(t *testing.T) {
++	for name, tc := range map[string]struct {
++		body string
++		bad  bool
++	}{
++		"local assets":                           {`<link rel="stylesheet" href="/static/style.css"><script src="/static/app.js"></script>`, false},
++		"authorized navigation":                  {`<a href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer">Circuit Drift Labs</a>`, false},
++		"navigation without referrer protection": {`<a href="https://djshellshoxxx.github.io/circuitdriftlabs/">CDL</a>`, true},
++		"unapproved navigation":                  {`<a href="https://elsewhere.example/" rel="noreferrer">Elsewhere</a>`, true},
++		"single quoted approved navigation":      {`<A HREF = 'https://djshellshoxxx.github.io/circuitdriftlabs/' REL = 'noopener noreferrer'>CDL</A>`, false},
++		"mixed case external resource":           {`<SCRIPT SRC = 'HTTPS://elsewhere.example/code.js'></SCRIPT>`, true},
++		"encoded external resource":              {`<img src="https:&#47;&#47;elsewhere.example/logo.svg">`, true},
++		"duplicate resource attribute":           {`<script src="https://elsewhere.example/x.js" src="/static/app.js"></script>`, true},
++		"duplicate link attribute":               {`<a href="https://elsewhere.example/" href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer">CDL</a>`, true},
++		"quoted greater than":                    {`<img alt=">" src="https://elsewhere.example/x.svg">`, true},
++		"external stylesheet":                    {`<link href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="stylesheet">`, true},
++		"external script":                        {`<script src="https://elsewhere.example/code.js"></script>`, true},
++		"external image":                         {`<img src="https://elsewhere.example/logo.svg">`, true},
++		"relative protocol resource":             {`<script src="//elsewhere.example/code.js"></script>`, true},
++		"boolean duplicate rel":                  {`<a href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel rel="noreferrer">CDL</a>`, true},
++		"empty inline script":                    {`<script></script>`, true},
++		"comment prefixed inline script":         {"<script><!--\nalert(1)\n//--></script>", true},
++		"inline script":                          {`<script>alert(1)</script>`, true},
++		"inline style attribute":                 {`<p style="color:red">Text</p>`, true},
++		"inline style block":                     {`<style>p{color:red}</style>`, true},
++	} {
++		t.Run(name, func(t *testing.T) {
++			if got := hasUnsafePageResources(tc.body); got != tc.bad {
++				t.Fatalf("unsafe=%v, want %v", got, tc.bad)
++			}
++		})
++	}
++}
+diff --git a/internal/web/security_test.go b/internal/web/security_test.go
+index 0b999122..19107d8b 100644
+--- a/internal/web/security_test.go
++++ b/internal/web/security_test.go
+@@ -93,7 +93,7 @@ func TestHeadersAndCookies(t *testing.T) {
+ 	if p.Header.Get("X-Content-Type-Options") != "nosniff" || p.Header.Get("X-Frame-Options") != "DENY" || p.Header.Get("X-Request-Id") == "" {
+ 		t.Errorf("missing hardening headers: %v", p.Header)
+ 	}
+-	if strings.Contains(p.Body, "<script>") || strings.Contains(p.Body, " style=") || regexp.MustCompile(`(src|href)="https?://`).MatchString(p.Body) {
++	if hasUnsafePageResources(p.Body) {
+ 		t.Error("inline script/style or external resource on login page")
+ 	}
+ 
+@@ -228,3 +228,35 @@ func TestErrorPagesHideInternals(t *testing.T) {
+ 	}
+ 	b.mustContain(p, "Page not found", "Return home", `lang="en"`)
+ }
++
++// The shared footer keeps consistent Help placement and a local decorative brand
++// asset; the external homepage is navigation, never an external resource load.
++func TestBrandingFooterUsesLocalAsset(t *testing.T) {
++	w := newWorld(t)
++	a := w.browser(t)
++	p := a.get("/login")
++	if p.Status != 200 {
++		t.Fatalf("login status %d", p.Status)
++	}
++	assertHelpLocation(t, "/login", p.Body)
++	for _, want := range []string{
++		`href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer"`,
++		`<span class="cdl-mark" aria-hidden="true"></span>`,
++		`<span>Circuit Drift Labs</span>`,
++	} {
++		if !strings.Contains(p.Body, want) {
++			t.Errorf("footer lacks %q", want)
++		}
++	}
++	if hasUnsafePageResources(p.Body) {
++		t.Error("footer introduced an unsafe resource")
++	}
++	css := a.get("/static/style.css")
++	if css.Status != 200 || !strings.Contains(css.Body, `url("/static/cdl-mark.svg")`) {
++		t.Error("brand does not use the local stylesheet asset")
++	}
++	mark := a.get("/static/cdl-mark.svg")
++	if mark.Status != 200 || !strings.Contains(mark.Header.Get("Content-Type"), "image/svg+xml") || !strings.Contains(mark.Body, "<svg") {
++		t.Errorf("local brand asset unavailable: %d %q", mark.Status, mark.Header.Get("Content-Type"))
++	}
++}
+diff --git a/internal/web/static/style.css b/internal/web/static/style.css
+index 90a799bb..e204fdfa 100644
+--- a/internal/web/static/style.css
++++ b/internal/web/static/style.css
+@@ -72,10 +72,10 @@ code{overflow-wrap:anywhere}
+ .acct{margin:0}
+ .badge{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:0 .5rem;font-size:.9rem;font-weight:600}
+ 
+-/* Circuit Drift Labs: local brand asset, keyboard-visible home link. */
+-.cdl-home { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; max-width: 100%; padding: .35rem .65rem; border: 1px solid #4FB6C4; border-radius: 4px; background: #171B22; color: #E6E8EC; font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; overflow-wrap: anywhere; }
+-.cdl-home img, .cdl-home svg { flex: 0 0 32px; width: 32px; height: 32px; }
+-.cdl-home:hover { color: #fff; border-color: #E8532A; }
+-.cdl-home:focus-visible { outline: 3px solid #4FB6C4; outline-offset: 3px; }
++/* Circuit Drift Labs: local decorative mark, keyboard-visible home link. */
++.cdl-home { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; max-width: 100%; padding: .35rem .65rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--fg); font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; overflow-wrap: anywhere; }
++.cdl-mark { flex: 0 0 32px; width: 32px; height: 32px; background-image: url("/static/cdl-mark.svg"); background-position: center; background-size: contain; background-repeat: no-repeat; }
++.cdl-home:hover { color: var(--accent); border-color: var(--accent); }
++.cdl-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+ .cdl-network { margin: 0 auto; padding: 1rem; max-width: 100%; }
+-@media print { .cdl-home { color: #111; background: #fff; border-color: #555; } }
++@media print { .cdl-home { color: var(--fg); background: var(--bg); border-color: var(--line); } }
+diff --git a/internal/web/templates/base.html b/internal/web/templates/base.html
+index 2b4db064..f5ced869 100644
+--- a/internal/web/templates/base.html
++++ b/internal/web/templates/base.html
+@@ -50,9 +50,9 @@
+   {{template "content" .}}
+ </main>
+ <footer class="foot">
+-  <p><a class="cdl-home" href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer"><img src="/static/cdl-mark.svg" alt="" width="32" height="32"><span>Circuit Drift Labs</span></a></p>
+   <p>{{msg "footer.credits"}}</p>
+   <p><a href="/help">{{msg "footer.help"}}</a>{{if .Slug}} &middot; <a href="/n/{{.Slug}}/about">{{msg "footer.about"}}</a>{{end}}{{if .ReqID}} &middot; {{msg "common.reference"}} <code>{{.ReqID}}</code>{{end}}</p>
++  <p><a class="cdl-home" href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer"><span class="cdl-mark" aria-hidden="true"></span><span>Circuit Drift Labs</span></a></p>
+ </footer>
+ </body>
+ </html>{{end}}

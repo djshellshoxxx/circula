@@ -458,8 +458,8 @@
     },
     {
       "id": "CORE-branding-integration-repair-20261202",
-      "owner": "circula-branding-integration-20261202-root",
-      "status": "active_isolated_repair",
+      "owner": null,
+      "status": "released_prepared_branding_repair_native_qualified_browser_partial",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "private_api_tree": "a62cc674452f8de96bd8d1c25522783a580340aa",
       "scope": "Independent consolidation lane: reproduce actual-main CI branding failures in private composed snapshot; preserve branding/link and security assertions; local CSS/template plus precise test resource guard repair only. No main/API refs or global owner takeover.",
@@ -472,7 +472,58 @@
         "reconciliation/2026-12-02-branding-integration-repair",
         "private internal/web/security_test.go (same external navigation/resource guard)"
       ],
-      "acceptance": "Existing CI red preserved, local render guard red before repair; declarative token-only CSS/decorative local mark; navigation allowed but external loads/inline code still rejected with controls; focused/full web and real browser only where available. Preserve unchanged UX049 footer placement assertion by keeping credits/help as first/second paragraphs. Regression controls for duplicate attributes and quoted greater-than."
+      "acceptance": "Existing CI red preserved, local render guard red before repair; declarative token-only CSS/decorative local mark; navigation allowed but external loads/inline code still rejected with controls; focused/full web and real browser only where available. Preserve unchanged UX049 footer placement assertion by keeping credits/help as first/second paragraphs. Regression controls for duplicate attributes and quoted greater-than.",
+      "last_owner": "circula-branding-integration-20261202-root",
+      "workers_finished": true,
+      "receipt": "reconciliation/2026-12-02-branding-integration-repair/README.md",
+      "branding_only_tree": "aea54da48fb234d63253f29e0f85c51bc9ee4af9",
+      "combined_private_tree": "60fee38f12aa94022327401fd09e4247472da62a",
+      "patch": {
+        "paths": 5,
+        "bytes": 10245,
+        "sha256": "5ffeccf0dde4121cb96b457b1a0624d4332056b303fae63710ca6d5223f91512"
+      },
+      "native_results": {
+        "full_web_messages_nonrace": {
+          "named_pass": 990,
+          "fail": 0,
+          "skip": 0,
+          "packages": 2,
+          "exit": 0
+        },
+        "focused_web_race": {
+          "named_pass": 29,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        "vet_build_fmt_diff": "pass; explicit native module/VCS binding",
+        "firefox": {
+          "version": "157.0",
+          "contrast_pass": 4,
+          "contrast_fail": 1,
+          "footer_acceptance_pass": 2,
+          "overall_exit": 1,
+          "remaining_failure": "Unchanged button.link background:none normalized by Firefox CSSOM to rgba; unchanged literal assertion retained"
+        },
+        "chromium": "Missing real binary; pinned download403; fullsuite unexecuted",
+        "independent_source_and_evidence_review": "approved with explicit remaining limits"
+      },
+      "current_main_ci": {
+        "run": 46855367811,
+        "passed": 5,
+        "failed": 4,
+        "browser_pass": 599,
+        "browser_fail": 1,
+        "source": "c00bcb71084e609853132f874939711e6b8fca15"
+      },
+      "archive": {
+        "bytes": 282996,
+        "sha256": "a003089e34eb36e83b5120e50f16dc85935889327f46264a203ee2442fe7e648",
+        "payloads": 37
+      },
+      "product_refs_mutated": false,
+      "handoff": "Mainc00 actual CI is RED, not queued. Use narrow five-path branding-repair.patch against exact c00 (or review changed composition), preserve prior complete API prepared patch and current branding. No assertions/CSP weakened. Global integration/source and Windows-local L9 ownership still unreconciled; no takeover. Recorded coordinator must serialize source publication, qualify actual combined head with required hosted/Chromium/native/review/protection gates, merge normally and separately qualify resulting main. Do not repeat completed local proof; Firefox failure remains explicit."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
