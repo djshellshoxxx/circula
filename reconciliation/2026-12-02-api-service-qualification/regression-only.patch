@@ -1,0 +1,59 @@
+diff --git a/internal/api/member_revision_test.go b/internal/api/member_revision_test.go
+index a63e767c..0025d015 100644
+--- a/internal/api/member_revision_test.go
++++ b/internal/api/member_revision_test.go
+@@ -3,9 +3,11 @@ package api_test
+ import (
+ 	"context"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/api"
+ 	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
+ 	"github.com/djshellshoxxx/circula/internal/store"
+ 	"github.com/djshellshoxxx/circula/internal/testutil"
+ )
+@@ -241,6 +243,42 @@ func TestMemberConditionalRemovalWithoutBody(t *testing.T) {
+ 	}
+ }
+ 
++func TestConditionalSelfRemovalWithTemporaryRecoveryRole(t *testing.T) {
++	w := newWorld(t)
++	sys := domain.SystemActor("conditional-self-removal-test")
++	// Keep two persistent admins so the existing last-admin guard is not the
++	// subject of this test. Alice holds only a temporary effective admin role.
++	if err := w.env.Svc.AssignRole(w.env.Ctx, sys, w.net.ID, w.bobM.ID, domain.RoleAdmin); err != nil {
++		t.Fatal(err)
++	}
++	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
++		Network: w.net.ID, Operator: "Test operator", Reason: "Conditional self-removal regression", TTL: time.Minute}))
++	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
++		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
++	access := testutil.Must(w.env.Svc.GetNetworkAccess(w.env.Ctx, w.alice, w.net.ID))
++	if !access.CanAdmin {
++		t.Fatal("temporary administrator fixture is not effective")
++	}
++	read := w.get(w.aliceT, "/members/"+w.aliceM.ID)
++	wantStatus(t, read, 200)
++	if read.Header().Get("ETag") == "" {
++		t.Fatal("missing stored membership revision")
++	}
++	before := memberAuditCount(t, w)
++	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
++		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
++	result := w.do(r)
++	wantStatus(t, result, 200)
++	if decode[map[string]any](t, result)["status"] != "departed" {
++		t.Fatal("unchanged stored self revision did not permit departure")
++	}
++	replay := w.do(r)
++	wantStatus(t, replay, 200)
++	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
++		t.Fatal("self-departure did not replay exactly once")
++	}
++}
++
+ type memberRevisionStore struct {
+ 	store.Store
+ 	target    string

@@ -1,0 +1,10 @@
+{
+  "baseline_local": "b800dd1516185c08351d1d1fc30bf9ab1a4d7f22",
+  "preexisting_prepared_tree": "25a2e8b99a24ca4903400ada9d93dd288edf1d33",
+  "full_service_attempt": {"exit": 1, "test_events": 0, "failure": "ENOSPC in /tmp during build"},
+  "relocated_service_attempt": {"exit": null, "test_events": 0, "failure": "service test compiler signal:killed; subsequent executor key change prevented completion receipt"},
+  "targeted_api_regression_attempt": {"exit": null, "test_events": 0, "failure": "executor transport/key change during compilation; no runtime outcome available"},
+  "functional_red_proven": false,
+  "production_repair_applied": false,
+  "environment": {"go": "1.26.11", "full_service": "GOMAXPROCS=2 GOMEMLIMIT=768MiB GOGC=30 -p=1 -race -count=1 -timeout=30m", "targeted_api": "GOMAXPROCS=1 GOMEMLIMIT=512MiB GOGC=10 -p=1 -race -count=1 -timeout=10m; TMPDIR/GOTMPDIR relocated to /home/agent"}
+}

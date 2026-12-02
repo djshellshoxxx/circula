@@ -370,8 +370,8 @@
     },
     {
       "id": "API-prepared-service-race-20261202",
-      "owner": "circula-service-qualification-20261202-root",
-      "status": "active_isolated_verification",
+      "owner": null,
+      "status": "released_incomplete_source_blocker_regression_prepared",
       "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
       "prepared_tree": "25a2e8b99a24ca4903400ada9d93dd288edf1d33",
       "scope": "Run previously unexecuted-by-this-coordinator full native service race on prepared API+tooling tree; independent incremental membership-service acceptance review. No product edits or publication/integration takeover. Prepare isolated API regression for source-confirmed stored-vs-effective-role revision mismatch; production repair only after genuine functional red.",
@@ -380,7 +380,19 @@
         "isolated internal/api/member_revision_test.go",
         "isolated internal/service/departure.go"
       ],
-      "acceptance": "Actual full service-package result or exact failure diagnostics; unchanged tree and runtime provenance; no prior source/main CI inferred."
+      "acceptance": "Actual full service-package result or exact failure diagnostics; unchanged tree and runtime provenance; no prior source/main CI inferred.",
+      "last_owner": "circula-service-qualification-20261202-root",
+      "receipt": "reconciliation/2026-12-02-api-service-qualification/README.md",
+      "regression_only_local_tree": "fc6d1ef9ee178522d0819bed551aa4f0a02e027b",
+      "results": "Full service build ENOSPC exit1; relocated service compiler:killed plus executor loss, no final exit; targeted API regression compile lost executor, no assertion/test events/exit. No full service or functional red/green pass.",
+      "findings": "NEW source-confirmed blocker: self-departure compares stored ETag to effective temporary-role principal; false412 on unchanged membership. Fixture/proposed same-tx persisted-self comparison plan independently approved; production repair NOT applied.",
+      "handoff": "API candidate not ready. Read current saved logs/exit files and reconcile lost native sessions before retries. Obtain stable runtime, execute genuine API assertion red, then repair persisted-self revision comparison only, retain existing effective-role guards and stale/wildcard/auth/tenant/audit controls. No policy change. Global source/integration ownership unresolved; no product refs mutated.",
+      "lost_execution_state": "Native verification sessions lost transport/key; termination/liveness unknown. No source writer continues; source repair not applied.",
+      "archive": {
+        "bytes": 13485,
+        "sha256": "8ff4430d3bbae47ee59ed251b94da87e2b335f866201f16618d1285556fb5a87",
+        "payloads": 8
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
