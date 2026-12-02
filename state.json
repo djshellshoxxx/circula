@@ -455,6 +455,23 @@
         "separate resulting-main/native/browser qualification"
       ],
       "capacity_notes": "Only own reproducible SDKtar/3binaries reclaimed with hashes; extractedSDK/rawcode/evidence preserved;146MBcacheexport not persisted due safetyreserve; priorfailedservice/race/executor attempts retained as history, not passes."
+    },
+    {
+      "id": "CORE-branding-integration-repair-20261202",
+      "owner": "circula-branding-integration-20261202-root",
+      "status": "active_isolated_repair",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "private_api_tree": "a62cc674452f8de96bd8d1c25522783a580340aa",
+      "scope": "Independent consolidation lane: reproduce actual-main CI branding failures in private composed snapshot; preserve branding/link and security assertions; local CSS/template plus precise test resource guard repair only. No main/API refs or global owner takeover.",
+      "owned_paths": [
+        "private README.md and internal/web/static/cdl-mark.svg (verbatim main snapshot)",
+        "private internal/web/static/style.css",
+        "private internal/web/templates/base.html",
+        "private internal/web/a11y_test.go",
+        "private internal/web/branding_resources_test.go",
+        "reconciliation/2026-12-02-branding-integration-repair"
+      ],
+      "acceptance": "Existing CI red preserved, local render guard red before repair; declarative token-only CSS/decorative local mark; navigation allowed but external loads/inline code still rejected with controls; focused/full web and real browser only where available."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
