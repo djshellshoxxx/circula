@@ -577,15 +577,24 @@
     {
       "id": "CORE-prepared-combination-nonrace-20261202",
       "owner": "circula-combined-native-20261202-root",
-      "status": "active_isolated_qualification",
+      "status": "active_frozen_combination_race_qualification",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "api_source": "005d7585750314887b972e33d85b017d43dc5f2a",
       "prepared_tree": "f5900910365664aabd84d3c66d80633fb7517e39",
       "owned_paths": [
         "reconciliation/2026-12-02-combined-native"
       ],
-      "scope": "Previously missing full native nonrace Go package qualification on exact prepared API+branding combination; no product edits, refs or takeover. Reuse all completed focused/race/browser evidence.",
-      "acceptance": "Verify exact prepared tree/runtime/binding; serialized full ./... nonrace or honest terminal infrastructure failure; independent evidence review, preserve all global ownership and local work."
+      "scope": "Previously missing full native nonrace Go package qualification on exact prepared API+branding combination; no product edits, refs or takeover. Reuse all completed focused/race/browser evidence. After complete nonrace3659pass/6skip and unchanged12source/HEAD/config/index, make ONE full serialized race attempt with warm production caches and homeTMP; stop unchanged resource-kill retries.",
+      "acceptance": "Verify exact prepared tree/runtime/binding; serialized full ./... nonrace or honest terminal infrastructure failure; independent evidence review, preserve all global ownership and local work.",
+      "nonrace": {
+        "pass": 3659,
+        "fail": 0,
+        "skip": 6,
+        "package_pass": 16,
+        "no_test_packages": 2,
+        "exit": 0,
+        "source_head_config_index_unchanged": true
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
