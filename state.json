@@ -374,9 +374,11 @@
       "status": "active_isolated_verification",
       "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
       "prepared_tree": "25a2e8b99a24ca4903400ada9d93dd288edf1d33",
-      "scope": "Run previously unexecuted-by-this-coordinator full native service race on prepared API+tooling tree; independent incremental membership-service acceptance review. No product edits or publication/integration takeover.",
+      "scope": "Run previously unexecuted-by-this-coordinator full native service race on prepared API+tooling tree; independent incremental membership-service acceptance review. No product edits or publication/integration takeover. Prepare isolated API regression for source-confirmed stored-vs-effective-role revision mismatch; production repair only after genuine functional red.",
       "owned_paths": [
-        "reconciliation/2026-12-02-api-service-qualification"
+        "reconciliation/2026-12-02-api-service-qualification",
+        "isolated internal/api/member_revision_test.go",
+        "isolated internal/service/departure.go"
       ],
       "acceptance": "Actual full service-package result or exact failure diagnostics; unchanged tree and runtime provenance; no prior source/main CI inferred."
     }
