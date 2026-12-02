@@ -1,0 +1,39 @@
+diff --git a/internal/api/member_revision_test.go b/internal/api/member_revision_test.go
+index 0025d015..f6371a73 100644
+--- a/internal/api/member_revision_test.go
++++ b/internal/api/member_revision_test.go
+@@ -267,6 +267,11 @@ func TestConditionalSelfRemovalWithTemporaryRecoveryRole(t *testing.T) {
+ 	before := memberAuditCount(t, w)
+ 	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
+ 		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
++	wantProblem(t, w.do(req{method: r.method, path: r.path, token: r.token,
++		hdr: map[string]string{"If-Match": `"outdated-membership"`, "Idempotency-Key": w.key()}}), 412, "precondition-failed")
++	if memberAuditCount(t, w) != before {
++		t.Fatal("stale self-departure changed audit")
++	}
+ 	result := w.do(r)
+ 	wantStatus(t, result, 200)
+ 	if decode[map[string]any](t, result)["status"] != "departed" {
+diff --git a/internal/service/departure.go b/internal/service/departure.go
+index abc8cc30..0b5b7d12 100644
+--- a/internal/service/departure.go
++++ b/internal/service/departure.go
+@@ -67,7 +67,17 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
+ 				return domain.NotFound("member")
+ 			}
+ 		}
+-		if err := checkMemberRevision(target, in.ExpectedRevision); err != nil {
++		revisionTarget := target
++		if !adminAction && in.ExpectedRevision != "" {
++			// Detail reads expose persisted roles, while the principal can carry
++			// temporary recovery roles. Compare the same stored snapshot without
++			// changing the effective target used by the departure guards below.
++			revisionTarget, err = tx.GetMember(netID, target.ID)
++			if err != nil {
++				return err
++			}
++		}
++		if err := checkMemberRevision(revisionTarget, in.ExpectedRevision); err != nil {
+ 			return err
+ 		}
+ 		if target.Status != domain.MemberActive && target.Status != domain.MemberSuspended {

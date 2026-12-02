@@ -396,8 +396,8 @@
     },
     {
       "id": "API-overlay-runtime-resume-20261202",
-      "owner": "circula-overlay-resume-20261202-root",
-      "status": "active_isolated_repair",
+      "owner": null,
+      "status": "released_corrected_native_qualified_pending_serialized_publication",
       "scope": "Reconcile old lost logs, reclaim only own reproducible scratch artifacts, run narrowed non-race functional regression under changed disk conditions; apply approved persisted-self snapshot fix only after functional assertion red. No product ref publication or integration takeover.",
       "owned_paths": [
         "isolated internal/api/member_revision_test.go",
@@ -406,7 +406,55 @@
       ],
       "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
       "local_regression_tree": "fc6d1ef9ee178522d0819bed551aa4f0a02e027b",
-      "acceptance": "Genuine API/service/SQLite assertion red, smallest same-write-unit fix, green with stale/auth/replay guards; preserve resource failures and required candidate gates."
+      "acceptance": "Genuine API/service/SQLite assertion red, smallest same-write-unit fix, green with stale/auth/replay guards; preserve resource failures and required candidate gates.",
+      "last_owner": "circula-overlay-resume-20261202-root",
+      "workers_finished": true,
+      "released_at": "2026-12-02 11:02:52 UTC",
+      "receipt": "reconciliation/2026-12-02-overlay-runtime-resume/README.md",
+      "prepared_tree": "a62cc674452f8de96bd8d1c25522783a580340aa",
+      "composed_content_tree": "fdfdf5dde9bf11d4b4944231f2e0519ff330727c",
+      "main_at_composition": "c00bcb71084e609853132f874939711e6b8fca15",
+      "native_results": {
+        "functional_nonrace_red": "exit1 actualHTTP412/want200",
+        "final_api_contract_nonrace": {
+          "exit": 0,
+          "named_pass": 499,
+          "fail": 0,
+          "skip": 0,
+          "packages": 2
+        },
+        "full_service_nonrace": {
+          "exit": 0,
+          "named_pass": 1287,
+          "fail": 0,
+          "skip": 3
+        },
+        "focused_named_file_race": {
+          "exit": 0,
+          "named_pass": 37,
+          "fail": 0,
+          "skip": 0,
+          "not_full_package_race": true
+        },
+        "affected_vet_build_format_matrix": "pass; enabled correct VCS stamp",
+        "independent_review": "approved bounded correction/results/content preservation"
+      },
+      "archive": {
+        "bytes": 165212,
+        "sha256": "b634d8660e3954cc970259bc661476c6debee06fe8b8c2951b53bf534be34674",
+        "payloads": 26
+      },
+      "product_refs_mutated": false,
+      "source_blocker_status": "False412 corrected in prepared tree only; supersedes prior incomplete reproduction gate, not deployed/integrated",
+      "handoff": "Use complete-candidate.patch ONCE against API005d; preserves original branch history and includes earlier bodyless/tooling fixes. Do not stack old partial patches. Global coordinator/source/L9 ownership still unreconciled; current-main CI queued. Actual composition fdf is content-only proof, all30candidate+4brandingpaths preserved, NOT tested combined checkout. Recorded owner must freshly reconcile refs/work, qualify exact published combined head/allrequiredCI/protections, merge normally with serialization and verify actual-main native/platform/browser checks.",
+      "remaining": [
+        "recorded integration/source ownership reconciliation",
+        "current-main queued native CI",
+        "exact published combined candidate full CI/reviews/protections",
+        "normal serialized merge",
+        "separate resulting-main/native/browser qualification"
+      ],
+      "capacity_notes": "Only own reproducible SDKtar/3binaries reclaimed with hashes; extractedSDK/rawcode/evidence preserved;146MBcacheexport not persisted due safetyreserve; priorfailedservice/race/executor attempts retained as history, not passes."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

@@ -1,0 +1,212 @@
+{
+  "remote_api_baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
+  "local_head": "b800dd1516185c08351d1d1fc30bf9ab1a4d7f22",
+  "red_tree": "fc6d1ef9ee178522d0819bed551aa4f0a02e027b",
+  "final_tree": "a62cc674452f8de96bd8d1c25522783a580340aa",
+  "main_at_composition": "c00bcb71084e609853132f874939711e6b8fca15",
+  "merge_base": "91905df494392680d8737fd53cf6c31423bc56c3",
+  "composed_tree_content_only": "fdfdf5dde9bf11d4b4944231f2e0519ff330727c",
+  "source_blobs": {
+    "docs/api/openapi.yaml": {
+      "git_blob": "b5b11490fabcd9e7298aea904e30c1974df108ca",
+      "bytes": 210540,
+      "sha256": "d666bb142501af23deab0dddd3a75061222347f48b467c729cd1f2cc674cc94a"
+    },
+    "docs/TRACEABILITY.md": {
+      "git_blob": "07a4588992e14e3ddc3eb95aa0db0f1c517b2de2",
+      "bytes": 263085,
+      "sha256": "20952463d6059db003a053287bc3d9fef115ab9d6a9962ff897a531807bdf260"
+    },
+    "internal/api/member_revision_test.go": {
+      "git_blob": "f6371a739b3f438f2bb508ff119eacbc2d751b54",
+      "bytes": 12986,
+      "sha256": "ac046608f739dd3913fed9c41b69a62b4d83c59ffa3ca4cbb38aaa6dd389f62f"
+    },
+    "internal/contract/contract_test.go": {
+      "git_blob": "fe6d907ca005fdc18cd4db1248d4e7061a3db4b1",
+      "bytes": 38484,
+      "sha256": "036a580727c9e02cd16b2f0b4530f45d62f546d87ab1ac5d057db80079d8e523"
+    },
+    "internal/service/departure.go": {
+      "git_blob": "0b5b7d120b62c6c820b6ee4ddf354112be98e576",
+      "bytes": 13890,
+      "sha256": "bf2a5be3ef1ac5e47a3cec39df7de42bcdc0af0903348d447a94c98b049b9d09"
+    },
+    "scripts/traceability/evidence.go": {
+      "git_blob": "5a2c35c0c1850b4201aa1b8539b13d3b1fb957a4",
+      "bytes": 10598,
+      "sha256": "497793e7ee2e43df7844af7af05f70614df88a532c98ed34f600400736e1c550"
+    },
+    "scripts/traceability/git_environment_test.go": {
+      "git_blob": "4b81cf840d15b8d2dd3d8e8b33686c38482d963d",
+      "bytes": 2318,
+      "sha256": "256b9953146bec870813e996576d185cdf34a1acde30380e60f392559401487d"
+    }
+  },
+  "checks": {
+    "red": {
+      "command": "go test -p=1 -count=1 -json -timeout=5m -run '^TestConditionalSelfRemovalWithTemporaryRecoveryRole$' ./internal/api",
+      "exit": 1,
+      "counts": {
+        "fail_named": 1,
+        "fail_package": 1
+      },
+      "packages": [
+        {
+          "Time": "2026-12-02T02:40:47.187115725-08:00",
+          "Action": "fail",
+          "Package": "github.com/djshellshoxxx/circula/internal/api",
+          "Elapsed": 0.052
+        }
+      ],
+      "skips": [],
+      "bytes": 2570,
+      "sha256": "5bb0886d653f67df8fa3fb7b7597d534d2bc363f70182b8a0ad6f387262316ca"
+    },
+    "final_api_contract": {
+      "command": "go test -p=1 -count=1 -json -timeout=10m ./internal/api ./internal/contract",
+      "exit": 0,
+      "counts": {
+        "pass_named": 499,
+        "pass_package": 2
+      },
+      "packages": [
+        {
+          "Time": "2026-12-02T02:44:47.544739389-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/api",
+          "Elapsed": 21.087
+        },
+        {
+          "Time": "2026-12-02T02:44:52.452122528-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/contract",
+          "Elapsed": 4.229
+        }
+      ],
+      "skips": [],
+      "bytes": 419685,
+      "sha256": "a64fc35881da7a60009907abc80e79b778391ae0277329ef87ba6021ee4c2e6c"
+    },
+    "service": {
+      "command": "go test -p=1 -count=1 -json -timeout=20m ./internal/service",
+      "exit": 0,
+      "counts": {
+        "pass_named": 1287,
+        "skip_named": 3,
+        "pass_package": 1
+      },
+      "packages": [
+        {
+          "Time": "2026-12-02T02:51:30.415931508-08:00",
+          "Action": "pass",
+          "Package": "github.com/djshellshoxxx/circula/internal/service",
+          "Elapsed": 87.257
+        }
+      ],
+      "skips": [
+        {
+          "Time": "2026-12-02T02:50:22.547038479-08:00",
+          "Action": "skip",
+          "Package": "github.com/djshellshoxxx/circula/internal/service",
+          "Test": "TestLoginTimingStatistical",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-02T02:50:37.082823902-08:00",
+          "Action": "skip",
+          "Package": "github.com/djshellshoxxx/circula/internal/service",
+          "Test": "TestLoadConcurrentTrades",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-02T02:51:13.432659064-08:00",
+          "Action": "skip",
+          "Package": "github.com/djshellshoxxx/circula/internal/service",
+          "Test": "TestQA010CrashChild",
+          "Elapsed": 0
+        }
+      ],
+      "bytes": 1160364,
+      "sha256": "52f675b80ea2a8237f7130efb492825209ccf8d08ee54e9315d00b177d33877f"
+    },
+    "focused_race": {
+      "command": "go test -p=1 -race -count=1 -json -timeout=10m internal/api/helpers_test.go internal/api/member_revision_test.go",
+      "exit": 0,
+      "scope": "Actual named test source files, real production imports; NOT full package/project race",
+      "counts": {
+        "pass_named": 37,
+        "pass_package": 1
+      },
+      "packages": [
+        {
+          "Time": "2026-12-02T02:57:17.570980327-08:00",
+          "Action": "pass",
+          "Package": "command-line-arguments",
+          "Elapsed": 41.645
+        }
+      ],
+      "skips": [],
+      "bytes": 31247,
+      "sha256": "f5fb448786c7e3eb82e16580e556a5f1fadbc38926991517a006533859f5f3e3"
+    },
+    "vet": {
+      "command": "go vet ./internal/api ./internal/contract ./internal/service",
+      "exit": 0,
+      "exit_witness": "Native completion session; empty final-vet.log alone not an exit witness"
+    },
+    "build": {
+      "command": "go build -p=1 -o /home/agent/overlay-circula ./cmd/circula",
+      "exit": 0,
+      "metadata": "build-stamp.txt",
+      "binary_hash": "build-sha256.txt"
+    },
+    "matrix": {
+      "command": "go run ./scripts/traceability -check -o docs/TRACEABILITY.md",
+      "exit": 0,
+      "log": "matrix.log"
+    },
+    "format_diff": {
+      "exit": 0,
+      "log": "quality.log"
+    }
+  },
+  "environment": {
+    "sdk": "/workspace/scratch/95ea9c3691cf/go-runtime-20261202/go/bin",
+    "go": "1.26.11 linux/amd64",
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "512MiB",
+    "GOGC": "20",
+    "GOTMPDIR": "/home/agent/circula-overlay-tmp",
+    "TMPDIR": "/home/agent/circula-overlay-tmp",
+    "GOMOD": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202/go.mod",
+    "build_GIT_DIR": "/workspace/scratch/95ea9c3691cf/circula/.git/worktrees/circula-api-bodyless-20261202",
+    "build_GIT_WORK_TREE": "/workspace/scratch/95ea9c3691cf/circula-api-bodyless-20261202"
+  },
+  "cache_saved": false,
+  "cache_export_bytes": 146656295,
+  "patches": {
+    "complete-candidate.patch": {
+      "bytes": 16067,
+      "sha256": "738476c500b2e27b78633e99d537811bb35ae4864a2457790f0d51bbb1c1e134"
+    },
+    "overlay-repair.patch": {
+      "bytes": 1934,
+      "sha256": "70a0f075d4986cee80dc45c1b9b4bd81cdcd654405aaf750ad9df9635a55fcd6"
+    }
+  },
+  "remaining": [
+    "source/integration ownership reconciliation",
+    "current-main queued CI",
+    "exact published combination full required CI/reviews/protections",
+    "ordinary serialized integration",
+    "separate actual-main/native/browser/platform qualification"
+  ],
+  "product_refs_changed": false,
+  "notes": [
+    "Red precedes production fix; final stale-ETag control added afterward. Initial nonrace-green uses earlier test blob and is historical.",
+    "Composition is fresh index-only content preservation, no tested composed commit or CI claim.",
+    "Earlier infra failures remain in service handoff; removed own reproducible artifacts are recorded, not currently retained.",
+    "No full-service/project race, hosted, Windows/macOS/browser/manual pass."
+  ]
+}
