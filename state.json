@@ -524,6 +524,19 @@
       },
       "product_refs_mutated": false,
       "handoff": "Mainc00 actual CI is RED, not queued. Use narrow five-path branding-repair.patch against exact c00 (or review changed composition), preserve prior complete API prepared patch and current branding. No assertions/CSP weakened. Global integration/source and Windows-local L9 ownership still unreconciled; no takeover. Recorded coordinator must serialize source publication, qualify actual combined head with required hosted/Chromium/native/review/protection gates, merge normally and separately qualify resulting main. Do not repeat completed local proof; Firefox failure remains explicit."
+    },
+    {
+      "id": "QA036-transparent-cssom-20261202",
+      "owner": "circula-cssom-20261202-root",
+      "status": "active_isolated_regression",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "private_composed_tree": "60fee38f12aa94022327401fd09e4247472da62a",
+      "owned_paths": [
+        "private e2e/tests/contrast.spec.js",
+        "reconciliation/2026-12-02-transparent-cssom"
+      ],
+      "scope": "Independent qualification lane: correct verified Firefox CSSOM transparent serialization false positive without relaxing any visible-colour/opacity guard; no product-ref publication or integration takeover.",
+      "acceptance": "Real browser failing regression first; exact canonical transparent exemption; opaque/semitransparent/mixed gradient literal controls retained; independent source/evidence review."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
