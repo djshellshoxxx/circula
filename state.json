@@ -577,14 +577,15 @@
     {
       "id": "CORE-prepared-combination-nonrace-20261202",
       "owner": "circula-combined-native-20261202-root",
-      "status": "active_targeted_native_diagnostic",
+      "status": "active_controlled_export_fixture_repair",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "api_source": "005d7585750314887b972e33d85b017d43dc5f2a",
       "prepared_tree": "f5900910365664aabd84d3c66d80633fb7517e39",
       "owned_paths": [
-        "reconciliation/2026-12-02-combined-native"
+        "reconciliation/2026-12-02-combined-native",
+        "private internal/store/event_order_test.go (fixture-only Argon cost, all export assertions unchanged)"
       ],
-      "scope": "Previously missing full native nonrace Go package qualification on exact prepared API+branding combination; no product edits, refs or takeover. Reuse all completed focused/race/browser evidence. After complete nonrace3659pass/6skip and unchanged12source/HEAD/config/index, make ONE full serialized race attempt with warm production caches and homeTMP; stop unchanged resource-kill retries. Independent source review supports ONE fresh serial targeted race diagnostic of the two interrupted tests after wholecommand exited1; unchanged source/assertions/no -short, no fullpackage rerun. Preserve original failures and metric scope.",
+      "scope": "Previously missing full native nonrace Go package qualification on exact prepared API+branding combination; no product edits, refs or takeover. Reuse all completed focused/race/browser evidence. After complete nonrace3659pass/6skip and unchanged12source/HEAD/config/index, make ONE full serialized race attempt with warm production caches and homeTMP; stop unchanged resource-kill retries. Independent source review supports ONE fresh serial targeted race diagnostic of the two interrupted tests after wholecommand exited1; unchanged source/assertions/no -short, no fullpackage rerun. Preserve original failures and metric scope. After fresh CLI8pass/store-alonekill, independently approved controlled fixture-only repair: explicit existing test Argon64KiB/t1 instead of unrelated default dummy-password hashing in SystemActor export helper; no production/default/auth/clock/assertion change. ONE changed-fixture targeted race, then appropriate affected-package qualification if green.",
       "acceptance": "Verify exact prepared tree/runtime/binding; serialized full ./... nonrace or honest terminal infrastructure failure; independent evidence review, preserve all global ownership and local work.",
       "nonrace": {
         "pass": 3659,
