@@ -325,6 +325,18 @@
         "normal serialized integration",
         "separate actual-main/native qualification"
       ]
+    },
+    {
+      "id": "API-prepared-core-gates-20261202",
+      "owner": "circula-core-gates-20261202-root",
+      "status": "active_isolated_verification",
+      "baseline": "005d7585750314887b972e33d85b017d43dc5f2a",
+      "prepared_tree": "b18733a1a1e4c33990f7e392ef83d54527e6f236",
+      "scope": "Whole-core vet/format/hygiene/action-pin and tooling checks on unchanged prepared API tree; reuse affected API/contract race proof. No product edits or source/integration takeover.",
+      "owned_paths": [
+        "reconciliation/2026-12-02-api-bodyless-followup/core-gates.md"
+      ],
+      "acceptance": "Record actual native command exits and limits; preserve exact source and earlier proof; release only this task."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
