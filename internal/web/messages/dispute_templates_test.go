@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"html/template"
+	"net/url"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -32,7 +33,7 @@ func renderDisputeTemplate(t *testing.T, name string, p disputeTemplatePage) str
 	}
 	dir := filepath.Join(filepath.Dir(file), "..", "templates")
 	funcs := template.FuncMap{
-		"msg": Text, "msgAround": Around,
+		"msg": Text, "msgAround": Around, "qv": url.QueryEscape,
 		"dict": func(pairs ...any) (map[string]any, error) {
 			if len(pairs)%2 != 0 {
 				return nil, fmt.Errorf("odd dictionary arguments")

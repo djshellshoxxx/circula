@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"html"
 	"html/template"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -65,8 +66,18 @@ func TestErasureCatalogueForms(t *testing.T) {
 					t.Errorf("erasure consequence was omitted: %s", key)
 				}
 			}
-			if strings.Contains(body, ` required`) != !self || strings.Contains(body, `name="member_id"`) || strings.Contains(body, ` checked`) {
+			reasonInput := regexp.MustCompile(`<(?:input|textarea)[^>]*id="f-reason"[^>]*>`).FindString(body)
+			if reasonInput == "" || strings.Contains(reasonInput, ` required`) != !self || strings.Contains(body, `name="member_id"`) || strings.Contains(body, ` checked`) {
 				t.Fatal("reason requirement, target scope or unchecked consent changed")
+			}
+			// Self erasure needs the current password (SEC-018 step-up); it is never echoed.
+			pw := regexp.MustCompile(`<input[^>]*name="password"[^>]*>`).FindString(body)
+			if self != (pw != "") {
+				t.Fatalf("password field present = %v for self = %v", pw != "", self)
+			}
+			if self && (!strings.Contains(pw, `type="password"`) || !strings.Contains(pw, `autocomplete="current-password"`) ||
+				!strings.Contains(pw, ` required`) || strings.Contains(pw, `value=`)) {
+				t.Fatalf("self-erasure password field: %s", pw)
 			}
 			if invalid {
 				requireErasureCatalogue(t, body, `id="error-summary"`, `href="#f-confirm"`, `id="e-confirm"`,

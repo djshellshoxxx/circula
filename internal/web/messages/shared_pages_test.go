@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"html"
 	"html/template"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -96,7 +97,7 @@ func sharedHistBalanceSource(t *testing.T) string {
 
 func renderSharedPage(t *testing.T, name, entry string, data any, extra string) string {
 	t.Helper()
-	funcs := template.FuncMap{"msg": Text, "msgAround": Around,
+	funcs := template.FuncMap{"msg": Text, "msgAround": Around, "qv": url.QueryEscape,
 		"dict": func(kv ...any) map[string]any {
 			m := map[string]any{}
 			for i := 0; i < len(kv); i += 2 {
