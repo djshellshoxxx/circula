@@ -4753,7 +4753,7 @@
   "admin.policy.objections_none": {
     "other": "No member has objected yet."
   },
-  "admin.policy.objection_item": {
-    "other": "%[1]s, %[2]s: %[3]s"
+  "admin.policy.objections_more": {
+    "other": "Showing the first %[1]s objections."
   }
 }

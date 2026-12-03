@@ -19,33 +19,38 @@ func init() {
 	})
 }
 
+// objectionPageSize bounds the objections listed on a page; the count shown is the true total.
+var objectionPageSize = 200
+
 // objectionView is one objection as shown to the administrators or its author.
 type objectionView struct {
-	Who, When any
-	Name      string
-	Reason    string
-	Line      string
+	Name, Reason string
+	When         any
 }
 
 // fillObjections adds the objection data of one pending change to its row:
-// every objection and the count for an administrator, the member's own
-// objection and the form for anyone else.
-func (s *server) fillObjections(r *http.Request, c *rc, row *ruleRow, admin bool) {
+// every objection and the true count for an administrator, the member's own
+// objection and the form for anyone else. A failed read is returned.
+func (s *server) fillObjections(r *http.Request, c *rc, row *ruleRow, admin bool) error {
 	if !row.Pending {
-		return
+		return nil
 	}
-	objs, err := s.svc.PolicyObjections(r.Context(), c.actor, c.netID(), row.Version, service.Page{Limit: 200})
+	objs, err := s.svc.PolicyObjections(r.Context(), c.actor, c.netID(), row.Version, service.Page{Limit: objectionPageSize})
 	if err != nil {
-		return
+		return err
 	}
 	if admin {
-		row.ObjectionCount = messages.Text("admin.policy.objections_count", len(objs))
-		for _, o := range objs {
-			name := o.MemberName
-			row.Objections = append(row.Objections, objectionView{Name: name, Reason: o.Reason,
-				Line: messages.Text("admin.policy.objection_item", name, c.when(o.CreatedAt), o.Reason)})
+		n, err := s.svc.PolicyObjectionCount(r.Context(), c.actor, c.netID(), row.Version)
+		if err != nil {
+			return err
 		}
-		return
+		row.ObjectionCount = messages.Text("admin.policy.objections_count", n)
+		row.ObjectionsShown = len(objs)
+		row.ObjectionsMore = n > len(objs)
+		for _, o := range objs {
+			row.Objections = append(row.Objections, objectionView{Name: o.MemberName, Reason: o.Reason, When: c.when(o.CreatedAt)})
+		}
+		return nil
 	}
 	for _, o := range objs {
 		if c.Me != nil && o.MemberID == c.Me.ID {
@@ -53,6 +58,7 @@ func (s *server) fillObjections(r *http.Request, c *rc, row *ruleRow, admin bool
 		}
 	}
 	row.CanObject = row.Mine == nil && c.Me != nil && (c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended)
+	return nil
 }
 
 func (s *server) objectionPost(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -62,6 +68,12 @@ func (s *server) objectionPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	if err != nil {
 		switch domain.CodeOf(err) {
 		case domain.CodeInvalidState, domain.CodeNotFound:
+			// A double submit: the first one was recorded, so say so.
+			if mine, e := s.svc.PolicyObjections(r.Context(), c.actor, c.netID(), version, service.Page{Limit: 1}); e == nil && len(mine) > 0 && c.Me != nil && mine[0].MemberID == c.Me.ID {
+				s.setFlash(w, r, messages.Text("objection.recorded_flash"))
+				http.Redirect(w, r, c.base()+"/policy", http.StatusSeeOther)
+				return
+			}
 			s.setFlash(w, r, messages.Text("objection.closed_flash"))
 			http.Redirect(w, r, c.base()+"/policy", http.StatusSeeOther)
 			return

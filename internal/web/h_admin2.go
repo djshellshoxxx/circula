@@ -46,6 +46,7 @@ func signalFields(p *domain.Policy) map[string]*int {
 type policyPageData struct {
 	Version int
 	Pending *ruleRow
+	Err     error // a failed objection read: the page must not show a wrong count
 }
 
 func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
@@ -54,7 +55,7 @@ func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
 		for _, e := range log {
 			if e.Pending {
 				row := c.ruleRows([]service.PolicyLogEntry{e}, c.Net.Policy.Decimals)[0]
-				s.fillObjections(r, c, &row, true) // GOV-006
+				d.Err = s.fillObjections(r, c, &row, true) // GOV-006
 				d.Pending = &row
 				break
 			}
@@ -64,12 +65,22 @@ func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
 }
 
 func (s *server) policyForm(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.render(w, r, c, "admin_policy", 200, &page{Title: messages.Text("admin.policy.title"), V: policyValues(c.Net.Policy), D: s.policyData(r, c)})
+	d := s.policyData(r, c)
+	if d.Err != nil {
+		s.fail(w, r, d.Err)
+		return
+	}
+	s.render(w, r, c, "admin_policy", 200, &page{Title: messages.Text("admin.policy.title"), V: policyValues(c.Net.Policy), D: d})
 }
 
 func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	v := formValues(r)
-	p := &page{Title: messages.Text("admin.policy.title"), V: v, D: s.policyData(r, c)}
+	pd := s.policyData(r, c)
+	if pd.Err != nil {
+		s.fail(w, r, pd.Err)
+		return
+	}
+	p := &page{Title: messages.Text("admin.policy.title"), V: v, D: pd}
 	pol := c.Net.Policy
 	dec := pol.Decimals
 	var fe []fieldErr

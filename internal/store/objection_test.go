@@ -27,6 +27,20 @@ func TestPolicyObjectionStore(t *testing.T) {
 	}
 	repo := func(tx store.Tx) repository.ObjectionRepo { return tx.(repository.ObjectionRepo) }
 
+	// The objected version must exist (foreign key to network_policies).
+	if err := run(func(tx store.Tx) error { return repo(tx).InsertPolicyObjection(row("o0", a, 2)) }); err == nil {
+		t.Fatal("objection to a policy version that does not exist was stored")
+	}
+	if err := run(func(tx store.Tx) error {
+		for v := 2; v <= 3; v++ {
+			if err := tx.(repository.GovRepo).AppendPolicyNotice(net.ID, v, net.Policy, a.ID, "x", at, at.AddDate(0, 0, 14), 14, ""); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 	if err := run(func(tx store.Tx) error {
 		for _, o := range []repository.PolicyObjection{row("o1", a, 2), row("o2", b, 2), row("o3", a, 3)} {
 			if err := repo(tx).InsertPolicyObjection(o); err != nil {

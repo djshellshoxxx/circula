@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -56,10 +55,9 @@ func cleanObjectionReason(v string) (string, error) {
 	if !utf8.ValidString(v) {
 		return "", domain.Invalid("reason", "must be valid text")
 	}
-	for _, r := range v {
-		if unicode.IsControl(r) && r != '\n' && r != '\r' && r != '\t' {
-			return "", domain.Invalid("reason", "must not contain control characters")
-		}
+	// Same rule as listings: no control, bidi, zero-width or line-separator characters.
+	if err := cleanListingText("reason", v, true); err != nil {
+		return "", err
 	}
 	if err := boundedText("reason", v, maxTextLen); err != nil {
 		return "", err
@@ -169,6 +167,27 @@ func (s *Service) notifyAdminsExcept(tx store.Tx, netID, skip string, notice sto
 			return nil
 		}
 	}
+}
+
+// PolicyObjectionCount is the true number of objections to a version, for administrators.
+func (s *Service) PolicyObjectionCount(ctx context.Context, actor domain.Actor, netID string, version int) (int, error) {
+	var n int
+	err := s.view(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeRead)
+		if err != nil {
+			return err
+		}
+		if err := p.requireAdmin(); err != nil {
+			return err
+		}
+		repo, err := objectionRepo(tx)
+		if err != nil {
+			return err
+		}
+		n, err = repo.CountPolicyObjections(netID, version)
+		return err
+	})
+	return n, err
 }
 
 // PolicyObjections lists objections, oldest first, after pg.AfterID. An

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/repository"
 	"github.com/djshellshoxxx/circula/internal/store"
 )
 
@@ -173,4 +174,28 @@ func (t *faultTx) DeadMail(id, class string, at time.Time) error {
 		return err
 	}
 	return t.Tx.DeadMail(id, class, at)
+}
+
+// ObjectionRepo is an optional repository the service asserts on the Tx
+// (GOV-006); the embedded Tx interface hides it, so it is forwarded.
+func (t *faultTx) obj() repository.ObjectionRepo { return t.Tx.(repository.ObjectionRepo) }
+
+func (t *faultTx) InsertPolicyObjection(o repository.PolicyObjection) error {
+	return t.obj().InsertPolicyObjection(o)
+}
+
+func (t *faultTx) GetPolicyObjectionOf(netID, memberID string, version int) (*repository.PolicyObjection, error) {
+	return t.obj().GetPolicyObjectionOf(netID, memberID, version)
+}
+
+func (t *faultTx) ListPolicyObjections(netID string, version int, memberID, afterID string, limit int) ([]repository.PolicyObjection, error) {
+	return t.obj().ListPolicyObjections(netID, version, memberID, afterID, limit)
+}
+
+func (t *faultTx) CountPolicyObjections(netID string, version int) (int, error) {
+	return t.obj().CountPolicyObjections(netID, version)
+}
+
+func (t *faultTx) RedactPolicyObjections(netID, memberID string) (int64, error) {
+	return t.obj().RedactPolicyObjections(netID, memberID)
 }

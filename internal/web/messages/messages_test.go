@@ -208,8 +208,8 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{11, "Ana", "Ben", 30, 10}
 		case "objection.yours": // GOV-006
 			args = []any{"example"}
-		case "admin.policy.objection_item": // GOV-006: member, time, text
-			args = []any{"Ana", "1 Mar 2026", "example"}
+		case "admin.policy.objections_more": // GOV-006
+			args = []any{"200"}
 		case "validation.fix.decimals":
 			args = []any{2}
 		case "validation.fix.number", "validation.refusal.insufficient_credit_available", "validation.refusal.amount_exceeds":

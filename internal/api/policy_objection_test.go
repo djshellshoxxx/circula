@@ -71,3 +71,24 @@ func TestPolicyObjectionAPI(t *testing.T) {
 	}
 	wantProblem(t, w.get(w.aliceT, "/policy-objections?cursor="+url.QueryEscape(*first.NextCursor)), 400, "invalid-cursor")
 }
+
+// GOV-006: replaying a cached objection needs the membership the command needs; a
+// departed member gets 403. A token for another network cannot reach this network's versions.
+func TestPolicyObjectionReplayAndNetworkScope(t *testing.T) {
+	w := newWorld(t)
+	pol := w.net.Policy
+	pol.DefaultCreditLimit = 1
+	testutil.Must(w.env.Svc.UpdatePolicy(w.env.Ctx, w.admin, w.net.ID, service.PolicyChange{Policy: pol, Reason: "tighten", IdempotencyKey: w.key()}))
+	body := m{"version": 2, "reason": "no"}
+	key := w.key()
+	wantStatus(t, w.post(w.bobT, "/policy-objections", body, key), 201)
+	wantStatus(t, w.post(w.bobT, "/policy-objections", body, key), 201)
+	wantStatus(t, w.post(w.bobT, "/me/membership/departure", m{"reason": "moving"}, w.key()), 200)
+	wantProblem(t, w.post(w.bobT, "/policy-objections", body, key), 403, "forbidden")
+
+	// Another network: the same version number does not exist there.
+	other, _ := w.env.Network(w.admin, "other", nil)
+	r := w.do(req{method: "POST", path: "/api/v1/policy-objections", token: w.adminT, body: body,
+		hdr: map[string]string{"X-Network": other.ID, "Idempotency-Key": w.key()}})
+	wantProblem(t, r, 404, "not-found")
+}

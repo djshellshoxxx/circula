@@ -103,10 +103,12 @@ type ruleRow struct {
 	Pending, Withdrawn, Init bool
 	// GOV-006: objections to a pending change. Administrators get the count
 	// and every objection; a member gets their own and whether they can object.
-	ObjectionCount string
-	Objections     []objectionView
-	Mine           *objectionView
-	CanObject      bool
+	ObjectionCount  string
+	ObjectionsShown int
+	ObjectionsMore  bool
+	Objections      []objectionView
+	Mine            *objectionView
+	CanObject       bool
 }
 
 func fmtChangeValue(key string, v any, dec int) string {
@@ -182,7 +184,10 @@ func (s *server) rulesRender(w http.ResponseWriter, r *http.Request, c *rc, stat
 	}
 	rows := c.ruleRows(log, c.Net.Policy.Decimals)
 	for i := range rows {
-		s.fillObjections(r, c, &rows[i], false)
+		if err := s.fillObjections(r, c, &rows[i], false); err != nil {
+			s.fail(w, r, err)
+			return
+		}
 	}
 	p.Title = messages.Text("rules.title")
 	p.D = &rulesData{Rows: rows, Terms: tv.Current, CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended}

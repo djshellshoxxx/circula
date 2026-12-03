@@ -10,7 +10,7 @@
   <p>{{msg "admin.policy.scheduled_hint"}}</p>
   <h3>{{msg "admin.policy.objections_title"}}</h3>
   <p>{{.ObjectionCount}}</p>
-  {{if .Objections}}<ul>{{range .Objections}}<li>{{.Line}}</li>{{end}}</ul>{{else}}<p>{{msg "admin.policy.objections_none"}}</p>{{end}}
+  {{if .Objections}}<ul>{{range .Objections}}<li>{{.Name}}, {{.When}}: {{.Reason}}</li>{{end}}</ul>{{if .ObjectionsMore}}<p>{{msg "admin.policy.objections_more" (printf "%d" .ObjectionsShown)}}</p>{{end}}{{else}}<p>{{msg "admin.policy.objections_none"}}</p>{{end}}
 </section>
 {{end}}
 <form method="post" action="/n/{{.Slug}}/admin/policy" novalidate>

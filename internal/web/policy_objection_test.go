@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/testutil"
 )
@@ -45,9 +46,12 @@ func TestPolicyObjectionPages(t *testing.T) {
 	if strings.Contains(done.Body, "Object to this change") {
 		t.Error("the form is offered again after objecting")
 	}
+	if strings.Contains(adm.get(b+"/admin/policy").Body, "&lt;time") {
+		t.Error("the time is shown as escaped markup")
+	}
 	// A second try (a stale form) is refused without a second row.
 	again := al.post(b+"/policy/objection", rules, url.Values{"version": {"2"}, "reason": {"twice"}})
-	al.mustContain(again, "Nothing was sent")
+	al.mustContain(again, "Your objection was sent") // a double submit is the recorded one, not a refusal
 
 	// Another member sees no trace of it; the administrator sees count and text.
 	bo := w.browser(t)
@@ -66,4 +70,26 @@ func TestPolicyObjectionPages(t *testing.T) {
 	bo.mustNotContain(bp, "Object to this change")
 	late := bo.post(b+"/policy/objection", bp, url.Values{"version": {"2"}, "reason": {"late"}})
 	bo.mustContain(late, "Nothing was sent")
+}
+
+// GOV-006: the administrator's count is the true total even when the page lists fewer.
+func TestPolicyObjectionCountBeyondPage(t *testing.T) {
+	old := objectionPageSize
+	objectionPageSize = 1
+	t.Cleanup(func() { objectionPageSize = old })
+	w := newWorld(t)
+	b := w.base()
+	pol := w.net.Policy
+	pol.DefaultCreditLimit = 1
+	testutil.Must(w.env.Svc.UpdatePolicy(w.env.Ctx, w.admin, w.net.ID, service.PolicyChange{Policy: pol, Reason: "tighten", IdempotencyKey: w.env.Key()}))
+	for _, a := range []domain.Actor{w.alice, w.bob} {
+		testutil.Must(w.env.Svc.ObjectToPolicyChange(w.env.Ctx, a, w.net.ID, service.ObjectionInput{Version: 2, Reason: "no"}))
+	}
+	adm := w.browser(t)
+	adm.login("admin@example.org")
+	p := adm.get(b + "/admin/policy")
+	adm.mustContain(p, "2 objections", "Showing the first 1 objections")
+	if strings.Contains(p.Body, "&lt;time") {
+		t.Error("the time is shown as escaped markup")
+	}
 }

@@ -19,6 +19,7 @@ type ErasureReport struct {
 	Memos             int64
 	DisputeStatements int64
 	Signals           int64 // activity signals naming the member, deleted (SEC-026)
+	Objections        int64 // policy objections whose text was emptied (GOV-006)
 	PersonErased      bool
 }
 
@@ -155,10 +156,12 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		}
 		// GOV-006: the text of the member's policy objections is emptied; the
 		// record that they objected stays.
-		if or, ok := tx.(store.ObjectionRepo); ok {
-			if _, err = or.RedactPolicyObjections(netID, target.ID); err != nil {
-				return err
-			}
+		or, ok := tx.(store.ObjectionRepo)
+		if !ok {
+			return domain.Errf(domain.CodeInternal, "store does not support policy objections")
+		}
+		if rep.Objections, err = or.RedactPolicyObjections(netID, target.ID); err != nil {
+			return err
 		}
 		if nr, ok := tx.(interface {
 			RedactNotificationNames(netID, memberID, name string) (int64, error)

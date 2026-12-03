@@ -12,6 +12,7 @@ CREATE TABLE policy_objections (
   reason         TEXT NOT NULL,
   created_at     INTEGER NOT NULL,
   FOREIGN KEY (network_id, member_id) REFERENCES members(network_id, id),
+  FOREIGN KEY (network_id, policy_version) REFERENCES network_policies(network_id, version),
   UNIQUE (network_id, member_id, policy_version)
 );
 CREATE INDEX policy_objections_by_version ON policy_objections(network_id, policy_version, created_at);

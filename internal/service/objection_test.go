@@ -95,11 +95,31 @@ func TestPolicyObjectionRefusals(t *testing.T) {
 	wantCode(t, w.object(w.a, v, " \n\t "), domain.ErrValidation)
 	wantCode(t, w.object(w.a, v, "bad\x00text"), domain.ErrValidation)
 	wantCode(t, w.object(w.a, v, strings.Repeat("é", 2001)), domain.ErrValidation)
+	for _, bad := range []string{"\u202eabc", "a\u200bb", "a\ufeffb", "a\u2028b", "a\u2066b"} {
+		wantCode(t, w.object(w.a, v, bad), domain.ErrValidation)
+	}
 	wantCode(t, w.object(w.a, 0, "x"), domain.ErrValidation)
 	wantCode(t, w.object(w.a, v+5, "x"), domain.ErrNotFound)
 	wantCode(t, w.object(w.a, 1, "x"), domain.ErrInvalidState) // already in force
 	if got := tu.Must(w.Svc.PolicyObjections(w.Ctx, w.admin, w.net.ID, 0, service.Page{})); len(got) != 0 {
 		t.Fatalf("a refused objection was stored: %+v", got)
+	}
+
+	// A person with no membership and another network's version: refused, nothing stored, no audit event.
+	pend := w.Person("pending@example.org")
+	other, _ := w.Network(w.admin, "other", nil)
+	audits := countRows(t, w.Env, "audit_events")
+	if err := w.object(pend, v, "x"); err == nil {
+		t.Fatal("a person with no membership objected")
+	}
+	if _, err := w.Svc.ObjectToPolicyChange(w.Ctx, w.a, other.ID, service.ObjectionInput{Version: v, Reason: "x"}); err == nil {
+		t.Fatal("objected in a network the member does not belong to")
+	}
+	if _, err := w.Svc.ObjectToPolicyChange(w.Ctx, w.admin, other.ID, service.ObjectionInput{Version: v, Reason: "x"}); domain.CodeOf(err) != domain.CodeNotFound {
+		t.Fatalf("version of another network = %v", err)
+	}
+	if got := countRows(t, w.Env, "audit_events"); got != audits {
+		t.Fatalf("refusals wrote %d audit events", got-audits)
 	}
 
 	// The longest allowed reason, with line breaks, is accepted, once only.
@@ -165,8 +185,13 @@ func TestPolicyObjectionExportAndErasure(t *testing.T) {
 	}
 
 	tu.Must(w.Svc.DepartMember(w.Ctx, w.admin, w.net.ID, service.DepartInput{MemberID: w.aM.ID, ReasonCode: domain.RemovalRuleBreach, Reason: "x"}))
-	tu.Must(w.Svc.AnonymiseMember(w.Ctx, w.admin, w.net.ID, w.aM.ID, "requested"))
+	if rep := tu.Must(w.Svc.AnonymiseMember(w.Ctx, w.admin, w.net.ID, w.aM.ID, "requested")); rep.Objections != 1 {
+		t.Fatalf("report objections = %d", rep.Objections)
+	}
 	got := tu.Must(w.Svc.PolicyObjections(w.Ctx, w.admin, w.net.ID, v, service.Page{}))
+	if n := tu.Must(w.Svc.PolicyObjectionCount(w.Ctx, w.admin, w.net.ID, v)); n != 2 {
+		t.Fatalf("count = %d", n)
+	}
 	if len(got) != 2 {
 		t.Fatalf("record lost: %+v", got)
 	}

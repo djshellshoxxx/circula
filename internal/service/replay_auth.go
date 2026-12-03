@@ -35,6 +35,8 @@ const (
 	// only a break-glass grant gets no replay (A3-F02, DEC-014). Appended so the
 	// earlier values keep their meaning.
 	ReplayLastingDecider
+	// ReplayObjection is a policy objection: an active or suspended member.
+	ReplayObjection
 )
 
 // ReplayAuthorization carries only server-selected permission and identifiers
@@ -51,7 +53,7 @@ type ReplayAuthorization struct {
 // freeze restrictions without running a command or modifying durable replay
 // records. Business state changed by the successful command is not rechecked.
 func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID string, in ReplayAuthorization) error {
-	if in.Permission <= ReplayDenied || in.Permission > ReplayLastingDecider {
+	if in.Permission <= ReplayDenied || in.Permission > ReplayObjection {
 		return domain.Forbidden("cached response is not available for this operation")
 	}
 	if in.Permission == ReplayExport {
@@ -111,7 +113,7 @@ func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID
 				return domain.Forbidden("membership cannot perform this action")
 			}
 			return nil
-		case ReplayDisputeResponse:
+		case ReplayDisputeResponse, ReplayObjection:
 			return requireReplayExitMember(p)
 		case ReplayChallenge:
 			if p.member == nil || p.member.Status == domain.MemberPending {
