@@ -76,7 +76,7 @@ module.exports = async function minimalSeed() {
     await page.getByLabel('Sign-up grant').fill('0.00');
     await page.locator('#f-join_mode').selectOption('open');
     await submit(page, 'Create network');
-    if (new URL(page.url()).pathname !== `/n/${slug}`) throw new Error('network setup did not reach the dashboard');
+    if (new URL(page.url()).pathname !== `/n/${slug}/`) throw new Error('network setup did not reach the dashboard');
     await admin.storageState({ path: path.join(stateDir, 'admin.json') });
     await admin.close();
 
@@ -88,7 +88,7 @@ module.exports = async function minimalSeed() {
     await member.goto(`/n/${slug}/join`);
     await member.getByLabel('Your display name', { exact: true }).fill('Alice Member');
     await submit(member, 'Join the network');
-    if (new URL(member.url()).pathname !== `/n/${slug}`) throw new Error('Alice did not reach the dashboard');
+    if (new URL(member.url()).pathname !== `/n/${slug}/`) throw new Error('Alice did not reach the dashboard');
     await alice.storageState({ path: path.join(stateDir, 'alice.json') });
     await alice.close();
     fs.writeFileSync(path.join(stateDir, 'state.json'), JSON.stringify({ base, slug, users }), { mode: 0o600 });

@@ -24,12 +24,12 @@
     "sha256": "4259c94aebc11b88da4e9a1b4f8220891a78763b2d0a0fefae7a555a68bb0276"
   },
   "history-notes.json": {
-    "bytes": 1192,
-    "sha256": "698c915de62854b41bf9e94c0e84a617643b69822194b3f327585d0bc86089be"
+    "bytes": 2016,
+    "sha256": "25a5850dc1ae2d734faeea6833583c3571b7fc3fba0df5abf838514d79bc683f"
   },
   "minimal-seed.cjs": {
-    "bytes": 5042,
-    "sha256": "378b0e523c2b6752c463a3e28c7640b1a665e7822b7594f442791324176f9cc2"
+    "bytes": 5044,
+    "sha256": "e363391b5948f5bde3060a2a74378539db5a27cf20410489343f6296c9e82029"
   },
   "preload.cjs": {
     "bytes": 3739,
@@ -48,12 +48,12 @@
     "sha256": "f741425344f078d003a17e4be282eda1ebe6945bde0c309f7a57541609b3bef3"
   },
   "README-browser-qa.md": {
-    "bytes": 6037,
-    "sha256": "ef6ff6d6c2ab7dee8fd7a55315cee95d78d0ea7be6afdf8772f85263b4f1c5ff"
+    "bytes": 6710,
+    "sha256": "2630871ffbc5c9770936b43ba400aa07e27bb23084889637e3208f442e29c841"
   },
   "browser-adapter-sha256.txt": {
     "bytes": 507,
-    "sha256": "fa7221cb41d196ef7f2599db8c55a772a3f955987083ab0e9617655c943b582a"
+    "sha256": "dde1d3e80f149a57a418107e448dee8912d2e60c92ee9f5770b64469efcb53f5"
   },
   "census.json": {
     "bytes": 23572,

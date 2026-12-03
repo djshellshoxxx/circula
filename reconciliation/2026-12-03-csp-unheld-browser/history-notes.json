@@ -9,5 +9,16 @@
       "detail": "Initial driver could lose report/log/events when cleanup or truncated JSON parsing threw. Root and reviewer observed different intermediate versions during concurrent writer edits; publication remained blocked. Writer froze b3519b386077a42d73110bccf7bfe890cbe769ccfe81a83eda998cd6a840322f, copying each public diagnostic independently before state ownership assertions, retaining public text on malformed JSON while validation still rejects it. No browser execution or product red/green occurred during these edits."
     }
   ],
-  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb"
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "attempt1": {
+    "qa_commit": "166b210d52ca107e7c6874cb3b9e6340a5ebdd80",
+    "run": 47155416256,
+    "job": 144427965724,
+    "artifact_id": 15750997289,
+    "artifact_bytes": 5787,
+    "artifact_sha256": "9a7b9ea1f7d11d159de5ce0a8527cc0aa7407fb1f960e454cc9b7b8d071fa32a",
+    "all8members_crc_digest_verified": true,
+    "outcome": "Fixture setup failure before zero callbacks; /setup POST303 followed by /n/demo307 and canonical /n/demo/200, while private seed expected slashless pathname. No semantic/browser callback red/green or product defect inferred. Build and native Chromium installation succeeded.",
+    "correction": "Only two seed dashboard expectations now require exact canonical /n/${slug}/. Same source/tree/patches/callbacks/assertions. Driver b351 unchanged; not an unchanged environment retry."
+  }
 }
