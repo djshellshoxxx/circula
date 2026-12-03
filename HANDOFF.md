@@ -11,6 +11,14 @@ The [current source/qualification record](docs/qa/core-recovery-and-form-correct
 documents the additional network/listing corrections, browser coverage and local
 execution limits. Do not reconstruct these repairs again.
 
+The follow-up shared POST decoding repair rejects malformed raw form/query
+encoding before implicit CSRF parsing can discard a field and select a write
+default. Its source note distinguishes the successful standard-library
+reproduction from product state effects traced in source. Preserve early Origin
+refusal, body and header CSRF, ordinary multipart forms, valid empty defaults and
+field-level 422 responses; qualify the new raw-form state/audit/notification
+regressions on the final published head.
+
 Read task `CORE-owner-request-20261202-fe4ccc` in the
 [live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
 for exact published heads, ownership, current checks, integration and resulting-main

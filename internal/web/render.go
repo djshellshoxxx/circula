@@ -321,6 +321,10 @@ func (s *server) renderError(w http.ResponseWriter, r *http.Request, status int)
 	case errCSRF:
 		st = 403
 		p.Title, p.Text = messages.Text("error.csrf.title"), messages.Text("error.csrf.body")
+	case http.StatusBadRequest:
+		p.Title, p.Text = messages.Text("error.bad_request.title"), messages.Text("error.bad_request.body")
+	case http.StatusRequestEntityTooLarge:
+		p.Title, p.Text = messages.Text("error.too_large.title"), messages.Text("error.too_large.body")
 	case 403:
 		p.Title, p.Text = messages.Text("error.forbidden.title"), messages.Text("error.forbidden.body")
 	case 404:

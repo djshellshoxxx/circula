@@ -13,6 +13,7 @@ owns this candidate and records subsequent published-head/main results.
 - [x] Independently review membership preconditions, persisted-role comparison, optional-body contract, Git-root isolation, and the CDL privacy/accessibility repair.
 - [x] Correct operation-specific network form errors, immutable listing-kind redisplay, and malformed closure notice input; add HTTP and browser regressions and independently review the source.
 - [x] Preserve the stopped native build attempts as unexecuted tests, and complete available Python/Node/static/traceability checks.
+- [x] Repair shared POST decoding before implicit CSRF parsing can drop malformed fields; add raw-form no-side-effect regressions and independently review the final source.
 - [ ] Complete all applicable final-head hosted gates and normal serialized integration; verify resulting main separately.
 
 This is a source checkpoint. Do not repeat the recovered implementation or claim

@@ -86,17 +86,63 @@ offer edit recovery. They do not modify the shared browser seed. Independent
 review corrected the screen-reader error-prefix assertion and scoped the closure
 reason locator before source approval.
 
+### Malformed form decoding
+
+A follow-up audit found a shared request-decoding defect. Reading the CSRF field
+through `PostFormValue` implicitly parsed the form and discarded its decoding
+error. A malformed raw pair such as `amount=%zz` could disappear while valid
+CSRF and reason fields survived; a later `ParseForm` returned nil because the
+partial result was already cached. The credit-limit handler interpreted the
+missing amount as an intentional override reset. The closure handler similarly
+interpreted a dropped `notice_days` field as the documented default.
+
+The standard-library-only reproduction executed successfully for malformed
+percent escapes, semicolon separators and query strings. The product effects
+were independently traced through the authorized handlers; they were not
+executed against a local database. This is a data-integrity defect involving an
+authorized caller, not a CSRF or authorization bypass. Ordinary browser encoding
+of literal `%zz` sends `%25zz` and does not reproduce the malformed transport.
+
+The repair validates the first POST form parse before CSRF field lookup, retains
+the early cross-origin refusal and ordinary multipart handling, and cleans up
+multipart state on the request used by the handler. Malformed decoding receives
+a generic localized 400 response; an exposed body-limit error receives 413.
+Validly decoded field errors, intentionally empty defaults and existing CSRF
+validation retain their contracts. Focused HTTP qualification must establish
+unchanged credit/network state, audit events, notifications and ledger data after
+refusal, together with successful ordinary form and multipart submissions.
+
+`TestFormDecodingBoundary` covers raw percent/semicolon/query errors, invalid
+content type, missing/truncated multipart data, body limits, both CSRF channels,
+bodyless header-token requests and cross-origin refusal order.
+`TestMalformedFormPreservesCreditLimitHTTP` and
+`TestMalformedFormPreservesNetworkClosureHTTP` check the actual authorized
+routes, retained revisions/state and side-effect counts, followed by valid
+correction. The shared error-page cases also check the new 400/413 statuses,
+localized titles, request correlation and response headers.
+
+Both independent reviewers approved the seven-file repair after an isolated
+helper probe caught an unreliable multipart test fixture. Cutting an arbitrary
+midpoint can end in a MIME header where Go accepts EOF; the corrected fixture
+removes the final delimiter after a complete value and reliably produces a
+decoding error. The initial failed fixture receipt is retained separately from
+the corrected twelve-case helper pass. No application HTTP pass is inferred
+from that standard-library-only check.
+
 ## Verification at this source checkpoint
 
 | Check | Actual result |
 |---|---|
 | Official Go 1.26.11 archive and dependencies | Installed; official SHA-256 verified; `go mod download` completed |
 | Baseline message catalogue | `go test -count=1 -p 1 ./internal/web/messages` passed |
+| New form-decoding catalogue | The same focused package command passed after adding the four localized 400/413 entries; all existing catalogue entries were preserved |
+| Malformed-form mechanism | Standalone Go standard-library probe passed; this does not execute Circula handlers or persistence |
+| Exact form-parser helper | Twelve isolated standard-library cases passed after correcting the multipart fixture; the original failed fixture receipt is preserved |
 | Python export reader, property runner, threshold and migration checks | 49 + 4 + 8 + 4 tests passed |
 | Node progressive-message and keyboard helper tests | 26 passed, no failures/skips |
 | Action pins, repository hygiene, formatting, whitespace and browser syntax | Passed |
 | Deterministic traceability generation/check | Passed; 531 IDs, no unknown or duplicate IDs |
-| Independent source review | API/service, branding/guards, all three new form fixes and browser scenarios reviewed; review corrections applied |
+| Independent source review | API/service, branding/guards, all three new form fixes, browser scenarios and the shared POST decoder reviewed; review corrections applied |
 | New native HTTP baseline | Cancelled during cold compilation with exit 130 after severe memory pressure; zero test events, no assertion failure claimed |
 | Queued native API and corrected HTTP runs | Cancelled with exit 130 before execution; no pass claimed |
 | Local Chromium | Pinned download returned HTTP 403; installed wrapper had no usable binary; no local browser pass claimed |
