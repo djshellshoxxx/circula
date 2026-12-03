@@ -54,7 +54,7 @@ Summary for the historical implementation snapshot: built 38, not built 3, requi
 | DAT-029 | P0 | built | Audit in same unit as change; Evidence: `TestAppendOnlyThroughRawAccess`, `TestAuditFailureRollsBackStateChange` (append-only SQL triggers and atomic mutation/audit rollback). Citations are not execution results |
 | DAT-030 | P1 | built | Per-network hash chain with head; unkeyed (DEC-044) |
 | DAT-031 | P0 | built | Audit excludes secrets and tokens |
-| DAT-032 | P1 | partial | Audit export scope exists; format identical to ledger export not checked |
+| DAT-032 | P1 | built | Audit export scope (FR-093) uses the ledger export format: `TestAuditExportUsesLedgerExportFormat` applies the same manifest, checksum, row-count, UTF-8 and CSV-dialect checks to the audit and ledger scopes in CSV and JSON, and checks the audit table encodes identically in the audit and full exports |
 | DAT-033 | P0 | built | Member own-audit view in API (`GET /api/v1/audit-events`) and web (`my_audit.html`). Re-checked 2026-11-12 |
 | DAT-034 | P0 | built | Admin audit read is itself audited |
 | DAT-035 | P0 | built | Reviewer scope served by the same API route and web view (`h_audit_scoped.go`). Re-checked 2026-11-12; Evidence: `TestAuditVisibilityForMembers` (reviewer dispute-only audit visibility). Citations are not execution results |
