@@ -88,6 +88,22 @@ func (t *txImpl) DecidePendingAdjustment(netID, id string, to domain.PendingStat
 	return n == 1, nil
 }
 
+// SumDirectAdjustments counts an adjustment from its posting instant: one
+// posted exactly at since is outside the window. A transaction linked from
+// pending_adjustments.tx_id was posted on a second administrator's approval
+// and is excluded. Reversals count only when their original is an adjustment.
+func (t *txImpl) SumDirectAdjustments(netID, memberID string, since time.Time) (int64, error) {
+	var sum int64
+	err := t.row(`SELECT COALESCE(SUM(t.amount), 0) FROM transactions t
+		WHERE t.network_id = ? AND t.created_by = ? AND t.completed_at > ?
+		AND ((t.kind = 'adjustment' AND NOT EXISTS (SELECT 1 FROM pending_adjustments pa
+				WHERE pa.network_id = t.network_id AND pa.tx_id = t.id))
+			OR (t.kind = 'reversal' AND EXISTS (SELECT 1 FROM transactions o
+				WHERE o.network_id = t.network_id AND o.id = t.original_tx_id AND o.kind = 'adjustment')))`,
+		netID, memberID, ms(since)).Scan(&sum)
+	return sum, err
+}
+
 func (t *txImpl) ListExpiredPendingAdjustments(now time.Time, limit int, excludedNetworkIDs []string) ([]*domain.PendingAdjustment, error) {
 	q := `SELECT ` + pendCols + ` FROM pending_adjustments WHERE status = 'pending' AND expires_at <= ?`
 	args := []any{ms(now)}

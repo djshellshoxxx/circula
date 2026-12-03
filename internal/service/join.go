@@ -39,6 +39,11 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 		if err := p.requireAdmin(); err != nil {
 			return err
 		}
+		// A3-F02, DEC-014: an invitation is a bearer credential that admits a
+		// member (and mints the sign-up grant); break-glass cannot issue one.
+		if err := p.requireLasting(); err != nil {
+			return err
+		}
 		if p.net.Status == domain.NetworkClosed {
 			return domain.InvalidState("network is closed")
 		}
@@ -301,6 +306,11 @@ func (s *Service) DecideMembership(ctx context.Context, actor domain.Actor, netI
 			return err
 		}
 		if err := p.requireAdmin(); err != nil {
+			return err
+		}
+		// A3-F02, DEC-014: admission mints the sign-up grant and a denial ends
+		// the membership; neither is a break-glass action.
+		if err := p.requireLasting(); err != nil {
 			return err
 		}
 		if err := p.notSelf(memberID); err != nil {

@@ -17,7 +17,7 @@ func runCLI(args ...string) (int, string, string) {
 func TestBreakGlassCLI(t *testing.T) {
 	db := seedDatabase(t, t.TempDir())
 	code, out, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
-		"-reason", "ticket 9", "-ttl", "99h")
+		"-second-operator", "Sam Second", "-reason", "ticket 9", "-ttl", "99h")
 	if code != exitOK || !strings.Contains(out, "open for") {
 		t.Fatalf("open: %d %s %s", code, out, errOut)
 	}
@@ -35,7 +35,7 @@ func TestBreakGlassCLI(t *testing.T) {
 		t.Errorf("ttl %d ms, want the four hour cap", span)
 	}
 	code, out, _ = runCLI("break-glass", "list", "-database", db, "-network", "test-net")
-	if code != exitOK || !strings.Contains(out, "Olga") || !strings.Contains(out, "open") || !strings.Contains(out, "ticket 9") {
+	if code != exitOK || !strings.Contains(out, "Olga") || !strings.Contains(out, "Sam Second") || !strings.Contains(out, "open") || !strings.Contains(out, "ticket 9") {
 		t.Errorf("list: %d %s", code, out)
 	}
 	var n int
@@ -61,6 +61,7 @@ func TestBreakGlassAndEraseUsage(t *testing.T) {
 		{"break-glass"},
 		{"break-glass", "bogus", "-database", db},
 		{"break-glass", "open", "-database", db, "-network", "test-net"},
+		{"break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga", "-reason", "r"}, // no -second-operator (DEC-014)
 		{"break-glass", "grant-admin", "-database", db, "-network", "test-net"},
 		{"erase-member", "-database", db, "-network", "test-net", "-member", "x", "-reason", "r"}, // no -confirm
 	} {

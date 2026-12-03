@@ -131,6 +131,12 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return exitFailure
 	}
 	fmt.Fprintf(stdout, "migrated to v%d\n", binarySchemaVersion())
+	// DEC-014: migrate is not gated by break-glass but leaves a platform audit
+	// record. The schema change has already committed, so a failure here is
+	// reported as a warning, as for the restore audit event.
+	if err := svc.RecordMigration(ctx, domain.SystemActor("migrate"), state.Applied, binarySchemaVersion()); err != nil {
+		fmt.Fprintf(stderr, "circula: warning: migration audit event not written: %v\n", err)
+	}
 	checks, err := verifyAllNetworks(ctx, svc, "migrate-verify", "")
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: verify after migration: %v\n", err)

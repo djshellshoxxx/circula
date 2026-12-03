@@ -10,15 +10,23 @@ All take the usual `-config`/`-database` flags and the single-writer lock, so st
 `admin create-operator`).
 
 ```sh
-circula break-glass open  -network SLUG -operator "Olga" -reason "ticket 42: lost admin" [-ttl 2h]
+circula break-glass open  -network SLUG -operator "Olga" -second-operator "Sam" -reason "ticket 42: lost admin" [-ttl 2h]
 circula break-glass list  -network SLUG
 circula break-glass grant-admin -network SLUG -login member@example.org -reason "ticket 42"
 circula break-glass close -session ID [-reason TEXT]
 ```
 
 * `-ttl` defaults to 4h and is capped at 4h: `-ttl 99h` opens a 4 h session.
+* `-second-operator` is required: the colleague who approved the session. It must differ from `-operator`. It is kept in
+  the `break_glass.opened` audit payloads and shown by `list` (DEC-014 b).
+* Every active administrator of the network gets an inbox notice when the session opens and when it closes or expires
+  (operators, reason, times; DEC-014 c).
 * `grant-admin` needs an open session of that network, an existing person who is an active member, and a reason.
   The member holds the admin role until the session closes or expires, whichever is first. Nothing else is needed to take it away.
+  The role reads and stabilises only (DEC-014 a): no adjustments, approvals, reversals, limit changes, dispute
+  decisions, invitations, admissions or password resets. The list is in the addendum ("Guarded paths").
+* `reset-password` for an administrator, `dual-control`, `credit-limit` and `network-limits` need an open session of
+  the network (each administered network, for `reset-password`).
 * The reason is shown to the network's administrators. Do not put secrets or personal data in it.
 
 ## What gets written
@@ -35,8 +43,11 @@ Actor type is `platform_operator`; the operator label is in the event summary.
 ## For developers
 
 * `Service.RequireBreakGlass(ctx, netID)` returns `forbidden` unless the network has a live session. **Every new operator
-  command that reads or changes a network's data or rights must call it first** (for example a future password reset or
-  data repair). Do not add an operator path without it.
+  command that reads or changes a network's data or rights must call it first** (for example a data repair). Inside a
+  write unit use `operatorNetwork` (resolves the network, closes expired sessions, then checks). Do not add an operator
+  path without it.
+* A new value-moving or credential path for administrators must call `principal.requireLasting` and get a row in the
+  addendum's guarded-path table.
 * Operator methods take `domain.SystemActor(...)` and refuse any other actor (`requireSystem`).
 * Role expiry lives in one place: `applyBreakGlassRoles`, called from `service.open` (`principal.go`). It adds the roles
   of grants whose session is live *now* to the in-memory member. Permanent roles (`role_assignments`) are unchanged, and
@@ -47,5 +58,6 @@ Actor type is `platform_operator`; the operator label is in the event summary.
 
 ## Not covered
 
-The operator can still read the database file directly (TA-5), and the existing `restore`/`migrate`/`create-operator`
-commands are not gated. See the addendum for the list.
+The operator can still read the database file directly (TA-5). `restore` and `migrate` are not gated by decision but
+write a platform audit event; `create-operator`, `reset-mfa`, `unlock` and `revoke-sessions` are not gated. See the
+addendum for the list.

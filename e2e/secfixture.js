@@ -105,8 +105,9 @@ async function buildSecurityInstance() {
   }
   await inst.stop();
   // Operator settings, with the server stopped.
+  // The operator's dual-control command needs an open break-glass session (A3-04, DEC-014).
+  cli(dir, ['break-glass', 'open', '-network', SLUG, '-reason', 'e2e support session', '-operator', 'ops-e2e', '-second-operator', 'ops-e2e-second']);
   cli(dir, ['dual-control', '-network', SLUG, '-threshold-minor', '100', '-reason', 'e2e dual control']);
-  cli(dir, ['break-glass', 'open', '-network', SLUG, '-reason', 'e2e support session', '-operator', 'ops-e2e']);
   inst = await start(dir);
 
   const self = {

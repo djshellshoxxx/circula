@@ -246,7 +246,7 @@ func TestWebBreakGlassErasureNegative(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
 	ctx := w.env.Ctx
-	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga",
+	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
 		Reason: "restore after disk fault", TTL: time.Hour}))
 	other := w.env.Person("boss@other.example")
 	w.env.Network(other, "elsewhere", nil)

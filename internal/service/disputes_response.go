@@ -219,6 +219,9 @@ func (s *Service) DecideReReview(ctx context.Context, actor domain.Actor, netID 
 		if err := p.requireDecider(); err != nil {
 			return err
 		}
+		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "dispute.rereview.decide", in.IdempotencyKey, in, func() (string, error) {
 			return s.decideReReview(tx, p, in)
 		}, func(id string) (*store.ReReview, error) { return loadReReview(tx, netID, id) })

@@ -109,17 +109,19 @@ func TestUpgradeFromMigration0001(t *testing.T) {
 		return n
 	}
 	for q, want := range map[string]int{
-		`SELECT MAX(version) FROM schema_migrations`:                                    store.SchemaVersion(),
-		`SELECT COUNT(*) FROM schema_migrations`:                                        store.SchemaVersion(),
-		`SELECT COUNT(*) FROM persons`:                                                  2,
-		`SELECT COUNT(*) FROM members`:                                                  2,
-		`SELECT COUNT(*) FROM entries`:                                                  2,
-		`SELECT COUNT(*) FROM audit_events`:                                             2,
-		`SELECT COUNT(*) FROM transactions WHERE status='completed' AND amount=100`:     1,
-		`SELECT balance FROM accounts WHERE id='a2'`:                                    100,
-		`SELECT COUNT(*) FROM persons WHERE login='alice01' AND password_hash='hash-a'`: 1,
-		`SELECT must_change_password FROM persons WHERE id='p1'`:                        0,
-		`SELECT COUNT(*) FROM audit_heads WHERE network_id='n1' AND seq=2`:              1, // backfilled by 0002
+		`SELECT MAX(version) FROM schema_migrations`:              store.SchemaVersion(),
+		`SELECT COUNT(*) FROM schema_migrations`:                  store.SchemaVersion(),
+		`SELECT COUNT(*) FROM persons`:                            2,
+		`SELECT COUNT(*) FROM members`:                            2,
+		`SELECT COUNT(*) FROM entries`:                            2,
+		`SELECT COUNT(*) FROM audit_events WHERE network_id='n1'`: 2,
+		// DEC-014: migrate is not gated but leaves one platform-scope record.
+		`SELECT COUNT(*) FROM audit_events WHERE network_id='' AND action='database.migrated' AND actor_type='platform_operator'`: 1,
+		`SELECT COUNT(*) FROM transactions WHERE status='completed' AND amount=100`:                                               1,
+		`SELECT balance FROM accounts WHERE id='a2'`:                                                                              100,
+		`SELECT COUNT(*) FROM persons WHERE login='alice01' AND password_hash='hash-a'`:                                           1,
+		`SELECT must_change_password FROM persons WHERE id='p1'`:                                                                  0,
+		`SELECT COUNT(*) FROM audit_heads WHERE network_id='n1' AND seq=2`:                                                        1, // backfilled by 0002
 	} {
 		if got := count(q); got != want {
 			t.Errorf("%s = %d, want %d", q, got, want)

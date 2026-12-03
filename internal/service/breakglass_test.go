@@ -14,7 +14,7 @@ var sys = domain.SystemActor("test-operator")
 
 func (w *world) openBG(ttl time.Duration) *domain.BreakGlassSession {
 	w.T.Helper()
-	return tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", Reason: "ticket 42: repair", TTL: ttl}))
+	return tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: "ticket 42: repair", TTL: ttl}))
 }
 
 func (w *world) auditActions(netID string) []string {
@@ -82,15 +82,15 @@ func TestBreakGlassTTLClamp(t *testing.T) {
 
 func TestBreakGlassInputAndAuthority(t *testing.T) {
 	w := newWorld(t, nil)
-	_, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", Reason: " "})
+	_, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: " "})
 	wantCode(t, err, domain.ErrValidation)
-	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "", Reason: "x"})
+	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "", SecondOperator: "Sam Second", Reason: "x"})
 	wantCode(t, err, domain.ErrValidation)
-	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "nope", Operator: "Olga", Reason: "x"})
+	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "nope", Operator: "Olga", SecondOperator: "Sam Second", Reason: "x"})
 	wantCode(t, err, domain.ErrNotFound)
 	// Only the operator CLI (System actor) may use the operator methods: not even a network administrator.
 	for _, a := range []domain.Actor{w.admin, w.a} {
-		_, err = w.Svc.OpenBreakGlass(w.Ctx, a, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", Reason: "x"})
+		_, err = w.Svc.OpenBreakGlass(w.Ctx, a, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: "x"})
 		wantCode(t, err, domain.ErrForbidden)
 		_, err = w.Svc.GrantBreakGlassAdmin(w.Ctx, a, service.GrantBreakGlassInput{Network: "demo", Login: "ana@example.org", Reason: "x"})
 		wantCode(t, err, domain.ErrForbidden)

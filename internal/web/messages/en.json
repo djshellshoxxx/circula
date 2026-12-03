@@ -952,6 +952,12 @@
   "validation.label.idempotency_key": {
     "other": "Form key"
   },
+  "validation.label.second_operator": {
+    "other": "Second operator"
+  },
+  "validation.label.limits": {
+    "other": "Limits"
+  },
   "validation.label.operator": {
     "other": "Operator"
   },
@@ -1126,6 +1132,9 @@
   },
   "validation.refusal.approval_required": {
     "other": "Not done. The amount is above the dual-control threshold, so one administrator cannot move it alone. Settle it first with an adjustment that a second administrator approves (Adjustments), then try again. Nothing changed."
+  },
+  "validation.refusal.operator_required": {
+    "other": "Not done. This raise is larger than the dual-control threshold, so it needs the platform operator. Ask the operator to make it. Nothing changed."
   },
   "admin.reset.action": {
     "other": "Reset password"

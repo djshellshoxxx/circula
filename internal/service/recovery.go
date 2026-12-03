@@ -380,6 +380,9 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 		if err != nil {
 			return err
 		}
+		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: a credential outlives the session
+			return err
+		}
 		if m.Status != domain.MemberActive {
 			return domain.NotFound("member")
 		}
@@ -439,11 +442,40 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 	return temp, nil
 }
 
+// requireBreakGlassForAdmin is the A3-04 gate (DEC-014, accepted 2026-12-03):
+// taking over the login of a person who is an active administrator of any
+// network needs a live break-glass session of EACH such network. Any lookup
+// failure refuses (fail closed).
+func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID string) error {
+	ms, err := tx.ListMembershipsOfPerson(personID)
+	if err != nil {
+		return err
+	}
+	for _, m := range ms {
+		if m.Status != domain.MemberActive || !m.HasRole(domain.RoleAdmin) {
+			continue
+		}
+		if _, err := s.requireBreakGlassTx(tx, m.NetworkID); err != nil {
+			if domain.CodeOf(err) != domain.CodeForbidden {
+				return err
+			}
+			name := m.NetworkID
+			if n, nerr := tx.GetNetwork(m.NetworkID); nerr == nil {
+				name = n.Slug
+			}
+			return domain.Forbidden("this person is an administrator of %s; resetting the password needs an open break-glass session for that network", name)
+		}
+	}
+	return nil
+}
+
 // OperatorResetPassword is the platform operator's reset for use from the CLI
 // (`circula reset-password`). actor must be domain.SystemActor. It does what
 // AdminResetPassword does without a network: temporary password returned once,
 // forced change, every session, token and recovery code revoked, audit event
 // with the mandatory reason. An unknown login is NotFound (the CLI is trusted).
+// The login of an active administrator of any network is reset only while
+// every such network has a live break-glass session (A3-04).
 func (s *Service) OperatorResetPassword(ctx context.Context, actor domain.Actor, login, reason string) (string, error) {
 	if !actor.System {
 		return "", domain.ErrForbidden
@@ -470,6 +502,9 @@ func (s *Service) OperatorResetPassword(ctx context.Context, actor domain.Actor,
 		person, _, err := tx.GetPersonByLogin(login)
 		if err != nil {
 			return domain.NotFound("person")
+		}
+		if err := s.requireBreakGlassForAdmin(tx, person.ID); err != nil {
+			return err
 		}
 		if err := s.resetPerson(tx, person.ID, login, th); err != nil {
 			return err

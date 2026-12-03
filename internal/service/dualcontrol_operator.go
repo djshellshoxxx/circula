@@ -8,6 +8,24 @@ import (
 	store "github.com/djshellshoxxx/circula/internal/repository"
 )
 
+// operatorNetwork resolves the network of an operator command that changes a
+// network's rules or a member's position and requires a live break-glass
+// session of it (A3-04, DEC-014 accepted 2026-12-03). Sessions past their
+// expiry are closed first, as by every break-glass operator call.
+func (s *Service) operatorNetwork(tx store.Tx, actor domain.Actor, network string) (*domain.Network, error) {
+	net, err := resolveNetwork(tx, network)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.closeExpired(tx, actor, 100); err != nil {
+		return nil, err
+	}
+	if _, err := s.requireBreakGlassTx(tx, net.ID); err != nil {
+		return nil, err
+	}
+	return net, nil
+}
+
 // weakensDualControl reports whether moving the dual-control threshold from
 // old to nw makes the control easier to avoid: disabling it, or raising it.
 func weakensDualControl(old, nw int64) bool {
@@ -18,6 +36,7 @@ func weakensDualControl(old, nw int64) bool {
 // it). It is the only way to loosen the control (SA2-01); network
 // administrators may enable or lower it. actor must be domain.SystemActor; the
 // CLI `circula dual-control` is its caller. A reason is mandatory and audited.
+// The network must have a live break-glass session (A3-04, DEC-014).
 func (s *Service) OperatorSetDualControl(ctx context.Context, actor domain.Actor, network string, threshold int64, reason string) error {
 	if err := requireSystem(actor); err != nil {
 		return err
@@ -29,7 +48,7 @@ func (s *Service) OperatorSetDualControl(ctx context.Context, actor domain.Actor
 		return domain.Invalid("threshold", "must be between 0 and the platform maximum")
 	}
 	return s.update(ctx, func(tx store.Tx) error {
-		net, err := resolveNetwork(tx, network)
+		net, err := s.operatorNetwork(tx, actor, network)
 		if err != nil {
 			return err
 		}
