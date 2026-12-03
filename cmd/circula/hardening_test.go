@@ -376,7 +376,7 @@ func TestRestoreRefusesBackupFailingEmbeddedChecks(t *testing.T) {
 	tamper(t, path, `DROP TRIGGER audit_no_update`, `UPDATE audit_events SET reason = 'forged' WHERE seq = 1`)
 	before := sha(t, db)
 	var out, errOut bytes.Buffer
-	code := run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	code := run([]string{"restore", "-allow-unsigned", "-backup-require-encryption=false", "-database", db, "-overwrite", path}, &out, &errOut)
 	if code != exitLedgerFailed || !strings.Contains(errOut.String(), "FAILS ledger or audit-chain verification") || !strings.Contains(errOut.String(), "not touched") {
 		t.Fatalf("code %d\nstdout %s\nstderr %s", code, out.String(), errOut.String())
 	}
@@ -424,14 +424,14 @@ func TestSignedBackupManifest(t *testing.T) {
 	tamper(t, path, `UPDATE persons SET password_hash = 'attacker'`)
 	keyFile := writeSecret(t, string(cfg.BackupKey), 0o600)
 	var out, errOut bytes.Buffer
-	code := run([]string{"restore", "-database", db, "-overwrite", "-backup-key-file", keyFile, path}, &out, &errOut)
+	code := run([]string{"restore", "-backup-require-encryption=false", "-database", db, "-overwrite", "-backup-key-file", keyFile, path}, &out, &errOut)
 	if code != exitFailure || !strings.Contains(errOut.String(), "signature") {
 		t.Fatalf("forged manifest with key set: code %d, %s", code, errOut.String())
 	}
 	// Same file, no key configured: restore proceeds but says plainly it is unauthenticated.
 	out.Reset()
 	errOut.Reset()
-	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	code = run([]string{"restore", "-allow-unsigned", "-backup-require-encryption=false", "-database", db, "-overwrite", path}, &out, &errOut)
 	if code != exitOK || !strings.Contains(out.String(), "not authenticated") {
 		t.Fatalf("unkeyed restore: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}
@@ -521,7 +521,7 @@ func TestRestoreRefusesUnsignedByDefault(t *testing.T) {
 	tamper(t, path, `UPDATE persons SET password_hash = 'attacker'`)
 	before := sha(t, db)
 	var out, errOut bytes.Buffer
-	code := run([]string{"restore", "-database", db, "-overwrite", path}, &out, &errOut)
+	code := run([]string{"restore", "-backup-require-encryption=false", "-database", db, "-overwrite", path}, &out, &errOut)
 	if code != exitFailure || !strings.Contains(errOut.String(), "-allow-unsigned") {
 		t.Fatalf("unsigned restore: code %d %s", code, errOut.String())
 	}
@@ -531,37 +531,49 @@ func TestRestoreRefusesUnsignedByDefault(t *testing.T) {
 	// A signed manifest with the wrong key is refused as before, even with -allow-unsigned.
 	keyFile := writeSecret(t, "0123456789abcdef-backup-key", 0o600)
 	errOut.Reset()
-	code = run([]string{"restore", "-database", db, "-overwrite", "-allow-unsigned", "-backup-key-file", keyFile, path}, &out, &errOut)
+	code = run([]string{"restore", "-backup-require-encryption=false", "-database", db, "-overwrite", "-allow-unsigned", "-backup-key-file", keyFile, path}, &out, &errOut)
 	if code != exitFailure || !strings.Contains(errOut.String(), "not signed") {
 		t.Fatalf("keyed restore of unsigned manifest: code %d %s", code, errOut.String())
 	}
 	// With the explicit flag the old behaviour (warning) remains.
 	errOut.Reset()
 	out.Reset()
-	code = run([]string{"restore", "-database", db, "-overwrite", "-allow-unsigned", path}, &out, &errOut)
+	code = run([]string{"restore", "-backup-require-encryption=false", "-database", db, "-overwrite", "-allow-unsigned", path}, &out, &errOut)
 	if code != exitOK || !strings.Contains(out.String(), "not authenticated") {
 		t.Fatalf("-allow-unsigned: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}
 }
 
-// SA2-11: backup-require-encryption follows the key unless set explicitly.
-func TestRequireEncryptionDefaultsToKeyPresence(t *testing.T) {
+// SA2-11, SEC-028: backup-require-encryption is on by default (fail closed),
+// with or without a key; only an explicit false opts out, and the deprecated
+// "auto" now means true.
+func TestRequireEncryptionDefaultsToTrue(t *testing.T) {
 	keyFile := writeKeyFile(t, t.TempDir(), "k", testKey(t))
-	get := func(args ...string) *Config {
+	get := func(env lookupEnv, args ...string) *Config {
 		t.Helper()
-		c, _, err := resolveWith(t, args, baseEnv(t, nil))
+		c, _, err := resolveCLI(t, args, env)
 		if err != nil {
 			t.Fatal(err)
 		}
 		return c
 	}
-	if get().BackupRequireEncryption {
-		t.Error("required without a key")
+	if !get(noKeyEnv(t, nil)).BackupRequireEncryption {
+		t.Error("not required by default without a key")
 	}
-	if !get("-backup-encryption-key-file", keyFile).BackupRequireEncryption {
-		t.Error("key set but encryption not required by default")
+	if !get(noKeyEnv(t, nil), "-backup-encryption-key-file", keyFile).BackupRequireEncryption {
+		t.Error("not required by default with a key")
 	}
-	if get("-backup-encryption-key-file", keyFile, "-backup-require-encryption", "false").BackupRequireEncryption {
-		t.Error("explicit false ignored")
+	if !get(noKeyEnv(t, nil), "-backup-require-encryption", "auto").BackupRequireEncryption {
+		t.Error("auto no longer means required")
+	}
+	if get(noKeyEnv(t, nil), "-backup-encryption-key-file", keyFile, "-backup-require-encryption", "false").BackupRequireEncryption {
+		t.Error("explicit false ignored with a key")
+	}
+	if get(noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "false"})).BackupRequireEncryption {
+		t.Error("explicit false in the environment ignored")
+	}
+	// serve resolves with the requirement enforced: no key, no start.
+	if _, _, err := resolveWith(t, nil, noKeyEnv(t, nil)); err == nil || !strings.Contains(err.Error(), "backup-require-encryption") {
+		t.Errorf("serve config without a key: %v", err)
 	}
 }

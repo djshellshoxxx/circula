@@ -44,6 +44,7 @@ function cli(dir, args) {
       CIRCULA_BACKUP_DIR: path.join(dir, 'backups'),
       CIRCULA_MIGRATE_MODE: 'auto',
       CIRCULA_MFA_SECRET: MFA_SECRET,
+      CIRCULA_BACKUP_ENCRYPTION_KEY: gs.helpers.BACKUP_PASSPHRASE,
     },
     encoding: 'utf8',
   });

@@ -12,10 +12,20 @@ install -m 0755 circula /usr/local/bin/circula              # static binary: CGO
 install -m 0644 deploy/circula.sysusers /usr/lib/sysusers.d/circula.conf && systemd-sysusers
 install -m 0644 deploy/circula.tmpfiles /usr/lib/tmpfiles.d/circula.conf && systemd-tmpfiles --create
 install -m 0644 deploy/circula.service /etc/systemd/system/circula.service
+(umask 077; circula keygen > /etc/circula/backup-encryption-key)   # backup encryption key (SEC-028), see below
+chown circula:circula /etc/circula/backup-encryption-key
 systemctl edit circula        # set CIRCULA_PUBLIC_BASE_URL and anything else (drop-in, see below)
-sudo -u circula env CIRCULA_DATABASE=/var/lib/circula/circula.db /usr/local/bin/circula migrate
+sudo -u circula env CIRCULA_DATABASE=/var/lib/circula/circula.db \
+  CIRCULA_BACKUP_ENCRYPTION_KEY_FILE=/etc/circula/backup-encryption-key /usr/local/bin/circula migrate
 systemctl enable --now circula
 ```
+
+Backups are encrypted by default and `serve` refuses to start without the key (SEC-028). The unit loads
+`/etc/circula/backup-encryption-key` as the credential `backup-encryption-key`; the key stays outside
+`/var/lib/circula/backups`, and a key file inside `backup-dir` is refused. Keep an escrow copy of the key apart from the
+backups and their off-host copies: a backup cannot be restored without it. To run with plaintext backups instead
+(not recommended), remove the two key lines from the unit in a drop-in and set
+`CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false`.
 
 `migrate-mode` is `explicit` by default, so run `circula migrate` on every upgrade ([upgrade.md](upgrade.md)). A first
 start on a database file that does not exist yet creates it at the current schema without `migrate`.
@@ -65,13 +75,20 @@ Moving the backup directory: set `CIRCULA_BACKUP_DIR` and add the path to `ReadW
 docker build -f deploy/Dockerfile --build-arg VERSION=v1.2.3 --build-arg COMMIT=$(git rev-parse --short=12 HEAD) \
   --build-arg DATE=$(git log -1 --format=%cI) -t circula:v1.2.3 .
 docker volume create circula-data
-docker run --rm -v circula-data:/data circula:v1.2.3 migrate
+sudo sh -c 'umask 077; docker run --rm circula:v1.2.3 keygen > /etc/circula/backup-encryption-key'
+sudo chown 65532:65532 /etc/circula/backup-encryption-key      # the image's user; mode stays 0600
+key='-v /etc/circula/backup-encryption-key:/run/secrets/backup_encryption_key:ro
+  -e CIRCULA_BACKUP_ENCRYPTION_KEY_FILE=/run/secrets/backup_encryption_key'
+docker run --rm -v circula-data:/data $key circula:v1.2.3 migrate
 docker run -d --name circula --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
   --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 512m \
-  -v circula-data:/data -p 127.0.0.1:8080:8080 \
+  -v circula-data:/data $key -p 127.0.0.1:8080:8080 \
   -e CIRCULA_PUBLIC_BASE_URL=https://circula.example.org -e CIRCULA_TRUSTED_PROXIES=172.16.0.0/12 \
   circula:v1.2.3 serve
 ```
+
+The backup encryption key (SEC-028) is mounted from the host, never stored on the `/data` volume beside the backups;
+`deploy/compose.yaml` does the same with a compose secret (`CIRCULA_BACKUP_ENCRYPTION_KEY_HOST_FILE`).
 
 [`deploy/compose.yaml`](../../deploy/compose.yaml) is the same as a compose file. The image is a static binary on
 `gcr.io/distroless/static-debian12:nonroot` (no shell, no package manager), user `65532`, one writable volume `/data`

@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/netip"
@@ -89,8 +90,8 @@ var settingDefs = []settingDef{
 	{key: "setup-secret-file", help: "file holding the one-time setup secret needed to create a network (FR-002); or env " + envPrefix + "SETUP_SECRET"},
 	{key: "metrics-token-file", help: "file holding a bearer token required for /metrics (SA-15); or env " + envPrefix + "METRICS_TOKEN"},
 	{key: "mfa-secret-file", help: "file holding the key that seals two-step sign-in secrets at rest (SEC-007); or env " + envPrefix + "MFA_SECRET"},
-	{key: "backup-encryption-key-file", help: "file holding the key that encrypts backups at rest (OPS-019); 32 random bytes in base64 (`circula keygen`) or a passphrase of 16+ characters; or env " + envPrefix + "BACKUP_ENCRYPTION_KEY"},
-	{key: "backup-require-encryption", def: "auto", help: "refuse to restore a plaintext backup and refuse to start without backup-encryption-key (OPS-019); auto (default) means true whenever a backup-encryption-key is set (SA2-11), false/true force it"},
+	{key: "backup-encryption-key-file", help: "file holding the key that encrypts backups at rest (OPS-019, SEC-028): the output of `circula keygen` (" + backupRawKeyPrefix + "...) or a passphrase of 16+ characters; must not be inside backup-dir; or env " + envPrefix + "BACKUP_ENCRYPTION_KEY"},
+	{key: "backup-require-encryption", def: "true", help: "true (default): serve, backup and migrate refuse to run without backup-encryption-key, and restore refuses plaintext backups (SEC-028); false is the explicit opt-out that writes and restores plaintext backups; auto is a deprecated alias of true"},
 	{key: "state-dir", help: "directory for runtime state such as the web signing key (default: the database directory)"},
 	{key: "export-spool-dir", help: "directory API export archives are written to and kept in until they expire, at most 64 MiB in all (FR-095, BR-06); must be writable or serve refuses to start (default: <state-dir>/export-spool)"},
 	{key: "audit-anchor-key-file", help: "file holding the key that HMACs audit anchors (RB-010); keep a copy off the database host; or env " + envPrefix + "AUDIT_ANCHOR_KEY"},
@@ -148,15 +149,19 @@ type Config struct {
 	MetricsToken string
 	BackupKey    []byte
 	MFASecret    []byte
-	// BackupEncryptionKey is the secret that encrypts backups at rest (OPS-019).
+	// BackupEncryptionKey is the secret that encrypts backups at rest
+	// (OPS-019), trimmed. BackupEncryptionKeyFile is the file it was read
+	// from, or "" when it came from the environment.
 	BackupEncryptionKey     []byte
+	BackupEncryptionKeyFile string
 	AuditAnchorKey          []byte
 	AuditAnchorWithBackups  bool
 	TLSCertFile             string
 	TLSKeyFile              string
 	AuditMirrorFile         string
+	// BackupRequireEncryption (default true, SEC-028) refuses to write a
+	// backup without BackupEncryptionKey and to restore a plaintext one.
 	BackupRequireEncryption bool
-	backupRequireAuto       bool // backup-require-encryption=auto: follows the presence of the key
 	// StateDir holds runtime state such as the web signing key (SEC-027).
 	StateDir string
 	// ExportSpoolDir holds API export archives until they expire (BR-06).
@@ -266,7 +271,7 @@ func (sf *settingsFlags) Resolve(env lookupEnv, forServe bool) (*Config, map[str
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := loadSecrets(cfg, vals, env); err != nil {
+	if err := loadSecrets(cfg, vals, env, forServe); err != nil {
 		return nil, nil, err
 	}
 	if _, ok := vals["backup-dir"]; !ok {
@@ -523,10 +528,13 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	cfg.AuditMirrorFile = get("audit-mirror-file")
 	parseMailSettings(cfg, get, fail) // OPS-029
 
+	// SEC-028: required by default. "auto" used to follow the presence of the
+	// key (SA2-11); it is kept as a deprecated alias of true so that existing
+	// configuration files still parse, and fails closed like the default.
 	if v := strings.ToLower(strings.TrimSpace(get("backup-require-encryption"))); v == "auto" || v == "" {
-		cfg.backupRequireAuto = true // resolved in loadSecrets, once the key is known (SA2-11)
+		cfg.BackupRequireEncryption = true
 	} else if b, err := strconv.ParseBool(v); err != nil {
-		fail("backup-require-encryption", "must be auto, true or false")
+		fail("backup-require-encryption", "must be true or false")
 	} else {
 		cfg.BackupRequireEncryption = b
 	}
@@ -683,7 +691,9 @@ func isLoopbackHost(h string) bool {
 
 // loadSecrets reads the secrets from the environment or their files. A secret
 // that is both in the environment and in a file is ambiguous and refused.
-func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
+// forServe also requires the backup encryption key unless the operator opted
+// out (SEC-028); other commands check that where they write a backup.
+func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv, forServe bool) error {
 	var errs []error
 	for _, d := range secretDefs {
 		envVal, _ := env(envName(d.name))
@@ -704,8 +714,9 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 		if val == "" {
 			continue
 		}
-		if len(val) < minSecretLen {
-			errs = append(errs, &settingError{key: d.name, msg: fmt.Sprintf("must be at least %d characters", minSecretLen)})
+		// SEC-028 L2: surrounding whitespace adds no strength.
+		if len(strings.TrimSpace(val)) < minSecretLen {
+			errs = append(errs, &settingError{key: d.name, msg: fmt.Sprintf("must be at least %d characters, not counting surrounding whitespace", minSecretLen)})
 			continue
 		}
 		switch d.name {
@@ -718,7 +729,16 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 		case "mfa-secret":
 			cfg.MFASecret = []byte(val)
 		case "backup-encryption-key":
+			// Stored as the key derivation sees it. A value with the raw-key
+			// prefix must be a key from `circula keygen`; it is refused, not
+			// silently used as a passphrase.
+			val = strings.TrimSpace(val)
+			if _, _, err := parseBackupSecret([]byte(val)); err != nil {
+				errs = append(errs, &settingError{key: d.name, msg: strings.TrimPrefix(err.Error(), "backup-encryption-key ")})
+				continue
+			}
 			cfg.BackupEncryptionKey = []byte(val)
+			cfg.BackupEncryptionKeyFile = file
 		case "audit-anchor-key":
 			cfg.AuditAnchorKey = []byte(val)
 		}
@@ -726,16 +746,85 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 	if err := loadMailPassword(cfg, vals); err != nil { // OPS-029
 		errs = append(errs, err)
 	}
-	if len(cfg.BackupEncryptionKey) > 0 && bytes.Equal(cfg.BackupEncryptionKey, cfg.BackupKey) {
+	// SEC-028 L3: the same key in another encoding, or with spaces, is the same key.
+	if len(cfg.BackupEncryptionKey) > 0 && len(cfg.BackupKey) > 0 &&
+		canonicalBackupSecret(cfg.BackupEncryptionKey) == canonicalBackupSecret(cfg.BackupKey) {
 		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "must differ from backup-key; use separate keys"})
 	}
-	if cfg.backupRequireAuto && len(cfg.BackupEncryptionKey) > 0 {
-		cfg.BackupRequireEncryption = true
+	// SEC-028: the key is not stored alongside the backups it protects.
+	if cfg.BackupEncryptionKeyFile != "" {
+		if inside, err := keyFileInside(cfg.BackupEncryptionKeyFile, cfg.BackupDir); err != nil {
+			errs = append(errs, &settingError{key: "backup-encryption-key-file", msg: err.Error()})
+		} else if inside {
+			errs = append(errs, &settingError{key: "backup-encryption-key-file", msg: "is inside backup-dir " + cfg.BackupDir +
+				"; keep the key apart from the backups it protects, for example in /etc/circula (SEC-028)"})
+		}
 	}
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		errs = append(errs, &settingError{key: "backup-require-encryption", msg: "set, but no backup-encryption-key is configured"})
+	if forServe {
+		if err := requireBackupEncryption(cfg); err != nil {
+			errs = append(errs, err)
+		}
 	}
 	return errors.Join(errs...)
+}
+
+// requireBackupEncryption refuses a backup writer that has no encryption key
+// while encryption is required (SEC-028, default on). The message names the
+// setting, the remediation and the explicit opt-out, and holds no secret.
+func requireBackupEncryption(cfg *Config) error {
+	if !cfg.BackupRequireEncryption || len(cfg.BackupEncryptionKey) > 0 {
+		return nil
+	}
+	return &settingError{key: "backup-require-encryption", msg: "is true (the default), but no backup-encryption-key is configured, " +
+		"so backups would hold password hashes and member data in the clear (SEC-028). Generate a key with " +
+		"`umask 077; circula keygen > /etc/circula/backup-encryption-key`, set backup-encryption-key-file (env " +
+		envName("backup-encryption-key-file") + ") to that file and keep a copy apart from the backups; " +
+		"or opt out explicitly with backup-require-encryption=false (env " + envName("backup-require-encryption") + "=false)"}
+}
+
+// legacyBackupKeyWarning returns an operator hint when the configured key
+// looks like one printed by an older `circula keygen` (no prefix). Such a key
+// still opens the backups it wrote; new backups use it as a passphrase.
+func legacyBackupKeyWarning(cfg *Config) string {
+	if !looksLikeLegacyRawKey(cfg.BackupEncryptionKey) {
+		return ""
+	}
+	return "backup-encryption-key looks like a key from an older `circula keygen` (no " + backupRawKeyPrefix +
+		" prefix): it still opens the backups it wrote, and new backups use it as a passphrase (Argon2id). " +
+		"Run `circula keygen` for a new key when convenient, and keep the old value for as long as its backups are kept (SEC-028)"
+}
+
+// keyFileInside reports whether keyFile lies inside dir, at any depth. Each
+// real ancestor directory of the key file (symlinks resolved) is compared
+// with dir by file identity, so symlinks, "..", bind mounts and
+// case-insensitive names do not hide the relation. A dir that does not exist
+// contains nothing.
+func keyFileInside(keyFile, dir string) (bool, error) {
+	if dir == "" {
+		return false, nil
+	}
+	want, err := os.Stat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	real, err := filepath.EvalSymlinks(keyFile)
+	if err == nil {
+		real, err = filepath.Abs(real)
+	}
+	if err != nil {
+		return false, err
+	}
+	for p := filepath.Dir(real); ; p = filepath.Dir(p) {
+		if fi, err := os.Stat(p); err == nil && os.SameFile(fi, want) {
+			return true, nil
+		}
+		if filepath.Dir(p) == p {
+			return false, nil
+		}
+	}
 }
 
 // readSecretFile returns the trimmed content of a secret file. On Unix the

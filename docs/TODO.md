@@ -17,6 +17,18 @@ SEC-005 tests, SEC-028 and the DEC-072/007/016/023 brief; this branch holds the 
 - [ ] GOV-022 import: owner brief written; waiting for the owner's go-ahead.
 - [ ] Owner questions in [DECISIONS section 6](DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner).
 
+## 2026-12-03 Pacific (second session): Wave A
+
+- [x] Merge #149's ten late commits into the integration branch (`745b40c`).
+- [x] SEC-028 default-on encryption and explicit raw-key format; e2e and README quick start pass a key.
+- [x] UX-053 QR code; QA-016 refusal tests (built); PER-002 and SEC-005 refusal tests; DEC-012 row.
+- [x] Owner decision brief (DEC-072, DEC-007, DEC-016, DEC-023) and branch triage delta.
+- [ ] Open the PR for `nodata/trusting-hypatia-msei7j` after #151 merges; qualify on hosted CI; merge.
+- [ ] SEC-028 left open: passphrase derivation shares sign-in hashing slots (L4); final-chunk flag in AAD rather than
+  nonce (I1); manifest MAC key independent of the encryption secret (I4); age recipients (owner decision); a key given
+  through the environment cannot be location-checked.
+- [ ] Owner: answer DEC-072, DEC-007, DEC-016, DEC-023 (brief linked above).
+
 ## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
 
 [Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)
@@ -45,9 +57,8 @@ SEC-005 tests, SEC-028 and the DEC-072/007/016/023 brief; this branch holds the 
   SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
   count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
   DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
-  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical; PER-021
-  next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
-  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
+  which the code does not implement); PER-021
+  next-action wording for each named empty state; GOV-018 write-off visible in the change log; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
   DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision; UX-023 inputmode on listing
   price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
   scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup

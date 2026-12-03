@@ -78,7 +78,7 @@ func TestConfigPreflightRejectsIncompleteFileValidation(t *testing.T) {
 			}
 			var out, errOut bytes.Buffer
 			code := run([]string{"serve", "-check-config", "-config", path, "-database", db,
-				"-public-base-url", "https://circula.example.test"}, &out, &errOut)
+				"-public-base-url", "https://circula.example.test", "-backup-encryption-key-file", zqKeyFile(t)}, &out, &errOut)
 			if code != tc.code {
 				t.Fatalf("preflight code=%d, want %d; stderr=%s", code, tc.code, errOut.String())
 			}

@@ -119,9 +119,10 @@ Each change is audited as the platform operator in the platform and the network 
 
 ## Restoring after a fault
 
-See [backup-restore.md](backup-restore.md#restoring). Stop the service first. `restore` needs `backup-key` (and
-`backup-encryption-key` for encrypted backups) in its configuration; without `backup-key` it refuses unless you pass
-`-allow-unsigned` for a file you trust (SA2-11).
+See [backup-restore.md](backup-restore.md#restoring). Stop the service first. `restore` needs `backup-key` and
+`backup-encryption-key` in its configuration; without `backup-key` it refuses unless you pass `-allow-unsigned` for a
+file you trust (SA2-11), and a plaintext backup is refused unless you pass `-backup-require-encryption=false` for that
+restore (SEC-028).
 
 ## Unlocking a locked-out person
 

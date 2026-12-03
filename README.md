@@ -30,7 +30,9 @@ export CIRCULA_COOKIE_SECURE=false                      # local http only; keep 
 export CIRCULA_SETUP_SECRET="$(head -c 24 /dev/urandom | base64)"   # asked for when the first network is created
 export CIRCULA_DATABASE="$PWD/data/circula.db"          # created on first use
 
-mkdir -p data
+mkdir -p data keys
+(umask 077; ./bin/circula keygen > keys/backup-encryption-key)   # backups are encrypted (SEC-028); keep this key
+export CIRCULA_BACKUP_ENCRYPTION_KEY_FILE="$PWD/keys/backup-encryption-key"  # apart from the backups, and copy it somewhere safe
 ./bin/circula migrate                                   # back up (if any), migrate, verify
 printf '%s\n' 'a-long-operator-password' | ./bin/circula admin create-operator -login ops-admin
 ./bin/circula serve

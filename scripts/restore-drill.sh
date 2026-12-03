@@ -5,6 +5,10 @@
 # usage: scripts/restore-drill.sh <backup-file> [drill-log]
 #   CIRCULA_BIN   the circula binary (default: circula on PATH)
 #   DRILL_DIR     scratch directory (default: a new temp directory, removed after)
+# Keys come from the environment, as for production (SEC-028, SA-07):
+#   CIRCULA_BACKUP_ENCRYPTION_KEY_FILE  the key the backup was encrypted under (backups are encrypted by default)
+#   CIRCULA_BACKUP_KEY_FILE             the manifest signing key
+# A plaintext backup is refused unless CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false is set explicitly.
 # Exit status 0 only when the restore and the ledger verification both pass.
 # The production database is never touched: the restore target is DRILL_DIR.
 set -u
@@ -17,6 +21,13 @@ if [ -z "$backup" ] || [ ! -f "$backup" ]; then
   echo "usage: $0 <backup-file> [drill-log]" >&2
   exit 2
 fi
+case "$backup" in
+  *.enc)
+    if [ -z "${CIRCULA_BACKUP_ENCRYPTION_KEY_FILE:-}" ] && [ -z "${CIRCULA_BACKUP_ENCRYPTION_KEY:-}" ]; then
+      echo "$0: $backup is encrypted; set CIRCULA_BACKUP_ENCRYPTION_KEY_FILE to the key it was written under" >&2
+    fi
+    ;;
+esac
 
 own_dir=0
 if [ -z "${DRILL_DIR:-}" ]; then

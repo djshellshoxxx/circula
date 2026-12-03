@@ -31,6 +31,7 @@ func corruptLive(t *testing.T, db string) {
 // Backup command: usage, destination handling, refusal to overwrite, and the
 // manifest it leaves behind.
 func TestBackupCommandPaths(t *testing.T) {
+	t.Setenv(envName("backup-encryption-key-file"), zqKeyFile(t)) // backups are encrypted by default (SEC-028)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer
@@ -61,7 +62,7 @@ func TestBackupCommandPaths(t *testing.T) {
 			t.Errorf("stdout lacks %q: %s", want, out.String())
 		}
 	}
-	files, _ := filepath.Glob(filepath.Join(into, "circula-*.db"))
+	files, _ := filepath.Glob(filepath.Join(into, "circula-*"+encryptedSuffix))
 	if len(files) != 1 {
 		t.Fatalf("backup files in dir: %v", files)
 	}
@@ -99,6 +100,7 @@ func TestBackupCommandPaths(t *testing.T) {
 // BACKUP-KEY: with backup-key-file set the manifest is signed; the signature
 // verifies under the key and fails under any other.
 func TestBackupCommandSignsManifestWithKey(t *testing.T) {
+	t.Setenv(envName("backup-encryption-key-file"), zqKeyFile(t)) // backups are encrypted by default (SEC-028)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	const key = "0123456789abcdef-backup-key"
@@ -137,6 +139,7 @@ func TestBackupCommandSignsManifestWithKey(t *testing.T) {
 // Exit code 3: the operation completes, but the ledger is faulty. Backup still
 // writes its copy and says so; verify-ledger names the failing network.
 func TestLedgerFailureExitCodeThree(t *testing.T) {
+	t.Setenv(envName("backup-encryption-key-file"), zqKeyFile(t)) // backups are encrypted by default (SEC-028)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	corruptLive(t, db)

@@ -126,10 +126,13 @@ func qa26HashRows(t *testing.T, db *sql.DB, q string, h interface{ Write([]byte)
 }
 
 // qa26Migrate runs `circula migrate`; backups go to an isolated backupDir.
+// The test opens the pre-upgrade backup as SQLite, the way the previous
+// binary's rollback does, so it opts out of backup encryption explicitly
+// (SEC-028); TestUpgradeFromMigration0001 covers the encrypted default.
 func qa26Migrate(t *testing.T, path, backupDir string) (code int, out string) {
 	t.Helper()
 	var o, e bytes.Buffer
-	code = run([]string{"migrate", "-database", path, "-backup-dir", backupDir}, &o, &e)
+	code = run([]string{"migrate", "-backup-require-encryption=false", "-database", path, "-backup-dir", backupDir}, &o, &e)
 	return code, o.String() + e.String()
 }
 
@@ -212,7 +215,7 @@ func TestQA026UpgradeWithFailedMigrationAndRollback(t *testing.T) {
 			// previous binary. This binary refuses a backup older than its own
 			// schema, and says so without touching the database.
 			var o, e bytes.Buffer
-			if code := run([]string{"restore", "-allow-unsigned", "-overwrite", "-database", path, "-backup-dir", t.TempDir(), backup}, &o, &e); code == exitOK ||
+			if code := run([]string{"restore", "-allow-unsigned", "-backup-require-encryption=false", "-overwrite", "-database", path, "-backup-dir", t.TempDir(), backup}, &o, &e); code == exitOK ||
 				!strings.Contains(e.String(), "matching binary") {
 				t.Fatalf("restore of an older backup by this binary: code %d\n%s%s", code, o.String(), e.String())
 			}
