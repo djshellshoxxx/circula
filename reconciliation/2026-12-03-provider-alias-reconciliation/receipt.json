@@ -1,0 +1,115 @@
+{
+  "source151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+  "current_practical": "2d6c91f3f315f00edd29a9c67862776192be358f",
+  "synthetic": "bb66b78cae464889f2257db82175dca2dde2a9f8",
+  "tree151": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "current_tree": "19bb659d2a475b8dd4d0305d31b9e7f72621d14f",
+  "run": 47089778427,
+  "applicable_pass": 7,
+  "conditional_native_skip": 1,
+  "browser_pass": 607,
+  "linux": {
+    "head": "bb66b78cae464889f2257db82175dca2dde2a9f8",
+    "dirty": false,
+    "source_digest": "720b0121ac82781df04528861bdfacab235a37a4fe7d92fdd1a4871b844d5054",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-race",
+      "-timeout",
+      "30m",
+      "./..."
+    ],
+    "exit_code": 0,
+    "named": {
+      "pass": 3890,
+      "fail": 0,
+      "skip": 6
+    },
+    "packages": {
+      "pass": 18,
+      "fail": 0,
+      "skip": 2
+    },
+    "skips": [
+      {
+        "package": "github.com/djshellshoxxx/circula/cmd/circula",
+        "test": "TestBackupStagingRefusesForeignOwnedParent"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/cmd/circula",
+        "test": "TestBackupWorkLeaseChild"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/cmd/circula",
+        "test": "TestRestoreSwapCrashChild"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/internal/service",
+        "test": "TestLoadConcurrentTrades"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/internal/service",
+        "test": "TestLoginTimingStatistical"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/internal/service",
+        "test": "TestQA010CrashChild"
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/internal/storetest",
+        "test": ""
+      },
+      {
+        "package": "github.com/djshellshoxxx/circula/internal/testutil",
+        "test": ""
+      }
+    ]
+  },
+  "lint": "0issues/govuln successful, original log preserved",
+  "artifact": {
+    "id": 15720994185,
+    "bytes": 168564,
+    "sha256": "5764fa75aca8b04a9e4b7b686596dd92b40fc65813e345e0d182840de27d6ae3"
+  },
+  "current_preservation": {
+    "fd913_ancestor": true,
+    "279a_ancestor": true,
+    "all_seven_named_blobs_exact": true,
+    "qualification": "unqualified2d6; no151CItransfer"
+  },
+  "census": {
+    "heads": 188,
+    "pages": [
+      100,
+      88
+    ],
+    "unchanged_this_run": 187,
+    "only_changed": "own coordinator claim",
+    "open_prs_before": 8,
+    "open_prs_after": 8,
+    "own_new_product_refs_prs_merges": 0
+  },
+  "review": "review.md; independent metadata/artifact/log/report review; no formalPRapproval",
+  "commands": [
+    "Python stdlib hash/ZIP CRC/terminal counts",
+    "Python complete metadata mode/type/blob comparisons",
+    "GitHub canonical commit/tree/compare/jobs/logs reads"
+  ],
+  "runtime_executed_locally": false,
+  "failed_preparation": [
+    "Transient provider commit-read disconnect, resolved after fresh successful read",
+    "Initial report freshness omitted current2d6 already in census; independent review found and superseding addendum corrected beforepublication",
+    "Packaging addendum Python variable NameError corrected before qualification/publication; not product RED"
+  ],
+  "limits": [
+    "GlobalownerACTIVE/workers_finished=false and L9/foregroundownershipunreconciled",
+    "Standingpolicy/futureholds unchanged, sourceclaimsnotowneradoption",
+    "No sourceimplementation edit/read/activation of held/futurecode",
+    "No native/main/formal/combinedhead qualification from source842CI",
+    "No repeated149HTTP/oldproof/SDK/browserdownloads/coldcompile",
+    "Originalsevenlocaldirtypaths preserved"
+  ]
+}

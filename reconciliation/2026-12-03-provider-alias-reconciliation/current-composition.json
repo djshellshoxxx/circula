@@ -1,0 +1,190 @@
+{
+  "ancestry": {
+    "base": "279aadcc2e76797267ab53928ac1b9dec7f4025f",
+    "head": "2d6c91f3f315f00edd29a9c67862776192be358f",
+    "ahead": 29,
+    "behind": 0,
+    "mergebase": "279aadcc2e76797267ab53928ac1b9dec7f4025f"
+  },
+  "fd_to_current": {
+    "ahead": 20,
+    "behind": 0
+  },
+  "commit": {
+    "sha": "2d6c91f3f315f00edd29a9c67862776192be358f",
+    "node_id": "C_kwDOVRni9toAKDJkNmM5MWYzZjMxNWYwMGVkZDI5YTljNjc4NjI3NzYxOTJiZTM1OGY",
+    "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/2d6c91f3f315f00edd29a9c67862776192be358f",
+    "html_url": "https://github.com/djshellshoxxx/circula/commit/2d6c91f3f315f00edd29a9c67862776192be358f",
+    "author": {
+      "name": "Claude",
+      "email": "noreply@anthropic.com",
+      "date": "2026-12-03T12:32:22Z"
+    },
+    "committer": {
+      "name": "Claude",
+      "email": "noreply@anthropic.com",
+      "date": "2026-12-03T12:32:22Z"
+    },
+    "tree": {
+      "sha": "19bb659d2a475b8dd4d0305d31b9e7f72621d14f",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/19bb659d2a475b8dd4d0305d31b9e7f72621d14f"
+    },
+    "message": "docs(specs): recount status summary lines in specs 02, 03, 09, 10, 11, 12\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01KtKj8japJu7PHLwEtUC9Jq",
+    "parents": [
+      {
+        "sha": "78d1f8a62e6e2aebe724791e96fee6fd4ef343f9",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/78d1f8a62e6e2aebe724791e96fee6fd4ef343f9",
+        "html_url": "https://github.com/djshellshoxxx/circula/commit/78d1f8a62e6e2aebe724791e96fee6fd4ef343f9"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJvOZZ5u\nYBmgqH5l7VMbiCbYxVH3V2WO3Ca8eb/olQQ1SvQwILq3S1Hf6f8gKzohgPRm382i9c1SPo/jvTEV\nkAM=\n-----END SSH SIGNATURE-----",
+      "payload": "tree 19bb659d2a475b8dd4d0305d31b9e7f72621d14f\nparent 78d1f8a62e6e2aebe724791e96fee6fd4ef343f9\nauthor Claude <noreply@anthropic.com> 1796301142 +0000\ncommitter Claude <noreply@anthropic.com> 1796301142 +0000\n\ndocs(specs): recount status summary lines in specs 02, 03, 09, 10, 11, 12\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01KtKj8japJu7PHLwEtUC9Jq\n",
+      "verified_at": "2026-12-03T12:32:24Z"
+    }
+  },
+  "proofs": [
+    {
+      "path": "docs/specs/addenda/UX-053.md",
+      "old": {
+        "path": "docs/specs/addenda/UX-053.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4ea5a7ad10670c602440e05fb36ef29fac68b484",
+        "size": 2880,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/4ea5a7ad10670c602440e05fb36ef29fac68b484"
+      },
+      "current": {
+        "path": "docs/specs/addenda/UX-053.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4ea5a7ad10670c602440e05fb36ef29fac68b484",
+        "size": 2880,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/4ea5a7ad10670c602440e05fb36ef29fac68b484"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/web/qrsvg.go",
+      "old": {
+        "path": "internal/web/qrsvg.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d6807a8b686bead911ef2d97c23dee9c08b092e6",
+        "size": 1436,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/d6807a8b686bead911ef2d97c23dee9c08b092e6"
+      },
+      "current": {
+        "path": "internal/web/qrsvg.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d6807a8b686bead911ef2d97c23dee9c08b092e6",
+        "size": 1436,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/d6807a8b686bead911ef2d97c23dee9c08b092e6"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/web/qrsvg_test.go",
+      "old": {
+        "path": "internal/web/qrsvg_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac6c3adbe9a5656306082c34ffaeca6b1fe47e65",
+        "size": 4772,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ac6c3adbe9a5656306082c34ffaeca6b1fe47e65"
+      },
+      "current": {
+        "path": "internal/web/qrsvg_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac6c3adbe9a5656306082c34ffaeca6b1fe47e65",
+        "size": 4772,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ac6c3adbe9a5656306082c34ffaeca6b1fe47e65"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/service/per002_conflict_audit_test.go",
+      "old": {
+        "path": "internal/service/per002_conflict_audit_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aedb286be68917fbe0d57f74c50d3b688205f4d2",
+        "size": 3211,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/aedb286be68917fbe0d57f74c50d3b688205f4d2"
+      },
+      "current": {
+        "path": "internal/service/per002_conflict_audit_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aedb286be68917fbe0d57f74c50d3b688205f4d2",
+        "size": 3211,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/aedb286be68917fbe0d57f74c50d3b688205f4d2"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/service/qa016_refusals_test.go",
+      "old": {
+        "path": "internal/service/qa016_refusals_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e32b221990c94e7f63d877612cc4ef75a2efe192",
+        "size": 9434,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/e32b221990c94e7f63d877612cc4ef75a2efe192"
+      },
+      "current": {
+        "path": "internal/service/qa016_refusals_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e32b221990c94e7f63d877612cc4ef75a2efe192",
+        "size": 9434,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/e32b221990c94e7f63d877612cc4ef75a2efe192"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/service/sec005_invitation_test.go",
+      "old": {
+        "path": "internal/service/sec005_invitation_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fe69f8ad9cb93318293d4e05cd8a32751fc10067",
+        "size": 2007,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/fe69f8ad9cb93318293d4e05cd8a32751fc10067"
+      },
+      "current": {
+        "path": "internal/service/sec005_invitation_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fe69f8ad9cb93318293d4e05cd8a32751fc10067",
+        "size": 2007,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/fe69f8ad9cb93318293d4e05cd8a32751fc10067"
+      },
+      "exact": true
+    },
+    {
+      "path": "internal/web/sec005_invitation_test.go",
+      "old": {
+        "path": "internal/web/sec005_invitation_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fe9a99a504ecb97cf3372bcfb44b849c2d612f43",
+        "size": 2710,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/fe9a99a504ecb97cf3372bcfb44b849c2d612f43"
+      },
+      "current": {
+        "path": "internal/web/sec005_invitation_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fe9a99a504ecb97cf3372bcfb44b849c2d612f43",
+        "size": 2710,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/fe9a99a504ecb97cf3372bcfb44b849c2d612f43"
+      },
+      "exact": true
+    }
+  ]
+}

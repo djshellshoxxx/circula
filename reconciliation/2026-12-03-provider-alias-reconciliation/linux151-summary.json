@@ -1,0 +1,60 @@
+{
+  "head": "bb66b78cae464889f2257db82175dca2dde2a9f8",
+  "dirty": false,
+  "source_digest": "720b0121ac82781df04528861bdfacab235a37a4fe7d92fdd1a4871b844d5054",
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-race",
+    "-timeout",
+    "30m",
+    "./..."
+  ],
+  "exit_code": 0,
+  "named": {
+    "pass": 3890,
+    "fail": 0,
+    "skip": 6
+  },
+  "packages": {
+    "pass": 18,
+    "fail": 0,
+    "skip": 2
+  },
+  "skips": [
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestBackupStagingRefusesForeignOwnedParent"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestBackupWorkLeaseChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "test": "TestRestoreSwapCrashChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestLoadConcurrentTrades"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestLoginTimingStatistical"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "test": "TestQA010CrashChild"
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/storetest",
+      "test": ""
+    },
+    {
+      "package": "github.com/djshellshoxxx/circula/internal/testutil",
+      "test": ""
+    }
+  ]
+}
