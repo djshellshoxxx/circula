@@ -1,0 +1,154 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 10177,
+      "sha256": "fb1ef3a0ab028227c225d1079d08b24858b2dcafc9ff51c49489ef1c58a52a17"
+    },
+    {
+      "path": "browser-original.log",
+      "bytes": 131733,
+      "sha256": "c018fb9a21a1934392e1e532691bc091ac186ba517ff0b8300d0b66d3cecfd43"
+    },
+    {
+      "path": "census-final.json",
+      "bytes": 24373,
+      "sha256": "ae2276d3476494e64c667cb5653a1478c26304fd6fb55281019f1332cf8602c4"
+    },
+    {
+      "path": "contract-excerpts.json",
+      "bytes": 1628,
+      "sha256": "b05eaddf92a2835694e52f5fd7ac5d813a57296b7d674554b583ab68d2857c46"
+    },
+    {
+      "path": "input.json",
+      "bytes": 2743331,
+      "sha256": "14171df3d31d17ceb56490029d95c2d68c2cd4ba2582a4698331adb824979565"
+    },
+    {
+      "path": "lint-original.log",
+      "bytes": 41902,
+      "sha256": "9f9ffcb7865b65c9990949114db8b0195804c593fed00280deef96e2bb2216d9"
+    },
+    {
+      "path": "linux-evidence.json",
+      "bytes": 633525,
+      "sha256": "f57355f8030fe80cfb0717e40a1978dbbe012f31439309d6d3624be31e014b51"
+    },
+    {
+      "path": "linux-evidence.zip",
+      "bytes": 143639,
+      "sha256": "80e0c4f5115a2d99a290231e4ee251aeb529628435b1e6582fbadd7f8563ae15"
+    },
+    {
+      "path": "linux-original.log",
+      "bytes": 36501,
+      "sha256": "e4411bc73b3d1f1ae68d1bc824863a423351b7c7d7e3a92cd40e7fa672912f2d"
+    },
+    {
+      "path": "macos-original.log",
+      "bytes": 28931,
+      "sha256": "367c3df2b003f210db268f3bd8c28fddc457df9f4375448740160658b9af5b57"
+    },
+    {
+      "path": "native-http-final.log",
+      "bytes": 1781,
+      "sha256": "70775a378313f89a7d3d662c7002b6b2efb280eaf7396e29b97dcd177b48f194"
+    },
+    {
+      "path": "native-http-first.log",
+      "bytes": 803,
+      "sha256": "6af08aecafca763244e7c70bf6a5124fb61f4aba77ce91cc8a2e0b3fa8994a31"
+    },
+    {
+      "path": "native-http-initial-fixture-failure.json",
+      "bytes": 1310,
+      "sha256": "25a17d2beba357738ca00de9c05c8bba5922c2f3b6fc4355264d651ab06c65ef"
+    },
+    {
+      "path": "native-http-results.json",
+      "bytes": 4724,
+      "sha256": "7d9a145b8ee7b14caf3b5fb5eef51af01e0619863665ae1d773650ca6dd4d60e"
+    },
+    {
+      "path": "native-http-route-fixture-failure.json",
+      "bytes": 4332,
+      "sha256": "5223e9eec2331600cfe26e8c7b129af31f778e1aa5789116bacc66c039a44b4c"
+    },
+    {
+      "path": "native-http-route-fixture-failure.log",
+      "bytes": 2127,
+      "sha256": "fd5a8e3af91b7d48cb714127357a9b2d1dd4ad9517f7ab36330409a264884050"
+    },
+    {
+      "path": "native-http-second.log",
+      "bytes": 2112,
+      "sha256": "42fb77d656eb897c8bf4861e33a93f6afee35c0b7b3295030fd9f17755579dd9"
+    },
+    {
+      "path": "native-http-status-expectation-failure.json",
+      "bytes": 4211,
+      "sha256": "1c4efee61b964be48df01ff5288c4d68a17e13b0a28ad048b782d916c38a7dfd"
+    },
+    {
+      "path": "native_http_acceptance.py",
+      "bytes": 11265,
+      "sha256": "82a2daf14a60ba769249d130cf33ef4fae831d8a1cf3939ccd5d79c4b0b6d4f2"
+    },
+    {
+      "path": "new-head-content.json",
+      "bytes": 10369,
+      "sha256": "2edab5ac8d990fe44e81816bc7238493b52ed27e91c55f83b2e19e8107bab7e7"
+    },
+    {
+      "path": "provider-artifacts.json",
+      "bytes": 1667,
+      "sha256": "77aa0ec05b407315acfc7a5fae5ebb3402b2ae13c2da5aec6b0da9b13253a9b5"
+    },
+    {
+      "path": "provider-final.json",
+      "bytes": 32583,
+      "sha256": "2fab4aba6a4b1b93c0ca99a61e7133b7eb37d9e5a23b3ca90dc4579fb51d0bf3"
+    },
+    {
+      "path": "provider-jobs.json",
+      "bytes": 35052,
+      "sha256": "2d9d98b0fcefcc792183542a1ac3ea89ef945ca47a51e10f8f0c5690bfcac081"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 4755,
+      "sha256": "e9fb25ff7c89736d8eed08f675c1a98c5ee96e8067b122971942f27cf543ef17"
+    },
+    {
+      "path": "review.md",
+      "bytes": 11770,
+      "sha256": "b58d2372c220d3d666b7af15ea6325496e4334c9370bb6d326a7cd827f29f4c4"
+    },
+    {
+      "path": "runtime-binding.json",
+      "bytes": 520,
+      "sha256": "4c3856a0689f7c0c77688a68b1b84a192cb3f0cc14ad7a9c7cadfe735df59da0"
+    },
+    {
+      "path": "serve-help.txt",
+      "bytes": 8966,
+      "sha256": "d208d6e6dbf8b4acd0a7be76d23ad1dcdda4bc70c834c48f2794475ab5669cc7"
+    },
+    {
+      "path": "synthetic-commit.json",
+      "bytes": 2883,
+      "sha256": "368714e6cc3f5f04095e628b7c22f6b8864a2cb23227d54f5a5291b8ffda986e"
+    },
+    {
+      "path": "version.txt",
+      "bytes": 97,
+      "sha256": "03fc34378d944a98703f6eb0fdab420fc745ff94aa0be50a32586644041d2694"
+    },
+    {
+      "path": "windows-original.log",
+      "bytes": 22996,
+      "sha256": "6a0a8bc194bbe9c4a5a7c8b9709b7f122c0691b874c2bcd818c637ff6ff6d230"
+    }
+  ]
+}

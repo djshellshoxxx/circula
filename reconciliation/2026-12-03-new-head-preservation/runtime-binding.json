@@ -1,0 +1,14 @@
+{
+  "outer_sha256": "3327c7d6d11381ff057388edea266bf4ea1de4a6216b9c96b5ffc16bf6bb653d",
+  "manifest_entries_verified": 10,
+  "linux_archive_sha256": "ef7bc4971785aab47a07758e15f2f70fcf277b52e861b3888df956e430afaea3",
+  "binary_bytes": 18333858,
+  "binary_sha256": "022c0dd10dc7f83dea79d6424ab5462ef599c9a5429244437d1d77f58b7f14cf",
+  "build_settings": {
+    "vcs.revision": "11fd5cae08418417310dbef6551ae38ed8696553",
+    "vcs.modified": "false",
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "CGO_ENABLED": "0"
+  }
+}

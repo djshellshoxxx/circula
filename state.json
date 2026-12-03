@@ -1095,8 +1095,8 @@
     },
     {
       "id": "CORE-new-head-preservation-20261203",
-      "owner": "circula-new-head-preservation-20261203-root",
-      "status": "active_independent_content_triage",
+      "owner": null,
+      "status": "released_native149_http_verified_unique_heads_preserved",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "source151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
       "owned_paths": [
@@ -1104,7 +1104,24 @@
         "/home/agent/circula-native-149-20261203 (isolated verified binary, synthetic DB/config and HTTP checks)"
       ],
       "scope": "Independent consolidation lane: incremental ancestry and exact changed-blob preservation for previously unresolved core branch heads; no product/source-ref mutations, new-feature implementation or held/future source inspection. Observe149activeCI once; no duplicate qualification or takeover. New evidence:149run47067666346completed7pass2fail. Diagnoseoriginalartifact/budget/G120withoutassertionweakening; verifiedci-distartifact now supplies nativeGoLinuxbinary, allowing boundedrealHTTPacceptanceinownedtemporarydir(source149only), noSDK/coldbuild/browserclaim.",
-      "acceptance": "Source commit/tree binding, exact content identities/classification and limits, ownership-aware remaining unique backlog/dependency order, independent review, preserve all foreign records and refs. BindartifactSHA/innerchecksums/VCSsynthetictree andclearedGitselectors/explicittempconfiguration;preserveraworiginalfailureevidence;boundnativeHTTPchecks source149notcurrent151/main."
+      "acceptance": "Source commit/tree binding, exact content identities/classification and limits, ownership-aware remaining unique backlog/dependency order, independent review, preserve all foreign records and refs. BindartifactSHA/innerchecksums/VCSsynthetictree andclearedGitselectors/explicittempconfiguration;preserveraworiginalfailureevidence;boundnativeHTTPchecks source149notcurrent151/main.",
+      "last_owner": "circula-new-head-preservation-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 12:05:55 UTC",
+      "handoff": "reconciliation/2026-12-03-new-head-preservation/README.md",
+      "results": {
+        "native_http": "Actual verifiedGo1.26.11Linuxbinary/source149synthetic11fd:13pass0fail,exit0/serverexit0. RealHTTP/cookies/CSRF/syntheticSQLite; no browser/Go test/current151 qualification. Three fixture interruptions preserved, explicit-for Go compatibility unresolved.",
+        "hosted149": "Exact1967Core47067666346complete7success2failure: Linuxservice30mtimeout/G120lint. OriginalLinuxartifact3433namedpass0namedfail6skip15pkgpass1fail2no-tests; macrace16+2/WinNONRACE16+2/browser605 passed. No overallgreen/current151/main inference.",
+        "preservation": "Pinned842 QR14changed3absent11different;QA10changed4absent6different;noequalalternateblobs. Old745ancestor842; currentaliasesfd913/279aunresolved. NewexternalSEC028f476unreviewed.188heads100+88,8PRsunchanged,zeroownproductbranches/PRs/merges.",
+        "review": "Independent artifact/sourcebinding/metadata/HTTP/originalproviderlogs/finalreport approved within bounded scope; notformalPRapproval."
+      },
+      "archive": {
+        "bytes": 780092,
+        "sha256": "900d496f866ab4c406ba9e1c11e1181d0777f607397260118f346b33da65dec5",
+        "payload_files": 30,
+        "manifest_verified": true
+      },
+      "next": "Recorded coordinator reconciles foreground/globalL9 ownership and later decision provenance, reviews actual149→151 resolutions, residual CSP response guards/confirmation explicit-for compatibility, exact published combination CI/protections/reviews/security/browser/race/native. Diagnose Linux capacity/budget before changed qualification; no unchanged failure loops. Preserve QR/QA/current alias/newSEC028 unique work without takeover. Ordinary qualified serialized merge and separate main checks; no future/held activation."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

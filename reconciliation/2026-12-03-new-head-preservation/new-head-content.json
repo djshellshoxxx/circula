@@ -1,0 +1,359 @@
+{
+  "qr": {
+    "source": "4e1abd119e8b49e345ca8faf2289d54aaed9e2d0",
+    "base": "317092029dd9e2de09394a8c009ace28ec381f75",
+    "changed_paths": 14,
+    "rows": [
+      {
+        "path": "docs/TRACEABILITY.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ee731ff0ecba8fb91ecfccc74962fe95ee33bb13"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ff164c909a41b8a08c1eec155a878a3722388721"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/legal/DEPENDENCIES.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0db6e3132f081e94a66f7fc19431ae45065c2369"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dc354a3a28d4aa41a546a68a69ae96eb13a3695d"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/08-ux-accessibility.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "aa19d14f09bca5b6d161caf68a0b1ca0d9cae231"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ba4c63f8aa72803124300d4820904b44dbcb59af"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/addenda/SEC-007.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5226e3cc7eda45bc65f50a17db3f69f7a5fd65bf"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ce9c50922c899935a6efbfd2bdb4f96db84367e8"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/addenda/UX-053.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4ea5a7ad10670c602440e05fb36ef29fac68b484"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "e2e/tests/security.spec.js",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2791bf3cee7ff47db157b81d7a041b52997850f5"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ad5573d96f67c8b6f228d93b1823aa3a64c0e62e"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "go.mod",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "40955e3b4a26139e45b05a95ac2cc5e3441224f3"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "38c4a1f65c54188aa37b9fb84cde2884f441bf12"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "go.sum",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2b6b397544b418aa59a91e2fee79225edba37f72"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dd3add456a2a8446d793e4df8b5d28b0ca38cdd0"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/h_security.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1ed4190c0c8f6ae4425eedb0df7eab6c9d57c2a9"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b9e3914b63b9a187748404111a96f366fb1250bc"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/messages/en.json",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "93dd4c920cf234e1bd311ece29800fb1abb2de06"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3f18dc8dc25a26844adc36d319f7e2e403498de7"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/qrsvg.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d6807a8b686bead911ef2d97c23dee9c08b092e6"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/qrsvg_test.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ac6c3adbe9a5656306082c34ffaeca6b1fe47e65"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/static/style.css",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a66a17da53d0e586d7eef274510cebd88eaa09b6"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e204fdfa128a93b958a1ad99f3a7ebae950aee69"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/templates/mfa_enrol.html",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1d98b39e3e2b313dab1aa1f5e9956ca39451a903"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8b798c617943cc0319f7665af61eca3fd2b4d170"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      }
+    ],
+    "new_paths_absent_current": [
+      "docs/specs/addenda/UX-053.md",
+      "internal/web/qrsvg.go",
+      "internal/web/qrsvg_test.go"
+    ]
+  },
+  "qa": {
+    "source": "516c2175861de132cb5ab561661fe3a641c93ebf",
+    "base": "317092029dd9e2de09394a8c009ace28ec381f75",
+    "changed_paths": 10,
+    "rows": [
+      {
+        "path": "docs/DECISIONS.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2ff8a29c6edcbb436b55666e87a7e983aa7ab35d"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e3b2f19ce1a248d48d90b7c3b0d55b9c9a2280fe"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/TODO.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6d411a3f42075e2fbd78e71cacecf0919e31ae96"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ec506a34c404eb783198041b5a6bdd4038eb7ec6"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/TRACEABILITY.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d90305c63dd2f5d91d8d2a95ff1b5d72d002cc27"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ff164c909a41b8a08c1eec155a878a3722388721"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/02-personas-journeys.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "518a7ac6fb7ffd77e914192b058db0c79df03f1b"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "730bb9438cf665efbe4c393c2ce209e28d568cb7"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/09-security-privacy.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e2834a40ec833ca647484af3954d059e398a083b"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d4aaad650294e72ed03e50cce52af1853443e242"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "docs/specs/12-quality-test-plan.md",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1a37e4f6c60d9fd7f0f4d26747dfdf1baa571fe3"
+        },
+        "current": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dfc8345250bfba56df7884ac59983fbd409735a8"
+        },
+        "disposition": "different",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/service/per002_conflict_audit_test.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "aedb286be68917fbe0d57f74c50d3b688205f4d2"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/service/qa016_refusals_test.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e32b221990c94e7f63d877612cc4ef75a2efe192"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/service/sec005_invitation_test.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fe69f8ad9cb93318293d4e05cd8a32751fc10067"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      },
+      {
+        "path": "internal/web/sec005_invitation_test.go",
+        "source": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fe9a99a504ecb97cf3372bcfb44b849c2d612f43"
+        },
+        "current": null,
+        "disposition": "source_absent",
+        "same_blob_other_current_paths": []
+      }
+    ],
+    "new_paths_absent_current": [
+      "internal/service/per002_conflict_audit_test.go",
+      "internal/service/qa016_refusals_test.go",
+      "internal/service/sec005_invitation_test.go",
+      "internal/web/sec005_invitation_test.go"
+    ]
+  }
+}

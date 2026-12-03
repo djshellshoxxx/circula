@@ -1,0 +1,124 @@
+{
+  "objective": "Incremental new-head preservation triage and bounded actual149 native HTTP acceptance; independent consolidation only",
+  "main": "c00bcb71084e609853132f874939711e6b8fca15",
+  "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+  "source_tree149": "f7b18076622176cd3231de3097cf6093ecae4843",
+  "synthetic": "11fd5cae08418417310dbef6551ae38ed8696553",
+  "synthetic_parents": [
+    "c00bcb71084e609853132f874939711e6b8fca15",
+    "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508"
+  ],
+  "source151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+  "source_tree151": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "runtime": {
+    "outer_sha256": "3327c7d6d11381ff057388edea266bf4ea1de4a6216b9c96b5ffc16bf6bb653d",
+    "manifest_entries_verified": 10,
+    "linux_archive_sha256": "ef7bc4971785aab47a07758e15f2f70fcf277b52e861b3888df956e430afaea3",
+    "binary_bytes": 18333858,
+    "binary_sha256": "022c0dd10dc7f83dea79d6424ab5462ef599c9a5429244437d1d77f58b7f14cf",
+    "build_settings": {
+      "vcs.revision": "11fd5cae08418417310dbef6551ae38ed8696553",
+      "vcs.modified": "false",
+      "GOOS": "linux",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    }
+  },
+  "distribution_artifact": {
+    "id": 15710326007,
+    "bytes": 35809372
+  },
+  "original_linux_artifact": {
+    "id": 15711580882,
+    "bytes": 143639,
+    "sha256": "80e0c4f5115a2d99a290231e4ee251aeb529628435b1e6582fbadd7f8563ae15"
+  },
+  "core_run": {
+    "id": 47067666346,
+    "success": 7,
+    "failure": 2,
+    "linux": {
+      "command": "go test -json -count=1 -race -timeout 30m ./...",
+      "exit": 1,
+      "named_pass": 3433,
+      "named_fail_events": 0,
+      "named_skip": 6,
+      "package_pass": 15,
+      "package_fail": 1,
+      "no_test_packages": 2,
+      "source_digest": "da2f61ee275051ed8f8531f37cc47c57e4a7f2036759ed4451e9ddb2ce0e55b8",
+      "diagnosis": "actual service package timeout at30m; running subtest at-limit was0s, no proof individual test hang/OOM/race"
+    },
+    "macos": {
+      "command": "go test -race -count=1 -p 2 -timeout=45m ./...",
+      "package_pass": 16,
+      "no_test_packages": 2,
+      "service_seconds": 2057.046
+    },
+    "windows": {
+      "command": "go test -count=1 -timeout=20m ./...",
+      "package_pass": 16,
+      "no_test_packages": 2
+    },
+    "browser": {
+      "passed": 605,
+      "includes": [
+        "csp-sweep.spec.js",
+        "session-extend-csp.spec.js"
+      ],
+      "response_guard_proposal_applied": false
+    },
+    "lint": "G120 middleware.go117 ParseMultipartForm; current151 annotation addresses diagnostic but no exact151 passing lint inferred"
+  },
+  "native_http": {
+    "command": "python3 new-head-preservation-20261203/native_http_acceptance.py > new-head-preservation-20261203/native-http-final.log 2>&1",
+    "exit": 0,
+    "pass": 13,
+    "fail": 0,
+    "server_exit": 0,
+    "scope": "Actual compiled native Go server, localhost HTTP/real cookies/CSRF/synthetic SQLite fixture; no browser/Go tests/current151/main execution",
+    "selected_state_tables": [
+      "networks",
+      "members",
+      "transactions",
+      "entries",
+      "audit_events",
+      "terms_acceptances"
+    ],
+    "not_whole_database_invariance": true,
+    "old_explicit_for_go_tests_compatible": false,
+    "fixture_history": [
+      "registration422 before target cases; replacement synthetic password passed",
+      "wrong expected422 corrected to documented last-admin409",
+      "bare network URL307 before extension; use observed200 leave page for token"
+    ],
+    "product_source_changed": false
+  },
+  "triage": {
+    "qr": {
+      "head": "4e1abd119e8b49e345ca8faf2289d54aaed9e2d0",
+      "changed": 14,
+      "absent": 3,
+      "different": 11,
+      "classification": "unique bytes/unqualified/separately owned; no implementation review"
+    },
+    "qa": {
+      "head": "516c2175861de132cb5ab561661fe3a641c93ebf",
+      "changed": 10,
+      "absent": 4,
+      "different": 6,
+      "classification": "unique test/docs bytes/unqualified; no test execution"
+    },
+    "old745": "Ancestor of pinned842 only; latest alias279a unresolved"
+  },
+  "census": "census-final.json",
+  "limits": [
+    "No product/source-ref/PR-state mutation or new branch/PR/merge",
+    "Global owner remains recorded ACTIVE/workers_finished=false; no takeover",
+    "SEC026/GOV021/recovery authority conflict unresolved; no held/future source execution",
+    "No full Linux race pass, current151 gates, actual-main qualification, full source digest recomputation or reproducible rebuild",
+    "Existing original seven dirty paths preserved; original HEADfdb29140fc200d402de74d61cdc5d449362e4ac4",
+    "No SDK/browser download/cold compile; no registered task schedule change"
+  ],
+  "review": "review.md"
+}
