@@ -1052,6 +1052,19 @@
         "manifest_verified": true
       },
       "next": "Recorded coordinator reconciles foreground149/151/globalL9ownership andrefreshesheads/main/CI. Prefercompletehistory-preservingnew149→existing151integration;this4pathpatchisresolutionaidnotduplicaterefreshbranch/doubleapplyaftermerge. Resolve10knownoverlaps/confirmationtests,regenerateinventory/docs, qualifyactualpublishedcombinationGo/HTTP/race/realCSPbrowser/security/platform/reviews/protections;ordinaryserializedmergeandseparateactualmainchecks. No genericreapprovalneeded, no takeover;policy/futureholdsunchanged."
+    },
+    {
+      "id": "CORE-151-scope-record-reconciliation-20261203",
+      "owner": "circula-scope-record-20261203-root",
+      "status": "active_documentary_reconciliation",
+      "source151": "08b394ef30be9e5aaaecece48e9812724cdf8298",
+      "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "owned_paths": [
+        "reconciliation/2026-12-03-scope-records"
+      ],
+      "scope": "Independent consolidation lane: reconcile actualPRdescription vs current decision/handoff/spec records and metadata-only held-feature file presence. Prepare guarded PR-body correction only; no product refs/PR mutations, heldimplementationreview/runtime, globaltakeover or substantive owner decision.",
+      "acceptance": "Exact source/body/document binding, precise contradictory records and ready-to-review minimal description proposal preserving unrelatedauthorcontent; independent review and own-only release."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
