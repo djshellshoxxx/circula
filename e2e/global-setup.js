@@ -15,6 +15,9 @@ const STATE_FILE = path.join(STATE_DIR, 'state.json');
 const PASSWORD = 'correct horse battery staple';
 const SLUG = 'demo';
 const SETUP_SECRET = 'e2e-setup-secret-0123456789abcdef';
+// Backups are encrypted by default (SEC-028); serve refuses to start without a key.
+// A passphrase (Argon2id) marked as a test canary; never a real secret.
+const BACKUP_PASSPHRASE = 'e2e-Zq81canary-backup-passphrase';
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -80,6 +83,7 @@ async function startInstance(env = {}, opts = {}) {
       CIRCULA_COOKIE_SECURE: 'false', // plain http on loopback
       CIRCULA_LOG_FORMAT: 'text',
       CIRCULA_SETUP_SECRET: SETUP_SECRET,
+      CIRCULA_BACKUP_ENCRYPTION_KEY: BACKUP_PASSPHRASE,
       ...env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -125,6 +129,7 @@ module.exports = async function globalSetup() {
       CIRCULA_COOKIE_SECURE: 'false', // plain http on loopback
       CIRCULA_LOG_FORMAT: 'text',
       CIRCULA_SETUP_SECRET: SETUP_SECRET,
+      CIRCULA_BACKUP_ENCRYPTION_KEY: BACKUP_PASSPHRASE,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -438,6 +443,6 @@ async function seedApply(base) {
 }
 
 module.exports.startInstance = startInstance;
-module.exports.helpers = { register, login, submit, PASSWORD, SETUP_SECRET, SLUG };
+module.exports.helpers = { register, login, submit, PASSWORD, SETUP_SECRET, SLUG, BACKUP_PASSPHRASE };
 module.exports.STATE_FILE = STATE_FILE;
 module.exports.STATE_DIR = STATE_DIR;
