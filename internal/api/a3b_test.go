@@ -59,7 +59,7 @@ func TestA3_06_ErasureDropsReplayCacheAndExports(t *testing.T) {
 	if _, err := env.Svc.DepartMember(ctx, alice, net.ID, service.DepartInput{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := env.Svc.EraseMyData(ctx, alice, net.ID, ""); err != nil {
+	if _, err := env.Svc.EraseMyData(ctx, alice, net.ID, "", "correct horse battery"); err != nil {
 		t.Fatal(err)
 	}
 	_ = aliceM

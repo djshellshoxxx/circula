@@ -107,7 +107,7 @@ func TestExportRefusesErasedMembership(t *testing.T) {
 				w.Network(w.a, "other", nil)
 				w.depart(w.a, w.aM)
 				erase := func() {
-					rep := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, ""))
+					rep := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, "", "correct horse battery"))
 					if rep.PersonErased {
 						t.Fatal("other membership must preserve usable credentials")
 					}

@@ -72,7 +72,7 @@ func TestNetworkAboutPageAndReadAuthority(t *testing.T) {
 	}
 	testutil.Must(w.env.Svc.DepartMember(w.env.Ctx, w.alice, w.net.ID, service.DepartInput{MemberID: w.aliceM.ID, Reason: "Member left"}))
 	requireAboutPage(t, w, br)
-	erased := testutil.Must(w.env.Svc.EraseMyData(w.env.Ctx, w.alice, w.net.ID, "Member requested erasure"))
+	erased := testutil.Must(w.env.Svc.EraseMyData(w.env.Ctx, w.alice, w.net.ID, "Member requested erasure", "correct horse battery"))
 	if !erased.PersonErased {
 		t.Fatal("fixture did not erase the former member's only account")
 	}

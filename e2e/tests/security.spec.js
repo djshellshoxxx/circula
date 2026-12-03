@@ -269,7 +269,7 @@ test('axe and keyboard: erase my data and administrator erasure', async ({ brows
   await expect(d.page.locator('#error-summary')).toBeVisible();
   await checkPage(d.page, 'erase my data error state');
   await d.page.goto(`/n/${SLUG}/erase-my-data`);
-  await kbSubmit(d.page, [[/I understand/, true]], /^Erase personal data$/);
+  await kbSubmit(d.page, [[/^Password$/, PASSWORD], [/I understand/, true]], /^Erase personal data$/);
   await expect(d.page.locator('#flash')).toContainText('has been erased');
   await checkPage(d.page, 'after erase my data');
   await d.ctx.close();

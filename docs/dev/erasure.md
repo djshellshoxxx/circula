@@ -8,9 +8,11 @@ A departed member's personal data can be removed while the ledger stays exactly 
 | Route | Who | Reason |
 |---|---|---|
 | Web `/n/{slug}/admin/members/{id}/erase` (link on the departed members list) | network administrator | mandatory |
-| Web `/n/{slug}/erase-my-data` | the departed member, for themselves | optional |
+| Web `/n/{slug}/erase-my-data` | the departed member, for themselves; asks for the current password (step-up) | optional |
 | `circula erase-member -network SLUG -member ID -reason TEXT -confirm` | operator (stop `serve` first) | mandatory |
 | Service `AnonymiseMember` / `EraseMyData` | the above | |
+
+Self erasure also needs the current password (SEC-018 step-up), checked and throttled like MFA enrolment before anything changes.
 
 Preconditions: the member is `departed`, was not anonymised before, and nothing is in flight (no proposed or disputed
 transaction, no unresolved dispute). Otherwise the call is refused and nothing changes; the refusal lists the blockers.
