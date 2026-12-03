@@ -1,0 +1,13 @@
+{
+  "python_syntax": "AST parsed and compiled in memory after final writer repairs; driver not executed",
+  "expected_web_names": "exact match to frozen native-go2 normal run: 8 parents + 7 subtests",
+  "workflow": "static guards/action pins/branch/path/upload patterns checked",
+  "yaml_parser_available": true,
+  "native_execution": false,
+  "build_execution": false,
+  "test_execution": false,
+  "yaml_syntax": "Parsed using preinstalled PyYAML BaseLoader; exact branch/path/permissions/job/upload mappings verified",
+  "private_cleanup": "Static review: fresh mode0700 work only, source/payload exclusion, inode/device identity, owned-group absence, removal receipt",
+  "marker_guard": "Static review: inherited nonempty marker rejected before source_checks_started; runtime marker removed",
+  "workspace": "GOWORK off set, recorded and go-env asserted"
+}

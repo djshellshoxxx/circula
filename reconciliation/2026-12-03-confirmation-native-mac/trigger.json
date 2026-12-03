@@ -1,0 +1,8 @@
+{
+  "claim": "fa33aa7f0dd6f9ccb8d4d2a3abbeb0c266664103",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+  "driver_sha256": "163124f22a667fb7ec8b200d92f82d65e984f1c603475438891400579ba570b0",
+  "purpose": "actual bounded nativeMac race qualification only; no product/heldactivation",
+  "attempt": 1
+}

@@ -1,0 +1,65 @@
+name: Circula isolated confirmation native Mac QA
+
+on:
+  push:
+    branches:
+      - automation/circula-coordinator
+    paths:
+      - reconciliation/2026-12-03-confirmation-native-mac/trigger.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: circula-isolated-confirmation-native-mac-qa
+  cancel-in-progress: false
+
+jobs:
+  isolated-native-mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - name: Read coordinator payload only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: reconciliation/2026-12-03-confirmation-native-mac
+
+      - name: Read exact pinned product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 15733e653554c9d189a1055d4699c44a05ab1b01
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set exact Go version from pinned source and reuse dependency cache
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: source/go.mod
+          cache: true
+          cache-dependency-path: source/go.sum
+
+      - name: Qualify the two complete native race packages and selected cases
+        timeout-minutes: 52
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/qa/reconciliation/2026-12-03-confirmation-native-mac/native_mac_qa.py" \
+            --source "$GITHUB_WORKSPACE/source" \
+            --payload "$GITHUB_WORKSPACE/qa/reconciliation/2026-12-03-confirmation-native-mac" \
+            --output "$RUNNER_TEMP/circula-confirmation-native-mac-evidence"
+
+      - name: Upload actual receipts, failures and source bindings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: circula-confirmation-native-mac-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/circula-confirmation-native-mac-evidence/*.json
+            ${{ runner.temp }}/circula-confirmation-native-mac-evidence/*.jsonl
+            ${{ runner.temp }}/circula-confirmation-native-mac-evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
