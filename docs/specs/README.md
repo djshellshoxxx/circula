@@ -62,7 +62,7 @@ These addenda record implementation details or owner questions raised during bui
 
 | Addendum | Topic and stated status | Authority limit |
 |---|---|---|
-| [OPS-019 / SEC-028 backup encryption](addenda/OPS-019-SEC-028.md) | Backup encryption details; marked implemented | Operational evidence only; deployment/security owners reconcile against 09 and 11. |
+| [OPS-019 / SEC-028 backup encryption](addenda/OPS-019-SEC-028.md) | Backup encryption details (on by default, raw-key format, legacy-key compatibility); marked implemented | Operational evidence only; deployment/security owners reconcile against 09 and 11. |
 | [SEC-007 second factor](addenda/SEC-007.md) | TOTP and recovery-code implementation; marked implemented | Does not decide whether MFA is mandatory; DEC-007 remains open. |
 | [SEC-008 account recovery](addenda/SEC-008.md) | Channel-free recovery implementation; marked implemented with deviations | Does not settle DEC-009 or replace the core recovery requirement. |
 | [SEC-011 dual control implementation](addenda/SEC-011.md) | Adjustment approval behavior; marked implemented with gaps | Does not amend the broader dual-control requirement or decide uncovered actions. |

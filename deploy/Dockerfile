@@ -26,6 +26,10 @@ ENV CIRCULA_LISTEN=0.0.0.0:8080 \
     CIRCULA_DATABASE=/data/circula.db \
     CIRCULA_BACKUP_DIR=/data/backups \
     CIRCULA_STATE_DIR=/data
+# Backups are encrypted and serve refuses to start without the key (SEC-028). The key is not baked in and must not
+# live on the /data volume next to the backups: create it on the host (docker run --rm <image> keygen > key;
+# chmod 600 key; chown 65532:65532 key), mount it read-only, e.g. at /run/secrets/backup_encryption_key, and set
+# CIRCULA_BACKUP_ENCRYPTION_KEY_FILE to that path (deploy/compose.yaml does this). Opt-out: CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false.
 VOLUME ["/data"]
 EXPOSE 8080
 # No HEALTHCHECK: the image has no shell or curl. Probe GET /healthz and /readyz from the orchestrator or proxy.

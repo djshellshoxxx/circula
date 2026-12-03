@@ -99,6 +99,14 @@ func baseEnv(t *testing.T, extra map[string]string) lookupEnv {
 		envName("public-base-url"): "https://circula.example.test",
 		envName("database"):        filepath.Join(dir, "circula.db"),
 	}
+	// Backup encryption is required by default (SEC-028), so a serve
+	// configuration carries a key unless the test names its own key source
+	// (an empty value means "no key").
+	_, hasKey := extra[envName("backup-encryption-key")]
+	_, hasKeyFile := extra[envName("backup-encryption-key-file")]
+	if !hasKey && !hasKeyFile {
+		env[envName("backup-encryption-key-file")] = writeKeyFile(t, t.TempDir(), "backup-encryption.key", []byte(zqBackupEncKey))
+	}
 	for k, v := range extra {
 		env[k] = v
 	}
@@ -159,9 +167,13 @@ func TestPrecedence(t *testing.T) {
 	}
 
 	// File and env: env wins.
+	keyFile := zqKeyFile(t) // serve requires a backup encryption key by default (SEC-028)
 	env := func(k string) (string, bool) {
-		if k == envName("listen") {
+		switch k {
+		case envName("listen"):
 			return "127.0.0.1:2222", true
+		case envName("backup-encryption-key-file"):
+			return keyFile, true
 		}
 		return "", false
 	}
@@ -349,7 +361,7 @@ func TestCheckConfigDoesNotCreateDatabase(t *testing.T) {
 	dir := t.TempDir()
 	db := filepath.Join(dir, "never.db")
 	var out, errOut strings.Builder
-	code := run([]string{"serve", "-check-config", "-public-base-url", "https://x.test", "-database", db}, &out, &errOut)
+	code := run([]string{"serve", "-check-config", "-public-base-url", "https://x.test", "-database", db, "-backup-encryption-key-file", zqKeyFile(t)}, &out, &errOut)
 	if code != exitOK {
 		t.Fatalf("code %d: %s", code, errOut.String())
 	}

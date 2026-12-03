@@ -13,7 +13,32 @@ import (
 
 const restoreMarkerSuffix = ".restore-in-progress"
 
+// restorePartialSuffix names restore's plaintext staging copy beside the
+// database.
+const restorePartialSuffix = ".restore-partial"
+
 var restoreSidecars = []string{"", "-wal", "-shm", "-journal"}
+
+// secureRemoveRestoreFiles overwrites and removes a restore staging file and
+// its SQLite sidecars (L1).
+func secureRemoveRestoreFiles(path string) {
+	for _, suffix := range restoreSidecars {
+		secureRemove(path + suffix)
+	}
+}
+
+// sweepRestoreLeftovers removes plaintext that a killed restore left beside
+// the database: the staging file with its sidecars (overwritten first) and
+// stale verification work directories. Callers hold the database lock. While
+// an interrupted-restore marker or saved file exists, the staging file is
+// recovery evidence and stays where it is (SEC-028 L1).
+func sweepRestoreLeftovers(ctx context.Context, db string) {
+	if checkInterruptedRestore(ctx, db) != nil {
+		return
+	}
+	secureRemoveRestoreFiles(db + restorePartialSuffix)
+	sweepStaleTemp(filepath.Dir(db))
+}
 
 type restoreValidationKey struct{}
 

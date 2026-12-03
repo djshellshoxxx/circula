@@ -96,7 +96,8 @@ func TestRestoreRefusesOverwriteWithoutFlag(t *testing.T) {
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	ctx := context.Background()
-	cfg := testConfigFor(db)
+	cfg := encConfig(db, []byte(zqBackupEncKey)) // encrypted, as by default (SEC-028)
+	keyFile := zqKeyFile(t)
 	mf, path, err := backupTo(ctx, cfg, dir, "manual", nil)
 	if err != nil {
 		t.Fatalf("backupTo: %v", err)
@@ -106,14 +107,14 @@ func TestRestoreRefusesOverwriteWithoutFlag(t *testing.T) {
 	}
 
 	var out, errOut bytes.Buffer
-	code := run([]string{"restore", "-allow-unsigned", "-database", db, path}, &out, &errOut)
+	code := run([]string{"restore", "-allow-unsigned", "-backup-encryption-key-file", keyFile, "-database", db, path}, &out, &errOut)
 	if code == exitOK || !strings.Contains(errOut.String(), "-overwrite") {
 		t.Fatalf("restore over existing db without -overwrite: code %d, %s", code, errOut.String())
 	}
 
 	out.Reset()
 	errOut.Reset()
-	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	code = run([]string{"restore", "-allow-unsigned", "-backup-encryption-key-file", keyFile, "-database", db, "-overwrite", path}, &out, &errOut)
 	if code != exitOK {
 		t.Fatalf("restore with -overwrite: code %d, stderr %s", code, errOut.String())
 	}

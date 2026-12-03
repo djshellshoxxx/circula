@@ -1,4 +1,9 @@
 # Example: Circula behind a TLS proxy. Set CIRCULA_PUBLIC_BASE_URL to the proxy's https address.
+# Backups are encrypted and serve refuses to start without the key (SEC-028). Create it once on the host, outside the
+# data volume, and keep a copy in escrow (a backup cannot be restored without it):
+#   sudo sh -c 'umask 077; docker run --rm circula:local keygen > /etc/circula/backup-encryption-key'
+#   sudo chown 65532:65532 /etc/circula/backup-encryption-key   # the image's user; mode stays 0600
+# then set CIRCULA_BACKUP_ENCRYPTION_KEY_HOST_FILE=/etc/circula/backup-encryption-key.
 # First start: serve creates a new, empty database at the current schema by itself.
 # After an image upgrade with pending migrations (migrate-mode is explicit by default), run:
 #   docker compose -f deploy/compose.yaml run --rm circula migrate
@@ -12,8 +17,11 @@ services:
     environment:
       CIRCULA_PUBLIC_BASE_URL: ${CIRCULA_PUBLIC_BASE_URL:?set the address users open}
       CIRCULA_TRUSTED_PROXIES: ${CIRCULA_TRUSTED_PROXIES:-172.16.0.0/12}
-      # Secrets: mount files read-only and name them, e.g.
+      CIRCULA_BACKUP_ENCRYPTION_KEY_FILE: /run/secrets/backup_encryption_key
+      # Other secrets: mount files read-only and name them, e.g.
       # CIRCULA_SETUP_SECRET_FILE: /run/secrets/setup_secret  (file must not be group/other readable)
+    secrets:
+      - backup_encryption_key
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
@@ -29,3 +37,6 @@ services:
       - "127.0.0.1:8080:8080"
 volumes:
   circula-data:
+secrets:
+  backup_encryption_key:
+    file: ${CIRCULA_BACKUP_ENCRYPTION_KEY_HOST_FILE:?create the backup encryption key with circula keygen (see the top of this file)}

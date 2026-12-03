@@ -13,7 +13,11 @@ import (
 // testdata/fuzz/<Target>/. Run each for a while with, for example:
 //
 //	go test ./cmd/circula -run '^$' -fuzz FuzzDecryptContainer -fuzztime 30s
-var fuzzSecret = []byte("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=") // base64 of 32 bytes
+
+// fuzzSecret is a raw key in the keygen format. Its body is the key the seed
+// corpus was written under before the prefix existed (kdf 1 headers open
+// with the same 32 bytes), and a raw key keeps fuzz iterations free of Argon2id.
+var fuzzSecret = []byte(backupRawKeyPrefix + "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
 
 func fuzzSealed(plain []byte, chunk int) []byte {
 	var buf bytes.Buffer

@@ -1,7 +1,8 @@
 # Hardened systemd unit for Circula (docs/ops/hardening.md).
 # Install: /etc/systemd/system/circula.service, binary at /usr/local/bin/circula.
-# Settings come from the environment (docs/ops/configuration.md). Secrets are never put in this file:
-# add LoadCredential= lines and CIRCULA_*_FILE=%d/<name> in a drop-in (see hardening.md).
+# Settings come from the environment (docs/ops/configuration.md). Secrets are never put in this file: they are
+# loaded as credentials (LoadCredential= and CIRCULA_*_FILE=%d/<name>); the backup encryption key is wired below,
+# add others in a drop-in (see hardening.md).
 [Unit]
 Description=Circula mutual-credit ledger
 Documentation=https://github.com/djshellshoxxx/circula/blob/main/docs/ops/hardening.md
@@ -23,6 +24,14 @@ Environment=CIRCULA_DATABASE=/var/lib/circula/circula.db
 Environment=CIRCULA_BACKUP_DIR=/var/lib/circula/backups
 Environment=CIRCULA_STATE_DIR=/var/lib/circula
 Environment=CIRCULA_TRUSTED_PROXIES=127.0.0.1/32
+# Backups are encrypted, and serve refuses to start without the key (SEC-028). Create it once, as root, outside the
+# backup directory, and keep a copy in escrow (a backup cannot be restored without it):
+#   umask 077; circula keygen > /etc/circula/backup-encryption-key
+#   chown circula:circula /etc/circula/backup-encryption-key   # lets `sudo -u circula circula backup|restore` read it
+# Opting out (plaintext backups, not recommended): remove these two lines and set
+# CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false in the drop-in.
+LoadCredential=backup-encryption-key:/etc/circula/backup-encryption-key
+Environment=CIRCULA_BACKUP_ENCRYPTION_KEY_FILE=%d/backup-encryption-key
 # Other settings and secrets: drop-in at /etc/systemd/system/circula.service.d/local.conf
 ExecStart=/usr/local/bin/circula serve
 Restart=on-failure
