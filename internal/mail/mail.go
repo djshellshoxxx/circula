@@ -43,7 +43,13 @@ const (
 	ClassTemporary = "temporary"
 	ClassPermanent = "permanent"
 	ClassProtocol  = "protocol"
+	// ClassConfig is a reply that blames this installation (sender refused,
+	// authentication required, greeting refused), not the message.
+	ClassConfig = "config"
 )
+
+// maxServerBytes caps what one connection may send to us.
+const maxServerBytes = 1 << 20
 
 // Error is a send failure. Permanent failures are never retried.
 type Error struct {
@@ -156,24 +162,24 @@ func (s *SMTP) Send(ctx context.Context, m Message) error {
 		// Only reachable on an encrypted connection (connect enforces it).
 		auth := smtp.PlainAuth("", s.cfg.Username, s.cfg.Password, s.cfg.Host)
 		if err := c.Auth(auth); err != nil {
-			return classify(err, ClassAuth)
+			return classify(err, stageAuth)
 		}
 	}
 	if err := c.Mail(s.cfg.From); err != nil {
-		return classify(err, ClassProtocol)
+		return classify(err, stageMail)
 	}
 	if err := c.Rcpt(to); err != nil {
-		return classify(err, ClassProtocol)
+		return classify(err, stageMessage)
 	}
 	w, err := c.Data()
 	if err != nil {
-		return classify(err, ClassProtocol)
+		return classify(err, stageMessage)
 	}
 	if _, err := w.Write(s.render(to, m)); err != nil {
-		return classify(err, ClassProtocol)
+		return classify(err, stageMessage)
 	}
 	if err := w.Close(); err != nil {
-		return classify(err, ClassProtocol)
+		return classify(err, stageMessage)
 	}
 	_ = c.Quit()
 	return nil
@@ -194,9 +200,10 @@ func (s *SMTP) connect(ctx context.Context) (*smtp.Client, error) {
 	if dl, ok := ctx.Deadline(); ok {
 		_ = raw.SetDeadline(dl)
 	}
-	conn := raw
+	// A hostile or broken server cannot make us read without bound.
+	var conn net.Conn = &limitConn{Conn: raw, left: maxServerBytes}
 	if s.cfg.Mode == ModeTLS {
-		tc := tls.Client(raw, s.tlsConfig())
+		tc := tls.Client(conn, s.tlsConfig())
 		if err := tc.HandshakeContext(ctx); err != nil {
 			_ = raw.Close()
 			return nil, &Error{Class: ClassTLS}
@@ -206,11 +213,11 @@ func (s *SMTP) connect(ctx context.Context) (*smtp.Client, error) {
 	c, err := smtp.NewClient(conn, s.cfg.Host)
 	if err != nil {
 		_ = conn.Close()
-		return nil, classify(err, ClassProtocol)
+		return nil, classify(err, stageSession)
 	}
 	if err := c.Hello(s.cfg.Hello); err != nil {
 		_ = c.Close()
-		return nil, classify(err, ClassProtocol)
+		return nil, classify(err, stageSession)
 	}
 	if s.cfg.Mode == ModeStartTLS {
 		if ok, _ := c.Extension("STARTTLS"); !ok {
@@ -229,23 +236,56 @@ func (s *SMTP) connect(ctx context.Context) (*smtp.Client, error) {
 	return c, nil
 }
 
-// classify maps an smtp error to a fixed class: 4xx is temporary, 5xx
-// permanent, anything else is a transient protocol or network problem. The
-// server's text is dropped.
-func classify(err error, fallback string) error {
-	var te *textproto.Error
-	if errors.As(err, &te) {
-		if te.Code >= 500 {
-			if fallback == ClassAuth {
-				// A rejected login is a configuration fault, not a verdict on
-				// the message: keep the mail and retry once it is fixed.
-				return &Error{Class: ClassAuth}
-			}
-			return &Error{Class: ClassPermanent, Permanent: true}
-		}
-		return &Error{Class: ClassTemporary}
+// Stages of the SMTP dialogue, for classifying replies.
+const (
+	stageSession = "session" // greeting, EHLO
+	stageAuth    = "auth"
+	stageMail    = "mail"    // MAIL FROM
+	stageMessage = "message" // RCPT, DATA, end of data
+)
+
+// limitConn fails reads after a byte budget is spent.
+type limitConn struct {
+	net.Conn
+	left int64
+}
+
+func (l *limitConn) Read(p []byte) (int, error) {
+	if l.left <= 0 {
+		return 0, errors.New("mail: server sent too much")
 	}
-	return &Error{Class: fallback}
+	if int64(len(p)) > l.left {
+		p = p[:l.left]
+	}
+	n, err := l.Conn.Read(p)
+	l.left -= int64(n)
+	return n, err
+}
+
+// classify maps an smtp error to a fixed class. 4xx is temporary. A 5xx to
+// RCPT or DATA is a verdict on the message and permanent, except 530
+// (authentication required), which blames the configuration. A 5xx anywhere
+// else (greeting, MAIL FROM, login) is a configuration fault: class config
+// or auth, never permanent, so the mail is kept. Anything that is not a
+// reply is a transient protocol or network problem. The server's text is
+// dropped.
+func classify(err error, stage string) error {
+	var te *textproto.Error
+	if !errors.As(err, &te) {
+		if stage == stageAuth {
+			return &Error{Class: ClassAuth}
+		}
+		return &Error{Class: ClassProtocol}
+	}
+	switch {
+	case stage == stageAuth:
+		return &Error{Class: ClassAuth}
+	case te.Code < 500:
+		return &Error{Class: ClassTemporary}
+	case te.Code == 530 || stage != stageMessage:
+		return &Error{Class: ClassConfig}
+	}
+	return &Error{Class: ClassPermanent, Permanent: true}
 }
 
 func (s *SMTP) render(to string, m Message) []byte {

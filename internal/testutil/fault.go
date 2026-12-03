@@ -3,6 +3,7 @@ package testutil
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 
@@ -146,6 +147,10 @@ func (t *faultTx) EnqueueMail(id, netID, memberID, notificationID, kind, message
 	if err := t.hit("EnqueueMail"); err != nil {
 		return false, err
 	}
+	// Simulates SQLite having rolled back the whole transaction itself.
+	if err := t.hit("EnqueueMailBroken"); err != nil {
+		return false, fmt.Errorf("%w: %v", store.ErrMailTxBroken, err)
+	}
 	return t.Tx.EnqueueMail(id, netID, memberID, notificationID, kind, messageID, at)
 }
 
@@ -154,4 +159,18 @@ func (t *faultTx) MarkMailSent(id string, at time.Time) error {
 		return err
 	}
 	return t.Tx.MarkMailSent(id, at)
+}
+
+func (t *faultTx) RescheduleMail(id string, next time.Time, class string, at time.Time) error {
+	if err := t.hit("RescheduleMail"); err != nil {
+		return err
+	}
+	return t.Tx.RescheduleMail(id, next, class, at)
+}
+
+func (t *faultTx) DeadMail(id, class string, at time.Time) error {
+	if err := t.hit("DeadMail"); err != nil {
+		return err
+	}
+	return t.Tx.DeadMail(id, class, at)
 }

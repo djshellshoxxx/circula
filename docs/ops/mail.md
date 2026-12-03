@@ -34,14 +34,18 @@ only, and **off by default**. The owner ordered the build on 2026-12-03 (DEC-009
   mark, the lease expires and the mail is sent again. Every send of a row carries the same `Message-ID`
   (`<circula.<id>@<domain of mail-from>>`), so a receiving system can drop the duplicate. Exactly-once delivery is not
   claimed.
-- **Retries.** A temporary failure (4xx, network error) is rescheduled with exponential backoff (1 minute doubling, capped
-  at 6 hours) with random jitter between 50% and 100% of the delay. An outage of the server itself (cannot connect, TLS
-  failure, STARTTLS not offered, login rejected) stops the pass and does not use up the attempts of mails it did not
-  try.
-- **Dead letters.** A permanent failure (5xx on the message) or the 12th failed attempt marks the row `dead`. Dead rows
-  are kept 90 days, logged at error level (`notice mail could not be delivered ...`), counted in
+- **Retries.** A temporary failure (4xx, network error mid-message) is rescheduled with exponential backoff (1 minute
+  doubling, capped at 6 hours) with random jitter between 50% and 100% of the delay.
+- **Server or settings faults are never charged to a mail.** Cannot connect, TLS failure, STARTTLS not offered, login
+  rejected, a refused greeting, a 5xx to `MAIL FROM` and any `530` are class `connect`, `tls`, `starttls-unsupported`,
+  `auth` or `config`. The pass stops, every unsent row is released without using an attempt, and the whole worker backs
+  off (same curve) before the next pass. Mail waits until the fault is fixed.
+- **Dead letters.** Only a 5xx to `RCPT` or `DATA` (the receiver refused this message) is permanent and marks the row
+  `dead`, as does the 12th failed attempt. Rows still pending after 14 days are marked `dead` with class `expired` by
+  the purge job. Dead rows are kept 90 days, logged at error level, counted in
   `circula_notice_mail_total{event="dead"}` and shown by `circula mail status`. The in-app notice is unaffected. Sent rows
-  are deleted after 7 days.
+  are deleted after 7 days. Purge and expiry run even when mail is switched off.
+- A server may send at most 1 MiB per connection; more is treated as a protocol failure.
 
 ## Setting it up
 
@@ -62,7 +66,7 @@ only, and **off by default**. The owner ordered the build on 2026-12-03 (DEC-009
 3. Record an address for a person who asked to be notified:
    `circula mail set-address -login <login> -address <address>`. `circula mail clear-address -login <login>` stops mail
    and deletes that person's unsent queued mail. (A self-service form is not built.)
-4. `circula mail status` prints `pending`, `sent` and `dead` counts and no addresses.
+4. `circula mail status` prints `pending`, `sent` and `dead` counts and no addresses; it only reads, so it also works while `serve` is running.
 
 ## Operating it
 

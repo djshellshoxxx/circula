@@ -105,12 +105,12 @@ func TestPlainImplicitTLSAgainstPlainServerFails(t *testing.T) {
 
 func TestTemporaryAndPermanentClasses(t *testing.T) {
 	srv := newFakeServer(t, false, true)
-	srv.rcptCode = "451 try later"
+	srv.set(func(s *fakeServer) { s.rcptCode = "451 try later" })
 	err := mustNew(t, srv.config()).Send(context.Background(), msg("ana@example.org"))
 	if Class(err) != ClassTemporary || IsPermanent(err) {
 		t.Fatalf("4xx: %v", err)
 	}
-	srv.rcptCode = "550 no such user <ana@example.org>"
+	srv.set(func(s *fakeServer) { s.rcptCode = "550 no such user <ana@example.org>" })
 	err = mustNew(t, srv.config()).Send(context.Background(), msg("ana@example.org"))
 	if Class(err) != ClassPermanent || !IsPermanent(err) {
 		t.Fatalf("5xx: %v", err)
@@ -118,8 +118,8 @@ func TestTemporaryAndPermanentClasses(t *testing.T) {
 	if strings.Contains(err.Error(), "ana@example.org") || strings.Contains(err.Error(), "no such user") {
 		t.Fatalf("server text leaked into the error: %v", err)
 	}
-	srv.rcptCode = "250 ok"
-	srv.dataCode = "554 rejected"
+	srv.set(func(s *fakeServer) { s.rcptCode = "250 ok" })
+	srv.set(func(s *fakeServer) { s.dataCode = "554 rejected" })
 	if err := mustNew(t, srv.config()).Send(context.Background(), msg("ana@example.org")); !IsPermanent(err) {
 		t.Fatalf("data 5xx: %v", err)
 	}
@@ -128,7 +128,7 @@ func TestTemporaryAndPermanentClasses(t *testing.T) {
 // A rejected login is a configuration fault: keep the mail.
 func TestAuthFailureIsNotPermanent(t *testing.T) {
 	srv := newFakeServer(t, false, true)
-	srv.authCode = "535 bad credentials"
+	srv.set(func(s *fakeServer) { s.authCode = "535 bad credentials" })
 	cfg := srv.config()
 	cfg.Username, cfg.Password = "user", "Zq81canary-password"
 	err := mustNew(t, cfg).Send(context.Background(), msg("ana@example.org"))
@@ -221,5 +221,49 @@ func TestRenderIsFixedText(t *testing.T) {
 		if !strings.Contains(body, "https://circula.example.org/\n") {
 			t.Errorf("no link in body for %q", k)
 		}
+	}
+}
+
+// M1: a 5xx to MAIL FROM, a 530 or a refused greeting blames the
+// configuration, not the message: never permanent.
+func TestConfigRepliesAreNotPermanent(t *testing.T) {
+	for name, set := range map[string]func(*fakeServer){
+		"mail from 550":   func(s *fakeServer) { s.mailCode = "550 sender refused" },
+		"mail from 530":   func(s *fakeServer) { s.mailCode = "530 authentication required" },
+		"rcpt 530":        func(s *fakeServer) { s.rcptCode = "530 authentication required" },
+		"greeting 554":    func(s *fakeServer) { s.greeting = "554 no service" },
+		"rcpt 554 policy": nil,
+	} {
+		srv := newFakeServer(t, false, true)
+		if set == nil {
+			srv.set(func(s *fakeServer) { s.rcptCode = "554 mailbox refused" })
+			err := mustNew(t, srv.config()).Send(context.Background(), msg("ana@example.org"))
+			if !IsPermanent(err) {
+				t.Errorf("%s: a 5xx to RCPT must be permanent: %v", name, err)
+			}
+			continue
+		}
+		srv.set(set)
+		err := mustNew(t, srv.config()).Send(context.Background(), msg("ana@example.org"))
+		if err == nil || IsPermanent(err) || Class(err) != ClassConfig {
+			t.Errorf("%s: class %q permanent=%v err=%v", name, Class(err), IsPermanent(err), err)
+		}
+	}
+}
+
+// L6: a server that never ends a line cannot make the client read without
+// bound or hang.
+func TestEndlessServerLineIsCapped(t *testing.T) {
+	srv := newFakeServer(t, false, true)
+	srv.set(func(s *fakeServer) { s.flood = true })
+	cfg := srv.config()
+	cfg.Timeout = 20 * time.Second
+	start := time.Now()
+	err := mustNew(t, cfg).Send(context.Background(), msg("ana@example.org"))
+	if err == nil || IsPermanent(err) {
+		t.Fatalf("err = %v", err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Fatalf("took %v: read was not capped", time.Since(start))
 	}
 }

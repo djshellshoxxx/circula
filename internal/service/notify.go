@@ -63,7 +63,7 @@ func (s *Service) deliverNotice(tx store.Tx, netID, memberID string, notice stor
 		return err
 	}
 	if created {
-		s.queueMail(tx, netID, memberID, notice.ID, notice.Kind)
+		return s.queueMail(tx, netID, memberID, notice.ID, notice.Kind)
 	}
 	return nil
 }

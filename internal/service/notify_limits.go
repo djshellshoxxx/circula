@@ -82,7 +82,9 @@ func (s *Service) RunLimitWarnings(ctx context.Context) (int, error) {
 						return err
 					}
 					if created {
-						s.queueMail(tx, netID, m.ID, nid, NotifLimitWarning) // OPS-029
+						if err := s.queueMail(tx, netID, m.ID, nid, NotifLimitWarning); err != nil { // OPS-029
+							return err
+						}
 						n++
 					}
 				}

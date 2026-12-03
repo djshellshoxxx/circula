@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -62,19 +63,44 @@ type OutboxOptions struct {
 }
 
 // OutboxReport counts what one pass did.
-type OutboxReport struct{ Sent, Retried, Dead int }
+type OutboxReport struct {
+	Sent, Retried, Dead int
+	// Infra is the error class when the pass stopped because of the server or
+	// its configuration (nothing is charged to any mail), else "".
+	Infra string
+}
+
+// MailPendingExpiry is how long an unsent row may wait before the purge job
+// marks it dead ("expired") and flags it for the operator.
+const MailPendingExpiry = 14 * 24 * time.Hour
+
+// mailPassState is the pass-level backoff after server-side failures.
+type mailPassState struct {
+	mu    sync.Mutex
+	fails int
+	until time.Time
+}
 
 // queueMail queues notice e-mail for a member inside the caller's unit of
-// work. It never returns an error: see the design note above.
-func (s *Service) queueMail(tx store.Tx, netID, memberID, notificationID, kind string) {
+// work. A failed insert is undone to its savepoint, logged and ignored, so it
+// never fails the unit. The one exception is a transaction that is no longer
+// usable (the savepoint rollback itself failed, so SQLite may have rolled
+// everything back): that error is returned and must fail the unit, never be
+// followed by more writes in autocommit.
+func (s *Service) queueMail(tx store.Tx, netID, memberID, notificationID, kind string) error {
 	if !s.cfg.MailEnabled || memberID == "" {
-		return
+		return nil
 	}
-	if _, err := tx.EnqueueMail(s.id(), netID, memberID, notificationID, kind, "circula."+s.id(), s.now()); err != nil {
-		// Recorded for the operator; never fails the unit of work. No address
-		// or notice text is logged.
-		slog.Warn("notice mail not queued", "network", netID, "kind", kind, "error", err.Error())
+	_, err := tx.EnqueueMail(s.id(), netID, memberID, notificationID, kind, "circula."+s.id(), s.now())
+	if err == nil {
+		return nil
 	}
+	if errors.Is(err, store.ErrMailTxBroken) {
+		return err
+	}
+	// Recorded for the operator. No address or notice text is logged.
+	slog.Warn("notice mail not queued", "network", netID, "kind", kind, "error", err.Error())
+	return nil
 }
 
 func (o *OutboxOptions) fill() {
@@ -129,13 +155,20 @@ func (o *OutboxOptions) backoff(attempts int) time.Duration {
 }
 
 // RunOutbox claims one bounded batch of due mail and sends it. It is a no-op
-// while mail is disabled.
+// while mail is disabled or while the pass-level backoff after a server-side
+// failure has not elapsed.
 func (s *Service) RunOutbox(ctx context.Context, o OutboxOptions) (OutboxReport, error) {
 	var rep OutboxReport
 	if !s.cfg.MailEnabled || o.Sender == nil {
 		return rep, nil
 	}
 	o.fill()
+	s.mailPass.mu.Lock()
+	wait := s.now().Before(s.mailPass.until)
+	s.mailPass.mu.Unlock()
+	if wait {
+		return rep, nil
+	}
 	var jobs []store.MailJob
 	now := s.now()
 	if err := s.st.Update(ctx, func(tx store.Tx) error {
@@ -145,54 +178,76 @@ func (s *Service) RunOutbox(ctx context.Context, o OutboxOptions) (OutboxReport,
 	}); err != nil {
 		return rep, err
 	}
+	// State writes after a send must not be lost to a shutdown: the mail is
+	// already out, and a lost mark means a duplicate after restart.
+	write := func(fn func(store.Tx) error) error {
+		wctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+		defer cancel()
+		return s.st.Update(wctx, fn)
+	}
 	for i, j := range jobs {
 		if ctx.Err() != nil {
-			return rep, s.release(ctx, jobs[i:])
+			return rep, s.release(jobs[i:])
 		}
 		subject, body := mail.Render(j.Kind, o.BaseURL)
 		err := o.Sender.Send(ctx, mail.Message{To: j.ToAddress, Subject: subject, Body: body, MessageID: j.MessageID, Date: s.now()})
-		if ctx.Err() != nil && err != nil {
-			return rep, s.release(ctx, jobs[i:])
+		if err != nil && ctx.Err() != nil {
+			return rep, s.release(jobs[i:])
 		}
 		switch {
 		case err == nil:
-			if uerr := s.st.Update(ctx, func(tx store.Tx) error { return tx.MarkMailSent(j.ID, s.now()) }); uerr != nil {
-				return rep, uerr
+			s.passOK()
+			if uerr := write(func(tx store.Tx) error { return tx.MarkMailSent(j.ID, s.now()) }); uerr != nil {
+				return rep, errors.Join(uerr, s.release(jobs[i+1:]))
 			}
 			rep.Sent++
 			o.OnEvent("sent")
+		case infrastructureFailure(mail.Class(err)):
+			// The server or the configuration, not this message, is the
+			// problem: charge nobody, give every unsent row back and back
+			// off for the whole pass.
+			rep.Infra = mail.Class(err)
+			s.passFailed(&o)
+			o.OnEvent("infra")
+			return rep, s.release(jobs[i:])
 		case mail.IsPermanent(err) || j.Attempts >= o.MaxAttempts:
 			class := mail.Class(err)
-			if uerr := s.st.Update(ctx, func(tx store.Tx) error { return tx.DeadMail(j.ID, class, s.now()) }); uerr != nil {
-				return rep, uerr
+			if uerr := write(func(tx store.Tx) error { return tx.DeadMail(j.ID, class, s.now()) }); uerr != nil {
+				return rep, errors.Join(uerr, s.release(jobs[i+1:]))
 			}
 			rep.Dead++
 			o.OnEvent("dead")
 		default:
 			class := mail.Class(err)
 			next := s.now().Add(o.backoff(j.Attempts))
-			if uerr := s.st.Update(ctx, func(tx store.Tx) error { return tx.RescheduleMail(j.ID, next, class, s.now()) }); uerr != nil {
-				return rep, uerr
+			if uerr := write(func(tx store.Tx) error { return tx.RescheduleMail(j.ID, next, class, s.now()) }); uerr != nil {
+				return rep, errors.Join(uerr, s.release(jobs[i+1:]))
 			}
 			rep.Retried++
 			o.OnEvent("retry")
-			if infrastructureFailure(class) {
-				// The server, not this message, is the problem: stop the pass
-				// and give the unsent rows back without spending an attempt.
-				return rep, s.release(ctx, jobs[i+1:])
-			}
 		}
 	}
-	err := s.st.Update(ctx, func(tx store.Tx) error {
-		_, err := tx.PurgeMail(s.now().Add(-outboxSentKeep), s.now().Add(-outboxDeadKeep), outboxPurgeBatch)
-		return err
-	})
-	return rep, err
+	return rep, nil
+}
+
+func (s *Service) passOK() {
+	s.mailPass.mu.Lock()
+	s.mailPass.fails, s.mailPass.until = 0, time.Time{}
+	s.mailPass.mu.Unlock()
+}
+
+// passFailed starts or lengthens the pass-level backoff (same capped,
+// jittered curve as a single mail).
+func (s *Service) passFailed(o *OutboxOptions) {
+	s.mailPass.mu.Lock()
+	s.mailPass.fails++
+	s.mailPass.until = s.now().Add(o.backoff(s.mailPass.fails))
+	s.mailPass.mu.Unlock()
 }
 
 func infrastructureFailure(class string) bool {
 	switch class {
-	case mail.ClassConnect, mail.ClassTLS, mail.ClassNoTLS, mail.ClassAuth:
+	case mail.ClassConnect, mail.ClassTLS, mail.ClassNoTLS, mail.ClassAuth, mail.ClassConfig:
 		return true
 	}
 	return false
@@ -200,7 +255,7 @@ func infrastructureFailure(class string) bool {
 
 // release returns claimed, unsent rows to the queue without counting the
 // attempt. It uses a fresh context so a shutdown does not strand the leases.
-func (s *Service) release(_ context.Context, jobs []store.MailJob) error {
+func (s *Service) release(jobs []store.MailJob) error {
 	if len(jobs) == 0 {
 		return nil
 	}
@@ -214,6 +269,31 @@ func (s *Service) release(_ context.Context, jobs []store.MailJob) error {
 		}
 		return nil
 	})
+}
+
+// purgeMail removes sent and dead rows past their retention and expires rows
+// that waited too long. It runs from Purge whether or not mail is enabled, so
+// switching mail off never strands addresses in the queue.
+func (s *Service) purgeMail(ctx context.Context) (int64, error) {
+	var total int64
+	for {
+		var n, m int64
+		err := s.update(ctx, func(tx store.Tx) (err error) {
+			now := s.now()
+			if n, err = tx.ExpireMail(now.Add(-MailPendingExpiry), now, outboxPurgeBatch); err != nil {
+				return err
+			}
+			m, err = tx.PurgeMail(now.Add(-outboxSentKeep), now.Add(-outboxDeadKeep), outboxPurgeBatch)
+			return err
+		})
+		if err != nil {
+			return total, err
+		}
+		total += m
+		if n < outboxPurgeBatch && m < outboxPurgeBatch {
+			return total, nil
+		}
+	}
 }
 
 // MailQueueStatus returns the queue size by state ("pending", "sent", "dead")

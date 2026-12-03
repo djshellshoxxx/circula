@@ -1,6 +1,14 @@
 package repository
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+// ErrMailTxBroken is returned by EnqueueMail when the failed insert could not
+// be rolled back to its savepoint, so SQLite may already have rolled back the
+// whole transaction. The caller must fail the unit of work.
+var ErrMailTxBroken = errors.New("repository: mail enqueue left the transaction unusable")
 
 // Outbox states (OPS-029).
 const (
@@ -45,6 +53,9 @@ type MailRepo interface {
 	DeleteMailOfPerson(personID string) (int64, error)
 	// CountMail counts rows by state.
 	CountMail() (map[string]int, error)
+	// ExpireMail marks pending rows created before the cutoff dead with class
+	// "expired" and returns how many changed.
+	ExpireMail(createdBefore, at time.Time, limit int) (int64, error)
 	// PurgeMail removes up to limit sent rows updated before sentBefore and
 	// dead rows updated before deadBefore.
 	PurgeMail(sentBefore, deadBefore time.Time, limit int) (int64, error)

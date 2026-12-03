@@ -118,6 +118,9 @@ func (j *jobRunner) mailJob(sender mail.Sender) func(context.Context) error {
 		OnEvent: j.metrics.mailEvent}
 	return func(ctx context.Context) error {
 		rep, err := j.svc.RunOutbox(ctx, opts)
+		if rep.Infra != "" {
+			j.logger.Warn("notice mail paused: the mail server or its settings are failing; queued mail is kept", "class", rep.Infra)
+		}
 		if rep.Dead > 0 {
 			j.logger.Error("notice mail could not be delivered and is flagged for the operator; run `circula mail status`", "dead", rep.Dead)
 		}
@@ -178,11 +181,15 @@ func cmdMail(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
-	lock, err := acquireLock(lockPath(cfg.Database))
-	if err != nil {
-		return reportLockError(stderr, err, cfg.Database)
+	// status only reads (a View), so it must work while `serve` holds the
+	// database; the writing subcommands take the exclusive lock as usual.
+	if sub != "status" {
+		lock, err := acquireLock(lockPath(cfg.Database))
+		if err != nil {
+			return reportLockError(stderr, err, cfg.Database)
+		}
+		defer func() { _ = lock.Release() }()
 	}
-	defer func() { _ = lock.Release() }()
 	st, svc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: mail %s: %v\n", sub, err)

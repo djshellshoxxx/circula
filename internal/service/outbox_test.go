@@ -22,6 +22,8 @@ type fakeSender struct {
 	sent []mail.Message
 	errs []error // consumed one per call; nil entry or exhausted list = success
 	n    int
+	// onSuccess runs after a successful send (e.g. to cancel the context).
+	onSuccess func()
 }
 
 func (f *fakeSender) Send(_ context.Context, m mail.Message) error {
@@ -34,6 +36,9 @@ func (f *fakeSender) Send(_ context.Context, m mail.Message) error {
 		}
 	}
 	f.sent = append(f.sent, m)
+	if f.onSuccess != nil {
+		f.onSuccess()
+	}
 	return nil
 }
 
@@ -260,15 +265,178 @@ func TestInfrastructureFailureStopsPassWithoutSpendingAttempts(t *testing.T) {
 	}
 	fs := &fakeSender{errs: []error{&mail.Error{Class: mail.ClassNoTLS}}}
 	rep := tu.Must(w.Svc.RunOutbox(w.Ctx, opts(fs)))
-	if fs.n != 1 || rep.Retried != 1 {
+	if fs.n != 1 || rep.Infra != mail.ClassNoTLS || rep.Retried != 0 {
 		t.Fatalf("calls=%d %+v", fs.n, rep)
 	}
-	var spent int
-	if err := w.Store.DB().QueryRow(`SELECT COALESCE(SUM(attempts),0) FROM mail_outbox`).Scan(&spent); err != nil || spent != 1 {
-		t.Fatalf("attempts spent = %d (%v)", spent, err)
+	var spent, leased int
+	if err := w.Store.DB().QueryRow(`SELECT COALESCE(SUM(attempts),0), COALESCE(SUM(lease_until > 0),0) FROM mail_outbox`).Scan(&spent, &leased); err != nil || spent != 0 || leased != 0 {
+		t.Fatalf("attempts spent = %d leased = %d (%v)", spent, leased, err)
 	}
 	if fs.sent != nil {
 		t.Fatal("sent despite the refusal")
+	}
+}
+
+// M2: a long server-side outage never charges an attempt or dead-letters a
+// row, and the worker backs off at pass level instead of hammering the server.
+func TestInfrastructureOutageNeverDeadLettersAndBacksOffPerPass(t *testing.T) {
+	for _, class := range []string{mail.ClassConnect, mail.ClassTLS, mail.ClassNoTLS, mail.ClassAuth, mail.ClassConfig} {
+		w, _ := mailWorld(t, true)
+		w.setAddress("ben@example.org", "ben@example.org")
+		tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 500))
+		fs := &fakeSender{}
+		for i := 0; i < 100; i++ {
+			fs.errs = append(fs.errs, &mail.Error{Class: class})
+		}
+		o := opts(fs)
+		o.MaxAttempts = 3
+		for i := 0; i < 20; i++ {
+			tu.Must(w.Svc.RunOutbox(w.Ctx, o))
+			w.Clock.Advance(7 * time.Hour)
+		}
+		if fs.n < 6 {
+			t.Fatalf("%s: the worker stopped trying (%d calls)", class, fs.n)
+		}
+		var attempts int
+		_ = w.Store.DB().QueryRow(`SELECT attempts FROM mail_outbox`).Scan(&attempts)
+		if attempts != 0 || outboxRows(t, w, "dead") != 0 || outboxRows(t, w, "pending") != 1 {
+			t.Fatalf("%s: attempts=%d dead=%d", class, attempts, outboxRows(t, w, "dead"))
+		}
+		// Pass-level backoff: straight after a failure the sender is not called.
+		tu.Must(w.Svc.RunOutbox(w.Ctx, o)) // fails, starts the pause
+		before := fs.n
+		tu.Must(w.Svc.RunOutbox(w.Ctx, o))
+		if fs.n != before {
+			t.Fatalf("%s: retried straight away", class)
+		}
+		// The server comes back: the mail goes out.
+		fs.errs = nil
+		w.Clock.Advance(7 * time.Hour)
+		tu.Must(w.Svc.RunOutbox(w.Ctx, o))
+		if len(fs.sent) != 1 {
+			t.Fatalf("%s: not delivered after recovery", class)
+		}
+	}
+}
+
+// M3: a shutdown right after the send must not lose the sent mark.
+func TestSentMarkSurvivesCancelledContext(t *testing.T) {
+	w, _ := mailWorld(t, true)
+	w.setAddress("ben@example.org", "ben@example.org")
+	tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 500))
+	ctx, cancel := context.WithCancel(w.Ctx)
+	fs := &fakeSender{onSuccess: cancel}
+	if _, err := w.Svc.RunOutbox(ctx, opts(fs)); err != nil {
+		t.Fatal(err)
+	}
+	if outboxRows(t, w, "sent") != 1 {
+		t.Fatal("sent mail not marked after the context ended; it would be sent twice")
+	}
+}
+
+// M3: when a state write fails, the rest of the claimed batch is released.
+func TestStateWriteFailureReleasesRestOfBatch(t *testing.T) {
+	for _, op := range []string{"RescheduleMail", "DeadMail", "MarkMailSent"} {
+		w, fst := mailWorld(t, true)
+		w.setAddress("ben@example.org", "ben@example.org")
+		for i := 0; i < 3; i++ {
+			tu.Must(w.propose(w.a, w.bM, service.ProposerPays, int64(10+i)))
+		}
+		fs := &fakeSender{}
+		switch op {
+		case "RescheduleMail":
+			fs.errs = []error{&mail.Error{Class: mail.ClassTemporary}}
+		case "DeadMail":
+			fs.errs = []error{&mail.Error{Class: mail.ClassPermanent, Permanent: true}}
+		}
+		fst.Arm(op, 1)
+		if _, err := w.Svc.RunOutbox(w.Ctx, opts(fs)); err == nil {
+			t.Fatalf("%s: injected failure swallowed", op)
+		}
+		fst.Disarm()
+		var held int
+		if err := w.Store.DB().QueryRow(`SELECT COUNT(*) FROM mail_outbox WHERE lease_until > 0`).Scan(&held); err != nil {
+			t.Fatal(err)
+		}
+		// Only the row whose write failed may stay leased.
+		if held != 1 {
+			t.Fatalf("%s: %d rows still leased, want 1", op, held)
+		}
+		var spent int
+		_ = w.Store.DB().QueryRow(`SELECT COALESCE(SUM(attempts),0) FROM mail_outbox`).Scan(&spent)
+		if spent != 1 {
+			t.Fatalf("%s: attempts spent = %d, want 1", op, spent)
+		}
+	}
+}
+
+// L4: sent and dead rows are purged, and stale pending rows expire, on the
+// regular purge path even when mail is disabled.
+func TestPurgeHandlesMailQueueWhileDisabled(t *testing.T) {
+	w, _ := mailWorld(t, true)
+	w.setAddress("ben@example.org", "ben@example.org")
+	tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 10))
+	tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 20))
+	tu.Must(w.Svc.RunOutbox(w.Ctx, opts(&fakeSender{})))
+	if outboxRows(t, w, "sent") != 2 {
+		t.Fatal("setup")
+	}
+	tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 30))
+	// A service with mail disabled over the same database still cleans up.
+	off, err := service.New(w.Store, service.Config{Clock: w.Clock, IDs: &tu.IDs{}}) // mail disabled
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Svc = off
+	w.Clock.Advance(8 * 24 * time.Hour)
+	if _, err := w.Svc.Purge(w.Ctx); err != nil {
+		t.Fatal(err)
+	}
+	if outboxRows(t, w, "sent") != 0 {
+		t.Fatal("sent rows survived the purge")
+	}
+	if outboxRows(t, w, "pending") != 1 {
+		t.Fatal("a young pending row must stay")
+	}
+	w.Clock.Advance(service.MailPendingExpiry)
+	if _, err := w.Svc.Purge(w.Ctx); err != nil {
+		t.Fatal(err)
+	}
+	if outboxRows(t, w, "pending") != 0 || outboxRows(t, w, "dead") != 1 {
+		t.Fatalf("stale pending row not expired: pending=%d dead=%d", outboxRows(t, w, "pending"), outboxRows(t, w, "dead"))
+	}
+	var class string
+	_ = w.Store.DB().QueryRow(`SELECT last_error FROM mail_outbox`).Scan(&class)
+	if class != "expired" {
+		t.Fatalf("class %q", class)
+	}
+	w.Clock.Advance(91 * 24 * time.Hour)
+	tu.Must(w.Svc.Purge(w.Ctx))
+	if countRows(t, w.Env, "mail_outbox") != 0 {
+		t.Fatal("dead rows never purged")
+	}
+}
+
+// L5: a failed enqueue undoes only itself and the unit goes on; if the
+// savepoint rollback itself fails the whole unit fails.
+func TestEnqueueFailurePaths(t *testing.T) {
+	w, fst := mailWorld(t, true)
+	w.setAddress("ana@example.org", "ana@example.org")
+	p := tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 500))
+	fst.Arm("EnqueueMail", 1)
+	tu.Must(w.accept(w.b, p.ID)) // continue path: covered in detail by TestMailFaultDoesNotBlockAcceptance
+	fst.Disarm()
+
+	p2 := tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 100))
+	before := w.balance(w.b).Balance
+	fst.Arm("EnqueueMailBroken", 1)
+	_, err := w.accept(w.b, p2.ID)
+	fst.Disarm()
+	if err == nil || !errors.Is(err, store.ErrMailTxBroken) {
+		t.Fatalf("a broken transaction must fail the unit, got %v", err)
+	}
+	if w.balance(w.b).Balance != before {
+		t.Fatal("the unit committed despite the broken transaction")
 	}
 }
 
