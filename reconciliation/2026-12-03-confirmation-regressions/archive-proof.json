@@ -1,0 +1,9 @@
+{
+  "bytes": 303793,
+  "sha256": "028734ee263f49093840415bc56bd6e959bc1db8d73be31a58eaef07ca9090e7",
+  "git_blob": "d6858c59fdcb896de941068c645657ce6a9faacb",
+  "payloads": 123,
+  "members_with_manifest": 124,
+  "verified_all_bytes_and_hashes": true,
+  "native_archive_linked_not_duplicated": true
+}

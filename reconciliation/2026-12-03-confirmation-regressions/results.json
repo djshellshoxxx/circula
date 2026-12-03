@@ -1,0 +1,169 @@
+{
+  "source": {
+    "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "tested_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+    "documentation_overlay_tree": "52289d46c4230539bc8f85081b2abf876a5d56cc",
+    "implementation_sha256": "6f32d6a4203e03a5752ca9f7442c4f88a51448ad90309297b28956a180581e79",
+    "confirmation_patch": {
+      "path": "/home/agent/circula-confirmation-20261203/evidence/confirmation-only.patch",
+      "bytes": 28222,
+      "sha256": "5cbf5267aa756917d10cc2abcbfc586e9e2f07c9653359ffa0ff9ed8d30cdf08",
+      "path_count": 7,
+      "base": "0377c533f1db4accae936554ff439d76a0f77edb",
+      "result": "ea9e4140380d13ebc1757984b7476627cd5a6990"
+    },
+    "complete_code_patch": {
+      "base_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "base_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+      "result_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+      "paths": [
+        "cmd/circula/password_denylist_test.go",
+        "e2e/tests/csp-sweep.spec.js",
+        "e2e/tests/leave-confirm-correction.spec.js",
+        "e2e/tests/session-extend-csp.spec.js",
+        "e2e/tests/terms-confirm-correction.spec.js",
+        "internal/web/leave_confirmation_test.go",
+        "internal/web/templates/leave.html",
+        "internal/web/templates/terms.html",
+        "internal/web/terms_next_test.go",
+        "internal/web/terms_rules_leave_catalog_test.go"
+      ],
+      "bytes": 31483,
+      "sha256": "369c2923b0c416f03aaf27de1c4e50f46a9a0702d1b00c1e123e14d1a557d532",
+      "forward_reverse_exact": true,
+      "purpose": "Single10path source-owner integration aid; DO NOT stack olderWindows/CSP/confirmation patches or overwrite unexpectedpreimages. Generated doc is separate and needs fresh actualcandidate regeneration."
+    }
+  },
+  "native": {
+    "normal": "15 named PASS0FAIL/SKIP:8parents7subtests",
+    "race": "same15 named PASS0FAIL/SKIP",
+    "vet": "internal/webPASS",
+    "not_full_suite": true,
+    "module_verify": "failed unused/non-web missing offlinecache metadata, not a pass",
+    "source_unchanged": true,
+    "archive": {
+      "url": "https://github.com/djshellshoxxx/circula/blob/060f6f64cc794b3464f392c9b09993f91bb7f905/reconciliation/2026-12-03-confirmation-regressions/native-evidence.tar.gz",
+      "bytes": 776300,
+      "sha256": "f3d4dc510c432f3ab64936094cc72f0c7672f06b6f3bdc44562fd1e006e1c230",
+      "scope": "Full native failure+repaired runtime/source evidence already immutable and remote-byte-exact; referenced rather than duplicated",
+      "excluded_here": {
+        "native-evidence.tar.gz": {
+          "bytes": 776300,
+          "sha256": "f3d4dc510c432f3ab64936094cc72f0c7672f06b6f3bdc44562fd1e006e1c230"
+        },
+        "native-go-source-after.json": {
+          "bytes": 570147,
+          "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+        },
+        "native-go-source-before.json": {
+          "bytes": 570147,
+          "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+        },
+        "native-go2-source-after.json": {
+          "bytes": 570147,
+          "sha256": "ecfbc697c5c33c52564d88588a87b8d8aadd33ad97d1cf473f357655726fbee2"
+        },
+        "native-go2-source-before.json": {
+          "bytes": 570147,
+          "sha256": "ecfbc697c5c33c52564d88588a87b8d8aadd33ad97d1cf473f357655726fbee2"
+        }
+      }
+    }
+  },
+  "browser": {
+    "run": 47171915817,
+    "job": 144487267573,
+    "qa_sha": "47b94959736a71fc592bf059a6fa2956dbb01d7a",
+    "accepted": true,
+    "runner_exit": {
+      "code": 0,
+      "signal": null
+    },
+    "test_results": [
+      {
+        "file": "leave-confirm-correction.spec.js",
+        "title": "departure confirmation error supports keyboard correction and preserves export access",
+        "status": "passed"
+      },
+      {
+        "file": "terms-confirm-correction.spec.js",
+        "title": "terms acceptance error supports keyboard correction and retains its safe destination",
+        "status": "passed"
+      }
+    ],
+    "scope": {
+      "unchangedSourceCallbacks": true,
+      "nativeContextsBypassCSP": false,
+      "sharedGlobalSetup": false,
+      "freshInstancesPerCallback": true,
+      "axeScans": 0,
+      "cspAudit": false,
+      "inlineProbe": false,
+      "manualReview": false,
+      "extraHTTPOrBrowserProbes": false,
+      "productSourceChangesByDriver": false
+    },
+    "artifact": {
+      "id": 15759133238,
+      "bytes": 11450,
+      "sha256": "3ba29e69c81da96bee735deec2de96a37535664416361cc3883055fdcf933855"
+    },
+    "initial_failure_preserved": {
+      "attempt1": {
+        "qa_sha": "060f6f64cc794b3464f392c9b09993f91bb7f905",
+        "run": 47170214088,
+        "job": 144481178160,
+        "artifact": 15758062136,
+        "bytes": 13822,
+        "sha256": "fb165b849a57294d735c5c3d4f025e7f5f92269df3789bc668ae9e1a2bce093c",
+        "zip10members_exact": true,
+        "outcome": "2selected test results failed in browser fixture launch; Chrome explicitFATAL socketpath too long andSIGABRT, no UIassertions/contextcreation. SourceBefore==AfterEA9/knownrunnergroupgone/privateTMPremoved, controlleracceptedfalse.",
+        "changes": "Onlynewshortprivate /tmp/cf-*0700 +conservative80bytepathguard; inheritedHOME/source/callbacks/assertions/timeouts/cleanupunchanged. HostedAF_UNIXprobe gatesbrowser.",
+        "local_probe": "socket.socket(AF_UNIX) EPERMbeforebind, neitherold/new semanticcontrolran; no unchangedlocalretry/passinference"
+      }
+    }
+  },
+  "inventory": {
+    "before_exit": 1,
+    "generation_exit": 0,
+    "after_check_exit": 0,
+    "proof": {
+      "tested_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+      "docs_tree": "52289d46c4230539bc8f85081b2abf876a5d56cc",
+      "changed_paths": [
+        "docs/TRACEABILITY.md"
+      ],
+      "old_blob": "ff164c909a41b8a08c1eec155a878a3722388721",
+      "new_blob": "171e9aeaa193c2ebc09016b15b5b0bfd3ce99669",
+      "document_sha256": "3979fc13ed54039e258fb77c535a1acb896ab484a67164de777006fcb91a0754",
+      "patch_bytes": 24852,
+      "patch_sha256": "661b5b6319387d359ef27b11b7173bb21f729abb351058e6f7e7d3f0b0033852",
+      "strict_forward_reverse": true,
+      "diff_check": true,
+      "source_ten_paths_unchanged": true,
+      "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "scope": "one generated inventory over tested EA9 only; regenerate actual larger candidate, do not blindly apply",
+      "runtime_evidence_added": false,
+      "preparation_note": "First proof used EA9 object absent from separate clone, stopped before comparisons; reconstructing private index with original document blob materialized exact EA9. No runtime/source defect or failed forward/reverse inferred."
+    },
+    "runtime_evidence_supplied": false
+  },
+  "metrics": {
+    "heads": 188,
+    "unchanged": 187,
+    "open_prs_before": [
+      83,
+      85,
+      107
+    ],
+    "open_prs_after": [
+      83,
+      85,
+      107
+    ],
+    "own_product_branches": 0,
+    "own_product_prs": 0,
+    "own_product_merges": 0
+  },
+  "integration": "NOTpublished product/merged/enabled/deployed; global/L9/source ownership and exactpublishedcombinationCI/nativeMac/formal/protection/resultingmain gates remain. Allglobal/foreign records preserved; heldpolicy/futuremodules not activated."
+}

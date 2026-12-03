@@ -1,0 +1,19 @@
+{
+  "tested_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+  "docs_tree": "52289d46c4230539bc8f85081b2abf876a5d56cc",
+  "changed_paths": [
+    "docs/TRACEABILITY.md"
+  ],
+  "old_blob": "ff164c909a41b8a08c1eec155a878a3722388721",
+  "new_blob": "171e9aeaa193c2ebc09016b15b5b0bfd3ce99669",
+  "document_sha256": "3979fc13ed54039e258fb77c535a1acb896ab484a67164de777006fcb91a0754",
+  "patch_bytes": 24852,
+  "patch_sha256": "661b5b6319387d359ef27b11b7173bb21f729abb351058e6f7e7d3f0b0033852",
+  "strict_forward_reverse": true,
+  "diff_check": true,
+  "source_ten_paths_unchanged": true,
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "scope": "one generated inventory over tested EA9 only; regenerate actual larger candidate, do not blindly apply",
+  "runtime_evidence_added": false,
+  "preparation_note": "First proof used EA9 object absent from separate clone, stopped before comparisons; reconstructing private index with original document blob materialized exact EA9. No runtime/source defect or failed forward/reverse inferred."
+}
