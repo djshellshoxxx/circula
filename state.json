@@ -1211,9 +1211,12 @@
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "owned_paths": [
         "reconciliation/2026-12-03-fixture-fullcli-native",
-        "/home/agent/circula-fixture-fullcli-20261203"
+        "/home/agent/circula-fixture-fullcli-20261203",
+        ".github/workflows/circula-isolated-fixture-qa.yml",
+        "reconciliation/2026-12-03-fixture-fullcli-native/windows_qa.py",
+        "reconciliation/2026-12-03-fixture-fullcli-native/windows-trigger.json"
       ],
-      "scope": "Compile/test already prepared test-only fixture repair in actual exact-main supported CLI checkout using reused officialSDK/cache, one serialized bounded SQLite build. HostMemAvailable5.6GiB/home4GiB gives changed capacity evidence. No product ref/PR mutation or global takeover; no held/future implementation changes/activation/feature assertion runs.",
+      "scope": "Compile/test already prepared test-only fixture repair in actual exact-main supported CLI checkout using reused officialSDK/cache, one serialized bounded SQLite build. HostMemAvailable5.6GiB/home4GiB gives changed capacity evidence. No product ref/PR mutation or global takeover; no held/future implementation changes/activation/feature assertion runs. One bounded read-only nativeWindows verification job on coordinator-only push/path trigger using immutable source15733 and original04d227patch; baseline realWindows red then patched completeCLI targetedfixtures. No source/product ref or protection mutation; workflow never merges main, no schedule/recursion/secrets/externalpaidworkers. Existing main jobs terminal/only one hostedWindows slot.",
       "acceptance": "Exact Git/source/patch/GOMOD/VCS bindings; meaningful actual CLI test/runtime/compile evidence if nativecapacity works, otherwise preserve failure once without unchangedretry; independent review and own-only release. Linux/fullCLI vs nativeWindows gates remain distinguished."
     }
   ],
