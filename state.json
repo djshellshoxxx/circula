@@ -971,8 +971,8 @@
     },
     {
       "id": "CORE-divergent-form-composition-20261203",
-      "owner": "circula-independent-form-composition-20261203-root",
-      "status": "active_isolated_review",
+      "owner": null,
+      "status": "released_divergent_forms_integration_blocker_preserved",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
       "source151": "6644ba9467383942a71e60d060276a97d663d806",
@@ -980,7 +980,32 @@
       "owned_paths": [
         "reconciliation/2026-12-03-divergent-forms"
       ],
-      "acceptance": "Exact pinned source/blobs and merge base, actual content conflict results and independent bounded review; preserve moving foreground work and record remaining runtime/CI/ownership gates."
+      "acceptance": "Exact pinned source/blobs and merge base, actual content conflict results and independent bounded review; preserve moving foreground work and record remaining runtime/CI/ownership gates.",
+      "last_owner": "circula-independent-form-composition-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 08:44:24 UTC",
+      "handoff": "reconciliation/2026-12-03-divergent-forms/README.md",
+      "findings": {
+        "common_base": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+        "pr149_commits_missing_from151": 10,
+        "metadata": {
+          "unchanged": 1989,
+          "same_changed": 0,
+          "149_only": 30,
+          "151_only": 191,
+          "both_divergent": 10
+        },
+        "native_merge_results": "Two clean template merges exactly149; CSRFfixture2conflictregions independently reproduced. All9inputblobs unchanged andmatchprovideridentities.",
+        "confirmation": "Productionfix already in149; fivepriorregressionfiles require explicitlabel reconciliation and actualruntime. Do not blindlyapplyold7pathpatch.",
+        "runtime": "No Go/browser/localcoldSQLite execution; both observedcurrentheadCIrunsqueued; priorartifactresultsremainboundtoolderheads."
+      },
+      "archive": {
+        "bytes": 36987,
+        "sha256": "2cdfeea0c6171fd8ed61abf5588993d0fceddf51f00b46da4e50fe7a5e656d45",
+        "payload_files": 18,
+        "manifest_verified": true
+      },
+      "next": "Recorded coordinator reconciles foreground149/151 and global/L9ownership, refreshesrefs and composes latest149 intoexisting151 preservingbothhistories. Resolve10overlapfiles withscopedreview; retain assertions/confirmationregressions, reconcileexplicitlabels, regenerateinventory/handoffs. No redundant149closure: currentheadnotcontained. Qualify actualpublishedcombinationCI/reviews/protections, normalserializedmerge andseparatemain/native qualification. Preserveallsubstantivepolicy/futureholds; no takeover bythislane."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

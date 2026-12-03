@@ -1,0 +1,35 @@
+[
+  {
+    "path": "internal/web/templates/leave.html",
+    "blobs": {
+      "base": "655844304a7fdae974ce99ff41b031b0778270ea",
+      "pr149": "ac3478541ca6ff0f295d6087701ae454f95180df",
+      "pr151": "655844304a7fdae974ce99ff41b031b0778270ea"
+    },
+    "merge_exit": 0,
+    "stderr": "",
+    "conflict_regions": 0
+  },
+  {
+    "path": "internal/web/templates/terms.html",
+    "blobs": {
+      "base": "98187f0734f46afdc1bd0d02a8a3943cdfb40a83",
+      "pr149": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+      "pr151": "98187f0734f46afdc1bd0d02a8a3943cdfb40a83"
+    },
+    "merge_exit": 0,
+    "stderr": "",
+    "conflict_regions": 0
+  },
+  {
+    "path": "internal/web/form_decoding_test.go",
+    "blobs": {
+      "base": "8dcd9bfe1e2f5977e941aa82c5ea3db029277670",
+      "pr149": "f72ec9be3c9d401bf8ac880e0d2202b8d536e7be",
+      "pr151": "622d4409036fb110e2053c789df6dd2ef3c212cd"
+    },
+    "merge_exit": 2,
+    "stderr": "",
+    "conflict_regions": 2
+  }
+]
