@@ -27,7 +27,12 @@ try:
  assert capture(['git','status','--porcelain'])==b''
  original=capture(['git','show','HEAD:'+TARGET]);assert hashlib.sha256(original).hexdigest()=='92b23505edc8a32fcbf7909e94d28776f1a2cd8f2e28d6a15805abe07288679a'
  assert (SOURCE/TARGET).read_bytes().replace(b'\r\n',b'\n')==original
- assert hashlib.sha256(PATCH.read_bytes()).hexdigest()=='04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5'
+ # Checkout may convert the evidence patch to CRLF; guard the immutable Git blob.
+ patch_bytes=capture(['git','-C',str(PATCH.parent),'show','HEAD:reconciliation/2026-12-03-main15733-qualification/repair.patch'],env)
+ assert hashlib.sha256(patch_bytes).hexdigest()=='04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5'
+ checked_out_patch=PATCH.read_bytes();assert checked_out_patch.replace(b'\r\n',b'\n')==patch_bytes
+ receipt['patch_binding']={'canonical_sha256':hashlib.sha256(patch_bytes).hexdigest(),'checkout_sha256':hashlib.sha256(checked_out_patch).hexdigest(),'checkout_newlines_converted':checked_out_patch!=patch_bytes}
+ PATCH=OUT/'guarded-repair.patch';PATCH.write_bytes(patch_bytes)
  assert capture(['go','env','GOVERSION']).decode().strip()=='go1.26.11'
  assert Path(capture(['go','env','GOMOD']).decode().strip()).resolve()==SOURCE/'go.mod'
  receipt['go_env']=capture(['go','env','GOMOD','GOVERSION','GOOS','GOARCH']).decode()

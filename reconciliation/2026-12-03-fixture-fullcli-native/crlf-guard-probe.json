@@ -1,0 +1,8 @@
+{
+  "actual_git_autocrlf_true": true,
+  "raw_checkout_sha256": "5f20dbe6e6f30c9de56b519299976759f653f431a9d1de6e031dbe8b1b01dcbf",
+  "canonical_git_blob_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+  "same_invocation_as_driver": true,
+  "exact_new_blob_sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5",
+  "platform": "Linux Git CRLF boundary probe; notWindowsGoexecution"
+}

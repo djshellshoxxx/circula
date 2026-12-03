@@ -1,0 +1,8 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "970d07dc8da493094dbef5f797f48ff45134b372",
+  "scope": "Complete actual CLI compilation; only password-denylist fixtures executed; no fullCLI/fullproject/platform-main acceptance.",
+  "error": "AssertionError()"
+}
