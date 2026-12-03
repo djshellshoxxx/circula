@@ -350,7 +350,10 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 		case u.Scheme != "http" && u.Scheme != "https":
 			fail("public-base-url", "scheme must be http or https")
 		default:
-			cfg.PublicBaseURL = strings.TrimRight(raw.value, "/")
+			// The scheme is case-insensitive, but start-up and the HTTP edge
+			// match "https://" literally (native TLS, HSTS, proxy warning), so
+			// HTTPS://host would silently lose all three. Keep the rest as given.
+			cfg.PublicBaseURL = strings.TrimRight(u.Scheme+raw.value[len(u.Scheme):], "/")
 		}
 	}
 
