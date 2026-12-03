@@ -1456,6 +1456,21 @@
         "limits": "Production script executed with synthetic DOM/timers/fetch; no native browser/HTTP/screenreader/main/fullsuite/formal qualification."
       },
       "next": "Recordedsourceowner reconcileglobal/L9/foregroundownership and actualdecisionprovenance; composeONEguarded14pathaidinEXISTINGcandidate,preservenewerwork,regenerateactualinventory/handoffs; fullrequiredpublishedcombination/native/formal/protectiongates,ordinaryserializedmerge,SEPARATEactualmainqualification. No genericreapproval, no age-basedtakeover. Reusepriorproof; don'trepeatcompletedtests."
+    },
+    {
+      "id": "CORE-UX026-native-browser-focus-20261203",
+      "owner": "circula-session-native-browser-20261203-root",
+      "status": "claimed",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "prepared_tree": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
+      "owned_paths": [
+        "/home/agent/circula-session-focus-browser-20261203",
+        "reconciliation/2026-12-03-session-focus-browser",
+        ".github/workflows/circula-isolated-session-focus-browser-qa.yml"
+      ],
+      "scope": "Readonly isolated nativeChromium/realGoHTTP focused session warning focus acceptance. Frozen14paths unchanged, no new productionpatch/policy/default/globalsetup/heldactivation/productrefs/integrationauthority. RootmaypublishownedQAworkflowoncoordinatorONLY andretireafterartifactpreservation.",
+      "acceptance": "Exactsource/app/SDK/nativebrowser/hashbindings; delayed/immediate/fixed/expiryfocus/draft assertions with bounded virtualclientclock; originalscript semanticnegative control; actualrecords/review/owncleanup/release. No fullbrowser/screenreader/main/formal claim.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
