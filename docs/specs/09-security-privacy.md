@@ -42,7 +42,7 @@ Previously recorded historical summary: built 8, deferred 1, not built 7, partia
 | SEC-018 | P0 | partial | [Refreshed 2026-11-16; was "not built".] Erasure and anonymisation for departed members built (addenda/SEC-018.md; `internal/service/erasure.go`, `erasure_test.go`). Owner decisions listed in the addendum remain open |
 | SEC-019 | P0 | partial | Audit excludes secrets; admin-only read path; [Refreshed 2026-11-16: "member read in service only" is stale; member read is served by `GET /api/v1/audit-events` and the web audit page (FR-082, matrix W6)] |
 | SEC-020 | P0 | built | internal/logx redacts, masks and escapes every serve log entry; canary scan over web, API and access log (TestLogsCarryNoCanaryAcrossFlows, TestAccessLogCarriesNoCredentials); request_id on request entries only, job and server entries have none |
-| SEC-021 | P1 | partial | `log-retention` setting and `circula prune-logs`; documented in ops monitoring guide |
+| SEC-021 | P1 | built | `log-retention` setting (default 90 days) and `circula prune-logs`, which removes stored log files older than the retention (`TestPruneLogs`); retention, access and backup/deletion coverage documented in 11 section 9 and the ops monitoring guide |
 | SEC-022 | P0 | built | Refuses plain HTTP on non-loopback unless explicit; Secure cookies forced |
 | SEC-023 | P0 | built | CSP, frame-ancestors, no-store, same-origin scripts |
 | SEC-024 | P0 | built | Safe next parsing; html/template; integer amounts |

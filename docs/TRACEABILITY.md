@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `26879c7` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `db1714d` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -28,7 +28,7 @@ Execution evidence: not supplied. This committed inventory contains no last-run 
 
 ## Summary
 
-Requirement IDs (excluding decision-register rows): 502; built 280, partial 121, not built 8, deferred 5, no status row 88.
+Requirement IDs (excluding decision-register rows): 502; built 281, partial 120, not built 8, deferred 5, no status row 88.
 
 Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, not built 5, open, partly built 16, partly built 1.
 
@@ -471,7 +471,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
 
 ## 09 Security, Privacy and Abuse Resistance
 
-Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · built 10, partial 22, not built 1, deferred 1
+Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · built 11, partial 21, not built 1, deferred 1
 
 | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -495,7 +495,7 @@ Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · bui
 | SEC-018 | P0 | Retention and erasure | partial | `cmd/circula/erase.go` (init)<br>`cmd/circula/jobs_closure.go` (closures)<br>`internal/domain/audit_breakglass.go` (ActBreakGlassOpened)<br>`internal/repository/breakglass_iface.go` (ErasureRepo)<br>`internal/repository/mfa_iface.go` (MFARepo)<br>`internal/service/closure_schedule.go` (EraseClosedNetworks)<br>+5 more | `internal/service/erasure_password_test.go`<br>`internal/service/erasure_test.go:TestAnonymiseMemberKeepsLedger`<br>`internal/service/export_authorization_test.go:TestExportRefusesErasedMembership`<br>`internal/service/notification_erasure_test.go:TestNotificationErasureUsesResourceRelations`<br>`internal/web/breakglass_erasure_test.go:TestErasurePages`<br>`internal/web/erasure_catalog_test.go:TestErasureCatalogueForms`<br>+1 more | service, web | not recorded | [Refreshed 2026-11-16; was "not built".] Erasure and anonymisation for departed members built (addenda/SEC-018.md; `internal/service/erasure.go`, `erasure_test.go`). Owner decisions listed in the addendum remain open |
 | SEC-019 | P0 | Audit event access and content | partial | `internal/service/audit_read.go` (memberSafeKeys)<br>`internal/service/audit_read.go` (ListAudit) † | `internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/service/audit_test.go:TestAuditEventContent` † | service | not recorded | Audit excludes secrets; admin-only read path; [Refreshed 2026-11-16: "member read in service only" is stale; member read is served by `GET /api/v1/audit-events` and the web audit page (FR-082, matrix W6)] |
 | SEC-020 | P0 | Secure logging | built | `cmd/circula/ops_http.go` (requestIDPattern)<br>`cmd/circula/serve.go` (newLogger)<br>`internal/api/api.go` (Options)<br>`internal/logx/logx.go`<br>`internal/service/purge.go` (RedactSecrets)<br>`internal/web/middleware.go` (reqIDPattern)<br>+2 more | `cmd/circula/log_safety_test.go:TestAccessLogCarriesNoCredentials`<br>`cmd/circula/log_safety_test.go:TestRequestIDMatchesAcrossEdgeAndAdapters`<br>`cmd/circula/log_safety_test.go:TestServeLoggerEscapesRedactsAndUsesUTC`<br>`internal/api/log_test.go:TestAPILogForgeryAndCredentialsInErrors`<br>`internal/logx/logx_test.go:forged`<br>`internal/web/log_test.go:TestLogsCarryNoCanaryAcrossFlows`<br>+3 more | CLI, api, logx, service, web | not recorded | internal/logx redacts, masks and escapes every serve log entry; canary scan over web, API and access log (TestLogsCarryNoCanaryAcrossFlows, TestAccessLogCarriesNoCredentials); request_id on request entries only, job and server entries have none |
-| SEC-021 | P1 | Log retention and access | partial | `cmd/circula/config.go` (settingDefs)<br>`cmd/circula/log_retention.go` | `cmd/circula/log_retention_test.go:TestPruneLogs` | CLI | not recorded | `log-retention` setting and `circula prune-logs`; documented in ops monitoring guide |
+| SEC-021 | P1 | Log retention and access | built | `cmd/circula/config.go` (settingDefs)<br>`cmd/circula/log_retention.go` | `cmd/circula/log_retention_test.go:TestPruneLogs` | CLI | not recorded | `log-retention` setting (default 90 days) and `circula prune-logs`, which removes stored log files older than the retention (`TestPruneLogs`); retention, access and backup/deletion coverage documented in 11 section 9 and the ops monitoring guide |
 | SEC-022 | P0 | Transport security | built | `cmd/circula/config.go` (checkTransport)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (runServe) | `cmd/circula/cookie_policy_adapter_test.go:TestServeCookieSecurePolicyReachesHTMLAdapter`<br>`cmd/circula/hardening_test.go:TestPlainHTTPRefusedUnlessExplicit`<br>`internal/web/hardening_test.go:TestSecureCookiesAndHSTS` † | CLI, web | not recorded | Refuses plain HTTP on non-loopback unless explicit; Secure cookies forced |
 | SEC-023 | P0 | Browser security headers | built | - | `internal/httpx/httpx_test.go:TestSecureAndHSTS` †<br>`internal/web/security_test.go:TestHeadersAndCookies` † | httpx, web | not recorded | CSP, frame-ancestors, no-store, same-origin scripts |
 | SEC-024 | P0 | Output encoding and input validation | built | `internal/api/route.go` (serve)<br>`internal/domain/record_id.go` (ValidRecordID)<br>`internal/httpx/httpx.go` (SafeNext)<br>`internal/service/record_id.go` (validatePageIDs)<br>`internal/web/session.go` (safeNext) | `internal/api/path_id_test.go:TestPathIDsRejectedBeforeResourceLookup`<br>`internal/httpx/safenext_fuzz_test.go:FuzzSafeNext`<br>`internal/service/identifier_boundary_test.go:TestListingReferenceIdentifierErrorsRemainFieldScoped`<br>`internal/service/identifier_boundary_test.go:TestRecordIdentifiersRejectedBeforeRepositoryAccess`<br>`internal/service/identifier_boundary_test.go:identifierStore`<br>`internal/service/identifier_http_test.go:TestIdentifierBoundariesAcrossHTTPAdapters`<br>+4 more | api, domain, httpx, service, web | not recorded | Safe next parsing; html/template; integer amounts |

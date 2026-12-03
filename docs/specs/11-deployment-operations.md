@@ -338,6 +338,8 @@ GOV-027 support boundary: network administrators help members with network rules
   - Log output parses as structured records in a test (test).
   - A log-level change is applied or the restart requirement is documented (test or documentation check).
 
+Log retention (SEC-021, DEC-019): the `log-retention` setting (`CIRCULA_LOG_RETENTION`, default `2160h`, 90 days; accepted range 24h to 3660d) sets how long stored logs are kept. `circula prune-logs -dir <dir>` deletes regular `*.log`, `*.log.*` and `*.jsonl` files older than that and ignores other files; with journald the operator sets `MaxRetentionSec` instead. Log files are `0600` in a `0700` directory, readable only by operator staff who need them, and log storage is covered by the backup and deletion procedures ([monitoring](../ops/monitoring.md#log-retention-sec-021-dec-019), [configuration](../ops/configuration.md)).
+
 ## 10. Failure modes and recovery
 
 **OPS-033** · P0 · Failure recovery requirements
