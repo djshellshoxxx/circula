@@ -1,0 +1,282 @@
+{
+  "scope": "Independent provider and content-preservation lane; no product source/ref/PR/merge changes, no new Go/browser execution.",
+  "main": {
+    "sha": "c00bcb71084e609853132f874939711e6b8fca15",
+    "tree": "7f69e71ec49d936e31c9f9d438496d3ebb131e99",
+    "qualification": "Original Core46855367811 failed4of9; historical91905 proof not current-main qualification."
+  },
+  "pr149": {
+    "source": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "tree": "2603b728453591f78be8b1f455b4a362659db02a",
+    "run": 47025071519,
+    "attempt": 1,
+    "jobs": [
+      {
+        "id": 143975970707,
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 143975971000,
+        "name": "e2e (Playwright, axe, keyboard)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971021,
+        "name": "build release targets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971090,
+        "name": "API contract and load smoke",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971098,
+        "name": "fuzz smoke (RB-017)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971203,
+        "name": "reproducible build (two builds, same sha256)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971204,
+        "name": "test (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971216,
+        "name": "test (macos-15-intel)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143975971265,
+        "name": "test (windows-2022)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "synthetic": {
+      "sha": "d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+      "node_id": "C_kwDOVRni9toAKGQwODc3NjI1YWFjM2ZiOWJiYTk5YTNkY2Y3ZGQ1MTBkY2Q1ZjFlNmU",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+      "html_url": "https://github.com/djshellshoxxx/circula/commit/d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+      "author": {
+        "name": "sheldon",
+        "email": "127660907+djshellshoxxx@users.noreply.github.com",
+        "date": "2026-12-03T03:06:33Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-03T03:06:33Z"
+      },
+      "tree": {
+        "sha": "2603b728453591f78be8b1f455b4a362659db02a",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/2603b728453591f78be8b1f455b4a362659db02a"
+      },
+      "message": "Merge 9f4062b32abe9431a7361a67b468bd556f1e58bd into c00bcb71084e609853132f874939711e6b8fca15",
+      "parents": [
+        {
+          "sha": "c00bcb71084e609853132f874939711e6b8fca15",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/c00bcb71084e609853132f874939711e6b8fca15",
+          "html_url": "https://github.com/djshellshoxxx/circula/commit/c00bcb71084e609853132f874939711e6b8fca15"
+        },
+        {
+          "sha": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/9f4062b32abe9431a7361a67b468bd556f1e58bd",
+          "html_url": "https://github.com/djshellshoxxx/circula/commit/9f4062b32abe9431a7361a67b468bd556f1e58bd"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrENy5CRC1aQ7uu5UhlAAATHUQAFCjY5pjZSGxLChA2xhrV4/o\n9Y4FgY5zWG09t6ZuYGLeLuP3rNSf3326PdjNVlmrsOGqb4rtghnO160FP/rD+thW\nZ7MBZlkEZfnsM85nWftEPSqIk5EJzfLgc534vBmcJePLpp70PZSvnT63eyrNHJxk\nwhE4f6XgNZITiy6dXzgl/t7MvdK2nazt/3IiXH16OYAyl9tw9GLlWH09qtTtdnZA\nouUlCtcQtIv5EsueH8LjWSJsiA9hRu/YqkbuWrZbkpd+76qpZChNm4IRwWTNpTnu\nPkIYah1EPxQNzlI/vdO+WUnK2xlarHdBHq/noYE8ngABjHDkWCzcCXBOM7OS6CXp\n57s3ESWTT6X7yGw+qu88yTZ349wU89cK2aobWbRwmaEaFwcJE9OrccqYsg5rzAKM\nWC5ZhQmvrAOxdDmI+alZp43Y2xGHi1KLMXNbREJxpqw7iRk+LUo4kCOSmeRXR4GW\nNifQHB04VFklOMr8RgNcxHEE97XDPtYTSCIb1CR/IqakVCegd5sA4AVvNmHDvZVs\nilBRIJ0Pqh4ew8RYrrCThY1MHHAA1vYRKwKVe1pywQqnZcqO8G3F5ztP8AdhACSr\nE6C4yMquI5+GQ642V4xdqY9Bpl83V82qPbJ2Grm/7b3uaR8Vl4EIL9NegHtSVmAF\nm4zOYxf9Fu8HqNr/H00A\n=pcjX\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree 2603b728453591f78be8b1f455b4a362659db02a\nparent c00bcb71084e609853132f874939711e6b8fca15\nparent 9f4062b32abe9431a7361a67b468bd556f1e58bd\nauthor sheldon <127660907+djshellshoxxx@users.noreply.github.com> 1796267193 +0000\ncommitter GitHub <noreply@github.com> 1796267193 +0000\n\nMerge 9f4062b32abe9431a7361a67b468bd556f1e58bd into c00bcb71084e609853132f874939711e6b8fca15\n",
+        "verified_at": "2026-12-03T03:06:34Z"
+      }
+    },
+    "artifact": {
+      "id": 15685603951,
+      "bytes": 143705,
+      "sha256": "7947266ab3ded3c4d7124268fad90174246159594e0dafae25b15893fa501958"
+    },
+    "linux": {
+      "named_pass": 3527,
+      "named_fail": 0,
+      "named_skip": 6,
+      "package_pass": 16,
+      "package_notests": 2,
+      "unique_terminal_records": 3551
+    },
+    "browser": {
+      "passed": 603,
+      "journeys": [
+        "core-form-corrections.spec.js:45",
+        "core-form-corrections.spec.js:103"
+      ]
+    },
+    "macos": {
+      "command": "go test -race -count=1 -p 2 -timeout=45m ./...",
+      "packages_pass": 16,
+      "packages_notests": 2
+    },
+    "windows": {
+      "command": "go test -count=1 -timeout=20m ./...",
+      "packages_pass": 16,
+      "packages_notests": 2
+    },
+    "actual_failure": "gitleaks generic-api-key in internal/web/form_decoding_test.go:32. Not an observed govulncheck/G120 failure; first failing step precedes those."
+  },
+  "pr151_historical": {
+    "source": "0cb1a591381f04f1491bb45d0f212a3413b80533",
+    "tree": "b457efc96357ca13dd07b408f7912d5ee5851011",
+    "run": 47053261356,
+    "attempt": 1,
+    "synthetic": {
+      "sha": "965a250d977b56bf768e453fc6bade8ebef9ff6a",
+      "node_id": "C_kwDOVRni9toAKDk2NWEyNTBkOTc3YjU2YmY3NjhlNDUzZmM2YmFkZThlYmVmOWZmNmE",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/965a250d977b56bf768e453fc6bade8ebef9ff6a",
+      "html_url": "https://github.com/djshellshoxxx/circula/commit/965a250d977b56bf768e453fc6bade8ebef9ff6a",
+      "author": {
+        "name": "sheldon",
+        "email": "127660907+djshellshoxxx@users.noreply.github.com",
+        "date": "2026-12-03T06:51:28Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-03T06:51:28Z"
+      },
+      "tree": {
+        "sha": "b457efc96357ca13dd07b408f7912d5ee5851011",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/b457efc96357ca13dd07b408f7912d5ee5851011"
+      },
+      "message": "Merge 0cb1a591381f04f1491bb45d0f212a3413b80533 into c00bcb71084e609853132f874939711e6b8fca15",
+      "parents": [
+        {
+          "sha": "c00bcb71084e609853132f874939711e6b8fca15",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/c00bcb71084e609853132f874939711e6b8fca15",
+          "html_url": "https://github.com/djshellshoxxx/circula/commit/c00bcb71084e609853132f874939711e6b8fca15"
+        },
+        {
+          "sha": "0cb1a591381f04f1491bb45d0f212a3413b80533",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/0cb1a591381f04f1491bb45d0f212a3413b80533",
+          "html_url": "https://github.com/djshellshoxxx/circula/commit/0cb1a591381f04f1491bb45d0f212a3413b80533"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrERFwCRC1aQ7uu5UhlAAAJMQQAGisc37LK9rRuWj6KG6z8zOa\ncfCu0Orqlqz4pLbHeM5Oif4mMpzr1KJCJGlE17p/sFmHqOvl2jS43HycPiMaVGnh\nAdCcQQnqSmlKR2/GIkVmFw9aoZHihK2bIbb0+olWw+XqzNlyL2hCPkfpzgQ2cZfp\nvb0m7exmVzxHd36m+9lqTf8bAJZGEsID/NhX3pCKYuGFr97LPbAQOTR/4xCuFt7V\nsNT0NRpVIMgDFQAXCSyDL2J3n+Gb76laFIvqjLjc6q0wiRlsG78+K2LV0gLILU3a\nbgNEbew7r0dUYxGewCrEwo2MPm+v1dpzgl0iZbwSRB5RGWqvqv524p0esk7+PPzF\nlL7eZBIH9eRCmMwsWe/tZbzIL9+j7t8moxFHt/Mb9jeFdozJHTCnmF5Hq4tYIYsO\nsAZ73NQ0dXyyeJdsKefiHlfxz3w6q5WbPqfIkt7QaWyZGHZH/IvtZ28dflvGBd56\nCyuNChRvL9QTIkY+R0eavizaB4WEk/7H2YYC3wEmyFjS2Sxm8383LpQQbCb3BMJE\nR92DHDbrSOWhipkZyDZxF0g+G6N2KwA11LO7iy6NppnNMzTVp2pHvD+oVcJ7itjJ\nfJRsFD6uyNZmBc5IHmC5WpAVB71bgA9l5t2RcW4YBS7R1U2rT/n3Qj9ITjd42SI4\n/vxZqlSBZjeCYE3Znj5u\n=+ldB\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree b457efc96357ca13dd07b408f7912d5ee5851011\nparent c00bcb71084e609853132f874939711e6b8fca15\nparent 0cb1a591381f04f1491bb45d0f212a3413b80533\nauthor sheldon <127660907+djshellshoxxx@users.noreply.github.com> 1796280688 +0000\ncommitter GitHub <noreply@github.com> 1796280688 +0000\n\nMerge 0cb1a591381f04f1491bb45d0f212a3413b80533 into c00bcb71084e609853132f874939711e6b8fca15\n",
+        "verified_at": "2026-12-03T06:51:28Z"
+      }
+    },
+    "artifact": {
+      "id": 15695488399,
+      "bytes": 148941,
+      "sha256": "827818146615e8ea561c0bb5102f8dacbac65a56d8a06c3d11c0cf5245bc430d"
+    },
+    "linux": {
+      "named_pass": 3763,
+      "named_fail": 0,
+      "named_skip": 6,
+      "package_pass": 17,
+      "package_notests": 2,
+      "unique_terminal_records": 3788
+    },
+    "final_jobs": [
+      {
+        "id": 144070225385,
+        "name": "test (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144070225613,
+        "name": "fuzz smoke (RB-017)",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 144070225614,
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 144070225658,
+        "name": "API contract and load smoke",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144070225660,
+        "name": "e2e (Playwright, axe, keyboard)",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 144070225690,
+        "name": "reproducible build (two builds, same sha256)",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 144070225697,
+        "name": "build release targets",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 144070226995,
+        "name": "test (${{ matrix.os }})",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "pr151_current": {
+    "source": "1f69e451c214fa888f3e2b2c5ec1e70bb2aab35e",
+    "tree": "2dd228e43ee4326ccdd8af1206f9cc1ed15d0335",
+    "run": 47061177592,
+    "status": "queued at observation",
+    "draft": true,
+    "ancestry": "149 and150 preserved through0cb;0cb ancestor of current1f69 per complete compare. No redundant closure performed.",
+    "full_source_review": false,
+    "policy_decision_validation": false,
+    "merge_authority": false,
+    "label": "historical frozen content-proof baseline",
+    "final_run_status": "one applicable success, six cancelled, conditional native skipped"
+  },
+  "limitations": [
+    "Provider source_digest values read and recorder implementation reviewed, not independently recomputed over all source files.",
+    "Linux ZIP original bytes/digests and CRC/contents independently verified; macOS/Windows/browser original logs retained, not same machine reruns.",
+    "No actual-main check, local Go/browser/device/manual execution, or formal PR approval inferred.",
+    "151 broad changes/new DEC006/GOV022 owner-decision claims/vulnerability gate not approved by this narrow lane.",
+    "Seven-path confirmation proposal is content composition only. Four original docs excluded; regenerate traceability and reconcile handoff/TODO/QA docs at owned candidate publication. Actual HTTP/race/browser qualification required.",
+    "182-head metadata complete;29historical semantic dispositions reused and unavailable old-anchor uncertainty retained."
+  ],
+  "pr151_latest": {
+    "source": "33f7c580a8886706c8ac3cc5e51579424f8e28a2",
+    "tree": "f0bc1862751c046b7ad15ee77bc76fa0b115ef07",
+    "base": "c00bcb71084e609853132f874939711e6b8fca15",
+    "run": 47061964664,
+    "status": "pending",
+    "draft": true,
+    "delta_paths": 23,
+    "proposal_overlap": [],
+    "qualification": "No current-head runtime qualification; no broad source or substantive recovery-policy approval. Frozen f25 composition not this source."
+  }
+}

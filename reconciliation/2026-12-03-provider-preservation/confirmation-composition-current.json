@@ -1,0 +1,72 @@
+{
+  "base_source": "1f69e451c214fa888f3e2b2c5ec1e70bb2aab35e",
+  "base_tree": "2dd228e43ee4326ccdd8af1206f9cc1ed15d0335",
+  "prepared_tree": "f25e49f64c602fc87eeaf70f44a55bfe4c82e435",
+  "scope": "Native index-only content composition; not Go, HTTP, browser, CI or candidate qualification.",
+  "source_entries": 2199,
+  "changed_paths": [
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go"
+  ],
+  "blobs": [
+    {
+      "path": "e2e/tests/leave-confirm-correction.spec.js",
+      "old_blob": null,
+      "new_blob": "0929eda0f595cea2dd925e53ac1a33fd9acf42ac",
+      "mode": "100644"
+    },
+    {
+      "path": "e2e/tests/terms-confirm-correction.spec.js",
+      "old_blob": null,
+      "new_blob": "6226a61e9a2abcf2bfc4e5f032327dda55b212a9",
+      "mode": "100644"
+    },
+    {
+      "path": "internal/web/leave_confirmation_test.go",
+      "old_blob": null,
+      "new_blob": "40014174ccc25d2865b792326a44127e425d59d8",
+      "mode": "100644"
+    },
+    {
+      "path": "internal/web/templates/leave.html",
+      "old_blob": "655844304a7fdae974ce99ff41b031b0778270ea",
+      "new_blob": "c039b39eff3f5e65bb5ea73f3a8b3561ad3ea789",
+      "mode": "100644"
+    },
+    {
+      "path": "internal/web/templates/terms.html",
+      "old_blob": "98187f0734f46afdc1bd0d02a8a3943cdfb40a83",
+      "new_blob": "3ead1829823cddea44fcefef0c91e32dceeed695",
+      "mode": "100644"
+    },
+    {
+      "path": "internal/web/terms_next_test.go",
+      "old_blob": "a78dbf7e7126af11133438599ac4285edd2824b3",
+      "new_blob": "60dac9cdfa91589d49d68ef37a7c67a0c03c5791",
+      "mode": "100644"
+    },
+    {
+      "path": "internal/web/terms_rules_leave_catalog_test.go",
+      "old_blob": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+      "new_blob": "e60d0500709004828c05017ed45a6f282cf52ba6",
+      "mode": "100644"
+    }
+  ],
+  "scoped_patch_sha256": "67ce466978a605c9e2c6c4e0a4443383fd35c93faf4d74b6acc0f558a2ae2655",
+  "scoped_patch_bytes": 28208,
+  "full_patch_sha256": "54148c156d0f0e13b1cdf4326cde283cfb0541cc7cc93ff12cdc88b867389c8c",
+  "checks": [
+    "complete nontruncated source-tree reconstruction exact",
+    "four source blobs exact",
+    "strict native forward application",
+    "only seven approved product/test paths change",
+    "all other source modes/blobs including all documentation preserved",
+    "native reverse check and restored source blobs exact"
+  ],
+  "disposable_repository": "/home/agent/circula-confirmation-content-p40y4ldf"
+}

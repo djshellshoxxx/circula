@@ -936,8 +936,8 @@
     },
     {
       "id": "CORE-149-provider-151-preservation-20261203",
-      "owner": "circula-independent-provider-20261203-root",
-      "status": "active_readonly_qualification",
+      "owner": null,
+      "status": "released_provider_evidence_and_scoped_proposal_preserved",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "source149": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
       "candidate151": "0cb1a591381f04f1491bb45d0f212a3413b80533",
@@ -945,7 +945,29 @@
       "owned_paths": [
         "reconciliation/2026-12-03-provider-preservation"
       ],
-      "acceptance": "Exact run/head/synthetic/artifact digest/results, actual failure attribution, source ancestry/content preservation and clear remaining CI/ownership gates; independent evidence review."
+      "acceptance": "Exact run/head/synthetic/artifact digest/results, actual failure attribution, source ancestry/content preservation and clear remaining CI/ownership gates; independent evidence review.",
+      "last_owner": "circula-independent-provider-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 08:02:01 UTC",
+      "handoff": "reconciliation/2026-12-03-provider-preservation/README.md",
+      "observed_latest151": "33f7c580a8886706c8ac3cc5e51579424f8e28a2",
+      "provider_results": "149Core47025071519:8success1lintfailure; originalLinuxZIP verified3527pass6skip, macrace/Win nonrace16+2, browser603. Historical1510cbCore47053261356:Linux+APIloadSUCCESS5cancelled+conditionalSKIP;LinuxZIP3763pass6skip17+2. Frozen1f69run47061177592 targetsSUCCESS6cancelled+conditionalSKIP;latest33fCore47061964664 pending, notqualified.",
+      "proposal": {
+        "patch": "reconciliation/2026-12-03-provider-preservation/confirmation-product-only.patch",
+        "sha256": "67ce466978a605c9e2c6c4e0a4443383fd35c93faf4d74b6acc0f558a2ae2655",
+        "base_source": "1f69e451c214fa888f3e2b2c5ec1e70bb2aab35e",
+        "base_tree": "2dd228e43ee4326ccdd8af1206f9cc1ed15d0335",
+        "prepared_tree": "f25e49f64c602fc87eeaf70f44a55bfe4c82e435",
+        "scope": "Seven original reviewed confirmation product/test paths only; four stale docs excluded. Disposable native content/index proof, not runtime/published candidate. Latest33f has no overlap in23changedpaths but no full composedtreeproof againstlatest."
+      },
+      "archive": {
+        "bytes": 912198,
+        "sha256": "1a737475fea9d840dbb33b9c69a37d1b8d8d9d4e3b2b3ad324547bdf9ad8ebfc",
+        "payload_files": 36,
+        "manifest_verified": true
+      },
+      "next": "Recorded coordinator must reconcile foreground151 and L9/source ownership; do not race another worker or assume takeover. Refresh exacthead/main/CI and decision provenance. Existing151 preserves149/150; avoid duplicatebranches/patches. Owner may compose seven-path confirmation successor with exactblob guards, reconcile docs/regenerate inventory, obtain actual HTTP/race/browser and complete exacthead CI/reviews/protections, ordinary serialized merge, separate actualmain/native checks. No product mutation or merge by this lane. Globalowner/policy/futureholds untouched.",
+      "release_reason": "Independent artifacts/preservation/source and final bounded reviews complete, full evidence and scoped proposal preserved atomically; product151 is concurrently owned/moving and currentCIpending. No generic owner reapproval requested."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
