@@ -1,4 +1,5 @@
 {{define "content"}}
+{{if .D.NoCounterparty}}<div class="notice" role="note"><p>{{msg "trade.propose.no_counterparty"}} <a href="/n/{{.Slug}}/directory">{{msg "trade.propose.no_counterparty_link"}}</a></p></div>{{end}}
 <form method="post" action="/n/{{.Slug}}/trades/new" novalidate>
   {{template "csrf" .}}{{template "idem" .}}
   <input type="hidden" name="step" value="review">

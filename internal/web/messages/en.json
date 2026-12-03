@@ -1612,6 +1612,12 @@
   "trade.propose.counterparty": {
     "other": "Who is the trade with?"
   },
+  "trade.propose.no_counterparty": {
+    "other": "There is no other active member to trade with yet. When someone joins this network, you can choose them here."
+  },
+  "trade.propose.no_counterparty_link": {
+    "other": "See the member directory"
+  },
   "trade.propose.direction": {
     "other": "Direction"
   },
