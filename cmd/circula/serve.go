@@ -22,6 +22,7 @@ import (
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/httpx"
 	"github.com/djshellshoxxx/circula/internal/logx"
+	"github.com/djshellshoxxx/circula/internal/pwlist"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
 	"github.com/djshellshoxxx/circula/internal/web"
@@ -40,7 +41,12 @@ const (
 // newService builds the service layer with the configured session, password
 // and idempotency settings.
 func newService(st store.Store, cfg *Config) (*service.Service, error) {
+	denied, err := passwordDenylist(cfg.PasswordDenylistFile)
+	if err != nil {
+		return nil, err
+	}
 	return service.New(st, service.Config{
+		PasswordDenied: denied, // SEC-002 offline breached-password list; nil when unset
 		SessionIdle:    cfg.SessionIdle,
 		SessionMax:     cfg.SessionMax,
 		IdempotencyTTL: cfg.IdempotencyTTL,
@@ -58,6 +64,27 @@ func newService(st store.Store, cfg *Config) (*service.Service, error) {
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
 	})
+}
+
+// passwordDenylist opens the offline breached-password list for the life of
+// the process. A lookup error (the file was replaced by a malformed one, or
+// cannot be read) refuses the password: the check fails closed and is logged.
+func passwordDenylist(path string) (func(string) bool, error) {
+	if path == "" {
+		return nil, nil
+	}
+	l, err := pwlist.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("password-denylist-file: %w", err)
+	}
+	return func(pw string) bool {
+		listed, err := l.Contains(pw)
+		if err != nil {
+			slog.Error("password-denylist-file lookup failed; refusing the password", "error", err.Error())
+			return true
+		}
+		return listed
+	}, nil
 }
 
 // newLogger builds the process logger. Every handler is wrapped by logx, so

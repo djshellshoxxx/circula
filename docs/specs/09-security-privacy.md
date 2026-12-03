@@ -23,7 +23,7 @@ Previously recorded historical summary: built 8, deferred 1, not built 7, partia
 | ID | Priority | Status | Note |
 |---|---|---|---|
 | SEC-001 | P0 | partial | Argon2id PHC with per-password salt; benchmark for DEC-006 not recorded |
-| SEC-002 | P0 | partial | Length 12 enforced; breached-password check not wired (PasswordDenied unset) |
+| SEC-002 | P0 | partial | Length 12 enforced; embedded common-password and login-derived refusal built. Optional offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`); off by default until DEC-006 settles the check source. |
 | SEC-003 | P0 | partial | Source refresh 2026-11-20: role-specific idle/absolute timeouts are implemented and checked on each request (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`). Defaults remain unchanged under DEC-064; DEC-005 recommendations still require owner resolution. |
 | SEC-004 | P0 | partial | Source refresh 2026-11-20: signed-in CSRF tokens bind to the session token in `internal/web/session.go` and shared HTTP middleware; pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers adapter refusal. Historical status is not a current security attestation. |
 | SEC-005 | P0 | partial | Login and sign-up responses uniform; [Refreshed 2026-11-16: "recovery not built" is stale; channel-free recovery is built, see SEC-008] |

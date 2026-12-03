@@ -77,6 +77,7 @@ var sampleValues = map[string]string{
 	// require-encryption needs a key, so its only valid sample here is the non-default spelling of false.
 	"backup-require-encryption":  "f",
 	"backup-encryption-key-file": "",
+	"password-denylist-file":     "", // filled per test: a valid sorted digest list
 	"state-dir":                  "", // filled per test
 	"export-spool-dir":           "", // filled per test
 	"audit-anchor-key-file":      "",
@@ -205,7 +206,11 @@ func TestEverySettingAcceptedByEverySource(t *testing.T) {
 		}
 		if strings.HasSuffix(d.key, "-file") {
 			v = filepath.Join(dir, d.key+".secret")
-			if err := os.WriteFile(v, []byte("0123456789abcdef-secret\n"), 0o600); err != nil {
+			content := "0123456789abcdef-secret\n"
+			if d.key == "password-denylist-file" {
+				content = strings.Repeat("A", 40) + ":1\n"
+			}
+			if err := os.WriteFile(v, []byte(content), 0o600); err != nil {
 				t.Fatal(err)
 			}
 		}
