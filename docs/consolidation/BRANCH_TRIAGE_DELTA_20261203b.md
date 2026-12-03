@@ -257,3 +257,21 @@ Triage base was `73e9f89`; A has moved by 83 commits (`git rev-list --count 73e9
 - temp index only (no worktree, no real index): `GIT_INDEX_FILE=<scratch> git read-tree A`, `git apply --cached --check` (forward/reverse)
 - SEC-026: `git grep` abuse/signal names on A, `git log --grep=SEC-026 A`
 - `gh api repos/djshellshoxxx/circula/pulls?state=open|all`, `pulls/{83,85,86,94,107,149,150,151}`, `commits/e473bb6/check-runs`
+
+## Correction after test-level check (2026-12-03)
+
+The QA-042 family is **superseded**, not unique: every test is covered on 745b40c under another name, or its premise
+was removed by design.
+
+| Old test (claude/quirky-babbage-y9fpmm) | Covered by on 745b40c |
+|---|---|
+| TestBR04_ErasureDropsNetworkWideExports | TestErasureDropsNetworkExports (internal/api/export_spool_test.go) |
+| TestExportInFlightBytesAreBounded | TestExportRefusedLeavesNoSpool, TestParallelExportWritesStayWithinCap, TestParallelLargeExportsStayBounded |
+| TestExportMemoryFallbackIsBoundedAndLogged | Premise removed: no memory fallback; export fails closed (TestExportRefusedWithoutSpoolDir, BR-06) |
+| TestExportDirOption | TestExportSpoolDirSetting (cmd/circula), spool tests using Options.ExportSpoolDir |
+| TestBR05EnumerationTimingIsComparable | TestLoginRefusalsDoEqualWork, TestRecoveryRefusalsDoEqualWork, TestLoginTimingStatistical (CIRCULA_TIMING_TEST=1) |
+| TestQA001LongRun | TestQA001InvariantSequences with CIRCULA_QA001_* settings |
+| TestQA007OverSubscriptionInterleavings | TestQA007OversubscriptionInterleavings (CIRCULA_QA007_ROUNDS) |
+
+The traceability tooling on those branches is replaced by `make traceability`. No branch outside the holds carries
+product code or tests that the integration candidate lacks.
