@@ -22,7 +22,7 @@ The product does not decide whether credits have value, whether members will acc
 
 This table records a historical audit snapshot at `925f637` on `claude/circula-build`; it is not re-derived for the current checkpoint and must not be read as current implementation status or a release approval. Current checkpoint status and remaining gates are tracked in [RESUME-2026-10-24](../audit/RESUME-2026-10-24.md). **built**, **partial**, **not built**, and **deferred** below retain the meanings assigned in that historical snapshot. Detailed historical paths and test names are in [TRACEABILITY.md](../TRACEABILITY.md); owner decisions remain in [DECISIONS.md](../DECISIONS.md). No release gate is claimed here.
 
-Summary: built 22, not built 1, partial 4.
+Summary (recounted 2026-12-03): built 23, not built 1, partial 3.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|

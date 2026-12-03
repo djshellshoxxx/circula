@@ -18,7 +18,7 @@ This table records a historical audit snapshot at `925f637` on `claude/circula-b
 
 Selected notes labelled **Source refresh 2026-11-19** describe current mechanisms and supersede earlier absence claims. That refresh preserved the historical status labels and summary counts; source/test citations do not assert a current passing run. See [the focused source review](../audit/consolidation-completion-2026-11/SPEC-STATUS-REFRESH.md). A separate **evidence correction dated 2026-11-19** changes only SEC-031 from built to partial because its approved-contact acceptance gate remains unresolved; all other status labels retain their historical provenance. See [the requirement evidence review](../audit/consolidation-2026-11-17/source-reviews/BUILT-REQUIREMENT-EVIDENCE.md).
 
-Previously recorded historical summary: built 8, deferred 1, not built 7, partial 18. Those recorded totals were already inconsistent with the listed rows before the SEC-031 correction. Summary as counted from the 34 rows below on 2026-12-03: built 15, deferred 1, not built 0, partial 18 (SEC-028 built on 2026-12-03). This reconciles the table's counts; it does not requalify the other historical status declarations.
+Previously recorded historical summary: built 8, deferred 1, not built 7, partial 18. Those recorded totals were already inconsistent with the listed rows before the SEC-031 correction. Summary as counted from the 34 rows below on 2026-12-03: built 16, deferred 1, not built 0, partial 17 (SEC-028 built on 2026-12-03). This reconciles the table's counts; it does not requalify the other historical status declarations.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|

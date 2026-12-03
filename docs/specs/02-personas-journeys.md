@@ -14,7 +14,7 @@ Personas are behavioural descriptions used to derive requirements. They are not 
 
 Snapshot: HEAD `925f637` (branch claude/circula-build). Statuses were first read at `31b1015` and re-checked at `925f637` (see TRACEABILITY.md). **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run.
 
-Summary: built 6, partial 9.
+Summary (recounted 2026-12-03): built 7, partial 8.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|

@@ -18,7 +18,7 @@ The table records the historical implementation snapshot at HEAD `925f637` on br
 
 Selected notes labelled **Source refresh 2026-11-19** describe current mechanisms and supersede earlier absence claims. Historical status labels and summary counts are unchanged; source/test citations do not assert a current passing run. See [the focused source review](../audit/consolidation-completion-2026-11/SPEC-STATUS-REFRESH.md).
 
-Summary: built 19, deferred 1, not built 1, partial 23.
+Summary (recounted 2026-12-03): built 20, deferred 1, not built 1, partial 22.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
