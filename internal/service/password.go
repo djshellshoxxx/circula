@@ -33,10 +33,13 @@ type Argon2Params struct {
 	SaltLen   uint32
 }
 
-// DefaultArgon2Params follows the OWASP minimum (19 MiB, t=2) with headroom.
-// DEC-006 requires a benchmark on the minimum supported hardware before release.
+// DefaultArgon2Params are set by the DEC-006 benchmark (2026-12-03): about
+// 250 to 500 ms per hash on the minimum supported hardware, one vCPU and 1 GB
+// RAM. 64 MiB is well above the OWASP minimum (19 MiB, t=2); with the
+// two-operation admission limit, peak hashing memory is 128 MiB. Changing
+// these needs a new benchmark (docs/dev/argon2-benchmark.md).
 func DefaultArgon2Params() Argon2Params {
-	return Argon2Params{MemoryKiB: 64 * 1024, Time: 3, Threads: 2, KeyLen: 32, SaltLen: 16}
+	return Argon2Params{MemoryKiB: 64 * 1024, Time: 6, Threads: 2, KeyLen: 32, SaltLen: 16}
 }
 
 func hashPassword(ctx context.Context, work *passwordwork.Ticket, pw string, p Argon2Params) (string, error) {
@@ -99,7 +102,7 @@ func parsePHC(encoded string) (p Argon2Params, salt, want []byte, ok bool) {
 	}
 	// argon2.IDKey panics when t < 1. The upper bounds keep a damaged or
 	// restored row from making each login burn gigabytes or minutes: every
-	// hash this product writes uses DefaultArgon2Params (64 MiB, t=3, p=2).
+	// hash this product writes uses DefaultArgon2Params (64 MiB, t=6, p=2).
 	if th == 0 || th > maxPHCThreads || p.Time == 0 || p.Time > maxPHCTime {
 		return p, nil, nil, false
 	}

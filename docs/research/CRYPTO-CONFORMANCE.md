@@ -49,7 +49,7 @@ Layout: `"CIRCBK1" | kdf(1) | chunk(4) | salt(16) | nonce prefix(8)`, chunk i = 
 
 | Item | Reference | Code | Verdict |
 |---|---|---|---|
-| Argon2id parameters | OWASP: m=19 MiB t=2 p=1 minimum (also 46 MiB t=1, 12 MiB t=3, ...); RFC 9106 s4: first option t=1 p=4 m=2 GiB, second option t=3 p=4 m=64 MiB | m=64 MiB, t=3, p=2, 32-byte tag, 16-byte salt | OK: above the OWASP minimum, memory/time equal to RFC second option, p=2 below the RFC's 4 (fewer lanes cost an attacker no more; DEC-006 benchmark still owed) |
+| Argon2id parameters | OWASP: m=19 MiB t=2 p=1 minimum (also 46 MiB t=1, 12 MiB t=3, ...); RFC 9106 s4: first option t=1 p=4 m=2 GiB, second option t=3 p=4 m=64 MiB | m=64 MiB, t=6, p=2, 32-byte tag, 16-byte salt (t=3 before 2026-12-03) | OK: above the OWASP minimum, memory equal to and time above the RFC second option, p=2 below the RFC's 4 (fewer lanes cost an attacker no more); t chosen by the DEC-006 one-vCPU benchmark (docs/dev/argon2-benchmark.md) |
 | Salt and tag | RFC 9106 3.1: 128-bit salt recommended, 128-bit tag minimum | 16 / 32 bytes | OK |
 | PHC string | github.com/P-H-C/phc-string-format: `$argon2id$v=19$m=..,t=..,p=..$salt$hash`, unpadded base64 | matches; tested | OK |
 | Verification | constant time, params from the hash | `subtle.ConstantTimeCompare`; memory capped at 2 GiB | FIXED: a stored hash with `t=0` made `argon2.IDKey` panic, and unbounded `t` could stall a login. Now rejected for t=0 or t>64 (`password.go`, regression `TestVerifyPasswordRejectsDegenerateParams`). Only reachable by database tampering, so Low |

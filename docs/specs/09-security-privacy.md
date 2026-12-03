@@ -22,8 +22,8 @@ Previously recorded historical summary: built 8, deferred 1, not built 7, partia
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
-| SEC-001 | P0 | partial | Argon2id PHC with per-password salt; benchmark for DEC-006 not recorded |
-| SEC-002 | P0 | partial | Length 12 enforced; embedded common-password and login-derived refusal built. Optional offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`); off by default until DEC-006 settles the check source. |
+| SEC-001 | P0 | partial | Argon2id PHC with per-password salt. DEC-006 settled 2026-12-03: minimum hardware one vCPU and 1 GB RAM; parameters raised to 64 MiB, t=6, p=2 from a one-vCPU benchmark (docs/dev/argon2-benchmark.md, `TestDefaultArgon2ParamsMatchBenchmarkDoc`). Re-run on the actual minimum server before release remains |
+| SEC-002 | P0 | built | Length 12 enforced; embedded common-password and login-derived refusal built. Offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`). DEC-006 source settled 2026-12-03: offline only, supplied by the operator in the sorted SHA-1 format; the check is on whenever the file is configured. No online lookup service and no bundled list. |
 | SEC-003 | P0 | partial | Source refresh 2026-11-20: role-specific idle/absolute timeouts are implemented and checked on each request (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`). Defaults remain unchanged under DEC-064; DEC-005 recommendations still require owner resolution. |
 | SEC-004 | P0 | partial | Source refresh 2026-11-20: signed-in CSRF tokens bind to the session token in `internal/web/session.go` and shared HTTP middleware; pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers adapter refusal. Historical status is not a current security attestation. |
 | SEC-005 | P0 | partial | Login and sign-up responses uniform; [Refreshed 2026-11-16: "recovery not built" is stale; channel-free recovery is built, see SEC-008] |

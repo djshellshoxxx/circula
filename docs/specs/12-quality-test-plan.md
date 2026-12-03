@@ -46,7 +46,7 @@ Summary: built 14, deferred 1, not built 6, partial 23.
 | QA-022 | P0 | partial | Limit reduction tested; notice not built |
 | QA-023 | P0 | partial | Departure tested; notices and self-export offer not built |
 | QA-024 | P0 | built | `TestQA028BackupUnderLoadAndRestore`: backup during trades, instance destroyed and restored; verification passes, balances equal replay of backed-up trades, `database.restored` event per network |
-| QA-025 | P0 | deferred | Import of exported data is deferred (04 section 10) |
+| QA-025 | P0 | deferred | Import of exported data is deferred (04 section 10); owner decision 2026-12-03 makes it a hosted-launch gate. Until then, moving a deployment is by backup and restore, covered by QA-028 |
 | QA-026 | P0 | built | `TestQA026UpgradeWithFailedMigrationAndRollback`: migration 0016 fails on seeded data from v15 and v14; pre-upgrade backup verified, prior schema kept, rollback restores pre-upgrade state (previous-binary restore emulated) |
 | QA-027 | P0 | partial | Migration tests on current schemas; fixture per released version absent |
 | QA-028 | P0 | built | Backup under concurrent load restored into a clean instance with every prior posting, checksum and verification; corrupted backup refused and postings frozen until verification passes; restore duration logged |

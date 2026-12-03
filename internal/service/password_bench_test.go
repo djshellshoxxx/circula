@@ -14,8 +14,8 @@ import (
 //	go test ./internal/service -run NONE -bench Argon2id -benchtime 20x
 //
 // and record results with the CPU model in docs/dev/argon2-benchmark.md. The
-// numbers describe the machine they ran on; they do not pick the minimum
-// supported hardware, which is the owner's decision (DEC-006).
+// numbers describe the machine they ran on. DEC-006 names the minimum
+// supported hardware (one vCPU, 1 GB RAM); measure there with GOMAXPROCS=1.
 
 const benchPassword = "correct horse battery staple 42"
 
@@ -80,7 +80,7 @@ func BenchmarkArgon2idVerifyParallel(b *testing.B) {
 // TestDefaultArgon2ParamsMatchBenchmarkDoc pins the parameters the benchmark
 // document describes; change both together.
 func TestDefaultArgon2ParamsMatchBenchmarkDoc(t *testing.T) {
-	if p := DefaultArgon2Params(); p != (Argon2Params{MemoryKiB: 64 * 1024, Time: 3, Threads: 2, KeyLen: 32, SaltLen: 16}) {
+	if p := DefaultArgon2Params(); p != (Argon2Params{MemoryKiB: 64 * 1024, Time: 6, Threads: 2, KeyLen: 32, SaltLen: 16}) {
 		t.Errorf("DefaultArgon2Params = %+v: re-run the benchmark and update docs/dev/argon2-benchmark.md", p)
 	}
 }

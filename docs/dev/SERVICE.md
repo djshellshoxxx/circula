@@ -16,7 +16,7 @@ mode, freeze, metrics) are described in `docs/ops/`.
 
 ```go
 st, err := store.Open(ctx, "/var/lib/circula/circula.db") // WAL, FKs on, forward-only embedded migrations
-svc, err := service.New(st, service.Config{})            // defaults: wall clock, UUIDv7, Argon2id 64 MiB/t=3/p=2
+svc, err := service.New(st, service.Config{})            // defaults: wall clock, UUIDv7, Argon2id 64 MiB/t=6/p=2
 ```
 
 * One `*Service` per process; safe for concurrent use. **One writer process per database file** (ARC-011). Writers are

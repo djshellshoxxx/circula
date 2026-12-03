@@ -525,7 +525,7 @@ Entries use the template in [13 section 1.3](specs/13-assumptions-risks-decision
 - Recommended default and whether adopted: As built
 - Requirements or documents changed: 04 FR-090..094; 06 section 8
 - Verification impact: TestMemberExportIsScoped TestCSVFormulaNeutralisation TestFullExportJSON TestLedgerExportCSV
-- Review or revisit: when an import format is specified (deferred)
+- Review or revisit: per-network import of the full export is deferred to before a hosted launch or any public no-lock-in claim (owner decision 2026-12-03, GOV-022 amended); until then a deployment moves by backup and restore
 - Counsel review required: no
 - Code and tests: `internal/service/export.go` (ExportMembers); `internal/service/export.go` (ExportFull); `internal/service/export.go` (ManifestFile); `internal/service/export_test.go` (TestCSVFormulaNeutralisation)
 
@@ -575,18 +575,18 @@ Entries use the template in [13 section 1.3](specs/13-assumptions-risks-decision
 - Counsel review required: no
 - Code and tests: `internal/service/auth.go` (Authenticate); `cmd/circula/config_test.go` (TestSessionOrderingAndPasswordFloor)
 
-### DEC-065 · Argon2id password hashing: interim parameters
+### DEC-065 · Argon2id password hashing parameters
 
-- Status: accepted (as built), benchmark pending
+- Status: accepted; parameters set by the DEC-006 benchmark on 2026-12-03 (re-run on the actual minimum server before release)
 - Dates: opened 2026-10-21; as-built record written 2026-10-21 (this pass)
 - Owner who decides: Security owner
 - Context and requirements: SEC-001, DEC-006 (parameters chosen by benchmark).
-- Decision: Argon2id with 64 MiB memory, time 3, parallelism 2, 16-byte salt, stored as PHC strings so parameters can change.
-- Rationale: Above the OWASP minimum; benchmark on minimum hardware not yet recorded.
-- Recommended default and whether adopted: Benchmark pending (DEC-006)
+- Decision: Argon2id with 64 MiB memory, time 6 (3 until 2026-12-03), parallelism 2, 16-byte salt, stored as PHC strings so parameters can change.
+- Rationale: DEC-006 target of about 250 to 500 ms per hash on one vCPU and 1 GB RAM; measured 263 to 311 ms on one vCPU (docs/dev/argon2-benchmark.md). Peak hashing memory 128 MiB with the two-operation admission limit.
+- Recommended default and whether adopted: adopted (owner, 2026-12-03)
 - Requirements or documents changed: 09 SEC-001; 13 DEC-006
-- Verification impact: TestPasswordStorage TestPasswordPolicy
-- Review or revisit: DEC-006
+- Verification impact: TestPasswordStorage TestPasswordPolicy TestDefaultArgon2ParamsMatchBenchmarkDoc
+- Review or revisit: before release, on the actual minimum server
 - Counsel review required: no
 - Code and tests: `internal/service/password.go` (DefaultArgon2Params); `internal/service/auth_test.go` (TestPasswordStorage)
 
@@ -823,7 +823,7 @@ for the 2026-11-18 refresh is in [the documentation reconciliation note](audit/I
 |---|---|---|---|
 | DEC-004 | Product licence (undecided; repository ships without LICENSE) | open, not built: Licence undecided; no LICENSE file in repo (see 13 register) | AGPL-3.0 or MIT (recommendation in 00 section 6) |
 | DEC-005 | Session idle and absolute timeouts | open, partly built: Single idle (720 h) and absolute (2160 h) timeouts for all roles; role split not built | Members: idle 30 days (matches the default in [06](specs/06-data-ledger-audit.md) section 9), absolute 90 days. Administrators and reviewers: idle 60 minutes, absolute 12 hours |
-| DEC-006 | Password minimum length, maximum accepted length, breached-password check source, Argon2id or bcrypt parameters | open, partly built: Min length 12 and Argon2id built; benchmark and breached-password list not | Minimum 12, accept at least 64; offline breached-password check enabled; Argon2id, parameters chosen by benchmark on minimum hardware |
+| DEC-006 | Password minimum length, maximum accepted length, breached-password check source, Argon2id or bcrypt parameters | decided 2026-12-03 (owner accepted the recommendation), built: minimum hardware one vCPU and 1 GB RAM; Argon2id 64 MiB, t=6, p=2 from a one-vCPU benchmark (DEC-065); breached-password list offline only, operator-supplied (`password-denylist-file`), no online lookup, no bundled list. Re-run the benchmark on the actual minimum server before release | Minimum 12, accept at least 64; offline breached-password check enabled; Argon2id, parameters chosen by benchmark on minimum hardware |
 | DEC-007 | Mandatory second factor for privileged roles | open, partly built: [Refreshed 2026-11-18; historical row: "No second factor built".] TOTP and recovery codes built; `require-mfa-admins` defaults to false. Mandatory-role policy remains open (addenda/SEC-007) | Mandatory for network administrators and platform operators; optional for members and reviewers |
 | DEC-008 | Hosted storage isolation: one database file per network, or one shared file with tenant scoping | open, partly built: One shared database with network-scoped rows; per-network files not built | One database file per network in hosted mode. Revisit if operations cost is too high |
 | DEC-009 | Recovery channel and mail dependency | open, not built: No recovery channel and no mail | Verified email for recovery; admin-assisted recovery with dual control (SEC-011) when no verified contact exists; notices are in-app and by mail when configured |

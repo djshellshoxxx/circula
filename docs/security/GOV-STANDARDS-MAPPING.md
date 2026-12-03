@@ -81,7 +81,7 @@ Pledge is for vendors; Circula can self-attest in README (S).
 |---|---|---|
 | Min length, allow long, no composition rules | BUILT | `validatePassword`, cap 1024 bytes, `MinPasswordLen` config |
 | Blocklist of common/compromised | BUILT (common list) / PARTIAL (breached corpus) | `PasswordDenied` hook; offline only, fits no-egress |
-| Salted memory-hard hash | BUILT | argon2id 64 MiB, t=3, p=2, params embedded in PHC string |
+| Salted memory-hard hash | BUILT | argon2id 64 MiB, t=6, p=2 (DEC-006 benchmark 2026-12-03), params embedded in PHC string |
 | Rate limiting | `[SWARM]` | login throttle |
 | TOTP second factor | BUILT | `internal/service/totp.go` |
 | Phishing-resistant authenticator (WebAuthn) | NOT BUILT | L, optional |

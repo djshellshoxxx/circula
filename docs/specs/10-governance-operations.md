@@ -47,7 +47,7 @@ Summary: built 11, not built 6, partial 10.
 | GOV-019 | P0 | built | Limit reduction posts nothing; increases refused |
 | GOV-020 | P0 | built | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
 | GOV-021 | P0 | not built | Platform-assisted recovery not built |
-| GOV-022 | P0 | partial | Member, network and full exports built; reconciliation summary in manifest; import not built |
+| GOV-022 | P0 | built | Member, network and full exports built; reconciliation summary in manifest. Scope amended by the owner on 2026-12-03: moving to another deployment is by instance backup and restore (`TestQA028BackupUnderLoadAndRestore` restores into a clean instance and verifies the ledger); a per-network import of the full export is deferred to before a hosted launch or any public no-lock-in claim (DEC-061) |
 | GOV-023 | P0 | built | Administrator suspension overlay: postings, acceptances and joins refused; reads and exports kept; members notified; audited |
 | GOV-024 | P0 | built | Operator command with mandatory category; administrators notified; audit visible to the network |
 | GOV-025 | P0 | built | Closing date with 30-day minimum notice, freeze at the date, proposals cancelled, 90-day read and export period, final export checksum, erasure through AnonymiseMember afterwards |
@@ -278,12 +278,13 @@ The following are not configurable by any network and are restated only as gover
 ## 8. Network data export and portability
 
 **GOV-022** · P0 · Export contents and portability
-- Requirement: The product MUST support: (a) a member self-export of the member's own profile, balances history and transactions in which they are a party, (b) a network export for the network's administrators containing members, configuration, policy change log, transactions, entries, disputes and audit events for that network, and (c) a full network export sufficient for migration to another deployment of the same product. Exports MUST be machine-readable in a documented format defined in [07](07-api-contract.md) and MUST include a reconciliation summary: the sum of all entries and the balance totals. Exports MUST follow SEC-017.
+- Requirement: The product MUST support: (a) a member self-export of the member's own profile, balances history and transactions in which they are a party, (b) a network export for the network's administrators containing members, configuration, policy change log, transactions, entries, disputes and audit events for that network, and (c) a full network export of all of the network's records. Moving a deployment to another server of the same product is by instance backup and restore ([11](11-deployment-operations.md)); this moves the whole instance with every network on it. *Amended 2026-12-03 by owner decision:* a per-network import of the full export (moving one network out of a multi-network instance) is deferred and MUST be built before a hosted launch or any public no-lock-in claim; it MUST accept only an empty target, apply all-or-nothing, check the manifest hashes, the zero-sum reconciliation and the audit chain, and be fuzz-tested as untrusted input. Imported members set a new password through recovery or an invitation, because exports exclude credentials (SEC-017). Exports MUST be machine-readable in a documented format defined in [07](07-api-contract.md) and MUST include a reconciliation summary: the sum of all entries and the balance totals. Exports MUST follow SEC-017.
 - Rationale: Data exportability is an architectural quality (see [05](05-architecture.md)) and protects members from lock-in.
 - Acceptance criteria:
-  - A full network export re-imported into a clean instance (migration test) yields equal balances and entries, verified by the reconciliation summary (test; [12](12-quality-test-plan.md)).
-  - The reconciliation summary shows a sum of zero for all entries (test).
-  - A member self-export contains no other member's personal data (test).
+  - A backup restored into a clean instance verifies its ledger and keeps every network's events (test: `TestQA028BackupUnderLoadAndRestore`).
+  - Deferred with the import (hosted-launch gate): a full network export re-imported into a clean instance (migration test) yields equal balances and entries, verified by the reconciliation summary (QA-025; [12](12-quality-test-plan.md)).
+  - The reconciliation summary shows a sum of zero for all entries (test: `TestExportReconciliationSummary`).
+  - A member self-export contains no other member's personal data (test: `TestMemberExportIsScoped`).
 
 ## 9. Service suspension and closure
 

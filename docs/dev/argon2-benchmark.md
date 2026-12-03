@@ -1,9 +1,10 @@
 # Argon2id benchmark (SEC-001, DEC-006, DEC-065)
 
-**This is not the owner's minimum-hardware benchmark.** DEC-006 asks for the parameters to be chosen by a benchmark on the
-minimum supported hardware. The owner has not named that hardware yet, so DEC-006 stays open and the release gate in
-SEC-001 is not passed by this page. It records what the parameters in use cost on the build machine below, so the owner
-has a reference point and a repeatable procedure.
+**DEC-006 decided by the owner on 2026-12-03.** The minimum supported hardware is a virtual server with **one vCPU and
+1 GB RAM**. The parameters aim for about 250 to 500 ms per hash on it, keeping 64 MiB of memory while peak hashing
+memory stays small next to 1 GB. The measurement that set the parameters is in
+[DEC-006 benchmark](#dec-006-benchmark-on-one-vcpu-2026-12-03) below. It was taken on one vCPU of a cloud host, which
+stands in for that server; re-run the procedure on the actual server before a release and record it here.
 
 ## Parameters in use
 
@@ -13,12 +14,12 @@ has a reference point and a repeatable procedure.
 |---|---|
 | Algorithm | Argon2id, version 19 (`golang.org/x/crypto/argon2`) |
 | Memory | 65536 KiB (64 MiB) |
-| Time (passes) | 3 |
+| Time (passes) | 6 (3 before 2026-12-03) |
 | Parallelism (lanes) | 2 |
 | Key length | 32 bytes |
 | Salt length | 16 bytes, random per password |
 
-Each hash is stored as a PHC string (`$argon2id$v=19$m=65536,t=3,p=2$...`), so verification uses the parameters recorded
+Each hash is stored as a PHC string (`$argon2id$v=19$m=65536,t=6,p=2$...`), so verification uses the parameters recorded
 with the hash and the defaults can change later without a mass reset. `TestDefaultArgon2ParamsMatchBenchmarkDoc` fails when
 the defaults change without this page.
 
@@ -40,7 +41,7 @@ keeps its one admission across verification and replacement hashing. See [passwo
 for the shared backup/startup coverage, cancellation behavior and historical-PHC compatibility. This is an operation-count
 bound; hashes with historical parameters can require more memory than the current 64 MiB default.
 
-## Measured on the build machine (2026-11-04)
+## Measured on the build machine (2026-11-04, previous parameters t=3)
 
 Machine: KVM virtual machine, `lscpu` model name `Intel(R) Xeon(R) Processor @ 2.10GHz` (family 6, model 207), 4 vCPUs
 (1 thread per core), 16 GiB RAM, Linux 6.18 x86_64; `go1.26.10 linux/amd64`, `GOMAXPROCS=4`. Shared cloud host, so the
@@ -63,5 +64,34 @@ Reading:
   the current application's throughput or memory ceiling. The process admission bound complements the unchanged
   per-login throttle and sign-in request limits (SEC-006, `rate-signin-*` settings).
 - On smaller hardware (for example a single-board computer with 1 to 2 GiB RAM) the memory term matters more than the
-  time term. Choosing that hardware, and the parameters for it, is the owner's DEC-006 decision; record the result in
-  docs/DECISIONS.md (DEC-065) once made.
+  time term. The owner chose the hardware on 2026-12-03 (next section).
+
+## DEC-006 benchmark on one vCPU (2026-12-03)
+
+Machine: KVM virtual machine, `lscpu` model name `Intel(R) Xeon(R) Processor @ 2.30GHz`, 4 vCPUs and 16 GiB RAM, of
+which the run used one vCPU: `GOMAXPROCS=1 taskset -c 0`, `go1.26.11 linux/amd64`. Other work ran on the remaining
+vCPUs, so memory bandwidth was shared. Command:
+
+```sh
+GOMAXPROCS=1 taskset -c 0 go test ./internal/service -run NONE -bench 'Argon2id(Hash|Verify)$' -benchtime 20x -count 3 -benchmem -cpu 1
+```
+
+| Passes (t), 64 MiB, p=2 | Hash, 3 runs | Verify, 3 runs | Memory per op |
+|---|---|---|---|
+| 3 (previous default) | 154, 144, 156 ms | 149, 144, 143 ms | 64.0 MiB |
+| 5 | 230, 246, 244 ms | 251, 241, 238 ms | 64.0 MiB |
+| **6 (new default)** | **294, 263, 263 ms** | **282, 280, 311 ms** | 64.0 MiB |
+
+Decision:
+
+- t=3 costs about 150 ms on one vCPU, below the 250 to 500 ms target. Time grows linearly with t, so t=6 (about 260
+  to 310 ms) is the smallest value clearly inside the target; t=5 sat on its lower edge. A server up to about 1.6 times
+  slower than this vCPU stays inside the target.
+- Memory stays at 64 MiB. The process admits at most two password operations at once, so peak hashing memory is
+  128 MiB, about an eighth of 1 GB.
+- With two admitted operations of about 300 ms, one vCPU completes about six sign-ins per second. Sign-in rate limits
+  (SEC-006) bound what an attacker can make the server spend.
+- Hashes written before this change keep t=3 and still verify (the PHC string records the parameters). Until such a
+  password changes, a wrong password for that account answers about 150 ms faster than an unknown login, which uses
+  the new cost (SEC-005). No release had been published when the parameters changed, so no released installation has
+  such hashes. Re-hashing on sign-in is not built.
