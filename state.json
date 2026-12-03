@@ -1425,6 +1425,22 @@
         "limits": "HTTPserverrendering only, no browser/mobile/nativeMacWindows/fullsuite/wholeUX/main/largerpractical/formalapproval. Exactly2ENkeys compatible butwholecatalogdiffers main/practical; neverwholesaleoverwrite. CommittedinventorySTILLSTALE, actualcandidateMUSTregenerate."
       },
       "next": "DoNOTrepeatcompleted8casebaseline/RED/GREEN/race/vet oroldMac/CSP/confirmation proof. Recordedsourcecoordinator reconcilesglobal/L9/foregroundownership+decisionprovenance; mergeguarded12pathaidONCEinEXISTINGcandidate preservinghistory/newerwork/otherENkeys; actualinventory/handoff/TODOreconciliation; fullrequiredexactpublishedcombinationCI/native/browser/security/formal/protection thenordinaryserializedmerge+SEPARATEactualmainqualification. No genericmerge-reapproval gate; holds/sourceownership stillreal. ContinueoneconcreteunblockedCoregap iffound, no statusbusywork/allCorecompletionclaim."
+    },
+    {
+      "id": "CORE-UX026-session-warning-focus-20261203",
+      "owner": "circula-session-focus-20261203-root",
+      "status": "claimed",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "prepared_base": "d2d5d7299845c5de23ba5bf8202d91949d82a0e0",
+      "worktree": "/home/agent/circula-session-focus-20261203",
+      "owned_paths": [
+        "/home/agent/circula-session-focus-20261203",
+        "reconciliation/2026-12-03-session-warning-focus"
+      ],
+      "scope": "Isolated UX026 timer focus correction app.js/test_app_messages.cjs; preserve prior12paths. No held activation or product/integration takeover.",
+      "acceptance": "Actual production script VM red/green for delayed/immediate/expiry/rescheduled warning, preserve submit focus, independent review; not native browser/screen reader/main qualification.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
