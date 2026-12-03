@@ -1,5 +1,26 @@
 # Circula handoff
 
+## 2026-12-03 Pacific: consolidation, audit, fuzz and two Core features (PR #151)
+
+Branch `nodata/clever-gates-bw8h37`, draft [PR #151](https://github.com/djshellshoxxx/circula/pull/151), starts from
+main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
+
+- Integrated PR #149 (`codex/complete-api-features`, history preserved) and dependabot PR #150. #149's lint job had
+  failed on a gitleaks hit in a test fixture and would next have failed golangci-lint G120; both are fixed here.
+- [Branch triage](docs/consolidation/BRANCH_TRIAGE_20261203.md): no non-held branch carries product code main lacks.
+  Eight UX-047 evidence-only branches were merged. Held PRs (#83/#85/#86/#94/#107) and future modules are untouched.
+- DAT-048 built: every tagged release records the golden migration duration and attaches `migration-timing.txt`.
+- SEC-002: optional offline breached-password list (`password-denylist-file`, `internal/pwlist`); off by default
+  until DEC-006 settles the source.
+- [Audit record](docs/audit/AUDIT-2026-12-03.md): self-erasure now needs the current password; fair idempotency cache
+  eviction; escaped pager query values; bounded stored Argon2 parameters; no-replace backup move; two small web fixes.
+  Break-glass scope (A3-F02/DEC-014), token survival on password change (API-067a), cumulative dual control (SEC-011),
+  recovery-code length and audit-hash framing are recorded for owner decision, not changed.
+- Fuzz/stress: no production defect; five new fuzz targets, a hotspot balance stress test, two targets added to CI.
+
+Next: finish PR #151's hosted checks (all nine jobs), repair genuine failures, then merge normally and verify
+resulting main. Do not repeat the triage, audit or fuzz slices.
+
 ## 2026-12-02 Pacific: complete the recovered core candidate
 
 Continue [PR #149](https://github.com/djshellshoxxx/circula/pull/149) on the existing

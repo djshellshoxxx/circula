@@ -1,5 +1,19 @@
 # Circula current work
 
+## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
+
+[Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)
+
+- [x] Integrate PR #149 and PR #150; repair #149's gitleaks and golangci-lint G120 failures.
+- [x] Triage every remote branch; merge the eight UX-047 evidence-only branches; leave held and future-module work.
+- [x] DAT-048: record golden migration duration per release (release workflow asset, release-gate evidence).
+- [x] SEC-002: optional offline breached-password list, fail-closed lookups, fuzz target.
+- [x] Fix audit findings (self-erasure step-up, idempotency eviction, pager escaping, Argon2 bounds, backup move, web defaults).
+- [x] Fuzz all targets, add five targets and a hotspot stress test; no production defect found.
+- [x] Local QA: full Go suite (17 packages), race on `pwlist`, `api`, `web` and `httpx` (`service`, `cmd/circula` and `store` race run in progress), CI-pinned golangci-lint v2.15.0, gitleaks v8.28.0, govulncheck, hygiene, traceability, live breached-password smoke, full Playwright suite (600 passed; the one failure, an ambiguous self-erasure password label, fixed and `security.spec.js` re-run 9/9).
+- [ ] Qualify the final #151 head on all nine hosted jobs, merge normally and verify resulting main.
+- [ ] Owner decisions recorded in the audit: A3-F02/DEC-014 break-glass scope, API token revocation on password change, SEC-011 cumulative dual control, DEC-006 breached-password source.
+
 ## 2026-12-02 Pacific: recovered core and form corrections
 
 [PR #149](https://github.com/djshellshoxxx/circula/pull/149) reuses the existing
