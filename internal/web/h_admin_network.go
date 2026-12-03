@@ -27,6 +27,7 @@ type suspensionRow struct {
 }
 
 type networkData struct {
+	FormAction      string // Only this operation owns submitted values and errors.
 	Status          string
 	Closed          bool
 	Suspensions     []suspensionRow
@@ -45,6 +46,15 @@ type networkData struct {
 	MinNoticeDays   int
 }
 
+// Form keeps values and errors local to the submitted operation. CSRF fields
+// use the outer page, so every offered operation retains its own valid token.
+func (d *networkData) Form(p *page, action string) *page {
+	if d.FormAction == action {
+		return p
+	}
+	return &page{}
+}
+
 func networkSuspensionCategory(category string) string {
 	switch category {
 	case domain.SuspendLegalOrder:
@@ -60,7 +70,7 @@ func networkSuspensionCategory(category string) string {
 	}
 }
 
-func (s *server) renderNetworkPage(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page) {
+func (s *server) renderNetworkPage(w http.ResponseWriter, r *http.Request, c *rc, status int, action string, p *page) {
 	pv, err := s.svc.PreviewClosure(r.Context(), c.actor, c.netID())
 	if err != nil {
 		s.fail(w, r, err)
@@ -71,7 +81,7 @@ func (s *server) renderNetworkPage(w http.ResponseWriter, r *http.Request, c *rc
 		s.fail(w, r, err)
 		return
 	}
-	d := &networkData{Status: string(n.Status), Closed: n.Status == domain.NetworkClosed,
+	d := &networkData{FormAction: action, Status: string(n.Status), Closed: n.Status == domain.NetworkClosed,
 		Blockers: pv.Blockers, NonZeroBalances: pv.NonZeroBalances, Members: pv.Members, OpenProposals: pv.OpenProposals,
 		MinNoticeDays:  domain.MinClosureNoticeDays,
 		AdminSuspended: n.SuspensionOf(domain.SuspendedByAdmin) != nil, PlatformHolds: n.SuspensionOf(domain.SuspendedByPlatform) != nil}
@@ -91,21 +101,34 @@ func (s *server) renderNetworkPage(w http.ResponseWriter, r *http.Request, c *rc
 		}
 		d.Suspensions = append(d.Suspensions, suspensionRow{Who: who, Category: networkSuspensionCategory(sp.Category), Reason: sp.Reason, At: c.when(sp.At)})
 	}
+	for i := range p.Errors {
+		if p.Errors[i].Field == "reason" {
+			p.Errors[i].Field = action + "_reason"
+		}
+	}
 	p.Title, p.D = messages.Text("admin.network.title"), d
 	s.render(w, r, c, "admin_network", status, p)
 }
 
 func (s *server) networkPage(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.renderNetworkPage(w, r, c, 200, &page{})
+	s.renderNetworkPage(w, r, c, 200, "", &page{})
 }
 
-func (s *server) networkAction(w http.ResponseWriter, r *http.Request, c *rc, done string, call func(reason string) error) {
+func (s *server) networkAction(w http.ResponseWriter, r *http.Request, c *rc, action, done string, call func(reason string) error) {
 	v := formValues(r)
 	p := &page{V: v}
 	if err := call(v["reason"]); err != nil {
-		if sum, fe, ok := c.refuse(err); ok {
+		reasonLabels := map[string]string{
+			"suspend": messages.Text("admin.network.pause_reason"),
+			"resume":  messages.Text("admin.network.resume_reason"),
+			"close":   messages.Text("admin.network.close_reason"),
+			"cancel":  messages.Text("admin.network.cancel_reason"),
+		}
+		if sum, fe, ok := c.refuseWithLabels(err, map[string]string{
+			"reason": reasonLabels[action], "notice_days": messages.Text("admin.network.notice_days"),
+		}); ok {
 			p.Summary, p.Errors = sum, fe
-			s.renderNetworkPage(w, r, c, 422, p)
+			s.renderNetworkPage(w, r, c, 422, action, p)
 			return
 		}
 		s.fail(w, r, err)
@@ -116,12 +139,12 @@ func (s *server) networkAction(w http.ResponseWriter, r *http.Request, c *rc, do
 }
 
 func (s *server) networkSuspend(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.networkAction(w, r, c, messages.Text("admin.network.suspended"),
+	s.networkAction(w, r, c, "suspend", messages.Text("admin.network.suspended"),
 		func(reason string) error { return s.svc.SuspendNetwork(r.Context(), c.actor, c.netID(), reason) })
 }
 
 func (s *server) networkResume(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.networkAction(w, r, c, messages.Text("admin.network.resumed"),
+	s.networkAction(w, r, c, "resume", messages.Text("admin.network.resumed"),
 		func(reason string) error { return s.svc.ResumeNetwork(r.Context(), c.actor, c.netID(), reason) })
 }
 
@@ -131,11 +154,21 @@ func (s *server) networkClose(w http.ResponseWriter, r *http.Request, c *rc) {
 		p := &page{V: v}
 		p.Summary = messages.Text("admin.network.close_invalid")
 		p.Errors = []fieldErr{{"confirm", messages.Text("admin.network.confirm_invalid", c.Net.Slug)}}
-		s.renderNetworkPage(w, r, c, 422, p)
+		s.renderNetworkPage(w, r, c, 422, "close", p)
 		return
 	}
-	days, _ := strconv.Atoi(strings.TrimSpace(v["notice_days"]))
-	s.networkAction(w, r, c, messages.Text("admin.network.closure_announced"),
+	days := 0
+	if raw := strings.TrimSpace(v["notice_days"]); raw != "" {
+		var err error
+		days, err = strconv.Atoi(raw)
+		if err != nil {
+			p := &page{V: v, Summary: messages.Text("validation.refusal.fields"),
+				Errors: []fieldErr{{"notice_days", messages.Text("admin.policy.integer_invalid", messages.Text("admin.network.notice_days"))}}}
+			s.renderNetworkPage(w, r, c, 422, "close", p)
+			return
+		}
+	}
+	s.networkAction(w, r, c, "close", messages.Text("admin.network.closure_announced"),
 		func(reason string) error {
 			_, err := s.svc.ScheduleClosure(r.Context(), c.actor, c.netID(), service.ClosureInput{Reason: reason, NoticeDays: days})
 			return err
@@ -143,6 +176,6 @@ func (s *server) networkClose(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 func (s *server) networkCloseCancel(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.networkAction(w, r, c, messages.Text("admin.network.closure_cancelled"),
+	s.networkAction(w, r, c, "cancel", messages.Text("admin.network.closure_cancelled"),
 		func(reason string) error { return s.svc.CancelClosure(r.Context(), c.actor, c.netID(), reason) })
 }

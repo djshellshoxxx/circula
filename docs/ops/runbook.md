@@ -78,6 +78,45 @@ at platform scope and to the network's audit log, where its administrators can r
 cannot lift a platform suspension, and lifting it does not lift an administrator suspension. DEC-014 allows withholding
 the notice where law prohibits it; this build always sends it.
 
+## Break-glass sessions (SEC-013, DEC-014)
+
+Open a session before any operator command that acts on one network's controls or an administrator's login. Two staff
+are named: you and the colleague who approved the session. With `serve` stopped:
+
+    circula break-glass open -network <slug> -operator "<your name>" -second-operator "<approver's name>" -reason "ticket 42: ..." [-ttl 2h]
+    circula break-glass list -network <slug>
+    circula break-glass close -session <id> -reason "done"
+
+`-second-operator` is required and must name someone else. Every administrator of the network gets an inbox notice
+naming both of you, the reason and the expiry, and another when the session is closed or expires (at most 4 h). DEC-014
+allows withholding the notice where law prohibits it; this build always sends it. Details: [break-glass.md](../dev/break-glass.md).
+The policy administrators are shown, including when a session may be opened, is [operator-access.md](../platform/operator-access.md).
+
+These commands are refused without a live session of the network:
+
+- `circula reset-password -login NAME -reason ...`, `circula reset-mfa -login NAME -reason ...` and
+  `circula unlock -login NAME` when the person is an active administrator of any network: open a session in EACH
+  network they administer first. Members who administer nothing need none.
+- `circula dual-control -network <slug> -threshold-minor N -reason ...`.
+- `circula credit-limit` and `circula network-limits` (next section).
+
+`restore` and `migrate` need no session; each writes a platform audit event (`database.restore_credentials_invalidated`,
+`database.migrated`).
+
+## Operator limit raises and the dual-control threshold
+
+When dual control is on (threshold set, two administrators), administrators cannot raise a member's credit limit, the
+default credit limit or the sign-up grant by more than the threshold in one step (SEC-011 B.1). After the network's
+administrators ask for such a raise in writing, open a break-glass session and run:
+
+    circula credit-limit -network <slug> -login <member login> -limit-minor 500000 [-expires 2027-01-31T00:00:00Z] -reason "ticket 12: approved raise"
+    circula network-limits -network <slug> [-default-limit-minor 600000] [-signup-grant-minor 5000] [-confirm-open-grant-risk] -reason "ticket 13"
+
+Amounts are minor units (cents). `credit-limit` sets the member's override and tells the member. `network-limits` only
+raises (lower the default through the network's own policy change, which carries the member notice period) and is
+refused while a policy change is scheduled; `-confirm-open-grant-risk` is needed for a sign-up grant in open join mode.
+Each change is audited as the platform operator in the platform and the network audit log. Close the session afterwards.
+
 ## Restoring after a fault
 
 See [backup-restore.md](backup-restore.md#restoring). Stop the service first. `restore` needs `backup-key` (and
@@ -94,7 +133,8 @@ circula unlock -config /etc/circula/circula.json -login NAME
 ```
 
 The command clears the throttle for that login only and is audited. It does not reset the password; use the recovery flow
-for that. Confirm the person's identity out of band first.
+for that. Confirm the person's identity out of band first. If the person is an active administrator of any network, a
+live break-glass session of each such network is needed first (see above).
 
 ## Lost authenticator and recovery codes
 
@@ -106,7 +146,8 @@ circula reset-mfa -config /etc/circula/circula.json -login NAME -reason "ticket 
 
 This removes the second factor, recovery codes and pending challenges, ends every session, notifies the person and writes an
 audit event as the platform operator. The password is untouched: also run `circula reset-password` if it may be
-compromised. `circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
+compromised. For an active administrator of any network, open a break-glass session of each such network first.
+`circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
 
 ## Signing everyone out (emergency revocation, SEC-027, OPS-010)
 

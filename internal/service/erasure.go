@@ -18,6 +18,7 @@ type ErasureReport struct {
 	Listings          int64
 	Memos             int64
 	DisputeStatements int64
+	Signals           int64 // activity signals naming the member, deleted (SEC-026)
 	PersonErased      bool
 }
 
@@ -56,15 +57,30 @@ func (s *Service) AnonymiseMember(ctx context.Context, actor domain.Actor, netID
 }
 
 // EraseMyData is the departed member erasing their own personal data (SEC-018).
-// The reason is optional.
-func (s *Service) EraseMyData(ctx context.Context, actor domain.Actor, netID, reason string) (*ErasureReport, error) {
+// The reason is optional. The current password is required (step-up): a stolen
+// session alone must not be able to destroy the owner's login. Guesses share
+// the recgen throttle with MFA enrolment; a wrong password is a validation
+// error on the "password" field and changes nothing.
+func (s *Service) EraseMyData(ctx context.Context, actor domain.Actor, netID, reason, password string) (*ErasureReport, error) {
 	if strings.TrimSpace(reason) == "" {
 		reason = "requested by the member"
 	}
-	return s.anonymise(ctx, actor, netID, "", reason, true)
+	if err := s.mfaActor(actor); err != nil {
+		return nil, err
+	}
+	work, err := s.cfg.PasswordWork.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer work.Release()
+	hash, err := s.checkCurrentPassword(ctx, work, actor, password)
+	if err != nil {
+		return nil, err
+	}
+	return s.anonymise(ctx, actor, netID, "", reason, true, hash)
 }
 
-func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memberID, reason string, self bool) (*ErasureReport, error) {
+func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memberID, reason string, self bool, checkedHash ...string) (*ErasureReport, error) {
 	if err := requireReason(reason); err != nil {
 		return nil, err
 	}
@@ -77,6 +93,15 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 			return err
 		}
 		if self {
+			// The password was checked before this write; it must still be the stored one.
+			if _, cur, err := tx.GetPerson(actor.PersonID); err != nil {
+				return authnErr(err)
+			} else if len(checkedHash) != 1 || cur != checkedHash[0] {
+				return domain.Invalid("password", "is not correct")
+			}
+			if err := tx.DeleteThrottle(recgenKey(actor.PersonID)); err != nil { // a right password clears its guesses
+				return err
+			}
 			if p.member == nil {
 				return domain.Forbidden("a member is required")
 			}
@@ -123,6 +148,11 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		if rep.DisputeStatements, err = tx.RedactDisputeStatements(netID, target.ID); err != nil {
 			return err
 		}
+		// SEC-026: every activity signal naming the member (as either member of a
+		// pair) is deleted in this unit of work, open or resolved.
+		if rep.Signals, err = tx.DeleteSignalsOfMember(netID, target.ID); err != nil {
+			return err
+		}
 		if nr, ok := tx.(interface {
 			RedactNotificationNames(netID, memberID, name string) (int64, error)
 		}); ok {
@@ -159,7 +189,7 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 			TargetID: target.ID, Reason: reason, Subjects: []string{target.ID},
 			Before: map[string]any{"status": target.Status},
 			After: map[string]any{"person_erased": rep.PersonErased, "listings": rep.Listings, "memos": rep.Memos,
-				"dispute_statements": rep.DisputeStatements, "self": self}})
+				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": self}})
 	})
 	if err != nil {
 		return nil, err

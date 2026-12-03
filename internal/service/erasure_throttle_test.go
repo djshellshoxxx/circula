@@ -74,7 +74,7 @@ func TestPersonErasureClearsLoginAndRecoveryThrottleFamilies(t *testing.T) {
 		t.Fatal("member-only erasure changed person-wide throttle state")
 	}
 	tu.Must(w.Svc.DepartMember(w.Ctx, person, other.ID, service.DepartInput{}))
-	if report := tu.Must(w.Svc.EraseMyData(w.Ctx, person, other.ID, "")); !report.PersonErased {
+	if report := tu.Must(w.Svc.EraseMyData(w.Ctx, person, other.ID, "", "correct horse battery")); !report.PersonErased {
 		t.Fatal("last membership erasure did not erase the person")
 	}
 	for _, key := range keys(login) {

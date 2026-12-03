@@ -320,7 +320,7 @@ func TestAnonymiseMemberLiveDisputeBlocks(t *testing.T) {
 func TestEraseMyData(t *testing.T) {
 	w, _ := erasureWorld(t)
 	// Active members cannot erase themselves.
-	_, err := w.Svc.EraseMyData(w.Ctx, w.b, w.net.ID, "")
+	_, err := w.Svc.EraseMyData(w.Ctx, w.b, w.net.ID, "", "correct horse battery")
 	wantCode(t, err, domain.ErrInvalidState)
 	// Ana also belongs to a second, live network.
 	boss := w.Person("boss@other.example")
@@ -329,10 +329,10 @@ func TestEraseMyData(t *testing.T) {
 	tu.Must(w.Svc.RedeemInvitation(w.Ctx, w.a, tok, "Ana in other"))
 	w.depart(w.admin, w.aM)
 	// A stranger to the network cannot erase anything here.
-	_, err = w.Svc.EraseMyData(w.Ctx, boss, w.net.ID, "")
+	_, err = w.Svc.EraseMyData(w.Ctx, boss, w.net.ID, "", "correct horse battery")
 	wantCode(t, err, domain.ErrNotFound)
 
-	rep := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, ""))
+	rep := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, "", "correct horse battery"))
 	if rep.PersonErased {
 		t.Error("login erased although the person is still an active member elsewhere")
 	}
@@ -358,7 +358,7 @@ func TestEraseMyData(t *testing.T) {
 	}
 	// Her remaining membership elsewhere is later left and erased too: now the login goes.
 	tu.Must(w.Svc.DepartMember(w.Ctx, w.a, other.ID, service.DepartInput{}))
-	rep2 := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, other.ID, "done"))
+	rep2 := tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, other.ID, "done", "correct horse battery"))
 	if !rep2.PersonErased {
 		t.Error("login kept after the last membership was erased")
 	}

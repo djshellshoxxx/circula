@@ -82,28 +82,33 @@ func TestReplayInvitationRequiresCurrentMFA(t *testing.T) {
 
 // Temporary authority expires on the next request, without the cleanup job.
 // A later permanent grant restores access to the original successful result.
-func TestReplayInvitationRechecksBreakGlassExpiry(t *testing.T) {
+// A3-F02, DEC-014: break-glass authority may not create invitations (a bearer
+// credential that mints the sign-up grant), so the replay is exercised on an
+// announcement, which stays within its read-and-stabilise scope.
+func TestReplayAnnouncementRechecksBreakGlassExpiry(t *testing.T) {
 	w := newWorld(t)
 	t.Cleanup(func() { api.CloseHandler(w.h) })
 	sys := domain.SystemActor("replay-test")
 	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
-		Network: w.net.ID, Operator: "Test operator", Reason: "Replay authorization test", TTL: time.Minute}))
+		Network: w.net.ID, Operator: "Test operator", SecondOperator: "Sam Second", Reason: "Replay authorization test", TTL: time.Minute}))
 	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
 		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
-	body, key := m{}, w.key()
-	first := w.post(w.aliceT, "/admin/invitations", body, key)
+	wantProblem(t, w.post(w.aliceT, "/admin/invitations", m{}, w.key()), 403, "forbidden")
+	body, key := m{"title": "Maintenance", "body": "Back soon"}, w.key()
+	first := w.post(w.aliceT, "/admin/announcements", body, key)
 	wantStatus(t, first, 201)
-	assertOriginalReplay(t, first, w.post(w.aliceT, "/admin/invitations", body, key))
+	assertOriginalReplay(t, first, w.post(w.aliceT, "/admin/announcements", body, key))
 	w.env.Clock.Advance(time.Minute)
-	wantProblem(t, w.post(w.aliceT, "/admin/invitations", body, key), 403, "forbidden")
+	wantProblem(t, w.post(w.aliceT, "/admin/announcements", body, key), 403, "forbidden")
 	if err := w.env.Svc.AssignRole(w.env.Ctx, sys, w.net.ID, w.aliceM.ID, domain.RoleAdmin); err != nil {
 		t.Fatal(err)
 	}
-	assertOriginalReplay(t, first, w.post(w.aliceT, "/admin/invitations", body, key))
-	var count int
-	if err := w.env.Store.DB().QueryRow(`SELECT count(*) FROM invitations WHERE network_id=? AND created_by=?`,
-		w.net.ID, w.aliceM.ID).Scan(&count); err != nil || count != 1 {
-		t.Fatalf("replay recreated the temporary admin's invitation: count=%d error=%v", count, err)
+	assertOriginalReplay(t, first, w.post(w.aliceT, "/admin/announcements", body, key))
+	var count, invitations int
+	if err := w.env.Store.DB().QueryRow(`SELECT (SELECT count(*) FROM announcements WHERE network_id=? AND created_by=?),
+		(SELECT count(*) FROM invitations WHERE network_id=? AND created_by=?)`,
+		w.net.ID, w.aliceM.ID, w.net.ID, w.aliceM.ID).Scan(&count, &invitations); err != nil || count != 1 || invitations != 0 {
+		t.Fatalf("replay recreated the temporary admin's announcement: count=%d invitations=%d error=%v", count, invitations, err)
 	}
 }
 

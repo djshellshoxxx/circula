@@ -81,8 +81,16 @@ var fieldLabels = map[string]string{
 	"page":                   messages.Text("validation.label.page"),
 	"idempotency_key":        messages.Text("validation.label.idempotency_key"),
 	"operator":               messages.Text("validation.label.operator"),
+	"second_operator":        messages.Text("validation.label.second_operator"),
+	"limits":                 messages.Text("validation.label.limits"),
 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
 	"ids":                    messages.Text("validation.label.ids"),
+	// SEC-026 activity signal settings.
+	"activity_signals_enabled":       messages.Text("policy.signals_enabled"),
+	"velocity_signal_proposals":      messages.Text("policy.velocity_proposals"),
+	"velocity_signal_window_minutes": messages.Text("policy.velocity_window"),
+	"reciprocal_signal_trades":       messages.Text("policy.reciprocal_trades"),
+	"reciprocal_signal_window_days":  messages.Text("policy.reciprocal_window"),
 }
 
 func label(f string) string {
@@ -272,6 +280,9 @@ func (c *rc) refuseWithLabels(err error, labels map[string]string) (summary stri
 	case domain.CodeRateLimited:
 		return messages.Text("validation.refusal.rate_limited"), nil, true
 	case domain.CodeApprovalRequired: // for example removing a member whose settlement is above the dual-control threshold
+		if strings.Contains(de.Msg, "needs the platform operator") { // SEC-011 option B.1: a large limit or grant raise
+			return messages.Text("validation.refusal.operator_required"), nil, true
+		}
 		return messages.Text("validation.refusal.approval_required"), nil, true
 	}
 	return "", nil, false

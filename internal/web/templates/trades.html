@@ -18,6 +18,6 @@
   <div class="actions"><button type="submit" class="secondary">{{msg "trade.filter.apply"}}</button></div>
 </form>
 {{if .Past}}{{template "txlist" dict "Rows" .Past "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.list.past_empty"}}</p>{{end}}
-{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/trades?status=%s&after=" $.Slug .Filter)}}</section>
+{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/trades?status=%s&after=" $.Slug (qv .Filter))}}</section>
 {{end}}
 {{end}}

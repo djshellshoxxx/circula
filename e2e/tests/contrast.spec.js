@@ -76,7 +76,10 @@ async function readTokens(page) {
         const isDark = inDark || (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText));
         if (r.style) {
           for (const prop of r.style) {
-            const value = r.style.getPropertyValue(prop);
+            // Firefox expands transparent backgrounds to canonical zero-alpha black.
+            // Treat that exact serialization like the already-exempt keyword;
+            // opaque/translucent literals and other colours remain guarded.
+            const value = r.style.getPropertyValue(prop).replace(/\brgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/gi, 'transparent');
             if (prop.startsWith('--')) {
               if (r.selectorText === ':root') (isDark ? dark : base).add(prop);
               continue;
@@ -159,4 +162,18 @@ test('contrast arithmetic matches known WCAG values', () => {
   expect(Math.round(contrast([0, 0, 0], [255, 255, 255]) * 100) / 100).toBe(21);
   expect(Math.round(contrast([118, 118, 118], [255, 255, 255]) * 100) / 100).toBe(4.54); // #767676 on white
   expect(Math.round(contrast([255, 255, 255], [255, 255, 255]) * 100) / 100).toBe(1);
+});
+
+// CSSOM may serialize the exempt transparent keyword as zero-alpha black.
+// Only that exact equivalent is exempt: visible or partly opaque literals stay tracked.
+test('transparent CSSOM serialization keeps visible colour literals guarded', async ({ page }) => {
+  await page.goto('/login');
+  await page.addStyleTag({ content: '.transparent-control{background:transparent}.zero-alpha-control{background-color:rgba(0,0,0,0)}.opaque-control{color:rgba(0,0,0,1)}.translucent-control{color:rgba(0,0,0,.5)}.gradient-control{background:linear-gradient(transparent,#123456)}' });
+  const { literals } = await readTokens(page);
+  for (const selector of ['.transparent-control ', '.zero-alpha-control ']) {
+    expect(literals.filter((l) => l.startsWith(selector)), selector + ' is transparent').toEqual([]);
+  }
+  for (const selector of ['.opaque-control ', '.translucent-control ', '.gradient-control ']) {
+    expect(literals.some((l) => l.startsWith(selector)), selector + ' remains guarded').toBe(true);
+  }
 });

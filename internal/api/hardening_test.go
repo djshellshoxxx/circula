@@ -218,7 +218,7 @@ func TestAPIDenyJoinRequest(t *testing.T) {
 		t.Fatalf("join: %v %+v", err, zm)
 	}
 	rec := w.do(req{method: "POST", path: "/api/v1/admin/members/" + zm.ID + "/deny", token: w.adminT,
-		hdr: map[string]string{"X-Network": "appr", "Idempotency-Key": w.key()}, body: m{"reason": "not a neighbour"}})
+		hdr: map[string]string{"X-Network": "appr", "Idempotency-Key": w.key(), "If-Match": "*"}, body: m{"reason": "not a neighbour"}})
 	wantStatus(t, rec, 200)
 	ms, _ := w.env.Svc.AdminListMembers(context.Background(), w.admin, an.ID, []domain.MemberStatus{domain.MemberPending}, service.Page{})
 	if len(ms) != 0 {

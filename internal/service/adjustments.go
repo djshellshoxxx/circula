@@ -40,21 +40,31 @@ type AdjustResult struct {
 // mandatory; an administrator cannot adjust their own account (DOM-037); a
 // debit that would breach the member's effective limit is refused (LED-5).
 //
-// When the amount is above the network's dual-control threshold (SEC-011) this
-// call fails safe with domain.CodeApprovalRequired and changes nothing; use
-// CreateAdjustmentRequest, which records a pending request instead.
+// When the amount is above the network's dual-control threshold (SEC-011), or
+// within it but over the administrator's 24 h rolling cap (SEC-011 option C,
+// see dualcontrol_totals.go), this call fails safe with
+// domain.CodeApprovalRequired and changes nothing; use
+// CreateAdjustmentRequest, which records a pending request instead. An
+// administrator only through break-glass is refused (A3-F02, DEC-014).
 func (s *Service) CreateAdjustment(ctx context.Context, actor domain.Actor, netID string, in AdjustInput) (*domain.Transaction, error) {
 	r, err := s.createAdjustment(ctx, actor, netID, in, false)
 	if err != nil {
 		return nil, err
 	}
+	if r.Tx == nil {
+		// Idempotent replay of a key first used by CreateAdjustmentRequest above
+		// the threshold resolves to the pending request. Fail safe as the first
+		// call does instead of returning (nil, nil) as if something had posted.
+		return nil, domain.Errf(domain.CodeApprovalRequired, "amounts above the dual-control threshold need a second administrator")
+	}
 	return r.Tx, nil
 }
 
 // CreateAdjustmentRequest is CreateAdjustment with dual control (SEC-011): at or
-// below the threshold (or when it is disabled) the adjustment posts at once;
-// above it a pending request and an adjustment.pending audit event are recorded
-// and nothing is posted until another administrator approves it.
+// below the threshold (or when it is disabled) the adjustment posts at once,
+// unless it would take the administrator over the rolling cap (option C);
+// otherwise a pending request and an adjustment.pending audit event are
+// recorded and nothing is posted until another administrator approves it.
 func (s *Service) CreateAdjustmentRequest(ctx context.Context, actor domain.Actor, netID string, in AdjustInput) (*AdjustResult, error) {
 	return s.createAdjustment(ctx, actor, netID, in, true)
 }
@@ -106,6 +116,9 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 		if err := p.requireAdmin(); err != nil {
 			return err
 		}
+		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: break-glass moves no value
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "adjustment.create", in.IdempotencyKey, in, func() (string, error) {
 			if err := p.requireNetworkActive(); err != nil {
 				return "", err
@@ -123,9 +136,13 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 			if err := validateAdjustmentRelation(tx, netID, target.ID, in.RelatedTxID); err != nil {
 				return "", err
 			}
-			if th := p.net.Policy.DualControlThreshold; th > 0 && in.Amount > th {
+			needs, why, err := s.adjustmentNeedsApproval(tx, p, in.Amount) // SEC-011 D1 and option C
+			if err != nil {
+				return "", err
+			}
+			if needs {
 				if !allowPending {
-					return "", domain.Errf(domain.CodeApprovalRequired, "amounts above the dual-control threshold need a second administrator")
+					return "", errApprovalRequired(why)
 				}
 				return s.proposeAdjustment(tx, p, target, in)
 			}

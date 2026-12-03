@@ -1,5 +1,75 @@
 # Circula current work
 
+## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
+
+[Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)
+
+- [x] Integrate PR #149 and PR #150; repair #149's gitleaks and golangci-lint G120 failures.
+- [x] Triage every remote branch; merge the eight UX-047 evidence-only branches; leave held and future-module work.
+- [x] DAT-048: record golden migration duration per release (release workflow asset, release-gate evidence).
+- [x] SEC-002: optional offline breached-password list, fail-closed lookups, fuzz target.
+- [x] Fix audit findings (self-erasure step-up, idempotency eviction, pager escaping, Argon2 bounds, backup move, web defaults).
+- [x] Fuzz all targets, add five targets and a hotspot stress test; no production defect found.
+- [x] Local QA: full Go suite (17 packages), race on `pwlist`, `api`, `web`, `httpx`, `store` (563 s), `cmd/circula` (353 s) and `service` (1032 s, with a 45-minute timeout; the default 10 minutes is too short locally) with no data race, CI-pinned golangci-lint v2.15.0, gitleaks v8.28.0, govulncheck, hygiene, traceability, live breached-password smoke, full Playwright suite (600 passed; the one failure, an ambiguous self-erasure password label, fixed and `security.spec.js` re-run 9/9).
+- [x] OPS-009 built: secret-canary scan of database, WAL, backups, manifests and anchors; config-file secret refusal names the key without its value.
+- [x] ARC-010 (still partial): [trust-boundary checklist](security/trust-boundaries.md) with a citation test; TB1/TB2 fuzz targets assert no state change for refused input and a clean ledger after accepted commands; gaps listed in the checklist.
+- [x] SEC-029/OPS-035: `scripts/test-gosum-tamper.sh` and `scripts/test-scan-release.sh` in the CI lint job. SEC-021 documented in 11 and built. DAT-032 built. UX-028 empty-state guard test and propose-form empty notice. Stale UX/VIS status notes refreshed.
+- [x] SEC-026 was built in this session by mistake and reverted before merge (`2e7fc93`) while policy-held (#86/#94). Superseded: the owner lifted the hold on 2026-12-03 and it was ported from #94 (see below).
+- [ ] Qualify the final #151 head on all nine hosted jobs, merge normally and verify resulting main.
+- [x] Owner decisions of 2026-12-03 ([DECISIONS section 5](DECISIONS.md#5-owner-decisions-of-2026-12-03)): DEC-014/A3-F02 break-glass scope, API-067a token revocation, SEC-011 options C/A.1/B.1, DEC-006 (Argon2id t=6, offline list), SEC-029 called-vulnerability gate with waivers, GOV-022 amended (backup/restore; import before hosted launch). All built and tested locally.
+- [x] SEC-026 built after the owner lifted the hold: ported from #94 (`c156eb8`) with the owner's rules (default off, admin-tuned thresholds, hidden from named members, admin `full` export only, 90-day retention after resolution and after the counting window ends, erasure deletes). #86/#94 remain open for the owner to close.
+- [ ] Counsel: break-glass notice "where legally permitted" (DEC-014); whether SEC-026 signals belong in the subject's own export.
+- [x] DEC-006 re-hash on sign-in built (`3534898`); `scripts/argon2calibrate` added for the server benchmark (`51a6a55`).
+- [ ] DEC-006: the owner runs `argon2calibrate` on the actual one-vCPU, 1 GB server before release and reports the recommendation.
+- [x] Break-glass follow-ups: second operator on the administrators' operator access page; `reset-mfa`/`unlock` for administrators need a live session; [operator access policy](platform/operator-access.md) drafted.
+- [ ] Before a hosted launch: technical two-person enforcement for break-glass; the owner adopts the operator access policy.
+- [ ] GOV-022 per-network import before a hosted launch or any public no-lock-in claim.
+- [ ] Test gaps found by the 2026-12-03 status-note refresh (quick wins, tests only unless a test exposes a defect):
+  SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
+  count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
+  DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
+  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical; PER-021
+  next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
+  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
+  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision; UX-023 inputmode on listing
+  price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
+  scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
+  timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
+  personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh`;
+  SEC-004 browser cross-origin refusal and "GET changes nothing" route inventory; SEC-014 optional fields marked
+  optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
+  check; QA-043 personal-data scan of `cmd/` tests; UX-027 guard against silently disabled controls.
+- [ ] Small product defects found by the refresh: UX-026 the session-expiry warning moves focus from a timer without a
+  user action (`internal/web/static/app.js`); PER-016 departure blockers are plain text, not links; PER-013 "no credit
+  available right now" wording missing from the catalogue; SEC-018 erasure blocked by an open dispute is not recorded
+  as deferred; OPS-023 post-migration verification runs after commit and cannot refuse the migration.
+- [ ] Spec corrections the refresh found: DAT-012 still demands a one-reversal uniqueness constraint although DEC-040
+  accepted a cumulative cap; PER-014 cites scenario E2E-04, which no spec defines; DOM-025 describes an administrator
+  notice after N days that the code implements as a member warning at a policy percentage. Owner choices: SEC-028
+  plaintext backups when no key is configured; SEC-032/DEC-011 open self-joins receive a grant after confirmation.
+- [ ] Confirm the first hosted CI run of the SEC-029 gate steps.
+
+## 2026-12-02 Pacific: recovered core and form corrections
+
+[PR #149](https://github.com/djshellshoxxx/circula/pull/149) reuses the existing
+`codex/complete-api-features` branch. The [source and qualification record](qa/core-recovery-and-form-corrections-2026-12-02.md)
+distinguishes recovered work, new corrections, completed checks and unavailable
+local runtime evidence. The live task `CORE-owner-request-20261202-fe4ccc` in the
+[coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
+owns this candidate and records subsequent published-head/main results.
+
+- [x] Recover the unique API branch and all released API, branding, browser-reader and export-fixture repairs; reproduce the exact saved combined tree.
+- [x] Independently review membership preconditions, persisted-role comparison, optional-body contract, Git-root isolation, and the CDL privacy/accessibility repair.
+- [x] Correct operation-specific network form errors, immutable listing-kind redisplay, and malformed closure notice input; add HTTP and browser regressions and independently review the source.
+- [x] Preserve the stopped native build attempts as unexecuted tests, and complete available Python/Node/static/traceability checks.
+- [x] Repair shared POST decoding before implicit CSRF parsing can drop malformed fields; add raw-form no-side-effect regressions and independently review the final source.
+- [ ] Complete all applicable final-head hosted gates and normal serialized integration; verify resulting main separately.
+
+This is a source checkpoint. Do not repeat the recovered implementation or claim
+the earlier candidate's checks qualify a later head. The separately owned L9
+sync successor is unchanged; #83/#85/#86/#94/#107, all fifteen future modules,
+manual/external review, licence and release decisions retain their existing holds.
+
 ## 2026-12-01 Pacific: L9 final WAL truncate qualification (in progress)
 
 The bounded next storage slice targets a failed final WAL truncate after an

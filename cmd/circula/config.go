@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/pwlist"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
@@ -73,6 +74,7 @@ var settingDefs = []settingDef{
 	{key: "idempotency-ttl", def: "168h", help: "retention of idempotency records"},
 	{key: "require-mfa-admins", def: "false", help: "network administrators must enrol a second factor before any administrator-only action (SEC-007, DEC-007)"},
 	{key: "min-password-length", def: "12", help: "minimum password length (SEC-002); not below 12"},
+	{key: "password-denylist-file", help: "offline breached-password list (SEC-002, DEC-006): SHA-1 digests sorted ascending, one per line, optionally followed by :count (the Have I Been Pwned Pwned Passwords SHA-1 file works unchanged); a new password whose digest is listed is refused"},
 	{key: "max-body-bytes", def: "1048576", help: "maximum request body size in bytes"},
 	{key: "request-timeout", def: "30s", help: "per-request deadline for API and UI routes"},
 	{key: "db-synchronous", def: "normal", help: "SQLite durability in WAL mode: normal (default; the newest commits can be lost on power loss) or full (every commit is synced; about 2-3x slower writes) (SA2-20)"},
@@ -175,6 +177,10 @@ type Config struct {
 	// service.Config.MaxSignupGrant terms: 0 = the default (the general policy
 	// bound), -1 = no grant allowed (signup-grant-cap=0).
 	SignupGrantCap int64
+
+	// PasswordDenylistFile is the checked path of the offline breached-password
+	// list (SEC-002), or "" when none is configured.
+	PasswordDenylistFile string
 }
 
 // resolved is one effective setting value and where it came from.
@@ -350,7 +356,10 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 		case u.Scheme != "http" && u.Scheme != "https":
 			fail("public-base-url", "scheme must be http or https")
 		default:
-			cfg.PublicBaseURL = strings.TrimRight(raw.value, "/")
+			// The scheme is case-insensitive, but start-up and the HTTP edge
+			// match "https://" literally (native TLS, HSTS, proxy warning), so
+			// HTTPS://host would silently lose all three. Keep the rest as given.
+			cfg.PublicBaseURL = strings.TrimRight(u.Scheme+raw.value[len(u.Scheme):], "/")
 		}
 	}
 
@@ -428,6 +437,15 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	}
 	cfg.IdempotencyTTL = parseDuration(get("idempotency-ttl"), "idempotency-ttl", fail, time.Hour, 90*24*time.Hour)
 	cfg.MinPasswordLength = parseInt(get("min-password-length"), "min-password-length", fail, 12, 1024)
+	if p := get("password-denylist-file"); p != "" {
+		// Checked here so -check-config and every command refuse a wrong file before using it.
+		if l, err := pwlist.Open(p); err != nil {
+			fail("password-denylist-file", "%v", err)
+		} else {
+			_ = l.Close()
+			cfg.PasswordDenylistFile = p
+		}
+	}
 	cfg.MaxBodyBytes = int64(parseInt(get("max-body-bytes"), "max-body-bytes", fail, 1024, 1<<30))
 	cfg.RequestTimeout = parseDuration(get("request-timeout"), "request-timeout", fail, time.Second, 10*time.Minute)
 	switch strings.ToLower(get("db-synchronous")) {

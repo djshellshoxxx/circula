@@ -137,6 +137,9 @@ func TestNetworkCatalogueStateControls(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.data.MinNoticeDays = domain.MinClosureNoticeDays
+			if len(tc.actions) > 0 {
+				tc.data.FormAction = strings.TrimPrefix(tc.actions[len(tc.actions)-1], "close/")
+			}
 			if tc.data.AdminSuspended || tc.data.PlatformHolds {
 				tc.data.Suspensions = []suspensionRow{{Who: "An administrator", Category: unsafe, Reason: unsafe, At: when}}
 			}
@@ -152,9 +155,23 @@ func TestNetworkCatalogueStateControls(t *testing.T) {
 					t.Errorf("action %q visibility changed", action)
 				}
 			}
-			if strings.Count(body, `name="csrf" value="csrf-value"`) != len(tc.actions) || strings.Count(body, `name="reason"`) != len(tc.actions) ||
-				strings.Count(body, `maxlength="500" aria-describedby="h-reason" required`) != len(tc.actions) {
-				t.Fatal("CSRF or required reason control changed")
+			if strings.Count(body, `name="csrf" value="csrf-value"`) != len(tc.actions) || strings.Count(body, `name="reason"`) != len(tc.actions) {
+				t.Fatal("CSRF or required reason control count changed")
+			}
+			for _, action := range tc.actions {
+				key := strings.TrimPrefix(action, "close/") + "_reason"
+				control := `maxlength="500" aria-describedby="h-` + key + `" required`
+				if strings.Count(body, control) != 1 || strings.Count(body, `id="f-`+key+`" name="reason"`) != 1 {
+					t.Fatalf("action %q lost its unique required reason control or hint", action)
+				}
+				form := networkActionForm(t, body, "/n/town/admin/network/"+action)
+				want := ""
+				if strings.TrimPrefix(action, "close/") == tc.data.FormAction {
+					want = template.HTMLEscapeString(unsafe)
+				}
+				if !strings.Contains(form, `name="reason" type="text" value="`+want+`"`) {
+					t.Fatalf("action %q did not retain only its own escaped reason", action)
+				}
 			}
 			if strings.Contains(body, `action="/n/town/admin/network/close"`) {
 				wantPolicyNetworkCatalogue(t, body, `name="notice_days" type="text" value="45" maxlength="3"`,

@@ -1,0 +1,151 @@
+{
+  "source_commit": "1bbe32876f39db5828154abafcd3afb68658692b",
+  "source_hash_normalization": "CRLF to LF; hashes cover changed Go files",
+  "source_hashes": {
+    "internal/api/dto.go": "5ae531d37c91b41c65cf2e96977ceb95f7236add222d545cbfc363105b2ac213",
+    "internal/api/h_admin.go": "57279f52e41c2803477d2dbcf52fa07248885431c7177b6852ca3a2008e4cd84",
+    "internal/api/h_core.go": "9851a6bc4e7dd5f0a967cd3b9b56bcff093eb5f3d3afae68e5925182be29d8c6",
+    "internal/api/hardening_test.go": "c5402bf14ed11d62de7989bf0218ca1835579f8c0b56606a52f27e1435be64ae",
+    "internal/api/helpers_test.go": "cdfce243f40c2943c3988489013c77004aa1724cbdd49c3d9533162af2b88c5c",
+    "internal/api/member_revision_test.go": "a0fbe8be7782f3b18e0117c4653a4c69dea674db81a2c95855e2f3a14dfa47ac",
+    "internal/api/more_test.go": "068e51efcc6bf6b0a0bb02dc1658436655e782ce707e1259cb68aec527518c4a",
+    "internal/api/removal_test.go": "458b8f10c2e3e413b0fe650d5047f26dff7e550ec55348159471697cb8ca1c3a",
+    "internal/contract/contract_test.go": "778c366d14a9354200fff0739dc98315eb108a85e9fd9899b446931bef87a3e2",
+    "internal/service/departure.go": "216e8fe95e371759e79e1fc9bc15d588425a731d3ebb0741fad1f1d21172cfad",
+    "internal/service/identifier_http_test.go": "9b941a29a7b06fa754c3297e934edf60ba8673515df2c97f1a593aa93ac95c71",
+    "internal/service/join.go": "094ea0702d1824cddc37d8a574aa91e2ca6aef890acc8e548f8d81137ddd8535",
+    "internal/service/member_revision.go": "090af209b67616d91284e2d7b1a3aefa8bb8e76459eea50e37550c75951337b6",
+    "internal/service/membership.go": "89a753f42839334baa192dd79d6c869a02a59595e7b0e1a325de4a655f1df049"
+  },
+  "native_platform": "windows/amd64",
+  "go": "go1.26.11",
+  "accepted": {
+    "passes": 3617,
+    "skips": 16,
+    "failures": 0,
+    "packages": {
+      "github.com/djshellshoxxx/circula/cmd/circula": {
+        "status": "pass",
+        "seconds": 164.078
+      },
+      "github.com/djshellshoxxx/circula/internal/api": {
+        "status": "pass",
+        "seconds": 164.491
+      },
+      "github.com/djshellshoxxx/circula/internal/contract": {
+        "status": "pass",
+        "seconds": 27.73
+      },
+      "github.com/djshellshoxxx/circula/internal/domain": {
+        "status": "pass",
+        "seconds": 2.266
+      },
+      "github.com/djshellshoxxx/circula/internal/histbal": {
+        "status": "pass",
+        "seconds": 1.5939999999999999
+      },
+      "github.com/djshellshoxxx/circula/internal/httpx": {
+        "status": "pass",
+        "seconds": 2.032
+      },
+      "github.com/djshellshoxxx/circula/internal/integrity": {
+        "status": "pass",
+        "seconds": 1.817
+      },
+      "github.com/djshellshoxxx/circula/internal/logx": {
+        "status": "pass",
+        "seconds": 1.7
+      },
+      "github.com/djshellshoxxx/circula/internal/passwordwork": {
+        "status": "pass",
+        "seconds": 1.45
+      },
+      "github.com/djshellshoxxx/circula/internal/repository": {
+        "status": "pass",
+        "seconds": 11.659
+      },
+      "github.com/djshellshoxxx/circula/internal/store": {
+        "status": "pass",
+        "seconds": 150.613
+      },
+      "github.com/djshellshoxxx/circula/internal/storetest": {
+        "status": "skip",
+        "seconds": 0.001
+      },
+      "github.com/djshellshoxxx/circula/internal/testutil": {
+        "status": "skip",
+        "seconds": 0
+      },
+      "github.com/djshellshoxxx/circula/internal/web": {
+        "status": "pass",
+        "seconds": 197.825
+      },
+      "github.com/djshellshoxxx/circula/internal/web/messages": {
+        "status": "pass",
+        "seconds": 2.421
+      },
+      "github.com/djshellshoxxx/circula/scripts/sbom": {
+        "status": "pass",
+        "seconds": 2.185
+      },
+      "github.com/djshellshoxxx/circula/scripts/traceability": {
+        "status": "pass",
+        "seconds": 27.664
+      },
+      "github.com/djshellshoxxx/circula/internal/service": {
+        "status": "pass",
+        "seconds": 341.147
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "final-full-go-tests",
+      "file": "final-full-go-tests.jsonl.gz",
+      "sha256": "5a27a8ea180149788132f8374dfd4bd5ce48b034982f37138ffd74f960511287",
+      "exit": 1,
+      "args": [
+        "test",
+        "-json",
+        "-p=1",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-count=1",
+        "-timeout=20m",
+        "./..."
+      ]
+    },
+    {
+      "name": "final-service-tests",
+      "file": "final-service-tests.jsonl.gz",
+      "sha256": "d48ec260a4b0b26dd80d63eef94c3a46b4bcce39ec943882fb517620dd413c5c",
+      "exit": 0,
+      "args": [
+        "test",
+        "-json",
+        "-p=1",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-count=1",
+        "-timeout=20m",
+        "./internal/service"
+      ]
+    }
+  ],
+  "qualification": "The full native command exposed one outdated HTTP fixture. Only its missing If-Match setup was corrected, then the complete service package was rerun. Accepted outcomes use the service rerun and all other packages from the full command; the original full-command exit1 is retained.",
+  "other_checks": {
+    "linux_race": {
+      "exit": 0,
+      "named_passes": 35,
+      "seconds": 227.784
+    },
+    "vet": "passed",
+    "build": "passed",
+    "traceability": "passed"
+  },
+  "limits": [
+    "No stable-input recorder was used.",
+    "No full Linux/macOS, browser, lint/vulnerability or hosted final-head CI pass is claimed.",
+    "No main merge, release, deployment or whole-project completion is claimed."
+  ]
+}

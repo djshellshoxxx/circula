@@ -1,0 +1,11 @@
+[
+  {
+    "path": "golang.org/x/crypto",
+    "vulns": [
+      {
+        "id": "GO-2099-0001",
+        "modified": "2099-01-01T00:00:00Z"
+      }
+    ]
+  }
+]

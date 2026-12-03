@@ -126,10 +126,13 @@ func TestSecretsLoadingAndRedaction(t *testing.T) {
 	if err := resolveWithFlagErr(t, []string{"-setup-secret", sec}); err == nil {
 		t.Error("-setup-secret flag accepted")
 	}
-	// Not accepted as a configuration file key either.
+	// Not accepted as a configuration file key either (OPS-009 refuses, which is
+	// stricter than its warning), and the refusal does not echo the value.
 	cf := writeSecret(t, `{"setup-secret": "`+sec+`"}`, 0o600)
 	if _, _, err := resolveWith(t, []string{"-config", cf}, baseEnv(t, nil)); err == nil {
 		t.Error("secret accepted inside the config file")
+	} else if strings.Contains(err.Error(), sec) || !strings.Contains(err.Error(), "setup-secret") {
+		t.Errorf("config-file refusal should name the key without its value: %v", err)
 	}
 	// Ambiguous, too short, group-readable.
 	if _, _, err := resolveWith(t, []string{"-setup-secret-file", f}, baseEnv(t, map[string]string{envName("setup-secret"): sec})); err == nil {

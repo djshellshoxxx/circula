@@ -20,7 +20,10 @@ type ReverseInput struct {
 // (FR-066, DOM-036, DOM-019/020): the original payee is debited and the
 // original payer credited. The original is never edited except for its status
 // and reversed total. Reason is mandatory; administrators who are parties are
-// refused (DOM-037); a reversal that would breach LED-5 is refused.
+// refused (DOM-037); a reversal that would breach LED-5 is refused. With dual
+// control active, reversing more than the threshold of an adjustment, or going
+// over the administrator's rolling cap, is refused with approval-required
+// (SEC-011 options A.1 and C). Break-glass administrators are refused (A3-F02).
 func (s *Service) ReverseTransaction(ctx context.Context, actor domain.Actor, netID string, in ReverseInput) (*domain.Transaction, error) {
 	var out *domain.Transaction
 	err := s.update(ctx, func(tx store.Tx) error {
@@ -29,6 +32,9 @@ func (s *Service) ReverseTransaction(ctx context.Context, actor domain.Actor, ne
 			return err
 		}
 		if err := p.requireAdmin(); err != nil {
+			return err
+		}
+		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: break-glass moves no value
 			return err
 		}
 		out, err = idempotent(s, tx, netID, actor, "tx.reverse", in.IdempotencyKey, in, func() (string, error) {
@@ -54,6 +60,9 @@ func (s *Service) ReverseTransaction(ctx context.Context, actor domain.Actor, ne
 			amt := in.Amount
 			if amt == 0 {
 				amt = orig.Amount - orig.ReversedTotal
+			}
+			if err := s.checkAdjustmentReversal(tx, p, orig, amt); err != nil { // SEC-011 options A.1 and C
+				return "", err
 			}
 			rev, err := s.reverse(tx, p.net, orig, amt, in.Reason, p.memberID(), p.actor.RequestID)
 			if err != nil {

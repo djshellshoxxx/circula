@@ -22,10 +22,16 @@ import (
 
 // OpenBreakGlassInput opens a session.
 type OpenBreakGlassInput struct {
-	Network  string        // slug or id
-	Operator string        // operator label (name of the staff member)
-	Reason   string        // documented reason, mandatory
-	TTL      time.Duration // zero = default; clamped to domain.BreakGlassMaxTTL
+	Network  string // slug or id
+	Operator string // operator label (name of the staff member)
+	// SecondOperator names the second staff member who approved the session
+	// (SEC-013 a, DEC-014: a process rule, not a technical second login). It
+	// is mandatory and must differ from Operator. It is kept in the
+	// break_glass.opened audit events and the administrators' notice; the
+	// sessions table has no column for it.
+	SecondOperator string
+	Reason         string        // documented reason, mandatory
+	TTL            time.Duration // zero = default; clamped to domain.BreakGlassMaxTTL
 }
 
 // GrantBreakGlassInput gives a named existing member a temporary role.
@@ -112,6 +118,10 @@ func (s *Service) closeExpired(tx store.Tx, actor domain.Actor, limit int) (int,
 			Before: map[string]any{"status": "open"}, After: map[string]any{"status": "expired", "closed_at": closedAt.UnixMilli()}}); err != nil {
 			return n, err
 		}
+		b.ClosedAt, b.ClosedReason = &closedAt, domain.BreakGlassClosedExpired
+		if err := s.noticeBreakGlassClosed(tx, b, ""); err != nil {
+			return n, err
+		}
 	}
 	return n, nil
 }
@@ -151,6 +161,13 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 	if err != nil {
 		return nil, err
 	}
+	second, err := cleanLabel("second_operator", in.SecondOperator, 80)
+	if err != nil {
+		return nil, err
+	}
+	if strings.EqualFold(op, second) {
+		return nil, domain.Invalid("second_operator", "must name a second person, not the operator")
+	}
 	if err := requireReason(in.Reason); err != nil {
 		return nil, err
 	}
@@ -171,9 +188,13 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 			return err
 		}
 		out = b
-		return s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActBreakGlassOpened, TargetType: "break_glass",
+		b.SecondOperator = second
+		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActBreakGlassOpened, TargetType: "break_glass",
 			TargetID: b.ID, Reason: reason,
-			After: map[string]any{"operator": op, "expires_at": b.ExpiresAt.UnixMilli()}})
+			After: map[string]any{"operator": op, "second_operator": second, "expires_at": b.ExpiresAt.UnixMilli()}}); err != nil {
+			return err
+		}
+		return s.noticeBreakGlassOpened(tx, b)
 	})
 	return out, err
 }
@@ -211,8 +232,10 @@ func (s *Service) CloseBreakGlass(ctx context.Context, actor domain.Actor, sessi
 			Before: map[string]any{"status": "open"}, After: map[string]any{"status": "closed"}}); err != nil {
 			return err
 		}
-		out, err = tx.GetBreakGlass(b.ID)
-		return err
+		if out, err = tx.GetBreakGlass(b.ID); err != nil {
+			return err
+		}
+		return s.noticeBreakGlassClosed(tx, out, reason)
 	})
 	return out, err
 }
@@ -229,8 +252,15 @@ func (s *Service) ListBreakGlassOperator(ctx context.Context, actor domain.Actor
 		if err != nil {
 			return err
 		}
-		out, err = tx.ListBreakGlass(net.ID, pg.AfterID, clampPage(pg))
-		return err
+		if out, err = tx.ListBreakGlass(net.ID, pg.AfterID, clampPage(pg)); err != nil {
+			return err
+		}
+		for _, b := range out {
+			if b.SecondOperator, err = secondOperatorOf(tx, b); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	return out, err
 }
@@ -254,8 +284,17 @@ func (s *Service) ListBreakGlass(ctx context.Context, actor domain.Actor, netID 
 		if err := validatePageIDs(pg.AfterID); err != nil {
 			return err
 		}
-		out, err = tx.ListBreakGlass(netID, pg.AfterID, clampPage(pg))
-		return err
+		if out, err = tx.ListBreakGlass(netID, pg.AfterID, clampPage(pg)); err != nil {
+			return err
+		}
+		// The second operator is not a column; it comes from the session's
+		// opened audit event (decision 11). A session without one shows "".
+		for _, b := range out {
+			if b.SecondOperator, err = secondOperatorOf(tx, b); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	return out, err
 }

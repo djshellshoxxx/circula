@@ -60,7 +60,11 @@ func (t *txImpl) SetMustChangePassword(personID string, v bool) error {
 	return err
 }
 
-func (t *txImpl) RevokeTokensOf(personID string, at time.Time) error {
-	_, err := t.exec(`UPDATE api_tokens SET revoked_at = ? WHERE person_id = ? AND revoked_at IS NULL`, ms(at), personID)
-	return err
+func (t *txImpl) RevokeTokensOf(personID string, at time.Time) (int, error) {
+	res, err := t.exec(`UPDATE api_tokens SET revoked_at = ? WHERE person_id = ? AND revoked_at IS NULL`, ms(at), personID)
+	if err != nil {
+		return 0, err
+	}
+	n, err := res.RowsAffected()
+	return int(n), err
 }

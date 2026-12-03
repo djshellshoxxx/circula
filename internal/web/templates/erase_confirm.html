@@ -12,6 +12,7 @@
 <form method="post" action="{{if .Self}}/n/{{$.Slug}}/erase-my-data{{else}}/n/{{$.Slug}}/admin/members/{{.MemberID}}/erase{{end}}" novalidate>
   {{template "csrf" $}}
   {{template "field" dict "P" $ "Name" "reason" "Label" (msg "validation.label.reason") "Hint" (or (and .Self (msg "erasure.reason_optional")) (msg "erasure.reason_required")) "Req" (not .Self)}}
+  {{if .Self}}{{template "field" dict "P" $ "Name" "password" "Label" (msg "auth.label.current_password") "Type" "password" "Auto" "current-password" "Req" true}}{{end}}
   <div class="field{{if $.Err "confirm"}} has-error{{end}}">
     {{with $.Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
     <label><input type="checkbox" id="f-confirm" name="confirm" value="yes"{{if $.Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "erasure.confirm_label"}}</label>

@@ -24,9 +24,12 @@ const maxGrantChain = 32
 // the decider's administrator role must not descend (directly or through other
 // grants) from the proposer, and must be older than NewAdminApprovalDelay. One
 // person cannot then satisfy "two administrators" with a puppet account.
+// An administrator only through break-glass is never an approver: that role
+// has no grant row and break-glass is read and stabilise only (A3-F02,
+// DEC-014). Approve, reject and the decision hints all refuse it here.
 func (s *Service) requireIndependentApprover(tx store.Tx, p *principal, pa *domain.PendingAdjustment) error {
-	if p.bgAdmin { // no grant row: the role is a temporary break-glass one
-		return nil
+	if err := p.requireLasting(); err != nil {
+		return err
 	}
 	cur, first := p.memberID(), true
 	seen := map[string]bool{}
@@ -101,11 +104,10 @@ func (s *Service) ApproveAdjustment(ctx context.Context, actor domain.Actor, net
 		if err != nil {
 			return err
 		}
-		// Resolve the proposer's temporary authority in this same write unit,
-		// just as openPending resolves the approving administrator's authority.
-		if err := s.applyBreakGlassRoles(tx, proposer); err != nil {
-			return err
-		}
+		// D4 with A3-F02 / DEC-014: only the proposer's lasting role counts. A
+		// break-glass grant is read and stabilise only and cannot carry a
+		// request to posting, so live temporary roles are deliberately not
+		// applied here.
 		if proposer.Status != domain.MemberActive || !proposer.HasRole(domain.RoleAdmin) {
 			return domain.InvalidState("the administrator who requested this adjustment is no longer an active administrator")
 		}

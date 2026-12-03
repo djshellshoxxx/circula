@@ -22,37 +22,37 @@ The product does not decide whether credits have value, whether members will acc
 
 This table records a historical audit snapshot at `925f637` on `claude/circula-build`; it is not re-derived for the current checkpoint and must not be read as current implementation status or a release approval. Current checkpoint status and remaining gates are tracked in [RESUME-2026-10-24](../audit/RESUME-2026-10-24.md). **built**, **partial**, **not built**, and **deferred** below retain the meanings assigned in that historical snapshot. Detailed historical paths and test names are in [TRACEABILITY.md](../TRACEABILITY.md); owner decisions remain in [DECISIONS.md](../DECISIONS.md). No release gate is claimed here.
 
-Summary: built 11, not built 6, partial 10.
+Summary: built 22, not built 1, partial 4.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
-| GOV-001 | P0 | partial | Source refresh 2026-11-20: binding-event policy versions are persisted and used for dispute timing (`internal/service/posting.go`, `TestDisputeTimelinesSurviveEqualOrReversedPolicyClocks`). Prospective changes do not reinterpret existing bindings. Accepted binding rules, rather than wall-clock inference, govern their scope. |
+| GOV-001 | P0 | partial | Status refresh 2026-12-03: A proposal keeps its stored expiry after a policy change (`TestPolicyChanges`), acceptance rechecks the then-current limit (`TestAcceptRechecksLimit`), and dispute timelines are bound to the policy version in force at opening (`TestDisputeTimelinesFixedAtOpen`, `TestDisputeTimelinesSurviveEqualOrReversedPolicyClocks`, migration 0019). Remaining: the last criterion (each creation-time or action-time policy names its rule and has a regression test) is not inventoried for every policy, and no test named for it shows posted terms unchanged after a later policy change |
 | GOV-002 | P0 | built | Changes audited with before and after; member-visible change log at /n/{slug}/policy and GET /network/policy-log |
 | GOV-003 | P0 | built | Adverse changes wait 14 days by default (notice_days up to 90); a shorter notice needs a reason shown in the change log; members get an inbox notice; a scheduled change can be cancelled |
 | GOV-004 | P0 | built | Decimals locked from network creation, also before the first transaction and for changes scheduled with notice; regression and concurrency tests |
 | GOV-005 | P1 | built | Bounds with boundary tests |
-| GOV-006 | P1 | partial | Unilateral admin change built; objection right not built |
+| GOV-006 | P1 | partial | Status refresh 2026-12-03: Unilateral administrator change with notice (GOV-003, `TestPolicyNoticePeriod`) and recording (GOV-002) is built, and a non-administrator is refused (`TestPolicyChanges`). Not built: the member objection right during the notice period (GOV-016 covers removal, credit-limit and listing challenges only), and the administrator interface does not state the current decision method |
 | GOV-007 | P0 | built | Corrective actions are transactions; property tests |
 | GOV-008 | P0 | built | Invite, approval, open modes; audit per decision |
 | GOV-009 | P0 | built | Append-only terms versions; acceptance recorded at join and re-required before proposing or accepting a trade after an update; reading and leaving stay open |
 | GOV-010 | P0 | built | Blockers, retain and settle rules built; counterparties of cancelled proposals are notified; the leave page offers the CSV/JSON self-export before the leave form, also when blocked (test) |
-| GOV-011 | P0 | partial | Source refresh 2026-11-20: recorded removal reasons, notices and independent challenges are implemented (`internal/service/removal_test.go`, `TestChallengeRemovalAndLimit`). Existing governance/default decisions remain separate. |
+| GOV-011 | P0 | built | Status refresh 2026-12-03: Removal needs a reason from the documented list (`TestRemovalReasonsAreTheDocumentedList`, `TestRemovalWithoutListedReasonRefused`), notifies the member and writes an audit event (`TestRemovalNoticeAndAudit`), and is refused for a conflicted administrator (`TestRemovalByConflictedAdminRefused`); the member can challenge it to a non-involved decider (`TestChallengeRemovalAndLimit`, GOV-016); freeze and cancellation follow GOV-010 |
 | GOV-012 | P1 | built | Optional inactivity rule (policy inactivity_days): flags, notifies, lists for administrators; never removes |
 | GOV-013 | P0 | built | Window and party rule; dispute keeps entries unchanged |
 | GOV-014 | P0 | built | Statement and decision with reasons; response deadline and 14-day decision target shown to parties; a missed deadline decides nothing and reviewers are reminded once |
 | GOV-015 | P0 | built | Reversal and adjustment are new transactions; originals unchanged |
 | GOV-016 | P0 | built | Challenges to removal, credit-limit and listing decisions (non-involved decider, reasons, audit, notice); dispute appeal is the one re-review with its own period; objections to policy changes not built |
 | GOV-017 | P1 | built | No dispute upload route; Inspection targets: `internal/api/routes.go`, `internal/web/web.go`, `internal/web/h_disputes.go` and dispute input types; absence of an upload capability is not established by a dedicated test. No execution result is implied |
-| GOV-018 | P0 | partial | Trades continue within limits; write-off by approved adjustment not built (SEC-011) |
+| GOV-018 | P0 | partial | Status refresh 2026-12-03: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). A write-off is an administrator adjustment with a reason and an audit event, and above the dual-control threshold needs a second administrator (SEC-011, `TestDualControlApproveFlow`). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps); no test names a write-off in the change log |
 | GOV-019 | P0 | built | Limit reduction posts nothing; increases refused |
 | GOV-020 | P0 | built | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
 | GOV-021 | P0 | not built | Platform-assisted recovery not built |
-| GOV-022 | P0 | partial | Member, network and full exports built; reconciliation summary in manifest; import not built |
+| GOV-022 | P0 | built | Member, network and full exports built; reconciliation summary in manifest. Scope amended by the owner on 2026-12-03: moving to another deployment is by instance backup and restore (`TestQA028BackupUnderLoadAndRestore` restores into a clean instance and verifies the ledger); a per-network import of the full export is deferred to before a hosted launch or any public no-lock-in claim (DEC-061) |
 | GOV-023 | P0 | built | Administrator suspension overlay: postings, acceptances and joins refused; reads and exports kept; members notified; audited |
 | GOV-024 | P0 | built | Operator command with mandatory category; administrators notified; audit visible to the network |
 | GOV-025 | P0 | built | Closing date with 30-day minimum notice, freeze at the date, proposals cancelled, 90-day read and export period, final export checksum, erasure through AnonymiseMember afterwards |
-| GOV-026 | P1 | partial | Policy documents drafted in docs/platform, dated and versioned; counsel review and advance-notice test outstanding |
-| GOV-027 | P1 | partial | Source refresh 2026-11-20: the administrator overview links to `/help#support-boundaries` (`TestAdminHomeLinksToSupportBoundaries`, `TestHelpDocumentsSupportBoundaries`). Licence, support commitments and approved contact decisions remain separate. |
+| GOV-026 | P1 | partial | Status refresh 2026-12-03: Terms, privacy information, operator access policy, suspension categories and incident notification practice exist in docs/platform, each with a Version and Date line that `scripts/check-hygiene.sh` enforces in CI; all are drafts for counsel review and not in force (RSK-027). Remaining: counsel review, publication with a launch date, and a test that a material change is announced to network administrators in advance (none located) |
+| GOV-027 | P1 | built | Status refresh 2026-12-03: The support boundary is documented in 11 (GOV-027 paragraph after OPS-031) and linked from the administrator overview to `/help#support-boundaries`, which states it (`TestAdminHomeLinksToSupportBoundaries`, `TestHelpDocumentsSupportBoundaries`). Access to network data stays governed by SEC-013 break-glass, which is partial; licence, support commitments and approved contact channels (SEC-031) are separate decisions |
 
 ## 1. Roles and responsibilities
 
@@ -278,12 +278,13 @@ The following are not configurable by any network and are restated only as gover
 ## 8. Network data export and portability
 
 **GOV-022** · P0 · Export contents and portability
-- Requirement: The product MUST support: (a) a member self-export of the member's own profile, balances history and transactions in which they are a party, (b) a network export for the network's administrators containing members, configuration, policy change log, transactions, entries, disputes and audit events for that network, and (c) a full network export sufficient for migration to another deployment of the same product. Exports MUST be machine-readable in a documented format defined in [07](07-api-contract.md) and MUST include a reconciliation summary: the sum of all entries and the balance totals. Exports MUST follow SEC-017.
+- Requirement: The product MUST support: (a) a member self-export of the member's own profile, balances history and transactions in which they are a party, (b) a network export for the network's administrators containing members, configuration, policy change log, transactions, entries, disputes and audit events for that network, and (c) a full network export of all of the network's records. Moving a deployment to another server of the same product is by instance backup and restore ([11](11-deployment-operations.md)); this moves the whole instance with every network on it. *Amended 2026-12-03 by owner decision:* a per-network import of the full export (moving one network out of a multi-network instance) is deferred and MUST be built before a hosted launch or any public no-lock-in claim; it MUST accept only an empty target, apply all-or-nothing, check the manifest hashes, the zero-sum reconciliation and the audit chain, and be fuzz-tested as untrusted input. Imported members set a new password through recovery or an invitation, because exports exclude credentials (SEC-017). Exports MUST be machine-readable in a documented format defined in [07](07-api-contract.md) and MUST include a reconciliation summary: the sum of all entries and the balance totals. Exports MUST follow SEC-017.
 - Rationale: Data exportability is an architectural quality (see [05](05-architecture.md)) and protects members from lock-in.
 - Acceptance criteria:
-  - A full network export re-imported into a clean instance (migration test) yields equal balances and entries, verified by the reconciliation summary (test; [12](12-quality-test-plan.md)).
-  - The reconciliation summary shows a sum of zero for all entries (test).
-  - A member self-export contains no other member's personal data (test).
+  - A backup restored into a clean instance verifies its ledger and keeps every network's events (test: `TestQA028BackupUnderLoadAndRestore`).
+  - Deferred with the import (hosted-launch gate): a full network export re-imported into a clean instance (migration test) yields equal balances and entries, verified by the reconciliation summary (QA-025; [12](12-quality-test-plan.md)).
+  - The reconciliation summary shows a sum of zero for all entries (test: `TestExportReconciliationSummary`).
+  - A member self-export contains no other member's personal data (test: `TestMemberExportIsScoped`).
 
 ## 9. Service suspension and closure
 

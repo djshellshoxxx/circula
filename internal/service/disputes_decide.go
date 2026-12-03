@@ -28,7 +28,8 @@ type ResolveInput struct {
 // transaction stays `disputed` and the call succeeds with that state
 // (DOM-021, FR-074). Resolve the block with SetCreditLimit (time-limited
 // override) and RetryDisputePosting. The caller must be a reviewer or
-// administrator who took no part in the transaction (DOM-038).
+// administrator who took no part in the transaction (DOM-038), and not one
+// only through break-glass (A3-F02, DEC-014).
 func (s *Service) ResolveDispute(ctx context.Context, actor domain.Actor, netID string, in ResolveInput) (*domain.Dispute, error) {
 	var out *domain.Dispute
 	err := s.update(ctx, func(tx store.Tx) error {
@@ -37,6 +38,9 @@ func (s *Service) ResolveDispute(ctx context.Context, actor domain.Actor, netID 
 			return err
 		}
 		if err := p.requireDecider(); err != nil {
+			return err
+		}
+		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014
 			return err
 		}
 		out, err = idempotent(s, tx, netID, actor, "dispute.resolve", in.IdempotencyKey, in, func() (string, error) {
@@ -186,6 +190,9 @@ func (s *Service) RetryDisputePosting(ctx context.Context, actor domain.Actor, n
 	err := s.update(ctx, func(tx store.Tx) error {
 		p, d, t, err := s.decideSetup(tx, actor, netID, disputeID)
 		if err != nil {
+			return err
+		}
+		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014: the retry posts the reversal
 			return err
 		}
 		next, err := domain.NextDisputeStatus(d.Status, domain.DCmdRetryPost)

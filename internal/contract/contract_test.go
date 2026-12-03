@@ -201,6 +201,31 @@ type idOnly struct {
 	MemberID string `json:"member_id"`
 }
 
+// API-059 preserves the voluntary-departure alias without a JSON body. Validate
+// the actual bodyless request against the document as well as the running API.
+func TestBodylessSelfRemovalMatchesOpenAPI(t *testing.T) {
+	h := newHarness(t)
+	t.Cleanup(func() { api.CloseHandler(h.h) })
+	admin := h.env.Person("admin")
+	net, _ := h.env.Network(admin, "bodyless", nil)
+	alice, member := h.env.Member(admin, net, "alice")
+	token := h.token(alice, domain.ScopeRead, domain.ScopeWrite)
+	read := h.do(200, call{method: "GET", path: "/members/" + member.ID, token: token})
+	if read.Header().Get("ETag") == "" {
+		t.Fatal("missing current revision")
+	}
+	r := call{method: "POST", path: "/admin/members/" + member.ID + "/remove", token: token,
+		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": h.key()}}
+	result := h.do(200, r)
+	if get[map[string]any](t, result)["status"] != "departed" {
+		t.Fatal("member did not depart")
+	}
+	replay := h.do(200, r)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || replay.Header().Get("ETag") != result.Header().Get("ETag") {
+		t.Fatal("bodyless departure did not replay")
+	}
+}
+
 func TestAPIMatchesOpenAPI(t *testing.T) {
 	h := newHarness(t)
 	env := h.env
@@ -342,8 +367,9 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 		body: m{"member_id": bobM.ID, "direction": "credit", "amount_minor": "250", "reason": "gift"}})
 	h.do(422, call{method: "POST", path: "/admin/adjustments", token: adminT, idem: true, skipRequest: true,
 		body: m{"member_id": bobM.ID, "direction": "sideways", "amount_minor": "250", "reason": "gift"}})
-	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/suspend", token: adminT, idem: true, body: m{"reason": "review"}})
-	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/reinstate", token: adminT, idem: true, body: m{"reason": "ok"}})
+	bobETag := h.do(200, call{method: "GET", path: "/members/" + bobM.ID, token: adminT}).Header().Get("ETag")
+	rec = h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/suspend", token: adminT, idem: true, hdr: m2("If-Match", bobETag), body: m{"reason": "review"}})
+	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/reinstate", token: adminT, idem: true, hdr: m2("If-Match", rec.Header().Get("ETag")), body: m{"reason": "ok"}})
 	h.do(200, call{method: "PUT", path: "/admin/members/" + bobM.ID + "/roles/reviewer", token: adminT})
 	h.do(200, call{method: "DELETE", path: "/admin/members/" + bobM.ID + "/roles/reviewer", token: adminT})
 	rec = h.do(201, call{method: "POST", path: "/admin/invitations", token: adminT, idem: true, body: m{"ttl_seconds": 3600}})
@@ -352,10 +378,11 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	rec = h.do(201, call{method: "POST", path: "/invitations/" + inv + "/accept", token: h.token(carol, rw...), idem: true, body: m{"display_name": "Carol"}})
 	carolM := get[idOnly](t, rec).MemberID
 	h.do(404, call{method: "POST", path: "/invitations/inv_nope/accept", token: h.token(env.Person("dan"), rw...), idem: true, body: m{"display_name": "Dan"}})
-	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/approve", token: adminT, idem: true, body: m{"reason": "ok"}})
-	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/deny", token: adminT, idem: true, body: m{"reason": "no"}})
-	h.do(422, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, skipRequest: true, body: m{"reason": "left"}}) // GOV-011
-	h.do(200, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, body: m{"reason_code": "rule_breach", "reason": "left"}})
+	carolETag := h.do(200, call{method: "GET", path: "/members/" + carolM, token: adminT}).Header().Get("ETag")
+	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/approve", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason": "ok"}})
+	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/deny", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason": "no"}})
+	h.do(422, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, hdr: m2("If-Match", carolETag), skipRequest: true, body: m{"reason": "left"}}) // GOV-011
+	h.do(200, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason_code": "rule_breach", "reason": "left"}})
 	h.do(200, call{method: "GET", path: "/admin/audit-events?limit=2", token: adminT})
 	h.do(400, call{method: "GET", path: "/admin/audit-events?from=yesterday", token: adminT, skipRequest: true})
 	h.do(200, call{method: "GET", path: "/audit-events?limit=2", token: h.token(bob, rw...)})
@@ -386,6 +413,39 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	h.do(403, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: aliceT, idem: true})
 	h.do(200, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: adminT, idem: true, body: m{"note": "checked"}})
 	h.do(409, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: adminT, idem: true})
+	// Activity signals (SEC-026): a burst by one member raises a velocity signal,
+	// readable by administrators and reviewers, refused to plain members.
+	// Explicitly activate the default-off feature through the policy API.
+	rec = h.do(200, call{method: "GET", path: "/admin/policy", token: adminT})
+	h.do(200, call{method: "PATCH", path: "/admin/policy", token: adminT, hdr: m2("If-Match", rec.Header().Get("ETag")),
+		body: m{"reason": "enable activity-signal fixture", "activity_signals_enabled": true}})
+	sam, _ := env.Member(admin, net, "sam")
+	_, tiaM := env.Member(admin, net, "tia")
+	for i := 0; i <= domain.DefaultVelocitySignalProposals; i++ {
+		testutil.Must(env.Svc.ProposeTransaction(env.Ctx, sam, net.ID, service.ProposeInput{CounterpartyID: tiaM.ID,
+			Direction: service.ProposerPays, Amount: 1, IdempotencyKey: env.Key()}))
+	}
+	rec = h.do(200, call{method: "GET", path: "/activity-signals", token: adminT})
+	if !strings.Contains(rec.Body.String(), `"kind":"velocity"`) {
+		t.Errorf("activity signals: %s", rec.Body.String())
+	}
+	h.do(200, call{method: "GET", path: "/activity-signals?kind=reciprocal&limit=1", token: revT})
+	h.do(400, call{method: "GET", path: "/activity-signals?kind=bogus", token: adminT, skipRequest: true})
+	h.do(403, call{method: "GET", path: "/activity-signals", token: aliceT})
+	h.do(404, call{method: "GET", path: "/activity-signals", token: outsiderT})
+	sigPage := get[struct {
+		Data []idOnly `json:"data"`
+	}](t, h.do(200, call{method: "GET", path: "/activity-signals?status=open", token: adminT}))
+	if len(sigPage.Data) == 0 {
+		t.Fatal("no open activity signal to resolve")
+	}
+	sigPath := "/activity-signals/" + sigPage.Data[0].ID + "/resolve"
+	h.do(422, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "dismissed", "reason": "x"}, skipRequest: true})
+	h.do(403, call{method: "POST", path: sigPath, token: aliceT, idem: true, body: m{"outcome": "no-action", "reason": "x"}})
+	h.do(404, call{method: "POST", path: sigPath, token: outsiderT, idem: true, body: m{"outcome": "no-action", "reason": "x"}})
+	h.do(200, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "action-taken", "reason": "spoke to the member"}})
+	h.do(409, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "no-action", "reason": "again"}})
+	h.do(200, call{method: "GET", path: "/activity-signals?status=resolved", token: adminT})
 	h.do(200, call{method: "GET", path: "/notifications", token: aliceT})
 	h.do(200, call{method: "GET", path: "/notifications?unread=true", token: bobT})
 	h.do(200, call{method: "GET", path: "/notifications/unread-count", token: bobT})
@@ -465,7 +525,8 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	}
 	h.do(403, call{method: "POST", path: "/me/password", token: aliceT, body: m{"current_password": "a", "new_password": "bbbbbbbbbbbb"}})
 	h.do(422, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "wrong wrong wrong", "new_password": "another long password"}})
-	h.do(204, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "correct horse battery", "new_password": "another long password"}})
+	// API-067a: keep the caller's tokens so later steps can still use them.
+	h.do(204, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "correct horse battery", "new_password": "another long password", "revoke_tokens": false}})
 
 	// Departure last (needs no open disputes).
 	h.do(200, call{method: "POST", path: "/disputes/" + d3 + "/resolve", token: adminT, idem: true, body: m{"outcome": "dismissed", "reason": "no evidence", "waive_response": true, "waive_reason": "other party did not engage"}})

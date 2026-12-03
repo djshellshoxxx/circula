@@ -473,7 +473,8 @@ func (s *Service) RegenerateRecoveryCodes(ctx context.Context, actor domain.Acto
 // touched; reset that separately if it is in doubt). The person gets a
 // security notice and the audit event carries the mandatory reason. An unknown
 // login is NotFound and a person without a second factor InvalidState (the CLI
-// is trusted).
+// is trusted). For an active administrator of any network it needs a live
+// break-glass session of every such network (A3-04), checked first.
 func (s *Service) OperatorResetMFA(ctx context.Context, actor domain.Actor, login, reason string) error {
 	if !actor.System {
 		return domain.ErrForbidden
@@ -487,6 +488,11 @@ func (s *Service) OperatorResetMFA(ctx context.Context, actor domain.Actor, logi
 		person, _, err := tx.GetPersonByLogin(login)
 		if err != nil {
 			return domain.NotFound("person")
+		}
+		// A3-04: an active administrator's second factor is removed only
+		// while every network they administer has a live break-glass session.
+		if err := s.requireBreakGlassForAdmin(tx, person.ID, "removing the second factor"); err != nil {
+			return err
 		}
 		if _, err := tx.GetMFA(person.ID); err != nil {
 			if errors.Is(err, domain.ErrNotFound) {

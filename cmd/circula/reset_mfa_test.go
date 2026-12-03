@@ -25,6 +25,12 @@ func TestResetMFACommand(t *testing.T) {
 			t.Errorf("%v: code %d", args, code)
 		}
 	}
+	// A3-04: founder01 administers test-net, so the removal needs a live session.
+	if code := run([]string{"reset-mfa", "-database", db, "-login", "founder01", "-reason", "lost phone"}, &out, &errOut); code != exitFailure || !strings.Contains(errOut.String(), "break-glass") {
+		t.Errorf("administrator without a session: %d %s", code, errOut.String())
+	}
+	openTestBreakGlass(t, db)
+	errOut.Reset()
 	if code := run([]string{"reset-mfa", "-database", db, "-login", "founder01", "-reason", "lost phone"}, &out, &errOut); code != exitFailure {
 		t.Errorf("no second factor: %d", code)
 	}

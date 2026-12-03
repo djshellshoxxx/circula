@@ -32,12 +32,19 @@ func prepareExportSpool(dir string) error {
 	} else if !fi.IsDir() {
 		return fmt.Errorf("%s is not a directory", dir)
 	}
-	stale, err := filepath.Glob(filepath.Join(dir, exportSpoolPattern))
+	// List the directory and match names only: filepath.Glob would also read
+	// glob metacharacters in dir itself, so a directory such as "spool[1]"
+	// kept its stale archives (or failed with a pattern error) and "spool*"
+	// would reach into sibling directories.
+	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return err
 	}
-	for _, p := range stale {
-		if err := os.Remove(p); err != nil {
+	for _, e := range ents {
+		if ok, _ := filepath.Match(exportSpoolPattern, e.Name()); !ok {
+			continue
+		}
+		if err := os.Remove(filepath.Join(dir, e.Name())); err != nil {
 			return fmt.Errorf("remove stale export archive: %w", err)
 		}
 	}

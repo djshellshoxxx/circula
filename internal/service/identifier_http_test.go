@@ -41,6 +41,11 @@ func identifierHTTP(h http.Handler, method, path, session string, body any, form
 		r.Header.Set("X-CSRF-Token", httpx.CSRF{Key: identifierCSRFKey}.Token(session))
 	}
 	r.Header.Set("Idempotency-Key", "identifier-"+method+"-"+path)
+	// This fixture exercises identifier validation after ordinary request
+	// preconditions, rather than testing membership version conflicts.
+	if method == "POST" && strings.HasPrefix(path, "/api/v1/admin/members/") && strings.HasSuffix(path, "/remove") {
+		r.Header.Set("If-Match", "*")
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, r)
 	return rec
@@ -94,7 +99,7 @@ func TestIdentifierBoundariesAcrossHTTPAdapters(t *testing.T) {
 		{"GET", "/trades/{id}"}, {"GET", "/members/{id}"}, {"GET", "/listings/{id}/edit"},
 		{"GET", "/disputes/{id}"}, {"POST", "/disputes/{id}/start-review"},
 		{"GET", "/admin/members/{id}/suspend"}, {"POST", "/admin/invitations/{id}/revoke"},
-		{"POST", "/admin/announcements/{id}/delete"}, {"POST", "/admin/reports/{id}/handle"},
+		{"POST", "/admin/announcements/{id}/delete"}, {"POST", "/admin/reports/{id}/handle"}, {"POST", "/review/activity-signals/{id}/resolve"},
 		{"POST", "/admin/adjustments/{id}/approve"},
 	} {
 		t.Run("web_path_"+tc.method+tc.path, func(t *testing.T) {

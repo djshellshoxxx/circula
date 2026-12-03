@@ -135,7 +135,14 @@ type encryptWriter struct {
 	buf    []byte
 	idx    uint32
 	closed bool
+	err    error // first flush failure; sticky, so a chunk is never sealed twice under one nonce
 }
+
+// errBlankBackupSecret is returned when the configured secret is empty once
+// surrounding whitespace is trimmed (a file of spaces passes the length check
+// of the configuration). Deriving a key from the empty passphrase would give
+// every attacker the key.
+var errBlankBackupSecret = errors.New("backup-encryption-key is blank (only whitespace); configure a real key or passphrase")
 
 // newEncryptWriter writes the header to w and returns the writer. chunk <= 0
 // selects the default chunk size. The caller must Close it to emit the final chunk.
@@ -143,7 +150,10 @@ func newEncryptWriter(w io.Writer, secret []byte, chunk int) (io.WriteCloser, er
 	if chunk <= 0 {
 		chunk = defaultChunk
 	}
-	kdf, _ := parseBackupSecret(secret)
+	kdf, ikm := parseBackupSecret(secret)
+	if len(ikm) == 0 {
+		return nil, errBlankBackupSecret
+	}
 	header := make([]byte, backupHeaderLen)
 	copy(header, backupMagic)
 	header[len(backupMagic)] = kdf
@@ -184,6 +194,9 @@ func (e *encryptWriter) Write(p []byte) (int, error) {
 	if e.closed {
 		return 0, errors.New("write to closed encrypt writer")
 	}
+	if e.err != nil {
+		return 0, e.err
+	}
 	n := len(p)
 	for len(p) > 0 {
 		if len(e.buf) == e.size {
@@ -199,11 +212,19 @@ func (e *encryptWriter) Write(p []byte) (int, error) {
 }
 
 func (e *encryptWriter) flush(final bool) error {
+	if e.err != nil {
+		return e.err
+	}
 	if e.idx == ^uint32(0) {
-		return errors.New("backup too large for the chunk counter")
+		e.err = errors.New("backup too large for the chunk counter")
+		return e.err
 	}
 	ct := e.aead.Seal(nil, chunkNonce(e.prefix, e.idx), e.buf, chunkAAD(e.header, e.idx, final))
+	// A failed (possibly partial) write must not be retried: Close would seal
+	// the same index again with a different AAD under the same nonce, which
+	// leaks the GCM authentication key.
 	if _, err := e.w.Write(ct); err != nil {
+		e.err = err
 		return err
 	}
 	e.idx++

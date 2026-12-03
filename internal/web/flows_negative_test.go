@@ -246,7 +246,7 @@ func TestWebBreakGlassErasureNegative(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
 	ctx := w.env.Ctx
-	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga",
+	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
 		Reason: "restore after disk fault", TTL: time.Hour}))
 	other := w.env.Person("boss@other.example")
 	w.env.Network(other, "elsewhere", nil)
@@ -282,7 +282,7 @@ func TestWebBreakGlassErasureNegative(t *testing.T) {
 	if p := bob.post(b+"/erase-my-data", nil, url.Values{"confirm": {"yes"}}); p.Status != 403 {
 		t.Errorf("self erase without csrf: %d", p.Status)
 	}
-	bob.post(b+"/erase-my-data", sf, url.Values{"confirm": {"yes"}, "member_id": {w.aliceM.ID}})
+	bob.post(b+"/erase-my-data", sf, url.Values{"confirm": {"yes"}, "member_id": {w.aliceM.ID}, "password": {testPW}})
 	if a := testutil.Must(w.env.Svc.GetMember(ctx, w.admin, w.net.ID, w.aliceM.ID)); strings.HasPrefix(a.DisplayName, "Former member") {
 		t.Error("self erase affected another member")
 	}

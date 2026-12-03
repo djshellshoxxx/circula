@@ -25,6 +25,10 @@ type BreakGlassSession struct {
 	ExpiresAt     time.Time
 	ClosedAt      *time.Time
 	ClosedReason  string
+	// SecondOperator is the approving staff member's label (SEC-013 a). It
+	// is not a column: it lives in the break_glass.opened audit event and is
+	// filled only by the service calls that say so.
+	SecondOperator string
 }
 
 // LiveAt reports whether the session grants access at t: not closed and t is

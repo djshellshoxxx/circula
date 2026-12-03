@@ -16,7 +16,7 @@ mode, freeze, metrics) are described in `docs/ops/`.
 
 ```go
 st, err := store.Open(ctx, "/var/lib/circula/circula.db") // WAL, FKs on, forward-only embedded migrations
-svc, err := service.New(st, service.Config{})            // defaults: wall clock, UUIDv7, Argon2id 64 MiB/t=3/p=2
+svc, err := service.New(st, service.Config{})            // defaults: wall clock, UUIDv7, Argon2id 64 MiB/t=6/p=2
 ```
 
 * One `*Service` per process; safe for concurrent use. **One writer process per database file** (ARC-011). Writers are
@@ -155,7 +155,7 @@ func (s *Service) ListPendingForActor(ctx, actor, netID string, q PendingQuery) 
 
 ```go
 func (s *Service) Purge(ctx context.Context) (PurgeReport, error)
-// Retention (SA-12, DATA-01): deletes dead sessions (expired, idle past SessionIdle, revoked >24 h ago), login_throttle rows whose lock/last failure ended >24 h ago, and expired idempotency records. Batches of 1000, one short write unit each. No actor: internal maintenance only, call it from the job runner (hourly). Never touches ledger, audit or membership data.
+// Retention (SA-12, DATA-01): deletes dead sessions (expired, idle past SessionIdle, revoked >24 h ago), login_throttle rows whose lock/last failure ended >24 h ago, and expired idempotency records, and activity signals resolved more than 90 days ago whose counting window has ended (SEC-026: one write unit of up to 10000, one system audit event per network with the count). Batches of 1000, one short write unit each. No actor: internal maintenance only, call it from the job runner (hourly). Never touches ledger, audit or membership data.
 
 func RedactSecrets(s string) string
 // Replaces inv_... and cir_... tokens with a marker (SA-13).
@@ -206,7 +206,10 @@ func (s *Service) RevokeOtherOwnSessions(ctx context.Context, actor domain.Actor
 // Revalidates the live caller inside the write transaction, revokes all other retained unrevoked session rows of the owner, clears pending MFA login challenges, and audits aggregate results. The current session and API tokens remain valid. The result counts changed retained rows, including expired rows, not just active sessions. Every successful request is audited, including a zero-row repeat.
 
 func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW, newPW string) error
-// ChangePassword verifies the old password, sets the new one and revokes every session of the person, including the caller's (SEC-003).
+// ChangePassword verifies the old password, sets the new one and revokes every session and every API token of the person, including the caller's session (SEC-003, API-067a).
+
+func (s *Service) ChangePasswordWith(ctx context.Context, actor domain.Actor, in PasswordChange) (PasswordChangeResult, error)
+// As ChangePassword, but PasswordChange.KeepTokens leaves the API tokens valid. Tokens are revoked in the same write unit as the new hash; the result carries the count, and the person.password_changed audit event records tokens_revoked and tokens_kept (never token values). A failed proof or weak new password revokes nothing.
 ```
 
 Migration 0021 adds an owner-scoped partial index of unrevoked session rows for bulk selective revocation. Migration 0020 assigns each retained session an independent random public selector and indexes `(person_id, created_at DESC, public_id DESC)`. The repository uses a row-value keyset comparison to seek past the cursor; it includes dead rows before applying its maximum 100-row limit so filtering cannot cause an unbounded storage scan. `GetOwnedSession` uses the unique public-ID index and an owner predicate, including retained dead rows for idempotent revocation. Public IDs, owner, private hash and creation time are immutable; ordinary touches/revocations preserve them and conflict replacement is rejected. The repository assigns a new public ID on insert; the migration's trigger also supports the previous insert shape. The driver-neutral `SessionOwnership` and `SessionPagination` contracts and SQLite query-plan/migration tests cover these obligations.
@@ -276,6 +279,32 @@ func (s *Service) ListReports(ctx, actor, netID, status string, pg Page) ([]Repo
 func (s *Service) HandleReport(ctx, actor, netID string, in HandleReportInput) (*store.Report, error)
 // Administrators only; open -> handled, audited, tells the reporter.
 ```
+
+#### signals.go (SEC-026)
+
+```go
+func (s *Service) ListActivitySignals(ctx, actor, netID string, q ActivitySignalQuery) ([]ActivitySignalView, error)
+// Administrators and dispute reviewers of the network (current effective roles, administrator MFA rule); newest first,
+// keyset by id, kind filter velocity|reciprocal, status filter open|resolved. Signals naming the reader are left out.
+// Plain members: forbidden; other networks: not-found.
+
+func (s *Service) ResolveActivitySignal(ctx, actor, netID string, in ResolveSignalInput) (*ActivitySignalView, error)
+// Same readers, not named in the signal (otherwise not-found). Required outcome no-action|action-taken and reason (500
+// characters), once; idempotent by key; a resolved signal is a conflict. Audited as activity_signal.resolved with the
+// outcome only. The Purge job deletes signals resolved more than 90 days ago whose counting window has ended (one activity_signal.purged system event
+// per network and run, count only); AnonymiseMember deletes every signal naming the member.
+
+func (s *Service) SetSignalFailureHandler(f func(netID, kind string, err error))
+// Called after a committed unit for each activity signal evaluation that failed and was rolled back; serve logs it.
+```
+
+`ProposeTransaction` evaluates the proposer's velocity and `AcceptTransaction` the pair's reciprocal pattern, at the end
+of their own unit inside a savepoint (`store.Tx.Savepoint`), only when the network's policy has
+`ActivitySignalsEnabled` (default off). A signal is recorded at most once per network, kind, member (or pair) and period
+by the database (`activity_signals_once`), audited as `activity_signal.raised` without member subjects and announced to
+the other active administrators and reviewers (`review.activity_signal`). A failing evaluation never fails, blocks or
+changes the trade. Thresholds are `Policy` fields; see `domain/signals.go`. The export scope `full` carries the
+`activity_signals` table, filtered for the exporting administrator; the member scope never does.
 
 #### notify.go, notify_limits.go (FR-038, UX-012)
 
@@ -809,6 +838,7 @@ type PendingQuery struct {
 
 type PurgeReport struct {
 	Sessions, Throttles, IdempotencyKeys	int64
+	Notifications, ActivitySignals	int64
 }
 ```
 

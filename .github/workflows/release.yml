@@ -15,7 +15,9 @@ jobs:
   verify:
     name: verify tag
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Same budget as the ci.yml race job, plus headroom for the cold build (no cache): the service race suite
+    # alone has taken 1295s, so Go's default 10m package timeout and a 30m job cap would fail every release.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -52,7 +54,28 @@ jobs:
       - name: vet and test
         run: |
           go vet ./...
-          go test -race -count=1 ./...
+          go test -race -count=1 -timeout 30m ./...
+      - name: record golden migration duration (DAT-048)
+        # Without -race, so the figure approximates a production binary. The
+        # file is attached to the release so operators can estimate downtime.
+        env:
+          CIRCULA_MIGRATION_TIMING_FILE: ${{ runner.temp }}/migration-timing.txt
+        run: |
+          printf '# Circula %s (%s): golden migration on %s, %s CPU, no race detector\n' \
+            "$GITHUB_REF_NAME" "$GITHUB_SHA" "$ImageOS" "$(nproc)" >"$CIRCULA_MIGRATION_TIMING_FILE"
+          go test -count=1 -run '^TestGoldenMigrationV1With10000Transactions$' ./internal/store
+          if ! grep -q '^[0-9TZ:-]* DAT-048 migration ' "$CIRCULA_MIGRATION_TIMING_FILE"; then
+            echo "golden migration test did not record its duration (DAT-048)"
+            exit 1
+          fi
+          cat "$CIRCULA_MIGRATION_TIMING_FILE"
+      - name: upload migration timing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: migration-timing
+          path: ${{ runner.temp }}/migration-timing.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: govulncheck
         # Pinned to an exact release; `go run mod@version` checks the module
         # against the public checksum database (sumdb), which is the hash pin
@@ -102,6 +125,10 @@ jobs:
         with:
           name: release-dist
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: migration-timing
+          path: timing
       - name: verify checksums before publishing
         working-directory: dist
         run: |
@@ -110,8 +137,14 @@ jobs:
         run: scripts/verify-release.sh dist "$GITHUB_REF_NAME"
       - name: create release
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* \
+          # migration-timing.txt (DAT-048) is outside dist/ so the verified
+          # archive/SBOM/SHA256SUMS set stays exact.
+          # vX.Y.Z-rc.1 and other pre-release tags must not become the repository's "latest" release.
+          extra=()
+          case "$GITHUB_REF_NAME" in *-*) extra+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* timing/migration-timing.txt \
             --verify-tag \
             --draft=false \
+            ${extra[@]+"${extra[@]}"} \
             --title "Circula $GITHUB_REF_NAME" \
             --notes-file "docs/releases/${GITHUB_REF_NAME}.md"

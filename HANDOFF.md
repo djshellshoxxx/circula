@@ -1,5 +1,78 @@
 # Circula handoff
 
+## 2026-12-03 Pacific: consolidation, audit, fuzz and two Core features (PR #151)
+
+Branch `nodata/clever-gates-bw8h37`, draft [PR #151](https://github.com/djshellshoxxx/circula/pull/151), starts from
+main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
+
+- Integrated PR #149 (`codex/complete-api-features`, history preserved) and dependabot PR #150. #149's lint job had
+  failed on a gitleaks hit in a test fixture and would next have failed golangci-lint G120; both are fixed here.
+- [Branch triage](docs/consolidation/BRANCH_TRIAGE_20261203.md): no non-held branch carries product code main lacks.
+  Eight UX-047 evidence-only branches were merged. Held PRs (#83/#85/#86/#94/#107) and future modules are untouched.
+- DAT-048 built: every tagged release records the golden migration duration and attaches `migration-timing.txt`.
+- SEC-002: optional offline breached-password list (`password-denylist-file`, `internal/pwlist`); DEC-006 settled
+  the source on 2026-12-03 (offline, operator-supplied).
+- [Audit record](docs/audit/AUDIT-2026-12-03.md): self-erasure now needs the current password; fair idempotency cache
+  eviction; escaped pager query values; bounded stored Argon2 parameters; no-replace backup move; two small web fixes.
+  Break-glass scope (A3-F02/DEC-014), token survival on password change (API-067a), cumulative dual control (SEC-011),
+  recovery-code length and audit-hash framing are recorded for owner decision, not changed.
+- Fuzz/stress: no production defect; five new fuzz targets, a hotspot balance stress test, two targets added to CI.
+- Further evidence work: OPS-009 built (secret-canary scan); ARC-010 checklist and TB1/TB2 state-unchanged fuzz targets
+  (still partial); SEC-029 go.sum tamper and OPS-035 release-scan self-tests in CI; SEC-021 and DAT-032 built; UX-028
+  empty-state guard; stale UX/VIS status notes refreshed with local e2e evidence.
+- SEC-026 was implemented here by mistake and reverted before merge (`2e7fc93`) while policy-held. Superseded: the
+  owner lifted the hold on 2026-12-03 and it was ported from #94 (below).
+
+- Owner decisions of 2026-12-03 (all seven recommendations accepted; [DECISIONS section 5](docs/DECISIONS.md)):
+  break-glass is read-and-stabilise only with a named second operator, admin notices and gated operator commands
+  (A3-F02 fixed); password change revokes API tokens by default; SEC-011 rolling 24 h cap, large-reversal and
+  large-raise rules with new `credit-limit` and `network-limits` operator commands; Argon2id t=6 from a one-vCPU
+  benchmark; SEC-029 govulncheck gate (called findings fail, waivers expire); GOV-022 amended to backup/restore with
+  import before a hosted launch.
+- Second brief (2026-12-03): the owner lifted the SEC-026 hold; it is ported from #94 head `45b596f` with the owner's
+  rules (default off, hidden from named members, admin `full` export only, retention 90 days after resolution and
+  after the counting window ends, erasure deletes). Follow-ups built: re-hash on sign-in, `reset-mfa`/`unlock` for
+  administrators need a live break-glass session, second operator on the operator access page, operator access
+  policy draft, `scripts/argon2calibrate` for the owner's minimum-server run. The break-glass notice stays
+  unconditional until counsel answers. #86/#94 stay open for the owner to close.
+
+Next: finish PR #151's hosted checks (all nine jobs), repair genuine failures, then merge normally and verify
+resulting main. Do not repeat the triage, audit or fuzz slices. Open items are in docs/TODO.md (2026-12-03).
+
+## 2026-12-02 Pacific: complete the recovered core candidate
+
+Continue [PR #149](https://github.com/djshellshoxxx/circula/pull/149) on the existing
+`codex/complete-api-features` branch. Its recovered source preserves API
+`005d7585750314887b972e33d85b017d43dc5f2a` and main
+`c00bcb71084e609853132f874939711e6b8fca15`; the initial published tree exactly
+matches the saved `08c38b502afd1835478cac355d8c23ca7b2dab47` composition.
+The [current source/qualification record](docs/qa/core-recovery-and-form-corrections-2026-12-02.md)
+documents the additional network/listing corrections, browser coverage and local
+execution limits. Do not reconstruct these repairs again.
+
+The follow-up shared POST decoding repair rejects malformed raw form/query
+encoding before implicit CSRF parsing can discard a field and select a write
+default. Its source note distinguishes the successful standard-library
+reproduction from product state effects traced in source. Preserve early Origin
+refusal, body and header CSRF, ordinary multipart forms, valid empty defaults and
+field-level 422 responses; qualify the new raw-form state/audit/notification
+regressions on the final published head.
+
+Read task `CORE-owner-request-20261202-fe4ccc` in the
+[live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
+for exact published heads, ownership, current checks, integration and resulting-main
+evidence. Finish all applicable final-head checks without weakening assertions,
+repair genuine failures, merge normally under an expected-head guard when eligible,
+and qualify actual main separately. If already merged and qualified, select the
+next unclaimed Core requirement using current evidence rather than older checkboxes.
+
+Local cold SQLite compilation was stopped before any HTTP test event under severe
+memory pressure; no baseline failure or corrected native pass is claimed. The
+pinned local Chromium download returned HTTP 403. Use actual hosted results for
+those gates. Preserve the Windows-local L9 sync successor, the original global
+coordinator owner, policy-held PRs, all fifteen future modules and release/manual/
+external gates. This source checkpoint does not assert whole-feature completion.
+
 ## 2026-12-01 Pacific: shared join-terms correction
 
 The [join-terms source and acceptance record](docs/qa/join-terms-correction-2026-12-01.md)

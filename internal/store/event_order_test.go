@@ -117,7 +117,12 @@ func TestEventOrderMigrationPreservesExportChecksum(t *testing.T) {
 	legacyNetwork := eventOrderReadLegacyNetwork(t, legacy.DB())
 	export := func(st store.Store, format service.ExportFormat) (*service.Manifest, *service.MemSink) {
 		t.Helper()
-		svc, err := service.New(st, service.Config{Clock: eventOrderClock{time.Unix(1700000000, 0)}})
+		// This SystemActor export fixture does not exercise password hashing.
+		// Match the bounded Argon setup used by neighboring store fixtures.
+		svc, err := service.New(st, service.Config{
+			Clock: eventOrderClock{time.Unix(1700000000, 0)},
+			Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
+		})
 		if err != nil {
 			t.Fatal(err)
 		}

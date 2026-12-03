@@ -6,7 +6,7 @@ Workflow: `.github/workflows/ci.yml`. The tag-triggered `release.yml` gates are 
 
 | Trigger | Jobs |
 |---|---|
-| Pull request (every push to the PR) | `lint` (vet, gofmt, golangci-lint, govulncheck, gitleaks, pins, hygiene, licences), `test (ubuntu-24.04)` with `-race`, `build`, `reproducible`, `fuzz`, `contract`, `e2e` |
+| Pull request (every push to the PR) | `lint` (vet, gofmt, golangci-lint, the vulnerability gate `scripts/check_govulncheck.py` and its seeded self-test, gitleaks, pins, hygiene, licences), `test (ubuntu-24.04)` with `-race`, `build`, `reproducible`, `fuzz`, `contract`, `e2e` |
 | Pull request labelled `ci:cross-platform` before its next push | All PR jobs, plus native macOS race and Windows tests |
 | Push to `main` | All of the above, plus `test-cross`: `test (macos-15-intel)` with `-race`, `test (windows-2022)` |
 | Nightly (03:17 UTC) and manual `workflow_dispatch` | Same as a push to `main` |

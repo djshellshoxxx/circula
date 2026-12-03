@@ -19,9 +19,34 @@ Spec decisions and acceptance mapping: `docs/specs/addenda/SEC-011.md`.
 An approver's administrator grant history must establish independence from the
 requester within 32 grant records. Founder self-grants and explicit operator
 grants are the supported roots; the existing new-administrator waiting period
-still applies except at the founder root. Live temporary break-glass authority
-keeps its existing exemption. Missing history, repeated ancestors, or an
-exhausted lookup limit refuse the decision and suppress the decision buttons.
+still applies except at the founder root. Break-glass authority cannot propose,
+approve or reject at all (DEC-014, A3-F02), and an approval needs the proposer to
+still hold the lasting administrator role. Missing history, repeated ancestors,
+or an exhausted lookup limit refuse the decision and suppress the decision buttons.
+
+## Running totals (owner decision of 2026-12-03)
+
+Only while dual control is active (threshold set, two or more active administrators):
+
+- Rolling cap: an administrator's direct adjustments of the last 24 hours, plus
+  their reversals of adjustments, plus the new amount, may not exceed the
+  threshold (absolute amounts, debits and credits alike). Over it, the web and
+  API route the adjustment to a pending request; `CreateAdjustment` returns
+  `approval-required`. Postings approved through a request do not count.
+- Reversing more than the threshold of an adjustment returns `approval-required`:
+  post the opposite adjustment as a request and put the link in its reason.
+- Raising a member's credit limit, the default credit limit or the sign-up grant
+  by more than the threshold in one step returns `approval-required` naming the
+  operator command. The operator makes such raises with an open break-glass
+  session (see [the runbook](../ops/runbook.md#operator-limit-raises-and-the-dual-control-threshold)):
+
+```sh
+circula credit-limit -network SLUG -login LOGIN -limit-minor N [-expires RFC3339] -reason TEXT
+circula network-limits -network SLUG [-default-limit-minor N] [-signup-grant-minor N] [-confirm-open-grant-risk] -reason TEXT
+```
+
+Code: `internal/service/dualcontrol_totals.go`, `limits_operator.go`;
+store query `SumDirectAdjustments`; tests `dualcontrol_totals_test.go`.
 
 ## Service API (internal/service)
 
@@ -41,7 +66,11 @@ exhausted lookup limit refuse the decision and suppress the decision buttons.
 | Already decided, expired | `invalid-transaction-state` (an expired request is closed and audited by the attempt) |
 | Target departed, proposer no longer administrator, network closed | `invalid-transaction-state`, request stays pending until it expires or is cancelled |
 | Debit would breach the member's limit | `insufficient-available-credit`, request stays pending |
-| Dual control on, only one administrator left | new above-threshold request refused with `invalid-transaction-state` |
+| Dual control on, only one administrator left | new above-threshold request refused with `invalid-transaction-state`; running-total rules off |
+| Administrator's 24-hour total would exceed the threshold | direct adjustment or small adjustment reversal `approval-required`; the request flow parks it |
+| Reversal of more than the threshold of an adjustment | `approval-required` |
+| Limit or sign-up grant raised by more than the threshold in one step | `approval-required`, names `circula credit-limit` or `circula network-limits` |
+| Caller holds administrator authority only through break-glass | `forbidden` on propose, approve, reject, reversal and limit change |
 
 ## Data
 

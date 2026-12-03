@@ -52,7 +52,7 @@ func plainNumber(s string) bool {
 }
 
 // writeCSV writes one RFC 4180 UTF-8 file per table with a header row.
-func writeCSV(tx store.Tx, sink ExportSink, man *Manifest, tables []store.ExportTable, memberID string, rc *reconciler) error {
+func writeCSV(tx store.Tx, sink ExportSink, man *Manifest, tables []store.ExportTable, memberID, viewer string, rc *reconciler) error {
 	for _, t := range tables {
 		name := string(t) + ".csv"
 		raw, err := sink.Create(name)
@@ -62,7 +62,7 @@ func writeCSV(tx store.Tx, sink ExportSink, man *Manifest, tables []store.Export
 		cw := newCounting(raw)
 		w := csv.NewWriter(cw)
 		var rows int64
-		err = tx.StreamTable(t, man.NetworkID, memberID, func(cols []string, vals []any) error {
+		err = tx.StreamTable(t, man.NetworkID, exportSubject(t, memberID, viewer), func(cols []string, vals []any) error {
 			rc.observe(t, cols, vals)
 			cols, vals = decorate(cols, vals, man.Decimals)
 			if vals == nil {
@@ -92,7 +92,7 @@ func writeCSV(tx store.Tx, sink ExportSink, man *Manifest, tables []store.Export
 
 // writeJSON streams a single structured document; rows are written one at a
 // time so the ledger is never held in memory (FR-095).
-func writeJSON(tx store.Tx, sink ExportSink, man *Manifest, tables []store.ExportTable, memberID string, rc *reconciler) error {
+func writeJSON(tx store.Tx, sink ExportSink, man *Manifest, tables []store.ExportTable, memberID, viewer string, rc *reconciler) error {
 	name := string(man.Scope) + ".json"
 	raw, err := sink.Create(name)
 	if err != nil {
@@ -115,7 +115,7 @@ func writeJSON(tx store.Tx, sink ExportSink, man *Manifest, tables []store.Expor
 				return err
 			}
 			first := true
-			if err := tx.StreamTable(t, man.NetworkID, memberID, func(cols []string, vals []any) error {
+			if err := tx.StreamTable(t, man.NetworkID, exportSubject(t, memberID, viewer), func(cols []string, vals []any) error {
 				rc.observe(t, cols, vals)
 				if vals == nil {
 					return nil
@@ -170,4 +170,14 @@ func writeJSONRow(w io.Writer, cols []string, vals []any) error {
 	}
 	_, err := io.WriteString(w, "}")
 	return err
+}
+
+// exportSubject picks the member argument StreamTable gets for table t: the
+// member scope owner for every table, except that the signals table takes the
+// reading administrator, whose own signals are left out (SEC-026).
+func exportSubject(t store.ExportTable, memberID, viewer string) string {
+	if t == store.TblSignals {
+		return viewer
+	}
+	return memberID
 }

@@ -71,7 +71,8 @@ func TestIndependentApproverRequiresCompleteGrantProof(t *testing.T) {
 		{name: "missing ancestor", grants: map[string]string{"provenance-0": "missing"}, want: domain.ErrForbidden, lookups: 2},
 		{name: "repeated ancestor", grants: map[string]string{"provenance-0": "provenance-1", "provenance-1": "provenance-0"}, want: domain.ErrForbidden, lookups: 2},
 		{name: "lookup failure", failure: lookupFailure, want: lookupFailure, lookups: 1},
-		{name: "live break-glass authority", breakGlass: true, failure: lookupFailure},
+		// A3-F02, DEC-014: break-glass authority may not approve at all, before any grant lookup.
+		{name: "live break-glass authority is refused", breakGlass: true, failure: lookupFailure, want: domain.ErrForbidden},
 		{name: "absent member has no root", noMember: true, want: domain.ErrForbidden},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

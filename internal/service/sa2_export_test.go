@@ -53,7 +53,7 @@ func TestErasurePurgesReplayRecordsAndExports(t *testing.T) {
 	// the open proposal blocks erasure; withdraw it first
 	tu.Must(w.Svc.CancelTransaction(w.Ctx, w.a, w.net.ID, service.CancelInput{TxID: prop.ID, IdempotencyKey: w.Key()}))
 	w.depart(w.a, w.aM)
-	tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, ""))
+	tu.Must(w.Svc.EraseMyData(w.Ctx, w.a, w.net.ID, "", "correct horse battery"))
 	if n := cnt(w.a.PersonID); n != 0 {
 		t.Errorf("replay records of the erased person: %d", n)
 	}

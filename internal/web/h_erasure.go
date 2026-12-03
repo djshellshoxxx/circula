@@ -77,7 +77,7 @@ func (s *server) eraseMePost(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.render(w, r, c, "erase_confirm", http.StatusUnprocessableEntity, p)
 		return
 	}
-	if _, err := s.svc.EraseMyData(r.Context(), c.actor, c.netID(), strings.TrimSpace(v["reason"])); err != nil {
+	if _, err := s.svc.EraseMyData(r.Context(), c.actor, c.netID(), strings.TrimSpace(v["reason"]), r.PostFormValue("password")); err != nil {
 		s.formFail(w, r, c, "erase_confirm", p, err)
 		return
 	}

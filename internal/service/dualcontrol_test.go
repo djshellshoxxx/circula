@@ -59,8 +59,11 @@ func (d *dcWorld) audits(action string) int {
 
 func TestDualControlBelowAndAtThresholdPostsAtOnce(t *testing.T) {
 	d := newDC(t)
-	for _, amt := range []int64{500, 1000} { // at the threshold is not above it
-		r := tu.Must(d.request(d.admin, d.aM, amt, service.AdjustCredit))
+	// Two administrators, so the SEC-011 rolling cap (option C) on each one's
+	// 24-hour total does not route the second posting to a request.
+	for i, by := range []domain.Actor{d.admin, d.admin2} {
+		amt := []int64{500, 1000}[i] // at the threshold is not above it
+		r := tu.Must(d.request(by, d.aM, amt, service.AdjustCredit))
 		if r.Tx == nil || r.Pending != nil || r.Tx.Status != domain.TxCompleted {
 			t.Fatalf("amount %d: %+v", amt, r)
 		}
@@ -379,6 +382,7 @@ func TestDualControlPolicyValidation(t *testing.T) {
 	// With two administrators it can be tightened; only the operator disables it (SA2-01). Each change is audited.
 	d := newDC(t)
 	tu.Must(0, d.setThreshold(500))
+	d.openBG(time.Hour) // A3-04, DEC-014: the operator command needs a live session
 	tu.Must(0, d.Svc.OperatorSetDualControl(d.Ctx, domain.SystemActor("t"), d.net.Slug, 0, "wind down"))
 	if d.audits(domain.ActPolicyChanged) < 3 {
 		t.Error("policy changes not audited")

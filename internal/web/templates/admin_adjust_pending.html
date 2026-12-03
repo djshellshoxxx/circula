@@ -29,6 +29,6 @@
     {{if and (eq .Status "pending") (not .CanApprove) (not .CanCancel) (not .Expired)}}<span>{{msg "admin.adjust.another_admin"}}</span>{{end}}
   </td>
 </tr>{{end}}</tbody></table></div>
-{{template "pager" dict "Next" .D.Next "Href" (printf "/n/%s/admin/adjustments/pending?status=%s&after=" .Slug (.Val "status"))}}
+{{template "pager" dict "Next" .D.Next "Href" (printf "/n/%s/admin/adjustments/pending?status=%s&after=" .Slug (qv (.Val "status")))}}
 {{else}}<p>{{msg "admin.adjust.empty"}}</p>{{end}}
 {{end}}

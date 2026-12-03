@@ -171,7 +171,8 @@ test('axe and keyboard: operator access page lists the session', async ({ browse
   await page.goto(`/n/${SLUG}/admin`);
   await kbActivate(page, /^Operator access/);
   await expect(page).toHaveURL(/\/admin\/break-glass$/);
-  await expect(page.getByText('ops-e2e')).toBeVisible();
+  await expect(page.getByText('ops-e2e', { exact: true })).toBeVisible();
+  await expect(page.getByText('ops-e2e-second', { exact: true })).toBeVisible(); // second operator column
   await checkPage(page, 'operator access');
   // the scrollable table region is reachable by keyboard
   await tabTo(page, /^Operator access table$/);
@@ -269,7 +270,7 @@ test('axe and keyboard: erase my data and administrator erasure', async ({ brows
   await expect(d.page.locator('#error-summary')).toBeVisible();
   await checkPage(d.page, 'erase my data error state');
   await d.page.goto(`/n/${SLUG}/erase-my-data`);
-  await kbSubmit(d.page, [[/I understand/, true]], /^Erase personal data$/);
+  await kbSubmit(d.page, [[/^Current password$/, PASSWORD], [/I understand/, true]], /^Erase personal data$/);
   await expect(d.page.locator('#flash')).toContainText('has been erased');
   await checkPage(d.page, 'after erase my data');
   await d.ctx.close();
@@ -288,6 +289,7 @@ test('axe and keyboard: password change', async ({ browser }) => {
   await page.goto('/account/password');
   await kbSubmit(page, [[/^Current password$/, PASSWORD], [/^New password$/, NEW_PASSWORD], [/^Confirm new password$/, NEW_PASSWORD]], /^Change password$/);
   await expect(page).toHaveURL(/\/login/);
+  await expect(page.locator('#flash')).toContainText(/\d+ API tokens? (was|were) revoked\./); // API-067a
   await checkPage(page, 'sign-in after password change');
   await signIn(page, 'admin2', NEW_PASSWORD);
   await expect(page).not.toHaveURL(/\/login/);

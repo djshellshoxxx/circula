@@ -70,7 +70,8 @@ take over any login.
 
 Password, all sessions, all API tokens, all recovery codes, the login's and
 recovery throttles. Forced change flag set (admin/operator) or cleared
-(self-service recovery, `ChangePassword`).
+(self-service recovery, `ChangePassword`). Self-service `ChangePassword` revokes API tokens by default and keeps
+them only on the person's explicit choice (API-067a).
 
 Successful administrator/operator resets and code-based recovery also clear the
 durable current-password attempt budget. Guesses made with the previous password

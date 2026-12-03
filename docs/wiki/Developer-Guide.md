@@ -73,13 +73,15 @@ Run `circula help` for the built-in list. Every command accepts `-config` (or `C
 | `setup-reset` | Re-arm the one-time setup secret. Stop `serve` first |
 | `keygen` | Print a random key for `backup-encryption-key` |
 | `admin create-operator -login X` | Create a person. Password from `CIRCULA_OPERATOR_PASSWORD` or stdin |
-| `reset-password -login X -reason "..."` | Set a temporary password (audited) |
+| `reset-password -login X -reason "..."` | Set a temporary password (audited). For an administrator, needs an open break-glass session in each network they administer |
 | `reset-mfa -login X -reason "..."` | Remove a lost second factor (audited) |
 | `unlock -login X` | Clear sign-in and recovery lockouts for a login (audited) |
 | `revoke-sessions -reason "..." [-login Y] [-rotate-web-key]` | Sign out everyone, or one person. `-rotate-web-key` also replaces the web signing key |
 | `suspend start\|lift` | Platform suspension of a network |
-| `dual-control -network X -threshold-minor N -reason "..."` | Set or disable a network's dual-control threshold. Administrators can only tighten it |
-| `break-glass open\|close\|list\|grant-admin` | Operator break-glass sessions. See `docs/dev/break-glass.md` |
+| `dual-control -network X -threshold-minor N -reason "..."` | Set or disable a network's dual-control threshold. Administrators can only tighten it. Needs an open break-glass session |
+| `credit-limit -network X -login Y -limit-minor N -reason "..."` | Set a member's credit limit above what administrators may raise (SEC-011). Needs an open break-glass session |
+| `network-limits -network X [-default-limit-minor N] [-signup-grant-minor N] -reason "..."` | Raise the default credit limit or sign-up grant (SEC-011). Needs an open break-glass session |
+| `break-glass open\|close\|list\|grant-admin` | Operator break-glass sessions; `open` needs `-operator` and `-second-operator`. See `docs/dev/break-glass.md` |
 | `erase-member -network X -member ID -reason "..." -confirm` | Irreversibly anonymise a departed member. See `docs/dev/erasure.md` |
 | `audit-anchor write\|verify` | Write or check an off-host audit-chain checkpoint |
 | `prune-logs -dir <dir>` | Delete log files older than `log-retention` |

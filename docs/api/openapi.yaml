@@ -333,8 +333,10 @@ paths:
       description: |
         Session cookie only (cookieOnly; a bearer token gets 403 forbidden). noNet. Verifies
         the current password, sets the new one and revokes every session of the person,
-        including the caller's. API tokens stay valid. A wrong current password is 422
-        validation-failed at /current_password, not 401. Five attempts per minute per person,
+        including the caller's. Every API token of the person is revoked in the same step unless
+        the optional boolean revoke_tokens is false (default true, API-067a); a value that is
+        not a JSON boolean is 422 validation-failed at /revoke_tokens. A wrong current password is 422
+        validation-failed at /current_password, not 401 (and revokes nothing). Five attempts per minute per person,
         then 429. Idempotency-Key is not used.
       security:
         - cookieAuth: []
@@ -345,7 +347,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/ChangePasswordRequest'}
       responses:
-        '204': {description: Password changed; all sessions of the person revoked.}
+        '204': {description: 'Password changed. All sessions of the person are revoked, and all API tokens unless revoke_tokens was false.'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -494,7 +496,9 @@ paths:
         - $ref: '#/components/parameters/PathId'
       responses:
         '200':
-          description: Member.
+          description: Member and strong ETag for the authorized membership view.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Member'}
@@ -1467,6 +1471,78 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
 
+  /api/v1/activity-signals:
+    get:
+      operationId: listActivitySignals
+      tags: [Admin]
+      summary: Activity signals (SEC-026)
+      description: Network administrators and dispute reviewers only (403 for other members; 404 outside the network). Newest first. A velocity signal names one member who created more than the threshold of trade proposals in the window before raised_at; a reciprocal signal names two members who completed more than the threshold of trades with each other, in both directions, in that window. At most one signal per kind and member (or pair) is raised in each fixed period of the window length (period_start to period_end, aligned to the Unix epoch). Signals never block a trade and are not shown to the members they concern, including when such a member is a reviewer or administrator. status filters open or resolved signals (default all). Signals stay until resolved; a resolved signal, with its outcome and reason, is deleted 90 days after resolution or when its counting window ends, whichever is later, and signals naming a member are deleted when that member is anonymised. The read changes nothing.
+      security: *secSafe
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: kind
+          in: query
+          required: false
+          schema: {type: string, enum: [velocity, reciprocal]}
+        - name: status
+          in: query
+          required: false
+          schema: {type: string, enum: [open, resolved]}
+      responses:
+        '200':
+          description: One page of activity signals.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ActivitySignalPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
+  /api/v1/activity-signals/{id}/resolve:
+    post:
+      operationId: resolveActivitySignal
+      tags: [Admin]
+      summary: Resolve an activity signal (SEC-026)
+      description: Network administrators and dispute reviewers who are not named in the signal (403 for other members; 404 outside the network, for an unknown signal and for a signal that names the caller). Records a required outcome (no-action or action-taken) and a reason of up to 500 characters, once. Audited as activity_signal.resolved without member subjects and without the reason text. The same Idempotency-Key replays the stored result; resolving a resolved signal is 409 invalid-transaction-state. It changes no trade and no member. Resolved signals are deleted 90 days after resolution or when their counting window ends, whichever is later.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResolveActivitySignalRequest'}
+      responses:
+        '200':
+          description: Signal resolved.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ActivitySignal'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/InvalidTransactionState'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
   /api/v1/admin/reports/{id}/handle:
     post:
       operationId: handleReport
@@ -1957,7 +2033,7 @@ paths:
       operationId: approveMember
       tags: [Admin]
       summary: Approve a pending join request (API-059)
-      description: Administrator only. Idempotency-Key required. If-Match optional; when sent it must match the current member ETag. Optional body {reason}. Writes an audit event.
+      description: Administrator only. Idempotency-Key required. If-Match required; obtain the member ETag from GET /members/{id}. The revision is compared inside the write transaction. Optional body {reason}. Writes an audit event.
       security:
         - cookieAuth: []
           csrfToken: []
@@ -1966,7 +2042,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -1990,6 +2066,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2008,7 +2085,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2032,6 +2109,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2096,7 +2174,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2120,6 +2198,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2138,7 +2217,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2162,6 +2241,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2172,7 +2252,10 @@ paths:
       tags: [Admin]
       summary: Remove (depart) a member (API-059)
       description: |
-        Administrator only. Same contract as approve, except the body: reason_code is required and must
+        Administrator removal of another member uses the same conditional-update contract as approve.
+        The existing own-member removal alias is voluntary departure; it also requires If-Match, but
+        its body and reason are optional and no removal reason code is required. For another member,
+        reason_code is required and must
         be one of the documented removal reasons (GOV-011); reason is optional detail recorded in the audit
         log only. A missing or unlisted reason_code is 422 with pointer /reason_code. transaction_id
         optionally names the transaction the removal is about; it must be one the member is a party to
@@ -2190,12 +2273,15 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/RemoveMemberRequest'}
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/RemoveMemberRequest'}
+                - {$ref: '#/components/schemas/ReasonBody'}
       responses:
         '200':
           description: Updated member with ETag.
@@ -2214,6 +2300,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -3227,12 +3314,6 @@ components:
       required: true
       description: Strong ETag of the current version (API-026). Missing header is 428 precondition-required; mismatch is 412 precondition-failed with no change (API-027).
       schema: {type: string}
-    IfMatchOptional:
-      name: If-Match
-      in: header
-      required: false
-      description: Optional on this operation. When sent, must match the current ETag or the request fails with 412. As built, not required (spec 026 says MUST; see spec 07 section 12).
-      schema: {type: string}
     Limit:
       name: limit
       in: query
@@ -3953,6 +4034,43 @@ components:
         - type: object
           properties:
             data: {type: array, items: {$ref: '#/components/schemas/Report'}}
+    ActivitySignal:
+      type: object
+      description: SEC-026 velocity or reciprocal-pattern signal. Member ids and counts only; display names are the current ones (anonymised after erasure).
+      required: [id, kind, member_id, member_display_name, other_member_id, other_member_display_name, observed_count, threshold, window_minutes, period_start, period_end, raised_at, status, resolved_at, resolved_by, resolved_by_display_name, outcome, resolution_reason]
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        kind: {type: string, enum: [velocity, reciprocal]}
+        member_id: {$ref: '#/components/schemas/Id'}
+        member_display_name: {type: string}
+        other_member_id: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}], description: The second member of a reciprocal pair; null for velocity.}
+        other_member_display_name: {type: [string, 'null']}
+        observed_count: {type: integer, minimum: 2, description: Proposals (velocity) or completed trades in both directions (reciprocal) in the window that ended at raised_at.}
+        threshold: {type: integer, minimum: 1, description: The threshold in force when the signal was raised; observed_count exceeds it.}
+        window_minutes: {type: integer, minimum: 1}
+        period_start: {$ref: '#/components/schemas/Timestamp'}
+        period_end: {$ref: '#/components/schemas/Timestamp'}
+        raised_at: {$ref: '#/components/schemas/Timestamp'}
+        status: {type: string, enum: [open, resolved]}
+        resolved_at: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        resolved_by: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}], description: The administrator or dispute reviewer who resolved it.}
+        resolved_by_display_name: {type: [string, 'null']}
+        outcome: {type: [string, 'null'], enum: [no-action, action-taken, null]}
+        resolution_reason: {type: [string, 'null'], maxLength: 500, description: Written by the resolver; deleted with the signal 90 days after resolution or at the end of its counting window if that is later.}
+    ResolveActivitySignalRequest:
+      type: object
+      required: [outcome, reason]
+      additionalProperties: false
+      properties:
+        outcome: {type: string, enum: [no-action, action-taken]}
+        reason: {type: string, minLength: 1, maxLength: 500}
+    ActivitySignalPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            data: {type: array, items: {$ref: '#/components/schemas/ActivitySignal'}}
     Notification:
       type: object
       required: [id, kind, title, body, link, read, created_at, read_at]
@@ -4024,7 +4142,7 @@ components:
           $ref: '#/components/schemas/PolicyLogEntry'
     Policy:
       type: object
-      required: [currency_name, decimals, default_credit_limit_minor, max_tx_amount_minor, proposal_expiry_days, dispute_window_days, join_mode, departure_rule, signup_grant_minor, limit_warning_days, default_flag_blocks_payer, directory_visibility, dual_control_threshold_minor, response_period_days, re_review_window_days, limit_warning_percent, inactivity_days]
+      required: [currency_name, decimals, default_credit_limit_minor, max_tx_amount_minor, proposal_expiry_days, dispute_window_days, join_mode, departure_rule, signup_grant_minor, limit_warning_days, default_flag_blocks_payer, directory_visibility, dual_control_threshold_minor, response_period_days, re_review_window_days, limit_warning_percent, inactivity_days, activity_signals_enabled, velocity_signal_proposals, velocity_signal_window_minutes, reciprocal_signal_trades, reciprocal_signal_window_days]
       additionalProperties: false
       properties:
         currency_name: {type: string}
@@ -4046,6 +4164,11 @@ components:
         re_review_window_days: {type: integer, minimum: 1, maximum: 365, description: "Days after a decision in which one re-review may be requested (FR-078). Default 14. A change applies to disputes opened after it takes effect (GOV-001)."}
         limit_warning_percent: {type: integer, minimum: 1, maximum: 100, description: "Share of the credit limit in use at which a member is warned (UX-012). Default 80."}
         inactivity_days: {type: integer, minimum: 0, maximum: 3650, description: "Members with no sign-in and no trade for this many days are flagged for administrators and notified (GOV-012). 0 means no rule (default); otherwise 30 to 3650. Members are never removed automatically."}
+        activity_signals_enabled: {type: boolean, description: "SEC-026. Raise activity signals for administrators and dispute reviewers. A signal never blocks a trade and the members concerned are not told. Default false: signals ship off and an administrator must switch them on and tune the four thresholds below. Every change is audited (policy.changed) and visible in the members' policy log (GOV-002)."}
+        velocity_signal_proposals: {type: integer, minimum: 1, maximum: 1000, description: "SEC-026. A velocity signal is raised when one member creates more than this many trade proposals within velocity_signal_window_minutes. Default 20 (starting value, applies only once signals are enabled)."}
+        velocity_signal_window_minutes: {type: integer, minimum: 1, maximum: 10080, description: "SEC-026. Velocity window in minutes. Default 60 (starting value)."}
+        reciprocal_signal_trades: {type: integer, minimum: 1, maximum: 1000, description: "SEC-026. A reciprocal signal is raised when two members complete more than this many trades with each other, with at least one in each direction, within reciprocal_signal_window_days. Default 10 (starting value, applies only once signals are enabled)."}
+        reciprocal_signal_window_days: {type: integer, minimum: 1, maximum: 365, description: "SEC-026. Reciprocal window in days. Default 30 (starting value)."}
     PolicyPatch:
       type: object
       required: [reason]
@@ -4069,6 +4192,11 @@ components:
         re_review_window_days: {type: integer, minimum: 1, maximum: 365, description: "Days after a decision in which one re-review may be requested (FR-078). Default 14. A change applies to disputes opened after it takes effect (GOV-001)."}
         limit_warning_percent: {type: integer, minimum: 1, maximum: 100, description: "Share of the credit limit in use at which a member is warned (UX-012). Default 80."}
         inactivity_days: {type: integer, minimum: 0, maximum: 3650, description: "Members with no sign-in and no trade for this many days are flagged for administrators and notified (GOV-012). 0 means no rule (default); otherwise 30 to 3650. Members are never removed automatically."}
+        activity_signals_enabled: {type: boolean, description: "SEC-026. Raise activity signals for administrators and dispute reviewers. A signal never blocks a trade and the members concerned are not told. Default false: signals ship off and an administrator must switch them on and tune the four thresholds below. Every change is audited (policy.changed) and visible in the members' policy log (GOV-002)."}
+        velocity_signal_proposals: {type: integer, minimum: 1, maximum: 1000, description: "SEC-026. A velocity signal is raised when one member creates more than this many trade proposals within velocity_signal_window_minutes. Default 20 (starting value, applies only once signals are enabled)."}
+        velocity_signal_window_minutes: {type: integer, minimum: 1, maximum: 10080, description: "SEC-026. Velocity window in minutes. Default 60 (starting value)."}
+        reciprocal_signal_trades: {type: integer, minimum: 1, maximum: 1000, description: "SEC-026. A reciprocal signal is raised when two members complete more than this many trades with each other, with at least one in each direction, within reciprocal_signal_window_days. Default 10 (starting value, applies only once signals are enabled)."}
+        reciprocal_signal_window_days: {type: integer, minimum: 1, maximum: 365, description: "SEC-026. Reciprocal window in days. Default 30 (starting value)."}
         reason: {type: string, maxLength: 500}
         notice_days: {type: integer, minimum: 0, maximum: 90, description: 'Notice before the change takes effect (GOV-003). Default 14 for a change that reduces default credit, shortens the dispute window, changes the departure rule, makes the directory less restrictive or the join mode more open; 0 otherwise. Fewer than 14 for such a change needs notice_reason. While a change is scheduled only a PATCH that restores the values in force (a cancellation) is accepted; others get 409.'}
         notice_reason: {type: string, maxLength: 500}
@@ -4223,6 +4351,7 @@ components:
       properties:
         current_password: {type: string}
         new_password: {type: string, description: Minimum length is a deployment setting (12 characters by default).}
+        revoke_tokens: {type: boolean, default: true, description: 'Revoke every API token of the person with the password change. Send false to keep them (API-067a).'}
     CreateListingRequest:
       type: object
       required: [kind, title]

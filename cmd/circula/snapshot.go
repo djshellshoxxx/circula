@@ -330,10 +330,10 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		if err != nil || back != sum || backSize != size {
 			return fail(fmt.Errorf("encrypted backup did not decrypt to the verified snapshot: %v", err))
 		}
-		if err := os.Rename(encPartial, dest); err != nil {
+		if err := renameNoReplace(encPartial, dest); err != nil {
 			return fail(err)
 		}
-	} else if err := os.Rename(partial, dest); err != nil {
+	} else if err := renameNoReplace(partial, dest); err != nil {
 		return fail(err)
 	}
 	m := &Manifest{

@@ -250,7 +250,9 @@ trade you took part in, and disputed trades are decided from the review queue.
 * **Second factor.** Administrators can enrol at `/account/security`. If the operator turned on `require-mfa-admins`,
   admin-only actions are refused until you have enrolled ([mfa.md](../dev/mfa.md)).
 * **Operator access** (`/n/<name>/admin/break-glass`): lists the time-boxed sessions (at most 4 hours, with reason) in
-  which platform staff reached your network or lent someone the administrator role ([break-glass.md](../dev/break-glass.md)).
+  which platform staff reached your network or lent someone the administrator role, with the operator and the second
+  operator named for each ([break-glass.md](../dev/break-glass.md)). When staff may do this, what they cannot do and what you
+  are told: [operator access policy](../platform/operator-access.md).
 * **Erase a departed member** (Members, departed list, **Erase**): removes the person's name, listings text and free text
   while the ledger stays intact. Needs a reason, is refused while a trade or dispute is open, cannot be undone. Do not
   write personal data into reasons: audit entries are never changed ([erasure.md](../dev/erasure.md)).

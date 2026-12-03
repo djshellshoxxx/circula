@@ -33,10 +33,13 @@ type Argon2Params struct {
 	SaltLen   uint32
 }
 
-// DefaultArgon2Params follows the OWASP minimum (19 MiB, t=2) with headroom.
-// DEC-006 requires a benchmark on the minimum supported hardware before release.
+// DefaultArgon2Params are set by the DEC-006 benchmark (2026-12-03): about
+// 250 to 500 ms per hash on the minimum supported hardware, one vCPU and 1 GB
+// RAM. 64 MiB is well above the OWASP minimum (19 MiB, t=2); with the
+// two-operation admission limit, peak hashing memory is 128 MiB. Changing
+// these needs a new benchmark (docs/dev/argon2-benchmark.md).
 func DefaultArgon2Params() Argon2Params {
-	return Argon2Params{MemoryKiB: 64 * 1024, Time: 3, Threads: 2, KeyLen: 32, SaltLen: 16}
+	return Argon2Params{MemoryKiB: 64 * 1024, Time: 6, Threads: 2, KeyLen: 32, SaltLen: 16}
 }
 
 func hashPassword(ctx context.Context, work *passwordwork.Ticket, pw string, p Argon2Params) (string, error) {
@@ -75,6 +78,15 @@ func argon2id(ctx context.Context, work *passwordwork.Ticket, pw, salt []byte, p
 // parsePHC decodes an Argon2id PHC string. ok is false for anything that is
 // not a usable hash: another algorithm, a damaged row, the erased marker, or
 // parameters outside the bounds below.
+// Bounds on stored hash parameters accepted by parsePHC: four times the
+// default memory, and generous time, lane and length limits.
+const (
+	maxPHCMemoryKiB = 256 * 1024
+	maxPHCTime      = 16
+	maxPHCThreads   = 16
+	maxPHCBytes     = 64
+)
+
 func parsePHC(encoded string) (p Argon2Params, salt, want []byte, ok bool) {
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 6 || parts[1] != "argon2id" {
@@ -88,14 +100,17 @@ func parsePHC(encoded string) (p Argon2Params, salt, want []byte, ok bool) {
 	if _, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &p.MemoryKiB, &p.Time, &th); err != nil {
 		return p, nil, nil, false
 	}
-	// argon2.IDKey panics when t < 1; cap t so a damaged row cannot stall a login.
-	if th == 0 || th > 255 || p.Time == 0 || p.Time > 64 {
+	// argon2.IDKey panics when t < 1. The upper bounds keep a damaged or
+	// restored row from making each login burn gigabytes or minutes: every
+	// hash this product writes uses DefaultArgon2Params (64 MiB, t=6, p=2).
+	if th == 0 || th > maxPHCThreads || p.Time == 0 || p.Time > maxPHCTime {
 		return p, nil, nil, false
 	}
 	p.Threads = uint8(th) //nolint:gosec // bounded above
 	salt, err1 := phc64.DecodeString(parts[4])
 	want, err2 := phc64.DecodeString(parts[5])
-	if err1 != nil || err2 != nil || len(want) == 0 || p.Threads == 0 || p.MemoryKiB > 1<<21 {
+	if err1 != nil || err2 != nil || len(want) == 0 || len(want) > maxPHCBytes || len(salt) > maxPHCBytes ||
+		p.Threads == 0 || p.MemoryKiB == 0 || p.MemoryKiB > maxPHCMemoryKiB {
 		return p, nil, nil, false
 	}
 	p.KeyLen, p.SaltLen = uint32(len(want)), uint32(len(salt)) //nolint:gosec // short decoded values

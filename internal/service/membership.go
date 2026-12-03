@@ -103,16 +103,25 @@ func lastAdminGuard(tx store.Tx, netID string, target *domain.Member) error {
 // SuspendMember freezes a member (-> suspended) with a mandatory reason.
 // Balances and history are untouched (FR-061, DOM-004, DOM-039).
 func (s *Service) SuspendMember(ctx context.Context, actor domain.Actor, netID, memberID, reason string) error {
-	return s.setMemberStatus(ctx, actor, netID, memberID, reason, domain.MemberSuspended)
+	_, err := s.UpdateMemberStatus(ctx, actor, netID, MembershipUpdate{MemberID: memberID, Reason: reason}, domain.MemberSuspended)
+	return err
 }
 
 // RestoreMember returns a suspended member to active.
 func (s *Service) RestoreMember(ctx context.Context, actor domain.Actor, netID, memberID, reason string) error {
-	return s.setMemberStatus(ctx, actor, netID, memberID, reason, domain.MemberActive)
+	_, err := s.UpdateMemberStatus(ctx, actor, netID, MembershipUpdate{MemberID: memberID, Reason: reason}, domain.MemberActive)
+	return err
 }
 
-func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID, memberID, reason string, to domain.MemberStatus) error {
-	return s.update(ctx, func(tx store.Tx) error {
+// UpdateMemberStatus suspends or reinstates a member with an optional revision.
+// The returned membership is read inside the same write transaction.
+func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, netID string, in MembershipUpdate, to domain.MemberStatus) (*domain.Member, error) {
+	if to != domain.MemberActive && to != domain.MemberSuspended {
+		return nil, domain.Invalid("status", "must be active or suspended")
+	}
+	memberID, reason := in.MemberID, in.Reason
+	var out *domain.Member
+	err := s.update(ctx, func(tx store.Tx) error {
 		p, m, err := s.adminOnMember(tx, actor, netID, memberID, false)
 		if err != nil {
 			return err
@@ -121,6 +130,9 @@ func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID
 			if err := p.requireLasting(); err != nil { // A3-02
 				return err
 			}
+		}
+		if err := checkMemberRevision(m, in.ExpectedRevision); err != nil {
+			return err
 		}
 		if err := requireReason(reason); err != nil {
 			return err
@@ -145,9 +157,37 @@ func (s *Service) setMemberStatus(ctx context.Context, actor domain.Actor, netID
 		if err := s.adminNotice(tx, netID, m.ID, kind, title, body, "/"); err != nil {
 			return err
 		}
-		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: action, TargetType: "member", TargetID: m.ID,
-			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: map[string]any{"status": to}})
+		if err := s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: action, TargetType: "member", TargetID: m.ID,
+			Reason: reason, Subjects: []string{m.ID}, Before: map[string]any{"status": m.Status}, After: map[string]any{"status": to}}); err != nil {
+			return err
+		}
+		out, err = tx.GetMember(netID, m.ID)
+		return err
 	})
+	return out, err
+}
+
+// AdminGetMember reads a membership of any status after current admin checks.
+func (s *Service) AdminGetMember(ctx context.Context, actor domain.Actor, netID, memberID string) (*domain.Member, error) {
+	var out *domain.Member
+	err := s.view(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeRead)
+		if err != nil {
+			return err
+		}
+		if err := p.requireAdmin(); err != nil {
+			return err
+		}
+		if !domain.ValidRecordID(memberID) {
+			return domain.NotFound("member")
+		}
+		out, err = tx.GetMember(netID, memberID)
+		if err != nil {
+			return domain.NotFound("member")
+		}
+		return nil
+	})
+	return out, err
 }
 
 // AssignRole grants admin or reviewer to an active member (FR-065, FR-069).
@@ -289,49 +329,94 @@ func (s *Service) setCreditLimit(tx store.Tx, actor domain.Actor, netID string, 
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := requireReason(in.Reason); err != nil {
+	if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: break-glass changes no credit position
 		return nil, nil, err
 	}
-	if in.Limit != nil && (*in.Limit < 0 || *in.Limit > domain.MaxPolicyAmount) {
-		return nil, nil, domain.Invalid("limit", "must be >= 0 and within the platform maximum")
-	}
-	if in.Limit == nil && in.ExpiresAt != nil {
-		return nil, nil, domain.Invalid("expires_at", "only valid together with a limit")
-	}
-	if in.ExpiresAt != nil && !in.ExpiresAt.After(s.now()) {
-		return nil, nil, domain.Invalid("expires_at", "must be in the future")
-	}
-	if m.Status != domain.MemberActive && m.Status != domain.MemberSuspended {
-		return nil, nil, domain.InvalidState("member is %s", m.Status)
-	}
-	acc, err := tx.GetAccountByMember(netID, m.ID)
+	ch, err := s.planCreditLimit(tx, p.net, m, in)
 	if err != nil {
 		return nil, nil, err
 	}
+	// SEC-011 option B.1: a raise above the threshold needs the operator.
+	if err := checkLimitRaise(tx, p, "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
+		return nil, nil, err
+	}
+	if err := s.applyCreditLimit(tx, p.net, m, ch, in, "An administrator"); err != nil {
+		return nil, nil, err
+	}
+	return p, m, s.audit(tx, p, ch.audit(domain.ActorAdmin, m, in))
+}
+
+// limitChange is a validated credit-limit change not yet written.
+type limitChange struct {
+	acc           *domain.Account
+	before, after int64 // effective limits
+}
+
+// planCreditLimit validates in for m and computes the effective limit before
+// and after the change. It writes nothing.
+func (s *Service) planCreditLimit(tx store.Tx, net *domain.Network, m *domain.Member, in SetLimitInput) (*limitChange, error) {
+	if err := requireReason(in.Reason); err != nil {
+		return nil, err
+	}
+	if in.Limit != nil && (*in.Limit < 0 || *in.Limit > domain.MaxPolicyAmount) {
+		return nil, domain.Invalid("limit", "must be >= 0 and within the platform maximum")
+	}
+	if in.Limit == nil && in.ExpiresAt != nil {
+		return nil, domain.Invalid("expires_at", "only valid together with a limit")
+	}
+	if in.ExpiresAt != nil && !in.ExpiresAt.After(s.now()) {
+		return nil, domain.Invalid("expires_at", "must be in the future")
+	}
+	if m.Status != domain.MemberActive && m.Status != domain.MemberSuspended {
+		return nil, domain.InvalidState("member is %s", m.Status)
+	}
+	acc, err := tx.GetAccountByMember(net.ID, m.ID)
+	if err != nil {
+		return nil, err
+	}
 	now := s.now()
-	if in.ExpectedRevision != "" && in.ExpectedRevision != creditLimitRevision(netID, acc, p.net.Policy.DefaultCreditLimit, now) {
-		return nil, nil, ErrCreditLimitChanged
+	if in.ExpectedRevision != "" && in.ExpectedRevision != creditLimitRevision(net.ID, acc, net.Policy.DefaultCreditLimit, now) {
+		return nil, ErrCreditLimitChanged
 	}
-	before := acc.EffectiveLimit(p.net.Policy.DefaultCreditLimit, now)
-	if err := tx.SetLimitOverride(netID, acc.ID, in.Limit, in.ExpiresAt); err != nil {
-		return nil, nil, err
-	}
-	after := p.net.Policy.DefaultCreditLimit
+	ch := &limitChange{acc: acc, before: acc.EffectiveLimit(net.Policy.DefaultCreditLimit, now), after: net.Policy.DefaultCreditLimit}
 	if in.Limit != nil {
-		after = *in.Limit
+		ch.after = *in.Limit
 	}
-	if err := s.adminNotice(tx, netID, m.ID, NotifAdminLimit, "Your credit limit changed",
-		"An administrator changed your credit limit. Your balance is unchanged.", "/"); err != nil {
-		return nil, nil, err
+	return ch, nil
+}
+
+// applyCreditLimit writes a planned change and tells the member (SEC-012); who
+// names the actor in the fixed notice text ("An administrator").
+func (s *Service) applyCreditLimit(tx store.Tx, net *domain.Network, m *domain.Member, ch *limitChange, in SetLimitInput, who string) error {
+	if err := tx.SetLimitOverride(net.ID, ch.acc.ID, in.Limit, in.ExpiresAt); err != nil {
+		return err
 	}
-	return p, m, s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActLimitChanged, TargetType: "account", TargetID: acc.ID,
-		Reason: in.Reason, Subjects: []string{m.ID}, Before: map[string]any{"effective_limit": before},
-		After: map[string]any{"effective_limit": after, "override": in.Limit != nil, "expires": in.ExpiresAt != nil}})
+	return s.adminNotice(tx, net.ID, m.ID, NotifAdminLimit, "Your credit limit changed",
+		who+" changed your credit limit. Your balance is unchanged.", "/")
+}
+
+func (ch *limitChange) audit(typ domain.ActorType, m *domain.Member, in SetLimitInput) auditEntry {
+	return auditEntry{Type: typ, Action: domain.ActLimitChanged, TargetType: "account", TargetID: ch.acc.ID,
+		Reason: in.Reason, Subjects: []string{m.ID}, Before: map[string]any{"effective_limit": ch.before},
+		After: map[string]any{"effective_limit": ch.after, "override": in.Limit != nil, "expires": in.ExpiresAt != nil}}
 }
 
 // noticeAdminGranted tells every other active administrator of the network
 // that a new one was appointed, so a rogue appointment is visible (A3-01).
 func (s *Service) noticeAdminGranted(tx store.Tx, netID string, grantee *domain.Member, p *principal) error {
+	return s.eachActiveMember(tx, netID, func(o *domain.Member) error {
+		if o.ID == grantee.ID || !o.HasRole(domain.RoleAdmin) {
+			return nil
+		}
+		return s.secNotice(tx, o.PersonID, domain.NoticeAdminGranted, p.net.Name+": a new administrator was appointed")
+	})
+}
+
+// eachActiveMember calls fn for every active member of the network, paging
+// the member list by id inside the caller's unit of work, so notices to
+// administrators beyond the first page commit with the change they announce
+// (A3-01, SEC-026). It stops at the first error.
+func (s *Service) eachActiveMember(tx store.Tx, netID string, fn func(*domain.Member) error) error {
 	const pageSize = 500
 	cursor := ""
 	for {
@@ -341,11 +426,8 @@ func (s *Service) noticeAdminGranted(tx store.Tx, netID string, grantee *domain.
 		if err != nil {
 			return err
 		}
-		for _, o := range ms {
-			if o.ID == grantee.ID || !o.HasRole(domain.RoleAdmin) {
-				continue
-			}
-			if err := s.secNotice(tx, o.PersonID, domain.NoticeAdminGranted, p.net.Name+": a new administrator was appointed"); err != nil {
+		for _, m := range ms {
+			if err := fn(m); err != nil {
 				return err
 			}
 		}
@@ -353,7 +435,7 @@ func (s *Service) noticeAdminGranted(tx store.Tx, netID string, grantee *domain.
 			return nil
 		}
 		// ListMembers orders IDs ascending. Continue inside the same write
-		// transaction so role assignment and every notice commit together.
+		// transaction so the change and every notice commit together.
 		cursor = ms[len(ms)-1].ID
 	}
 }

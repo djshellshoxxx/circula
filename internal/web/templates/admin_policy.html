@@ -36,6 +36,15 @@
     <label><input type="checkbox" id="f-confirm_open_grant_risk" name="confirm_open_grant_risk" value="1"{{if .Val "confirm_open_grant_risk"}} checked{{end}}{{if .Err "confirm_open_grant_risk"}} aria-invalid="true" aria-describedby="e-confirm_open_grant_risk"{{end}}> {{msg "admin.policy.open_grant_consent"}}</label>
   </div>
   <div class="field"><label><input type="checkbox" name="default_flag_blocks_payer" value="1"{{if .Val "default_flag_blocks_payer"}} checked{{end}}> {{msg "admin.policy.default_blocks_payer"}}</label></div>
+  <fieldset aria-describedby="h-activity_signals"><legend>{{msg "policy.signals_heading"}}</legend>
+    <p class="hint" id="h-activity_signals">{{msg "policy.signals_hint"}}</p>
+    <input type="hidden" name="activity_signals_form" value="1">
+    <div class="field radio"><label><input type="checkbox" id="f-activity_signals_enabled" name="activity_signals_enabled" value="1"{{if .Val "activity_signals_enabled"}} checked{{end}}> {{msg "policy.signals_enabled"}}</label></div>
+    {{template "field" dict "P" . "Name" "velocity_signal_proposals" "Label" (msg "policy.velocity_proposals") "Hint" (msg "policy.velocity_proposals_hint") "Mode" "numeric" "Req" true}}
+    {{template "field" dict "P" . "Name" "velocity_signal_window_minutes" "Label" (msg "policy.velocity_window") "Hint" (msg "policy.velocity_window_hint") "Mode" "numeric" "Req" true}}
+    {{template "field" dict "P" . "Name" "reciprocal_signal_trades" "Label" (msg "policy.reciprocal_trades") "Hint" (msg "policy.reciprocal_trades_hint") "Mode" "numeric" "Req" true}}
+    {{template "field" dict "P" . "Name" "reciprocal_signal_window_days" "Label" (msg "policy.reciprocal_window") "Hint" (msg "policy.reciprocal_window_hint") "Mode" "numeric" "Req" true}}
+  </fieldset>
   {{template "field" dict "P" . "Name" "reason" "Label" (msg "admin.policy.reason") "Hint" (msg "admin.policy.reason_hint") "Req" true}}
   {{template "field" dict "P" . "Name" "notice_days" "Label" (msg "admin.policy.notice_days") "Hint" (msg "admin.policy.notice_hint") "Mode" "numeric"}}
   {{template "field" dict "P" . "Name" "notice_reason" "Label" (msg "admin.policy.notice_reason") "Hint" (msg "admin.policy.notice_reason_hint") "Max" 500}}

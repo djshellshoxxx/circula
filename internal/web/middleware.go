@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -17,8 +19,12 @@ const (
 	keyCSRF
 )
 
-const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; " +
+// connect-src 'self': default-src 'none' otherwise blocks the session-expiry
+// warning's fetch("/session/extend"), so "Stay signed in" always failed.
+const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; " +
 	"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+
+const maxFormBodyBytes = 1 << 20
 
 func randHex(n int) string {
 	b := make([]byte, n)
@@ -59,7 +65,7 @@ func (s *server) wrap(next http.Handler) http.Handler {
 				s.renderError(w, r.WithContext(ctx), http.StatusInternalServerError)
 			}
 		}()
-		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+		r.Body = http.MaxBytesReader(w, r.Body, maxFormBodyBytes)
 		// Public assets carry no per-browser state; caches may share their responses.
 		asset := (r.Method == http.MethodGet || r.Method == http.MethodHead) &&
 			(strings.HasPrefix(r.URL.Path, "/static/") || r.URL.Path == "/robots.txt" || r.URL.Path == "/favicon.ico")
@@ -70,12 +76,49 @@ func (s *server) wrap(next http.Handler) http.Handler {
 		if asset && strings.HasPrefix(r.URL.Path, "/static/") {
 			h.Set("Cache-Control", "public, max-age=3600")
 		}
-		if r.Method == http.MethodPost && !s.csrfOK(r) {
-			s.renderError(w, r, errCSRF)
-			return
+		if r.Method == http.MethodPost {
+			// Keep cross-origin refusals ahead of reading the submitted body.
+			if !s.sameOrigin(r) {
+				s.renderError(w, r, errCSRF)
+				return
+			}
+			// Parse on this request clone before CSRF or a handler can use
+			// PostFormValue, which otherwise discards decoding errors and
+			// makes malformed fields look intentionally absent.
+			defer func() {
+				if r.MultipartForm != nil {
+					_ = r.MultipartForm.RemoveAll()
+				}
+			}()
+			if err := parsePostForm(r); err != nil {
+				status := http.StatusBadRequest
+				var tooLarge *http.MaxBytesError
+				if errors.As(err, &tooLarge) || errors.Is(err, multipart.ErrMessageTooLarge) {
+					status = http.StatusRequestEntityTooLarge
+				}
+				s.renderError(w, r, status)
+				return
+			}
+			if !s.csrfOK(r) {
+				s.renderError(w, r, errCSRF)
+				return
+			}
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func parsePostForm(r *http.Request) error {
+	// Capture this first error: ParseMultipartForm can replace it with
+	// ErrNotMultipart after caching a partially decoded URL-encoded form.
+	if err := r.ParseForm(); err != nil {
+		return err
+	}
+	err := r.ParseMultipartForm(maxFormBodyBytes) //nolint:gosec // G120: wrap limits r.Body with http.MaxBytesReader(maxFormBodyBytes) before this runs
+	if errors.Is(err, http.ErrNotMultipart) {
+		return nil
+	}
+	return err
 }
 
 func reqID(r *http.Request) string {

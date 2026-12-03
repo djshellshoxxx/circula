@@ -90,7 +90,8 @@ func TestRecoveryAndPasswordPagesCatalogue(t *testing.T) {
 
 	body = renderAuthPage(t, "password", &page{Title: "Change your password",
 		Errors: []fieldErr{{"password2", "Confirm new password: the two passwords do not match. Type the same password in both fields."}}})
-	wantAll(t, "password", body, "Changing your password signs you out on every device. API tokens you created keep working until you revoke them.",
+	wantAll(t, "password", body, "Changing your password signs you out on every device. It also revokes the API tokens you created, unless you choose to keep them.",
+		"Keep my API tokens</label>", `name="keep_tokens" value="1"`,
 		">Current password</label>", ">New password</label>", ">Confirm new password</label>", ">Change password</button>",
 		"Confirm new password: the two passwords do not match.")
 }

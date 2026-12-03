@@ -1,6 +1,7 @@
 package web
 
 import (
+	"crypto/hmac"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/web/messages"
 )
 
@@ -28,6 +30,9 @@ func (s *server) passwordPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	p := &page{Title: messages.Text("auth.title.password")}
 	show := func(st int, sum string, fe []fieldErr) {
 		p.Summary, p.Errors = sum, fe
+		if r.PostFormValue("keep_tokens") == "1" { // keep the choice; never echo passwords
+			p.V = map[string]string{"keep_tokens": "1"}
+		}
 		s.render(w, r, nil, "password", st, p)
 	}
 	key := "pw|" + c.actor.PersonID
@@ -41,7 +46,10 @@ func (s *server) passwordPost(w http.ResponseWriter, r *http.Request, c *rc) {
 			[]fieldErr{{"password2", messages.Text("auth.mismatch.confirm_new")}})
 		return
 	}
-	err := s.svc.ChangePassword(r.Context(), c.actor, oldPW, newPW)
+	// API-067a: tokens are revoked unless the person ticks "Keep my API tokens".
+	keep := r.PostFormValue("keep_tokens") == "1"
+	res, err := s.svc.ChangePasswordWith(r.Context(), c.actor,
+		service.PasswordChange{Current: oldPW, New: newPW, KeepTokens: keep})
 	switch {
 	case err == nil:
 	case domain.CodeOf(err) == domain.CodeRateLimited:
@@ -67,7 +75,12 @@ func (s *server) passwordPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	s.pwFail.reset(key)
 	s.clearSession(w, r)
 	s.rotateCSRF(w, r)
-	s.setFlash(w, r, messages.Text("auth.flash.password_changed"))
+	// The flash always states the outcome for API tokens, including zero.
+	if keep {
+		s.setFlash(w, r, messages.Text("auth.flash.password_changed_kept"))
+	} else {
+		s.setFlash(w, r, messages.Text("auth.flash.password_changed", res.TokensRevoked))
+	}
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
@@ -82,7 +95,7 @@ func (s *server) expiry(r *http.Request) (at int64, extendable, ok bool) {
 	end, extendable := now.Add(s.opts.SessionIdle), true
 	if c, err := r.Cookie(cookieStart); err == nil && s.opts.SessionMax > 0 {
 		v, sig, found := strings.Cut(c.Value, ".")
-		if n, perr := strconv.ParseInt(v, 10, 64); found && perr == nil && sig == s.mac("start"+v) {
+		if n, perr := strconv.ParseInt(v, 10, 64); found && perr == nil && hmac.Equal([]byte(sig), []byte(s.mac("start"+v))) {
 			if abs := time.Unix(n, 0).Add(s.opts.SessionMax); abs.Before(end) {
 				end, extendable = abs, false
 			}

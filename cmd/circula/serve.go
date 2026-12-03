@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"syscall"
@@ -22,6 +23,7 @@ import (
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/httpx"
 	"github.com/djshellshoxxx/circula/internal/logx"
+	"github.com/djshellshoxxx/circula/internal/pwlist"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
 	"github.com/djshellshoxxx/circula/internal/web"
@@ -40,7 +42,12 @@ const (
 // newService builds the service layer with the configured session, password
 // and idempotency settings.
 func newService(st store.Store, cfg *Config) (*service.Service, error) {
+	denied, err := passwordDenylist(cfg.PasswordDenylistFile)
+	if err != nil {
+		return nil, err
+	}
 	return service.New(st, service.Config{
+		PasswordDenied: denied, // SEC-002 offline breached-password list; nil when unset
 		SessionIdle:    cfg.SessionIdle,
 		SessionMax:     cfg.SessionMax,
 		IdempotencyTTL: cfg.IdempotencyTTL,
@@ -58,6 +65,37 @@ func newService(st store.Store, cfg *Config) (*service.Service, error) {
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
 	})
+}
+
+// passwordDenylist opens the offline breached-password list for the life of
+// the process. A lookup error (the file was replaced by a malformed one, or
+// cannot be read) refuses the password: the check fails closed and is logged.
+func passwordDenylist(path string) (func(string) bool, error) {
+	if path == "" {
+		return nil, nil
+	}
+	l, err := pwlist.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("password-denylist-file: %w", err)
+	}
+	return func(pw string) bool {
+		listed, err := l.Contains(pw)
+		if err != nil {
+			slog.Error("password-denylist-file lookup failed; refusing the password", "error", err.Error())
+			return true
+		}
+		return listed
+	}, nil
+}
+
+// signalFailureLog reports an activity signal evaluation that failed and was
+// rolled back inside a committed trade (SEC-026). The trade is unaffected; the
+// entry carries the network id, the signal kind and the error, never member
+// data, and passes through the redacting logger.
+func signalFailureLog(logger *slog.Logger) func(netID, kind string, err error) {
+	return func(netID, kind string, err error) {
+		logger.Warn("activity signal not recorded; the trade was not affected", "network", netID, "kind", kind, "err", err)
+	}
 }
 
 // newLogger builds the process logger. Every handler is wrapped by logx, so
@@ -177,6 +215,8 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		return err
 	}
 	svc.SetObserver(m)
+	svc.SetSignalFailureHandler(signalFailureLog(logger))
+	svc.SetSignalFailureHandler(signalFailureLog(logger))
 
 	checks, err := verifyAllNetworks(ctx, svc, "startup-verify", "")
 	if err != nil {
@@ -424,8 +464,23 @@ func (j *jobRunner) every(ctx context.Context, name string, interval time.Durati
 	}
 }
 
+// guard runs fn and turns a panic into an error. HTTP handlers are protected
+// by the edge's recover; a scheduled job that panics on a bad row would
+// otherwise end the whole process, and because every job runs at start-up the
+// service would crash-loop. Like the edge, it logs the stack and never the
+// panic value.
+func (j *jobRunner) guard(ctx context.Context, name string, fn func(context.Context) error) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			j.logger.Error("scheduled job panicked", "job", name, "stack", string(debug.Stack()))
+			err = errors.New("job panicked")
+		}
+	}()
+	return fn(ctx)
+}
+
 func (j *jobRunner) attempt(ctx context.Context, name string, fn func(context.Context) error) {
-	if err := fn(ctx); err != nil {
+	if err := j.guard(ctx, name, fn); err != nil {
 		if ctx.Err() != nil {
 			return
 		}
@@ -517,7 +572,7 @@ func (j *jobRunner) backups(ctx context.Context) {
 			return
 		case <-time.After(wait):
 		}
-		if err := j.backupNow(ctx); err != nil {
+		if err := j.guard(ctx, "backup", j.backupNow); err != nil {
 			if ctx.Err() != nil {
 				return
 			}

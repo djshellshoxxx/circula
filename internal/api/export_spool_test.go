@@ -376,7 +376,7 @@ func TestErasureDropsNetworkExports(t *testing.T) {
 	if _, err := w.env.Svc.DepartMember(ctx, carol, w.netID, service.DepartInput{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.env.Svc.EraseMyData(ctx, carol, w.netID, ""); err != nil {
+	if _, err := w.env.Svc.EraseMyData(ctx, carol, w.netID, "", "correct horse battery"); err != nil {
 		t.Fatal(err)
 	}
 

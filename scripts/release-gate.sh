@@ -36,10 +36,10 @@ run() { # name command...  (output saved; last 3 lines in note on failure)
 }
 fmtcheck() { [ -z "$(gofmt -l .)" ] || { gofmt -l .; return 1; }; }
 lintrun() { PATH="$HOME/go/bin:$PATH" command -v golangci-lint >/dev/null && PATH="$HOME/go/bin:$PATH" golangci-lint run; }
-vulncheck() { go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...; }
+vulncheck() { python3 scripts/check_govulncheck.py; }
 loadsmoke() { CIRCULA_LOAD=1 CIRCULA_LOAD_WORKERS=4 CIRCULA_LOAD_MEMBERS=20 CIRCULA_LOAD_TRADES=25 go test -count=1 -run LoadConcurrentTrades ./internal/service; }
 e2erun() { make e2e; }
-raced() { go test -race -count=1 ./...; }
+raced() { go test -race -count=1 -timeout=30m ./...; } # the service race suite alone has taken 1295s; Go's default is 10m
 drillrun() { scripts/restore-drill-full.sh -o "$out"; }
 
 run fmt fmtcheck
@@ -47,7 +47,7 @@ run vet go vet ./...
 run race raced
 run lint lintrun
 run contract go test -count=1 -run TestAPIMatchesOpenAPI ./internal/contract
-run golden go test -count=1 -run Golden ./internal/store
+run golden env CIRCULA_MIGRATION_TIMING_FILE="$out/migration-timing-$stamp.txt" go test -count=1 -run Golden ./internal/store  # DAT-048 duration record
 run e2e e2erun
 run load loadsmoke
 run vuln vulncheck

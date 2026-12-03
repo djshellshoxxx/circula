@@ -42,6 +42,19 @@ func resolveFlags(name string, args []string, stderr io.Writer, extra func(*flag
 	return c, fs.Args(), exitOK, false
 }
 
+// noExtraArgs refuses leftover arguments. The flag package stops at the first
+// non-flag word, so an unquoted value ("-reason fraud suspected"), or a flag
+// written after a stray word ("migrate now -dry-run"), would otherwise be
+// dropped without a word: a shortened audit reason, or a real migration where
+// a dry run was asked for.
+func noExtraArgs(name string, rest []string, stderr io.Writer) bool {
+	if len(rest) == 0 {
+		return true
+	}
+	fmt.Fprintf(stderr, "circula: %s: unexpected arguments: %v (quote values that contain spaces; flags come before other words)\n", name, rest)
+	return false
+}
+
 func printChecks(w io.Writer, checks []networkCheck) bool {
 	ok := true
 	networks := 0
@@ -72,11 +85,14 @@ func printChecks(w io.Writer, checks []networkCheck) bool {
 
 func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var dryRun bool
-	cfg, _, code, done := resolveFlags("migrate", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("migrate", args, stderr, func(fs *flag.FlagSet) {
 		fs.BoolVar(&dryRun, "dry-run", false, "report pending migrations without changing anything")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("migrate", rest, stderr) {
+		return exitUsage
 	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
@@ -131,6 +147,12 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return exitFailure
 	}
 	fmt.Fprintf(stdout, "migrated to v%d\n", binarySchemaVersion())
+	// DEC-014: migrate is not gated by break-glass but leaves a platform audit
+	// record. The schema change has already committed, so a failure here is
+	// reported as a warning, as for the restore audit event.
+	if err := svc.RecordMigration(ctx, domain.SystemActor("migrate"), state.Applied, binarySchemaVersion()); err != nil {
+		fmt.Fprintf(stderr, "circula: warning: migration audit event not written: %v\n", err)
+	}
 	checks, err := verifyAllNetworks(ctx, svc, "migrate-verify", "")
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: verify after migration: %v\n", err)
@@ -454,11 +476,14 @@ func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src stri
 
 func cmdVerifyLedger(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var network string
-	cfg, _, code, done := resolveFlags("verify-ledger", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("verify-ledger", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "verify only this network (id or slug); default all")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("verify-ledger", rest, stderr) {
+		return exitUsage
 	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
@@ -496,11 +521,14 @@ func cmdAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		return exitUsage
 	}
 	var login string
-	cfg, _, code, done := resolveFlags("admin create-operator", args[1:], stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("admin create-operator", args[1:], stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login name for the new operator")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("admin create-operator", rest, stderr) {
+		return exitUsage
 	}
 	if login == "" {
 		fmt.Fprintln(stderr, "circula: admin create-operator: -login is required")

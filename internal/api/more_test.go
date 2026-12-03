@@ -271,10 +271,10 @@ func TestCreditLimitAndMemberAdmin(t *testing.T) {
 	}
 
 	// Member lifecycle with audit; suspended members cannot propose.
-	wantStatus(t, w.post(w.adminT, "/admin/members/"+w.bobM.ID+"/suspend", m{"reason": "review"}, w.key()), 200)
+	wantStatus(t, w.postMemberAction(w.adminT, "/admin/members/"+w.bobM.ID+"/suspend", m{"reason": "review"}, w.key()), 200)
 	wantProblem(t, w.post(w.bobT, "/transactions", m{"counterparty_member_id": w.aliceM.ID, "direction": "pay", "amount_minor": "1"}, w.key()), 403, "forbidden")
 	wantStatus(t, w.get(w.bobT, "/accounts/me"), 200) // suspended may read own data
-	rec = w.post(w.adminT, "/admin/members/"+w.bobM.ID+"/reinstate", m{"reason": "ok"}, w.key())
+	rec = w.postMemberAction(w.adminT, "/admin/members/"+w.bobM.ID+"/reinstate", m{"reason": "ok"}, w.key())
 	wantStatus(t, rec, 200)
 	if decode[map[string]any](t, rec)["status"] != "active" {
 		t.Fatal("not reinstated")

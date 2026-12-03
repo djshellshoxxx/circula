@@ -36,6 +36,27 @@ type executionEvidence struct {
 func gitOutput(root string, args ...string) ([]byte, error) {
 	cmd := exec.Command("git", args...) //nolint:gosec // fixed executable; arguments are internal git operations, never a shell
 	cmd.Dir = root
+	// Dir alone does not override inherited GIT_DIR/WORK_TREE/INDEX_FILE.
+	// Ask Git for its repository-local variables so the explicit root also
+	// owns configuration, index and object lookup in linked worktrees/fixtures.
+	locals := exec.Command("git", "rev-parse", "--local-env-vars")
+	locals.Dir = root
+	names, err := locals.Output()
+	if err != nil {
+		return nil, fmt.Errorf("git repository environment: %w", err)
+	}
+	local := map[string]bool{}
+	for _, name := range strings.Fields(string(names)) {
+		local[strings.ToUpper(name)] = true
+	}
+	env := os.Environ()
+	cmd.Env = make([]string, 0, len(env))
+	for _, entry := range env {
+		name, _, _ := strings.Cut(entry, "=")
+		if !local[strings.ToUpper(name)] {
+			cmd.Env = append(cmd.Env, entry)
+		}
+	}
 	return cmd.Output()
 }
 

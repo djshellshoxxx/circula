@@ -64,7 +64,11 @@ func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
 
 type proposeData struct {
 	Members []option
-	Review  *review
+	// NoCounterparty is set when no other active member exists, so the page
+	// explains the empty choice instead of offering only "Choose a member"
+	// (UX-028).
+	NoCounterparty bool
+	Review         *review
 }
 
 type review struct {
@@ -116,7 +120,7 @@ func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
 
 func (s *server) renderPropose(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page) {
 	opts := c.counterpartyOptions()
-	p.D = &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...)}
+	p.D = &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
 	p.Warn = c.limitNotice()
 	s.render(w, r, c, "propose", st, p)
 }

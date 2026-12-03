@@ -99,7 +99,7 @@ func NewHandlerWithOptions(svc *service.Service, opt Options) http.Handler {
 		}
 	}
 	s := &server{svc: svc, opt: opt, log: opt.Logger, mux: http.NewServeMux(),
-		idem: newIdemStore(24*time.Hour, 10000), rl: newLimiter(opt.Now), jobs: newJobStore(opt.Now),
+		idem: newIdemStore(24*time.Hour, 10000, 1000), rl: newLimiter(opt.Now), jobs: newJobStore(opt.Now),
 		cursor: opt.CursorKey, csrf: httpx.CSRF{Key: opt.CSRFKey}, pwFail: newLimiter(opt.Now)}
 	s.jobs.dir = opt.ExportSpoolDir
 	s.routes()

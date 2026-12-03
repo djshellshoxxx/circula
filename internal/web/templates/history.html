@@ -18,7 +18,7 @@
 {{if .Pending}}<p>{{msg "trade.history.pending_notice"}}</p>{{template "txlist" dict "Rows" .Pending "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.pending_empty"}}</p>{{end}}</section>
 <section aria-labelledby="hd-h"><h2 id="hd-h">{{msg "trade.history.closed"}}</h2>
 {{if .Done}}{{template "histlist" dict "Rows" .Done "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.empty"}}</p>{{end}}</section>
-{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/history?status=%s&after=" $.Slug .Filter)}}
+{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/history?status=%s&after=" $.Slug (qv .Filter))}}
 {{template "histbal" .HistBal}}
 {{end}}
 <p><a href="/n/{{$.Slug}}/audit">{{msg "trade.history.activity_log"}}</a></p>

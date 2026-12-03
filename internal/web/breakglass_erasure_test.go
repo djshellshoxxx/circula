@@ -16,13 +16,13 @@ func TestBreakGlassPage(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
 	sys := domain.SystemActor("t")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{Network: "town", Operator: "Olga",
+	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
 		Reason: "restore after disk fault", TTL: time.Hour}))
 
 	adm := w.browser(t)
 	adm.login("admin@example.org")
 	p := adm.get(b + "/admin/break-glass")
-	adm.mustContain(p, "Operator access", "Olga", "restore after disk fault", "open")
+	adm.mustContain(p, "Operator access", "Olga", "Second operator", "Sam Second", "restore after disk fault", "open")
 	adm.mustContain(adm.get(b+"/admin"), "Operator access")
 	// No way to change anything from the page.
 	if strings.Contains(p.Body, "<form") && strings.Contains(p.Body, `action="/n/town/admin/break-glass`) {
@@ -65,7 +65,7 @@ func TestErasurePages(t *testing.T) {
 	adm.mustContain(f, "This cannot be undone", "Reason")
 	noConfirm := adm.post(b+"/admin/members/"+w.aliceM.ID+"/erase", f, url.Values{"reason": {"request"}})
 	adm.mustContain(noConfirm, `id="error-summary"`, "tick the box")
-	noReason := adm.post(b+"/admin/members/"+w.aliceM.ID+"/erase", f, url.Values{"confirm": {"yes"}})
+	noReason := adm.post(b+"/admin/members/"+w.aliceM.ID+"/erase", f, url.Values{"confirm": {"yes"}, "password": {testPW}})
 	adm.mustContain(noReason, `id="error-summary"`, "Reason")
 	done := adm.post(b+"/admin/members/"+w.aliceM.ID+"/erase", f, url.Values{"confirm": {"yes"}, "reason": {"request 12"}})
 	adm.mustContain(done, "Personal data erased", "Former member")
@@ -89,7 +89,25 @@ func TestErasurePages(t *testing.T) {
 	al.mustContain(sf, "Erase my personal data", "Optional")
 	bad := al.post(b+"/erase-my-data", sf, url.Values{})
 	al.mustContain(bad, "tick the box")
-	ok := al.post(b+"/erase-my-data", sf, url.Values{"confirm": {"yes"}})
+	al.mustContain(sf, `autocomplete="current-password"`)
+	// SEC-018 step-up: a missing or wrong password erases nothing.
+	for name, form := range map[string]url.Values{
+		"missing": {"confirm": {"yes"}},
+		"wrong":   {"confirm": {"yes"}, "password": {"not the password"}},
+	} {
+		r := al.post(b+"/erase-my-data", sf, form)
+		if r.Status != 422 {
+			t.Errorf("%s password: status %d", name, r.Status)
+		}
+		al.mustContain(r, `id="error-summary"`, `id="e-password"`)
+		if strings.Contains(r.Body, "not the password") {
+			t.Error("the typed password was rendered back")
+		}
+		if m := testutil.Must(w.env.Svc.GetMember(ctx, w.admin, w.net.ID, w.bobM.ID)); strings.HasPrefix(m.DisplayName, "Former member") {
+			t.Fatalf("%s password erased the member", name)
+		}
+	}
+	ok := al.post(b+"/erase-my-data", sf, url.Values{"confirm": {"yes"}, "password": {testPW}})
 	al.mustContain(ok, "erased")
 	m := testutil.Must(w.env.Svc.GetMember(ctx, w.admin, w.net.ID, w.bobM.ID))
 	if !strings.HasPrefix(m.DisplayName, "Former member ") {
