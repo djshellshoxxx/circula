@@ -1,5 +1,9 @@
 # Circula
 
+<a href="https://djshellshoxxx.github.io/circuitdriftlabs/"><img src="internal/web/static/cdl-mark.svg" alt="Circuit Drift Labs" width="48" height="48"></a>
+
+[Explore Circuit Drift Labs](https://djshellshoxxx.github.io/circuitdriftlabs/) · [Project index](https://djshellshoxxx.github.io/circuitdriftlabs/#projects)
+
 Circula is a self-hosted credit-ledger service for trading networks. Members of a network propose, accept and settle
 trades that move credit between their accounts. Every posting is an append-only double entry, every command writes an
 audit event, and a verification operation recomputes the ledger invariants.

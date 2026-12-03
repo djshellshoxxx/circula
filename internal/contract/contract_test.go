@@ -201,6 +201,31 @@ type idOnly struct {
 	MemberID string `json:"member_id"`
 }
 
+// API-059 preserves the voluntary-departure alias without a JSON body. Validate
+// the actual bodyless request against the document as well as the running API.
+func TestBodylessSelfRemovalMatchesOpenAPI(t *testing.T) {
+	h := newHarness(t)
+	t.Cleanup(func() { api.CloseHandler(h.h) })
+	admin := h.env.Person("admin")
+	net, _ := h.env.Network(admin, "bodyless", nil)
+	alice, member := h.env.Member(admin, net, "alice")
+	token := h.token(alice, domain.ScopeRead, domain.ScopeWrite)
+	read := h.do(200, call{method: "GET", path: "/members/" + member.ID, token: token})
+	if read.Header().Get("ETag") == "" {
+		t.Fatal("missing current revision")
+	}
+	r := call{method: "POST", path: "/admin/members/" + member.ID + "/remove", token: token,
+		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": h.key()}}
+	result := h.do(200, r)
+	if get[map[string]any](t, result)["status"] != "departed" {
+		t.Fatal("member did not depart")
+	}
+	replay := h.do(200, r)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || replay.Header().Get("ETag") != result.Header().Get("ETag") {
+		t.Fatal("bodyless departure did not replay")
+	}
+}
+
 func TestAPIMatchesOpenAPI(t *testing.T) {
 	h := newHarness(t)
 	env := h.env

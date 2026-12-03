@@ -3,9 +3,11 @@ package api_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/api"
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
 	"github.com/djshellshoxxx/circula/internal/testutil"
 )
@@ -203,6 +205,82 @@ func TestMemberConditionalRemovalPreservesSelfDeparture(t *testing.T) {
 	wantStatus(t, replay, 200)
 	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
 		t.Fatal("self-departure was not replayed once")
+	}
+}
+
+// An omitted body is distinct from JSON null: self-departure accepts it, while
+// administrator removal of another member still needs a listed reason code.
+func TestMemberConditionalRemovalWithoutBody(t *testing.T) {
+	w := newWorld(t)
+	adminRead := w.get(w.adminT, "/members/"+w.aliceM.ID)
+	wantStatus(t, adminRead, 200)
+	before := memberAuditCount(t, w)
+	p := wantProblem(t, w.do(req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.adminT,
+		hdr: map[string]string{"If-Match": adminRead.Header().Get("ETag"), "Idempotency-Key": w.key()}}), 422, "validation-failed")
+	if len(p.Errors) != 1 || p.Errors[0].Pointer != "/reason_code" || memberAuditCount(t, w) != before {
+		t.Fatal("bodyless administrator refusal lost its reason field or changed audit")
+	}
+	member := testutil.Must(w.env.Svc.GetMember(w.env.Ctx, w.admin, w.net.ID, w.aliceM.ID))
+	if member.Status != domain.MemberActive {
+		t.Fatal("refused removal changed status")
+	}
+	read := w.get(w.aliceT, "/members/"+w.aliceM.ID)
+	wantStatus(t, read, 200)
+	if read.Header().Get("ETag") == "" {
+		t.Fatal("missing current revision")
+	}
+	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
+		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
+	result := w.do(r)
+	wantStatus(t, result, 200)
+	if decode[map[string]any](t, result)["status"] != "departed" || result.Header().Get("ETag") == "" {
+		t.Fatal("bodyless self-departure lost status or revision")
+	}
+	replay := w.do(r)
+	wantStatus(t, replay, 200)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Header().Get("ETag") != result.Header().Get("ETag") || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
+		t.Fatal("bodyless self-departure did not replay exactly once")
+	}
+}
+
+func TestConditionalSelfRemovalWithTemporaryRecoveryRole(t *testing.T) {
+	w := newWorld(t)
+	sys := domain.SystemActor("conditional-self-removal-test")
+	// Keep two persistent admins so the existing last-admin guard is not the
+	// subject of this test. Alice holds only a temporary effective admin role.
+	if err := w.env.Svc.AssignRole(w.env.Ctx, sys, w.net.ID, w.bobM.ID, domain.RoleAdmin); err != nil {
+		t.Fatal(err)
+	}
+	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
+		Network: w.net.ID, Operator: "Test operator", Reason: "Conditional self-removal regression", TTL: time.Minute}))
+	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
+		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
+	access := testutil.Must(w.env.Svc.GetNetworkAccess(w.env.Ctx, w.alice, w.net.ID))
+	if !access.CanAdmin {
+		t.Fatal("temporary administrator fixture is not effective")
+	}
+	read := w.get(w.aliceT, "/members/"+w.aliceM.ID)
+	wantStatus(t, read, 200)
+	if read.Header().Get("ETag") == "" {
+		t.Fatal("missing stored membership revision")
+	}
+	before := memberAuditCount(t, w)
+	r := req{method: "POST", path: "/api/v1/admin/members/" + w.aliceM.ID + "/remove", token: w.aliceT,
+		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": w.key()}}
+	wantProblem(t, w.do(req{method: r.method, path: r.path, token: r.token,
+		hdr: map[string]string{"If-Match": `"outdated-membership"`, "Idempotency-Key": w.key()}}), 412, "precondition-failed")
+	if memberAuditCount(t, w) != before {
+		t.Fatal("stale self-departure changed audit")
+	}
+	result := w.do(r)
+	wantStatus(t, result, 200)
+	if decode[map[string]any](t, result)["status"] != "departed" {
+		t.Fatal("unchanged stored self revision did not permit departure")
+	}
+	replay := w.do(r)
+	wantStatus(t, replay, 200)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || memberAuditCount(t, w) != before+1 {
+		t.Fatal("self-departure did not replay exactly once")
 	}
 }
 

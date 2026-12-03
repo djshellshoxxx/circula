@@ -67,7 +67,17 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
 				return domain.NotFound("member")
 			}
 		}
-		if err := checkMemberRevision(target, in.ExpectedRevision); err != nil {
+		revisionTarget := target
+		if !adminAction && in.ExpectedRevision != "" {
+			// Detail reads expose persisted roles, while the principal can carry
+			// temporary recovery roles. Compare the same stored snapshot without
+			// changing the effective target used by the departure guards below.
+			revisionTarget, err = tx.GetMember(netID, target.ID)
+			if err != nil {
+				return err
+			}
+		}
+		if err := checkMemberRevision(revisionTarget, in.ExpectedRevision); err != nil {
 			return err
 		}
 		if target.Status != domain.MemberActive && target.Status != domain.MemberSuspended {

@@ -1,5 +1,5 @@
-:root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#767676;--accent:#0b4f8a;--accent-fg:#fff;--bad:#9b1c1c;--badbg:#fdf0f0;--ok:#14532d;--okbg:#effaf1;--note:#fff8e1;--focus:#b45309}
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#f0f0f0;--muted:#c4c4c4;--line:#8a8a8a;--accent:#8ec5ff;--accent-fg:#06233f;--bad:#ffb4b4;--badbg:#3a1616;--ok:#a6e8b8;--okbg:#12301b;--note:#3a3210;--focus:#ffcf70}}
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#767676;--accent:#a33412;--accent-fg:#fff;--bad:#9b1c1c;--badbg:#fdf0f0;--ok:#14532d;--okbg:#effaf1;--note:#fff8e1;--focus:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1116;--fg:#E6E8EC;--muted:#A8B2BC;--line:#8a8a8a;--accent:#4FB6C4;--accent-fg:#0E1116;--bad:#ffb4b4;--badbg:#3a1616;--ok:#a6e8b8;--okbg:#12301b;--note:#3a3210;--focus:#ffcf70}}
 *{box-sizing:border-box}
 html{font-size:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;overflow-wrap:break-word}
@@ -71,3 +71,11 @@ code{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 .acct{margin:0}
 .badge{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:0 .5rem;font-size:.9rem;font-weight:600}
+
+/* Circuit Drift Labs: local decorative mark, keyboard-visible home link. */
+.cdl-home { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; max-width: 100%; padding: .35rem .65rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--fg); font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; overflow-wrap: anywhere; }
+.cdl-mark { flex: 0 0 32px; width: 32px; height: 32px; background-image: url("/static/cdl-mark.svg"); background-position: center; background-size: contain; background-repeat: no-repeat; }
+.cdl-home:hover { color: var(--accent); border-color: var(--accent); }
+.cdl-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cdl-network { margin: 0 auto; padding: 1rem; max-width: 100%; }
+@media print { .cdl-home { color: var(--fg); background: var(--bg); border-color: var(--line); } }

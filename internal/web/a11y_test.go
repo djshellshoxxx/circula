@@ -105,7 +105,7 @@ func checkStructure(t *testing.T, path string, p *pg) {
 		}
 	}
 	// No inline script/style, no external resources.
-	if regexp.MustCompile(`(?i)<script\b[^>]*>[^<]`).MatchString(b) || strings.Contains(b, " style=") || regexp.MustCompile(`(src|href)="https?://`).MatchString(b) {
+	if hasUnsafePageResources(b) {
 		fail("inline or external code/style")
 	}
 	if !strings.Contains(b, `name="viewport"`) {
