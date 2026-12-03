@@ -99,7 +99,7 @@ func TestIdentifierBoundariesAcrossHTTPAdapters(t *testing.T) {
 		{"GET", "/trades/{id}"}, {"GET", "/members/{id}"}, {"GET", "/listings/{id}/edit"},
 		{"GET", "/disputes/{id}"}, {"POST", "/disputes/{id}/start-review"},
 		{"GET", "/admin/members/{id}/suspend"}, {"POST", "/admin/invitations/{id}/revoke"},
-		{"POST", "/admin/announcements/{id}/delete"}, {"POST", "/admin/reports/{id}/handle"},
+		{"POST", "/admin/announcements/{id}/delete"}, {"POST", "/admin/reports/{id}/handle"}, {"POST", "/review/activity-signals/{id}/resolve"},
 		{"POST", "/admin/adjustments/{id}/approve"},
 	} {
 		t.Run("web_path_"+tc.method+tc.path, func(t *testing.T) {

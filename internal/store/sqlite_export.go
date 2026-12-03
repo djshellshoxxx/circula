@@ -96,6 +96,18 @@ func exportQuery(tbl ExportTable, netID, memberID string, withRelation bool) (st
 		}
 		return `SELECT version, policy_json, changed_by, reason, effective_at FROM network_policies
 			WHERE network_id = ? ORDER BY version`, []any{netID}, true
+	case TblSignals:
+		// memberID is the reading administrator: signals naming the reader
+		// are left out, as everywhere else (SEC-026). Resolution reasons are
+		// included so a formal data-access request can be answered.
+		q := `SELECT id, kind, member_id, COALESCE(other_member_id,'') AS other_member_id, period_start, window_ms,
+			observed, threshold, raised_at, resolved_at, COALESCE(resolved_by,'') AS resolved_by,
+			COALESCE(outcome,'') AS outcome, COALESCE(resolution_reason,'') AS resolution_reason
+			FROM activity_signals WHERE network_id = ?`
+		if own {
+			return q + ` AND member_id <> ? AND COALESCE(other_member_id,'') <> ? ORDER BY id`, []any{netID, memberID, memberID}, true
+		}
+		return q + ` ORDER BY id`, []any{netID}, true
 	case TblAudit:
 		if own {
 			return "", nil, false

@@ -18,6 +18,7 @@ type ErasureReport struct {
 	Listings          int64
 	Memos             int64
 	DisputeStatements int64
+	Signals           int64 // activity signals naming the member, deleted (SEC-026)
 	PersonErased      bool
 }
 
@@ -147,6 +148,11 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		if rep.DisputeStatements, err = tx.RedactDisputeStatements(netID, target.ID); err != nil {
 			return err
 		}
+		// SEC-026: every activity signal naming the member (as either member of a
+		// pair) is deleted in this unit of work, open or resolved.
+		if rep.Signals, err = tx.DeleteSignalsOfMember(netID, target.ID); err != nil {
+			return err
+		}
 		if nr, ok := tx.(interface {
 			RedactNotificationNames(netID, memberID, name string) (int64, error)
 		}); ok {
@@ -183,7 +189,7 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 			TargetID: target.ID, Reason: reason, Subjects: []string{target.ID},
 			Before: map[string]any{"status": target.Status},
 			After: map[string]any{"person_erased": rep.PersonErased, "listings": rep.Listings, "memos": rep.Memos,
-				"dispute_statements": rep.DisputeStatements, "self": self}})
+				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": self}})
 	})
 	if err != nil {
 		return nil, err

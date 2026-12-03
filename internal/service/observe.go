@@ -83,6 +83,7 @@ type unitStats struct {
 	posts, replays int
 	pendingPosts   int
 	postFailures   map[string]int
+	signalFailures []signalFailure // rolled-back activity signal evaluations (SEC-026)
 }
 
 func (s *Service) recordPostingAttempt(err error) {

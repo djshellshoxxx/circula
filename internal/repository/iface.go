@@ -43,6 +43,7 @@ type Tx interface {
 	SuspensionRepo
 	InactivityRepo
 	ClosureRepo
+	SignalRepo
 }
 
 // NetworkRepo covers networks, versioned policies and the ledger counter.
@@ -370,6 +371,10 @@ const (
 	TblPolicies     ExportTable = "network_policies"
 	TblAudit        ExportTable = "audit_events"
 	TblRoles        ExportTable = "role_assignments"
+	// TblSignals (SEC-026) is exported in the full scope only. For this table
+	// StreamTable's memberID is the reading administrator, whose own signals
+	// are left out (never the "own data" selector of the member scope).
+	TblSignals ExportTable = "activity_signals"
 )
 
 // ExportRepo streams rows without loading a table in memory (FR-095).

@@ -1,0 +1,38 @@
+{{define "content"}}
+{{with .D}}{{$f := .Filter}}{{$st := .Status}}
+<p>{{msg "signals.intro"}}</p>
+<p>{{.Settings}}</p>
+<p>{{.Retention}}</p>
+<nav aria-label="{{msg "signals.status_label"}}"><ul class="nav">
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status=open&amp;kind={{qv $f}}"{{if eq $st "open"}} aria-current="page"{{end}}>{{msg "signals.status_open"}}</a></li>
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status=resolved&amp;kind={{qv $f}}"{{if eq $st "resolved"}} aria-current="page"{{end}}>{{msg "signals.status_resolved"}}</a></li>
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status=all&amp;kind={{qv $f}}"{{if eq $st "all"}} aria-current="page"{{end}}>{{msg "signals.filter_all"}}</a></li>
+</ul></nav>
+<nav aria-label="{{msg "signals.filter_label"}}"><ul class="nav">
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status={{qv $st}}"{{if eq $f ""}} aria-current="page"{{end}}>{{msg "signals.filter_all"}}</a></li>
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status={{qv $st}}&amp;kind=velocity"{{if eq $f "velocity"}} aria-current="page"{{end}}>{{msg "signals.kind_velocity"}}</a></li>
+  <li><a href="/n/{{$.Slug}}/review/activity-signals?status={{qv $st}}&amp;kind=reciprocal"{{if eq $f "reciprocal"}} aria-current="page"{{end}}>{{msg "signals.kind_reciprocal"}}</a></li>
+</ul></nav>
+{{if .Rows}}
+<ul class="rows">
+{{range .Rows}}<li>
+  <p><span class="tag">{{.Kind}}</span> {{.Text}}</p>
+  <p>{{msg "signals.raised"}} {{.Raised}}</p>
+  {{if .Open}}
+  <form method="post" action="/n/{{$.Slug}}/review/activity-signals/{{.ID}}/resolve">
+    {{template "csrf" $}}{{template "idem" $}}
+    <fieldset><legend>{{msg "signals.outcome_label"}}</legend>
+      <div class="field radio"><label><input type="radio" name="outcome" value="no-action" required> {{msg "signals.outcome_no_action"}}</label></div>
+      <div class="field radio"><label><input type="radio" name="outcome" value="action-taken" required> {{msg "signals.outcome_action_taken"}}</label></div>
+    </fieldset>
+    <div class="field"><label for="r-{{.ID}}">{{msg "signals.reason_label"}}</label><input id="r-{{.ID}}" name="reason" maxlength="500" required></div>
+    <div class="actions"><button type="submit">{{msg "signals.resolve"}}</button></div>
+  </form>
+  {{else}}<p>{{.Resolution}}</p>{{end}}
+</li>{{end}}
+</ul>
+{{else}}<p>{{msg "signals.empty"}}</p>{{end}}
+{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/review/activity-signals?status=%s&kind=%s&after=" $.Slug (qv $st) (qv $f))}}
+{{end}}
+<p><a href="/n/{{.Slug}}/review">{{msg "overview.review_queue"}}</a></p>
+{{end}}
