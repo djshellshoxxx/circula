@@ -1,0 +1,875 @@
+{
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "qa_commit": "cb32fb703fae3916d1c7a45b2fb9336044f75f7f",
+  "run": 47161577136,
+  "job": 144450211138,
+  "artifact_id": 15752634103,
+  "artifact_bytes": 14568,
+  "artifact_sha256": "45d2ca8871eace0c5cc2b21656d184e51edab79562d10a2cd4419e731648e15f",
+  "artifact_16_payloads_verified": true,
+  "controller_exit": 0,
+  "controller_accepted": true,
+  "source_and_cleanup_verified": true,
+  "versions": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "playwright": "1.63.0"
+  },
+  "runs": [
+    {
+      "name": "positive",
+      "exitCode": 0,
+      "milliseconds": 6849,
+      "chromiumVersion": "153.0.8010.12",
+      "contextCount": 4,
+      "injectedProbe500Count": 0,
+      "callbackModuleBindings": [
+        {
+          "kind": "callback-module",
+          "file": "e2e/tests/csp-sweep.spec.js",
+          "variant": "prepared",
+          "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322",
+          "pid": 6201
+        },
+        {
+          "kind": "callback-module",
+          "file": "e2e/tests/session-extend-csp.spec.js",
+          "variant": "prepared",
+          "sha256": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838",
+          "pid": 6201
+        }
+      ],
+      "probe500ResponseCount": 0,
+      "probeFinishedCount": 0,
+      "probeTransportFailureCount": 0,
+      "probeBodyReadCount": 0,
+      "outcome": "both patched callbacks pass; actual session extension POST 200 observed",
+      "tests": [
+        {
+          "title": "every page loads only local resources and breaks no CSP directive",
+          "status": "passed"
+        },
+        {
+          "title": "UX-030: the session warning extends the session under the real CSP",
+          "status": "passed"
+        }
+      ],
+      "observedRequests": [
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "POST"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/password",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/sessions",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/time-zone",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/session/extend",
+          "method": "POST"
+        }
+      ],
+      "observedSeedResponses": [
+        {
+          "pathname": "/register",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/style.css",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/app.js",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/register",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/login",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/login",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/n/demo",
+          "method": "GET",
+          "status": 307
+        },
+        {
+          "pathname": "/n/demo/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "POST",
+          "status": 303
+        }
+      ],
+      "observedResponses": [
+        {
+          "pathname": "/static/style.css",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "contentType": "text/css; charset=utf-8"
+        },
+        {
+          "pathname": "/static/app.js",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "script",
+          "contentType": "text/javascript; charset=utf-8"
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "image",
+          "contentType": "image/svg+xml"
+        },
+        {
+          "pathname": "/session/extend",
+          "status": 200,
+          "method": "POST",
+          "resourceType": "fetch",
+          "contentType": "application/json"
+        }
+      ]
+    },
+    {
+      "name": "original-fetch500",
+      "exitCode": 0,
+      "milliseconds": 6241,
+      "chromiumVersion": "153.0.8010.12",
+      "contextCount": 3,
+      "injectedProbe500Count": 8,
+      "callbackModuleBindings": [
+        {
+          "kind": "callback-module",
+          "file": "e2e/tests/csp-sweep.spec.js",
+          "variant": "original",
+          "sha256": "1074de6135c5e048f2708bc5542ae26460e281f05443c3181b75a38e68b438d8",
+          "pid": 6653
+        }
+      ],
+      "probe500ResponseCount": 8,
+      "probeFinishedCount": 8,
+      "probeTransportFailureCount": 0,
+      "probeBodyReadCount": 8,
+      "outcome": "expected semantic miss: original sweep passes despite a completed native fetch HTTP 500",
+      "tests": [
+        {
+          "title": "every page loads only local resources and breaks no CSP directive",
+          "status": "passed"
+        }
+      ],
+      "observedRequests": [
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "POST"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/csp-qa-response-probe",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/password",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/sessions",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/time-zone",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        }
+      ],
+      "observedSeedResponses": [
+        {
+          "pathname": "/register",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/style.css",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/app.js",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/register",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/login",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/login",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/n/demo",
+          "method": "GET",
+          "status": 307
+        },
+        {
+          "pathname": "/n/demo/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "POST",
+          "status": 303
+        }
+      ],
+      "observedResponses": [
+        {
+          "pathname": "/static/style.css",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "contentType": "text/css; charset=utf-8"
+        },
+        {
+          "pathname": "/static/app.js",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "script",
+          "contentType": "text/javascript; charset=utf-8"
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "image",
+          "contentType": "image/svg+xml"
+        },
+        {
+          "pathname": "/static/csp-qa-response-probe",
+          "status": 500,
+          "method": "GET",
+          "resourceType": "fetch",
+          "contentType": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "patched-fetch500",
+      "exitCode": 1,
+      "milliseconds": 6241,
+      "chromiumVersion": "153.0.8010.12",
+      "contextCount": 3,
+      "injectedProbe500Count": 8,
+      "callbackModuleBindings": [
+        {
+          "kind": "callback-module",
+          "file": "e2e/tests/csp-sweep.spec.js",
+          "variant": "prepared",
+          "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322",
+          "pid": 7076
+        }
+      ],
+      "probe500ResponseCount": 8,
+      "probeFinishedCount": 8,
+      "probeTransportFailureCount": 0,
+      "probeBodyReadCount": 8,
+      "outcome": "expected semantic assertion failure: final sweep assertion identifies QA probe HTTP 500",
+      "tests": [
+        {
+          "title": "every page loads only local resources and breaks no CSP directive",
+          "status": "failed"
+        }
+      ],
+      "observedRequests": [
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/register",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/login",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/setup",
+          "method": "POST"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "GET"
+        },
+        {
+          "stage": "seed",
+          "pathname": "/n/demo/join",
+          "method": "POST"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/login",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/style.css",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/app.js",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/static/csp-qa-response-probe",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/register",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/password",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/sessions",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/account/time-zone",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo",
+          "method": "GET"
+        },
+        {
+          "stage": "callback",
+          "pathname": "/n/demo/",
+          "method": "GET"
+        }
+      ],
+      "observedSeedResponses": [
+        {
+          "pathname": "/register",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/style.css",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/app.js",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/register",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/login",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/login",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/setup",
+          "method": "POST",
+          "status": 303
+        },
+        {
+          "pathname": "/n/demo",
+          "method": "GET",
+          "status": 307
+        },
+        {
+          "pathname": "/n/demo/",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "pathname": "/n/demo/join",
+          "method": "POST",
+          "status": 303
+        }
+      ],
+      "observedResponses": [
+        {
+          "pathname": "/static/style.css",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "contentType": "text/css; charset=utf-8"
+        },
+        {
+          "pathname": "/static/app.js",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "script",
+          "contentType": "text/javascript; charset=utf-8"
+        },
+        {
+          "pathname": "/static/cdl-mark.svg",
+          "status": 200,
+          "method": "GET",
+          "resourceType": "image",
+          "contentType": "image/svg+xml"
+        },
+        {
+          "pathname": "/static/csp-qa-response-probe",
+          "status": 500,
+          "method": "GET",
+          "resourceType": "fetch",
+          "contentType": "text/plain"
+        }
+      ]
+    }
+  ],
+  "scope": [
+    {
+      "name": "login",
+      "who": null,
+      "template": "login"
+    },
+    {
+      "name": "register",
+      "who": null,
+      "template": "register"
+    },
+    {
+      "name": "password change",
+      "who": "alice",
+      "template": "password"
+    },
+    {
+      "name": "active sessions",
+      "who": "alice",
+      "template": "sessions"
+    },
+    {
+      "name": "time zone",
+      "who": "alice",
+      "template": "time_zone"
+    },
+    {
+      "name": "network home (Alice)",
+      "who": "alice",
+      "template": "dashboard"
+    },
+    {
+      "name": "network home (admin)",
+      "who": "admin",
+      "template": "dashboard"
+    }
+  ],
+  "source_before": {
+    "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "changedPaths": [
+      "cmd/circula/password_denylist_test.go",
+      "e2e/tests/csp-sweep.spec.js",
+      "e2e/tests/session-extend-csp.spec.js"
+    ],
+    "files": {
+      "cmd/circula/password_denylist_test.go": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5",
+      "e2e/tests/csp-sweep.spec.js": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322",
+      "e2e/tests/session-extend-csp.spec.js": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    },
+    "fixtureStateAbsent": true
+  },
+  "source_after": {
+    "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "changedPaths": [
+      "cmd/circula/password_denylist_test.go",
+      "e2e/tests/csp-sweep.spec.js",
+      "e2e/tests/session-extend-csp.spec.js"
+    ],
+    "files": {
+      "cmd/circula/password_denylist_test.go": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5",
+      "e2e/tests/csp-sweep.spec.js": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322",
+      "e2e/tests/session-extend-csp.spec.js": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    },
+    "fixtureStateAbsent": true
+  },
+  "bounds": [
+    "7explicitpage-roleentries(6uniqueURLs),notfullsourcePAGESmatrix",
+    "Playwright-routedfetchprobe,notbackend500ornaturalproductionfailure",
+    "sourcecallbacksactual;privatefixtureandpagesoverlay,notstandardglobalsetup",
+    "noGo/race/fullproject/platform/main/formalapprovalclaim",
+    "binaryhashesrunner-recorded,notindependentrehashedbinaries"
+  ]
+}

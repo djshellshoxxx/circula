@@ -1,0 +1,9 @@
+{
+  "reason": "workspacefilledduringruntime; externalusage not attributed",
+  "source_path": "/workspace/scratch/95ea9c3691cf/csp-browser-unheld-20261203",
+  "preserved_at": "/home/agent/circula-csp-browser-20261203/evidence",
+  "preserved_files": 68,
+  "all_before_after_file_digests_exact": true,
+  "source_path_is_owned_symlink": true,
+  "productcheckouts_untouched": true
+}

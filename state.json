@@ -1240,7 +1240,7 @@
     {
       "id": "CORE-CSP-unheld-real-browser-20261203",
       "owner": "circula-csp-browser-20261203-root",
-      "status": "active_isolated_native_browser_provider",
+      "status": "released_bounded_native_csp_browser_and_fetch_guard_verified",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "owned_paths": [
         "reconciliation/2026-12-03-csp-unheld-browser",
@@ -1251,7 +1251,23 @@
       "scope": "Native Chromium/realHTTP qualification of already prepared 2fileCSPresponseguard delta, composed with existing1fileWindowsfixture repair in private3testpath candidate. Existingglobalsetup/PAGES activatesSEC026 heldsignals, so NEVERexecute it. Use private minimalunheldfixture and explicitnarrowPAGESoverlay without changingoriginaltestcallbacks/assertions; no fullmatrixclaim. One readonlycoordinator-onlyCIjob, no productrefs/PR/held/futurechanges/activation/globaltakeover.",
       "acceptance": "Immutable main/source/patch/blobs/composedtreeguards; realGoHTTP/nativeChromium core-sessionpositive andresourceguardresponse500sensitivity where feasible; originalcallbacksourceexact apartpreparedguards, explicitmatrix/seeding exclusions; independentreview, boundedreadCIpermissions/guards/artifacts and ownrelease.",
       "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
-      "handoff": "Attempt4 nativeChrome153 ORIGINALcallback1assertionFAILapp.jsERR_ABORTED provesoldscript500-passhypothesisFALSE; acceptedfalse, no newguard/positiveproof. OriginalZIP15753905594 SHA5d0e7e270f0dc7079fa02df7fcc7f31d8f6fc346c223212968513f33c1a2e5b0 verified. Independentlyapproved NEWcompletednativefetch500probe: allactualassets200,8fetch500response/finished/bodyreads/0transportfails, positive2FIRSTthenoriginal1pass/prepared1semanticfailure; all3requiredacceptedtrue. Newpreloadde3f5f/driver9abdc7 bindactualcallbackmodulesto nativebrowserPID. Same0377/seed084169/Chrome/timeout/sourceassertions. No productrefs/PR/heldactivation."
+      "handoff": "reconciliation/2026-12-03-csp-unheld-browser/README.md",
+      "released_at": "2026-12-03 17:35:14 UTC",
+      "workers_finished": true,
+      "branch": "automation/circula-coordinator (evidence/qualification only; never merges main)",
+      "worktree": "/home/agent/circula-csp-browser-20261203/checkout",
+      "evidence_dir": "/home/agent/circula-csp-browser-20261203/evidence",
+      "hosted_evidence": {
+        "qa_sha": "cb32fb703fae3916d1c7a45b2fb9336044f75f7f",
+        "run": 47161577136,
+        "job": 144450211138,
+        "artifact": 15752634103,
+        "artifact_sha256": "45d2ca8871eace0c5cc2b21656d184e51edab79562d10a2cd4419e731648e15f",
+        "positive": "2 actual callbacks PASS",
+        "sensitivity": "original completed-fetch control1PASS; prepared1expectedsemanticASSERTFAIL; each8finishedfetch500/0transportfail",
+        "scope": "7unheldpage-roleentries/Playwright-routedprobe,notfullPAGESmatrix"
+      },
+      "next": "Reuse actualWindows/LinuxCLI proof8e and boundednativeCSP0377 proof; no repeats/oldscript500hypothesis. Sourceowner reconciles global/L9/foreground/decisionauthority, composes existingrepairs ONCE in EXISTINGcandidate and qualifies requiredpublishedhead/full/nativeMac/formal/protection/resultingmain gates. Nextisolatedcoregap: recover5confirmationregressionfiles+2explicitforattributes withfreshclaim, nativeHTTP/race/browser; productionID/errorfixalready main. No productrefs/PR/merge/held/futureactivation; global/allforeign unchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

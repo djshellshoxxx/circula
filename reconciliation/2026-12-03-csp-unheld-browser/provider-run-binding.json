@@ -1,0 +1,34 @@
+{
+  "task": "CORE-CSP-unheld-real-browser-20261203",
+  "source_head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "source_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "attempts": [
+    {
+      "sha": "166b210d52ca107e7c6874cb3b9e6340a5ebdd80",
+      "tree": "0c2d35815be32c059f8f02f330a479a5ab1c980f",
+      "run": 47155416256
+    },
+    {
+      "sha": "3574046fb1589df10fd4553443c1e3f7f2e36f2f",
+      "tree": "16180d0ea404720256eacf53333ee02e45eccf32",
+      "run": 47156481478
+    },
+    {
+      "sha": "fdd3c72561ad9f4501905a2a55faaeabf117fc4c",
+      "tree": "7b964efb8def2d09f062b4e2599d58847d645060",
+      "run": 47158449532
+    },
+    {
+      "sha": "76b24323537199abb5df1f7ed5e868ab2787b25d",
+      "tree": "10c522e67d35bddb17ea9b9f92c4bc4bcac09d7e",
+      "run": 47159577753
+    },
+    {
+      "sha": "cb32fb703fae3916d1c7a45b2fb9336044f75f7f",
+      "tree": "6e6b4089d998a2c59c98758996bdbdcb4cbd9e01",
+      "run": 47161577136
+    }
+  ],
+  "storage_note": "provider-run-binding.json write failed/truncated on full workspace. Regenerated from verified canonical/provider metadata, not byteexact recovery. Original ZIPs/logs/source untouched; all68 evidence files moved with exact digests to owned home volume; original path retained as symlink."
+}
