@@ -19,7 +19,9 @@ const (
 	keyCSRF
 )
 
-const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; " +
+// connect-src 'self': default-src 'none' otherwise blocks the session-expiry
+// warning's fetch("/session/extend"), so "Stay signed in" always failed.
+const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; " +
 	"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 const maxFormBodyBytes = 1 << 20
