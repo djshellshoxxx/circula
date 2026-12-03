@@ -30,5 +30,5 @@
   </td>
 </tr>{{end}}</tbody></table></div>
 {{template "pager" dict "Next" .D.Next "Href" (printf "/n/%s/admin/adjustments/pending?status=%s&after=" .Slug (qv (.Val "status")))}}
-{{else}}<p>{{msg "admin.adjust.empty"}}</p>{{end}}
+{{else}}<p>{{msg "admin.adjust.empty"}}</p><p><a href="/n/{{.Slug}}/admin/adjust">{{msg "admin.adjust.make"}}</a></p>{{end}}
 {{end}}

@@ -20,7 +20,7 @@
     {{if .Unread}}<form method="post" action="/n/{{$.Slug}}/inbox/read">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="link" aria-label="{{msg "inbox.mark_read_named" .Title}}">{{msg "inbox.mark_read"}}</button></form>{{end}}
   </li>{{end}}
   </ul>
-  {{else}}<p>{{msg "inbox.empty"}}</p>{{end}}
+  {{else}}<p>{{msg "inbox.empty"}}</p><p><a href="/n/{{$.Slug}}/">{{msg "inbox.to_overview"}}</a></p>{{end}}
   {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/inbox?show=%s&after=" $.Slug (qv .Filter))}}
 </section>
 {{end}}
