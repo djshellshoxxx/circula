@@ -329,44 +329,76 @@ func (s *Service) setCreditLimit(tx store.Tx, actor domain.Actor, netID string, 
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := requireReason(in.Reason); err != nil {
+	if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: break-glass changes no credit position
 		return nil, nil, err
 	}
-	if in.Limit != nil && (*in.Limit < 0 || *in.Limit > domain.MaxPolicyAmount) {
-		return nil, nil, domain.Invalid("limit", "must be >= 0 and within the platform maximum")
-	}
-	if in.Limit == nil && in.ExpiresAt != nil {
-		return nil, nil, domain.Invalid("expires_at", "only valid together with a limit")
-	}
-	if in.ExpiresAt != nil && !in.ExpiresAt.After(s.now()) {
-		return nil, nil, domain.Invalid("expires_at", "must be in the future")
-	}
-	if m.Status != domain.MemberActive && m.Status != domain.MemberSuspended {
-		return nil, nil, domain.InvalidState("member is %s", m.Status)
-	}
-	acc, err := tx.GetAccountByMember(netID, m.ID)
+	ch, err := s.planCreditLimit(tx, p.net, m, in)
 	if err != nil {
 		return nil, nil, err
 	}
+	// SEC-011 option B.1: a raise above the threshold needs the operator.
+	if err := checkLimitRaise(tx, p, "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
+		return nil, nil, err
+	}
+	if err := s.applyCreditLimit(tx, p.net, m, ch, in, "An administrator"); err != nil {
+		return nil, nil, err
+	}
+	return p, m, s.audit(tx, p, ch.audit(domain.ActorAdmin, m, in))
+}
+
+// limitChange is a validated credit-limit change not yet written.
+type limitChange struct {
+	acc           *domain.Account
+	before, after int64 // effective limits
+}
+
+// planCreditLimit validates in for m and computes the effective limit before
+// and after the change. It writes nothing.
+func (s *Service) planCreditLimit(tx store.Tx, net *domain.Network, m *domain.Member, in SetLimitInput) (*limitChange, error) {
+	if err := requireReason(in.Reason); err != nil {
+		return nil, err
+	}
+	if in.Limit != nil && (*in.Limit < 0 || *in.Limit > domain.MaxPolicyAmount) {
+		return nil, domain.Invalid("limit", "must be >= 0 and within the platform maximum")
+	}
+	if in.Limit == nil && in.ExpiresAt != nil {
+		return nil, domain.Invalid("expires_at", "only valid together with a limit")
+	}
+	if in.ExpiresAt != nil && !in.ExpiresAt.After(s.now()) {
+		return nil, domain.Invalid("expires_at", "must be in the future")
+	}
+	if m.Status != domain.MemberActive && m.Status != domain.MemberSuspended {
+		return nil, domain.InvalidState("member is %s", m.Status)
+	}
+	acc, err := tx.GetAccountByMember(net.ID, m.ID)
+	if err != nil {
+		return nil, err
+	}
 	now := s.now()
-	if in.ExpectedRevision != "" && in.ExpectedRevision != creditLimitRevision(netID, acc, p.net.Policy.DefaultCreditLimit, now) {
-		return nil, nil, ErrCreditLimitChanged
+	if in.ExpectedRevision != "" && in.ExpectedRevision != creditLimitRevision(net.ID, acc, net.Policy.DefaultCreditLimit, now) {
+		return nil, ErrCreditLimitChanged
 	}
-	before := acc.EffectiveLimit(p.net.Policy.DefaultCreditLimit, now)
-	if err := tx.SetLimitOverride(netID, acc.ID, in.Limit, in.ExpiresAt); err != nil {
-		return nil, nil, err
-	}
-	after := p.net.Policy.DefaultCreditLimit
+	ch := &limitChange{acc: acc, before: acc.EffectiveLimit(net.Policy.DefaultCreditLimit, now), after: net.Policy.DefaultCreditLimit}
 	if in.Limit != nil {
-		after = *in.Limit
+		ch.after = *in.Limit
 	}
-	if err := s.adminNotice(tx, netID, m.ID, NotifAdminLimit, "Your credit limit changed",
-		"An administrator changed your credit limit. Your balance is unchanged.", "/"); err != nil {
-		return nil, nil, err
+	return ch, nil
+}
+
+// applyCreditLimit writes a planned change and tells the member (SEC-012); who
+// names the actor in the fixed notice text ("An administrator").
+func (s *Service) applyCreditLimit(tx store.Tx, net *domain.Network, m *domain.Member, ch *limitChange, in SetLimitInput, who string) error {
+	if err := tx.SetLimitOverride(net.ID, ch.acc.ID, in.Limit, in.ExpiresAt); err != nil {
+		return err
 	}
-	return p, m, s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActLimitChanged, TargetType: "account", TargetID: acc.ID,
-		Reason: in.Reason, Subjects: []string{m.ID}, Before: map[string]any{"effective_limit": before},
-		After: map[string]any{"effective_limit": after, "override": in.Limit != nil, "expires": in.ExpiresAt != nil}})
+	return s.adminNotice(tx, net.ID, m.ID, NotifAdminLimit, "Your credit limit changed",
+		who+" changed your credit limit. Your balance is unchanged.", "/")
+}
+
+func (ch *limitChange) audit(typ domain.ActorType, m *domain.Member, in SetLimitInput) auditEntry {
+	return auditEntry{Type: typ, Action: domain.ActLimitChanged, TargetType: "account", TargetID: ch.acc.ID,
+		Reason: in.Reason, Subjects: []string{m.ID}, Before: map[string]any{"effective_limit": ch.before},
+		After: map[string]any{"effective_limit": ch.after, "override": in.Limit != nil, "expires": in.ExpiresAt != nil}}
 }
 
 // noticeAdminGranted tells every other active administrator of the network

@@ -18,7 +18,8 @@ func init() {
 }
 
 const breakGlassUsage = `usage:
-  circula break-glass open -network SLUG -reason TEXT -operator NAME [-ttl 4h]   (ttl is capped at 4h)
+  circula break-glass open -network SLUG -reason TEXT -operator NAME -second-operator NAME [-ttl 4h]
+      (ttl is capped at 4h; the second operator is the other staff member who approved the session)
   circula break-glass close -session ID [-reason TEXT]
   circula break-glass list -network SLUG
   circula break-glass grant-admin -network SLUG -login LOGIN -reason TEXT
@@ -47,12 +48,13 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	}
 	sub, rest := args[0], args[1:]
 	name := "break-glass " + sub
-	var network, reason, operator, session, login string
+	var network, reason, operator, second, session, login string
 	var ttl time.Duration
 	cfg, _, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.StringVar(&operator, "operator", "", "name of the operator opening the session")
+		fs.StringVar(&second, "second-operator", "", "name of the second staff member who approved the session (SEC-013); must differ from -operator")
 		fs.StringVar(&session, "session", "", "break-glass session id")
 		fs.StringVar(&login, "login", "", "login of the member to receive a temporary admin role")
 		fs.DurationVar(&ttl, "ttl", domain.BreakGlassDefaultTTL, "session length; at most 4h, longer values are reduced to 4h")
@@ -62,8 +64,8 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	}
 	switch sub {
 	case "open":
-		if network == "" || reason == "" || operator == "" {
-			fmt.Fprintln(stderr, "circula: break-glass open: -network, -reason and -operator are required")
+		if network == "" || reason == "" || operator == "" || second == "" {
+			fmt.Fprintln(stderr, "circula: break-glass open: -network, -reason, -operator and -second-operator are required")
 			return exitUsage
 		}
 	case "close":
@@ -99,7 +101,8 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	}
 	switch sub {
 	case "open":
-		b, err := svc.OpenBreakGlass(ctx, actor, service.OpenBreakGlassInput{Network: network, Operator: operator, Reason: reason, TTL: ttl})
+		b, err := svc.OpenBreakGlass(ctx, actor, service.OpenBreakGlassInput{Network: network, Operator: operator,
+			SecondOperator: second, Reason: reason, TTL: ttl})
 		if err != nil {
 			return fail(err)
 		}
@@ -117,9 +120,13 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 		}
 		now := time.Now().UTC()
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
-		fmt.Fprintln(tw, "ID\tSTATUS\tOPERATOR\tOPENED\tEXPIRES\tREASON")
+		fmt.Fprintln(tw, "ID\tSTATUS\tOPERATOR\tSECOND OPERATOR\tOPENED\tEXPIRES\tREASON")
 		for _, b := range bs {
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", b.ID, b.Status(now), b.OperatorLabel,
+			second := b.SecondOperator
+			if second == "" {
+				second = "-" // opened before the second operator was recorded
+			}
+			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", b.ID, b.Status(now), b.OperatorLabel, second,
 				b.OpenedAt.Format(time.RFC3339), b.ExpiresAt.Format(time.RFC3339), b.Reason)
 		}
 		_ = tw.Flush()

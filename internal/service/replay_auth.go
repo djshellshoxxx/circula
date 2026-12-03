@@ -31,6 +31,10 @@ const (
 	ReplayInvitationAccept
 	ReplayReportHandle
 	ReplayExport
+	// ReplayLastingDecider is a dispute decision: a decider whose authority is
+	// only a break-glass grant gets no replay (A3-F02, DEC-014). Appended so the
+	// earlier values keep their meaning.
+	ReplayLastingDecider
 )
 
 // ReplayAuthorization carries only server-selected permission and identifiers
@@ -47,7 +51,7 @@ type ReplayAuthorization struct {
 // freeze restrictions without running a command or modifying durable replay
 // records. Business state changed by the successful command is not rechecked.
 func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID string, in ReplayAuthorization) error {
-	if in.Permission <= ReplayDenied || in.Permission > ReplayExport {
+	if in.Permission <= ReplayDenied || in.Permission > ReplayLastingDecider {
 		return domain.Forbidden("cached response is not available for this operation")
 	}
 	if in.Permission == ReplayExport {
@@ -140,12 +144,20 @@ func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID
 			if err := p.requireAdmin(); err != nil {
 				return err
 			}
+			if err := p.requireLasting(); err != nil { // the cached response holds the invitation token
+				return err
+			}
 			if p.net.Status == domain.NetworkClosed {
 				return domain.InvalidState("network is closed")
 			}
 			return nil
 		case ReplayDecider:
 			return p.requireDecider()
+		case ReplayLastingDecider:
+			if err := p.requireDecider(); err != nil {
+				return err
+			}
+			return p.requireLastingDecider()
 		default:
 			return domain.Forbidden("cached response is not available for this operation")
 		}

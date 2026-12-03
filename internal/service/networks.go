@@ -280,6 +280,10 @@ func (s *Service) UpdatePolicy(ctx context.Context, actor domain.Actor, netID st
 				if riskConfirmed, err = s.checkGrantPolicy(&p.net.Policy, in.Policy, in.ConfirmOpenGrantRisk); err != nil {
 					return "", err
 				}
+				// SEC-011 option B.1: large raises of the default limit or the grant need the operator.
+				if err := checkPolicyRaise(tx, p, in.Policy); err != nil {
+					return "", err
+				}
 			}
 			if weakensDualControl(p.net.Policy.DualControlThreshold, in.Policy.DualControlThreshold) {
 				// SA2-01: one administrator must not switch off or loosen the control

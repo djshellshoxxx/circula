@@ -122,7 +122,7 @@ func TestSecurityPagesAccessibility(t *testing.T) {
 	pol := n.Policy
 	pol.DualControlThreshold = 1000
 	testutil.Must(w.env.Svc.UpdatePolicy(ctx, w.admin, w.net.ID, service.PolicyChange{Policy: pol, Reason: "dual", IdempotencyKey: w.env.Key()}))
-	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga",
+	testutil.Must(w.env.Svc.OpenBreakGlass(ctx, domain.SystemActor("t"), service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
 		Reason: "restore after disk fault", TTL: time.Hour}))
 
 	adm := w.browser(t)

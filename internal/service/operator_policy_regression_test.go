@@ -24,6 +24,7 @@ func TestOperatorDualControlPreservesScheduledPolicy(t *testing.T) {
 	scheduled := before[len(before)-1]
 	beforeNotices := len(tu.Must(d.Svc.ListNotifications(d.Ctx, d.a, d.net.ID, service.NotificationQuery{})))
 	d.Clock.Advance(2 * 24 * time.Hour)
+	d.openBG(time.Hour) // A3-04, DEC-014: the operator command needs a live session
 
 	for _, threshold := range []int64{5000, 0, 2000} {
 		noErr(t, d.Svc.OperatorSetDualControl(d.Ctx, domain.SystemActor("operator-test"), d.net.ID, threshold, "threshold correction"))
@@ -76,6 +77,7 @@ func TestOperatorDualControlAfterCancelledPolicy(t *testing.T) {
 	tu.Must(d.setPolicy(func(p *domain.Policy) { p.DefaultCreditLimit = 5000 }, nil, ""))
 	tu.Must(d.setPolicy(func(*domain.Policy) {}, nil, ""))
 	before := operatorPolicyRows(t, d.world)
+	d.openBG(time.Hour) // A3-04, DEC-014: the operator command needs a live session
 	noErr(t, d.Svc.OperatorSetDualControl(d.Ctx, domain.SystemActor("operator-test"), d.net.ID, 0, "disable"))
 	rows := operatorPolicyRows(t, d.world)
 	if len(rows) != len(before)+1 {

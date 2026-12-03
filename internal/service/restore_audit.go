@@ -29,3 +29,21 @@ func (s *Service) RecordRestore(ctx context.Context, actor domain.Actor, netID s
 			After: map[string]any{"status": "restored", "backup_created_at": backupCreated.UTC().Format(time.RFC3339)}})
 	})
 }
+
+// ActDatabaseMigrated records a schema migration run by `circula migrate`.
+const ActDatabaseMigrated = "database.migrated"
+
+// RecordMigration writes a platform-scope database.migrated event (actor type
+// platform_operator) after `circula migrate` applied migrations. The command
+// is not gated by break-glass (DEC-014, accepted 2026-12-03) but must leave
+// this record. System actor only.
+func (s *Service) RecordMigration(ctx context.Context, actor domain.Actor, from, to int) error {
+	if err := requireSystem(actor); err != nil {
+		return err
+	}
+	return s.update(ctx, func(tx store.Tx) error {
+		return s.auditPlatform(tx, actor, auditEntry{Type: domain.ActorOperator, Action: ActDatabaseMigrated,
+			TargetType: "database", Reason: "circula migrate",
+			Before: map[string]any{"schema_version": from}, After: map[string]any{"schema_version": to}})
+	})
+}

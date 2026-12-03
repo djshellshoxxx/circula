@@ -22,9 +22,22 @@ type principal struct {
 
 // requireLasting refuses actions whose effect outlives a break-glass session
 // (role changes, policy changes) when the caller is admin only through one.
+// Break-glass is read and stabilise only (A3-F02, DEC-014 accepted
+// 2026-12-03): every value-moving and credential path calls this too; the
+// enumerated list is in docs/specs/addenda/SEC-013.md.
 func (p *principal) requireLasting() error {
 	if p.bgAdmin {
 		return domain.Forbidden("break-glass access cannot make lasting changes")
+	}
+	return nil
+}
+
+// requireLastingDecider refuses a dispute decision whose decider authority
+// comes only from a break-glass administrator grant (A3-F02, DEC-014). A
+// member who also holds the lasting reviewer role decides as a reviewer.
+func (p *principal) requireLastingDecider() error {
+	if p.bgAdmin && !p.member.HasRole(domain.RoleReviewer) {
+		return p.requireLasting()
 	}
 	return nil
 }

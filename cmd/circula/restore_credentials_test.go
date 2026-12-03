@@ -26,7 +26,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 	actor := in.parties[0][0].actor
 	cookie, _ := tu.Must2(in.svc.Login(ctx, "n0m0@example.org", "correct horse battery"))
 	token, tokenRow := tu.Must2(in.svc.CreateAPIToken(ctx, actor, service.TokenInput{Name: "restore fixture", Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}))
-	bg := tu.Must(in.svc.OpenBreakGlass(ctx, domain.SystemActor("test"), service.OpenBreakGlassInput{Network: in.nets[0], Operator: "test operator", Reason: "restore fixture"}))
+	bg := tu.Must(in.svc.OpenBreakGlass(ctx, domain.SystemActor("test"), service.OpenBreakGlassInput{Network: in.nets[0], Operator: "test operator", SecondOperator: "Sam Second", Reason: "restore fixture"}))
 	tu.Must(in.svc.GrantBreakGlassAdmin(ctx, domain.SystemActor("test"), service.GrantBreakGlassInput{Network: in.nets[0], Login: "n0m0@example.org", Reason: "restore fixture"}))
 	now := time.Now().UTC()
 	if err := in.st.Update(ctx, func(tx store.Tx) error {
@@ -77,7 +77,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 		t.Fatal("restore credential invalidation changed ledger or network state")
 	}
 	var challenges, grants, events int
-	if err := st.DB().QueryRow(`SELECT (SELECT count(*) FROM mfa_challenges), (SELECT count(*) FROM break_glass_grants), (SELECT count(*) FROM audit_events WHERE action=?)`, service.ActRestoreCredentialsInvalidated).Scan(&challenges, &grants, &events); err != nil {
+	if err := st.DB().QueryRow(`SELECT (SELECT count(*) FROM mfa_challenges), (SELECT count(*) FROM break_glass_grants), (SELECT count(*) FROM audit_events WHERE action=? AND network_id='' AND actor_type='platform_operator')`, service.ActRestoreCredentialsInvalidated).Scan(&challenges, &grants, &events); err != nil {
 		t.Fatal(err)
 	}
 	if challenges != 0 || grants != 1 || events != 1 {

@@ -90,7 +90,7 @@ and the squash-merged fix PRs #45, #51, #52, #53 and #54.
 
 | ID | Severity | State | Note |
 |---|---|---|---|
-| A3-F02 | Medium | Open, owner decision (DEC-014, SEC-013 addendum) | A break-glass administrator can still make lasting changes: `CreateAdjustment` and `SetCreditLimit` do not call `principal.requireLasting`, and `dualcontrol.go:requireIndependentApprover` accepts a break-glass administrator (`bgAdmin`). Reproduced with a throwaway probe |
+| A3-F02 | Medium | Fixed 2026-12-03 (DEC-014 accepted; SEC-013 addendum decision 10) | Was: a break-glass administrator could make lasting changes (`CreateAdjustment`, `SetCreditLimit` without `requireLasting`; `requireIndependentApprover` accepted `bgAdmin`). Now every value-moving or credential path refuses break-glass-only authority, approval included; the guarded-path table lists each path with its test (`TestBreakGlassAdminRefusedOnValueAndCredentialPaths`) |
 | PRIV-01, PRIV-02 | Low | Open, owner decision (SEC-014/018) | `person_activity.last_seen_at`, `person_prefs.time_zone` and `challenges.reason` survive erasure |
 | PRIV-03 / A3-F07 | Info/Low | Open, design | After a delete and a PASSIVE checkpoint the deleted text can remain in the WAL file. `TestSecureDeleteLeavesNoCanary` passes because it forces a TRUNCATE checkpoint |
 | PRIV-04, PRIV-05 | Policy/process | Open | Retention policy (DEC-020); free-text audit reasons |

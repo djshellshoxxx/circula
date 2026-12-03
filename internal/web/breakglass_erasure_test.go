@@ -16,7 +16,7 @@ func TestBreakGlassPage(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
 	sys := domain.SystemActor("t")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{Network: "town", Operator: "Olga",
+	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
 		Reason: "restore after disk fault", TTL: time.Hour}))
 
 	adm := w.browser(t)

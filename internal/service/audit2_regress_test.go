@@ -27,6 +27,7 @@ func TestPolicyCannotLoosenDualControl(t *testing.T) {
 	if err != nil || r.Pending == nil || r.Tx != nil {
 		t.Fatalf("large adjustment must stay pending: %+v %v", r, err)
 	}
+	d.openBG(time.Hour) // A3-04, DEC-014: the operator command needs a live session
 	if err := d.Svc.OperatorSetDualControl(d.Ctx, domain.SystemActor("t"), d.net.Slug, 0, "wind down"); err != nil {
 		t.Fatalf("operator: %v", err)
 	}

@@ -20,4 +20,10 @@ type PendingAdjustmentRepo interface {
 	// ListExpiredPendingAdjustments returns open requests whose expiry is at or before now,
 	// excluding the supplied networks before applying the batch limit (1..500, otherwise 100).
 	ListExpiredPendingAdjustments(now time.Time, limit int, excludedNetworkIDs []string) ([]*domain.PendingAdjustment, error)
+	// SumDirectAdjustments returns the sum of the amounts of the posted
+	// adjustments memberID created alone after since (not those posted on the
+	// approval of a pending request), plus their reversals of adjustments
+	// (SEC-011 rolling cap, owner decision option C). Amounts are positive,
+	// so debits and credits both add; nothing nets out.
+	SumDirectAdjustments(netID, memberID string, since time.Time) (int64, error)
 }
