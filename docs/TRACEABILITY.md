@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `2ed6dd87` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `1dff329` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -28,14 +28,14 @@ Execution evidence: not supplied. This committed inventory contains no last-run 
 
 ## Summary
 
-Requirement IDs (excluding decision-register rows): 502; built 278, partial 122, not built 9, deferred 5, no status row 88.
+Requirement IDs (excluding decision-register rows): 502; built 279, partial 122, not built 8, deferred 5, no status row 88.
 
 Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, not built 5, open, partly built 16, partly built 1.
 
 | Measure | Count |
 |---|---|
 | IDs in the matrix | 531 |
-| IDs with at least one code citation | 454 |
+| IDs with at least one code citation | 455 |
 | IDs with at least one test citation | 437 |
 | Built requirements with no test citation of any kind | 13 |
 | Built requirements with no test that names the ID (legacy and spec-note citations not counted) | 120 |
@@ -253,7 +253,7 @@ Source: [05-architecture.md](specs/05-architecture.md) · IDs: 25 · built 15, p
 
 ## 06 Data, Ledger and Audit Requirements
 
-Source: [06-data-ledger-audit.md](specs/06-data-ledger-audit.md) · IDs: 51 · built 47, partial 3, not built 1
+Source: [06-data-ledger-audit.md](specs/06-data-ledger-audit.md) · IDs: 51 · built 48, partial 3
 
 | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -304,7 +304,7 @@ Source: [06-data-ledger-audit.md](specs/06-data-ledger-audit.md) · IDs: 51 · b
 | DAT-045 | P1 | Schema changes SHOULD follow expand-then-contract: add new structures, backfill, switch... | built | `internal/store/migrate.go` (loadMigrations) † | `internal/store/expand_contract_test.go:TestMigrationsExpandThenContract`<br>`internal/store/expand_contract_test.go:contractSteps` | store | not recorded | TestMigrationsExpandThenContract fails on DROP or RENAME unless the migration is a listed contract step |
 | DAT-046 | P0 | Migrations MUST NOT modify rows of append-only tables, except a migration that only adds... | built | `internal/store/migrations/0002_hardening.sql` † | `internal/store/hardening_test.go:TestMigration0002BackfillsAuditHeads` † | store | not recorded | Migrations do not change ledger rows (0002 backfills audit heads only) |
 | DAT-047 | P0 | Each release MUST be tested with a migration from the previous released schema, using a... | built | `internal/store/migrate.go` (migrateTo)<br>`internal/store/sqlite.go` (OpenAtVersion) | `internal/store/golden_migration_test.go:goldenTxCount` | store | not recorded | Golden v1 fixture, 10,000 transactions across 60 members, migrated to the current schema with the check passing (`internal/store/golden_migration_test.go`); no released schema exists yet, so v1 stands in. Re-checked 2026-11-12. Confirmed 2026-11-16 (matrix D1: golden v1 to v16 with 10,000 transactions) |
-| DAT-048 | P1 | Migration duration on the fixture MUST be recorded per release so operators can estimate... | not built | - | `internal/store/golden_migration_test.go:TestGoldenMigrationV1With10000Transactions`<br>`internal/store/golden_migration_test.go:goldenTxCount` | store | not recorded | Source refresh 2026-11-20: the schema-1 golden upgrade with 10,000 transactions and 61 accounts records 162.441 seconds for migration through schema 22 under race on one CPU; see the unique-Core evidence index. This is a measured checkpoint, not a release/reference-hardware budget or qualification of later migrations. |
+| DAT-048 | P1 | Migration duration on the fixture MUST be recorded per release so operators can estimate... | built | `scripts/release-gate.sh` | `internal/store/golden_migration_test.go:TestGoldenMigrationV1With10000Transactions`<br>`internal/store/golden_migration_test.go:goldenTxCount` | store | not recorded | Each tagged release runs the 10,000-transaction schema-1 golden upgrade without the race detector in `.github/workflows/release.yml` and attaches `migration-timing.txt` to the release; `scripts/release-gate.sh` writes the same record to its evidence directory. Not yet exercised by a tagged release. Source refresh 2026-11-20: 162.441 seconds through schema 22 under race on one CPU. No downtime threshold is set (product decision). |
 | DAT-049 | P0 | Network creation MUST select and persist the decimal scale together with the complete... | built | - | `internal/service/decimals_test.go:TestDecimalsLockUnderConcurrentWrites`<br>`internal/service/decimals_test.go:TestDecimalsLockedWhateverIsStored`<br>`internal/service/decimals_test.go:TestNetworkCreationStoresScaleAtomically` | service | not recorded | Scale stored atomically at creation and locked (`TestNetworkCreationStoresScaleAtomically`, `TestDecimalsLockedWhateverIsStored`, `TestDecimalsLockUnderConcurrentWrites`); legacy scale changes reported, not rewritten (`internal/service/decimals_legacy_test.go`). Re-checked 2026-11-12. Confirmed 2026-11-16 |
 | DAT-050 | P1 | A historical account balance at instant `T` MUST be computed by summing every entry for... | built (2026-10-28, unreviewed) | `internal/histbal/histbal.go`<br>`internal/repository/iface.go` (TxnRepo)<br>`internal/service/histbal.go` (HistoricalBalance)<br>`internal/store/sqlite_tx.go` (SumEntriesAsOf) | `internal/service/histbal_test.go:TestHistoricalBalanceConcurrentPosting`<br>`internal/service/histbal_test.go:TestHistoricalBalanceTimestampCutoff` | service | not recorded | `entries.posted_at <= as_of` sum and high-water `ledger_seq` in one view transaction (`SumEntriesAsOf`, `Service.HistoricalBalance`); tests in `internal/service/histbal_test.go` |
 | DAT-051 | P0 | At trade completion, the posting transaction MUST persist `dispute_deadline_at` and the... | built | `internal/domain/types.go` (Transaction)<br>`internal/store/migrations/0016_dispute_deadline.sql`<br>`internal/storetest/storetest.go` (postingGuards) | `internal/service/dispute_deadline_test.go:TestDisputeDeadlineFixedAtCompletion`<br>`internal/store/dispute_deadline_migration_test.go` | service, store | not recorded | `transactions.dispute_deadline_at` and `dispute_policy_version` set at completion; migration 0016 backfills from the version with the highest number among those with `effective_at <= completed_at`, else aborts (`dispute_deadline_backfill_needs_owner_mapping`) (2026-11-11) |
