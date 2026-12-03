@@ -75,6 +75,7 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `activity_signals.resolution_reason` | free text | Reason a network administrator or dispute reviewer gave when resolving an activity signal (SEC-026, 500 characters) | Deleted 90 days after the signal is resolved by the purge job; the signal and its text are also deleted when a member it names is anonymised | Network export (`full` scope, administrators only); never in a self-export | Deleted with the signal; if the resolver is erased the text stays until the 90 days end (reasons must not name people) |
 | `challenges.reason` | free text | A member's challenge of a governance decision (GOV-016) | Lifetime of the network | Not exported | Kept (gap, see [Findings](#findings)) |
 | `challenges.rationale` | free text | Decision on the challenge | Lifetime of the network | Not exported | Kept: the decider's record |
+| `policy_objections.reason` | free text | A member's objection to an announced policy change (GOV-006, GOV-016, up to 2000 characters) | Lifetime of the network | Self-export (own objections); administrators' `full` export | Emptied; the record that the member objected stays |
 | `notifications.body` | free text | Inbox text can contain display names and the closure reason | Read notifications deleted after 90 days; unread kept | Not exported | Emptied in the member's own inbox and in notices linked to their member record, trades, or disputes |
 | `notifications.event_date` | free text | Event type and instant for dated inbox messages. Scheduled closures also retain the administrator's reason and read-only period. | Read notifications deleted after 90 days; unread kept | Not exported | Cleared in the same update as the body for the member's own inbox and notices linked to their member record, trades, or disputes |
 | `announcements.title` | free text | Administrator announcement title | Lifetime of the network (append-only) | Not exported | Kept: an administrator's record |
@@ -161,6 +162,7 @@ subject and no free text, so they name no member.
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |
+| `policy_objections` | `id`, `network_id`, `member_id`, `policy_version`, `created_at` |
 | `recovery_codes` | `person_id`, `used_at` |
 | `reports` | `id`, `network_id`, `reporter_id`, `target_type`, `target_id`, `category`, `status`, `created_at`, `handled_by`, `handled_at`, `dispute_id` |
 | `role_assignments` | `id`, `network_id`, `member_id`, `role`, `granted_at`, `granted_by`, `revoked_at` |

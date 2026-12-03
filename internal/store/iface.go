@@ -47,4 +47,5 @@ const (
 	TblAudit        = repository.TblAudit
 	TblRoles        = repository.TblRoles
 	TblSignals      = repository.TblSignals
+	TblObjections   = repository.TblObjections
 )

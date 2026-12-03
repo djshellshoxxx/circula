@@ -125,6 +125,14 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			}
 			delete(after.Tables, tbl)
 		}
+
+		// Migration 29 (GOV-006) adds policy_objections; the upgrade must leave it empty.
+		var objections int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM policy_objections").Scan(&objections))
+		if objections != 0 {
+			t.Fatalf("upgrade invented %d policy objections", objections)
+		}
+		delete(after.Tables, "policy_objections")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

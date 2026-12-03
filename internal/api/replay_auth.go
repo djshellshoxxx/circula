@@ -26,7 +26,7 @@ func replayPermission(pattern string) service.ReplayPermission {
 		return service.ReplayCancel
 	case "POST " + v1 + "/disputes/{id}/response":
 		return service.ReplayDisputeResponse
-	case "POST " + v1 + "/challenges":
+	case "POST " + v1 + "/challenges", "POST " + v1 + "/policy-objections": // GOV-006
 		return service.ReplayChallenge
 	case "POST " + v1 + "/admin/reports/{id}/handle":
 		return service.ReplayReportHandle

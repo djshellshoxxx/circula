@@ -2862,6 +2862,87 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
 
+  /api/v1/policy-objections:
+    get:
+      operationId: listPolicyObjections
+      tags: [Network]
+      summary: Objections to announced policy changes (GOV-006)
+      description: |
+        Administrators see every member's objections; any other member sees only their own. Optional
+        version filter (the policy version, from the policy log). Oldest first, cursor-paged
+        (default 25, maximum 100). The count for a version is the number of rows with that version.
+      security: *secSafe
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - {name: version, in: query, required: false, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: The objections.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                additionalProperties: false
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/PolicyObjection'}}
+                  next_cursor: {type: ['string', 'null']}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+    post:
+      operationId: objectToPolicyChange
+      tags: [Network]
+      summary: Object to an announced policy change (GOV-006)
+      description: |
+        An active or suspended member objects once to a policy version while its notice period runs
+        (from the announcement up to but not including its effective instant). 409 invalid-state for a
+        version already in force, a cancelled version or a second objection; 404 for an unknown version;
+        422 for a missing or over-long reason (1 to 2000 characters). The objection never stops the
+        change. Administrators are notified and it is recorded as policy.objection_recorded.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, reason]
+              additionalProperties: false
+              properties:
+                version: {type: integer, minimum: 1}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '201':
+          description: Objection recorded.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PolicyObjection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
   /api/v1/challenges:
     get:
       operationId: listChallenges
@@ -3667,6 +3748,17 @@ components:
         rationale: {type: string}
         created_at: {type: string, format: date-time}
         decided_at: {type: ['string', 'null'], format: date-time}
+    PolicyObjection:
+      type: object
+      required: [id, member_id, member_name, policy_version, reason, created_at]
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        member_id: {$ref: '#/components/schemas/Id'}
+        member_name: {type: string, description: 'Display name of the member. Empty in the response to the objection itself.'}
+        policy_version: {type: integer, minimum: 1}
+        reason: {type: string, description: 'The member free text. Empty after the member is anonymised.'}
+        created_at: {type: string, format: date-time}
     ReasonRequest:
       type: object
       required: [reason]

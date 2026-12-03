@@ -376,6 +376,9 @@ const (
 	// StreamTable's memberID is the reading administrator, whose own signals
 	// are left out (never the "own data" selector of the member scope).
 	TblSignals ExportTable = "activity_signals"
+	// TblObjections (GOV-006) holds policy objections: the member's own in the
+	// member scope, every member's in the full scope.
+	TblObjections ExportTable = "policy_objections"
 )
 
 // ExportRepo streams rows without loading a table in memory (FR-095).

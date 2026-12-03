@@ -101,6 +101,12 @@ type ruleRow struct {
 	Announced, Effective     any
 	NoticeDays               int
 	Pending, Withdrawn, Init bool
+	// GOV-006: objections to a pending change. Administrators get the count
+	// and every objection; a member gets their own and whether they can object.
+	ObjectionCount string
+	Objections     []objectionView
+	Mine           *objectionView
+	CanObject      bool
 }
 
 func fmtChangeValue(key string, v any, dec int) string {
@@ -160,6 +166,10 @@ type rulesData struct {
 }
 
 func (s *server) rulesPage(w http.ResponseWriter, r *http.Request, c *rc) {
+	s.rulesRender(w, r, c, 200, &page{})
+}
+
+func (s *server) rulesRender(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page) {
 	log, err := s.svc.PolicyLog(r.Context(), c.actor, c.netID())
 	if err != nil {
 		s.fail(w, r, err)
@@ -170,8 +180,13 @@ func (s *server) rulesPage(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, c, "rules", 200, &page{Title: messages.Text("rules.title"), D: &rulesData{Rows: c.ruleRows(log, c.Net.Policy.Decimals), Terms: tv.Current,
-		CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended}})
+	rows := c.ruleRows(log, c.Net.Policy.Decimals)
+	for i := range rows {
+		s.fillObjections(r, c, &rows[i], false)
+	}
+	p.Title = messages.Text("rules.title")
+	p.D = &rulesData{Rows: rows, Terms: tv.Current, CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended}
+	s.render(w, r, c, "rules", status, p)
 }
 
 // ---- administrator: terms and scheduled policy changes ----

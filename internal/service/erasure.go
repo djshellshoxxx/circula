@@ -153,6 +153,13 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		if rep.Signals, err = tx.DeleteSignalsOfMember(netID, target.ID); err != nil {
 			return err
 		}
+		// GOV-006: the text of the member's policy objections is emptied; the
+		// record that they objected stays.
+		if or, ok := tx.(store.ObjectionRepo); ok {
+			if _, err = or.RedactPolicyObjections(netID, target.ID); err != nil {
+				return err
+			}
+		}
 		if nr, ok := tx.(interface {
 			RedactNotificationNames(netID, memberID, name string) (int64, error)
 		}); ok {

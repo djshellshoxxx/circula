@@ -4706,5 +4706,42 @@
   },
   "admin.adjust.write_off_dir": {
     "other": "Write-off of a negative balance (balance goes up)"
+  },
+  "objection.heading": {
+    "other": "Object to this change"
+  },
+  "objection.hint": {
+    "other": "Tell the administrators why you disagree. They will read it. An objection does not stop the change: it still takes effect on the date above."
+  },
+  "objection.label": {
+    "other": "Your objection"
+  },
+  "objection.submit": {
+    "other": "Send objection"
+  },
+  "objection.yours": {
+    "other": "You objected to this change. Your reason: %[1]s"
+  },
+  "objection.recorded_flash": {
+    "other": "Your objection was sent to the administrators. The change still takes effect on the announced date."
+  },
+  "objection.closed_flash": {
+    "other": "Nothing was sent. You can object to a change only once, and only while it is announced and not yet in force."
+  },
+  "admin.policy.decision_method": {
+    "other": "How rules are decided: an administrator changes the rules and announces the change first. Members can object during the notice period. Objections are shown here and do not stop the change. There is no member vote."
+  },
+  "admin.policy.objections_title": {
+    "other": "Objections to this change"
+  },
+  "admin.policy.objections_count": {
+    "one": "%[1]d objection",
+    "other": "%[1]d objections"
+  },
+  "admin.policy.objections_none": {
+    "other": "No member has objected yet."
+  },
+  "admin.policy.objection_item": {
+    "other": "%[1]s, %[2]s: %[3]s"
   }
 }
