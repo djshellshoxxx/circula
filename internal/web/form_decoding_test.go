@@ -29,8 +29,8 @@ func multipartFormBody(t *testing.T, fields [][2]string) (string, string) {
 // can cache partial fields, while retaining ordinary form and CSRF behavior.
 func TestFormDecodingBoundary(t *testing.T) {
 	s := sharedPagesServer()
-	const secret = "0123456789abcdef0123456789abcdef"
-	token := s.csrf.Token(secret)
+	const sessionValue = "csrf-cookie-value-for-form-tests"
+	token := s.csrf.Token(sessionValue)
 	const formType = "application/x-www-form-urlencoded"
 	valid := url.Values{"csrf": {token}, "amount": {"12.34"}}.Encode()
 	mt, mp := multipartFormBody(t, [][2]string{{"csrf", token}, {"amount", "12.34"}})
@@ -74,7 +74,7 @@ func TestFormDecodingBoundary(t *testing.T) {
 			r.Header.Set("X-CSRF-Token", tc.headerCSRF)
 			r.Header.Set("Origin", tc.origin)
 			r.Header.Set("X-Request-Id", "form-decode-test")
-			r.AddCookie(&http.Cookie{Name: s.csrfName(r), Value: secret})
+			r.AddCookie(&http.Cookie{Name: s.csrfName(r), Value: sessionValue})
 			if tc.unknownLength {
 				r.ContentLength = -1
 			}
