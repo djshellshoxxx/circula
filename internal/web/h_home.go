@@ -421,7 +421,19 @@ func (s *server) listingEditForm(w http.ResponseWriter, r *http.Request, c *rc) 
 
 func (s *server) listingEdit(w http.ResponseWriter, r *http.Request, c *rc) {
 	id := r.PathValue("id")
+	l, err := s.svc.GetListing(r.Context(), c.actor, c.netID(), id)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	if l.MemberID != c.Me.ID {
+		s.fail(w, r, domain.NotFound("listing"))
+		return
+	}
 	v := formValues(r)
+	// Kind is immutable and omitted from the edit form. Never redisplay a
+	// missing or forged request value when another field needs correction.
+	v["type"] = string(l.Type)
 	p := &page{Title: messages.Text("listing.edit_title"), V: v, D: id}
 	st := domain.ListingStatus(v["status"])
 	title, desc := v["title"], v["description"]

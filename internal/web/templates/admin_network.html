@@ -12,7 +12,7 @@
   {{else if .AdminSuspended}}
   <form method="post" action="/n/{{$.Slug}}/admin/network/resume" novalidate>
     {{template "csrf" $}}
-    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.network.resume_reason") "Hint" (msg "admin.network.audit_hint") "Max" 500 "Req" true}}
+    {{template "field" dict "P" (.Form $ "resume") "Name" "reason" "Key" "resume_reason" "Label" (msg "admin.network.resume_reason") "Hint" (msg "admin.network.audit_hint") "Max" 500 "Req" true}}
     <div class="actions"><button type="submit">{{msg "admin.network.resume"}}</button></div>
   </form>
   {{if .PlatformHolds}}<p>{{msg "admin.network.both_paused"}}</p>{{end}}
@@ -20,7 +20,7 @@
   {{else}}
   <form method="post" action="/n/{{$.Slug}}/admin/network/suspend" novalidate>
     {{template "csrf" $}}
-    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.network.pause_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
+    {{template "field" dict "P" (.Form $ "suspend") "Name" "reason" "Key" "suspend_reason" "Label" (msg "admin.network.pause_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
     <div class="actions"><button type="submit">{{msg "admin.network.pause"}}</button></div>
   </form>
   {{end}}
@@ -36,7 +36,7 @@
   {{if .CanCancel}}
   <form method="post" action="/n/{{$.Slug}}/admin/network/close/cancel" novalidate>
     {{template "csrf" $}}
-    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.network.cancel_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
+    {{template "field" dict "P" (.Form $ "cancel") "Name" "reason" "Key" "cancel_reason" "Label" (msg "admin.network.cancel_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
     <div class="actions"><button type="submit">{{msg "admin.network.cancel"}}</button></div>
   </form>
   {{else}}<p>{{msg "admin.network.closing_wait"}}</p>{{end}}
@@ -52,9 +52,9 @@
   {{else}}
   <form method="post" action="/n/{{$.Slug}}/admin/network/close" novalidate>
     {{template "csrf" $}}
-    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.network.close_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
-    {{template "field" dict "P" $ "Name" "notice_days" "Label" (msg "admin.network.notice_days") "Hint" (msg "admin.network.notice_hint") "Max" 3}}
-    {{template "field" dict "P" $ "Name" "confirm" "Label" (msg "admin.network.confirm") "Hint" (msg "admin.network.confirm_hint") "Max" 40 "Req" true}}
+    {{template "field" dict "P" (.Form $ "close") "Name" "reason" "Key" "close_reason" "Label" (msg "admin.network.close_reason") "Hint" (msg "admin.network.member_reason_hint") "Max" 500 "Req" true}}
+    {{template "field" dict "P" (.Form $ "close") "Name" "notice_days" "Label" (msg "admin.network.notice_days") "Hint" (msg "admin.network.notice_hint") "Max" 3}}
+    {{template "field" dict "P" (.Form $ "close") "Name" "confirm" "Label" (msg "admin.network.confirm") "Hint" (msg "admin.network.confirm_hint") "Max" 40 "Req" true}}
     <div class="actions"><button type="submit">{{msg "admin.network.announce"}}</button></div>
   </form>
   {{end}}

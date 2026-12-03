@@ -1,5 +1,31 @@
 # Circula handoff
 
+## 2026-12-02 Pacific: complete the recovered core candidate
+
+Continue [PR #149](https://github.com/djshellshoxxx/circula/pull/149) on the existing
+`codex/complete-api-features` branch. Its recovered source preserves API
+`005d7585750314887b972e33d85b017d43dc5f2a` and main
+`c00bcb71084e609853132f874939711e6b8fca15`; the initial published tree exactly
+matches the saved `08c38b502afd1835478cac355d8c23ca7b2dab47` composition.
+The [current source/qualification record](docs/qa/core-recovery-and-form-corrections-2026-12-02.md)
+documents the additional network/listing corrections, browser coverage and local
+execution limits. Do not reconstruct these repairs again.
+
+Read task `CORE-owner-request-20261202-fe4ccc` in the
+[live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
+for exact published heads, ownership, current checks, integration and resulting-main
+evidence. Finish all applicable final-head checks without weakening assertions,
+repair genuine failures, merge normally under an expected-head guard when eligible,
+and qualify actual main separately. If already merged and qualified, select the
+next unclaimed Core requirement using current evidence rather than older checkboxes.
+
+Local cold SQLite compilation was stopped before any HTTP test event under severe
+memory pressure; no baseline failure or corrected native pass is claimed. The
+pinned local Chromium download returned HTTP 403. Use actual hosted results for
+those gates. Preserve the Windows-local L9 sync successor, the original global
+coordinator owner, policy-held PRs, all fifteen future modules and release/manual/
+external gates. This source checkpoint does not assert whole-feature completion.
+
 ## 2026-12-01 Pacific: shared join-terms correction
 
 The [join-terms source and acceptance record](docs/qa/join-terms-correction-2026-12-01.md)
