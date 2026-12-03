@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "source_head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "baseline_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "prepared_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+  "frozen_implementation_sha256": "6f32d6a4203e03a5752ca9f7442c4f88a51448ad90309297b28956a180581e79",
+  "patches": [
+    {
+      "file": "windows-repair.patch",
+      "bytes": 1493,
+      "sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5"
+    },
+    {
+      "file": "csp-response-guards.patch",
+      "bytes": 1657,
+      "sha256": "90b4ed1e9861b3c4f83a4f093a8747de79b90e01da1d40d1bb4132ea415f3377"
+    },
+    {
+      "file": "confirmation-only.patch",
+      "bytes": 28222,
+      "sha256": "5cbf5267aa756917d10cc2abcbfc586e9e2f07c9653359ffa0ff9ed8d30cdf08"
+    }
+  ],
+  "source_before": {
+    "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+    "real_index_sha256": "d12af7754f2d5afbfe7b6d64fc1080278f52a867005391dd0f9aebb6497a1e68",
+    "status": []
+  },
+  "entries": {
+    "cmd/circula/password_denylist_test.go": {
+      "mode": "100644",
+      "blob": "c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5",
+      "bytes": 4303,
+      "sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+    },
+    "e2e/tests/csp-sweep.spec.js": {
+      "mode": "100644",
+      "blob": "3cc9bf26f76330d052a88f592356a5879b6589c6",
+      "bytes": 3770,
+      "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322"
+    },
+    "e2e/tests/leave-confirm-correction.spec.js": {
+      "mode": "100644",
+      "blob": "0929eda0f595cea2dd925e53ac1a33fd9acf42ac",
+      "bytes": 5353,
+      "sha256": "a516aa0160001ff77f18f6a46d7019ad3470a57718f0c563f41dc0e5b3646750"
+    },
+    "e2e/tests/session-extend-csp.spec.js": {
+      "mode": "100644",
+      "blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243",
+      "bytes": 3812,
+      "sha256": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    },
+    "e2e/tests/terms-confirm-correction.spec.js": {
+      "mode": "100644",
+      "blob": "6226a61e9a2abcf2bfc4e5f032327dda55b212a9",
+      "bytes": 4932,
+      "sha256": "09ca0c4604542d6b8bf49a623219a47734c6355a7f8b3eda7ee73972ac22febb"
+    },
+    "internal/web/leave_confirmation_test.go": {
+      "mode": "100644",
+      "blob": "40014174ccc25d2865b792326a44127e425d59d8",
+      "bytes": 5540,
+      "sha256": "f449db031629e128882b08da91ed6c528783dd1b6f1317ceacee9504f01c893c"
+    },
+    "internal/web/templates/leave.html": {
+      "mode": "100644",
+      "blob": "c039b39eff3f5e65bb5ea73f3a8b3561ad3ea789",
+      "bytes": 2181,
+      "sha256": "d10083660dfd375344d5235bcbc37acf87403e24a5bd459879dd6affb42c9a9f"
+    },
+    "internal/web/templates/terms.html": {
+      "mode": "100644",
+      "blob": "3ead1829823cddea44fcefef0c91e32dceeed695",
+      "bytes": 1347,
+      "sha256": "301ee7dc28c46f85c577be173d941b7f44277d9c4e1253c45d547d1a02e7a760"
+    },
+    "internal/web/terms_next_test.go": {
+      "mode": "100644",
+      "blob": "60dac9cdfa91589d49d68ef37a7c67a0c03c5791",
+      "bytes": 6560,
+      "sha256": "3d77af9952dbd6a0a026aea92234dfa2037b893f1b9e715e8492a4c91129db47"
+    },
+    "internal/web/terms_rules_leave_catalog_test.go": {
+      "mode": "100644",
+      "blob": "15442058d4242e3cae5e9425bbeff7e58b891d71",
+      "bytes": 13355,
+      "sha256": "c173e7b1388b033ff60e684a89e0c4124b363e8b9d06a87ae330db0f53282d87"
+    }
+  },
+  "status_including_untracked": [
+    " M cmd/circula/password_denylist_test.go",
+    " M e2e/tests/csp-sweep.spec.js",
+    " M e2e/tests/session-extend-csp.spec.js",
+    " M internal/web/templates/leave.html",
+    " M internal/web/templates/terms.html",
+    " M internal/web/terms_next_test.go",
+    " M internal/web/terms_rules_leave_catalog_test.go",
+    "?? e2e/tests/leave-confirm-correction.spec.js",
+    "?? e2e/tests/terms-confirm-correction.spec.js",
+    "?? internal/web/leave_confirmation_test.go"
+  ],
+  "strict_forward_and_reverse": true,
+  "real_index_unchanged": true,
+  "head_unchanged": true,
+  "source_materialized_only_exact_ten_paths": true,
+  "native_commits_created": false
+}

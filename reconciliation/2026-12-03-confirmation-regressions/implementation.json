@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-03T17:52:13.183070+00:00",
+  "checkout": "/home/agent/circula-confirmation-20261203/checkout",
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "claim_reference": {
+    "name": "CORE-confirmation-regressions-20261203",
+    "commit": "943d6b7d90eae1b0100ac2a2c0952ac8cc678efe",
+    "purpose": "Released successor scope reference only; not integration authority"
+  },
+  "proposal": {
+    "path": "/workspace/scratch/95ea9c3691cf/provider-preservation-20261203/confirmation-product-only.patch",
+    "bytes": 28208,
+    "sha256": "67ce466978a605c9e2c6c4e0a4443383fd35c93faf4d74b6acc0f558a2ae2655",
+    "applied": "Only five test sections extracted under exact guards; four remain byte-exact proposal outputs. Catalogue test output subsequently received the explicitly approved two-callsite fixture/format-guard collision repair. Original seven-path patch was never applied."
+  },
+  "baseline_prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "whole_ten_path_prepared_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+  "source_frozen": true,
+  "changes": {
+    "e2e/tests/leave-confirm-correction.spec.js": {
+      "old": {
+        "absent": true,
+        "mode": "000000",
+        "blob": "0000000000000000000000000000000000000000",
+        "bytes": 0,
+        "sha256": null
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "0929eda0f595cea2dd925e53ac1a33fd9acf42ac",
+        "bytes": 5353,
+        "sha256": "a516aa0160001ff77f18f6a46d7019ad3470a57718f0c563f41dc0e5b3646750"
+      }
+    },
+    "e2e/tests/terms-confirm-correction.spec.js": {
+      "old": {
+        "absent": true,
+        "mode": "000000",
+        "blob": "0000000000000000000000000000000000000000",
+        "bytes": 0,
+        "sha256": null
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "6226a61e9a2abcf2bfc4e5f032327dda55b212a9",
+        "bytes": 4932,
+        "sha256": "09ca0c4604542d6b8bf49a623219a47734c6355a7f8b3eda7ee73972ac22febb"
+      }
+    },
+    "internal/web/leave_confirmation_test.go": {
+      "old": {
+        "absent": true,
+        "mode": "000000",
+        "blob": "0000000000000000000000000000000000000000",
+        "bytes": 0,
+        "sha256": null
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "40014174ccc25d2865b792326a44127e425d59d8",
+        "bytes": 5540,
+        "sha256": "f449db031629e128882b08da91ed6c528783dd1b6f1317ceacee9504f01c893c"
+      }
+    },
+    "internal/web/templates/leave.html": {
+      "old": {
+        "mode": "100644",
+        "blob": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "bytes": 2165,
+        "sha256": "f8a702a053d3ef03c5e7e6fc6895f224eed798c0a91d0563b79e5249fe3d4da7"
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "c039b39eff3f5e65bb5ea73f3a8b3561ad3ea789",
+        "bytes": 2181,
+        "sha256": "d10083660dfd375344d5235bcbc37acf87403e24a5bd459879dd6affb42c9a9f"
+      }
+    },
+    "internal/web/templates/terms.html": {
+      "old": {
+        "mode": "100644",
+        "blob": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "bytes": 1332,
+        "sha256": "96881e76ddfca69815eb19b1e473c8710e45b965278bc9381126504e06c5328f"
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "3ead1829823cddea44fcefef0c91e32dceeed695",
+        "bytes": 1347,
+        "sha256": "301ee7dc28c46f85c577be173d941b7f44277d9c4e1253c45d547d1a02e7a760"
+      }
+    },
+    "internal/web/terms_next_test.go": {
+      "old": {
+        "mode": "100644",
+        "blob": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "bytes": 2813,
+        "sha256": "40418d4db9965cedd8a1d1c4980a6db1b9a51048d4e6a3822aa9d8a6685f451f"
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "60dac9cdfa91589d49d68ef37a7c67a0c03c5791",
+        "bytes": 6560,
+        "sha256": "3d77af9952dbd6a0a026aea92234dfa2037b893f1b9e715e8492a4c91129db47"
+      }
+    },
+    "internal/web/terms_rules_leave_catalog_test.go": {
+      "old": {
+        "mode": "100644",
+        "blob": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "bytes": 11953,
+        "sha256": "804d070f1787d9e5f17a0bee96c1a0a1d96f238e9690a99dceafcbcbe456eb94"
+      },
+      "new": {
+        "mode": "100644",
+        "blob": "15442058d4242e3cae5e9425bbeff7e58b891d71",
+        "bytes": 13355,
+        "sha256": "c173e7b1388b033ff60e684a89e0c4124b363e8b9d06a87ae330db0f53282d87"
+      }
+    }
+  },
+  "preserved_existing_three_paths": {
+    "cmd/circula/password_denylist_test.go": {
+      "mode": "100644",
+      "blob": "c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5",
+      "bytes": 4303,
+      "sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+    },
+    "e2e/tests/csp-sweep.spec.js": {
+      "mode": "100644",
+      "blob": "3cc9bf26f76330d052a88f592356a5879b6589c6",
+      "bytes": 3770,
+      "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322"
+    },
+    "e2e/tests/session-extend-csp.spec.js": {
+      "mode": "100644",
+      "blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243",
+      "bytes": 3812,
+      "sha256": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    }
+  },
+  "whole_ten_path_prepared_entries": {
+    "cmd/circula/password_denylist_test.go": {
+      "mode": "100644",
+      "blob": "c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5",
+      "bytes": 4303,
+      "sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+    },
+    "e2e/tests/csp-sweep.spec.js": {
+      "mode": "100644",
+      "blob": "3cc9bf26f76330d052a88f592356a5879b6589c6",
+      "bytes": 3770,
+      "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322"
+    },
+    "e2e/tests/leave-confirm-correction.spec.js": {
+      "mode": "100644",
+      "blob": "0929eda0f595cea2dd925e53ac1a33fd9acf42ac",
+      "bytes": 5353,
+      "sha256": "a516aa0160001ff77f18f6a46d7019ad3470a57718f0c563f41dc0e5b3646750"
+    },
+    "e2e/tests/session-extend-csp.spec.js": {
+      "mode": "100644",
+      "blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243",
+      "bytes": 3812,
+      "sha256": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    },
+    "e2e/tests/terms-confirm-correction.spec.js": {
+      "mode": "100644",
+      "blob": "6226a61e9a2abcf2bfc4e5f032327dda55b212a9",
+      "bytes": 4932,
+      "sha256": "09ca0c4604542d6b8bf49a623219a47734c6355a7f8b3eda7ee73972ac22febb"
+    },
+    "internal/web/leave_confirmation_test.go": {
+      "mode": "100644",
+      "blob": "40014174ccc25d2865b792326a44127e425d59d8",
+      "bytes": 5540,
+      "sha256": "f449db031629e128882b08da91ed6c528783dd1b6f1317ceacee9504f01c893c"
+    },
+    "internal/web/templates/leave.html": {
+      "mode": "100644",
+      "blob": "c039b39eff3f5e65bb5ea73f3a8b3561ad3ea789",
+      "bytes": 2181,
+      "sha256": "d10083660dfd375344d5235bcbc37acf87403e24a5bd459879dd6affb42c9a9f"
+    },
+    "internal/web/templates/terms.html": {
+      "mode": "100644",
+      "blob": "3ead1829823cddea44fcefef0c91e32dceeed695",
+      "bytes": 1347,
+      "sha256": "301ee7dc28c46f85c577be173d941b7f44277d9c4e1253c45d547d1a02e7a760"
+    },
+    "internal/web/terms_next_test.go": {
+      "mode": "100644",
+      "blob": "60dac9cdfa91589d49d68ef37a7c67a0c03c5791",
+      "bytes": 6560,
+      "sha256": "3d77af9952dbd6a0a026aea92234dfa2037b893f1b9e715e8492a4c91129db47"
+    },
+    "internal/web/terms_rules_leave_catalog_test.go": {
+      "mode": "100644",
+      "blob": "15442058d4242e3cae5e9425bbeff7e58b891d71",
+      "bytes": 13355,
+      "sha256": "c173e7b1388b033ff60e684a89e0c4124b363e8b9d06a87ae330db0f53282d87"
+    }
+  },
+  "patch": {
+    "path": "/home/agent/circula-confirmation-20261203/evidence/confirmation-only.patch",
+    "bytes": 28222,
+    "sha256": "5cbf5267aa756917d10cc2abcbfc586e9e2f07c9653359ffa0ff9ed8d30cdf08",
+    "path_count": 7,
+    "base": "0377c533f1db4accae936554ff439d76a0f77edb",
+    "result": "ea9e4140380d13ebc1757984b7476627cd5a6990"
+  },
+  "proof": {
+    "strict_guarded_preimages": true,
+    "five_test_postimages_equal_proposal": false,
+    "templates_label_for_only": true,
+    "exact_ten_path_delta_from_main": true,
+    "existing_three_contents_unchanged": true,
+    "forward_apply_cached_tree_equals_prepared": true,
+    "reverse_apply_cached_restored_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+    "original_index_unchanged": true,
+    "head_unchanged": true,
+    "native_commits_created": false,
+    "remote_mutations": false,
+    "four_unadapted_test_postimages_equal_proposal": true,
+    "only_catalogue_callsite_repair_since_initial_tree": true
+  },
+  "checks_performed": [
+    {
+      "check": "gofmt -l three changed Go files",
+      "result": "passed; no output; also parses Go syntax"
+    },
+    {
+      "check": "node --check both new browser specs",
+      "result": "passed"
+    },
+    {
+      "check": "git diff --check worktree and exact seven-path tree delta",
+      "result": "passed"
+    },
+    {
+      "check": "exact source delta and mode/blob/content hashes",
+      "result": "passed"
+    },
+    {
+      "check": "strict forward/reverse patch proof through isolated temporary index",
+      "result": "passed"
+    }
+  ],
+  "selected_go_tests": [
+    "TestLeaveConfirmationCorrectionHTTP",
+    "TestTermsAcceptanceRetryPreservesSafeNext",
+    "TestTermsAcceptanceStaleVersionPreservesState",
+    "TestTermsAcceptanceRetryRejectsExternalNext",
+    "TestTermsPagesCatalogue",
+    "TestLeaveCataloguePreviewAndControls",
+    "TestLeaveConfirmationCatalogueStates",
+    "TestTermsRulesLeaveCatalogueEscapesMessages"
+  ],
+  "selected_browser_specs": [
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js"
+  ],
+  "execution_status": {
+    "go_tests": "Writer did not run tests. Root reported the initial-tree red result recorded under repair; root serializes rerun after this repaired source freeze.",
+    "build": "not run",
+    "browser": "Writer did not run browser; root owns pinned Playwright/Chrome execution.",
+    "default_global_setup": "never called; must not run because shared seed activates held SEC-026 signals",
+    "new_dependencies": "none"
+  },
+  "findings": [
+    "Current main already puts each stable confirmation ID on its checkbox and renders conditional aria-invalid/aria-describedby plus errors inside the field. Only explicit for attributes on the existing wrapping labels were added.",
+    "All original fixture strings, original-body escaping/content checks, global wantAll and structural helpers are preserved. Four test outputs still match the old proposal exactly; only the catalogue test has the approved two-callsite adaptation after an actual observed fixture/format-guard collision. No product failure was inferred from that collision.",
+    "Fixture contract preflight found no mismatch: current dashboard route is GET /n/{slug}/{$}; both new specs expect /n/{slug}/ after setup and joining. Current open join action is exactly Join; both specs use it.",
+    "Both browser callbacks start their own fresh instance, use only administrator plus member, open membership and zero sign-up grant, and close their contexts/instance. Terms publication happens after the member joins.",
+    "Browser specs cover UI and keyboard correction only and invoke no axe scan. Repository Playwright configuration requests bypassCSP:true for axe. Execution evidence must report actual custom-context bypassCSP settings and separately identify any axe scans; these tests make no CSP claim.",
+    "No held/future implementation was activated, no default/shared global setup called, no build, Go test, native browser run, browser download, source dependency, API/service/domain/security/money/default change, native commit, or remote mutation was performed.",
+    "Runtime results for the repaired tree remain owned by root; writer ran only formatting/syntax, whitespace, source/hash guards and strict patch/tree proofs after the repair."
+  ],
+  "read_context": [
+    "CONTRIBUTING.md",
+    "docs/specs/00-conventions.md",
+    "docs/specs/08-ux-accessibility.md (UX-021/022/038/045)",
+    "docs/specs/10-governance-operations.md (GOV-009/010)",
+    "docs/qa/E2E.md",
+    "existing join/core form correction specs",
+    "current terms/leave templates and handlers",
+    "current registration/login/submit/startInstance helper definitions",
+    "current dashboard route and open join message",
+    "e2e/playwright.config.js"
+  ],
+  "repair": {
+    "initial_tree": "74b2e574e69e4e61e2afecd93beba683931a99ee",
+    "initial_implementation_path": "/home/agent/circula-confirmation-20261203/evidence/initial-implementation.json",
+    "initial_implementation_sha256": "907f2af1840002d5514d9a68fa78d9d65163c0a2ceaa76c881c921bf192d50a6",
+    "initial_patch_path": "/home/agent/circula-confirmation-20261203/evidence/initial-confirmation-only.patch",
+    "initial_patch_sha256": "1b6333e4818f637c7efa06c2ba8437f3ed1f4a41e7ac80288dc6c4165950c294",
+    "path": "internal/web/terms_rules_leave_catalog_test.go",
+    "actual_failure_reported_by_root": "TestTermsPagesCatalogue and TestLeaveCataloguePreviewAndControls failed: catalogue interpolation corrupted. Six other selected parents and seven subtests passed on initial tree.",
+    "cause": "Existing authored unsafe catalogue fixture intentionally contains NUL and %!; newly added structural helpers invoke global wantAll against the entire page and mistake the authored literal for a formatting corruption.",
+    "approved_change": "Exactly two helper callsite arguments replace only the complete HTML-escaped known unsafe fixture literal with [authored fixture], with concise comments. Fixtures and original-body escaping/content assertions, helpers/global wantAll, HTTP and business assertions remain unchanged.",
+    "negative_control_reasoning": "Unexpected %!s(MISSING) elsewhere does not equal the complete escaped fixture literal and remains visible to the unchanged global guard. This is source reasoning, not an executed negative-control test.",
+    "review_authorization": "Root and independent source reviewer explicitly approved this repair after observed focused Go failures."
+  }
+}

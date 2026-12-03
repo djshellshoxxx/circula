@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "started_utc": "2026-12-03T17:44:01.623261+00:00",
+  "checkout": "/home/agent/circula-confirmation-20261203/checkout",
+  "expected_head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "expected_tree": "74b2e574e69e4e61e2afecd93beba683931a99ee",
+  "selected_parents": [
+    "TestLeaveConfirmationCorrectionHTTP",
+    "TestTermsAcceptanceRetryPreservesSafeNext",
+    "TestTermsAcceptanceStaleVersionPreservesState",
+    "TestTermsAcceptanceRetryRejectsExternalNext",
+    "TestTermsPagesCatalogue",
+    "TestLeaveCataloguePreviewAndControls",
+    "TestLeaveConfirmationCatalogueStates",
+    "TestTermsRulesLeaveCatalogueEscapesMessages"
+  ],
+  "anchored_pattern": "^(TestLeaveConfirmationCorrectionHTTP|TestTermsAcceptanceRetryPreservesSafeNext|TestTermsAcceptanceStaleVersionPreservesState|TestTermsAcceptanceRetryRejectsExternalNext|TestTermsPagesCatalogue|TestLeaveCataloguePreviewAndControls|TestLeaveConfirmationCatalogueStates|TestTermsRulesLeaveCatalogueEscapesMessages)$",
+  "commands": [
+    {
+      "label": "sdk-version",
+      "argv": [
+        "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+        "version"
+      ],
+      "cwd": "/home/agent/circula-confirmation-20261203/checkout",
+      "timeout_seconds": 30,
+      "compile_git_selectors": false,
+      "stdout": "/home/agent/circula-confirmation-20261203/evidence/native-go-sdk-version.stdout.log",
+      "stderr": "/home/agent/circula-confirmation-20261203/evidence/native-go-sdk-version.stderr.log",
+      "started_utc": "2026-12-03T17:44:01.825389+00:00",
+      "timed_out": false,
+      "exit_code": 0,
+      "duration_seconds": 0.008,
+      "stdout_sha256": "3008ffc50874cac169bf0446997798346d244c5c1ff94af771a02191f465a4b1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "go-env",
+      "argv": [
+        "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOOS",
+        "GOARCH",
+        "CGO_ENABLED",
+        "GOVERSION",
+        "GOCACHE",
+        "GOMODCACHE",
+        "GOTOOLCHAIN"
+      ],
+      "cwd": "/home/agent/circula-confirmation-20261203/checkout",
+      "timeout_seconds": 30,
+      "compile_git_selectors": false,
+      "stdout": "/home/agent/circula-confirmation-20261203/evidence/native-go-go-env.stdout.log",
+      "stderr": "/home/agent/circula-confirmation-20261203/evidence/native-go-go-env.stderr.log",
+      "started_utc": "2026-12-03T17:44:01.833449+00:00",
+      "timed_out": false,
+      "exit_code": 0,
+      "duration_seconds": 0.016,
+      "stdout_sha256": "1ef9e3c8a9fdba4ebd58fa90d77ce0492dfd20f59cf4f46e0995b917946afb00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "normal-compile",
+      "argv": [
+        "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-p=1",
+        "-o",
+        "/home/agent/circula-confirmation-20261203/native-go/web-normal.test",
+        "./internal/web"
+      ],
+      "cwd": "/home/agent/circula-confirmation-20261203/checkout",
+      "timeout_seconds": 900,
+      "compile_git_selectors": true,
+      "stdout": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-compile.stdout.log",
+      "stderr": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-compile.stderr.log",
+      "started_utc": "2026-12-03T17:44:01.941272+00:00",
+      "timed_out": false,
+      "exit_code": 0,
+      "duration_seconds": 24.104,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "normal-build-info",
+      "argv": [
+        "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+        "version",
+        "-m",
+        "/home/agent/circula-confirmation-20261203/native-go/web-normal.test"
+      ],
+      "cwd": "/home/agent/circula-confirmation-20261203/checkout",
+      "timeout_seconds": 60,
+      "compile_git_selectors": false,
+      "stdout": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-build-info.stdout.log",
+      "stderr": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-build-info.stderr.log",
+      "started_utc": "2026-12-03T17:44:26.049481+00:00",
+      "timed_out": false,
+      "exit_code": 0,
+      "duration_seconds": 0.017,
+      "stdout_sha256": "4bd8d717a38e215eca079eb2808f810c4d503b68a277f8de060acfe1aa9dff0f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "normal-tests",
+      "argv": [
+        "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "github.com/djshellshoxxx/circula/internal/web",
+        "/home/agent/circula-confirmation-20261203/native-go/web-normal.test",
+        "-test.v=test2json",
+        "-test.run=^(TestLeaveConfirmationCorrectionHTTP|TestTermsAcceptanceRetryPreservesSafeNext|TestTermsAcceptanceStaleVersionPreservesState|TestTermsAcceptanceRetryRejectsExternalNext|TestTermsPagesCatalogue|TestLeaveCataloguePreviewAndControls|TestLeaveConfirmationCatalogueStates|TestTermsRulesLeaveCatalogueEscapesMessages)$",
+        "-test.timeout=4m",
+        "-test.count=1"
+      ],
+      "cwd": "/home/agent/circula-confirmation-20261203/checkout",
+      "timeout_seconds": 300,
+      "compile_git_selectors": false,
+      "stdout": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-tests.jsonl",
+      "stderr": "/home/agent/circula-confirmation-20261203/evidence/native-go-normal-tests.stderr.log",
+      "started_utc": "2026-12-03T17:44:26.099993+00:00",
+      "timed_out": false,
+      "exit_code": 1,
+      "duration_seconds": 2.572,
+      "stdout_sha256": "e0f4cbce8dd6cf99105d03a192138b44aef155fd46d03cf3e7b39651acf1de91",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "environment": {
+    "HOME": "/home/agent/circula-confirmation-20261203/native-go/home",
+    "TMPDIR": "/home/agent/circula-confirmation-20261203/native-go/tmp",
+    "TMP": "/home/agent/circula-confirmation-20261203/native-go/tmp",
+    "TEMP": "/home/agent/circula-confirmation-20261203/native-go/tmp",
+    "GOTMPDIR": "/home/agent/circula-confirmation-20261203/native-go/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "256MiB",
+    "GOGC": "10",
+    "GOCACHE": "/home/agent/circula-fixture-focused-20261203/go-cache",
+    "GOMODCACHE": "/home/agent/circula-fixture-fullcli-20261203/mod-cache",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOFLAGS": "",
+    "GOENV": "off"
+  },
+  "compile_git_selectors": {
+    "GIT_DIR": "/home/agent/circula-confirmation-20261203/checkout/.git",
+    "GIT_WORK_TREE": "/home/agent/circula-confirmation-20261203/checkout"
+  },
+  "runtime_git_selectors": {},
+  "cache_policy": "Reuse existing official Go 1.26.11 SDK and populated production/race caches; downloads disabled; serial lane; no retries.",
+  "scope": "Actual scope: the complete internal/web package compiled in NORMAL mode only. Only the eight anchored positive parent tests and their seven subtests executed: six parents passed, two parents failed, all seven subtests passed, zero skips. Race compilation, race execution and vet were NOT started after the normal assertion failure. No full-package execution, held SEC-026 signal/purge/recovery execution, original thirteen HTTP rerun, browser run, CLI/main/platform/formal qualification, or product publication.",
+  "before_binding": {
+    "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "tree": "74b2e574e69e4e61e2afecd93beba683931a99ee",
+    "git_metadata": {
+      "HEAD": {
+        "sha256": "1928d309d218b8372defdb264c0bd8c79403661bd6bf48947bbffe225337401e",
+        "bytes": 41,
+        "mode": "0o644"
+      },
+      "config": {
+        "sha256": "40cd4afb1cc43fb079601468e2a03f78ec027392a096f619ddf37c710c20f542",
+        "bytes": 270,
+        "mode": "0o644"
+      },
+      "index": {
+        "sha256": "260843ce8b84b2e56284b116e04c783b61c53cf5f4779db9e0c53161b1af35d6",
+        "bytes": 267279,
+        "mode": "0o644"
+      }
+    },
+    "go_mod_sha256": "091bab810f1b6df34fa20ade3d9fa7a246d37b3dd0324be41723f20cebb5fd44",
+    "go_sum_sha256": "d9fc09f9e7a62376bcebc9ea694a1e61e572dee19d7f625aec745bb7f0ccdd74",
+    "exact_ten_entries_match": true,
+    "implementation_sha256": "907f2af1840002d5514d9a68fa78d9d65163c0a2ceaa76c881c921bf192d50a6",
+    "patch_sha256": "1b6333e4818f637c7efa06c2ba8437f3ed1f4a41e7ac80288dc6c4165950c294"
+  },
+  "go_env": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/home/agent/circula-fixture-focused-20261203/go-cache",
+    "GOMOD": "/home/agent/circula-confirmation-20261203/checkout/go.mod",
+    "GOMODCACHE": "/home/agent/circula-fixture-fullcli-20261203/mod-cache",
+    "GOOS": "linux",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.11"
+  },
+  "sdk": {
+    "path": "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+    "version": "go version go1.26.11 linux/amd64",
+    "sha256": "95499375c24b610cdc9e3684cec920174ec4c4f3f66d35b4332107f0f7d3d27d"
+  },
+  "disk_before": {
+    "/home/agent/circula-confirmation-20261203": {
+      "total": 5225701376,
+      "available": 3220946944
+    },
+    "/home/agent/circula-confirmation-20261203/native-go/tmp": {
+      "total": 5225701376,
+      "available": 3220946944
+    }
+  },
+  "meminfo_before": "MemTotal:       10206448 kB\nMemFree:         1574208 kB\nMemAvailable:    1899176 kB\nBuffers:            8540 kB\nCached:          7296616 kB\nSwapCached:            0 kB\nActive:          6044620 kB\nInactive:        1319484 kB\nActive(anon):    6033856 kB\nInactive(anon):  1318404 kB\nActive(file):      10764 kB\nInactive(file):     1080 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:                 0 kB\nWriteback:             0 kB\nAnonPages:         88628 kB\nMapped:            91816 kB\nShmem:           7263384 kB\nKReclaimable:     654860 kB\nSlab:             899908 kB\nSReclaimable:     654860 kB\nSUnreclaim:       245048 kB\nKernelStack:        3976 kB\nPageTables:         6148 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103224 kB\nCommitted_AS:    8142256 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        5260 kB\nVmallocChunk:          0 kB\nPercpu:             8064 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      858112 kB\nDirectMap2M:    10792960 kB\nDirectMap1G:    15728640 kB\n",
+  "cgroup_memory_before": {},
+  "normal_binary": {
+    "path": "/home/agent/circula-confirmation-20261203/native-go/web-normal.test",
+    "sha256": "6c350883781c62fb258dd18a6ebf262fe27770b20af13a52ab79513405f7203f",
+    "bytes": 31195550,
+    "raw_build_info": "/home/agent/circula-confirmation-20261203/native-go/web-normal.test: go1.26.11\n\tpath\tgithub.com/djshellshoxxx/circula/internal/web.test\n\tmod\tgithub.com/djshellshoxxx/circula\tv0.0.0-20261203124737-15733e653554+dirty\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=15733e653554c9d189a1055d4699c44a05ab1b01\n\tbuild\tvcs.time=2026-12-03T12:47:37Z\n\tbuild\tvcs.modified=true\n",
+    "vcs_revision_reported": true,
+    "vcs_modified_true_reported": true
+  },
+  "status": "failed",
+  "error": "normal-tests failed with exit 1",
+  "source_unchanged": true,
+  "after_binding": {
+    "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "tree": "74b2e574e69e4e61e2afecd93beba683931a99ee",
+    "git_metadata": {
+      "HEAD": {
+        "sha256": "1928d309d218b8372defdb264c0bd8c79403661bd6bf48947bbffe225337401e",
+        "bytes": 41,
+        "mode": "0o644"
+      },
+      "config": {
+        "sha256": "40cd4afb1cc43fb079601468e2a03f78ec027392a096f619ddf37c710c20f542",
+        "bytes": 270,
+        "mode": "0o644"
+      },
+      "index": {
+        "sha256": "260843ce8b84b2e56284b116e04c783b61c53cf5f4779db9e0c53161b1af35d6",
+        "bytes": 267279,
+        "mode": "0o644"
+      }
+    },
+    "go_mod_sha256": "091bab810f1b6df34fa20ade3d9fa7a246d37b3dd0324be41723f20cebb5fd44",
+    "go_sum_sha256": "d9fc09f9e7a62376bcebc9ea694a1e61e572dee19d7f625aec745bb7f0ccdd74"
+  },
+  "finished_utc": "2026-12-03T17:44:28.997216+00:00",
+  "cgroup_memory_after": {},
+  "normal_results": {
+    "run": [
+      "TestLeaveConfirmationCorrectionHTTP",
+      "TestTermsAcceptanceRetryPreservesSafeNext",
+      "TestTermsAcceptanceStaleVersionPreservesState",
+      "TestTermsAcceptanceRetryRejectsExternalNext",
+      "TestTermsPagesCatalogue",
+      "TestLeaveCataloguePreviewAndControls",
+      "TestLeaveConfirmationCatalogueStates",
+      "TestLeaveConfirmationCatalogueStates/fresh",
+      "TestLeaveConfirmationCatalogueStates/unchecked_refusal",
+      "TestLeaveConfirmationCatalogueStates/unrelated_refusal_keeps_explicit_confirmation_semantics",
+      "TestTermsRulesLeaveCatalogueEscapesMessages",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/terms",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/admin_terms",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/rules",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/leave"
+    ],
+    "pass": [
+      "TestLeaveConfirmationCorrectionHTTP",
+      "TestTermsAcceptanceRetryPreservesSafeNext",
+      "TestTermsAcceptanceStaleVersionPreservesState",
+      "TestTermsAcceptanceRetryRejectsExternalNext",
+      "TestLeaveConfirmationCatalogueStates/fresh",
+      "TestLeaveConfirmationCatalogueStates/unchecked_refusal",
+      "TestLeaveConfirmationCatalogueStates/unrelated_refusal_keeps_explicit_confirmation_semantics",
+      "TestLeaveConfirmationCatalogueStates",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/terms",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/admin_terms",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/rules",
+      "TestTermsRulesLeaveCatalogueEscapesMessages/leave",
+      "TestTermsRulesLeaveCatalogueEscapesMessages"
+    ],
+    "fail": [
+      "TestTermsPagesCatalogue",
+      "TestLeaveCataloguePreviewAndControls"
+    ],
+    "skip": [],
+    "parent_count": 8,
+    "parent_pass_count": 6,
+    "parent_fail_count": 2,
+    "subtest_count": 7,
+    "subtest_pass_count": 7,
+    "parents": [
+      "TestLeaveConfirmationCorrectionHTTP",
+      "TestTermsAcceptanceRetryPreservesSafeNext",
+      "TestTermsAcceptanceStaleVersionPreservesState",
+      "TestTermsAcceptanceRetryRejectsExternalNext",
+      "TestTermsPagesCatalogue",
+      "TestLeaveCataloguePreviewAndControls",
+      "TestLeaveConfirmationCatalogueStates",
+      "TestTermsRulesLeaveCatalogueEscapesMessages"
+    ],
+    "framing": {
+      "jsonl_valid": true,
+      "events": 70,
+      "first_action": "start",
+      "last_action": "fail",
+      "all_packages_correct": true,
+      "package_failure": true,
+      "only_selected_parents_and_subtests_executed": true
+    },
+    "assertion_outputs": [
+      {
+        "test": "TestTermsPagesCatalogue",
+        "output": "    terms_rules_leave_catalog_test.go:59: terms acceptance error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      },
+      {
+        "test": "TestLeaveCataloguePreviewAndControls",
+        "output": "    terms_rules_leave_catalog_test.go:203: departure confirmation error: catalogue interpolation corrupted\n"
+      }
+    ]
+  },
+  "failure_analysis": {
+    "classification": "Test-helper/hostile-fixture collision; no source modification performed",
+    "chain": [
+      "Existing catalogue fixtures deliberately append a NUL plus literal %! to authored terms, network name and retained reason (terms_rules_leave_catalog_test.go:40 and :165).",
+      "New checkTermsAcceptance and checkLeaveConfirmation helpers pass the entire rendered body to wantAll when checking the invalid-state summary/error targets (terms_next_test.go:32 and leave_confirmation_test.go:34).",
+      "Existing wantAll rejects every literal %! anywhere in its body argument as catalogue interpolation corruption (auth_catalog_test.go:31-32).",
+      "The intentionally retained escaped member payload includes literal %!, colliding with that sentinel. One terms call and all six unblocked leave combinations report it; no missing expected fragment is reported."
+    ],
+    "evidence_basis": "Actual normal JSONL assertion messages plus read-only inspection of only the current relevant tests, helper, and templates. Attribution is a source-based inference; no extra diagnostic runtime, retries, edits, assertion weakening, or future/held-source inspection.",
+    "runtime_scope": "Normal selected run only. The eight allowed parents completed; subsequent race and vet stages were not started."
+  },
+  "qualification_stages": {
+    "normal_complete_package_compilation": "passed",
+    "normal_selected_execution": "failed",
+    "race_complete_package_compilation": "not started: normal assertion failure",
+    "race_selected_execution": "not started: normal assertion failure",
+    "vet_internal_web": "not started: normal assertion failure"
+  },
+  "native_commits_created": false,
+  "source_edits": false,
+  "downloads_performed": false,
+  "retries_performed": false,
+  "full_web_package_executed": false,
+  "held_signal_purge_recovery_tests_executed": false,
+  "binary_binding": {
+    "go_version": "go1.26.11",
+    "actual_vcs_revision": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "actual_vcs_modified": true,
+    "prepared_source_tree": "74b2e574e69e4e61e2afecd93beba683931a99ee",
+    "binary_sha256": "6c350883781c62fb258dd18a6ebf262fe27770b20af13a52ab79513405f7203f"
+  },
+  "evidence_files": {
+    "native-go-driver.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-driver.stdout.log": {
+      "bytes": 264,
+      "sha256": "c6f00980922de257b236d5e30951404bb7369fea57cff892804b6f005516aab1"
+    },
+    "native-go-finalize.py": {
+      "bytes": 4568,
+      "sha256": "3c45ac5d46b90f17f5c6c5926033f5edd4dd0fd2771a584fb92977000bdbdf39"
+    },
+    "native-go-go-env.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-go-env.stdout.log": {
+      "bytes": 327,
+      "sha256": "1ef9e3c8a9fdba4ebd58fa90d77ce0492dfd20f59cf4f46e0995b917946afb00"
+    },
+    "native-go-normal-build-info.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-normal-build-info.stdout.log": {
+      "bytes": 554,
+      "sha256": "4bd8d717a38e215eca079eb2808f810c4d503b68a277f8de060acfe1aa9dff0f"
+    },
+    "native-go-normal-compile.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-normal-compile.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-normal-tests.jsonl": {
+      "bytes": 15517,
+      "sha256": "e0f4cbce8dd6cf99105d03a192138b44aef155fd46d03cf3e7b39651acf1de91"
+    },
+    "native-go-normal-tests.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-run.py": {
+      "bytes": 11040,
+      "sha256": "969a3bebb4a9a33756c7570b41f7b3e4e4d6f63736adec5c5c9834e7ccd92367"
+    },
+    "native-go-sdk-version.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-go-sdk-version.stdout.log": {
+      "bytes": 33,
+      "sha256": "3008ffc50874cac169bf0446997798346d244c5c1ff94af771a02191f465a4b1"
+    },
+    "native-go-source-after.json": {
+      "bytes": 570147,
+      "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+    },
+    "native-go-source-before.json": {
+      "bytes": 570147,
+      "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+    }
+  },
+  "metadata_corrections": [
+    {
+      "at_utc": "2026-12-03T17:48:18.129630+00:00",
+      "field": "scope",
+      "previous_wording": "Complete internal/web package compiled in normal and race modes; only the eight anchored positive parent tests and their subtests executed. No full-package execution, held SEC-026 signal/purge/recovery execution, original thirteen HTTP rerun, browser run, CLI/main/platform/formal qualification, or product publication.",
+      "reason": "Corrected generic wording before publication to reflect actual normal-only compilation/execution and race/vet stages not started. Original raw logs and execution metadata remain unchanged."
+    }
+  ],
+  "future_execution_constraints": {
+    "lane_status": "idle pending new frozen manifest/tree from root",
+    "preserve_original_HOME": true,
+    "task_specific_tmp_and_caches_only": true,
+    "GOPROXY": "off",
+    "GOSUMDB": "preserve inherited/default value on any future authorized run",
+    "prior_environment_record": "The historical environment is recorded exactly as executed, including task HOME and GOSUMDB=off; no historical records were rewritten."
+  }
+}

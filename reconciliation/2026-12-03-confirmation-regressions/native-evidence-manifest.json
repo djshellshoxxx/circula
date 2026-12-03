@@ -1,0 +1,218 @@
+{
+  "baseline-three-paths.json": {
+    "bytes": 1156,
+    "sha256": "947adae721dcf3fb2fbf4abe7c3d845f72eaa3fcd065e1716b78089d308256be"
+  },
+  "confirmation-only.patch": {
+    "bytes": 28222,
+    "sha256": "5cbf5267aa756917d10cc2abcbfc586e9e2f07c9653359ffa0ff9ed8d30cdf08"
+  },
+  "implementation.json": {
+    "bytes": 14219,
+    "sha256": "6f32d6a4203e03a5752ca9f7442c4f88a51448ad90309297b28956a180581e79"
+  },
+  "initial-confirmation-only.patch": {
+    "bytes": 27874,
+    "sha256": "1b6333e4818f637c7efa06c2ba8437f3ed1f4a41e7ac80288dc6c4165950c294"
+  },
+  "initial-implementation.json": {
+    "bytes": 12095,
+    "sha256": "907f2af1840002d5514d9a68fa78d9d65163c0a2ceaa76c881c921bf192d50a6"
+  },
+  "native-go-driver.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-driver.stdout.log": {
+    "bytes": 264,
+    "sha256": "c6f00980922de257b236d5e30951404bb7369fea57cff892804b6f005516aab1"
+  },
+  "native-go-finalize.py": {
+    "bytes": 4568,
+    "sha256": "3c45ac5d46b90f17f5c6c5926033f5edd4dd0fd2771a584fb92977000bdbdf39"
+  },
+  "native-go-go-env.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-go-env.stdout.log": {
+    "bytes": 327,
+    "sha256": "1ef9e3c8a9fdba4ebd58fa90d77ce0492dfd20f59cf4f46e0995b917946afb00"
+  },
+  "native-go-normal-build-info.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-normal-build-info.stdout.log": {
+    "bytes": 554,
+    "sha256": "4bd8d717a38e215eca079eb2808f810c4d503b68a277f8de060acfe1aa9dff0f"
+  },
+  "native-go-normal-compile.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-normal-compile.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-normal-tests.jsonl": {
+    "bytes": 15517,
+    "sha256": "e0f4cbce8dd6cf99105d03a192138b44aef155fd46d03cf3e7b39651acf1de91"
+  },
+  "native-go-normal-tests.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-run.py": {
+    "bytes": 11040,
+    "sha256": "969a3bebb4a9a33756c7570b41f7b3e4e4d6f63736adec5c5c9834e7ccd92367"
+  },
+  "native-go-sdk-version.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go-sdk-version.stdout.log": {
+    "bytes": 33,
+    "sha256": "3008ffc50874cac169bf0446997798346d244c5c1ff94af771a02191f465a4b1"
+  },
+  "native-go-source-after.json": {
+    "bytes": 570147,
+    "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+  },
+  "native-go-source-before.json": {
+    "bytes": 570147,
+    "sha256": "f7b497cd2a3ae8303ace78ccb167465af718eefa7c4d17e6689d1850e2750b01"
+  },
+  "native-go-summary.json": {
+    "bytes": 22872,
+    "sha256": "8912460579439a777583d3559364805546435c0dce156d2cc8c64d83411b1fcf"
+  },
+  "native-go2-continuation.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-continuation.stdout.log": {
+    "bytes": 315,
+    "sha256": "54ed950a035b2e5985464d47221e82ebca01dd70af26e910cf22aa17c6a384b1"
+  },
+  "native-go2-continue.py": {
+    "bytes": 3591,
+    "sha256": "b9f4bc42572e48152165519f7a292bd5c295d54e6f0a50a7fb78ab3f3d4d6f97"
+  },
+  "native-go2-driver.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-driver.stdout.log": {
+    "bytes": 153,
+    "sha256": "e0455c24ab91d5c2c125bd65732e1ba1632c85881f7f891f9d410b7262bc1f50"
+  },
+  "native-go2-finalize.py": {
+    "bytes": 3433,
+    "sha256": "03dae803791380bd884aad39e202a222e539259631d2f1dded153ea3dfae8609"
+  },
+  "native-go2-go-env.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-go-env.stdout.log": {
+    "bytes": 376,
+    "sha256": "a9f402303b20e8ad9619d510ae729d3f175dfee94bb13e5ac2f857c074cd366e"
+  },
+  "native-go2-mod-verify.stderr.log": {
+    "bytes": 82,
+    "sha256": "4c884cf414474aab4746c1c293df7001a3e36f0a779188d11ae855a49330da98"
+  },
+  "native-go2-mod-verify.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-normal-build-info.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-normal-build-info.stdout.log": {
+    "bytes": 555,
+    "sha256": "1fb08f2f534ab7375c14b2e3d8a204e7874c70352b45bede6820cf9da4684396"
+  },
+  "native-go2-normal-compile.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-normal-compile.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-normal-tests.jsonl": {
+    "bytes": 13513,
+    "sha256": "00ca082572bb10ed4ad89e159ad2b29fe0cb4b3afcf5caafa8efec44c04e5b16"
+  },
+  "native-go2-normal-tests.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-race-build-info.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-race-build-info.stdout.log": {
+    "bytes": 571,
+    "sha256": "a56099c0fec080d49241d84eae43be0adc1c1fd9dbd29af8d83a594c76b0af6c"
+  },
+  "native-go2-race-compile.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-race-compile.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-race-tests.jsonl": {
+    "bytes": 13512,
+    "sha256": "be2c8d1fd4890d18b5f9f29ca97769ee208e740b9a531980ba7cdafd9c9e1228"
+  },
+  "native-go2-race-tests.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-run.py": {
+    "bytes": 11703,
+    "sha256": "bf44261dad649e100b63c3bee0bae1859ea51aae849ec4feefef6e4c845061c9"
+  },
+  "native-go2-sdk-version.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-sdk-version.stdout.log": {
+    "bytes": 33,
+    "sha256": "3008ffc50874cac169bf0446997798346d244c5c1ff94af771a02191f465a4b1"
+  },
+  "native-go2-source-after.json": {
+    "bytes": 570147,
+    "sha256": "ecfbc697c5c33c52564d88588a87b8d8aadd33ad97d1cf473f357655726fbee2"
+  },
+  "native-go2-source-before.json": {
+    "bytes": 570147,
+    "sha256": "ecfbc697c5c33c52564d88588a87b8d8aadd33ad97d1cf473f357655726fbee2"
+  },
+  "native-go2-summary.json": {
+    "bytes": 34416,
+    "sha256": "3a4a6c6215f541f8a3cc178aa10c5b671f1ceb32e4623bcf7f7728f809fabad9"
+  },
+  "native-go2-vet.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-go2-vet.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-review.md": {
+    "bytes": 8561,
+    "sha256": "fdd6c99f0cb010a426312a73dd963b8aaeb914514926514839650facca33bf22"
+  },
+  "source-review.md": {
+    "bytes": 11567,
+    "sha256": "ab94278bca5bbef9f09c217cf336c84f6b21f1e921f6f4667f6b713824d0383f"
+  }
+}
