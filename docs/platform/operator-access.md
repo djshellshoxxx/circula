@@ -27,18 +27,25 @@ support requests (GOV-027).
 ## What staff must do first
 
 1. **Write down the reason.** It is recorded and shown to you.
-2. **Name a second staff member.** A different person from the one opening the session, recorded on the session. The
-   software records the name; it cannot prove that the second person really took part, so that is a duty of staff.
+2. **Get a second staff member to confirm.** Only registered operators can take part, each with their own password,
+   and adding an operator needs two existing operators to approve. The operator opening the session names a different
+   registered operator. The session gives **no access at all** until that second person confirms it with their own
+   password and a one-time code from the first, within 15 minutes; otherwise it ends unused. The person who opened a
+   session can never confirm it. Each operator must keep their password to themselves and confirm from their own
+   sign-in to the server; the software checks the password but cannot see who typed it.
 3. **Accept a time limit.** A session lasts at most 4 hours and ends by itself. Staff can close it earlier. Longer work
    needs a new session, with a new reason, and you are told again.
 
 ## What you will see
 
-- **An inbox notice when a session opens,** naming the operator, the second operator, the reason and the expiry, and
-  **another when it closes or expires.** Every administrator of the network gets them. Ordinary members do not.
+- **An inbox notice when a session is requested,** naming the operator, the second operator, the reason, the
+  confirmation deadline and the expiry, **one when the second operator confirms it** (access starts then), and
+  **another when it closes, expires or ends unconfirmed.** Every administrator of the network gets them. Ordinary
+  members do not.
 - **The "Operator access" page** (administration menu, `/n/<name>/admin/break-glass`): every session with operator,
-  second operator, status, times and reasons.
-- **Audit entries** for opening, closing, expiry and any role lent during the session. They cannot be changed or hidden.
+  second operator, status (including "waiting for the second operator"), when it was confirmed, times and reasons.
+- **Audit entries** for opening, confirming, refused confirmations, closing, expiry and any role lent during the
+  session. They cannot be changed or hidden.
 
 Notice is currently always sent. The draft allows withholding it "where legally permitted" (for example under a
 confidentiality order); whether and how that works is awaiting counsel review (DEC-014). Until then there is no way to
