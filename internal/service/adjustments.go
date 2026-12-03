@@ -48,6 +48,12 @@ func (s *Service) CreateAdjustment(ctx context.Context, actor domain.Actor, netI
 	if err != nil {
 		return nil, err
 	}
+	if r.Tx == nil {
+		// Idempotent replay of a key first used by CreateAdjustmentRequest above
+		// the threshold resolves to the pending request. Fail safe as the first
+		// call does instead of returning (nil, nil) as if something had posted.
+		return nil, domain.Errf(domain.CodeApprovalRequired, "amounts above the dual-control threshold need a second administrator")
+	}
 	return r.Tx, nil
 }
 
