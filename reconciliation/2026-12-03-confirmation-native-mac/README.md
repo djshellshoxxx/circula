@@ -1,12 +1,12 @@
 # Isolated native Mac confirmation QA proposal
 
-This payload proposes a real **Darwin/amd64, Go 1.26.11, CGO=1** qualification. It has not run on a Mac. Local validation of this proposal is Python syntax and static configuration inspection only; it provides no new native platform, build or test pass.
+This revised payload proposes a real **Darwin/amd64, Go 1.26.11, CGO=1** qualification. The first native attempt failed during QA source preparation before any driver Go command, compilation or test. This revised preparation strategy has not executed on a Mac. Local validation of the revision is Python syntax and static configuration inspection only; it provides no new SDK, native build or test pass.
 
 The coordinator claim is `fa33aa7f0dd6f9ccb8d4d2a3abbeb0c266664103` (`CORE-confirmation-native-mac-20261203`), owned by `circula-native-mac-confirmation-20261203-root`, with sole released confirmation parent `aedeb68c`. These references identify this isolated QA handoff, not product integration authority. Root independently reviews and publishes the proposal and observes the resulting job. The separate `confirmation_queue_review` review owns confirmation that complete package initialization does not activate held scope; this writer did not execute any package.
 
 ## Exact source binding
 
-The workflow checks out clean product commit `15733e653554c9d189a1055d4699c44a05ab1b01` separately from the coordinator payload. The driver checks the actual HEAD and main tree `b0ab3d2a7c74dd771083ae2f57dffbf47e959028`, rejects a dirty checkout, verifies the complete source inventory, and applies the immutable patch through a private Git index after `git apply --index --check`. The real source HEAD, configuration and index remain unchanged.
+The workflow checks out clean product commit `15733e653554c9d189a1055d4699c44a05ab1b01` separately from the coordinator payload. The driver checks the actual HEAD and main tree `b0ab3d2a7c74dd771083ae2f57dffbf47e959028`, rejects a dirty checkout, and verifies the complete source inventory. It proves the immutable patch against the private index with `git apply --cached --check`, applies it there with `git apply --cached`, and requires the resulting private tree to be exactly EA9. After confirming that the whole clean source and real HEAD/config/index still match the original inventory, it separately checks and applies the patch to the working tree with ordinary `git apply --check` and `git apply`. Neither working-tree command updates the real index. The complete prepared working tree and exact ten-path modes/blobs/digests are then checked before any Go command. The real source HEAD, configuration and index remain unchanged.
 
 | Input or result | Exact binding |
 | --- | --- |
@@ -16,6 +16,14 @@ The workflow checks out clean product commit `15733e653554c9d189a1055d4699c44a05
 | Prepared delta | Exactly the manifest's ten paths, including their modes, blobs, bytes and SHA256 hashes |
 
 The ten-path patch contains the already released three baseline test changes plus the seven confirmation paths. The frozen initial red run and corrected Linux evidence remain in the earlier confirmation handoff; this proposal does not alter them. The web name set below was taken from the frozen successful `native-go2` Linux JSONL result, not inferred from a count.
+
+## First native attempt and bounded preparation repair
+
+Attempt 1 was workflow run `47179212616`, job `144513437172`. The root-verified original artifact `15760443626` is 10,430 bytes with SHA256 `985f45fe36cfba8bd741d0bb2aa80c6efc4c3decbd1b4159313d8513e25d0e7e`; all 21 extracted members remain immutable in `evidence/attempt1`. The original frozen QA publication (`0fad`) and its approved driver SHA256 `163124f22a667fb7ec8b200d92f82d65e984f1c603475438891400579ba570b0` remain historical evidence.
+
+The Darwin/x86_64 host guard ran. Actual source HEAD, baseline tree/status and whole-source inventory passed. Private `read-tree` passed, then `git apply --index --check` failed with `does not match index` for seven tracked files. Final source inventory equalled the original baseline; the owned process groups were absent and private temporary removal succeeded. The original summary records empty binaries and results. No driver Go SDK probe, driver Go environment command, module stage, compilation or test ran. The preceding setup-go action did perform installation/version/environment reporting; those setup outputs do not establish native compiler/test qualification. The driver attempt establishes neither a product assertion failure nor SDK/compiler readiness or a native acceptance pass.
+
+The observed failure is a QA preparation mismatch despite exact baseline contents. A fresh private index's worktree stat metadata is a plausible low-level explanation, not an independently proven cause. The revision removes that dependency by separating the content/mode-checked cached-index proof from working-tree application. No source patch, old-blob/mode/tree guard, exact path set, test selector, expected name, test assertion, runtime cleanup rule or deadline is relaxed. Independent review must approve the revised bytes before another attempt; an unchanged rerun is not authorized by this handoff.
 
 ## Native execution and limits
 

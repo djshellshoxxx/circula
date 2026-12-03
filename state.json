@@ -1335,10 +1335,18 @@
       ],
       "scope": "Native macos-15-intel focused -race acceptance of COMPLETEcmd/circula/internal/web compilations but ONLY exact3password-denylistparents(5named) +exact8confirmationparents(15named), serialonebuildlane. No sourcechange/newpatch/browser/defaultglobalsetup/heldtestselection/policyactivation/productrefs/PR/mainwrites. Existing10pathpatch pinned31483SHA369c2923... appliesONCE exactmainHEAD/clean/preimageguards toEA9. Global/L9/sourceintegrationauthority NOTinherited.",
       "acceptance": "Actualdarwin/amd64/Go1.26.11/CGO1/GOMOD/Git-stamped-race binaries; anchorednames/packageexits/noFAIL/SKIP/racewarning; originalcommands/logs/source-before-after/HEADconfigindexmanifests preserved. ClearGit/runtimechild-pathselector, knownownprocessgroupdeadlinecleanup. PinnedcontentsreadonlyQA/existingcache/alwaysupload/independentsource+evidencereview/ownrelease afterpreservation. NativeMac selected evidence only, notmain/fullproject qualification.",
-      "handoff": "Sourcewriterstopped/frozen, independentexactstaticQAapproved163124driver/407fYAML/1f460README, findingsbranch/workspace/marker/privatecleanupfixedbeforepublication. ReadonlynativeMacworkflow published; exactGo/race5CLI+15web results PENDING; no productrefs/globalchanges/heldactivation. Rootcollectsoriginalartifact+independentreview thenretiresonlyownworkflow/releasesafterpreservation.",
+      "handoff": "OriginalMacpreparationFAIL preserved21memberZIP/rawlogs/provider/baselinehashes unchanged, no productRED/Macpass. ReviewedQAonlyrepair cached-indexEA9proof then wholebaselineeq+separateworktreecheck/apply; exactsource10/realindex/selectors/assertions/timeouts/cleanupunchanged. Driver177/README2cb/YAML407 exactfrozenreviewapproved; revisedreadonlynativeMacrun PENDING, rootcollectsrawartifact/reviewthenownworkflowretire/release, no product/global/heldchanges.",
       "workers_finished": false,
-      "qa_driver_sha256": "163124f22a667fb7ec8b200d92f82d65e984f1c603475438891400579ba570b0",
-      "qa_workflow_sha256": "407f6d4459c6412e81252c7aa18b8023169fe0c40b40d40c0e1a54a094a532e2"
+      "qa_driver_sha256": "177a9aa75d74b74cd43f44abdbeebc5cab5e7d48ba6092ec019821ad08487730",
+      "qa_workflow_sha256": "407f6d4459c6412e81252c7aa18b8023169fe0c40b40d40c0e1a54a094a532e2",
+      "original_failure": {
+        "run": 47179212616,
+        "job": 144513437172,
+        "qa": "0fad8393e2226c4184583ae91b7fb01b98160946",
+        "artifact": 15760443626,
+        "sha256": "985f45fe36cfba8bd741d0bb2aa80c6efc4c3decbd1b4159313d8513e25d0e7e",
+        "scope": "baseline-source exact; apply --index check failed7tracked paths BEFOREdriverGoSDK/env/module/build/tests; setup-goenv/versionran;0testresults;privatecleanuptrue"
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

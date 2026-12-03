@@ -1,0 +1,25 @@
+{
+  "run": 47179212616,
+  "job": 144513437172,
+  "qa": "0fad8393e2226c4184583ae91b7fb01b98160946",
+  "artifact": 15760443626,
+  "bytes": 10430,
+  "sha256": "985f45fe36cfba8bd741d0bb2aa80c6efc4c3decbd1b4159313d8513e25d0e7e",
+  "zip_members": 21,
+  "zip_crc_and_all_summary_file_hashes_verified": true,
+  "baseline_after_source_and_git_metadata_exact": true,
+  "tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "driver_completed": [
+    "baseline-head",
+    "baseline-head-tree",
+    "baseline-status",
+    "private-index-read-tree",
+    "final-head"
+  ],
+  "driver_go_compile_test_stages_reached": false,
+  "setup_go_action_toolchain_installed": true,
+  "results": {},
+  "binaries": {},
+  "private_tmp_removed": true,
+  "diagnosis": "Preparation-only apply --index check mismatch on seven tracked paths despite wholebaseline exact source/modes. Private-index stat bookkeeping is a plausible inference, not proven low-level cause. No product/native test failure or Mac test pass."
+}
