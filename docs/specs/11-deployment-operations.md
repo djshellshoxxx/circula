@@ -30,7 +30,7 @@ Summary: built 16, deferred 1, not built 2, partial 16.
 | OPS-006 | P0 | built | Flags, environment, file, defaults precedence |
 | OPS-007 | P0 | built | Validation before serving; check-config does not create database |
 | OPS-008 | P0 | built | Settings present with documented defaults |
-| OPS-009 | P0 | partial | Secret files read; inline secret warning not separately tested |
+| OPS-009 | P0 | built | Secret files read; inline secrets in the config file are refused rather than warned about (stricter than the spec, TestSecretsLoadingAndRedaction); canary scan of database and backups (TestNoSecretCanaryInDatabaseOrBackups) |
 | OPS-010 | P1 | partial | Source refresh 2026-11-20: `revoke-sessions -rotate-web-key` revokes sessions and atomically replaces the web signing key; the procedure and impact are in `docs/ops/configuration.md` and `docs/ops/runbook.md`, with `TestRevokeSessionsCommand`. A deployed rotation drill is separate. |
 | OPS-011 | P0 | built | WAL, foreign keys, busy timeout, startup pragma check; durability fixed (CMD-06) |
 | OPS-012 | P0 | built | Short write units; busy returns retryable 503 |
