@@ -1268,6 +1268,25 @@
         "scope": "7unheldpage-roleentries/Playwright-routedprobe,notfullPAGESmatrix"
       },
       "next": "Reuse actualWindows/LinuxCLI proof8e and boundednativeCSP0377 proof; no repeats/oldscript500hypothesis. Sourceowner reconciles global/L9/foreground/decisionauthority, composes existingrepairs ONCE in EXISTINGcandidate and qualifies requiredpublishedhead/full/nativeMac/formal/protection/resultingmain gates. Nextisolatedcoregap: recover5confirmationregressionfiles+2explicitforattributes withfreshclaim, nativeHTTP/race/browser; productionID/errorfixalready main. No productrefs/PR/merge/held/futureactivation; global/allforeign unchanged."
+    },
+    {
+      "id": "CORE-confirmation-regressions-20261203",
+      "owner": "circula-confirmation-20261203-root",
+      "run": "confirmation-core-20261203",
+      "status": "active_isolated_confirmation_regression_qualification",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "baseline_prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+      "branch": "private checkout only; intended existing source candidate after owner reconciliation",
+      "worktree": "/home/agent/circula-confirmation-20261203/checkout",
+      "owned_paths": [
+        "/home/agent/circula-confirmation-20261203",
+        "reconciliation/2026-12-03-confirmation-regressions",
+        ".github/workflows/circula-isolated-confirmation-qa.yml"
+      ],
+      "scope": "Recover exactly5unique already-preserved unheld core confirmation regression files plus2explicit label-for attributes on currentmain templates. Production149 checkboxID/conditionalerror placement ALREADYmain, do not reimplement/blindapplyold7pathpatch. Preserve existing3testpathWindows+CSP preparation once in privatecandidate. No source/productrefs/PRwrites/globaltakeover/heldpolicy/futureimplementation/activation. One serialized warm-cache nativeGo lane and bounded readonlynativebrowserQA only; no defaultsignal-enablingglobalsetup.",
+      "acceptance": "Exact main/practical oldblob/absence/mode guards, sourcepatch SHA67ce4669..., onlynew7pathdelta over0377. Actual selected Go HTTP/race/catalogue safety regression cases and both originalkeyboard correction/export/termsbrowser journeys, error/audit/ledger/CSRF/version/next/escaping/uncheckedconsent preserved; independent source/runtime/evidence reviews. BrowserdefaultCSPbypass scope explicit, no impliedCSP/device/fullproject/main qualification. Canonicalarchive/checkpoint/ownrelease afterworkpreserved.",
+      "handoff": "Currentisolatedwriter starts from releasedpreserved CORE-owner-request proposal; global/source/L9 ownership remainsunreconciled, no competingproductrefmutation. ExistingCSP/Windowsproofcomplete andnotrepeated."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
