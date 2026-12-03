@@ -13,7 +13,7 @@ import (
 // command are attacker input. Whatever they are, the command does not panic,
 // and a command that returns an error leaves the ledger, the audit log and
 // every other table exactly as it was (testutil.Snapshot). Accepted commands
-// are not constrained here; they change state by design.
+// change state by design; after each one the ledger must still verify.
 
 func FuzzServiceCommands(f *testing.F) {
 	fx := testutil.NewFixture(f)
@@ -84,6 +84,12 @@ func FuzzServiceCommands(f *testing.F) {
 			_, err = fx.Svc.UpdatePolicy(ctx, fx.Admin, fx.Net.ID, service.PolicyChange{Policy: pol, Reason: a})
 		}
 		if err == nil {
+			// An accepted command keeps every ledger invariant (LED-1..LED-5,
+			// audit chain); VerifyLedger is read-only.
+			rep, verr := fx.Svc.VerifyLedger(ctx, fx.Admin, fx.Net.ID)
+			if verr != nil || !rep.OK {
+				t.Fatalf("op %d (%q, %q, %d) accepted, then ledger verification: %v %+v", op%8, a, b, n, verr, rep)
+			}
 			return
 		}
 		if ch := before.Changed(testutil.Snapshot(t, db)); len(ch) > 0 {

@@ -46,11 +46,11 @@ Untrusted: adapter-supplied values. Requirements: SEC-009, SEC-010, ARC-002, ARC
 | Commands carry an authenticated actor and network id; the domain re-checks authorization | `internal/service/principal.go` | `internal/service.TestAuthorizationMatrix`, `internal/api.TestRouteInventoryMatchesAuthorizationTable` |
 | Adapters cannot build the operator (system) actor | `internal/api/route.go`, `internal/web/session.go` | `internal/api.TestNoOperatorScopedHTTPRoute` |
 | Domain refuses invalid values: text, amounts, enums, ids | `internal/service/listings.go`, `internal/service/transactions.go`, `internal/service/validate.go`, `internal/domain/money.go` | `internal/domain.FuzzParseAmount`, `internal/domain.FuzzAddChecked`, `internal/domain.FuzzFoldName`, `internal/service.FuzzCSVCell` |
-| Malformed command values: no panic, no state change when refused | the service commands | `internal/service.FuzzServiceCommands` (create and update listing, propose, adjustment, credit limit, announcement, dispute, policy change) |
+| Malformed command values: no panic, no state change when refused | the service commands | `internal/service.FuzzServiceCommands` (create and update listing, propose, adjustment, credit limit, announcement, dispute, policy change; ledger verified after accepted commands) |
 
 Gaps. `FuzzServiceCommands` fuzzes the free-form fields, amounts and ids of eight commands as one fixed actor per command; it does
-not fuzz the actor or network id (authorization is example-tested by the matrix), and it checks refused commands only: it does
-not run `VerifyLedger` after accepted ones. The remaining commands (membership, sessions, MFA, recovery, export, erasure,
+not fuzz the actor or network id (authorization is example-tested by the matrix). Refused commands must leave every table
+unchanged; after each accepted command `VerifyLedger` (read-only) must report no finding. The remaining commands (membership, sessions, MFA, recovery, export, erasure,
 closure) have example tests and no fuzz target.
 
 ## TB3. Domain to storage
