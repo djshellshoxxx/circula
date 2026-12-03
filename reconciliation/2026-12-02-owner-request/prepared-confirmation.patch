@@ -1,0 +1,679 @@
+diff --git a/HANDOFF.md b/HANDOFF.md
+index f423d33e559a47d0b784053f721c9e7c73b42835..9565f49618e523450728e24fa08d6c1baba40678 100644
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -1,5 +1,30 @@
+ # Circula handoff
+ 
++## 2026-12-02 Pacific: prepared checkbox-confirmation successor
++
++Read task `CORE-owner-request-20261202-fe4ccc` in the
++[live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
++before publication. It distinguishes the frozen PR #149 candidate from this
++isolated successor and preserves the complete patch, exact tree, source reviews
++and execution receipts. Qualify and integrate the current candidate in the
++recorded order; do not substitute its results for this later source.
++
++The successor moves departure `f-confirm` and existing-member terms `f-accept`
++from nonfocusable wrappers onto their actual checkboxes, with associated labels
++and error ARIA. Existing unchecked/explicit-consent behavior and all service
++rules remain unchanged. HTTP regressions cover refusal snapshots, valid retries,
++departure blockers and export access, safe return paths and stale terms versions.
++Two independent-instance browser scenarios cover summary navigation and keyboard
++correction. The [source/qualification note](docs/qa/core-recovery-and-form-corrections-2026-12-02.md)
++records exact verification limits.
++
++Both actual-template baselines failed their target checks; corrected renderers
++passed three departure and four terms states. Formatting, browser syntax and
++test discovery passed, and independent source review approved the corrections.
++Application HTTP and browser execution remain required. Preserve the stopped
++cold SQLite build evidence and use actual hosted runtime results; do not restart
++resource-exhausting local builds or repeat these completed source edits.
++
+ ## 2026-12-02 Pacific: complete the recovered core candidate
+ 
+ Continue [PR #149](https://github.com/djshellshoxxx/circula/pull/149) on the existing
+diff --git a/docs/TODO.md b/docs/TODO.md
+index c3f9959ac1d3e93c7536fcca693247db0efa404e..79cd35bb9cd6e62064e2e706443a3f95bc2740ff 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -1,5 +1,24 @@
+ # Circula current work
+ 
++## 2026-12-02 Pacific: prepared confirmation-control successor
++
++The next isolated source slice corrects error-summary targets on voluntary
++departure and existing-member terms acceptance. The current published
++[PR #149](https://github.com/djshellshoxxx/circula/pull/149) remains a separate
++qualification boundary; consult task `CORE-owner-request-20261202-fe4ccc` in the
++[live coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
++for its exact head and the preserved successor patch/tree.
++
++- [x] Reproduce both wrapper-target defects using the actual production templates with standard-library fixtures; correct the unique checkbox IDs, labels and conditional error ARIA.
++- [x] Add actual-route regressions for unchanged nonvolatile state on refusal, explicit correction, departure blockers/export access, current terms versions and safe return paths.
++- [x] Add two isolated browser keyboard journeys; pass syntax/discovery checks and independent source review, including the corrected notice locator.
++- [x] Verify corrected template rendering in three departure states and four terms states; preserve the failing baselines separately.
++- [ ] Execute the successor's application HTTP/browser tests and all required hosted gates, then integrate normally and verify resulting main.
++
++Template-only passes are not application HTTP, SQLite, race or browser execution.
++Consent retention, departure/service policy, prior holds and the separate L9
++owner remain unchanged. Do not rebuild these source corrections from scratch.
++
+ ## 2026-12-02 Pacific: recovered core and form corrections
+ 
+ [PR #149](https://github.com/djshellshoxxx/circula/pull/149) reuses the existing
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index 1c0f968d88009cb0864c1b9dc7d3e647c222884d..5486a9c8a895be07cb50e6cce621ff0385ad0df8 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `2ed6dd87` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `cae39f64` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -163,7 +163,7 @@ Source: [04-functional-requirements.md](specs/04-functional-requirements.md) ·
+ | FR-011 | P0 | Join by approval | built | `internal/api/routes.go` (routes)<br>`internal/service/join.go` (DecideJoinRequest)<br>`internal/web/h_admin.go` (memberActionPost) † | `internal/api/hardening_test.go:TestAPIDenyJoinRequest`<br>`internal/service/membership_test.go:TestJoinModes`<br>`internal/service/regress_rejoin_test.go:TestDeniedApplicantStaysOutAfterPolicyChange` | api, service | not recorded | Approve and deny applicants; deny via API and web |
+ | FR-012 | P1 | Join by open link | built | `cmd/circula/config.go` (settingDefs)<br>`internal/web/h_auth.go` (joinNetPost)<br>`internal/service/join.go` (JoinNetwork) † | `internal/service/membership_test.go:TestJoinModes`<br>`internal/web/fr012_025_test.go:TestJoinRateLimited` | service, web | not recorded | Open join creates active member; join attempts rate limited (10 per 10 minutes per person and address, retry-later page) |
+ | FR-013 | P0 | Membership lifecycle states | built | - | `internal/service/membership_test.go:TestJoinModes`<br>`internal/domain/statemachine_test.go:TestMemberTransitionsExhaustive` † | domain, service | not recorded | Membership transitions table-tested |
+-| FR-014 | P0 | Voluntary departure | built | `internal/service/accounts.go` (GetBalance)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (PreviewDeparture)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_gov.go` | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov_h1_test.go:TestLeavePages`<br>`internal/web/messages/terms_rules_leave_test.go:TestTermsRulesLeaveMessages`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>`internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding` † | service, web | not recorded | Departure in service, JSON API and a web "Leave this network" form that shows blockers and consequences |
++| FR-014 | P0 | Voluntary departure | built | `internal/service/accounts.go` (GetBalance)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (PreviewDeparture)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_gov.go` | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov_h1_test.go:TestLeavePages`<br>`internal/web/leave_confirmation_test.go:TestLeaveConfirmationCorrectionHTTP`<br>`internal/web/messages/terms_rules_leave_test.go:TestTermsRulesLeaveMessages`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>+1 more | service, web | not recorded | Departure in service, JSON API and a web "Leave this network" form that shows blockers and consequences |
+ | FR-015 | P0 | Administrative offboarding | built | `internal/service/audit_read.go` (ListAudit)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_admin.go` (memberActionPost) † | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding` † | service | not recorded | Admin removal with mandatory reason; last-admin guard |
+ | FR-016 | P1 | Member profile minimum | built | `internal/service/validate.go` (cleanName)<br>`internal/service/auth.go` (RegisterPerson) † | `internal/service/membership_test.go:TestJoinModes` | service | not recorded | Display name is the only required profile field; Evidence: `TestJoinModes` exercises joining with a display name and no additional profile fields; full minimum-profile validation remains an inspection item. No execution result is implied |
+ | FR-017 | P0 | Duplicate join is idempotent | built | `internal/service/join.go` (JoinNetwork)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/join.go` (RedeemInvitationTerms)<br>`internal/service/join.go` (existingMembership) | `internal/service/membership_test.go:TestJoinModes`<br>`internal/service/regress_rejoin_test.go:TestDeniedApplicantStaysOutAfterPolicyChange`<br>`internal/service/hardening_test.go:TestRejoinSemantics` † | service | not recorded | Duplicate join returns existing membership |
+@@ -427,8 +427,8 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-018 | P0 | Accepting a trade, proposing a trade, creating a reversal or adjustment, and raising a... | built | `internal/web/templates/propose_review.html` †<br>`internal/web/templates/trade_confirm.html` † | `internal/web/admin_test.go:TestAdminMembersAdjustPolicy`<br>`internal/web/flow_test.go:TestLoginTradeFlow`<br>`internal/web/money_confirmation_test.go:TestReReviewRequiresReviewedConfirmation` | web | not recorded | Review step before accept, propose, dispute; Evidence: `TestLoginTradeFlow`, `TestAdminMembersAdjustPolicy`, `TestReReviewRequiresReviewedConfirmation` (trade, dispute, adjustment and re-review confirmation flows). Citations are not execution results |
+ | UX-019 | P0 | After a successful posting the confirmation message MUST state the new balance and... | built | `internal/web/h_trade_act.go` (tradeActionPost) †<br>`internal/web/session.go` (setFlash) † | `internal/web/flow_test.go:TestLoginTradeFlow` | web | not recorded | Confirmation message after posting; Evidence: `TestLoginTradeFlow` (posted balance confirmation; does not independently assert available-credit copy). Citations are not execution results |
+ | UX-020 | P0 | Refusals MUST state the cause in plain language and the fact that nothing changed, for... | built | `internal/web/refusal.go` (fieldDetail) | `internal/web/form_decoding_http_test.go:TestMalformedFormPreservesCreditLimitHTTP`<br>`internal/web/trade_catalog_test.go:TestTradeProposalTemplates`<br>`internal/web/ux021_refusal_test.go:TestRefusalCoversEveryCode`<br>`internal/web/ux021_refusal_test.go:TestRemoveAboveDualControlThresholdRefusesOnForm` | web | not recorded | Refusal copy names cause and that nothing changed |
+-| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeRationaleCharacterLimitMatchesService`<br>+10 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
+-| UX-022 | P0 | On a failed submission, the page MUST show an error summary at the top that links to each... | partial | `internal/web/refusal.go` † | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/zz-noscript.spec.js` (QA-034/UX-022: no-script keyboard validation links retain and correct...)<br>`internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>+10 more | browser, web | not recorded | Source refresh 2026-11-20: base templates link invalid fields, retain nonsecret values and provide a focusable summary; `internal/web/static/app.js` moves focus. HTTP catalogue tests cover retained values. Browser focus and manual accessibility qualification remain separate. |
++| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/leave-confirm-correction.spec.js`<br>`e2e/tests/terms-confirm-correction.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>+13 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
++| UX-022 | P0 | On a failed submission, the page MUST show an error summary at the top that links to each... | partial | `internal/web/refusal.go` † | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/leave-confirm-correction.spec.js`<br>`e2e/tests/terms-confirm-correction.spec.js`<br>`e2e/tests/zz-noscript.spec.js` (QA-034/UX-022: no-script keyboard validation links retain and correct...)<br>`internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>+12 more | browser, web | not recorded | Source refresh 2026-11-20: base templates link invalid fields, retain nonsecret values and provide a focusable summary; `internal/web/static/app.js` moves focus. HTTP catalogue tests cover retained values. Browser focus and manual accessibility qualification remain separate. |
+ | UX-023 | P0 | Amount inputs MUST state the accepted format in the label or helper text ("Amount in... | partial | `internal/web/templates/propose.html` † | `internal/web/a11y_test.go:TestFormLabelsAndAutocomplete` † | web | not recorded | inputmode decimal on amount fields; format text in helper |
+ | UX-024 | P1 | Dates and times MUST be shown in the member's chosen time zone with its abbreviation, in... | partial | `internal/web/render.go` † | `internal/web/f2_test.go:TestTimeZoneDisplay`<br>`internal/web/inactive_test.go:TestInactivePage` | web | not recorded | `TestTimeZoneDisplay` exercises per-person preferences on trade history, inbox, active sessions and session confirmation. `TestInactivePage` covers date-only membership records across local midnight. HTML instants carry UTC to millisecond precision. Manual qualification remains open. |
+ | UX-025 | P0 | Server failures (5xx) MUST show a generic message with the request reference (07 API-030)... | built | - | `internal/web/security_test.go:TestErrorPagesHideInternals` † | web | not recorded | Generic 5xx page with request reference |
+@@ -444,7 +444,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-035 | P0 | Interactive targets MUST be at least 24 by 24 CSS pixels; targets SHOULD be at least 44... | partial | `e2e/targets.js`<br>`internal/web/static/style.css` † | `e2e/tests/a11y-governance.spec.js`<br>`e2e/tests/target-size.spec.js` (UX-035 guard: crowded 16 px links and a 30 px button are reported)<br>`e2e/tests/target-size.spec.js` (UX-035: target sizes on every page, ${layout.name}) | browser | not recorded | Target sizes not measured. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); `e2e/tests/target-size.spec.js` exists. Its result is UNVERIFIED in this refresh] |
+ | UX-036 | P0 | The layout MUST NOT lock orientation; portrait and landscape MUST both be usable. | partial | `internal/web/static/style.css` † | `e2e/tests/responsive.spec.js` (UX-033/UX-036: ${name}, ${viewport.name})<br>`e2e/tests/responsive.spec.js` (UX-033/UX-036: ledger consistency check result, ${viewport.name})<br>`e2e/tests/responsive.spec.js` (UX-033/UX-036: two-step sign-in setup key and password recovery codes...) | browser | not recorded | Representative portrait/landscape viewport probes passed; native-device evaluation not performed |
+ | UX-037 | P1 | Tables with more than four columns MUST collapse into labelled stacked rows at narrow... | built | `internal/web/static/style.css` † | `e2e/tests/stacked-tables.spec.js` | browser | not recorded | Wide tables already use `table.stack` and per-cell `data-label`; the narrow-width media rule stacks cells and renders those labels. `e2e/tests/stacked-tables.spec.js` checks administrator/member audit tables at 1280px and 320px, with unchanged record values and visible cell labels. Browser execution is recorded in current PR checks. |
+-| UX-038 | P0 | Every function reachable with a pointer MUST be reachable and operable with the keyboard... | partial | `docs/qa/LIGHT-QA.md` † | `e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/join-terms-correction.spec.js`<br>`e2e/tests/kbd-admin.spec.js` (UX-038: approve a request to join using only the keyboard)<br>`e2e/tests/kbd-admin.spec.js` (UX-038: change the policy using only the keyboard)<br>`e2e/tests/kbd-admin.spec.js` (UX-038: create and then edit a listing using only the keyboard)<br>`internal/web/network_form_isolation_test.go:TestNetworkActionFormIsolationHTTP` | browser, web | not recorded | Keyboard operation verified manually for sign-in and trade form only |
++| UX-038 | P0 | Every function reachable with a pointer MUST be reachable and operable with the keyboard... | partial | `docs/qa/LIGHT-QA.md` † | `e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/join-terms-correction.spec.js`<br>`e2e/tests/kbd-admin.spec.js` (UX-038: approve a request to join using only the keyboard)<br>`e2e/tests/kbd-admin.spec.js` (UX-038: change the policy using only the keyboard)<br>`e2e/tests/kbd-admin.spec.js` (UX-038: create and then edit a listing using only the keyboard)<br>`e2e/tests/leave-confirm-correction.spec.js`<br>+2 more | browser, web | not recorded | Keyboard operation verified manually for sign-in and trade form only |
+ | UX-039 | P0 | Focus order MUST follow reading order. | partial | `internal/web/templates/base.html` † | `e2e/tests/noscript-focus.spec.js` (QA-034/UX-039/UX-040: no-script focus, ${name}, ${viewport.name}) | browser | not recorded | Reading order by template; not automated |
+ | UX-040 | P0 | A visible focus indicator MUST be present on every focusable element, and focused... | partial | `internal/web/static/style.css` † | `e2e/tests/noscript-focus.spec.js` (QA-034/UX-039/UX-040: no-script focus, ${name}, ${viewport.name}) | browser | not recorded | 18 no-script key-only entry-screen focus probes passed at d75f31e; transition/manual/native review remains |
+ | UX-041 | P0 | Each page MUST provide a skip link to the main content. | built | `internal/web/templates/base.html` † | `internal/web/a11y_test.go:TestPageStructure` † | web | not recorded | Skip link to main |
+@@ -525,7 +525,7 @@ Source: [10-governance-operations.md](specs/10-governance-operations.md) · IDs:
+ | GOV-007 | P0 | No governance override of ledger invariants | built | - | `internal/service/qa001_sequences_test.go:check`<br>`internal/service/property_test.go:TestRandomisedLedgerInvariants` † | service | not recorded | Corrective actions are transactions; property tests |
+ | GOV-008 | P0 | Join modes | built | - | `internal/service/membership_test.go:TestInvitations` †<br>`internal/service/membership_test.go:TestJoinModes` † | service | not recorded | Invite, approval, open modes; audit per decision |
+ | GOV-009 | P0 | Onboarding | built | `internal/api/h_gov.go` (acceptTerms)<br>`internal/api/h_gov.go` (getTerms)<br>`internal/api/h_gov.go` (publishTerms)<br>`internal/api/h_ops.go` (acceptInvitation)<br>`internal/api/routes.go` (routes)<br>`internal/domain/terms.go` (CodeTermsRequired)<br>+15 more | `internal/contract/contract_test.go:TestAPIMatchesOpenAPI`<br>`internal/service/gov_h1_test.go:TestTermsGovernance`<br>`internal/web/gov_h1_test.go:TestTermsPages`<br>`internal/web/join_terms_correction_test.go:TestJoinTermsCorrectionHTTP`<br>`internal/web/messages/terms_rules_leave_test.go:TestTermsRulesLeaveMessages`<br>`internal/web/terms_rules_leave_catalog_test.go:TestTermsPagesCatalogue` | contract, service, web | not recorded | Append-only terms versions; acceptance recorded at join and re-required before proposing or accepting a trade after an update; reading and leaving stay open |
+-| GOV-010 | P0 | Voluntary departure | built | `internal/service/departure.go` (cancelOpenProposals)<br>`internal/service/gov_terms.go` (NotifPolicyNotice)<br>`internal/web/h_gov.go`<br>`internal/service/departure.go` (DepartMember) † | `internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov010_leave_export_test.go:TestLeaveOffersSelfExport`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>`internal/service/admin_test.go:TestDepartureRetain` † | service, web | not recorded | Blockers, retain and settle rules built; counterparties of cancelled proposals are notified; the leave page offers the CSV/JSON self-export before the leave form, also when blocked (test) |
++| GOV-010 | P0 | Voluntary departure | built | `internal/service/departure.go` (cancelOpenProposals)<br>`internal/service/gov_terms.go` (NotifPolicyNotice)<br>`internal/web/h_gov.go`<br>`internal/service/departure.go` (DepartMember) † | `internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov010_leave_export_test.go:TestLeaveOffersSelfExport`<br>`internal/web/leave_confirmation_test.go:TestLeaveConfirmationCorrectionHTTP`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>`internal/service/admin_test.go:TestDepartureRetain` † | service, web | not recorded | Blockers, retain and settle rules built; counterparties of cancelled proposals are notified; the leave page offers the CSV/JSON self-export before the leave form, also when blocked (test) |
+ | GOV-011 | P0 | Removal by administrator | partial | `internal/api/h_admin.go` (memberAction)<br>`internal/domain/removal.go` (RemovalNeedsIndependence)<br>`internal/domain/removal.go` (RemovalRuleBreach)<br>`internal/service/departure.go` (DepartInput)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (IsRemovalConflict)<br>+6 more | `e2e/tests/security.spec.js` (axe and keyboard: erase my data and administrator erasure)<br>`internal/api/removal_test.go:TestRemoveMemberNeedsListedReasonAPI`<br>`internal/contract/contract_test.go:TestAPIMatchesOpenAPI`<br>`internal/service/closure_test.go:TestChallengeRemovalAndLimit`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/service/removal_test.go:TestRemovalByConflictedAdminRefused`<br>+6 more | api, browser, contract, service, web | not recorded | Source refresh 2026-11-20: recorded removal reasons, notices and independent challenges are implemented (`internal/service/removal_test.go`, `TestChallengeRemovalAndLimit`). Existing governance/default decisions remain separate. |
+ | GOV-012 | P1 | Inactivity | built | `cmd/circula/jobs_limits.go` (inactivity)<br>`cmd/circula/jobs_limits.go` (purgeAndWarn)<br>`internal/api/h_admin.go` (adminListMembers)<br>`internal/domain/audit.go` (ActMemberInactive)<br>`internal/domain/policy.go` (Policy)<br>`internal/repository/iface_inactivity.go` (InactivityRepo)<br>+4 more | `internal/service/inactivity_test.go:TestInactivityCountsSignInAfterSessionPurge`<br>`internal/service/inactivity_test.go:TestInactivityDefaultIsNoRule`<br>`internal/service/inactivity_test.go:TestInactivityRuleFlagsAndNeverRemoves`<br>`internal/web/inactive_test.go:TestInactivePage` | service, web | not recorded | Optional inactivity rule (policy inactivity_days): flags, notifies, lists for administrators; never removes |
+ | GOV-013 | P0 | Dispute window and eligibility | built | `internal/service/disputes.go` (OpenDispute) † | `internal/service/dispute_deadline_clock_test.go`<br>`internal/service/dispute_test.go:TestOpenDisputeRules` † | service | not recorded | Window and party rule; dispute keeps entries unchanged |
+diff --git a/docs/qa/core-recovery-and-form-corrections-2026-12-02.md b/docs/qa/core-recovery-and-form-corrections-2026-12-02.md
+index 84192b8430df5d14026970b366eba04e1255fc00..3d604cafa47f0cad761da5ab0265e6e4ee61bea5 100644
+--- a/docs/qa/core-recovery-and-form-corrections-2026-12-02.md
++++ b/docs/qa/core-recovery-and-form-corrections-2026-12-02.md
+@@ -163,6 +163,43 @@ the contracts or weakening assertions. Integrate with an expected-head ordinary
+ merge only after qualification and independent review, then verify actual main's
+ Linux/Windows/macOS and browser jobs separately.
+ 
++## Prepared successor: departure and current-terms confirmation
++
++While the published candidate waited for runners, a bounded review found two
++further Core error targets on nonfocusable wrappers. The voluntary-departure
++summary linked to `f-confirm`, and existing-member terms acceptance linked to
++`f-accept`; neither target belonged to its checkbox. This terms page is distinct
++from the already corrected terms consent shown during joining.
++
++The isolated successor places each unique ID on the checkbox, associates its
++label, and includes `aria-invalid` and `aria-describedby` only for its own
++confirmation error. It preserves existing unchecked rendering and explicit
++consent. No handler, departure rule, terms-version guard, export contract or
++CSRF behavior changes.
++
++`TestLeaveConfirmationCorrectionHTTP` snapshots all nonvolatile tables around
++unchecked and invalid-CSRF refusals, then covers explicit departure, pending
++proposal cancellation, retained posted balances/ledger, and the last
++administrator's blocked departure with export still available. The current-terms
++retry and stale-version tests check unchanged refused state, retained safe return
++paths, exact version acceptance and the existing stale-version redirect.
++Catalogue cases cover fresh/refused/unrelated-error states.
++
++Two new scenarios, `leave-confirm-correction.spec.js` and
++`terms-confirm-correction.spec.js`, use separate real instances for summary
++Tab/Enter navigation, checkbox Space correction and successful continuation.
++Independent review corrected the departure notice assertion to accommodate the
++existing `Notice:` prefix. Both final scenarios passed syntax and discovery
++checks and received source approval; they have not run in a local browser.
++
++The actual production templates were rendered with standard-library fixture and
++catalogue adapters. Both before-fix probes failed the checkbox target checks;
++the corrected probes passed three departure states and four terms states.
++Those receipts and exact source patches are retained in the live coordinator.
++This qualification does not execute application handlers, services or SQLite.
++The complete successor must receive its own application and hosted checks before
++integration; its reviewed source alone is not a release-ready feature claim.
++
+ UX-047 and broader storage qualification remain partial. The Windows-local L9
+ sync successor, policy-held #83/#85/#86/#94/#107 and all fifteen future modules
+ are unchanged. Licence, policy, manual screen-reader, external security, release
+diff --git a/e2e/tests/leave-confirm-correction.spec.js b/e2e/tests/leave-confirm-correction.spec.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..0929eda0f595cea2dd925e53ac1a33fd9acf42ac
+--- /dev/null
++++ b/e2e/tests/leave-confirm-correction.spec.js
+@@ -0,0 +1,93 @@
++// UX-021, UX-022, UX-038: departure errors target the actual confirmation control.
++// A separate instance keeps this irreversible membership change out of the shared seed.
++const { test, expect } = require('@playwright/test');
++const gs = require('../global-setup');
++const { register, login, submit, SETUP_SECRET } = gs.helpers;
++
++test('departure confirmation error supports keyboard correction and preserves export access', async ({ browser }) => {
++  test.setTimeout(90_000);
++  const instance = await gs.startInstance();
++  const contexts = [];
++  const slug = 'leave-correction';
++  const network = `/n/${slug}`;
++  const leavePath = `${network}/leave`;
++  const networkName = 'Leave Correction Circle';
++  try {
++    const adminContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(adminContext);
++    const admin = await adminContext.newPage();
++    await register(admin, 'leave-admin@example.org');
++    await login(admin, 'leave-admin@example.org');
++    await admin.goto('/setup');
++    await admin.getByLabel('Setup secret').fill(SETUP_SECRET);
++    await admin.getByLabel('Network name').fill(networkName);
++    await admin.getByLabel('Web address name').fill(slug);
++    await admin.getByLabel('Your display name in this network').fill('Leave Administrator');
++    await admin.getByLabel('Credit unit name').fill('credit');
++    await admin.getByLabel('Default credit limit per member').fill('100.00');
++    await admin.getByLabel('Sign-up grant').fill('0.00');
++    await admin.getByLabel('How people join').selectOption('open');
++    await submit(admin, 'Create network');
++    await expect(admin).toHaveURL((url) => url.pathname === `${network}/`);
++
++    const memberContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(memberContext);
++    const page = await memberContext.newPage();
++    await register(page, 'leaving-member@example.org');
++    await login(page, 'leaving-member@example.org');
++    await page.goto(`${network}/join`);
++    await page.getByLabel('Your display name', { exact: true }).fill('Leaving Member');
++    await submit(page, 'Join');
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/`);
++
++    await page.goto(leavePath);
++    const confirm = page.getByRole('checkbox', { name: `I understand and want to leave ${networkName}`, exact: true });
++    const reason = page.getByLabel('Reason (optional)', { exact: true });
++    const exportForm = page.locator(`form[action="${network}/export"]`);
++    const leaveForm = page.locator(`form[action="${leavePath}"]`);
++    await expect(page.locator('main form').nth(0)).toHaveAttribute('action', `${network}/export`);
++    await expect(page.locator('main form').nth(1)).toHaveAttribute('action', leavePath);
++    await expect(confirm).toHaveAttribute('id', 'f-confirm');
++    await expect(page.locator('#f-confirm')).toHaveCount(1);
++    await expect(confirm).not.toBeChecked();
++    await expect(confirm).not.toHaveAttribute('aria-invalid', 'true');
++    const exportToken = await exportForm.locator('input[name="csrf"]').inputValue();
++    expect(exportToken).not.toBe('');
++    await expect(leaveForm.locator('input[name="csrf"]')).toHaveValue(exportToken);
++    const retainedReason = 'Leaving <strong>with my records</strong>.';
++    await reason.fill(retainedReason);
++    const leave = async () => {
++      const [response] = await Promise.all([
++        page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === leavePath),
++        page.getByRole('button', { name: 'Leave this network', exact: true }).click(),
++      ]);
++      return response.status();
++    };
++
++    expect(await leave()).toBe(422);
++    await expect(page.locator('#error-summary')).toBeFocused();
++    await expect(confirm).toHaveAttribute('aria-invalid', 'true');
++    await expect(confirm).toHaveAttribute('aria-describedby', 'e-confirm');
++    await expect(confirm).not.toBeChecked();
++    await expect(page.locator('#e-confirm')).toHaveText('Error: Confirm: tick the box to leave this network.');
++    await expect(reason).toHaveValue(retainedReason);
++    await expect(page.locator('main strong').filter({ hasText: /^with my records$/ })).toHaveCount(0);
++    await expect(exportForm.getByLabel('File format', { exact: true })).toHaveValue('csv');
++    await expect(exportForm.getByRole('button', { name: 'Download my data', exact: true })).toBeEnabled();
++    await expect(exportForm.locator('input[name="csrf"]')).toHaveValue(exportToken);
++    await page.keyboard.press('Tab');
++    await expect(page.locator('#error-summary a[href="#f-confirm"]')).toBeFocused();
++    await page.keyboard.press('Enter');
++    await expect(confirm).toBeFocused();
++    await page.keyboard.press('Space');
++    await expect(confirm).toBeChecked();
++    expect(await leave()).toBe(303);
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/history`);
++    await expect(page.locator('#flash')).toContainText(`You have left ${networkName}.`);
++    const departedNotice = page.getByRole('note').filter({ hasText: 'You have left this network.' });
++    await expect(departedNotice).toBeVisible();
++    await expect(departedNotice).toContainText('You have left this network. You can still read your history and download your data.');
++  } finally {
++    await Promise.all(contexts.map((context) => context.close())).finally(() => instance.stop());
++  }
++});
+diff --git a/e2e/tests/terms-confirm-correction.spec.js b/e2e/tests/terms-confirm-correction.spec.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..6226a61e9a2abcf2bfc4e5f032327dda55b212a9
+--- /dev/null
++++ b/e2e/tests/terms-confirm-correction.spec.js
+@@ -0,0 +1,91 @@
++// UX-021, UX-022, UX-038: existing-member terms errors target the acceptance checkbox.
++// Terms publication uses an isolated instance and does not alter the shared seed.
++const { test, expect } = require('@playwright/test');
++const gs = require('../global-setup');
++const { register, login, submit, SETUP_SECRET } = gs.helpers;
++
++test('terms acceptance error supports keyboard correction and retains its safe destination', async ({ browser }) => {
++  test.setTimeout(90_000);
++  const instance = await gs.startInstance();
++  const contexts = [];
++  const slug = 'terms-confirmation';
++  const network = `/n/${slug}`;
++  const termsPath = `${network}/terms`;
++  const destination = `${network}/directory`;
++  const termsText = 'Read the <em>current</em> rules before trading.';
++  try {
++    const adminContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(adminContext);
++    const admin = await adminContext.newPage();
++    await register(admin, 'terms-owner@example.org');
++    await login(admin, 'terms-owner@example.org');
++    await admin.goto('/setup');
++    await admin.getByLabel('Setup secret').fill(SETUP_SECRET);
++    await admin.getByLabel('Network name').fill('Terms Confirmation Circle');
++    await admin.getByLabel('Web address name').fill(slug);
++    await admin.getByLabel('Your display name in this network').fill('Terms Administrator');
++    await admin.getByLabel('Credit unit name').fill('credit');
++    await admin.getByLabel('Default credit limit per member').fill('100.00');
++    await admin.getByLabel('Sign-up grant').fill('0.00');
++    await admin.getByLabel('How people join').selectOption('open');
++    await submit(admin, 'Create network');
++    await expect(admin).toHaveURL((url) => url.pathname === `${network}/`);
++
++    const memberContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(memberContext);
++    const page = await memberContext.newPage();
++    await register(page, 'terms-member@example.org');
++    await login(page, 'terms-member@example.org');
++    await page.goto(`${network}/join`);
++    await page.getByLabel('Your display name', { exact: true }).fill('Terms Member');
++    await submit(page, 'Join');
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/`);
++    await admin.goto(`${network}/admin/terms`);
++    await admin.getByLabel('Terms text').fill(termsText);
++    await submit(admin, 'Publish new version');
++    await expect(admin.locator('#flash')).toContainText('Published version 1.');
++
++    await page.goto(`${termsPath}?next=${encodeURIComponent(destination)}`);
++    const accept = page.getByRole('checkbox', { name: 'I have read and accept version 1 of these terms', exact: true });
++    const version = page.locator('input[name="version"]');
++    const next = page.locator('input[name="next"]');
++    await expect(accept).toHaveAttribute('id', 'f-accept');
++    await expect(page.locator('#f-accept')).toHaveCount(1);
++    await expect(accept).not.toBeChecked();
++    await expect(accept).not.toHaveAttribute('aria-invalid', 'true');
++    await expect(version).toHaveValue('1');
++    await expect(next).toHaveValue(destination);
++    const acceptTerms = async () => {
++      const [response] = await Promise.all([
++        page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === termsPath),
++        page.getByRole('button', { name: 'Accept these terms', exact: true }).click(),
++      ]);
++      return response.status();
++    };
++
++    expect(await acceptTerms()).toBe(422);
++    await expect(page.locator('#error-summary')).toBeFocused();
++    await expect(accept).toHaveAttribute('aria-invalid', 'true');
++    await expect(accept).toHaveAttribute('aria-describedby', 'e-accept');
++    await expect(page.locator('#e-accept')).toHaveText('Error: Accept: tick the box to accept these terms.');
++    await expect(accept).not.toBeChecked();
++    await expect(version).toHaveValue('1');
++    await expect(next).toHaveValue(destination);
++    await expect(page.getByText(termsText, { exact: true })).toBeVisible();
++    await expect(page.locator('main em')).toHaveCount(0);
++    await page.keyboard.press('Tab');
++    await expect(page.locator('#error-summary a[href="#f-accept"]')).toBeFocused();
++    await page.keyboard.press('Enter');
++    await expect(accept).toBeFocused();
++    await page.keyboard.press('Space');
++    await expect(accept).toBeChecked();
++    expect(await acceptTerms()).toBe(303);
++    await expect(page).toHaveURL((url) => url.pathname === destination);
++    await expect(page.locator('#flash')).toHaveText('You accepted version 1 of the network terms.');
++    await page.goto(termsPath);
++    await expect(page.getByText('You accepted version 1.', { exact: true })).toBeVisible();
++    await expect(page.getByRole('button', { name: 'Accept these terms', exact: true })).toHaveCount(0);
++  } finally {
++    await Promise.all(contexts.map((context) => context.close())).finally(() => instance.stop());
++  }
++});
+diff --git a/internal/web/leave_confirmation_test.go b/internal/web/leave_confirmation_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..40014174ccc25d2865b792326a44127e425d59d8
+--- /dev/null
++++ b/internal/web/leave_confirmation_test.go
+@@ -0,0 +1,113 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/url"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++func checkLeaveConfirmation(t *testing.T, body string, invalid bool) {
++	t.Helper()
++	controls := regexp.MustCompile(`<input\b[^>]*name="confirm"[^>]*>`).FindAllString(body, -1)
++	if len(controls) != 1 {
++		t.Fatalf("want one departure confirmation checkbox, got %d", len(controls))
++	}
++	control := controls[0]
++	if !strings.Contains(control, `type="checkbox"`) || !strings.Contains(control, `id="f-confirm"`) ||
++		strings.Count(body, `id="f-confirm"`) != 1 {
++		t.Fatalf("departure summary must target the unique checkbox: %s", control)
++	}
++	if !strings.Contains(body, `<label for="f-confirm">`) {
++		t.Fatal("departure confirmation lost its associated label")
++	}
++	if strings.Contains(control, " checked") {
++		t.Fatal("departure confirmation must still require an explicit check")
++	}
++	if invalid {
++		wantAll(t, "departure confirmation error", body, `href="#f-confirm"`, `id="e-confirm"`)
++		wantAll(t, "checkbox error association", control, `aria-invalid="true"`, `aria-describedby="e-confirm"`)
++	} else if strings.Contains(control, "aria-invalid") || strings.Contains(control, "aria-describedby") || strings.Contains(body, `id="e-confirm"`) {
++		t.Fatal("departure confirmation gained an unrelated error association")
++	}
++}
++
++// UX-021/022, FR-014 and GOV-010: a refused departure targets the actual
++// confirmation control and leaves every nonvolatile table unchanged.
++func TestLeaveConfirmationCorrectionHTTP(t *testing.T) {
++	w := newWorld(t)
++	w.env.Trade(w.net.ID, w.alice, w.bob, w.aliceM, w.bobM, 500)
++	pending := testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, w.bob, w.net.ID, service.ProposeInput{
++		CounterpartyID: w.aliceM.ID, Direction: service.ProposerPays, Amount: 100, IdempotencyKey: w.env.Key()}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/leave"
++	form := b.get(path)
++	if form.Status != http.StatusOK {
++		t.Fatalf("leave form status %d: %s", form.Status, snippet(form.Body))
++	}
++	checkLeaveConfirmation(t, form.Body, false)
++	checkForms(t, path, form)
++	before := testutil.Snapshot(t, w.env.Store.DB())
++	aliceBefore := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	bobBefore := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID))
++	const reason = "Moving <em> & 100%"
++	refused := b.post(path, form, url.Values{"reason": {reason}})
++	if refused.Status != http.StatusUnprocessableEntity {
++		t.Fatalf("unchecked departure status %d: %s", refused.Status, snippet(refused.Body))
++	}
++	checkLeaveConfirmation(t, refused.Body, true)
++	checkForms(t, path, refused)
++	wantAll(t, "retained departure reason", refused.Body, `name="reason" type="text" value="`+html.EscapeString(reason)+`"`)
++	export := networkActionForm(t, refused.Body, w.base()+"/export")
++	wantAll(t, "unchanged export form", export, `name="csrf" value="`+refused.csrf()+`"`, `id="f-format"`, `name="format"`)
++	if strings.Contains(export, `aria-invalid`) || strings.Contains(export, `e-confirm`) ||
++		strings.Index(refused.Body, `action="`+w.base()+`/export"`) > strings.Index(refused.Body, `action="`+path+`"`) {
++		t.Fatal("departure error affected the preceding export form")
++	}
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("unchecked departure changed persistent state: %v", changed)
++	}
++	badCSRF := b.post(path, refused, url.Values{"reason": {reason}, "confirm": {"1"}, "csrf": {"invalid"}})
++	if badCSRF.Status != http.StatusForbidden {
++		t.Fatalf("departure accepted invalid CSRF: %d", badCSRF.Status)
++	}
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("invalid-CSRF departure changed persistent state: %v", changed)
++	}
++	done := b.post(path, refused, url.Values{"reason": {reason}, "confirm": {"1"}})
++	if done.Status != http.StatusOK || done.URL != w.base()+"/history" {
++		t.Fatalf("corrected departure status %d %s: %s", done.Status, done.URL, snippet(done.Body))
++	}
++	memberships := testutil.Must(w.env.Svc.MyMemberships(w.env.Ctx, w.alice))
++	if len(memberships) != 1 || memberships[0].Status != domain.MemberDeparted {
++		t.Fatalf("corrected departure did not end membership: %#v", memberships)
++	}
++	if tx := testutil.Must(w.env.Svc.GetTransaction(w.env.Ctx, w.bob, w.net.ID, pending.ID)); tx.Tx.Status != domain.TxCancelled {
++		t.Fatalf("departure did not cancel the pending proposal: %s", tx.Tx.Status)
++	}
++	aliceAfter := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	bobAfter := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID))
++	if aliceAfter.Balance != aliceBefore.Balance || bobAfter.Balance != bobBefore.Balance || aliceAfter.LedgerSeq != aliceBefore.LedgerSeq {
++		t.Fatal("retain-rule departure changed posted balances or ledger")
++	}
++
++	// The remaining administrator is still blocked, with self-export offered.
++	admin := w.browser(t)
++	admin.login("admin@example.org")
++	blocked := admin.get(path)
++	if blocked.Status != http.StatusOK {
++		t.Fatalf("blocked departure form status %d", blocked.Status)
++	}
++	wantAll(t, "blocked departure export", blocked.Body, "last active administrator", `action="`+w.base()+`/export"`)
++	if strings.Contains(blocked.Body, `action="`+path+`"`) || strings.Contains(blocked.Body, `name="confirm"`) {
++		t.Fatal("blocked member received a departure form")
++	}
++	checkForms(t, path, blocked)
++}
+diff --git a/internal/web/templates/leave.html b/internal/web/templates/leave.html
+index 655844304a7fdae974ce99ff41b031b0778270ea..c039b39eff3f5e65bb5ea73f3a8b3561ad3ea789 100644
+--- a/internal/web/templates/leave.html
++++ b/internal/web/templates/leave.html
+@@ -23,8 +23,10 @@
+ <form method="post" action="/n/{{.Slug}}/leave" novalidate>
+   {{template "csrf" .}}
+   {{template "field" dict "P" . "Name" "reason" "Label" (msg "leave.reason_label") "Hint" (msg "leave.reason_hint") "Max" 500}}
+-  {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+-  <div class="field" id="f-confirm"><label><input type="checkbox" name="confirm" value="1"> {{msg "leave.confirm" .NetName}}</label></div>
++  <div class="field{{if .Err "confirm"}} has-error{{end}}">
++    {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
++    <label for="f-confirm"><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
++  </div>
+   <div class="actions"><button type="submit">{{msg "leave.title"}}</button> <a href="/n/{{.Slug}}">{{msg "leave.cancel"}}</a></div>
+ </form>
+ {{end}}
+diff --git a/internal/web/templates/terms.html b/internal/web/templates/terms.html
+index 98187f0734f46afdc1bd0d02a8a3943cdfb40a83..3ead1829823cddea44fcefef0c91e32dceeed695 100644
+--- a/internal/web/templates/terms.html
++++ b/internal/web/templates/terms.html
+@@ -8,8 +8,10 @@
+   {{template "csrf" $}}
+   <input type="hidden" name="version" value="{{.Version}}">
+   <input type="hidden" name="next" value="{{$.D.Next}}">
+-  {{with $.Err "accept"}}<p class="error" id="e-accept"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+-  <div class="field" id="f-accept"><label><input type="checkbox" name="accept" value="1"> {{msg "terms.accept_version" (printf "%d" .Version)}}</label></div>
++  <div class="field{{if $.Err "accept"}} has-error{{end}}">
++    {{with $.Err "accept"}}<p class="error" id="e-accept"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
++    <label for="f-accept"><input type="checkbox" id="f-accept" name="accept" value="1"{{if $.Err "accept"}} aria-invalid="true" aria-describedby="e-accept"{{end}}> {{msg "terms.accept_version" (printf "%d" .Version)}}</label>
++  </div>
+   <p>{{msg "terms.before_trade"}}</p>
+   <div class="actions"><button type="submit">{{msg "terms.accept_button"}}</button></div>
+ </form>
+diff --git a/internal/web/terms_next_test.go b/internal/web/terms_next_test.go
+index a78dbf7e7126af11133438599ac4285edd2824b3..60dac9cdfa91589d49d68ef37a7c67a0c03c5791 100644
+--- a/internal/web/terms_next_test.go
++++ b/internal/web/terms_next_test.go
+@@ -2,13 +2,40 @@ package web
+ 
+ import (
+ 	"html"
++	"net/http"
+ 	"net/url"
+ 	"regexp"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/testutil"
+ )
+ 
++func checkTermsAcceptance(t *testing.T, body string, invalid bool) {
++	t.Helper()
++	controls := regexp.MustCompile(`<input\b[^>]*name="accept"[^>]*>`).FindAllString(body, -1)
++	if len(controls) != 1 {
++		t.Fatalf("want one current-terms checkbox, got %d", len(controls))
++	}
++	control := controls[0]
++	if !strings.Contains(control, `type="checkbox"`) || !strings.Contains(control, `id="f-accept"`) ||
++		strings.Count(body, `id="f-accept"`) != 1 {
++		t.Fatalf("terms summary must target the unique checkbox: %s", control)
++	}
++	if !strings.Contains(body, `<label for="f-accept">`) {
++		t.Fatal("terms checkbox lost its associated label")
++	}
++	if strings.Contains(control, " checked") {
++		t.Fatal("current terms must still require an explicit check")
++	}
++	if invalid {
++		wantAll(t, "terms acceptance error", body, `href="#f-accept"`, `id="e-accept"`)
++		wantAll(t, "terms checkbox error association", control, `aria-invalid="true"`, `aria-describedby="e-accept"`)
++	} else if strings.Contains(control, "aria-invalid") || strings.Contains(control, "aria-describedby") || strings.Contains(body, `id="e-accept"`) {
++		t.Fatal("current-terms checkbox gained an unrelated error association")
++	}
++}
++
+ // A validation error must keep the local return destination through the
+ // rendered retry form, rather than sending the member to the trades index.
+ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+@@ -29,6 +56,9 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if form.Status != 200 {
+ 		t.Fatalf("GET terms: status %d", form.Status)
+ 	}
++	checkTermsAcceptance(t, form.Body, false)
++	checkForms(t, base+"/terms", form)
++	before := testutil.Snapshot(t, w.env.Store.DB())
+ 
+ 	invalid := member.post(base+"/terms", form, url.Values{
+ 		"version": {"1"},
+@@ -38,6 +68,13 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if invalid.Status != 422 {
+ 		t.Fatalf("POST terms without acceptance: status %d, want 422", invalid.Status)
+ 	}
++	checkTermsAcceptance(t, invalid.Body, true)
++	checkForms(t, base+"/terms", invalid)
++	wantAll(t, "retained current terms", invalid.Body, `name="version" value="1"`,
++		"Terms for the retry test.", `name="csrf" value="`+invalid.csrf()+`"`)
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("unchecked terms acceptance changed persistent state: %v", changed)
++	}
+ 
+ 	nextField := regexp.MustCompile(`name="next" value="([^"]*)"`)
+ 	m := nextField.FindStringSubmatch(invalid.Body)
+@@ -60,8 +97,42 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if accepted.Status != 200 {
+ 		t.Fatalf("accepted retry: status %d, want 200", accepted.Status)
+ 	}
+-	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.NeedsAcceptance() {
+-		t.Error("terms acceptance was not recorded")
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.NeedsAcceptance() || v.Accepted != 1 {
++		t.Errorf("current terms acceptance was not recorded: %#v", v)
++	}
++}
++
++// Correcting the checkbox cannot accept an old version after an administrator
++// publishes new terms. The current redirect and fresh-consent behavior remain.
++func TestTermsAcceptanceStaleVersionPreservesState(t *testing.T) {
++	w := newWorld(t)
++	base := w.base()
++	testutil.Must(w.env.Svc.PublishTerms(w.env.Ctx, w.admin, w.net.ID, "First terms."))
++	member := w.browser(t)
++	member.login("alice@example.org")
++	old := member.get(base + "/terms?next=" + url.QueryEscape(base+"/directory"))
++	checkTermsAcceptance(t, old.Body, false)
++	testutil.Must(w.env.Svc.PublishTerms(w.env.Ctx, w.admin, w.net.ID, "Revised terms <em> & 100%."))
++	before := testutil.Snapshot(t, w.env.Store.DB())
++	stale := member.post(base+"/terms", old, url.Values{"version": {"1"}, "accept": {"1"}, "next": {base + "/directory"}})
++	if stale.Status != http.StatusOK || stale.URL != base+"/terms" {
++		t.Fatalf("stale terms response %d %s: %s", stale.Status, stale.URL, snippet(stale.Body))
++	}
++	checkTermsAcceptance(t, stale.Body, false)
++	wantAll(t, "current version after stale acceptance", stale.Body, `name="version" value="2"`,
++		html.EscapeString("Revised terms <em> & 100%."), "These terms changed while you were reading.")
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("stale terms acceptance changed persistent state: %v", changed)
++	}
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.Accepted != 0 || !v.NeedsAcceptance() {
++		t.Fatalf("stale submission accepted terms: %#v", v)
++	}
++	done := member.post(base+"/terms", stale, url.Values{"version": {"2"}, "accept": {"1"}})
++	if done.Status != http.StatusOK || done.URL != base+"/trades" {
++		t.Fatalf("current terms acceptance response %d %s", done.Status, done.URL)
++	}
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.Accepted != 2 || v.NeedsAcceptance() {
++		t.Fatalf("explicit acceptance of current terms was not recorded: %#v", v)
+ 	}
+ }
+ 
+diff --git a/internal/web/terms_rules_leave_catalog_test.go b/internal/web/terms_rules_leave_catalog_test.go
+index f95c44fad96ceddeb962f8d1042a1ca1b11c4500..e60d0500709004828c05017ed45a6f282cf52ba6 100644
+--- a/internal/web/terms_rules_leave_catalog_test.go
++++ b/internal/web/terms_rules_leave_catalog_test.go
+@@ -56,10 +56,14 @@ func TestTermsPagesCatalogue(t *testing.T) {
+ 			wantGovCatalogue(t, body, `action="/n/town/terms"`, `name="csrf" value="csrf-token"`, `name="version" value="1000"`,
+ 				`name="next" value="/n/town/trades/new?to=member-id&keep=1"`, `name="accept" value="1"`, `href="#f-accept"`, `id="e-accept"`,
+ 				"I have read and accept version 1000 of these terms", "You can read your balance and history without accepting, but you must accept before you propose or accept a trade.", "Accept these terms")
++			checkTermsAcceptance(t, body, true)
+ 		} else if strings.Contains(body, `name="accept"`) || !strings.Contains(body, "You accepted version 1000.") {
+ 			t.Fatal("accepted terms gained another acceptance form")
+ 		}
+ 	}
++	fresh := renderGovCatalogue(t, "terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"accept": "1"},
++		D: &termsData{Terms: terms, NeedsAcceptance: true, Next: "/n/town/trades"}})
++	checkTermsAcceptance(t, fresh, false)
+ 	for _, current := range []*domain.Terms{nil, terms} {
+ 		body := renderGovCatalogue(t, "admin_terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"body": unsafe}, D: &termsData{Terms: current}})
+ 		wantGovCatalogue(t, body, `action="/n/town/admin/terms"`, `name="csrf" value="csrf-token"`, `for="f-body">Terms text</label>`,
+@@ -196,6 +200,7 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
+ 						t.Fatal("export is not offered before leaving")
+ 					}
+ 					wantGovCatalogue(t, body, `name="confirm" value="1"`, `href="#f-confirm"`, `id="e-confirm"`, `for="f-reason">Reason (optional)</label>`, `maxlength="500"`, `href="/n/town">Cancel</a>`)
++					checkLeaveConfirmation(t, body, true)
+ 					if !strings.Contains(body, `name="reason" type="text" value="`+template.HTMLEscapeString(unsafe)+`"`) {
+ 						t.Fatal("retained reason changed")
+ 					}
+@@ -208,6 +213,25 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
+ 	}
+ }
+ 
++func TestLeaveConfirmationCatalogueStates(t *testing.T) {
++	for _, tc := range []struct {
++		name    string
++		confirm string
++		errors  []fieldErr
++		invalid bool
++	}{
++		{name: "fresh"},
++		{name: "unchecked refusal", errors: []fieldErr{{"confirm", messages.Text("leave.confirm_error")}}, invalid: true},
++		{name: "unrelated refusal keeps explicit confirmation semantics", confirm: "1", errors: []fieldErr{{"reason", "Reason is too long."}}},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			p := &page{Slug: "town", NetName: "Local network", CSRF: "csrf-token", D: &service.DepartPreview{},
++				V: map[string]string{"confirm": tc.confirm}, Errors: tc.errors}
++			checkLeaveConfirmation(t, renderGovCatalogue(t, "leave", p), tc.invalid)
++		})
++	}
++}
++
+ func TestTermsRulesLeaveCatalogueEscapesMessages(t *testing.T) {
+ 	const unsafe = `"><img src=x> & catalogue`
+ 	for _, tc := range []struct {

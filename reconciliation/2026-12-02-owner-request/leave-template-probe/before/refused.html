@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Leave this network - Probe network - Circula</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <p class="brand"><a href="/n/probe">Circula<span class="sr">, </span><span class="netname"> Probe network</span></a></p>
+  
+</header>
+
+<p id="page-loading" class="page-loading" role="status" aria-live="polite" aria-atomic="true" data-navigation-message="Loading the next page. Please wait." data-submission-message="Sending your request. Please wait."></p>
+<main id="main" tabindex="-1">
+  <h1 id="page-title">Leave this network</h1>
+  
+  
+  
+  
+  
+  <div id="error-summary" class="errsum" role="alert" tabindex="-1" aria-labelledby="errsum-h">
+    <h2 id="errsum-h">There is a problem</h2>
+    <p>Not done. Tick the box to confirm that you want to leave. Nothing changed.</p>
+    <ul><li><a href="#f-confirm">Confirm: tick the box to leave this network.</a></li></ul>
+  </div>
+  
+  
+<p>Leaving ends your membership in Probe network. Please read what happens first.</p>
+
+<ul>
+  <li>You have no open trade proposals.</li>
+  <li>Your balance is 0. It stays on your closed account and your history is kept.</li>
+  <li>You keep read-only access to your own history and can download your data from the History page. Past trades are never changed.</li>
+  <li>You cannot rejoin this network with the same account afterwards.</li>
+</ul>
+<section aria-labelledby="leave-export-h"><h2 id="leave-export-h">Download your data first</h2>
+<p>Before you leave, download a copy of your transactions and ledger entries in this network. It contains only trades you took part in. After leaving you can still download it from the <a href="/n/probe/history">History page</a>.</p>
+<form method="post" action="/n/probe/export" data-loading-ignore>
+  <input type="hidden" name="csrf" value="probe-csrf">
+  <div class="field"><label for="f-format">File format</label>
+  <select id="f-format" name="format"><option value="csv">CSV (spreadsheet)</option><option value="json">JSON</option></select></div>
+  <div class="actions"><button type="submit" class="secondary">Download my data</button></div>
+</form></section>
+
+<form method="post" action="/n/probe/leave" novalidate>
+  <input type="hidden" name="csrf" value="probe-csrf">
+  <div class="field">
+  <label for="f-reason">Reason (optional)</label>
+  <p class="hint" id="h-reason">Kept in the audit log. Up to 500 characters.</p>
+  
+  <input id="f-reason" name="reason" type="text" value="Moving &lt;em&gt; &amp; 100%" maxlength="500" aria-describedby="h-reason">
+</div>
+  <p class="error" id="e-confirm"><span class="sr">Error: </span>Confirm: tick the box to leave this network.</p>
+  <div class="field" id="f-confirm"><label><input type="checkbox" name="confirm" value="1"> I understand and want to leave Probe network</label></div>
+  <div class="actions"><button type="submit">Leave this network</button> <a href="/n/probe">Cancel</a></div>
+</form>
+
+
+</main>
+<footer class="foot">
+  <p>Credits are accounting units used inside one network. They are a record of who has given and received value; they have no value outside it and are not guaranteed to be accepted.</p>
+  <p><a href="/help">Help: credits, balances and statuses</a> &middot; <a href="/n/probe/about">About this network</a></p>
+  <p><a class="cdl-home" href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer"><span class="cdl-mark" aria-hidden="true"></span><span>Circuit Drift Labs</span></a></p>
+</footer>
+</body>
+</html>

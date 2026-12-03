@@ -1,0 +1,6 @@
+fresh control: <input type="checkbox" name="confirm" value="1">
+fresh geometry: false
+refused control: <input type="checkbox" name="confirm" value="1">
+refused geometry: false
+blocked geometry: true
+exit status 1

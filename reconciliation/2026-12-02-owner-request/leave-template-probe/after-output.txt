@@ -1,0 +1,5 @@
+fresh control: <input type="checkbox" id="f-confirm" name="confirm" value="1">
+fresh geometry: true
+refused control: <input type="checkbox" id="f-confirm" name="confirm" value="1" aria-invalid="true" aria-describedby="e-confirm">
+refused geometry: true
+blocked geometry: true

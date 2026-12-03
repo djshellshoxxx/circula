@@ -117,7 +117,7 @@
     "result": "Lint/security passed; the other eight jobs did not qualify before the required form-boundary successor. Superseded source outcomes do not qualify the final head."
   },
   "next_cycle": {
-    "status": "isolated_implementation_and_review_in_progress",
+    "status": "prepared_source_reviewed_runtime_unqualified",
     "base_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
     "base_equivalent_published": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
     "scope": "Fix confirmed wrapper targets on existing-member terms acceptance and voluntary departure checkboxes, without changing consent/departure policy. Current PR149 head remains frozen for qualification.",
@@ -136,9 +136,140 @@
     ],
     "prepared_commits": {
       "leave_source": "61be13b487e29eac72536bfc80b6322fbe123d62",
-      "leave_browser": "9855de2ace9c23970cefed7f5e0da839d5099d67"
+      "terms_source": "d892f9cce6424a3f4d9f5af47edd95a14508876f",
+      "leave_browser": "9855de2ace9c23970cefed7f5e0da839d5099d67",
+      "terms_browser": "41beab30ce641309cd1919cdee67ae4046b0069c"
     },
-    "evidence": "Actual leave-template render failed before repair and passed fresh/refused/blocked cases after repair; standard-library fixture renderer only, not application HTTP or browser. Browser syntax/discovery passed. Independent source review approved leave implementation and corrected browser locator. Terms successor source/review in progress.",
-    "integration_rule": "Prepare and preserve complete next-cycle source while current final-head CI waits for hosted runners. Do not change the frozen PR149 or infer runtime success. Integrate subsequent source only after its own required qualification."
-  }
+    "evidence": "Both actual-template baseline probes failed the checkbox target checks; corrected probes passed three departure and four terms states. Browser syntax/discovery passed for both scenarios. Independent source review approved the final template/HTTP source and both browser scenarios; integrated product files are byte-identical to reviewed sources. Application HTTP, SQLite/race and browser runtime remain unexecuted.",
+    "integration_rule": "Prepare and preserve complete next-cycle source while current final-head CI waits for hosted runners. Do not change the frozen PR149 or infer runtime success. Integrate subsequent source only after its own required qualification.",
+    "prepared_local_head": "53d8389421c20941556b2a54d6a74c85fda3707d",
+    "prepared_tree": "82d53c86e4f59f019dad938442f2c610ebc1fe4a",
+    "patch": "reconciliation/2026-12-02-owner-request/prepared-confirmation.patch",
+    "patch_sha256": "54148c156d0f0e13b1cdf4326cde283cfb0541cc7cc93ff12cdc88b867389c8c",
+    "patch_reconstruction": "PASS: isolated Git index read-tree at published 9f4062b plus saved full patch produces exact prepared tree 82d53c86.",
+    "combined_worktree": "/workspace/scratch/fe4ccc759e97/circula-confirmation-next",
+    "traceability": "Generation and freshness passed: 531 IDs, zero unknown/duplicates.",
+    "manifest": [
+      {
+        "path": "reconciliation/2026-12-02-owner-request/prepared-confirmation.patch",
+        "sha256": "54148c156d0f0e13b1cdf4326cde283cfb0541cc7cc93ff12cdc88b867389c8c",
+        "bytes": 56835
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/after/blocked.html",
+        "sha256": "c64638550c0cb7b3623814c815f96a2087fdea5eae26ef97af8cf075f7fb73fe",
+        "bytes": 2911
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/after/fresh.html",
+        "sha256": "051e5e7fbf9a078f31f4e593d990eb9bcde8cf8ace7f1cb571a982d46147295a",
+        "bytes": 3354
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/after/refused.html",
+        "sha256": "7f9d2a015180e21af56135bd614ea91f4335542fc3c6be4d85a93aff20d6cb50",
+        "bytes": 3856
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/after-output.txt",
+        "sha256": "96f659ee6c9212c4b3f75252aa46a2c32cb21dc8f3df5aa2b2e6ad3a6fd6cc9a",
+        "bytes": 276
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/before/blocked.html",
+        "sha256": "c64638550c0cb7b3623814c815f96a2087fdea5eae26ef97af8cf075f7fb73fe",
+        "bytes": 2911
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/before/fresh.html",
+        "sha256": "01d6fb5bab6b3935d0e1878f551c3d3d0f15b24d268cbac790309624729cb2df",
+        "bytes": 3328
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/before/refused.html",
+        "sha256": "c734d54f0d021eb378e32c8cd7059b71d1b3fef88cb68955d175d37989daf8c6",
+        "bytes": 3771
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/before-output.txt",
+        "sha256": "d8bc35497304ee8c16505664487429c83fa432cdb14019e60db5affd52bf7b32",
+        "bytes": 213
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/leave-template-probe/main.go",
+        "sha256": "3b05c80df4ef2dd99a6311f2565112f95d4ceda823b1d0278d9cdcc910b56cb0",
+        "bytes": 3637
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/after/accepted.html",
+        "sha256": "7a39b9977603ab1b6084ac3c2415eb65e6d09c85decb87cf0771b64490c789e5",
+        "bytes": 1735
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/after/fresh.html",
+        "sha256": "dd959a7e0338eafed1e83fedff3f0d25a4506d2dbbdba78161e736dadadbc13b",
+        "bytes": 2319
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/after/no-terms.html",
+        "sha256": "6dd93fbb811240a297cb456a71c54d7cdb074b5a9f911e401fa362bcd12248f3",
+        "bytes": 1577
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/after/refused.html",
+        "sha256": "732a33b656f1d44639e6e38e35f4b258ed4ab2d6bb8af03dab6e9cf1fbf906ac",
+        "bytes": 2813
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/after-output.txt",
+        "sha256": "95b354749b984ab92c975a9cda0f5e6745d2025a7bf08c65a63665db056d057a",
+        "bytes": 296
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/before/accepted.html",
+        "sha256": "7a39b9977603ab1b6084ac3c2415eb65e6d09c85decb87cf0771b64490c789e5",
+        "bytes": 1735
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/before/fresh.html",
+        "sha256": "ba844cbb9bba7563c64cce60deabf941cfca3baf530c6cc40a82048e9e8f54f5",
+        "bytes": 2294
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/before/no-terms.html",
+        "sha256": "6dd93fbb811240a297cb456a71c54d7cdb074b5a9f911e401fa362bcd12248f3",
+        "bytes": 1577
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/before/refused.html",
+        "sha256": "9d2447878578acf9cd4fe464f5ab97288ef65051618e115dcc631476754cd479",
+        "bytes": 2730
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/before-output.txt",
+        "sha256": "6384eb8b582d4ce129bad14cd566795722f052af7c939836c677c3b58b0d0404",
+        "bytes": 236
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/terms-template-probe/main.go",
+        "sha256": "522fdd1e07b4336a0110fe59826858d60517a35cd11f7a30702b829d59c91ba8",
+        "bytes": 3834
+      }
+    ]
+  },
+  "runner_allocation": {
+    "observed_at": "2026-12-03T03:19:12Z",
+    "run": 47025071519,
+    "queued": 9,
+    "assigned_runner_ids": [
+      0
+    ],
+    "runtime_passes": 0,
+    "runtime_failures": 0,
+    "prior_run_status": "47022733471 completed/cancelled",
+    "repository_in_progress_runs": 0,
+    "cause": "No assigned runner; underlying allocation reason unavailable. Official GitHub status reports Actions operational; no outage is asserted."
+  },
+  "alternative_native_limits": "Local host currently has about 1.7 GiB available and no swap after the prior cold build cancellation. No cold SQLite retry. Connected bridge verifies a different project's cloud environment, not an established Circula native runner; no chargeable task was sent.",
+  "handoff": "reconciliation/2026-12-02-owner-request/NEXT.md"
 }

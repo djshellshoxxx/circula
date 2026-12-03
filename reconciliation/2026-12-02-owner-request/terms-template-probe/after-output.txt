@@ -1,0 +1,6 @@
+fresh control: <input type="checkbox" id="f-accept" name="accept" value="1">
+fresh geometry: true
+refused control: <input type="checkbox" id="f-accept" name="accept" value="1" aria-invalid="true" aria-describedby="e-accept">
+refused geometry: true
+accepted geometry: true
+no-terms geometry: true
