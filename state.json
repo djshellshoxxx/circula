@@ -1499,6 +1499,25 @@
         },
         "recovery": "NativeoriginalZIP/sourceQArestoredexact; oldmetadataJSON/MDnotbyteexactrecovered, freshfullimmutabletreesrebuiltintegrityverified. SDK/caches/privatecheckoutsABSENT; revalidatebeforeexecution."
       }
+    },
+    {
+      "id": "CORE-PER013-zero-available-20261203",
+      "owner": "circula-zero-available-20261203-root",
+      "status": "claimed",
+      "run": "per013-zero-available-20261203",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "prepared_base": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
+      "branch": "isolated preparation and readonly QA only; no productref",
+      "worktree": "/home/agent/circula-zero-available-20261203",
+      "owned_paths": [
+        "/home/agent/circula-zero-available-20261203",
+        "reconciliation/2026-12-03-zero-available",
+        ".github/workflows/circula-isolated-zero-available-qa.yml"
+      ],
+      "scope": "PER013 exactzero available ordinary-state wording with retainednumericamount; presentation-only balanceview/dashboard/existingEnglishcatalog+HTTPregressions. Preserveprior14paths/decimals/integer/service/ledger/auth/policy/defaults; noheld/futureactivation or source/integrationtakeover.",
+      "acceptance": "RealHTTP oldUIassertionRED thenunchangedtestsGREEN normal/race/vet onexactpreparedsource; zero/positive/nonzero boundary/numericretention/ordinarynonerrorstate andindependentsource/runtime/evidencereview. Hostedpreparecompileronlyclaimreadinessaftersuccess. Nofullsuite/main/formalapproval.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
