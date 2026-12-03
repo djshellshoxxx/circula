@@ -83,6 +83,12 @@ var fieldLabels = map[string]string{
 	"operator":               messages.Text("validation.label.operator"),
 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
 	"ids":                    messages.Text("validation.label.ids"),
+
+	// SEC-026 activity-signal thresholds.
+	"signal_velocity_threshold":      messages.Text("validation.label.signal_velocity_threshold"),
+	"signal_velocity_window_minutes": messages.Text("validation.label.signal_velocity_window_minutes"),
+	"signal_reciprocal_threshold":    messages.Text("validation.label.signal_reciprocal_threshold"),
+	"signal_reciprocal_window_days":  messages.Text("validation.label.signal_reciprocal_window_days"),
 }
 
 func label(f string) string {
@@ -150,6 +156,8 @@ var policyFields = map[string]bool{
 	"signup_grant": true, "limit_warning_days": true, "dual_control_threshold": true,
 	"response_period_days": true, "re_review_window_days": true, "limit_warning_percent": true,
 	"inactivity_days": true, "directory_visibility": true,
+	"signal_velocity_threshold": true, "signal_velocity_window_minutes": true,
+	"signal_reciprocal_threshold": true, "signal_reciprocal_window_days": true,
 }
 
 // boundDetail is the catalogue text for a policy field's bound description (UX-047). Each

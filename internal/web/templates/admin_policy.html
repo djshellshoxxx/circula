@@ -22,6 +22,10 @@
   {{template "field" dict "P" . "Name" "re_review_window_days" "Label" (msg "admin.policy.re_review_window_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "limit_warning_percent" "Label" (msg "admin.policy.limit_warning_percent") "Hint" (msg "admin.policy.percent_hint") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "inactivity_days" "Label" (msg "admin.policy.inactivity_days") "Hint" (msg "admin.policy.inactivity_hint") "Mode" "numeric"}}
+  {{template "field" dict "P" . "Name" "signal_velocity_threshold" "Label" (msg "admin.policy.signal_velocity_threshold") "Hint" (msg "admin.policy.signal_threshold_hint") "Mode" "numeric" "Req" true}}
+  {{template "field" dict "P" . "Name" "signal_velocity_window_minutes" "Label" (msg "admin.policy.signal_velocity_window_minutes") "Hint" (msg "admin.policy.signal_minutes_hint") "Mode" "numeric" "Req" true}}
+  {{template "field" dict "P" . "Name" "signal_reciprocal_threshold" "Label" (msg "admin.policy.signal_reciprocal_threshold") "Hint" (msg "admin.policy.signal_threshold_hint") "Mode" "numeric" "Req" true}}
+  {{template "field" dict "P" . "Name" "signal_reciprocal_window_days" "Label" (msg "admin.policy.signal_reciprocal_window_days") "Hint" (msg "admin.policy.signal_days_hint") "Mode" "numeric" "Req" true}}
   <div class="field"><label for="f-join_mode">{{msg "admin.policy.join_mode"}}</label>
   <select id="f-join_mode" name="join_mode">
     <option value="invite"{{if eq (.Val "join_mode") "invite"}} selected{{end}}>{{msg "admin.policy.join_invite"}}</option>

@@ -4,7 +4,9 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+	"time"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
@@ -36,5 +38,35 @@ func TestPurgeAndWarnSendsLimitWarning(t *testing.T) {
 	}
 	if got := tu.Must(e.Svc.ListNotifications(e.Ctx, b, net.ID, service.NotificationQuery{})); len(got) != 1 || got[0].Kind != service.NotifTradeProposed {
 		t.Errorf("creditor inbox = %+v", got)
+	}
+}
+
+// SEC-026: the hourly job raises an activity signal once per window and never
+// touches the ledger; an administrator reads it.
+func TestPurgeAndWarnRaisesActivitySignalOnce(t *testing.T) {
+	e := tu.NewEnv(t)
+	admin := e.Person("admin@example.org")
+	net, _ := e.Network(admin, "signals", func(p *domain.Policy) { p.SignalVelocityThreshold = 2 })
+	a, _ := e.Member(admin, net, "ana@example.org")
+	_, bM := e.Member(admin, net, "ben@example.org")
+	start := service.SignalWindowStart(e.Clock.Now(), time.Hour).Add(time.Hour)
+	e.Clock.Advance(start.Sub(e.Clock.Now()) + time.Minute)
+	for i := 0; i < 3; i++ {
+		tu.Must(e.Svc.ProposeTransaction(e.Ctx, a, net.ID, service.ProposeInput{CounterpartyID: bM.ID,
+			Direction: service.ProposerPays, Amount: 100, IdempotencyKey: e.Key()}))
+	}
+	ledger := tu.Snapshot(t, e.Store.DB()).Ledger
+	j := &jobRunner{svc: e.Svc, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	for i := 0; i < 2; i++ {
+		if err := j.purgeAndWarn(e.Ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := tu.Snapshot(t, e.Store.DB()).Ledger; got != ledger {
+		t.Fatal("the signal job changed the ledger")
+	}
+	sigs := tu.Must(e.Svc.ListActivitySignals(e.Ctx, admin, net.ID, service.Page{}))
+	if len(sigs) != 1 || sigs[0].Kind != service.SignalVelocity || sigs[0].Observed != 3 {
+		t.Fatalf("signals = %+v", sigs)
 	}
 }

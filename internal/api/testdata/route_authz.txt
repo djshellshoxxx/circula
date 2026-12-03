@@ -206,6 +206,7 @@ web  GET    /n/{slug}/policy                             member
 web  GET    /n/{slug}/report                             member
 web  POST   /n/{slug}/report                             member
 web  GET    /n/{slug}/review                             reviewer
+web  GET    /n/{slug}/review/signals                     reviewer
 web  GET    /n/{slug}/terms                              member
 web  POST   /n/{slug}/terms                              member
 web  GET    /n/{slug}/trades                             member

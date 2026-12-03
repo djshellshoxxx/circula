@@ -17,7 +17,7 @@ func TestInactivePage(t *testing.T) {
 	f := adm.get("/n/town/admin/policy")
 	vals := url.Values{"currency_name": {"credit"}, "default_credit_limit": {"100.00"}, "max_tx_amount": {"1000000.00"},
 		"signup_grant": {"0"}, "proposal_expiry_days": {"7"}, "dispute_window_days": {"30"}, "limit_warning_days": {"0"},
-		"response_period_days": {"0"}, "re_review_window_days": {"14"}, "limit_warning_percent": {"80"}, "inactivity_days": {"60"},
+		"response_period_days": {"0"}, "re_review_window_days": {"14"}, "limit_warning_percent": {"80"}, "signal_velocity_threshold": {"20"}, "signal_velocity_window_minutes": {"60"}, "signal_reciprocal_threshold": {"10"}, "signal_reciprocal_window_days": {"30"}, "inactivity_days": {"60"},
 		"join_mode": {"invite"}, "departure_rule": {"retain"}, "reason": {"test"}, "notice_days": {"0"}, "notice_reason": {"test"}}
 	adm.mustContain(adm.post("/n/town/admin/policy", f, vals), "Policy saved")
 

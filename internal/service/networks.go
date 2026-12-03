@@ -377,6 +377,9 @@ func policyMap(p domain.Policy) map[string]any {
 		"limit_warning_days": p.LimitWarningDays, "response_period_days": p.ResponsePeriodDays,
 		"re_review_window_days": p.ReReviewWindowDays, "limit_warning_percent": p.LimitWarningPercent, "inactivity_days": p.InactivityDays, "default_flag_blocks_payer": p.DefaultFlagBlocksPayer,
 		"directory_visibility": p.DirectoryVisibility,
+		// SEC-026: audited and shown in the members' change log like every other rule (GOV-002).
+		"signal_velocity_threshold": p.SignalVelocityThreshold, "signal_velocity_window_minutes": p.SignalVelocityWindowMinutes,
+		"signal_reciprocal_threshold": p.SignalReciprocalThreshold, "signal_reciprocal_window_days": p.SignalReciprocalWindowDays,
 	}
 }
 

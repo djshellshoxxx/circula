@@ -247,6 +247,14 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			"trade.note_value", "trade.action.title", "trade.action.confirm", "trade.history.reason",
 			"trade.history.reverses", "trade.history.adjusts":
 			args = []any{"example"}
+		case "signals.rule.velocity", "signals.rule.reciprocal": // SEC-026
+			args = []any{2, "60 minutes"}
+		case "signals.change_settings", "signals.caption", "overview.manage_signals":
+			args = []any{"example"}
+		case "signals.pair", "signals.window":
+			args = []any{"example", "example"}
+		case "signals.more_than":
+			args = []any{1000}
 		default:
 			if strings.HasPrefix(key, "financial.row.") {
 				args = []any{"Ana", "12.50", "credits"}

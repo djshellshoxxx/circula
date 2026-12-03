@@ -102,10 +102,22 @@ it grants no additional access. Pending requests remain administrator-only and a
 references appear in network exports and the adjusted member's own history/export, with the relation also retained
 in append-only audit summaries. Standalone adjustments leave the reference empty.
 
+`activity_signals` (SEC-026, migration 0027) holds automatic review prompts derived from the transactions table: a
+signal kind, the member (or ordered pair of members) it names, a fixed time window, the network's threshold and the
+observed count. It has no name, login or free text. Purpose: let the network's administrators and dispute reviewers
+review unusually many proposals by one member, or repeated trading back and forth between two members; a signal never
+blocks or changes a trade. Retention: lifetime of the network (rows cannot be deleted; only the observed count and
+update time may rise), like the transactions it is derived from. Export: shown only to the network's administrators
+and dispute reviewers (never to a member it names) on the web page `/n/{slug}/review/signals`; it is not in the
+network export or a member's self-export (see [Findings](#findings)). Erasure: kept with the member references
+unchanged; once the member's name and login are erased the signal is pseudonymous and the page shows the anonymised
+name.
+
 | Table | Columns |
 |---|---|
 | `account_recovery_codes` | `id`, `person_id`, `created_at`, `used_at` |
 | `accounts` | `id`, `network_id`, `member_id`, `is_system`, `balance`, `limit_override`, `limit_override_until` |
+| `activity_signals` | `id`, `network_id`, `kind`, `member_id`, `other_member_id`, `window_start`, `window_end`, `threshold`, `observed`, `created_at`, `updated_at` |
 | `announcements` | `id`, `network_id`, `created_by`, `published_at`, `effective_at`, `deleted_at`, `deleted_by`, `supersedes_id` |
 | `api_tokens` | `id`, `person_id`, `network_id`, `scopes`, `created_at`, `expires_at`, `revoked_at` |
 | `audit_events` | `id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `idem_ref`, `summary_before`, `summary_after`, `prev_hash`, `hash` |
@@ -171,3 +183,6 @@ Found while building this inventory; recorded for the owner, not changed here.
 2. `challenges.reason`, written by the member who opened a governance challenge, is not emptied by erasure, unlike the
    other member-written free text.
 3. No retention period is applied automatically to member or person data (SEC-018 addendum, open point 5; DEC-020).
+4. `activity_signals` (SEC-026) are derived data about named members but are not in a member's self-export
+   (SEC-017) or the network export. Whether a member may see signals about them, and how long signals are kept, are
+   open owner decisions.
