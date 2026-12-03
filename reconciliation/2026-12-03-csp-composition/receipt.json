@@ -1,0 +1,36 @@
+{
+  "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+  "source151": "51a6a55a43b4dddfe313c20f8dbf441b59845d41",
+  "source151_tree": "669b8d62691c9fec25040699644bcdd3cc241812",
+  "prepared_tree": "71eb0ab56f786921a1cf15f2f95e0f7069421716",
+  "paths": [
+    {
+      "path": "internal/web/middleware.go",
+      "old_blob": "4afee73da2ea6e12ab277fb17bf7631fd002b2a8",
+      "149_blob": "89077d4230a0edfd85e9465c1bb9a1c9b124cdd4",
+      "prepared_blob": "5b0ad06f35c42ed2bb00188665f53805a0b8d52e"
+    },
+    {
+      "path": "internal/web/csp_script_requests_test.go",
+      "old_blob": null,
+      "149_blob": "414b3294c5d7e6c1e2a26f1acaa03c0d0a35388e",
+      "prepared_blob": "414b3294c5d7e6c1e2a26f1acaa03c0d0a35388e"
+    },
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "old_blob": null,
+      "149_blob": "e56a8e153b462b83fad47767703d5f78f579336d",
+      "prepared_blob": "3cc9bf26f76330d052a88f592356a5879b6589c6"
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "old_blob": null,
+      "149_blob": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+      "prepared_blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243"
+    }
+  ],
+  "patch_bytes": 11610,
+  "patch_sha256": "6425b1d12c84281be8d79072424f9febada52c46340a2f7825919b80a861dab4",
+  "scope": "Disposable native content/index composition, not a full merge, compiled web/HTTP/browser/CI qualification. All other151 modes/blobs unchanged.",
+  "native_git_repository": "/home/agent/circula-csp-content-b2uleqyc"
+}

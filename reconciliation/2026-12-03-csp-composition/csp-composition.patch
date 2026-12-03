@@ -1,0 +1,243 @@
+diff --git a/e2e/tests/csp-sweep.spec.js b/e2e/tests/csp-sweep.spec.js
+new file mode 100644
+index 0000000..3cc9bf2
+--- /dev/null
++++ b/e2e/tests/csp-sweep.spec.js
+@@ -0,0 +1,70 @@
++// The pages stay inside the application's own Content-Security-Policy and load nothing from elsewhere.
++// Every other spec runs with CSP bypassed (playwright.config.js, and axe needs it), so an inline style attribute, an
++// inline script, a blocked image or a request to a third-party host would pass all of them. This sweep visits every
++// page of the shared seed (pages.js) with the policy enforced and fails on any violation the browser reports, any
++// request to another origin, and any failed request for a local asset (the stylesheet, the script, the CDL mark).
++const path = require('path');
++const { test, expect, STATE_DIR } = require('../fixtures');
++const { PAGES } = require('../pages');
++
++test('every page loads only local resources and breaks no CSP directive', async ({ browser, st }) => {
++  test.setTimeout(240_000);
++  const origin = new URL(st.base).origin;
++  const contexts = {};
++  const pageFor = async (who) => {
++    const key = who || 'anonymous';
++    if (!contexts[key]) {
++      contexts[key] = await browser.newContext({
++        baseURL: st.base,
++        bypassCSP: false, // the config default is true; this check exists to run with the policy enforced
++        storageState: who ? path.join(STATE_DIR, who + '.json') : undefined,
++      });
++      await contexts[key].addInitScript(() => {
++        window.__cspViolations = [];
++        document.addEventListener('securitypolicyviolation', (event) => {
++          window.__cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI || 'inline'}`);
++        });
++      });
++    }
++    return contexts[key].newPage();
++  };
++  const problems = [];
++  let markLoaded = false;
++  try {
++    // Guard against a false green: the policy really is enforced here (an inline script is refused).
++    const probe = await pageFor(null);
++    await probe.goto('/login');
++    await expect(probe.addScriptTag({ content: 'window.__inlineScriptRan = true;' }), 'CSP is enforced in this context')
++      .rejects.toThrow(/Content Security Policy/);
++    await probe.close();
++
++    for (const [name, who, pathOf] of PAGES) {
++      const page = await pageFor(who);
++      const foreign = [];
++      const failed = [];
++      page.on('request', (request) => {
++        const url = new URL(request.url());
++        if (/^https?:$/.test(url.protocol) && url.origin !== origin) foreign.push(request.url());
++      });
++      page.on('requestfailed', (request) => {
++        if (new URL(request.url()).origin === origin && request.resourceType() !== 'document') failed.push(`${request.url()} ${request.failure()?.errorText}`);
++      });
++      page.on('response', (response) => {
++        if (new URL(response.url()).origin === origin && response.request().resourceType() !== 'document'
++          && response.status() >= 400) failed.push(`${response.url()} HTTP ${response.status()}`);
++        if (new URL(response.url()).pathname === '/static/cdl-mark.svg' && response.status() === 200
++          && /^image\/svg\+xml/.test(response.headers()['content-type'] || '')) markLoaded = true;
++      });
++      await page.goto(pathOf(st), { waitUntil: 'load' });
++      const violations = await page.evaluate(() => window.__cspViolations);
++      if (violations.length) problems.push(`${name}: CSP violations: ${violations.join('; ')}`);
++      if (foreign.length) problems.push(`${name}: requests to another origin: ${foreign.join(', ')}`);
++      if (failed.length) problems.push(`${name}: failed local requests: ${failed.join(', ')}`);
++      await page.close();
++    }
++  } finally {
++    for (const context of Object.values(contexts)) await context.close();
++  }
++  expect(markLoaded, 'the footer mark /static/cdl-mark.svg loads under the policy').toBe(true);
++  expect(problems, 'pages that break the policy or load remote resources').toEqual([]);
++});
+diff --git a/e2e/tests/session-extend-csp.spec.js b/e2e/tests/session-extend-csp.spec.js
+new file mode 100644
+index 0000000..954c4f3
+--- /dev/null
++++ b/e2e/tests/session-extend-csp.spec.js
+@@ -0,0 +1,66 @@
++// UX-030 (WCAG 2.2.1): the "Stay signed in" button of the session-expiry warning must work under the
++// application's real Content-Security-Policy. Every other spec runs with CSP bypassed (playwright.config.js turns
++// bypassCSP on for every context, and axe needs it), so a policy that silently blocks the script's fetch() to
++// /session/extend was never caught: with `default-src 'none'` and no `connect-src 'self'` the button always ended in
++// the "could not extend" message and the member lost the session anyway.
++//
++// This spec opts out of the bypass for its own context, so the policy is enforced as a member's browser enforces it.
++const path = require('path');
++const { test, expect, STATE_DIR } = require('../fixtures');
++
++test('UX-030: the session warning extends the session under the real CSP', async ({ browser, st }) => {
++  const context = await browser.newContext({
++    baseURL: st.base,
++    bypassCSP: false, // the config default is true; this check exists to run with the policy enforced
++    storageState: path.join(STATE_DIR, 'alice.json'),
++  });
++  try {
++    // Record every CSP violation the page reports. An init script is not itself subject to the page's policy.
++    await context.addInitScript(() => {
++      window.__cspViolations = [];
++      document.addEventListener('securitypolicyviolation', (event) => {
++        window.__cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI}`);
++      });
++    });
++    const page = await context.newPage();
++
++    // Show the warning now rather than two minutes before a real expiry: move the expiry the server rendered to one
++    // minute from now. Headers (including the policy) stay those of the real response.
++    await page.route(new RegExp(`/n/${st.slug}/?$`), async (route) => {
++      const response = await route.fetch();
++      const soon = Math.floor(Date.now() / 1000) + 60;
++      const body = (await response.text())
++        .replace(/data-expires="\d+"/, `data-expires="${soon}"`)
++        .replace(/data-extendable="false"/, 'data-extendable="true"');
++      await route.fulfill({ response, body });
++    });
++    await page.goto(`/n/${st.slug}`);
++
++    // Guard against a false green: the policy really is enforced in this context. page.evaluate is exempt from it, so
++    // use an inline script element, which `script-src 'self'` must refuse (Playwright reports the refusal).
++    await expect(page.addScriptTag({ content: 'window.__inlineScriptRan = true;' }), 'CSP is enforced in this context')
++      .rejects.toThrow(/Content Security Policy/);
++    await page.evaluate(() => { window.__cspViolations.length = 0; });
++
++    const box = page.locator('#session-warning');
++    await expect(box).toBeVisible();
++    const failed = await box.getAttribute('data-failed-message');
++    expect(failed, 'failure message is supplied by the server').toBeTruthy();
++
++    const [extension] = await Promise.all([
++      page.waitForResponse((response) =>
++        response.url() === new URL('/session/extend', st.base).href && response.request().method() === 'POST'),
++      page.locator('#session-extend').click(),
++    ]);
++    expect(extension.status(), 'the session extension POST succeeds').toBe(200);
++    // Wait for the outcome: the warning closes (extended) or the failure sentence replaces its text.
++    await expect.poll(async () => (await box.isHidden()) || (await page.locator('#session-msg').textContent()) === failed,
++      { message: 'the extension request settles' }).toBe(true);
++    const violations = await page.evaluate(() => window.__cspViolations);
++    expect(violations, 'CSP violations reported by the page').toEqual([]);
++    await expect(box, 'a successful extension closes the warning').toBeHidden();
++    await expect(page.locator('#session-msg')).not.toHaveText(failed);
++  } finally {
++    await context.close();
++  }
++});
+diff --git a/internal/web/csp_script_requests_test.go b/internal/web/csp_script_requests_test.go
+new file mode 100644
+index 0000000..414b329
+--- /dev/null
++++ b/internal/web/csp_script_requests_test.go
+@@ -0,0 +1,74 @@
++package web
++
++import (
++	"io/fs"
++	"regexp"
++	"strings"
++	"testing"
++)
++
++// cspAllows reports whether policy lets directive load from the page's own origin: the directive's own source list,
++// or default-src when the policy does not name the directive.
++func cspAllows(policy, directive string) bool {
++	sources := map[string][]string{}
++	for _, part := range strings.Split(policy, ";") {
++		fields := strings.Fields(part)
++		if len(fields) > 0 {
++			sources[strings.ToLower(fields[0])] = fields[1:]
++		}
++	}
++	list, ok := sources[directive]
++	if !ok {
++		list = sources["default-src"]
++	}
++	for _, src := range list {
++		if strings.EqualFold(src, "'self'") {
++			return true
++		}
++	}
++	return false
++}
++
++// TestCSPAllowsPageScriptRequests: the session-expiry warning (UX-030, WCAG 2.2.1) calls fetch("/session/extend").
++// With default-src 'none' the browser refuses that request unless connect-src names 'self', so the "Stay signed in"
++// button always ended in its failure message while every other check ran with CSP bypassed. Any shipped script that
++// makes a request needs the policy to allow it.
++func TestCSPAllowsPageScriptRequests(t *testing.T) {
++	for name, tc := range map[string]struct {
++		policy string
++		want   bool
++	}{
++		"default none only":       {"default-src 'none'; script-src 'self'", false},
++		"connect-src self":        {"default-src 'none'; connect-src 'self'", true},
++		"default self":            {"default-src 'self'", true},
++		"connect none over self":  {"default-src 'self'; connect-src 'none'", false},
++		"connect other origin":    {"default-src 'none'; connect-src https://elsewhere.example", false},
++		"case insensitive source": {"default-src 'none'; Connect-Src 'SELF'", true},
++	} {
++		if got := cspAllows(tc.policy, "connect-src"); got != tc.want {
++			t.Errorf("%s: cspAllows(%q) = %v, want %v", name, tc.policy, got, tc.want)
++		}
++	}
++
++	requests := regexp.MustCompile(`\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(|\bnew\s+(?:WebSocket|EventSource)\b`)
++	scripts, err := fs.Glob(assets, "static/*.js")
++	if err != nil || len(scripts) == 0 {
++		t.Fatalf("no embedded scripts found: %v", err)
++	}
++	var making []string
++	for _, name := range scripts {
++		body, err := fs.ReadFile(assets, name)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if requests.Match(body) {
++			making = append(making, name)
++		}
++	}
++	if len(making) == 0 {
++		t.Fatal("no embedded script makes a request any more: delete this test or fix its pattern")
++	}
++	if !cspAllows(csp, "connect-src") {
++		t.Errorf("CSP blocks the requests made by %v; add connect-src 'self': %s", making, csp)
++	}
++}
+diff --git a/internal/web/middleware.go b/internal/web/middleware.go
+index 4afee73..5b0ad06 100644
+--- a/internal/web/middleware.go
++++ b/internal/web/middleware.go
+@@ -19,7 +19,9 @@ const (
+ 	keyCSRF
+ )
+ 
+-const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; " +
++// connect-src 'self': default-src 'none' otherwise blocks the session-expiry
++// warning's fetch("/session/extend"), so "Stay signed in" always failed.
++const csp = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; " +
+ 	"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+ 
+ const maxFormBodyBytes = 1 << 20

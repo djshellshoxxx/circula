@@ -1009,8 +1009,8 @@
     },
     {
       "id": "CORE-isolated-csp-composition-20261203",
-      "owner": "circula-csp-composition-20261203-root",
-      "status": "active_isolated_composition",
+      "owner": null,
+      "status": "released_prepared_csp_composition_and_response_guards",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
       "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
       "source151": "51a6a55a43b4dddfe313c20f8dbf441b59845d41",
@@ -1022,7 +1022,36 @@
         "private e2e/tests/session-extend-csp.spec.js",
         "reconciliation/2026-12-03-csp-composition"
       ],
-      "acceptance": "Exact threeway source/tree binding; preserve existing151 middleware changes,149 CSP behavior and all regression assertions. Native composition/static checks, independent source review, honest remaining fullHTTP/browser/CI gates."
+      "acceptance": "Exact threeway source/tree binding; preserve existing151 middleware changes,149 CSP behavior and all regression assertions. Native composition/static checks, independent source review, honest remaining fullHTTP/browser/CI gates.",
+      "last_owner": "circula-csp-composition-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 09:59:44 UTC",
+      "handoff": "reconciliation/2026-12-03-csp-composition/README.md",
+      "local_worktree": "/workspace/scratch/95ea9c3691cf/csp-composition-20261203",
+      "prepared": {
+        "source151": "51a6a55a43b4dddfe313c20f8dbf441b59845d41",
+        "source151_tree": "669b8d62691c9fec25040699644bcdd3cc241812",
+        "prepared_tree": "71eb0ab56f786921a1cf15f2f95e0f7069421716",
+        "paths": 4,
+        "patch_bytes": 11610,
+        "patch_sha256": "6425b1d12c84281be8d79072424f9febada52c46340a2f7825919b80a861dab4",
+        "scope": "Existing149CSPconnectself+Goassertion preserved;151G120/boundedformcodepreserved;2browserresponseguardsstrengthenedwithoutweakeningoriginalassertions. Disposablecontent/indexcomposition, notcomplete149merge."
+      },
+      "results": {
+        "native": "Complete151treereconstruction andonly4paths changed;strictforward/reverse4blobs verified,allother151modes/blobs preserved;Node syntax2pass.",
+        "callback_original": "Finalcorrectedharness:200controls2pass,500negativecontrols2missing-rejectionfail,exit1;initialcrossrealmfalsefailurepreservedseparately.",
+        "callback_final": "4syntheticactual-E2E-callbackscenarios pass exit0;negativeguardsrequire500AssertionError. NOTPlaywright/HTTP/renderedbrowser/appacceptance.",
+        "independent_review": "Final71ebsource/patch/preservation andboundedsyntheticredgreen approved;bothcoveragefindingsresolved,nofull151/policy/owner/runtimeapproval.",
+        "application_runtime": "NoGo/HTTP/browser/fullCI executed;GNUgo isnotsupportedSDK,Chromiumwrappermissingbinary. OriginalSDK/privateworktreesabsent,noresourcesretry.",
+        "latest151": "Observed002046205283e205feb10cfd537c795d13d5e780;6newcommits25changedpathsnoneCSP,notcomposed/qualified. Core47079498071queued;old51a7cancelled+conditionalSKIP;1491967all9queued."
+      },
+      "archive": {
+        "bytes": 241713,
+        "sha256": "60d031c9e4a8f737cb86ae5030cfa031b98aa103c78d0b2d6cc61a75eb959c1d",
+        "payloads": 28,
+        "manifest_verified": true
+      },
+      "next": "Recorded coordinator reconciles foreground149/151/globalL9ownership andrefreshesheads/main/CI. Prefercompletehistory-preservingnew149→existing151integration;this4pathpatchisresolutionaidnotduplicaterefreshbranch/doubleapplyaftermerge. Resolve10knownoverlaps/confirmationtests,regenerateinventory/docs, qualifyactualpublishedcombinationGo/HTTP/race/realCSPbrowser/security/platform/reviews/protections;ordinaryserializedmergeandseparateactualmainchecks. No genericreapprovalneeded, no takeover;policy/futureholdsunchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

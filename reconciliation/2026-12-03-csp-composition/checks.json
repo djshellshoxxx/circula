@@ -1,0 +1,48 @@
+{
+  "commands": [
+    {
+      "command": "python3 csp-composition-20261203/compose.py",
+      "exit": 0,
+      "output": "receipt.json; middleware-native-merge.stdout"
+    },
+    {
+      "command": "python3 csp-composition-20261203/verify_patch.py",
+      "exit": 0,
+      "output": "patch-verification.json"
+    },
+    {
+      "command": "node --check csp-composition-20261203/prepared/e2e/tests/csp-sweep.spec.js",
+      "exit": 0
+    },
+    {
+      "command": "node --check csp-composition-20261203/prepared/e2e/tests/session-extend-csp.spec.js",
+      "exit": 0
+    },
+    {
+      "command": "node csp-composition-20261203/test_response_guards.cjs",
+      "original_callback_result": {
+        "pass": 2,
+        "assertion_fail": 2,
+        "exit": 1
+      },
+      "final_callback_result": {
+        "pass": 4,
+        "fail": 0,
+        "exit": 0
+      },
+      "scope": "Registered actual E2E callbacks with synthetic browser interfaces, not Playwright/application HTTP execution",
+      "initial_harness_failure": "guards-initial-harness-failure.log; cross-realm array equality corrected before genuine red"
+    }
+  ],
+  "node_version": "v24.22.3",
+  "initial_failures": "initial-preparation-failure.txt (history note, not raw command transcript)",
+  "application_go_http_browser_runtime": false,
+  "runtime_limits": [
+    "/usr/bin/go version: Go: Unknown option: version",
+    "Chromium wrapper: exec /usr/lib/chromium/chromium not found; no usable binary launched",
+    "No SDK download/coldSQLite/browserdownload retry"
+  ],
+  "final_harness_original_command": "node csp-composition-20261203/test_response_guards.cjs --original",
+  "final_harness_original_log": "guards-red-final-harness.log",
+  "negative_failure_guard": "AssertionError containing500, not arbitrary failure"
+}
