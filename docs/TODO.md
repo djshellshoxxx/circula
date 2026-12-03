@@ -14,13 +14,15 @@
 - [x] OPS-009 built: secret-canary scan of database, WAL, backups, manifests and anchors; config-file secret refusal names the key without its value.
 - [x] ARC-010 (still partial): [trust-boundary checklist](security/trust-boundaries.md) with a citation test; TB1/TB2 fuzz targets assert no state change for refused input and a clean ledger after accepted commands; gaps listed in the checklist.
 - [x] SEC-029/OPS-035: `scripts/test-gosum-tamper.sh` and `scripts/test-scan-release.sh` in the CI lint job. SEC-021 documented in 11 and built. DAT-032 built. UX-028 empty-state guard test and propose-form empty notice. Stale UX/VIS status notes refreshed.
-- [x] SEC-026 was built in this session by mistake and reverted before merge (`2e7fc93`): it is policy-held (#86/#94). The reverted implementation stays in this branch's history at `52972b7` for the owner's decision; nothing of it is in the tree.
+- [x] SEC-026 was built in this session by mistake and reverted before merge (`2e7fc93`) while policy-held (#86/#94). Superseded: the owner lifted the hold on 2026-12-03 and it was ported from #94 (see below).
 - [ ] Qualify the final #151 head on all nine hosted jobs, merge normally and verify resulting main.
 - [x] Owner decisions of 2026-12-03 ([DECISIONS section 5](DECISIONS.md#5-owner-decisions-of-2026-12-03)): DEC-014/A3-F02 break-glass scope, API-067a token revocation, SEC-011 options C/A.1/B.1, DEC-006 (Argon2id t=6, offline list), SEC-029 called-vulnerability gate with waivers, GOV-022 amended (backup/restore; import before hosted launch). All built and tested locally.
-- [ ] SEC-026: the owner accepted the recommendation (default off, admin-tuned thresholds, hidden from named members, 90-day retention after resolution, erasure deletes; port #94), but this session's permission check refused the port because #94 is recorded as policy-held. Needs the owner to lift the hold explicitly.
+- [x] SEC-026 built after the owner lifted the hold: ported from #94 (`c156eb8`) with the owner's rules (default off, admin-tuned thresholds, hidden from named members, admin `full` export only, 90-day retention after resolution and after the counting window ends, erasure deletes). #86/#94 remain open for the owner to close.
 - [ ] Counsel: break-glass notice "where legally permitted" (DEC-014); whether SEC-026 signals belong in the subject's own export.
-- [ ] DEC-006: re-run the Argon2id benchmark on an actual one-vCPU, 1 GB server before release; consider re-hashing on sign-in.
-- [ ] Break-glass follow-ups: second operator on the administrators' web page; decide `reset-mfa`/`unlock` for administrators; technical two-person enforcement before a hosted launch; operator access policy.
+- [x] DEC-006 re-hash on sign-in built (`3534898`); `scripts/argon2calibrate` added for the server benchmark (`51a6a55`).
+- [ ] DEC-006: the owner runs `argon2calibrate` on the actual one-vCPU, 1 GB server before release and reports the recommendation.
+- [x] Break-glass follow-ups: second operator on the administrators' operator access page; `reset-mfa`/`unlock` for administrators need a live session; [operator access policy](platform/operator-access.md) drafted.
+- [ ] Before a hosted launch: technical two-person enforcement for break-glass; the owner adopts the operator access policy.
 - [ ] GOV-022 per-network import before a hosted launch or any public no-lock-in claim.
 - [ ] Confirm the first hosted CI run of the SEC-029 gate steps.
 

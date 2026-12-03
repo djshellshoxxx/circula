@@ -20,17 +20,21 @@ main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
 - Further evidence work: OPS-009 built (secret-canary scan); ARC-010 checklist and TB1/TB2 state-unchanged fuzz targets
   (still partial); SEC-029 go.sum tamper and OPS-035 release-scan self-tests in CI; SEC-021 and DAT-032 built; UX-028
   empty-state guard; stale UX/VIS status notes refreshed with local e2e evidence.
-- SEC-026 was implemented here by mistake and reverted before merge (`2e7fc93`). It is policy-held (#86/#94); the
-  reverted commit `52972b7` remains in this branch's history for the owner. Do not re-apply it without the owner's
-  decision.
+- SEC-026 was implemented here by mistake and reverted before merge (`2e7fc93`) while policy-held. Superseded: the
+  owner lifted the hold on 2026-12-03 and it was ported from #94 (below).
 
 - Owner decisions of 2026-12-03 (all seven recommendations accepted; [DECISIONS section 5](docs/DECISIONS.md)):
   break-glass is read-and-stabilise only with a named second operator, admin notices and gated operator commands
   (A3-F02 fixed); password change revokes API tokens by default; SEC-011 rolling 24 h cap, large-reversal and
   large-raise rules with new `credit-limit` and `network-limits` operator commands; Argon2id t=6 from a one-vCPU
   benchmark; SEC-029 govulncheck gate (called findings fail, waivers expire); GOV-022 amended to backup/restore with
-  import before a hosted launch. SEC-026 is accepted but not built: the port of #94 was refused by the permission
-  check while #94 is recorded as held, so the owner must lift the hold explicitly.
+  import before a hosted launch.
+- Second brief (2026-12-03): the owner lifted the SEC-026 hold; it is ported from #94 head `45b596f` with the owner's
+  rules (default off, hidden from named members, admin `full` export only, retention 90 days after resolution and
+  after the counting window ends, erasure deletes). Follow-ups built: re-hash on sign-in, `reset-mfa`/`unlock` for
+  administrators need a live break-glass session, second operator on the operator access page, operator access
+  policy draft, `scripts/argon2calibrate` for the owner's minimum-server run. The break-glass notice stays
+  unconditional until counsel answers. #86/#94 stay open for the owner to close.
 
 Next: finish PR #151's hosted checks (all nine jobs), repair genuine failures, then merge normally and verify
 resulting main. Do not repeat the triage, audit or fuzz slices. Open items are in docs/TODO.md (2026-12-03).
