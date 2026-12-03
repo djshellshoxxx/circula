@@ -1236,6 +1236,20 @@
         "manifest_verified": true
       },
       "next": "Recordedcoordinator/sourceowner reconcilesownership+decisionprovenance,appliesexistingqualifiedtargetedtestdeltaONCEinexistingcandidatewithexactguards,preservesnewerwork;allCLI/fullrequiredexactpublishedcandidateCI/reviews/protections/Mac/native,ordinaryserializedintegrationthenseparatemain. Do not repeatcompletedLinux/Windowsselectedproof ornewSDKdownloads. RemainingCSPresponseguards/confirmationcompatibility/largerpracticalcompositionownedqualificationremain."
+    },
+    {
+      "id": "CORE-CSP-unheld-real-browser-20261203",
+      "owner": "circula-csp-browser-20261203-root",
+      "status": "active_isolated_unheld_browser_qualification",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "owned_paths": [
+        "reconciliation/2026-12-03-csp-unheld-browser",
+        ".github/workflows/circula-isolated-csp-qa.yml",
+        "/workspace/scratch/95ea9c3691cf/csp-browser-unheld-20261203",
+        "/home/agent/circula-csp-browser-20261203"
+      ],
+      "scope": "Native Chromium/realHTTP qualification of already prepared 2fileCSPresponseguard delta, composed with existing1fileWindowsfixture repair in private3testpath candidate. Existingglobalsetup/PAGES activatesSEC026 heldsignals, so NEVERexecute it. Use private minimalunheldfixture and explicitnarrowPAGESoverlay without changingoriginaltestcallbacks/assertions; no fullmatrixclaim. One readonlycoordinator-onlyCIjob, no productrefs/PR/held/futurechanges/activation/globaltakeover.",
+      "acceptance": "Immutable main/source/patch/blobs/composedtreeguards; realGoHTTP/nativeChromium core-sessionpositive andresourceguardresponse500sensitivity where feasible; originalcallbacksourceexact apartpreparedguards, explicitmatrix/seeding exclusions; independentreview, boundedreadCIpermissions/guards/artifacts and ownrelease."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
