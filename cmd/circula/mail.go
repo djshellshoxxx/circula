@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 	"crypto/rand"
-	"encoding/binary"
 	"flag"
 	"fmt"
 	"io"
 	"log/slog"
+	"math/big"
 	"strconv"
 	"time"
 
@@ -114,7 +114,7 @@ func (j *jobRunner) mailJobs() []periodicJob {
 // mailJob sends one bounded batch of queued notices (OPS-029). It logs counts
 // and fixed error classes only, never an address, a body or a credential.
 func (j *jobRunner) mailJob(sender mail.Sender) func(context.Context) error {
-	opts := service.OutboxOptions{Sender: sender, BaseURL: j.cfg.PublicBaseURL, Rand: randFloat,
+	opts := service.OutboxOptions{Sender: sender, BaseURL: j.cfg.PublicBaseURL, Jitter: randInt63n,
 		OnEvent: j.metrics.mailEvent}
 	return func(ctx context.Context) error {
 		rep, err := j.svc.RunOutbox(ctx, opts)
@@ -128,13 +128,16 @@ func (j *jobRunner) mailJob(sender mail.Sender) func(context.Context) error {
 	}
 }
 
-// randFloat returns a uniform value in [0,1) from the system source.
-func randFloat() float64 {
-	var b [8]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return 0.5
+// randInt63n returns a uniform value in [0,n) from the system source; n > 0.
+func randInt63n(n int64) int64 {
+	if n <= 0 {
+		return 0
 	}
-	return float64(binary.BigEndian.Uint64(b[:])>>11) / (1 << 53)
+	v, err := rand.Int(rand.Reader, big.NewInt(n))
+	if err != nil {
+		return n / 2
+	}
+	return v.Int64()
 }
 
 // cmdMail is the operator's view of notice mail: set or clear the address a

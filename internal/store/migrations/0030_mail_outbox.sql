@@ -1,4 +1,4 @@
--- 0031_mail_outbox: e-mail delivery of notices through a durable queue
+-- 0030_mail_outbox: e-mail delivery of notices through a durable queue
 -- (OPS-029). Additive only. Mail is off unless the operator enables it; the
 -- tables stay empty until then.
 --

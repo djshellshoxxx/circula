@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -19,8 +20,8 @@ import (
 //     never text: subject and body come from the fixed catalogue in
 //     internal/mail when the mail is sent, so no token, balance or member
 //     text can reach a message.
-//   - Queueing is best effort: a failure to queue is swallowed and never fails
-//     the unit of work, so a mail fault cannot block a ledger change. The
+//   - Queueing is best effort: a failure to queue is logged (never with the
+//     address) and never fails the unit of work, so a mail fault cannot block a ledger change. The
 //     in-app notice is the record of truth.
 //   - Delivery is at-least-once. A row is leased, sent outside any database
 //     transaction, then marked sent. A crash between the send and the mark
@@ -53,8 +54,9 @@ type OutboxOptions struct {
 	BackoffBase time.Duration
 	BackoffMax  time.Duration
 	Lease       time.Duration
-	// Rand returns a value in [0,1); injected for deterministic tests.
-	Rand func() float64
+	// Jitter returns a value in [0,n) for n > 0; injected for deterministic
+	// tests. Integer only: this package is checked for float arithmetic.
+	Jitter func(n int64) int64
 	// OnEvent is called with "sent", "retry" or "dead" for each mail.
 	OnEvent func(event string)
 }
@@ -68,7 +70,11 @@ func (s *Service) queueMail(tx store.Tx, netID, memberID, notificationID, kind s
 	if !s.cfg.MailEnabled || memberID == "" {
 		return
 	}
-	_, _ = tx.EnqueueMail(s.id(), netID, memberID, notificationID, kind, "circula."+s.id(), s.now())
+	if _, err := tx.EnqueueMail(s.id(), netID, memberID, notificationID, kind, "circula."+s.id(), s.now()); err != nil {
+		// Recorded for the operator; never fails the unit of work. No address
+		// or notice text is logged.
+		slog.Warn("notice mail not queued", "network", netID, "kind", kind, "error", err.Error())
+	}
 }
 
 func (o *OutboxOptions) fill() {
@@ -93,8 +99,8 @@ func (o *OutboxOptions) fill() {
 	if o.Lease <= 0 {
 		o.Lease = defaultOutboxLease
 	}
-	if o.Rand == nil {
-		o.Rand = func() float64 { return 0.5 }
+	if o.Jitter == nil {
+		o.Jitter = func(n int64) int64 { return n / 2 }
 	}
 	if o.OnEvent == nil {
 		o.OnEvent = func(string) {}
@@ -111,11 +117,15 @@ func (o *OutboxOptions) backoff(attempts int) time.Duration {
 	if d > o.BackoffMax {
 		d = o.BackoffMax
 	}
-	r := o.Rand()
-	if r < 0 || r >= 1 {
-		r = 0.5
+	half := d / 2
+	if half <= 0 {
+		return d
 	}
-	return d/2 + time.Duration(float64(d/2)*r)
+	j := time.Duration(o.Jitter(int64(half)))
+	if j < 0 || j >= half {
+		j = half / 2
+	}
+	return half + j
 }
 
 // RunOutbox claims one bounded batch of due mail and sends it. It is a no-op

@@ -1,9 +1,11 @@
 package service_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -51,7 +53,7 @@ func mailWorld(t *testing.T, enabled bool) (*world, *tu.FaultStore) {
 }
 
 func opts(s mail.Sender) service.OutboxOptions {
-	return service.OutboxOptions{Sender: s, BaseURL: "https://circula.example.org", Rand: func() float64 { return 0 }}
+	return service.OutboxOptions{Sender: s, BaseURL: "https://circula.example.org", Jitter: func(int64) int64 { return 0 }}
 }
 
 func (w *world) setAddress(login, addr string) {
@@ -118,9 +120,18 @@ func TestMailFaultDoesNotBlockAcceptance(t *testing.T) {
 	w, fs := mailWorld(t, true)
 	w.setAddress("ana@example.org", "ana@example.org")
 	p := tu.Must(w.propose(w.a, w.bM, service.ProposerPays, 500))
+	var logs bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
 	fs.Arm("EnqueueMail", 1)
 	tu.Must(w.accept(w.b, p.ID))
 	fs.Disarm()
+	// The failure is recorded for the operator (OPS-029 "a failed notice MUST
+	// be recorded"), without the address.
+	if got := logs.String(); !strings.Contains(got, "notice mail not queued") || strings.Contains(got, "ana@example.org") {
+		t.Fatalf("enqueue failure not recorded safely: %q", got)
+	}
 	if !hasKind(w.inbox(w.a), service.NotifTradeAccepted) {
 		t.Fatal("in-app notice lost")
 	}
@@ -163,7 +174,7 @@ func TestFailedNoticeRetriedThenFlagged(t *testing.T) {
 		}
 		return time.UnixMilli(next).Sub(w.Clock.Now())
 	}
-	// Rand()=0 gives the lower jitter bound, half of the delay. Attempt 1
+	// Jitter()=0 gives the lower jitter bound, half of the delay. Attempt 1
 	// failed: delay 1m -> 30s.
 	if d := dueIn(); d != 30*time.Second {
 		t.Errorf("first wait = %v", d)
@@ -209,7 +220,7 @@ func TestBackoffIsCapped(t *testing.T) {
 	o := opts(fs)
 	o.MaxAttempts = 50
 	o.BackoffBase, o.BackoffMax = time.Minute, 10*time.Minute
-	o.Rand = func() float64 { return 0.999999 }
+	o.Jitter = func(n int64) int64 { return n - 1 }
 	for i := 0; i < 12; i++ {
 		tu.Must(w.Svc.RunOutbox(w.Ctx, o))
 		var next int64

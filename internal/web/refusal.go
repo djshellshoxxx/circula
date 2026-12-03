@@ -11,6 +11,7 @@ import (
 
 // fieldLabels turn service field names into words for error text.
 var fieldLabels = map[string]string{
+	"address":                 messages.Text("validation.label.address"),
 	"cursor":                  messages.Text("validation.label.cursor"),
 	"login":                   messages.Text("validation.label.login"),
 	"password":                messages.Text("validation.label.password"),

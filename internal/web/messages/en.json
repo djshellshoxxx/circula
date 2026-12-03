@@ -794,6 +794,9 @@
   "validation.label.reason": {
     "other": "Reason"
   },
+  "validation.label.address": {
+    "other": "E-mail address"
+  },
   "validation.label.reason_code": {
     "other": "Reason for removal"
   },
