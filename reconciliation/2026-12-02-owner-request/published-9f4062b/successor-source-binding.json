@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root/final_qualification",
+  "observed_at_utc": "2026-12-03T03:06:45Z",
+  "repository": "djshellshoxxx/circula",
+  "pr": 149,
+  "head_sha": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+  "head_parent": "bc9037c4b5e24e467878af95d7950b0d36ceab35",
+  "reviewed_local_head": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
+  "tree": "2603b728453591f78be8b1f455b4a362659db02a",
+  "synthetic_merge_sha": "d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+  "synthetic_merge_tree": "2603b728453591f78be8b1f455b4a362659db02a",
+  "synthetic_merge_parents": [
+    "c00bcb71084e609853132f874939711e6b8fca15",
+    "9f4062b32abe9431a7361a67b468bd556f1e58bd"
+  ],
+  "run_id": 47025071519,
+  "event": "pull_request",
+  "status": "pending",
+  "required_jobs": 9,
+  "source_review": "No product source differences from independently approved form-boundary commit49879a81b5135248458ec0d92d1609561c90ec89 (which includes previously reviewed UI/browser source). Four docs/traceability files additionally reviewed; source tree independently checked in local Git and provider Git data.",
+  "qualification": "Pending new exact-head nine-job matrix; no earlier runtime results transferred.",
+  "superseded_run": {
+    "head": "bc9037c4b5e24e467878af95d7950b0d36ceab35",
+    "run_id": 47022733471,
+    "result_at_supersession": "Lint/security success, seven queued jobs cancelled before execution, Linux full race still in progress/cancelling at observation."
+  }
+}

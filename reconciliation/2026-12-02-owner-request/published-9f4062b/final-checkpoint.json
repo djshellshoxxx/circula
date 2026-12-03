@@ -1,0 +1,161 @@
+{
+  "reviewer": "/root/final_qualification",
+  "observed_at_utc": "2026-12-03 03:27:35 UTC",
+  "repository": "djshellshoxxx/circula",
+  "pr": {
+    "number": 149,
+    "url": "https://github.com/djshellshoxxx/circula/pull/149",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "mergeable": true,
+    "head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "base": "c00bcb71084e609853132f874939711e6b8fca15",
+    "synthetic_merge": "d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e"
+  },
+  "source_binding": {
+    "reviewed_integration_commit": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
+    "reviewed_product_commit": "49879a81b5135248458ec0d92d1609561c90ec89",
+    "published_head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "tree": "2603b728453591f78be8b1f455b4a362659db02a",
+    "synthetic_merge": "d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+    "synthetic_merge_tree": "2603b728453591f78be8b1f455b4a362659db02a",
+    "synthetic_merge_parents": [
+      "c00bcb71084e609853132f874939711e6b8fca15",
+      "9f4062b32abe9431a7361a67b468bd556f1e58bd"
+    ],
+    "source_review_result": "Independent review found no concrete blocker. Reviewed product code matches integration internal/web byte-for-byte; only four root-owned documentation/traceability files differ from reviewed product commit, and those changes were inspected."
+  },
+  "run": {
+    "id": 47025071519,
+    "url": "https://github.com/djshellshoxxx/circula/actions/runs/47025071519",
+    "event": "pull_request",
+    "head_sha": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "status": "queued",
+    "conclusion": null,
+    "created_at": "2026-12-03T03:06:35Z"
+  },
+  "jobs": [
+    {
+      "id": 143975970707,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971000,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971021,
+      "name": "build release targets",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971090,
+      "name": "API contract and load smoke",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971098,
+      "name": "fuzz smoke (RB-017)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971203,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971204,
+      "name": "test (ubuntu-24.04)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971216,
+      "name": "test (macos-15-intel)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    },
+    {
+      "id": 143975971265,
+      "name": "test (windows-2022)",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "provider_started_at": "2026-12-03T03:06:53Z",
+      "completed_at": null,
+      "steps": []
+    }
+  ],
+  "qualification": {
+    "required_jobs": 9,
+    "completed": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "queued": 9,
+    "assigned_runners": 0,
+    "observed_executed_steps": 0,
+    "interpretation": "All nine required jobs remain queued with no runner and no step execution. Provider started_at values on queued jobs are not proof of execution. Current-head runtime qualification is unavailable, not passed or failed.",
+    "blocking_dependency": "Hosted runner allocation; earlier local cold native build stopped before test events under memory pressure, pinned Chromium unavailable. No native builds/tests or browser execution were attempted by this reviewer.",
+    "earlier_results": "Superseded bc9037c run47022733471 lint/security passed; its remaining gate results do not qualify this successor. Initial a69 results also remain source-specific. No prior runtime result is transferred."
+  },
+  "next_actions": [
+    "Recheck exact PR head/base and run47025071519 before continuing; do not rerun or mutate merely because it is queued.",
+    "Inspect any actual failures, repair source if necessary and qualify the new exact head.",
+    "Require all nine applicable jobs and independent review before normal expected-head guarded merge; verify resulting main separately.",
+    "When final Linux finishes, download its test-evidence artifact through the dedicated connector, verify ZIP SHA-256 against metadata, verify internal head/dirty/command/exit_code, then inspect named terminal events. Never print signed download URLs.",
+    "Read browser final-run logs for new scenario names/counts. Treat local source, catalogue and extracted-helper checks as their actual bounded evidence.",
+    "Keep policy-held PRs83/85/86/94/107, all15 future modules, old global coordinator owner and separate Windows-local L9 sync ownership intact."
+  ],
+  "polling": "Stopped after this checkpoint at parent request; no remote mutation, cancellation or rerun performed by reviewer."
+}

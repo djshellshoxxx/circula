@@ -661,8 +661,8 @@
     },
     {
       "id": "CORE-owner-request-20261202-fe4ccc",
-      "owner": "circula-owner-request-20261202-fe4ccc",
-      "status": "form_boundary_final_published_source_reviewed_ci_pending",
+      "owner": null,
+      "status": "released_final_ci_waiting_and_successor_preserved",
       "started_at": "2026-12-03T02:28:36Z",
       "authorization": "Direct owner instruction December 2 Pacific: complete and consolidate existing core work with tests, independent review and ordinary CI-qualified merge; no bypass of safeguards.",
       "base_main": "c00bcb71084e609853132f874939711e6b8fca15",
@@ -696,19 +696,19 @@
         "core_gap": "isolated network/listing form regressions and fixes",
         "security_gap": "API source recovery and independent service/API review",
         "consolidation": "branch/CI reconciliation and independent branding/CSSOM/fixture review",
-        "final_qualification": "independent final source review and exact-head hosted CI observation",
-        "next_core_boundary": "Completed and reviewed malformed-form boundary plus isolated next-cycle departure/terms source; no active edit.",
-        "root_browser": "Completed independently reviewed isolated departure/terms browser scenarios and exact successor patch preservation."
+        "final_qualification": "Completed exact-head independent source and live CI checkpoint; polling stopped, no background monitor remains.",
+        "next_core_boundary": "Completed reviewed form decoding and separate departure/terms confirmation source; no active edits.",
+        "root_browser": "Completed and independently reviewed both prepared browser scenarios; syntax/discovery only, no runtime execution."
       },
       "reconciliation": "Earlier isolated source tasks owner=null and released; native source worktrees no longer present; exact patches recovered from this state branch. Original API005d has no active task owner. L9 ownership is preserved and no L9 successor path will be touched. New task does not release or assume global owner.",
       "acceptance": "Exact source/provenance preservation; no resource/CSP or functional assertion weakening; actual focused/full/runtime/hosted checks with explicit limits; independent review; expected-head ordinary merge; resulting-main verification.",
-      "next": "Keep 9f4062b frozen while all nine jobs in run 47025071519 execute. Repair observed failures without weakening assertions; independently review any repair; refresh actual main, head, protections and reviews; perform an ordinary expected-head merge only after all applicable gates pass; then qualify actual main separately. Avoid cold local SQLite builds.",
+      "next": "Claim continuation ownership under the existing protocol; refresh PR149 at 9f4062b and its exact-head run47025071519. Finish all nine gates, repair genuine failures, then perform normal expected-head integration and separately qualify actual main. Recover the complete reviewed confirmation successor from the preserved patch/tree and finish its own runtime qualification. Respect all held policy/future/L9 work; no repeated cold SQLite build.",
       "pr": 149,
       "published_head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
       "published_tree": "2603b728453591f78be8b1f455b4a362659db02a",
       "first_candidate_run": 47020862760,
       "first_candidate_observed_ci": "a69 run47020862760:6of7 applicable jobs passed including e2e, API/load,5targets,fuzz,repro,lint/security;Linuxrace still active at superseding publication. This does not qualify laterbc9037c.",
-      "source_reviews": "All recovered API/service/branding/CSSOM/fixture source approved independently; three new network/listing repairs and 412877d9 notice-summary follow-up approved; independent final qualification reviewer found no source/test blocker.; form-boundary7-file49879a81 independently approved by2reviewers; integrated code identical; no source blocker.",
+      "source_reviews": "Recovered API/service/branding/CSSOM/export-fixture source independently approved. Three current form corrections and browser journeys approved. Shared decoder 49879a81 approved by two independent reviewers and preserved byte-for-byte in 9f4062b. Prepared departure/terms source and both browser companions independently approved; integrated next-cycle product blobs unchanged.",
       "local_results": "Messages pass;65 Python+26 Node pass;format/syntax/diff/hygiene/pins/traceability generation+freshness pass (531IDs,0unknown/duplicate). New HTTP baseline and queued green/API sessions cancelled130 under concrete high memory pressure before any test event. No native red/green/full project pass claimed. Chromium pinned download403, no usable local binary.",
       "local_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
       "draft": false,
@@ -924,15 +924,20 @@
         "runtime_failures": 0,
         "prior_run_status": "47022733471 completed/cancelled",
         "repository_in_progress_runs": 0,
-        "cause": "No assigned runner; underlying allocation reason unavailable. Official GitHub status reports Actions operational; no outage is asserted."
+        "cause": "No assigned runner; underlying allocation reason unavailable. Official GitHub status reports Actions operational; no outage is asserted.",
+        "last_status_confirmation_at": "2026-12-03T03:28:45Z"
       },
       "alternative_native_limits": "Local host currently has about 1.7 GiB available and no swap after the prior cold build cancellation. No cold SQLite retry. Connected bridge verifies a different project's cloud environment, not an established Circula native runner; no chargeable task was sent.",
-      "handoff": "reconciliation/2026-12-02-owner-request/NEXT.md"
+      "handoff": "reconciliation/2026-12-02-owner-request/NEXT.md",
+      "last_owner": "circula-owner-request-20261202-fe4ccc",
+      "released_at": "2026-12-03T03:28:45Z",
+      "release_reason": "Final candidate remains blocked on all nine unassigned hosted jobs after about 22 minutes. Local native compilation and browser execution are unavailable under the observed resource/install limits. All scoped implementation/source review and reproducible successor preservation are complete; no qualified merge is claimed. Only this disjoint task is released; old global and L9 ownership remain untouched.",
+      "final_checkpoint": "reconciliation/2026-12-02-owner-request/published-9f4062b/final-checkpoint.json"
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
   "next": "Observe PR148 exact-head full CI; fix any failures without weakening tests, integrate normally only after all applicable gates pass, then qualify resulting main separately. Continue remaining approved Core/L9 work; do not close overall L9.",
-  "updated_at": "2026-12-03T03:25:59Z",
+  "updated_at": "2026-12-03T03:28:45Z",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",

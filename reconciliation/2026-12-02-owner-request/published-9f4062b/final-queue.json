@@ -1,0 +1,90 @@
+{
+  "repository": "djshellshoxxx/circula",
+  "pr": 149,
+  "head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+  "run": 47025071519,
+  "observed_at": "2026-12-03T03:28:45Z",
+  "jobs": [
+    {
+      "id": 143975970707,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971000,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971021,
+      "name": "build release targets",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971090,
+      "name": "API contract and load smoke",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971098,
+      "name": "fuzz smoke (RB-017)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971203,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971204,
+      "name": "test (ubuntu-24.04)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971216,
+      "name": "test (macos-15-intel)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 143975971265,
+      "name": "test (windows-2022)",
+      "status": "queued",
+      "conclusion": null,
+      "run_id": 47025071519,
+      "logs_url": null,
+      "steps": null
+    }
+  ]
+}

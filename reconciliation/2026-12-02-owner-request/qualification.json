@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "task": "CORE-owner-request-20261202-fe4ccc",
-  "owner": "circula-owner-request-20261202-fe4ccc",
+  "owner": null,
   "pr": 149,
   "initial_main": "c00bcb71084e609853132f874939711e6b8fca15",
   "original_api": "005d7585750314887b972e33d85b017d43dc5f2a",
@@ -11,7 +11,7 @@
   "final_tree": "2603b728453591f78be8b1f455b4a362659db02a",
   "reviewed_local_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
   "final_run": 47025071519,
-  "status": "form-boundary final candidate CI pending",
+  "status": "released_final_ci_waiting_and_successor_preserved",
   "required_jobs": 9,
   "local": {
     "catalogue": "pass",
@@ -59,7 +59,7 @@
     "all15 future modules",
     "licence/policy/release/deployment decisions"
   ],
-  "next": "Keep 9f4062b frozen while all nine jobs in run 47025071519 execute. Repair observed failures without weakening assertions; independently review any repair; refresh actual main, head, protections and reviews; perform an ordinary expected-head merge only after all applicable gates pass; then qualify actual main separately. Avoid cold local SQLite builds.",
+  "next": "Claim continuation ownership under the existing protocol; refresh PR149 at 9f4062b and its exact-head run47025071519. Finish all nine gates, repair genuine failures, then perform normal expected-head integration and separately qualify actual main. Recover the complete reviewed confirmation successor from the preserved patch/tree and finish its own runtime qualification. Respect all held policy/future/L9 work; no repeated cold SQLite build.",
   "followup_form_boundary": {
     "status": "implemented_independently_reviewed_published_runtime_pending",
     "source_base": "428995a375137cb9991280e14de7c8e376c2dd53",
@@ -268,8 +268,44 @@
     "runtime_failures": 0,
     "prior_run_status": "47022733471 completed/cancelled",
     "repository_in_progress_runs": 0,
-    "cause": "No assigned runner; underlying allocation reason unavailable. Official GitHub status reports Actions operational; no outage is asserted."
+    "cause": "No assigned runner; underlying allocation reason unavailable. Official GitHub status reports Actions operational; no outage is asserted.",
+    "last_status_confirmation_at": "2026-12-03T03:28:45Z"
   },
   "alternative_native_limits": "Local host currently has about 1.7 GiB available and no swap after the prior cold build cancellation. No cold SQLite retry. Connected bridge verifies a different project's cloud environment, not an established Circula native runner; no chargeable task was sent.",
-  "handoff": "reconciliation/2026-12-02-owner-request/NEXT.md"
+  "handoff": "reconciliation/2026-12-02-owner-request/NEXT.md",
+  "last_owner": "circula-owner-request-20261202-fe4ccc",
+  "released_at": "2026-12-03T03:28:45Z",
+  "release_reason": "Final candidate remains blocked on all nine unassigned hosted jobs after about 22 minutes. Local native compilation and browser execution are unavailable under the observed resource/install limits. All scoped implementation/source review and reproducible successor preservation are complete; no qualified merge is claimed. Only this disjoint task is released; old global and L9 ownership remain untouched.",
+  "integration": {
+    "merged": false,
+    "main": "c00bcb71084e609853132f874939711e6b8fca15",
+    "source": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "final_candidate_runtime": {
+      "jobs": 9,
+      "queued": 9,
+      "pass": 0,
+      "fail": 0,
+      "skip": 0,
+      "observed_at": "2026-12-03T03:28:45Z"
+    },
+    "actual_main_qualification": "not applicable before candidate integration"
+  },
+  "source_review_evidence": [
+    {
+      "path": "reconciliation/2026-12-02-owner-request/published-9f4062b/final-checkpoint.json",
+      "sha256": "c6947fa7ec34065d15607be7d3b440252e6d7a948148fd3bfe0a079efde8b653",
+      "bytes": 6185
+    },
+    {
+      "path": "reconciliation/2026-12-02-owner-request/published-9f4062b/successor-source-binding.json",
+      "sha256": "67c240da46312770b915a0ecb98b014485189574655b7f263290742e618c79e4",
+      "bytes": 1447
+    },
+    {
+      "path": "reconciliation/2026-12-02-owner-request/published-9f4062b/form-boundary-review.json",
+      "sha256": "15368b2bdb356bd88a0f732ea20e55a7ccd5b5ce8ca81c68f2bba2ac089c78a5",
+      "bytes": 1906
+    }
+  ],
+  "final_checkpoint": "reconciliation/2026-12-02-owner-request/published-9f4062b/final-checkpoint.json"
 }
