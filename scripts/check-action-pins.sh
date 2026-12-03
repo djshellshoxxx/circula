@@ -4,7 +4,10 @@
 #     followed by a `# vX[.Y.Z]` comment naming the release (SA-14),
 #   * the release workflow does not enable the Go build cache,
 #   * every workflow declares a top-level permissions block (least privilege),
-#   * no job-level permissions are write-all.
+#   * no job-level permissions are write-all,
+#   * no workflow triggers on pull_request_target (it runs with a write token on fork-controlled input; CONTRIBUTING.md
+#     requires a security review first, so adopting it means changing this script in the reviewed change).
+# GitHub runs both .yml and .yaml files, so both are checked.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -21,7 +24,8 @@ allowed=(
 )
 
 fail=0
-for wf in .github/workflows/*.yml; do
+shopt -s nullglob
+for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
   while IFS= read -r line; do
     ref="${line#*uses:}"
     comment=""
@@ -54,6 +58,10 @@ for wf in .github/workflows/*.yml; do
   fi
   if grep -qE 'permissions:\s*write-all' "$wf"; then
     echo "$wf: write-all permissions are not allowed"
+    fail=1
+  fi
+  if grep -qE '(^|[^A-Za-z0-9_-])pull_request_target([^A-Za-z0-9_-]|$)' "$wf"; then
+    echo "$wf: pull_request_target needs a security review (CONTRIBUTING.md)"
     fail=1
   fi
 done
