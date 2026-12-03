@@ -30,6 +30,9 @@ type fakeServer struct {
 	rcptCode string
 	dataCode string
 	authCode string
+	mailCode string // reply to MAIL FROM; default 250
+	greeting string // default 220
+	flood    bool   // send an endless unterminated line after connecting
 
 	mu          sync.Mutex
 	messages    []string
@@ -47,7 +50,7 @@ func newFakeServer(t *testing.T, implicit, offerTLS bool) *fakeServer {
 		t.Fatal(err)
 	}
 	s := &fakeServer{t: t, ln: ln, cert: cert, pool: pool, implicit: implicit, offerTLS: offerTLS,
-		rcptCode: "250 ok", dataCode: "250 queued", authCode: "235 ok"}
+		rcptCode: "250 ok", dataCode: "250 queued", authCode: "235 ok", mailCode: "250 ok", greeting: "220 fake ESMTP"}
 	t.Cleanup(func() { _ = ln.Close() })
 	go s.serve()
 	return s
@@ -90,6 +93,8 @@ func (s *fakeServer) config() Config {
 		Timeout: 5 * time.Second, RootCAs: s.pool}
 }
 
+func (s *fakeServer) set(f func(*fakeServer)) { s.mu.Lock(); f(s); s.mu.Unlock() }
+
 func (s *fakeServer) serve() {
 	for {
 		c, err := s.ln.Accept()
@@ -114,7 +119,18 @@ func (s *fakeServer) handle(raw net.Conn) {
 	}
 	r := bufio.NewReader(conn)
 	say := func(l string) { _, _ = fmt.Fprintf(conn, "%s\r\n", l) }
-	say("220 fake ESMTP")
+	s.mu.Lock()
+	flood, greeting, rcptCode, dataCode, authCode, mailCode := s.flood, s.greeting, s.rcptCode, s.dataCode, s.authCode, s.mailCode
+	s.mu.Unlock()
+	if flood {
+		chunk := []byte(strings.Repeat("a", 4096))
+		for {
+			if _, err := conn.Write(chunk); err != nil {
+				return
+			}
+		}
+	}
+	say(greeting)
 	for {
 		line, err := r.ReadString('\n')
 		if err != nil {
@@ -144,11 +160,11 @@ func (s *fakeServer) handle(raw net.Conn) {
 			s.authSeen++
 			s.authWasTLS = append(s.authWasTLS, encrypted)
 			s.mu.Unlock()
-			say(s.authCode)
+			say(authCode)
 		case strings.HasPrefix(cmd, "MAIL"):
-			say("250 ok")
+			say(mailCode)
 		case strings.HasPrefix(cmd, "RCPT"):
-			say(s.rcptCode)
+			say(rcptCode)
 		case cmd == "DATA":
 			say("354 go")
 			var b strings.Builder
@@ -162,12 +178,12 @@ func (s *fakeServer) handle(raw net.Conn) {
 				}
 				b.WriteString(l)
 			}
-			if strings.HasPrefix(s.dataCode, "250") {
+			if strings.HasPrefix(dataCode, "250") {
 				s.mu.Lock()
 				s.messages = append(s.messages, b.String())
 				s.mu.Unlock()
 			}
-			say(s.dataCode)
+			say(dataCode)
 		case cmd == "QUIT":
 			say("221 bye")
 			return

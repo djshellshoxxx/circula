@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/repository"
@@ -18,6 +19,9 @@ const (
 	MailSent    = repository.MailSent
 	MailDead    = repository.MailDead
 )
+
+// ErrMailTxBroken: see repository.ErrMailTxBroken.
+var ErrMailTxBroken = repository.ErrMailTxBroken
 
 var _ MailRepo = (*txImpl)(nil)
 
@@ -47,6 +51,13 @@ func (t *txImpl) GetPersonMail(personID string) (string, bool, error) {
 }
 
 func (t *txImpl) EnqueueMail(id, netID, memberID, notificationID, kind, messageID string, at time.Time) (bool, error) {
+	// The insert runs under a savepoint so a failure undoes only itself. If
+	// even the rollback fails, SQLite may have rolled back the whole
+	// transaction (FULL, IOERR, NOMEM): report that so the unit fails rather
+	// than continuing in autocommit.
+	if _, err := t.exec(`SAVEPOINT mail_enqueue`); err != nil {
+		return false, fmt.Errorf("%w: %v", repository.ErrMailTxBroken, err)
+	}
 	res, err := t.exec(`INSERT INTO mail_outbox(id,network_id,member_id,person_id,notification_id,kind,to_address,
 			message_id,state,attempts,next_attempt_at,created_at,updated_at)
 		SELECT ?,m.network_id,m.id,m.person_id,?,?,pm.address,?,'pending',0,?,?,?
@@ -55,7 +66,14 @@ func (t *txImpl) EnqueueMail(id, netID, memberID, notificationID, kind, messageI
 		ON CONFLICT DO NOTHING`,
 		id, notificationID, kind, messageID, ms(at), ms(at), ms(at), netID, memberID)
 	if err != nil {
+		if _, rerr := t.exec(`ROLLBACK TO mail_enqueue`); rerr != nil {
+			return false, fmt.Errorf("%w: %v", repository.ErrMailTxBroken, rerr)
+		}
+		_, _ = t.exec(`RELEASE mail_enqueue`)
 		return false, err
+	}
+	if _, err := t.exec(`RELEASE mail_enqueue`); err != nil {
+		return false, fmt.Errorf("%w: %v", repository.ErrMailTxBroken, err)
 	}
 	n, err := res.RowsAffected()
 	return n > 0, err
@@ -154,6 +172,16 @@ func (t *txImpl) CountMail() (map[string]int, error) {
 		out[s] = n
 	}
 	return out, rows.Err()
+}
+
+func (t *txImpl) ExpireMail(createdBefore, at time.Time, limit int) (int64, error) {
+	res, err := t.exec(`UPDATE mail_outbox SET state = 'dead', last_error = 'expired', lease_until = 0, updated_at = ?
+		WHERE id IN (SELECT id FROM mail_outbox WHERE state = 'pending' AND created_at < ? LIMIT ?)`,
+		ms(at), ms(createdBefore), limit)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
 }
 
 func (t *txImpl) PurgeMail(sentBefore, deadBefore time.Time, limit int) (int64, error) {
