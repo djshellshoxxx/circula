@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 	"unicode"
@@ -17,18 +18,22 @@ import (
 // act on a network's rights. It is time boxed (hard maximum four hours), needs
 // a documented reason, and is audited at platform scope and at network scope,
 // where the network's administrators can read it (ListBreakGlass, the audit
-// log). The operator methods take a System actor: they are reached only from
-// the operator CLI, never from HTTP.
+// log). It needs two registered operators: one opens it, and it grants
+// nothing until the named second operator confirms it with their own password
+// and the session's single-use code (breakglass_confirm.go). The operator
+// methods take a System actor: they are reached only from the operator CLI,
+// never from HTTP.
 
 // OpenBreakGlassInput opens a session.
 type OpenBreakGlassInput struct {
 	Network  string // slug or id
-	Operator string // operator label (name of the staff member)
-	// SecondOperator names the second staff member who approved the session
-	// (SEC-013 a, DEC-014: a process rule, not a technical second login). It
-	// is mandatory and must differ from Operator. It is kept in the
-	// break_glass.opened audit events and the administrators' notice; the
-	// sessions table has no column for it.
+	Operator string // registered name of the opening operator (A)
+	Password string // A's own password; never logged or audited
+	// SecondOperator is the registered name of the operator who must confirm
+	// the session with their own password before it grants anything (SEC-013
+	// a, DEC-014 technical two-person rule). It must be another active
+	// operator. The name is also kept in the break_glass.opened audit events
+	// and the administrators' notices.
 	SecondOperator string
 	Reason         string        // documented reason, mandatory
 	TTL            time.Duration // zero = default; clamped to domain.BreakGlassMaxTTL
@@ -94,15 +99,19 @@ func (s *Service) auditBreakGlass(tx store.Tx, actor domain.Actor, netID string,
 	return s.emit(tx, netID, "", actor.RequestID, e)
 }
 
-// closeExpired closes every open session whose expiry has passed, auditing
-// each. It is the lazy half of expiry; ExpireBreakGlass is the scheduled half.
+// closeExpired closes every open session that was not confirmed in time
+// (decision 20) and every session whose expiry has passed, auditing each. It
+// is the lazy half of expiry; ExpireBreakGlass is the scheduled half.
 func (s *Service) closeExpired(tx store.Tx, actor domain.Actor, limit int) (int, error) {
 	now := s.now()
+	n, err := s.closeUnconfirmed(tx, actor, now, limit)
+	if err != nil {
+		return n, err
+	}
 	exp, err := tx.ExpiredOpenBreakGlass(now, limit)
 	if err != nil {
-		return 0, err
+		return n, err
 	}
-	n := 0
 	for _, b := range exp {
 		closedAt := b.ExpiresAt
 		ok, err := tx.CloseBreakGlass(b.ID, closedAt, domain.BreakGlassClosedExpired)
@@ -119,6 +128,44 @@ func (s *Service) closeExpired(tx store.Tx, actor domain.Actor, limit int) (int,
 			return n, err
 		}
 		b.ClosedAt, b.ClosedReason = &closedAt, domain.BreakGlassClosedExpired
+		if err := s.noticeBreakGlassClosed(tx, b, ""); err != nil {
+			return n, err
+		}
+	}
+	return n, nil
+}
+
+// closeUnconfirmed closes open sessions the named second operator did not
+// confirm in time, at the end of their window, and those opened before the
+// two-person rule (no request: they can never be confirmed), at once.
+func (s *Service) closeUnconfirmed(tx store.Tx, actor domain.Actor, now time.Time, limit int) (int, error) {
+	lapsed, err := tx.UnconfirmedOpenBreakGlass(now, limit)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, b := range lapsed {
+		closedAt := now
+		switch {
+		case b.ConfirmBy != nil:
+			closedAt = *b.ConfirmBy
+		case b.ExpiresAt.Before(now):
+			closedAt = b.ExpiresAt
+		}
+		ok, err := tx.CloseBreakGlass(b.ID, closedAt, domain.BreakGlassClosedUnconfirmed)
+		if err != nil {
+			return n, err
+		}
+		if !ok {
+			continue
+		}
+		n++
+		if err := s.auditBreakGlass(tx, actor, b.NetworkID, auditEntry{Action: domain.ActBreakGlassUnconfirmed,
+			TargetType: "break_glass", TargetID: b.ID,
+			Before: map[string]any{"status": "pending"}, After: map[string]any{"status": "unconfirmed", "closed_at": closedAt.UnixMilli()}}); err != nil {
+			return n, err
+		}
+		b.ClosedAt, b.ClosedReason = &closedAt, domain.BreakGlassClosedUnconfirmed
 		if err := s.noticeBreakGlassClosed(tx, b, ""); err != nil {
 			return n, err
 		}
@@ -151,29 +198,61 @@ func (s *Service) ExpireBreakGlass(ctx context.Context, actor domain.Actor) (int
 	}
 }
 
-// OpenBreakGlass records a new session and audits it. The TTL is clamped to
-// four hours. Operator CLI only (System actor).
-func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in OpenBreakGlassInput) (*domain.BreakGlassSession, error) {
+// OpenBreakGlass records a new, pending session and audits it (decision 17).
+// The opening operator authenticates with their own password; the second
+// operator must be another active registered operator. The session grants
+// nothing until that operator confirms it (ConfirmBreakGlass) with the code
+// returned here. The code is returned once and only its session-bound hash
+// is stored. The TTL is clamped to four hours, counted from opening.
+// Operator CLI only (System actor).
+func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in OpenBreakGlassInput) (*domain.BreakGlassSession, string, error) {
 	if err := requireSystem(actor); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	op, err := cleanLabel("operator", in.Operator, 80)
+	opName, err := cleanLabel("operator", in.Operator, 80)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	second, err := cleanLabel("second_operator", in.SecondOperator, 80)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	if strings.EqualFold(op, second) {
-		return nil, domain.Invalid("second_operator", "must name a second person, not the operator")
+	if strings.EqualFold(opName, second) {
+		return nil, "", domain.Invalid("second_operator", "must name a second person, not the operator")
 	}
 	if err := requireReason(in.Reason); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	reason := strings.TrimSpace(in.Reason)
+	res, err := s.authenticateOperators(ctx, OperatorCredential{Name: opName, Password: in.Password})
+	if err != nil {
+		return nil, "", err
+	}
+	refusal := func(why string, ids []string) auditEntry {
+		return auditEntry{Action: domain.ActBreakGlassOpenRefused, TargetType: "network",
+			After: map[string]any{"reason": why, "operators": ids}}
+	}
+	if !res[0].ok {
+		var netID string
+		_ = s.view(ctx, func(tx store.Tx) error {
+			if net, err := resolveNetwork(tx, in.Network); err == nil {
+				netID = net.ID
+			}
+			return nil
+		})
+		e := refusal("authentication_failed", knownOperatorIDs(res))
+		e.TargetID = netID
+		return nil, "", s.recordRefusal(ctx, actor, netID, e, errOperatorAuth)
+	}
+	code, err := newBreakGlassCode()
+	if err != nil {
+		return nil, "", err
+	}
+	sessionID := s.id()
 	var out *domain.BreakGlassSession
+	var refused error
 	err = s.update(ctx, func(tx store.Tx) error {
+		refused = nil
 		net, err := resolveNetwork(tx, in.Network)
 		if err != nil {
 			return err
@@ -181,22 +260,66 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 		if _, err := s.closeExpired(tx, actor, 100); err != nil {
 			return err
 		}
+		refuse := func(why string, ids []string, e error) error {
+			refused = e
+			entry := refusal(why, ids)
+			entry.TargetID = net.ID
+			return s.auditBreakGlass(tx, actor, net.ID, entry)
+		}
+		opener, err := tx.GetPlatformOperator(res[0].op.ID)
+		if err != nil {
+			return err
+		}
+		if !opener.Active() {
+			return refuse("operator_disabled", []string{opener.ID}, errOperatorAuth)
+		}
+		confirmer, _, err := tx.GetPlatformOperatorByName(second)
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			return refuse("second_operator_unknown", []string{opener.ID},
+				domain.Invalid("second_operator", "must name a registered platform operator"))
+		case err != nil:
+			return err
+		case !confirmer.Active():
+			return refuse("second_operator_disabled", []string{opener.ID, confirmer.ID},
+				domain.Invalid("second_operator", "names a disabled platform operator"))
+		case confirmer.ID == opener.ID:
+			return refuse("second_operator_is_opener", []string{opener.ID},
+				domain.Invalid("second_operator", "must name a second person, not the operator"))
+		}
 		now := s.now()
-		b := &domain.BreakGlassSession{ID: s.id(), NetworkID: net.ID, OperatorLabel: op, Reason: reason,
-			OpenedAt: now, ExpiresAt: now.Add(clampTTL(in.TTL))}
+		expires := now.Add(clampTTL(in.TTL))
+		confirmBy := now.Add(domain.BreakGlassConfirmWindow)
+		if confirmBy.After(expires) {
+			confirmBy = expires
+		}
+		b := &domain.BreakGlassSession{ID: sessionID, NetworkID: net.ID, OperatorLabel: opener.Name, Reason: reason,
+			OpenedAt: now, ExpiresAt: expires}
 		if err := tx.InsertBreakGlass(b); err != nil {
 			return err
 		}
+		if err := tx.InsertBreakGlassRequest(&domain.BreakGlassRequest{SessionID: b.ID, OperatorID: opener.ID,
+			SecondOperatorID: confirmer.ID, CodeHash: breakGlassCodeHash(b.ID, code), ConfirmBy: confirmBy}); err != nil {
+			return err
+		}
+		b.ConfirmBy, b.SecondOperator = &confirmBy, confirmer.Name
 		out = b
-		b.SecondOperator = second
 		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActBreakGlassOpened, TargetType: "break_glass",
 			TargetID: b.ID, Reason: reason,
-			After: map[string]any{"operator": op, "second_operator": second, "expires_at": b.ExpiresAt.UnixMilli()}}); err != nil {
+			After: map[string]any{"status": "pending", "operator": opener.Name, "operator_id": opener.ID,
+				"second_operator": confirmer.Name, "second_operator_id": confirmer.ID,
+				"confirm_by": confirmBy.UnixMilli(), "expires_at": b.ExpiresAt.UnixMilli()}}); err != nil {
 			return err
 		}
 		return s.noticeBreakGlassOpened(tx, b)
 	})
-	return out, err
+	if err != nil {
+		return nil, "", err
+	}
+	if refused != nil {
+		return nil, "", refused
+	}
+	return out, code, nil
 }
 
 // CloseBreakGlass ends a session early. Operator CLI only. Closing an already
@@ -313,8 +436,10 @@ func (s *Service) requireBreakGlassTx(tx store.Tx, netID string) (*domain.BreakG
 
 // RequireBreakGlass is the gate every operator action that reads or changes a
 // network's data or rights must pass (SEC-013). It returns forbidden unless
-// the network has an open, unexpired break-glass session. A session at or past
-// its expiry never passes, whether or not the job has closed it yet.
+// the network has an open, unexpired break-glass session that the named second
+// operator has confirmed; a pending session is refused exactly like none. A
+// session at or past its expiry never passes, whether or not the job has
+// closed it yet.
 func (s *Service) RequireBreakGlass(ctx context.Context, netID string) error {
 	return s.view(ctx, func(tx store.Tx) error {
 		_, err := s.requireBreakGlassTx(tx, netID)

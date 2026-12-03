@@ -26,7 +26,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 	actor := in.parties[0][0].actor
 	cookie, _ := tu.Must2(in.svc.Login(ctx, "n0m0@example.org", "correct horse battery"))
 	token, tokenRow := tu.Must2(in.svc.CreateAPIToken(ctx, actor, service.TokenInput{Name: "restore fixture", Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}))
-	bg := tu.Must(in.svc.OpenBreakGlass(ctx, domain.SystemActor("test"), service.OpenBreakGlassInput{Network: in.nets[0], Operator: "test operator", SecondOperator: "Sam Second", Reason: "restore fixture"}))
+	bg := tu.LiveBreakGlass(t, ctx, in.svc, in.nets[0], "restore fixture", 0)
 	tu.Must(in.svc.GrantBreakGlassAdmin(ctx, domain.SystemActor("test"), service.GrantBreakGlassInput{Network: in.nets[0], Login: "n0m0@example.org", Reason: "restore fixture"}))
 	now := time.Now().UTC()
 	if err := in.st.Update(ctx, func(tx store.Tx) error {

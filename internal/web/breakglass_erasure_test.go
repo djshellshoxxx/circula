@@ -16,13 +16,21 @@ func TestBreakGlassPage(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
 	sys := domain.SystemActor("t")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{Network: "town", Operator: "Olga", SecondOperator: "Sam Second",
-		Reason: "restore after disk fault", TTL: time.Hour}))
+	pending, code := testutil.OpenPendingBreakGlass(t, w.env.Ctx, w.env.Svc, "town", "restore after disk fault", time.Hour)
 
 	adm := w.browser(t)
 	adm.login("admin@example.org")
+	// DEC-014 two-person rule: a pending session says it waits for the second operator.
 	p := adm.get(b + "/admin/break-glass")
-	adm.mustContain(p, "Operator access", "Olga", "Second operator", "Sam Second", "restore after disk fault", "open")
+	adm.mustContain(p, "Operator access", "Olga", "Second operator", "Sam Second", "restore after disk fault",
+		"gives no access until the second staff member confirms", ">waiting for the second operator<", ">Not confirmed<")
+	testutil.Must(w.env.Svc.ConfirmBreakGlass(w.env.Ctx, sys, service.ConfirmBreakGlassInput{SessionID: pending.ID,
+		Operator: testutil.BreakGlassSecondOperator, Password: testutil.BreakGlassSecondOperatorPassword, Code: code}))
+	p = adm.get(b + "/admin/break-glass")
+	adm.mustContain(p, `<td data-label="Status">open</td>`, `<th scope="col">Confirmed</th>`)
+	if strings.Contains(p.Body, ">Not confirmed<") {
+		t.Error("a confirmed session is shown as not confirmed")
+	}
 	adm.mustContain(adm.get(b+"/admin"), "Operator access")
 	// No way to change anything from the page.
 	if strings.Contains(p.Body, "<form") && strings.Contains(p.Body, `action="/n/town/admin/break-glass`) {

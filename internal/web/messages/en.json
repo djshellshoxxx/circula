@@ -4682,5 +4682,26 @@
   },
   "signals.retention": {
     "other": "A signal stays here until an administrator or dispute reviewer it does not name resolves it. Resolved signals, with their reason, are deleted %[1]d days after they are resolved. Signals about a member are also deleted when that member's account is anonymised."
+  },
+  "admin.break_glass.two_person": {
+    "other": "A session gives no access until the second staff member confirms it with their own sign-in, within 15 minutes of opening. Until then it is shown as waiting for the second operator. A session that is not confirmed in time ends without giving access."
+  },
+  "admin.break_glass.confirmed": {
+    "other": "Confirmed"
+  },
+  "admin.break_glass.not_confirmed": {
+    "other": "Not confirmed"
+  },
+  "admin.break_glass.status_pending": {
+    "other": "waiting for the second operator"
+  },
+  "admin.break_glass.status_unconfirmed": {
+    "other": "not confirmed in time"
+  },
+  "validation.label.sponsor": {
+    "other": "Sponsoring operator"
+  },
+  "validation.label.session": {
+    "other": "Break-glass session"
   }
 }

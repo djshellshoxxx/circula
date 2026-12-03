@@ -36,7 +36,7 @@ function totp(secret, stepOffset = 0) {
   return String(n % 1000000).padStart(6, '0');
 }
 
-function cli(dir, args) {
+function cli(dir, args, extraEnv = {}) {
   return execFileSync(bin(), args, {
     env: {
       PATH: process.env.PATH,
@@ -44,8 +44,31 @@ function cli(dir, args) {
       CIRCULA_BACKUP_DIR: path.join(dir, 'backups'),
       CIRCULA_MIGRATE_MODE: 'auto',
       CIRCULA_MFA_SECRET: MFA_SECRET,
+      ...extraEnv,
     },
     encoding: 'utf8',
+  });
+}
+
+// Platform operators for the two-person break-glass rule (SEC-013 decisions 15 to 21). Test-only passwords.
+const OPS = { name: 'ops-e2e', password: 'Zq81canary-operator-one-pass' };
+const OPS2 = { name: 'ops-e2e-second', password: 'Zq81canary-operator-two-pass' };
+
+/** Enrols both operators, opens a break-glass session as the first and confirms it as the second. */
+function openLiveBreakGlass(dir, reason) {
+  cli(dir, ['break-glass', 'operator', 'add', '-name', OPS.name], { CIRCULA_BREAK_GLASS_PASSWORD: OPS.password });
+  cli(dir, ['break-glass', 'operator', 'add', '-name', OPS2.name, '-sponsor', OPS.name], {
+    CIRCULA_BREAK_GLASS_PASSWORD: OPS2.password,
+    CIRCULA_BREAK_GLASS_SPONSOR_PASSWORD: OPS.password,
+  });
+  const out = cli(dir, ['break-glass', 'open', '-network', SLUG, '-reason', reason, '-operator', OPS.name, '-second-operator', OPS2.name],
+    { CIRCULA_BREAK_GLASS_PASSWORD: OPS.password });
+  const session = /^break-glass session (\S+) requested/m.exec(out);
+  const code = /^confirmation code \(shown once; give it only to [^)]*\): (.+)$/m.exec(out);
+  if (!session || !code) throw new Error('unexpected break-glass open output');
+  cli(dir, ['break-glass', 'confirm', '-session', session[1], '-operator', OPS2.name], {
+    CIRCULA_BREAK_GLASS_PASSWORD: OPS2.password,
+    CIRCULA_BREAK_GLASS_CODE: code[1].trim(),
   });
 }
 
@@ -105,8 +128,8 @@ async function buildSecurityInstance() {
   }
   await inst.stop();
   // Operator settings, with the server stopped.
-  // The operator's dual-control command needs an open break-glass session (A3-04, DEC-014).
-  cli(dir, ['break-glass', 'open', '-network', SLUG, '-reason', 'e2e support session', '-operator', 'ops-e2e', '-second-operator', 'ops-e2e-second']);
+  // The operator's dual-control command needs a live (confirmed) break-glass session (A3-04, DEC-014).
+  openLiveBreakGlass(dir, 'e2e support session');
   cli(dir, ['dual-control', '-network', SLUG, '-threshold-minor', '100', '-reason', 'e2e dual control']);
   inst = await start(dir);
 

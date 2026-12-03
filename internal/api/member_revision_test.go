@@ -251,8 +251,7 @@ func TestConditionalSelfRemovalWithTemporaryRecoveryRole(t *testing.T) {
 	if err := w.env.Svc.AssignRole(w.env.Ctx, sys, w.net.ID, w.bobM.ID, domain.RoleAdmin); err != nil {
 		t.Fatal(err)
 	}
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
-		Network: w.net.ID, Operator: "Test operator", SecondOperator: "Sam Second", Reason: "Conditional self-removal regression", TTL: time.Minute}))
+	testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, w.net.ID, "Conditional self-removal regression", time.Minute)
 	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
 		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
 	access := testutil.Must(w.env.Svc.GetNetworkAccess(w.env.Ctx, w.alice, w.net.ID))

@@ -47,10 +47,7 @@ func TestResetPasswordCommand(t *testing.T) {
 		out.Len() != 0 || !strings.Contains(errOut.String(), "break-glass session") || !strings.Contains(errOut.String(), "test-net") {
 		t.Fatalf("admin reset without a session: %d %q %s", code, out.String(), errOut.String())
 	}
-	if code, _, e := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
-		"-second-operator", "Sam Second", "-reason", "ticket 7: lost password"); code != exitOK {
-		t.Fatalf("open: %d %s", code, e)
-	}
+	openLiveCLI(t, db, "test-net", "ticket 7: lost password")
 	out.Reset()
 	errOut.Reset()
 	if code := run([]string{"reset-password", "-database", db, "-login", "Founder01", "-reason", "ticket 7: lost password"}, &out, &errOut); code != exitOK {

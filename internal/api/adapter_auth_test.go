@@ -63,8 +63,7 @@ func TestAdapterAdminReadsUseLiveBreakGlass(t *testing.T) {
 		wantProblem(t, w.do(req{method: "GET", path: path, token: readOnly}), 403, "forbidden")
 	}
 	sys := domain.SystemActor("adapter-test")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
-		Network: w.net.ID, Operator: "Test operator", SecondOperator: "Sam Second", Reason: "Read authorization test", TTL: time.Minute}))
+	testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, w.net.ID, "Read authorization test", time.Minute)
 	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
 		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
 	w.env.Svc.FreezeNetwork(w.net.ID, "Fixture ledger investigation")

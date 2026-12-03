@@ -61,8 +61,7 @@ func TestWebAdminReadsAndNavigationUseLiveBreakGlass(t *testing.T) {
 		t.Fatalf("ordinary member reached admin page: %d", p.Status)
 	}
 	sys := domain.SystemActor("adapter-test")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
-		Network: w.net.ID, Operator: "Test operator", SecondOperator: "Sam Second", Reason: "Read authorization test", TTL: time.Minute}))
+	testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, w.net.ID, "Read authorization test", time.Minute)
 	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
 		Network: w.net.ID, Login: "alice@example.org", Reason: "Temporary recovery access"}))
 	w.env.Svc.FreezeNetwork(w.net.ID, "Fixture ledger investigation")

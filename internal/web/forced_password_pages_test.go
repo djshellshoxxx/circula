@@ -23,8 +23,7 @@ func TestForcedPasswordGuardsHomeAndInvitation(t *testing.T) {
 				n, _ := w.env.Network(actor, fmt.Sprintf("reset-%d", i), nil)
 				// A3-04, DEC-014: resetting an administrator's password needs a
 				// live break-glass session for each network they administer.
-				testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, domain.SystemActor("fixture"), service.OpenBreakGlassInput{
-					Network: n.ID, Operator: "Olga", SecondOperator: "Sam Second", Reason: "password reset", TTL: time.Hour}))
+				testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, n.ID, "password reset", time.Hour)
 			}
 			token, _ := testutil.Must2(w.env.Svc.CreateInvitation(w.env.Ctx, w.admin, w.net.ID, service.InviteInput{}))
 			invite := "/join/" + token

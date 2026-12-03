@@ -14,7 +14,7 @@ var sys = domain.SystemActor("test-operator")
 
 func (w *world) openBG(ttl time.Duration) *domain.BreakGlassSession {
 	w.T.Helper()
-	return tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: "ticket 42: repair", TTL: ttl}))
+	return tu.LiveBreakGlass(w.T, w.Ctx, w.Svc, "demo", "ticket 42: repair", ttl)
 }
 
 func (w *world) auditActions(netID string) []string {
@@ -82,15 +82,25 @@ func TestBreakGlassTTLClamp(t *testing.T) {
 
 func TestBreakGlassInputAndAuthority(t *testing.T) {
 	w := newWorld(t, nil)
-	_, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: " "})
+	tu.EnsureBreakGlassOperators(t, w.Ctx, w.Svc)
+	pw := tu.BreakGlassOperatorPassword
+	_, _, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", Password: pw, SecondOperator: "Sam Second", Reason: " "})
 	wantCode(t, err, domain.ErrValidation)
-	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "", SecondOperator: "Sam Second", Reason: "x"})
+	_, _, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "", Password: pw, SecondOperator: "Sam Second", Reason: "x"})
 	wantCode(t, err, domain.ErrValidation)
-	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "nope", Operator: "Olga", SecondOperator: "Sam Second", Reason: "x"})
+	_, _, err = w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "nope", Operator: "Olga", Password: pw, SecondOperator: "Sam Second", Reason: "x"})
 	wantCode(t, err, domain.ErrNotFound)
 	// Only the operator CLI (System actor) may use the operator methods: not even a network administrator.
 	for _, a := range []domain.Actor{w.admin, w.a} {
-		_, err = w.Svc.OpenBreakGlass(w.Ctx, a, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", SecondOperator: "Sam Second", Reason: "x"})
+		_, _, err = w.Svc.OpenBreakGlass(w.Ctx, a, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga", Password: pw, SecondOperator: "Sam Second", Reason: "x"})
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = w.Svc.ConfirmBreakGlass(w.Ctx, a, service.ConfirmBreakGlassInput{SessionID: "id", Operator: "Sam Second", Password: pw, Code: "x"})
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = w.Svc.EnrollPlatformOperator(w.Ctx, a, service.EnrollOperatorInput{Name: "Mallory", Password: pw})
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = w.Svc.DisablePlatformOperator(w.Ctx, a, "Olga", service.OperatorCredential{Name: "Olga", Password: pw}, "x")
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = w.Svc.ListPlatformOperators(w.Ctx, a)
 		wantCode(t, err, domain.ErrForbidden)
 		_, err = w.Svc.GrantBreakGlassAdmin(w.Ctx, a, service.GrantBreakGlassInput{Network: "demo", Login: "ana@example.org", Reason: "x"})
 		wantCode(t, err, domain.ErrForbidden)
