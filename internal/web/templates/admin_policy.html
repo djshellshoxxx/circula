@@ -1,12 +1,16 @@
 {{define "content"}}
 <p>{{msg "admin.policy.current" (printf "%d" .D.Version) .Dec}}</p>
 {{$notice := msgAround "admin.policy.notice"}}<p>{{$notice.Before}}<a href="/n/{{.Slug}}/policy">{{msg "admin.policy.change_log"}}</a>{{$notice.After}}</p>
+<p>{{msg "admin.policy.decision_method"}}</p>
 {{with .D.Pending}}
 <section aria-labelledby="pend-h" class="notice" role="note"><h2 id="pend-h">{{msg "admin.policy.scheduled_title"}}</h2>
   {{$scheduled := msgAroundTwoVersion "admin.policy.scheduled" .Version}}<p>{{$scheduled.Before}}{{.Announced}}{{$scheduled.Between}}{{.Effective}}{{$scheduled.After}}</p>
   {{if .Lines}}<ul>{{range .Lines}}<li>{{.}}</li>{{end}}</ul>{{end}}
   <form method="post" action="/n/{{$.Slug}}/admin/policy/cancel">{{template "csrf" $}}{{template "idem" $}}<button type="submit" class="secondary">{{msg "admin.policy.cancel"}}</button></form>
   <p>{{msg "admin.policy.scheduled_hint"}}</p>
+  <h3>{{msg "admin.policy.objections_title"}}</h3>
+  <p>{{.ObjectionCount}}</p>
+  {{if .Objections}}<ul>{{range .Objections}}<li>{{.Line}}</li>{{end}}</ul>{{else}}<p>{{msg "admin.policy.objections_none"}}</p>{{end}}
 </section>
 {{end}}
 <form method="post" action="/n/{{.Slug}}/admin/policy" novalidate>

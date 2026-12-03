@@ -108,6 +108,13 @@ func exportQuery(tbl ExportTable, netID, memberID string, withRelation bool) (st
 			return q + ` AND member_id <> ? AND COALESCE(other_member_id,'') <> ? ORDER BY id`, []any{netID, memberID, memberID}, true
 		}
 		return q + ` ORDER BY id`, []any{netID}, true
+	case TblObjections:
+		if own {
+			return `SELECT id, policy_version, reason, created_at FROM policy_objections
+				WHERE network_id = ? AND member_id = ? ORDER BY created_at, id`, []any{netID, memberID}, true
+		}
+		return `SELECT id, policy_version, member_id, reason, created_at FROM policy_objections
+			WHERE network_id = ? ORDER BY created_at, id`, []any{netID}, true
 	case TblAudit:
 		if own {
 			return "", nil, false

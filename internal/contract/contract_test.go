@@ -594,6 +594,19 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), `"pending":true`) {
 		t.Errorf("policy log: %s", rec.Body.String())
 	}
+	// GOV-006: a member objects to the announced change; the objection never blocks it.
+	rec = h.do(200, call{method: "GET", path: "/admin/policy", token: adminT})
+	pv := get[struct {
+		Pending *struct {
+			Version int `json:"version"`
+		} `json:"pending"`
+	}](t, rec)
+	if pv.Pending == nil {
+		t.Fatalf("no pending change to object to: %s", rec.Body.String())
+	}
+	h.do(201, call{method: "POST", path: "/policy-objections", token: aliceT, idem: true,
+		body: m{"version": pv.Pending.Version, "reason": "too low for my trade"}})
+	h.do(200, call{method: "GET", path: "/policy-objections", token: adminT})
 	h.do(200, call{method: "PATCH", path: "/admin/policy", token: adminT, hdr: m2("If-Match", petag), body: m{"reason": "cancel"}})
 
 	h.do(200, call{method: "GET", path: "/network/terms", token: aliceT})
