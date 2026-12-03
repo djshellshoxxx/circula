@@ -109,13 +109,6 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 		delete(after.Tables, "schema_migrations")
 		delete(after.Tables, "reports")
 		delete(after.Tables, "notifications")
-		// Migration 27 (SEC-026) adds activity_signals; the upgrade must leave it empty.
-		var signals int
-		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM activity_signals").Scan(&signals))
-		if signals != 0 {
-			t.Fatalf("upgrade invented %d activity signals", signals)
-		}
-		delete(after.Tables, "activity_signals")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

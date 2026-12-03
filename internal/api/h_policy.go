@@ -28,12 +28,6 @@ type policyDTO struct {
 	ReReviewWindowDays        int    `json:"re_review_window_days"`
 	LimitWarningPercent       int    `json:"limit_warning_percent"`
 	InactivityDays            int    `json:"inactivity_days"`
-
-	// SEC-026 activity-signal thresholds.
-	SignalVelocityThreshold     int `json:"signal_velocity_threshold"`
-	SignalVelocityWindowMinutes int `json:"signal_velocity_window_minutes"`
-	SignalReciprocalThreshold   int `json:"signal_reciprocal_threshold"`
-	SignalReciprocalWindowDays  int `json:"signal_reciprocal_window_days"`
 }
 
 func toPolicy(p domain.Policy) policyDTO {
@@ -43,9 +37,7 @@ func toPolicy(p domain.Policy) policyDTO {
 		LimitWarningDays: p.LimitWarningDays, DefaultFlagBlocksPayer: p.DefaultFlagBlocksPayer, DirectoryVisibility: p.DirectoryVisibility,
 		DualControlThresholdMinor: minor(p.DualControlThreshold),
 		ResponsePeriodDays:        p.ResponsePeriodDays, ReReviewWindowDays: p.ReReviewWindowDays, LimitWarningPercent: p.LimitWarningPercent,
-		InactivityDays:          p.InactivityDays,
-		SignalVelocityThreshold: p.SignalVelocityThreshold, SignalVelocityWindowMinutes: p.SignalVelocityWindowMinutes,
-		SignalReciprocalThreshold: p.SignalReciprocalThreshold, SignalReciprocalWindowDays: p.SignalReciprocalWindowDays}
+		InactivityDays: p.InactivityDays}
 }
 
 func (d policyDTO) domain() (domain.Policy, error) {
@@ -68,8 +60,6 @@ func (d policyDTO) domain() (domain.Policy, error) {
 	p.LimitWarningDays, p.DefaultFlagBlocksPayer, p.DirectoryVisibility = d.LimitWarningDays, d.DefaultFlagBlocksPayer, d.DirectoryVisibility
 	p.ResponsePeriodDays, p.ReReviewWindowDays, p.LimitWarningPercent = d.ResponsePeriodDays, d.ReReviewWindowDays, d.LimitWarningPercent
 	p.InactivityDays = d.InactivityDays
-	p.SignalVelocityThreshold, p.SignalVelocityWindowMinutes = d.SignalVelocityThreshold, d.SignalVelocityWindowMinutes
-	p.SignalReciprocalThreshold, p.SignalReciprocalWindowDays = d.SignalReciprocalThreshold, d.SignalReciprocalWindowDays
 	return p, nil
 }
 

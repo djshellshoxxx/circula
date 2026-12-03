@@ -291,16 +291,6 @@ func (s *Service) RunLimitWarnings(ctx context.Context) (int, error)
 func LimitWarning(b *BalanceView) (used int64, warn bool) // the shared threshold test; the web Home and propose form use it
 ```
 
-#### signals.go (SEC-026; migration 0027)
-
-```go
-func (s *Service) RunActivitySignals(ctx context.Context) (int, error)
-// Job body, no actor, wired into the hourly purge job (purgeAndWarn). For each active, unfrozen network it counts trade proposals per proposer and completed trades per member pair (both directions required) in fixed epoch-aligned windows from the network policy (Signal* fields), and records one activity_signals row per network, kind, member (pair) and window whose count is above the threshold; reruns only raise the observed count. A new signal is audited (activity_signal.raised, system actor, no member subjects) and the network's administrators and reviewers it does not name get one inbox notice per UTC day. Runs outside every trade's unit of work: it never blocks or changes a trade.
-func (s *Service) ListActivitySignals(ctx, actor, netID string, pg Page) ([]ActivitySignalView, error)
-// Active administrators and dispute reviewers of the network only (requireDecider; outsiders not-found, plain members forbidden). Newest first; signals naming the caller are left out. Names are current display names (anonymised after erasure).
-func SignalWindowStart(t time.Time, window time.Duration) time.Time
-```
-
 #### export.go
 
 ```go

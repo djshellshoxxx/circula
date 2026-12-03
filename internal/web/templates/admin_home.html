@@ -32,7 +32,6 @@
 {{$operator := msgAround "overview.manage_operator"}}<li>{{$operator.Before}}<a href="/n/{{.Slug}}/admin/break-glass">{{msg "overview.link_operator"}}</a>{{$operator.After}}</li>
 {{$reports := msgAround "overview.manage_reports"}}<li>{{$reports.Before}}<a href="/n/{{.Slug}}/admin/reports">{{msg "overview.link_reports"}}</a>{{$reports.After}}</li>
 <li><a href="/n/{{.Slug}}/review">{{msg "overview.link_review"}}</a></li>
-{{$signals := msgAround "overview.manage_signals"}}<li>{{$signals.Before}}<a href="/n/{{.Slug}}/review/signals">{{msg "overview.link_signals"}}</a>{{$signals.After}}</li>
 {{$support := msgAround "overview.manage_support"}}<li>{{$support.Before}}<a href="/help#support-boundaries">{{msg "overview.link_support"}}</a>{{$support.After}}</li>
 </ul>
 {{end}}

@@ -221,26 +221,6 @@ Summary: built 14, deferred 1, not built 6, partial 23.
 - Acceptance criteria:
   - Each refusal has a test that asserts zero ledger change and one audit event for the refused attempt, where the policy requires one (test).
 
-**Activity-signal thresholds (SEC-026): recommended defaults pending owner confirmation**
-
-[09](09-security-privacy.md) SEC-026 makes its signal thresholds network-configurable and refers here for their
-defaults. The values below are recommended defaults pending owner confirmation (09 open question 10). Each network
-starts with them; its administrators can change each value within the bounds through the versioned, audited network
-policy (GOV-002), and the change appears in the members' change log.
-
-| Policy field | Recommended default | Bounds | Meaning |
-|---|---|---|---|
-| `signal_velocity_threshold` | 20 proposals | 1 to 10,000 | A velocity signal is raised when one member proposes more than this many trades in one window |
-| `signal_velocity_window_minutes` | 60 minutes | 1 to 10,080 (one week) | Length of a velocity window |
-| `signal_reciprocal_threshold` | 10 completed trades | 1 to 10,000 | A reciprocal signal is raised when two members complete more than this many trades with each other, in both directions, in one window |
-| `signal_reciprocal_window_days` | 30 days | 1 to 365 | Length of a reciprocal window |
-
-Windows are consecutive fixed periods counted from the Unix epoch in UTC, so activity that spans two windows is counted
-in each window separately. "Exceeded" means strictly above the threshold: a count equal to it raises nothing. The
-hourly job evaluates the current window and the windows of at least the previous 48 hours. Tests:
-`internal/service/signals_test.go` (injected clock: none below or at the threshold, exactly one per window above it,
-ledger unchanged, authorization), `internal/store/activity_signal_migration_test.go`, `internal/web/signals_test.go`.
-
 ---
 
 ## 5. Scenario end-to-end acceptance tests

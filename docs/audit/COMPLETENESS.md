@@ -323,7 +323,7 @@ Path prefixes: `S/`=internal/service, `A/`=internal/api, `W/`=internal/web, `ST/
 | SEC-023 | P0 | built | W/middleware.go CSP etc; W/security_test.go |
 | SEC-024 | P0 | built | safeNext; html/template |
 | SEC-025 | P1 | built | S/reports.go (FR-024) |
-| SEC-026 | P1 | built | [2026-12-03] S/signals.go RunActivitySignals (hourly, C/jobs_limits.go) + ListActivitySignals (admin/reviewer, same network, subjects excluded); domain Policy.Signal* thresholds (defaults 20/60 min, 10/30 days pending owner confirmation, spec 12); migration 0027 activity_signals; W /review/signals; S/signals_test.go (injected clock), store/activity_signal_migration_test.go, W/signals_test.go. Never blocks a trade |
+| SEC-026 | P1 | not built | no velocity/reciprocal signals (grep empty) |
 | SEC-027 | P0 | partial | secrets via env/file; C/statekey.go, docs/specs/addenda/SEC-027-keys.md; session key rotation not implemented |
 | SEC-028 | P0 | built | C/backupcrypt.go AES-256-GCM chunked; opt-in (backup-require-encryption default false); backupcrypt_test.go |
 | SEC-029 | P1 | partial | govulncheck in ci.yml:44; module list only (no SBOM format); no checksum-failure test |

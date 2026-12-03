@@ -64,7 +64,7 @@ func TestOpenGrantConfirmationForms(t *testing.T) {
 	pf := adm.get(b + "/admin/policy")
 	np := url.Values{"currency_name": {"credit"}, "default_credit_limit": {"100.00"}, "max_tx_amount": {"1000.00"}, "signup_grant": {"5.00"},
 		"proposal_expiry_days": {"7"}, "dispute_window_days": {"30"}, "limit_warning_days": {"0"}, "response_period_days": {"0"},
-		"re_review_window_days": {"14"}, "limit_warning_percent": {"80"}, "signal_velocity_threshold": {"20"}, "signal_velocity_window_minutes": {"60"}, "signal_reciprocal_threshold": {"10"}, "signal_reciprocal_window_days": {"30"}, "join_mode": {"open"}, "departure_rule": {"retain"},
+		"re_review_window_days": {"14"}, "limit_warning_percent": {"80"}, "join_mode": {"open"}, "departure_rule": {"retain"},
 		"reason": {"grow the network"}, "notice_days": {"0"}, "notice_reason": {"test network"}}
 	bad := adm.post(b+"/admin/policy", pf, np)
 	adm.mustContain(bad, `href="#f-confirm_open_grant_risk"`, `id="e-confirm_open_grant_risk"`, `aria-invalid="true"`)

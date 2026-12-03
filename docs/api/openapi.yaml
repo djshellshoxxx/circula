@@ -4031,7 +4031,7 @@ components:
           $ref: '#/components/schemas/PolicyLogEntry'
     Policy:
       type: object
-      required: [currency_name, decimals, default_credit_limit_minor, max_tx_amount_minor, proposal_expiry_days, dispute_window_days, join_mode, departure_rule, signup_grant_minor, limit_warning_days, default_flag_blocks_payer, directory_visibility, dual_control_threshold_minor, response_period_days, re_review_window_days, limit_warning_percent, inactivity_days, signal_velocity_threshold, signal_velocity_window_minutes, signal_reciprocal_threshold, signal_reciprocal_window_days]
+      required: [currency_name, decimals, default_credit_limit_minor, max_tx_amount_minor, proposal_expiry_days, dispute_window_days, join_mode, departure_rule, signup_grant_minor, limit_warning_days, default_flag_blocks_payer, directory_visibility, dual_control_threshold_minor, response_period_days, re_review_window_days, limit_warning_percent, inactivity_days]
       additionalProperties: false
       properties:
         currency_name: {type: string}
@@ -4053,10 +4053,6 @@ components:
         re_review_window_days: {type: integer, minimum: 1, maximum: 365, description: "Days after a decision in which one re-review may be requested (FR-078). Default 14. A change applies to disputes opened after it takes effect (GOV-001)."}
         limit_warning_percent: {type: integer, minimum: 1, maximum: 100, description: "Share of the credit limit in use at which a member is warned (UX-012). Default 80."}
         inactivity_days: {type: integer, minimum: 0, maximum: 3650, description: "Members with no sign-in and no trade for this many days are flagged for administrators and notified (GOV-012). 0 means no rule (default); otherwise 30 to 3650. Members are never removed automatically."}
-        signal_velocity_threshold: {type: integer, minimum: 1, maximum: 10000, description: "SEC-026. An activity signal is raised for administrators and dispute reviewers when one member proposes more than this many trades within one window of signal_velocity_window_minutes. Recommended default 20, pending owner confirmation. Signals never block a trade."}
-        signal_velocity_window_minutes: {type: integer, minimum: 1, maximum: 10080, description: "SEC-026. Length of the fixed proposal-count windows, counted from the Unix epoch in UTC. Recommended default 60."}
-        signal_reciprocal_threshold: {type: integer, minimum: 1, maximum: 10000, description: "SEC-026. An activity signal is raised when two members complete more than this many trades with each other, in both directions, within one window of signal_reciprocal_window_days. Recommended default 10, pending owner confirmation. Signals never block a trade."}
-        signal_reciprocal_window_days: {type: integer, minimum: 1, maximum: 365, description: "SEC-026. Length of the fixed completed-trade windows, counted from the Unix epoch in UTC. Recommended default 30."}
     PolicyPatch:
       type: object
       required: [reason]
@@ -4080,10 +4076,6 @@ components:
         re_review_window_days: {type: integer, minimum: 1, maximum: 365, description: "Days after a decision in which one re-review may be requested (FR-078). Default 14. A change applies to disputes opened after it takes effect (GOV-001)."}
         limit_warning_percent: {type: integer, minimum: 1, maximum: 100, description: "Share of the credit limit in use at which a member is warned (UX-012). Default 80."}
         inactivity_days: {type: integer, minimum: 0, maximum: 3650, description: "Members with no sign-in and no trade for this many days are flagged for administrators and notified (GOV-012). 0 means no rule (default); otherwise 30 to 3650. Members are never removed automatically."}
-        signal_velocity_threshold: {type: integer, minimum: 1, maximum: 10000, description: "SEC-026. An activity signal is raised for administrators and dispute reviewers when one member proposes more than this many trades within one window of signal_velocity_window_minutes. Recommended default 20, pending owner confirmation. Signals never block a trade."}
-        signal_velocity_window_minutes: {type: integer, minimum: 1, maximum: 10080, description: "SEC-026. Length of the fixed proposal-count windows, counted from the Unix epoch in UTC. Recommended default 60."}
-        signal_reciprocal_threshold: {type: integer, minimum: 1, maximum: 10000, description: "SEC-026. An activity signal is raised when two members complete more than this many trades with each other, in both directions, within one window of signal_reciprocal_window_days. Recommended default 10, pending owner confirmation. Signals never block a trade."}
-        signal_reciprocal_window_days: {type: integer, minimum: 1, maximum: 365, description: "SEC-026. Length of the fixed completed-trade windows, counted from the Unix epoch in UTC. Recommended default 30."}
         reason: {type: string, maxLength: 500}
         notice_days: {type: integer, minimum: 0, maximum: 90, description: 'Notice before the change takes effect (GOV-003). Default 14 for a change that reduces default credit, shortens the dispute window, changes the departure rule, makes the directory less restrictive or the join mode more open; 0 otherwise. Fewer than 14 for such a change needs notice_reason. While a change is scheduled only a PATCH that restores the values in force (a cancellation) is accepted; others get 409.'}
         notice_reason: {type: string, maxLength: 500}

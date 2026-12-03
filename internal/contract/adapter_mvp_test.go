@@ -151,8 +151,7 @@ func equivalentPolicyForm(p domain.Policy) map[string]string {
 	for k, n := range map[string]int64{"default_credit_limit": p.DefaultCreditLimit, "max_tx_amount": p.MaxTxAmount, "signup_grant": p.SignupGrant} {
 		v[k] = domain.FormatAmount(n, p.Decimals)
 	}
-	for k, n := range map[string]int{"proposal_expiry_days": p.ProposalExpiryDays, "dispute_window_days": p.DisputeWindowDays, "limit_warning_days": p.LimitWarningDays, "response_period_days": p.ResponsePeriodDays, "re_review_window_days": p.ReReviewWindowDays, "limit_warning_percent": p.LimitWarningPercent, "inactivity_days": p.InactivityDays,
-		"signal_velocity_threshold": p.SignalVelocityThreshold, "signal_velocity_window_minutes": p.SignalVelocityWindowMinutes, "signal_reciprocal_threshold": p.SignalReciprocalThreshold, "signal_reciprocal_window_days": p.SignalReciprocalWindowDays} {
+	for k, n := range map[string]int{"proposal_expiry_days": p.ProposalExpiryDays, "dispute_window_days": p.DisputeWindowDays, "limit_warning_days": p.LimitWarningDays, "response_period_days": p.ResponsePeriodDays, "re_review_window_days": p.ReReviewWindowDays, "limit_warning_percent": p.LimitWarningPercent, "inactivity_days": p.InactivityDays} {
 		v[k] = fmt.Sprint(n)
 	}
 	if p.DefaultFlagBlocksPayer {

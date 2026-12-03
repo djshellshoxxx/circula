@@ -33,7 +33,6 @@ const (
 	ActMemberRestored           = "member.restored"
 	ActMemberDeparted           = "member.departed"
 	ActMemberInactive           = "member.inactive_flagged" // GOV-012
-	ActActivitySignal           = "activity_signal.raised"  // SEC-026
 	ActRoleGranted              = "role.granted"
 	ActRoleRevoked              = "role.revoked"
 	ActLimitChanged             = "account.limit_changed"

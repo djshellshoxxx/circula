@@ -23,8 +23,6 @@ func policyValues(p domain.Policy) map[string]string {
 		"proposal_expiry_days": itoa(p.ProposalExpiryDays), "dispute_window_days": itoa(p.DisputeWindowDays),
 		"limit_warning_days": itoa(p.LimitWarningDays), "response_period_days": itoa(p.ResponsePeriodDays),
 		"re_review_window_days": itoa(p.ReReviewWindowDays), "limit_warning_percent": itoa(p.LimitWarningPercent), "inactivity_days": itoa(p.InactivityDays), "join_mode": string(p.JoinMode), "departure_rule": string(p.DepartureRule),
-		"signal_velocity_threshold": itoa(p.SignalVelocityThreshold), "signal_velocity_window_minutes": itoa(p.SignalVelocityWindowMinutes),
-		"signal_reciprocal_threshold": itoa(p.SignalReciprocalThreshold), "signal_reciprocal_window_days": itoa(p.SignalReciprocalWindowDays),
 	}
 	if p.DefaultFlagBlocksPayer {
 		v["default_flag_blocks_payer"] = "1"
@@ -75,9 +73,7 @@ func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		*dst[f] = n
 	}
 	days := map[string]*int{"proposal_expiry_days": &pol.ProposalExpiryDays, "dispute_window_days": &pol.DisputeWindowDays, "limit_warning_days": &pol.LimitWarningDays,
-		"response_period_days": &pol.ResponsePeriodDays, "re_review_window_days": &pol.ReReviewWindowDays, "limit_warning_percent": &pol.LimitWarningPercent, "inactivity_days": &pol.InactivityDays,
-		"signal_velocity_threshold": &pol.SignalVelocityThreshold, "signal_velocity_window_minutes": &pol.SignalVelocityWindowMinutes, // SEC-026
-		"signal_reciprocal_threshold": &pol.SignalReciprocalThreshold, "signal_reciprocal_window_days": &pol.SignalReciprocalWindowDays}
+		"response_period_days": &pol.ResponsePeriodDays, "re_review_window_days": &pol.ReReviewWindowDays, "limit_warning_percent": &pol.LimitWarningPercent, "inactivity_days": &pol.InactivityDays}
 	for f, d := range days {
 		t := strings.TrimSpace(v[f])
 		if f == "inactivity_days" && t == "" {
