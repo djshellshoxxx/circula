@@ -1,0 +1,202 @@
+diff --git a/internal/web/static/app.js b/internal/web/static/app.js
+index 496045f..7df6980 100644
+--- a/internal/web/static/app.js
++++ b/internal/web/static/app.js
+@@ -110,7 +110,6 @@
+     msg.textContent = box.getAttribute(extendable ? 'data-extendable-message' : 'data-fixed-message')
+       .replace('{time}', function () { return expiryText || clock(expires); });
+     box.hidden = false;
+-    box.focus();
+     clearTimeout(endTimer);
+     endTimer = setTimeout(over, Math.max(0, expires - Date.now()));
+   }
+diff --git a/scripts/test_app_messages.cjs b/scripts/test_app_messages.cjs
+index 5bf0f63..f9e7ef4 100644
+--- a/scripts/test_app_messages.cjs
++++ b/scripts/test_app_messages.cjs
+@@ -10,38 +10,50 @@ const script = fs.readFileSync(path.join(__dirname, '../internal/web/static/app.
+ const now = Date.UTC(2026, 10, 19, 12, 0);
+ const snapshot = 'Page generated <time>Zoë $& $\' $` $$</time>. Figures stay at this snapshot.';
+ 
+-function element(attributes = {}, textContent = '') {
++function element(attributes = {}, textContent = '', onFocus = () => {}) {
+   const listeners = new Map();
+   return {
+     hidden: true,
+     textContent,
+     focused: false,
++    focusCalls: 0,
+     getAttribute(name) { return attributes[name] ?? null; },
+     setAttribute(name, value) { attributes[name] = value; },
+     addEventListener(name, callback) { listeners.set(name, callback); },
+     dispatch(name) { listeners.get(name)?.(); },
+-    focus() { this.focused = true; },
++    focus() { this.focused = true; this.focusCalls++; onFocus(this); },
+     set innerHTML(_) { assert.fail('catalogue text must not become HTML'); },
+   };
+ }
+ 
+-function run({ online = true, session = false, extendable = true, remaining = 180000, response, expiryText, pathname = '/n/one/trades/new' } = {}) {
++function run({ online = true, session = false, extendable = true, remaining = 180000, response, expiryText, pathname = '/n/one/trades/new', errorSummary = false, flash = false } = {}) {
+   let current = now;
+   let timerID = 0;
+   const timers = new Map();
+   const events = new Map();
+   const requests = [];
+-  const draft = { value: 'Unsent form values <stay> $&' };
++  const focusCalls = [];
++  function trackedElement(attributes = {}, textContent = '') {
++    return element(attributes, textContent, target => {
++      document.activeElement = target;
++      focusCalls.push(target);
++    });
++  }
++  const draft = trackedElement();
++  draft.value = 'Unsent form values <stay> $&';
++  draft.focused = true;
+   const csrf = { value: 'csrf-token' };
+   const elements = {
+-    'figure-freshness': element({}, snapshot),
+-    'figure-stale': element({
++    'figure-freshness': trackedElement({}, snapshot),
++    'figure-stale': trackedElement({
+       'data-offline-message': 'Offline catalogue sentence: {snapshot}',
+       'data-history-message': 'History catalogue sentence: {snapshot}',
+     }),
+   };
++  if (errorSummary) elements['error-summary'] = trackedElement();
++  if (flash) elements.flash = trackedElement();
+   if (session) {
+-    elements['session-warning'] = element({
++    elements['session-warning'] = trackedElement({
+       'data-expires': String((now + remaining) / 1000),
+       'data-expires-text': expiryText,
+       'data-extendable': String(extendable),
+@@ -51,10 +63,15 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+       'data-failed-message': 'Extension failed; sign in again.',
+     });
+     for (const id of ['session-msg', 'session-extend', 'session-dismiss']) {
+-      elements[id] = element();
++      elements[id] = trackedElement();
+     }
+-    elements['session-login'] = element({ href: '/login' });
++    elements['session-login'] = trackedElement({ href: '/login' });
+   }
++  const document = {
++    activeElement: draft,
++    getElementById(id) { return elements[id] ?? null; },
++    querySelector(selector) { return selector === 'input[name=csrf]' ? csrf : draft; },
++  };
+   const window = {
+     addEventListener(name, callback) { events.set(name, callback); },
+   };
+@@ -67,10 +84,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+     location[method] = () => assert.fail('warnings must not navigate');
+   }
+   vm.runInNewContext(script, {
+-    document: {
+-      getElementById(id) { return elements[id] ?? null; },
+-      querySelector(selector) { return selector === 'input[name=csrf]' ? csrf : draft; },
+-    },
++    document,
+     window,
+     navigator: { onLine: online },
+     Date: class extends Date { static now() { return current; } },
+@@ -82,7 +96,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+     },
+   }, { filename: 'app.js' });
+   return {
+-    elements, requests, draft, location, timers,
++    elements, requests, draft, location, timers, document, focusCalls,
+     dispatch(name, event = {}) { events.get(name)?.(event); },
+     fireTimer(delay) {
+       const matches = [...timers].filter(([, timer]) => timer.delay === delay);
+@@ -106,6 +120,28 @@ function assertDraftRetained(app) {
+   assert.equal(app.location.search, '?member=Zo%C3%AB&keep=1');
+ }
+ 
++function assertDraftFocused(app) {
++  assert.equal(app.document.activeElement, app.draft, 'session updates must preserve focus in the draft');
++  assert.equal(app.focusCalls.length, 0, 'session updates must not call focus');
++  assert.equal(app.elements['session-warning'].focusCalls, 0);
++}
++
++test('post-submit error summaries and flash messages keep their intentional initial focus', () => {
++  for (const [errorSummary, flash, target] of [
++    [true, false, 'error-summary'],
++    [false, true, 'flash'],
++    [true, true, 'error-summary'],
++  ]) {
++    const app = run({ errorSummary, flash });
++    assert.equal(app.document.activeElement, app.elements[target]);
++    assert.equal(app.elements[target].focused, true);
++    assert.equal(app.elements[target].focusCalls, 1);
++    assert.deepEqual(app.focusCalls, [app.elements[target]]);
++    if (errorSummary && flash) assert.equal(app.elements.flash.focusCalls, 0);
++    assertDraftRetained(app);
++  }
++});
++
+ test('offline and history warnings use supplied sentences and preserve the last snapshot literally', () => {
+   const app = run();
+   const stale = app.elements['figure-stale'];
+@@ -137,9 +173,11 @@ test('an initially offline page keeps its server snapshot and a new page starts
+ test('session warning appears two minutes before expiry and uses the supplied time sentence', () => {
+   const app = run({ session: true });
+   assert.equal(app.elements['session-warning'].hidden, true);
++  assertDraftFocused(app);
+   app.fireTimer(60000);
+   assert.equal(app.elements['session-warning'].hidden, false);
+-  assert.equal(app.elements['session-warning'].focused, true);
++  assert.equal(app.elements['session-warning'].focused, false);
++  assertDraftFocused(app);
+   assert.equal(app.elements['session-extend'].hidden, false);
+   assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 180000)}; use the stay button.`);
+   assert.equal(app.elements['session-login'].getAttribute('href'), '/login?next=' + encodeURIComponent('/n/one/trades/new?member=Zo%C3%AB&keep=1'));
+@@ -149,6 +187,22 @@ test('session warning appears two minutes before expiry and uses the supplied ti
+   assert.equal(app.elements['session-warning'].hidden, false);
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
++  assertDraftRetained(app);
++});
++
++test('an immediate extendable warning preserves focus in the draft through expiry', () => {
++  const app = run({ session: true, remaining: 30000 });
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, false);
++  assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 30000)}; use the stay button.`);
++  assertDraftFocused(app);
++  app.fireTimer(30000);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
++  assert.equal(app.requests.length, 0);
+   assertDraftRetained(app);
+ });
+ 
+@@ -156,8 +210,10 @@ test('fixed sessions hide extension and retain the draft when they expire', () =
+   const app = run({ session: true, extendable: false, remaining: 30000 });
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, `This fixed session ends at ${clock(now + 30000)}; save your work.`);
++  assertDraftFocused(app);
+   app.fireTimer(30000);
+   assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
+   assert.equal(app.requests.length, 0);
+   assertDraftRetained(app);
+ });
+@@ -176,10 +232,12 @@ test('successful extension keeps the request contract and reschedules from the s
+   assert.equal(app.requests[0].options.headers['X-CSRF-Token'], 'csrf-token');
+   assert.equal(app.elements['session-warning'].hidden, true);
+   assert.equal(app.timers.size, 1, 'the previous expiry timer is cancelled');
++  assertDraftFocused(app);
+   app.fireTimer(480000);
+   assert.equal(app.elements['session-warning'].hidden, false);
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, `This fixed session ends at ${clock(now + 600000)}; save your work.`);
++  assertDraftFocused(app);
+   assertDraftRetained(app);
+ });
+ 

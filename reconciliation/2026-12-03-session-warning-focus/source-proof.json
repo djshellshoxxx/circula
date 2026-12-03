@@ -1,0 +1,50 @@
+{
+  "base": "d2d5d7299845c5de23ba5bf8202d91949d82a0e0",
+  "main": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "final_tree": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
+  "files": {
+    "internal/web/static/app.js": {
+      "bytes": 6777,
+      "sha256": "8b3b297e4977067ed6bfcf5c37cf6884f84274e3e7747ef1f67976027ce56da3",
+      "blob": "7df6980fa1e14e6c281361270b48f4256387c854"
+    },
+    "scripts/test_app_messages.cjs": {
+      "bytes": 22414,
+      "sha256": "743f99bce2887e0203725e32c99c4a6e1fc90d275908adb5d7f82f13d2f9aa98",
+      "blob": "f9e7ef423bb039062c280e34daa4785df87454a9"
+    }
+  },
+  "paths_changed_from_prepared12": [
+    "internal/web/static/app.js",
+    "scripts/test_app_messages.cjs"
+  ],
+  "paths_from_main": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "patches": {
+    "focus-only.patch": {
+      "bytes": 9695,
+      "sha256": "a4c1b9ec3a7857e0e4bf9e10a374a5f57293b63c73eeb625067dc10adc73bd6a",
+      "strict_forward_reverse": true
+    },
+    "complete-main-code.patch": {
+      "bytes": 53206,
+      "sha256": "f307a42b25b1a8509981cbe5790b7d2cecc84a40665e77e5dda0183332af6f12",
+      "strict_forward_reverse": true
+    }
+  },
+  "limits": "Private-index content/tree proof, no product commit or larger practical tree/qualification."
+}
