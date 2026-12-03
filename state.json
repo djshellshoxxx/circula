@@ -1316,6 +1316,27 @@
         "scope": "onegenerateddoc/source10unchanged/noRuntimeEvidence; largeractualcandidate regenerate"
       },
       "next": "Reuse allcompletednativeWindows/LinuxCLI/CSP/confirmation15normal+same15race/webvet/2browserproof; donotrepeat/reimplement. Recordedcoordinator reconciles global/L9/foreground ownership/decisionprovenance, composes guarded10pathaidONCE intoEXISTINGcandidate preservinghistory/newerwork, regenerateactualinventory/handoffs, requiredexactpublishedcombinationfull/nativeMac/Windows/security/browser/formal/protection gates andseparateresultingmainqualification. No productrefs/PR/merge/globaltakeover/heldfutureactivation. BoundednativeMacselectedacceptance is a useful unqualified nextisolatedlane afterfreshclaim."
+    },
+    {
+      "id": "CORE-confirmation-native-mac-20261203",
+      "owner": "circula-native-mac-confirmation-20261203-root",
+      "run": "native-mac-confirmation-20261203",
+      "status": "active_preparation",
+      "started_at": "2026-12-03 18:39:00 UTC",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "prepared_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+      "branch": "automation/circula-coordinator (readonly QA/evidence ONLY, never merges main)",
+      "worktree": "/home/agent/circula-native-mac-20261203 (QA scripts); hosted pinned main15733 private EA9 checkout",
+      "owned_paths": [
+        "/home/agent/circula-native-mac-20261203",
+        "reconciliation/2026-12-03-confirmation-native-mac",
+        ".github/workflows/circula-isolated-confirmation-mac-qa.yml"
+      ],
+      "scope": "Native macos-15-intel focused -race acceptance of COMPLETEcmd/circula/internal/web compilations but ONLY exact3password-denylistparents(5named) +exact8confirmationparents(15named), serialonebuildlane. No sourcechange/newpatch/browser/defaultglobalsetup/heldtestselection/policyactivation/productrefs/PR/mainwrites. Existing10pathpatch pinned31483SHA369c2923... appliesONCE exactmainHEAD/clean/preimageguards toEA9. Global/L9/sourceintegrationauthority NOTinherited.",
+      "acceptance": "Actualdarwin/amd64/Go1.26.11/CGO1/GOMOD/Git-stamped-race binaries; anchorednames/packageexits/noFAIL/SKIP/racewarning; originalcommands/logs/source-before-after/HEADconfigindexmanifests preserved. ClearGit/runtimechild-pathselector, knownownprocessgroupdeadlinecleanup. PinnedcontentsreadonlyQA/existingcache/alwaysupload/independentsource+evidencereview/ownrelease afterpreservation. NativeMac selected evidence only, notmain/fullproject qualification.",
+      "handoff": "Previousconfirmation milestone aedeb68c released andall13scopepaths/readbacks/wholebinary exact. NativeMacgap independentfeasibilityreview approved noTestMain/initactivation. Writer/QA implementation pending, no nativeMacexecution yet.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
