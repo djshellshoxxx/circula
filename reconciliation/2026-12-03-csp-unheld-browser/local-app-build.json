@@ -1,0 +1,10 @@
+{
+  "command": "go build -p 1 -buildvcs=true -o /home/agent/circula-csp-browser-20261203/circula-app ./cmd/circula",
+  "go": "go version go1.26.11 linux/amd64",
+  "gomod": "/home/agent/circula-csp-browser-20261203/checkout/go.mod",
+  "git_dir": "/home/agent/circula-csp-browser-20261203/checkout/.git",
+  "git_work_tree": "/home/agent/circula-csp-browser-20261203/checkout",
+  "exit": 0,
+  "seconds": 16.16356910199829,
+  "binary_sha256": "239050abf03b9093e7d2ced7b1e632b61935d9928837e6062e02dd3350fbc2a5"
+}

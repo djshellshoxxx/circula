@@ -20,5 +20,22 @@
     "all8members_crc_digest_verified": true,
     "outcome": "Fixture setup failure before zero callbacks; /setup POST303 followed by /n/demo307 and canonical /n/demo/200, while private seed expected slashless pathname. No semantic/browser callback red/green or product defect inferred. Build and native Chromium installation succeeded.",
     "correction": "Only two seed dashboard expectations now require exact canonical /n/${slug}/. Same source/tree/patches/callbacks/assertions. Driver b351 unchanged; not an unchanged environment retry."
+  },
+  "attempt2": {
+    "qa_commit": "3574046fb1589df10fd4553443c1e3f7f2e36f2f",
+    "run": 47156481478,
+    "job": 144431781850,
+    "artifact_id": 15751951428,
+    "artifact_bytes": 5901,
+    "artifact_sha256": "85f17b244f4c089b4dfaf4c044170910249e2a079f05d7d21b0dbd600756daad",
+    "all8members_crc_digest_verified": true,
+    "outcome": "Fixture setup failure before zero callbacks: invitation button name Join the network was used for open join, whose source catalogue/template render Join. No CSP/product red or green.",
+    "correction": "One private seed literal changed to Join; unchanged source/tree/callbacks/driverb351. New narrow local real-HTTP seed contract independently confirms actual canonical redirects, button names and all7page-role GET200 before another hosted run."
+  },
+  "narrow_probe_history": {
+    "initial_launcher": "Custom PATH excluded Python; exit127 before compilation. Replaced launcher with the current interpreter and child-only SDK PATH; created owned homeTMP. No SDK/module download or unchanged compiler retry.",
+    "initial_probe": "Python urllib Request has get_method(), not a method attribute. First run stopped before first POST and recorded failure JSON/serverexit0. Corrected accessor; original failure JSON retained. Not product RED.",
+    "actual_build": "Go1.26.11 actual complete app build exit0,16.163569s, GOMOD/Git/VCS15733modified=true verified; SHA239050abf03b9093e7d2ced7b1e632b61935d9928837e6062e02dd3350fbc2a5. Existing SDK/module/cache reused, serialized.",
+    "final_probe": "acceptedtrue,7unheldpage-role GET200, exactCreateaccount/Signin/Createnetwork/Joinbuttoncontracts + canonicalsetup/joinnavigation, serverexit0. No browser/CSP/fullHTTPsuite qualification."
   }
 }

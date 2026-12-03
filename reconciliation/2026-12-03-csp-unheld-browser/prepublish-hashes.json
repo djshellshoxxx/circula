@@ -24,12 +24,12 @@
     "sha256": "4259c94aebc11b88da4e9a1b4f8220891a78763b2d0a0fefae7a555a68bb0276"
   },
   "history-notes.json": {
-    "bytes": 2016,
-    "sha256": "25a5850dc1ae2d734faeea6833583c3571b7fc3fba0df5abf838514d79bc683f"
+    "bytes": 3746,
+    "sha256": "f4970ee0aa31e5c8652a8700f4ac04a42cc694ed58bb28a9fbff0afab65699ac"
   },
   "minimal-seed.cjs": {
-    "bytes": 5044,
-    "sha256": "e363391b5948f5bde3060a2a74378539db5a27cf20410489343f6296c9e82029"
+    "bytes": 5032,
+    "sha256": "08416993e7448fe0568443a4f7d82f767679f0fa3026542747e7b8d4aca5dd29"
   },
   "preload.cjs": {
     "bytes": 3739,
@@ -48,15 +48,39 @@
     "sha256": "f741425344f078d003a17e4be282eda1ebe6945bde0c309f7a57541609b3bef3"
   },
   "README-browser-qa.md": {
-    "bytes": 6710,
-    "sha256": "2630871ffbc5c9770936b43ba400aa07e27bb23084889637e3208f442e29c841"
+    "bytes": 7285,
+    "sha256": "f801a666ef2f1f760cef8fe733dd591b8557fbcb083a464df268a044f77a69aa"
   },
   "browser-adapter-sha256.txt": {
     "bytes": 507,
-    "sha256": "dde1d3e80f149a57a418107e448dee8912d2e60c92ee9f5770b64469efcb53f5"
+    "sha256": "b7c303c890c26df01c3bceecc518463a60af98adb1502647d8705494820d3271"
   },
   "census.json": {
     "bytes": 23572,
     "sha256": "75f27d0549a5a442628eb7cf63c4a7977439c9f448698ec60fe0e3a135b8e1cb"
+  },
+  "seed-contract-probe.py": {
+    "bytes": 6498,
+    "sha256": "acd801c7d837659cf6a2afc362f63b878027b7bd4421c03e1a21201bf0fff367"
+  },
+  "seed-contract-probe.json": {
+    "bytes": 5092,
+    "sha256": "60ad335218ee89a53bd0893e8e67fc4ca1e53f62cdf4a67f2fabdeaa6b6a031f"
+  },
+  "seed-contract-probe-initial-error.json": {
+    "bytes": 364,
+    "sha256": "fb0ef1dfdf420e741bb51e8a070a6dab7e0f120329bf6e524dac3f1893e4e91c"
+  },
+  "local-app-build.json": {
+    "bytes": 508,
+    "sha256": "7cc3311d4ee396ba023a77ea61cae3c78eb2b38bc0c606e034ec575449aa55c3"
+  },
+  "local-app-build-info.txt": {
+    "bytes": 1384,
+    "sha256": "dfb1682a02152632c8f8d15af3e3f0e5ac3540fb38ad1daa67a4f705150a721d"
+  },
+  "local-app-build.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   }
 }

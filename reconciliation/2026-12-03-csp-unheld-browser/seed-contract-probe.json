@@ -1,0 +1,243 @@
+{
+  "purpose": "Validate only the new minimal QA seed contract after two fixture failures; not browser/CSP/13-case acceptance",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "accepted": true,
+  "events": [
+    {
+      "kind": "response",
+      "requested_path": "/register",
+      "method": "GET",
+      "final_path": "/register",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/register",
+      "button": "Create account",
+      "hidden_names": [
+        "csrf",
+        "next"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/register",
+      "status": 303,
+      "next_path": "/login"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/register",
+      "method": "POST",
+      "final_path": "/login",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/login",
+      "method": "GET",
+      "final_path": "/login",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/login",
+      "button": "Sign in",
+      "hidden_names": [
+        "csrf",
+        "next"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/login",
+      "status": 303,
+      "next_path": "/"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/login",
+      "method": "POST",
+      "final_path": "/",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/register",
+      "method": "GET",
+      "final_path": "/register",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/register",
+      "button": "Create account",
+      "hidden_names": [
+        "csrf",
+        "next"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/register",
+      "status": 303,
+      "next_path": "/login"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/register",
+      "method": "POST",
+      "final_path": "/login",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/login",
+      "method": "GET",
+      "final_path": "/login",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/login",
+      "button": "Sign in",
+      "hidden_names": [
+        "csrf",
+        "next"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/login",
+      "status": 303,
+      "next_path": "/"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/login",
+      "method": "POST",
+      "final_path": "/",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/setup",
+      "method": "GET",
+      "final_path": "/setup",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/setup",
+      "button": "Create network",
+      "hidden_names": [
+        "csrf"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/setup",
+      "status": 303,
+      "next_path": "/n/demo"
+    },
+    {
+      "kind": "redirect",
+      "path": "/n/demo",
+      "status": 307,
+      "next_path": "/n/demo/"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/setup",
+      "method": "POST",
+      "final_path": "/n/demo/",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/n/demo/join",
+      "method": "GET",
+      "final_path": "/n/demo/join",
+      "status": 200
+    },
+    {
+      "kind": "form-contract",
+      "action": "/n/demo/join",
+      "button": "Join",
+      "hidden_names": [
+        "csrf"
+      ]
+    },
+    {
+      "kind": "redirect",
+      "path": "/n/demo/join",
+      "status": 303,
+      "next_path": "/n/demo"
+    },
+    {
+      "kind": "redirect",
+      "path": "/n/demo",
+      "status": 307,
+      "next_path": "/n/demo/"
+    },
+    {
+      "kind": "response",
+      "requested_path": "/n/demo/join",
+      "method": "POST",
+      "final_path": "/n/demo/",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/login",
+      "method": "GET",
+      "final_path": "/login",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/register",
+      "method": "GET",
+      "final_path": "/register",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/account/password",
+      "method": "GET",
+      "final_path": "/account/password",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/account/sessions",
+      "method": "GET",
+      "final_path": "/account/sessions",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/account/time-zone",
+      "method": "GET",
+      "final_path": "/account/time-zone",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/n/demo/",
+      "method": "GET",
+      "final_path": "/n/demo/",
+      "status": 200
+    },
+    {
+      "kind": "response",
+      "requested_path": "/n/demo/",
+      "method": "GET",
+      "final_path": "/n/demo/",
+      "status": 200
+    }
+  ],
+  "page_role_entries_200": 7,
+  "server_exit": 0
+}

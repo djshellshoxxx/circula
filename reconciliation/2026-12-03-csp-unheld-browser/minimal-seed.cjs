@@ -87,7 +87,7 @@ module.exports = async function minimalSeed() {
     await login(member, users.alice);
     await member.goto(`/n/${slug}/join`);
     await member.getByLabel('Your display name', { exact: true }).fill('Alice Member');
-    await submit(member, 'Join the network');
+    await submit(member, 'Join');
     if (new URL(member.url()).pathname !== `/n/${slug}/`) throw new Error('Alice did not reach the dashboard');
     await alice.storageState({ path: path.join(stateDir, 'alice.json') });
     await alice.close();

@@ -1,0 +1,9 @@
+{
+  "purpose": "Validate only the new minimal QA seed contract after two fixture failures; not browser/CSP/13-case acceptance",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "accepted": false,
+  "events": [],
+  "failure": "'Request' object has no attribute 'method'",
+  "server_exit": 0
+}
