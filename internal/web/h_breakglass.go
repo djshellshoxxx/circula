@@ -15,7 +15,7 @@ func init() {
 
 type breakGlassRow struct {
 	ID, Operator, SecondOperator, Reason, Status string
-	Opened, Expires, Closed                      any
+	Opened, Expires, Closed, Confirmed           any
 	ClosedReason                                 string
 }
 
@@ -27,14 +27,19 @@ func breakGlassStatusText(status string) string {
 		return messages.Text("admin.break_glass.status_closed")
 	case "expired":
 		return messages.Text("admin.break_glass.status_expired")
+	case "pending":
+		return messages.Text("admin.break_glass.status_pending")
+	case "unconfirmed":
+		return messages.Text("admin.break_glass.status_unconfirmed")
 	default:
 		return status
 	}
 }
 
 // breakGlassPage shows the network's operator break-glass history, read only
-// (SEC-013 b). There is deliberately no form: administrators cannot open,
-// extend or close sessions; only the operator CLI can.
+// (SEC-013 b), with when the second operator confirmed each session (DEC-014
+// two-person rule). There is deliberately no form: administrators cannot open,
+// confirm, extend or close sessions; only the operator CLI can.
 func (s *server) breakGlassPage(w http.ResponseWriter, r *http.Request, c *rc) {
 	after := r.URL.Query().Get("after")
 	bs, err := s.svc.ListBreakGlass(r.Context(), c.actor, c.netID(), service.Page{AfterID: after, Limit: 50})
@@ -49,6 +54,9 @@ func (s *server) breakGlassPage(w http.ResponseWriter, r *http.Request, c *rc) {
 			Opened: c.when(b.OpenedAt), Expires: c.when(b.ExpiresAt), ClosedReason: b.ClosedReason}
 		if b.ClosedAt != nil {
 			row.Closed = c.when(*b.ClosedAt)
+		}
+		if b.ConfirmedAt != nil { // DEC-014: the second operator's confirmation
+			row.Confirmed = c.when(*b.ConfirmedAt)
 		}
 		rows = append(rows, row)
 	}

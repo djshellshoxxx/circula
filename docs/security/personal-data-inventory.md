@@ -89,6 +89,9 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `break_glass_sessions.operator_label` | identifier | Operator staff member who opened a break-glass session (SEC-013) | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Not applicable: operator staff, not a member |
 | `break_glass_sessions.reason` | free text | Documented reason of the break-glass access | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Kept: an operator record |
 | `break_glass_sessions.closed_reason` | free text | Why the session ended | As `break_glass_sessions.reason` | Not exported | Kept: an operator record |
+| `platform_operators.name` | identifier | Registered platform operator (staff) who may open, confirm, sponsor or disable under the break-glass two-person rule (DEC-014, addenda/SEC-013 decision 15). Copied as the session's operator label and into break-glass audit summaries and notices | Kept: the registry is append-only, so the trail stays readable after an operator is disabled | Not exported; the network's administrators see it on the operator access page, in notices and in the audit log of sessions on their network | Not applicable: operator staff, not a member |
+| `platform_operators.password_hash` | credential | Verify the operator's own password (Argon2id) when they open, confirm, sponsor or disable | Lifetime of the row; cannot be changed (disable and enrol under a new name instead) | Never | Not applicable: operator staff, not a member |
+| `break_glass_requests.code_hash` | credential | SHA-256 of the single-use confirmation code, bound to the session id; the code itself is shown once to the opening operator and never stored | Lifetime of the network (append-only); unusable once the session is confirmed or ended | Never | Not applicable: no member data |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -130,7 +133,9 @@ subject and no free text, so they name no member.
 | `audit_events` | `id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `idem_ref`, `summary_before`, `summary_after`, `prev_hash`, `hash` |
 | `audit_heads` | `network_id`, `seq`, `hash` |
 | `audit_subjects` | `audit_id`, `network_id`, `member_id` |
+| `break_glass_confirmations` | `session_id`, `operator_id`, `confirmed_at` |
 | `break_glass_grants` | `id`, `session_id`, `network_id`, `member_id`, `role`, `granted_at` |
+| `break_glass_requests` | `session_id`, `operator_id`, `second_operator_id`, `confirm_by` |
 | `break_glass_sessions` | `id`, `network_id`, `opened_at`, `expires_at`, `closed_at` |
 | `challenges` | `id`, `network_id`, `member_id`, `kind`, `subject_id`, `involved_id`, `status`, `outcome`, `decided_by`, `created_at`, `decided_at` |
 | `consistency_runs` | `id`, `network_id`, `started_at`, `finished_at`, `ok`, `findings`, `historical_limit_coverage` |
@@ -162,6 +167,7 @@ subject and no free text, so they name no member.
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |
+| `platform_operators` | `id`, `status`, `created_at`, `disabled_at` |
 | `policy_objections` | `id`, `network_id`, `member_id`, `policy_version`, `created_at` |
 | `recovery_codes` | `person_id`, `used_at` |
 | `reports` | `id`, `network_id`, `reporter_id`, `target_type`, `target_id`, `category`, `status`, `created_at`, `handled_by`, `handled_at`, `dispute_id` |

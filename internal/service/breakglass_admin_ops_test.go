@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
-	"github.com/djshellshoxxx/circula/internal/service"
 	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
 
@@ -52,8 +51,7 @@ func TestOperatorResetMFAAndUnlockNeedSessionPerAdminNetwork(t *testing.T) {
 	if err := unlock("ana@example.org"); err != nil {
 		t.Fatalf("unlock of a plain member: %v", err)
 	}
-	tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: other.ID, Operator: "Olga",
-		SecondOperator: "Sam Second", Reason: "ticket 16", TTL: time.Hour}))
+	tu.LiveBreakGlass(t, w.Ctx, w.Svc, other.ID, "ticket 16", time.Hour)
 	if err := resetMFA("admin@example.org"); err != nil {
 		t.Fatalf("reset-mfa with a session for every administered network: %v", err)
 	}

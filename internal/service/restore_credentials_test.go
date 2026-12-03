@@ -50,7 +50,7 @@ func TestRestoreCredentialInvalidationAtomicAndOperatorOnly(t *testing.T) {
 	}
 	// Even a future-dated unclosed session must be closed if the clock rolls back.
 	e.Clock.Advance(24 * time.Hour)
-	bg := tu.Must(e.Svc.OpenBreakGlass(e.Ctx, domain.SystemActor("fixture"), service.OpenBreakGlassInput{Network: net.ID, Operator: "fixture", SecondOperator: "Sam Second", Reason: "restore test"}))
+	bg := tu.LiveBreakGlass(t, e.Ctx, e.Svc, net.ID, "restore test", 0)
 	e.Clock.Advance(-24 * time.Hour)
 	live := func() [5]int {
 		t.Helper()

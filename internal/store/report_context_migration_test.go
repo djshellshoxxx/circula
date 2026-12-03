@@ -116,7 +116,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d activity signals", signals)
 		}
 		delete(after.Tables, "activity_signals")
-		// Migration 31 (OPS-029) adds the mail tables; the upgrade must leave them empty.
+		// Migration 30 (OPS-029) adds the mail tables; the upgrade must leave them empty.
 		for _, tbl := range []string{"person_mail", "mail_outbox"} {
 			var rows int
 			tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM "+tbl).Scan(&rows))
@@ -133,6 +133,19 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d policy objections", objections)
 		}
 		delete(after.Tables, "policy_objections")
+		// Migration 31 (SEC-013 decisions 15 to 21) adds the two-person break-glass tables; the upgrade must leave them empty.
+		for table, count := range map[string]string{
+			"platform_operators":        "SELECT COUNT(*) FROM platform_operators",
+			"break_glass_requests":      "SELECT COUNT(*) FROM break_glass_requests",
+			"break_glass_confirmations": "SELECT COUNT(*) FROM break_glass_confirmations",
+		} {
+			var rows int
+			tu.Must(0, upgraded.DB().QueryRow(count).Scan(&rows))
+			if rows != 0 {
+				t.Fatalf("upgrade invented %d rows in %s", rows, table)
+			}
+			delete(after.Tables, table)
+		}
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

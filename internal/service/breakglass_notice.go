@@ -18,8 +18,9 @@ import (
 
 // Notification kinds for break-glass sessions.
 const (
-	NotifBreakGlassOpened = "break_glass.opened"
-	NotifBreakGlassClosed = "break_glass.closed"
+	NotifBreakGlassOpened    = "break_glass.opened"
+	NotifBreakGlassConfirmed = "break_glass.confirmed"
+	NotifBreakGlassClosed    = "break_glass.closed"
 )
 
 const breakGlassNoticeLink = "/admin/break-glass"
@@ -27,17 +28,39 @@ const breakGlassNoticeLink = "/admin/break-glass"
 func noticeTime(t time.Time) string { return t.UTC().Format("2 Jan 2006 15:04 UTC") }
 
 // noticeBreakGlassOpened names both operators, the reason and the time box.
+// The session is pending: it says so and gives the confirmation deadline
+// (DEC-014 two-person rule, decision 21).
 func (s *Service) noticeBreakGlassOpened(tx store.Tx, b *domain.BreakGlassSession) error {
+	confirmBy := b.ExpiresAt
+	if b.ConfirmBy != nil {
+		confirmBy = *b.ConfirmBy
+	}
 	body := "Operator: " + b.OperatorLabel + ". Second operator: " + b.SecondOperator + ". Reason: " + b.Reason +
-		". Opened " + noticeTime(b.OpenedAt) + ", expires " + noticeTime(b.ExpiresAt) +
+		". Opened " + noticeTime(b.OpenedAt) + ". It gives no access until the second operator confirms it with their own" +
+		" sign-in, by " + noticeTime(confirmBy) + " at the latest; it expires " + noticeTime(b.ExpiresAt) +
 		" at the latest. See Operator access for the record."
 	return s.notifyMembers(tx, b.NetworkID, true, inboxNotice(NotifBreakGlassOpened,
-		"Platform operator access to this network opened", body, breakGlassNoticeLink))
+		"Platform operator access to this network requested", body, breakGlassNoticeLink))
+}
+
+// noticeBreakGlassConfirmed reports that the second operator confirmed the
+// session, so it now gives access until it closes or expires.
+func (s *Service) noticeBreakGlassConfirmed(tx store.Tx, b *domain.BreakGlassSession) error {
+	confirmed := s.now()
+	if b.ConfirmedAt != nil {
+		confirmed = *b.ConfirmedAt
+	}
+	body := "Operator: " + b.OperatorLabel + ". Second operator: " + b.SecondOperator + " confirmed the session " +
+		noticeTime(confirmed) + ". Reason: " + b.Reason + ". Access is active until " + noticeTime(b.ExpiresAt) +
+		" at the latest. See Operator access for the record."
+	return s.notifyMembers(tx, b.NetworkID, true, inboxNotice(NotifBreakGlassConfirmed,
+		"Platform operator access to this network is active", body, breakGlassNoticeLink))
 }
 
 // noticeBreakGlassClosed reports a close by the operator (with the operator's
-// reason, if any) or an expiry. The second operator label comes from the
-// opening event, so it is shown for sessions opened since it was required.
+// reason, if any), an expiry, or a session the second operator never
+// confirmed. The second operator label comes from the opening event, so it is
+// shown for sessions opened since it was required.
 func (s *Service) noticeBreakGlassClosed(tx store.Tx, b *domain.BreakGlassSession, reason string) error {
 	second, err := secondOperatorOf(tx, b)
 	if err != nil {
@@ -47,9 +70,12 @@ func (s *Service) noticeBreakGlassClosed(tx store.Tx, b *domain.BreakGlassSessio
 		second = "not recorded"
 	}
 	why := "closed by the operator"
-	if b.ClosedReason == domain.BreakGlassClosedExpired {
+	switch {
+	case b.ClosedReason == domain.BreakGlassClosedExpired:
 		why = "expired"
-	} else if reason != "" {
+	case b.ClosedReason == domain.BreakGlassClosedUnconfirmed:
+		why = "not confirmed by the second operator in time"
+	case reason != "":
 		why += ": " + reason
 	}
 	closed := s.now()

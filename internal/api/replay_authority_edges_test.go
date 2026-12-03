@@ -89,8 +89,7 @@ func TestReplayAnnouncementRechecksBreakGlassExpiry(t *testing.T) {
 	w := newWorld(t)
 	t.Cleanup(func() { api.CloseHandler(w.h) })
 	sys := domain.SystemActor("replay-test")
-	testutil.Must(w.env.Svc.OpenBreakGlass(w.env.Ctx, sys, service.OpenBreakGlassInput{
-		Network: w.net.ID, Operator: "Test operator", SecondOperator: "Sam Second", Reason: "Replay authorization test", TTL: time.Minute}))
+	testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, w.net.ID, "Replay authorization test", time.Minute)
 	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
 		Network: w.net.ID, Login: "alice", Reason: "Temporary recovery access"}))
 	wantProblem(t, w.post(w.aliceT, "/admin/invitations", m{}, w.key()), 403, "forbidden")

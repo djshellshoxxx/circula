@@ -130,9 +130,10 @@ func TestBreakGlassAdminMayStabilise(t *testing.T) {
 // DEC-014 (b): a session names a second operator who is not the operator.
 func TestBreakGlassSecondOperatorRequiredAndDistinct(t *testing.T) {
 	w := newWorld(t, nil)
+	tu.EnsureBreakGlassOperators(t, w.Ctx, w.Svc)
 	for _, second := range []string{"", "   ", " olga ", "OLGA"} {
-		_, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga",
-			SecondOperator: second, Reason: "ticket 42", TTL: time.Hour})
+		_, _, err := w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: "demo", Operator: "Olga",
+			Password: tu.BreakGlassOperatorPassword, SecondOperator: second, Reason: "ticket 42", TTL: time.Hour})
 		wantCode(t, err, domain.ErrValidation)
 	}
 	if n := len(tu.Must(w.Svc.ListBreakGlassOperator(w.Ctx, sys, "demo", service.Page{}))); n != 0 {
@@ -209,8 +210,7 @@ func TestOperatorResetPasswordNeedsSessionPerAdminNetwork(t *testing.T) {
 	if !strings.Contains(err.Error(), "other") {
 		t.Errorf("refusal does not name the network without a session: %v", err)
 	}
-	tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, service.OpenBreakGlassInput{Network: other.ID, Operator: "Olga",
-		SecondOperator: "Sam Second", Reason: "ticket 7", TTL: time.Hour}))
+	tu.LiveBreakGlass(t, w.Ctx, w.Svc, other.ID, "ticket 7", time.Hour)
 	if err := reset("admin@example.org"); err != nil {
 		t.Fatalf("reset with a session for every administered network: %v", err)
 	}

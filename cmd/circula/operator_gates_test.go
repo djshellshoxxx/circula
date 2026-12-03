@@ -7,15 +7,14 @@ import (
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
+	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
 
-// openTestBreakGlass opens a session on test-net through the command.
+// openTestBreakGlass opens a session on test-net through the command and has
+// the second operator confirm it, so it is live (DEC-014 two-person rule).
 func openTestBreakGlass(t *testing.T, db string) {
 	t.Helper()
-	if code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
-		"-second-operator", "Sam Second", "-reason", "ticket 14"); code != exitOK {
-		t.Fatalf("open: %d %s", code, errOut)
-	}
+	openLiveCLI(t, db, "test-net", "ticket 14")
 }
 
 func rawCount(t *testing.T, db *sql.DB, q string, args ...any) int {
@@ -32,6 +31,8 @@ func rawCount(t *testing.T, db *sql.DB, q string, args ...any) int {
 // every administrator receives on open and on close.
 func TestBreakGlassOpenNeedsDistinctSecondOperator(t *testing.T) {
 	db := seedDatabase(t, t.TempDir())
+	enrolCLIOperators(t, db)
+	asOperator(t, tu.BreakGlassOperatorPassword, "")
 	code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
 		"-second-operator", " olga ", "-reason", "ticket 9")
 	if code != exitFailure || !strings.Contains(errOut, "second person") {
@@ -100,10 +101,7 @@ func TestOperatorControlCommandsNeedBreakGlass(t *testing.T) {
 	if n := rawCount(t, raw, changes, domain.ActLimitChanged, domain.ActPolicyChanged); n != 0 {
 		t.Fatalf("refused commands left %d change events", n)
 	}
-	if code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
-		"-second-operator", "Sam Second", "-reason", "ticket 12"); code != exitOK {
-		t.Fatalf("open: %d %s", code, errOut)
-	}
+	openLiveCLI(t, db, "test-net", "ticket 12")
 	for _, args := range commands {
 		if code, out, errOut := runCLI(args...); code != exitOK || out == "" {
 			t.Errorf("%s with a session: %d %q %s", args[0], code, out, errOut)
