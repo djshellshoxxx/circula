@@ -9,3 +9,13 @@ e2e/node_modules/
 e2e/test-results/
 e2e/.state/
 __pycache__/
+# Runtime state and secrets. README quick start keeps the database under ./data, and serve writes the web
+# signing key (circula-web.key), the writer lock, backups and the export spool beside it. Never commit these.
+/data/
+circula-web.key
+*.db.lock
+*.key
+*.pem
+.env
+.env.*
+!.env.example

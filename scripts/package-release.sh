@@ -7,8 +7,10 @@
 #
 # Binaries are built with CGO_ENABLED=0 and -trimpath; the version, commit and commit date are injected with
 # -ldflags. Module checksums are enforced: go.sum is read-only (-mod=readonly), a go.sum mismatch fails the build
-# (scripts/test-gosum-tamper.sh proves it) and `go mod verify` checks the module cache after building. Finally
-# scripts/verify-release.sh checks the finished directory: contents list, checksums, each SBOM against its
+# and `go mod verify` checks the module cache after building. Archives are byte-reproducible for one commit: members
+# are sorted, owned by root, with normalised modes and the commit time as modification time (SOURCE_DATE_EPOCH
+# overrides it), so SHA256SUMS can be re-derived by anyone who rebuilds the tag (scripts/check-reproducible.sh).
+# Finally scripts/verify-release.sh checks the finished directory: contents list, checksums, each SBOM against its
 # binary, and the OPS-035 archive scan for secrets and personal data (scripts/scan-release.sh).
 set -euo pipefail
 
@@ -31,6 +33,9 @@ done
 COMMIT="$(git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"
 DATE="$(git log -1 --format=%cI 2>/dev/null || echo unknown)"
 LDFLAGS="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.date=${DATE}"
+# Archive timestamp: the commit time, never the wall clock (cp and mkdir would stamp the build time).
+EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || echo 0)}"
+[[ "$EPOCH" =~ ^[0-9]+$ ]] || EPOCH=0
 
 rm -rf "$OUT"
 mkdir -p "$OUT/stage"
@@ -63,10 +68,17 @@ for t in $TARGETS; do
   [ "$DATE" != unknown ] && sbom_args+=(-timestamp "$DATE") # commit time keeps the bill reproducible
   "$sbom" "${sbom_args[@]}"
 
+  # Reproducible archive bytes: modes do not depend on the builder's umask, times on the build clock.
+  find "$stage" -type d -exec chmod 0755 {} +
+  find "$stage" -type f -exec chmod 0644 {} +
+  chmod 0755 "$stage/$bin"
+  find "$stage" -exec touch -h -d "@$EPOCH" {} +
+
   if [ "$goos" = "windows" ]; then
-    (cd "$OUT/stage" && zip -r -q -X "../$name.zip" "$name")
+    # zip stores local DOS times and the directory order; fix both.
+    (cd "$OUT/stage" && find "$name" | LC_ALL=C sort | TZ=UTC zip -q -X -@ "../$name.zip")
   else
-    tar -C "$OUT/stage" --sort=name --owner=0 --group=0 --numeric-owner -czf "$OUT/$name.tar.gz" "$name"
+    tar -C "$OUT/stage" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$EPOCH" -cf - "$name" | gzip -n >"$OUT/$name.tar.gz"
   fi
   rm -rf "$stage"
 done

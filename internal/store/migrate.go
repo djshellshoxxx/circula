@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"embed"
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
@@ -120,6 +122,22 @@ func (s *SQLite) migrateTo(ctx context.Context, limit int) error {
 		}
 		if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
 			return err
+		}
+		// The applied set above was read before this process held the write
+		// lock. Another process opening the same file may have recorded this
+		// version in between; re-running its SQL would fail ("duplicate column")
+		// or repeat a data backfill, so decide again under the lock.
+		var recorded string
+		switch err := conn.QueryRowContext(ctx, `SELECT name FROM schema_migrations WHERE version = ?`, m.version).Scan(&recorded); {
+		case err == nil:
+			rollbackOrDiscard(conn)
+			if recorded != m.name {
+				return fmt.Errorf("store: migration %d recorded as %q but binary has %q", m.version, recorded, m.name)
+			}
+			continue
+		case !errors.Is(err, sql.ErrNoRows):
+			rollbackOrDiscard(conn)
+			return fmt.Errorf("store: migration %04d_%s: %w", m.version, m.name, err)
 		}
 		before, err := migrationFindings(ctx, conn, m.version-1)
 		if err != nil {

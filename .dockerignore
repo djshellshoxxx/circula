@@ -4,3 +4,11 @@ e2e/node_modules
 **/*.db
 **/*.db-wal
 **/*.db-shm
+# Secrets and runtime state must not enter the build context (COPY . . in the build stage).
+data
+**/circula-web.key
+**/*.db.lock
+**/*.key
+**/*.pem
+**/.env
+**/.env.*

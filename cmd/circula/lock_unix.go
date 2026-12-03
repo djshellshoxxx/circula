@@ -12,7 +12,10 @@ import (
 // acquireLock takes an exclusive, non-blocking advisory lock on path. The
 // lock is released when the process exits or Release is called.
 func acquireLock(path string) (*dbLock, error) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // G703: operator-supplied database path
+	// O_NOFOLLOW: newDBLock truncates the file, so a symbolic link planted at
+	// <database>.lock in a directory others can write to must not redirect
+	// that truncation to another file.
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0o600) //nolint:gosec // G703: operator-supplied database path
 	if err != nil {
 		return nil, fmt.Errorf("open lock file %s: %w", path, err)
 	}

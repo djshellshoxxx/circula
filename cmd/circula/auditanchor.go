@@ -269,6 +269,17 @@ func cmdAuditAnchor(ctx context.Context, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	path := rest[0]
+	// Opening a missing SQLite path creates an empty file there, which a later
+	// restore would then treat as an existing database to replace.
+	state, err := inspectSchema(ctx, cfg.Database)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula: audit-anchor: %v\n", err)
+		return exitFailure
+	}
+	if !state.Exists {
+		fmt.Fprintf(stderr, "circula: audit-anchor: database %s does not exist\n", cfg.Database)
+		return exitFailure
+	}
 	db, err := openRaw(cfg.Database)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: audit-anchor: %v\n", err)
