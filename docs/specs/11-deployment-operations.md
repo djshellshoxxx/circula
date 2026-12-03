@@ -56,7 +56,7 @@ Summary: built 16, deferred 1, not built 2, partial 16.
 | OPS-032 | P0 | built | Structured JSON logs; log level needs restart |
 | OPS-033 | P0 | partial | Source refresh 2026-11-20: consistency failures freeze the affected network while other networks and reads remain available (`internal/service/freeze.go`, `TestFrozenNetworkRefusesWritesOnly`); `TestFrozenNetworkVisibility` covers administrator/member visibility. The freeze timestamp is process-local; physical-device/power-loss qualification remains separate. |
 | OPS-034 | P1 | partial | RPO and RTO recorded as DEC-016 defaults in docs/ops/rpo-rto.md; owner confirmation outstanding |
-| OPS-035 | P1 | partial | Binary, checksum and module list per target; signing deferred; no secret scan in package |
+| OPS-035 | P1 | partial | Binary, SHA-256 checksum and SBOM per target; signing deferred (DEC-027). `scripts/verify-release.sh` checks the contents list and runs the archive scan `scripts/scan-release.sh` on every CI packaging build and release; `scripts/test-scan-release.sh` (CI lint job) proves the scan reports a planted canary, a secret configuration value, a personal e-mail address, a database file and a test source. A recorded release run remains release evidence |
 
 ## 1. Deployment models
 

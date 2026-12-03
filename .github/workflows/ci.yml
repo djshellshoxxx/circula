@@ -56,6 +56,10 @@ jobs:
           fi
       - name: go vet
         run: go vet ./...
+      - name: Modified dependency checksum fails the build (SEC-029)
+        run: scripts/test-gosum-tamper.sh
+      - name: Release archive scan reports planted secrets and personal data (OPS-035)
+        run: scripts/test-scan-release.sh
       - name: Requirement traceability is current
         run: make traceability-check
       - name: Export reader and property-runner tests
