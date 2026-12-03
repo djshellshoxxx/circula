@@ -1151,6 +1151,17 @@
         "manifest_verified": true
       },
       "next": "Recordedcoordinator reconcilesglobal/L9/foregroundownershipandlaterdecisionauthority;reviewexisting2d6composition/resolutions/currentqualificationwithoutredoingfinishedsources. Coordinate intended existing candidate, residualCSPresponseguards/explicitforGoassertions/inventory. RequiredexactheadCI/security/race/browser/native/formal/protections then ordinaryserializedmerge/separatemainqualification. No generic reapproval/takeover/holds override."
+    },
+    {
+      "id": "CORE-15733-main-provider-20261203",
+      "owner": "circula-main15733-review-20261203-root",
+      "status": "active_independent_resulting_main_qualification",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "scope": "Read-only resulting-main provider qualification after external151 merge; classify completed source/PR dispositions and current native checks; no held implementation review/activation, source/PR mutations or global takeover.",
+      "owned_paths": [
+        "reconciliation/2026-12-03-main15733-qualification"
+      ],
+      "acceptance": "Original actual-main native/source evidence bound to15733/treeb0ab, honest pending/fail/skip limits, external disposition scope, independent review, own-only release/handoff."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
