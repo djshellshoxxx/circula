@@ -53,5 +53,14 @@
     "all15 future modules",
     "licence/policy/release/deployment decisions"
   ],
-  "next": "Observe finalbc9037c exact-head nine-job Linux/Mac/Windows/browser/security/build/repro/fuzz/API/load qualification. Repair actual failures, independently review final source, refresh main/head/protections/reviews, ordinary expected-head merge only when all pass, then observe/record resulting-main native run separately. No local cold SQLite retries."
+  "next": "Complete independently reviewed form-decode repair; preserve currentbc9037c CI evidence, publish reviewed successor on existingPR149 with accurate source/traceability notes, qualify all9 exact-head gates, ordinary expected-head merge, qualify actual main separately. No local cold SQLite retries.",
+  "followup_form_boundary": {
+    "status": "implementation_in_progress",
+    "source_base": "428995a375137cb9991280e14de7c8e376c2dd53",
+    "worktree": "/workspace/scratch/fe4ccc759e97/circula-form-boundary",
+    "finding": "csrfOK/PostFormValue implicitly swallows malformed URL-encoded or query decoding errors before handlers interpret absent amount/notice_days as reset/default",
+    "evidence": "Standalone stdlib-only Go reproduction exited0; malformed percent/semicolon fields dropped while valid CSRF/reason/confirmation survive and later ParseForm returnsnil. Product unintended-write consequences are independently source-verified code-path inference; no SQLite HTTP runtime executed locally.",
+    "acceptance": "Capture first ParseForm errors before CSRF field lookup, preserve valid multipart with cleanup,400 malformed/413 exposed size errors, generic localized rendering, no side-effect raw-body regressions and unchanged CSRF403/default/422 behavior",
+    "runtime_gate": "New published source must receive its own complete9-job qualification; currentbc9037c results remain bound to that earlier source."
+  }
 }
