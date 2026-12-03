@@ -7,7 +7,7 @@
 </form>
 {{if .Rows}}
 <ul class="rows">{{range .Rows}}<li><a href="/n/{{$.Slug}}/disputes/{{.ID}}">{{msg "dispute.row" .Category}}</a> &middot; <span class="tag">{{.Status}}</span> &middot; {{$opened := .Opened}}{{with msgAround "dispute.opened_at"}}{{.Before}}{{$opened}}{{.After}}{{end}}</li>{{end}}</ul>
-{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/review?status=%s&after=" $.Slug .Filter)}}
+{{template "pager" dict "Next" .Next "Href" (printf "/n/%s/review?status=%s&after=" $.Slug (qv .Filter))}}
 <p>{{msg "dispute.queue.independence"}}</p>
 {{else}}<p>{{msg "dispute.queue.empty"}}</p>{{end}}
 {{end}}

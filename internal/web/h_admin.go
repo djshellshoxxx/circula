@@ -273,6 +273,10 @@ func (s *server) memberActionPost(w http.ResponseWriter, r *http.Request, c *rc)
 			in.Limit = &n
 		}
 		err = s.svc.SetCreditLimit(ctx, c.actor, nid, in)
+	default:
+		// A memberActions entry without a case must not report a fake success.
+		s.fail(w, r, domain.NotFound("page"))
+		return
 	}
 	if err != nil {
 		s.formFail(w, r, c, "admin_member_act", p, err)

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"crypto/hmac"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -82,7 +83,7 @@ func (s *server) expiry(r *http.Request) (at int64, extendable, ok bool) {
 	end, extendable := now.Add(s.opts.SessionIdle), true
 	if c, err := r.Cookie(cookieStart); err == nil && s.opts.SessionMax > 0 {
 		v, sig, found := strings.Cut(c.Value, ".")
-		if n, perr := strconv.ParseInt(v, 10, 64); found && perr == nil && sig == s.mac("start"+v) {
+		if n, perr := strconv.ParseInt(v, 10, 64); found && perr == nil && hmac.Equal([]byte(sig), []byte(s.mac("start"+v))) {
 			if abs := time.Unix(n, 0).Add(s.opts.SessionMax); abs.Before(end) {
 				end, extendable = abs, false
 			}

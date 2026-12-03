@@ -111,6 +111,7 @@ func mustLoadTemplates() map[string]*pageTemplate {
 		"unit":                unitFor,
 		"time":                fmtTime,
 		"upper":               strings.ToUpper,
+		"qv":                  url.QueryEscape, // a value interpolated into a query string by printf
 		"dict": func(kv ...any) map[string]any {
 			m := map[string]any{}
 			for i := 0; i+1 < len(kv); i += 2 {

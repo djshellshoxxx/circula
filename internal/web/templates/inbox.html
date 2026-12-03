@@ -21,7 +21,7 @@
   </li>{{end}}
   </ul>
   {{else}}<p>{{msg "inbox.empty"}}</p>{{end}}
-  {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/inbox?show=%s&after=" $.Slug .Filter)}}
+  {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/inbox?show=%s&after=" $.Slug (qv .Filter))}}
 </section>
 {{end}}
 {{end}}
