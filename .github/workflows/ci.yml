@@ -224,6 +224,12 @@ jobs:
         run: go test -run '^$' -fuzz '^FuzzSessionSelector$' -fuzztime 100000x -timeout 3m ./internal/service
       - name: fuzz post-sign-in redirect targets for 100000 executions (SEC-024)
         run: go test -run '^$' -fuzz '^FuzzSafeNext$' -fuzztime 100000x -timeout 3m ./internal/httpx
+      - name: fuzz API command bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)
+        run: go test -run '^$' -fuzz '^FuzzAPICommandBody$' -fuzztime 300x -timeout 3m ./internal/api
+      - name: fuzz HTML form bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)
+        run: go test -run '^$' -fuzz '^FuzzWebFormBody$' -fuzztime 300x -timeout 3m ./internal/web
+      - name: fuzz service commands, no state change when refused, for 300 executions (ARC-010, TB2)
+        run: go test -run '^$' -fuzz '^FuzzServiceCommands$' -fuzztime 300x -timeout 3m ./internal/service
       - name: fuzz breached-password list parsing for 20000 executions (SEC-002)
         run: go test -run '^$' -fuzz '^FuzzOpenContains$' -fuzztime 20000x -timeout 3m ./internal/pwlist
 
