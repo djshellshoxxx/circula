@@ -59,6 +59,9 @@ func verifyPreMigrationBackup(ctx context.Context, cfg *Config, path string, sta
 	if m.SchemaVersion != state.Applied {
 		return fmt.Errorf("backup holds schema v%d, expected v%d", m.SchemaVersion, state.Applied)
 	}
+	if err := checkManifestCipher(m); err != nil {
+		return err
+	}
 	check := path
 	if m.Encrypted {
 		work, cleanup, err := newBackupWork(filepath.Dir(path))

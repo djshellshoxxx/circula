@@ -76,6 +76,9 @@ func (s *Service) Purge(ctx context.Context) (PurgeReport, error) {
 			}
 		}
 	}
+	if _, err := s.purgeMail(ctx); err != nil { // OPS-029: independent of mail-enabled
+		return rep, err
+	}
 	n, err := s.purgeResolvedSignals(ctx)
 	rep.ActivitySignals = n
 	return rep, err

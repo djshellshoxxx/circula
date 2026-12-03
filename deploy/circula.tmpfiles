@@ -3,3 +3,4 @@
 d /var/lib/circula         0700 circula circula -
 d /var/lib/circula/backups 0700 circula circula -
 d /etc/circula             0750 root    circula -
+# /etc/circula/backup-encryption-key (circula keygen, 0600) lives here, apart from /var/lib/circula/backups (SEC-028).

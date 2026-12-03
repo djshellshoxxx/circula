@@ -736,6 +736,15 @@
   "auth.enrol.confirm": {
     "other": "Turn on two-step sign-in"
   },
+  "auth.enrol.qr_intro": {
+    "other": "Scan this code with your authenticator app."
+  },
+  "auth.enrol.qr_label": {
+    "other": "QR code for your authenticator app"
+  },
+  "auth.enrol.qr_alt": {
+    "other": "If you cannot scan the code, use the setup key below. It gives the same result."
+  },
   "auth.enrol.expiry": {
     "other": "This setup key is shown only while setup is in progress and expires after 15 minutes."
   },

@@ -87,12 +87,16 @@ func TestUpgradeFromMigration0001(t *testing.T) {
 		t.Fatalf("seed schema state = %+v, %v", state, err)
 	}
 
+	keyFile := zqKeyFile(t) // the pre-migration backup is encrypted by default (SEC-028)
 	var out, errOut bytes.Buffer
-	if code := run([]string{"migrate", "-database", path}, &out, &errOut); code != exitOK {
+	if code := run([]string{"migrate", "-database", path, "-backup-encryption-key-file", keyFile}, &out, &errOut); code != exitOK {
 		t.Fatalf("migrate: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}
 	if !strings.Contains(out.String(), "pre-migration backup") {
 		t.Errorf("no pre-migration backup reported: %s", out.String())
+	}
+	if !strings.Contains(out.String(), encryptedSuffix+" (verified") {
+		t.Errorf("pre-migration backup not encrypted by default (SEC-028): %s", out.String())
 	}
 
 	raw, err := openRaw(path)
@@ -155,7 +159,7 @@ func TestUpgradeFromMigration0001(t *testing.T) {
 	}
 	// A second migrate is a no-op.
 	out.Reset()
-	if code := run([]string{"migrate", "-database", path}, &out, &errOut); code != exitOK || !strings.Contains(out.String(), "up to date") {
+	if code := run([]string{"migrate", "-database", path, "-backup-encryption-key-file", keyFile}, &out, &errOut); code != exitOK || !strings.Contains(out.String(), "up to date") {
 		t.Errorf("second migrate: %d %s", code, out.String())
 	}
 }

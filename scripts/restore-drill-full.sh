@@ -6,6 +6,8 @@
 #   SOURCE_DB   database to drill from (default: a fresh, migrated, empty database; weaker evidence, say so in the record)
 #   RECORD_DIR  where drill-<UTC time>.json is written (default: docs/qa/evidence)
 # Env: CIRCULA_BIN (default bin/circula, built if missing). Exit 0 only if every step passed.
+# Backups are encrypted by default (SEC-028): an existing-source drill uses the operator's CIRCULA_BACKUP_ENCRYPTION_KEY_FILE
+# and CIRCULA_BACKUP_KEY_FILE; the fresh-db self-test generates disposable ones outside the backup directory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,6 +28,11 @@ if [ -z "$src" ]; then
     (umask 077; "$bin" keygen >"$work/drill-signing.key")
     export CIRCULA_BACKUP_KEY_FILE="$work/drill-signing.key"
   fi
+  # Encryption is required by default; the drill exercises the encrypted path with its own key.
+  if [ -z "${CIRCULA_BACKUP_ENCRYPTION_KEY:-}" ] && [ -z "${CIRCULA_BACKUP_ENCRYPTION_KEY_FILE:-}" ]; then
+    (umask 077; "$bin" keygen >"$work/drill-encryption.key")
+    export CIRCULA_BACKUP_ENCRYPTION_KEY_FILE="$work/drill-encryption.key"
+  fi
   kind="fresh migrated empty database (no ledger data)"
   src="$work/src/circula.db"
   CIRCULA_DATABASE="$src" CIRCULA_MIGRATE_MODE=auto "$bin" migrate >/dev/null
@@ -38,6 +45,8 @@ fail() { status=fail; detail="$1"; }
 bk="$work/backups"; mkdir -p "$bk"
 CIRCULA_DATABASE="$src" CIRCULA_BACKUP_DIR="$bk" "$bin" backup "$bk" >"$work/backup.log" 2>&1 || fail "backup failed"
 backup_file="$(find "$bk" -maxdepth 1 -type f ! -name '*.json' | head -n1 || true)"
+encrypted=false
+case "$backup_file" in *.enc) encrypted=true ;; esac
 [ -n "$backup_file" ] || fail "no backup file produced"
 
 dur=0
@@ -52,8 +61,8 @@ fi
 
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 rec="$out/drill-$stamp.json"
-printf '{\n  "kind": "restore-drill",\n  "date_utc": "%s",\n  "commit": "%s",\n  "source": "%s",\n  "backup": "%s",\n  "restore_seconds": %.3f,\n  "ledger_verification": "%s",\n  "outcome": "%s",\n  "detail": "%s"\n}\n' \
-  "$stamp" "$(git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)" "$kind" "$(basename "${backup_file:-none}")" "$dur" \
+printf '{\n  "kind": "restore-drill",\n  "date_utc": "%s",\n  "commit": "%s",\n  "source": "%s",\n  "backup": "%s",\n  "encrypted": %s,\n  "restore_seconds": %.3f,\n  "ledger_verification": "%s",\n  "outcome": "%s",\n  "detail": "%s"\n}\n' \
+  "$stamp" "$(git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)" "$kind" "$(basename "${backup_file:-none}")" "$encrypted" "$dur" \
   "$([ "$status" = pass ] && echo ok || echo failed)" "$status" "$detail" >"$rec"
 echo "drill record: $rec ($status)"
 [ "$status" = pass ]

@@ -29,10 +29,12 @@ port="${SMOKE_PORT:-18080}"
 # The unit must still start the binary this way; fail loudly if it drifts.
 grep -q '^ExecStart=/usr/local/bin/circula serve$' deploy/circula.service \
   || { echo "deploy/circula.service ExecStart changed; update this script"; exit 1; }
-for v in LISTEN PUBLIC_BASE_URL DATABASE BACKUP_DIR STATE_DIR TRUSTED_PROXIES; do
+for v in LISTEN PUBLIC_BASE_URL DATABASE BACKUP_DIR STATE_DIR TRUSTED_PROXIES BACKUP_ENCRYPTION_KEY_FILE; do
   grep -q "^Environment=CIRCULA_$v=" deploy/circula.service \
     || { echo "unit no longer sets CIRCULA_$v"; exit 1; }
 done
+grep -q '^LoadCredential=backup-encryption-key:' deploy/circula.service \
+  || { echo "unit no longer loads the backup encryption key credential"; exit 1; }
 
 # Same environment as the unit's Environment= lines, with paths and port swapped.
 export CIRCULA_LISTEN="127.0.0.1:$port"
@@ -41,6 +43,10 @@ export CIRCULA_DATABASE="$work/state/circula.db"
 export CIRCULA_BACKUP_DIR="$work/state/backups"
 export CIRCULA_STATE_DIR="$work/state"
 export CIRCULA_TRUSTED_PROXIES="127.0.0.1/32"
+# The unit's credential (SEC-028), kept apart from the state and backup directory as /etc/circula is.
+mkdir -p "$work/creds"
+"$bin" keygen >"$work/creds/backup-encryption-key"
+export CIRCULA_BACKUP_ENCRYPTION_KEY_FILE="$work/creds/backup-encryption-key"
 
 "$bin" migrate >/dev/null
 "$bin" serve >"$work/serve.log" 2>&1 &

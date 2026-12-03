@@ -123,3 +123,27 @@ func TestMailPasswordFilePermissions(t *testing.T) {
 		t.Fatal("a group/world readable password file was accepted")
 	}
 }
+
+// L7: `mail status` only reads, so it works while another process (serve)
+// holds the database lock; the writing subcommands are still refused.
+func TestMailStatusDoesNotTakeTheExclusiveLock(t *testing.T) {
+	db := seedDatabase(t, t.TempDir())
+	held, err := acquireLock(lockPath(db))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = held.Release() }()
+	var out, errOut bytes.Buffer
+	if code := run([]string{"mail", "status", "-database", db}, &out, &errOut); code != exitOK {
+		t.Fatalf("status while locked: %d %s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), "pending = 0") || !strings.Contains(out.String(), "dead = 0") {
+		t.Fatalf("output %q", out.String())
+	}
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"mail", "set-address", "-database", db, "-login", "x", "-address", "x@example.org"}, &out, &errOut); code != exitFailure ||
+		!strings.Contains(errOut.String(), "in use by another circula process") {
+		t.Fatalf("set-address while locked: %d %s", code, errOut.String())
+	}
+}

@@ -42,8 +42,13 @@ const (
 	defaultChunk    = 64 << 10
 	maxChunk        = 16 << 20
 
-	kdfHKDF   byte = 1 // secret is 32 random bytes (base64): HKDF-SHA256
+	kdfHKDF   byte = 1 // secret is a raw key (32 random bytes): HKDF-SHA256
 	kdfArgon2 byte = 2 // secret is a passphrase: Argon2id
+
+	// backupRawKeyPrefix marks a raw key printed by `circula keygen`. Only a
+	// value with this prefix is a raw key; every other value is a passphrase
+	// (SEC-028 M1: the kind is never guessed from the value's shape).
+	backupRawKeyPrefix = "circula-backup-key-v1:"
 )
 
 // Errors reported to the operator by decryption.
@@ -52,18 +57,74 @@ var (
 	errBackupWrongKey     = errors.New("decryption failed: wrong backup-encryption-key, or the backup was altered")
 	errBackupTruncated    = errors.New("encrypted backup is truncated (a final chunk is missing)")
 	errBackupTrailing     = errors.New("encrypted backup has data after its final chunk (chunks appended or reordered)")
+
+	// The header records which kind of secret wrote a file. A secret of the
+	// other kind is refused before any key derivation runs.
+	errBackupNeedsRawKey = fmt.Errorf("%w (this backup was written under a raw key from `circula keygen`; configure that key)", errBackupWrongKey)
+	errBackupNeedsPhrase = fmt.Errorf("%w (this backup was written under a passphrase, or under a key from an older `circula keygen` without the %s prefix; configure that value unchanged)", errBackupWrongKey, backupRawKeyPrefix)
 )
 
-// parseBackupSecret classifies the configured secret: 32 random bytes in
-// base64 (recommended) or a passphrase.
-func parseBackupSecret(secret []byte) (kind byte, ikm []byte) {
+// errMalformedBackupKey is a value that carries the raw-key prefix but is not
+// a key `circula keygen` printed. It is refused, never used as a passphrase.
+var errMalformedBackupKey = errors.New("backup-encryption-key starts with " + backupRawKeyPrefix +
+	" but is not followed by exactly 32 bytes in padded standard base64; generate a key with `circula keygen`")
+
+// parseBackupSecret classifies the configured secret by its explicit form:
+// a value with backupRawKeyPrefix is a raw key (its body must be strict padded
+// base64 of 32 bytes), anything else is a passphrase. Surrounding whitespace
+// is ignored.
+func parseBackupSecret(secret []byte) (kind byte, ikm []byte, err error) {
 	s := strings.TrimSpace(string(secret))
+	if body, ok := strings.CutPrefix(s, backupRawKeyPrefix); ok {
+		b, err := base64.StdEncoding.Strict().DecodeString(body)
+		if err != nil || len(b) != 32 {
+			return kdfHKDF, nil, errMalformedBackupKey
+		}
+		return kdfHKDF, b, nil
+	}
+	if s == "" {
+		return kdfArgon2, nil, errBlankBackupSecret
+	}
+	return kdfArgon2, []byte(s), nil
+}
+
+// legacyRawKey decodes a raw key as releases before the explicit prefix
+// printed and accepted it: 32 bytes in standard, unpadded, URL-safe or
+// unpadded URL-safe base64. It is used only to open files whose header
+// records HKDF (kdf 1), never to decide how a new backup is written.
+func legacyRawKey(s string) ([]byte, bool) {
 	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
 		if b, err := enc.DecodeString(s); err == nil && len(b) == 32 {
-			return kdfHKDF, b
+			return b, true
 		}
 	}
-	return kdfArgon2, []byte(s)
+	return nil, false
+}
+
+// backupIKM returns the key material for a file whose header records kdf.
+// The header, not the secret's shape, decides: kdf 1 takes a prefixed raw key
+// or a legacy unprefixed one; kdf 2 takes any value without the prefix.
+func backupIKM(secret []byte, kdf byte) ([]byte, error) {
+	kind, ikm, err := parseBackupSecret(secret)
+	if err != nil {
+		return nil, err
+	}
+	switch kdf {
+	case kdfHKDF:
+		if kind == kdfHKDF {
+			return ikm, nil
+		}
+		if b, ok := legacyRawKey(string(ikm)); ok {
+			return b, nil
+		}
+		return nil, errBackupNeedsRawKey
+	case kdfArgon2:
+		if kind != kdfArgon2 {
+			return nil, errBackupNeedsPhrase
+		}
+		return ikm, nil
+	}
+	return nil, fmt.Errorf("unknown key derivation %d", kdf)
 }
 
 // deriveBackupKey turns the configured secret and the per-file salt into the
@@ -79,9 +140,9 @@ func deriveBackupKeyContext(ctx context.Context, secret []byte, kdf byte, salt [
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	kind, ikm := parseBackupSecret(secret)
-	if kind != kdf {
-		return nil, errBackupWrongKey
+	ikm, err := backupIKM(secret, kdf)
+	if err != nil {
+		return nil, err
 	}
 	switch kdf {
 	case kdfHKDF:
@@ -99,13 +160,38 @@ func deriveBackupKeyContext(ctx context.Context, secret []byte, kdf byte, salt [
 	return nil, fmt.Errorf("unknown key derivation %d", kdf)
 }
 
-// newBackupKey returns a fresh recommended key (32 random bytes, base64).
+// newBackupKey returns a fresh recommended key: the raw-key prefix and 32
+// random bytes in padded standard base64.
 func newBackupKey() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	return base64.StdEncoding.EncodeToString(b), nil
+	return backupRawKeyPrefix + base64.StdEncoding.EncodeToString(b), nil
+}
+
+// looksLikeLegacyRawKey reports a value without the prefix that an older
+// `circula keygen` could have printed. It only selects an operator hint;
+// such a value is a passphrase for every new backup.
+func looksLikeLegacyRawKey(secret []byte) bool {
+	s := strings.TrimSpace(string(secret))
+	if strings.HasPrefix(s, backupRawKeyPrefix) || (len(s) != 43 && len(s) != 44) {
+		return false
+	}
+	_, ok := legacyRawKey(s)
+	return ok
+}
+
+// canonicalBackupSecret normalises a secret for the "encryption key differs
+// from backup-key" check (L3): surrounding whitespace and the raw-key prefix
+// are dropped, and a value that decodes to 32 bytes in any base64 alphabet is
+// compared as those bytes.
+func canonicalBackupSecret(secret []byte) string {
+	s := strings.TrimPrefix(strings.TrimSpace(string(secret)), backupRawKeyPrefix)
+	if b, ok := legacyRawKey(s); ok {
+		return "raw:" + hex.EncodeToString(b)
+	}
+	return "text:" + s
 }
 
 func chunkNonce(prefix []byte, idx uint32) []byte {
@@ -150,9 +236,9 @@ func newEncryptWriter(w io.Writer, secret []byte, chunk int) (io.WriteCloser, er
 	if chunk <= 0 {
 		chunk = defaultChunk
 	}
-	kdf, ikm := parseBackupSecret(secret)
-	if len(ikm) == 0 {
-		return nil, errBlankBackupSecret
+	kdf, _, err := parseBackupSecret(secret)
+	if err != nil {
+		return nil, err
 	}
 	header := make([]byte, backupHeaderLen)
 	copy(header, backupMagic)
@@ -232,10 +318,11 @@ func (e *encryptWriter) flush(final bool) error {
 	return nil
 }
 
-// Close writes the final chunk. It does not close the underlying writer.
+// Close writes the final chunk. It does not close the underlying writer. A
+// later Close reports the first failure again (nil after a clean Close).
 func (e *encryptWriter) Close() error {
 	if e.closed {
-		return nil
+		return e.err
 	}
 	e.closed = true
 	return e.flush(true)

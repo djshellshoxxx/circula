@@ -47,23 +47,45 @@ compared after them, and a backup that changed is discarded. Backup files and ma
 
 ## Encryption at rest (OPS-019, SEC-028)
 
-Set `backup-encryption-key` and every backup (manual, scheduled, `pre-migration`, `pre-restore`) is written encrypted as
-`circula-<UTC time>.db.enc` with its manifest. Without it, backups are plaintext `.db` files and `serve` and `backup`
-warn. `backup-require-encryption` defaults to `auto`: as soon as an encryption key is configured, plaintext backups are
-refused for restore (SA2-11). Restoring an old plaintext backup then needs `-backup-require-encryption false` explicitly.
+Backups are encrypted by default. `backup-require-encryption` defaults to `true` (fail closed): `serve`, `migrate` (on
+a populated database) and `backup` refuse to start without `backup-encryption-key`, and the error names the setting,
+the `circula keygen` command and the opt-out. With the key, every backup (manual, scheduled, `pre-migration`,
+`pre-restore`) is written encrypted as `circula-<UTC time>.db.enc` with its manifest, and `restore` refuses a plaintext
+backup.
+
+Opting out. `backup-require-encryption=false` (env `CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false`) writes plaintext `.db`
+backups when no key is set; `serve` and `backup` then warn that the backup holds password hashes and member data in the
+clear. Use it only where the backup storage is itself encrypted and access-controlled. Restoring an old plaintext
+backup also needs the opt-out, for that one command: `circula restore -backup-require-encryption=false <backup>`. The
+value `auto` (the old default) is still accepted and now means `true`.
 
 Generate a key and store it on the host that takes and restores backups, apart from the backup storage:
 
 ```sh
 umask 077
-circula keygen > /etc/circula/backup-encryption-key     # 32 random bytes, base64
+circula keygen > /etc/circula/backup-encryption-key     # circula-backup-key-v1:<32 random bytes, base64>
 export CIRCULA_BACKUP_ENCRYPTION_KEY_FILE=/etc/circula/backup-encryption-key
 ```
 
 Also keep a copy of the key in your password manager or escrow: **a backup cannot be restored without its key, and there
-is no recovery**. Key and backups must live in separate places (SEC-028). Any passphrase of 16 or more characters is also
-accepted and is stretched with Argon2id (64 MiB, per file salt); the random key is stronger and is the recommendation.
-`backup-encryption-key` must differ from `backup-key`.
+is no recovery**. Key and backups must live in separate places (SEC-028), and Circula checks the part it can see: the
+configuration is refused when `backup-encryption-key-file` is inside `backup-dir` (symlinks resolved), and `backup`
+refuses a destination directory that holds the key file. Off-host copies are your job: never copy the key next to them.
+
+Key formats. A value that starts with `circula-backup-key-v1:` is a raw key and must be followed by exactly 32 bytes in
+padded standard base64 (what `circula keygen` prints); anything else after the prefix is refused. Every other value is
+a passphrase of 16 or more characters (surrounding whitespace is trimmed before the length check) and is stretched with
+Argon2id (64 MiB, per file salt), even when it happens to look like base64. The random key is stronger and is the
+recommendation. The header of each backup records which derivation was used, so restore needs no extra setting.
+`backup-encryption-key` must differ from `backup-key`, also when the two differ only in encoding.
+
+Keys from earlier releases. Before this release a value that decoded as 32 bytes of base64 (standard or URL alphabet,
+with or without padding) was used as a raw key. Those keys still open the backups they wrote: restore follows the
+derivation named in each backup's header. New backups under such an unprefixed key use Argon2id, and `serve` logs a
+warning that names `circula keygen`. Keep the old value unchanged for as long as backups made with it are kept: do not
+add the prefix to it by hand, because backups written under it after the upgrade open only with the unprefixed value.
+To move to the explicit format, generate a new key with `circula keygen` (see key rotation below). See
+`docs/specs/addenda/OPS-019-SEC-028.md` for the reasoning.
 
 Format. AES-256-GCM over 64 KiB chunks (standard library only). The file starts with the header `CIRCBK1`, the key
 derivation id, the chunk size, a random 16-byte salt and an 8-byte nonce prefix. The key is HKDF-SHA-256 of the random key
@@ -96,8 +118,14 @@ Overwriting is best effort on copy-on-write file systems and SSDs: keep the host
 
 Restore decrypts transparently when the key is configured (`CIRCULA_BACKUP_ENCRYPTION_KEY` or
 `backup-encryption-key-file`). `restore` refuses, before changing anything: an encrypted backup with no key, a wrong key,
-a modified or truncated file, a manifest that disagrees with the file about being encrypted, and (with
-`backup-require-encryption`, which is on by default whenever a key is set) any plaintext backup.
+a modified or truncated file, a manifest that disagrees with the file about being encrypted, a manifest that names a
+cipher this binary does not know, and (unless `backup-require-encryption=false`) any plaintext backup.
+
+Restore staging. The decrypted database is staged as `<database>.restore-partial`, created `0600`, and removed with its
+`-wal`, `-shm` and `-journal` files (overwritten first) on every failure. A leftover from a killed restore is removed at
+the start of the next `restore` and when `serve` starts, together with unleased `.circula-bk-*` work directories older
+than an hour in the database directory. While an interrupted restore is pending (see below) nothing is swept, so the
+evidence stays until you recover.
 
 Key rotation. Set the new key, take a new backup, and keep the old key for as long as old backups are kept. Old backups
 open only under the key that wrote them. To re-encrypt an old backup: restore it into a scratch database with the old
@@ -176,7 +204,7 @@ the manifest signature verifies under the configured `backup-key`. If no `backup
 error that names the flag `-allow-unsigned`; pass it only for a file you made yourself and kept in storage nobody else
 can write to (for example a restore drill on your own host, or an old backup from before the key existed). A configured
 key is never bypassed: an unsigned or wrongly signed manifest is refused even with `-allow-unsigned`. Together with
-`backup-require-encryption` (on whenever `backup-encryption-key` is set) this closes the forgery path where an attacker
+`backup-require-encryption` (on by default) this closes the forgery path where an attacker
 with write access to the backup directory substitutes a plaintext database and a matching manifest. `serve` logs a
 warning at start when scheduled backups run without `backup-key`.
 
@@ -212,16 +240,21 @@ year for self-hosted deployments. Use a separate host or a separate directory:
 
 1. Pick the newest backup with `ledger_verification.status` of `ok`.
 2. `circula restore -database /tmp/drill/circula.db <backup>` and time the command. Use the same `backup-key` and
-   `backup-encryption-key` as production; `-allow-unsigned` is only for a drill without the key.
+   `backup-encryption-key` as production; `-allow-unsigned` is only for a drill without the signing key. Fetch the
+   encryption key from where it is kept (not from the backup storage): a drill that cannot find the key has failed.
 3. Record the date, backup file name, duration, and the ledger result in the drill log.
 4. Start `circula serve` against the drilled copy with a different `listen` port. Check `/readyz`.
 
 `scripts/restore-drill.sh <backup> [drill-log]` runs steps 2 and 3 in a scratch directory: it restores, runs
 `verify-ledger` on the copy, times both and appends one JSON line (date, backup, restore result, ledger result,
-seconds) to the drill log (default `restore-drills.jsonl`). Set `CIRCULA_BIN` to the binary under test. Keep the log
-with the release evidence. Checklist per drill:
+seconds) to the drill log (default `restore-drills.jsonl`). Set `CIRCULA_BIN` to the binary under test and
+`CIRCULA_BACKUP_ENCRYPTION_KEY_FILE` (and `CIRCULA_BACKUP_KEY_FILE`) as in production; a plaintext backup is refused
+unless `CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false` is set. `scripts/restore-drill-full.sh` without `-s` makes its own
+disposable keys. Keep the log with the release evidence. Checklist per drill:
 
 - [ ] backup chosen has `ledger_verification.status` ok and, if configured, a valid signature
+- [ ] backup is encrypted (`.db.enc`, manifest `"encrypted": true`), and the encryption key was fetched from its own
+      store, not from the backup location or an off-host backup copy; an escrow copy of the key exists (SEC-028)
 - [ ] script exit status 0; log line has `"restore":"ok"` and `"ledger":"ok"`
 - [ ] restore time is inside the RTO recorded for this deployment
 - [ ] `database.restored` event present in the restored copy's audit log
@@ -240,9 +273,9 @@ kept off-host.
 ## Off-host copies
 
 Copy each backup and its manifest off the host, and copy the restore record too. Restrict who can read the copies to the
-operator roles that need them. Hosted deployments keep one copy outside the primary failure domain (OPS-019). With
-`backup-encryption-key` set the copies are encrypted; never store the key beside them. Without it, the copy location must
-itself be encrypted.
+operator roles that need them. Hosted deployments keep one copy outside the primary failure domain (OPS-019). The copies
+are encrypted by default; never store the key beside them. With `backup-require-encryption=false` and no key, the copy
+location must itself be encrypted.
 
 ## Interrupted restore recovery
 

@@ -260,10 +260,10 @@ func TestEncryptDecryptFiles(t *testing.T) {
 
 func TestParseBackupSecret(t *testing.T) {
 	k := testKey(t)
-	if kind, ikm := parseBackupSecret(k); kind != kdfHKDF || len(ikm) != 32 {
+	if kind, ikm, err := parseBackupSecret(k); err != nil || kind != kdfHKDF || len(ikm) != 32 {
 		t.Error("base64 key not recognised")
 	}
-	if kind, _ := parseBackupSecret([]byte("this is a long passphrase")); kind != kdfArgon2 {
+	if kind, _, err := parseBackupSecret([]byte("this is a long passphrase")); err != nil || kind != kdfArgon2 {
 		t.Error("passphrase not recognised")
 	}
 }
@@ -619,7 +619,7 @@ func TestEncryptionKeyConfig(t *testing.T) {
 		envName("backup-encryption-key"): key, envName("backup-key"): key})); err == nil {
 		t.Error("identical backup-key and backup-encryption-key accepted")
 	}
-	if _, _, err := resolveWith(t, nil, baseEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err == nil {
+	if _, _, err := resolveWith(t, nil, noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err == nil {
 		t.Error("require-encryption without a key accepted")
 	}
 	// Group-readable key file refused (POSIX modes only).
@@ -639,8 +639,12 @@ func TestKeygen(t *testing.T) {
 		t.Fatalf("keygen: %d %s", code, errOut.String())
 	}
 	k := strings.TrimSpace(out.String())
-	if kind, ikm := parseBackupSecret([]byte(k)); kind != kdfHKDF || len(ikm) != 32 {
-		t.Errorf("keygen output %q is not a 32-byte key", k)
+	if kind, ikm, err := parseBackupSecret([]byte(k)); err != nil || kind != kdfHKDF || len(ikm) != 32 {
+		t.Errorf("keygen output is not a 32-byte key: %v", err)
+	}
+	// M1: the raw-key kind is explicit, never guessed from the shape.
+	if !strings.HasPrefix(k, backupRawKeyPrefix) || len(k) != len(backupRawKeyPrefix)+44 {
+		t.Errorf("keygen output lacks the %s prefix or has the wrong length (%d)", backupRawKeyPrefix, len(k))
 	}
 	out2 := bytes.Buffer{}
 	_ = run([]string{"keygen"}, &out2, &errOut)

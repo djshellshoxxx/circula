@@ -104,9 +104,10 @@ type Service struct {
 	cfg       Config
 	dummyHash string // for constant-effort login of unknown users (SEC-005)
 
-	frozen frozenSet // networks refusing writes after a ledger failure (freeze.go)
-	obs    Observer  // optional metrics observer (observe.go)
-	unit   unitStats // counters of the write unit in progress (serialised by the store gate)
+	mailPass mailPassState // pass-level backoff of the notice mail worker (outbox.go)
+	frozen   frozenSet     // networks refusing writes after a ledger failure (freeze.go)
+	obs      Observer      // optional metrics observer (observe.go)
+	unit     unitStats     // counters of the write unit in progress (serialised by the store gate)
 	// onSignalFailure reports activity signal evaluations that failed in a
 	// committed unit (SEC-026, signals.go); nil ignores them.
 	onSignalFailure func(netID, kind string, err error)

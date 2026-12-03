@@ -80,7 +80,9 @@ func (s *Service) RunInactivityRule(ctx context.Context) (int, error) {
 					if !created {
 						continue
 					}
-					s.queueMail(tx, netID, m.ID, nid, NotifMemberInactive) // OPS-029
+					if err := s.queueMail(tx, netID, m.ID, nid, NotifMemberInactive); err != nil { // OPS-029
+						return err
+					}
 					if err := s.emit(tx, netID, "", "job-inactivity", auditEntry{Type: domain.ActorSystem, Action: domain.ActMemberInactive,
 						TargetType: "member", TargetID: m.ID, Subjects: []string{m.ID},
 						After: map[string]any{"inactivity_days": net.Policy.InactivityDays}}); err != nil {

@@ -1,5 +1,26 @@
 # Circula handoff
 
+## 2026-12-03 Pacific (second session): Wave A on top of #151 (branch `nodata/trusting-hypatia-msei7j`)
+
+Two sessions ran the same brief; split agreed by message: the other session owns #151's landing and the larger
+features (GOV-018, GOV-006/QA-015, break-glass two-person, OPS-029, GOV-022, remaining test gaps). This branch holds:
+
+- #149's ten late commits merged into #151 (`745b40c`; adopted by #151 as `8426188`).
+- SEC-028 built: backups encrypted by default (`backup-require-encryption` true, explicit opt-out), raw keys carry a
+  `circula-backup-key-v1:` prefix (anything else is an Argon2id passphrase; the header's KDF byte decides on restore),
+  key file inside `backup-dir` refused, restore staging swept, cipher name checked. Security review of the crypto
+  construction: sound (age-equivalent STREAM framing). Breaking for operators: see docs/releases/DRAFT-next.md.
+- UX-053 built: server-rendered SVG QR code on TOTP enrolment (`rsc.io/qr` v0.2.0, BSD-3-Clause).
+- QA-016 built; PER-002/SEC-005 refusal tests; DEC-012 row corrected. Refusals write no audit event (03 section 5).
+- [Owner decision brief](docs/consolidation/OWNER-DECISION-BRIEF-2026-12-03b.md): DEC-072, DEC-007, DEC-016, DEC-023.
+- [Triage delta](docs/consolidation/BRANCH_TRIAGE_DELTA_20261203b.md): no non-held branch carries product code or
+  tests the candidate lacks (QA-042 family superseded by renamed tests).
+- CI: hosted jobs get a runner about one at a time and the account queue is shared with other projects' sessions;
+  every push to a PR branch cancels its run (`cancel-in-progress`). Do not push a PR branch while its run is queued.
+
+Local QA on `3b87879`+`142fdf8`: unit, race (cmd/circula, service, web; 1267 s), golangci-lint, e2e 607/607,
+hygiene, migrations, traceability, govulncheck gate, gitleaks. Next: open the PR after #151 merges.
+
 ## 2026-12-03 Pacific: consolidation, audit, fuzz and two Core features (PR #151)
 
 Branch `nodata/clever-gates-bw8h37`, draft [PR #151](https://github.com/djshellshoxxx/circula/pull/151), starts from

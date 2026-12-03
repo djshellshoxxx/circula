@@ -159,3 +159,44 @@ func TestWriteOffSingleAdministratorVisibleInChangeLog(t *testing.T) {
 		}
 	}
 }
+
+// GOV-018 review M1: a plain adjustment cannot pose as a write-off by its
+// reason text; it is refused and points to the write-off option.
+func TestPlainAdjustmentCannotUseWriteOffReason(t *testing.T) {
+	o := newWO(t, false)
+	for _, reason := range []string{"Write-off: debt", "  write-off: debt", "WRITE-OFF: x"} {
+		_, err := o.Svc.CreateAdjustment(o.Ctx, o.admin, o.net.ID, service.AdjustInput{MemberID: o.aM.ID, Amount: 100,
+			Direction: service.AdjustCredit, Reason: reason, IdempotencyKey: o.Key()})
+		wantCode(t, err, domain.ErrValidation)
+		if !strings.Contains(err.Error(), "write-off option") {
+			t.Fatalf("error does not point to the write-off option: %v", err)
+		}
+	}
+	// an ordinary correction credit stays legal
+	tu.Must(o.Svc.CreateAdjustment(o.Ctx, o.admin, o.net.ID, service.AdjustInput{MemberID: o.aM.ID, Amount: 100,
+		Direction: service.AdjustCredit, Reason: "correction of a double charge", IdempotencyKey: o.Key()}))
+}
+
+// GOV-018 review L2: a write-off carries no related transaction.
+func TestWriteOffRejectsRelatedTransaction(t *testing.T) {
+	o := newWO(t, true)
+	tx := o.Trade(o.net.ID, o.a, o.b, o.aM, o.bM, 10)
+	_, err := o.Svc.WriteOff(o.Ctx, o.admin, o.net.ID, service.AdjustInput{MemberID: o.aM.ID, Amount: 10, Reason: "x",
+		RelatedTxID: tx.ID, IdempotencyKey: o.Key()})
+	wantCode(t, err, domain.ErrValidation)
+}
+
+// GOV-018 review L1: a write-off posted by the only administrator does not
+// count against the 24 h rolling cap (D14).
+func TestWriteOffDoesNotCountAgainstRollingCap(t *testing.T) {
+	o := newWO(t, false)
+	tu.Must(o.writeOff(o.admin, 900, "unrecoverable"))
+	_, a2M := o.Member(o.admin, o.net, "admin2@example.org")
+	tu.Must(0, o.Svc.AssignRole(o.Ctx, domain.SystemActor("fixture"), o.net.ID, a2M.ID, domain.RoleAdmin))
+	n := tu.Must(o.Svc.GetNetwork(o.Ctx, o.admin, o.net.ID))
+	pol := n.Policy
+	pol.DualControlThreshold = 1000
+	tu.Must(o.Svc.UpdatePolicy(o.Ctx, o.admin, o.net.ID, service.PolicyChange{Policy: pol, Reason: "dual control", IdempotencyKey: o.Key()}))
+	tu.Must(o.Svc.CreateAdjustment(o.Ctx, o.admin, o.net.ID, service.AdjustInput{MemberID: o.bM.ID, Amount: 1000,
+		Direction: service.AdjustCredit, Reason: "correction", IdempotencyKey: o.Key()}))
+}

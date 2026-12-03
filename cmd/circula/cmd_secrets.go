@@ -8,10 +8,12 @@ import (
 	"github.com/djshellshoxxx/circula/internal/domain"
 )
 
-// cmdKeygen prints a fresh backup-encryption-key: 32 random bytes, base64.
-// It touches neither configuration nor the database. Store the output in a
-// 0600 file (backup-encryption-key-file) and in your password manager; a
-// backup cannot be restored without it.
+// cmdKeygen prints a fresh backup-encryption-key: the explicit raw-key prefix
+// (circula-backup-key-v1:) and 32 random bytes in padded base64. Only values
+// with that prefix are used as raw keys (SEC-028). It touches neither
+// configuration nor the database. Store the output in a 0600 file
+// (backup-encryption-key-file) outside backup-dir and in your password
+// manager; a backup cannot be restored without it.
 func cmdKeygen(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 0 {
 		fmt.Fprintln(stderr, "usage: circula keygen")

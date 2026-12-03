@@ -136,6 +136,7 @@ func (sc *scenario) runCLI(what string, args ...string) (stdout, stderr string) 
 
 func TestAcceptanceScenario(t *testing.T) {
 	t.Setenv("CIRCULA_BACKUP_KEY", scenarioBackupKey)
+	t.Setenv("CIRCULA_BACKUP_ENCRYPTION_KEY_FILE", zqKeyFile(t)) // encrypted backup and restore (SEC-028 default)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "circula.db")
 	sc := &scenario{t: t, ctx: context.Background(), cfg: &Config{Database: db}}

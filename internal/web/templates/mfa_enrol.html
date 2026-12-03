@@ -12,6 +12,7 @@
   <p><a href="/account/security">{{msg "auth.enrol.cancel"}}</a></p>
   {{end}}
 {{else if .D.Enrol}}
+  {{if .D.QR}}<div class="qr-block"><p>{{msg "auth.enrol.qr_intro"}}</p>{{.D.QR}}<p>{{msg "auth.enrol.qr_alt"}}</p></div>{{end}}
   <ol>
     <li>{{msg "auth.enrol.step_key"}}
       <p><code>{{.D.Enrol.Secret}}</code></p>

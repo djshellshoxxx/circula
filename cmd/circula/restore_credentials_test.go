@@ -36,7 +36,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 	}
 	tu.Must(in.svc.CreateAdjustment(ctx, in.admins[0], in.nets[0], service.AdjustInput{MemberID: in.parties[0][1].m.ID, Amount: 123, Direction: service.AdjustCredit, Reason: "seed ledger", IdempotencyKey: "restore-fixture"}))
 	ledger := restoreRows(t, in.st.DB(), []string{"entries", "transactions", "accounts", "networks"})
-	cfg := testConfigFor(in.path)
+	cfg := encConfig(in.path, []byte(zqBackupEncKey)) // the default: encrypted (SEC-028)
 	manifest, backup := tu.Must2(backupTo(ctx, cfg, cfg.BackupDir, "restore-test", nil))
 	if err := in.svc.Logout(ctx, cookie); err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out, stderr bytes.Buffer
-	if code := run([]string{"restore", "-allow-unsigned", "-overwrite", "-database", in.path, "-backup-dir", cfg.BackupDir, backup}, &out, &stderr); code != exitOK {
+	if code := run([]string{"restore", "-allow-unsigned", "-overwrite", "-backup-encryption-key-file", zqKeyFile(t), "-database", in.path, "-backup-dir", cfg.BackupDir, backup}, &out, &stderr); code != exitOK {
 		t.Fatalf("restore=%d: %s", code, stderr.String())
 	}
 	st := tu.Must(store.Open(ctx, in.path))
@@ -107,7 +107,7 @@ func TestRestoreCredentialInvalidationFailureKeepsCurrentDatabase(t *testing.T) 
 			if _, err := in.st.DB().Exec(`CREATE TRIGGER refuse_restore_tokens BEFORE UPDATE ON api_tokens BEGIN SELECT RAISE(` + action + `); END`); err != nil {
 				t.Fatal(err)
 			}
-			cfg := testConfigFor(in.path)
+			cfg := encConfig(in.path, []byte(zqBackupEncKey)) // the default: encrypted (SEC-028)
 			manifest, backup := tu.Must2(backupTo(ctx, cfg, cfg.BackupDir, "fault", nil))
 			if _, err := in.st.DB().Exec(`DROP TRIGGER refuse_restore_tokens`); err != nil {
 				t.Fatal(err)
@@ -118,7 +118,7 @@ func TestRestoreCredentialInvalidationFailureKeepsCurrentDatabase(t *testing.T) 
 				t.Fatal(err)
 			}
 			var out, stderr bytes.Buffer
-			code := run([]string{"restore", "-allow-unsigned", "-overwrite", "-database", in.path, "-backup-dir", cfg.BackupDir, backup}, &out, &stderr)
+			code := run([]string{"restore", "-allow-unsigned", "-overwrite", "-backup-encryption-key-file", zqKeyFile(t), "-database", in.path, "-backup-dir", cfg.BackupDir, backup}, &out, &stderr)
 			if code == exitOK || !strings.Contains(stderr.String(), "credential invalidation failed") || !strings.Contains(stderr.String(), "current database was not touched") || strings.Contains(out.String(), "restored "+backup) {
 				t.Fatalf("restore=%d stdout=%s stderr=%s", code, out.String(), stderr.String())
 			}

@@ -92,13 +92,16 @@ func (t *txImpl) DecidePendingAdjustment(netID, id string, to domain.PendingStat
 // SumDirectAdjustments counts an adjustment from its posting instant: one
 // posted exactly at since is outside the window. A transaction linked from
 // pending_adjustments.tx_id was posted on a second administrator's approval
-// and is excluded. Reversals count only when their original is an adjustment.
+// and is excluded, as is a write-off (GOV-018, D14: its audit event
+// adjustment.written_off targets the transaction). Reversals count only when their original is an adjustment.
 func (t *txImpl) SumDirectAdjustments(netID, memberID string, since time.Time) (int64, error) {
 	var sum int64
 	err := t.row(`SELECT COALESCE(SUM(t.amount), 0) FROM transactions t
 		WHERE t.network_id = ? AND t.created_by = ? AND t.completed_at > ?
 		AND ((t.kind = 'adjustment' AND NOT EXISTS (SELECT 1 FROM pending_adjustments pa
-				WHERE pa.network_id = t.network_id AND pa.tx_id = t.id))
+				WHERE pa.network_id = t.network_id AND pa.tx_id = t.id)
+			AND NOT EXISTS (SELECT 1 FROM audit_events ae
+				WHERE ae.network_id = t.network_id AND ae.action = 'adjustment.written_off' AND ae.target_id = t.id))
 			OR (t.kind = 'reversal' AND EXISTS (SELECT 1 FROM transactions o
 				WHERE o.network_id = t.network_id AND o.id = t.original_tx_id AND o.kind = 'adjustment')))`,
 		netID, memberID, ms(since)).Scan(&sum)
