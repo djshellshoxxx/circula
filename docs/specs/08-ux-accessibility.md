@@ -27,7 +27,7 @@ Summary: built 31, not built 7, partial 22.
 | UX-002 | P0 | partial | 60 core/adjacent paths from Home met the three-activation limit at b231dc5; signup/auth/error/multi-network and other states remain |
 | UX-003 | P1 | built | Network switcher and separate network pages |
 | UX-004 | P0 | built | In credit, In debt, Level labels |
-| UX-005 | P0 | partial | Sign and words used; greyscale check not run. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); `e2e/tests/greyscale.spec.js` exists. Its result is UNVERIFIED in this refresh] |
+| UX-005 | P0 | partial | Sign and words used. `e2e/tests/greyscale.spec.js` (greyscale, forced colours and no author colour) passed in a local Chromium run of the full e2e suite on 2026-12-03 at `7640085` (600 passed; the one failure, in `security.spec.js`, was fixed in `3b56778` and that file re-run 9/9). A hosted CI e2e result is still required for release evidence; manual review remains |
 | UX-006 | P0 | built | Accessible name spells out direction in words; Evidence: `TestLoginTradeFlow` (rendered textual debt and credit descriptions; manual screen-reader qualification remains separate). Citations are not execution results |
 | UX-007 | P0 | built | Help text explains sign convention; Source: `internal/web/templates/help.html`; final sign-convention wording still requires the recorded counsel review (OQ-UX-04). No execution result is implied |
 | UX-008 | P0 | built | Network unit name and decimals; no currency symbols |
@@ -50,14 +50,14 @@ Summary: built 31, not built 7, partial 22.
 | UX-025 | P0 | built | Generic 5xx page with request reference |
 | UX-026 | P0 | partial | Live region on some pages; asynchronous announcements not verified |
 | UX-027 | P0 | partial | Disabled controls explained in text; not audited for all |
-| UX-028 | P0 | partial | Loading state not implemented; empty and error states present |
+| UX-028 | P0 | partial | Loading announcement built: polite `#page-loading` status region in `base.html` with navigation and submission messages set by `internal/web/static/app.js`; `e2e/tests/loading.spec.js` passed in a local Chromium run of the full e2e suite on 2026-12-03 at `7640085` (600 passed; the one failure, in `security.spec.js`, was fixed in `3b56778` and that file re-run 9/9). A hosted CI e2e result is still required for release evidence. Empty and error states present; a per-screen audit that every list and detail screen defines all four states has not been done |
 | UX-029 | P0 | built | Permission failure page with link home; Evidence: `TestInvitationOnlyJoinHidesNetworkFromNonmembers` (identical missing/hidden network response; permission-page explanation and Home link still need inspection). Citations are not execution results |
 | UX-030 | P0 | built | Two-minute warning with Stay signed in extension |
 | UX-031 | P1 | partial | Source refresh 2026-11-20: `internal/web/render.go` and the shared base template provide the persistent suspended-membership notice, read-only explanation and administrator contact guidance (`notice.membership_suspended`). Manual screen-reader qualification remains separate. |
 | UX-032 | P0 | built | Confirmation step names object for remove and cancel; Evidence: `TestAdminMembersAdjustPolicy`, `TestOpenGrantConfirmationForms` (suspension and grant confirmation forms; not every destructive action). Citations are not execution results |
 | UX-033 | P0 | partial | 112 viewport/error cases passed at d75f31e; broader data/native coverage remains; known return-link gate separate |
 | UX-034 | P0 | partial | 20 enlargement/spacing probes passed at d75f31e, including own-trade/onboarding paths; wider functionality/native coverage remains |
-| UX-035 | P0 | partial | Target sizes not measured. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); `e2e/tests/target-size.spec.js` exists. Its result is UNVERIFIED in this refresh] |
+| UX-035 | P0 | partial | Target sizes measured on every seeded page at 1280 px and a 320 px touch layout by `e2e/tests/target-size.spec.js`, which passed in a local Chromium run of the full e2e suite on 2026-12-03 at `7640085` (600 passed; the one failure, in `security.spec.js`, was fixed in `3b56778` and that file re-run 9/9). A hosted CI e2e result is still required for release evidence; native-device evaluation not performed |
 | UX-036 | P0 | partial | Representative portrait/landscape viewport probes passed; native-device evaluation not performed |
 | UX-037 | P1 | built | Wide tables already use `table.stack` and per-cell `data-label`; the narrow-width media rule stacks cells and renders those labels. `e2e/tests/stacked-tables.spec.js` checks administrator/member audit tables at 1280px and 320px, with unchanged record values and visible cell labels. Browser execution is recorded in current PR checks. |
 | UX-038 | P0 | partial | Keyboard operation verified manually for sign-in and trade form only |
@@ -79,7 +79,7 @@ Summary: built 31, not built 7, partial 22.
 | UX-054 | P0 | partial | No automated WCAG checker in CI; structural tests only. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); axe-core in `e2e/tests/a11y.spec.js`, run from `make e2e`]. The "no automated WCAG checker" wording is stale |
 | UX-055 | P0 | not built | Keyboard-only walkthrough not recorded for release |
 | UX-056 | P0 | not built | Screen-reader pass not recorded |
-| UX-057 | P0 | partial | Dark scheme token set present; contrast not measured. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); `e2e/tests/contrast.spec.js` exists. Its result is UNVERIFIED in this refresh] |
+| UX-057 | P0 | partial | Contrast of every colour token in the light and dark schemes is computed by `e2e/tests/contrast.spec.js`, which passed in a local Chromium run of the full e2e suite on 2026-12-03 at `7640085` (600 passed; the one failure, in `security.spec.js`, was fixed in `3b56778` and that file re-run 9/9). A hosted CI e2e result is still required for release evidence; manual review remains |
 | UX-058 | P1 | built | Reduced motion media query present; Source: `internal/web/static/style.css` reduced-motion media query; actual motion/flash behavior remains browser/manual qualification. No execution result is implied |
 | UX-059 | P1 | built | Session warning can be extended; Evidence: `TestSessionExpiryWarning` (expiry warning and extension endpoint behavior). Citations are not execution results |
 | UX-060 | P0 | partial | Defect logging process not evidenced in repo |
