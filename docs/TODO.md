@@ -1,5 +1,22 @@
 # Circula current work
 
+## 2026-12-03 Pacific (second session): Phase 3 features on `nodata/practical-thompson-wl9snv`
+
+Base: PR #151 head `8426188` (#151 plus #149's ten late audit commits). A parallel session owns UX-053, QA-016/PER-002/
+SEC-005 tests, SEC-028 and the DEC-072/007/016/023 brief; this branch holds the rest.
+
+- [x] Merge #149's late audit fixes into #151 (`8426188`); local go test, lint, gitleaks, e2e (607 passed) and race (cmd,
+  store, web) pass.
+- [ ] Land #151 on main once its hosted run gets a runner (queued since 10:48 UTC; see HANDOFF for the cause).
+- [x] Test gaps: SEC-019 audit canary scan (built); DOM-025 default-flag audit; QA-022 notice ordering; PER-021 empty states
+  (built, next-action defects fixed); QA-020 service, API and browser boundary (built).
+- [x] GOV-018 debt write-off through an approved adjustment (migration 0028; still partial, see DECISIONS section 6).
+- [x] GOV-006 members' objections (built, migration 0029); QA-015 notice proofs (partial: GOV-021, GOV-001).
+- [x] OPS-029 notice e-mail through a durable outbox (built, off by default, migration 0030).
+- [ ] Break-glass technical two-person enforcement (in progress).
+- [ ] GOV-022 import: owner brief written; waiting for the owner's go-ahead.
+- [ ] Owner questions in [DECISIONS section 6](DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner).
+
 ## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
 
 [Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)
@@ -24,7 +41,7 @@
 - [x] Break-glass follow-ups: second operator on the administrators' operator access page; `reset-mfa`/`unlock` for administrators need a live session; [operator access policy](platform/operator-access.md) drafted.
 - [ ] Before a hosted launch: technical two-person enforcement for break-glass; the owner adopts the operator access policy.
 - [ ] GOV-022 per-network import before a hosted launch or any public no-lock-in claim.
-- [ ] Test gaps found by the 2026-12-03 status-note refresh (quick wins, tests only unless a test exposes a defect):
+- [x] Test gaps found by the 2026-12-03 status-note refresh, closed by the second session (quick wins, tests only unless a test exposes a defect):
   SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
   count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
   DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
