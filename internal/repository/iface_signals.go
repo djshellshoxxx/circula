@@ -6,7 +6,7 @@ import "time"
 // holds member ids and counts, and once resolved the reviewer's outcome and
 // short reason. Identity and counts never change; the only update is the
 // one-time resolution. Resolved signals are purged 90 days after resolution
-// and member erasure deletes the signals that name the member.
+// once their counting window has ended, and member erasure deletes the signals that name the member.
 // MemberID is the proposer of a velocity signal; for a reciprocal signal the
 // pair is ordered so that MemberID < OtherMemberID. PeriodStart is the fixed
 // deduplication period (domain.SignalPeriodStart) and Window its length;
@@ -60,8 +60,10 @@ type SignalRepo interface {
 	// resolved is false when the signal was already resolved or does not exist.
 	ResolveActivitySignal(netID, id, by, outcome, reason string, at time.Time) (resolved bool, err error)
 	// DeleteResolvedSignalsBefore deletes up to limit signals resolved before
-	// cutoff and returns how many per network.
-	DeleteResolvedSignalsBefore(cutoff time.Time, limit int) (map[string]int64, error)
+	// cutoff whose counting window ended at or before now, and returns how many
+	// per network. A signal whose window is still open is kept: deleting it
+	// would free its one-per-period slot and let the same window raise it again.
+	DeleteResolvedSignalsBefore(cutoff, now time.Time, limit int) (map[string]int64, error)
 	// DeleteSignalsOfMember deletes every signal naming memberID as either
 	// member (erasure) and returns how many.
 	DeleteSignalsOfMember(netID, memberID string) (int64, error)

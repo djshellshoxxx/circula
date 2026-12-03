@@ -1476,7 +1476,7 @@ paths:
       operationId: listActivitySignals
       tags: [Admin]
       summary: Activity signals (SEC-026)
-      description: Network administrators and dispute reviewers only (403 for other members; 404 outside the network). Newest first. A velocity signal names one member who created more than the threshold of trade proposals in the window before raised_at; a reciprocal signal names two members who completed more than the threshold of trades with each other, in both directions, in that window. At most one signal per kind and member (or pair) is raised in each fixed period of the window length (period_start to period_end, aligned to the Unix epoch). Signals never block a trade and are not shown to the members they concern, including when such a member is a reviewer or administrator. status filters open or resolved signals (default all). Signals stay until resolved; a resolved signal, with its outcome and reason, is deleted 90 days after resolution, and signals naming a member are deleted when that member is anonymised. The read changes nothing.
+      description: Network administrators and dispute reviewers only (403 for other members; 404 outside the network). Newest first. A velocity signal names one member who created more than the threshold of trade proposals in the window before raised_at; a reciprocal signal names two members who completed more than the threshold of trades with each other, in both directions, in that window. At most one signal per kind and member (or pair) is raised in each fixed period of the window length (period_start to period_end, aligned to the Unix epoch). Signals never block a trade and are not shown to the members they concern, including when such a member is a reviewer or administrator. status filters open or resolved signals (default all). Signals stay until resolved; a resolved signal, with its outcome and reason, is deleted 90 days after resolution or when its counting window ends, whichever is later, and signals naming a member are deleted when that member is anonymised. The read changes nothing.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -1510,7 +1510,7 @@ paths:
       operationId: resolveActivitySignal
       tags: [Admin]
       summary: Resolve an activity signal (SEC-026)
-      description: Network administrators and dispute reviewers who are not named in the signal (403 for other members; 404 outside the network, for an unknown signal and for a signal that names the caller). Records a required outcome (no-action or action-taken) and a reason of up to 500 characters, once. Audited as activity_signal.resolved without member subjects and without the reason text. The same Idempotency-Key replays the stored result; resolving a resolved signal is 409 invalid-transaction-state. It changes no trade and no member. Resolved signals are deleted 90 days after resolution.
+      description: Network administrators and dispute reviewers who are not named in the signal (403 for other members; 404 outside the network, for an unknown signal and for a signal that names the caller). Records a required outcome (no-action or action-taken) and a reason of up to 500 characters, once. Audited as activity_signal.resolved without member subjects and without the reason text. The same Idempotency-Key replays the stored result; resolving a resolved signal is 409 invalid-transaction-state. It changes no trade and no member. Resolved signals are deleted 90 days after resolution or when their counting window ends, whichever is later.
       security:
         - cookieAuth: []
           csrfToken: []
@@ -4057,7 +4057,7 @@ components:
         resolved_by: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}], description: The administrator or dispute reviewer who resolved it.}
         resolved_by_display_name: {type: [string, 'null']}
         outcome: {type: [string, 'null'], enum: [no-action, action-taken, null]}
-        resolution_reason: {type: [string, 'null'], maxLength: 500, description: Written by the resolver; deleted with the signal 90 days after resolution.}
+        resolution_reason: {type: [string, 'null'], maxLength: 500, description: Written by the resolver; deleted with the signal 90 days after resolution or when its counting window ends, whichever is later.}
     ResolveActivitySignalRequest:
       type: object
       required: [outcome, reason]

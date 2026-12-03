@@ -115,9 +115,10 @@ func (t *txImpl) ResolveActivitySignal(netID, id, by, outcome, reason string, at
 	return n > 0, err
 }
 
-func (t *txImpl) DeleteResolvedSignalsBefore(cutoff time.Time, limit int) (map[string]int64, error) {
+func (t *txImpl) DeleteResolvedSignalsBefore(cutoff, now time.Time, limit int) (map[string]int64, error) {
 	rows, err := t.query(`SELECT id, network_id FROM activity_signals
-		WHERE resolved_at IS NOT NULL AND resolved_at < ? ORDER BY resolved_at, id LIMIT ?`, ms(cutoff), limit)
+		WHERE resolved_at IS NOT NULL AND resolved_at < ? AND period_start + window_ms <= ?
+		ORDER BY resolved_at, id LIMIT ?`, ms(cutoff), ms(now), limit)
 	if err != nil {
 		return nil, err
 	}
@@ -139,7 +140,8 @@ func (t *txImpl) DeleteResolvedSignalsBefore(cutoff time.Time, limit int) (map[s
 	}
 	out := map[string]int64{}
 	for _, k := range keys {
-		res, err := t.exec(`DELETE FROM activity_signals WHERE id = ? AND resolved_at IS NOT NULL AND resolved_at < ?`, k.id, ms(cutoff))
+		res, err := t.exec(`DELETE FROM activity_signals WHERE id = ? AND resolved_at IS NOT NULL AND resolved_at < ?
+			AND period_start + window_ms <= ?`, k.id, ms(cutoff), ms(now))
 		if err != nil {
 			return nil, err
 		}

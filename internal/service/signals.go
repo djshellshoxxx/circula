@@ -319,13 +319,15 @@ func actorRoleOf(p *principal) domain.ActorType {
 const signalPurgeLimit = 10000
 
 // purgeResolvedSignals deletes signals resolved more than
-// domain.SignalRetentionDays ago and records one system audit event per
+// domain.SignalRetentionDays ago whose counting window has ended (a signal in
+// a window still open is kept, so the window cannot raise it again) and records one system audit event per
 // network that lost any, with the count only (SEC-026). It is called by Purge.
 func (s *Service) purgeResolvedSignals(ctx context.Context) (int64, error) {
 	var total int64
 	err := s.update(ctx, func(tx store.Tx) error {
 		total = 0
-		counts, err := tx.DeleteResolvedSignalsBefore(s.now().Add(-domain.SignalRetentionDays*24*time.Hour), signalPurgeLimit)
+		now := s.now()
+		counts, err := tx.DeleteResolvedSignalsBefore(now.Add(-domain.SignalRetentionDays*24*time.Hour), now, signalPurgeLimit)
 		if err != nil {
 			return err
 		}

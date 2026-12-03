@@ -155,7 +155,7 @@ func (s *Service) ListPendingForActor(ctx, actor, netID string, q PendingQuery) 
 
 ```go
 func (s *Service) Purge(ctx context.Context) (PurgeReport, error)
-// Retention (SA-12, DATA-01): deletes dead sessions (expired, idle past SessionIdle, revoked >24 h ago), login_throttle rows whose lock/last failure ended >24 h ago, and expired idempotency records, and activity signals resolved more than 90 days ago (SEC-026: one write unit of up to 10000, one system audit event per network with the count). Batches of 1000, one short write unit each. No actor: internal maintenance only, call it from the job runner (hourly). Never touches ledger, audit or membership data.
+// Retention (SA-12, DATA-01): deletes dead sessions (expired, idle past SessionIdle, revoked >24 h ago), login_throttle rows whose lock/last failure ended >24 h ago, and expired idempotency records, and activity signals resolved more than 90 days ago whose counting window has ended (SEC-026: one write unit of up to 10000, one system audit event per network with the count). Batches of 1000, one short write unit each. No actor: internal maintenance only, call it from the job runner (hourly). Never touches ledger, audit or membership data.
 
 func RedactSecrets(s string) string
 // Replaces inv_... and cir_... tokens with a marker (SA-13).
@@ -291,7 +291,7 @@ func (s *Service) ListActivitySignals(ctx, actor, netID string, q ActivitySignal
 func (s *Service) ResolveActivitySignal(ctx, actor, netID string, in ResolveSignalInput) (*ActivitySignalView, error)
 // Same readers, not named in the signal (otherwise not-found). Required outcome no-action|action-taken and reason (500
 // characters), once; idempotent by key; a resolved signal is a conflict. Audited as activity_signal.resolved with the
-// outcome only. The Purge job deletes signals resolved more than 90 days ago (one activity_signal.purged system event
+// outcome only. The Purge job deletes signals resolved more than 90 days ago whose counting window has ended (one activity_signal.purged system event
 // per network and run, count only); AnonymiseMember deletes every signal naming the member.
 
 func (s *Service) SetSignalFailureHandler(f func(netID, kind string, err error))

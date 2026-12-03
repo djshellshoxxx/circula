@@ -158,7 +158,7 @@ they name. A signal that names the exporting administrator is left out of that a
 `velocity` or `reciprocal`; `other_member_id` is empty for velocity. `period_start`, `raised_at` and `resolved_at` are
 milliseconds since the Unix epoch (`resolved_at` is null while the signal is open) and `window_ms` is the window length.
 `outcome` is `no-action` or `action-taken` and `resolution_reason` the text the resolver wrote; both are empty while
-open. Resolved signals are deleted 90 days after resolution and signals naming an anonymised member are deleted, so the
+open. Resolved signals are deleted 90 days after resolution (or when their counting window ends, if later) and signals naming an anonymised member are deleted, so the
 table holds the signals still retained at the export's `ledger_seq`.
 
 ## Reference reader

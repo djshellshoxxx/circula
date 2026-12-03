@@ -252,7 +252,7 @@ func TestSEC026SignalDeletes(t *testing.T) {
 	resolveAt(net2.ID, "other", c.ID, p.Add(time.Hour))
 	var del map[string]int64
 	testutil.Must(0, e.Store.Update(e.Ctx, func(tx store.Tx) (err error) {
-		del, err = tx.DeleteResolvedSignalsBefore(p.Add(24*time.Hour), 100)
+		del, err = tx.DeleteResolvedSignalsBefore(p.Add(24*time.Hour), p.Add(24*time.Hour), 100)
 		return err
 	}))
 	if del[net.ID] != 1 || del[net2.ID] != 1 || len(del) != 2 {
@@ -468,4 +468,49 @@ func equalCounts(a, b map[string]int) bool {
 		}
 	}
 	return true
+}
+
+// SEC-026 retention: a resolved signal past retention is kept while its
+// counting window is still open, because deleting it would free the window's
+// one-signal slot and the same window could raise it again. Once the window
+// has ended it is deleted, and re-inserting that period is a new signal only
+// then.
+func TestSEC026PurgeKeepsSignalsOfOpenWindows(t *testing.T) {
+	e, net, a, b := signalFixture(t)
+	lo, hi := a.ID, b.ID
+	if hi < lo {
+		lo, hi = hi, lo
+	}
+	p := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	long := signalRow(net.ID, "long", domain.SignalReciprocal, lo, hi, p)
+	long.Window = 365 * 24 * time.Hour
+	insertSignal(t, e, long)
+	testutil.Must(0, e.Store.Update(e.Ctx, func(tx store.Tx) error {
+		_, err := tx.ResolveActivitySignal(net.ID, "long", a.ID, domain.SignalNoAction, "ok", p.Add(24*time.Hour))
+		return err
+	}))
+	purge := func(now time.Time) int64 {
+		var del map[string]int64
+		testutil.Must(0, e.Store.Update(e.Ctx, func(tx store.Tx) (err error) {
+			del, err = tx.DeleteResolvedSignalsBefore(now.Add(-90*24*time.Hour), now, 100)
+			return err
+		}))
+		return del[net.ID]
+	}
+	// 200 days on: resolved long ago, window open until day 365.
+	if n := purge(p.Add(200 * 24 * time.Hour)); n != 0 {
+		t.Fatalf("purged %d signals of an open window", n)
+	}
+	again := signalRow(net.ID, "again", domain.SignalReciprocal, lo, hi, p)
+	again.Window = long.Window
+	if insertSignal(t, e, again) {
+		t.Fatal("the kept signal must still hold its window's slot")
+	}
+	// The window ends on day 365; one millisecond before, still kept.
+	if n := purge(p.Add(long.Window - time.Millisecond)); n != 0 {
+		t.Fatalf("purged %d signals before the window ended", n)
+	}
+	if n := purge(p.Add(long.Window)); n != 1 {
+		t.Fatalf("purged %d signals after the window ended, want 1", n)
+	}
 }

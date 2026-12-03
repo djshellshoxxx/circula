@@ -110,7 +110,7 @@ Purpose: let the network's administrators and dispute reviewers review unusually
 repeated trading back and forth between two members; a signal never blocks or changes a trade. Visibility: only the
 network's administrators and dispute reviewers, never a member the signal names (also not as an administrator or
 reviewer), in the web interface, the API and notices. Retention: unresolved signals stay until resolved; resolved
-signals are deleted 90 days after resolution by the purge job, which records one system audit event per run with a
+signals are deleted 90 days after resolution, or when their counting window ends if that is later, by the purge job, which records one system audit event per run with a
 count only. Export: not in a member's self-export (SEC-017); in the `full` administrators' export so that a formal
 data-access request can be answered (a signal naming the exporting administrator is left out of their copy). Erasure:
 anonymising a member deletes every signal naming them, open or resolved, in the same unit of work and counts them in the
