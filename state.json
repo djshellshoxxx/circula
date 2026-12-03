@@ -1174,6 +1174,18 @@
         "successor": "Practicalde288/treeaea336;55ahead1behindmain/commonbase842,fixturefileunchanged. Largercombination/policy/nativequalremainunreviewed."
       },
       "next": "Recordedcoordinator reconcilesglobal/L9/foregroundownership/currentdecisionprovenance;sourceownerqualifiespreparedonefilefixturepatchonsupportedGo/nativeWindowsandfullCLI/CI/exactheadafterguards. ObserveactualmainMac;doNOTrepeat151sourcequalificationorclaimWindowsgreen. Reviewexistinglargercomposition,remainingCSP/confirmationtestcompatibility,ordinaryqualifiedserializedintegrationandseparatemainchecks;allholdsunchanged."
+    },
+    {
+      "id": "CORE-windows-fixture-focused-native-20261203",
+      "owner": "circula-fixture-focused-20261203-root",
+      "status": "active_isolated_focused_qualification",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "owned_paths": [
+        "reconciliation/2026-12-03-fixture-focused-native",
+        "/home/agent/circula-fixture-focused-20261203"
+      ],
+      "scope": "Qualify already prepared one-file Windows fixture repair in isolated nativeGo harness using actual unchanged selected production/helper/test bodies, avoiding SQLite cold builds. Prepare officialSDK only if accessible/capacityverified; no repeated failures, product/source refs/PR writes, held/future runtime or global takeover.",
+      "acceptance": "Exact source/body hashes, officialSDK integrity/GOMOD/VCS binding, actual child success and negative failure propagation if capacity permits; honest Linuxfocused vs fullCLI/nativeWindows limits, independent review, own-only release. ActualmainMac cancellation recorded,notpass."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
