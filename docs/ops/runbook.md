@@ -90,6 +90,7 @@ are named: you and the colleague who approved the session. With `serve` stopped:
 `-second-operator` is required and must name someone else. Every administrator of the network gets an inbox notice
 naming both of you, the reason and the expiry, and another when the session is closed or expires (at most 4 h). DEC-014
 allows withholding the notice where law prohibits it; this build always sends it. Details: [break-glass.md](../dev/break-glass.md).
+The policy administrators are shown, including when a session may be opened, is [operator-access.md](../platform/operator-access.md).
 
 These commands are refused without a live session of the network:
 
