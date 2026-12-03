@@ -1,0 +1,6 @@
+{
+  "task": "CORE-fixture-fullcli-native-20261203",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "patch_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+  "scope": "One native Windows baseline observation and patched actualCLI password-denylist fixtures; no source publication or deployment."
+}
