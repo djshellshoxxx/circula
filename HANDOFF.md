@@ -10,8 +10,8 @@ main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
 - [Branch triage](docs/consolidation/BRANCH_TRIAGE_20261203.md): no non-held branch carries product code main lacks.
   Eight UX-047 evidence-only branches were merged. Held PRs (#83/#85/#86/#94/#107) and future modules are untouched.
 - DAT-048 built: every tagged release records the golden migration duration and attaches `migration-timing.txt`.
-- SEC-002: optional offline breached-password list (`password-denylist-file`, `internal/pwlist`); off by default
-  until DEC-006 settles the source.
+- SEC-002: optional offline breached-password list (`password-denylist-file`, `internal/pwlist`); DEC-006 settled
+  the source on 2026-12-03 (offline, operator-supplied).
 - [Audit record](docs/audit/AUDIT-2026-12-03.md): self-erasure now needs the current password; fair idempotency cache
   eviction; escaped pager query values; bounded stored Argon2 parameters; no-replace backup move; two small web fixes.
   Break-glass scope (A3-F02/DEC-014), token survival on password change (API-067a), cumulative dual control (SEC-011),
@@ -24,8 +24,16 @@ main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
   reverted commit `52972b7` remains in this branch's history for the owner. Do not re-apply it without the owner's
   decision.
 
+- Owner decisions of 2026-12-03 (all seven recommendations accepted; [DECISIONS section 5](docs/DECISIONS.md)):
+  break-glass is read-and-stabilise only with a named second operator, admin notices and gated operator commands
+  (A3-F02 fixed); password change revokes API tokens by default; SEC-011 rolling 24 h cap, large-reversal and
+  large-raise rules with new `credit-limit` and `network-limits` operator commands; Argon2id t=6 from a one-vCPU
+  benchmark; SEC-029 govulncheck gate (called findings fail, waivers expire); GOV-022 amended to backup/restore with
+  import before a hosted launch. SEC-026 is accepted but not built: the port of #94 was refused by the permission
+  check while #94 is recorded as held, so the owner must lift the hold explicitly.
+
 Next: finish PR #151's hosted checks (all nine jobs), repair genuine failures, then merge normally and verify
-resulting main. Do not repeat the triage, audit or fuzz slices.
+resulting main. Do not repeat the triage, audit or fuzz slices. Open items are in docs/TODO.md (2026-12-03).
 
 ## 2026-12-02 Pacific: complete the recovered core candidate
 

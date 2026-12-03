@@ -1,6 +1,6 @@
 # Security review: beta consolidation
 
-> Current execution follow-up: the [55-finding disposition](../audit/consolidation-2026-11-17/SECURITY-DISPOSITIONS.md) and [merge/qualification record](../audit/consolidation-2026-11-17/README.md) supersede pending statuses in the historical reviews below. E-02, NEW-01 and A3-F21 are addressed; A3-F02 / DEC-014 and the documented retention/design residuals remain unresolved.
+> Current execution follow-up: the [55-finding disposition](../audit/consolidation-2026-11-17/SECURITY-DISPOSITIONS.md) and [merge/qualification record](../audit/consolidation-2026-11-17/README.md) supersede pending statuses in the historical reviews below. E-02, NEW-01 and A3-F21 are addressed; A3-F02 was fixed on 2026-12-03 after the owner accepted DEC-014 (row below); the documented retention/design residuals remain unresolved.
 
 Date: 2026-11-11. Revision: branch `claude/circula-beta-completion-1npjw6`. The final commit SHA is in
 [../releases/beta-readiness-report.md](../releases/beta-readiness-report.md).
@@ -48,7 +48,7 @@ with its [remediation](../audit/2026-10-28/REMEDIATION-2026-11-04.md), and the C
 | Replay, duplicate submission | Pass | Idempotency keys with body hash; replay of reversals and adjustments posts nothing (new test) |
 | Partial failure | Pass | Fault injection at 8 write points each for accept, reversal and adjustment |
 | Tampering | Detected | Append-only triggers; `VerifyLedger` reports a tampered entry when triggers are bypassed (new test); hash-chained audit |
-| Privileged operations | Pass, one owner gate | Dual control (SEC-011), break-glass time limits, audited adjustments; A3-F02 (break-glass scope) waits on DEC-014 |
+| Privileged operations | Pass | Dual control (SEC-011, with the 24 h rolling cap since 2026-12-03), break-glass time limits and read-and-stabilise scope, audited adjustments; A3-F02 fixed 2026-12-03 (DEC-014) |
 | Secrets in logs, configuration | Pass (existing) | Secrets only from env or a 0600 file; `cmd_secrets.go`; `TestConfig*` |
 | HTTP security headers | Pass | `TestHeadersAndCookies` |
 | Resource limits | Pass (existing) | Rate limits per address and /64; body size limits; `network-join-limit` |
@@ -58,7 +58,7 @@ with its [remediation](../audit/2026-10-28/REMEDIATION-2026-11-04.md), and the C
 ## Earlier findings still open
 
 - 2026-10-28 audit: 6 Medium findings. Five are remediated with regression tests (A1-01, A1-02/A1-11, A1-03,
-  A3-F01, A3-F16). A3-F02 (break-glass scope) waits on owner decision DEC-014.
+  A3-F01, A3-F16). A3-F02 (break-glass scope) was fixed on 2026-12-03 after the owner accepted DEC-014.
 - The 31 Low and 18 Info findings of that audit were not part of the 2026-11-04 remediation. Their status is not
   re-verified here.
 - Owner questions listed in `HANDOFF.md`: GOV-011, DOM-031, SEC-032 and SEC-006.
