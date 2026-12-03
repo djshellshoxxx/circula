@@ -1763,7 +1763,7 @@ paths:
       operationId: createAdjustment
       tags: [Admin]
       summary: Administrator balance adjustment (API-057)
-      description: Administrator only, not own account (DOM-037). Reason mandatory. Posts against the system account. Debits beyond the credit limit are refused with 422 insufficient-available-credit.
+      description: Administrator only, not own account (DOM-037). Reason mandatory. Posts against the system account. Debits beyond the credit limit are refused with 422 insufficient-available-credit. With write_off true it writes off a negative balance (GOV-018, SEC-011 D14).
       security:
         - cookieAuth: []
           csrfToken: []
@@ -4438,6 +4438,9 @@ components:
           $ref: '#/components/schemas/Id'
           description: Optional immutable context retained on the approved transaction; omitted when absent.
         transaction_id: {type: [string, 'null']}
+        write_off:
+          type: boolean
+          description: GOV-018. True when the request writes off a negative balance; omitted otherwise.
     PendingAdjustmentPage:
       allOf:
         - $ref: '#/components/schemas/Page'
@@ -4459,6 +4462,9 @@ components:
           description: credit raises the member balance (system account down); debit lowers it.
         amount_minor: {$ref: '#/components/schemas/MoneyPositive'}
         reason: {type: string, minLength: 1, maxLength: 500}
+        write_off:
+          type: boolean
+          description: GOV-018. Write off (part of) the member's negative balance. direction must be credit and amount_minor at most the debt (422 otherwise; 409 when the balance is not negative). With two or more active administrators the answer is always 202 and a second administrator must approve, also when the dual-control threshold is off; with one it is 201 and the audit event records that no second administrator approved.
     CreditLimitRequest:
       type: object
       required: [credit_limit_minor, reason]

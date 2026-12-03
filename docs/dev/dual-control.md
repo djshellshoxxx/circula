@@ -78,4 +78,4 @@ Table `pending_adjustments` (migration 0005): rows are never deleted; triggers m
 
 ## Audit
 
-`adjustment.pending`, `adjustment.approved`, `adjustment.rejected`, `adjustment.cancelled`, `adjustment.expired`, and `adjustment.posted` on the transaction (with `request`, `proposer`, `approver`). Constants: `internal/domain/audit_dualcontrol.go`.
+`adjustment.pending`, `adjustment.approved`, `adjustment.rejected`, `adjustment.cancelled`, `adjustment.expired`, and `adjustment.posted` on the transaction (with `request`, `proposer`, `approver`). Constants: `internal/domain/audit_dualcontrol.go`. A write-off (GOV-018, addendum D14) adds `adjustment.written_off`.

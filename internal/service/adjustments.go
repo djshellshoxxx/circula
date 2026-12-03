@@ -24,6 +24,7 @@ type AdjustInput struct {
 	Direction      AdjustDirection
 	Reason         string
 	RelatedTxID    string `json:",omitempty"` // omitted preserves existing idempotency fingerprints
+	WriteOff       bool   `json:",omitempty"` // GOV-018: write off (part of) a negative balance; see WriteOff
 	IdempotencyKey string `json:"-"`
 }
 
@@ -67,6 +68,65 @@ func (s *Service) CreateAdjustment(ctx context.Context, actor domain.Actor, netI
 // recorded and nothing is posted until another administrator approves it.
 func (s *Service) CreateAdjustmentRequest(ctx context.Context, actor domain.Actor, netID string, in AdjustInput) (*AdjustResult, error) {
 	return s.createAdjustment(ctx, actor, netID, in, true)
+}
+
+// WriteOff writes off all or part of a member's negative balance (GOV-018,
+// SEC-011 D14): a credit adjustment of at most the debt, with a mandatory
+// reason (Amount 0 means the whole debt; Direction may be left empty). With
+// two or more active administrators it is always a request that a second one
+// approves, whatever the dual-control threshold; with one it posts at once and
+// the audit event says so (DEC-013). It never moves the balance above zero.
+func (s *Service) WriteOff(ctx context.Context, actor domain.Actor, netID string, in AdjustInput) (*AdjustResult, error) {
+	in.WriteOff = true
+	return s.createAdjustment(ctx, actor, netID, in, true)
+}
+
+// writeOffReasonPrefix marks the posted transaction so the member's history
+// names the write-off.
+const writeOffReasonPrefix = "Write-off: "
+
+// prepareWriteOff resolves and checks a write-off against the member's current
+// balance: credit only, member in debt, amount within the debt. Amount 0 is
+// the whole debt. It runs at proposal and again at approval (SEC-011 D4).
+func prepareWriteOff(tx store.Tx, netID string, in AdjustInput) (AdjustInput, error) {
+	if in.Direction == "" {
+		in.Direction = AdjustCredit
+	}
+	if in.Direction != AdjustCredit {
+		return in, domain.Invalid("direction", "a write-off is a credit")
+	}
+	if in.Amount < 0 {
+		return in, domain.Invalid("amount", "must be a positive amount within the platform maximum")
+	}
+	if !domain.ValidRecordID(in.MemberID) {
+		return in, domain.NotFound("member")
+	}
+	acc, err := tx.GetAccountByMember(netID, in.MemberID)
+	if err != nil {
+		return in, domain.NotFound("member")
+	}
+	debt := -acc.Balance
+	if debt <= 0 {
+		return in, domain.InvalidState("the member's balance is not negative; there is nothing to write off")
+	}
+	if in.Amount == 0 {
+		in.Amount = debt
+	}
+	if in.Amount > debt {
+		return in, domain.InvalidState("a write-off cannot exceed the member's negative balance")
+	}
+	return in, nil
+}
+
+// auditWriteOff records the dedicated write-off event, which the member sees
+// in their own change log. extra says who approved it, or that nobody did.
+func (s *Service) auditWriteOff(tx store.Tx, p *principal, t *domain.Transaction, target string, reason string, extra map[string]any) error {
+	after := map[string]any{"member": target, "amount": t.Amount, "status": "completed", "write_off": true, "transaction": t.ID}
+	for k, v := range extra {
+		after[k] = v
+	}
+	return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActWriteOff, TargetType: "transaction",
+		TargetID: t.ID, Reason: reason, Subjects: []string{target}, After: after})
 }
 
 // validateAdjustTarget checks the rules shared by proposal and approval.
@@ -129,6 +189,11 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 			if err := requireReason(in.Reason); err != nil {
 				return "", err
 			}
+			if in.WriteOff {
+				if in, err = prepareWriteOff(tx, netID, in); err != nil {
+					return "", err
+				}
+			}
 			target, err := s.validateAdjustTarget(tx, netID, in.MemberID, in.Amount, in.Direction)
 			if err != nil {
 				return "", err
@@ -136,7 +201,13 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 			if err := validateAdjustmentRelation(tx, netID, target.ID, in.RelatedTxID); err != nil {
 				return "", err
 			}
-			needs, why, err := s.adjustmentNeedsApproval(tx, p, in.Amount) // SEC-011 D1 and option C
+			var needs bool
+			var why string
+			if in.WriteOff {
+				needs, why, err = writeOffNeedsApproval(tx, p.net.ID) // GOV-018, SEC-011 D14
+			} else {
+				needs, why, err = s.adjustmentNeedsApproval(tx, p, in.Amount) // SEC-011 D1 and option C
+			}
 			if err != nil {
 				return "", err
 			}
@@ -145,6 +216,18 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 					return "", errApprovalRequired(why)
 				}
 				return s.proposeAdjustment(tx, p, target, in)
+			}
+			if in.WriteOff { // one administrator: DEC-013 single-administrator rule
+				t, err := s.postWriteOff(tx, p.net, target, in.Amount, in.Reason, p.memberID(), p.actor.RequestID)
+				if err != nil {
+					return "", err
+				}
+				if err := s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActAdjustment, TargetType: "transaction",
+					TargetID: t.ID, Reason: in.Reason, IdemRef: keyRef(in.IdempotencyKey), Subjects: []string{target.ID},
+					After: map[string]any{"member": target.ID, "direction": string(in.Direction), "amount": in.Amount, "status": "completed", "write_off": true}}); err != nil {
+					return "", err
+				}
+				return "t:" + t.ID, s.auditWriteOff(tx, p, t, target.ID, in.Reason, map[string]any{"single_administrator": true})
 			}
 			t, err := s.postAdjustment(tx, p.net, target, in.Amount, in.Direction, in.Reason, p.memberID(), p.actor.RequestID, in.RelatedTxID)
 			if err != nil {
@@ -182,7 +265,7 @@ func (s *Service) proposeAdjustment(tx store.Tx, p *principal, target *domain.Me
 	}
 	now := s.now()
 	pa := &domain.PendingAdjustment{ID: s.id(), NetworkID: p.net.ID, Proposer: p.memberID(), Target: target.ID,
-		Amount: in.Amount, Direction: string(in.Direction), Reason: in.Reason, RelatedTxID: in.RelatedTxID, Status: domain.PendingOpen,
+		Amount: in.Amount, Direction: string(in.Direction), Reason: in.Reason, RelatedTxID: in.RelatedTxID, WriteOff: in.WriteOff, Status: domain.PendingOpen,
 		CreatedAt: now, ExpiresAt: now.Add(s.cfg.PendingAdjustmentTTL)}
 	if err := tx.InsertPendingAdjustment(pa); err != nil {
 		return "", err
@@ -191,15 +274,36 @@ func (s *Service) proposeAdjustment(tx store.Tx, p *principal, target *domain.Me
 		TargetType: "pending_adjustment", TargetID: pa.ID, Reason: in.Reason, IdemRef: keyRef(in.IdempotencyKey),
 		Subjects: []string{target.ID},
 		After: map[string]any{"member": target.ID, "direction": in.Direction, "amount": in.Amount, "status": "pending",
-			"proposer": pa.Proposer, "expires_at": pa.ExpiresAt.UnixMilli(), "related_transaction_id": pa.RelatedTxID}})
+			"proposer": pa.Proposer, "expires_at": pa.ExpiresAt.UnixMilli(), "related_transaction_id": pa.RelatedTxID, "write_off": pa.WriteOff}})
+}
+
+// writeOffNeedsApproval is the GOV-018 rule: a second administrator is always
+// needed when one exists, with or without a dual-control threshold.
+func writeOffNeedsApproval(tx store.Tx, netID string) (bool, string, error) {
+	n, err := tx.CountActiveAdmins(netID)
+	return n >= 2, "a write-off needs a second administrator", err
+}
+
+// postWriteOff posts the credit of a write-off and tells the member.
+func (s *Service) postWriteOff(tx store.Tx, net *domain.Network, target *domain.Member, amount int64, reason, createdBy, requestID string) (*domain.Transaction, error) {
+	return s.postAdjustmentKind(tx, net, target, amount, AdjustCredit, writeOffReasonPrefix+reason, createdBy, requestID, "", true)
 }
 
 // postAdjustment is shared by CreateAdjustment and departure settlement.
 func (s *Service) postAdjustment(tx store.Tx, net *domain.Network, target *domain.Member, amount int64,
 	dir AdjustDirection, reason, createdBy, requestID, relatedID string) (*domain.Transaction, error) {
+	return s.postAdjustmentKind(tx, net, target, amount, dir, reason, createdBy, requestID, relatedID, false)
+}
 
-	if err := s.adminNotice(tx, net.ID, target.ID, NotifAdminAdjust, "An administrator adjusted your balance",
-		"An administrator posted an adjustment to your account. See your history for the amount.", "/history"); err != nil {
+func (s *Service) postAdjustmentKind(tx store.Tx, net *domain.Network, target *domain.Member, amount int64,
+	dir AdjustDirection, reason, createdBy, requestID, relatedID string, writeOff bool) (*domain.Transaction, error) {
+	title, body := "An administrator adjusted your balance", "An administrator posted an adjustment to your account. See your history for the amount."
+	kind := NotifAdminAdjust
+	if writeOff {
+		kind, title, body = NotifAdminWriteOff, "An administrator wrote off part of your negative balance",
+			"Your network wrote off all or part of your negative balance. See your history for the amount."
+	}
+	if err := s.adminNotice(tx, net.ID, target.ID, kind, title, body, "/history"); err != nil {
 		return nil, err
 	}
 	sys, err := tx.GetSystemAccount(net.ID)

@@ -4685,5 +4685,14 @@
   },
   "signals.retention": {
     "other": "A signal stays here until an administrator or dispute reviewer it does not name resolves it. Resolved signals, with their reason, are deleted %[1]d days after they are resolved. Signals about a member are also deleted when that member's account is anonymised."
+  },
+  "admin.adjust.write_off": {
+    "other": "Write off a negative balance"
+  },
+  "admin.adjust.write_off_hint": {
+    "other": "For a debt the network considers unrecoverable. It credits the member's negative balance, at most the amount owed, and needs a second administrator to approve it when the network has one. The write-off appears in the change log and the member is told."
+  },
+  "admin.adjust.write_off_dir": {
+    "other": "Write-off of a negative balance (balance goes up)"
   }
 }

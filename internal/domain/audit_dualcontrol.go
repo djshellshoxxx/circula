@@ -2,11 +2,12 @@ package domain
 
 // Audit actions for dual control of administrator adjustments (SEC-011).
 const (
-	ActAdjustmentPending   = "adjustment.pending"   // request recorded, nothing posted
-	ActAdjustmentApproved  = "adjustment.approved"  // second administrator approved; posting follows in the same unit
-	ActAdjustmentRejected  = "adjustment.rejected"  // second administrator rejected
-	ActAdjustmentCancelled = "adjustment.cancelled" // proposer withdrew the request
-	ActAdjustmentExpired   = "adjustment.expired"   // not decided in time; nothing posted
+	ActAdjustmentPending   = "adjustment.pending"     // request recorded, nothing posted
+	ActAdjustmentApproved  = "adjustment.approved"    // second administrator approved; posting follows in the same unit
+	ActAdjustmentRejected  = "adjustment.rejected"    // second administrator rejected
+	ActAdjustmentCancelled = "adjustment.cancelled"   // proposer withdrew the request
+	ActAdjustmentExpired   = "adjustment.expired"     // not decided in time; nothing posted
+	ActWriteOff            = "adjustment.written_off" // GOV-018: a negative balance was written off (posted)
 )
 
 // CodeApprovalRequired is returned by the legacy single-step adjustment call

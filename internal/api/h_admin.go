@@ -39,6 +39,7 @@ func (s *server) adminAdjust(c *reqCtx) error { // API-057
 		Direction   string `json:"direction"`
 		AmountMinor string `json:"amount_minor"`
 		Reason      string `json:"reason"`
+		WriteOff    bool   `json:"write_off"` // GOV-018
 	}
 	if err := c.decode(&in); err != nil {
 		return err
@@ -48,7 +49,8 @@ func (s *server) adminAdjust(c *reqCtx) error { // API-057
 		return err
 	}
 	res, err := s.svc.CreateAdjustmentRequest(c.r.Context(), c.actor, c.netID, service.AdjustInput{MemberID: in.MemberID,
-		Amount: amt, Direction: service.AdjustDirection(in.Direction), Reason: in.Reason, RelatedTxID: in.RelatedTxID, IdempotencyKey: c.idemKey})
+		Amount: amt, Direction: service.AdjustDirection(in.Direction), Reason: in.Reason, RelatedTxID: in.RelatedTxID,
+		WriteOff: in.WriteOff, IdempotencyKey: c.idemKey})
 	if err != nil {
 		return err
 	}
