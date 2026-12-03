@@ -1,0 +1,69 @@
+{
+  "run": 47184029749,
+  "job": 144530858025,
+  "qa": "828bfe40e401f2efa61b1b14678e3d33f41e7066",
+  "artifact": 15764639867,
+  "zip_bytes": 31952,
+  "zip_sha256": "a2012b92a059e4e58d4536cd47dbc529b50c04432690f7206f46375d7c29e471",
+  "members": 64,
+  "payload_inventory_files": 63,
+  "native_platform": {
+    "system": "Darwin",
+    "machine": "x86_64",
+    "release": "24.6.0"
+  },
+  "sdk": {
+    "path": "/Users/runner/hostedtoolcache/go/1.26.11/x64/bin/go",
+    "sha256": "3049d72218e19a5eb3efbdcf607acd8eb49650ade8a3a7a9ebf20e511193cd60",
+    "version": "go version go1.26.11 darwin/amd64"
+  },
+  "counts": {
+    "cli": {
+      "named_pass": 5,
+      "parents": 3,
+      "subtests": 2
+    },
+    "web": {
+      "named_pass": 15,
+      "parents": 8,
+      "subtests": 7
+    },
+    "fail": 0,
+    "skip": 0,
+    "race_warnings": 0
+  },
+  "all20_command_receipts_exit0_and_owned_groups_absent": true,
+  "binaries": {
+    "cli": {
+      "path": "/Users/runner/work/_temp/circula-confirmation-native-mac-evidence/private/cli-race.test",
+      "bytes": 45698256,
+      "sha256": "82e13e159a8261aea6b1601f6feacd313a7605718a8ce47a104bb355fc47a84a",
+      "build_info_path": "github.com/djshellshoxxx/circula/cmd/circula",
+      "vcs_revision": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "vcs_modified": true,
+      "source_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+      "goos": "darwin",
+      "goarch": "amd64",
+      "race": true,
+      "cgo_enabled": true
+    },
+    "web": {
+      "path": "/Users/runner/work/_temp/circula-confirmation-native-mac-evidence/private/web-race.test",
+      "bytes": 46132320,
+      "sha256": "4d11096f71f337c8e2e2e02e50b98ff52c56c69ed80d599bd6290364831f0a12",
+      "build_info_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "vcs_revision": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "vcs_modified": true,
+      "source_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+      "goos": "darwin",
+      "goarch": "amd64",
+      "race": true,
+      "cgo_enabled": true
+    }
+  },
+  "prepared_source_unchanged": true,
+  "private_tmp_removed": true,
+  "source_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+  "full_suite_or_actual_main_qualified": false,
+  "scope": "ActualselectednativeMacrace5CLI+15web aftercompletepackagecompiles, notfullCLI/web/project/platformmatrix/main/formalapproval. Noheldtest/browser/globalsetupactivation."
+}

@@ -1321,7 +1321,7 @@
       "id": "CORE-confirmation-native-mac-20261203",
       "owner": "circula-native-mac-confirmation-20261203-root",
       "run": "native-mac-confirmation-20261203",
-      "status": "active_native_qa",
+      "status": "released",
       "started_at": "2026-12-03 18:39:00 UTC",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
@@ -1335,8 +1335,8 @@
       ],
       "scope": "Native macos-15-intel focused -race acceptance of COMPLETEcmd/circula/internal/web compilations but ONLY exact3password-denylistparents(5named) +exact8confirmationparents(15named), serialonebuildlane. No sourcechange/newpatch/browser/defaultglobalsetup/heldtestselection/policyactivation/productrefs/PR/mainwrites. Existing10pathpatch pinned31483SHA369c2923... appliesONCE exactmainHEAD/clean/preimageguards toEA9. Global/L9/sourceintegrationauthority NOTinherited.",
       "acceptance": "Actualdarwin/amd64/Go1.26.11/CGO1/GOMOD/Git-stamped-race binaries; anchorednames/packageexits/noFAIL/SKIP/racewarning; originalcommands/logs/source-before-after/HEADconfigindexmanifests preserved. ClearGit/runtimechild-pathselector, knownownprocessgroupdeadlinecleanup. PinnedcontentsreadonlyQA/existingcache/alwaysupload/independentsource+evidencereview/ownrelease afterpreservation. NativeMac selected evidence only, notmain/fullproject qualification.",
-      "handoff": "ChangedQAreaderONLYstrictparsedunique role-specific packagepath: CLIexactmainpackage,webexactlibrary.test; allGo/race/CGO/native/VCS/source/selection/assertions/deadlines unchanged. Recordedhelper2positive17negativesPASS/purePythonnotnativeapp; indepstaticsource+actualfailureevidencereviewsAPPROVED47af/daa/a79. ThirdactualnativeQA PENDING; original2failuresfullypreserved, sourceowner10preimagefreshmatrixallmatchpracticalde288(metadataONLY,notlargerqualification). Rootcollectsoriginalartifact/indepreview thenretiresownworkflow/releasesOWNafterpreserving. No productrefs/global/heldchanges.",
-      "workers_finished": false,
+      "handoff": "reconciliation/2026-12-03-confirmation-native-mac/README.md",
+      "workers_finished": true,
       "qa_driver_sha256": "47af9267afc839545b7906e9329f59c4264b0d1e8521fe213a844e728a265019",
       "qa_workflow_sha256": "407f6d4459c6412e81252c7aa18b8023169fe0c40b40d40c0e1a54a094a532e2",
       "original_failure": {
@@ -1355,7 +1355,25 @@
         "sha256": "5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a",
         "scope": "NativeEA9+Go1.26.11Darwinamd64CGO1GOWORKoff+modulesverified; COMPLETECLI-racecompileEXIT0 296.006s. ReaderrejectedonlyactualCLI mainpkgpath(no.test). NOCLItests/webcompile; sourceunchanged/cleanuptrue. All52members/rawlogs preserved."
       },
-      "integration_preimages": "10paths refreshedmain15733/practicalde288 sevenexactmodes/types/blobs+threeabsent, nontruncatedmetadata/endrefsunchanged; no largerpreparedtree/CI/authority inference."
+      "integration_preimages": "10paths refreshedmain15733/practicalde288 sevenexactmodes/types/blobs+threeabsent, nontruncatedmetadata/endrefsunchanged; no largerpreparedtree/CI/authority inference.",
+      "released_at": "2026-12-03 19:40:48 UTC",
+      "hosted_evidence": {
+        "qa": "828bfe40e401f2efa61b1b14678e3d33f41e7066",
+        "run": 47184029749,
+        "job": 144530858025,
+        "artifact": 15764639867,
+        "zip_bytes": 31952,
+        "zip_sha256": "a2012b92a059e4e58d4536cd47dbc529b50c04432690f7206f46375d7c29e471",
+        "result": "NativeDarwinamd64Go1.26.11CGO1GOWORKoff completeCLI/web-racecompile+5CLI/15webnamedPASSonce0FAIL/SKIP/racewarnings. All20commands0/sourceEA9/realmetadataunchanged/knownPGIDsabsent/privateTMPremoved. NotfullCLI/web/project/actualmain/formal/publishedcandidatequalification."
+      },
+      "archive": {
+        "bytes": 182341,
+        "sha256": "32df02456d26f999d924d3cf0d8336c4120a945a47b34264cf734b7a55c74f1d",
+        "payloads": 168,
+        "members": 169,
+        "review": "IndependentALLpayload/originalZIP21+52+64/sourceSDK/framing/limits verified, notformalPRapproval"
+      },
+      "next": "AllownedWindows/CSP/confirmation/LinuxGo/nativeMacfocusedproof COMPLETE; doNOTrepeatcompletedtests/reimplementsource/stackoldpatches. Recordedglobal/source/L9owner reconcilesactualwork/decisionprovenance; applyguarded10pathaidONCE inEXISTINGcandidate preservinghistory/newerwork, freshpreimages thenregenerateactualinventory/handoff/TODO, exactpublishedcombinationFULLCI/native/security/browser/formal/protection gates, ordinaryserializedmerge thenSEPARATEactual-main/nativequalification. OnlyownMacworkflowretired; allforeign/globalrecordspreserved/15futureactivationholds remain. ContinueoneconcreteunblockedCoregap iffound, no statusbusywork/genericmerge reapproval."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

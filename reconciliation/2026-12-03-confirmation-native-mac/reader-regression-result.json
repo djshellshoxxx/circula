@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "kind": "Historical receipt for the already executed independent pure-Python extracted-reader regression",
+  "harness": {
+    "path": "/home/agent/circula-native-mac-20261203/evidence/reader-regression.py",
+    "bytes": 2869,
+    "sha256": "a39aeef5fe486967a66239e09c3785370cb83fae7bf8d7941ccefb7cf5d66cf4",
+    "saved_from": "Exact successful inline Python body preserved from the reviewer's preceding exec_command tool call",
+    "saved_after_execution": true,
+    "rerun_performed_to_save": false
+  },
+  "observed_command": {
+    "argv": ["python3", "-B", "-"],
+    "stdin_body": "Exactly the source now saved as reader-regression.py; original invocation used a single-quoted PY heredoc",
+    "cwd": "/workspace/scratch/95ea9c3691cf",
+    "exit_code": 0,
+    "stdout": "PASS: 2 actual-record positives; 17 independently constructed wrong-path/role/framing negatives rejected.\nPASS: reverse only reader delta (including separator whitespace) restores exact177a9aa7; remaining driver bytes unchanged.\nPASS: attempt2 prepared source-before/source-after receipts equal. No QA driver, Git apply, Go or native-test execution.\n",
+    "stderr": "",
+    "execution_timestamp": "Not recorded in the original exec_command result; no timestamp inferred"
+  },
+  "replay_command": ["python3", "-B", "/home/agent/circula-native-mac-20261203/evidence/reader-regression.py"],
+  "reader_source": {
+    "path": "/home/agent/circula-native-mac-20261203/evidence/native_mac_qa.py",
+    "sha256": "47af9267afc839545b7906e9329f59c4264b0d1e8521fe213a844e728a265019",
+    "executed_nodes_only": ["require", "parse_build_info_path"],
+    "extraction": "AST FunctionDef nodes compiled into a separate namespace with only the canonical MODULE value; Qualification was not instantiated or executed"
+  },
+  "input_records": [
+    {
+      "path": "/home/agent/circula-native-mac-20261203/evidence/attempt2/cli-build-info.stdout.log",
+      "sha256": "93e27872e883f69d1375042c998706cc8f165bdc735b51d0dbb1672b3d318875",
+      "scope": "Actual immutable native CLI build-info capture; path-reader positive only"
+    },
+    {
+      "path": "/home/agent/circula-confirmation-20261203/evidence/native-go2-race-build-info.stdout.log",
+      "sha256": "a56099c0fec080d49241d84eae43be0adc1c1fd9dbd29af8d83a594c76b0af6c",
+      "scope": "Prior actual Linux web build-info capture; path validation only, no Darwin web acceptance"
+    }
+  ],
+  "other_read_only_inputs": [
+    {
+      "path": "/home/agent/circula-native-mac-20261203/evidence/attempt2/source-before.json",
+      "sha256": "f9a6df0be4764b6c9af5d01e5f4fb99f09d00ee864e794cf31c6a1f0d07f042b"
+    },
+    {
+      "path": "/home/agent/circula-native-mac-20261203/evidence/attempt2/source-after.json",
+      "sha256": "f9a6df0be4764b6c9af5d01e5f4fb99f09d00ee864e794cf31c6a1f0d07f042b"
+    }
+  ],
+  "results": {
+    "actual_record_positives": 2,
+    "wrong_path_role_framing_negatives_rejected": 17,
+    "all_passed": true,
+    "reverse_delta_reconstructed_sha256": "177a9aa75d74b74cd43f44abdbeebc5cab5e7d48ba6092ec019821ad08487730",
+    "attempt2_prepared_before_after_json_equal": true
+  },
+  "scope": {
+    "pure_python_reader_checks_only": true,
+    "qualification_driver_executed": false,
+    "git_apply_executed": false,
+    "go_command_executed": false,
+    "native_binary_executed": false,
+    "build_or_test_suite_executed": false,
+    "frozen_payload_changed_to_save": false,
+    "native_acceptance_inferred": false
+  }
+}

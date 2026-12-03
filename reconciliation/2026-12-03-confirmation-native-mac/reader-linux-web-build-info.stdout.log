@@ -1,0 +1,18 @@
+/home/agent/circula-confirmation-20261203/native-go/web2-race.test: go1.26.11
+	path	github.com/djshellshoxxx/circula/internal/web.test
+	mod	github.com/djshellshoxxx/circula	v0.0.0-20261203124737-15733e653554+dirty	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-race=true
+	build	CGO_ENABLED=1
+	build	CGO_CFLAGS=
+	build	CGO_CPPFLAGS=
+	build	CGO_CXXFLAGS=
+	build	CGO_LDFLAGS=
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=15733e653554c9d189a1055d4699c44a05ab1b01
+	build	vcs.time=2026-12-03T12:47:37Z
+	build	vcs.modified=true
