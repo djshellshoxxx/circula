@@ -7,11 +7,11 @@
   "original_api": "005d7585750314887b972e33d85b017d43dc5f2a",
   "initial_published_head": "a69ab6513b80b4df352fca8f61b33d232fd321f4",
   "initial_tree": "08c38b502afd1835478cac355d8c23ca7b2dab47",
-  "final_published_head": "bc9037c4b5e24e467878af95d7950b0d36ceab35",
-  "final_tree": "c4bbb980ff1168f50af518d6762484501c422605",
-  "reviewed_local_source": "428995a375137cb9991280e14de7c8e376c2dd53",
-  "final_run": 47022733471,
-  "status": "final candidate CI pending",
+  "final_published_head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+  "final_tree": "2603b728453591f78be8b1f455b4a362659db02a",
+  "reviewed_local_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
+  "final_run": 47025071519,
+  "status": "form-boundary final candidate CI pending",
   "required_jobs": 9,
   "local": {
     "catalogue": "pass",
@@ -36,7 +36,12 @@
       "test_events": 0,
       "result": "cancelled during cold compilation or before queued execution; no red/green claim"
     },
-    "browser": "pinned download HTTP403; wrapper without executable; no local execution"
+    "browser": "pinned download HTTP403; wrapper without executable; no local execution",
+    "form_parser_probe": {
+      "passed_cases": 12,
+      "initial_probe": "failed unreliable multipart fixture; corrected and reviewed",
+      "application_runtime": false
+    }
   },
   "reviews": {
     "api_service": "approved independent source",
@@ -44,7 +49,8 @@
     "new_web_forms": "approved a1e54a92",
     "notice_summary_followup": "approved 412877d9",
     "browser": "approved final blob48805dbb023548e3e3be1028c85c8202775cab54",
-    "fresh_final_qualification": "source reviewed; current hosted checks pending"
+    "fresh_final_qualification": "source reviewed; current hosted checks pending",
+    "form_boundary": "Exact 49879a81 approved by api_numeric and final_qualification; all seven integrated product files are identical."
   },
   "holds_preserved": [
     "top-level coordinator ownership and original checkpoint",
@@ -53,14 +59,61 @@
     "all15 future modules",
     "licence/policy/release/deployment decisions"
   ],
-  "next": "Complete independently reviewed form-decode repair; preserve currentbc9037c CI evidence, publish reviewed successor on existingPR149 with accurate source/traceability notes, qualify all9 exact-head gates, ordinary expected-head merge, qualify actual main separately. No local cold SQLite retries.",
+  "next": "Keep 9f4062b frozen while all nine jobs in run 47025071519 execute. Repair observed failures without weakening assertions; independently review any repair; refresh actual main, head, protections and reviews; perform an ordinary expected-head merge only after all applicable gates pass; then qualify actual main separately. Avoid cold local SQLite builds.",
   "followup_form_boundary": {
-    "status": "implementation_in_progress",
+    "status": "implemented_independently_reviewed_published_runtime_pending",
     "source_base": "428995a375137cb9991280e14de7c8e376c2dd53",
     "worktree": "/workspace/scratch/fe4ccc759e97/circula-form-boundary",
     "finding": "csrfOK/PostFormValue implicitly swallows malformed URL-encoded or query decoding errors before handlers interpret absent amount/notice_days as reset/default",
     "evidence": "Standalone stdlib-only Go reproduction exited0; malformed percent/semicolon fields dropped while valid CSRF/reason/confirmation survive and later ParseForm returnsnil. Product unintended-write consequences are independently source-verified code-path inference; no SQLite HTTP runtime executed locally.",
     "acceptance": "Capture first ParseForm errors before CSRF field lookup, preserve valid multipart with cleanup,400 malformed/413 exposed size errors, generic localized rendering, no side-effect raw-body regressions and unchanged CSRF403/default/422 behavior",
-    "runtime_gate": "New published source must receive its own complete9-job qualification; currentbc9037c results remain bound to that earlier source."
+    "runtime_gate": "New published source must receive its own complete9-job qualification; currentbc9037c results remain bound to that earlier source.",
+    "reviewed_local_source": "49879a81b5135248458ec0d92d1609561c90ec89",
+    "published_head": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "tree": "2603b728453591f78be8b1f455b4a362659db02a",
+    "local_checks": "Catalogue package passed; all 1,499 existing entries unchanged and four new entries added. Exact standard-library parser probe: 12 cases passed after correcting an unreliable multipart fixture. gofmt, whitespace and JSON checks passed. The initial isolated fixture failure is preserved. Application middleware/HTTP tests were not executed locally.",
+    "independent_reviews": [
+      "api_numeric",
+      "final_qualification"
+    ],
+    "evidence_manifest": [
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/main.go",
+        "sha256": "21d2b053ccb0cff274cc4aebb63703c66386b17ae954bbefd68b30baf17f21a1",
+        "bytes": 2492
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/observed-output.txt",
+        "sha256": "aa681c263ea58a56846e5109440697768deb9e953500e11ac2a5990a046cd911",
+        "bytes": 3106
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/helper.go",
+        "sha256": "56b192c60584c9e67afa8e83b338bc3dade23d13dc3c5e217d1a4c963106a33d",
+        "bytes": 441
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/helper_test.go",
+        "sha256": "c04b346290ff1d726685f3f39a8883027dcc5db533c0cc68dda1ca4d3bc4ad4a",
+        "bytes": 2639
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/helper-test-initial-fixture-failure.txt",
+        "sha256": "0b0b5a1d2936b0004652dcd75dbff0498ff3ffc6a7c820ab684dcc4317899a15",
+        "bytes": 1477
+      },
+      {
+        "path": "reconciliation/2026-12-02-owner-request/form-decoding-probe/helper-test-corrected-output.txt",
+        "sha256": "9f793ba87305405d3d7bb9b15b489fb330788066961ba8215d6e5f2e1497d2f8",
+        "bytes": 1430
+      }
+    ]
+  },
+  "synthetic_merge": "d0877625aac3fb9bba99a3dcf7dd510dcd5f1e6e",
+  "previous_candidate": {
+    "head": "bc9037c4b5e24e467878af95d7950b0d36ceab35",
+    "tree": "c4bbb980ff1168f50af518d6762484501c422605",
+    "run": 47022733471,
+    "result": "Lint/security passed; the other eight jobs did not qualify before the required form-boundary successor. Superseded source outcomes do not qualify the final head."
   }
 }

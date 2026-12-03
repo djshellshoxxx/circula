@@ -1,0 +1,30 @@
+=== RUN   TestExtractedFormParser
+=== RUN   TestExtractedFormParser/percent_body
+=== RUN   TestExtractedFormParser/semicolon_body
+=== RUN   TestExtractedFormParser/percent_query
+=== RUN   TestExtractedFormParser/multipart_query
+=== RUN   TestExtractedFormParser/content_type
+=== RUN   TestExtractedFormParser/missing_boundary
+=== RUN   TestExtractedFormParser/truncated_multipart
+    helper_test.go:51: err=<nil> bad=true
+=== RUN   TestExtractedFormParser/oversize_form
+=== RUN   TestExtractedFormParser/oversize_multipart
+=== RUN   TestExtractedFormParser/valid_form
+=== RUN   TestExtractedFormParser/valid_multipart
+=== RUN   TestExtractedFormParser/bodyless
+--- FAIL: TestExtractedFormParser (0.02s)
+    --- PASS: TestExtractedFormParser/percent_body (0.00s)
+    --- PASS: TestExtractedFormParser/semicolon_body (0.00s)
+    --- PASS: TestExtractedFormParser/percent_query (0.00s)
+    --- PASS: TestExtractedFormParser/multipart_query (0.00s)
+    --- PASS: TestExtractedFormParser/content_type (0.00s)
+    --- PASS: TestExtractedFormParser/missing_boundary (0.00s)
+    --- FAIL: TestExtractedFormParser/truncated_multipart (0.00s)
+    --- PASS: TestExtractedFormParser/oversize_form (0.00s)
+    --- PASS: TestExtractedFormParser/oversize_multipart (0.01s)
+    --- PASS: TestExtractedFormParser/valid_form (0.00s)
+    --- PASS: TestExtractedFormParser/valid_multipart (0.00s)
+    --- PASS: TestExtractedFormParser/bodyless (0.00s)
+FAIL
+FAIL	command-line-arguments	0.025s
+FAIL

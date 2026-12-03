@@ -1,0 +1,27 @@
+bad percent amount | ParseForm err=invalid URL escape "%zz" fields=map[csrf:[valid-csrf] reason:[adjust requested]] repeat=<nil>
+bad percent amount | ParseMultipartForm err=request Content-Type isn't multipart/form-data fields=map[csrf:[valid-csrf] reason:[adjust requested]]
+bad percent amount | implicit csrf="valid-csrf" amount="" notice="" reason="adjust requested" laterParseForm=<nil>
+bad semicolon amount | ParseForm err=invalid semicolon separator in query fields=map[csrf:[valid-csrf] reason:[adjust requested]] repeat=<nil>
+bad semicolon amount | ParseMultipartForm err=request Content-Type isn't multipart/form-data fields=map[csrf:[valid-csrf] reason:[adjust requested]]
+bad semicolon amount | implicit csrf="valid-csrf" amount="" notice="" reason="adjust requested" laterParseForm=<nil>
+bad closure notice | ParseForm err=invalid URL escape "%zz" fields=map[confirm:[town] csrf:[valid-csrf] reason:[close requested]] repeat=<nil>
+bad closure notice | ParseMultipartForm err=request Content-Type isn't multipart/form-data fields=map[confirm:[town] csrf:[valid-csrf] reason:[close requested]]
+bad closure notice | implicit csrf="valid-csrf" amount="" notice="" reason="close requested" laterParseForm=<nil>
+bad query valid body | ParseForm err=invalid URL escape "%zz" fields=map[amount:[12.34] csrf:[valid-csrf] reason:[adjust requested]] repeat=<nil>
+bad query valid body | ParseMultipartForm err=request Content-Type isn't multipart/form-data fields=map[amount:[12.34] csrf:[valid-csrf] reason:[adjust requested]]
+bad query valid body | implicit csrf="valid-csrf" amount="12.34" notice="" reason="adjust requested" laterParseForm=<nil>
+oversized urlencoded body | ParseForm err=http: request body too large fields=map[] repeat=<nil>
+oversized urlencoded body | ParseMultipartForm err=request Content-Type isn't multipart/form-data fields=map[]
+oversized urlencoded body | implicit csrf="" amount="" notice="" reason="" laterParseForm=<nil>
+valid multipart | ParseForm err=<nil> fields=map[] repeat=<nil>
+valid multipart | ParseMultipartForm err=<nil> fields=map[amount:[12.34] csrf:[valid-csrf] reason:[adjust requested]]
+valid multipart | implicit csrf="valid-csrf" amount="12.34" notice="" reason="adjust requested" laterParseForm=<nil>
+multipart bad query | ParseForm err=invalid URL escape "%zz" fields=map[] repeat=<nil>
+multipart bad query | ParseMultipartForm err=invalid URL escape "%zz" fields=map[amount:[12.34] csrf:[valid-csrf] reason:[adjust requested]]
+multipart bad query | implicit csrf="valid-csrf" amount="12.34" notice="" reason="adjust requested" laterParseForm=<nil>
+truncated multipart | ParseForm err=<nil> fields=map[] repeat=<nil>
+truncated multipart | ParseMultipartForm err=unexpected EOF fields=map[]
+truncated multipart | implicit csrf="" amount="" notice="" reason="" laterParseForm=<nil>
+oversized multipart | ParseForm err=<nil> fields=map[] repeat=<nil>
+oversized multipart | ParseMultipartForm err=malformed MIME header: missing colon: "Content-Disposit" fields=map[]
+oversized multipart | implicit csrf="" amount="" notice="" reason="" laterParseForm=<nil>
