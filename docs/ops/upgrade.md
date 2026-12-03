@@ -96,16 +96,23 @@ has nothing to protect and skips the backup.
 
 Every release is tested by migrating a deterministic fixture of 10,000 completed transactions across 61 accounts (60
 members and the system account, with a valid audit chain) from the first released schema (v1) to the current schema,
-then verifying the ledger and audit chain. The test logs the duration; to keep the record per release:
+then verifying the ledger and audit chain. The test logs the duration.
+
+Each tagged release records it: the release workflow runs the fixture without the race detector on its Linux runner and
+attaches `migration-timing.txt` (runner image, CPU count, migrate and verify times) to the GitHub release.
+`scripts/release-gate.sh` writes the same line to `migration-timing-<stamp>.txt` in its evidence directory. To measure
+on your own hardware:
 
 ```sh
-CIRCULA_MIGRATION_TIMING_FILE=docs/releases/migration-timing.log \
+CIRCULA_MIGRATION_TIMING_FILE=migration-timing.log \
   go test ./internal/store -run TestGoldenMigrationV1With10000Transactions -v
 ```
 
-Reference run (development container, Go 1.26, v1 to v2): migration 27 ms, ledger verification 201 ms for 10,000
-transactions. Real databases with more audit rows or slower disks take longer; plan downtime with margin and measure on a
-copy (`circula migrate -dry-run` reports the pending versions without changing anything).
+Checkpoint (2026-11-20, race detector, one CPU, schema 1 to 22): 162 s for 10,000 transactions and 61 accounts. A
+production binary without the race detector is much faster; use the figure attached to the release you install. Real
+databases with more audit rows or slower disks take longer; plan downtime with margin and measure on a copy
+(`circula migrate -dry-run` reports the pending versions without changing anything). No downtime threshold is set yet
+(product decision).
 
 ## What changes for operators in this release line
 

@@ -47,7 +47,7 @@ run vet go vet ./...
 run race raced
 run lint lintrun
 run contract go test -count=1 -run TestAPIMatchesOpenAPI ./internal/contract
-run golden go test -count=1 -run Golden ./internal/store
+run golden env CIRCULA_MIGRATION_TIMING_FILE="$out/migration-timing-$stamp.txt" go test -count=1 -run Golden ./internal/store  # DAT-048 duration record
 run e2e e2erun
 run load loadsmoke
 run vuln vulncheck
