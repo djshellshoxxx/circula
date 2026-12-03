@@ -181,6 +181,13 @@ type Config struct {
 	// PasswordDenylistFile is the checked path of the offline breached-password
 	// list (SEC-002), or "" when none is configured.
 	PasswordDenylistFile string
+
+	// Notice e-mail (OPS-029). MailPassword is read from mail-password-file.
+	MailEnabled                          bool
+	MailHost, MailTLS                    string
+	MailUsername, MailPassword, MailFrom string
+	MailPort                             int
+	MailInterval                         time.Duration
 }
 
 // resolved is one effective setting value and where it came from.
@@ -514,6 +521,7 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	cfg.TLSCertFile = get("tls-cert-file")
 	cfg.TLSKeyFile = get("tls-key-file")
 	cfg.AuditMirrorFile = get("audit-mirror-file")
+	parseMailSettings(cfg, get, fail) // OPS-029
 
 	if v := strings.ToLower(strings.TrimSpace(get("backup-require-encryption"))); v == "auto" || v == "" {
 		cfg.backupRequireAuto = true // resolved in loadSecrets, once the key is known (SA2-11)
@@ -715,6 +723,9 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 			cfg.AuditAnchorKey = []byte(val)
 		}
 	}
+	if err := loadMailPassword(cfg, vals); err != nil { // OPS-029
+		errs = append(errs, err)
+	}
 	if len(cfg.BackupEncryptionKey) > 0 && bytes.Equal(cfg.BackupEncryptionKey, cfg.BackupKey) {
 		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "must differ from backup-key; use separate keys"})
 	}
@@ -778,4 +789,5 @@ func writeSecretStatus(w io.Writer, cfg *Config) {
 	fmt.Fprintf(w, "mfa-secret = %s\n", state(len(cfg.MFASecret) > 0))
 	fmt.Fprintf(w, "backup-encryption-key = %s\n", state(len(cfg.BackupEncryptionKey) > 0))
 	fmt.Fprintf(w, "audit-anchor-key = %s\n", state(len(cfg.AuditAnchorKey) > 0))
+	fmt.Fprintf(w, "mail-password = %s\n", state(cfg.MailPassword != ""))
 }

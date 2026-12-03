@@ -64,6 +64,7 @@ func newService(st store.Store, cfg *Config) (*service.Service, error) {
 		RequireMFAForAdmins: cfg.RequireMFAAdmins,
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
+		MailEnabled:         cfg.MailEnabled, // OPS-029
 	})
 }
 
@@ -433,12 +434,13 @@ type periodicJob struct {
 // (name is the metrics label; fn runs at start and then every interval).
 // Backups have their own schedule and are started separately in run.
 func (j *jobRunner) periodicJobs() []periodicJob {
-	return []periodicJob{
+	jobs := []periodicJob{
 		{"expiry", expiryInterval, j.expire},
 		{"verify", verifyInterval, j.verify},
 		{"purge", purgeInterval, j.purgeAndWarn},
 		{"closures", purgeInterval, j.closures},
 	}
+	return append(jobs, j.mailJobs()...) // OPS-029: none unless mail-enabled
 }
 
 func (j *jobRunner) run(ctx context.Context) {

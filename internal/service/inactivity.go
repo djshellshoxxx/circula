@@ -68,7 +68,8 @@ func (s *Service) RunInactivityRule(ctx context.Context) (int, error) {
 				scanned = len(ms)
 				for _, m := range ms {
 					last = m.ID
-					created, err := tx.InsertNotification(store.Notification{ID: s.id(), NetworkID: netID, MemberID: m.ID,
+					nid := s.id()
+					created, err := tx.InsertNotification(store.Notification{ID: nid, NetworkID: netID, MemberID: m.ID,
 						Kind: NotifMemberInactive, Title: "Your membership looks inactive",
 						Body: fmt.Sprintf("You have not signed in or traded for %d days. You are still a member. Nothing has changed.",
 							net.Policy.InactivityDays),
@@ -79,6 +80,7 @@ func (s *Service) RunInactivityRule(ctx context.Context) (int, error) {
 					if !created {
 						continue
 					}
+					s.queueMail(tx, netID, m.ID, nid, NotifMemberInactive) // OPS-029
 					if err := s.emit(tx, netID, "", "job-inactivity", auditEntry{Type: domain.ActorSystem, Action: domain.ActMemberInactive,
 						TargetType: "member", TargetID: m.ID, Subjects: []string{m.ID},
 						After: map[string]any{"inactivity_days": net.Policy.InactivityDays}}); err != nil {

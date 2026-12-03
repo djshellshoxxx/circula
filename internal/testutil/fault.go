@@ -138,3 +138,20 @@ func (t *faultTx) InsertNotification(n store.Notification) (bool, error) {
 	}
 	return t.Tx.InsertNotification(n)
 }
+
+// Notice e-mail queue steps (OPS-029): queueing must never fail the unit of
+// work it rides on, and a failed mark-as-sent leaves the row to be re-sent.
+
+func (t *faultTx) EnqueueMail(id, netID, memberID, notificationID, kind, messageID string, at time.Time) (bool, error) {
+	if err := t.hit("EnqueueMail"); err != nil {
+		return false, err
+	}
+	return t.Tx.EnqueueMail(id, netID, memberID, notificationID, kind, messageID, at)
+}
+
+func (t *faultTx) MarkMailSent(id string, at time.Time) error {
+	if err := t.hit("MarkMailSent"); err != nil {
+		return err
+	}
+	return t.Tx.MarkMailSent(id, at)
+}

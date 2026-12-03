@@ -45,6 +45,8 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `sessions.public_id` | identifier | Independent random noncredential selector for indexed owner-only session pages and revocation; not accepted for authentication | As `sessions.id`; immutable until the row is purged | Never in data exports; shown only in the owner's account session API, links and pagination positions | As `sessions.id` |
 | `sessions.last_seen_at` | activity | Idle timeout; shown only to the owner in the active-session list | As `sessions.id` | Never in data exports; owner-only session API shows the timestamp | As `sessions.id` |
 | `person_activity.last_seen_at` | activity | Inactivity rule (GOV-012): newest sign-in time copied from expiring sessions | Until the person row goes; no automatic period | Never | Not cleared by erasure (gap, see [Findings](#findings)) |
+| `person_mail.address` | identifier | E-mail address a person is notified at (OPS-029). A row is the opt-in; it is set by the operator (`circula mail set-address`) and used only while `mail-enabled=true` | Until the operator clears it or person erasure | Not exported | Person erasure: row deleted. `circula mail clear-address` deletes it and the person's queued mail |
+| `mail_outbox.to_address` | identifier | Snapshot of the address at queueing time, so a queued mail goes where the notice was announced (OPS-029) | Sent rows deleted after 7 days, dead (undeliverable) rows after 90 days, unsent rows until sent or dead | Not exported | Deleted with the member's own queue rows on anonymisation, and with all of the person's rows on person erasure |
 | `person_prefs.time_zone` | profile | Show times in the person's zone | Until changed | Not exported | Not cleared by erasure (gap, see [Findings](#findings)) |
 | `person_mfa.secret` | credential | TOTP seed (SEC-007), sealed with AES-GCM when a secret key is configured | Until MFA is disabled or reset | Never | Person erasure: row deleted |
 | `recovery_codes.code_hash` | credential | Single-use MFA recovery codes, salted SHA-256 | Until used, regenerated or MFA disabled | Never | Person erasure: deleted |
@@ -152,9 +154,11 @@ subject and no free text, so they name no member.
 | `network_suspensions` | `network_id`, `kind`, `category`, `suspended_at` |
 | `network_terms` | `network_id`, `version`, `published_by`, `published_at` |
 | `networks` | `id`, `name`, `slug`, `status`, `ledger_seq`, `created_at` |
+| `mail_outbox` | `id`, `network_id`, `member_id`, `person_id`, `notification_id`, `kind`, `message_id`, `state`, `attempts`, `next_attempt_at`, `lease_until`, `last_error`, `created_at`, `updated_at` |
 | `notifications` | `id`, `network_id`, `member_id`, `kind`, `title`, `link`, `dedupe_key`, `created_at`, `read_at` |
 | `pending_adjustments` | `id`, `network_id`, `proposer_member_id`, `target_member_id`, `amount`, `direction`, `status`, `created_at`, `expires_at`, `decided_by`, `decided_at`, `tx_id`, `related_tx_id`, `write_off` |
 | `person_activity` | `person_id` |
+| `person_mail` | `person_id`, `created_at` |
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |

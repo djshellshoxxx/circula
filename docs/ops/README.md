@@ -7,6 +7,7 @@ This guide covers running a Circula instance. Specifications it implements: [`do
 | [configuration.md](configuration.md) | Every setting, its default, and how to set it |
 | [backup-restore.md](backup-restore.md) | Taking, checking, pruning and restoring backups; restore drills |
 | [upgrade.md](upgrade.md) | Upgrading, migrating and rolling back |
+| [mail.md](mail.md) | Notice e-mail: enabling, TLS, queue, retries, dead letters, erasure (OPS-029) |
 | [monitoring.md](monitoring.md) | Health and readiness endpoints, metrics, alert conditions, failure modes |
 | [hardening.md](hardening.md) | Hardened systemd unit, container recipe, reproducible builds |
 | [rpo-rto.md](rpo-rto.md) | Recovery point and recovery time objectives (ARC-016, OPS-034) |
