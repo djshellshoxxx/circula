@@ -1,4 +1,4 @@
--- 0030_breakglass_two_person: DEC-014 technical two-person rule for operator
+-- 0031_breakglass_two_person: DEC-014 technical two-person rule for operator
 -- break-glass (addenda/SEC-013 decisions 15 to 21). Additive and forward-only.
 --
 -- A session opened by one registered operator grants nothing until the named

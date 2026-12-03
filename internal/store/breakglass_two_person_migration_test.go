@@ -11,13 +11,13 @@ import (
 )
 
 // DEC-014 two-person rule (addenda/SEC-013 decision 21): a session opened
-// before migration 0030 has no request row and can never be confirmed, so an
+// before migration 0031 has no request row and can never be confirmed, so an
 // open one stops granting access at the upgrade, its grants included, and is
 // listed for the lazy close. An ended session keeps its history unchanged.
-func TestMigration0030LegacyOpenSessionIsNotLive(t *testing.T) {
+func TestMigration0031LegacyOpenSessionIsNotLive(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "legacy.db")
 	ctx := context.Background()
-	legacy := testutil.Must(store.OpenAtVersion(ctx, path, 29))
+	legacy := testutil.Must(store.OpenAtVersion(ctx, path, 30))
 	seedV1Ledger(t, legacy.DB())
 	now := time.Now().UTC().Truncate(time.Millisecond)
 	opened, expires := now.Add(-time.Hour).UnixMilli(), now.Add(time.Hour).UnixMilli()

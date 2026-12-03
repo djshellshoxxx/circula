@@ -83,7 +83,7 @@ ever written: refusals carry a reason code and the ids of registered operators o
   `CountActiveAdmins` / last-administrator guards do not count break-glass admins.
 * `Service.ExpireBreakGlass` is called from the job runner's expiry job (`cmd/circula/serve.go`). It is idempotent.
 * Tables: `break_glass_sessions` (CHECK: at most 4 h; trigger: only a single close), `break_glass_grants` (append only),
-  and since migration 0030 `platform_operators` (only active to disabled, once), `break_glass_requests` (immutable:
+  and since migration 0031 `platform_operators` (only active to disabled, once), `break_glass_requests` (immutable:
   opener, named confirmer, confirm-by, session-bound SHA-256 of the code) and `break_glass_confirmations` (immutable;
   primary key = session, so one confirmation; a trigger admits only the named operator, before the deadline, on an open
   session).

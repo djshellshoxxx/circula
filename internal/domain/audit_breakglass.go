@@ -44,7 +44,7 @@ type PlatformOperator struct {
 func (o *PlatformOperator) Active() bool { return o.Status == PlatformOperatorActive }
 
 // BreakGlassRequest is the two-person record of a session opened since
-// migration 0030: who opened it, who must confirm it, by when, and the hash
+// migration 0031: who opened it, who must confirm it, by when, and the hash
 // of its single-use confirmation code (never the code itself).
 type BreakGlassRequest struct {
 	SessionID        string
