@@ -31,6 +31,7 @@ type metrics struct {
 	credentialThrottled map[string]uint64     // refused operations, separate from failures
 	jobRuns             map[[2]string]uint64  // job, result
 	migrations          map[string]uint64     // result
+	mailEvents          map[string]uint64     // notice mail: sent, retry, dead (OPS-029)
 	postings            uint64                // ledger postings committed (service.Observer)
 	postAttempts        uint64                // centralized posting attempts, including refusals
 	postFailures        map[string]uint64     // fixed reason classes only
@@ -53,6 +54,7 @@ func newMetrics(now time.Time) *metrics {
 		durCountClass:       map[[2]string]uint64{},
 		jobRuns:             map[[2]string]uint64{},
 		migrations:          map[string]uint64{},
+		mailEvents:          map[string]uint64{},
 		postFailures:        map[string]uint64{},
 		credentialFailures:  map[string]uint64{},
 		credentialThrottled: map[string]uint64{},
@@ -128,6 +130,13 @@ func (m *metrics) jobRan(job, result string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.jobRuns[[2]string{job, result}]++
+}
+
+// mailEvent counts one notice mail outcome (fixed vocabulary, OPS-029).
+func (m *metrics) mailEvent(event string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.mailEvents[event]++
 }
 
 func (m *metrics) migrationRan(result string) {
@@ -249,6 +258,10 @@ func (m *metrics) write(w io.Writer, dyn dynamicMetrics) {
 	counter("circula_job_runs_total", "Scheduled job runs by job and result.")
 	for _, k := range sortedKeys2(m.jobRuns) {
 		fmt.Fprintf(&b, "circula_job_runs_total{job=%q,result=%q} %d\n", k[0], k[1], m.jobRuns[k])
+	}
+	counter("circula_notice_mail_total", "Notice mail outcomes (sent, retry, dead; dead needs the operator).")
+	for _, e := range sortedKeys1(m.mailEvents) {
+		fmt.Fprintf(&b, "circula_notice_mail_total{event=%q} %d\n", e, m.mailEvents[e])
 	}
 	counter("circula_migrations_total", "Migration runs by result.")
 	for _, r := range sortedKeys1(m.migrations) {

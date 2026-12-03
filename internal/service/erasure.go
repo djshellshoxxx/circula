@@ -160,6 +160,10 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 				return err
 			}
 		}
+		// OPS-029: queued mail for the member goes with their notices.
+		if _, err = tx.DeleteMailOfMember(netID, target.ID); err != nil {
+			return err
+		}
 		// A3-05: a tenant administrator must not destroy a login that may serve
 		// other networks. The person row is erased only by the person (self) or
 		// the operator CLI (System actor).
@@ -265,6 +269,10 @@ func (s *Service) erasePersonIfUnused(tx store.Tx, target *domain.Member) (bool,
 		return false, err
 	}
 	if err := tx.DeleteNoticesOf(person.ID); err != nil {
+		return false, err
+	}
+	// OPS-029: the notification address and every queued mail of the person.
+	if _, err := tx.DeletePersonMail(person.ID); err != nil {
 		return false, err
 	}
 	return true, tx.RedactTokensOf(person.ID, now)

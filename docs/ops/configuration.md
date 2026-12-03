@@ -71,12 +71,20 @@ Validation runs before the database is opened or a port is bound. A failure name
 | `audit-anchor-key-file` | `CIRCULA_AUDIT_ANCHOR_KEY_FILE` | none | no | Key that HMACs audit anchors (RB-010). Keep a copy off the database host. See [Audit anchors](#audit-anchors-rb-010). |
 | `audit-anchor-with-backups` | `CIRCULA_AUDIT_ANCHOR_WITH_BACKUPS` | `true` | no | Write `<backup>.anchor.json` beside each scheduled backup. Removed together with the backup it belongs to. |
 | `audit-mirror-file` | `CIRCULA_AUDIT_MIRROR_FILE` | none | no | Offer committed audit metadata to a bounded, best-effort JSONL mirror (RB-012). See [Audit mirror](#audit-mirror-rb-012). |
+| `mail-enabled` | `CIRCULA_MAIL_ENABLED` | `false` | no | Send notices by e-mail through a durable queue (OPS-029). **Off by default.** See [mail.md](mail.md). |
+| `mail-host` | `CIRCULA_MAIL_HOST` | none | with `mail-enabled` | SMTP server. Its certificate is verified; there is no skip-verify option. |
+| `mail-port` | `CIRCULA_MAIL_PORT` | `587` (`starttls`) or `465` (`tls`) | no | SMTP port. |
+| `mail-tls` | `CIRCULA_MAIL_TLS` | `starttls` | no | `starttls` (refused when the server does not offer it) or `tls` (implicit TLS). No plaintext mode exists. |
+| `mail-username` | `CIRCULA_MAIL_USERNAME` | none | no | SMTP login, sent only after TLS. Needs `mail-password-file`. |
+| `mail-password-file` | `CIRCULA_MAIL_PASSWORD_FILE` | none | with `mail-username` | File holding the SMTP password (mode `0600`). There is no inline or environment form. Any length. |
+| `mail-from` | `CIRCULA_MAIL_FROM` | none | with `mail-enabled` | Sender, a plain address such as `circula@example.org`. |
+| `mail-interval` | `CIRCULA_MAIL_INTERVAL` | `1m` | no | Time between queue passes (10s to 1h). |
 | `state-dir` | `CIRCULA_STATE_DIR` | directory of `database` | no | Where runtime state lives: today only the web signing key `circula-web.key` (see below). Created `0700` when missing. |
 | `export-spool-dir` | `CIRCULA_EXPORT_SPOOL_DIR` | `<state-dir>/export-spool` | no | Where API export archives are written and kept until they expire. Created `0700` when missing; `serve` refuses to start if it cannot write there. See [Export spool](#export-spool-fr-095-br-06). |
 
 ## Secrets
 
-Six secrets exist. None is accepted as a flag (a flag would show in the process list) or as a key in the JSON file.
+Six secrets exist (plus the SMTP password in `mail-password-file`, which is file-only and may be shorter than 16 characters; see [mail.md](mail.md)). None is accepted as a flag (a flag would show in the process list) or as a key in the JSON file.
 Supply each either as an environment variable or as a file named by the matching `*-file` setting, not both. A secret
 file must be a regular file and, on Unix, must not be readable by group or others (`chmod 600`). One trailing newline is
 ignored. Each secret must have at least 16 characters; use 32 random characters or more

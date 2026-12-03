@@ -58,8 +58,14 @@ func (s *Service) deliverNotice(tx store.Tx, netID, memberID string, notice stor
 		return nil
 	}
 	notice.ID, notice.NetworkID, notice.MemberID, notice.CreatedAt = s.id(), netID, memberID, s.now()
-	_, err := tx.InsertNotification(notice)
-	return err
+	created, err := tx.InsertNotification(notice)
+	if err != nil {
+		return err
+	}
+	if created {
+		s.queueMail(tx, netID, memberID, notice.ID, notice.Kind)
+	}
+	return nil
 }
 
 // adminNotice tells the affected member about an administrator action

@@ -14,6 +14,13 @@ services:
       CIRCULA_TRUSTED_PROXIES: ${CIRCULA_TRUSTED_PROXIES:-172.16.0.0/12}
       # Secrets: mount files read-only and name them, e.g.
       # CIRCULA_SETUP_SECRET_FILE: /run/secrets/setup_secret  (file must not be group/other readable)
+      # Notice e-mail (OPS-029) is off unless enabled. TLS is required, the password is a file:
+      # CIRCULA_MAIL_ENABLED: "true"
+      # CIRCULA_MAIL_HOST: smtp.example.org
+      # CIRCULA_MAIL_TLS: starttls            # or tls (port 465)
+      # CIRCULA_MAIL_FROM: circula@example.org
+      # CIRCULA_MAIL_USERNAME: circula
+      # CIRCULA_MAIL_PASSWORD_FILE: /run/secrets/mail_password  (file must not be group/other readable)
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m

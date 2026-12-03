@@ -44,6 +44,7 @@ type Tx interface {
 	InactivityRepo
 	ClosureRepo
 	SignalRepo
+	MailRepo
 }
 
 // NetworkRepo covers networks, versioned policies and the ledger counter.

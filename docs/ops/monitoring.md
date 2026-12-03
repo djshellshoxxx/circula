@@ -37,7 +37,8 @@ No label carries a member, network, balance or personal data.
 | `circula_http_rate_limited_total` | counter | Responses with status 429. |
 | `circula_authentication_failures_total{reason}` | counter | Failed service credential operations by fixed operation class; excludes throttle refusals and storage errors. |
 | `circula_authentication_throttled_total{reason}` | counter | Service credential operations refused by an authentication throttle, by fixed operation class. |
-| `circula_job_runs_total{job,result}` | counter | Scheduled jobs: `expiry`, `verify`, `backup`; result `ok` or `failed`. |
+| `circula_notice_mail_total{event}` | counter | Notice mail outcomes: `sent`, `retry`, `dead`. Present only while `mail-enabled`. Any `dead` needs the operator ([mail.md](mail.md)). |
+| `circula_job_runs_total{job,result}` | counter | Scheduled jobs: `expiry`, `verify`, `backup`, and `mail` when mail is enabled; result `ok` or `failed`. |
 | `circula_migrations_total{result}` | counter | Migration runs at start-up (`applied`, `failed`, `refused`). |
 | `circula_ledger_verification_ok` | gauge | Last network ledger and platform audit verification: `1` pass, `0` fail, `-1` not run in this process. |
 | `circula_ledger_verification_failing_networks` | gauge | Networks that failed the last verification. |
