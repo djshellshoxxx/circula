@@ -53,6 +53,19 @@ type Policy struct {
 	// flagged for the administrators and notified (GOV-012). 0 = no rule (the
 	// recommended default). The product never removes a member for inactivity.
 	InactivityDays int `json:"inactivity_days"`
+	// Activity signals (SEC-026). A signal is raised for the administrators and
+	// dispute reviewers when one member proposes more than
+	// SignalVelocityThreshold trades within one window of
+	// SignalVelocityWindowMinutes, or when two members complete more than
+	// SignalReciprocalThreshold trades with each other, in both directions,
+	// within one window of SignalReciprocalWindowDays. Windows are consecutive
+	// fixed periods counted from the Unix epoch (UTC). A signal never blocks a
+	// trade. Defaults are the recommended values in
+	// docs/specs/12-quality-test-plan.md, pending owner confirmation.
+	SignalVelocityThreshold     int `json:"signal_velocity_threshold"`
+	SignalVelocityWindowMinutes int `json:"signal_velocity_window_minutes"`
+	SignalReciprocalThreshold   int `json:"signal_reciprocal_threshold"`
+	SignalReciprocalWindowDays  int `json:"signal_reciprocal_window_days"`
 }
 
 // Platform bounds for open questions OQ-DOM-5/6.
@@ -64,6 +77,10 @@ const (
 	MaxReReviewWindowDays = 365
 	MinInactivityDays     = 30
 	MaxInactivityDays     = 3650
+	// SEC-026 activity-signal bounds.
+	MaxSignalThreshold             = 10000
+	MaxSignalVelocityWindowMinutes = 7 * 24 * 60 // one week
+	MaxSignalReciprocalWindowDays  = 365
 	// MaxPolicyAmount keeps minor-unit magnitudes far from int64 overflow.
 	MaxPolicyAmount int64 = 1 << 50
 )
@@ -83,6 +100,11 @@ func DefaultPolicy() Policy {
 		JoinMode:            JoinInvite,
 		DepartureRule:       DepartRetain,
 		DirectoryVisibility: "members-only",
+		// SEC-026 recommended defaults (spec 12), pending owner confirmation.
+		SignalVelocityThreshold:     20,
+		SignalVelocityWindowMinutes: 60,
+		SignalReciprocalThreshold:   10,
+		SignalReciprocalWindowDays:  30,
 	}
 }
 
@@ -139,6 +161,18 @@ func (p Policy) Validate() error {
 	}
 	if p.InactivityDays != 0 && (p.InactivityDays < MinInactivityDays || p.InactivityDays > MaxInactivityDays) {
 		add("inactivity_days", fmt.Sprintf("must be 0 (no rule) or %d to %d", MinInactivityDays, MaxInactivityDays))
+	}
+	if p.SignalVelocityThreshold < 1 || p.SignalVelocityThreshold > MaxSignalThreshold {
+		add("signal_velocity_threshold", fmt.Sprintf("must be 1 to %d", MaxSignalThreshold))
+	}
+	if p.SignalVelocityWindowMinutes < 1 || p.SignalVelocityWindowMinutes > MaxSignalVelocityWindowMinutes {
+		add("signal_velocity_window_minutes", fmt.Sprintf("must be 1 to %d", MaxSignalVelocityWindowMinutes))
+	}
+	if p.SignalReciprocalThreshold < 1 || p.SignalReciprocalThreshold > MaxSignalThreshold {
+		add("signal_reciprocal_threshold", fmt.Sprintf("must be 1 to %d", MaxSignalThreshold))
+	}
+	if p.SignalReciprocalWindowDays < 1 || p.SignalReciprocalWindowDays > MaxSignalReciprocalWindowDays {
+		add("signal_reciprocal_window_days", fmt.Sprintf("must be 1 to %d", MaxSignalReciprocalWindowDays))
 	}
 	if p.DirectoryVisibility != "members-only" {
 		add("directory_visibility", "only members-only is supported")

@@ -296,7 +296,7 @@ The following records preserve the comprehensive audit's original state. Their p
 
 ## Remaining specification and qualification work
 
-- SEC-026 is implemented on an isolated repaired branch with no automatic trade blocking. It is default off and independent of GOV-021; current-head qualification, subject visibility, threshold authority and retention decisions remain. Existing login/join throttles are not this feature.
+- SEC-026 is built on the main line (2026-12-03): hourly velocity and reciprocal signals for administrators and dispute reviewers, network policy thresholds with recommended defaults (on by default; spec 12), never blocking a trade. Open owner decisions: confirm the defaults (09 open question 10), whether signals should be on by default (an earlier isolated branch made them default off), whether a member may see signals about them (SEC-017), and their retention. Existing login/join throttles are not this feature.
 - UX-047 remains partial. The English catalogue covers the successive flows documented in [UI messages](dev/MESSAGES.md); the current bounded corrections and exact qualification are recorded in the [follow-up acceptance note](qa/UX047-followup-integration-2026-11-29.md). Further work should start from the integrated source and a bounded gap investigation rather than the historical missing-flow lists. Whole-UI completion is not claimed; translation and locale scope require product confirmation.
 - GOV-021 administrator-unavailable recovery needs its specified dual approval, member-identity verification, network-wide notice and no-balance-change qualification, aligned with the unresolved break-glass scope. Do not count generic operator break-glass as this complete recovery flow.
 

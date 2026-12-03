@@ -65,7 +65,7 @@ func TestPolicyCatalogueControls(t *testing.T) {
 			"I accept the risk of open joining together with a grant: everyone who joins receives it, including people who join by themselves, so anyone can collect it again by opening new accounts. Only needed for that combination.",
 			`name="default_flag_blocks_payer" value="1" checked`, `name="notice_days" type="text" value="7" inputmode="numeric"`,
 			`name="notice_reason" type="text"`, `maxlength="500"`, "Save new version")
-		for _, name := range []string{"currency_name", "default_credit_limit", "max_tx_amount", "signup_grant", "proposal_expiry_days", "dispute_window_days", "limit_warning_days", "response_period_days", "re_review_window_days", "limit_warning_percent", "inactivity_days", "reason", "notice_days", "notice_reason"} {
+		for _, name := range []string{"currency_name", "default_credit_limit", "max_tx_amount", "signup_grant", "proposal_expiry_days", "dispute_window_days", "limit_warning_days", "response_period_days", "re_review_window_days", "limit_warning_percent", "inactivity_days", "signal_velocity_threshold", "signal_velocity_window_minutes", "signal_reciprocal_threshold", "signal_reciprocal_window_days", "reason", "notice_days", "notice_reason"} {
 			wantPolicyNetworkCatalogue(t, body, `for="f-`+name+`"`, `id="f-`+name+`" name="`+name+`"`)
 		}
 		for _, value := range []string{"invite", "approval", "open", "retain", "settle-to-zero"} {
