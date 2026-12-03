@@ -52,7 +52,9 @@ About two minutes before it ends, a notice appears with **Stay signed in** (when
 ### Change your password
 
 Choose **Password** in the header. Enter the current password and the new one twice. Changing it signs you out on every
-device. API tokens you created are not affected until you revoke them.
+device. It also revokes every API token you created, unless you tick **Keep my API tokens** (unticked by default). The
+sign-in page that follows tells you how many tokens were revoked, including none. Over the API, `POST /me/password`
+takes the optional `revoke_tokens` field (default `true`).
 
 ### Second factor, recovery codes and security notices
 

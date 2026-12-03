@@ -266,20 +266,44 @@ func (s *Service) Logout(ctx context.Context, token string) error {
 	return s.update(ctx, func(tx store.Tx) error { return tx.RevokeSession(hashToken(token), s.now()) })
 }
 
-// ChangePassword verifies the old password, sets the new one and revokes every
-// session of the person, including the caller's (SEC-003). API tokens stay valid.
-func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW, newPW string) (resultErr error) {
+// PasswordChange is the input of ChangePasswordWith. KeepTokens is the explicit
+// opt-in to leave the person's API tokens valid; its zero value revokes them
+// (API-067a).
+type PasswordChange struct {
+	Current, New string
+	KeepTokens   bool
+}
+
+// PasswordChangeResult reports what the change did beyond the password itself.
+type PasswordChangeResult struct {
+	TokensRevoked int
+}
+
+// ChangePassword changes the password with the default policy: every session
+// and every API token of the person is revoked (SEC-003, API-067a).
+func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW, newPW string) error {
+	_, err := s.ChangePasswordWith(ctx, actor, PasswordChange{Current: oldPW, New: newPW})
+	return err
+}
+
+// ChangePasswordWith verifies the current password, sets the new one and
+// revokes every session of the person, including the caller's (SEC-003). It
+// also revokes every API token of the person in the same unit of work unless
+// in.KeepTokens is set (API-067a), and reports how many were revoked. A failed
+// proof revokes nothing.
+func (s *Service) ChangePasswordWith(ctx context.Context, actor domain.Actor, in PasswordChange) (res PasswordChangeResult, resultErr error) {
+	oldPW, newPW := in.Current, in.New
 	defer func() { s.observeAuthentication("password_proof", resultErr) }()
 	// A pending forced change must not block the change itself (SEC-008), but
 	// the scope rule still applies, so judge the scope without the flag.
 	scoped := actor
 	scoped.MustChangePassword = false
 	if !scoped.Can(domain.ScopeWrite) || actor.PersonID == "" {
-		return domain.ErrForbidden
+		return res, domain.ErrForbidden
 	}
 	work, err := s.cfg.PasswordWork.Acquire(ctx)
 	if err != nil {
-		return err
+		return res, err
 	}
 	defer work.Release()
 	var login string
@@ -290,10 +314,10 @@ func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW,
 		}
 		return err
 	}); err != nil {
-		return authnErr(err)
+		return res, authnErr(err)
 	}
 	if err := s.validatePassword(newPW, login); err != nil {
-		return err
+		return res, err
 	}
 	// AUD4-F04: current-password guesses are counted durably before the
 	// comparison, sharing the recgen budget with the other re-authentication
@@ -309,20 +333,22 @@ func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW,
 		hash = h
 		return authnErr(err)
 	}); err != nil {
-		return err
+		return res, err
 	}
 	ok, err := verifyPassword(ctx, work, oldPW, hash)
 	if err != nil {
-		return err
+		return res, err
 	}
 	if !ok {
-		return domain.ErrUnauthenticated // the attempt was counted above
+		return res, domain.ErrUnauthenticated // the attempt was counted above
 	}
 	nh, err := hashPassword(ctx, work, newPW, s.cfg.Argon)
 	if err != nil {
-		return err
+		return res, err
 	}
-	return s.update(ctx, func(tx store.Tx) error {
+	revoked := 0
+	err = s.update(ctx, func(tx store.Tx) error {
+		revoked = 0
 		// AUD4-F06: replace only the hash that was verified. A concurrent
 		// change, recovery or reset already superseded the old password.
 		if _, cur, err := tx.GetPerson(actor.PersonID); err != nil {
@@ -335,6 +361,15 @@ func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW,
 		}
 		if err := tx.RevokeSessionsOf(actor.PersonID, s.now()); err != nil {
 			return err
+		}
+		// API-067a: tokens are revoked in this same unit of work unless the
+		// person chose to keep them.
+		if !in.KeepTokens {
+			n, err := tx.RevokeTokensOf(actor.PersonID, s.now())
+			if err != nil {
+				return err
+			}
+			revoked = n
 		}
 		// SA2-13, as for recovery and resets: a second-factor challenge issued
 		// for the old password must not complete after the change.
@@ -350,7 +385,13 @@ func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW,
 		if err := tx.SetMustChangePassword(actor.PersonID, false); err != nil {
 			return err
 		}
+		// The count and the choice are recorded; never a token value or hash.
 		return s.auditPlatform(tx, actor, auditEntry{Action: domain.ActPasswordChanged,
-			TargetType: "person", TargetID: actor.PersonID})
+			TargetType: "person", TargetID: actor.PersonID,
+			After: map[string]any{"tokens_revoked": revoked, "tokens_kept": in.KeepTokens}})
 	})
+	if err != nil {
+		return res, err
+	}
+	return PasswordChangeResult{TokensRevoked: revoked}, nil
 }

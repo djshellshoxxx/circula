@@ -253,7 +253,7 @@ func (s *Service) RecoverPassword(ctx context.Context, login, code, newPassword 
 		if err := tx.RevokeSessionsOf(pid, now); err != nil {
 			return err
 		}
-		if err := tx.RevokeTokensOf(pid, now); err != nil {
+		if _, err := tx.RevokeTokensOf(pid, now); err != nil {
 			return err
 		}
 		if err := tx.DeleteAccountRecoveryCodes(pid); err != nil {
@@ -320,7 +320,7 @@ func (s *Service) resetPerson(tx store.Tx, personID, login, tempHash string) err
 	if err := tx.RevokeSessionsOf(personID, now); err != nil {
 		return err
 	}
-	if err := tx.RevokeTokensOf(personID, now); err != nil {
+	if _, err := tx.RevokeTokensOf(personID, now); err != nil {
 		return err
 	}
 	if err := tx.DeleteAccountRecoveryCodes(personID); err != nil {

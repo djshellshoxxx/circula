@@ -19,6 +19,7 @@ type RecoveryRepo interface {
 
 	MustChangePassword(personID string) (bool, error)
 	SetMustChangePassword(personID string, v bool) error
-	// RevokeTokensOf revokes every unrevoked API token of the person.
-	RevokeTokensOf(personID string, at time.Time) error
+	// RevokeTokensOf revokes every unrevoked API token of the person and
+	// returns how many it revoked.
+	RevokeTokensOf(personID string, at time.Time) (int, error)
 }
