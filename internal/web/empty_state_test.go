@@ -33,6 +33,7 @@ var emptyStateExempt = map[string]string{
 	"mfa_recovery/content: range .D":                "a fresh set of recovery codes is never empty",
 	"review_queue/content: range .Filters":          "fixed status filter options",
 	"terms/content: range $.D.Paras":                "inside {{with .D.Terms}}: published terms have paragraphs",
+	"review_signals/content: range .Rules":          "the two signal rules in force, always both listed",
 	"rules/content: range .D.Rows":                  "a network always has its initial rules version",
 }
 
