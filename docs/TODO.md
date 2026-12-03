@@ -25,12 +25,10 @@
 - [ ] Before a hosted launch: technical two-person enforcement for break-glass; the owner adopts the operator access policy.
 - [ ] GOV-022 per-network import before a hosted launch or any public no-lock-in claim.
 - [ ] Test gaps found by the 2026-12-03 status-note refresh (quick wins, tests only unless a test exposes a defect):
-  SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
-  count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
+  SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-022 member notice before a limit reduction takes effect;
   DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
-  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical; PER-021
-  next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
-  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
+  which the code does not implement); PER-021
+  next-action wording for each named empty state; GOV-018 write-off visible in the change log; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
   DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision; UX-023 inputmode on listing
   price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
   scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
