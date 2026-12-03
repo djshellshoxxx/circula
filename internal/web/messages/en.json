@@ -1451,8 +1451,20 @@
   "inbox.mark_read_named": {
     "other": "Mark as read: %[1]s"
   },
+  "inbox.to_overview": {
+    "other": "Go to your overview"
+  },
+  "admin.members.show_all": {
+    "other": "Show all members"
+  },
+  "admin.audit.show_all": {
+    "other": "Show all events"
+  },
+  "admin.adjust.make": {
+    "other": "Make an adjustment"
+  },
   "inbox.empty": {
-    "other": "No notifications to show."
+    "other": "No notifications to show. Notices about your trades, disputes and account appear here."
   },
   "inbox.all_read": {
     "other": "All notifications are marked as read."
@@ -2270,7 +2282,7 @@
     "other": "Reason"
   },
   "admin.audit.empty": {
-    "other": "No audit events match."
+    "other": "No audit events match. Try a shorter action filter, or show all events."
   },
   "admin.audit.check_title": {
     "other": "Consistency check"
@@ -2600,7 +2612,7 @@
     "other": "Another administrator must decide this."
   },
   "admin.adjust.empty": {
-    "other": "No requests match this filter."
+    "other": "No requests match this filter. Choose another status, or start an adjustment."
   },
   "admin.adjust.status.pending": {
     "other": "pending"
@@ -3605,7 +3617,7 @@
     "other": "Member list pages"
   },
   "admin.members.empty": {
-    "other": "No members match this filter."
+    "other": "No members match this filter. Choose another status, or show every member."
   },
   "admin.member_action.choose_reason": {
     "other": "Choose a reason"
@@ -3689,7 +3701,7 @@
     "other": "Revoke invitation expiring %[1]s"
   },
   "admin.invitations.empty": {
-    "other": "No invitations yet."
+    "other": "No invitations yet. Create one with the form above and share its link; it is listed here."
   },
   "admin.invitations.invalid": {
     "other": "Not created. Fix the problems below. Nothing changed."
@@ -3719,7 +3731,7 @@
     "other": "Joined"
   },
   "admin.inactive.empty": {
-    "other": "No member is flagged as inactive."
+    "other": "No member is flagged as inactive. Members with no trades for the rule period appear here."
   },
   "admin.inactive.back": {
     "other": "Back to members"
@@ -4344,7 +4356,7 @@
     "other": "Delete announcement %[1]s"
   },
   "admin.announcements.empty": {
-    "other": "No announcements yet."
+    "other": "No announcements yet. Publish one with the form above and it appears on every member overview."
   },
   "admin.announcements.invalid": {
     "other": "Not published. Fix the problems below. Nothing changed."
