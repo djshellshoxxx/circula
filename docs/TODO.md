@@ -11,6 +11,10 @@
 - [x] Fix audit findings (self-erasure step-up, idempotency eviction, pager escaping, Argon2 bounds, backup move, web defaults).
 - [x] Fuzz all targets, add five targets and a hotspot stress test; no production defect found.
 - [x] Local QA: full Go suite (17 packages), race on `pwlist`, `api`, `web`, `httpx`, `store` (563 s), `cmd/circula` (353 s) and `service` (1032 s, with a 45-minute timeout; the default 10 minutes is too short locally) with no data race, CI-pinned golangci-lint v2.15.0, gitleaks v8.28.0, govulncheck, hygiene, traceability, live breached-password smoke, full Playwright suite (600 passed; the one failure, an ambiguous self-erasure password label, fixed and `security.spec.js` re-run 9/9).
+- [x] OPS-009 built: secret-canary scan of database, WAL, backups, manifests and anchors; config-file secret refusal names the key without its value.
+- [x] ARC-010 (still partial): [trust-boundary checklist](security/trust-boundaries.md) with a citation test; TB1/TB2 fuzz targets assert no state change for refused input and a clean ledger after accepted commands; gaps listed in the checklist.
+- [x] SEC-029/OPS-035: `scripts/test-gosum-tamper.sh` and `scripts/test-scan-release.sh` in the CI lint job. SEC-021 documented in 11 and built. DAT-032 built. UX-028 empty-state guard test and propose-form empty notice. Stale UX/VIS status notes refreshed.
+- [x] SEC-026 was built in this session by mistake and reverted before merge (`2e7fc93`): it is policy-held (#86/#94). The reverted implementation stays in this branch's history at `52972b7` for the owner's decision; nothing of it is in the tree.
 - [ ] Qualify the final #151 head on all nine hosted jobs, merge normally and verify resulting main.
 - [ ] Owner decisions recorded in the audit: A3-F02/DEC-014 break-glass scope, API token revocation on password change, SEC-011 cumulative dual control, DEC-006 breached-password source.
 

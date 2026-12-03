@@ -17,6 +17,12 @@ main `c00bcb7` (whose e2e and test matrix fail after the CDL branding addition).
   Break-glass scope (A3-F02/DEC-014), token survival on password change (API-067a), cumulative dual control (SEC-011),
   recovery-code length and audit-hash framing are recorded for owner decision, not changed.
 - Fuzz/stress: no production defect; five new fuzz targets, a hotspot balance stress test, two targets added to CI.
+- Further evidence work: OPS-009 built (secret-canary scan); ARC-010 checklist and TB1/TB2 state-unchanged fuzz targets
+  (still partial); SEC-029 go.sum tamper and OPS-035 release-scan self-tests in CI; SEC-021 and DAT-032 built; UX-028
+  empty-state guard; stale UX/VIS status notes refreshed with local e2e evidence.
+- SEC-026 was implemented here by mistake and reverted before merge (`2e7fc93`). It is policy-held (#86/#94); the
+  reverted commit `52972b7` remains in this branch's history for the owner. Do not re-apply it without the owner's
+  decision.
 
 Next: finish PR #151's hosted checks (all nine jobs), repair genuine failures, then merge normally and verify
 resulting main. Do not repeat the triage, audit or fuzz slices.
