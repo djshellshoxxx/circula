@@ -8,6 +8,7 @@ const { execFileSync, spawn } = require('child_process');
 const assert = require('assert/strict');
 const PIN = '15733e653554c9d189a1055d4699c44a05ab1b01';
 const PREPARED_TREE = '0377c533f1db4accae936554ff439d76a0f77edb';
+const PROBE_PATH = '/static/csp-qa-response-probe';
 const ALLOWED = ['cmd/circula/password_denylist_test.go', 'e2e/tests/csp-sweep.spec.js', 'e2e/tests/session-extend-csp.spec.js'];
 const qa = __dirname;
 const args = {};
@@ -157,51 +158,86 @@ async function runCase(name) {
     const requests = events.filter((event) => event.kind === 'request');
     const allowedPaths = new Set(['/', '/login', '/register', '/setup', '/n/demo', '/n/demo/', '/n/demo/join',
       '/account/password', '/account/sessions', '/account/time-zone', '/session/extend',
-      '/static/app.js', '/static/style.css', '/static/cdl-mark.svg', '/favicon.ico']);
+      '/static/app.js', '/static/style.css', '/static/cdl-mark.svg', '/favicon.ico', PROBE_PATH]);
     assert(requests.length > 0 && requests.every((event) => allowedPaths.has(event.pathname)),
       `${name}: a request escaped the explicit unheld path allowlist`);
     const versions = [...new Set(events.filter((event) => event.kind === 'browser').map((event) => event.version))];
     assert.equal(versions.length, 1, `${name}: missing or inconsistent native browser version`);
+    const browserWorkerPIDs = new Set(events.filter((event) => event.kind === 'browser').map((event) => event.pid));
+    const callbackModules = events.filter((event) => event.kind === 'callback-module');
+    const selectedModules = [{ file: 'e2e/tests/csp-sweep.spec.js',
+      variant: name === 'original-fetch500' ? 'original' : 'prepared',
+      sha256: name === 'original-fetch500' ? sha(originals['csp-sweep']) : sha(expectedSweep) },
+    ...(name === 'positive' ? [{ file: 'e2e/tests/session-extend-csp.spec.js', variant: 'prepared', sha256: sha(expectedSession) }] : [])];
+    assert(callbackModules.length > 0 && callbackModules.every((event) => selectedModules.some((selected) =>
+      event.file === selected.file && event.variant === selected.variant && event.sha256 === selected.sha256)),
+    `${name}: every observed callback-module selection must match its exact intended source bytes`);
+    for (const selected of selectedModules) assert(callbackModules.some((event) => browserWorkerPIDs.has(event.pid) &&
+      event.file === selected.file && event.variant === selected.variant && event.sha256 === selected.sha256),
+    `${name}: selected callback source bytes must be observed loading in a native browser worker PID`);
     const contexts = events.filter((event) => event.kind === 'context');
     assert(contexts.length > 0 && contexts.every((event) => event.bypassCSP === false));
     const injected = events.filter((event) => event.kind === 'injection');
     const responses = events.filter((event) => event.kind === 'response');
+    const probeResponses = responses.filter((event) => event.pathname === PROBE_PATH);
+    const probeFinished = events.filter((event) => event.kind === 'probe-finished');
+    const probeFailed = events.filter((event) => event.kind === 'probe-failed');
+    const probeRead = events.filter((event) => event.kind === 'probe-read');
+    for (const asset of ['/static/app.js', '/static/style.css', '/static/cdl-mark.svg']) {
+      const observed = responses.filter((event) => event.pathname === asset);
+      assert(observed.length > 0 && observed.every((event) => event.status === 200), `${name}: real asset ${asset} must remain HTTP 200`);
+    }
     assert(responses.some((event) => event.pathname === '/static/cdl-mark.svg' && event.status === 200 && /^image\/svg\+xml/.test(event.contentType)), `${name}: footer SVG must load normally`);
     const expectedCount = name === 'positive' ? 2 : 1;
     assert.equal(tests.length, expectedCount, `${name}: exact bounded test count`);
     for (const test of tests) assert.equal(test.results.length, 1, `${name}: no retries or repeated runs`);
-    if (name === 'patched-app500') {
+    if (name === 'patched-fetch500') {
       assert.equal(result.code, 1, 'sensitivity must fail with the expected assertion');
       assert.equal(tests[0].results[0].status, 'failed');
       const errors = tests[0].results[0].errors || [];
       assert.equal(errors.length, 1, 'exactly the final sweep assertion must fail');
       const message = errors[0].message.replace(/\u001b\[[0-9;]*m/g, '');
       assert(message.includes('pages that break the policy or load remote resources') &&
-        message.includes('toEqual') && message.includes('/static/app.js HTTP 500') &&
-        !message.includes('Timeout'), 'expected semantic assertion about HTTP 500, not an arbitrary exit');
+        message.includes('toEqual') && message.includes(`${PROBE_PATH} HTTP 500`) &&
+        !message.includes('Timeout') && !message.includes('CSP violations:') &&
+        !message.includes('requests to another origin:') && !message.includes('net::ERR'),
+      'expected semantic assertion only about completed fetch HTTP 500, not an arbitrary exit or transport/CSP failure');
     } else {
       assert.equal(result.code, 0, `${name}: expected pass`);
       assert(tests.every((test) => test.results[0].status === 'passed'), `${name}: every selected callback passes`);
     }
     if (name === 'positive') {
       assert.equal(injected.length, 0);
+      assert.equal(probeResponses.length + probeFinished.length + probeFailed.length + probeRead.length, 0);
+      assert(!requests.some((event) => event.pathname === PROBE_PATH), 'positive callbacks must not request the QA probe');
       assert(responses.some((event) => event.pathname === '/session/extend' && event.method === 'POST' && event.status === 200), 'real session extension POST 200 is required');
     } else {
-      assert(injected.length > 0 && injected.every((event) => event.pathname === '/static/app.js' && event.status === 500));
-      assert(responses.some((event) => event.pathname === '/static/app.js' && event.status === 500));
+      const expectedProbes = summary.scope.length + 1; // Every bounded page plus the callback's original inline-script probe page.
+      assert.equal(injected.length, expectedProbes, 'one native fetch probe for each original goto');
+      assert(injected.every((event) => event.pathname === PROBE_PATH && event.status === 500 && event.resourceType === 'fetch'));
+      assert.equal(probeResponses.length, expectedProbes);
+      assert(probeResponses.every((event) => event.status === 500 && event.method === 'GET' && event.resourceType === 'fetch' && /^text\/plain/.test(event.contentType)));
+      assert.equal(probeFinished.length, expectedProbes, 'HTTP 500 probe requests must finish successfully at transport level');
+      assert(probeFinished.every((event) => event.method === 'GET' && event.resourceType === 'fetch'));
+      assert.equal(probeFailed.length, 0, 'no probe transport failures may substitute for the response-status sensitivity control');
+      assert.equal(probeRead.length, expectedProbes, 'every native fetch body must be consumed before the source callback resumes');
+      assert(probeRead.every((event) => event.status === 500 && event.bodyLength > 0));
     }
     summary.runs.push({ name, exitCode: result.code, milliseconds: Date.now() - started, chromiumVersion: versions[0],
-      contextCount: contexts.length, injectedApp500Count: injected.length,
-      outcome: name === 'original-app500' ? 'expected semantic miss: original sweep passes despite app.js HTTP 500'
-        : name === 'patched-app500' ? 'expected semantic assertion failure: final sweep assertion identifies app.js HTTP 500'
+      contextCount: contexts.length, injectedProbe500Count: injected.length,
+      callbackModuleBindings: callbackModules.filter((event) => browserWorkerPIDs.has(event.pid)),
+      probe500ResponseCount: probeResponses.length, probeFinishedCount: probeFinished.length,
+      probeTransportFailureCount: probeFailed.length, probeBodyReadCount: probeRead.length,
+      outcome: name === 'original-fetch500' ? 'expected semantic miss: original sweep passes despite a completed native fetch HTTP 500'
+        : name === 'patched-fetch500' ? 'expected semantic assertion failure: final sweep assertion identifies QA probe HTTP 500'
         : 'both patched callbacks pass; actual session extension POST 200 observed',
       tests: tests.map((test) => ({ title: test.title, status: test.results[0].status })),
       observedRequests: [...new Map(requests.map(({ stage, pathname, method }) =>
         [JSON.stringify({ stage, pathname, method }), { stage, pathname, method }])).values()],
       observedSeedResponses: [...new Map(events.filter((event) => event.kind === 'seed-response')
         .map(({ pathname, method, status }) => [JSON.stringify({ pathname, method, status }), { pathname, method, status }])).values()],
-      observedResponses: [...new Map(responses.map(({ pathname, status, method, contentType }) =>
-        [JSON.stringify({ pathname, status, method, contentType }), { pathname, status, method, contentType }])).values()],
+      observedResponses: [...new Map(responses.map(({ pathname, status, method, resourceType, contentType }) =>
+        [JSON.stringify({ pathname, status, method, resourceType, contentType }), { pathname, status, method, resourceType, contentType }])).values()],
     });
     delete summary.activeCase;
   } finally {
@@ -242,7 +278,7 @@ async function runCase(name) {
 }
 (async () => {
   try {
-    for (const name of ['original-app500', 'patched-app500', 'positive']) await runCase(name);
+    for (const name of ['positive', 'original-fetch500', 'patched-fetch500']) await runCase(name);
     summary.sourceAfter = sourceFingerprint();
     assert.deepEqual(summary.sourceAfter, summary.sourceBefore, 'source and absent fixture state must match the pre-run proof');
     assert.equal(fs.readFileSync(path.join(source, 'e2e/tests/csp-sweep.spec.js'), 'utf8'), expectedSweep);

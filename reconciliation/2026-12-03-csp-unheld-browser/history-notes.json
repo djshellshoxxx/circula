@@ -48,5 +48,16 @@
     "all8members_crc_digest_verified": true,
     "outcome": "Infrastructure launch timeout30s before zero callbacks: actual source helper selected /usr/bin/chromium before installed pinned Playwright browser. DBus errors logged, not proven timeoutcause/race/OOM. No CSP/product red or green.",
     "changed_environment_for_one_next_run": "Explicit --chromium requires installed pinned Playwright executable; record executable version/hash. Same source/driver/seed/tree/timeout/assertions. No unchanged browser launch retry. If same pinned selection fails again, preserve blocker rather than repeat."
+  },
+  "attempt4": {
+    "qa_commit": "76b24323537199abb5df1f7ed5e868ab2787b25d",
+    "run": 47159577753,
+    "job": 144442990270,
+    "artifact_id": 15753905594,
+    "artifact_bytes": 7482,
+    "artifact_sha256": "5d0e7e270f0dc7079fa02df7fcc7f31d8f6fc346c223212968513f33c1a2e5b0",
+    "all10members_crc_digest_verified": true,
+    "outcome": "Pinned nativeChrome153.0.8010.12 launched. ORIGINALsweepcallback executed1test andgenuinelyFAILEDfinalarrayassertion withapp.js net::ERR_ABORTED oneach7page-roleentry. Controllercorrectlyacceptedfalse. ThisDISPROVES oldscript500-passhypothesis; oldrequestfailedguardalreadydetectsthisabortedscriptcase. No newguardpositive/sensitivityproof; olderVMproof remainssyntheticanddidnotmodelnativeabortsemantics.",
+    "changed_experiment": "Positiveactualcallbacksfirst; original/preparedcontrolsnowinjectONLYcompletednativefetch500 atsameorigin/static/csp-qa-response-probe, keepactualscript/CSS/SVG200, require8fetchresponse500/finished/bodyread andzero transportfails. Originalcallbackassertions unchanged, newguardexpectedonlysemanticfinalarrayHTTP500failure. Newpreload de3f5ffd/newdriver9abdc7 also bindactualcallbackmodulefile/variant/SHAtonativeworkerPID. Samecandidate0377/seed084169/Chrome/existingtimeouts; all3phasesstillrequired acceptedtrue. Not unchanged environmentretry/assertionweakening."
   }
 }

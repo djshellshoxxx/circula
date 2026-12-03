@@ -24,36 +24,36 @@
     "sha256": "4259c94aebc11b88da4e9a1b4f8220891a78763b2d0a0fefae7a555a68bb0276"
   },
   "history-notes.json": {
-    "bytes": 4628,
-    "sha256": "2b5e2fe722a43b308787cd217a41faf168b31a71540cb6e18606bd8c62f52b34"
+    "bytes": 5974,
+    "sha256": "0044fcad947c10eb49ffad561a39b410033799466e8fe222e5fbeb252dda857c"
   },
   "minimal-seed.cjs": {
     "bytes": 5032,
     "sha256": "08416993e7448fe0568443a4f7d82f767679f0fa3026542747e7b8d4aca5dd29"
   },
   "preload.cjs": {
-    "bytes": 3739,
-    "sha256": "06af850fcd633b100128108eb633efeea97bb0bfc3bf5e0d19de6d89379cd4ee"
+    "bytes": 6157,
+    "sha256": "de3f5ffd6bdb7c4d05179c27424b630de4d49401d07de36b286dbb1ce46eddcd"
   },
   "playwright.qa.config.cjs": {
     "bytes": 1109,
     "sha256": "5d20bd2c7db7cfe18157a6f8fb43fff960e1720b49665fb2ea6a4ec7fa0ed3f4"
   },
   "run-browser-qa.cjs": {
-    "bytes": 16480,
-    "sha256": "b3519b386077a42d73110bccf7bfe890cbe769ccfe81a83eda998cd6a840322f"
+    "bytes": 20155,
+    "sha256": "9abdc7ec0c4bb0f7b53bd365cc419dc9ef233897ada5529a5ea67829ed307f45"
   },
   "unheld-pages.cjs": {
     "bytes": 584,
     "sha256": "f741425344f078d003a17e4be282eda1ebe6945bde0c309f7a57541609b3bef3"
   },
   "README-browser-qa.md": {
-    "bytes": 7932,
-    "sha256": "f5886b07c8d6fa6a988d8923333979f297ce5969686d50c57a6c60d8587326a1"
+    "bytes": 10685,
+    "sha256": "a426b430e5220e96cf4c7e2b34f6a7c40f4e5ba4006b3bc90bad049a15998700"
   },
   "browser-adapter-sha256.txt": {
     "bytes": 507,
-    "sha256": "dc30e013d220370017cf7947c64ee0d98b6bb72324d8ad12426bef2bf78c6603"
+    "sha256": "affc80024371ffb7b524eb14bfaa1fb8f12c243be0943ce2dacaf7f1abfbbdca"
   },
   "census.json": {
     "bytes": 23572,
