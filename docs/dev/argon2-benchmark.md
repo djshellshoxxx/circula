@@ -94,4 +94,7 @@ Decision:
 - Hashes written before this change keep t=3 and still verify (the PHC string records the parameters). Until such a
   password changes, a wrong password for that account answers about 150 ms faster than an unknown login, which uses
   the new cost (SEC-005). No release had been published when the parameters changed, so no released installation has
-  such hashes. Re-hashing on sign-in is not built.
+  such hashes. A correct sign-in now replaces a hash whose stored parameters differ from the current ones
+  (`rehashOnLogin`, SEC-001), so the gap closes after each person's next sign-in. The upgrade reuses the sign-in's
+  admission slot, replaces only the hash that was verified, revokes nothing, is not audited (no credential changes),
+  and never fails the sign-in.
