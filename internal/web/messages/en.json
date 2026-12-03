@@ -1204,6 +1204,9 @@
   "directory.propose_with": {
     "other": "Propose a trade with %[1]s"
   },
+  "directory.show_all": {
+    "other": "Show everyone"
+  },
   "directory.empty": {
     "other": "No members match. Try a shorter search, or clear it to see everyone."
   },
