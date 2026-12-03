@@ -1,0 +1,69 @@
+{
+  "phase": "2: approved production English hint completion; source frozen pending root GREEN qualification",
+  "canonical_scope_extension": "3d4eee3ef79c63beb430ddaf8ae7e322eb2e2818",
+  "created_at_utc": "2026-12-03T21:10:13.352618+00:00",
+  "checkout": "/home/agent/circula-ux023-20261203/hint-checkout",
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "source_path": "internal/web/messages/en.json",
+  "old": {
+    "bytes": 145260,
+    "sha256": "4b8249efc31b7bf6d26305bfb7242f8c7952a810cd2f02c143b99bd9f0628fa6",
+    "blob": "3f18dc8dc25a26844adc36d319f7e2e403498de7",
+    "mode": "100644"
+  },
+  "new": {
+    "bytes": 145354,
+    "sha256": "63fd514583acec63393a856ae352997661bfeaf8008044ddb9cf8730384e2c83",
+    "blob": "7a5efe802f6f2e7ce7fbf111e48bef0cd531a772",
+    "mode": "100644"
+  },
+  "exact_key_changes": {
+    "setup.grant.hint": {
+      "old": "Credits given to each new member. Use 0 for none.",
+      "new": "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none."
+    },
+    "listing.price_hint_edit": {
+      "old": "Amount in credits. Empty removes the price.",
+      "new": "Amount in credits, up to the network's decimal places. Empty removes the price."
+    }
+  },
+  "diff": "--- a/internal/web/messages/en.json\n+++ b/internal/web/messages/en.json\n@@ -1316,7 +1316,7 @@\n     \"other\": \"Amount in credits, up to the network's decimal places. Leave empty if open to offers.\"\n   },\n   \"listing.price_hint_edit\": {\n-    \"other\": \"Amount in credits. Empty removes the price.\"\n+    \"other\": \"Amount in credits, up to the network's decimal places. Empty removes the price.\"\n   },\n   \"listing.publish\": {\n     \"other\": \"Publish listing\"\n@@ -1996,7 +1996,7 @@\n     \"other\": \"Sign-up grant\"\n   },\n   \"setup.grant.hint\": {\n-    \"other\": \"Credits given to each new member. Use 0 for none.\"\n+    \"other\": \"Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none.\"\n   },\n   \"setup.join_mode.label\": {\n     \"other\": \"How people join\"\n",
+  "proof": {
+    "exactly_two_existing_keys_changed": true,
+    "key_order_preserved": true,
+    "only_other_strings_no_keys_or_placeholders_or_plural_or_locale_parameters_added": true,
+    "all_other_json_bytes_identical_after_exact_two_block_masks": true,
+    "exact_reverse_replacements_restore_original_bytes": true,
+    "masked_json_bytes_sha256": "146ad36513cbd54dfc25c5c545f8c02c8d62507637618cbaeffa0b2a264afc1b",
+    "phase1_test_bytes_unchanged": true,
+    "prior_ten_prepared_sources_unchanged": true,
+    "original_dirty_unrelated_rules_quantity_file": "Not touched; all writer source mutations were restricted to this private hint checkout test expectations and these two English values."
+  },
+  "unchanged_test": {
+    "path": "internal/web/money_control_acceptance_test.go",
+    "bytes": 10666,
+    "sha256": "8ef0986ac982763c5587c7d858d4e16a495570aa698edb15a5b2fe9edf1e10df",
+    "blob": "d82640fd8a9227a4f0864770d3677d4f05de0f61",
+    "mode": "100644"
+  },
+  "actual_red_reported_by_root": {
+    "normal_compile_seconds": 29.069,
+    "normal_compile_exit": 0,
+    "run_seconds": 1.323,
+    "run_exit": 1,
+    "named_cases": 8,
+    "passed": "listing create",
+    "failed": "setup 0/1/2/4, listing edit, and two parents (7 named failures)",
+    "assertion_messages": 16,
+    "cause": "Only associated missing hint guidance; no other errors/skips/race warnings",
+    "source_and_git_metadata_guards": "Root reports unchanged before/after RED; source tree 78dd prefix",
+    "runner_state": "Root reports owned process groups absent and lane idle before phase-2 authorization"
+  },
+  "execution": "Writer performed no compiler/runtime/build/browser/global setup/publish/remote/native commit; root owns whole green-tree proof and normal/race/vet/source checks.",
+  "checks": {
+    "json_parse": "passed",
+    "gofmt_syntax_and_format": "passed; gofmt -l empty",
+    "git_diff_check": "passed",
+    "selected_key_and_all_other_byte_guards": "passed"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "patches": [
+    {
+      "patch": "hint-fix.patch",
+      "bytes": 2280,
+      "sha256": "3f5282db546c40d60a218e9678ee16e7c688940ee089d1fb5fbba4c8c7deea5d",
+      "base": "05979b5ea81739e8be403203536f5a12fa2a7ac0",
+      "result": "d2d5d7299845c5de23ba5bf8202d91949d82a0e0",
+      "strict_forward_reverse": true
+    },
+    {
+      "patch": "complete-main-code.patch",
+      "bytes": 43511,
+      "sha256": "3c9cde6140b28515339cb58fe1cd7b6ac7637094566b8fc73539ab2623546c43",
+      "base": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+      "result": "d2d5d7299845c5de23ba5bf8202d91949d82a0e0",
+      "strict_forward_reverse": true
+    }
+  ],
+  "scope": "PreparedmaincontentproofNOTlargerpracticaltreeorqualification. ENwholeblobsdiffer; existingcandidateownermerge2guardedkeys/hunks,preserveeveryotherkey."
+}

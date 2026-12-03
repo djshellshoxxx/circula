@@ -1,0 +1,44 @@
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+index 3f18dc8..7a5efe8 100644
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -1316,7 +1316,7 @@
+     "other": "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
+   },
+   "listing.price_hint_edit": {
+-    "other": "Amount in credits. Empty removes the price."
++    "other": "Amount in credits, up to the network's decimal places. Empty removes the price."
+   },
+   "listing.publish": {
+     "other": "Publish listing"
+@@ -1996,7 +1996,7 @@
+     "other": "Sign-up grant"
+   },
+   "setup.grant.hint": {
+-    "other": "Credits given to each new member. Use 0 for none."
++    "other": "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none."
+   },
+   "setup.join_mode.label": {
+     "other": "How people join"
+diff --git a/internal/web/money_control_acceptance_test.go b/internal/web/money_control_acceptance_test.go
+index d00e168..d82640f 100644
+--- a/internal/web/money_control_acceptance_test.go
++++ b/internal/web/money_control_acceptance_test.go
+@@ -74,7 +74,7 @@ func TestSetupMoneyControlAcceptanceHTTP(t *testing.T) {
+ 			}
+ 			fields := []struct{ name, label, hint, errorLabel string }{
+ 				{"default_credit_limit", "Default credit limit per member", "How far below zero a member's balance may go. Amount in credits, using the decimal places chosen above.", "Default credit limit"},
+-				{"signup_grant", "Sign-up grant", "Credits given to each new member. Use 0 for none.", "Sign-up grant"},
++				{"signup_grant", "Sign-up grant", "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none.", "Sign-up grant"},
+ 			}
+ 			checkForms(t, "/setup", form)
+ 			for _, field := range fields {
+@@ -143,7 +143,7 @@ func TestListingMoneyControlAcceptanceHTTP(t *testing.T) {
+ 			freshValue := ""
+ 			if action == "edit" {
+ 				path = w.base() + "/listings/" + original.ID + "/edit"
+-				hint, freshValue = "Amount in credits. Empty removes the price.", "5.00"
++				hint, freshValue = "Amount in credits, up to the network's decimal places. Empty removes the price.", "5.00"
+ 			}
+ 			form := b.get(path)
+ 			if form.Status != http.StatusOK {

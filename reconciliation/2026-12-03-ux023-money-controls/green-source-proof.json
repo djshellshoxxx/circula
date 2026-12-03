@@ -1,0 +1,14 @@
+{
+  "expected_head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "expected_tree": "d2d5d7299845c5de23ba5bf8202d91949d82a0e0",
+  "selected_parents": [
+    "TestSetupMoneyControlAcceptanceHTTP",
+    "TestListingMoneyControlAcceptanceHTTP"
+  ],
+  "file": "internal/web/money_control_acceptance_test.go",
+  "file_sha256": "8ef0986ac982763c5587c7d858d4e16a495570aa698edb15a5b2fe9edf1e10df",
+  "production_en_sha256": "63fd514583acec63393a856ae352997661bfeaf8008044ddb9cf8730384e2c83",
+  "baseline_tree": "05979b5ea81739e8be403203536f5a12fa2a7ac0",
+  "red_tree": "78ddf75575d9d33cea71b9f5058e0ac48f6bf3d4",
+  "scope": "ONLY2Englishhintvalues+2expectedstringsdiffersbaseline; source10preserved"
+}

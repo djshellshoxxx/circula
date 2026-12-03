@@ -1,0 +1,40 @@
+{
+  "archive": {
+    "bytes": 809419,
+    "sha256": "11eae0981c739c604614f8333f6f62280bdff5a62a26729b9be57ff6c78e22fb",
+    "git_blob": "521116619814a465505b61e303cbe3d90ba138c1",
+    "mode": "100644"
+  },
+  "manifest": {
+    "bytes": 21383,
+    "sha256": "573bca6f1203dae929a87f9f6e020166161d506eef86cd3781f91f8537ef06c1",
+    "git_blob": "86ba48825ff75109ed389a3dd77ac9104bb73efc",
+    "mode": "100644"
+  },
+  "payload_count": 86,
+  "member_count": 87,
+  "all_member_bytes_and_hashes_verified_after_write": true,
+  "internal_external_manifest_identical": true,
+  "deterministic_rebuild_byte_identical": true,
+  "baseline_archive_embedded": false,
+  "baseline_component": {
+    "published_sibling": "baseline-evidence.tar.gz",
+    "bytes": 485406,
+    "sha256": "340f8893e8dc00bc9429a6158cedead602b34f78ec1611018b728c10b04533f4",
+    "git_blob": "00b6944a544278bc246add836b07e819bab09171",
+    "mode": "100644",
+    "payload_count": 55,
+    "archive_member_count": 56,
+    "source_tree": "05979b5ea81739e8be403203536f5a12fa2a7ac0",
+    "embedded_in_this_archive": false,
+    "final_review_member": "baseline-final-review.md",
+    "scope": "Earlier independently approved component; its original source/runtime remain bound to its own tree."
+  },
+  "readme": {
+    "bytes": 5885,
+    "sha256": "2d3fcf7052c9674d37e23bc00d1fa5c9020db6af333e9abe32bf51913846bb19",
+    "git_blob": "d6bd4f39b3d64677428f2b6e0de65e156f46bdcb",
+    "mode": "100644"
+  },
+  "scope": "Evidence packaging only; no source/Git/runtime/remote mutation. Final review is external."
+}
