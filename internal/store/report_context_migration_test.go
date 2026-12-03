@@ -116,7 +116,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d activity signals", signals)
 		}
 		delete(after.Tables, "activity_signals")
-		// Migration 31 (OPS-029) adds the mail tables; the upgrade must leave them empty.
+		// Migration 30 (OPS-029) adds the mail tables; the upgrade must leave them empty.
 		for _, tbl := range []string{"person_mail", "mail_outbox"} {
 			var rows int
 			tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM "+tbl).Scan(&rows))
