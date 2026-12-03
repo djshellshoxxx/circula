@@ -113,7 +113,8 @@ func (s *Service) clearThrottle(ctx context.Context, tx store.Tx, key string) er
 
 // OperatorUnlockLogin clears every login and recovery lock of login, for all
 // addresses (`circula unlock`). actor must be the system actor. The login must
-// exist. The audit event carries no secret; the result is the number of
+// exist. For an active administrator of any network every such network needs
+// a live break-glass session (A3-04), failing closed. The audit event carries no secret; the result is the number of
 // cleared rows.
 func (s *Service) OperatorUnlockLogin(ctx context.Context, actor domain.Actor, login string) (int64, error) {
 	if !actor.System {
@@ -125,6 +126,11 @@ func (s *Service) OperatorUnlockLogin(ctx context.Context, actor domain.Actor, l
 		person, _, err := tx.GetPersonByLogin(login)
 		if err != nil {
 			return domain.NotFound("person")
+		}
+		// A3-04: unlocking an active administrator's login needs a live
+		// break-glass session of every network they administer.
+		if err := s.requireBreakGlassForAdmin(tx, person.ID, "unlocking the login"); err != nil {
+			return err
 		}
 		for _, k := range []string{login, recoverKey(login), mfaKey(person.ID), recgenKey(person.ID)} {
 			c, err := tx.DeleteThrottleFamily(k)

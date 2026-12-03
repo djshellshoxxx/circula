@@ -9,6 +9,15 @@ import (
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
+// openTestBreakGlass opens a session on test-net through the command.
+func openTestBreakGlass(t *testing.T, db string) {
+	t.Helper()
+	if code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
+		"-second-operator", "Sam Second", "-reason", "ticket 14"); code != exitOK {
+		t.Fatalf("open: %d %s", code, errOut)
+	}
+}
+
 func rawCount(t *testing.T, db *sql.DB, q string, args ...any) int {
 	t.Helper()
 	var n int
@@ -128,5 +137,38 @@ func TestOperatorLimitCommandUsage(t *testing.T) {
 	}
 	if _, out, _ := runCLI("help"); !strings.Contains(out, "credit-limit") || !strings.Contains(out, "network-limits") {
 		t.Error("help lacks the limit commands")
+	}
+}
+
+// A3-04 (DEC-014 d): reset-mfa and unlock for an administrator need a live
+// session; a person who administers nothing is unchanged.
+func TestOperatorResetMFAAndUnlockForAdministratorsNeedBreakGlass(t *testing.T) {
+	db := seedDatabase(t, t.TempDir())
+	raw, err := openRaw(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = raw.Close() }()
+	if _, err := raw.Exec(`INSERT INTO login_throttle(login,failures,locked_until) VALUES ('founder01',9,9999999999999)`); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"reset-mfa", "-database", db, "-login", "founder01", "-reason", "ticket 15"},
+		{"unlock", "-database", db, "-login", "founder01"},
+	} {
+		code, out, errOut := runCLI(args...)
+		if code != exitFailure || out != "" || !strings.Contains(errOut, "break-glass") {
+			t.Errorf("%s without a session: %d %q %s", args[0], code, out, errOut)
+		}
+	}
+	if n := rawCount(t, raw, `SELECT COUNT(*) FROM login_throttle`); n != 1 {
+		t.Errorf("the refused unlock cleared lockouts: %d rows left", n)
+	}
+	if n := rawCount(t, raw, `SELECT COUNT(*) FROM audit_events WHERE action IN (?, ?)`, domain.ActMFAReset, domain.ActLoginUnlocked); n != 0 {
+		t.Errorf("refused commands left %d audit events", n)
+	}
+	openTestBreakGlass(t, db)
+	if code, out, errOut := runCLI("unlock", "-database", db, "-login", "founder01"); code != exitOK || out == "" {
+		t.Errorf("unlock with a session: %d %q %s", code, out, errOut)
 	}
 }
