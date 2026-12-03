@@ -116,6 +116,13 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d activity signals", signals)
 		}
 		delete(after.Tables, "activity_signals")
+		// Migration 29 (GOV-006) adds policy_objections; the upgrade must leave it empty.
+		var objections int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM policy_objections").Scan(&objections))
+		if objections != 0 {
+			t.Fatalf("upgrade invented %d policy objections", objections)
+		}
+		delete(after.Tables, "policy_objections")
 		// Migration 30 (SEC-013 decisions 15 to 21) adds the two-person break-glass tables; the upgrade must leave them empty.
 		for table, count := range map[string]string{
 			"platform_operators":        "SELECT COUNT(*) FROM platform_operators",

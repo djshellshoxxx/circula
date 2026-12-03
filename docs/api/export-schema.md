@@ -101,11 +101,11 @@ Each table is an array of objects whose keys are the column names below, in that
 
 | Scope | Tables |
 |---|---|
-| `mine` | transactions, entries (the caller's own) |
+| `mine` | transactions, entries, policy_objections (the caller's own) |
 | `ledger` | accounts, transactions, transaction_status_events, entries |
 | `members` | members, role_assignments |
 | `audit` | audit_events |
-| `full` | members, role_assignments, accounts, listings, transactions, transaction_status_events, entries, disputes, network_policies, audit_events, activity_signals |
+| `full` | members, role_assignments, accounts, listings, transactions, transaction_status_events, entries, disputes, network_policies, audit_events, activity_signals, policy_objections |
 
 ## Columns
 
@@ -161,6 +161,13 @@ milliseconds since the Unix epoch (`resolved_at` is null while the signal is ope
 open. Resolved signals are deleted 90 days after resolution (or when their counting window ends, if later) and signals naming an anonymised member are deleted, so the
 table holds the signals still retained at the export's `ledger_seq`.
 
+### policy_objections
+`id,policy_version,member_id,reason,created_at`
+
+GOV-006 objections to announced policy changes. The `mine` scope lists only the caller's own and has no `member_id`
+column (`id,policy_version,reason,created_at`); the `full` scope lists every member's. `created_at` is milliseconds since
+the Unix epoch. `reason` is the member's text and is empty once the member is anonymised.
+
 ## Reference reader
 
 `scripts/read-export.py` is a reference reader. It needs only Python 3 and its standard library, not Circula. It reads a
@@ -180,4 +187,5 @@ The product's own `circula verify-export` performs the same integrity check.
 | 1 | first documented version |
 | 1 | manifest field `reconciliation` added (optional object; additive, so the version is unchanged) |
 | 1 | optional trailing transaction field `related_tx_id`, present only in scopes containing linked adjustments; existing no-link exports remain byte-for-byte unchanged |
+| 1 | scopes `mine` and `full` gain the table `policy_objections` (additive, so the version is unchanged) |
 | 1 | scope `full` gains the table `activity_signals` (additive, so the version is unchanged); the member scope and the other scopes are unchanged |

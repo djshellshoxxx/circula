@@ -96,13 +96,13 @@ type AccountDigest struct {
 }
 
 var scopeTables = map[ExportScope][]store.ExportTable{
-	ExportMine:    {store.TblTransactions, store.TblEntries},
+	ExportMine:    {store.TblTransactions, store.TblEntries, store.TblObjections},
 	ExportLedger:  {store.TblAccounts, store.TblTransactions, store.TblStatusEvents, store.TblEntries},
 	ExportMembers: {store.TblMembers, store.TblRoles},
 	ExportAudit:   {store.TblAudit},
 	ExportFull: {store.TblMembers, store.TblRoles, store.TblAccounts, store.TblListings, store.TblTransactions,
 		store.TblStatusEvents, store.TblEntries, store.TblDisputes, store.TblPolicies, store.TblAudit,
-		store.TblSignals}, // SEC-026: administrators only; never in the member scope
+		store.TblSignals, store.TblObjections}, // SEC-026: administrators only; never in the member scope
 }
 
 // AuthorizeExportDownload re-checks, at download time, that actor may still
