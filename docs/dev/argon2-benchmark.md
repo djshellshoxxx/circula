@@ -6,6 +6,21 @@ memory stays small next to 1 GB. The measurement that set the parameters is in
 [DEC-006 benchmark](#dec-006-benchmark-on-one-vcpu-2026-12-03) below. It was taken on one vCPU of a cloud host, which
 stands in for that server; re-run the procedure on the actual server before a release and record it here.
 
+## Re-run on the minimum server (release gate)
+
+`scripts/argon2calibrate` measures the product's Argon2id cost for t from 2 upward, using the product's own memory,
+lanes and key length (`service.DefaultArgon2Params`), and prints the DEC-006 recommendation: keep the current t when
+it is inside 250 to 500 ms, otherwise the smallest t inside it. It also times two hashes at once, the most the product
+admits. Build a static copy and run it on a one-vCPU, 1 GB server with nothing else running:
+
+```sh
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o argon2calibrate ./scripts/argon2calibrate   # or GOARCH=arm64
+./argon2calibrate -runs 9
+```
+
+Record the output below with the server's provider and plan. If the recommendation differs from the default, change
+`DefaultArgon2Params` and `TestDefaultArgon2ParamsMatchBenchmarkDoc` together and update this page.
+
 ## Parameters in use
 
 `service.DefaultArgon2Params()` (`internal/service/password.go`), not overridden by `circula serve`:

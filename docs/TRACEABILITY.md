@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `289dc4d` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `6644ba9` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -646,7 +646,7 @@ Source: [13-assumptions-risks-decisions.md](specs/13-assumptions-risks-decisions
 | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
 |---|---|---|---|---|---|---|---|---|
 | DEC-005 | - | Session idle and absolute timeouts | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/service/auth.go` (Authenticate)<br>`internal/service/service.go` (Config)<br>`internal/service/sessions_revoke.go` (sessionLifetimes) | `internal/service/sessions_test.go:TestRoleSpecificSessionTimeouts` | service | not recorded | Single idle (720 h) and absolute (2160 h) timeouts for all roles; role split not built |
-| DEC-006 | - | Password minimum length, maximum accepted length, breached-password check source,... | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (DefaultArgon2Params)<br>`internal/service/service.go` (Config) | `internal/service/password_bench_test.go` | service | not recorded | Min length 12 and Argon2id built; benchmark and breached-password list not |
+| DEC-006 | - | Password minimum length, maximum accepted length, breached-password check source,... | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (DefaultArgon2Params)<br>`internal/service/service.go` (Config)<br>`scripts/argon2calibrate/main.go` (recommend)<br>`scripts/argon2calibrate/main.go` (targetLow) | `internal/service/password_bench_test.go`<br>`scripts/argon2calibrate/main_test.go:TestRecommend` | service, tooling | not recorded | Min length 12 and Argon2id built; benchmark and breached-password list not |
 | DEC-007 | - | Mandatory second factor for privileged roles | open, partly built | `cmd/circula/config.go` (settingDefs) | - | - | not recorded | [Refreshed 2026-11-16; "No second factor built" is stale.] TOTP and recovery codes built (addenda/SEC-007.md); mandatory-for-admins is a platform setting, default off. Decision still open |
 | DEC-008 | - | Hosted storage isolation: one database file per network, or one shared file with tenant... | open, partly built | `internal/store/sqlite.go` (Open) † | - | - | not recorded | One shared database with network-scoped rows; per-network files not built |
 | DEC-009 | - | Recovery channel and mail dependency | open, partly built | - | - | - | not recorded | [Refreshed 2026-11-16; "not built" is stale.] Channel-free recovery built (addenda/SEC-008.md). No mail channel. Recovery channel decision still open |
