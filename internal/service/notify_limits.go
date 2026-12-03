@@ -74,13 +74,15 @@ func (s *Service) RunLimitWarnings(ctx context.Context) (int, error) {
 						continue
 					}
 					body := fmt.Sprintf("You are using %s of your %s %s credit limit.", fmtAmt(net, used), fmtAmt(net, b.CreditLimit), net.Policy.CurrencyName)
-					created, err := tx.InsertNotification(store.Notification{ID: s.id(), NetworkID: netID, MemberID: m.ID,
+					nid := s.id()
+					created, err := tx.InsertNotification(store.Notification{ID: nid, NetworkID: netID, MemberID: m.ID,
 						Kind: NotifLimitWarning, Title: "You are close to your credit limit", Body: body, Link: "/",
 						DedupeKey: fmt.Sprintf("limit-warning:%d-W%02d", year, week), CreatedAt: now})
 					if err != nil {
 						return err
 					}
 					if created {
+						s.queueMail(tx, netID, m.ID, nid, NotifLimitWarning) // OPS-029
 						n++
 					}
 				}

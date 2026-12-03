@@ -23,6 +23,13 @@ Environment=CIRCULA_DATABASE=/var/lib/circula/circula.db
 Environment=CIRCULA_BACKUP_DIR=/var/lib/circula/backups
 Environment=CIRCULA_STATE_DIR=/var/lib/circula
 Environment=CIRCULA_TRUSTED_PROXIES=127.0.0.1/32
+# Notice e-mail (OPS-029) is off unless enabled; TLS is required, see docs/ops/mail.md.
+# Environment=CIRCULA_MAIL_ENABLED=true
+# Environment=CIRCULA_MAIL_HOST=smtp.example.org
+# Environment=CIRCULA_MAIL_FROM=circula@example.org
+# Environment=CIRCULA_MAIL_USERNAME=circula
+# LoadCredential=mail-password:/etc/circula/mail-password
+# Environment=CIRCULA_MAIL_PASSWORD_FILE=%d/mail-password
 # Other settings and secrets: drop-in at /etc/systemd/system/circula.service.d/local.conf
 ExecStart=/usr/local/bin/circula serve
 Restart=on-failure

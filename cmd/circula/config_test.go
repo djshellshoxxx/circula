@@ -85,6 +85,14 @@ var sampleValues = map[string]string{
 	"tls-cert-file":              "",
 	"tls-key-file":               "",
 	"audit-mirror-file":          "",
+	"mail-enabled":               "false", // OPS-029: validated per test in mail_test.go
+	"mail-host":                  "smtp.example.test",
+	"mail-port":                  "2525",
+	"mail-tls":                   "tls",
+	"mail-username":              "",
+	"mail-password-file":         "",
+	"mail-from":                  "circula@example.test",
+	"mail-interval":              "30s",
 
 	"auth-throttle-attempts":        "4",
 	"auth-throttle-global-attempts": "20",

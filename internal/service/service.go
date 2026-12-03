@@ -93,6 +93,9 @@ type Config struct {
 	// person: export artefacts and cached idempotent responses. personID is
 	// the person behind the erased membership.
 	OnMemberErased func(netID, personID string)
+	// MailEnabled turns on queueing of notice e-mail (OPS-029). Off by default:
+	// nothing is queued and no address is used.
+	MailEnabled bool
 }
 
 // Service implements all use cases. It is safe for concurrent use.
