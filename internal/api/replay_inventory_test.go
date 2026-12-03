@@ -138,7 +138,7 @@ func TestQueryParamsPreservesAuthorizationMetadata(t *testing.T) {
 func TestReplayStaleFinishDoesNotAdoptReusedKey(t *testing.T) {
 	for _, keep := range []bool{true, false} {
 		t.Run(map[bool]string{true: "success", false: "failure"}[keep], func(t *testing.T) {
-			st := newIdemStore(time.Hour, 10)
+			st := newIdemStore(time.Hour, 10, 10)
 			now := time.Now()
 			state, old := st.begin("key", "old-fingerprint", "person", "network", now)
 			if state != idemNew || old == nil {

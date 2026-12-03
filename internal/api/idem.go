@@ -32,11 +32,70 @@ type idemStore struct {
 	mu  sync.Mutex
 	ttl time.Duration
 	max int
-	m   map[string]*idemRec
+	// perPerson bounds one person's share, so one member cannot fill the
+	// store and evict other people's completed records (whose retries would
+	// then re-run the command).
+	perPerson int
+	m         map[string]*idemRec
+	count     map[string]int // records per person
 }
 
-func newIdemStore(ttl time.Duration, max int) *idemStore {
-	return &idemStore{ttl: ttl, max: max, m: map[string]*idemRec{}}
+func newIdemStore(ttl time.Duration, max, perPerson int) *idemStore {
+	if perPerson <= 0 || perPerson > max {
+		perPerson = max
+	}
+	return &idemStore{ttl: ttl, max: max, perPerson: perPerson, m: map[string]*idemRec{}, count: map[string]int{}}
+}
+
+// del removes one record and keeps the per-person count. Callers hold mu.
+func (st *idemStore) del(key string) {
+	if r, ok := st.m[key]; ok {
+		delete(st.m, key)
+		if st.count[r.person]--; st.count[r.person] <= 0 {
+			delete(st.count, r.person)
+		}
+	}
+}
+
+// oldestDone returns the key of the oldest completed record, optionally only
+// among one person's records ("" when there is none). Callers hold mu.
+func (st *idemStore) oldestDone(person string, only bool) string {
+	var key string
+	var at time.Time
+	for k, r := range st.m {
+		if !r.done || (only && r.person != person) {
+			continue
+		}
+		if key == "" || r.at.Before(at) || (r.at.Equal(at) && k < key) {
+			key, at = k, r.at
+		}
+	}
+	return key
+}
+
+// makeRoom runs before a new record for person is added. A person at their
+// quota loses their own oldest completed record. A full store first drops
+// expired records, then the oldest completed one. In-flight records are never
+// dropped; if nothing else can go the store briefly exceeds its bound.
+func (st *idemStore) makeRoom(person string, now time.Time) {
+	if st.count[person] >= st.perPerson {
+		if k := st.oldestDone(person, true); k != "" {
+			st.del(k)
+		}
+	}
+	if len(st.m) < st.max {
+		return
+	}
+	for k, r := range st.m {
+		if now.Sub(r.at) >= st.ttl {
+			st.del(k)
+		}
+	}
+	if len(st.m) >= st.max {
+		if k := st.oldestDone(person, false); k != "" {
+			st.del(k)
+		}
+	}
 }
 
 type idemState int
@@ -61,20 +120,12 @@ func (st *idemStore) begin(key, fp, person, net string, now time.Time) (idemStat
 			}
 			return idemReplay, rec
 		}
-		delete(st.m, key)
+		st.del(key)
 	}
-	if len(st.m) >= st.max {
-		for k, r := range st.m { // drop expired, then arbitrary completed entries
-			if now.Sub(r.at) >= st.ttl || (r.done && len(st.m) >= st.max) {
-				delete(st.m, k)
-				if len(st.m) < st.max {
-					break
-				}
-			}
-		}
-	}
+	st.makeRoom(person, now)
 	rec := &idemRec{fp: fp, at: now, person: person, net: net}
 	st.m[key] = rec
+	st.count[person]++
 	return idemNew, rec
 }
 
@@ -85,7 +136,7 @@ func (st *idemStore) dropErased(net, person string) {
 	defer st.mu.Unlock()
 	for k, r := range st.m {
 		if r.person == person || (net != "" && r.net == net) {
-			delete(st.m, k)
+			st.del(k)
 		}
 	}
 }
@@ -98,7 +149,7 @@ func (st *idemStore) finish(key string, owner *idemRec, status int, h http.Heade
 		return
 	}
 	if !keep {
-		delete(st.m, key)
+		st.del(key)
 		return
 	}
 	if rec := st.m[key]; rec != nil {
