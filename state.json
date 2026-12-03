@@ -1206,8 +1206,8 @@
     },
     {
       "id": "CORE-fixture-fullcli-native-20261203",
-      "owner": "circula-fixture-fullcli-20261203-root",
-      "status": "active_isolated_full_cli_qualification",
+      "owner": null,
+      "status": "released_actual_cli_linux_and_targeted_native_windows_repair_verified",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "owned_paths": [
         "reconciliation/2026-12-03-fixture-fullcli-native",
@@ -1217,7 +1217,25 @@
         "reconciliation/2026-12-03-fixture-fullcli-native/windows-trigger.json"
       ],
       "scope": "Compile/test already prepared test-only fixture repair in actual exact-main supported CLI checkout using reused officialSDK/cache, one serialized bounded SQLite build. HostMemAvailable5.6GiB/home4GiB gives changed capacity evidence. No product ref/PR mutation or global takeover; no held/future implementation changes/activation/feature assertion runs. One bounded read-only nativeWindows verification job on coordinator-only push/path trigger using immutable source15733 and original04d227patch; baseline realWindows red then patched completeCLI targetedfixtures. No source/product ref or protection mutation; workflow never merges main, no schedule/recursion/secrets/externalpaidworkers. Existing main jobs terminal/only one hostedWindows slot.",
-      "acceptance": "Exact Git/source/patch/GOMOD/VCS bindings; meaningful actual CLI test/runtime/compile evidence if nativecapacity works, otherwise preserve failure once without unchangedretry; independent review and own-only release. Linux/fullCLI vs nativeWindows gates remain distinguished."
+      "acceptance": "Exact Git/source/patch/GOMOD/VCS bindings; meaningful actual CLI test/runtime/compile evidence if nativecapacity works, otherwise preserve failure once without unchangedretry; independent review and own-only release. Linux/fullCLI vs nativeWindows gates remain distinguished.",
+      "last_owner": "circula-fixture-fullcli-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 16:25:19 UTC",
+      "handoff": "reconciliation/2026-12-03-fixture-fullcli-native/README.md",
+      "results": {
+        "source": "Actualmain15733/treeb0ab;oneunchanged1493B04d227testpatch;preparedtree970d/blobGitc0c810/fileSHA256b87a. Genuineprivateclone/GOMOD/Gitbindings/VCS15733modifiedtrue verified,onlytestpathdiff,GoMODSUMintact.",
+        "linux": "CompleteCLIcompile138.233sNONRACE+168.120sRACE underGOMAX1/GOMEM256/GOGC10;actual5targetcases3parents2subpass0fail/skip bothmodes;CLIvet0. NoallCLIalltests orwholeprojectexecution.",
+        "windows": "Isolatedreadonly coordinator-only nativeWindowsQA47146889418SUCCESS:clean15733baselineCLIcompile111.719s andoriginalcleanupFAIL1exit1;exact970d/b87patchedCLIcompile3.641s/dirtyVCS,actual5targetPASS0FAIL/SKIPexit0. Artifact15747291960verified4936B SHA78fa4778010086748deeca1ed907b3ca08c688cce75280ddd61975c0683dca92/CRC/fullpayloads,independentreviewapprovedboundedresults.",
+        "qa_history": "Attempt147143917899pretestpatchCRLFguardFAIL;attempt247145049904actualoriginalWinREDthenprepatchedcompileworktreeCRLFguardFAIL. BothoriginalZIPs/logsretained;actualGitEOLprobesledtostrictcanonicalGitblob/privateindex/tree970dmaterializationwithoutweakenedhash/assertions. Finiteworkflowbudget60mreviewedprepublication;readonlypins/no credentials/secrets/recursion;ownedworkflowremovedafterterminalsuccess.",
+        "limits": "NotallCLItests/fullproject/candidateformalCI/mainGreen. Actualmain47109134789remains7passWindowsFAILMacCANCELLED;no relabel. Global/L9/foregroundownershipandlaterdecisionauthorityunreconciled,allpolicy/futureholdsunchanged. No productrefs/PRstates/newbranches/merges;188heads3heldPRs."
+      },
+      "archive": {
+        "bytes": 62244,
+        "sha256": "ea3e59b9b73b5f7504fd39822e774d6e85b714f64d00a9f421060049b87c28ed",
+        "payload_files": 44,
+        "manifest_verified": true
+      },
+      "next": "Recordedcoordinator/sourceowner reconcilesownership+decisionprovenance,appliesexistingqualifiedtargetedtestdeltaONCEinexistingcandidatewithexactguards,preservesnewerwork;allCLI/fullrequiredexactpublishedcandidateCI/reviews/protections/Mac/native,ordinaryserializedintegrationthenseparatemain. Do not repeatcompletedLinux/Windowsselectedproof ornewSDKdownloads. RemainingCSPresponseguards/confirmationcompatibility/largerpracticalcompositionownedqualificationremain."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

@@ -1,0 +1,211 @@
+{
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "source_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "970d07dc8da493094dbef5f797f48ff45134b372",
+  "qa_commits": [
+    "38b3db5673bc7daaa5f4ff8b66b6bffaae0c397b",
+    "0f96389d102bfce7d2d2525bb6b7e45652a878b7",
+    "cea083e8daccf229fcd2f7f26be90451462ac3b8"
+  ],
+  "runs": [
+    47143917899,
+    47145049904,
+    47146889418
+  ],
+  "jobs": [
+    144386589773,
+    144390686458,
+    144397247778
+  ],
+  "artifacts": [
+    {
+      "total_count": 1,
+      "artifacts": [
+        {
+          "id": 15743684408,
+          "node_id": "MDg6QXJ0aWZhY3QxNTc0MzY4NDQwOA==",
+          "name": "isolated-windows-fixture-evidence",
+          "size_in_bytes": 428,
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15743684408",
+          "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15743684408/zip",
+          "expired": false,
+          "digest": "sha256:0d1f8e6d1041fc9610eced797ea7c1ce0bf395d2a752f091cfa8f61466e82610",
+          "created_at": "2026-12-03T15:53:55Z",
+          "updated_at": "2026-12-03T15:53:55Z",
+          "expires_at": "2027-03-03T15:53:06Z",
+          "workflow_run": {
+            "id": 47143917899,
+            "repository_id": 1427759862,
+            "head_repository_id": 1427759862,
+            "head_branch": "automation/circula-coordinator",
+            "head_sha": "38b3db5673bc7daaa5f4ff8b66b6bffaae0c397b"
+          }
+        }
+      ]
+    },
+    {
+      "total_count": 1,
+      "artifacts": [
+        {
+          "id": 15744794886,
+          "node_id": "MDg6QXJ0aWZhY3QxNTc0NDc5NDg4Ng==",
+          "name": "isolated-windows-fixture-evidence",
+          "size_in_bytes": 3045,
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15744794886",
+          "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15744794886/zip",
+          "expired": false,
+          "digest": "sha256:7586dd3356f450540b727644e0f41349a7732ed1402cf5614a2ad9bb780fd221",
+          "created_at": "2026-12-03T16:00:34Z",
+          "updated_at": "2026-12-03T16:00:34Z",
+          "expires_at": "2027-03-03T15:58:46Z",
+          "workflow_run": {
+            "id": 47145049904,
+            "repository_id": 1427759862,
+            "head_repository_id": 1427759862,
+            "head_branch": "automation/circula-coordinator",
+            "head_sha": "0f96389d102bfce7d2d2525bb6b7e45652a878b7"
+          }
+        }
+      ]
+    },
+    {
+      "total_count": 1,
+      "artifacts": [
+        {
+          "id": 15747291960,
+          "node_id": "MDg6QXJ0aWZhY3QxNTc0NzI5MTk2MA==",
+          "name": "isolated-windows-fixture-evidence",
+          "size_in_bytes": 4936,
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15747291960",
+          "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15747291960/zip",
+          "expired": false,
+          "digest": "sha256:78fa4778010086748deeca1ed907b3ca08c688cce75280ddd61975c0683dca92",
+          "created_at": "2026-12-03T16:10:42Z",
+          "updated_at": "2026-12-03T16:10:42Z",
+          "expires_at": "2027-03-03T16:07:49Z",
+          "workflow_run": {
+            "id": 47146889418,
+            "repository_id": 1427759862,
+            "head_repository_id": 1427759862,
+            "head_branch": "automation/circula-coordinator",
+            "head_sha": "cea083e8daccf229fcd2f7f26be90451462ac3b8"
+          }
+        }
+      ]
+    }
+  ],
+  "jobs_last": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 144397247778,
+        "run_id": 47146889418,
+        "workflow_name": "Isolated Windows fixture qualification",
+        "head_branch": "automation/circula-coordinator",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47146889418",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhnr8lIg",
+        "head_sha": "cea083e8daccf229fcd2f7f26be90451462ac3b8",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144397247778",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47146889418/job/144397247778",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T16:07:49Z",
+        "started_at": "2026-12-03T16:07:52Z",
+        "completed_at": "2026-12-03T16:10:56Z",
+        "name": "windows-fixture",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T16:07:53Z",
+            "completed_at": "2026-12-03T16:07:55Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T16:07:55Z",
+            "completed_at": "2026-12-03T16:08:08Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T16:08:08Z",
+            "completed_at": "2026-12-03T16:08:14Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T16:08:14Z",
+            "completed_at": "2026-12-03T16:08:31Z"
+          },
+          {
+            "name": "Observe original and qualify guarded test repair on native Windows",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T16:08:31Z",
+            "completed_at": "2026-12-03T16:10:41Z"
+          },
+          {
+            "name": "Preserve original native receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T16:10:41Z",
+            "completed_at": "2026-12-03T16:10:42Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T16:10:42Z",
+            "completed_at": "2026-12-03T16:10:51Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T16:10:51Z",
+            "completed_at": "2026-12-03T16:10:52Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-03T16:10:52Z",
+            "completed_at": "2026-12-03T16:10:54Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-03T16:10:54Z",
+            "completed_at": "2026-12-03T16:10:54Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144397247778",
+        "labels": [
+          "windows-2022"
+        ],
+        "runner_id": 1000121697,
+        "runner_name": "GitHub Actions 1000121697",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "scope": "Immutable source plus unchanged one-file test-only patch; only5targetCLIcases,notallCLItests/main acceptance."
+}

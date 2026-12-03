@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+    "tool",
+    "test2json",
+    "-t",
+    "-p",
+    "github.com/djshellshoxxx/circula/cmd/circula",
+    "/home/agent/circula-fixture-fullcli-20261203/cli.test",
+    "-test.v=test2json",
+    "-test.run=^TestPasswordDenylist",
+    "-test.timeout=5m"
+  ],
+  "exit": 0,
+  "seconds": 2.524288886001159,
+  "named_pass": 5,
+  "named_fail": 0,
+  "named_skip": 0,
+  "binary_bytes": 31190544,
+  "binary_sha256": "53a82da4e916d831314c7e5973e2125901fdd13351356b2fec55351a18b82921",
+  "runtime_git_selectors_cleared": true
+}

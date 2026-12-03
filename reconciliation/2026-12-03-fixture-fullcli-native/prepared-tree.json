@@ -1,0 +1,10 @@
+{
+  "prepared_tree": "970d07dc8da493094dbef5f797f48ff45134b372",
+  "baseline_head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "baseline_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "only_changed_paths": [
+    "cmd/circula/password_denylist_test.go"
+  ],
+  "candidate_commit_created": false,
+  "temporary_index": "/home/agent/circula-fixture-fullcli-20261203/qualification.index"
+}

@@ -59,3 +59,32 @@ The attempt then failed a strict prepared-working-file SHA guard before patched 
 **Approved the private-index materialization correction for one bounded changed-input attempt; no static blocker found.** Final driver SHA-256 `d10c08cb052bab2acf7c4eda9e52d780f1fda5565001a081571a0134c47b1969`. Reconstructing the prior materialization block reproduces the previously reviewed d6f9 driver exactly: only this boundary changed. It reads HEAD into a separate index, applies/checks the same canonical04d227 patch with --cached, requires exactly one target path and exact whole prepared tree970d, reads the canonical target blob, enforces its unchanged b87a SHA, and writes/checks those exact bytes directly. The real checkout index, source HEAD, production patch and all Go/runtime assertions remain unchanged. CRLF conversion is bypassed at materialization rather than weakening any hash or accepting different source.
 
 Patched compile/runtime five-pass requirement, immutable source/module/VCS guards,60-minute workflow budget and read-only provider privilege boundaries remain intact. Attempt2's original cleanup failure remains evidence, its later guard stop remains a separate preparation failure, and native patchedWindows green is still pending. This is not fullCLI-alltests/main qualification or product publication authority. Only this review file was written; no runtime/source operation was performed by this reviewer.
+
+## Final nativeWindows same-run qualification
+
+**The prepared fixture repair now has genuine nativeWindows red/green evidence in the complete actualCLI build/import context. Approved that bounded evidence; no fullCLI-alltests/project/main/formal integration approval is inferred.** Inspected original run47146889418/job144397247778 log and artifact15747291960:4936-byte ZIP SHA-256 `78fa4778010086748deeca1ed907b3ca08c688cce75280ddd61975c0683dca92`, CRC valid, seven payloads. Every extracted payload matches its ZIP member byte-for-byte. Provider upload log records that exact ID/size/digest and pinned QA checkoutcea083e plus immutable source15733; root reports the job successful.
+
+All original JSONL lines parse as real framed events. In the same nativeWindows run:
+
+| Stage | Actual recorded outcome |
+| --- | --- |
+| Baseline actualCLI compilation | Exit0,111.719seconds; Go1.26.11/WindowsAMD64, revision15733, vcs.modified=false |
+| Exact original fail-closed case | One named failure, one package failure, zero pass/skip, exit1; explicit TempDir RemoveAll file-in-use cleanup failure after expected malformed-list refusal log |
+| Exact patched actualCLI compilation | Exit0,3.641seconds; same module/revision/platform, vcs.modified=true |
+| Patched denylist fixture selection | Five named passes (three parents/two subtests), one package pass, zero failure/skip, exit0 in1.172seconds |
+
+The receipt records the unchanged canonical04d227 patch, nativeWindows actual module/go-env, baseline treeb0ab and exact prepared tree970d; final qualified_selected_native_windows is true only after all reviewed private-index source/hash/tree/one-path guards and final runtime checks. Build-info files independently agree with those Go/module/platform/VCS settings. Native binary hashes/sizes are recorded by the runner (baseline9215f27b/31,431,168 bytes; patched57761992/31,432,192 bytes); binaries were excluded from the evidence artifact, so this reviewer did not independently rehash those Windows executables.
+
+The original cleanup failure is explicit, not inferred from an arbitrary job failure; the same unchanged assertion body then passes under the subprocess fixture lifetime repair. Attempts1 and2 remain retained: first patch-input preparation stop; second genuine baseline reproduction followed by an EOL materialization guard stop before patched compilation. Neither failed preparation is hidden or repurposed as patched success.
+
+This closes the pending selected-fixture nativeWindows qualification for the exact isolated prepared970d tree. It does not execute allCLI tests, all-project race, macOS, a published repaired candidate or resulting main. Actualmain15733's original Windows failure/macOS cancellation remain historical unclosed main gates until normal owning integration and separate exact-head verification. Retiring the owned one-off QA workflow after this terminal observation preserves the prior bounded trigger scope; this reviewer made no workflow/ref/publication mutation. Only this review file was written.
+
+## Final Windows milestone report review
+
+Read the final README against the already inspected original artifacts, commands, source proof and three attempt histories. **No material factual/count/source-scope blocker was found.** It correctly distinguishes completeCLI compilation from execution of only five selected cases, three parent/two subtest identities from five additional unique tests, Linux normal/race from nativeWindows, and private prepared970d qualification from product integration or actual-main green. Runner-only Windows binary hashes are explicit; original1493-byte04d227 patch, original-main failures and QA attempts1/2 remain preserved rather than overwritten by the successful attempt3 evidence.
+
+Post-native source proof records exactly the one unchanged prepared test path and intact GoMOD/SUM. The original macOS log starts at12:49:30Z and records cancellation at13:49:31Z, consistent with the report's near-hour observation. The report appropriately declines to prove the cancellation cause or any unfinished package's pass. Seven-success/Windows-failure/macOS-cancelled actual-main scope remains unchanged by this milestone.
+
+A minor terminology clarification was sent to the root: b87a is the canonical file SHA-256, whereas the actual proposed Git blob ID is c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5. Use file-SHA wording wherever b87a is named in the index/materialization proof; no byte, tree, runtime result or guard changes are needed. Retiring only the owned temporary QA workflow after terminal success is consistent with the bounded qualification plan; this reviewer did not perform or verify that future publication/retirement mutation.
+
+Remaining fullCLI-alltests, full-project exact published candidate CI/reviews/protections, macOS and separate resulting-main qualification are stated accurately. Source/global/L9 authority and held/future limits remain separate, with no new generic permission requirement. Only this review file was written; no additional build/test/runtime/source operation was performed by this reviewer.

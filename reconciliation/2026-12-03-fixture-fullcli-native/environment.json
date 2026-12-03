@@ -1,0 +1,21 @@
+{
+  "explicit_env": {
+    "PATH": "/home/agent/circula-fixture-focused-20261203/go/bin:/usr/bin:/bin",
+    "GIT_DIR": "/home/agent/circula-fixture-fullcli-20261203/checkout/.git",
+    "GIT_WORK_TREE": "/home/agent/circula-fixture-fullcli-20261203/checkout",
+    "GOTOOLCHAIN": "local",
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "256MiB",
+    "GOGC": "10",
+    "GOCACHE": "/home/agent/circula-fixture-focused-20261203/go-cache",
+    "GOMODCACHE": "/home/agent/circula-fixture-fullcli-20261203/mod-cache",
+    "GOTMPDIR": "/home/agent/circula-fixture-fullcli-20261203",
+    "TMPDIR": "/home/agent/circula-fixture-fullcli-20261203",
+    "GOFLAGS": "-p=1"
+  },
+  "go_env": "/home/agent/circula-fixture-fullcli-20261203/checkout/go.mod\ngo1.26.11\n/home/agent/circula-fixture-focused-20261203/go-cache\n/home/agent/circula-fixture-fullcli-20261203/mod-cache\n",
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "patch_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+  "proposed_file_sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+}
