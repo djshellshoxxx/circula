@@ -255,7 +255,7 @@ func TestPassphraseShapedLikeBase64UsesArgon2(t *testing.T) {
 		"correcthorsebatterystaplecorrecthorsebatter", // 43 alphanumerics
 		"Summer2026Summer2026Summer2026Summer2026abc",
 		"ilovemydogrexilovemydogrexilovemydogrexilov",
-		"MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=", // the shape the old keygen printed
+		legacyVectorKey, // the shape the old keygen printed
 	} {
 		if _, ok := legacyRawKey(p); !ok {
 			t.Fatalf("fixture %q does not decode as 32 bytes of base64; the test would prove nothing", p)
@@ -347,8 +347,8 @@ func TestLegacyRawKeyFormsStillDecrypt(t *testing.T) {
 func TestLegacyContainersFromOlderReleaseOpen(t *testing.T) {
 	const plain = "circula legacy backup vector, three chunks"
 	for _, v := range []struct{ name, secret, hexCT string }{
-		{"hkdf, old keygen key", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=", legacyHKDFVector},
-		{"hkdf, same key prefixed", backupRawKeyPrefix + "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=", legacyHKDFVector},
+		{"hkdf, old keygen key", legacyVectorKey, legacyHKDFVector},
+		{"hkdf, same key prefixed", backupRawKeyPrefix + legacyVectorKey, legacyHKDFVector},
 		{"argon2id passphrase", "legacy-Zq81canary-passphrase-vector", legacyArgonVector},
 	} {
 		ct, err := hex.DecodeString(v.hexCT)
@@ -362,9 +362,15 @@ func TestLegacyContainersFromOlderReleaseOpen(t *testing.T) {
 	}
 }
 
-// Written by newEncryptWriter at 745b40c with chunk size 16.
+// legacyVectorKey is the unprefixed key shape the old keygen printed (base64 of
+// 32 bytes). It is built at run time from a Zq81canary marker so no key-shaped
+// literal sits in the source (secret scan).
+var legacyVectorKey = base64.StdEncoding.EncodeToString([]byte("Zq81canary-legacy-hkdf-vector-32"))
+
+// Written by newEncryptWriter at 745b40c with chunk size 16 (HKDF vector under
+// legacyVectorKey).
 const (
-	legacyHKDFVector  = "43495243424b3101000000100166ec35cc75b03f308cd723a436f8e3caa6fc6a8655f40b9c24a41cb40f0d8d55c2546c7a2e38f43013de0649ea15ab12415dffc0a45f33cbc1d7636fbc0ffeac58d08155dd9921b9ac7657d17f904b36ac44e016a698c7ed7d1a70e614d5fd3c4be1975d9ad5e102af3b81b75d2750827b"
+	legacyHKDFVector  = "43495243424b310100000010b0407779637b9e61025b9afe22efccd599754fc5a11aeff02398df73417374f162f90903ee69013c77e59f1cc7cf8d38d941cc4aed42ad45bad721766123a7318780e8bba99c841904d5f235c15d995c1481c9c711c6b6503da415c2405cb21004f11a443ece5faaea989c1ed086e338a8ac"
 	legacyArgonVector = "43495243424b310200000010dd5c11eae39b6a7b413fa6e6bfbcd78df0d4ca46e818fc9f7ea3a34fac9cfe4786884837eae1fa71a47bc6fdd583febd1bd5051c7a9ea16df7a053713304dfd820ce4cf51c0f68002a0d3f82e685e1b62ab843e604583aec9a2a130479fd9a808cde9d3ab7bedd5a20e1928625f1a8875411"
 )
 
@@ -372,7 +378,7 @@ const (
 // change, but new backups under it use Argon2id (kdf 2) and open with that
 // same value only. serve points the operator at keygen.
 func TestLegacyRawKeyNewBackupsUseArgon2(t *testing.T) {
-	legacy := []byte("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	legacy := []byte(legacyVectorKey)
 	ct := encryptBytes(t, []byte("new backup"), legacy, testChunk)
 	if ct[len(backupMagic)] != kdfArgon2 {
 		t.Fatalf("new backup under an unprefixed key used kdf %d", ct[len(backupMagic)])
