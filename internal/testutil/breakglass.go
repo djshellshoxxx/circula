@@ -13,6 +13,8 @@ import (
 // Since the DEC-014 two-person rule a session grants nothing until a second
 // registered operator confirms it with their own password, so fixtures enrol
 // two operators and confirm (addenda/SEC-013 decisions 15 to 21).
+//
+//nolint:gosec // G101: test-only canary passwords for in-memory fixtures, never a deployment credential.
 const (
 	BreakGlassOperator               = "Olga"
 	BreakGlassSecondOperator         = "Sam Second"

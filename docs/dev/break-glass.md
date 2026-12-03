@@ -43,8 +43,8 @@ circula break-glass close -session ID [-reason TEXT]
 * `-ttl` defaults to 4h and is capped at 4h, counted from opening: `-ttl 99h` opens a 4 h session.
 * Every active administrator of the network gets an inbox notice when the session is requested, when it is confirmed
   and when it closes, expires or ends unconfirmed (operators, reason, times; DEC-014 c).
-* `grant-admin` needs a live (confirmed) session of that network, an existing person who is an active member, and a reason.
-  The member holds the admin role until the session closes or expires, whichever is first. Nothing else is needed to take it away.
+* `grant-admin` needs a live (confirmed) session of that network, an existing person who is an active member, and a
+  reason. The member holds the admin role until the session closes or expires, whichever is first. Nothing else is needed to take it away.
   The role reads and stabilises only (DEC-014 a): no adjustments, approvals, reversals, limit changes, dispute
   decisions, invitations, admissions or password resets. The list is in the addendum ("Guarded paths").
 * `reset-password`, `reset-mfa` and `unlock` for an administrator, `dual-control`, `credit-limit` and

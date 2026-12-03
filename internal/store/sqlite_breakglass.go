@@ -105,11 +105,25 @@ func (t *txImpl) InsertBreakGlassGrant(g *domain.BreakGlassGrant) error {
 	return err
 }
 
+// LiveBreakGlassRoles runs on every member request. It first asks, using only
+// the pre-0030 tables, whether the member has any grant on an open, unexpired
+// session; the usual answer is no and ends there. Only then does it apply the
+// two-person condition. The store's migration tests drive the current service
+// against older schema versions, which have no break_glass_confirmations.
 func (t *txImpl) LiveBreakGlassRoles(netID, memberID string, now time.Time) ([]domain.Role, error) {
-	rows, err := t.query(`SELECT DISTINCT g.role FROM break_glass_grants g
+	const grantOnOpenSession = `FROM break_glass_grants g
 		JOIN break_glass_sessions s ON s.id = g.session_id
 		WHERE g.network_id = ? AND g.member_id = ? AND s.network_id = g.network_id
-		  AND s.closed_at IS NULL AND s.expires_at > ? AND `+bgConfirmed+` ORDER BY g.role`, netID, memberID, ms(now))
+		  AND s.closed_at IS NULL AND s.expires_at > ?`
+	var found bool
+	if err := t.row(`SELECT EXISTS (SELECT 1 `+grantOnOpenSession+`)`, netID, memberID, ms(now)).Scan(&found); err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, nil
+	}
+	rows, err := t.query(`SELECT DISTINCT g.role `+grantOnOpenSession+` AND `+bgConfirmed+` ORDER BY g.role`,
+		netID, memberID, ms(now))
 	if err != nil {
 		return nil, err
 	}
