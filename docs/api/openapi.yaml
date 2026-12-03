@@ -4057,7 +4057,7 @@ components:
         resolved_by: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}], description: The administrator or dispute reviewer who resolved it.}
         resolved_by_display_name: {type: [string, 'null']}
         outcome: {type: [string, 'null'], enum: [no-action, action-taken, null]}
-        resolution_reason: {type: [string, 'null'], maxLength: 500, description: Written by the resolver; deleted with the signal 90 days after resolution or when its counting window ends, whichever is later.}
+        resolution_reason: {type: [string, 'null'], maxLength: 500, description: Written by the resolver; deleted with the signal 90 days after resolution or at the end of its counting window if that is later.}
     ResolveActivitySignalRequest:
       type: object
       required: [outcome, reason]
