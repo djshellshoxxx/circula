@@ -15,7 +15,9 @@ jobs:
   verify:
     name: verify tag
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Same budget as the ci.yml race job, plus headroom for the cold build (no cache): the service race suite
+    # alone has taken 1295s, so Go's default 10m package timeout and a 30m job cap would fail every release.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -52,7 +54,7 @@ jobs:
       - name: vet and test
         run: |
           go vet ./...
-          go test -race -count=1 ./...
+          go test -race -count=1 -timeout 30m ./...
       - name: record golden migration duration (DAT-048)
         # Without -race, so the figure approximates a production binary. The
         # file is attached to the release so operators can estimate downtime.
@@ -137,8 +139,12 @@ jobs:
         run: |
           # migration-timing.txt (DAT-048) is outside dist/ so the verified
           # archive/SBOM/SHA256SUMS set stays exact.
+          # vX.Y.Z-rc.1 and other pre-release tags must not become the repository's "latest" release.
+          extra=()
+          case "$GITHUB_REF_NAME" in *-*) extra+=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* timing/migration-timing.txt \
             --verify-tag \
             --draft=false \
+            ${extra[@]+"${extra[@]}"} \
             --title "Circula $GITHUB_REF_NAME" \
             --notes-file "docs/releases/${GITHUB_REF_NAME}.md"

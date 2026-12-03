@@ -19,11 +19,14 @@ func init() {
 // audit event as the system actor. It prints a count only, never a secret.
 func cmdUnlock(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var login string
-	cfg, _, code, done := resolveFlags("unlock", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("unlock", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login whose lockouts are cleared (required)")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("unlock", rest, stderr) {
+		return exitUsage
 	}
 	if login == "" {
 		fmt.Fprintln(stderr, "usage: circula unlock -login <login>")

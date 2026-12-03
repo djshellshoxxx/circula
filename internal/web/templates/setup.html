@@ -2,7 +2,7 @@
 <p>{{msg "setup.intro"}}</p>
 <form method="post" action="/setup" novalidate>
   {{template "csrf" .}}
-  {{if .D}}{{template "field" dict "P" . "Name" "setup_secret" "Label" (msg "setup.secret.label") "Hint" (msg "setup.secret.hint") "Type" "password" "Req" true}}{{end}}
+  {{if .D}}{{template "field" dict "P" . "Name" "setup_secret" "Label" (msg "setup.secret.label") "Hint" (msg "setup.secret.hint") "Type" "password" "Auto" "off" "Req" true}}{{end}}
   {{template "field" dict "P" . "Name" "name" "Label" (msg "setup.name.label") "Max" 80 "Req" true}}
   {{template "field" dict "P" . "Name" "slug" "Label" (msg "setup.slug.label") "Hint" (msg "setup.slug.hint") "Max" 40 "Req" true}}
   {{template "field" dict "P" . "Name" "display_name" "Label" (msg "setup.display_name.label") "Auto" "nickname" "Max" 60 "Req" true}}

@@ -8,8 +8,10 @@
   {{template "csrf" $}}
   <input type="hidden" name="version" value="{{.Version}}">
   <input type="hidden" name="next" value="{{$.D.Next}}">
-  {{with $.Err "accept"}}<p class="error" id="e-accept"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
-  <div class="field" id="f-accept"><label><input type="checkbox" name="accept" value="1"> {{msg "terms.accept_version" (printf "%d" .Version)}}</label></div>
+  <div class="field{{if $.Err "accept"}} has-error{{end}}">
+    {{with $.Err "accept"}}<p class="error" id="e-accept"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+    <label><input type="checkbox" id="f-accept" name="accept" value="1"{{if $.Err "accept"}} aria-invalid="true" aria-describedby="e-accept"{{end}}> {{msg "terms.accept_version" (printf "%d" .Version)}}</label>
+  </div>
   <p>{{msg "terms.before_trade"}}</p>
   <div class="actions"><button type="submit">{{msg "terms.accept_button"}}</button></div>
 </form>

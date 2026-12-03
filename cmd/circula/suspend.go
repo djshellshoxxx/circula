@@ -30,7 +30,7 @@ func cmdSuspend(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	sub, rest := args[0], args[1:]
 	name := "suspend " + sub
 	var network, reason, operator, category string
-	cfg, _, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
+	cfg, extra, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.StringVar(&operator, "operator", "", "name of the operator")
@@ -38,6 +38,9 @@ func cmdSuspend(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs(name, extra, stderr) {
+		return exitUsage
 	}
 	if (sub != "start" && sub != "lift") || network == "" || reason == "" || operator == "" || (sub == "start" && category == "") {
 		fmt.Fprint(stderr, suspendUsage)

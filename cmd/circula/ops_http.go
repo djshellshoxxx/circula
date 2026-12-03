@@ -171,10 +171,15 @@ var forwardingHeaders = []string{"X-Forwarded-For", "Forwarded", "X-Forwarded-Ho
 // proxy runs on the same host.
 func (o *opsServer) metricsAccess(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Every value counts: Header.Get returns only the first, and a client
+		// can send an empty first line that a proxy (HAProxy "option
+		// forwardfor") leaves in place while it appends its own.
 		for _, h := range forwardingHeaders {
-			if r.Header.Get(h) != "" {
-				http.Error(w, "forbidden", http.StatusForbidden)
-				return
+			for _, v := range r.Header.Values(h) {
+				if v != "" {
+					http.Error(w, "forbidden", http.StatusForbidden)
+					return
+				}
 			}
 		}
 		if !o.internal(r.RemoteAddr) || o.fromTrustedProxy(r.RemoteAddr) {

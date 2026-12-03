@@ -111,6 +111,11 @@ func openAt(ctx context.Context, path string, opt Options, limit int) (*SQLite, 
 	q.Add("_pragma", "journal_mode(WAL)")
 	q.Add("_pragma", "synchronous("+level+")")
 	q.Add("_pragma", "foreign_keys(1)")
+	// INSERT OR REPLACE resolves a key conflict by deleting the old row, which
+	// skips DELETE triggers unless recursive_triggers is on. Without it the
+	// append-only guards (DAT-010: audit_events, audit_heads, consistency_runs,
+	// network_terms, ...) could be bypassed by overwriting a row in place.
+	q.Add("_pragma", "recursive_triggers(1)")
 	// Freed pages are overwritten with zeros so deleted text does not linger
 	// in the file (RB-003).
 	q.Add("_pragma", "secure_delete(1)")
