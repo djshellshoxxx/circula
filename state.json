@@ -1460,7 +1460,7 @@
     {
       "id": "CORE-UX026-native-browser-focus-20261203",
       "owner": "circula-session-native-browser-20261203-root",
-      "status": "claimed",
+      "status": "in_progress",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "prepared_tree": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
       "owned_paths": [
@@ -1470,7 +1470,12 @@
       ],
       "scope": "Readonly isolated nativeChromium/realGoHTTP focused session warning focus acceptance. Frozen14paths unchanged, no new productionpatch/policy/default/globalsetup/heldactivation/productrefs/integrationauthority. RootmaypublishownedQAworkflowoncoordinatorONLY andretireafterartifactpreservation.",
       "acceptance": "Exactsource/app/SDK/nativebrowser/hashbindings; delayed/immediate/fixed/expiryfocus/draft assertions with bounded virtualclientclock; originalscript semanticnegative control; actualrecords/review/owncleanup/release. No fullbrowser/screenreader/main/formal claim.",
-      "workers_finished": false
+      "workers_finished": false,
+      "qa_manifest_sha256": "17ed06987539fea834de78342b7e0f113d943b28a66db297d7cf2caf75d33d0b",
+      "qa_driver_sha256": "d540fd504366cae2ef03eee34d82b5e03d00617e7ca5c217282ae5e043848257",
+      "qa_callback_sha256": "141ff199674114d14acd2305477fd1f7b06f19fe8ca1bfcbcc5a18acf2bd5ebd",
+      "handoff": "reconciliation/2026-12-03-session-focus-browser/README.md",
+      "next": "Collect originalnativebrowserartifact+runtimebindings,2candidatePASS+exactoriginalsemanticRED,source/cleanupreceipts+independentreview; afterpreservationretireONLYownQAworkflow/releaseOWNrecord. Nootherowner/globaltakeover."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

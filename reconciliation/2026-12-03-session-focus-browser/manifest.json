@@ -1,0 +1,38 @@
+{
+  "DESIGN.md": {
+    "bytes": 6873,
+    "sha256": "f9bb5ab5d316a3fa791b7848e90793cb4c339cd4d54985b6d2faf6578db75d31"
+  },
+  "README.md": {
+    "bytes": 4572,
+    "sha256": "652e4ddba76cb9f97eff05ed2e478aa28faa8ebb55ff2f58cf5f17b7dede0f42"
+  },
+  "complete-main-code.patch": {
+    "bytes": 53206,
+    "sha256": "f307a42b25b1a8509981cbe5790b7d2cecc84a40665e77e5dda0183332af6f12"
+  },
+  "compose.py": {
+    "bytes": 2127,
+    "sha256": "ac4e03c7fa6ea63916cbfada5d8e32b7a514b9a886bf007956b2b32c1a9d295a"
+  },
+  "controller.py": {
+    "bytes": 4743,
+    "sha256": "38e5f14e2706e47c520b41d1ddd510718273b1ab8a630a8db2afa9e8118421c7"
+  },
+  "focus-case.cjs": {
+    "bytes": 14963,
+    "sha256": "141ff199674114d14acd2305477fd1f7b06f19fe8ca1bfcbcc5a18acf2bd5ebd"
+  },
+  "original-app.js": {
+    "bytes": 6794,
+    "sha256": "82020b74ba76e657af6a7c65616eb09e912fe52e167fb599874e7cdfa275be4d"
+  },
+  "run-focus.cjs": {
+    "bytes": 14215,
+    "sha256": "d540fd504366cae2ef03eee34d82b5e03d00617e7ca5c217282ae5e043848257"
+  },
+  "workflow.yml": {
+    "bytes": 4039,
+    "sha256": "5abcd107cfe13c1849a83573f7797fa84fbed5ac9f5662375bb4656505579ca9"
+  }
+}

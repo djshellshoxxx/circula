@@ -1,0 +1,23 @@
+{
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
+  "paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "index_unchanged": true,
+  "patch_sha256": "f307a42b25b1a8509981cbe5790b7d2cecc84a40665e77e5dda0183332af6f12"
+}

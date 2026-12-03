@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "/home/agent/circula-session-focus-browser-20261203/qa/compose.py",
+    "--source",
+    "/home/agent/circula-session-focus-browser-20261203/compose-probe",
+    "--out",
+    "/home/agent/circula-session-focus-browser-20261203/evidence/local-compose-proof.json"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.20513411999854725,
+  "scope": "NativeGit/Python composition ONLY; first unchangedcleancheckout attempt exposed missing explicit Gitcwd beforeworktreeapply, repaired Git-C source; noGo/npm/browser."
+}

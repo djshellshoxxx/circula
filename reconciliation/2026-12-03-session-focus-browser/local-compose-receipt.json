@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "/home/agent/circula-session-focus-browser-20261203/qa/compose.py",
+    "--source",
+    "/home/agent/circula-session-focus-browser-20261203/compose-probe",
+    "--out",
+    "/home/agent/circula-session-focus-browser-20261203/evidence/local-compose-proof.json"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: cmd/circula/password_denylist_test.go: No such file or directory\nerror: e2e/tests/csp-sweep.spec.js: No such file or directory\nerror: e2e/tests/session-extend-csp.spec.js: No such file or directory\nerror: internal/web/messages/en.json: No such file or directory\nerror: internal/web/static/app.js: No such file or directory\nerror: internal/web/templates/leave.html: No such file or directory\nerror: internal/web/templates/terms.html: No such file or directory\nerror: internal/web/terms_next_test.go: No such file or directory\nerror: internal/web/terms_rules_leave_catalog_test.go: No such file or directory\nerror: scripts/test_app_messages.cjs: No such file or directory\nTraceback (most recent call last):\n  File \"/home/agent/circula-session-focus-browser-20261203/qa/compose.py\", line 15, in <module>\n    git('apply','--check','-',input=patch);git('apply','-',input=patch)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/circula-session-focus-browser-20261203/qa/compose.py\", line 6, in git\n    def git(*args,input=None,env=env):return subprocess.check_output(['git',*args],input=input,env=env)\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 466, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['git', 'apply', '--check', '-']' returned non-zero exit status 1.\n",
+  "seconds": 0.7245251059939619,
+  "scope": "Actual nativeGit/Python composition only; noGo/npm/browser/applicationexecution."
+}
