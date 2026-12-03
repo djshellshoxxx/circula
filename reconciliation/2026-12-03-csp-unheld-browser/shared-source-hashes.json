@@ -1,0 +1,42 @@
+{
+  "e2e/global-setup.js": {
+    "bytes": 20259,
+    "sha256": "862d418fedda3f28c5fb11cbd372e80612d7578054950ac2527e54234ab24e65"
+  },
+  "e2e/fixtures.js": {
+    "bytes": 3484,
+    "sha256": "c4b688c524db6d438ffbddabea5fdb5db49d74cb8e86d6da2b6b9fbea5901fa3"
+  },
+  "e2e/launch.js": {
+    "bytes": 944,
+    "sha256": "efc5271c199ad77ec56f15e6d08939c9709282fd571a38e3ab44a23fc593a00d"
+  },
+  "e2e/pages.js": {
+    "bytes": 6490,
+    "sha256": "771a7275c2f4251e00d502ea200188cbbfc3c58f23aec26260e9c83ee70da58f"
+  },
+  "e2e/playwright.config.js": {
+    "bytes": 1015,
+    "sha256": "d06c57c9a2cb92c4723f5ec36947bdd0f0d4cd32cf09b2a4e6f293bc0da82627"
+  },
+  "e2e/package.json": {
+    "bytes": 319,
+    "sha256": "c3066c8fe2aa1208f9bc9ed29e94ef66135586902b45ccf2a0ca6c98455cc334"
+  },
+  "e2e/package-lock.json": {
+    "bytes": 2074,
+    "sha256": "609fc797f2fa9f6b3381c63ad04410e09e3c54acc58e6f411fee6d6273e2adbb"
+  },
+  "internal/web/static/app.js": {
+    "bytes": 6794,
+    "sha256": "82020b74ba76e657af6a7c65616eb09e912fe52e167fb599874e7cdfa275be4d"
+  },
+  "go.mod": {
+    "bytes": 875,
+    "sha256": "091bab810f1b6df34fa20ade3d9fa7a246d37b3dd0324be41723f20cebb5fd44"
+  },
+  "go.sum": {
+    "bytes": 6613,
+    "sha256": "d9fc09f9e7a62376bcebc9ea694a1e61e572dee19d7f625aec745bb7f0ccdd74"
+  }
+}

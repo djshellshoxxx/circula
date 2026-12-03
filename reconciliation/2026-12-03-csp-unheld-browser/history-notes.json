@@ -1,0 +1,13 @@
+{
+  "preexecution": [
+    {
+      "kind": "QA index-selector bug before publication",
+      "detail": "First local composition script completed private forward/reverse application but its final worktree diff retained the deleted temporary GIT_INDEX_FILE selector. The assertion failed before proof output. Corrected by clearing that selector after the private-index block, restored only the three owned files in the private checkout, then reran successfully. No product/browser/test red or green inferred."
+    },
+    {
+      "kind": "Independent QA diagnostic-preservation review",
+      "detail": "Initial driver could lose report/log/events when cleanup or truncated JSON parsing threw. Root and reviewer observed different intermediate versions during concurrent writer edits; publication remained blocked. Writer froze b3519b386077a42d73110bccf7bfe890cbe769ccfe81a83eda998cd6a840322f, copying each public diagnostic independently before state ownership assertions, retaining public text on malformed JSON while validation still rejects it. No browser execution or product red/green occurred during these edits."
+    }
+  ],
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb"
+}

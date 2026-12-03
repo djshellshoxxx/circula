@@ -1,0 +1,27 @@
+--- a/e2e/tests/csp-sweep.spec.js
++++ b/e2e/tests/csp-sweep.spec.js
+@@ -50,6 +50,8 @@
+         if (new URL(request.url()).origin === origin && request.resourceType() !== 'document') failed.push(`${request.url()} ${request.failure()?.errorText}`);
+       });
+       page.on('response', (response) => {
++        if (new URL(response.url()).origin === origin && response.request().resourceType() !== 'document'
++          && response.status() >= 400) failed.push(`${response.url()} HTTP ${response.status()}`);
+         if (new URL(response.url()).pathname === '/static/cdl-mark.svg' && response.status() === 200
+           && /^image\/svg\+xml/.test(response.headers()['content-type'] || '')) markLoaded = true;
+       });
+--- a/e2e/tests/session-extend-csp.spec.js
++++ b/e2e/tests/session-extend-csp.spec.js
+@@ -47,7 +47,12 @@
+     const failed = await box.getAttribute('data-failed-message');
+     expect(failed, 'failure message is supplied by the server').toBeTruthy();
+ 
+-    await page.locator('#session-extend').click();
++    const [extension] = await Promise.all([
++      page.waitForResponse((response) =>
++        response.url() === new URL('/session/extend', st.base).href && response.request().method() === 'POST'),
++      page.locator('#session-extend').click(),
++    ]);
++    expect(extension.status(), 'the session extension POST succeeds').toBe(200);
+     // Wait for the outcome: the warning closes (extended) or the failure sentence replaces its text.
+     await expect.poll(async () => (await box.isHidden()) || (await page.locator('#session-msg').textContent()) === failed,
+       { message: 'the extension request settles' }).toBe(true);

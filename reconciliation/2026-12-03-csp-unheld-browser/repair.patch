@@ -1,0 +1,38 @@
+--- a/cmd/circula/password_denylist_test.go
++++ b/cmd/circula/password_denylist_test.go
+@@ -5,10 +5,12 @@
+ 	"crypto/sha1" //nolint:gosec // the list format is SHA-1 digests
+ 	"encoding/hex"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"sort"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+@@ -85,7 +87,21 @@
+ // A lookup failure after start-up (the file was overwritten with garbage)
+ // refuses the password instead of skipping the check.
+ func TestPasswordDenylistFailsClosed(t *testing.T) {
+-	path := writeDenylist(t, "one listed passphrase", "two listed passphrase", "three listed phrase")
++	// The checker owns its file for the process lifetime. Keep the fixture in
++	// the parent so its cleanup runs only after the child releases that handle.
++	const childPathEnv = "CIRCULA_TEST_DENYLIST_FAILS_CLOSED_PATH"
++	path := os.Getenv(childPathEnv)
++	if path == "" {
++		path = writeDenylist(t, "one listed passphrase", "two listed passphrase", "three listed phrase")
++		ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
++		defer cancel()
++		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestPasswordDenylistFailsClosed$")
++		cmd.Env = append(os.Environ(), childPathEnv+"="+path)
++		if output, err := cmd.CombinedOutput(); err != nil {
++			t.Fatalf("fail-closed child: %v\n%s", err, output)
++		}
++		return
++	}
+ 	denied, err := passwordDenylist(path)
+ 	if err != nil {
+ 		t.Fatal(err)

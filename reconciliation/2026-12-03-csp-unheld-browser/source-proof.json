@@ -1,0 +1,30 @@
+{
+  "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "base_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
+  "changes": {
+    "cmd/circula/password_denylist_test.go": {
+      "mode": "100644",
+      "blob": "c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5",
+      "bytes": 4303,
+      "sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+    },
+    "e2e/tests/csp-sweep.spec.js": {
+      "mode": "100644",
+      "blob": "3cc9bf26f76330d052a88f592356a5879b6589c6",
+      "bytes": 3770,
+      "sha256": "dc7d015127823f0f418e2f850f02b7a02c625422916c5769dd3a8c057ecb2322"
+    },
+    "e2e/tests/session-extend-csp.spec.js": {
+      "mode": "100644",
+      "blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243",
+      "bytes": 3812,
+      "sha256": "79a45f32fd9dbc33729dad630004d5bea3f65aa351e87073442005e34ae95838"
+    }
+  },
+  "strict_reverse_restored_base": true,
+  "patches": {
+    "repair.patch": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+    "response-guards-only.patch": "90b4ed1e9861b3c4f83a4f093a8747de79b90e01da1d40d1bb4132ea415f3377"
+  }
+}
