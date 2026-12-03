@@ -102,6 +102,9 @@ func (s *server) renderPending(w http.ResponseWriter, r *http.Request, c *rc, st
 		if x.Direction == string(service.AdjustDebit) {
 			row.Dir = messages.Text("admin.adjust.debit")
 		}
+		if x.WriteOff {
+			row.Dir = messages.Text("admin.adjust.write_off_dir")
+		}
 		if x.DecidedBy != "" {
 			row.Decider = nm.of(x.DecidedBy)
 		}
@@ -220,6 +223,9 @@ func (s *server) pendingApprovalReview(w http.ResponseWriter, r *http.Request, c
 	delta, direction := pa.Amount, messages.Text("admin.adjust.credit")
 	if pa.Direction == string(service.AdjustDebit) {
 		delta, direction = -pa.Amount, messages.Text("admin.adjust.debit")
+	}
+	if pa.WriteOff {
+		direction = messages.Text("admin.adjust.write_off_dir")
 	}
 	after, ok := domain.AddBounded(b.Balance, delta)
 	if !ok {

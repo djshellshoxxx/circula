@@ -22,7 +22,7 @@ type AuditQuery struct {
 // memberSafeKeys are the only summary keys members may see: no other
 // member's identifiers or free text (DAT-033, SEC-019, FR-082).
 var memberSafeKeys = map[string]bool{"status": true, "amount": true, "outcome": true,
-	"transaction_status": true, "original_status": true, "reversed_total": true, "effective_limit": true}
+	"transaction_status": true, "write_off": true, "single_administrator": true, "original_status": true, "reversed_total": true, "effective_limit": true}
 
 func memberSafe(summary string) string {
 	if summary == "" {

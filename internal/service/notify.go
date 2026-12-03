@@ -32,6 +32,7 @@ const (
 	NotifAdminRole      = "admin.role_changed"
 	NotifAdminLimit     = "admin.limit_changed"
 	NotifAdminAdjust    = "admin.adjustment"
+	NotifAdminWriteOff  = "admin.write_off"
 	NotifAdminReversal  = "admin.reversal"
 )
 
