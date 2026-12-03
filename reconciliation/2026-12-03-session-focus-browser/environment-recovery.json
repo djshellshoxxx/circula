@@ -1,0 +1,16 @@
+{
+  "event": "Execution environment unavailable then replaced; priorHOME scratchlost.",
+  "recovered_exact": [
+    "QA10frozenfilesfromremote-boundorchestrationpayload",
+    "3already-publishedlocalcompositionreceipts",
+    "original220181-byteZIPmatchingoriginalSHA/providerdigest/all12membersCRC",
+    "qa-reviewfrompublishedexactcontent"
+  ],
+  "not_recovered_exact": [
+    "Original1,703,827-bytefullmetadataJSONand4,468-byteintegrationMD; directreviewtextavailablebutnotbyteexactfiles",
+    "EarlierlocalGoSDK,caches,preparedcheckoutsandunpublishedHOMEworktrees"
+  ],
+  "runtime_review": "Independent review file written byreviewer afterenvironmentrebind remainsavailable; noGo/browser/test reruns.",
+  "original_main_local_dirty_work": "Workspacepreserved; no source or identitywritesbythisround.",
+  "limits": "Do not claim oldHOMEpaths/cachesready. Revalidateallruntime/source/module/Git/diskbeforefurtherexecution. Earlier publishedarchives/sourcepatchesremainGitHubrecoveryanchors."
+}

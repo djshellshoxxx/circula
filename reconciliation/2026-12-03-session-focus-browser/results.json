@@ -1,0 +1,48 @@
+{
+  "accepted": true,
+  "elapsed_seconds": 7.249169507000005,
+  "source_unchanged": true,
+  "source_entries": 2245,
+  "native_browser": "153.0.8010.12",
+  "playwright": "1.63.0",
+  "cases": [
+    {
+      "kind": "case-complete",
+      "caseID": "original-control-delayed",
+      "control": true,
+      "qualifiedRed": true,
+      "crossedWarning": true,
+      "passed": false,
+      "pageErrors": 0,
+      "documentOverlayCount": 1,
+      "pid": 3372
+    },
+    {
+      "kind": "case-complete",
+      "caseID": "candidate-delayed",
+      "control": false,
+      "qualifiedRed": false,
+      "crossedWarning": true,
+      "passed": true,
+      "pageErrors": 0,
+      "documentOverlayCount": 1,
+      "pid": 3372
+    },
+    {
+      "kind": "case-complete",
+      "caseID": "candidate-fixed",
+      "control": false,
+      "qualifiedRed": false,
+      "crossedWarning": true,
+      "passed": true,
+      "pageErrors": 0,
+      "documentOverlayCount": 1,
+      "pid": 3372
+    }
+  ],
+  "raw_safe_events_sha256": "4c7383621236f338625fae4208701ff701bac67121a3ff3f1ee8248184be44fb",
+  "known_inner_group_absent": true,
+  "known_outer_group_absent": true,
+  "private_tmp_removed": true,
+  "limits": "Native Chrome/real GoHTTP with controlled client clock and response overlays. Not server clock/session-auth expiry, full suite, screen reader or formal/main qualification. Detached browser absence relies on Playwright+host cleanup."
+}
