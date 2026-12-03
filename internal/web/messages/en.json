@@ -1204,6 +1204,9 @@
   "directory.propose_with": {
     "other": "Propose a trade with %[1]s"
   },
+  "directory.show_all": {
+    "other": "Show everyone"
+  },
   "directory.empty": {
     "other": "No members match. Try a shorter search, or clear it to see everyone."
   },
@@ -1448,8 +1451,20 @@
   "inbox.mark_read_named": {
     "other": "Mark as read: %[1]s"
   },
+  "inbox.to_overview": {
+    "other": "Go to your overview"
+  },
+  "admin.members.show_all": {
+    "other": "Show all members"
+  },
+  "admin.audit.show_all": {
+    "other": "Show all events"
+  },
+  "admin.adjust.make": {
+    "other": "Make an adjustment"
+  },
   "inbox.empty": {
-    "other": "No notifications to show."
+    "other": "No notifications to show. Notices about your trades, disputes and account appear here."
   },
   "inbox.all_read": {
     "other": "All notifications are marked as read."
@@ -2267,7 +2282,7 @@
     "other": "Reason"
   },
   "admin.audit.empty": {
-    "other": "No audit events match."
+    "other": "No audit events match. Try a shorter action filter, or show all events."
   },
   "admin.audit.check_title": {
     "other": "Consistency check"
@@ -2597,7 +2612,7 @@
     "other": "Another administrator must decide this."
   },
   "admin.adjust.empty": {
-    "other": "No requests match this filter."
+    "other": "No requests match this filter. Choose another status, or start an adjustment."
   },
   "admin.adjust.status.pending": {
     "other": "pending"
@@ -3602,7 +3617,7 @@
     "other": "Member list pages"
   },
   "admin.members.empty": {
-    "other": "No members match this filter."
+    "other": "No members match this filter. Choose another status, or show every member."
   },
   "admin.member_action.choose_reason": {
     "other": "Choose a reason"
@@ -3686,7 +3701,7 @@
     "other": "Revoke invitation expiring %[1]s"
   },
   "admin.invitations.empty": {
-    "other": "No invitations yet."
+    "other": "No invitations yet. Create one with the form above and share its link; it is listed here."
   },
   "admin.invitations.invalid": {
     "other": "Not created. Fix the problems below. Nothing changed."
@@ -3716,7 +3731,7 @@
     "other": "Joined"
   },
   "admin.inactive.empty": {
-    "other": "No member is flagged as inactive."
+    "other": "No member is flagged as inactive. Members with no trades for the rule period appear here."
   },
   "admin.inactive.back": {
     "other": "Back to members"
@@ -4341,7 +4356,7 @@
     "other": "Delete announcement %[1]s"
   },
   "admin.announcements.empty": {
-    "other": "No announcements yet."
+    "other": "No announcements yet. Publish one with the form above and it appears on every member overview."
   },
   "admin.announcements.invalid": {
     "other": "Not published. Fix the problems below. Nothing changed."
@@ -4682,6 +4697,15 @@
   },
   "signals.retention": {
     "other": "A signal stays here until an administrator or dispute reviewer it does not name resolves it. Resolved signals, with their reason, are deleted %[1]d days after they are resolved. Signals about a member are also deleted when that member's account is anonymised."
+  },
+  "admin.adjust.write_off": {
+    "other": "Write off a negative balance"
+  },
+  "admin.adjust.write_off_hint": {
+    "other": "For a debt the network considers unrecoverable. It credits the member's negative balance, at most the amount owed, and needs a second administrator to approve it when the network has one. The write-off appears in the change log and the member is told."
+  },
+  "admin.adjust.write_off_dir": {
+    "other": "Write-off of a negative balance (balance goes up)"
   },
   "admin.break_glass.two_person": {
     "other": "A session gives no access until the second staff member confirms it with their own sign-in, within 15 minutes of opening. Until then it is shown as waiting for the second operator. A session that is not confirmed in time ends without giving access."

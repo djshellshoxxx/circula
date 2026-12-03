@@ -13,7 +13,7 @@
 <form method="post" action="/n/{{.Slug}}/admin/adjust">
   {{template "csrf" .}}{{template "idem" .}}
   <input type="hidden" name="member_id" value="{{.Val "member_id"}}"><input type="hidden" name="direction" value="{{.Val "direction"}}">
-  <input type="hidden" name="related_transaction_id" value="{{.Val "related_transaction_id"}}">
+  <input type="hidden" name="related_transaction_id" value="{{.Val "related_transaction_id"}}"><input type="hidden" name="write_off" value="{{.Val "write_off"}}">
   <input type="hidden" name="amount" value="{{.Val "amount"}}"><input type="hidden" name="reason" value="{{.Val "reason"}}">
   <div class="actions"><button type="submit" name="step" value="confirm" class="danger">{{msg "admin.adjust.post"}}</button> <button type="submit" name="step" value="back" class="secondary">{{msg "admin.adjust.edit"}}</button></div>
 </form>

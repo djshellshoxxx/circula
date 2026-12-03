@@ -119,7 +119,15 @@ func (s *Service) ApproveAdjustment(ctx context.Context, actor domain.Actor, net
 		if err := validateAdjustmentRelation(tx, netID, target.ID, pa.RelatedTxID); err != nil {
 			return err
 		}
-		t, err := s.postAdjustment(tx, p.net, target, pa.Amount, dir, pa.Reason, p.memberID(), p.actor.RequestID, pa.RelatedTxID)
+		var t *domain.Transaction
+		if pa.WriteOff { // D14: the debt must still be there and cover the amount
+			if _, err := prepareWriteOff(tx, netID, AdjustInput{MemberID: pa.Target, Amount: pa.Amount, Direction: dir}); err != nil {
+				return err
+			}
+			t, err = s.postWriteOff(tx, p.net, target, pa.Amount, pa.Reason, p.memberID(), p.actor.RequestID)
+		} else {
+			t, err = s.postAdjustment(tx, p.net, target, pa.Amount, dir, pa.Reason, p.memberID(), p.actor.RequestID, pa.RelatedTxID)
+		}
 		if err != nil {
 			return err
 		}
@@ -139,8 +147,13 @@ func (s *Service) ApproveAdjustment(ctx context.Context, actor domain.Actor, net
 		if err := s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActAdjustment, TargetType: "transaction",
 			TargetID: t.ID, Reason: pa.Reason, Subjects: []string{pa.Target},
 			After: map[string]any{"member": pa.Target, "direction": pa.Direction, "amount": pa.Amount, "status": "completed",
-				"request": pa.ID, "proposer": pa.Proposer, "approver": p.memberID(), "related_transaction_id": pa.RelatedTxID}}); err != nil {
+				"request": pa.ID, "proposer": pa.Proposer, "approver": p.memberID(), "related_transaction_id": pa.RelatedTxID, "write_off": pa.WriteOff}}); err != nil {
 			return err
+		}
+		if pa.WriteOff {
+			if err := s.auditWriteOff(tx, p, t, pa.Target, pa.Reason, map[string]any{"request": pa.ID, "proposer": pa.Proposer, "approver": p.memberID(), "single_administrator": false}); err != nil {
+				return err
+			}
 		}
 		out = t
 		return nil

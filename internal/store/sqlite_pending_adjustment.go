@@ -9,26 +9,27 @@ import (
 )
 
 const pendCols = `id,network_id,proposer_member_id,target_member_id,amount,direction,reason,status,created_at,expires_at,
-	COALESCE(decided_by,''),decided_at,COALESCE(tx_id,''),COALESCE(related_tx_id,'')`
+	COALESCE(decided_by,''),decided_at,COALESCE(tx_id,''),COALESCE(related_tx_id,''),write_off`
 
 func scanPending(r rowScanner) (*domain.PendingAdjustment, error) {
 	var p domain.PendingAdjustment
 	var created, exp int64
 	var dec sql.NullInt64
+	var wo int
 	var st string
 	if err := r.Scan(&p.ID, &p.NetworkID, &p.Proposer, &p.Target, &p.Amount, &p.Direction, &p.Reason, &st,
-		&created, &exp, &p.DecidedBy, &dec, &p.TxID, &p.RelatedTxID); err != nil {
+		&created, &exp, &p.DecidedBy, &dec, &p.TxID, &p.RelatedTxID, &wo); err != nil {
 		return nil, err
 	}
-	p.Status = domain.PendingStatus(st)
+	p.Status, p.WriteOff = domain.PendingStatus(st), wo == 1
 	p.CreatedAt, p.ExpiresAt, p.DecidedAt = fromMS(created), fromMS(exp), ptrTime(dec)
 	return &p, nil
 }
 
 func (t *txImpl) InsertPendingAdjustment(p *domain.PendingAdjustment) error {
-	_, err := t.exec(`INSERT INTO pending_adjustments(id,network_id,proposer_member_id,target_member_id,amount,direction,reason,status,created_at,expires_at,related_tx_id)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?)`, p.ID, p.NetworkID, p.Proposer, p.Target, p.Amount, p.Direction, p.Reason,
-		string(domain.PendingOpen), ms(p.CreatedAt), ms(p.ExpiresAt), nullStr(p.RelatedTxID))
+	_, err := t.exec(`INSERT INTO pending_adjustments(id,network_id,proposer_member_id,target_member_id,amount,direction,reason,status,created_at,expires_at,related_tx_id,write_off)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, p.ID, p.NetworkID, p.Proposer, p.Target, p.Amount, p.Direction, p.Reason,
+		string(domain.PendingOpen), ms(p.CreatedAt), ms(p.ExpiresAt), nullStr(p.RelatedTxID), b2i(p.WriteOff))
 	return err
 }
 

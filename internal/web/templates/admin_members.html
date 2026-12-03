@@ -22,5 +22,5 @@
 </tr>{{end}}</tbody></table></div>
 <p>{{msg "admin.members.matches" .D.Pages.Total}}</p>
 {{template "pagenav" dict "Label" (msg "admin.members.pages") "Pages" .D.Pages}}
-{{else}}<p>{{msg "admin.members.empty"}}</p>{{end}}
+{{else}}<p>{{msg "admin.members.empty"}}</p><p><a href="/n/{{.Slug}}/admin/members">{{msg "admin.members.show_all"}}</a></p>{{end}}
 {{end}}

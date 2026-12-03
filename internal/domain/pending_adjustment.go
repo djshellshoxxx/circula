@@ -31,4 +31,5 @@ type PendingAdjustment struct {
 	DecidedBy   string // member id; "" while pending or when closed by the system
 	DecidedAt   *time.Time
 	TxID        string // the posted adjustment, once approved
+	WriteOff    bool   // GOV-018: credit that writes off (part of) a negative balance
 }

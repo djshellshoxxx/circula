@@ -149,6 +149,7 @@ type adjustData struct {
 type adjustReview struct {
 	Name, Dir, Amount, Reason, RelatedTxID string
 	AmountMinor                            int64
+	WriteOff                               bool
 	Before, After                          balanceVM
 }
 
@@ -203,6 +204,10 @@ func (s *server) adjustPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		fe = append(fe, fieldErr{"member_id", messages.Text("admin.adjust.member_required")})
 	}
 	dir := service.AdjustDirection(v["direction"])
+	writeOff := v["write_off"] != ""
+	if writeOff {
+		dir = service.AdjustCredit // GOV-018: a write-off is always a credit
+	}
 	if dir != service.AdjustCredit && dir != service.AdjustDebit {
 		fe = append(fe, fieldErr{"direction", messages.Text("admin.adjust.direction_required")})
 	}
@@ -237,6 +242,9 @@ func (s *server) adjustPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	if dir == service.AdjustDebit {
 		after, rv.Dir = b.Balance-amt, messages.Text("admin.adjust.debit")
 	}
+	if writeOff {
+		rv.Dir, rv.WriteOff = messages.Text("admin.adjust.write_off_dir"), true
+	}
 	rv.After = makeBalance(after, dec, c.Net.Policy.CurrencyName)
 	if step != "confirm" {
 		p.Title, p.D = messages.Text("admin.adjust.review_title"), rv
@@ -244,7 +252,7 @@ func (s *server) adjustPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	res, err := s.svc.CreateAdjustmentRequest(r.Context(), c.actor, c.netID(), service.AdjustInput{MemberID: v["member_id"], Amount: amt,
-		Direction: dir, Reason: reason, RelatedTxID: v["related_transaction_id"], IdempotencyKey: idemKey(r)})
+		Direction: dir, Reason: reason, RelatedTxID: v["related_transaction_id"], WriteOff: writeOff, IdempotencyKey: idemKey(r)})
 	if err != nil {
 		if sum, f, ok := c.refuse(err); ok {
 			p.Summary, p.Errors, p.Title, p.D = sum, f, messages.Text("admin.adjust.review_title"), rv
