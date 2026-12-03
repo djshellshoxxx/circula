@@ -4556,7 +4556,7 @@ components:
         reason: {type: string, minLength: 1, maxLength: 500}
         write_off:
           type: boolean
-          description: GOV-018. Write off (part of) the member's negative balance. direction must be credit and amount_minor at most the debt (422 otherwise; 409 when the balance is not negative). With two or more active administrators the answer is always 202 and a second administrator must approve, also when the dual-control threshold is off; with one it is 201 and the audit event records that no second administrator approved.
+          description: GOV-018. Write off (part of) the member's negative balance. direction must be credit and amount_minor at most the debt (422 for another direction; 409 invalid-transaction-state when the balance is not negative or the amount is over the debt); related_transaction_id is refused with 422. With two or more active administrators the answer is always 202 and a second administrator must approve, also when the dual-control threshold is off; with one it is 201 and the audit event records that no second administrator approved.
     CreditLimitRequest:
       type: object
       required: [credit_limit_minor, reason]
