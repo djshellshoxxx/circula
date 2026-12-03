@@ -30,7 +30,23 @@
   DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
   which the code does not implement); SEC-005 unknown-invitation and used-token messages identical; PER-021
   next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
-  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal.
+  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
+  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision; UX-023 inputmode on listing
+  price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
+  scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
+  timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
+  personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh`;
+  SEC-004 browser cross-origin refusal and "GET changes nothing" route inventory; SEC-014 optional fields marked
+  optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
+  check; QA-043 personal-data scan of `cmd/` tests; UX-027 guard against silently disabled controls.
+- [ ] Small product defects found by the refresh: UX-026 the session-expiry warning moves focus from a timer without a
+  user action (`internal/web/static/app.js`); PER-016 departure blockers are plain text, not links; PER-013 "no credit
+  available right now" wording missing from the catalogue; SEC-018 erasure blocked by an open dispute is not recorded
+  as deferred; OPS-023 post-migration verification runs after commit and cannot refuse the migration.
+- [ ] Spec corrections the refresh found: DAT-012 still demands a one-reversal uniqueness constraint although DEC-040
+  accepted a cumulative cap; PER-014 cites scenario E2E-04, which no spec defines; DOM-025 describes an administrator
+  notice after N days that the code implements as a member warning at a policy percentage. Owner choices: SEC-028
+  plaintext backups when no key is configured; SEC-032/DEC-011 open self-joins receive a grant after confirmation.
 - [ ] Confirm the first hosted CI run of the SEC-029 gate steps.
 
 ## 2026-12-02 Pacific: recovered core and form corrections
