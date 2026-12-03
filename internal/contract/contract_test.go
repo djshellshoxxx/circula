@@ -201,6 +201,31 @@ type idOnly struct {
 	MemberID string `json:"member_id"`
 }
 
+// API-059 preserves the voluntary-departure alias without a JSON body. Validate
+// the actual bodyless request against the document as well as the running API.
+func TestBodylessSelfRemovalMatchesOpenAPI(t *testing.T) {
+	h := newHarness(t)
+	t.Cleanup(func() { api.CloseHandler(h.h) })
+	admin := h.env.Person("admin")
+	net, _ := h.env.Network(admin, "bodyless", nil)
+	alice, member := h.env.Member(admin, net, "alice")
+	token := h.token(alice, domain.ScopeRead, domain.ScopeWrite)
+	read := h.do(200, call{method: "GET", path: "/members/" + member.ID, token: token})
+	if read.Header().Get("ETag") == "" {
+		t.Fatal("missing current revision")
+	}
+	r := call{method: "POST", path: "/admin/members/" + member.ID + "/remove", token: token,
+		hdr: map[string]string{"If-Match": read.Header().Get("ETag"), "Idempotency-Key": h.key()}}
+	result := h.do(200, r)
+	if get[map[string]any](t, result)["status"] != "departed" {
+		t.Fatal("member did not depart")
+	}
+	replay := h.do(200, r)
+	if replay.Header().Get("Idempotent-Replayed") != "true" || replay.Body.String() != result.Body.String() || replay.Header().Get("ETag") != result.Header().Get("ETag") {
+		t.Fatal("bodyless departure did not replay")
+	}
+}
+
 func TestAPIMatchesOpenAPI(t *testing.T) {
 	h := newHarness(t)
 	env := h.env
@@ -342,8 +367,9 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 		body: m{"member_id": bobM.ID, "direction": "credit", "amount_minor": "250", "reason": "gift"}})
 	h.do(422, call{method: "POST", path: "/admin/adjustments", token: adminT, idem: true, skipRequest: true,
 		body: m{"member_id": bobM.ID, "direction": "sideways", "amount_minor": "250", "reason": "gift"}})
-	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/suspend", token: adminT, idem: true, body: m{"reason": "review"}})
-	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/reinstate", token: adminT, idem: true, body: m{"reason": "ok"}})
+	bobETag := h.do(200, call{method: "GET", path: "/members/" + bobM.ID, token: adminT}).Header().Get("ETag")
+	rec = h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/suspend", token: adminT, idem: true, hdr: m2("If-Match", bobETag), body: m{"reason": "review"}})
+	h.do(200, call{method: "POST", path: "/admin/members/" + bobM.ID + "/reinstate", token: adminT, idem: true, hdr: m2("If-Match", rec.Header().Get("ETag")), body: m{"reason": "ok"}})
 	h.do(200, call{method: "PUT", path: "/admin/members/" + bobM.ID + "/roles/reviewer", token: adminT})
 	h.do(200, call{method: "DELETE", path: "/admin/members/" + bobM.ID + "/roles/reviewer", token: adminT})
 	rec = h.do(201, call{method: "POST", path: "/admin/invitations", token: adminT, idem: true, body: m{"ttl_seconds": 3600}})
@@ -352,10 +378,11 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	rec = h.do(201, call{method: "POST", path: "/invitations/" + inv + "/accept", token: h.token(carol, rw...), idem: true, body: m{"display_name": "Carol"}})
 	carolM := get[idOnly](t, rec).MemberID
 	h.do(404, call{method: "POST", path: "/invitations/inv_nope/accept", token: h.token(env.Person("dan"), rw...), idem: true, body: m{"display_name": "Dan"}})
-	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/approve", token: adminT, idem: true, body: m{"reason": "ok"}})
-	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/deny", token: adminT, idem: true, body: m{"reason": "no"}})
-	h.do(422, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, skipRequest: true, body: m{"reason": "left"}}) // GOV-011
-	h.do(200, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, body: m{"reason_code": "rule_breach", "reason": "left"}})
+	carolETag := h.do(200, call{method: "GET", path: "/members/" + carolM, token: adminT}).Header().Get("ETag")
+	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/approve", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason": "ok"}})
+	h.do(409, call{method: "POST", path: "/admin/members/" + carolM + "/deny", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason": "no"}})
+	h.do(422, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, hdr: m2("If-Match", carolETag), skipRequest: true, body: m{"reason": "left"}}) // GOV-011
+	h.do(200, call{method: "POST", path: "/admin/members/" + carolM + "/remove", token: adminT, idem: true, hdr: m2("If-Match", carolETag), body: m{"reason_code": "rule_breach", "reason": "left"}})
 	h.do(200, call{method: "GET", path: "/admin/audit-events?limit=2", token: adminT})
 	h.do(400, call{method: "GET", path: "/admin/audit-events?from=yesterday", token: adminT, skipRequest: true})
 	h.do(200, call{method: "GET", path: "/audit-events?limit=2", token: h.token(bob, rw...)})

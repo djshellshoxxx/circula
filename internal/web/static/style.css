@@ -72,10 +72,10 @@ code{overflow-wrap:anywhere}
 .acct{margin:0}
 .badge{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:0 .5rem;font-size:.9rem;font-weight:600}
 
-/* Circuit Drift Labs: local brand asset, keyboard-visible home link. */
-.cdl-home { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; max-width: 100%; padding: .35rem .65rem; border: 1px solid #4FB6C4; border-radius: 4px; background: #171B22; color: #E6E8EC; font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; overflow-wrap: anywhere; }
-.cdl-home img, .cdl-home svg { flex: 0 0 32px; width: 32px; height: 32px; }
-.cdl-home:hover { color: #fff; border-color: #E8532A; }
-.cdl-home:focus-visible { outline: 3px solid #4FB6C4; outline-offset: 3px; }
+/* Circuit Drift Labs: local decorative mark, keyboard-visible home link. */
+.cdl-home { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; max-width: 100%; padding: .35rem .65rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--fg); font: 600 .875rem/1.4 system-ui, sans-serif; text-decoration: none; overflow-wrap: anywhere; }
+.cdl-mark { flex: 0 0 32px; width: 32px; height: 32px; background-image: url("/static/cdl-mark.svg"); background-position: center; background-size: contain; background-repeat: no-repeat; }
+.cdl-home:hover { color: var(--accent); border-color: var(--accent); }
+.cdl-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .cdl-network { margin: 0 auto; padding: 1rem; max-width: 100%; }
-@media print { .cdl-home { color: #111; background: #fff; border-color: #555; } }
+@media print { .cdl-home { color: var(--fg); background: var(--bg); border-color: var(--line); } }

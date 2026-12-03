@@ -494,7 +494,9 @@ paths:
         - $ref: '#/components/parameters/PathId'
       responses:
         '200':
-          description: Member.
+          description: Member and strong ETag for the authorized membership view.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Member'}
@@ -1957,7 +1959,7 @@ paths:
       operationId: approveMember
       tags: [Admin]
       summary: Approve a pending join request (API-059)
-      description: Administrator only. Idempotency-Key required. If-Match optional; when sent it must match the current member ETag. Optional body {reason}. Writes an audit event.
+      description: Administrator only. Idempotency-Key required. If-Match required; obtain the member ETag from GET /members/{id}. The revision is compared inside the write transaction. Optional body {reason}. Writes an audit event.
       security:
         - cookieAuth: []
           csrfToken: []
@@ -1966,7 +1968,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -1990,6 +1992,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2008,7 +2011,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2032,6 +2035,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2096,7 +2100,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2120,6 +2124,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2138,7 +2143,7 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: false
         content:
@@ -2162,6 +2167,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -2172,7 +2178,10 @@ paths:
       tags: [Admin]
       summary: Remove (depart) a member (API-059)
       description: |
-        Administrator only. Same contract as approve, except the body: reason_code is required and must
+        Administrator removal of another member uses the same conditional-update contract as approve.
+        The existing own-member removal alias is voluntary departure; it also requires If-Match, but
+        its body and reason are optional and no removal reason code is required. For another member,
+        reason_code is required and must
         be one of the documented removal reasons (GOV-011); reason is optional detail recorded in the audit
         log only. A missing or unlisted reason_code is 422 with pointer /reason_code. transaction_id
         optionally names the transaction the removal is about; it must be one the member is a party to
@@ -2190,12 +2199,15 @@ paths:
         - $ref: '#/components/parameters/XNetwork'
         - $ref: '#/components/parameters/PathId'
         - $ref: '#/components/parameters/IdempotencyKeyRequired'
-        - $ref: '#/components/parameters/IfMatchOptional'
+        - $ref: '#/components/parameters/IfMatch'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/RemoveMemberRequest'}
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/RemoveMemberRequest'}
+                - {$ref: '#/components/schemas/ReasonBody'}
       responses:
         '200':
           description: Updated member with ETag.
@@ -2214,6 +2226,7 @@ paths:
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '428': {$ref: '#/components/responses/PreconditionRequired'}
         '429': {$ref: '#/components/responses/RateLimited'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
@@ -3226,12 +3239,6 @@ components:
       in: header
       required: true
       description: Strong ETag of the current version (API-026). Missing header is 428 precondition-required; mismatch is 412 precondition-failed with no change (API-027).
-      schema: {type: string}
-    IfMatchOptional:
-      name: If-Match
-      in: header
-      required: false
-      description: Optional on this operation. When sent, must match the current ETag or the request fails with 412. As built, not required (spec 026 says MUST; see spec 07 section 12).
       schema: {type: string}
     Limit:
       name: limit

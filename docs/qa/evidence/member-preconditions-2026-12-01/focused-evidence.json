@@ -1,0 +1,85 @@
+{
+  "source_base": "91905df494392680d8737fd53cf6c31423bc56c3",
+  "regression_checkpoint": "58c7077",
+  "logs": [
+    {
+      "name": "membership-red-native",
+      "file": "membership-red-native.log.gz",
+      "sha256": "96d5d71dd7a213ce1616cf34162d97a2fc6e63da5244d05e26a354e9ede1090f",
+      "raw_sha256": "eee25d2070709dd86ca77973d3c5036cdb559418c24db26800bdc5241c50dfaa",
+      "exit": 1,
+      "args": [
+        "test",
+        "-v",
+        "-p=1",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-count=1",
+        "-timeout=15m",
+        "./internal/api",
+        "-run",
+        "TestAPIDenyJoinRequest|TestRemoveMemberNeedsListedReasonAPI|TestCreditLimitConditionalWriteRejectsInterveningServiceEdit|^TestMember(ActionsRequireIfMatch|ActionETagLifecycle|ConditionalWriteRejectsInterveningServiceEdit)$"
+      ]
+    },
+    {
+      "name": "member-race-before-fix",
+      "file": "member-race-before-fix.log.gz",
+      "sha256": "f831f2a6d1f414260d7cdd8dcd53c3370f0d88260f2237851a877f10897008b5",
+      "raw_sha256": "637c5a7136d752ca1e29be07dbb96c0eb4bc004a584ca804ffe9c7f85a8f9365",
+      "exit": 1,
+      "args": [
+        "test",
+        "-v",
+        "-p=1",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-count=1",
+        "-timeout=15m",
+        "./internal/api",
+        "-run",
+        "^TestMemberConditionalWrite"
+      ]
+    },
+    {
+      "name": "self-removal-before-fix",
+      "file": "self-removal-before-fix.log.gz",
+      "sha256": "95ad7139d6ea6c9f8b3bd5d08d1a87132181a441b6cce878308198161a65d884",
+      "raw_sha256": "9baf8098e5fc73362380a1ee29a3686a84bc063f273f956c61c60b412288017f",
+      "exit": 1,
+      "args": [
+        "test",
+        "-v",
+        "-p=1",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-count=1",
+        "-timeout=15m",
+        "./internal/api",
+        "-run",
+        "^TestMemberConditionalRemovalPreservesSelfDeparture$"
+      ]
+    },
+    {
+      "name": "final-membership-race",
+      "file": "final-membership-race.log.gz",
+      "sha256": "6c0e47d942f9463dd6aad71ba9bfd6f60104b07d5cfb4fc7440adc3b873afaca",
+      "raw_sha256": "2e68f8df43f6cc0ba09af364a8e5766409ad4a90d0cbc6f6f9fc6e17d2c1959d",
+      "exit": 0,
+      "args": [
+        "-d",
+        "Ubuntu",
+        "--",
+        "sh",
+        "/mnt/c/Users/new/.codex/cache/circula-go1.26.11/final-membership-race.sh"
+      ],
+      "go_command": "go test -race -v -p=1 -mod=readonly -buildvcs=false -count=1 -timeout=15m ./internal/api -run '^TestMember(ActionsRequireIfMatch|ActionETagLifecycle|ConditionalWriteRejectsInterveningServiceEdit|ConditionalWriteChecksRevisionBeforeStatus|ConditionalRemovalPreservesSelfDeparture)$'"
+    }
+  ],
+  "notes": [
+    "Initial native baseline cases passed while missing-header and missing-ETag regressions failed.",
+    "Race-red is the readable-ETag intermediate before conditional service writes; it is separate from the initial baseline and final source.",
+    "Self-removal red reproduces a review-discovered compatibility regression in the intermediate implementation.",
+    "Final focused Linux run passed with -race: 5 top-level groups, 35 named pass events, zero failures/skips; package227.784s.",
+    "No stable-input recorder was used; these are command logs and final-source review evidence, not release qualification."
+  ]
+}

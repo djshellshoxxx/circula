@@ -4075,6 +4075,18 @@
   "error.csrf.body": {
     "other": "Not sent. This form could not be verified, usually because the page was open for a long time or cookies are blocked. Nothing changed. Go back, reload the page and try again."
   },
+  "error.bad_request.title": {
+    "other": "Request could not be read"
+  },
+  "error.bad_request.body": {
+    "other": "Not sent. The submitted form could not be read. Nothing changed. Go back, reload the form and try again."
+  },
+  "error.too_large.title": {
+    "other": "Request is too large"
+  },
+  "error.too_large.body": {
+    "other": "Not sent. The submitted form is too large. Nothing changed. Go back, shorten the entered text and try again."
+  },
   "error.forbidden.title": {
     "other": "No access"
   },

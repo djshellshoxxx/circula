@@ -287,6 +287,13 @@ func (s *Service) JoinNetworkTerms(ctx context.Context, actor domain.Actor, netI
 // DecideJoinRequest approves (-> active) or denies (-> departed) a pending
 // member (FR-011). The denial reason, if any, is stored in the audit event.
 func (s *Service) DecideJoinRequest(ctx context.Context, actor domain.Actor, netID, memberID string, approve bool, reason string) (*domain.Member, error) {
+	return s.DecideMembership(ctx, actor, netID, MembershipUpdate{MemberID: memberID, Reason: reason}, approve)
+}
+
+// DecideMembership checks the request revision before applying transition
+// rules or posting a sign-up grant inside the same write transaction.
+func (s *Service) DecideMembership(ctx context.Context, actor domain.Actor, netID string, in MembershipUpdate, approve bool) (*domain.Member, error) {
+	memberID, reason := in.MemberID, in.Reason
 	var out *domain.Member
 	err := s.update(ctx, func(tx store.Tx) error {
 		p, err := s.open(tx, actor, netID, domain.ScopeWrite)
@@ -308,6 +315,9 @@ func (s *Service) DecideJoinRequest(ctx context.Context, actor domain.Actor, net
 		m, err := tx.GetMember(netID, memberID)
 		if err != nil {
 			return domain.NotFound("member")
+		}
+		if err := checkMemberRevision(m, in.ExpectedRevision); err != nil {
+			return err
 		}
 		to, action := domain.MemberDeparted, domain.ActMemberDenied
 		if approve {

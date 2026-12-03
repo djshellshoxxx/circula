@@ -93,7 +93,7 @@ func TestHeadersAndCookies(t *testing.T) {
 	if p.Header.Get("X-Content-Type-Options") != "nosniff" || p.Header.Get("X-Frame-Options") != "DENY" || p.Header.Get("X-Request-Id") == "" {
 		t.Errorf("missing hardening headers: %v", p.Header)
 	}
-	if strings.Contains(p.Body, "<script>") || strings.Contains(p.Body, " style=") || regexp.MustCompile(`(src|href)="https?://`).MatchString(p.Body) {
+	if hasUnsafePageResources(p.Body) {
 		t.Error("inline script/style or external resource on login page")
 	}
 
@@ -227,4 +227,36 @@ func TestErrorPagesHideInternals(t *testing.T) {
 		t.Fatalf("status %d", p.Status)
 	}
 	b.mustContain(p, "Page not found", "Return home", `lang="en"`)
+}
+
+// The shared footer keeps consistent Help placement and a local decorative brand
+// asset; the external homepage is navigation, never an external resource load.
+func TestBrandingFooterUsesLocalAsset(t *testing.T) {
+	w := newWorld(t)
+	a := w.browser(t)
+	p := a.get("/login")
+	if p.Status != 200 {
+		t.Fatalf("login status %d", p.Status)
+	}
+	assertHelpLocation(t, "/login", p.Body)
+	for _, want := range []string{
+		`href="https://djshellshoxxx.github.io/circuitdriftlabs/" rel="noreferrer"`,
+		`<span class="cdl-mark" aria-hidden="true"></span>`,
+		`<span>Circuit Drift Labs</span>`,
+	} {
+		if !strings.Contains(p.Body, want) {
+			t.Errorf("footer lacks %q", want)
+		}
+	}
+	if hasUnsafePageResources(p.Body) {
+		t.Error("footer introduced an unsafe resource")
+	}
+	css := a.get("/static/style.css")
+	if css.Status != 200 || !strings.Contains(css.Body, `url("/static/cdl-mark.svg")`) {
+		t.Error("brand does not use the local stylesheet asset")
+	}
+	mark := a.get("/static/cdl-mark.svg")
+	if mark.Status != 200 || !strings.Contains(mark.Header.Get("Content-Type"), "image/svg+xml") || !strings.Contains(mark.Body, "<svg") {
+		t.Errorf("local brand asset unavailable: %d %q", mark.Status, mark.Header.Get("Content-Type"))
+	}
 }

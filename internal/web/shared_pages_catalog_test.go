@@ -76,6 +76,7 @@ func TestSharedPagesErrorHTTP(t *testing.T) {
 		input, status int
 		title         string
 	}{
+		{400, 400, "Request could not be read"}, {413, 413, "Request is too large"},
 		{errCSRF, 403, "Form expired"}, {403, 403, "No access"},
 		{404, 404, "Page not found"}, {422, 422, "Request not accepted"},
 		{429, 429, "Too many attempts"}, {503, 503, "Busy, try again"},

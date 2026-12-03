@@ -1,5 +1,26 @@
 # Circula current work
 
+## 2026-12-02 Pacific: recovered core and form corrections
+
+[PR #149](https://github.com/djshellshoxxx/circula/pull/149) reuses the existing
+`codex/complete-api-features` branch. The [source and qualification record](qa/core-recovery-and-form-corrections-2026-12-02.md)
+distinguishes recovered work, new corrections, completed checks and unavailable
+local runtime evidence. The live task `CORE-owner-request-20261202-fe4ccc` in the
+[coordinator](https://github.com/djshellshoxxx/circula/blob/automation/circula-coordinator/state.json)
+owns this candidate and records subsequent published-head/main results.
+
+- [x] Recover the unique API branch and all released API, branding, browser-reader and export-fixture repairs; reproduce the exact saved combined tree.
+- [x] Independently review membership preconditions, persisted-role comparison, optional-body contract, Git-root isolation, and the CDL privacy/accessibility repair.
+- [x] Correct operation-specific network form errors, immutable listing-kind redisplay, and malformed closure notice input; add HTTP and browser regressions and independently review the source.
+- [x] Preserve the stopped native build attempts as unexecuted tests, and complete available Python/Node/static/traceability checks.
+- [x] Repair shared POST decoding before implicit CSRF parsing can drop malformed fields; add raw-form no-side-effect regressions and independently review the final source.
+- [ ] Complete all applicable final-head hosted gates and normal serialized integration; verify resulting main separately.
+
+This is a source checkpoint. Do not repeat the recovered implementation or claim
+the earlier candidate's checks qualify a later head. The separately owned L9
+sync successor is unchanged; #83/#85/#86/#94/#107, all fifteen future modules,
+manual/external review, licence and release decisions retain their existing holds.
+
 ## 2026-12-01 Pacific: L9 final WAL truncate qualification (in progress)
 
 The bounded next storage slice targets a failed final WAL truncate after an

@@ -125,6 +125,13 @@ func (w *world) post(token, path string, body any, key string) *httptest.Respons
 	return w.do(req{method: "POST", path: "/api/v1" + path, token: token, body: body, hdr: h})
 }
 
+// Existing business-rule cases intentionally request existence checking;
+// member_revision_test.go exercises explicit versions and missing headers.
+func (w *world) postMemberAction(token, path string, body any, key string) *httptest.ResponseRecorder {
+	return w.do(req{method: "POST", path: "/api/v1" + path, token: token, body: body,
+		hdr: map[string]string{"Idempotency-Key": key, "If-Match": "*"}})
+}
+
 func decode[T any](t *testing.T, rec *httptest.ResponseRecorder) T {
 	t.Helper()
 	var v T

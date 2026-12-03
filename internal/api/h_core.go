@@ -68,6 +68,7 @@ func (s *server) getMember(c *reqCtx) error { // API-043
 	if err != nil {
 		return err
 	}
+	c.w.Header().Set("ETag", memberETag(m))
 	return ok(c, 200, memberDTO{ID: m.ID, DisplayName: m.DisplayName, Status: string(m.Status)})
 }
 

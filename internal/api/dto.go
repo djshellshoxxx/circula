@@ -86,22 +86,7 @@ func toAdminMember(m *domain.Member) adminMemberDTO {
 }
 
 func memberETag(m *domain.Member) string {
-	return etagOf("member", m.ID, string(m.Status), roleJoin(m.Roles), boolStr(m.DefaultFlag))
-}
-
-func roleJoin(rs []domain.Role) string {
-	s := ""
-	for _, r := range rs {
-		s += string(r) + ","
-	}
-	return s
-}
-
-func boolStr(b bool) string {
-	if b {
-		return "1"
-	}
-	return "0"
+	return `"` + service.MemberRevision(m) + `"`
 }
 
 type accountDTO struct {
