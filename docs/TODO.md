@@ -1,5 +1,17 @@
 # Circula current work
 
+## 2026-12-03 Pacific (second session): Wave A
+
+- [x] Merge #149's ten late commits into the integration branch (`745b40c`).
+- [x] SEC-028 default-on encryption and explicit raw-key format; e2e and README quick start pass a key.
+- [x] UX-053 QR code; QA-016 refusal tests (built); PER-002 and SEC-005 refusal tests; DEC-012 row.
+- [x] Owner decision brief (DEC-072, DEC-007, DEC-016, DEC-023) and branch triage delta.
+- [ ] Open the PR for `nodata/trusting-hypatia-msei7j` after #151 merges; qualify on hosted CI; merge.
+- [ ] SEC-028 left open: passphrase derivation shares sign-in hashing slots (L4); final-chunk flag in AAD rather than
+  nonce (I1); manifest MAC key independent of the encryption secret (I4); age recipients (owner decision); a key given
+  through the environment cannot be location-checked.
+- [ ] Owner: answer DEC-072, DEC-007, DEC-016, DEC-023 (brief linked above).
+
 ## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
 
 [Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)
