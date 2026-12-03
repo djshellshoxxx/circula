@@ -112,7 +112,7 @@ func parsePostForm(r *http.Request) error {
 	if err := r.ParseForm(); err != nil {
 		return err
 	}
-	err := r.ParseMultipartForm(maxFormBodyBytes)
+	err := r.ParseMultipartForm(maxFormBodyBytes) //nolint:gosec // G120: wrap limits r.Body with http.MaxBytesReader(maxFormBodyBytes) before this runs
 	if errors.Is(err, http.ErrNotMultipart) {
 		return nil
 	}
