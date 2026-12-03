@@ -284,8 +284,17 @@ func (s *Service) ListBreakGlass(ctx context.Context, actor domain.Actor, netID 
 		if err := validatePageIDs(pg.AfterID); err != nil {
 			return err
 		}
-		out, err = tx.ListBreakGlass(netID, pg.AfterID, clampPage(pg))
-		return err
+		if out, err = tx.ListBreakGlass(netID, pg.AfterID, clampPage(pg)); err != nil {
+			return err
+		}
+		// The second operator is not a column; it comes from the session's
+		// opened audit event (decision 11). A session without one shows "".
+		for _, b := range out {
+			if b.SecondOperator, err = secondOperatorOf(tx, b); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	return out, err
 }

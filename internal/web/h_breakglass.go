@@ -14,9 +14,9 @@ func init() {
 }
 
 type breakGlassRow struct {
-	ID, Operator, Reason, Status string
-	Opened, Expires, Closed      any
-	ClosedReason                 string
+	ID, Operator, SecondOperator, Reason, Status string
+	Opened, Expires, Closed                      any
+	ClosedReason                                 string
 }
 
 func breakGlassStatusText(status string) string {
@@ -45,7 +45,7 @@ func (s *server) breakGlassPage(w http.ResponseWriter, r *http.Request, c *rc) {
 	now := s.opts.Clock.Now()
 	rows := make([]breakGlassRow, 0, len(bs))
 	for _, b := range bs {
-		row := breakGlassRow{ID: b.ID, Operator: b.OperatorLabel, Reason: b.Reason, Status: breakGlassStatusText(b.Status(now)),
+		row := breakGlassRow{ID: b.ID, Operator: b.OperatorLabel, SecondOperator: b.SecondOperator, Reason: b.Reason, Status: breakGlassStatusText(b.Status(now)),
 			Opened: c.when(b.OpenedAt), Expires: c.when(b.ExpiresAt), ClosedReason: b.ClosedReason}
 		if b.ClosedAt != nil {
 			row.Closed = c.when(*b.ClosedAt)

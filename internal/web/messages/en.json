@@ -4471,7 +4471,7 @@
     "other": "Operator access"
   },
   "admin.break_glass.explanation": {
-    "other": "Platform staff may reach this network's data or rights only through a break-glass session. Every session is listed here with its reason. A session lasts at most four hours. You cannot open or close sessions from this page."
+    "other": "Platform staff may reach this network's data or rights only through a break-glass session. Every session is listed here with its reason and the two staff members named for it. A session lasts at most four hours. You cannot open or close sessions from this page."
   },
   "admin.break_glass.table": {
     "other": "Operator access table"
@@ -4481,6 +4481,12 @@
   },
   "admin.break_glass.operator": {
     "other": "Operator"
+  },
+  "admin.break_glass.second_operator": {
+    "other": "Second operator"
+  },
+  "admin.break_glass.second_operator_missing": {
+    "other": "Not recorded"
   },
   "admin.break_glass.status": {
     "other": "Status"

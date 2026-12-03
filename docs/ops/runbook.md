@@ -93,8 +93,9 @@ allows withholding the notice where law prohibits it; this build always sends it
 
 These commands are refused without a live session of the network:
 
-- `circula reset-password -login NAME -reason ...` when the person is an active administrator of any network: open a
-  session in EACH network they administer first. Members who administer nothing need none.
+- `circula reset-password -login NAME -reason ...`, `circula reset-mfa -login NAME -reason ...` and
+  `circula unlock -login NAME` when the person is an active administrator of any network: open a session in EACH
+  network they administer first. Members who administer nothing need none.
 - `circula dual-control -network <slug> -threshold-minor N -reason ...`.
 - `circula credit-limit` and `circula network-limits` (next section).
 
@@ -131,7 +132,8 @@ circula unlock -config /etc/circula/circula.json -login NAME
 ```
 
 The command clears the throttle for that login only and is audited. It does not reset the password; use the recovery flow
-for that. Confirm the person's identity out of band first.
+for that. Confirm the person's identity out of band first. If the person is an active administrator of any network, a
+live break-glass session of each such network is needed first (see above).
 
 ## Lost authenticator and recovery codes
 
@@ -143,7 +145,8 @@ circula reset-mfa -config /etc/circula/circula.json -login NAME -reason "ticket 
 
 This removes the second factor, recovery codes and pending challenges, ends every session, notifies the person and writes an
 audit event as the platform operator. The password is untouched: also run `circula reset-password` if it may be
-compromised. `circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
+compromised. For an active administrator of any network, open a break-glass session of each such network first.
+`circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
 
 ## Signing everyone out (emergency revocation, SEC-027, OPS-010)
 
