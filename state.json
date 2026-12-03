@@ -968,6 +968,19 @@
       },
       "next": "Recorded coordinator must reconcile foreground151 and L9/source ownership; do not race another worker or assume takeover. Refresh exacthead/main/CI and decision provenance. Existing151 preserves149/150; avoid duplicatebranches/patches. Owner may compose seven-path confirmation successor with exactblob guards, reconcile docs/regenerate inventory, obtain actual HTTP/race/browser and complete exacthead CI/reviews/protections, ordinary serialized merge, separate actualmain/native checks. No product mutation or merge by this lane. Globalowner/policy/futureholds untouched.",
       "release_reason": "Independent artifacts/preservation/source and final bounded reviews complete, full evidence and scoped proposal preserved atomically; product151 is concurrently owned/moving and currentCIpending. No generic owner reapproval requested."
+    },
+    {
+      "id": "CORE-divergent-form-composition-20261203",
+      "owner": "circula-independent-form-composition-20261203-root",
+      "status": "active_isolated_review",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+      "source151": "6644ba9467383942a71e60d060276a97d663d806",
+      "scope": "Independent consolidation lane: assess newly divergent149/151 form-source composition with native three-way content checks. No product/source refs, held policy inspection or global takeover. Recover prior confirmation proposal only as comparison, not blind reapplication.",
+      "owned_paths": [
+        "reconciliation/2026-12-03-divergent-forms"
+      ],
+      "acceptance": "Exact pinned source/blobs and merge base, actual content conflict results and independent bounded review; preserve moving foreground work and record remaining runtime/CI/ownership gates."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
