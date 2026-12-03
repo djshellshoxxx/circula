@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -135,4 +136,24 @@ func secureDatabase(path string) (tightened bool, err error) {
 		}
 	}
 	return tightened, nil
+}
+
+// renameNoReplace moves src to dst and fails if dst exists, closing the gap
+// between an earlier existence check and os.Rename, which silently replaces.
+// A hard link is atomic and refuses an existing name; where the file system
+// cannot link, it falls back to a fresh check and a rename.
+func renameNoReplace(src, dst string) error {
+	err := os.Link(src, dst)
+	switch {
+	case err == nil:
+		return os.Remove(src)
+	case errors.Is(err, fs.ErrExist):
+		return fmt.Errorf("backup destination %s already exists", dst)
+	}
+	if _, serr := os.Lstat(dst); serr == nil {
+		return fmt.Errorf("backup destination %s already exists", dst)
+	} else if !errors.Is(serr, fs.ErrNotExist) {
+		return serr
+	}
+	return os.Rename(src, dst)
 }
