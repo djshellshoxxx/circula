@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6711,
+      "sha256": "8f2cab3e2ea71fea1b163a2fc60b093fa52e83c4eba3d7d73aaa10e982a1975f"
+    },
+    {
+      "path": "original-password_denylist_test.go",
+      "bytes": 3662,
+      "sha256": "92b23505edc8a32fcbf7909e94d28776f1a2cd8f2e28d6a15805abe07288679a"
+    },
+    {
+      "path": "password-helper-source.txt",
+      "bytes": 670,
+      "sha256": "71758833508f398c81dcb4ba46028cff08d31101fb5d4211f91189ece4a62408"
+    },
+    {
+      "path": "proposed-password_denylist_test.go",
+      "bytes": 4303,
+      "sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5"
+    },
+    {
+      "path": "provider-snapshot.json",
+      "bytes": 104024,
+      "sha256": "4e7ac4d07c9e727f28d57ef964263d304ffe2bdb5231829a0e0c9753885bea0e"
+    },
+    {
+      "path": "repair.patch",
+      "bytes": 1493,
+      "sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5"
+    },
+    {
+      "path": "review.md",
+      "bytes": 3786,
+      "sha256": "f0c396c3d5e139fce3b243a9242980e8402e1e4565775022e67168b4baa9c9d9"
+    },
+    {
+      "path": "windows-original.log",
+      "bytes": 22609,
+      "sha256": "c94bc1a0a7944bd3c299f86e1f05212345faf6c159a68178b2e19c6e862837f7"
+    }
+  ]
+}

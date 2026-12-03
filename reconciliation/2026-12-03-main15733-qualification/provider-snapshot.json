@@ -1,0 +1,2884 @@
+{
+  "main": {
+    "sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "tree": {
+      "sha": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/b0ab3d2a7c74dd771083ae2f57dffbf47e959028"
+    },
+    "parents": [
+      "c00bcb71084e609853132f874939711e6b8fca15",
+      "84261885b809bd54bfe7bafd21772f9ff40b965f"
+    ],
+    "message": "Merge pull request #151 from djshellshoxxx/nodata/clever-gates-bw8h37\n\nIntegrate #149/#150; audit fixes, fuzz and QA; owner decisions of 2026-12-03 (break-glass, dual control, tokens, Argon2, vuln gate)"
+  },
+  "jobs": {
+    "total_count": 9,
+    "jobs": [
+      {
+        "id": 144262834209,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwoIQ",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834209",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834209",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:53:41Z",
+        "completed_at": "2026-12-03T12:55:48Z",
+        "name": "build release targets",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:53:42Z",
+            "completed_at": "2026-12-03T12:53:45Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:53:45Z",
+            "completed_at": "2026-12-03T12:53:50Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:53:50Z",
+            "completed_at": "2026-12-03T12:53:58Z"
+          },
+          {
+            "name": "cross-build all OPS-003 targets from this commit",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T12:53:58Z",
+            "completed_at": "2026-12-03T12:55:41Z"
+          },
+          {
+            "name": "upload packaged artifacts for inspection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T12:55:41Z",
+            "completed_at": "2026-12-03T12:55:45Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T12:55:45Z",
+            "completed_at": "2026-12-03T12:55:45Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T12:55:45Z",
+            "completed_at": "2026-12-03T12:55:45Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T12:55:45Z",
+            "completed_at": "2026-12-03T12:55:45Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834209",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121067,
+        "runner_name": "GitHub Actions 1000121067",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834392,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwo2A",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834392",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834392",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:49:06Z",
+        "completed_at": "2026-12-03T12:58:01Z",
+        "name": "e2e (Playwright, axe, keyboard)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:49:06Z",
+            "completed_at": "2026-12-03T12:49:08Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:49:08Z",
+            "completed_at": "2026-12-03T12:49:13Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:49:13Z",
+            "completed_at": "2026-12-03T12:49:17Z"
+          },
+          {
+            "name": "install e2e dependencies and Chromium (CI only; versions pinned in e2e/package-lock.json)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T12:49:17Z",
+            "completed_at": "2026-12-03T12:49:58Z"
+          },
+          {
+            "name": "make e2e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T12:49:58Z",
+            "completed_at": "2026-12-03T12:57:59Z"
+          },
+          {
+            "name": "upload failure screenshots",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-03T12:57:59Z",
+            "completed_at": "2026-12-03T12:57:59Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T12:57:59Z",
+            "completed_at": "2026-12-03T12:57:59Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-03T12:57:59Z",
+            "completed_at": "2026-12-03T12:57:59Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-03T12:57:59Z",
+            "completed_at": "2026-12-03T12:57:59Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834392",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121024,
+        "runner_name": "GitHub Actions 1000121024",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834478,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwpLg",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834478",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834478",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:52:07Z",
+        "completed_at": "2026-12-03T12:54:29Z",
+        "name": "fuzz smoke (RB-017)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:52:07Z",
+            "completed_at": "2026-12-03T12:52:09Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:52:09Z",
+            "completed_at": "2026-12-03T12:52:14Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:52:14Z",
+            "completed_at": "2026-12-03T12:52:18Z"
+          },
+          {
+            "name": "seed corpora of every fuzz target (also part of go test ./...)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T12:52:18Z",
+            "completed_at": "2026-12-03T12:52:36Z"
+          },
+          {
+            "name": "fuzz amount parser for 1000000 executions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T12:52:36Z",
+            "completed_at": "2026-12-03T12:52:54Z"
+          },
+          {
+            "name": "fuzz strict JSON decoder for 100000 executions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T12:52:54Z",
+            "completed_at": "2026-12-03T12:53:39Z"
+          },
+          {
+            "name": "fuzz signed pagination cursors for 100000 executions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-03T12:53:39Z",
+            "completed_at": "2026-12-03T12:53:50Z"
+          },
+          {
+            "name": "fuzz session keyset positions for 100000 executions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-03T12:53:50Z",
+            "completed_at": "2026-12-03T12:54:04Z"
+          },
+          {
+            "name": "fuzz noncredential session selectors for 100000 executions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T12:54:04Z",
+            "completed_at": "2026-12-03T12:54:12Z"
+          },
+          {
+            "name": "fuzz post-sign-in redirect targets for 100000 executions (SEC-024)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T12:54:12Z",
+            "completed_at": "2026-12-03T12:54:14Z"
+          },
+          {
+            "name": "fuzz API command bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T12:54:14Z",
+            "completed_at": "2026-12-03T12:54:16Z"
+          },
+          {
+            "name": "fuzz HTML form bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-03T12:54:16Z",
+            "completed_at": "2026-12-03T12:54:24Z"
+          },
+          {
+            "name": "fuzz service commands, no state change when refused, for 300 executions (ARC-010, TB2)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-03T12:54:24Z",
+            "completed_at": "2026-12-03T12:54:26Z"
+          },
+          {
+            "name": "fuzz breached-password list parsing for 20000 executions (SEC-002)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-03T12:54:26Z",
+            "completed_at": "2026-12-03T12:54:28Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27,
+            "started_at": "2026-12-03T12:54:28Z",
+            "completed_at": "2026-12-03T12:54:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28,
+            "started_at": "2026-12-03T12:54:28Z",
+            "completed_at": "2026-12-03T12:54:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29,
+            "started_at": "2026-12-03T12:54:28Z",
+            "completed_at": "2026-12-03T12:54:28Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834478",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121050,
+        "runner_name": "GitHub Actions 1000121050",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834515,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwpUw",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834515",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834515",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T13:01:27Z",
+        "completed_at": "2026-12-03T13:03:38Z",
+        "name": "reproducible build (two builds, same sha256)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T13:01:28Z",
+            "completed_at": "2026-12-03T13:01:29Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T13:01:29Z",
+            "completed_at": "2026-12-03T13:01:31Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T13:01:31Z",
+            "completed_at": "2026-12-03T13:01:31Z"
+          },
+          {
+            "name": "build twice (different directory and cache) and compare",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T13:01:31Z",
+            "completed_at": "2026-12-03T13:03:34Z"
+          },
+          {
+            "name": "deploy smoke (binary under the systemd unit's settings, minus systemd)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T13:03:34Z",
+            "completed_at": "2026-12-03T13:03:36Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T13:03:36Z",
+            "completed_at": "2026-12-03T13:03:36Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T13:03:36Z",
+            "completed_at": "2026-12-03T13:03:36Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T13:03:36Z",
+            "completed_at": "2026-12-03T13:03:36Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834515",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121134,
+        "runner_name": "GitHub Actions 1000121134",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834528,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwpYA",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834528",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834528",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:54:58Z",
+        "completed_at": "2026-12-03T12:58:01Z",
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:54:59Z",
+            "completed_at": "2026-12-03T12:55:01Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:55:01Z",
+            "completed_at": "2026-12-03T12:55:03Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:55:03Z",
+            "completed_at": "2026-12-03T12:55:11Z"
+          },
+          {
+            "name": "Check workflow action pins",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T12:55:11Z",
+            "completed_at": "2026-12-03T12:55:11Z"
+          },
+          {
+            "name": "Repository hygiene (fixture PII scan QA-043, migration static check QA-037)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T12:55:11Z",
+            "completed_at": "2026-12-03T12:55:12Z"
+          },
+          {
+            "name": "Verify post-snapshot evidence SHA-256 manifest",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T12:55:12Z",
+            "completed_at": "2026-12-03T12:55:12Z"
+          },
+          {
+            "name": "Dependency licences against the approved list (ARC-024)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-03T12:55:12Z",
+            "completed_at": "2026-12-03T12:55:16Z"
+          },
+          {
+            "name": "Secret scan (ARC-023, SEC-027)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-03T12:55:16Z",
+            "completed_at": "2026-12-03T12:56:01Z"
+          },
+          {
+            "name": "gofmt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T12:56:01Z",
+            "completed_at": "2026-12-03T12:56:02Z"
+          },
+          {
+            "name": "go vet",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T12:56:02Z",
+            "completed_at": "2026-12-03T12:56:17Z"
+          },
+          {
+            "name": "Modified dependency checksum fails the build (SEC-029)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T12:56:17Z",
+            "completed_at": "2026-12-03T12:56:18Z"
+          },
+          {
+            "name": "Gate decision logic tests (SEC-029)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-03T12:56:18Z",
+            "completed_at": "2026-12-03T12:56:18Z"
+          },
+          {
+            "name": "Seeded vulnerable dependency fails the gate (SEC-029)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-03T12:56:18Z",
+            "completed_at": "2026-12-03T12:57:14Z"
+          },
+          {
+            "name": "Release archive scan reports planted secrets and personal data (OPS-035)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-03T12:57:14Z",
+            "completed_at": "2026-12-03T12:57:15Z"
+          },
+          {
+            "name": "Requirement traceability is current",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-03T12:57:15Z",
+            "completed_at": "2026-12-03T12:57:16Z"
+          },
+          {
+            "name": "Export reader and property-runner tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-03T12:57:16Z",
+            "completed_at": "2026-12-03T12:57:30Z"
+          },
+          {
+            "name": "Progressive browser message and keyboard helper tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-03T12:57:30Z",
+            "completed_at": "2026-12-03T12:57:30Z"
+          },
+          {
+            "name": "golangci-lint",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-03T12:57:30Z",
+            "completed_at": "2026-12-03T12:57:52Z"
+          },
+          {
+            "name": "govulncheck (called vulnerabilities fail, SEC-029)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-03T12:57:52Z",
+            "completed_at": "2026-12-03T12:57:57Z"
+          },
+          {
+            "name": "Post golangci-lint",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 36,
+            "started_at": "2026-12-03T12:57:57Z",
+            "completed_at": "2026-12-03T12:57:58Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 37,
+            "started_at": "2026-12-03T12:57:58Z",
+            "completed_at": "2026-12-03T12:57:58Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 38,
+            "started_at": "2026-12-03T12:57:58Z",
+            "completed_at": "2026-12-03T12:57:58Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 39,
+            "started_at": "2026-12-03T12:57:58Z",
+            "completed_at": "2026-12-03T12:57:58Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834528",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121078,
+        "runner_name": "GitHub Actions 1000121078",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834559,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwpfw",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834559",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834559",
+        "status": "in_progress",
+        "conclusion": null,
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:49:29Z",
+        "completed_at": null,
+        "name": "test (macos-15-intel)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:49:30Z",
+            "completed_at": "2026-12-03T12:49:32Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:49:32Z",
+            "completed_at": "2026-12-03T12:49:37Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:49:37Z",
+            "completed_at": "2026-12-03T12:50:50Z"
+          },
+          {
+            "name": "test with race detector (macOS Intel, bounded parallelism)",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 4,
+            "started_at": "2026-12-03T12:50:50Z",
+            "completed_at": null
+          },
+          {
+            "name": "test",
+            "status": "pending",
+            "conclusion": null,
+            "number": 5,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "pending",
+            "conclusion": null,
+            "number": 10,
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834559",
+        "labels": [
+          "macos-15-intel"
+        ],
+        "runner_id": 1000121028,
+        "runner_name": "GitHub Actions 1000121028",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834569,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwpiQ",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834569",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834569",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:52:08Z",
+        "completed_at": "2026-12-03T13:00:27Z",
+        "name": "test (windows-2022)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:52:09Z",
+            "completed_at": "2026-12-03T12:52:10Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:52:10Z",
+            "completed_at": "2026-12-03T12:52:18Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:52:18Z",
+            "completed_at": "2026-12-03T12:52:46Z"
+          },
+          {
+            "name": "test with race detector (macOS Intel, bounded parallelism)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-03T12:52:46Z",
+            "completed_at": "2026-12-03T12:52:46Z"
+          },
+          {
+            "name": "test",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5,
+            "started_at": "2026-12-03T12:52:46Z",
+            "completed_at": "2026-12-03T13:00:24Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9,
+            "started_at": "2026-12-03T13:00:24Z",
+            "completed_at": "2026-12-03T13:00:24Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T13:00:24Z",
+            "completed_at": "2026-12-03T13:00:25Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T13:00:25Z",
+            "completed_at": "2026-12-03T13:00:25Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834569",
+        "labels": [
+          "windows-2022"
+        ],
+        "runner_id": 1000121051,
+        "runner_name": "GitHub Actions 1000121051",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834705,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwqEQ",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834705",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834705",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T12:53:36Z",
+        "completed_at": "2026-12-03T13:16:55Z",
+        "name": "test (ubuntu-24.04)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T12:53:36Z",
+            "completed_at": "2026-12-03T12:53:39Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T12:53:39Z",
+            "completed_at": "2026-12-03T12:53:45Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T12:53:45Z",
+            "completed_at": "2026-12-03T12:53:57Z"
+          },
+          {
+            "name": "UI message catalogue regressions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T12:53:57Z",
+            "completed_at": "2026-12-03T12:54:37Z"
+          },
+          {
+            "name": "test with race detector",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T12:54:37Z",
+            "completed_at": "2026-12-03T13:16:49Z"
+          },
+          {
+            "name": "Match requirement citations to recorded test results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T13:16:49Z",
+            "completed_at": "2026-12-03T13:16:50Z"
+          },
+          {
+            "name": "Upload test evidence and property failure fixtures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-03T13:16:50Z",
+            "completed_at": "2026-12-03T13:16:52Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-03T13:16:52Z",
+            "completed_at": "2026-12-03T13:16:52Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-03T13:16:52Z",
+            "completed_at": "2026-12-03T13:16:53Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-03T13:16:53Z",
+            "completed_at": "2026-12-03T13:16:53Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834705",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121065,
+        "runner_name": "GitHub Actions 1000121065",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 144262834813,
+        "run_id": 47109134789,
+        "workflow_name": "ci",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/47109134789",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAhlrwqfQ",
+        "head_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/144262834813",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47109134789/job/144262834813",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T12:47:48Z",
+        "started_at": "2026-12-03T13:04:22Z",
+        "completed_at": "2026-12-03T13:04:56Z",
+        "name": "API contract and load smoke",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T13:04:23Z",
+            "completed_at": "2026-12-03T13:04:24Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T13:04:24Z",
+            "completed_at": "2026-12-03T13:04:26Z"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T13:04:26Z",
+            "completed_at": "2026-12-03T13:04:32Z"
+          },
+          {
+            "name": "contract (JSON API against docs/api/openapi.yaml)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T13:04:32Z",
+            "completed_at": "2026-12-03T13:04:43Z"
+          },
+          {
+            "name": "load smoke (small, QA-008 and QA-040 evidence)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T13:04:43Z",
+            "completed_at": "2026-12-03T13:04:53Z"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T13:04:53Z",
+            "completed_at": "2026-12-03T13:04:53Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T13:04:53Z",
+            "completed_at": "2026-12-03T13:04:53Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-03T13:04:53Z",
+            "completed_at": "2026-12-03T13:04:53Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/144262834813",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000121155,
+        "runner_name": "GitHub Actions 1000121155",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "pr_dispositions": {
+    "86": {
+      "state": "closed",
+      "merged": false,
+      "merge_commit_sha": "eed551cb08cb01caff236f80669379c933c0e66c",
+      "head": "4d349c4d03bfb81760d471a2a7ef4ac4338d9c45",
+      "base": "e11d2920a325b910bf75c1e431208b94ebb6045b"
+    },
+    "94": {
+      "state": "closed",
+      "merged": false,
+      "merge_commit_sha": "77e2c61f05fb1f1028865658f70ddc25cd24bfb5",
+      "head": "45b596f12876e3f91c30b996457f7096e1fffe24",
+      "base": "992478594e5902f57a39f3772739bee6ab495d24"
+    },
+    "149": {
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "745b40cd7d495c101a4ade5b05aa32c8c6defc11",
+      "head": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+      "base": "c00bcb71084e609853132f874939711e6b8fca15"
+    },
+    "150": {
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "a4dd766e9f55c10feb4bbce514dd3375e08a72e6",
+      "head": "e473bb626cfe6991a3580e04b2d1f16445621508",
+      "base": "c00bcb71084e609853132f874939711e6b8fca15"
+    },
+    "151": {
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "head": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+      "base": "c00bcb71084e609853132f874939711e6b8fca15"
+    }
+  },
+  "closures": {
+    "pr86": [
+      {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7378883689",
+        "html_url": "https://github.com/djshellshoxxx/circula/pull/86#issuecomment-7378883689",
+        "issue_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/86",
+        "id": 7378883689,
+        "node_id": "IC_kwDOVRni9s8AAAABt9DUaQ",
+        "user": {
+          "login": "djshellshoxxx",
+          "id": 127660907,
+          "node_id": "U_kgDOB5vzaw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/djshellshoxxx",
+          "html_url": "https://github.com/djshellshoxxx",
+          "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+          "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+          "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+          "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+          "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+          "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "created_at": "2026-12-03T12:49:05Z",
+        "updated_at": "2026-12-03T12:49:05Z",
+        "body": "Closing as superseded: the SEC-026 activity signals are on main through #151 (merge commit https://github.com/djshellshoxxx/circula/commit/15733e653554c9d189a1055d4699c44a05ab1b01), ported in c156eb8 with the owner's 2026-12-03 decisions. Three tests here were replaced on purpose: signals ship off (TestSEC026ShipsDefaultOff, TestSEC026DefaultPolicyRequiresActivation), erasure deletes signals naming the member (TestSEC026ErasureDeletesSignalsNamingTheMember), and signals resolve once instead of staying append-only (TestSEC026SignalRowsResolveOnce, TestSEC026SignalDeletes). The GOV-021 administrator-recovery code in this branch stays on the held PRs #85 and #107, which carry all 23 of its tests and the same source apart from one doc comment.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "author_association": "OWNER",
+        "reactions": {
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7378883689/reactions",
+          "total_count": 0,
+          "+1": 0,
+          "-1": 0,
+          "laugh": 0,
+          "hooray": 0,
+          "confused": 0,
+          "heart": 0,
+          "rocket": 0,
+          "eyes": 0
+        },
+        "performed_via_github_app": {
+          "id": 1236702,
+          "client_id": "Iv23liqTIFEtdIu6Vn1r",
+          "slug": "claude",
+          "node_id": "A_kwHOBIuudM4AEt7e",
+          "owner": {
+            "login": "anthropics",
+            "id": 76263028,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjc2MjYzMDI4",
+            "avatar_url": "https://avatars.githubusercontent.com/u/76263028?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/anthropics",
+            "html_url": "https://github.com/anthropics",
+            "followers_url": "https://api.github.com/users/anthropics/followers",
+            "following_url": "https://api.github.com/users/anthropics/following{/other_user}",
+            "gists_url": "https://api.github.com/users/anthropics/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/anthropics/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/anthropics/subscriptions",
+            "organizations_url": "https://api.github.com/users/anthropics/orgs",
+            "repos_url": "https://api.github.com/users/anthropics/repos",
+            "events_url": "https://api.github.com/users/anthropics/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/anthropics/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "Claude",
+          "description": "Run Claude Code from your GitHub Pull Requests and Issues to respond to reviewer feedback, fix CI errors, or modify code, turning it into a virtual teammate that works alongside your development pipelines.\r\n\r\nThis is built on the publicly available Claude Code SDK.",
+          "external_url": "https://anthropic.com/claude-code",
+          "html_url": "https://github.com/apps/claude",
+          "created_at": "2025-04-30T17:54:24Z",
+          "updated_at": "2026-11-16T20:40:53Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "checks": "write",
+            "contents": "write",
+            "discussions": "write",
+            "issues": "write",
+            "members": "read",
+            "merge_queues": "read",
+            "metadata": "read",
+            "pull_requests": "write",
+            "repository_creation": "write",
+            "repository_hooks": "write",
+            "statuses": "read",
+            "vulnerability_alerts": "read",
+            "workflows": "write"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "commit_comment",
+            "discussion",
+            "discussion_comment",
+            "issues",
+            "issue_comment",
+            "merge_group",
+            "merge_queue_entry",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "pull_request_review_thread",
+            "push",
+            "release",
+            "repository_ruleset",
+            "status",
+            "sub_issues"
+          ]
+        },
+        "minimized": null
+      }
+    ],
+    "pr94": [
+      {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7378884129",
+        "html_url": "https://github.com/djshellshoxxx/circula/pull/94#issuecomment-7378884129",
+        "issue_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/94",
+        "id": 7378884129,
+        "node_id": "IC_kwDOVRni9s8AAAABt9DWIQ",
+        "user": {
+          "login": "djshellshoxxx",
+          "id": 127660907,
+          "node_id": "U_kgDOB5vzaw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/djshellshoxxx",
+          "html_url": "https://github.com/djshellshoxxx",
+          "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+          "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+          "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+          "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+          "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+          "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "created_at": "2026-12-03T12:49:06Z",
+        "updated_at": "2026-12-03T12:49:06Z",
+        "body": "Closing as superseded: the SEC-026 activity signals are on main through #151 (merge commit https://github.com/djshellshoxxx/circula/commit/15733e653554c9d189a1055d4699c44a05ab1b01), ported from this head (45b596f) in c156eb8 with the owner's 2026-12-03 decisions. Two tests here were replaced on purpose: erasure deletes signals naming the member (TestSEC026ErasureDeletesSignalsNamingTheMember), and signals resolve once instead of staying append-only (TestSEC026SignalRowsResolveOnce, TestSEC026SignalDeletes). The unrelated core refresh files in this branch were not taken.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "author_association": "OWNER",
+        "reactions": {
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7378884129/reactions",
+          "total_count": 0,
+          "+1": 0,
+          "-1": 0,
+          "laugh": 0,
+          "hooray": 0,
+          "confused": 0,
+          "heart": 0,
+          "rocket": 0,
+          "eyes": 0
+        },
+        "performed_via_github_app": {
+          "id": 1236702,
+          "client_id": "Iv23liqTIFEtdIu6Vn1r",
+          "slug": "claude",
+          "node_id": "A_kwHOBIuudM4AEt7e",
+          "owner": {
+            "login": "anthropics",
+            "id": 76263028,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjc2MjYzMDI4",
+            "avatar_url": "https://avatars.githubusercontent.com/u/76263028?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/anthropics",
+            "html_url": "https://github.com/anthropics",
+            "followers_url": "https://api.github.com/users/anthropics/followers",
+            "following_url": "https://api.github.com/users/anthropics/following{/other_user}",
+            "gists_url": "https://api.github.com/users/anthropics/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/anthropics/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/anthropics/subscriptions",
+            "organizations_url": "https://api.github.com/users/anthropics/orgs",
+            "repos_url": "https://api.github.com/users/anthropics/repos",
+            "events_url": "https://api.github.com/users/anthropics/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/anthropics/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "Claude",
+          "description": "Run Claude Code from your GitHub Pull Requests and Issues to respond to reviewer feedback, fix CI errors, or modify code, turning it into a virtual teammate that works alongside your development pipelines.\r\n\r\nThis is built on the publicly available Claude Code SDK.",
+          "external_url": "https://anthropic.com/claude-code",
+          "html_url": "https://github.com/apps/claude",
+          "created_at": "2025-04-30T17:54:24Z",
+          "updated_at": "2026-11-16T20:40:53Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "checks": "write",
+            "contents": "write",
+            "discussions": "write",
+            "issues": "write",
+            "members": "read",
+            "merge_queues": "read",
+            "metadata": "read",
+            "pull_requests": "write",
+            "repository_creation": "write",
+            "repository_hooks": "write",
+            "statuses": "read",
+            "vulnerability_alerts": "read",
+            "workflows": "write"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "commit_comment",
+            "discussion",
+            "discussion_comment",
+            "issues",
+            "issue_comment",
+            "merge_group",
+            "merge_queue_entry",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "pull_request_review_thread",
+            "push",
+            "release",
+            "repository_ruleset",
+            "status",
+            "sub_issues"
+          ]
+        },
+        "minimized": null
+      }
+    ]
+  },
+  "practical": {
+    "sha": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+    "node_id": "C_kwDOVRni9toAKGRlMjg4N2EyMTc2OWU4M2U2YWE5ZmJjYTk4ZTlkZWI4YThjM2Q4MzE",
+    "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+    "html_url": "https://github.com/djshellshoxxx/circula/commit/de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+    "author": {
+      "name": "Claude",
+      "email": "noreply@anthropic.com",
+      "date": "2026-12-03T12:52:54Z"
+    },
+    "committer": {
+      "name": "Claude",
+      "email": "noreply@anthropic.com",
+      "date": "2026-12-03T12:52:54Z"
+    },
+    "tree": {
+      "sha": "aea33657413e3b23878afc7ae3a3a5ca282900b6",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/aea33657413e3b23878afc7ae3a3a5ca282900b6"
+    },
+    "message": "docs: record #151 landing, break-glass two-person result and new owner questions\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01KtKj8japJu7PHLwEtUC9Jq",
+    "parents": [
+      {
+        "sha": "5aae56d893d58025bfffeb6a9908da596358d4d4",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/5aae56d893d58025bfffeb6a9908da596358d4d4",
+        "html_url": "https://github.com/djshellshoxxx/circula/commit/5aae56d893d58025bfffeb6a9908da596358d4d4"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMAHqx0d\nOo61laY6R9Daby9Dvrt6fNnMRxdFKmBTt39UYgubEaZYHujK8dPL+FbCblLBBV5H1doydkWDXNYm\nVQU=\n-----END SSH SIGNATURE-----",
+      "payload": "tree aea33657413e3b23878afc7ae3a3a5ca282900b6\nparent 5aae56d893d58025bfffeb6a9908da596358d4d4\nauthor Claude <noreply@anthropic.com> 1796302374 +0000\ncommitter Claude <noreply@anthropic.com> 1796302374 +0000\n\ndocs: record #151 landing, break-glass two-person result and new owner questions\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01KtKj8japJu7PHLwEtUC9Jq\n",
+      "verified_at": "2026-12-03T12:53:15Z"
+    }
+  },
+  "practical_delta": {
+    "ahead": 55,
+    "behind": 1,
+    "mergebase": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+    "files": [
+      {
+        "path": "HANDOFF.md",
+        "sha": "f5f9d2d744dfb9dde10b326e56c3b6d55d42408b"
+      },
+      {
+        "path": "README.md",
+        "sha": "360a4e1feda229fb5940f0ac128a802b4fa201bc"
+      },
+      {
+        "path": "cmd/circula/acceptance_http_test.go",
+        "sha": "48b19335c7c9a013721eb4283990d15221cf8cea"
+      },
+      {
+        "path": "cmd/circula/acceptance_scenario_test.go",
+        "sha": "758a76d1a8c900bd9a0bfc4dbbdca1b187c1ffa1"
+      },
+      {
+        "path": "cmd/circula/backup_default_on_test.go",
+        "sha": "33314fa7196dc9fa00188b45b67d5696cee71c14"
+      },
+      {
+        "path": "cmd/circula/backup_test.go",
+        "sha": "878f1b097e6a484a42196e2406a180941e0a2d2e"
+      },
+      {
+        "path": "cmd/circula/backupcrypt.go",
+        "sha": "0ee1a5da85d879bced374b2a53974cf96ddfb970"
+      },
+      {
+        "path": "cmd/circula/backupcrypt_test.go",
+        "sha": "f91a250cef66ae33adc8ee1b50a691780b47ed36"
+      },
+      {
+        "path": "cmd/circula/backupfuzz_test.go",
+        "sha": "cd6b958c04fd664e10d29a42ad965ab6ba770bb1"
+      },
+      {
+        "path": "cmd/circula/breakglass.go",
+        "sha": "58c5844c63a1f7408595990a570381fa11e59d57"
+      },
+      {
+        "path": "cmd/circula/breakglass_test.go",
+        "sha": "96fc613bd8330095635eebf3de81b1542baef4e0"
+      },
+      {
+        "path": "cmd/circula/cli_regress_test.go",
+        "sha": "db29a0c538f5498a50f1e840eef9b334640a9992"
+      },
+      {
+        "path": "cmd/circula/cmd_secrets.go",
+        "sha": "0f06573d950635e888a48d583e8f64f242f4eee8"
+      },
+      {
+        "path": "cmd/circula/commands.go",
+        "sha": "5f1399652089cc977925d28de0ad168f9a51d10b"
+      },
+      {
+        "path": "cmd/circula/config.go",
+        "sha": "981e40a185e85acc3fe4bd524637a6f88c0fffbf"
+      },
+      {
+        "path": "cmd/circula/config_test.go",
+        "sha": "d38a5dc770f9907b78f98e1dbc6e194db753d25c"
+      },
+      {
+        "path": "cmd/circula/hardening_test.go",
+        "sha": "a87e3b0d3c0a3fbfc9ed7a1caacdc36c98e028d7"
+      },
+      {
+        "path": "cmd/circula/mail.go",
+        "sha": "bb899af28abcf417e55e3652839d33970a2d21cf"
+      },
+      {
+        "path": "cmd/circula/mail_test.go",
+        "sha": "af5e8b375964b6571616519d95927d7ce2a4e0e6"
+      },
+      {
+        "path": "cmd/circula/main.go",
+        "sha": "bc6e7e7a4a3824ab71760bed3a70b137649b0085"
+      },
+      {
+        "path": "cmd/circula/metrics.go",
+        "sha": "7becc45ad62a897c58dfc155b8e1d552c4ae7927"
+      },
+      {
+        "path": "cmd/circula/operator_gates_test.go",
+        "sha": "c4bfe5f6846a1b9a1683b2a40a12581b85e66dee"
+      },
+      {
+        "path": "cmd/circula/operator_json_test.go",
+        "sha": "b76248b2f7bf002e30acedbd442bb8ac5889d9f0"
+      },
+      {
+        "path": "cmd/circula/premigrate.go",
+        "sha": "fe9efda7716c3ecf91e26a1bae22104a0b717ce5"
+      },
+      {
+        "path": "cmd/circula/qa026_upgrade_rollback_test.go",
+        "sha": "15aff645cd1ca1ff40ea6c70e9c267dc63e31e16"
+      },
+      {
+        "path": "cmd/circula/qa028_backup_load_test.go",
+        "sha": "d2f4bcb2ad4fbc9fff954263b913a3d91d4d5d80"
+      },
+      {
+        "path": "cmd/circula/recover_test.go",
+        "sha": "aee760e6db5914ef071740faed57b191c4626418"
+      },
+      {
+        "path": "cmd/circula/restore_credentials_test.go",
+        "sha": "ce75ad5b6b3b164cde25d73f2b5f461e7bd4c77e"
+      },
+      {
+        "path": "cmd/circula/restore_drill_test.go",
+        "sha": "01765d9460f5b0ab10b8f8b56501a31d34a907ed"
+      },
+      {
+        "path": "cmd/circula/restore_swap.go",
+        "sha": "059afcbc211d01b6f6e03485d0958436b0d0b733"
+      },
+      {
+        "path": "cmd/circula/serve.go",
+        "sha": "697ffd683968593242b25dbc55a2daff973a9c03"
+      },
+      {
+        "path": "cmd/circula/upgrade_test.go",
+        "sha": "e289ce50afdfd8c5a5d764cb805481ba4f076a42"
+      },
+      {
+        "path": "deploy/Dockerfile",
+        "sha": "f7fe5301dfe32f01f7932abd36e7bdc65314acbb"
+      },
+      {
+        "path": "deploy/circula.service",
+        "sha": "8b528b99b93872e56e7ef38097eeea30e8d437e3"
+      },
+      {
+        "path": "deploy/circula.tmpfiles",
+        "sha": "cf7a38f4342302b31b6775751ecd1d4cd1174ff3"
+      },
+      {
+        "path": "deploy/compose.yaml",
+        "sha": "cf66bc4b46e04211b819e472febb85204ac184ee"
+      },
+      {
+        "path": "docs/DECISIONS.md",
+        "sha": "2e339f96a04539deff00e43c6589240aab6e9db1"
+      },
+      {
+        "path": "docs/TODO.md",
+        "sha": "65696a75a15efa48289358e4dd00fe4145bbde0d"
+      },
+      {
+        "path": "docs/TRACEABILITY.md",
+        "sha": "e093864ad0d6329e3435d646d515566a2aedbee1"
+      },
+      {
+        "path": "docs/api/export-schema.md",
+        "sha": "7fea7ce7ac52ce34826f63699be8d4bd5ab89d47"
+      },
+      {
+        "path": "docs/api/openapi.yaml",
+        "sha": "8752ba63404acc0e147edb180fe35e9fc3fdeff7"
+      },
+      {
+        "path": "docs/consolidation/BRANCH_TRIAGE_DELTA_20261203b.md",
+        "sha": "55bf54c5d0656da8259108985cbfea6f8a8a1c18"
+      },
+      {
+        "path": "docs/consolidation/GOV-022-IMPORT-BRIEF-2026-12-03.md",
+        "sha": "724c0865ad4f6578cf57a4306f62a72fe1c9c8ac"
+      },
+      {
+        "path": "docs/consolidation/OWNER-DECISION-BRIEF-2026-12-03b.md",
+        "sha": "97355b7751ff40e6be7bd86730be677d2932c45c"
+      },
+      {
+        "path": "docs/dev/break-glass.md",
+        "sha": "2000beb961455122d68ab38ae7fe28d5d8fa62dd"
+      },
+      {
+        "path": "docs/dev/dual-control.md",
+        "sha": "b9ae432371b7d703f7b393dcc0c1d43fb838d86d"
+      },
+      {
+        "path": "docs/legal/DEPENDENCIES.md",
+        "sha": "0db6e3132f081e94a66f7fc19431ae45065c2369"
+      },
+      {
+        "path": "docs/ops/README.md",
+        "sha": "07e6fcb7cb2df6a0e5abd5ffc80c689eec0ed2d8"
+      },
+      {
+        "path": "docs/ops/backup-restore.md",
+        "sha": "8c3ed1aa822e0e75a0c1c431518243762d2370d6"
+      },
+      {
+        "path": "docs/ops/configuration.md",
+        "sha": "8e6a071e80db5920ca0a3b97032c401b813f33ac"
+      },
+      {
+        "path": "docs/ops/hardening.md",
+        "sha": "c8111b83363852da7f811bd62b4d97bb1adc9a40"
+      },
+      {
+        "path": "docs/ops/mail.md",
+        "sha": "a696f568facc4181e8e2ebe16e5b3a9bf706981a"
+      },
+      {
+        "path": "docs/ops/monitoring.md",
+        "sha": "ab9fdcced8eaec09002b09a7bb8c2ff0df9183d3"
+      },
+      {
+        "path": "docs/ops/runbook.md",
+        "sha": "d3350bbef633f74b033917977203955c95c7bc5a"
+      },
+      {
+        "path": "docs/ops/upgrade.md",
+        "sha": "714df6bc52e4f2702b67cde485fe7d753306c26b"
+      },
+      {
+        "path": "docs/platform/operator-access.md",
+        "sha": "c916c477ec34eb0729f142a645017775dba47d83"
+      },
+      {
+        "path": "docs/releases/DRAFT-next.md",
+        "sha": "123911e4aace9f6db714de63a464d55e25ee92dc"
+      },
+      {
+        "path": "docs/security/personal-data-inventory.md",
+        "sha": "2a0df64a048d3fd1ec52c4cf1a571ddc2a2409d9"
+      },
+      {
+        "path": "docs/specs/02-personas-journeys.md",
+        "sha": "712e169f96638154990fac3e8750ff87f72381e3"
+      },
+      {
+        "path": "docs/specs/03-domain-model.md",
+        "sha": "0c74cdfed8079df970840f2fc8b17f33a33b7647"
+      },
+      {
+        "path": "docs/specs/08-ux-accessibility.md",
+        "sha": "44c02819d9f920bb1eddd63f34c13196cb60f210"
+      },
+      {
+        "path": "docs/specs/09-security-privacy.md",
+        "sha": "80ebaa18eef50dd7395a5098a08873323ef41a89"
+      },
+      {
+        "path": "docs/specs/10-governance-operations.md",
+        "sha": "41f3e98695935349fe9d3489591476564aaf1524"
+      },
+      {
+        "path": "docs/specs/11-deployment-operations.md",
+        "sha": "47e309409b1dc84e8ce4475292d763845278a534"
+      },
+      {
+        "path": "docs/specs/12-quality-test-plan.md",
+        "sha": "1f9fbaf0fa0a37ac3e485980a6507dc38d30fcbd"
+      },
+      {
+        "path": "docs/specs/13-assumptions-risks-decisions.md",
+        "sha": "b3e3df94c7448cc5b5caccf0eaaa60c3e951a8cc"
+      },
+      {
+        "path": "docs/specs/README.md",
+        "sha": "f0fa94be775d74a0a665fac681ce358fa64e96c6"
+      },
+      {
+        "path": "docs/specs/addenda/OPS-019-SEC-028.md",
+        "sha": "604ea9a69693f4d2088978eb72f4a47ffe3170af"
+      },
+      {
+        "path": "docs/specs/addenda/SEC-007.md",
+        "sha": "5226e3cc7eda45bc65f50a17db3f69f7a5fd65bf"
+      },
+      {
+        "path": "docs/specs/addenda/SEC-011.md",
+        "sha": "c8f24efcb6ec5dea0c3f51bb577203ae64359b92"
+      },
+      {
+        "path": "docs/specs/addenda/SEC-013.md",
+        "sha": "6d28795d046643da2fd0770b7479b944abb72ad9"
+      },
+      {
+        "path": "docs/specs/addenda/UX-053.md",
+        "sha": "4ea5a7ad10670c602440e05fb36ef29fac68b484"
+      },
+      {
+        "path": "e2e/global-setup.js",
+        "sha": "f6ca3361886f8b6557ec81fd9174d7cca3e1bd8c"
+      },
+      {
+        "path": "e2e/secfixture.js",
+        "sha": "828ec7982d3e15c62f794776fd27bc2be6cbf978"
+      },
+      {
+        "path": "e2e/tests/limits.spec.js",
+        "sha": "6c06eea4eca7a42bbf8cb26326bcc7472330c7bf"
+      },
+      {
+        "path": "e2e/tests/security.spec.js",
+        "sha": "2791bf3cee7ff47db157b81d7a041b52997850f5"
+      },
+      {
+        "path": "go.mod",
+        "sha": "40955e3b4a26139e45b05a95ac2cc5e3441224f3"
+      },
+      {
+        "path": "go.sum",
+        "sha": "2b6b397544b418aa59a91e2fee79225edba37f72"
+      },
+      {
+        "path": "internal/api/adapter_auth_test.go",
+        "sha": "763da01f52ec7c0c64bca8860f4120774863d058"
+      },
+      {
+        "path": "internal/api/gaps_qa020_api_test.go",
+        "sha": "64198b44f32b5e46249bb28375c1aa3800902f63"
+      },
+      {
+        "path": "internal/api/h_admin.go",
+        "sha": "52dcf5e38480274e924320d3080d5133febc9e5a"
+      },
+      {
+        "path": "internal/api/h_dualcontrol.go",
+        "sha": "daebc030ac5f95e8ff4930bb8030d65782391af0"
+      },
+      {
+        "path": "internal/api/h_policy_objection.go",
+        "sha": "1f1f751c7b7385d48994de87a1f4d6e41fbaf2a0"
+      },
+      {
+        "path": "internal/api/member_revision_test.go",
+        "sha": "0b20b76f9fffb0658aed6c0be1578bdaa7c639d7"
+      },
+      {
+        "path": "internal/api/policy_objection_test.go",
+        "sha": "3608a3b0de3d7f716c4662d008ca2ddf70c2a45b"
+      },
+      {
+        "path": "internal/api/replay_auth.go",
+        "sha": "43416d799d3a6fcf0942c6b19882317cea6e8bcf"
+      },
+      {
+        "path": "internal/api/replay_authority_edges_test.go",
+        "sha": "cfa3aa6494079508a1419ff92ff8e85c78b928b8"
+      },
+      {
+        "path": "internal/api/routes.go",
+        "sha": "a2dbeeaf48560ddf6d20cedcd263c9ac21a5d077"
+      },
+      {
+        "path": "internal/api/testdata/route_authz.txt",
+        "sha": "0b5abb642be797e6f52ef978782035720836ff37"
+      },
+      {
+        "path": "internal/api/writeoff_test.go",
+        "sha": "f85a627d8dfcd2e8d09c346fe6faf7f95b6d7a2e"
+      },
+      {
+        "path": "internal/contract/contract_test.go",
+        "sha": "1b39c6fcd84181ef7e2ed5aad25198a70282a6f3"
+      },
+      {
+        "path": "internal/domain/audit_breakglass.go",
+        "sha": "2de93ff9fea6b0cacdf1b30382afd7b872480540"
+      },
+      {
+        "path": "internal/domain/audit_breakglass_test.go",
+        "sha": "15828f5d1bdfce6adc26a144be448ade88321d5f"
+      },
+      {
+        "path": "internal/domain/audit_dualcontrol.go",
+        "sha": "27fda60e544fb46f4f706cf0057ddf8d074d9fff"
+      },
+      {
+        "path": "internal/domain/pending_adjustment.go",
+        "sha": "380779e5d346f30bf27e5a67787cddc2bcd08e85"
+      },
+      {
+        "path": "internal/mail/catalog.go",
+        "sha": "2775748224fcea5d3e59496a6a2538a86cbd3eb5"
+      },
+      {
+        "path": "internal/mail/fakesmtp_test.go",
+        "sha": "c2f55d05fdec7378e27518c2318785a0499ca615"
+      },
+      {
+        "path": "internal/mail/mail.go",
+        "sha": "3e26d5449a7ed98bb669ef87d29c63dbb9d17f3d"
+      },
+      {
+        "path": "internal/mail/mail_test.go",
+        "sha": "d722a4f9d679ef2c9cc62ded70d7e06e17d4b82c"
+      },
+      {
+        "path": "internal/repository/breakglass_iface.go",
+        "sha": "82fa713a218c5aaf3860761f7da5838a70d73fc6"
+      },
+      {
+        "path": "internal/repository/iface.go",
+        "sha": "51d146034c04a60b287280eb3d673b416c7006a3"
+      },
+      {
+        "path": "internal/repository/iface_mail.go",
+        "sha": "63311120ddb5599af2683b21e530fdad7ce58a33"
+      },
+      {
+        "path": "internal/repository/objection_iface.go",
+        "sha": "488a7335f01a09f2bc6c4530089d68defc2f0c9d"
+      },
+      {
+        "path": "internal/service/adjustments.go",
+        "sha": "cfdb05ab39525c11ed92ae1415be4bdc082f6fda"
+      },
+      {
+        "path": "internal/service/audit_read.go",
+        "sha": "57107bd55f68055369e675ad5f26922cc7ed5c10"
+      },
+      {
+        "path": "internal/service/breakglass.go",
+        "sha": "f3e0bd3beb78c4aa2677b00f15cb685e0ea81f61"
+      },
+      {
+        "path": "internal/service/breakglass_admin_ops_test.go",
+        "sha": "44f1385de64de91b2c9d5ed566ffa446efa30eff"
+      },
+      {
+        "path": "internal/service/breakglass_confirm.go",
+        "sha": "4b5534e535153eb1924f03e760d2e748b7421971"
+      },
+      {
+        "path": "internal/service/breakglass_notice.go",
+        "sha": "b4c264e26f01988066364552cc5fa337d83a8967"
+      },
+      {
+        "path": "internal/service/breakglass_operators.go",
+        "sha": "7f55200e6a33ccaf8013683d603d339e902584e2"
+      },
+      {
+        "path": "internal/service/breakglass_scope_test.go",
+        "sha": "490b105e07717886f64353df3311ddba91c827cc"
+      },
+      {
+        "path": "internal/service/breakglass_test.go",
+        "sha": "ff17951bdef4b5041d9663342ed658aec7128225"
+      },
+      {
+        "path": "internal/service/breakglass_two_person_test.go",
+        "sha": "5a8d261e42eef314cf0141aed8ebfaa1a156e2b7"
+      },
+      {
+        "path": "internal/service/dualcontrol.go",
+        "sha": "4900d133a57b5f3e2c16ef01379a78c3098f9270"
+      },
+      {
+        "path": "internal/service/erasure.go",
+        "sha": "d9534a82c6179f1d49f4e0b890d4affcceb229b7"
+      },
+      {
+        "path": "internal/service/export.go",
+        "sha": "af9d8226719a71a4d17731acc41aa5c126cb550a"
+      },
+      {
+        "path": "internal/service/gaps_dom025_qa022_test.go",
+        "sha": "206601058ab127bfa7c6c58c5ae9705576be9d23"
+      },
+      {
+        "path": "internal/service/gaps_sec019_audit_canary_test.go",
+        "sha": "4d985dd760c3818f041d70927948049cf966aca5"
+      },
+      {
+        "path": "internal/service/inactivity.go",
+        "sha": "4b71e094422d8cf680b2c428f85fbb60687bcd69"
+      },
+      {
+        "path": "internal/service/notify.go",
+        "sha": "2011abc06831cd7392f5faab20413f05e5ca4786"
+      },
+      {
+        "path": "internal/service/notify_limits.go",
+        "sha": "f772d52815dcb9335b4587b75d6ee7b6926cb423"
+      },
+      {
+        "path": "internal/service/objection.go",
+        "sha": "f17d3a2f45071fbf822611d1cb9833dff41aa7d1"
+      },
+      {
+        "path": "internal/service/objection_test.go",
+        "sha": "13480d30fc683becedd9b9a8bd6bd5d48cd02f83"
+      },
+      {
+        "path": "internal/service/outbox.go",
+        "sha": "82f1c1b15f4918f73bf2d5a7c3257c8ecd3b6ded"
+      },
+      {
+        "path": "internal/service/outbox_test.go",
+        "sha": "906484bc1ef7c8416db342224e3fb0b333167ad5"
+      },
+      {
+        "path": "internal/service/per002_conflict_audit_test.go",
+        "sha": "aedb286be68917fbe0d57f74c50d3b688205f4d2"
+      },
+      {
+        "path": "internal/service/purge.go",
+        "sha": "2997db78e39a6d35727dfe191ee9d9e84bf3c9c1"
+      },
+      {
+        "path": "internal/service/qa016_refusals_test.go",
+        "sha": "e32b221990c94e7f63d877612cc4ef75a2efe192"
+      },
+      {
+        "path": "internal/service/replay_auth.go",
+        "sha": "e800235744ae65dc758786302a2dc20e641518c0"
+      },
+      {
+        "path": "internal/service/restore_credentials_test.go",
+        "sha": "63e42b72ccebb3b80b2d9ba57dafe678d7867e4b"
+      },
+      {
+        "path": "internal/service/sec005_invitation_test.go",
+        "sha": "fe69f8ad9cb93318293d4e05cd8a32751fc10067"
+      },
+      {
+        "path": "internal/service/service.go",
+        "sha": "c91c89b37a1e87b0adec848096fabbaf88f97ec6"
+      },
+      {
+        "path": "internal/service/writeoff_test.go",
+        "sha": "49407af0d2e2a8f269eb9e2c1ad7f40bddf28fad"
+      },
+      {
+        "path": "internal/store/breakglass_two_person_migration_test.go",
+        "sha": "4f53e6a7f63dd5c251c7e6a75f5ba5d5e2fd4f94"
+      },
+      {
+        "path": "internal/store/iface.go",
+        "sha": "13d13f20c9526f7576a3195c1c43d222aa7b084c"
+      },
+      {
+        "path": "internal/store/migrations/0028_write_off.sql",
+        "sha": "3b9a9f0af627133b464a268432fad018224a674d"
+      },
+      {
+        "path": "internal/store/migrations/0029_policy_objections.sql",
+        "sha": "e1dac8075c92ec8df309af14a3ee555a2c1070b6"
+      },
+      {
+        "path": "internal/store/migrations/0030_mail_outbox.sql",
+        "sha": "0b33186781c091fb34b7c623675bfbfbd7624e47"
+      },
+      {
+        "path": "internal/store/migrations/0031_breakglass_two_person.sql",
+        "sha": "c9ba01b557c11a856d8adee755f42b7f94f3a30c"
+      },
+      {
+        "path": "internal/store/objection_sqlite.go",
+        "sha": "06cd30b8b6de6a552a2fed98d14d753fe9389cf7"
+      },
+      {
+        "path": "internal/store/objection_test.go",
+        "sha": "beefab869d540353b856c9253af540013c013d00"
+      },
+      {
+        "path": "internal/store/report_context_migration_test.go",
+        "sha": "86fe6abd771c63d0e29ad438d0b72697b7dd11de"
+      },
+      {
+        "path": "internal/store/sqlite_breakglass.go",
+        "sha": "c936e851acdf2f9c2e607236e9a2f283fe372acd"
+      },
+      {
+        "path": "internal/store/sqlite_export.go",
+        "sha": "71d92bfa0cce04e5eba8127b0ca490e73158678c"
+      },
+      {
+        "path": "internal/store/sqlite_mail.go",
+        "sha": "de1873d8edc0bc2c2f25fc565ec1267968074923"
+      },
+      {
+        "path": "internal/store/sqlite_pending_adjustment.go",
+        "sha": "90f29f9c2fce2460d77671ff60559a0c29521ac5"
+      },
+      {
+        "path": "internal/testutil/breakglass.go",
+        "sha": "b569e99f3ff46c8b5a9b775c9093f493c6519120"
+      },
+      {
+        "path": "internal/testutil/fault.go",
+        "sha": "2b8f8812ce8e53714213852984cdaffb30589755"
+      },
+      {
+        "path": "internal/web/a11y_security_test.go",
+        "sha": "8c4006433f54b822fbff94f13aa9220a9f62ecd0"
+      },
+      {
+        "path": "internal/web/adapter_auth_test.go",
+        "sha": "0b3aa3f9b0e6b89f7d6a78c9ab0b60dc2b1081f2"
+      },
+      {
+        "path": "internal/web/admin_history_catalog_test.go",
+        "sha": "0053bcbb679eedc278915c4a9f91cb89c0e40d31"
+      },
+      {
+        "path": "internal/web/breakglass_erasure_test.go",
+        "sha": "26dcf73dea430c9ddfee75dd0e2a33e92213cddf"
+      },
+      {
+        "path": "internal/web/flows_negative_test.go",
+        "sha": "103d5ea6e66b265690b68acc99dfa37348711925"
+      },
+      {
+        "path": "internal/web/forced_password_pages_test.go",
+        "sha": "08feff4343c957bcb851c3dcaa1100f58f267fe1"
+      },
+      {
+        "path": "internal/web/gaps_per021_lists_test.go",
+        "sha": "dd075a9dc4837859409b56dd6f9cb819f3139430"
+      },
+      {
+        "path": "internal/web/gaps_per021_test.go",
+        "sha": "7af2ee3007a26eb35c45ac92a4bea5556a52342d"
+      },
+      {
+        "path": "internal/web/h_admin2.go",
+        "sha": "5ba325b26d11668d9c6740a6718223402dd122fa"
+      },
+      {
+        "path": "internal/web/h_breakglass.go",
+        "sha": "e010178dad2947076435899e7dd3506cbcc742d9"
+      },
+      {
+        "path": "internal/web/h_dualcontrol.go",
+        "sha": "5b1c1b802a97b3b81b983b5124e427f1fe222f54"
+      },
+      {
+        "path": "internal/web/h_gov.go",
+        "sha": "ff44d4f28beb51e657887906455c1a2d71b31b86"
+      },
+      {
+        "path": "internal/web/h_policy_objection.go",
+        "sha": "9ccf44f343190da24c925a10b9e7ad489d3944c4"
+      },
+      {
+        "path": "internal/web/h_security.go",
+        "sha": "1ed4190c0c8f6ae4425eedb0df7eab6c9d57c2a9"
+      },
+      {
+        "path": "internal/web/messages/en.json",
+        "sha": "de74a02a4e90f436c334b790d3cf66fd96bcf810"
+      },
+      {
+        "path": "internal/web/messages/messages_test.go",
+        "sha": "7445f994c8d5981fb9af63460d33e17f63b529ce"
+      },
+      {
+        "path": "internal/web/policy_objection_test.go",
+        "sha": "d3b9968dce0a10c94fe136e6070d3d1cfc40c73f"
+      },
+      {
+        "path": "internal/web/qrsvg.go",
+        "sha": "d6807a8b686bead911ef2d97c23dee9c08b092e6"
+      },
+      {
+        "path": "internal/web/qrsvg_test.go",
+        "sha": "ac6c3adbe9a5656306082c34ffaeca6b1fe47e65"
+      },
+      {
+        "path": "internal/web/refusal.go",
+        "sha": "f1a705e865e6cbe489b1aab7e2df3401700c66f6"
+      },
+      {
+        "path": "internal/web/sec005_invitation_test.go",
+        "sha": "fe9a99a504ecb97cf3372bcfb44b849c2d612f43"
+      },
+      {
+        "path": "internal/web/static/style.css",
+        "sha": "a66a17da53d0e586d7eef274510cebd88eaa09b6"
+      },
+      {
+        "path": "internal/web/templates/admin_adjust.html",
+        "sha": "a5d60ed3836e95cd7c03c739d6d54ae452d8e58a"
+      },
+      {
+        "path": "internal/web/templates/admin_adjust_pending.html",
+        "sha": "3e974f87454c9a164ece5a626389ed90c0356dc1"
+      },
+      {
+        "path": "internal/web/templates/admin_adjust_review.html",
+        "sha": "f9fab1f365edec426e9749261fd7dde842d21303"
+      },
+      {
+        "path": "internal/web/templates/admin_audit.html",
+        "sha": "45a5a145c7ddfdecb8404cac90227d6c9d7e4063"
+      },
+      {
+        "path": "internal/web/templates/admin_break_glass.html",
+        "sha": "793386c220dd6f1dae664a710552edd36f047cd6"
+      },
+      {
+        "path": "internal/web/templates/admin_members.html",
+        "sha": "228a137b3f8e16a3974ffbba431ae0828146878f"
+      },
+      {
+        "path": "internal/web/templates/admin_policy.html",
+        "sha": "9c8419ef5acf07800ec85b17a6ab657a6715591e"
+      },
+      {
+        "path": "internal/web/templates/directory.html",
+        "sha": "7ec6a4e78082e3cd691dc84b0d65dbb841edea14"
+      },
+      {
+        "path": "internal/web/templates/history.html",
+        "sha": "12793a04da79a8d84520b4a46dfc0253eab33ec4"
+      },
+      {
+        "path": "internal/web/templates/inbox.html",
+        "sha": "0d414faa8ba85f9840162eda1af577025e97f93c"
+      },
+      {
+        "path": "internal/web/templates/mfa_enrol.html",
+        "sha": "1d98b39e3e2b313dab1aa1f5e9956ca39451a903"
+      },
+      {
+        "path": "internal/web/templates/rules.html",
+        "sha": "145af74875b87ad27e53e0401972cb1daf638acc"
+      },
+      {
+        "path": "internal/web/writeoff_test.go",
+        "sha": "7bf911d4a92be1d80aa60b2819cdaf535b148805"
+      },
+      {
+        "path": "scripts/restore-drill-full.sh",
+        "sha": "87d36a9ec32abb4bff3da090ed88a1304d819ae5"
+      },
+      {
+        "path": "scripts/restore-drill.sh",
+        "sha": "200cf2ff51836570ba1366b027a5fe6a6e77a0ac"
+      },
+      {
+        "path": "scripts/smoke-deploy.sh",
+        "sha": "1723e0d924fdec0347563d795e1a9f6933b11197"
+      }
+    ]
+  },
+  "same_fixture_successor": true,
+  "census": {
+    "pages": [
+      100,
+      88
+    ],
+    "heads": [
+      {
+        "name": "audit/core127-final-evidence-20261120",
+        "sha": "8f936b6eb4eefbe85250ee5cf44a839ad361e4ce"
+      },
+      {
+        "name": "audit/federation-readme-20261119",
+        "sha": "d55554408ef591371768259905c70ca58d68facb"
+      },
+      {
+        "name": "audit/future-feed-cursors-20261119",
+        "sha": "5f46b0cfeadda140b1b29d120766100d7e3da735"
+      },
+      {
+        "name": "audit/future-notifications-binding-20261119",
+        "sha": "9c794a5b9e6ff7aa4eaa57c6e8fb5e2b145307ae"
+      },
+      {
+        "name": "audit/future-notifications-bounded-core-20261119",
+        "sha": "3bdef17a87b421b1b43a666d58453749a7b06d02"
+      },
+      {
+        "name": "audit/future-pwa-browser-20261119",
+        "sha": "0b2bb7a4dea18dbb3f125f41565b096d637e47f3"
+      },
+      {
+        "name": "audit/gov021-final-core-refresh-20261119",
+        "sha": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34"
+      },
+      {
+        "name": "audit/gov021-fixture-20261119",
+        "sha": "d922d4f880059f939aeca40cbcb77c60201ff0c7"
+      },
+      {
+        "name": "audit/read-only-security-20261119",
+        "sha": "896d69f472652ed54c051ec82efcb7f162d1d2c4"
+      },
+      {
+        "name": "audit/sec026-independent-20261119",
+        "sha": "45b596f12876e3f91c30b996457f7096e1fffe24"
+      },
+      {
+        "name": "audit/ux047-independent-wiring-20261127",
+        "sha": "513ce1f0f495c556f6ed969dc1c5049a77d0a195"
+      },
+      {
+        "name": "audit/ux047-platform-notices-qualification-20261127",
+        "sha": "fdb476e0d9c25b47110b37b51dfff88691f991fa"
+      },
+      {
+        "name": "audit/ux047-role-provider-20261128",
+        "sha": "ca1183766775806ed7af77992c096fb0d4a944b2"
+      },
+      {
+        "name": "audit/ux047-rule-quantities-evidence-20261123",
+        "sha": "547d24b62a6b23ab2c8d9851e23d4a4e152182f8"
+      },
+      {
+        "name": "audit/ux047-session-warning-provider-20261127",
+        "sha": "6c2b653d1e6a43a332cc21142ea61723785e97f0"
+      },
+      {
+        "name": "audit/ux047-setup-precision-evidence-20261120",
+        "sha": "048b51940f4533d746e48dc3acf69e548ee61f09"
+      },
+      {
+        "name": "audit/ux047-title-qualification-20261123",
+        "sha": "e8292b2af49ec43fa94c409ab29b0d8678dbb42d"
+      },
+      {
+        "name": "audit/ux047-unit-suffix-evidence-20261123",
+        "sha": "bf2f18a151671481543119724d99901ce3edd2ec"
+      },
+      {
+        "name": "audit/ux047-validation-boundary-20261128",
+        "sha": "3d719ac212b67864f40887ea320ae97f81f71e79"
+      },
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "7fa7704a3c8f2bad84ed9cdab36637caf2cc81a0"
+      },
+      {
+        "name": "chatgpt/circula-consolidation-review-20261111",
+        "sha": "02f9f0a7bb87f54611e2fe0b0837a519d2bcca9e"
+      },
+      {
+        "name": "chatgpt/circula-departure-pagination-20261115",
+        "sha": "8abff32c1b4a30507497d1e43dc4f88d0c7e6eab"
+      },
+      {
+        "name": "chatgpt/circula-erasure-notification-20261115",
+        "sha": "26b57163d96534e79e3d35d471573d609af8a415"
+      },
+      {
+        "name": "chatgpt/circula-expiry-starvation-20261115",
+        "sha": "2eacf7718f5bb3da3be5a288024af879076a9597"
+      },
+      {
+        "name": "chatgpt/circula-ledger-auth-guard-20261115",
+        "sha": "29e46e5016a05a0b633a4cb23cab6a4dea38e1ca"
+      },
+      {
+        "name": "chatgpt/circula-mfa-decider-20261115",
+        "sha": "4ffb5c78d6b44e6f964f1018ed2fea16cd742abd"
+      },
+      {
+        "name": "chatgpt/circula-qa042-traceability-audit-20261114",
+        "sha": "fe832faced826ed2234fcd9ba0ce7f7321f04df5"
+      },
+      {
+        "name": "chatgpt/circula-secure-json-write-20261115",
+        "sha": "e02085a6aa1a1394f874b304fdf0961cc0888423"
+      },
+      {
+        "name": "chatgpt/circula-security-audit-20261115",
+        "sha": "36a80335abf54ec8d965cb350b157443ef7f2fec"
+      },
+      {
+        "name": "chatgpt/consolidation-delta-qualification-20261114",
+        "sha": "8f742877fb53cc39aea5e189a5452d924d8c08c8"
+      },
+      {
+        "name": "chatgpt/favorites-owner-scoped-collection-20261116",
+        "sha": "372a8f97ae01c0af3b4a96c4a5ce8b1bcc75cd8d"
+      },
+      {
+        "name": "chatgpt/feed-signed-cursors-20261116",
+        "sha": "7a528c611bffdf92ef9f8cbddb98e8b088eb5036"
+      },
+      {
+        "name": "chatgpt/zero-codex/audit-20261110-a",
+        "sha": "2e729346d6297075b6ff1f7828d48681d48320b6"
+      },
+      {
+        "name": "chatgpt/zero-codex/ci-macos15-retirement-20261110",
+        "sha": "1760551f5b03a89ec64d09269d631e72f2e95959"
+      },
+      {
+        "name": "chatgpt/zero-codex/ci-macos-race-budget-20261110",
+        "sha": "2078bf0964353892e80214b4601211e36818b889"
+      },
+      {
+        "name": "chatgpt/zero-codex/cookie-policy-adapter-20261110-b",
+        "sha": "7e8481004801c01aea5d22f4720e1ead7381c4f7"
+      },
+      {
+        "name": "chatgpt/zero-codex/decidable-expiry-20261110-a",
+        "sha": "b61a8e719030ff56044d71fee632b5ba824d7698"
+      },
+      {
+        "name": "chatgpt/zero-codex/docs-20261110-a",
+        "sha": "a376a4ed592451d90d2ff7b4d3db1489a2231f96"
+      },
+      {
+        "name": "chatgpt/zero-codex/qualify-pr19-20261110-a",
+        "sha": "63b033d842a2fa40b56ff9d79e69c259db951c83"
+      },
+      {
+        "name": "chatgpt/zero-codex/terms-return-20261110-b",
+        "sha": "7620d7f51913363dd013b80cc682eb670eeff3a5"
+      },
+      {
+        "name": "chatgpt/zero-codex-continuation-spec-20261109",
+        "sha": "3d9c56196625fc0c158b4652cbe2b9716c7af97b"
+      },
+      {
+        "name": "checkpoint/circula-handoff-20261025",
+        "sha": "3d0080a9c43680f69f81217af3b42374e7160bf8"
+      },
+      {
+        "name": "claude/aud4-auth-fixes",
+        "sha": "82dc18e07f6b22b9c34ef026f833391705b30067"
+      },
+      {
+        "name": "claude/aud4-f02-reviewer-reset-policy",
+        "sha": "af54887aa0cd63ba080e2944aa52a5b759b008ca"
+      },
+      {
+        "name": "claude/aud4-f03-dispute-timelines",
+        "sha": "b6275747df66ede81ee4267e2cd6a2595f3bd680"
+      },
+      {
+        "name": "claude/awesome-darwin-y6eaiz",
+        "sha": "827e651fe151f49659cc20aefe85d4af67bdaa97"
+      },
+      {
+        "name": "claude/backup-path-hardening",
+        "sha": "09ef8a5aa25f11ee4d96f043e7d686e97598b7e3"
+      },
+      {
+        "name": "claude/charming-gauss-19fbfa",
+        "sha": "8b4c8ba23c99d4418348d76ff8cb38a72e7b958d"
+      },
+      {
+        "name": "claude/circula-beta-completion-1npjw6",
+        "sha": "bffcede8c7dca0d702e1a5cd5b5e8b5d363c7c3b"
+      },
+      {
+        "name": "claude/circula-build",
+        "sha": "fc488445af5f43165a7103f1c1fd12483b39d448"
+      },
+      {
+        "name": "claude/circula-completeness",
+        "sha": "fcd9fc5878482e1e4d340a3448a0d2294a33eb5b"
+      },
+      {
+        "name": "claude/circula-consolidation-audit-0sydm1",
+        "sha": "0e5296a71f3f3802f36e14d847c0abf7b1dbf882"
+      },
+      {
+        "name": "claude/circula-finish",
+        "sha": "d350474e49522c34213d90a66904b296b9509f6c"
+      },
+      {
+        "name": "claude/circula-pr-consolidation-q6q18n",
+        "sha": "163fe1596bd7cfb8c2a22891629fc4459e6b639c"
+      },
+      {
+        "name": "claude/circula-security-features",
+        "sha": "f8278a047392541a077d57c560823471053d1e1d"
+      },
+      {
+        "name": "claude/compassionate-cannon-txdlz1",
+        "sha": "047e92e88a0ccf7ed8b4c6ed1a1df78a90cc523a"
+      },
+      {
+        "name": "claude/cool-gauss-vdxlod",
+        "sha": "64fa4f685780b93a349a862e3741df5b4db067cc"
+      },
+      {
+        "name": "claude/cool-ramanujan-n2peag",
+        "sha": "c033cfa448fb89d1a5cc0ca87458b40d2709fa2e"
+      },
+      {
+        "name": "claude/epic-bell-q86pcj",
+        "sha": "2f8189d2801ff34617bbd995e3185f0f5fdc9180"
+      },
+      {
+        "name": "claude/fnet-204-signed-cursors",
+        "sha": "0952c94a5dbab4044d7673ce9d51cec9063ab97f"
+      },
+      {
+        "name": "claude/gov-021-admin-recovery",
+        "sha": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+      },
+      {
+        "name": "claude/gracious-ptolemy-dscc7v",
+        "sha": "1d165989e2176e214536dd22b05f7b3a4cb2f48f"
+      },
+      {
+        "name": "claude/happy-babbage-dcumwz",
+        "sha": "dc97f7d5b0ae64306a8e2b1e57ec83f233d3d09d"
+      },
+      {
+        "name": "claude/happy-noether-444cum",
+        "sha": "34ccb81a54ab63875d4a5305076437d6b3221049"
+      },
+      {
+        "name": "claude/kind-einstein-v5ycss",
+        "sha": "3bfb2f78fb0aad03ec3533af5985c394d64c1898"
+      },
+      {
+        "name": "claude/laughing-volta-o03zyg",
+        "sha": "3faeed76c41467a75b09bc75e7185a98a92f8219"
+      },
+      {
+        "name": "claude/lucid-archimedes-upisa8",
+        "sha": "d2c1c6090a053b62dc75002464dc96bb542d6c78"
+      },
+      {
+        "name": "claude/quirky-babbage-y9fpmm",
+        "sha": "af69702be08aaf14cbe9a705ddf7f08796d5e976"
+      },
+      {
+        "name": "claude/quirky-einstein-l9ni8m",
+        "sha": "4a8db9e80509d23d3937c68575c632f4650576aa"
+      },
+      {
+        "name": "claude/relaxed-hopper-8q4vhq",
+        "sha": "2da1a293ebf2f28f349fcae9bf32184737bc8619"
+      },
+      {
+        "name": "claude/sec-026-abuse-signals",
+        "sha": "4d349c4d03bfb81760d471a2a7ef4ac4338d9c45"
+      },
+      {
+        "name": "claude/sharp-archimedes-tu76rh",
+        "sha": "eb4bb08b15d41295aa2c4b9f93040124ce4d66e9"
+      },
+      {
+        "name": "claude/sweet-turing-m3ftja",
+        "sha": "01b6e5c7cfc5bd9d660b80aaafe2b35de3912904"
+      },
+      {
+        "name": "claude/ux-047-auth-catalogue",
+        "sha": "dd3e82e27ddb3d1cbf03460e6a5fc879f16691db"
+      },
+      {
+        "name": "claude/vibrant-brahmagupta-3uofnj",
+        "sha": "33b200e00c088c86ffb0d0d8176f1575376a9b49"
+      },
+      {
+        "name": "codex/api036-completion-20261119",
+        "sha": "f7ac6d22a1bd1718f6f4e3a840da7a28c83d0cb0"
+      },
+      {
+        "name": "codex/api036-cursor-hardening-20261119",
+        "sha": "94fcd018ac4227ea5a5eb803478b3bb0a1aa3677"
+      },
+      {
+        "name": "codex/api036-qualification-20261119",
+        "sha": "45356ca10e1ecd6e6441e0171910dd918b36f5d9"
+      },
+      {
+        "name": "codex/circula-checkpoint-recovery-20261116",
+        "sha": "12175ec348d5234c27e1c72dc8df96a091cd111c"
+      },
+      {
+        "name": "codex/circula-common-ui-catalog-20261116",
+        "sha": "a112c979932bc7b9e209455d3df14dfebc60243a"
+      },
+      {
+        "name": "codex/circula-consolidate-20261030",
+        "sha": "7643fb616208cc318939ded809e6cada66bb7415"
+      },
+      {
+        "name": "codex/circula-core-checkpoint-20261116",
+        "sha": "15375a8dc87544849b4a85fa128ce77be1103814"
+      },
+      {
+        "name": "codex/circula-core-completion-20261116",
+        "sha": "e3c60a62c065567ff67fc2e219a724b6fd91ca76"
+      },
+      {
+        "name": "codex/circula-evidence-20261116",
+        "sha": "f6ea3213e663c7e37d678b018861b6703947e3e0"
+      },
+      {
+        "name": "codex/circula-financial-messages-20261116",
+        "sha": "cf5abf5cfb00638e1772a7e34014a352048d6b35"
+      },
+      {
+        "name": "codex/circula-integration-plan-20261030",
+        "sha": "127943ba7aa2cb154d3e65d13279e739b901416f"
+      },
+      {
+        "name": "codex/circula-message-catalogs-20261116",
+        "sha": "96059bb4b8ae23ad6e4e45428bf69288bec4c182"
+      },
+      {
+        "name": "codex/circula-noscript-qa",
+        "sha": "ba57512918195423b25bc7958ff0b8af6df7ed7a"
+      },
+      {
+        "name": "codex/circula-qualification-20261116",
+        "sha": "dc89212a8bf1e1207e5443ffc719670623de70e1"
+      },
+      {
+        "name": "codex/circula-responsive-qa",
+        "sha": "04e11989b811b4541a20b4e06e7a020beabb6af3"
+      },
+      {
+        "name": "codex/circula-resume-20261024",
+        "sha": "f4bfe6bc3f81c94b859abeae902ae862ea6e143e"
+      },
+      {
+        "name": "codex/circula-staging-refresh-docs",
+        "sha": "9c0bc500cb19f11f18694c76d134f4bfebf896e7"
+      },
+      {
+        "name": "codex/circula-support-boundaries-20261028",
+        "sha": "837d51b0d5374822b28f1b3a9206f9e2d23bd60c"
+      },
+      {
+        "name": "codex/complete-api-features",
+        "sha": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508"
+      },
+      {
+        "name": "codex/dashboard-amounts-meter-20261116",
+        "sha": "d53196cc6907f27222661246a7767bb0aa123a76"
+      },
+      {
+        "name": "codex/sqlite-checkpoint-truncate-20261201",
+        "sha": "69dc932c0f94a4c53c6416b717c76df876632d67"
+      },
+      {
+        "name": "codex/ux047-rule-quantities-20261123",
+        "sha": "a2b4229031cb18ff3517ad429b86e54c9edc329a"
+      },
+      {
+        "name": "codex/ux047-setup-precision-20261120",
+        "sha": "81f6bf5d0e073d4be78118f5baf3d8946b8347d5"
+      },
+      {
+        "name": "codex/ux047-unit-suffix-20261123",
+        "sha": "980609562395bea7234474ba4359acc1ca145f51"
+      },
+      {
+        "name": "codex/ux047-windows-qualification-20261123",
+        "sha": "ae4f369b5f8e506e804bebc386d010cb66a189c7"
+      },
+      {
+        "name": "consolidation/http-persistence-regressions-20261116",
+        "sha": "050798c9cf94598efd0fff15f7a8a74bb3c4f4a1"
+      },
+      {
+        "name": "consolidation/recover-future-specifications",
+        "sha": "3a776e6304551c21ff372a8ae962606108dde4ff"
+      },
+      {
+        "name": "dependabot/github_actions/actions-107d95b005",
+        "sha": "e473bb626cfe6991a3580e04b2d1f16445621508"
+      },
+      {
+        "name": "dependabot/go_modules/github.com/getkin/kin-openapi-0.153.0",
+        "sha": "3fa76cdb590182eaff42fc4044cf3538275eea6b"
+      },
+      {
+        "name": "dependabot/go_modules/golang.org/x/text-0.44.0",
+        "sha": "4a6ea9ab3dff3bdf1f3597e98abd449b203afb11"
+      },
+      {
+        "name": "docs/fnet-203-optional-trade-receipts",
+        "sha": "3d6ed55b2e44d31f7350814d87ba44564e8344c0"
+      },
+      {
+        "name": "docs/foundational-spec-shells",
+        "sha": "d96f2e75634bff074d26965ae93c2fe00c6f7f24"
+      },
+      {
+        "name": "docs/foundational-specifications",
+        "sha": "22e9202f19f55aa46be4b115edbe84178e9cee0b"
+      },
+      {
+        "name": "docs/future-usability-network-specs-20261111",
+        "sha": "f4a051c1c1af815e7bb6a902929108e155145c97"
+      },
+      {
+        "name": "docs/owner-brief-20261203b",
+        "sha": "19179f2cd17f681d8f75b79ba1fede7a5fe08f83"
+      },
+      {
+        "name": "docs/readme-and-wiki",
+        "sha": "db7826495ec2e8bd3f5459afa5f619cdc8fe8def"
+      },
+      {
+        "name": "feat/sec-028-backup-encryption-default",
+        "sha": "f476451b15c9b249d5c5c8aa7ef62c6646b0d72e"
+      },
+      {
+        "name": "feat/ux-053-totp-qr",
+        "sha": "4e1abd119e8b49e345ca8faf2289d54aaed9e2d0"
+      },
+      {
+        "name": "feature/core-catalogue-continuation-20261119",
+        "sha": "5db3efc084e6a807bb4702c09d3235490d42b71d"
+      },
+      {
+        "name": "feature/fnet-204-completion-parallel",
+        "sha": "a8aecfe8782df4782af256bbcecdf5fd1469f783"
+      },
+      {
+        "name": "fix/catalogue-page-titles",
+        "sha": "73c5afb0eeebb54c3cf7645c0300fee12cd1d733"
+      },
+      {
+        "name": "fix/dashboard-amount-messages",
+        "sha": "fa696ebed9a9941651455116c0126c643f06c10f"
+      },
+      {
+        "name": "fix/dated-notification-bodies",
+        "sha": "efea7f99a8b6e353c5222ec5a1210f48e41a683f"
+      },
+      {
+        "name": "fix/fnet207-ci-proven-20261119",
+        "sha": "ccf30e6a819d570d90d2aa02c91ec8d635040563"
+      },
+      {
+        "name": "fix/join-terms-correction-20261201",
+        "sha": "4bc1e948a851e2faffb0275c2cae49c0cd0cebf6"
+      },
+      {
+        "name": "fix/member-display-time-zones",
+        "sha": "80543191ebb150448ee9e5ed616625a37e7e0678"
+      },
+      {
+        "name": "fix/ux047-platform-notice-categories-20261126",
+        "sha": "78e254f4f1b8283c124274e0a6a1ba2b82959a0f"
+      },
+      {
+        "name": "fix/ux047-semantic-member-roles-20261128",
+        "sha": "9f7d98d4917bb7243ea7cefc79033e34053d8e3a"
+      },
+      {
+        "name": "fix/ux047-session-expiry-text-20261127",
+        "sha": "aed9ee9d834e6e3a478e989199f5334178d7a316"
+      },
+      {
+        "name": "fix/ux047-shared-page-validation-20261129",
+        "sha": "62c68484bd07e57bd89fa2e4556a11d1a27d1909"
+      },
+      {
+        "name": "future/fnet-201-matching-20261116",
+        "sha": "12850290c6bca7720853c33689662d751aced160"
+      },
+      {
+        "name": "future/fnet-202-favorites-20261116",
+        "sha": "efc9d696eea2dd3260ecb6c5091802ef31e20572"
+      },
+      {
+        "name": "future/fnet-203-receipts-20261116",
+        "sha": "5200c5bf940f051a86d6e502787af06892200974"
+      },
+      {
+        "name": "future/fnet-204-feed-20261116",
+        "sha": "108107435645db687f8ac380e6571319f419fa32"
+      },
+      {
+        "name": "future/fnet-205-analytics-20261116",
+        "sha": "64f1fef75d167ca322179e3e120214f9a56c6583"
+      },
+      {
+        "name": "future/fnet-206-areas-20261116",
+        "sha": "6aac35e226135a53d69c1e6ce74e340dcfe1d85f"
+      },
+      {
+        "name": "future/fnet-207-recurring-20261116",
+        "sha": "89c6aeb6b4f73292d38a4a0803146ff5b9386e6f"
+      },
+      {
+        "name": "future/fnet-208-governance-20261116",
+        "sha": "5eac085005361e973ca8f358e01f039aea718bed"
+      },
+      {
+        "name": "future/fnet-209-federation-20261116",
+        "sha": "0aeb5a1446798019141a3f6f5bcb1e7a24b70c47"
+      },
+      {
+        "name": "future/fux-101-pwa-20261116",
+        "sha": "3415fe24df7b87a2803552b37ca31bf898f7aa8e"
+      },
+      {
+        "name": "future/fux-102-qr-20261116",
+        "sha": "6028dae56723b8488db6e52e25c83da7888777c1"
+      },
+      {
+        "name": "future/fux-103-discovery-20261116",
+        "sha": "34d0f889631e2d133149a89a276cf9c71fd261a9"
+      },
+      {
+        "name": "future/fux-104-notifications-20261116",
+        "sha": "54a41b12a314e7652802b71d693e2594c37f172f"
+      },
+      {
+        "name": "future/fux-105-messaging-20261116",
+        "sha": "54d3af51aa32c022562e8041d1baa149da071db3"
+      },
+      {
+        "name": "future/fux-106-onboarding-20261116",
+        "sha": "4c3ce1d7b7f2b4ed809669985d5e38981408494b"
+      },
+      {
+        "name": "future/module-catalog-20261116",
+        "sha": "dfa4779d05a47bc0397110ecfbb14659ce3884d7"
+      },
+      {
+        "name": "haiku/circula-consolidation",
+        "sha": "6fbfa13fb696d38e8e120377c0eee09af1ac44f0"
+      },
+      {
+        "name": "integration/admin-grant-notice-pagination-20261117",
+        "sha": "cb25b41febd43273cd4aa856072406b210089d81"
+      },
+      {
+        "name": "integration/backup-private-staging-20261117",
+        "sha": "faed4906f5419f573181bd7cf3ffdf0bdfb9992b"
+      },
+      {
+        "name": "integration/browser-parity-clock-20261117",
+        "sha": "2f6b3e4f1b70d8c787c4de886cf085f5a3295002"
+      },
+      {
+        "name": "integration/circula-master-consolidation-20261119",
+        "sha": "bcdc569cbc483761bf2d0e2d7594636ac1713d7d"
+      },
+      {
+        "name": "integration/comprehensive-audit-20261119",
+        "sha": "839e86935767288e594914ad711486616a604eca"
+      },
+      {
+        "name": "integration/consolidation-execution-record-20261118",
+        "sha": "73244357ca136874452a6cd826ffa91ac8c3c434"
+      },
+      {
+        "name": "integration/core-completion-audits-20261119",
+        "sha": "22c767a90f69d286642ef96e6b3c174836637a3c"
+      },
+      {
+        "name": "integration/core-consolidation-20261119",
+        "sha": "9674b1a9d86d702e412779295db8425e9e5a8c82"
+      },
+      {
+        "name": "integration/core-recovery-20261119",
+        "sha": "f29ebb01ff681a1276f385b8b568e41355b83505"
+      },
+      {
+        "name": "integration/core-ui-completion-20261119",
+        "sha": "7462138fb4f7110ea4f705c6f09742a2b5a253e4"
+      },
+      {
+        "name": "integration/erasure-fixture-stability-20261117",
+        "sha": "fc31dc9a6b8c102fe612f47bc543e94e8114df0f"
+      },
+      {
+        "name": "integration/release-threshold-check-20261117",
+        "sha": "ec98caba7328790ef36f0f2c144644bc05155d6b"
+      },
+      {
+        "name": "integration/store-untrusted-schema-20261117",
+        "sha": "b1cd8f38450ae966cfea99d59a131175d7b798dd"
+      },
+      {
+        "name": "integration/throttle-documentation-20261117",
+        "sha": "83de536ee373a7c4997222cf58ff563c53c8cbbc"
+      },
+      {
+        "name": "integration/unique-core-completion-20261120",
+        "sha": "3ef43ac1e05360d2a1641742dc056afe8871879b"
+      },
+      {
+        "name": "integration/ux047-notifications-20261124",
+        "sha": "8326f3851a47a364f72f416d91bd91e1ae7b8983"
+      },
+      {
+        "name": "main",
+        "sha": "15733e653554c9d189a1055d4699c44a05ab1b01"
+      },
+      {
+        "name": "master/fnet207-recurring-remote-20261119",
+        "sha": "9bf260d63f454868e27d2d85a3d9fb5dce4beeae"
+      },
+      {
+        "name": "master/fnet209-utf8-20261119",
+        "sha": "059b0e4508a6c4f8e29f6a4cccd06f92b14ea115"
+      },
+      {
+        "name": "master/fux102-camera-lifecycle-20261119",
+        "sha": "a91bb5fdc97fc540a1617538073e92509ceba485"
+      },
+      {
+        "name": "master/fux106-retention-20261119",
+        "sha": "20e6c8479459f837915eb31a5d668e2bd470e5a8"
+      },
+      {
+        "name": "master/messaging-windows-private-storage-20261119",
+        "sha": "ef4a11975ab9159f44bcb8fa10fa6d2a1d585c45"
+      },
+      {
+        "name": "master/notification-transport-tests-20261119",
+        "sha": "66b23f8e9e37ce6efddf56c0215c6f29f741d489"
+      },
+      {
+        "name": "master/recover-analytics-20261119",
+        "sha": "0b67eb44811165e947d8db5ba25a3d868af892ff"
+      },
+      {
+        "name": "master/recover-areas-20261119",
+        "sha": "52cf9c3afadb950e4dd428807319e3c96f3004a9"
+      },
+      {
+        "name": "master/recover-federation-20261119",
+        "sha": "d00b5ca897ad7b6fbebed6572a9270845ef9c2c0"
+      },
+      {
+        "name": "master/recover-governance-20261119",
+        "sha": "711833c510b14e84c3a7441b3b63f2f990bc8368"
+      },
+      {
+        "name": "master/recover-messaging-20261119",
+        "sha": "d232d6507cb198081434284084a4ced7ed6df27c"
+      },
+      {
+        "name": "master/recover-receipts-20261119",
+        "sha": "6186416ddd83c365405a798130999cb1e4df0f31"
+      },
+      {
+        "name": "master/recover-recurring-20261119",
+        "sha": "18741aa25c364e7294de8bec0ff714d0dc1ed9fc"
+      },
+      {
+        "name": "nodata/clever-gates-bw8h37",
+        "sha": "84261885b809bd54bfe7bafd21772f9ff40b965f"
+      },
+      {
+        "name": "nodata/doc-sweep-20261118",
+        "sha": "866adc8f2c30abd294843e43a2ba42a6fe5f7b67"
+      },
+      {
+        "name": "nodata/practical-thompson-wl9snv",
+        "sha": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831"
+      },
+      {
+        "name": "nodata/trusting-hypatia-msei7j",
+        "sha": "279aadcc2e76797267ab53928ac1b9dec7f4025f"
+      },
+      {
+        "name": "planning/future-cli-specs-20261110",
+        "sha": "8e2372c064258fb8c53554ae8f6b81957932e885"
+      },
+      {
+        "name": "repair/core99-currenthead-ci-20261119",
+        "sha": "cb5920df14b716751195584f7adf9c9e43c65615"
+      },
+      {
+        "name": "repair/core127-e2e-observer-20261120",
+        "sha": "11739c7f8f59455b4dc480294cab4d79f7933cb9"
+      },
+      {
+        "name": "repair/core127-loading-regression-syntax-20261120",
+        "sha": "bea5de25cf76b66d87689034e2529f9b40c6dff6"
+      },
+      {
+        "name": "repair/core127-sync-loading-20261120",
+        "sha": "e5f7664c505a67fc1aa21c8d4609b55708991457"
+      },
+      {
+        "name": "repair/fnet204-feed-final-ci-20261119",
+        "sha": "80c76940ce8c38226e8b917bf840541f2d845f9c"
+      },
+      {
+        "name": "repair/fnet204-feed-golden-scanner-20261119",
+        "sha": "80c76940ce8c38226e8b917bf840541f2d845f9c"
+      },
+      {
+        "name": "repair/fnet204-qualifier-evidence-digest-20261119",
+        "sha": "6c49dbccc90c1a2be03fec05fe6e5fa9292d801c"
+      },
+      {
+        "name": "repair/fux101-final-ci-20261119",
+        "sha": "aab3bfda4812c4e99882c8efd00cd2d9328a444e"
+      },
+      {
+        "name": "repair/fux104-final-ci-20261119",
+        "sha": "409a00b0b36daa343cd70521b5acc2c9af9eb7c0"
+      },
+      {
+        "name": "test/qa016-refusal-gaps",
+        "sha": "516c2175861de132cb5ab561661fe3a641c93ebf"
+      },
+      {
+        "name": "work/spec-completion",
+        "sha": "d39bfef12d4ac1430815fa49ad799fb1c4bf9964"
+      }
+    ],
+    "total": 188,
+    "open_prs": [
+      107,
+      85,
+      83
+    ],
+    "own_product_ref_pr_merge_changes": 0
+  }
+}
