@@ -465,7 +465,11 @@
     "other": "Your password was changed and you were signed out everywhere. Sign in with the new password. Make new recovery codes after you sign in."
   },
   "auth.flash.password_changed": {
-    "other": "Password changed. You were signed out everywhere. Sign in with the new password."
+    "one": "Password changed. You were signed out everywhere. %[1]d API token was revoked. Sign in with the new password.",
+    "other": "Password changed. You were signed out everywhere. %[1]d API tokens were revoked. Sign in with the new password."
+  },
+  "auth.flash.password_changed_kept": {
+    "other": "Password changed. You were signed out everywhere. Your API tokens were kept. Sign in with the new password."
   },
   "auth.flash.must_change": {
     "other": "Your password was reset for you. Choose a new password to continue. Your current password is the temporary one you were given."
@@ -538,6 +542,12 @@
   },
   "auth.label.new_password": {
     "other": "New password"
+  },
+  "auth.label.keep_tokens": {
+    "other": "Keep my API tokens"
+  },
+  "auth.hint.keep_tokens": {
+    "other": "Leave this unticked to revoke all your API tokens now. Tick it only if you are sure no one else has seen them."
   },
   "auth.label.confirm_new_password": {
     "other": "Confirm new password"
@@ -739,7 +749,7 @@
     "other": "They are shown only once and cannot be shown again. Each code works one time if you lose access to your authenticator app. Keep them somewhere safe, such as a password manager or a printed copy."
   },
   "auth.password.intro": {
-    "other": "Changing your password signs you out on every device. API tokens you created keep working until you revoke them."
+    "other": "Changing your password signs you out on every device. It also revokes the API tokens you created, unless you choose to keep them."
   },
   "auth.password.submit": {
     "other": "Change password"

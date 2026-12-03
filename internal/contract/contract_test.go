@@ -492,7 +492,8 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	}
 	h.do(403, call{method: "POST", path: "/me/password", token: aliceT, body: m{"current_password": "a", "new_password": "bbbbbbbbbbbb"}})
 	h.do(422, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "wrong wrong wrong", "new_password": "another long password"}})
-	h.do(204, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "correct horse battery", "new_password": "another long password"}})
+	// API-067a: keep the caller's tokens so later steps can still use them.
+	h.do(204, call{method: "POST", path: "/me/password", hdr: cookie, body: m{"current_password": "correct horse battery", "new_password": "another long password", "revoke_tokens": false}})
 
 	// Departure last (needs no open disputes).
 	h.do(200, call{method: "POST", path: "/disputes/" + d3 + "/resolve", token: adminT, idem: true, body: m{"outcome": "dismissed", "reason": "no evidence", "waive_response": true, "waive_reason": "other party did not engage"}})

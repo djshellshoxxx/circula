@@ -142,7 +142,7 @@ Set `synchronous(FULL)` in `store/sqlite.go` for the ledger file (or at least fo
 2. **Long sessions for a ledger app (Medium).** 30 days idle and 90 days absolute is long for a system that moves credit. Recommend a shorter web idle timeout and a shorter absolute lifetime, plus step-up re-authentication before accepting a proposal, creating an adjustment, or changing roles. These are engineering recommendations, not sourced.
 3. **CSRF cookie not `__Host-` (Low).** `cm_csrf` is a plain name. The audit notes that an attacker who can plant cookies can pair their own cookie and token. Mitigated by SameSite=Lax and the Origin check. Rename to `__Host-cm_csrf` in secure mode.
 4. **Missing Origin accepted (Low).** `sameOrigin` returns true when `Origin` is absent. Acceptable with `SameSite=Lax` and `Sec-Fetch-Site`, but note it.
-5. **API tokens survive password change (Low).** Documented in `ChangePassword`. A stolen bearer token outlives the password reset. Offer a "revoke tokens too" option, or revoke by default.
+5. **API tokens survive password change (Low). Fixed 2026-12-03.** `ChangePassword` now revokes every API token of the person in the same transaction by default; the web form has an unticked "Keep my API tokens" checkbox and `POST /api/v1/me/password` takes `revoke_tokens` (default true). Tests: `TestChangePasswordRevokesTokensByDefault`, `TestChangePasswordKeepTokens`, `TestAPIChangePasswordRevokeTokens`, `TestPasswordChangeRevokesTokensAndShowsCount`. Original gap: a stolen bearer token outlived the password reset.
 6. **Login and logout not audited (Low).** Session creation and failed logins are not in the audit chain (LED-6 note, CODE-AUDIT).
 
 ### 2.5 Cheapest high-value fix

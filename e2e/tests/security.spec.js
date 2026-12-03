@@ -288,6 +288,7 @@ test('axe and keyboard: password change', async ({ browser }) => {
   await page.goto('/account/password');
   await kbSubmit(page, [[/^Current password$/, PASSWORD], [/^New password$/, NEW_PASSWORD], [/^Confirm new password$/, NEW_PASSWORD]], /^Change password$/);
   await expect(page).toHaveURL(/\/login/);
+  await expect(page.locator('#flash')).toContainText(/\d+ API tokens? (was|were) revoked\./); // API-067a
   await checkPage(page, 'sign-in after password change');
   await signIn(page, 'admin2', NEW_PASSWORD);
   await expect(page).not.toHaveURL(/\/login/);

@@ -206,7 +206,10 @@ func (s *Service) RevokeOtherOwnSessions(ctx context.Context, actor domain.Actor
 // Revalidates the live caller inside the write transaction, revokes all other retained unrevoked session rows of the owner, clears pending MFA login challenges, and audits aggregate results. The current session and API tokens remain valid. The result counts changed retained rows, including expired rows, not just active sessions. Every successful request is audited, including a zero-row repeat.
 
 func (s *Service) ChangePassword(ctx context.Context, actor domain.Actor, oldPW, newPW string) error
-// ChangePassword verifies the old password, sets the new one and revokes every session of the person, including the caller's (SEC-003).
+// ChangePassword verifies the old password, sets the new one and revokes every session and every API token of the person, including the caller's session (SEC-003, API-067a).
+
+func (s *Service) ChangePasswordWith(ctx context.Context, actor domain.Actor, in PasswordChange) (PasswordChangeResult, error)
+// As ChangePassword, but PasswordChange.KeepTokens leaves the API tokens valid. Tokens are revoked in the same write unit as the new hash; the result carries the count, and the person.password_changed audit event records tokens_revoked and tokens_kept (never token values). A failed proof or weak new password revokes nothing.
 ```
 
 Migration 0021 adds an owner-scoped partial index of unrevoked session rows for bulk selective revocation. Migration 0020 assigns each retained session an independent random public selector and indexes `(person_id, created_at DESC, public_id DESC)`. The repository uses a row-value keyset comparison to seek past the cursor; it includes dead rows before applying its maximum 100-row limit so filtering cannot cause an unbounded storage scan. `GetOwnedSession` uses the unique public-ID index and an owner predicate, including retained dead rows for idempotent revocation. Public IDs, owner, private hash and creation time are immutable; ordinary touches/revocations preserve them and conflict replacement is rejected. The repository assigns a new public ID on insert; the migration's trigger also supports the previous insert shape. The driver-neutral `SessionOwnership` and `SessionPagination` contracts and SQLite query-plan/migration tests cover these obligations.

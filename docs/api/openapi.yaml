@@ -333,8 +333,10 @@ paths:
       description: |
         Session cookie only (cookieOnly; a bearer token gets 403 forbidden). noNet. Verifies
         the current password, sets the new one and revokes every session of the person,
-        including the caller's. API tokens stay valid. A wrong current password is 422
-        validation-failed at /current_password, not 401. Five attempts per minute per person,
+        including the caller's. Every API token of the person is revoked in the same step unless
+        the optional boolean revoke_tokens is false (default true, API-067a); a value that is
+        not a JSON boolean is 422 validation-failed at /revoke_tokens. A wrong current password is 422
+        validation-failed at /current_password, not 401 (and revokes nothing). Five attempts per minute per person,
         then 429. Idempotency-Key is not used.
       security:
         - cookieAuth: []
@@ -345,7 +347,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/ChangePasswordRequest'}
       responses:
-        '204': {description: Password changed; all sessions of the person revoked.}
+        '204': {description: 'Password changed. All sessions of the person are revoked, and all API tokens unless revoke_tokens was false.'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -4230,6 +4232,7 @@ components:
       properties:
         current_password: {type: string}
         new_password: {type: string, description: Minimum length is a deployment setting (12 characters by default).}
+        revoke_tokens: {type: boolean, default: true, description: 'Revoke every API token of the person with the password change. Send false to keep them (API-067a).'}
     CreateListingRequest:
       type: object
       required: [kind, title]
