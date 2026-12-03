@@ -115,5 +115,30 @@
     "tree": "c4bbb980ff1168f50af518d6762484501c422605",
     "run": 47022733471,
     "result": "Lint/security passed; the other eight jobs did not qualify before the required form-boundary successor. Superseded source outcomes do not qualify the final head."
+  },
+  "next_cycle": {
+    "status": "isolated_implementation_and_review_in_progress",
+    "base_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
+    "base_equivalent_published": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+    "scope": "Fix confirmed wrapper targets on existing-member terms acceptance and voluntary departure checkboxes, without changing consent/departure policy. Current PR149 head remains frozen for qualification.",
+    "source_owner": "next_core_boundary",
+    "source_worktree": "/workspace/scratch/fe4ccc759e97/circula-leave-confirmation",
+    "browser_owner": "root",
+    "browser_worktree": "/workspace/scratch/fe4ccc759e97/circula-leave-browser",
+    "owned_paths": [
+      "internal/web/templates/leave.html",
+      "internal/web/templates/terms.html",
+      "internal/web/leave_confirmation_test.go",
+      "focused standalone terms confirmation HTTP regression",
+      "internal/web/terms_rules_leave_catalog_test.go",
+      "e2e/tests/leave-confirm-correction.spec.js",
+      "e2e/tests/terms-confirm-correction.spec.js"
+    ],
+    "prepared_commits": {
+      "leave_source": "61be13b487e29eac72536bfc80b6322fbe123d62",
+      "leave_browser": "9855de2ace9c23970cefed7f5e0da839d5099d67"
+    },
+    "evidence": "Actual leave-template render failed before repair and passed fresh/refused/blocked cases after repair; standard-library fixture renderer only, not application HTTP or browser. Browser syntax/discovery passed. Independent source review approved leave implementation and corrected browser locator. Terms successor source/review in progress.",
+    "integration_rule": "Prepare and preserve complete next-cycle source while current final-head CI waits for hosted runners. Do not change the frozen PR149 or infer runtime success. Integrate subsequent source only after its own required qualification."
   }
 }

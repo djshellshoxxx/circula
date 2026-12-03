@@ -770,12 +770,37 @@
         "tree": "c4bbb980ff1168f50af518d6762484501c422605",
         "run": 47022733471,
         "result": "Lint/security passed; the other eight jobs did not qualify before the required form-boundary successor. Superseded source outcomes do not qualify the final head."
+      },
+      "next_cycle": {
+        "status": "isolated_implementation_and_review_in_progress",
+        "base_source": "d482bf73dafccd62f1dba49879c55f7b74e721bc",
+        "base_equivalent_published": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+        "scope": "Fix confirmed wrapper targets on existing-member terms acceptance and voluntary departure checkboxes, without changing consent/departure policy. Current PR149 head remains frozen for qualification.",
+        "source_owner": "next_core_boundary",
+        "source_worktree": "/workspace/scratch/fe4ccc759e97/circula-leave-confirmation",
+        "browser_owner": "root",
+        "browser_worktree": "/workspace/scratch/fe4ccc759e97/circula-leave-browser",
+        "owned_paths": [
+          "internal/web/templates/leave.html",
+          "internal/web/templates/terms.html",
+          "internal/web/leave_confirmation_test.go",
+          "focused standalone terms confirmation HTTP regression",
+          "internal/web/terms_rules_leave_catalog_test.go",
+          "e2e/tests/leave-confirm-correction.spec.js",
+          "e2e/tests/terms-confirm-correction.spec.js"
+        ],
+        "prepared_commits": {
+          "leave_source": "61be13b487e29eac72536bfc80b6322fbe123d62",
+          "leave_browser": "9855de2ace9c23970cefed7f5e0da839d5099d67"
+        },
+        "evidence": "Actual leave-template render failed before repair and passed fresh/refused/blocked cases after repair; standard-library fixture renderer only, not application HTTP or browser. Browser syntax/discovery passed. Independent source review approved leave implementation and corrected browser locator. Terms successor source/review in progress.",
+        "integration_rule": "Prepare and preserve complete next-cycle source while current final-head CI waits for hosted runners. Do not change the frozen PR149 or infer runtime success. Integrate subsequent source only after its own required qualification."
       }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
   "next": "Observe PR148 exact-head full CI; fix any failures without weakening tests, integrate normally only after all applicable gates pass, then qualify resulting main separately. Continue remaining approved Core/L9 work; do not close overall L9.",
-  "updated_at": "2026-12-03T03:07:34Z",
+  "updated_at": "2026-12-03T03:18:13Z",
   "integration_order": [
     "Refresh prior-main native outcome and current-main run46635894243; do not cancel or relabel pending native qualification.",
     "Keep PR147 product head3aa3be0 frozen while its seven applicable jobs run.",
