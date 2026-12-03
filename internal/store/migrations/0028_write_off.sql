@@ -1,4 +1,4 @@
--- 0031_write_off: a pending administrator adjustment may be a write-off of a
+-- 0028_write_off: a pending administrator adjustment may be a write-off of a
 -- negative balance (GOV-018). The flag is part of the immutable request body.
 -- Forward-only; existing requests are not write-offs.
 
