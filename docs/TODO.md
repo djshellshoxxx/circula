@@ -10,7 +10,7 @@
 - [x] SEC-002: optional offline breached-password list, fail-closed lookups, fuzz target.
 - [x] Fix audit findings (self-erasure step-up, idempotency eviction, pager escaping, Argon2 bounds, backup move, web defaults).
 - [x] Fuzz all targets, add five targets and a hotspot stress test; no production defect found.
-- [x] Local QA: full Go suite (17 packages), race on `pwlist`, `api`, `web` and `httpx` (`service`, `cmd/circula` and `store` race run in progress), CI-pinned golangci-lint v2.15.0, gitleaks v8.28.0, govulncheck, hygiene, traceability, live breached-password smoke, full Playwright suite (600 passed; the one failure, an ambiguous self-erasure password label, fixed and `security.spec.js` re-run 9/9).
+- [x] Local QA: full Go suite (17 packages), race on `pwlist`, `api`, `web`, `httpx`, `store` (563 s), `cmd/circula` (353 s) and `service` (1032 s, with a 45-minute timeout; the default 10 minutes is too short locally) with no data race, CI-pinned golangci-lint v2.15.0, gitleaks v8.28.0, govulncheck, hygiene, traceability, live breached-password smoke, full Playwright suite (600 passed; the one failure, an ambiguous self-erasure password label, fixed and `security.spec.js` re-run 9/9).
 - [ ] Qualify the final #151 head on all nine hosted jobs, merge normally and verify resulting main.
 - [ ] Owner decisions recorded in the audit: A3-F02/DEC-014 break-glass scope, API token revocation on password change, SEC-011 cumulative dual control, DEC-006 breached-password source.
 
