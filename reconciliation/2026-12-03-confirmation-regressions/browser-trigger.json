@@ -1,10 +1,11 @@
 {
   "task": "CORE-confirmation-regressions-20261203",
-  "attempt": 1,
+  "attempt": 2,
   "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
   "prepared_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
   "manifest_sha256": "6f32d6a4203e03a5752ca9f7442c4f88a51448ad90309297b28956a180581e79",
-  "driver_sha256": "fdb9192751c8e541d17d1c316dcd98af60ae7d978aebf7f8bd85fc1c0714086a",
+  "driver_sha256": "7872407d0ed7a9466a71c5c26d6934d025e1ed92b55eaf0cca994a7dc2161cc7",
   "scope": "2originalself-seededUIkeyboardcallbacks,actualCSPfalsecontexts,no sharedsetup/axe/fullCSPaudit/heldactivation",
-  "native_go": "same15selectednamedcasesnormal/race0fail0skip,vetpass,initial2fixturefailuresretained,offlineallmoduleverifyNOTpass"
+  "native_go": "same15selectednamedcasesnormal/race0fail0skip,vetpass,initial2fixturefailuresretained,offlineallmoduleverifyNOTpass",
+  "changed_environment": "shortprivateTMProot/tmp/cf-; ownAF_UNIXlong-vs-shortprobeMUSTPASSbeforeChrome; noassertionrelaxation"
 }

@@ -1,0 +1,9 @@
+{
+  "purpose": "Local exploratory AF_UNIX bind attempt before controlled hosted probe",
+  "accepted": false,
+  "stage": "socket.socket(AF_UNIX) before bind",
+  "error": "PermissionError [Errno 1] Operation not permitted",
+  "old_path_bind_executed": false,
+  "new_path_bind_executed": false,
+  "inference": "Local executor limitation, not semantic old-path failure or short-path success. No unchanged local retry; hosted probe runs before browser."
+}

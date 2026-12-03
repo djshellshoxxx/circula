@@ -40,3 +40,30 @@ The two callbacks contain no axe invocation. Approved future runtime claims are 
 | `compose-native-probe.json` | 4228 | `422398fac52519540c2b3f20616b1b0e4c761d0e9f4ed5cbc0319a7084c62c9c` |
 
 Source prepared tree: `ea9e4140380d13ebc1757984b7476627cd5a6990`. Source seven-path patch SHA: `5cbf5267aa756917d10cc2abcbfc586e9e2f07c9653359ffa0ff9ed8d30cdf08`. Frozen implementation SHA: `6f32d6a4203e03a5752ca9f7442c4f88a51448ad90309297b28956a180581e79`. All five adapter-file hashes independently match browser-adapter-sha256.txt. Workflow and canonical patches/receipt were separately hashed as shown. Source-review.md and implementation.json were not changed by this QA review.
+
+
+## Attempt 1 launch failure and changed-path next-attempt approval
+
+Current static approval is renewed for the final short-private-root driver and probe-gated workflow listed below. The earlier driver/workflow identities above are historical. Approval covers one bounded changed-environment native attempt after the hosted pathname probe passes. It does not establish probe success, browser acceptance, product/test assertion RED, or permission for unchanged repeated retries.
+
+The separate independent runtime report browser-review.md classifies actual attempt 1 as infrastructure browser launch failure. It reviewed original ZIP 13822 bytes, SHA-256 `fb165b849a57294d735c5c3d4f025e7f5f92269df3789bc668ae9e1a2bce093c`, all ten members and original job log. Both selected results failed in browser fixture launch with explicit Chromium `Socket path too long` and SIGABRT, before callback UI assertions. Its event review found eight module/export events and zero native contexts or page requests/responses. This QA source reviewer read that independent report; it did not independently reenact the run or re-review the raw ZIP. Attempt 1 remains rejected infrastructure evidence, with no native keyboard/UI journey or CSP execution acceptance inferred.
+
+Independent exact-delta comparison of final driver `7872407d0ed7a9466a71c5c26d6934d025e1ed92b55eaf0cca994a7dc2161cc7` against previously approved `fdb9192751c8e541d17d1c316dcd98af60ae7d978aebf7f8bd85fc1c0714086a` proves that the entire change is replacement of the output-directory-derived private root with `fs.mkdtempSync('/tmp/cf-')`, plus a conservative <=80-byte preflight on the observed Chromium singleton socket path shape. Mode 0700, private TMP/XDG subdirectories, inherited HOME, public redaction/deletion, frozen source/callback hashes, assertions, deadlines, native bypassCSP false and known-group cleanup are unchanged. The other three executable adapters are unchanged; all five adapter manifest hashes match current file bytes. Source prepared tree EA9, implementation manifest, patches and Go evidence remain unchanged.
+
+The root's local AF_UNIX experiment was unavailable: socket construction itself raised EPERM before either bind. Its retained receipt correctly sets accepted false and records no old- or new-path bind. It establishes neither old-path semantic failure nor short-path success. No unchanged local retry or approval escalation is included.
+
+The added pure-stdlib hosted probe creates only its owned mode-0700 `/tmp/cf-` tree, constructs one long owned socket pathname with the old observed shape's byte count and one short owned pathname <=80 bytes, attempts the two AF_UNIX binds, closes handles, and removes the owned tree. Acceptance requires the long case specifically to fail with a path-too-long error, the short case to bind successfully, and owned cleanup to complete. Any socket-creation permission error, wrong failure, positive bind failure or cleanup error produces accepted false/nonzero. No browser/app request, token/cookie/environment read, `/proc` access or foreign-path operation is added. The probe tests this pathname/environment property only and cannot substitute for native browser assertions.
+
+The workflow's sole change from prior approved SHA `83342e8d497143a1a0d8111d6a41d95a12d30c080bf8dc259e709a3187b4687a` is the exact probe invocation first in the actual browser step. Existing `set -euo pipefail` makes a probe nonzero exit stop that step before Chrome launch. All branch/path triggers, action/source pins, permissions, budgets and upload scope remain unchanged. A hosted probe receipt and subsequent native result remain pending and require independent runtime review before acceptance.
+
+| Current file or reviewed receipt | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `run-confirmation-qa.cjs` | 22124 | `7872407d0ed7a9466a71c5c26d6934d025e1ed92b55eaf0cca994a7dc2161cc7` |
+| `README-browser-qa.md` | 10637 | `70e629b3174b4e7067330adc9f412e52b054b0cabd04c93429e2200c7216e6d4` |
+| `browser-adapter-sha256.txt` | 459 | `a2465205103d59d5aee0ff726c22e2dfbe70f272cb91304ed7cf4160eb913b4e` |
+| `unix-socket-path-probe.py` | 2370 | `238db342d2478fc3a41ce91940caea1a7827e1526bdfa700b3f4f7f1c6d6538c` |
+| `unix-socket-path-probe-local-unavailable.json` | 451 | `7c617369c85a84672a352b57e5be79fd555548b7847c54fa6203d6aa1bc536b6` |
+| `circula-isolated-confirmation-qa.yml` | 3835 | `e70971e3387d04a6b507d4b1f754edca5b7b2770217b94699ab9f9486414f726` |
+| `browser-review.md` | 7629 | `7e304b296ba518db0b3f9c56e2d8df8e2d82e1fc2cbd60f9467942045a56fa56` |
+
+Reviewer work for this continuation was limited to reading source and existing review/receipt files, exact in-memory delta comparisons and hash verification, and appending this report. No AF_UNIX/socket operation, Python probe execution, syntax/test/build/browser run or remote mutation was performed by this reviewer. source-review.md and implementation.json remain untouched.

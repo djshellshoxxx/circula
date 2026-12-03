@@ -124,9 +124,13 @@ These observations supplement, and never substitute for, the original assertions
 
 ## Cleanup and evidence boundaries
 
-The runner starts in its own process group. It and its workers receive a private
-0700 temporary root with private TMPDIR and XDG directories; inherited HOME is
-preserved. Fresh-instance
+The runner starts in its own process group. It and its workers receive a short,
+owned `/tmp/cf-` temporary root created with `mkdtemp`, mode 0700, with private
+TMPDIR and XDG directories; inherited HOME is preserved. A preflight bounds the
+observed Chromium `tmp/org.chromium.Chromium.XXXXXX/SingletonSocket` path shape
+to a conservative 80-byte QA budget. This prevents the overlong singleton socket
+path seen when the private root was nested under the hosted checkout evidence
+directory. Public outputs retain their explicit `--out` location. Fresh-instance
 databases, browser profiles, test output and raw logs/reports stay inside that
 root. Original callback `finally` blocks close contexts and stop instances. The
 driver sends TERM/KILL only to its known runner process group on success, failure,

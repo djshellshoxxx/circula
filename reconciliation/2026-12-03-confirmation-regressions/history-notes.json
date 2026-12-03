@@ -1,0 +1,14 @@
+{
+  "attempt1": {
+    "qa_sha": "060f6f64cc794b3464f392c9b09993f91bb7f905",
+    "run": 47170214088,
+    "job": 144481178160,
+    "artifact": 15758062136,
+    "bytes": 13822,
+    "sha256": "fb165b849a57294d735c5c3d4f025e7f5f92269df3789bc668ae9e1a2bce093c",
+    "zip10members_exact": true,
+    "outcome": "2selected test results failed in browser fixture launch; Chrome explicitFATAL socketpath too long andSIGABRT, no UIassertions/contextcreation. SourceBefore==AfterEA9/knownrunnergroupgone/privateTMPremoved, controlleracceptedfalse.",
+    "changes": "Onlynewshortprivate /tmp/cf-*0700 +conservative80bytepathguard; inheritedHOME/source/callbacks/assertions/timeouts/cleanupunchanged. HostedAF_UNIXprobe gatesbrowser.",
+    "local_probe": "socket.socket(AF_UNIX) EPERMbeforebind, neitherold/new semanticcontrolran; no unchangedlocalretry/passinference"
+  }
+}

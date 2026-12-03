@@ -55,6 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python qa/reconciliation/2026-12-03-confirmation-regressions/unix-socket-path-probe.py "$PWD/evidence/unix-socket-path-probe.json"
           CIRCULA_QA_CHROMIUM="$(node -e 'const p=require("path");process.stdout.write(require(p.resolve("source/e2e/node_modules/@playwright/test")).chromium.executablePath())')"
           test -x "$CIRCULA_QA_CHROMIUM"
           timeout 15s "$CIRCULA_QA_CHROMIUM" --version > evidence/chromium-executable-version.txt

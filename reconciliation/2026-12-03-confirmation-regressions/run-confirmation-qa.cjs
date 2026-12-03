@@ -62,8 +62,10 @@ assert.equal(packageInfo.version, '1.63.0', 'use exact npm ci from frozen lockfi
 const index = path.resolve(source, gt('rev-parse', '--git-path', 'index'));
 const originalIndex = fs.readFileSync(index);
 const owner = crypto.randomUUID();
-const temporary = fs.mkdtempSync(path.join(path.dirname(out), '.confirmation-private-'));
+const temporary = fs.mkdtempSync('/tmp/cf-');
 fs.chmodSync(temporary, 0o700);
+assert(Buffer.byteLength(path.join(temporary, 'tmp', 'org.chromium.Chromium.XXXXXX', 'SingletonSocket')) <= 80,
+  'private Chromium singleton socket path must fit conservative 80-byte QA budget');
 fs.mkdirSync(out, { mode: 0o700 });
 const objects = path.join(temporary, 'objects');
 fs.mkdirSync(objects, { mode: 0o700 });
