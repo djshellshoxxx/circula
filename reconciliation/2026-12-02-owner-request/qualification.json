@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "task": "CORE-owner-request-20261202-fe4ccc",
+  "owner": "circula-owner-request-20261202-fe4ccc",
+  "pr": 149,
+  "initial_main": "c00bcb71084e609853132f874939711e6b8fca15",
+  "original_api": "005d7585750314887b972e33d85b017d43dc5f2a",
+  "initial_published_head": "a69ab6513b80b4df352fca8f61b33d232fd321f4",
+  "initial_tree": "08c38b502afd1835478cac355d8c23ca7b2dab47",
+  "final_published_head": "bc9037c4b5e24e467878af95d7950b0d36ceab35",
+  "final_tree": "c4bbb980ff1168f50af518d6762484501c422605",
+  "reviewed_local_source": "428995a375137cb9991280e14de7c8e376c2dd53",
+  "final_run": 47022733471,
+  "status": "final candidate CI pending",
+  "required_jobs": 9,
+  "local": {
+    "catalogue": "pass",
+    "python_tests": {
+      "pass": 65,
+      "fail": 0
+    },
+    "node_tests": {
+      "pass": 26,
+      "fail": 0,
+      "skip": 0
+    },
+    "traceability": {
+      "ids": 531,
+      "unknown": 0,
+      "duplicates": 0,
+      "freshness": "pass"
+    },
+    "static": "gofmt, syntax, whitespace, action pins and hygiene passed",
+    "native_http_and_api": {
+      "exit": 130,
+      "test_events": 0,
+      "result": "cancelled during cold compilation or before queued execution; no red/green claim"
+    },
+    "browser": "pinned download HTTP403; wrapper without executable; no local execution"
+  },
+  "reviews": {
+    "api_service": "approved independent source",
+    "branding_csp_resources": "approved independent source",
+    "new_web_forms": "approved a1e54a92",
+    "notice_summary_followup": "approved 412877d9",
+    "browser": "approved final blob48805dbb023548e3e3be1028c85c8202775cab54",
+    "fresh_final_qualification": "source reviewed; current hosted checks pending"
+  },
+  "holds_preserved": [
+    "top-level coordinator ownership and original checkpoint",
+    "Windows-local L9 sync successor and its two files",
+    "policy-held PR83/85/86/94/107",
+    "all15 future modules",
+    "licence/policy/release/deployment decisions"
+  ],
+  "next": "Observe finalbc9037c exact-head nine-job Linux/Mac/Windows/browser/security/build/repro/fuzz/API/load qualification. Repair actual failures, independently review final source, refresh main/head/protections/reviews, ordinary expected-head merge only when all pass, then observe/record resulting-main native run separately. No local cold SQLite retries."
+}
