@@ -330,7 +330,7 @@ func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
 		if !sawDB || size < 100<<10 || len(files) < 6 {
 			t.Fatalf("%s scan looked at too little: %d files, %d bytes", label, len(files), size)
 		}
-		if label == "open" && !(sawWAL && sawSHM) {
+		if label == "open" && (!sawWAL || !sawSHM) {
 			t.Errorf("open-database scan saw no -wal/-shm files (wal=%v shm=%v)", sawWAL, sawSHM)
 		}
 	}
