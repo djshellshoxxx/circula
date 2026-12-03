@@ -22,7 +22,7 @@ func TestBreakGlassPage(t *testing.T) {
 	adm := w.browser(t)
 	adm.login("admin@example.org")
 	p := adm.get(b + "/admin/break-glass")
-	adm.mustContain(p, "Operator access", "Olga", "restore after disk fault", "open")
+	adm.mustContain(p, "Operator access", "Olga", "Second operator", "Sam Second", "restore after disk fault", "open")
 	adm.mustContain(adm.get(b+"/admin"), "Operator access")
 	// No way to change anything from the page.
 	if strings.Contains(p.Body, "<form") && strings.Contains(p.Body, `action="/n/town/admin/break-glass`) {

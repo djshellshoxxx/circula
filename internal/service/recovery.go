@@ -445,8 +445,8 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 // requireBreakGlassForAdmin is the A3-04 gate (DEC-014, accepted 2026-12-03):
 // taking over the login of a person who is an active administrator of any
 // network needs a live break-glass session of EACH such network. Any lookup
-// failure refuses (fail closed).
-func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID string) error {
+// failure refuses (fail closed). what names the action for the refusal text.
+func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID, what string) error {
 	ms, err := tx.ListMembershipsOfPerson(personID)
 	if err != nil {
 		return err
@@ -463,7 +463,7 @@ func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID string) error 
 			if n, nerr := tx.GetNetwork(m.NetworkID); nerr == nil {
 				name = n.Slug
 			}
-			return domain.Forbidden("this person is an administrator of %s; resetting the password needs an open break-glass session for that network", name)
+			return domain.Forbidden("this person is an administrator of %s; %s needs an open break-glass session for that network", name, what)
 		}
 	}
 	return nil
@@ -503,7 +503,7 @@ func (s *Service) OperatorResetPassword(ctx context.Context, actor domain.Actor,
 		if err != nil {
 			return domain.NotFound("person")
 		}
-		if err := s.requireBreakGlassForAdmin(tx, person.ID); err != nil {
+		if err := s.requireBreakGlassForAdmin(tx, person.ID, "resetting the password"); err != nil {
 			return err
 		}
 		if err := s.resetPerson(tx, person.ID, login, th); err != nil {

@@ -5,11 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"log/slog"
 	"strings"
 	"time"
 	"unicode"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/passwordwork"
 	store "github.com/djshellshoxxx/circula/internal/repository"
 )
 
@@ -204,10 +206,40 @@ func (s *Service) LoginStep(ctx context.Context, login, password string) (result
 	if err != nil {
 		return nil, err
 	}
+	s.rehashOnLogin(ctx, work, person.ID, password, hash)
 	if challenge != "" {
 		return &LoginResult{Person: person, MFAChallenge: challenge}, nil
 	}
 	return &LoginResult{Token: token, Person: person}, nil
+}
+
+// rehashOnLogin upgrades a stored hash written with other Argon2id parameters
+// than the current configuration (SEC-001, SEC-005). It runs only after the
+// password was proven and the sign-in unit committed, so a wrong password, an
+// unusable hash or a sign-in superseded by a password change never reaches it.
+// It reuses the sign-in's admission ticket (no second slot), replaces only the
+// hash that was verified (as AUD4-F06 does for ChangePassword), and leaves
+// sessions and tokens alone: the password is the same. It is best effort: a
+// failure is logged without any password or hash material and never fails the
+// sign-in; the next sign-in tries again. Not audited: no credential changes.
+func (s *Service) rehashOnLogin(ctx context.Context, work *passwordwork.Ticket, personID, password, verified string) {
+	cur, _, _, ok := parsePHC(verified)
+	if !ok || cur == s.cfg.Argon {
+		return
+	}
+	nh, err := hashPassword(ctx, work, password, s.cfg.Argon)
+	if err == nil {
+		err = s.update(ctx, func(tx store.Tx) error {
+			_, h, err := tx.GetPerson(personID)
+			if err != nil || h != verified { // changed meanwhile: do not overwrite
+				return err
+			}
+			return tx.SetPasswordHash(personID, nh)
+		})
+	}
+	if err != nil {
+		slog.Warn("password hash upgrade skipped", "person", personID, "error", err.Error())
+	}
 }
 
 func hashToken(t string) string {

@@ -32,6 +32,13 @@ func TestUnlockCommand(t *testing.T) {
 	}
 	_ = st.Close()
 
+	// A3-04: founder01 administers test-net, so unlocking needs a live session.
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"unlock", "-database", db, "-login", "Founder01"}, &out, &errOut); code != exitFailure || !strings.Contains(errOut.String(), "break-glass") {
+		t.Fatalf("administrator without a session: %d %s", code, errOut.String())
+	}
+	openTestBreakGlass(t, db)
 	out.Reset()
 	errOut.Reset()
 	if code := run([]string{"unlock", "-database", db, "-login", "Founder01"}, &out, &errOut); code != exitOK {

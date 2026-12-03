@@ -169,8 +169,8 @@ func TestBreakGlassCatalogueReadOnlyControls(t *testing.T) {
 	const next = "018f0000-0000-7000-8000-000000000050"
 	stamp := fmtTime(time.Date(2026, time.November, 19, 12, 0, 0, 0, time.UTC))
 	rows := []breakGlassRow{
-		{ID: "not-displayed-id", Operator: unsafe, Reason: unsafe, Status: "open", Opened: stamp, Expires: stamp},
-		{Operator: "Operator 2", Reason: "Stored reason", Status: "closed", Opened: stamp, Expires: stamp, Closed: stamp, ClosedReason: unsafe},
+		{ID: "not-displayed-id", Operator: unsafe, SecondOperator: unsafe, Reason: unsafe, Status: "open", Opened: stamp, Expires: stamp},
+		{Operator: "Operator 2", SecondOperator: "Second 2", Reason: "Stored reason", Status: "closed", Opened: stamp, Expires: stamp, Closed: stamp, ClosedReason: unsafe},
 		{Operator: "Operator 3", Reason: "Stored reason", Status: "expired", Opened: stamp, Expires: stamp},
 		{Operator: "Operator 4", Reason: "Stored reason", Status: unsafe, Opened: stamp, Expires: stamp},
 	}
@@ -178,13 +178,18 @@ func TestBreakGlassCatalogueReadOnlyControls(t *testing.T) {
 	wantAdminHistoryCatalogue(t, body, "A session lasts at most four hours. You cannot open or close sessions from this page.",
 		`role="region" aria-label="Operator access table" tabindex="0"`, "<caption>Operator access sessions, newest first</caption>",
 		`href="/n/town/admin/break-glass?after=`+next+`"`, "Not closed")
-	for _, label := range []string{"Operator", "Status", "Opened", "Expires", "Closed", "Reason"} {
+	for _, label := range []string{"Operator", "Second operator", "Status", "Opened", "Expires", "Closed", "Reason"} {
 		wantAdminHistoryCatalogue(t, body, `<th scope="col">`+label+`</th>`, `data-label="`+label+`"`)
 	}
 	for _, status := range []string{"open", "closed", "expired", unsafe} {
 		if !strings.Contains(body, `<td data-label="Status">`+template.HTMLEscapeString(status)+`</td>`) {
 			t.Fatal("read-only status changed or was not escaped")
 		}
+	}
+	if !strings.Contains(body, `<td data-label="Second operator">`+template.HTMLEscapeString(unsafe)+`</td>`) ||
+		!strings.Contains(body, `<td data-label="Second operator">Second 2</td>`) ||
+		!strings.Contains(body, `<td data-label="Second operator">Not recorded</td>`) {
+		t.Fatal("second operator was not shown literally, or a missing one not marked")
 	}
 	if !strings.Contains(body, string(stamp)+" ("+template.HTMLEscapeString(unsafe)+")") || strings.Contains(body, "not-displayed-id") || strings.Contains(body, "<form") {
 		t.Fatal("stored close reason, identifier visibility or read-only controls changed")

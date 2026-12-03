@@ -171,7 +171,8 @@ test('axe and keyboard: operator access page lists the session', async ({ browse
   await page.goto(`/n/${SLUG}/admin`);
   await kbActivate(page, /^Operator access/);
   await expect(page).toHaveURL(/\/admin\/break-glass$/);
-  await expect(page.getByText('ops-e2e')).toBeVisible();
+  await expect(page.getByText('ops-e2e', { exact: true })).toBeVisible();
+  await expect(page.getByText('ops-e2e-second', { exact: true })).toBeVisible(); // second operator column
   await checkPage(page, 'operator access');
   // the scrollable table region is reachable by keyboard
   await tabTo(page, /^Operator access table$/);
