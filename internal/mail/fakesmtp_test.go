@@ -106,7 +106,7 @@ func (s *fakeServer) serve() {
 func (s *fakeServer) handle(raw net.Conn) {
 	defer func() { _ = raw.Close() }()
 	_ = raw.SetDeadline(time.Now().Add(10 * time.Second))
-	conn := net.Conn(raw)
+	var conn net.Conn = raw //nolint:staticcheck // interface needed: reassigned to a TLS conn
 	encrypted := false
 	if s.implicit {
 		conn = tls.Server(raw, &tls.Config{Certificates: []tls.Certificate{s.cert}, MinVersion: tls.VersionTLS12})
