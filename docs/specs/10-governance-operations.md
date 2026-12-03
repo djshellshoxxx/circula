@@ -43,7 +43,7 @@ Summary: built 11, not built 6, partial 10.
 | GOV-015 | P0 | built | Reversal and adjustment are new transactions; originals unchanged |
 | GOV-016 | P0 | built | Challenges to removal, credit-limit and listing decisions (non-involved decider, reasons, audit, notice); dispute appeal is the one re-review with its own period; objections to policy changes not built |
 | GOV-017 | P1 | built | No dispute upload route; Inspection targets: `internal/api/routes.go`, `internal/web/web.go`, `internal/web/h_disputes.go` and dispute input types; absence of an upload capability is not established by a dedicated test. No execution result is implied |
-| GOV-018 | P0 | partial | Trades continue within limits; write-off by approved adjustment not built (SEC-011) |
+| GOV-018 | P0 | partial | Status refresh 2026-12-03: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). A write-off is an administrator adjustment with a reason and an audit event, and above the dual-control threshold needs a second administrator (SEC-011, `TestDualControlApproveFlow`). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps); no test names a write-off in the change log |
 | GOV-019 | P0 | built | Limit reduction posts nothing; increases refused |
 | GOV-020 | P0 | built | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
 | GOV-021 | P0 | not built | Platform-assisted recovery not built |

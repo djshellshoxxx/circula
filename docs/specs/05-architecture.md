@@ -19,7 +19,7 @@ The table records the historical implementation snapshot at HEAD `925f637` on br
 
 Selected notes labelled **Source refresh 2026-11-19** describe current mechanisms and supersede earlier absence claims. Historical status labels and summary counts are unchanged; source/test citations do not assert a current passing run. See [the focused source review](../audit/consolidation-completion-2026-11/SPEC-STATUS-REFRESH.md).
 
-Summary: built 11, deferred 1, not built 2, partial 11.
+Summary: built 16, deferred 1, partial 8.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Summary: built 11, deferred 1, not built 2, partial 11.
 | ARC-006 | P0 | built | Per-account serialisation via write gate and BEGIN IMMEDIATE |
 | ARC-007 | P0 | built | Network scoping in queries and tests |
 | ARC-008 | P0 | partial | No operator API route; host-level CLI restore and SQL access remain outside service |
-| ARC-009 | P1 | partial | [Refreshed 2026-11-16; was "not built".] Break-glass built: reason, time limit (hard maximum 4 h), audit, admin-visible list (`internal/service/breakglass.go`, `internal/web/h_breakglass.go`, `internal/service/breakglass_test.go`). Read-only default and the administrator notification step UNVERIFIED |
+| ARC-009 | P1 | built | Status refresh 2026-12-03: break-glass needs a reason and a distinct second operator, is capped at 4 h (`TestBreakGlassTTLClamp`, `TestBreakGlassExpiryBoundary`), is audited at platform and network scope (`TestBreakGlassAuditRows`), notifies every active administrator on open and close (`TestBreakGlassNoticesToAdministrators`), is read and stabilise only (`TestBreakGlassAdminRefusedOnValueAndCredentialPaths`, `TestBreakGlassAdminMayStabilise`) and an expired grant loses access (`TestBreakGlassGrantAdminExpires`); the administrators' page lists sessions (`TestBreakGlassPage`, `TestAdministratorListingShowsSecondOperator`). Detail: addenda/SEC-013.md |
 | ARC-010 | P0 | partial | Checklist built: [docs/security/trust-boundaries.md](../security/trust-boundaries.md) maps TB1..TB6 to code, tests and SEC/ARC ids; `TestTrustBoundaryChecklistCitationsExist` (`scripts/traceability`) fails when a cited test or path disappears. Fuzz targets asserting no panic or 5xx and no state change for refused input: `FuzzAPICommandBody` (16 JSON and cursor routes) and `FuzzWebFormBody` (12 administrator form routes) at TB1, `FuzzServiceCommands` (8 commands) at TB2, all in the CI fuzz smoke job. Remaining: unauthenticated web routes, GET query strings and headers, cookie-session API calls and the other service commands have no state-change fuzz target; actor and network ids are not fuzzed. Citations are not execution results |
 | ARC-011 | P0 | built | One writer per database file; lock refuses second holder |
 | ARC-012 | P1 | built | Expiry and purge idempotent; export artefacts not resumable |
@@ -39,7 +39,7 @@ Summary: built 11, deferred 1, not built 2, partial 11.
 | ARC-014 | P2 | built | Single-process constraint documented and enforced by the file lock. `TestLockRefusesSecondHolder` checks refusal while held and acquisition after release; `TestOperatorCommandsTakeTheLock` checks operator commands refuse a held database without changing its bytes. Startup wiring and the deferred scaling boundary also require inspection. Source citations only; no execution result is implied |
 | ARC-015 | P0 | built | Explicit admin checks are recorded; scheduled checks are read-only and report through operational metrics/logs (DEC-031) |
 | ARC-016 | P1 | partial | Online backup and restore built; RPO and RTO not recorded (DEC-016); shutdown grace default 10 s (shutdown-grace) |
-| ARC-017 | P0 | partial | Semantic server-rendered HTML. [Refreshed 2026-11-16: the note "no automated WCAG tool in CI" is stale; axe-core runs in `make e2e`.] |
+| ARC-017 | P0 | partial | Semantic server-rendered HTML (`TestPageStructure`, `internal/web/a11y_test.go`). Status refresh 2026-12-03: axe-core WCAG 2.0/2.1 A/AA and 2.2 AA checks run on every page template in `make e2e` and the CI `e2e` job (`e2e/tests/a11y.spec.js`, with a template coverage test). Remaining: manual accessibility review (QA-035), screen-reader pass (UX-056) and a hosted CI result for the current head |
 | ARC-018 | P1 | built | Layering enforced by depguard rules in .golangci.yml; Evidence: `TestAdaptersDoNotImportStorage` (automated adapter/storage and service/driver import boundary checks). Citations are not execution results |
 | ARC-019 | P0 | built | CI builds all five targets from one commit; Source: `scripts/package-release.sh` and `.github/workflows/ci.yml` release-package job; target build and smoke results must be retained from that CI run. No execution result is implied |
 | ARC-020 | P0 | partial | Source refresh 2026-11-20: service-owned streaming exports, the standalone Go verifier and Python reference reader exist (`internal/service/export_write.go`, `cmd/circula/verify_export.go`, `scripts/read-export.py`, `docs/api/export-schema.md`). Parser compatibility and current-source execution have separate receipts. |

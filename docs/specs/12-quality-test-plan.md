@@ -18,7 +18,7 @@ The table records the historical implementation snapshot at HEAD `925f637` on br
 
 Selected notes labelled **Source refresh 2026-11-19** describe current mechanisms and supersede earlier absence claims. Historical status labels and summary counts are unchanged; source/test citations do not assert a current passing run. See [the focused source review](../audit/consolidation-completion-2026-11/SPEC-STATUS-REFRESH.md).
 
-Summary: built 14, deferred 1, not built 6, partial 23.
+Summary: built 18, deferred 1, not built 3, partial 22.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -34,17 +34,17 @@ Summary: built 14, deferred 1, not built 6, partial 23.
 | QA-010 | P0 | built | `TestQA010CrashDuringPosting`: child process killed at each write step of accept and adjustment, before and after commit; restart yields original or committed state, verification passes, retry posts once |
 | QA-011 | P0 | partial | Busy retryable test; seeded contention scenario not present |
 | QA-012 | P0 | built | Authorisation matrix test |
-| QA-013 | P0 | partial | Dispute state machine tests; response deadline and appeal not built |
+| QA-013 | P0 | built | Status refresh 2026-12-03: every dispute transition is tested and every invalid one refused (`TestDisputeStateMachineExhaustive`, `internal/domain/statemachine_test.go`); window and party rules (`TestOpenDisputeWindowAndNoPostings`, `TestOpenDisputeRules`), response (`TestRespondToDispute`), response deadline and reminder (`TestDisputeDeadlinesAndReminders`), deadlines across daylight-saving and year boundaries in UTC (`TestDisputeDeadlinesAcrossDSTAndYearBoundary`, `TestDisputeRaiseWindowAcrossDSTAndYearBoundary`), reviewer recusal and mandatory rationale (`TestDisputeDecisionAuthorization`), and re-review within and outside its period (`TestReReviewWindow`, `TestReReviewHappyPath`). Originals stay unchanged (QA-014) |
 | QA-014 | P0 | built | Originals unchanged after reversal |
 | QA-015 | P0 | partial | Policy bound and lifecycle tests; notice and objection not built |
-| QA-016 | P0 | partial | Self-approval, conflict and last-admin tests; approval expiry not built |
-| QA-017 | P0 | partial | Invitation join tested at HTTP level; terms acceptance not built |
+| QA-016 | P0 | partial | Status refresh 2026-12-03: self-approval and target-administrator refusals (`TestDualControlProposerCannotApprove`, `TestDualControlTargetAdminCannotApprove`), conflicted-reviewer refusal (`TestDisputeDecisionAuthorization`), last-administrator refusal (`TestDepartureBlockersAndAdminOffboarding`) and approval expiry (`TestDualControlExpiry`: request closed as expired, one expiry audit event per request, no posting) are tested. Remaining: only the self-approval test asserts zero ledger change, and none asserts the audit event count of a refused attempt where the policy requires one |
+| QA-017 | P0 | partial | Status refresh 2026-12-03: invitation join and versioned terms acceptance are tested at service and HTTP level (`TestTermsGovernance`, `TestTermsPages`, `TestInvitationsAndApprovalJoin`). Remaining: the scenario's browser runs with and without scripting and its JSON API run in a release run are not recorded |
 | QA-018 | P0 | partial | Source refresh 2026-11-19: `e2e/tests/keyboard.spec.js` drives proposal and acceptance to completion in Chromium; `zz-noscript.spec.js` also checks completed history and the balance view without scripting. API/HTTP flow tests remain. These browser cases do not by themselves establish the whole listing-to-trade scenario or every ledger/audit assertion; current-head execution must be read from CI receipts |
 | QA-019 | P0 | partial | Source refresh 2026-11-19: `TestQA019DeclineAndExpiryAPI` and `TestQA019DeclineAndExpiryPages` exercise real API requests and server-rendered HTTP forms with injected-clock expiry, unchanged balances/entries, terminal states and once-only notices. They complement `TestQA019DeclineAndExpiryScenario`; a real-browser expiry run is not claimed |
-| QA-020 | P0 | partial | Limit boundary scenario tested at service level; browser flow not run [Refreshed 2026-11-16: an e2e suite now exists; a limit-boundary spec was not located, UNVERIFIED] |
-| QA-021 | P0 | partial | Dispute and reversal tested; party notices not built |
-| QA-022 | P0 | partial | Limit reduction tested; notice not built |
-| QA-023 | P0 | partial | Departure tested; notices and self-export offer not built |
+| QA-020 | P0 | partial | Limit boundary scenario tested at service level (`TestAvailableCreditTable` at-limit case, `TestAcceptRechecksLimit`). Status refresh 2026-12-03: no browser or e2e spec asserting an exact-limit trade followed by a one-unit-over refusal was found, so the browser and API runs remain |
+| QA-021 | P0 | partial | Status refresh 2026-12-03: dispute and reversal are tested with party notices (`TestNotificationsDisputeFlow`). Remaining: the scenario's browser runs with and without scripting and its JSON API run in a release run are not recorded |
+| QA-022 | P0 | partial | Status refresh 2026-12-03: limit reduction posts nothing and refuses new increases (`TestLimitReductionDoesNotPost`); the affected member gets a fixed-text inbox notice (`TestAdminActionsNotifyMember`). Remaining: the notice is sent when the change is made, and no test asserts notice before effect as the scenario states; the browser and API runs are not recorded |
+| QA-023 | P0 | partial | Status refresh 2026-12-03: departure cancels open proposals with counterparty notice (`TestDeparturePreviewAndNotices`), offers self-export (`TestLeaveOffersSelfExport`) and the leave pages are tested (`TestLeavePages`). Remaining: the scenario's browser runs with and without scripting and its JSON API run in a release run are not recorded |
 | QA-024 | P0 | built | `TestQA028BackupUnderLoadAndRestore`: backup during trades, instance destroyed and restored; verification passes, balances equal replay of backed-up trades, `database.restored` event per network |
 | QA-025 | P0 | deferred | Import of exported data is deferred (04 section 10); owner decision 2026-12-03 makes it a hosted-launch gate. Until then, moving a deployment is by backup and restore, covered by QA-028 |
 | QA-026 | P0 | built | `TestQA026UpgradeWithFailedMigrationAndRollback`: migration 0016 fails on seeded data from v15 and v14; pre-upgrade backup verified, prior schema kept, rollback restores pre-upgrade state (previous-binary restore emulated) |
@@ -57,9 +57,9 @@ Summary: built 14, deferred 1, not built 6, partial 23.
 | QA-033 | P0 | partial | Source refresh 2026-11-19: the CI Playwright job runs `e2e/tests/a11y.spec.js` with axe-core WCAG 2.0/2.1 A/AA and 2.2 AA tags in light and dark schemes, including a page-template coverage check. Structural Go tests remain. Automation covers only rules the tool can test; current-head results, full state coverage and manual accessibility review remain separate qualification |
 | QA-034 | P0 | partial | Five no-script journeys/validation cases and 18 focus probes passed at d75f31e, including direct onboarding; original return-link regression fails; manual review remains |
 | QA-035 | P0 | not built | Manual screen-reader review not recorded |
-| QA-036 | P0 | partial | Balance text tested; contrast not checked. [Refreshed 2026-11-16: e2e suite `e2e/tests` exists and runs in CI (matrix W9); `e2e/tests/contrast.spec.js`], so the "contrast not checked" note is stale |
+| QA-036 | P0 | partial | Status refresh 2026-12-03: balance direction and accessible text are asserted (`TestBalanceCatalogueMessages`), as are transaction direction and pending and completed states (`TestTransactionCatalogueRows`) and the dashboard balance region (`e2e/tests/aria.spec.js`). Contrast of every colour token in both schemes is computed by `e2e/tests/contrast.spec.js` (in `make e2e` and the CI `e2e` job). Remaining: no single balance display matrix enumerates every state including available credit, and a hosted CI e2e result for the current head is not recorded |
 | QA-037 | P0 | partial | CI runs vet, lint, race tests, govulncheck; L8 and migration static checks partial |
-| QA-038 | P0 | partial | Integration gate partly automated; scenario browser tests absent. [Refreshed 2026-11-16: the "scenario browser tests absent" note is stale; the Playwright suite in `e2e/tests` runs in `make e2e`. Scenario coverage UNVERIFIED] |
+| QA-038 | P0 | partial | Status refresh 2026-12-03: the CI `e2e` job runs the Playwright suite (axe, keyboard, no-script, contrast); QA-017 to QA-026 are covered by Go service, HTTP and API tests, not as browser scenarios. Remaining: the browser scenario set, a CI record on the merged commit and a list of skipped scenarios are not recorded |
 | QA-039 | P0 | not built | Release gate evidence (drills, reviews, performance) not complete |
 | QA-040 | P0 | not built | Thresholds pending DEC-023; not confirmed |
 | QA-041 | P0 | partial | Injected clocks used; seeds recorded for randomised tests only partly |
