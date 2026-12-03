@@ -85,6 +85,13 @@ func (s *Service) WriteOff(ctx context.Context, actor domain.Actor, netID string
 // names the write-off.
 const writeOffReasonPrefix = "Write-off: "
 
+// looksLikeWriteOff reports a plain adjustment reason that imitates the
+// write-off marker, which would make it look like an approved write-off in the
+// member's history (trimmed, case-insensitive).
+func looksLikeWriteOff(reason string) bool {
+	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(reason)), strings.ToLower(strings.TrimSpace(writeOffReasonPrefix)))
+}
+
 // prepareWriteOff resolves and checks a write-off against the member's current
 // balance: credit only, member in debt, amount within the debt. Amount 0 is
 // the whole debt. It runs at proposal and again at approval (SEC-011 D4).
@@ -190,9 +197,14 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 				return "", err
 			}
 			if in.WriteOff {
+				if in.RelatedTxID != "" {
+					return "", domain.Invalid("related_transaction_id", "a write-off cannot name a related transaction")
+				}
 				if in, err = prepareWriteOff(tx, netID, in); err != nil {
 					return "", err
 				}
+			} else if looksLikeWriteOff(in.Reason) {
+				return "", domain.Invalid("reason", "a reason cannot start with \"Write-off:\"; use the write-off option to write off a negative balance")
 			}
 			target, err := s.validateAdjustTarget(tx, netID, in.MemberID, in.Amount, in.Direction)
 			if err != nil {
