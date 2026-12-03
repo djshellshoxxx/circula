@@ -60,6 +60,7 @@ caption{text-align:left;font-weight:600;padding:.25rem 0}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 .4rem;font-size:.9rem}
 .foot{border-top:1px solid var(--line);margin-top:2rem;color:var(--muted);font-size:.95rem}
 code{overflow-wrap:anywhere}
+.qr{display:block;width:100%;max-width:16rem;height:auto}
 @media (max-width:40rem){
   dl.kv{grid-template-columns:1fr}
   table.stack thead{position:absolute;left:-999px}

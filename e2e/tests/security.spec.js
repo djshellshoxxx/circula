@@ -67,6 +67,17 @@ test('axe: security page, two-step set-up and recovery codes shown once', async 
   await Promise.all([page.waitForLoadState('load'), page.getByRole('button', { name: 'Start setup' }).click()]);
   await expect(page.getByLabel('Code from your app')).toBeVisible();
   await checkPage(page, 'two-step set-up with key');
+  // UX-053: QR code is an accessible image, visible and unclipped at 320 px, with the typed key kept
+  const qrSvg = page.getByRole('img', { name: 'QR code for your authenticator app' });
+  await expect(qrSvg).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(qrSvg).toBeVisible();
+  const qrBox = await qrSvg.boundingBox();
+  expect(qrBox.width).toBeGreaterThan(150);
+  expect(qrBox.x + qrBox.width).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await checkPage(page, 'two-step set-up with key at 320 px');
+  await page.setViewportSize({ width: 1280, height: 720 });
   state.secret = (await page.locator('main code').first().innerText()).trim();
 
   // wrong code: error state

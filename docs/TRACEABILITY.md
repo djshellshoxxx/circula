@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `5f28289` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `3170920` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -28,15 +28,15 @@ Execution evidence: not supplied. This committed inventory contains no last-run 
 
 ## Summary
 
-Requirement IDs (excluding decision-register rows): 502; built 289, partial 113, not built 7, deferred 5, no status row 88.
+Requirement IDs (excluding decision-register rows): 502; built 290, partial 112, not built 7, deferred 5, no status row 88.
 
 Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, not built 5, open, partly built 16, partly built 1.
 
 | Measure | Count |
 |---|---|
 | IDs in the matrix | 531 |
-| IDs with at least one code citation | 457 |
-| IDs with at least one test citation | 443 |
+| IDs with at least one code citation | 458 |
+| IDs with at least one test citation | 444 |
 | Built requirements with no test citation of any kind | 14 |
 | Built requirements with no test that names the ID (legacy and spec-note citations not counted) | 122 |
 | IDs cited in code but not defined in the specs or DECISIONS.md | 0 |
@@ -403,7 +403,7 @@ Source: [07-api-contract.md](specs/07-api-contract.md) · IDs: 85 · no status r
 
 ## 08 UX, Information Architecture and Accessibility Requirements
 
-Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · built 36, partial 22, not built 2, no status row 1
+Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · built 37, partial 21, not built 2, no status row 1
 
 | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -459,7 +459,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
 | UX-050 | P0 | Copy MUST NOT use the words "money", "cash", "coins", "tokens" (except for the API token... | built | `internal/web/templates/help.html` † | `internal/web/a11y_test.go:checkStructure` | web | not recorded | Copy avoids money and cash wording for credits |
 | UX-051 | P0 | Sign-in and recovery MUST NOT require the person to solve a cognitive test (for example,... | built | `internal/web/templates/login.html` † | `internal/web/a11y_test.go:TestFormLabelsAndAutocomplete` | web | not recorded | Sign-in form allows paste; no cognitive test; Evidence: `TestFormLabelsAndAutocomplete` (sign-in paste and password-manager autocomplete; recovery cognitive accessibility remains manual). Citations are not execution results |
 | UX-052 | P0 | Account recovery flows MUST use the same error message for a recognised and an... | partial | `internal/web/h_auth.go` (loginPost) | `internal/service/recovery_test.go:TestRecoverUnknownLoginIndistinguishable`<br>`internal/service/hardening_test.go:TestRegisterIsUniform` † | service | not recorded | Status refresh 2026-12-03: recovery is built (`internal/service/recovery.go`, addenda/SEC-008.md). Unknown and known logins answer identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`, matrix A6). Remaining: no test compares the wording across every recovery flow |
-| UX-053 | P0 | Two-factor or other additional verification, if adopted, MUST be available with a... | partial | - | - | - | not recorded | [Refreshed 2026-11-16; was "not built".] TOTP second factor and recovery codes built (`internal/service/totp.go`, `internal/service/mfa.go`, `internal/web/h_security.go`; addenda/SEC-007.md). Known gap there: no QR code or WebAuthn, so enrolment and recovery codes are typed |
+| UX-053 | P0 | Two-factor or other additional verification, if adopted, MUST be available with a... | built | `internal/web/h_security.go` (enrolData)<br>`internal/web/qrsvg.go` (qrSVG) | `e2e/tests/security.spec.js` (axe: security page, two-step set-up and recovery codes shown once)<br>`internal/web/qrsvg_test.go:TestMFAEnrolQRPage`<br>`internal/web/qrsvg_test.go:TestQRSVGMatchesEncoder` | browser, web | not recorded | TOTP second factor and recovery codes built (`internal/service/totp.go`, `internal/service/mfa.go`, `internal/web/h_security.go`; addenda/SEC-007.md). Enrolment shows a server-rendered inline-SVG QR code with the typed key kept as fallback; every criterion in addenda/UX-053.md has an automated test (`TestQRSVGMatchesEncoder`, `TestMFAEnrolQRPage`, `e2e/tests/security.spec.js`). WebAuthn is not built; recovery codes are typed |
 | UX-054 | P0 | Automated accessibility checks MUST run on every page template in CI with the WCAG 2.2 AA... | partial | `e2e/fixtures.js`<br>`internal/web/a11y_test.go` † | `e2e/tests/a11y.spec.js` (axe and keyboard: historical balance lookup, error then result)<br>`internal/web/a11y_test.go:TestPageStructure` | browser, web | not recorded | Status refresh 2026-12-03: axe-core with WCAG 2.0/2.1 A/AA and 2.2 AA tags runs on every page template in light and dark schemes (`e2e/tests/a11y.spec.js`, test `every page template is checked by axe`), invoked by `make e2e` and the CI job `e2e` in `.github/workflows/ci.yml`; structural Go tests (`TestPageStructure`) remain. Remaining: merge-blocking enforcement depends on hosted branch protection, which the repository does not evidence; the requirement also says automated tools are not the only evidence, and the manual review (QA-035) and screen-reader pass (UX-056) are not recorded |
 | UX-055 | P0 | Each release MUST pass a keyboard-only walkthrough of the core flows: sign-in, propose... | not built | `docs/qa/LIGHT-QA.md` † | `e2e/tests/kbd-admin.spec.js` | browser | not recorded | Keyboard-only walkthrough not recorded for release |
 | UX-056 | P0 | Each release MUST have a screen-reader pass of the same core flows on at least one... | not built | `docs/qa/LIGHT-QA.md` † | `e2e/tests/aria.spec.js` | browser | not recorded | Screen-reader pass not recorded |
