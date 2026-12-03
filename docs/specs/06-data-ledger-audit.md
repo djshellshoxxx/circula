@@ -19,7 +19,7 @@ Reconciliation provenance for 2026-10-24: see [RESUME-2026-10-24.md](../audit/RE
 
 Snapshot: HEAD `925f637` (branch claude/circula-build). Statuses were first read at `31b1015` and re-checked at `925f637` (see TRACEABILITY.md). **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run.
 
-Summary for the historical implementation snapshot: built 38, not built 3, required unimplemented corrections 2 (DAT-049, DAT-051), partial 7; DAT-050 had no timestamp-based service/API implementation at that snapshot; it was added on 2026-10-28 (see the DAT-050 row). [Refreshed 2026-11-16: the counts in this paragraph are the 2026-10-24 snapshot and are not recounted. Row-level status is current in the table.]
+Summary (recounted 2026-12-03): built 49 (one marked unreviewed), partial 2.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Summary for the historical implementation snapshot: built 38, not built 3, requi
 | DAT-009 | P0 | built | Network sum checked by verify; Evidence: `TestRandomisedLedgerInvariants`, `TestVerifyDetectsBalanceCorruptionAndBalanceAt` (zero-sum checks and deliberate balance corruption). Citations are not execution results |
 | DAT-010 | P0 | built | Triggers block update and delete on append-only tables |
 | DAT-011 | P0 | built | Enforcement tested via raw SQL |
-| DAT-012 | P1 | partial | One reversal per original not enforced; cumulative cap instead (DEC-040) |
+| DAT-012 | P1 | partial | Status refresh 2026-12-03: one reversal per original is deliberately not enforced: several reversals share a cumulative cap (CHECK `reversed_total <= amount` in `internal/store/migrations/0001_init.sql`; `TestPartialReversalCumulativeCap`; ledger check `ReversalMismatches`) under accepted deviation DEC-040. Remaining: the requirement text still demands a uniqueness constraint; revise DAT-012 or add one. |
 | DAT-013 | P1 | built | Adjustment reason required; counter-account is system account; Evidence: `TestAdjustments` (nonempty reason, authorization and paired adjustment entries). Citations are not execution results |
 | DAT-014 | P0 | built | Posting writes status, entries, balances, audit in one transaction |
 | DAT-015 | P0 | built | Limit check under write gate before posting; Evidence: `TestParallelAcceptsNeverBreachCreditLimit`, `TestAcceptRechecksLimit` (concurrent acceptance and current-limit recheck). Citations are not execution results |
@@ -46,7 +46,7 @@ Summary for the historical implementation snapshot: built 38, not built 3, requi
 | DAT-021 | P1 | built | Sequence-based BalanceAt sums entries up to a sequence (service only); this is not a timestamp cutoff |
 | DAT-022 | P0 | built | Reversal is new transaction; original unchanged |
 | DAT-023 | P1 | built | Adjustment against system account with audit; Evidence: `TestAdjustments`, `TestAuditFailureRollsBackStateChange` (paired adjustment postings and atomic audit failure). Citations are not execution results |
-| DAT-024 | P1 | partial | Override path is time-limited audited limit change; no general admin override flag |
+| DAT-024 | P1 | partial | Status refresh 2026-12-03: reversals and adjustments that would breach the limit are refused (`TestReversalBlockedByLimit`, `TestAdjustments`); an upheld reversal waits in `posting_pending` until an administrator sets a time-limited limit override with a reason, then posts (`TestUpheldReversalBlockedThenOverride`). Remaining: there is no policy switch for a general administrative override, as the requirement's "unless the policy explicitly allows" clause implies. |
 | DAT-025 | P0 | built | Idempotency record written in same unit; Evidence: `TestAcceptFaultInjectionLeavesNoTrace`, `TestIdempotentRetryReturnsOriginal` (posting failure rollback and exactly-once replay). Citations are not execution results |
 | DAT-026 | P0 | built | Record key over network, person, operation and key; Evidence: `TestIdempotencyKeyRequiredAndScoped`, `TestIdempotentConcurrentPropose` (actor scope and concurrent duplicate proposal). Citations are not execution results |
 | DAT-027 | P0 | built | Fingerprint of request; reuse refused |
