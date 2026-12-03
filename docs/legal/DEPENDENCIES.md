@@ -18,3 +18,4 @@ file. `scripts/licenses.sh --check` (run in CI) fails when a licence is not in
 | `modernc.org/mathutil` | v1.7.1 | BSD-3-Clause |
 | `modernc.org/memory` | v1.12.1 | BSD-3-Clause |
 | `modernc.org/sqlite` | v1.63.0 | BSD-3-Clause |
+| `rsc.io/qr` | v0.2.0 | BSD-3-Clause |

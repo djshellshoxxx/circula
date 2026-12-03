@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"html/template"
 	"net/http"
 	"time"
 
@@ -138,6 +139,7 @@ func (s *server) mfaEnrolPage(w http.ResponseWriter, r *http.Request, c *rc) {
 type enrolData struct {
 	Status *service.MFAStatus
 	Enrol  *service.MFAEnrolment // set only on the response that shows the secret
+	QR     template.HTML         // inline SVG of Enrol.URI; empty when it cannot be drawn (UX-053)
 }
 
 // showEnrol renders the setup key. Enrolment needs the current password (A3-03),
@@ -146,6 +148,14 @@ type enrolData struct {
 func (s *server) showEnrol(w http.ResponseWriter, r *http.Request, c *rc, status int, p *page, password string) {
 	en, err := s.svc.BeginMFAEnrolment(r.Context(), c.actor, password) // resumes the pending secret
 	d := &enrolData{Enrol: en}
+	if err == nil && en != nil {
+		// A drawing failure leaves the typed key; the error carries no secret.
+		if q, qerr := qrSVG(en.URI, messages.Text("auth.enrol.qr_label")); qerr != nil {
+			s.log.Error("enrolment QR not drawn", "request_id", reqID(r))
+		} else {
+			d.QR = q
+		}
+	}
 	if err != nil {
 		st, sum, fe, ok := mfaRefusal(err, "code")
 		if !ok {
