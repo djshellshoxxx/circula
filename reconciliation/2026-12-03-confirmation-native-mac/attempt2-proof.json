@@ -1,0 +1,22 @@
+{
+  "run": 47181135115,
+  "job": 144520398714,
+  "qa": "e59ee3e23fddff813af205072f46af8ef0b3f3a6",
+  "artifact": 15763650583,
+  "bytes": 24308,
+  "sha256": "5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a",
+  "zip_members": 52,
+  "all_raw_members_and_summary_file_digests_verified": true,
+  "native_sdk": "go1.26.11 darwin/amd64",
+  "race_cli_compile_exit": 0,
+  "race_cli_compile_seconds": 296.006,
+  "module_download_and_verify_exit": 0,
+  "driver_error": "RuntimeError('cli binary build-info mismatch')",
+  "actual_cli_build_info_path": "github.com/djshellshoxxx/circula/cmd/circula",
+  "old_reader_wrong_expected": "github.com/djshellshoxxx/circula/cmd/circula.test",
+  "tests_executed": 0,
+  "web_compile_executed": false,
+  "source_before_after_exact": true,
+  "private_tmp_removed": true,
+  "scope": "NativecompleteCLIracecompilerreadiness/metadata only. Readerfalsepositive aftercompile, no testASSERTfailure or Macsuite/mainGREEN. Correct exactrole-specific path beforechangedQA; allotherbindings retained."
+}

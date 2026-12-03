@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only exact ten-path applicability metadata for the existing separately owned practical candidate; no integration authority or larger-candidate qualification.",
+  "repository": "djshellshoxxx/circula",
+  "observation_started_at_utc": "2026-12-03 19:08:40 UTC",
+  "observation_completed_at_utc": "2026-12-03 19:09:13 UTC",
+  "patch": {
+    "path": "/home/agent/circula-confirmation-20261203/evidence/complete-main-code.patch",
+    "bytes": 31483,
+    "sha256": "369c2923b0c416f03aaf27de1c4e50f46a9a0702d1b00c1e123e14d1a557d532",
+    "proof_path": "/home/agent/circula-confirmation-20261203/evidence/complete-main-code-proof.json",
+    "path_count": 10,
+    "base_commit": "15733e653554c9d189a1055d4699c44a05ab1b01",
+    "base_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+    "main_prepared_result_tree": "ea9e4140380d13ebc1757984b7476627cd5a6990",
+    "patch_header_paths_and_preimages_checked": true
+  },
+  "refs": [
+    {
+      "branch": "main",
+      "ref_name": "refs/heads/main",
+      "initial_ref": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/main",
+        "fetched_at_utc": "2026-12-03 19:08:41 UTC",
+        "commit_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "object_type": "commit"
+      },
+      "canonical_git_commit": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/15733e653554c9d189a1055d4699c44a05ab1b01",
+        "fetched_at_utc": "2026-12-03 19:08:41 UTC",
+        "sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "tree_sha": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028"
+      },
+      "tree_metadata": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/b0ab3d2a7c74dd771083ae2f57dffbf47e959028?recursive=1",
+        "fetched_at_utc": "2026-12-03 19:08:53 UTC",
+        "sha": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+        "recursive": true,
+        "truncated": false,
+        "total_metadata_entries": 2375,
+        "persisted_entries": 10,
+        "only_selected_path_metadata_persisted": true
+      },
+      "final_ref": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/main",
+        "fetched_at_utc": "2026-12-03 19:09:13 UTC",
+        "commit_sha": "15733e653554c9d189a1055d4699c44a05ab1b01",
+        "unchanged_during_observation": true
+      }
+    },
+    {
+      "branch": "nodata/practical-thompson-wl9snv",
+      "ref_name": "refs/heads/nodata/practical-thompson-wl9snv",
+      "initial_ref": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/nodata/practical-thompson-wl9snv",
+        "fetched_at_utc": "2026-12-03 19:08:41 UTC",
+        "commit_sha": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+        "object_type": "commit"
+      },
+      "canonical_git_commit": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+        "fetched_at_utc": "2026-12-03 19:08:41 UTC",
+        "sha": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+        "tree_sha": "aea33657413e3b23878afc7ae3a3a5ca282900b6"
+      },
+      "tree_metadata": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/aea33657413e3b23878afc7ae3a3a5ca282900b6?recursive=1",
+        "fetched_at_utc": "2026-12-03 19:08:53 UTC",
+        "sha": "aea33657413e3b23878afc7ae3a3a5ca282900b6",
+        "recursive": true,
+        "truncated": false,
+        "total_metadata_entries": 2426,
+        "persisted_entries": 10,
+        "only_selected_path_metadata_persisted": true
+      },
+      "final_ref": {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/nodata/practical-thompson-wl9snv",
+        "fetched_at_utc": "2026-12-03 19:09:13 UTC",
+        "commit_sha": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+        "unchanged_during_observation": true
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "path": "cmd/circula/password_denylist_test.go",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "27118d62013a710689dd8b3289c03a78e758b2e7",
+        "patch_old_index_prefix": "27118d6",
+        "patch_new_index_prefix": "c0c810a"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "27118d62013a710689dd8b3289c03a78e758b2e7",
+        "size": 3662
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "27118d62013a710689dd8b3289c03a78e758b2e7",
+        "size": 3662
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e56a8e153b462b83fad47767703d5f78f579336d",
+        "patch_old_index_prefix": "e56a8e1",
+        "patch_new_index_prefix": "3cc9bf2"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e56a8e153b462b83fad47767703d5f78f579336d",
+        "size": 3565
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e56a8e153b462b83fad47767703d5f78f579336d",
+        "size": 3565
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "e2e/tests/leave-confirm-correction.spec.js",
+      "expected_patch_preimage": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "patch_old_index_prefix": "0000000",
+        "patch_new_index_prefix": "0929eda"
+      },
+      "current_main": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "current_practical": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+        "patch_old_index_prefix": "a73f358",
+        "patch_new_index_prefix": "954c4f3"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+        "size": 3530
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+        "size": 3530
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "e2e/tests/terms-confirm-correction.spec.js",
+      "expected_patch_preimage": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "patch_old_index_prefix": "0000000",
+        "patch_new_index_prefix": "6226a61"
+      },
+      "current_main": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "current_practical": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "internal/web/leave_confirmation_test.go",
+      "expected_patch_preimage": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "patch_old_index_prefix": "0000000",
+        "patch_new_index_prefix": "4001417"
+      },
+      "current_main": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "current_practical": {
+        "absent": true,
+        "mode": "000000",
+        "type": null,
+        "blob": null,
+        "size": 0
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "internal/web/templates/leave.html",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "patch_old_index_prefix": "ac34785",
+        "patch_new_index_prefix": "c039b39"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "size": 2165
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "size": 2165
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "internal/web/templates/terms.html",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "patch_old_index_prefix": "bf06f2e",
+        "patch_new_index_prefix": "3ead182"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "size": 1332
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "size": 1332
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "internal/web/terms_next_test.go",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "patch_old_index_prefix": "a78dbf7",
+        "patch_new_index_prefix": "60dac9c"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "size": 2813
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "size": 2813
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    },
+    {
+      "path": "internal/web/terms_rules_leave_catalog_test.go",
+      "expected_patch_preimage": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "patch_old_index_prefix": "f95c44f",
+        "patch_new_index_prefix": "1544205"
+      },
+      "current_main": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "size": 11953
+      },
+      "current_practical": {
+        "absent": false,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "size": 11953
+      },
+      "match": true,
+      "result": "exact-preimage-metadata-match"
+    }
+  ],
+  "coverage": {
+    "required_paths": 10,
+    "paths_resolved": 10,
+    "existing_mode_type_blob_matches": 7,
+    "required_new_path_absences_verified": 3,
+    "all_exact_preimages_match": true,
+    "both_trees_complete_nontruncated": true,
+    "refs_unchanged_during_observation": true,
+    "unresolved": []
+  },
+  "limits": [
+    "Only exact metadata for these ten paths was compared; no broader held implementation content was inspected or activated.",
+    "No complete-main-code.patch application, source change, real/private index mutation, native commit, branch/workflow/PR/state change or remote mutation was performed.",
+    "No larger practical prepared/result tree was constructed and no combined candidate runtime, CI, test or semantic-equivalence claim is made.",
+    "This observation does not grant the separately recorded owner integration permission or authority.",
+    "At actual integration, refresh the intended ref and strict preimages; any mismatch or unexpected path must stop application and preserve the existing change.",
+    "Use the single consolidated ten-path patch once; do not stack older Windows/CSP/confirmation patches. Generated documentation is separate and must be freshly regenerated on the actual larger candidate."
+  ]
+}

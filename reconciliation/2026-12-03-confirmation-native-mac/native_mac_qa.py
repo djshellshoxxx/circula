@@ -53,6 +53,20 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def parse_build_info_path(text, role, package):
+    packages = {"cli": MODULE + "/cmd/circula", "web": MODULE + "/internal/web"}
+    require(role in packages and package == packages[role], "Unexpected build-info package role")
+    expected = package if role == "cli" else package + ".test"
+    paths = []
+    for line in text.splitlines():
+        fields = line.split("\t")
+        if len(fields) >= 2 and fields[0] == "" and fields[1] == "path":
+            require(len(fields) == 3, role + " malformed build-info path field")
+            paths.append(fields[2])
+    require(paths == [expected], role + " exact build-info path mismatch")
+    return paths[0]
+
+
 class Qualification:
     def __init__(self, args):
         self.source = args.source.resolve()
@@ -235,9 +249,11 @@ class Qualification:
 
     def build_info(self, label, binary, package):
         text = self.run(label + "-build-info", [self.go, "version", "-m", binary], 30)
-        expected = ["go1.26.11", "path\t" + package + ".test", "-race=true", "CGO_ENABLED=1", "GOOS=darwin", "GOARCH=amd64", "vcs=git", "vcs.revision=" + HEAD, "vcs.modified=true"]
+        build_path = parse_build_info_path(text, label, package)
+        expected = ["go1.26.11", "-race=true", "CGO_ENABLED=1", "GOOS=darwin", "GOARCH=amd64", "vcs=git", "vcs.revision=" + HEAD, "vcs.modified=true"]
         require(all(item in text for item in expected), label + " binary build-info mismatch")
         self.summary["binaries"][label] = {"path": str(binary), "bytes": binary.stat().st_size, "sha256": sha256(binary.read_bytes()),
+                                            "build_info_path": build_path,
                                             "vcs_revision": HEAD, "vcs_modified": True, "source_tree": TREE, "goos": "darwin", "goarch": "amd64", "race": True, "cgo_enabled": True}
         self.save()
 

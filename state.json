@@ -1335,9 +1335,9 @@
       ],
       "scope": "Native macos-15-intel focused -race acceptance of COMPLETEcmd/circula/internal/web compilations but ONLY exact3password-denylistparents(5named) +exact8confirmationparents(15named), serialonebuildlane. No sourcechange/newpatch/browser/defaultglobalsetup/heldtestselection/policyactivation/productrefs/PR/mainwrites. Existing10pathpatch pinned31483SHA369c2923... appliesONCE exactmainHEAD/clean/preimageguards toEA9. Global/L9/sourceintegrationauthority NOTinherited.",
       "acceptance": "Actualdarwin/amd64/Go1.26.11/CGO1/GOMOD/Git-stamped-race binaries; anchorednames/packageexits/noFAIL/SKIP/racewarning; originalcommands/logs/source-before-after/HEADconfigindexmanifests preserved. ClearGit/runtimechild-pathselector, knownownprocessgroupdeadlinecleanup. PinnedcontentsreadonlyQA/existingcache/alwaysupload/independentsource+evidencereview/ownrelease afterpreservation. NativeMac selected evidence only, notmain/fullproject qualification.",
-      "handoff": "OriginalMacpreparationFAIL preserved21memberZIP/rawlogs/provider/baselinehashes unchanged, no productRED/Macpass. ReviewedQAonlyrepair cached-indexEA9proof then wholebaselineeq+separateworktreecheck/apply; exactsource10/realindex/selectors/assertions/timeouts/cleanupunchanged. Driver177/README2cb/YAML407 exactfrozenreviewapproved; revisedreadonlynativeMacrun PENDING, rootcollectsrawartifact/reviewthenownworkflowretire/release, no product/global/heldchanges.",
+      "handoff": "ChangedQAreaderONLYstrictparsedunique role-specific packagepath: CLIexactmainpackage,webexactlibrary.test; allGo/race/CGO/native/VCS/source/selection/assertions/deadlines unchanged. Recordedhelper2positive17negativesPASS/purePythonnotnativeapp; indepstaticsource+actualfailureevidencereviewsAPPROVED47af/daa/a79. ThirdactualnativeQA PENDING; original2failuresfullypreserved, sourceowner10preimagefreshmatrixallmatchpracticalde288(metadataONLY,notlargerqualification). Rootcollectsoriginalartifact/indepreview thenretiresownworkflow/releasesOWNafterpreserving. No productrefs/global/heldchanges.",
       "workers_finished": false,
-      "qa_driver_sha256": "177a9aa75d74b74cd43f44abdbeebc5cab5e7d48ba6092ec019821ad08487730",
+      "qa_driver_sha256": "47af9267afc839545b7906e9329f59c4264b0d1e8521fe213a844e728a265019",
       "qa_workflow_sha256": "407f6d4459c6412e81252c7aa18b8023169fe0c40b40d40c0e1a54a094a532e2",
       "original_failure": {
         "run": 47179212616,
@@ -1346,7 +1346,16 @@
         "artifact": 15760443626,
         "sha256": "985f45fe36cfba8bd741d0bb2aa80c6efc4c3decbd1b4159313d8513e25d0e7e",
         "scope": "baseline-source exact; apply --index check failed7tracked paths BEFOREdriverGoSDK/env/module/build/tests; setup-goenv/versionran;0testresults;privatecleanuptrue"
-      }
+      },
+      "second_failure": {
+        "run": 47181135115,
+        "job": 144520398714,
+        "qa": "e59ee3e23fddff813af205072f46af8ef0b3f3a6",
+        "artifact": 15763650583,
+        "sha256": "5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a",
+        "scope": "NativeEA9+Go1.26.11Darwinamd64CGO1GOWORKoff+modulesverified; COMPLETECLI-racecompileEXIT0 296.006s. ReaderrejectedonlyactualCLI mainpkgpath(no.test). NOCLItests/webcompile; sourceunchanged/cleanuptrue. All52members/rawlogs preserved."
+      },
+      "integration_preimages": "10paths refreshedmain15733/practicalde288 sevenexactmodes/types/blobs+threeabsent, nontruncatedmetadata/endrefsunchanged; no largerpreparedtree/CI/authority inference."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

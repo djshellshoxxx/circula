@@ -1,0 +1,450 @@
+﻿2026-12-03T19:05:41.3837240Z Current runner version: '2.338.2'
+2026-12-03T19:05:41.3871620Z ##[group]Runner Image Provisioner
+2026-12-03T19:05:41.3872940Z Hosted Compute Agent
+2026-12-03T19:05:41.3873810Z Version: 20260819.586
+2026-12-03T19:05:41.3874760Z Commit: 3cc4a88dfa507ef76119ad1bb3eccc6378bb2b76
+2026-12-03T19:05:41.3875900Z Build Date: 2026-08-18T23:20:18Z
+2026-12-03T19:05:41.3876980Z Worker ID: {cfb037c5-3b53-4cd1-bb94-d7e253d6e8d5}
+2026-12-03T19:05:41.3878100Z Azure Region: westus
+2026-12-03T19:05:41.3878960Z ##[endgroup]
+2026-12-03T19:05:41.3881500Z ##[group]Operating System
+2026-12-03T19:05:41.3882450Z macOS
+2026-12-03T19:05:41.3883190Z 15.7.9
+2026-12-03T19:05:41.3883930Z 24G830
+2026-12-03T19:05:41.3884680Z ##[endgroup]
+2026-12-03T19:05:41.3885480Z ##[group]Runner Image
+2026-12-03T19:05:41.3886360Z Image: macos-15
+2026-12-03T19:05:41.3887860Z Version: 20260824.0482.1
+2026-12-03T19:05:41.3889990Z Included Software: https://github.com/actions/runner-images/blob/macos-15/20260824.0482/images/macos/macos-15-Readme.md
+2026-12-03T19:05:41.3892660Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15%2F20260824.0482
+2026-12-03T19:05:41.3894350Z ##[endgroup]
+2026-12-03T19:05:41.3896220Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:05:41.3899220Z Contents: read
+2026-12-03T19:05:41.3900080Z Metadata: read
+2026-12-03T19:05:41.3900890Z ##[endgroup]
+2026-12-03T19:05:41.3904050Z Secret source: Actions
+2026-12-03T19:05:41.3905440Z Cache mode: write
+2026-12-03T19:05:41.3906570Z Prepare workflow directory
+2026-12-03T19:05:41.4491680Z Prepare all required actions
+2026-12-03T19:05:41.4587490Z Getting action download info
+2026-12-03T19:05:42.0552960Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T19:05:42.3761340Z Download action repository 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' (SHA:d8cbb8045d7f43706b9177cceb36c1f91a6644d5)
+2026-12-03T19:05:42.9728920Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T19:05:43.7005320Z Complete job name: isolated-native-mac
+2026-12-03T19:05:43.8756470Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:05:43.8761660Z with:
+2026-12-03T19:05:43.8763370Z   ref: e59ee3e23fddff813af205072f46af8ef0b3f3a6
+2026-12-03T19:05:43.8765630Z   path: qa
+2026-12-03T19:05:43.8767190Z   persist-credentials: false
+2026-12-03T19:05:43.8769110Z   fetch-depth: 1
+2026-12-03T19:05:43.8771480Z   sparse-checkout: reconciliation/2026-12-03-confirmation-native-mac
+2026-12-03T19:05:43.8774540Z   repository: djshellshoxxx/circula
+2026-12-03T19:05:43.8797850Z   token: ***
+2026-12-03T19:05:43.8799470Z   ssh-strict: true
+2026-12-03T19:05:43.8801050Z   ssh-user: git
+2026-12-03T19:05:43.8802560Z   clean: true
+2026-12-03T19:05:43.8804180Z   sparse-checkout-cone-mode: true
+2026-12-03T19:05:43.8806200Z   fetch-tags: false
+2026-12-03T19:05:43.8807850Z   show-progress: true
+2026-12-03T19:05:43.8809560Z   lfs: false
+2026-12-03T19:05:43.8811070Z   submodules: false
+2026-12-03T19:05:43.8812750Z   set-safe-directory: true
+2026-12-03T19:05:43.8814740Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:05:43.8817920Z ##[endgroup]
+2026-12-03T19:05:44.3972440Z Syncing repository: djshellshoxxx/circula
+2026-12-03T19:05:44.3977700Z ##[group]Getting Git version info
+2026-12-03T19:05:44.3980680Z Working directory is '/Users/runner/work/circula/circula/qa'
+2026-12-03T19:05:44.3985260Z [command]/usr/local/bin/git version
+2026-12-03T19:05:44.4414270Z git version 2.55.0
+2026-12-03T19:05:44.4449980Z ##[endgroup]
+2026-12-03T19:05:44.4463120Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/bba37459-318e-45d3-abc1-14bb947d931b/.gitconfig'
+2026-12-03T19:05:44.4491290Z Temporarily overriding HOME='/Users/runner/work/_temp/bba37459-318e-45d3-abc1-14bb947d931b' before making global git config changes
+2026-12-03T19:05:44.4501860Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:05:44.4508250Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/circula/circula/qa
+2026-12-03T19:05:44.4660500Z ##[group]Determining repository object format
+2026-12-03T19:05:44.4666250Z ##[endgroup]
+2026-12-03T19:05:44.4670670Z ##[group]Initializing the repository
+2026-12-03T19:05:44.4675020Z [command]/usr/local/bin/git init /Users/runner/work/circula/circula/qa
+2026-12-03T19:05:44.5139880Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T19:05:44.5150590Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T19:05:44.5156180Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T19:05:44.5160140Z hint: call:
+2026-12-03T19:05:44.5162060Z hint:
+2026-12-03T19:05:44.5164370Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T19:05:44.5167340Z hint:
+2026-12-03T19:05:44.5170020Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T19:05:44.5175080Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T19:05:44.5178950Z hint:
+2026-12-03T19:05:44.5180850Z hint: 	git branch -m <name>
+2026-12-03T19:05:44.5183160Z hint:
+2026-12-03T19:05:44.5186250Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T19:05:44.5191180Z Initialized empty Git repository in /Users/runner/work/circula/circula/qa/.git/
+2026-12-03T19:05:44.5200920Z [command]/usr/local/bin/git remote add origin https://github.com/djshellshoxxx/circula
+2026-12-03T19:05:44.5358150Z ##[endgroup]
+2026-12-03T19:05:44.5371060Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:05:44.5377230Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-03T19:05:44.5523690Z ##[endgroup]
+2026-12-03T19:05:44.5531140Z ##[group]Setting up auth
+2026-12-03T19:05:44.5535180Z Removing SSH command configuration
+2026-12-03T19:05:44.5551790Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:44.5679970Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:44.7462220Z Removing HTTP extra header
+2026-12-03T19:05:44.7469880Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:44.7589390Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:44.9257930Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:44.9271840Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:44.9393060Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:45.1399180Z [command]/usr/local/bin/git config --file /Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T19:05:45.1567400Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/circula/circula/qa/.git.path /Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:45.1697960Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/circula/circula/qa/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:45.1826170Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/qa/.git.path /github/runner_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:45.1948840Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/qa/.git/worktrees/*.path /github/runner_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:45.2065310Z ##[endgroup]
+2026-12-03T19:05:45.2068610Z ##[group]Fetching the repository
+2026-12-03T19:05:45.2075810Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin e59ee3e23fddff813af205072f46af8ef0b3f3a6
+2026-12-03T19:05:45.6813920Z From https://github.com/djshellshoxxx/circula
+2026-12-03T19:05:45.6848780Z  * branch            e59ee3e23fddff813af205072f46af8ef0b3f3a6 -> FETCH_HEAD
+2026-12-03T19:05:45.6862110Z [command]/usr/local/bin/git rev-parse --verify --quiet e59ee3e23fddff813af205072f46af8ef0b3f3a6^{object}
+2026-12-03T19:05:45.6973300Z e59ee3e23fddff813af205072f46af8ef0b3f3a6
+2026-12-03T19:05:45.6986490Z ##[endgroup]
+2026-12-03T19:05:45.6991780Z ##[group]Determining the checkout info
+2026-12-03T19:05:45.6995900Z ##[endgroup]
+2026-12-03T19:05:45.6999460Z ##[group]Setting up sparse checkout
+2026-12-03T19:05:45.7004140Z [command]/usr/local/bin/git sparse-checkout set reconciliation/2026-12-03-confirmation-native-mac
+2026-12-03T19:05:45.7159680Z ##[endgroup]
+2026-12-03T19:05:45.7164100Z ##[group]Checking out the ref
+2026-12-03T19:05:45.7169630Z [command]/usr/local/bin/git checkout --progress --force e59ee3e23fddff813af205072f46af8ef0b3f3a6
+2026-12-03T19:05:46.2853470Z HEAD is now at e59ee3e Separate guarded Mac cached-index proof from worktree apply; retain failure
+2026-12-03T19:05:46.2874470Z ##[endgroup]
+2026-12-03T19:05:46.3100220Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-03T19:05:46.3286590Z e59ee3e23fddff813af205072f46af8ef0b3f3a6
+2026-12-03T19:05:46.3308990Z ##[group]Removing auth
+2026-12-03T19:05:46.3312550Z Removing SSH command configuration
+2026-12-03T19:05:46.3320360Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:46.3474090Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:46.5666650Z Removing HTTP extra header
+2026-12-03T19:05:46.5688910Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:46.5823350Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:46.9468380Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:46.9479860Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:46.9489430Z includeif.gitdir:/Users/runner/work/circula/circula/qa/.git.path
+2026-12-03T19:05:46.9493840Z includeif.gitdir:/Users/runner/work/circula/circula/qa/.git/worktrees/*.path
+2026-12-03T19:05:46.9500120Z includeif.gitdir:/github/workspace/qa/.git.path
+2026-12-03T19:05:46.9504620Z includeif.gitdir:/github/workspace/qa/.git/worktrees/*.path
+2026-12-03T19:05:46.9515430Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/circula/circula/qa/.git.path
+2026-12-03T19:05:46.9521670Z /Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:46.9536390Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/circula/circula/qa/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-3a8d7f24\-5965\-433d\-ab1d\-ca766a0a13e4\.config
+2026-12-03T19:05:46.9554640Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/circula/circula/qa/.git/worktrees/*.path
+2026-12-03T19:05:46.9566790Z /Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:46.9581460Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/circula/circula/qa/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-3a8d7f24\-5965\-433d\-ab1d\-ca766a0a13e4\.config
+2026-12-03T19:05:46.9595680Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/qa/.git.path
+2026-12-03T19:05:46.9601980Z /github/runner_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:46.9614980Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/qa/.git.path \/github\/runner_temp\/git\-credentials\-3a8d7f24\-5965\-433d\-ab1d\-ca766a0a13e4\.config
+2026-12-03T19:05:46.9638450Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/qa/.git/worktrees/*.path
+2026-12-03T19:05:46.9646540Z /github/runner_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config
+2026-12-03T19:05:46.9660570Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/qa/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3a8d7f24\-5965\-433d\-ab1d\-ca766a0a13e4\.config
+2026-12-03T19:05:46.9674850Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:47.1347020Z Removing credentials config '/Users/runner/work/_temp/git-credentials-3a8d7f24-5965-433d-ab1d-ca766a0a13e4.config'
+2026-12-03T19:05:47.1362680Z ##[endgroup]
+2026-12-03T19:05:47.2107120Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:05:47.2110380Z with:
+2026-12-03T19:05:47.2112290Z   ref: 15733e653554c9d189a1055d4699c44a05ab1b01
+2026-12-03T19:05:47.2114790Z   path: source
+2026-12-03T19:05:47.2116760Z   persist-credentials: false
+2026-12-03T19:05:47.2118980Z   fetch-depth: 1
+2026-12-03T19:05:47.2121030Z   repository: djshellshoxxx/circula
+2026-12-03T19:05:47.2142160Z   token: ***
+2026-12-03T19:05:47.2144080Z   ssh-strict: true
+2026-12-03T19:05:47.2146330Z   ssh-user: git
+2026-12-03T19:05:47.2148390Z   clean: true
+2026-12-03T19:05:47.2150370Z   sparse-checkout-cone-mode: true
+2026-12-03T19:05:47.2152770Z   fetch-tags: false
+2026-12-03T19:05:47.2154750Z   show-progress: true
+2026-12-03T19:05:47.2156760Z   lfs: false
+2026-12-03T19:05:47.2158770Z   submodules: false
+2026-12-03T19:05:47.2160800Z   set-safe-directory: true
+2026-12-03T19:05:47.2163100Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:05:47.2165430Z ##[endgroup]
+2026-12-03T19:05:47.4212980Z Syncing repository: djshellshoxxx/circula
+2026-12-03T19:05:47.4223890Z ##[group]Getting Git version info
+2026-12-03T19:05:47.4233320Z Working directory is '/Users/runner/work/circula/circula/source'
+2026-12-03T19:05:47.4390480Z [command]/usr/local/bin/git version
+2026-12-03T19:05:47.4458770Z git version 2.55.0
+2026-12-03T19:05:47.4509930Z ##[endgroup]
+2026-12-03T19:05:47.4528260Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/52513d37-372b-46e3-acb6-40581964417b/.gitconfig'
+2026-12-03T19:05:47.4538770Z Temporarily overriding HOME='/Users/runner/work/_temp/52513d37-372b-46e3-acb6-40581964417b' before making global git config changes
+2026-12-03T19:05:47.4553780Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:05:47.4559770Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/circula/circula/source
+2026-12-03T19:05:47.4823700Z ##[group]Determining repository object format
+2026-12-03T19:05:47.4831300Z ##[endgroup]
+2026-12-03T19:05:47.4838270Z ##[group]Initializing the repository
+2026-12-03T19:05:47.4843290Z [command]/usr/local/bin/git init /Users/runner/work/circula/circula/source
+2026-12-03T19:05:47.5165350Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T19:05:47.5174330Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T19:05:47.5178930Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T19:05:47.5182440Z hint: call:
+2026-12-03T19:05:47.5184340Z hint:
+2026-12-03T19:05:47.5186670Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T19:05:47.5190300Z hint:
+2026-12-03T19:05:47.5211910Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T19:05:47.5217240Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T19:05:47.5222000Z hint:
+2026-12-03T19:05:47.5225160Z hint: 	git branch -m <name>
+2026-12-03T19:05:47.5229070Z hint:
+2026-12-03T19:05:47.5233220Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T19:05:47.5238130Z Initialized empty Git repository in /Users/runner/work/circula/circula/source/.git/
+2026-12-03T19:05:47.5246250Z [command]/usr/local/bin/git remote add origin https://github.com/djshellshoxxx/circula
+2026-12-03T19:05:47.5371350Z ##[endgroup]
+2026-12-03T19:05:47.5377840Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:05:47.5382480Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-03T19:05:47.5563400Z ##[endgroup]
+2026-12-03T19:05:47.5569100Z ##[group]Setting up auth
+2026-12-03T19:05:47.5572410Z Removing SSH command configuration
+2026-12-03T19:05:47.5579060Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:47.5723300Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:47.8083980Z Removing HTTP extra header
+2026-12-03T19:05:47.8092970Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:47.8218620Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:47.9949740Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:47.9955070Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:48.0091330Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:48.2132820Z [command]/usr/local/bin/git config --file /Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T19:05:48.2313570Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/circula/circula/source/.git.path /Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:48.2570760Z [command]/usr/local/bin/git config --local includeIf.gitdir:/Users/runner/work/circula/circula/source/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:48.2620170Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/source/.git.path /github/runner_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:48.2756890Z [command]/usr/local/bin/git config --local includeIf.gitdir:/github/workspace/source/.git/worktrees/*.path /github/runner_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:48.2880720Z ##[endgroup]
+2026-12-03T19:05:48.2883610Z ##[group]Fetching the repository
+2026-12-03T19:05:48.2889820Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 15733e653554c9d189a1055d4699c44a05ab1b01
+2026-12-03T19:05:49.3789010Z From https://github.com/djshellshoxxx/circula
+2026-12-03T19:05:49.3793370Z  * branch            15733e653554c9d189a1055d4699c44a05ab1b01 -> FETCH_HEAD
+2026-12-03T19:05:49.3809590Z [command]/usr/local/bin/git rev-parse --verify --quiet 15733e653554c9d189a1055d4699c44a05ab1b01^{object}
+2026-12-03T19:05:49.3964360Z 15733e653554c9d189a1055d4699c44a05ab1b01
+2026-12-03T19:05:49.3975790Z ##[endgroup]
+2026-12-03T19:05:49.3979770Z ##[group]Determining the checkout info
+2026-12-03T19:05:49.3983730Z ##[endgroup]
+2026-12-03T19:05:49.3986280Z [command]/usr/local/bin/git sparse-checkout disable
+2026-12-03T19:05:49.4156500Z [command]/usr/local/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:05:49.4293490Z ##[group]Checking out the ref
+2026-12-03T19:05:49.4301200Z [command]/usr/local/bin/git checkout --progress --force 15733e653554c9d189a1055d4699c44a05ab1b01
+2026-12-03T19:05:50.5557600Z Updating files:  62% (1406/2241)
+2026-12-03T19:05:50.6560550Z Updating files:  63% (1412/2241)
+2026-12-03T19:05:50.7575720Z Updating files:  64% (1435/2241)
+2026-12-03T19:05:50.7829550Z Updating files:  65% (1457/2241)
+2026-12-03T19:05:50.7918250Z Updating files:  66% (1480/2241)
+2026-12-03T19:05:50.7960740Z Updating files:  67% (1502/2241)
+2026-12-03T19:05:50.8084740Z Updating files:  68% (1524/2241)
+2026-12-03T19:05:50.8161780Z Updating files:  69% (1547/2241)
+2026-12-03T19:05:50.8233780Z Updating files:  70% (1569/2241)
+2026-12-03T19:05:50.8455690Z Updating files:  71% (1592/2241)
+2026-12-03T19:05:50.8461890Z Updating files:  72% (1614/2241)
+2026-12-03T19:05:50.8536520Z Updating files:  73% (1636/2241)
+2026-12-03T19:05:50.8754930Z Updating files:  74% (1659/2241)
+2026-12-03T19:05:50.9204950Z Updating files:  75% (1681/2241)
+2026-12-03T19:05:50.9241370Z Updating files:  76% (1704/2241)
+2026-12-03T19:05:50.9245100Z Updating files:  77% (1726/2241)
+2026-12-03T19:05:50.9248470Z Updating files:  78% (1748/2241)
+2026-12-03T19:05:50.9253620Z Updating files:  79% (1771/2241)
+2026-12-03T19:05:50.9256730Z Updating files:  80% (1793/2241)
+2026-12-03T19:05:50.9280010Z Updating files:  81% (1816/2241)
+2026-12-03T19:05:50.9285100Z Updating files:  82% (1838/2241)
+2026-12-03T19:05:50.9305130Z Updating files:  83% (1861/2241)
+2026-12-03T19:05:50.9334050Z Updating files:  84% (1883/2241)
+2026-12-03T19:05:50.9346570Z Updating files:  85% (1905/2241)
+2026-12-03T19:05:50.9349130Z Updating files:  86% (1928/2241)
+2026-12-03T19:05:50.9353040Z Updating files:  87% (1950/2241)
+2026-12-03T19:05:50.9357000Z Updating files:  88% (1973/2241)
+2026-12-03T19:05:50.9358680Z Updating files:  89% (1995/2241)
+2026-12-03T19:05:50.9423470Z Updating files:  90% (2017/2241)
+2026-12-03T19:05:50.9609250Z Updating files:  91% (2040/2241)
+2026-12-03T19:05:50.9732110Z Updating files:  92% (2062/2241)
+2026-12-03T19:05:50.9864780Z Updating files:  93% (2085/2241)
+2026-12-03T19:05:50.9973020Z Updating files:  94% (2107/2241)
+2026-12-03T19:05:51.0084950Z Updating files:  95% (2129/2241)
+2026-12-03T19:05:51.0179120Z Updating files:  96% (2152/2241)
+2026-12-03T19:05:51.0273120Z Updating files:  97% (2174/2241)
+2026-12-03T19:05:51.0363630Z Updating files:  98% (2197/2241)
+2026-12-03T19:05:51.0461340Z Updating files:  99% (2219/2241)
+2026-12-03T19:05:51.0520030Z Updating files: 100% (2241/2241)
+2026-12-03T19:05:51.0522770Z Updating files: 100% (2241/2241), done.
+2026-12-03T19:05:51.0577450Z HEAD is now at 15733e6 Merge pull request #151 from djshellshoxxx/nodata/clever-gates-bw8h37
+2026-12-03T19:05:51.0619330Z ##[endgroup]
+2026-12-03T19:05:51.0848900Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-03T19:05:51.1013960Z 15733e653554c9d189a1055d4699c44a05ab1b01
+2026-12-03T19:05:51.1034410Z ##[group]Removing auth
+2026-12-03T19:05:51.1035340Z Removing SSH command configuration
+2026-12-03T19:05:51.1045610Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:05:51.1200430Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:05:51.5051700Z Removing HTTP extra header
+2026-12-03T19:05:51.5079860Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:05:51.5666500Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:05:51.6796760Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:05:51.6823750Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:05:51.6912060Z includeif.gitdir:/Users/runner/work/circula/circula/source/.git.path
+2026-12-03T19:05:51.6917150Z includeif.gitdir:/Users/runner/work/circula/circula/source/.git/worktrees/*.path
+2026-12-03T19:05:51.6919980Z includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T19:05:51.6922380Z includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T19:05:51.6929620Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/circula/circula/source/.git.path
+2026-12-03T19:05:51.7076080Z /Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:51.7108180Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/circula/circula/source/.git.path \/Users\/runner\/work\/_temp\/git\-credentials\-a50f71b5\-174c\-4dbf\-8956\-9691e3dcd9c2\.config
+2026-12-03T19:05:51.7300020Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/circula/circula/source/.git/worktrees/*.path
+2026-12-03T19:05:51.7444660Z /Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:51.7487300Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/Users/runner/work/circula/circula/source/.git/worktrees/*.path \/Users\/runner\/work\/_temp\/git\-credentials\-a50f71b5\-174c\-4dbf\-8956\-9691e3dcd9c2\.config
+2026-12-03T19:05:51.7647470Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/source/.git.path
+2026-12-03T19:05:51.7794860Z /github/runner_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:51.7811250Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/source/.git.path \/github\/runner_temp\/git\-credentials\-a50f71b5\-174c\-4dbf\-8956\-9691e3dcd9c2\.config
+2026-12-03T19:05:51.7949280Z [command]/usr/local/bin/git config --local --get-all includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-03T19:05:51.8060330Z /github/runner_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config
+2026-12-03T19:05:51.8072920Z [command]/usr/local/bin/git config --local --unset includeif.gitdir:/github/workspace/source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a50f71b5\-174c\-4dbf\-8956\-9691e3dcd9c2\.config
+2026-12-03T19:05:51.8209170Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:05:52.0496150Z Removing credentials config '/Users/runner/work/_temp/git-credentials-a50f71b5-174c-4dbf-8956-9691e3dcd9c2.config'
+2026-12-03T19:05:52.0513970Z ##[endgroup]
+2026-12-03T19:05:52.0992100Z ##[group]Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+2026-12-03T19:05:52.0993450Z with:
+2026-12-03T19:05:52.0994150Z   go-version-file: source/go.mod
+2026-12-03T19:05:52.0994900Z   cache: true
+2026-12-03T19:05:52.0995700Z   cache-dependency-path: source/go.sum
+2026-12-03T19:05:52.0996500Z   check-latest: false
+2026-12-03T19:05:52.1004350Z   token: ***
+2026-12-03T19:05:52.1004930Z ##[endgroup]
+2026-12-03T19:05:52.4949690Z ##[group]Installed version
+2026-12-03T19:05:52.4990960Z Setup go version spec 1.26.11
+2026-12-03T19:05:52.5538610Z Attempting to download 1.26.11...
+2026-12-03T19:05:53.3716320Z matching 1.26.11...
+2026-12-03T19:05:53.3989430Z Acquiring 1.26.11 from https://github.com/actions/go-versions/releases/download/1.26.11-42945178835/go-1.26.11-darwin-x64.tar.gz
+2026-12-03T19:05:54.7001450Z Extracting Go...
+2026-12-03T19:05:54.7259040Z [command]/usr/bin/tar xz -C /Users/runner/work/_temp/4ac78da1-1480-4e03-bdfa-21229f2e8c22 -f /Users/runner/work/_temp/5d0d1693-923e-41cd-89ef-bd96fda983ff
+2026-12-03T19:06:04.2347510Z Successfully extracted go to /Users/runner/work/_temp/4ac78da1-1480-4e03-bdfa-21229f2e8c22
+2026-12-03T19:06:04.2350460Z Adding to the cache ...
+2026-12-03T19:06:38.6860100Z Successfully cached go to /Users/runner/hostedtoolcache/go/1.26.11/x64
+2026-12-03T19:06:38.6872660Z Added go to the path
+2026-12-03T19:06:38.6890750Z Successfully set up Go version 1.26.11
+2026-12-03T19:06:38.6906360Z ##[endgroup]
+2026-12-03T19:06:43.5120130Z [command]/Users/runner/hostedtoolcache/go/1.26.11/x64/bin/go env GOMODCACHE
+2026-12-03T19:06:43.5166050Z [command]/Users/runner/hostedtoolcache/go/1.26.11/x64/bin/go env GOCACHE
+2026-12-03T19:06:43.5382010Z /Users/runner/go/pkg/mod
+2026-12-03T19:06:43.5406360Z /Users/runner/Library/Caches/go-build
+2026-12-03T19:06:43.9778710Z Cache is not found
+2026-12-03T19:06:44.0801740Z go version go1.26.11 darwin/amd64
+2026-12-03T19:06:44.0804860Z 
+2026-12-03T19:06:44.0808150Z ##[group]go env
+2026-12-03T19:06:44.0811280Z AR='ar'
+2026-12-03T19:06:44.0814610Z CC='clang'
+2026-12-03T19:06:44.0818460Z CGO_CFLAGS='-O2 -g'
+2026-12-03T19:06:44.0820580Z CGO_CPPFLAGS=''
+2026-12-03T19:06:44.0823410Z CGO_CXXFLAGS='-O2 -g'
+2026-12-03T19:06:44.0827920Z CGO_ENABLED='1'
+2026-12-03T19:06:44.0830310Z CGO_FFLAGS='-O2 -g'
+2026-12-03T19:06:44.0833420Z CGO_LDFLAGS='-O2 -g'
+2026-12-03T19:06:44.0837050Z CXX='clang++'
+2026-12-03T19:06:44.0839210Z GCCGO='gccgo'
+2026-12-03T19:06:44.0841660Z GO111MODULE=''
+2026-12-03T19:06:44.0845530Z GOAMD64='v1'
+2026-12-03T19:06:44.0848090Z GOARCH='amd64'
+2026-12-03T19:06:44.0850050Z GOAUTH='netrc'
+2026-12-03T19:06:44.0858430Z GOBIN=''
+2026-12-03T19:06:44.0860360Z GOCACHE='/Users/runner/Library/Caches/go-build'
+2026-12-03T19:06:44.0863040Z GOCACHEPROG=''
+2026-12-03T19:06:44.0863780Z GODEBUG=''
+2026-12-03T19:06:44.0864440Z GOENV='/Users/runner/Library/Application Support/go/env'
+2026-12-03T19:06:44.0865780Z GOEXE=''
+2026-12-03T19:06:44.0866290Z GOEXPERIMENT=''
+2026-12-03T19:06:44.0866770Z GOFIPS140='off'
+2026-12-03T19:06:44.0867600Z GOFLAGS=''
+2026-12-03T19:06:44.0872320Z GOGCCFLAGS='-fPIC -arch x86_64 -m64 -pthread -fno-caret-diagnostics -Qunused-arguments -fmessage-length=0 -ffile-prefix-map=/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/go-build402670912=/tmp/go-build -gno-record-gcc-switches -fno-common'
+2026-12-03T19:06:44.0875920Z GOHOSTARCH='amd64'
+2026-12-03T19:06:44.0876540Z GOHOSTOS='darwin'
+2026-12-03T19:06:44.0877200Z GOINSECURE=''
+2026-12-03T19:06:44.0877660Z GOMOD='/dev/null'
+2026-12-03T19:06:44.0878210Z GOMODCACHE='/Users/runner/go/pkg/mod'
+2026-12-03T19:06:44.0878980Z GONOPROXY=''
+2026-12-03T19:06:44.0879550Z GONOSUMDB=''
+2026-12-03T19:06:44.0880000Z GOOS='darwin'
+2026-12-03T19:06:44.0880520Z GOPATH='/Users/runner/go'
+2026-12-03T19:06:44.0881220Z GOPRIVATE=''
+2026-12-03T19:06:44.0881840Z GOPROXY='https://proxy.golang.org,direct'
+2026-12-03T19:06:44.0883620Z GOROOT='/Users/runner/hostedtoolcache/go/1.26.11/x64'
+2026-12-03T19:06:44.0884520Z GOSUMDB='sum.golang.org'
+2026-12-03T19:06:44.0885060Z GOTELEMETRY='local'
+2026-12-03T19:06:44.0887410Z GOTELEMETRYDIR='/Users/runner/Library/Application Support/go/telemetry'
+2026-12-03T19:06:44.0888870Z GOTMPDIR=''
+2026-12-03T19:06:44.0891040Z GOTOOLCHAIN='local'
+2026-12-03T19:06:44.0892290Z GOTOOLDIR='/Users/runner/hostedtoolcache/go/1.26.11/x64/pkg/tool/darwin_amd64'
+2026-12-03T19:06:44.0895400Z GOVCS=''
+2026-12-03T19:06:44.0897720Z GOVERSION='go1.26.11'
+2026-12-03T19:06:44.0898500Z GOWORK=''
+2026-12-03T19:06:44.0899620Z PKG_CONFIG='pkg-config'
+2026-12-03T19:06:44.0900130Z 
+2026-12-03T19:06:44.0901350Z ##[endgroup]
+2026-12-03T19:06:44.1185550Z ##[group]Run python3 "$GITHUB_WORKSPACE/qa/reconciliation/2026-12-03-confirmation-native-mac/native_mac_qa.py" \
+2026-12-03T19:06:44.1190570Z [36;1mpython3 "$GITHUB_WORKSPACE/qa/reconciliation/2026-12-03-confirmation-native-mac/native_mac_qa.py" \[0m
+2026-12-03T19:06:44.1193120Z [36;1m  --source "$GITHUB_WORKSPACE/source" \[0m
+2026-12-03T19:06:44.1195850Z [36;1m  --payload "$GITHUB_WORKSPACE/qa/reconciliation/2026-12-03-confirmation-native-mac" \[0m
+2026-12-03T19:06:44.1198160Z [36;1m  --output "$RUNNER_TEMP/circula-confirmation-native-mac-evidence"[0m
+2026-12-03T19:06:44.1371950Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:06:44.1372830Z env:
+2026-12-03T19:06:44.1373290Z   GOTOOLCHAIN: local
+2026-12-03T19:06:44.1373790Z ##[endgroup]
+2026-12-03T19:12:08.3677370Z cli binary build-info mismatch
+2026-12-03T19:12:09.2333510Z ##[error]Process completed with exit code 1.
+2026-12-03T19:12:09.2697480Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T19:12:09.2699220Z with:
+2026-12-03T19:12:09.2700700Z   name: circula-confirmation-native-mac-47181135115-1
+2026-12-03T19:12:09.2704450Z   path: /Users/runner/work/_temp/circula-confirmation-native-mac-evidence/*.json
+/Users/runner/work/_temp/circula-confirmation-native-mac-evidence/*.jsonl
+/Users/runner/work/_temp/circula-confirmation-native-mac-evidence/*.log
+
+2026-12-03T19:12:09.2708400Z   if-no-files-found: warn
+2026-12-03T19:12:09.2709850Z   retention-days: 14
+2026-12-03T19:12:09.2710730Z   compression-level: 6
+2026-12-03T19:12:09.2711290Z   overwrite: false
+2026-12-03T19:12:09.2711820Z   include-hidden-files: false
+2026-12-03T19:12:09.2712410Z   archive: true
+2026-12-03T19:12:09.2713020Z env:
+2026-12-03T19:12:09.2713450Z   GOTOOLCHAIN: local
+2026-12-03T19:12:09.2714210Z ##[endgroup]
+2026-12-03T19:12:09.9322630Z With the provided path, there will be 52 files uploaded
+2026-12-03T19:12:09.9353060Z Artifact name is valid!
+2026-12-03T19:12:09.9359800Z Root directory input is valid!
+2026-12-03T19:12:10.2411970Z Uploading artifact: circula-confirmation-native-mac-47181135115-1.zip
+2026-12-03T19:12:10.2598800Z Beginning upload of artifact content to blob storage
+2026-12-03T19:12:10.7259280Z Uploaded bytes 24308
+2026-12-03T19:12:10.8052690Z Finished uploading artifact content to blob storage!
+2026-12-03T19:12:10.8110360Z SHA256 digest of uploaded artifact is 5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a
+2026-12-03T19:12:10.8112460Z Finalizing artifact upload
+2026-12-03T19:12:11.3697300Z Artifact circula-confirmation-native-mac-47181135115-1 successfully finalized. Artifact ID 15763650583
+2026-12-03T19:12:11.3724210Z Artifact circula-confirmation-native-mac-47181135115-1 has been successfully uploaded! Final size is 24308 bytes. Artifact ID is 15763650583
+2026-12-03T19:12:11.3754300Z Artifact download URL: https://github.com/djshellshoxxx/circula/actions/runs/47181135115/artifacts/15763650583
+2026-12-03T19:12:11.4005120Z Post job cleanup.
+2026-12-03T19:12:11.5853690Z [command]/usr/local/bin/git version
+2026-12-03T19:12:11.5986680Z git version 2.55.0
+2026-12-03T19:12:11.6186980Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/4fc97a0c-882c-48e0-95d8-c94d2179a358/.gitconfig'
+2026-12-03T19:12:11.6228230Z Temporarily overriding HOME='/Users/runner/work/_temp/4fc97a0c-882c-48e0-95d8-c94d2179a358' before making global git config changes
+2026-12-03T19:12:11.6282800Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:12:11.6313170Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/circula/circula/source
+2026-12-03T19:12:11.6440820Z Removing SSH command configuration
+2026-12-03T19:12:11.6471180Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:12:11.6556570Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:12:11.8441890Z Removing HTTP extra header
+2026-12-03T19:12:11.8465920Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:12:11.8576700Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:12:12.0837190Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:12:12.0876660Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:12:12.0955460Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:12:12.3631810Z Post job cleanup.
+2026-12-03T19:12:12.5885070Z [command]/usr/local/bin/git version
+2026-12-03T19:12:12.6021880Z git version 2.55.0
+2026-12-03T19:12:12.6062990Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/5b075c2c-f713-4831-bde1-27eefd56d499/.gitconfig'
+2026-12-03T19:12:12.6084090Z Temporarily overriding HOME='/Users/runner/work/_temp/5b075c2c-f713-4831-bde1-27eefd56d499' before making global git config changes
+2026-12-03T19:12:12.6087480Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:12:12.6091380Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/circula/circula/qa
+2026-12-03T19:12:12.6218260Z Removing SSH command configuration
+2026-12-03T19:12:12.6226190Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:12:12.6353810Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:12:12.8000280Z Removing HTTP extra header
+2026-12-03T19:12:12.8007210Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:12:12.8128240Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:12:12.9874320Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:12:12.9880960Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:12:13.0015390Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:12:13.1915760Z Cleaning up orphan processes

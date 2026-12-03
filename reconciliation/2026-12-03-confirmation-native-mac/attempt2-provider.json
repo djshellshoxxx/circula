@@ -1,0 +1,167 @@
+{
+  "artifact": {
+    "artifacts": [
+      {
+        "id": 15763650583,
+        "name": "circula-confirmation-native-mac-47181135115-1",
+        "size_in_bytes": 24308,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15763650583",
+        "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/15763650583/zip",
+        "expired": false,
+        "created_at": "2026-12-03T19:12:11Z",
+        "expires_at": "2026-12-17T19:12:09Z",
+        "updated_at": "2026-12-03T19:12:11Z",
+        "digest": "sha256:5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a",
+        "workflow_run": {
+          "id": 47181135115,
+          "repository_id": 1427759862,
+          "head_repository_id": 1427759862,
+          "head_branch": "automation/circula-coordinator",
+          "head_sha": "e59ee3e23fddff813af205072f46af8ef0b3f3a6"
+        }
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 144520398714,
+        "name": "isolated-native-mac",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 47181135115,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Read coordinator payload only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Read exact pinned product source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Set exact Go version from pinned source and reuse dependency cache",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Qualify the two complete native race packages and selected cases",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Upload actual receipts, failures and source bindings",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Set exact Go version from pinned source and reuse dependency cache",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Post Read exact pinned product source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Read coordinator payload only",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 12
+          }
+        ]
+      }
+    ]
+  },
+  "jobs_final": {
+    "jobs": [
+      {
+        "id": 144520398714,
+        "name": "isolated-native-mac",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 47181135115,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Read coordinator payload only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Read exact pinned product source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Set exact Go version from pinned source and reuse dependency cache",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Qualify the two complete native race packages and selected cases",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Upload actual receipts, failures and source bindings",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Set exact Go version from pinned source and reuse dependency cache",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Post Read exact pinned product source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Read coordinator payload only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      }
+    ]
+  }
+}

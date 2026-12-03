@@ -1,5 +1,5 @@
 {
-  "python_syntax": "AST parsed and compiled in memory after attempt1 preparation repair; revised driver not executed",
+  "python_syntax": "AST parsed and compiled in memory after build-info reader repair; Qualification driver not executed",
   "expected_web_names": "exact match to frozen native-go2 normal run: 8 parents + 7 subtests",
   "workflow": "static guards/action pins/branch/path/upload patterns checked",
   "yaml_parser_available": true,
@@ -11,8 +11,8 @@
   "marker_guard": "Static review: inherited nonempty marker rejected before source_checks_started; runtime marker removed",
   "workspace": "GOWORK off set, recorded and go-env asserted",
   "original_approved_driver_sha256": "163124f22a667fb7ec8b200d92f82d65e984f1c603475438891400579ba570b0",
-  "driver_delta": "Only two --index options become --cached, plus whole-baseline equality guard and separate working-tree apply check/apply after exact private EA9 proof",
-  "exact_delta_proof": "Reversing only those edits reconstructs the exact previously approved driver SHA256; therefore selectors, names, assertions, source guards and deadlines are unchanged",
+  "driver_delta": "Add exact unique role-specific tab path reader; use it instead of the old path substring; record accepted build_info_path in binary metadata. Other mandatory native/race/CGO/VCS checks unchanged.",
+  "exact_delta_proof": "Removing only the new path helper/call/metadata and restoring the old path substring reconstructs exact approved177a9aa7; all source guards, selected names/assertions, deadlines and cleanup are byte-unchanged.",
   "preparation_static_order": "cached check/apply -> private EA9 tree -> unchanged whole baseline -> working-tree check/apply -> prepared EA9/ten-path metadata guards -> SDK stage",
   "attempt1": {
     "run_id": 47179212616,
@@ -22,5 +22,193 @@
     "archive_sha256": "985f45fe36cfba8bd741d0bb2aa80c6efc4c3decbd1b4159313d8513e25d0e7e",
     "actual_result": "QA preparation mismatch; seven tracked files did not match fresh private index at --index --check; source baseline unchanged; no driver Go command/compile/test; preceding setup-go installation/version/environment output did occur",
     "low_level_stat_cache_explanation": "plausible inference, not independently proven"
-  }
+  },
+  "historical_preparation_repair_validation": {
+    "original_approved_driver_sha256": "163124f22a667fb7ec8b200d92f82d65e984f1c603475438891400579ba570b0",
+    "driver_delta": "Only two --index options become --cached, plus whole-baseline equality guard and separate working-tree apply check/apply after exact private EA9 proof",
+    "exact_delta_proof": "Reversing only those edits reconstructs the exact previously approved driver SHA256; therefore selectors, names, assertions, source guards and deadlines are unchanged",
+    "preparation_static_order": "cached check/apply -> private EA9 tree -> unchanged whole baseline -> working-tree check/apply -> prepared EA9/ten-path metadata guards -> SDK stage"
+  },
+  "previous_approved_driver_sha256": "177a9aa75d74b74cd43f44abdbeebc5cab5e7d48ba6092ec019821ad08487730",
+  "reader_regression": {
+    "kind": "Pure Python record-based path-reader regression only; no Go/native driver/test execution",
+    "positive_cases": 2,
+    "negative_cases": 17,
+    "all_passed": true,
+    "cases": [
+      {
+        "case": "native_cli_capture",
+        "role": "cli",
+        "expected": "accept",
+        "actual": "accept",
+        "passed": true,
+        "reader_result": "github.com/djshellshoxxx/circula/cmd/circula"
+      },
+      {
+        "case": "linux_web_capture_path_only",
+        "role": "web",
+        "expected": "accept",
+        "actual": "accept",
+        "passed": true,
+        "reader_result": "github.com/djshellshoxxx/circula/internal/web.test"
+      },
+      {
+        "case": "cli_wrong_module",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_wrong_library_suffix",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_sibling_path",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_prefix_extension",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_trailing_component",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_missing_path",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_duplicate_path",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_duplicate_conflicting_path",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli exact build-info path mismatch"
+      },
+      {
+        "case": "cli_malformed_extra_field",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "cli malformed build-info path field"
+      },
+      {
+        "case": "cli_wrong_package_argument",
+        "role": "cli",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "Unexpected build-info package role"
+      },
+      {
+        "case": "unknown_role",
+        "role": "other",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "Unexpected build-info package role"
+      },
+      {
+        "case": "web_missing_test_suffix",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      },
+      {
+        "case": "web_wrong_module",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      },
+      {
+        "case": "web_sibling_path",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      },
+      {
+        "case": "web_prefix_extension",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      },
+      {
+        "case": "web_missing_path",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      },
+      {
+        "case": "web_duplicate_path",
+        "role": "web",
+        "expected": "reject",
+        "actual": "reject",
+        "passed": true,
+        "reader_result": "web exact build-info path mismatch"
+      }
+    ],
+    "input_records": [
+      {
+        "path": "/home/agent/circula-native-mac-20261203/evidence/attempt2/cli-build-info.stdout.log",
+        "sha256": "93e27872e883f69d1375042c998706cc8f165bdc735b51d0dbb1672b3d318875",
+        "scope": "actual immutable native CLI build-info capture"
+      },
+      {
+        "path": "/home/agent/circula-confirmation-20261203/evidence/native-go2-race-build-info.stdout.log",
+        "sha256": "a56099c0fec080d49241d84eae43be0adc1c1fd9dbd29af8d83a594c76b0af6c",
+        "scope": "prior actual Linux web build-info capture; path validation only; no Darwin acceptance inferred"
+      }
+    ]
+  },
+  "attempt2": {
+    "run_id": 47181135115,
+    "job_id": 144520398714,
+    "artifact_id": 15763650583,
+    "archive_bytes": 24308,
+    "archive_sha256": "5ed1e9fab6b89d15feda3cc2f7b49f73014abfbee03a297881f8175575e2338a",
+    "actual_result": "Complete native CLI race compilation passed in296.006s; original reader rejected actual CLI main-package path; no selected tests or web compile ran; EA9/source metadata unchanged and cleanup passed"
+  },
+  "pure_python_reader_regression_executed": true
 }
