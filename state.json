@@ -1122,6 +1122,18 @@
         "manifest_verified": true
       },
       "next": "Recorded coordinator reconciles foreground/globalL9 ownership and later decision provenance, reviews actual149→151 resolutions, residual CSP response guards/confirmation explicit-for compatibility, exact published combination CI/protections/reviews/security/browser/race/native. Diagnose Linux capacity/budget before changed qualification; no unchanged failure loops. Preserve QR/QA/current alias/newSEC028 unique work without takeover. Ordinary qualified serialized merge and separate main checks; no future/held activation."
+    },
+    {
+      "id": "CORE-151-provider-alias-reconciliation-20261203",
+      "owner": "circula-provider-alias-20261203-root",
+      "status": "active_isolated_review",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "source151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+      "owned_paths": [
+        "reconciliation/2026-12-03-provider-alias-reconciliation"
+      ],
+      "scope": "Independent provider qualification and incremental ancestry/content preservation on externally advanced aliases; no product/source ref changes, policy/future implementation inspection, global takeover or duplicate runtime.",
+      "acceptance": "Exact151 source/synthetic CI binding, honest pending/skipped/failure limits, exact alias ancestry and preservation against842, independent review and own-only release."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
