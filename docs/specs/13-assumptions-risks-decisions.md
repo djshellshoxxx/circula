@@ -18,7 +18,7 @@ Identifiers `ASM-`, `RSK-` and `DEC-` are never reused. A superseded decision ke
 
 The table below records decision status at the historical snapshot HEAD `925f637` on branch `claude/circula-build`; it is not an assessment of the current branch. Decisions made during that build and owner decisions raised by it are in [DECISIONS.md](../DECISIONS.md), with implementation evidence in [TRACEABILITY.md](../TRACEABILITY.md). Current checkpoint evidence is tracked in [RESUME-2026-10-24](../audit/RESUME-2026-10-24.md). No tests or release gates are implied by this historical record.
 
-Summary: decided 2, deferred 1, open 20.
+Summary (recounted 2026-12-03): decided 3, deferred 1, open 18, partly built 1 (DEC-014 decided and partly built on 2026-12-03).
 
 | ID | Priority | Status | Note |
 |---|---|---|---|

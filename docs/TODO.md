@@ -7,13 +7,17 @@ SEC-005 tests, SEC-028 and the DEC-072/007/016/023 brief; this branch holds the 
 
 - [x] Merge #149's late audit fixes into #151 (`8426188`); local go test, lint, gitleaks, e2e (607 passed) and race (cmd,
   store, web) pass.
-- [ ] Land #151 on main once its hosted run gets a runner (queued since 10:48 UTC; see HANDOFF for the cause).
+- [x] #151 merged to main (`15733e6`) after all hosted jobs passed; #149 and #150 shown merged; #86 and #94 closed as
+  superseded (SEC-026 on main; their GOV-021 code stays on held #85 and #107).
 - [x] Test gaps: SEC-019 audit canary scan (built); DOM-025 default-flag audit; QA-022 notice ordering; PER-021 empty states
   (built, next-action defects fixed); QA-020 service, API and browser boundary (built).
 - [x] GOV-018 debt write-off through an approved adjustment (migration 0028; still partial, see DECISIONS section 6).
-- [x] GOV-006 members' objections (built, migration 0029); QA-015 notice proofs (partial: GOV-021, GOV-001).
+- [x] GOV-006 members' objections (built, migration 0029, review fixes `78d1f8a`); QA-015 notice proofs (partial: GOV-021,
+  GOV-001).
 - [x] OPS-029 notice e-mail through a durable outbox (built, off by default, migration 0030).
-- [ ] Break-glass technical two-person enforcement (in progress).
+- [x] Break-glass technical two-person enforcement (DEC-014 partly built, migration 0031; counsel, policy adoption and
+  TA-5 remain). Independent security review pending.
+- [ ] Open one draft PR for this branch (Phase 3 plus Wave A) and land it after hosted CI passes.
 - [ ] GOV-022 import: owner brief written; waiting for the owner's go-ahead.
 - [ ] Owner questions in [DECISIONS section 6](DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner).
 
@@ -23,7 +27,7 @@ SEC-005 tests, SEC-028 and the DEC-072/007/016/023 brief; this branch holds the 
 - [x] SEC-028 default-on encryption and explicit raw-key format; e2e and README quick start pass a key.
 - [x] UX-053 QR code; QA-016 refusal tests (built); PER-002 and SEC-005 refusal tests; DEC-012 row.
 - [x] Owner decision brief (DEC-072, DEC-007, DEC-016, DEC-023) and branch triage delta.
-- [ ] Open the PR for `nodata/trusting-hypatia-msei7j` after #151 merges; qualify on hosted CI; merge.
+- [x] Wave A merged into `nodata/practical-thompson-wl9snv`; it ships in that branch's PR.
 - [ ] SEC-028 left open: passphrase derivation shares sign-in hashing slots (L4); final-chunk flag in AAD rather than
   nonce (I1); manifest MAC key independent of the encryption secret (I4); age recipients (owner decision); a key given
   through the environment cannot be location-checked.

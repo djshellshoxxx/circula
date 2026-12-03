@@ -1,5 +1,24 @@
 # Circula handoff
 
+## 2026-12-03 Pacific (second session): #151 landed; Phase 3 on `nodata/practical-thompson-wl9snv`
+
+- [PR #151](https://github.com/djshellshoxxx/circula/pull/151) merged to main as `15733e6` after all nine hosted jobs
+  passed; main's tree equals the locally gated `8426188`. #149 and #150 show as merged (their heads are in main).
+  #86 and #94 were closed as superseded after a test-by-test check: SEC-026 is on main (`c156eb8`); three of their tests
+  were replaced by the owner's decisions; #86's GOV-021 code and all 23 of its tests remain on the held #85 and #107.
+- This branch adds, on top of #151: Wave A (SEC-028 default-on backup encryption, UX-053 QR, QA-016/PER-002/SEC-005
+  tests), test gaps (SEC-019, DOM-025, QA-022, PER-021, QA-020), GOV-018 write-off (0028), GOV-006 objections (0029),
+  OPS-029 notice mail outbox (0030, off by default), and two-person break-glass (0031, DEC-014 partly built). Each
+  of GOV-018, GOV-006, OPS-029 and SEC-028 had an independent review whose findings were fixed with regression
+  tests before merge; the break-glass review is in progress.
+- Owner questions: [DECISIONS section 6](docs/DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner),
+  [GOV-022 import brief](docs/consolidation/GOV-022-IMPORT-BRIEF-2026-12-03.md),
+  [DEC-072/007/016/023 brief](docs/consolidation/OWNER-DECISION-BRIEF-2026-12-03b.md).
+- Dependabot branches for kin-openapi 0.153.0 and x/text 0.44.0 are stale (both versions already in go.mod).
+- CI: one hosted run takes about 70 to 105 minutes in the shared account queue; a push to a PR branch cancels its run.
+
+Next: open one draft PR for this branch, let hosted CI pass, merge, verify main.
+
 ## 2026-12-03 Pacific (second session): Wave A on top of #151 (branch `nodata/trusting-hypatia-msei7j`)
 
 Two sessions ran the same brief; split agreed by message: the other session owns #151's landing and the larger
