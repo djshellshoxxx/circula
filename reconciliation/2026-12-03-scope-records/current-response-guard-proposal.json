@@ -1,0 +1,20 @@
+{
+  "pinned151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+  "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
+  "paths": [
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "old_blob": "e56a8e153b462b83fad47767703d5f78f579336d",
+      "new_blob": "3cc9bf26f76330d052a88f592356a5879b6589c6"
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "old_blob": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+      "new_blob": "954c4f3633d074c90ff73aaeb7c37a4ebb216243"
+    }
+  ],
+  "patch_bytes": 1657,
+  "patch_sha256": "90b4ed1e9861b3c4f83a4f093a8747de79b90e01da1d40d1bb4132ea415f3377",
+  "strict_forward_reverse": "pass;2finalblobs exact;2originals restored",
+  "scope": "Private native two-file content check; prior unchanged synthetic callbacks reused, no new browser/HTTP/Go acceptance."
+}

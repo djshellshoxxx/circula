@@ -1055,8 +1055,8 @@
     },
     {
       "id": "CORE-151-scope-record-reconciliation-20261203",
-      "owner": "circula-scope-record-20261203-root",
-      "status": "active_documentary_reconciliation",
+      "owner": null,
+      "status": "released_concurrent_integration_verified_residual_guards_preserved",
       "source151": "08b394ef30be9e5aaaecece48e9812724cdf8298",
       "source149": "1967f180a09f095bcc3ddbaecfcb0d4a18ab0508",
       "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
@@ -1064,7 +1064,34 @@
         "reconciliation/2026-12-03-scope-records"
       ],
       "scope": "Independent consolidation lane: reconcile actualPRdescription vs current decision/handoff/spec records and metadata-only held-feature file presence. Prepare guarded PR-body correction only; no product refs/PR mutations, heldimplementationreview/runtime, globaltakeover or substantive owner decision.",
-      "acceptance": "Exact source/body/document binding, precise contradictory records and ready-to-review minimal description proposal preserving unrelatedauthorcontent; independent review and own-only release."
+      "acceptance": "Exact source/body/document binding, precise contradictory records and ready-to-review minimal description proposal preserving unrelatedauthorcontent; independent review and own-only release.",
+      "last_owner": "circula-scope-record-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 10:56:11 UTC",
+      "handoff": "reconciliation/2026-12-03-scope-records/README.md",
+      "latest_observed151": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+      "results": {
+        "historical_proposal": "Six-span descriptionproposal independentlyreviewed andguarded;concurrenthead+bodychanged,oldguardsFAIL,proposalSUPERSEDED/DO NOTAPPLY,NO PRwriteattempted. Three originalSEC026absence/prerequisiteclausesnowcorrectedbyforegroundworker.",
+        "preservation": "Current1491967nowancestorof151842:compare95ahead0behindmergebase1967. AncestrygateCLOSED,notruntime/behaviorqualification.",
+        "csp": "Currentmiddleware5b0ad andGoassertion414bexactknown149/151composition. DoNOTreimplement/doubleapplyold4pathpatch.",
+        "residual_guards": {
+          "paths": 2,
+          "bytes": 1657,
+          "sha256": "90b4ed1e9861b3c4f83a4f093a8747de79b90e01da1d40d1bb4132ea415f3377",
+          "source": "84261885b809bd54bfe7bafd21772f9ff40b965f",
+          "native": "Strictprivateforward/reversepassed;bothfinalblobs3cc9/954cexactpriorreviewed;bothoriginalsrestored. Priorunchangedsyntheticcallback4passreused,no newGo/browser/HTTPexecution."
+        },
+        "scope": "Docs/bodyrecordlaterSEC026ownerholdlift;standingtask/canonicalauthorityunreconciledinthislane. FilepresenceONLYchecked,heldimplementationNOTreviewed/executed,nopolicyapprovalorrejection.",
+        "census": "187heads100+87,180unchanged,2changed,5newnonegone. Aliascurrent151;ownerbriefrecommendations/headcommitdocdelta;3newheadsunresolved.8openPRsunchanged,zeroownproductbranches/PRs/merges.",
+        "review": "Historicalproposal+supersedingdisposition/residualpatchindependentlyreviewed,notformalPRapproval."
+      },
+      "archive": {
+        "bytes": 110378,
+        "sha256": "058c2b5dc8be0cb9b592d72d3ccc91e29eb36b86f80997c67bcf19758772d4fc",
+        "payloads": 17,
+        "manifest_verified": true
+      },
+      "next": "Removeobsolete149divergence/oldbodycorrection/CSPproductionmergefromactivequeue. Recordedcoordinatorreconcilescurrentforeground/globalL9ownershipandsubstantiveauthoritysourcerecords;reviewactualmerge-resolutions,remainingconfirmationregressioncompatibility andtwofileCSPresponseguardswithexactblobguards. QualifyactualfinalpublishedcombinationallrequiredCI/reviews/protections/platforms;ordinaryserializedmergeonlywhenqualified,thenseparatemainqualification. PreserveheldPRrefs/futureholds;nonew genericreapproval. Incrementallyreconcile3newunresolvedheadswithouttakeoverorbranchinflation."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
