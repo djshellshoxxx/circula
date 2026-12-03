@@ -1157,9 +1157,10 @@
       "owner": "circula-main15733-review-20261203-root",
       "status": "active_independent_resulting_main_qualification",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
-      "scope": "Read-only resulting-main provider qualification after external151 merge; classify completed source/PR dispositions and current native checks; no held implementation review/activation, source/PR mutations or global takeover.",
+      "scope": "Read-only resulting-main provider qualification after external151 merge; classify completed source/PR dispositions and current native checks; no held implementation review/activation, source/PR mutations or global takeover. Confirmed actual-main Windows fixture cleanup failure; prepare isolated one-file process-lifetime fixture repair only, preserve all existing fail-closed assertions, no product publication/readiness claim without actual nativeWindows green.",
       "owned_paths": [
-        "reconciliation/2026-12-03-main15733-qualification"
+        "reconciliation/2026-12-03-main15733-qualification",
+        "private cmd/circula/password_denylist_test.go proposal"
       ],
       "acceptance": "Original actual-main native/source evidence bound to15733/treeb0ab, honest pending/fail/skip limits, external disposition scope, independent review, own-only release/handoff."
     }
