@@ -23,8 +23,10 @@
 <form method="post" action="/n/{{.Slug}}/leave" novalidate>
   {{template "csrf" .}}
   {{template "field" dict "P" . "Name" "reason" "Label" (msg "leave.reason_label") "Hint" (msg "leave.reason_hint") "Max" 500}}
-  {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
-  <div class="field" id="f-confirm"><label><input type="checkbox" name="confirm" value="1"> {{msg "leave.confirm" .NetName}}</label></div>
+  <div class="field{{if .Err "confirm"}} has-error{{end}}">
+    {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+    <label><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
+  </div>
   <div class="actions"><button type="submit">{{msg "leave.title"}}</button> <a href="/n/{{.Slug}}">{{msg "leave.cancel"}}</a></div>
 </form>
 {{end}}
