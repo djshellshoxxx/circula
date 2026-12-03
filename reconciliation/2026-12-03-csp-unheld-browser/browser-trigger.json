@@ -1,9 +1,9 @@
 {
   "task": "CORE-CSP-unheld-real-browser-20261203",
-  "attempt": 3,
+  "attempt": 4,
   "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
   "prepared_tree": "0377c533f1db4accae936554ff439d76a0f77edb",
   "driver_sha256": "b3519b386077a42d73110bccf7bfe890cbe769ccfe81a83eda998cd6a840322f",
   "scope": "seven unheld page/role entries; original-app500/patched-app500/positive callbacks; no standard setup or held activation",
-  "changed_qa_input": "one open-join button name corrected to source catalogue Join, after successful independent real-HTTP fixture contract probe"
+  "changed_qa_input": "explicit verified Playwright-pinned Chromium path instead of source helper system-browser preference; executable version/hash recorded"
 }

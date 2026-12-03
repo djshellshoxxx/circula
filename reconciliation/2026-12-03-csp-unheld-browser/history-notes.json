@@ -37,5 +37,16 @@
     "initial_probe": "Python urllib Request has get_method(), not a method attribute. First run stopped before first POST and recorded failure JSON/serverexit0. Corrected accessor; original failure JSON retained. Not product RED.",
     "actual_build": "Go1.26.11 actual complete app build exit0,16.163569s, GOMOD/Git/VCS15733modified=true verified; SHA239050abf03b9093e7d2ced7b1e632b61935d9928837e6062e02dd3350fbc2a5. Existing SDK/module/cache reused, serialized.",
     "final_probe": "acceptedtrue,7unheldpage-role GET200, exactCreateaccount/Signin/Createnetwork/Joinbuttoncontracts + canonicalsetup/joinnavigation, serverexit0. No browser/CSP/fullHTTPsuite qualification."
+  },
+  "attempt3": {
+    "qa_commit": "fdd3c72561ad9f4501905a2a55faaeabf117fc4c",
+    "run": 47158449532,
+    "job": 144438873985,
+    "artifact_id": 15752063327,
+    "artifact_bytes": 7888,
+    "artifact_sha256": "9bafc5da8db205570c334fb40d39a95229b24b2d78da1cd21fa17e2f7b6bded8",
+    "all8members_crc_digest_verified": true,
+    "outcome": "Infrastructure launch timeout30s before zero callbacks: actual source helper selected /usr/bin/chromium before installed pinned Playwright browser. DBus errors logged, not proven timeoutcause/race/OOM. No CSP/product red or green.",
+    "changed_environment_for_one_next_run": "Explicit --chromium requires installed pinned Playwright executable; record executable version/hash. Same source/driver/seed/tree/timeout/assertions. No unchanged browser launch retry. If same pinned selection fails again, preserve blocker rather than repeat."
   }
 }

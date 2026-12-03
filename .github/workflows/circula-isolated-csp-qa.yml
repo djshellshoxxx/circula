@@ -55,7 +55,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          timeout --signal=TERM --kill-after=20s 1200s node qa/reconciliation/2026-12-03-csp-unheld-browser/run-browser-qa.cjs --source "$PWD/source" --binary "$PWD/circula-app" --out "$PWD/evidence/browser"
+          CIRCULA_QA_CHROMIUM="$(node -e 'const p=require("path");process.stdout.write(require(p.resolve("source/e2e/node_modules/@playwright/test")).chromium.executablePath())')"
+          test -x "$CIRCULA_QA_CHROMIUM"
+          "$CIRCULA_QA_CHROMIUM" --version > evidence/chromium-executable-version.txt
+          sha256sum "$CIRCULA_QA_CHROMIUM" > evidence/chromium-executable-sha256.txt
+          timeout --signal=TERM --kill-after=20s 1200s node qa/reconciliation/2026-12-03-csp-unheld-browser/run-browser-qa.cjs --source "$PWD/source" --binary "$PWD/circula-app" --chromium "$CIRCULA_QA_CHROMIUM" --out "$PWD/evidence/browser"
       - name: Preserve only public synthetic result receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

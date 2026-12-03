@@ -4,8 +4,8 @@
     "sha256": "f63d96e4110b343b9e10d47f880e2dac080990bf25ee006b5cb8c76e29f70684"
   },
   "circula-isolated-csp-qa.yml": {
-    "bytes": 3145,
-    "sha256": "44e76e4b0d70d8df5ad4d3ecc3d00256ed2ce0983055856c1b244e72a23eced5"
+    "bytes": 3571,
+    "sha256": "3bfb9ef65272a4f80c90031318f9db710de5655d4afa24905699d5232a26b961"
   },
   "repair.patch": {
     "bytes": 1493,
@@ -24,8 +24,8 @@
     "sha256": "4259c94aebc11b88da4e9a1b4f8220891a78763b2d0a0fefae7a555a68bb0276"
   },
   "history-notes.json": {
-    "bytes": 3746,
-    "sha256": "f4970ee0aa31e5c8652a8700f4ac04a42cc694ed58bb28a9fbff0afab65699ac"
+    "bytes": 4628,
+    "sha256": "2b5e2fe722a43b308787cd217a41faf168b31a71540cb6e18606bd8c62f52b34"
   },
   "minimal-seed.cjs": {
     "bytes": 5032,
@@ -48,12 +48,12 @@
     "sha256": "f741425344f078d003a17e4be282eda1ebe6945bde0c309f7a57541609b3bef3"
   },
   "README-browser-qa.md": {
-    "bytes": 7285,
-    "sha256": "f801a666ef2f1f760cef8fe733dd591b8557fbcb083a464df268a044f77a69aa"
+    "bytes": 7932,
+    "sha256": "f5886b07c8d6fa6a988d8923333979f297ce5969686d50c57a6c60d8587326a1"
   },
   "browser-adapter-sha256.txt": {
     "bytes": 507,
-    "sha256": "b7c303c890c26df01c3bceecc518463a60af98adb1502647d8705494820d3271"
+    "sha256": "dc30e013d220370017cf7947c64ee0d98b6bb72324d8ad12426bef2bf78c6603"
   },
   "census.json": {
     "bytes": 23572,
