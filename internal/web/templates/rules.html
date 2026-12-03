@@ -10,6 +10,13 @@
   {{if .Lines}}<ul>{{range .Lines}}<li>{{.}}</li>{{end}}</ul>{{end}}
   {{if .Reason}}<p>{{msg "rules.reason" .Reason}}</p>{{end}}
   {{if .NoticeReason}}<p>{{msg "rules.shorter_notice" .NoticeReason}}</p>{{end}}{{end}}
+  {{if .Mine}}<p>{{msg "objection.yours" .Mine.Reason}}</p>{{end}}
+  {{if .CanObject}}<form method="post" action="/n/{{$.Slug}}/policy/objection" novalidate>
+    <h3>{{msg "objection.heading"}}</h3>
+    {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
+    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "objection.label") "Hint" (msg "objection.hint") "Type" "textarea" "Max" 2000 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "objection.submit"}}</button></div>
+  </form>{{end}}
 </li>{{end}}
 </ul>
 {{if .D.CanLeave}}<p><a href="/n/{{.Slug}}/leave">{{msg "leave.title"}}</a></p>{{end}}

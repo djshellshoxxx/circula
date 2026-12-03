@@ -106,6 +106,8 @@ func (s *server) routes() {
 	R("POST "+v1+"/challenges", s.openChallenge, idem)                       // GOV-016
 	R("GET "+v1+"/challenges", s.listChallenges)                             // GOV-016
 	R("POST "+v1+"/challenges/{id}/decision", s.decideChallenge, idem)       // GOV-016
+	R("POST "+v1+"/policy-objections", s.objectToPolicy, idem)               // GOV-006
+	R("GET "+v1+"/policy-objections", s.listPolicyObjections)                // GOV-006
 	R("POST "+v1+"/admin/announcements", s.createAnnouncement, idem)         // API-064
 	R("GET "+v1+"/admin/announcements", s.listAnnouncements(true))           // API-064
 	R("DELETE "+v1+"/admin/announcements/{id}", s.deleteAnnouncement)        // API-064 (retract)

@@ -65,6 +65,8 @@ api  GET    /api/v1/audit-events                         member
 api  GET    /api/v1/challenges                           member
 api  POST   /api/v1/challenges                           member
 api  POST   /api/v1/challenges/{id}/decision             reviewer
+api  GET    /api/v1/policy-objections                    member
+api  POST   /api/v1/policy-objections                    member
 api  GET    /api/v1/disputes                             member
 api  POST   /api/v1/disputes                             member
 api  GET    /api/v1/disputes/{id}                        member
@@ -205,6 +207,7 @@ web  GET    /n/{slug}/listings/{id}/edit                 member
 web  POST   /n/{slug}/listings/{id}/edit                 member
 web  GET    /n/{slug}/members/{id}                       member
 web  GET    /n/{slug}/policy                             member
+web  POST   /n/{slug}/policy/objection                  member
 web  GET    /n/{slug}/report                             member
 web  POST   /n/{slug}/report                             member
 web  GET    /n/{slug}/review                             reviewer

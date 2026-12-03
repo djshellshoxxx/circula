@@ -54,6 +54,7 @@ func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
 		for _, e := range log {
 			if e.Pending {
 				row := c.ruleRows([]service.PolicyLogEntry{e}, c.Net.Policy.Decimals)[0]
+				s.fillObjections(r, c, &row, true) // GOV-006
 				d.Pending = &row
 				break
 			}
