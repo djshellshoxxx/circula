@@ -933,6 +933,19 @@
       "released_at": "2026-12-03T03:28:45Z",
       "release_reason": "Final candidate remains blocked on all nine unassigned hosted jobs after about 22 minutes. Local native compilation and browser execution are unavailable under the observed resource/install limits. All scoped implementation/source review and reproducible successor preservation are complete; no qualified merge is claimed. Only this disjoint task is released; old global and L9 ownership remain untouched.",
       "final_checkpoint": "reconciliation/2026-12-02-owner-request/published-9f4062b/final-checkpoint.json"
+    },
+    {
+      "id": "CORE-149-provider-151-preservation-20261203",
+      "owner": "circula-independent-provider-20261203-root",
+      "status": "active_readonly_qualification",
+      "baseline_main": "c00bcb71084e609853132f874939711e6b8fca15",
+      "source149": "9f4062b32abe9431a7361a67b468bd556f1e58bd",
+      "candidate151": "0cb1a591381f04f1491bb45d0f212a3413b80533",
+      "scope": "Independent consolidation lane: original149 hosted artifact/native results and actual lint failure; verify151 source preservation and purported repair, no duplicate source edits or competing product refs. No global owner takeover or policy/future work.",
+      "owned_paths": [
+        "reconciliation/2026-12-03-provider-preservation"
+      ],
+      "acceptance": "Exact run/head/synthetic/artifact digest/results, actual failure attribution, source ancestry/content preservation and clear remaining CI/ownership gates; independent evidence review."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
