@@ -1,0 +1,9 @@
+{
+  "source_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "prepared_patch_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+  "writeDenylist_body_sha256": "c5a52a5fdf28cfebb616cd4b0a4cabcebe5303515b6a3986316dd0c05663a90b",
+  "proposed_TestPasswordDenylistFailsClosed_body_sha256": "9bc96c79836fc80a7e71573b200b56aadbb67d6b9f8d69a61380f41f3bfc74bb",
+  "production_helper_sha256": "71758833508f398c81dcb4ba46028cff08d31101fb5d4211f91189ece4a62408",
+  "harness_root": "/home/agent/circula-fixture-focused-20261203/harness",
+  "limits": "Real selected Go production/helper/test bodies; imports reduced only for unused tests; standalone harness, not fullCLI/package/projectcheckout/Windows. No SQLite or external modules. No VCS revision expected for standalone harness; buildvcs not disabled."
+}

@@ -1,0 +1,14 @@
+{
+  "env": {
+    "PATH": "/home/agent/circula-fixture-focused-20261203/go/bin:/usr/bin:/bin",
+    "GOTOOLCHAIN": "local",
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "512MiB",
+    "GOGC": "50",
+    "TMPDIR": "/home/agent/circula-fixture-focused-20261203",
+    "GOTMPDIR": "/home/agent/circula-fixture-focused-20261203",
+    "GOCACHE": "/home/agent/circula-fixture-focused-20261203/go-cache"
+  },
+  "go_env": "/home/agent/circula-fixture-focused-20261203/harness/go.mod\ngo1.26.11\n/home/agent/circula-fixture-focused-20261203/go-cache\n",
+  "go_env_exit": 0
+}

@@ -1,0 +1,39 @@
+# Independent isolated denylist fixture qualification review
+
+**Verified the isolated harness's selected-source binding. The first completed native log records a passing standalone test; this is not fullCLI/package/project or Windows acceptance. No source/build/runtime action was performed by this reviewer. Only this review file was written.**
+
+## Source and environment identity
+
+Archived full-proposed-source.go.txt is byte-identical to the previously reviewed main15733 test proposal, Git blob `c0c810a2c37b2e6ca5bee80644f2b3de5817b6a5`. Its prepared patch remains SHA-256 `04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5`. Independently extracted writeDenylist and TestPasswordDenylistFailsClosed from both the full proposal and reduced harness: function bytes match exactly. The binding's writeDenylist hash `c5a52a5fdf28cfebb616cd4b0a4cabcebe5303515b6a3986316dd0c05663a90b` includes the following blank line; the selected test hash `9bc96c79836fc80a7e71573b200b56aadbb67d6b9f8d69a61380f41f3bfc74bb` matches. Reduced imports exclude the unrelated service/SQLite tests; they do not change either selected function.
+
+The production passwordDenylist helper/comment is byte-identical to the previous captured helper, SHA-256 `71758833508f398c81dcb4ba46028cff08d31101fb5d4211f91189ece4a62408`. Full6812-byte pwlist.go hashes to Git blob `04ad6d305eb4afd1d6635b4c4d1abfdac3960225`, matching the prior canonical842 tree metadata; main15733 is recorded with that same source tree. The actual standalone harness files match the archived copies, including the complete pwlist file. No mock list implementation or altered assertion body is substituted.
+
+The local SDK archive is66,999,944 bytes, SHA-256 `9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec`; extracted VERSION names Go1.26.11. Saved environment records that SDK path, GOTOOLCHAIN=local, GOMAXPROCS2,512MiB soft memory target, GOGC50 and private home temporary/cache paths, with go-env exit0. This reviewer hashed the retained archive/read metadata without executing the SDK or independently refetching its official download provenance.
+
+## Native result and strict boundaries
+
+Although initially announced as active, first-native-exit.json and first-native.jsonl were already terminal when inspected. The command is the selected SDK's `go test -json -count=1 -timeout=2m .`, exit0,9.419seconds including compilation. Original JSONL has exactly one named pass (TestPasswordDenylistFailsClosed), one standalone package pass, no named/package failure and no skips. The package's reported test time is0.004seconds. No later result is inferred before its terminal receipt.
+
+This harness exercises real selected Go code and the prepared child-process test structure using the actual pwlist implementation. It imports no SQLite or external module, is a standalone module rooted at github.com/djshellshoxxx/circula, and omits unrelated productionCLI/package integration and init/test-main effects. It is not the original cmd/circula Go package or an exact full-checkout test. No VCS revision is expected for that standalone location; the command does not disable VCS stamping. A passing Linux fixture run cannot reproduce or close the original Windows open-file cleanup failure. Focused race, mutation/sensitivity, Windows and full exact-head CI results require their own completed records.
+
+The prior Windows main15733 failure remains preserved. The parent reports actual-main macOS cancelled and seven other jobs successful, yielding seven success/one failure/one cancellation; those outcomes were not freshly provider-qualified in this isolated binding review. No actual-main green, held-policy acceptance, source/global takeover or product publication authority follows from this native fixture evidence.
+
+## Completed control, race and compile evidence
+
+Inspected run_controls.py, all original control JSONL, receipts and final-source-proof.json without executing them. **The completed evidence supports selected-code native sensitivity and repeated race execution within the standalone harness; it still does not close Windows cleanup or fullCLI acceptance.**
+
+Every line of both original JSONL logs parses as a properly framed Go event. The intentional private helper mutation changes only lookup-error `return true` to `return false`. Its original log contains the actual child assertion `lookup error did not refuse the password`, the parent diagnostic `fail-closed child: exit status 1`, exactly one framed named parent failure and one package failure; recorded command exit is1. Nested child FAIL text is correctly output, not counted as a second top-level event. This demonstrates child assertion failure propagates through the wrapper; it is a deliberate sensitivity control, not a newly discovered product defect or a Windows reproduction.
+
+The script restores original helper bytes in finally before running `go test -json -race -count=3 -timeout=2m .`. Original race JSONL records three executions/passes of the same named test, one standalone package pass, zero failures and zero skips; receipt exit0. These are three repetitions, not three distinct regression cases. The full proposed test file's gofmt receipt records exit0/zero diff. Final focused `go vet ./...` receipt is exit0 with an empty log, applying only to this isolated module.
+
+Independently verified all four final live-harness hashes against final-source-proof.json and the archived restored helper hash. The actual Windows cross-compiled file matches its receipt:5,168,128 bytes, SHA-256 `76299811ae4b8289ef317b24c25fc1de461123ee381eff100e5cb3502a5bfce5`; its PE header identifies AMD64. The receipt explicitly records executed=false. It compiles the standalone selected test harness, not the complete WindowsCLI/package, and supplies no Windows runtime/cleanup evidence. Empty compile/vet logs rely on the supplied exit receipts, not an independent execution witness by this reviewer.
+
+No assertion/body change or product source/ref mutation was needed for these controls. Preserve the original actual-main Windows failure and cancelled macOS result; actual applicable published-candidate CI, nativeWindows execution and resulting-main qualification remain separate. Only this review file was written.
+
+## Final report verdict
+
+Read the completed README, SDK record, Windows build-info text, final source/vet proof and actual provider.json (the task message called it main-provider.json). **No blocking factual/count/source-scope discrepancy was found.** The SDK record matches the previously hashed66,999,944-byte archive and extracted version; its official origin/digest are supplied download-record provenance rather than an independent reviewer network fetch. Windows build-info agrees with the retained verified PE executable's embedded Go1.26.11/WindowsAMD64/CGO0 settings and standalone module scope, with no product VCS stamp or execution claim.
+
+Provider metadata independently confirms main15733 Core47109134789 has seven successes, Windows144262834569 failure and macOS144262834559 cancellation. Thus the README correctly treats cancelled as incomplete qualification, preserves the actual-main failure and avoids assigning standalone native proof or prior151 green to actualmain. The final report distinguishes full proposed-file gofmt parsing from compiled/executed selected functions, deliberate child-sensitivity failure from a Windows defect reproduction, and SDK readiness for this dependency-free harness from complete project dependency readiness.
+
+Recorded command counts, repeated-one-test race scope, final source identities, test-only unchanged patch, selected-body imports and required remaining fullCLI/nativeWindows/actual-main gates agree with the inspected evidence. No new source/patch operation, runtime execution or external publication was performed by this reviewer. Only this review file was written.

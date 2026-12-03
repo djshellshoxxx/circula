@@ -1177,15 +1177,32 @@
     },
     {
       "id": "CORE-windows-fixture-focused-native-20261203",
-      "owner": "circula-fixture-focused-20261203-root",
-      "status": "active_isolated_focused_qualification",
+      "owner": null,
+      "status": "released_selected_native_child_proof_windows_execution_pending",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "owned_paths": [
         "reconciliation/2026-12-03-fixture-focused-native",
         "/home/agent/circula-fixture-focused-20261203"
       ],
       "scope": "Qualify already prepared one-file Windows fixture repair in isolated nativeGo harness using actual unchanged selected production/helper/test bodies, avoiding SQLite cold builds. Prepare officialSDK only if accessible/capacityverified; no repeated failures, product/source refs/PR writes, held/future runtime or global takeover.",
-      "acceptance": "Exact source/body hashes, officialSDK integrity/GOMOD/VCS binding, actual child success and negative failure propagation if capacity permits; honest Linuxfocused vs fullCLI/nativeWindows limits, independent review, own-only release. ActualmainMac cancellation recorded,notpass."
+      "acceptance": "Exact source/body hashes, officialSDK integrity/GOMOD/VCS binding, actual child success and negative failure propagation if capacity permits; honest Linuxfocused vs fullCLI/nativeWindows limits, independent review, own-only release. ActualmainMac cancellation recorded,notpass.",
+      "last_owner": "circula-fixture-focused-20261203-root",
+      "workers_finished": true,
+      "released_at": "2026-12-03 14:49:17 UTC",
+      "handoff": "reconciliation/2026-12-03-fixture-focused-native/README.md",
+      "results": {
+        "native": "Go1.26.11 actual selected production/helper/test bodies: initial1testpass exit0; deliberateprivatehelpernegative causesexactchildassert+parent1framedFAIL exit1;restoredrace3repetitions1testpass0fail/skip exit0;fullproposedfilegofmt0diff;focusedharnessvet0. No fullCLI/project/Windows runtime claim.",
+        "windows": "SelectedharnesscrosscompileWindowsAMD64Go1.26.11CGO0 exit0;5168128bytesSHA76299811ae4b8289ef317b24c25fc1de461123ee381eff100e5cb3502a5bfce5,executedfalse. OriginalWindowsFAIL remains;MacCANCELLED,actualmain7pass1fail1cancel.",
+        "sdk": "OfficialSDK66999944bytesSHA9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec verified; /home/agent/circula-fixture-focused-20261203/go/bin, cache same root/go-cache. Readyfocused,notallprojectdeps;GOMOD/sourcehashbindingsrecorded,Gitselectorscleared,nobuildvcsdisable,nocoldSQLite.",
+        "review": "Independent finalsource/evidence/report review approved boundedcounts;notreviewerexecution/formalPRapproval. Prepared1493bytefixturepatchUNCHANGED atprior50a checkpoint."
+      },
+      "archive": {
+        "bytes": 27582,
+        "sha256": "40dc49ffa8e1def4d3bc934e6dcf6de179a946eb6e98b43a4850efe32101ab1b",
+        "payload_files": 23,
+        "manifest_verified": true
+      },
+      "next": "Sourceowner/recordedcoordinator reconcilesownership/decisionauthority;applyexistingonefileproposaloncewithexactguardsinexistingcandidate,runcompletepatchedCLI/lint/race/nativeWindows,requiredexactcandidateCI/protections/reviews;resolveMacCANCELLEDwithactualnativequalificationthenqualifiedserializedintegration/separatemain. Do notrepeatselectedproof orclaimfullCLI/Windowsgreenfromharness. Allglobal/L9/future/policy/manualholds preserved."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+    "test",
+    "-c",
+    "-o",
+    "/home/agent/circula-fixture-focused-20261203/fixture-windows.test.exe",
+    "."
+  ],
+  "exit": 0,
+  "seconds": 9.978827708997414,
+  "executed": false,
+  "bytes": 5168128,
+  "sha256": "76299811ae4b8289ef317b24c25fc1de461123ee381eff100e5cb3502a5bfce5"
+}

@@ -1,0 +1,10 @@
+{
+  "version": "go1.26.11",
+  "metadata_url": "https://go.dev/dl/?mode=json&include=all",
+  "archive_url": "https://go.dev/dl/go1.26.11.linux-amd64.tar.gz",
+  "archive_bytes": 66999944,
+  "official_and_actual_sha256": "9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec",
+  "path": "/home/agent/circula-fixture-focused-20261203/go/bin",
+  "initial_preparation_failure": "strict tar path guard rejected root go directory; corrected to accept that directory after original digest passed; same archive extracted safely, not a product/test red; no SDKdownload retry",
+  "ready_scope": "actual focusedGo compile/test/race/vet andWindowscrosscompile succeeded, not fullproject dependency readiness"
+}

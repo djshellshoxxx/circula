@@ -1,0 +1,38 @@
+{
+  "negative-child-propagation": {
+    "command": [
+      "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=2m",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.3100075959955575,
+    "named_pass": 0,
+    "named_fail": 1,
+    "named_skip": 0
+  },
+  "final-race": {
+    "command": [
+      "/home/agent/circula-fixture-focused-20261203/go/bin/go",
+      "test",
+      "-json",
+      "-race",
+      "-count=3",
+      "-timeout=2m",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 16.437211446995207,
+    "named_pass": 3,
+    "named_fail": 0,
+    "named_skip": 0
+  },
+  "gofmt": {
+    "exit": 0,
+    "diff_bytes": 0
+  },
+  "restored_source_sha256": "fca3b8372fcaf360506b88c9734915fb44c83a9d329b170374b001593494b9b0"
+}
