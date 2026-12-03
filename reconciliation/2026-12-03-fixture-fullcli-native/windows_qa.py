@@ -41,12 +41,19 @@ try:
   assert result['named_pass']==1 and result['named_fail']==0 and result['named_skip']==0;receipt['baseline_observation']='Passed in this execution; original hosted cleanup failure remains historical, no same-run defect red claimed.'
  else:
   assert result['named_fail']==1 and result['named_pass']==0 and result['named_skip']==0 and 'TempDir RemoveAll cleanup' in output and 'being used by another process' in output;receipt['baseline_observation']='Native original cleanup failure reproduced.'
- # Preserve exact canonical bytes across Windows checkout line-ending conversion.
- (SOURCE/TARGET).write_bytes(original)
- capture(['git','apply','--check',str(PATCH)]);capture(['git','apply',str(PATCH)])
- assert hashlib.sha256((SOURCE/TARGET).read_bytes()).hexdigest()=='b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5'
+ # Apply in a private index: Git's Windows worktree EOL conversion must not
+ # alter the canonical patch/result identity used for this qualification.
+ index=dict(bound,GIT_INDEX_FILE=str(OUT/'qualification.index'))
+ capture(['git','read-tree','HEAD'],index)
+ capture(['git','apply','--cached','--check',str(PATCH)],index)
+ capture(['git','apply','--cached',str(PATCH)],index)
+ assert capture(['git','diff','--cached','--name-only'],index).decode().splitlines()==[TARGET]
+ assert capture(['git','write-tree'],index).decode().strip()==PREPARED
+ prepared=capture(['git','show',':'+TARGET],index)
+ assert hashlib.sha256(prepared).hexdigest()=='b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5'
+ (SOURCE/TARGET).write_bytes(prepared)
+ assert (SOURCE/TARGET).read_bytes()==prepared
  assert capture(['git','diff','--name-only']).decode().splitlines()==[TARGET]
- index=dict(bound,GIT_INDEX_FILE=str(OUT/'qualification.index'));capture(['git','read-tree','HEAD'],index);capture(['git','add','--',TARGET],index);assert capture(['git','write-tree'],index).decode().strip()==PREPARED
  patched=build('patched');result,_=execute('patched',patched,'^TestPasswordDenylist')
  assert result['exit']==0 and result['named_pass']==5 and result['named_fail']==0 and result['named_skip']==0
  assert capture(['git','diff','--name-only']).decode().splitlines()==[TARGET]

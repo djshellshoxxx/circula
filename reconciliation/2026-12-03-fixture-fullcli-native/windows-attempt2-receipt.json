@@ -1,0 +1,51 @@
+{
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "970d07dc8da493094dbef5f797f48ff45134b372",
+  "scope": "Complete actual CLI compilation; only password-denylist fixtures executed; no fullCLI/fullproject/platform-main acceptance.",
+  "patch_binding": {
+    "canonical_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5",
+    "checkout_sha256": "5f20dbe6e6f30c9de56b519299976759f653f431a9d1de6e031dbe8b1b01dcbf",
+    "checkout_newlines_converted": true
+  },
+  "go_env": "D:\\a\\circula\\circula\\source\\go.mod\ngo1.26.11\nwindows\namd64\n",
+  "baseline_compile": {
+    "command": [
+      "go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-o",
+      "D:\\a\\circula\\circula\\evidence\\baseline.test.exe",
+      "./cmd/circula"
+    ],
+    "exit": 0,
+    "seconds": 79.17199999999997
+  },
+  "baseline_binary": {
+    "bytes": 31431168,
+    "sha256": "9215f27b4fc7d0d5060707a600894b5146c4caa02871214f466d26730505fec0"
+  },
+  "baseline_tests": {
+    "command": [
+      "go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/cmd/circula",
+      "D:\\a\\circula\\circula\\evidence\\baseline.test.exe",
+      "-test.v=test2json",
+      "-test.run=^TestPasswordDenylistFailsClosed$",
+      "-test.timeout=5m"
+    ],
+    "exit": 1,
+    "seconds": 3.5939999999999372,
+    "named_pass": 0,
+    "named_fail": 1,
+    "named_skip": 0
+  },
+  "baseline_observation": "Native original cleanup failure reproduced.",
+  "error": "AssertionError()"
+}

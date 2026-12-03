@@ -1,0 +1,8 @@
+{
+  "actual_git_core_autocrlf_true": true,
+  "old_worktree_apply_sha256": "cce4ea7626dff564152e7740c65425f8f0d0adcc75befc45cbfa304f04457771",
+  "old_worktree_converted_crlf": true,
+  "corrected_index_tree": "970d07dc8da493094dbef5f797f48ff45134b372",
+  "corrected_materialized_sha256": "b87a5a18c65e41cae1e3e0d8a20c023f9d7d968f918e7db823876cafd5d50cc5",
+  "runtime": "Native Linux Git boundary experiment, notWindowsGoexecution"
+}

@@ -1,8 +1,8 @@
 {
   "task": "CORE-fixture-fullcli-native-20261203",
-  "attempt": 2,
-  "previous_run": 47143917899,
-  "changed_evidence": "Canonical Git blob reader replaces CRLF-transformed checkout patch input, same exact patch/source/assertions.",
+  "attempt": 3,
+  "previous_run": 47145049904,
+  "changed_evidence": "Private-index canonical patch/tree/blob guard replaces EOL-transforming worktree apply; actualGit CRLF probe verified.",
   "source": "15733e653554c9d189a1055d4699c44a05ab1b01",
   "patch_sha256": "04d227e90ca224047e80465fa55544ff15eacb061f0785c57e998c7c879915f5"
 }

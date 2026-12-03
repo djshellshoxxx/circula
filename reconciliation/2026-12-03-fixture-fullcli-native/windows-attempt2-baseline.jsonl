@@ -1,0 +1,9 @@
+{"Time":"2026-12-03T16:00:31.9723714Z","Action":"start","Package":"github.com/djshellshoxxx/circula/cmd/circula"}
+{"Time":"2026-12-03T16:00:32.0305382Z","Action":"run","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed"}
+{"Time":"2026-12-03T16:00:32.0306704Z","Action":"output","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed","Output":"=== RUN   TestPasswordDenylistFailsClosed\n"}
+{"Time":"2026-12-03T16:00:32.0621571Z","Action":"output","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed","Output":"2026/12/03 16:00:32 ERROR password-denylist-file lookup failed; refusing the password error=\"pwlist: malformed list: line longer than 128 bytes near offset 4\"\n"}
+{"Time":"2026-12-03T16:00:33.5818971Z","Action":"output","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed","Output":"    testing.go:1464: TempDir RemoveAll cleanup: unlinkat C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestPasswordDenylistFailsClosed3080443096\\001\\pwned.txt: The process cannot access the file because it is being used by another process.\n"}
+{"Time":"2026-12-03T16:00:33.5818971Z","Action":"output","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed","Output":"--- FAIL: TestPasswordDenylistFailsClosed (1.55s)\n"}
+{"Time":"2026-12-03T16:00:33.5824273Z","Action":"fail","Package":"github.com/djshellshoxxx/circula/cmd/circula","Test":"TestPasswordDenylistFailsClosed","Elapsed":1.55}
+{"Time":"2026-12-03T16:00:33.5824945Z","Action":"output","Package":"github.com/djshellshoxxx/circula/cmd/circula","Output":"FAIL\n"}
+{"Time":"2026-12-03T16:00:33.5846661Z","Action":"fail","Package":"github.com/djshellshoxxx/circula/cmd/circula","Elapsed":1.612}
