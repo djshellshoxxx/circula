@@ -382,6 +382,8 @@ func TestAcceptanceScenarioHTTP(t *testing.T) {
 		"CIRCULA_COOKIE_SECURE":   "false", // plain http on loopback
 		"CIRCULA_SETUP_SECRET":    httpSetupSecret,
 		"CIRCULA_BACKUP_KEY":      scenarioBackupKey,
+		// Backups are encrypted by default (SEC-028).
+		"CIRCULA_BACKUP_ENCRYPTION_KEY_FILE": zqKeyFile(t),
 	})
 	r := &httpRun{ctx: context.Background(), cfg: cfg, base: base, memberID: map[string]string{},
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),

@@ -154,6 +154,9 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		return err
 	}
 	defer func() { _ = lock.Release() }()
+	// L1: plaintext a killed restore left beside the database (kept while an
+	// interrupted restore needs recovery; the schema check below refuses then).
+	sweepRestoreLeftovers(ctx, cfg.Database)
 
 	m := newMetrics(time.Now().UTC())
 	state, err := inspectSchema(ctx, cfg.Database)
@@ -280,7 +283,10 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		logger.Warn("no setup-secret configured: any signed-in person can create a network (FR-002); set setup-secret-file or " + envPrefix + "SETUP_SECRET")
 	}
 	if len(cfg.BackupEncryptionKey) == 0 && cfg.BackupInterval > 0 {
-		logger.Warn("no backup-encryption-key configured: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019)")
+		logger.Warn("backup-require-encryption=false and no backup-encryption-key: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019, SEC-028)")
+	}
+	if msg := legacyBackupKeyWarning(cfg); msg != "" {
+		logger.Warn(msg)
 	}
 	if msg := proxyWarning(cfg); msg != "" {
 		logger.Warn(msg)
@@ -389,11 +395,16 @@ func preMigrationBackup(ctx context.Context, cfg *Config, logger *slog.Logger, m
 // backupTo writes a snapshot of the database into dir and returns its manifest
 // and path. A nil db means the database is opened for the duration of the call.
 func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) (*Manifest, string, error) {
+	// SEC-028: no plaintext backup unless the operator opted out, and never
+	// into a directory that holds the encryption key.
+	if err := requireBackupEncryption(cfg); err != nil {
+		return nil, "", err
+	}
 	if err := ensurePrivateDir(dir); err != nil {
 		return nil, "", err
 	}
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		return nil, "", errors.New("backup-require-encryption is set but no backup-encryption-key is configured")
+	if err := checkKeyApart(cfg, dir); err != nil {
+		return nil, "", err
 	}
 	now := time.Now().UTC()
 	dest := filepath.Join(dir, backupFileNameFor(cfg, now))

@@ -113,6 +113,14 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	if dryRun {
 		return exitOK
 	}
+	if state.Exists && state.Applied > 0 {
+		// The pre-migration backup must not be plaintext unless the operator
+		// opted out (SEC-028); refuse before anything is locked or changed.
+		if err := requireBackupEncryption(cfg); err != nil {
+			fmt.Fprintf(stderr, "circula: invalid configuration:\n%v\n", err)
+			return exitUsage
+		}
+	}
 	lock, err := acquireLock(lockPath(cfg.Database))
 	if err != nil {
 		return reportLockError(stderr, err, cfg.Database)
@@ -174,6 +182,10 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		fmt.Fprintln(stderr, "usage: circula backup [flags] <dest-file-or-directory>")
 		return exitUsage
 	}
+	if err := requireBackupEncryption(cfg); err != nil {
+		fmt.Fprintf(stderr, "circula: invalid configuration:\n%v\n", err)
+		return exitUsage
+	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
 	state, err := inspectSchema(ctx, cfg.Database)
@@ -193,6 +205,10 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		fmt.Fprintf(stderr, "circula: backup: destination directory %s does not exist\n", dest)
 		return exitFailure
 	}
+	if err := checkKeyApart(cfg, filepath.Dir(dest)); err != nil {
+		fmt.Fprintf(stderr, "circula: backup refused: %v\n", err)
+		return exitUsage
+	}
 	raw, err := openRaw(cfg.Database)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: backup: %v\n", err)
@@ -200,10 +216,6 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	defer func() { _ = raw.Close() }()
 	ledger := func(ctx context.Context, path string) (LedgerSummary, error) { return verifyFile(ctx, path, cfg) }
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		fmt.Fprintln(stderr, "circula: backup: backup-require-encryption is set but no backup-encryption-key is configured")
-		return exitFailure
-	}
 	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey})
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: backup failed: %v\n", err)
@@ -213,7 +225,7 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		dest, dest, mf.SHA256, mf.SchemaVersion, mf.Ledger.Status, mf.Encrypted)
 	printHistoricalLimits(stdout, mf.Ledger.HistoricalLimits)
 	if !mf.Encrypted {
-		fmt.Fprintln(stderr, "circula: WARNING: the backup is not encrypted (no backup-encryption-key configured); it holds password hashes and every member's data in the clear (OPS-019)")
+		fmt.Fprintln(stderr, "circula: WARNING: the backup is not encrypted (backup-require-encryption=false and no backup-encryption-key); it holds password hashes and every member's data in the clear (OPS-019, SEC-028)")
 	}
 	if mf.Ledger.Status == "failed" {
 		fmt.Fprintln(stderr, "circula: WARNING: the backup contains a ledger verification failure; see verify-ledger")
@@ -272,6 +284,8 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
+	// L1: plaintext a killed restore left beside the database goes first.
+	sweepRestoreLeftovers(ctx, cfg.Database)
 
 	state, err := inspectSchema(ctx, cfg.Database)
 	if err != nil {
@@ -291,12 +305,13 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		fmt.Fprintf(stdout, "pre-restore backup: %s (ledger: %s)\n", path, mf.Ledger.Status)
 	}
 
-	partial := cfg.Database + ".restore-partial"
-	removeDBFiles(partial)
+	// The staging copy is plaintext: created exclusively with mode 0600, and
+	// overwritten before it is removed on every failure path (L1).
+	partial := cfg.Database + restorePartialSuffix
 	if m.Encrypted {
 		sum, size, err := decryptFile(src, partial, cfg.BackupEncryptionKey)
 		if err == nil && (sum != m.PlaintextSHA256 || size != m.PlaintextBytes) {
-			secureRemoveDB(partial)
+			secureRemoveRestoreFiles(partial)
 			err = errors.New("decrypted data does not match the plaintext checksum in the manifest")
 		}
 		if err != nil {
@@ -313,13 +328,13 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// A3-01: the file was checked before the pre-restore backup ran; re-hash the
 		// copy we will actually restore so a swap in that window is caught.
 		if sum, size, err := fileSHA256(partial); err != nil || sum != m.SHA256 || size != m.Bytes {
-			removeDBFiles(partial)
+			secureRemoveRestoreFiles(partial)
 			fmt.Fprintf(stderr, "circula: restore refused: backup file changed after verification; the current database was not touched\n")
 			return exitFailure
 		}
 	}
 	fail := func(format string, a ...any) int {
-		removeDBFiles(partial)
+		secureRemoveRestoreFiles(partial)
 		fmt.Fprintf(stderr, "circula: restore refused: "+format+"; the current database was not touched\n", a...)
 		return exitFailure
 	}
@@ -341,7 +356,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return fail("ledger verification of the backup could not run: %v", err)
 	}
 	if !printChecks(stdout, checks) {
-		removeDBFiles(partial)
+		secureRemoveRestoreFiles(partial)
 		fmt.Fprintln(stderr, "circula: restore refused: the backup FAILS ledger or audit-chain verification; the current database was not touched (OPS-020)")
 		return exitLedgerFailed
 	}
@@ -381,7 +396,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// Incomplete rollback/cleanup retains the staged file as recovery evidence.
 		// A completed rollback removes its marker and permits ordinary cleanup.
 		if checkInterruptedRestore(ctx, cfg.Database) == nil {
-			removeDBFiles(partial)
+			secureRemoveRestoreFiles(partial)
 		}
 		fmt.Fprintf(stderr, "circula: restore failed: %v\n", err)
 		return exitFailure
@@ -419,8 +434,44 @@ func checkEncryptionPolicy(src string, m *Manifest, cfg *Config) error {
 		return errors.New("the file is an encrypted backup but its manifest says it is not; the manifest was altered or belongs to another file")
 	case m.Encrypted && len(cfg.BackupEncryptionKey) == 0:
 		return errors.New("the backup is encrypted; configure backup-encryption-key (or backup-encryption-key-file) with the key it was written under")
-	case !m.Encrypted && cfg.BackupRequireEncryption:
-		return errors.New("the backup is not encrypted and backup-require-encryption is set")
+	}
+	if err := checkManifestCipher(m); err != nil {
+		return err
+	}
+	if !m.Encrypted && cfg.BackupRequireEncryption {
+		return errors.New("the backup is not encrypted and backup-require-encryption is on (the default, SEC-028); " +
+			"to restore a plaintext backup you trust, opt out for this restore with backup-require-encryption=false " +
+			"(flag -backup-require-encryption=false or env " + envName("backup-require-encryption") + "=false)")
+	}
+	return nil
+}
+
+// checkManifestCipher refuses a manifest whose cipher this binary does not
+// implement, or that names a cipher for a plaintext backup (I3), so that a
+// future container format is dispatched explicitly, never guessed.
+func checkManifestCipher(m *Manifest) error {
+	switch {
+	case m.Encrypted && m.Cipher != cipherName:
+		return fmt.Errorf("the backup uses cipher %q, which this binary does not support (it reads %s)", m.Cipher, cipherName)
+	case !m.Encrypted && m.Cipher != "":
+		return fmt.Errorf("the manifest names cipher %q but says the backup is not encrypted; the manifest was altered", m.Cipher)
+	}
+	return nil
+}
+
+// checkKeyApart refuses to write backups into dir when dir holds the
+// backup-encryption-key-file at any depth (SEC-028: the key is not stored
+// alongside the backups).
+func checkKeyApart(cfg *Config, dir string) error {
+	if cfg.BackupEncryptionKeyFile == "" {
+		return nil
+	}
+	inside, err := keyFileInside(cfg.BackupEncryptionKeyFile, dir)
+	if err != nil {
+		return fmt.Errorf("checking where the backup-encryption-key-file is: %w", err)
+	}
+	if inside {
+		return fmt.Errorf("the destination directory %s holds the backup-encryption-key-file; write backups where the key is not (SEC-028)", dir)
 	}
 	return nil
 }

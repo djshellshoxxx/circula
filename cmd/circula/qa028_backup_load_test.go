@@ -234,7 +234,9 @@ func TestQA028BackupUnderLoadAndRestore(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	in := qa28Seed(t, dir)
-	cfg := testConfigFor(in.path)
+	// The production default: the backup is encrypted (SEC-028).
+	cfg := encConfig(in.path, []byte(zqBackupEncKey))
+	keyFile := zqKeyFile(t)
 
 	stop := make(chan struct{})
 	wait, committed := in.load(t, stop)
@@ -276,7 +278,7 @@ func TestQA028BackupUnderLoadAndRestore(t *testing.T) {
 	// QA-028: restore into a clean instance.
 	clean := filepath.Join(t.TempDir(), "clean.db")
 	began := time.Now()
-	qa28Run(t, "restore into a clean instance", exitOK, "restore", "-allow-unsigned", "-database", clean, backup)
+	qa28Run(t, "restore into a clean instance", exitOK, "restore", "-allow-unsigned", "-backup-encryption-key-file", keyFile, "-database", clean, backup)
 	t.Logf("QA-028 restore duration (clean instance, %d trades, %d bytes): %s", len(all), m.Bytes, time.Since(began))
 	if res, err := integrityCheck(ctx, clean); err != nil || res != "ok" {
 		t.Fatalf("restored integrity: %q %v", res, err)
@@ -293,7 +295,7 @@ func TestQA028BackupUnderLoadAndRestore(t *testing.T) {
 	if _, err := os.Stat(in.path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("instance not destroyed: %v", err)
 	}
-	qa28Run(t, "restore into the destroyed instance", exitOK, "restore", "-allow-unsigned", "-database", in.path, backup)
+	qa28Run(t, "restore into the destroyed instance", exitOK, "restore", "-allow-unsigned", "-backup-encryption-key-file", keyFile, "-database", in.path, backup)
 	qa28Run(t, "verify-ledger after restore", exitOK, "verify-ledger", "-database", in.path)
 	qa28Check(t, in.path, before, all)
 	qa28RestoredEvents(t, in.path, in.nets)
@@ -371,7 +373,7 @@ func TestQA028CorruptedBackupRefusedAndPostingsFrozen(t *testing.T) {
 
 	// The restore refuses the corrupted backup and creates nothing.
 	target := filepath.Join(t.TempDir(), "target.db")
-	out := qa28Run(t, "restore of a corrupted backup", exitLedgerFailed, "restore", "-allow-unsigned", "-database", target, bad)
+	out := qa28Run(t, "restore of a corrupted backup", exitLedgerFailed, "restore", "-allow-unsigned", "-backup-require-encryption=false", "-database", target, bad)
 	if _, err := os.Stat(target); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("corrupted restore left a database behind (%v): %s", err, out)
 	}
@@ -412,7 +414,7 @@ func TestQA028CorruptedBackupRefusedAndPostingsFrozen(t *testing.T) {
 	_ = st.Close()
 
 	// ...until the verified backup is restored and verification passes.
-	qa28Run(t, "restore of the verified backup", exitOK, "restore", "-allow-unsigned", "-overwrite", "-database", target, good)
+	qa28Run(t, "restore of the verified backup", exitOK, "restore", "-allow-unsigned", "-backup-require-encryption=false", "-overwrite", "-database", target, good)
 	st, svc = open()
 	defer func() { _ = st.Close() }()
 	if svc.IsFrozen(a.netID) {
