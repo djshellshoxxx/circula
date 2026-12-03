@@ -42,4 +42,6 @@ Release gate items (QA-039), each linked from here. Records live in the evidence
 - Smoke run per target (L13, OPS-003): [release workflow run link; for each target not run, the target and why]
 - Checksums and bills of materials (OPS-035, SEC-029): `SHA256SUMS` and one `circula_vX.Y.Z_<os>_<arch>.cdx.json`
   (CycloneDX 1.5) per target, attached to the release.
+- Vulnerability waivers reviewed (SEC-029): every entry in `.github/vuln-waivers.json` is still needed, has a reason and an
+  expiry date after the release date, or is removed; [list the entries kept, or none].
 - Decisions accepted, changed or superseded since the previous release: [DEC ids, or none]
