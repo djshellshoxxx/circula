@@ -58,6 +58,10 @@ jobs:
         run: go vet ./...
       - name: Modified dependency checksum fails the build (SEC-029)
         run: scripts/test-gosum-tamper.sh
+      - name: Gate decision logic tests (SEC-029)
+        run: python3 -m unittest discover -s scripts -p 'test_check_govulncheck.py'
+      - name: Seeded vulnerable dependency fails the gate (SEC-029)
+        run: scripts/test-govulncheck-gate.sh
       - name: Release archive scan reports planted secrets and personal data (OPS-035)
         run: scripts/test-scan-release.sh
       - name: Requirement traceability is current
@@ -74,8 +78,8 @@ jobs:
         with:
           version: v2.15.0
           verify: false # config verify fetches a schema over the network; lint itself is deterministic
-      - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - name: govulncheck (called vulnerabilities fail, SEC-029)
+        run: python3 scripts/check_govulncheck.py
 
   test:
     name: test (${{ matrix.os }})

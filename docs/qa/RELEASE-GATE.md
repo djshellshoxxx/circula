@@ -13,7 +13,7 @@ It writes `gate-<UTC>.md` (default `docs/qa/evidence/`) with commit, tree state,
 | golden | golden migration tests (QA-027, 10,000-entry fixture) | Go |
 | e2e | `make e2e`: axe + keyboard + ARIA proxy (`e2e/tests/*.spec.js`; UNVERIFIED: the earlier count of 93 tests was not re-counted) | Node 20+, Chromium |
 | load | small `CIRCULA_LOAD` smoke (4 workers, 20 members, 25 trades) | Go |
-| vuln | `govulncheck` v1.1.4 | network to vuln.go.dev |
+| vuln | `scripts/check_govulncheck.py` (govulncheck v1.1.4; a called vulnerability fails unless waived in `.github/vuln-waivers.json`, SEC-029) | network to vuln.go.dev |
 | pins | `scripts/check-action-pins.sh` | none |
 | hygiene | `scripts/check-hygiene.sh` (QA-043, QA-037) | none |
 | drill | `scripts/restore-drill-full.sh`, writes `drill-<UTC>.json` (QA-029) | none |

@@ -416,7 +416,7 @@ Gates define the evidence required before a change moves forward. A failed gate 
 1. Concrete values for QA-001 run sizes, QA-007 interleavings and coverage threshold (DEC-023).
 2. Choice of property-based testing library, browser automation and accessibility checker (recorded in [13](13-assumptions-risks-decisions.md) when selected). Resolved as built: standard Go testing, in-house randomised tests (DEC-071).
 3. Accessibility conformance level and supported screen reader and browser combinations (DEC-024).
-4. Vulnerability severity threshold for dependency scans (SEC-029).
+4. Vulnerability threshold for dependency scans (SEC-029). Resolved by owner decision 2026-12-03: severity is not used. A vulnerability in code the module actually calls (a govulncheck symbol-level finding) fails CI. A vulnerability only in a required module or imported package that is not called prints a warning and does not fail. A no-fix-yet called finding may be waived in `.github/vuln-waivers.json` (vulnerability ID `GO-YYYY-NNNN`, reason, expiry date `YYYY-MM-DD`): an unexpired waiver passes with a printed notice, an expired or malformed waiver fails CI, and waivers are reviewed at each release. Built in `scripts/check_govulncheck.py` and tested by `scripts/test-govulncheck-gate.sh`.
 5. Reference hardware for performance claims (DEC-023).
 6. Independent security review scope, provider and timing (SEC-033).
 7. Whether scenario tests QA-017 to QA-026 must also run on each supported platform or only on the primary platform.

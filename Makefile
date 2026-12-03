@@ -6,7 +6,6 @@ DATE      := $(shell git log -1 --format=%cI 2>/dev/null || echo unknown)
 LDFLAGS   := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 BIN       := bin/circula
 export CGO_ENABLED ?= 0
-GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.1.4
 
 .PHONY: help build test test-race vet fmt-check lint vuln actions-check hygiene traceability traceability-check release-gate restore-drill check e2e e2e-install load contract release-local clean
 
@@ -17,7 +16,7 @@ help:
 	@echo "vet            go vet ./..."
 	@echo "fmt-check      fail if gofmt would change files"
 	@echo "lint           golangci-lint run"
-	@echo "vuln           govulncheck ./... (needs network for the vulnerability database)"
+	@echo "vuln           vulnerability gate: called findings fail, uncalled warn, waivers in .github/vuln-waivers.json (needs network)"
 	@echo "actions-check  workflow action pin and permission checks"
 	@echo "traceability   regenerate docs/TRACEABILITY.md from docs/specs and the source tree (QA-042)"
 	@echo "traceability-check  fail if docs/TRACEABILITY.md is out of date"
@@ -48,7 +47,7 @@ lint:
 	golangci-lint run
 
 vuln:
-	$(GO) run $(GOVULNCHECK) ./...
+	python3 scripts/check_govulncheck.py
 
 hygiene:
 	scripts/check-hygiene.sh

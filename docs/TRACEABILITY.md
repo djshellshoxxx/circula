@@ -2,7 +2,7 @@
 
 Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
 
-Input: git HEAD `0cb1a59` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+Input: git HEAD `0d6d547` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
 
 Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
 
@@ -28,7 +28,7 @@ Execution evidence: not supplied. This committed inventory contains no last-run 
 
 ## Summary
 
-Requirement IDs (excluding decision-register rows): 502; built 284, partial 117, not built 8, deferred 5, no status row 88.
+Requirement IDs (excluding decision-register rows): 502; built 285, partial 116, not built 8, deferred 5, no status row 88.
 
 Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, not built 5, open, partly built 16, partly built 1.
 
@@ -37,8 +37,8 @@ Decision-register IDs: 29; deferred 1, decided, built 4, no status row 2, open, 
 | IDs in the matrix | 531 |
 | IDs with at least one code citation | 455 |
 | IDs with at least one test citation | 438 |
-| Built requirements with no test citation of any kind | 13 |
-| Built requirements with no test that names the ID (legacy and spec-note citations not counted) | 119 |
+| Built requirements with no test citation of any kind | 14 |
+| Built requirements with no test that names the ID (legacy and spec-note citations not counted) | 120 |
 | IDs cited in code but not defined in the specs or DECISIONS.md | 0 |
 | IDs defined more than once | 0 |
 
@@ -471,7 +471,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
 
 ## 09 Security, Privacy and Abuse Resistance
 
-Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · built 12, partial 20, not built 1, deferred 1
+Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · built 13, partial 19, not built 1, deferred 1
 
 | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -503,7 +503,7 @@ Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · bui
 | SEC-026 | P1 | Basic velocity and pattern signals | not built | - | - | - | not recorded | Velocity and reciprocal signals not built |
 | SEC-027 | P0 | Secrets management | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/revoke_sessions.go` (cmdRevokeSessions)<br>`cmd/circula/revoke_sessions.go` (init)<br>`cmd/circula/serve.go` (newHandlers)<br>`cmd/circula/statekey.go` (webKeyFile)<br>`internal/domain/audit_sessions.go` (ActSessionRevoked)<br>+5 more | `cmd/circula/hardening_test.go:TestSecretsLoadingAndRedaction`<br>`cmd/circula/revoke_sessions_test.go:TestRevokeSessionsCommand`<br>`cmd/circula/secret_canary_test.go:TestNoSecretCanaryInDatabaseOrBackups`<br>`cmd/circula/statekey_test.go:TestNewHandlersKeySurvivesRestart`<br>`internal/service/sessions_review_test.go:TestRevokeSessionsDropsPendingSecondFactorChallenges`<br>`internal/service/sessions_test.go:TestRevokeAllSessions` | CLI, service | not recorded | Source refresh 2026-11-20: atomic web-key rotation plus durable session revocation is implemented and documented (`cmd/circula/revoke_sessions.go`, `TestRevokeSessionsCommand`, `docs/ops/runbook.md`). Other secret lifecycles and operator execution remain separately documented. |
 | SEC-028 | P0 | Backup security | partial | `cmd/circula/backupcrypt.go` (backupMagic)<br>`cmd/circula/cmd_secrets.go` (cmdSetupReset)<br>`internal/domain/audit_setup.go` (ActSetupSecretUsed)<br>`internal/repository/setup_iface.go` (SetupStateRepo)<br>`internal/service/setup_state.go` (SetupSecretUsed)<br>`internal/web/h_auth.go` (setupPost)<br>+4 more | `cmd/circula/premigrate_encrypted_test.go:noPlaintextLeft`<br>`internal/web/setup_state_test.go:TestSetupSecretUsedSurvivesRestart`<br>`cmd/circula/hardening_test.go:TestSignedBackupManifest` †<br>`cmd/circula/perm_unix_test.go:TestFilesAreOwnerOnly` † | CLI, web | not recorded | Backup manifest signed with key; backup not encrypted at rest; files 0600. [Refreshed 2026-11-16: optional encryption at rest is built, `cmd/circula/backupcrypt.go`, addenda/OPS-019-SEC-028.md; the note above describes the default, unencrypted state] |
-| SEC-029 | P1 | Dependency and supply-chain hygiene | partial | `scripts/package-release.sh`<br>`scripts/sbom/main.go`<br>`scripts/test-gosum-tamper.sh`<br>`scripts/verify-release.sh`<br>`.github/workflows/ci.yml` † | - | - | not recorded | Module versions pinned; govulncheck and SBOM module list in CI. A modified dependency checksum (module zip and go.mod hash) fails the `-mod=readonly` build: `scripts/test-gosum-tamper.sh`, run in the CI lint job, with a control build. A seeded known-vulnerable dependency failing CI is not tested, and the severity threshold (12, open question 4) is not set |
+| SEC-029 | P1 | Dependency and supply-chain hygiene | built | `scripts/check_govulncheck.py`<br>`scripts/package-release.sh`<br>`scripts/sbom/main.go`<br>`scripts/test-gosum-tamper.sh`<br>`scripts/test-govulncheck-gate.sh`<br>`scripts/test_check_govulncheck.py`<br>+2 more | - | - | not recorded | Module versions pinned; a modified dependency checksum fails the `-mod=readonly` build (`scripts/test-gosum-tamper.sh`, with a control build). CI lint job runs `scripts/check_govulncheck.py` (govulncheck v1.1.4, symbol level): a called vulnerability fails, an uncalled one warns, and `.github/vuln-waivers.json` waives a no-fix case until its expiry date. `scripts/test-govulncheck-gate.sh` plants entries in a local database (`scripts/testdata/govulncheck`) and proves fail, warn, waived and expired-waiver outcomes offline. Each release builds a CycloneDX bill of materials and `SHA256SUMS` per target (`scripts/package-release.sh`, checked by `scripts/verify-release.sh`). Verified locally; the first CI run of the new steps is pending |
 | SEC-030 | P0 | Incident response | partial | `docs/ops/monitoring.md` †<br>`docs/ops/runbook.md` † | `cmd/circula/alert_rules_test.go:TestAlertRulesUseExportedMetrics`<br>`cmd/circula/alert_rules_test.go:TestIncidentProcedureDocumented` | CLI | not recorded | Incident contacts and failure table in docs/ops; drills not recorded |
 | SEC-031 | P1 | Vulnerability disclosure | partial | `SECURITY.md` † | - | - | not recorded | Evidence correction 2026-11-19: `SECURITY.md` defines scope, private reporting and response targets, but fallback contact/key placeholders and confirmation that repository private reporting is enabled remain unresolved. An owner-approved contact channel is an explicit acceptance criterion (DEC-026), so policy text alone does not establish completion. Documentation inspection only; no test execution or owner approval is implied |
 | SEC-032 | P1 | Sign-up grant and Sybil controls | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newService)<br>`internal/api/h_policy.go` (patchPolicy)<br>`internal/domain/audit_sessions.go` (ActOpenGrantRiskConfirmed)<br>`internal/domain/audit_sessions.go` (ActSessionRevoked)<br>+8 more | `cmd/circula/config_auth_test.go:TestAuthSettingsDefaultsKeepBehaviour`<br>`internal/api/open_grant_test.go:TestPolicyOpenGrantConfirmationAPI`<br>`internal/service/signup_controls_test.go:TestOpenModeGrantNeedsConfirmation`<br>`internal/service/signup_controls_test.go:TestSignupGrantCap`<br>`internal/service/signup_controls_test.go:TestSignupGrantCapAtPosting`<br>`internal/service/signup_controls_test.go:TestSignupGrantDefaultZero`<br>+2 more | CLI, api, service, web | not recorded | Source refresh 2026-11-20: the platform grant cap, default-zero control and explicit audited open-mode confirmation are implemented (`internal/service/signup_controls_test.go`, `internal/web/auth_limits_test.go`, `internal/api/open_grant_test.go`). This does not settle the open join/grant eligibility owner decision. |
@@ -673,11 +673,11 @@ Source: [13-assumptions-risks-decisions.md](specs/13-assumptions-risks-decisions
 
 ## Flags
 
-### Built requirements with no test citation (13)
+### Built requirements with no test citation (14)
 
 Status built in the spec, and no test file names the ID, carries it in a test name, is named in the status note, or was cited by the 2026-10-21 matrix.
 
-VIS-011, VIS-012, ARC-001, ARC-013, ARC-019, ARC-024, DAT-003, UX-007, UX-042, UX-043, UX-058, GOV-017, OPS-001
+VIS-011, VIS-012, ARC-001, ARC-013, ARC-019, ARC-024, DAT-003, UX-007, UX-042, UX-043, UX-058, SEC-029, GOV-017, OPS-001
 
 ### IDs cited in code but not defined in the specs (0)
 
