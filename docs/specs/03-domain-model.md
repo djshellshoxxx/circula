@@ -18,7 +18,7 @@ Reconciliation provenance for 2026-10-24: see [RESUME-2026-10-24.md](../audit/RE
 
 Snapshot: HEAD `925f637` (branch claude/circula-build). Statuses were first read at `31b1015` and re-checked at `925f637` (see TRACEABILITY.md); this is a historical implementation snapshot, not a claim about the current resume branch. **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run. At checkpoint `d39bfef`, DOM-017's completion-time deadline snapshot is unimplemented: `OpenDispute` reads the then-current policy at dispute opening (`internal/service/disputes.go`), and there is no persisted completion deadline. The legacy derivation rule is specified in DOM-017/DAT-051 and requires migration work. At the same checkpoint, the required DOM-031 correction is unimplemented: `UpdatePolicy` rejects decimal changes only when `LedgerSeq > 0` (`internal/service/networks.go`), so it does not protect an unposted proposal or other persisted minor-unit values.
 
-Summary for the historical implementation snapshot: built 33, required unimplemented corrections 2 (DOM-017, DOM-031), deferred 1, partial 3.
+Summary (recounted 2026-12-03): built 36, deferred 1, partial 3.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -56,9 +56,9 @@ Summary for the historical implementation snapshot: built 33, required unimpleme
 | DOM-032 | P0 | built | Limit change posts nothing; reduction blocks only new debt |
 | DOM-034 | P2 | deferred | Mutual reversal without dispute is post-MVP |
 | DOM-035 | P0 | built | Audit event in the same unit for each state change |
-| DOM-036 | P1 | partial | Admin reversal built; requires completed status, disputed only via dispute (DEC-052) |
+| DOM-036 | P1 | partial | Status refresh 2026-12-03: administrator reversal needs a reason, refuses a party administrator and a non-completed trade, and caps cumulative reversals (`TestReversalAuthorization`, `TestPartialReversalCumulativeCap`, `TestReversalBlockedByLimit`; DEC-052, DEC-040). Remaining: no test asserts that the audit event of an administrator reversal carries the reason and actor. |
 | DOM-037 | P0 | built | Admin cannot act on own account or own trades |
-| DOM-038 | P0 | partial | Party and conflict refusal built; admin without reviewer role may decide (DEC-072) |
+| DOM-038 | P0 | partial | Status refresh 2026-12-03: a party, or an administrator who reversed part of the trade, cannot decide or start review (`TestDisputeDecisionAuthorization`, `TestDisputeIndependenceBeyondReversalPage`). Remaining: an administrator without the reviewer role may decide until DEC-072 (open); refusals carry no stated conflict reason; no test asserts the audit event records the reviewer. |
 | DOM-039 | P0 | built | Suspended members may decline, cancel and view; cannot propose or accept |
 | DOM-040 | P0 | built | Listings write no entries |
 
