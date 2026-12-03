@@ -22,6 +22,8 @@ type PurgeReport struct {
 	Throttles       int64
 	IdempotencyKeys int64
 	Notifications   int64
+	// ActivitySignals counts resolved activity signals deleted after their retention (SEC-026).
+	ActivitySignals int64
 }
 
 // Purge deletes rows that can no longer have any effect (SA-12, DATA-01, DAT
@@ -29,7 +31,10 @@ type PurgeReport struct {
 // Config.SessionIdle, or revoked more than a day ago; login throttle rows whose
 // lock (or last failure) ended more than 24 hours ago; idempotency records
 // past their expiry; and notifications read more than NotificationRetentionDays ago
-// (unread ones are kept). It never touches ledger, audit or membership data.
+// (unread ones are kept); and activity signals resolved more than
+// domain.SignalRetentionDays ago, with one system audit event per run and
+// network that carries the count only (SEC-026; unresolved signals are kept).
+// It never touches ledger, audit or membership data.
 //
 // Each category is deleted in bounded batches, one short write unit per batch,
 // so the write lock is never held for a long scan and postings interleave.
@@ -71,7 +76,9 @@ func (s *Service) Purge(ctx context.Context) (PurgeReport, error) {
 			}
 		}
 	}
-	return rep, nil
+	n, err := s.purgeResolvedSignals(ctx)
+	rep.ActivitySignals = n
+	return rep, err
 }
 
 // secretToken matches the bearer-style credentials that appear in URLs and

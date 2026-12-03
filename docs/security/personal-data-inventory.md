@@ -70,6 +70,7 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `dispute_rereviews.rationale` | free text | Re-review decision rationale | Lifetime of the network | Not exported | Kept: the reviewer's record |
 | `reports.note` | free text | Abuse report written by a member | Lifetime of the network | Not exported | Emptied for reports the member filed |
 | `reports.handling_note` | free text | Administrator's handling note | Lifetime of the network | Not exported | Kept: an administrator's record |
+| `activity_signals.resolution_reason` | free text | Reason a network administrator or dispute reviewer gave when resolving an activity signal (SEC-026, 500 characters) | Deleted 90 days after the signal is resolved by the purge job; the signal and its text are also deleted when a member it names is anonymised | Network export (`full` scope, administrators only); never in a self-export | Deleted with the signal; if the resolver is erased the text stays until the 90 days end (reasons must not name people) |
 | `challenges.reason` | free text | A member's challenge of a governance decision (GOV-016) | Lifetime of the network | Not exported | Kept (gap, see [Findings](#findings)) |
 | `challenges.rationale` | free text | Decision on the challenge | Lifetime of the network | Not exported | Kept: the decider's record |
 | `notifications.body` | free text | Inbox text can contain display names and the closure reason | Read notifications deleted after 90 days; unread kept | Not exported | Emptied in the member's own inbox and in notices linked to their member record, trades, or disputes |
@@ -102,10 +103,25 @@ it grants no additional access. Pending requests remain administrator-only and a
 references appear in network exports and the adjusted member's own history/export, with the relation also retained
 in append-only audit summaries. Standalone adjustments leave the reference empty.
 
+`activity_signals` (SEC-026, migration 0027) holds automatic review prompts derived from the transactions table: a
+signal kind, the member (or ordered pair of members) it names, a fixed time window, the threshold in force and the
+observed count, and once resolved the resolver's member id, outcome and a short reason (listed under free text above).
+Purpose: let the network's administrators and dispute reviewers review unusually many proposals by one member, or
+repeated trading back and forth between two members; a signal never blocks or changes a trade. Visibility: only the
+network's administrators and dispute reviewers, never a member the signal names (also not as an administrator or
+reviewer), in the web interface, the API and notices. Retention: unresolved signals stay until resolved; resolved
+signals are deleted 90 days after resolution by the purge job, which records one system audit event per run with a
+count only. Export: not in a member's self-export (SEC-017); in the `full` administrators' export so that a formal
+data-access request can be answered (a signal naming the exporting administrator is left out of their copy). Erasure:
+anonymising a member deletes every signal naming them, open or resolved, in the same unit of work and counts them in the
+erasure report. The audit events the feature writes (`activity_signal.raised`, `.resolved`, `.purged`) carry no member
+subject and no free text, so they name no member.
+
 | Table | Columns |
 |---|---|
 | `account_recovery_codes` | `id`, `person_id`, `created_at`, `used_at` |
 | `accounts` | `id`, `network_id`, `member_id`, `is_system`, `balance`, `limit_override`, `limit_override_until` |
+| `activity_signals` | `id`, `network_id`, `kind`, `member_id`, `other_member_id`, `period_start`, `window_ms`, `observed`, `threshold`, `raised_at`, `resolved_at`, `resolved_by`, `outcome` |
 | `announcements` | `id`, `network_id`, `created_by`, `published_at`, `effective_at`, `deleted_at`, `deleted_by`, `supersedes_id` |
 | `api_tokens` | `id`, `person_id`, `network_id`, `scopes`, `created_at`, `expires_at`, `revoked_at` |
 | `audit_events` | `id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `idem_ref`, `summary_before`, `summary_after`, `prev_hash`, `hash` |
@@ -171,3 +187,4 @@ Found while building this inventory; recorded for the owner, not changed here.
 2. `challenges.reason`, written by the member who opened a governance challenge, is not emptied by erasure, unlike the
    other member-written free text.
 3. No retention period is applied automatically to member or person data (SEC-018 addendum, open point 5; DEC-020).
+4. Counsel review is pending on whether data-access law requires `activity_signals` in the subject's own export (SEC-026). They are deliberately not in it: the owner decided on 2026-12-03 that a member named in a signal never sees it. The signals are in the administrators' `full` export, so a formal request can be answered.

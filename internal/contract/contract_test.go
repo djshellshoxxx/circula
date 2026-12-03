@@ -413,6 +413,39 @@ func TestAPIMatchesOpenAPI(t *testing.T) {
 	h.do(403, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: aliceT, idem: true})
 	h.do(200, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: adminT, idem: true, body: m{"note": "checked"}})
 	h.do(409, call{method: "POST", path: "/admin/reports/" + rep + "/handle", token: adminT, idem: true})
+	// Activity signals (SEC-026): a burst by one member raises a velocity signal,
+	// readable by administrators and reviewers, refused to plain members.
+	// Explicitly activate the default-off feature through the policy API.
+	rec = h.do(200, call{method: "GET", path: "/admin/policy", token: adminT})
+	h.do(200, call{method: "PATCH", path: "/admin/policy", token: adminT, hdr: m2("If-Match", rec.Header().Get("ETag")),
+		body: m{"reason": "enable activity-signal fixture", "activity_signals_enabled": true}})
+	sam, _ := env.Member(admin, net, "sam")
+	_, tiaM := env.Member(admin, net, "tia")
+	for i := 0; i <= domain.DefaultVelocitySignalProposals; i++ {
+		testutil.Must(env.Svc.ProposeTransaction(env.Ctx, sam, net.ID, service.ProposeInput{CounterpartyID: tiaM.ID,
+			Direction: service.ProposerPays, Amount: 1, IdempotencyKey: env.Key()}))
+	}
+	rec = h.do(200, call{method: "GET", path: "/activity-signals", token: adminT})
+	if !strings.Contains(rec.Body.String(), `"kind":"velocity"`) {
+		t.Errorf("activity signals: %s", rec.Body.String())
+	}
+	h.do(200, call{method: "GET", path: "/activity-signals?kind=reciprocal&limit=1", token: revT})
+	h.do(400, call{method: "GET", path: "/activity-signals?kind=bogus", token: adminT, skipRequest: true})
+	h.do(403, call{method: "GET", path: "/activity-signals", token: aliceT})
+	h.do(404, call{method: "GET", path: "/activity-signals", token: outsiderT})
+	sigPage := get[struct {
+		Data []idOnly `json:"data"`
+	}](t, h.do(200, call{method: "GET", path: "/activity-signals?status=open", token: adminT}))
+	if len(sigPage.Data) == 0 {
+		t.Fatal("no open activity signal to resolve")
+	}
+	sigPath := "/activity-signals/" + sigPage.Data[0].ID + "/resolve"
+	h.do(422, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "dismissed", "reason": "x"}, skipRequest: true})
+	h.do(403, call{method: "POST", path: sigPath, token: aliceT, idem: true, body: m{"outcome": "no-action", "reason": "x"}})
+	h.do(404, call{method: "POST", path: sigPath, token: outsiderT, idem: true, body: m{"outcome": "no-action", "reason": "x"}})
+	h.do(200, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "action-taken", "reason": "spoke to the member"}})
+	h.do(409, call{method: "POST", path: sigPath, token: adminT, idem: true, body: m{"outcome": "no-action", "reason": "again"}})
+	h.do(200, call{method: "GET", path: "/activity-signals?status=resolved", token: adminT})
 	h.do(200, call{method: "GET", path: "/notifications", token: aliceT})
 	h.do(200, call{method: "GET", path: "/notifications?unread=true", token: bobT})
 	h.do(200, call{method: "GET", path: "/notifications/unread-count", token: bobT})

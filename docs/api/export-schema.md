@@ -105,7 +105,7 @@ Each table is an array of objects whose keys are the column names below, in that
 | `ledger` | accounts, transactions, transaction_status_events, entries |
 | `members` | members, role_assignments |
 | `audit` | audit_events |
-| `full` | members, role_assignments, accounts, listings, transactions, transaction_status_events, entries, disputes, network_policies, audit_events |
+| `full` | members, role_assignments, accounts, listings, transactions, transaction_status_events, entries, disputes, network_policies, audit_events, activity_signals |
 
 ## Columns
 
@@ -149,6 +149,18 @@ field only when the column is present for that scope. Existing records and audit
 ### audit_events
 `id,seq,occurred_at,actor_type,actor_id,action,target_type,target_id,request_id,idem_ref,summary_before,summary_after,reason,prev_hash,hash`
 
+### activity_signals
+`id,kind,member_id,other_member_id,period_start,window_ms,observed,threshold,raised_at,resolved_at,resolved_by,outcome,resolution_reason`
+
+SEC-026 review prompts about unusual activity, for answering a formal data-access request. Only the `full` scope
+(network administrators) carries this table; the member scope never does, because signals are not shown to the members
+they name. A signal that names the exporting administrator is left out of that administrator's export. `kind` is
+`velocity` or `reciprocal`; `other_member_id` is empty for velocity. `period_start`, `raised_at` and `resolved_at` are
+milliseconds since the Unix epoch (`resolved_at` is null while the signal is open) and `window_ms` is the window length.
+`outcome` is `no-action` or `action-taken` and `resolution_reason` the text the resolver wrote; both are empty while
+open. Resolved signals are deleted 90 days after resolution and signals naming an anonymised member are deleted, so the
+table holds the signals still retained at the export's `ledger_seq`.
+
 ## Reference reader
 
 `scripts/read-export.py` is a reference reader. It needs only Python 3 and its standard library, not Circula. It reads a
@@ -168,3 +180,4 @@ The product's own `circula verify-export` performs the same integrity check.
 | 1 | first documented version |
 | 1 | manifest field `reconciliation` added (optional object; additive, so the version is unchanged) |
 | 1 | optional trailing transaction field `related_tx_id`, present only in scopes containing linked adjustments; existing no-link exports remain byte-for-byte unchanged |
+| 1 | scope `full` gains the table `activity_signals` (additive, so the version is unchanged); the member scope and the other scopes are unchanged |

@@ -40,7 +40,7 @@ func replayPermission(pattern string) service.ReplayPermission {
 		return service.ReplayLastingAdmin
 	case "POST " + v1 + "/admin/members/{id}/remove":
 		return service.ReplayMemberRemoval
-	case "POST " + v1 + "/challenges/{id}/decision":
+	case "POST " + v1 + "/challenges/{id}/decision", "POST " + v1 + "/activity-signals/{id}/resolve": // SEC-026
 		return service.ReplayDecider
 	case "POST " + v1 + "/disputes/{id}/resolve", "POST " + v1 + "/disputes/{id}/re-review/decision":
 		return service.ReplayLastingDecider

@@ -27,12 +27,14 @@ The action cannot be undone.
 | `transactions.note` of transactions the member proposed | empty |
 | `disputes.statement` of disputes the member opened | empty |
 | the member's dispute response, re-review reason and abuse-report notes (`dispute_responses.body`, `dispute_rereviews.reason`, `reports.note`) | empty |
+| every activity signal naming the member as either member of a pair, open or resolved (`activity_signals`, SEC-026) | deleted in the same unit of work; the count is in the erasure report and the `member.anonymised` audit summary |
 | inbox bodies that name the member, and the member's own inbox bodies (`notifications.body`) | empty |
 | person login | `erased-<person id>`, only if the person has no other non-departed membership |
 | person password hash, sessions, API tokens | unusable hash, all revoked, tokens renamed (same condition) |
 
 Unchanged: all ids, accounts, balances, entries, transaction rows and amounts, status events, dispute rows (category,
-outcome, rationale), `audit_events` and their hashes, `audit_subjects`. `VerifyLedger` passes after erasure.
+outcome, rationale), `audit_events` and their hashes, `audit_subjects`. (Activity signals naming the member are deleted, see
+above; a signal's audit events carry no member subject.) `VerifyLedger` passes after erasure.
 `member_erasures` records that it happened (no personal data).
 
 ## The audit chain

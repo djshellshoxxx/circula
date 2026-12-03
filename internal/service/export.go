@@ -101,7 +101,8 @@ var scopeTables = map[ExportScope][]store.ExportTable{
 	ExportMembers: {store.TblMembers, store.TblRoles},
 	ExportAudit:   {store.TblAudit},
 	ExportFull: {store.TblMembers, store.TblRoles, store.TblAccounts, store.TblListings, store.TblTransactions,
-		store.TblStatusEvents, store.TblEntries, store.TblDisputes, store.TblPolicies, store.TblAudit},
+		store.TblStatusEvents, store.TblEntries, store.TblDisputes, store.TblPolicies, store.TblAudit,
+		store.TblSignals}, // SEC-026: administrators only; never in the member scope
 }
 
 // AuthorizeExportDownload re-checks, at download time, that actor may still
@@ -220,11 +221,17 @@ func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, 
 		}
 		man = &Manifest{SchemaVersion: ExportSchemaVersion, NetworkID: netID, Scope: scope, Format: format,
 			Decimals: net.Policy.Decimals, LedgerSeq: seq, GeneratedAt: generatedAt}
+		// SEC-026: a signal naming the exporting administrator is left out;
+		// operator (system) exports are complete.
+		var viewer string
+		if scope != ExportMine && !p.actor.System {
+			viewer = p.memberID()
+		}
 		rc := newReconciler(tables, memberID == "")
 		if format == FormatCSV {
-			err = writeCSV(tx, sink, man, tables, memberID, rc)
+			err = writeCSV(tx, sink, man, tables, memberID, viewer, rc)
 		} else {
-			err = writeJSON(tx, sink, man, tables, memberID, rc)
+			err = writeJSON(tx, sink, man, tables, memberID, viewer, rc)
 		}
 		if err != nil || rc == nil {
 			return err

@@ -221,6 +221,32 @@ Summary: built 14, deferred 1, not built 6, partial 23.
 - Acceptance criteria:
   - Each refusal has a test that asserts zero ledger change and one audit event for the refused attempt, where the policy requires one (test).
 
+**Activity-signal thresholds (SEC-026)**
+
+[09](09-security-privacy.md) SEC-026 makes its signal thresholds network-configurable and refers here for them. The owner
+decided on 2026-12-03 that signals ship **off**: `activity_signals_enabled` is false for every network, new or existing,
+until its administrators switch it on. The four thresholds below hold the starting values the policy form shows; they
+have no effect while signals are off. Administrators change each value within the bounds on the admin policy form or
+`PATCH /api/v1/admin/policy`. Every change is a new policy version, audited as `policy.changed` and shown in the members'
+change log (GOV-002), and the other administrators and reviewers are told.
+
+| Policy field | Starting value | Bounds | Meaning |
+|---|---|---|---|
+| `activity_signals_enabled` | false (off) | true or false | Raise activity signals at all |
+| `velocity_signal_proposals` | 20 | 1 to 1,000 | A velocity signal is raised when one member creates more than this many trade proposals in one window |
+| `velocity_signal_window_minutes` | 60 | 1 to 10,080 (one week) | Length of the velocity window |
+| `reciprocal_signal_trades` | 10 | 1 to 1,000 | A reciprocal signal is raised when two members complete more than this many trades with each other, with at least one in each direction, in one window |
+| `reciprocal_signal_window_days` | 30 | 1 to 365 | Length of the reciprocal window |
+
+Counts slide with the triggering event (proposals in the window before the latest one, completed trades in the window
+before the latest completion). Deduplication uses consecutive fixed periods of the window length counted from the Unix
+epoch in UTC, so at most one signal is recorded per network, kind, member (or pair) and period. "Exceeded" means
+strictly above the threshold: a count equal to it raises nothing. Resolved signals are deleted 90 days after
+resolution; unresolved signals stay until resolved. Tests: `internal/domain/signals_test.go`,
+`internal/service/signals_test.go`, `internal/service/signals_lifecycle_test.go`,
+`internal/store/activity_signals_test.go`, `internal/api/signals_test.go`, `internal/web/signals_test.go`,
+`cmd/circula/jobs_limits_test.go`.
+
 ---
 
 ## 5. Scenario end-to-end acceptance tests

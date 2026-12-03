@@ -341,6 +341,16 @@ async function seed(base) {
     await pa.getByLabel('Why should it be looked at again?').fill('The chat shows a lower amount was agreed.');
     await submit(pa, 'Request re-review');
 
+    // 12. SEC-026: the administrator switches activity signals on with a low threshold, and alice then sends two
+    // more proposals (left pending), which raises one velocity signal for the signals page and its resolve form.
+    await pd.goto(`/n/${SLUG}/admin/policy`);
+    await pd.getByLabel('Raise activity signals').check();
+    await pd.getByLabel(/Many proposals: signal when/).fill('1');
+    await pd.getByLabel('Reason for the change').fill('Exercise the activity signals page');
+    await submit(pd, 'Save new version');
+    await propose(pa, 'Bob Member', '0.10', 'signal one', 'pay');
+    await propose(pa, 'Bob Member', '0.10', 'signal two', 'pay');
+
     // Owner-only session metadata and a read-only confirmation page. The
     // selector is not a bearer credential; keep the seeded sign-in active.
     await pa.goto('/account/sessions');
