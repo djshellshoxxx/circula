@@ -2,8 +2,8 @@
   "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
   "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
   "prepared_tree": "ebb6efd520d43aa0224870eb000a921f0b7c6974",
-  "red_tree": "bd0524e5b2f364294494482082cd87fbdc22776b",
-  "green_tree": "4d67abf804d2a7d6a217f378bc576b70976676ea",
+  "red_tree": "92f28b851f1db9d6f4b8e1c38fc251ec7105bd69",
+  "green_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
   "package": "github.com/djshellshoxxx/circula/internal/web",
   "test_name": "TestZeroAvailableCreditHTTP",
   "subtests": [
@@ -24,11 +24,11 @@
   ],
   "red_assertion_marker": "zero available credit lacks visible wording",
   "test_path": "internal/web/zero_available_credit_test.go",
-  "test_sha256": "7ba333855e08489cbff68d9c42c1e1991c1d318de6c0a0bfdfac59b823a1b382",
+  "test_sha256": "198f31ba51509e8b818a57b905d27d0682fd78eca74b788f0a029eb7d32714ed",
   "patches": {
     "red.patch": {
-      "bytes": 5674,
-      "sha256": "6a61a45b82b65784f54c17e6a734f22063dce1faeb1a3c564038b28201f5830b",
+      "bytes": 5666,
+      "sha256": "76ccd0b0ac8b2a34392a3b1e75bd3da7c2f829a9b68bf9416f5024775334b6de",
       "strict_forward_reverse": true
     },
     "green.patch": {
@@ -37,8 +37,8 @@
       "strict_forward_reverse": true
     },
     "complete-main-code.patch": {
-      "bytes": 60887,
-      "sha256": "74ce7b0c337ac491ceeceb6445e11ddf884ab7ebb6fc108de617f09350adff12",
+      "bytes": 60879,
+      "sha256": "13960b3b404fec6f14afc3e9b7c3a3921b609b188e58826264086b5c14fea0d7",
       "strict_forward_reverse": true
     },
     "base.patch": {

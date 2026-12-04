@@ -1,6 +1,6 @@
 diff --git a/internal/web/zero_available_credit_test.go b/internal/web/zero_available_credit_test.go
 new file mode 100644
-index 0000000..9cdf4ad
+index 0000000..f2e9e1e
 --- /dev/null
 +++ b/internal/web/zero_available_credit_test.go
 @@ -0,0 +1,119 @@
@@ -118,7 +118,7 @@ index 0000000..9cdf4ad
 +func availableCreditVisibleText(markup string) string {
 +	markup = regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(markup, " ")
 +	for _, tag := range []string{"script", "style", "template"} {
-+		markup = regexp.MustCompile(`(?is)<` + tag + `\b[^>]*>.*?</` + tag + `\s*>`).ReplaceAllString(markup, " ")
++		markup = regexp.MustCompile(`(?is)<`+tag+`\b[^>]*>.*?</`+tag+`\s*>`).ReplaceAllString(markup, " ")
 +	}
 +	markup = regexp.MustCompile(`(?s)<[^>]*>`).ReplaceAllString(markup, " ")
 +	return strings.Join(strings.Fields(html.UnescapeString(markup)), " ")

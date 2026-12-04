@@ -1,0 +1,11 @@
+--- executed-old-test
++++ gofmt-only-test
+@@ -112,7 +112,7 @@
+ func availableCreditVisibleText(markup string) string {
+ 	markup = regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(markup, " ")
+ 	for _, tag := range []string{"script", "style", "template"} {
+-		markup = regexp.MustCompile(`(?is)<` + tag + `\b[^>]*>.*?</` + tag + `\s*>`).ReplaceAllString(markup, " ")
++		markup = regexp.MustCompile(`(?is)<`+tag+`\b[^>]*>.*?</`+tag+`\s*>`).ReplaceAllString(markup, " ")
+ 	}
+ 	markup = regexp.MustCompile(`(?s)<[^>]*>`).ReplaceAllString(markup, " ")
+ 	return strings.Join(strings.Fields(html.UnescapeString(markup)), " ")

@@ -20,12 +20,12 @@ import time
 HEAD = "15733e653554c9d189a1055d4699c44a05ab1b01"
 MAIN = "b0ab3d2a7c74dd771083ae2f57dffbf47e959028"
 PREPARED = "ebb6efd520d43aa0224870eb000a921f0b7c6974"
-RED_TREE = "bd0524e5b2f364294494482082cd87fbdc22776b"
-GREEN_TREE = "4d67abf804d2a7d6a217f378bc576b70976676ea"
+RED_TREE = "92f28b851f1db9d6f4b8e1c38fc251ec7105bd69"
+GREEN_TREE = "f1eed0594aae933660876dd8f1b7d1182169a5a4"
 PACKAGE = "github.com/djshellshoxxx/circula/internal/web"
 TEST = "TestZeroAvailableCreditHTTP"
 MARKER = "zero available credit lacks visible wording"
-TEST_SHA256 = "7ba333855e08489cbff68d9c42c1e1991c1d318de6c0a0bfdfac59b823a1b382"
+TEST_SHA256 = "198f31ba51509e8b818a57b905d27d0682fd78eca74b788f0a029eb7d32714ed"
 DENYLIST_MARKER = "CIRCULA_TEST_DENYLIST_FAILS_CLOSED_PATH"
 SUBTESTS = [
     "fresh-level-balance", "positive-balance", "negative-balance-with-credit",

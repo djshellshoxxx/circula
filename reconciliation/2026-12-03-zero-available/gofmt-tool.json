@@ -1,0 +1,9 @@
+{
+  "archive_bytes": 66999944,
+  "archive_sha256": "9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec",
+  "matches_prior_verified_official_sdk": true,
+  "only_extracted": "go/bin/gofmt",
+  "gofmt_bytes": 3110743,
+  "gofmt_sha256": "cae643e8d7891e50a4088102d84e157010d789b5292b89e87be488ccbcc0f2e5",
+  "scope": "Onlypinnedformatterextracted, NOcompiler/GoSDKreadinessclaimed, noGo/SQLitebuild."
+}

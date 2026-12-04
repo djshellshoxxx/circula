@@ -1,0 +1,14 @@
+{
+  "old_sha256": "7ba333855e08489cbff68d9c42c1e1991c1d318de6c0a0bfdfac59b823a1b382",
+  "new_sha256": "198f31ba51509e8b818a57b905d27d0682fd78eca74b788f0a029eb7d32714ed",
+  "exact_transform": "Remove2pairs of spaces around raw-string concatenation of tag;8bytesonly",
+  "all_quoted_and_raw_literals_identical": true,
+  "gofmt_check_exit": 0,
+  "gofmt_stdout_bytes": 0,
+  "gofmt_tool_sha256": "cae643e8d7891e50a4088102d84e157010d789b5292b89e87be488ccbcc0f2e5",
+  "history": [
+    "Initialgofmt-d commandreturned1 beforefilewrite/stderrnotretained; plainformatterstdoutreturned0/5321bytes.",
+    "Firstsplit-token-equality guard rejected harmless joining of tag+rawstring tokens; replacedbystrongerEXACTknown8space transformation andliteralidentity BEFOREfilewrite."
+  ],
+  "scope": "Pinnedformatteronly/noGo test/compilerexecutionlocal; assertions/stringliterals/fixturelogicunchanged."
+}

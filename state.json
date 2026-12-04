@@ -1518,12 +1518,23 @@
       "scope": "PER013 exactzero available ordinary-state wording with retainednumericamount; presentation-only balanceview/dashboard/existingEnglishcatalog+HTTPregressions. Preserveprior14paths/decimals/integer/service/ledger/auth/policy/defaults; noheld/futureactivation or source/integrationtakeover.",
       "acceptance": "RealHTTP oldUIassertionRED thenunchangedtestsGREEN normal/race/vet onexactpreparedsource; zero/positive/nonzero boundary/numericretention/ordinarynonerrorstate andindependentsource/runtime/evidencereview. Hostedpreparecompileronlyclaimreadinessaftersuccess. Nofullsuite/main/formalapproval.",
       "workers_finished": false,
-      "qa_manifest_sha256": "1db332cb51cec82bc46f40bdc134623506e948b221e6a40ea7309a67df5791c8",
-      "red_tree": "bd0524e5b2f364294494482082cd87fbdc22776b",
-      "green_tree": "4d67abf804d2a7d6a217f378bc576b70976676ea",
-      "test_sha256": "7ba333855e08489cbff68d9c42c1e1991c1d318de6c0a0bfdfac59b823a1b382",
+      "qa_manifest_sha256": "5c35a25beb93154edabe9b5878685a8a4fea7cc672712bf3e7ed10c6d66fe45d",
+      "red_tree": "92f28b851f1db9d6f4b8e1c38fc251ec7105bd69",
+      "green_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
+      "test_sha256": "198f31ba51509e8b818a57b905d27d0682fd78eca74b788f0a029eb7d32714ed",
       "handoff": "reconciliation/2026-12-03-zero-available/README.md",
-      "next": "Collectactualsame-jobqualifiedHTTPassertionRED thennormal/raceGREEN/vet/gofmt/source/provenancereceipts; nonREDfailuresarenotpasses, no assertionweakening. Preserveoriginalnativeartifacts+independentreview, retireONLYownworkflowandreleaseOWNtask. Global/source/L9integrationownershipunchanged."
+      "next": "Collectactualsame-jobqualifiedHTTPassertionRED thennormal/raceGREEN/vet/gofmt/source/provenancereceipts; nonREDfailuresarenotpasses, no assertionweakening. Preserveoriginalnativeartifacts+independentreview, retireONLYownworkflowandreleaseOWNtask. Global/source/L9integrationownershipunchanged.",
+      "first_failed_attempt": {
+        "qa": "8fe2bf5b00755080d53918f99dd68bd881c56961",
+        "run": 47232641650,
+        "job": 144703444707,
+        "artifact": 15785234816,
+        "bytes": 485621,
+        "sha256": "fb7f866f03a2b26f92fa8238ae4c64a2f4009d77d7f684bb2f7f6bd99cef703a",
+        "members": 71,
+        "result": "FullwebNORMALcompile0/19.201s;10namedrealHTTPRED6PASS4FAIL(parent+3missingcopy)exit1/test1.316s/sourceREDunchanged. GreencomposedthenGoFmtgateFAILstdoutnewtestpath43bytes; NO GREENcompile/tests/race/vet.",
+        "correction": "ONLY8spaces formatterfix/allliterals/assertions/fixturesunchanged; actualpinnedformatter-l2files0empty. Localformatteronly/notSDKready. Newnativequalrequired; noassertion/gateweakening."
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
