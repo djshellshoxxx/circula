@@ -1,0 +1,48 @@
+diff --git a/internal/web/format.go b/internal/web/format.go
+index cef8e24..32ceac4 100644
+--- a/internal/web/format.go
++++ b/internal/web/format.go
+@@ -54,6 +54,7 @@ type balanceCard struct {
+ 	Used      string // text for credit in use
+ 	UsedPct   int
+ 	InDebt    bool
++	NoCredit  bool
+ }
+ 
+ func makeCard(b *service.BalanceView, unit string) *balanceCard {
+@@ -62,7 +63,7 @@ func makeCard(b *service.BalanceView, unit string) *balanceCard {
+ 		return messages.Text("balance.amount", minus(plainAmt(v, d)), unitFor(unit, v, d))
+ 	}
+ 	c := &balanceCard{Balance: makeBalance(b.Balance, d, unit), Limit: amount(b.CreditLimit),
+-		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers)}
++		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers), NoCredit: b.Available == 0}
+ 	if b.Balance < 0 {
+ 		c.InDebt = true
+ 		c.Used = messages.Text("balance.limit_used", plainAmt(-b.Balance, d), plainAmt(b.CreditLimit, d))
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+index 7a5efe8..5d3b466 100644
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -320,6 +320,9 @@
+   "dashboard.available": {
+     "other": "Available to spend"
+   },
++  "dashboard.no_credit": {
++    "other": "No credit available right now."
++  },
+   "dashboard.propose": {
+     "other": "Propose a trade"
+   },
+diff --git a/internal/web/templates/dashboard.html b/internal/web/templates/dashboard.html
+index 72900ec..9e76eea 100644
+--- a/internal/web/templates/dashboard.html
++++ b/internal/web/templates/dashboard.html
+@@ -10,7 +10,7 @@
+   <dl class="kv">
+     <dt>{{msg "dashboard.limit"}}</dt><dd>{{.Card.Limit}}</dd>
+     <dt>{{msg "dashboard.reserved"}}</dt><dd>{{.Card.Reserved}}</dd>
+-    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong></dd>
++    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong>{{if .Card.NoCredit}} <span>{{msg "dashboard.no_credit"}}</span>{{end}}</dd>
+     <dt>{{msg "dashboard.awaiting"}}</dt><dd>{{.Card.Awaiting}}</dd>
+   </dl>
+   {{if .Card.InDebt}}<p>{{.Card.Used}}</p>

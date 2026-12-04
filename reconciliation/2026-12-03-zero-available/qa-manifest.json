@@ -1,0 +1,38 @@
+{
+  "README.md": {
+    "bytes": 3663,
+    "sha256": "3c271751eef5783531ec528489bf200594e66993202d82093e932484052c5640"
+  },
+  "base.patch": {
+    "bytes": 53206,
+    "sha256": "f307a42b25b1a8509981cbe5790b7d2cecc84a40665e77e5dda0183332af6f12"
+  },
+  "complete-main-code.patch": {
+    "bytes": 60887,
+    "sha256": "74ce7b0c337ac491ceeceb6445e11ddf884ab7ebb6fc108de617f09350adff12"
+  },
+  "compose.py": {
+    "bytes": 2512,
+    "sha256": "a39446abc5d25afb5f929db2d9668ed3fa9235094100fba5dd153fa11099a034"
+  },
+  "green.patch": {
+    "bytes": 2184,
+    "sha256": "e30e2a3b4d44481eb279d2d37f84c6c801634c93f171c73f799e04fc8b90b815"
+  },
+  "native-check.py": {
+    "bytes": 23050,
+    "sha256": "97869b026b732b9602aa0e99371e8e9389e0a11d723697f73f3729aefcf1586e"
+  },
+  "red.patch": {
+    "bytes": 5674,
+    "sha256": "6a61a45b82b65784f54c17e6a734f22063dce1faeb1a3c564038b28201f5830b"
+  },
+  "source-manifest.json": {
+    "bytes": 1726,
+    "sha256": "d3cbdb84444bb52eec6b32c984e6230a5bf235c57d3f6bfe9c00270d3e5877f3"
+  },
+  "workflow.yml": {
+    "bytes": 1821,
+    "sha256": "63462bd689ff10ea64906d53210c7224fc4475b39aed006f6408ada4f37a1758"
+  }
+}

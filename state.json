@@ -1503,7 +1503,7 @@
     {
       "id": "CORE-PER013-zero-available-20261203",
       "owner": "circula-zero-available-20261203-root",
-      "status": "claimed",
+      "status": "in_progress",
       "run": "per013-zero-available-20261203",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
@@ -1517,7 +1517,13 @@
       ],
       "scope": "PER013 exactzero available ordinary-state wording with retainednumericamount; presentation-only balanceview/dashboard/existingEnglishcatalog+HTTPregressions. Preserveprior14paths/decimals/integer/service/ledger/auth/policy/defaults; noheld/futureactivation or source/integrationtakeover.",
       "acceptance": "RealHTTP oldUIassertionRED thenunchangedtestsGREEN normal/race/vet onexactpreparedsource; zero/positive/nonzero boundary/numericretention/ordinarynonerrorstate andindependentsource/runtime/evidencereview. Hostedpreparecompileronlyclaimreadinessaftersuccess. Nofullsuite/main/formalapproval.",
-      "workers_finished": false
+      "workers_finished": false,
+      "qa_manifest_sha256": "1db332cb51cec82bc46f40bdc134623506e948b221e6a40ea7309a67df5791c8",
+      "red_tree": "bd0524e5b2f364294494482082cd87fbdc22776b",
+      "green_tree": "4d67abf804d2a7d6a217f378bc576b70976676ea",
+      "test_sha256": "7ba333855e08489cbff68d9c42c1e1991c1d318de6c0a0bfdfac59b823a1b382",
+      "handoff": "reconciliation/2026-12-03-zero-available/README.md",
+      "next": "Collectactualsame-jobqualifiedHTTPassertionRED thennormal/raceGREEN/vet/gofmt/source/provenancereceipts; nonREDfailuresarenotpasses, no assertionweakening. Preserveoriginalnativeartifacts+independentreview, retireONLYownworkflowandreleaseOWNtask. Global/source/L9integrationownershipunchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
