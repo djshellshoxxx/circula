@@ -1,0 +1,76 @@
+{
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
+  "red_tree": "b891ea4fed375f87c08261724b6ae14932540b80",
+  "green_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
+  "patches": {
+    "base.patch": {
+      "bytes": 117539,
+      "sha256": "2a536265e9265621043db95525567d89611f1502206d60e7ee433f612894980d"
+    },
+    "red.patch": {
+      "bytes": 11903,
+      "sha256": "921e8276d9f2a0612cc1944f7a021fe01b43e6b55ac9084d1ff036b8058f7a93",
+      "strict_forward_reverse_reapply": true
+    },
+    "green.patch": {
+      "bytes": 877,
+      "sha256": "c5c14fe0dc9204c93bca31276a9d37417ff8e30302d2fd8b1024271999cb5602",
+      "strict_forward_reverse_reapply": true
+    },
+    "listing-only.patch": {
+      "bytes": 12780,
+      "sha256": "3df114b7227321770fa9c81ab36f93bf6ec66afab2ee92c4ac646d54f3ecf03c",
+      "strict_forward_reverse_reapply": true
+    },
+    "complete-main-code.patch": {
+      "bytes": 130170,
+      "sha256": "33fc7fab83460b9d410692eddaaab3b2c8cc0ab0bc6d5413d3147598e837b0dc",
+      "strict_forward_reverse_reapply": true
+    }
+  },
+  "owned_paths": [
+    "internal/web/h_home.go",
+    "internal/web/readonly_listing_create_test.go"
+  ],
+  "final_paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/closure_blocker_links_test.go",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/format.go",
+    "internal/web/gaps_per021_test.go",
+    "internal/web/h_admin_network.go",
+    "internal/web/h_gov.go",
+    "internal/web/h_home.go",
+    "internal/web/h_trades.go",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/policy_network_catalog_test.go",
+    "internal/web/readonly_listing_create_test.go",
+    "internal/web/readonly_trade_proposal_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/admin_network.html",
+    "internal/web/templates/dashboard.html",
+    "internal/web/templates/directory.html",
+    "internal/web/templates/history.html",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/templates/trades.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "internal/web/trade_catalog_test.go",
+    "internal/web/zero_available_credit_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "unchanged_prior31_leaves_except_h_home": true,
+  "unrelated_prior31_leaf_count": 2249,
+  "real_git_metadata_unchanged": true,
+  "full_objects_no_missing_ok": true,
+  "scope": "Strict Git content proof only; native execution pending; current remote main/practical/global ownership unchanged."
+}

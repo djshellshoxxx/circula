@@ -1,0 +1,209 @@
+{
+  "status": "implementation_source_reviewed_actual_semantic_red_green_qualification_pending",
+  "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
+  "red_tree": "b891ea4fed375f87c08261724b6ae14932540b80",
+  "green_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
+  "frozen_tests": {
+    "internal/web/readonly_listing_create_test.go": "1501f4e4748501dde713f637ea42700f16922b6560015108e7499f2663d0c0b0",
+    "internal/web/listing_validation_catalog_test.go": "b0d700d5963d0f1fd34421c5bdb829ec4699870b77c3b1008642a02a2b7612c1"
+  },
+  "actual_red": {
+    "counts": {
+      "pass": 13,
+      "fail": 7,
+      "skip": 0
+    },
+    "named_records": 20,
+    "assertion_leaves": 4,
+    "exact_parser_contract_accepted": true,
+    "result": {
+      "assertion_red_verified": true,
+      "exit": 1,
+      "named_results": [
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/active/direct_get",
+          "Time": "2026-12-03T22:11:55.516977523-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.01,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/active/successful_create",
+          "Time": "2026-12-03T22:11:55.523561838-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.01,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/active",
+          "Time": "2026-12-03T22:11:55.523632906-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended/direct_get",
+          "Time": "2026-12-03T22:11:55.527407759-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended/stale_valid_price",
+          "Time": "2026-12-03T22:11:55.53056831-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended/stale_malformed_price",
+          "Time": "2026-12-03T22:11:55.533770971-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended/edit_get_preserved",
+          "Time": "2026-12-03T22:11:55.536851843-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended/stale_edit_preserved",
+          "Time": "2026-12-03T22:11:55.538620613-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0.02,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/suspended",
+          "Time": "2026-12-03T22:11:55.538926684-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/restored/direct_get",
+          "Time": "2026-12-03T22:11:55.543151842-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.01,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/restored/successful_create",
+          "Time": "2026-12-03T22:11:55.55018404-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.01,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/restored",
+          "Time": "2026-12-03T22:11:55.550196665-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed/direct_get",
+          "Time": "2026-12-03T22:11:55.553959745-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed/stale_valid_price",
+          "Time": "2026-12-03T22:11:55.556161596-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed/stale_malformed_price",
+          "Time": "2026-12-03T22:11:55.559545925-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed/edit_get_preserved",
+          "Time": "2026-12-03T22:11:55.561927245-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed/stale_edit_preserved",
+          "Time": "2026-12-03T22:11:55.56409282-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0.01,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP/departed",
+          "Time": "2026-12-03T22:11:55.564404369-08:00"
+        },
+        {
+          "Action": "fail",
+          "Elapsed": 0.22,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyMembershipListingCreateHTTP",
+          "Time": "2026-12-03T22:11:55.56667045-08:00"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.13,
+          "Package": "github.com/djshellshoxxx/circula/internal/web",
+          "Test": "TestReadonlyListingCreateActiveFrozenFormHTTP",
+          "Time": "2026-12-03T22:11:55.694536116-08:00"
+        }
+      ],
+      "package_result": {
+        "Action": "fail",
+        "Elapsed": 0.372,
+        "Package": "github.com/djshellshoxxx/circula/internal/web",
+        "Time": "2026-12-03T22:11:55.700489195-08:00"
+      },
+      "run_count": 20,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c39ebfaf7e3122bc00eb9bd4920dd5c986c914c29d6b2b3adf8c4c8caeb4f00e"
+    }
+  },
+  "attempt1": {
+    "controller": 14879,
+    "exit": 1,
+    "commands": 16,
+    "tests_executed": false,
+    "classification": "compiler_killed_before_tests",
+    "compile_seconds": 73.911
+  },
+  "attempt2": {
+    "controller": 91946,
+    "exit": 1,
+    "commands": 39,
+    "red_compile_seconds": 22.762,
+    "red_run_seconds": 0.522,
+    "green_gofmt_seconds": 0.016,
+    "green_compile_killed_seconds": 11.151,
+    "compiler_only_changes": {
+      "GOMAXPROCS": "1",
+      "GOMEMLIMIT": "384MiB",
+      "GOGC": "50"
+    },
+    "runtime_settings_unchanged": true,
+    "driver_sha256": "22019898cba11f5220d6d35e3a623c8b81f7ea6d9d88fa33c8d0ebc70d40dbb4"
+  },
+  "green_normal_runtime": null,
+  "green_race_compile_runtime": null,
+  "green_vet": null,
+  "compiler_kill_cause": "unknown; memory pressure plausible not proven; cgroup counters unavailable",
+  "no_further_native_retry": true,
+  "owned_groups_absent": true,
+  "private_runtimes_removed": true,
+  "qualification_limits": "NotGREEN32/fullsuite/CLI/security/browser/platformmatrix/practical/currentmain/formalapproval/integration. Binaries ephemeral deleted; runnerbindings only. See independent runtime-review for postfailure source/Git/QA audit."
+}

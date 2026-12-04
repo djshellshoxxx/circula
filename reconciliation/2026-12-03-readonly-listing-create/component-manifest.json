@@ -1,0 +1,28 @@
+{
+  "code": {
+    "bytes": 775353,
+    "sha256": "1acc761be3cd1d60df6ad6331dbfbd98fded81c6536ad3d9996dcc3afad98806",
+    "payloads": 72,
+    "members": 73,
+    "all_readback_exact": true,
+    "scope": "Source/QA/content-proof capsule; native captures separate. SDK/cache/checkouts/Gitindexes/binaries/DB/privatecaptures excluded. Reports retain individual execution bounds."
+  },
+  "attempt1-native": {
+    "bytes": 245826,
+    "sha256": "836d46c89a40711a174272cde87896bc48f85d70adfc3d3e303b17dd47144f5a",
+    "payloads": 36,
+    "members": 37,
+    "all_readback_exact": true,
+    "success": false,
+    "scope": "Actual local first controller: compiler killed before any tests/GREEN/race/vet. No runtime result; kill cause unknown. SDK/cache/binaries/SQLite/privatecaptures excluded."
+  },
+  "attempt2-native": {
+    "bytes": 613512,
+    "sha256": "68a73cb66387614af5750a6a7ffcff1e86ed3a08af31cc870dbaddfd0976639f",
+    "payloads": 86,
+    "members": 87,
+    "all_readback_exact": true,
+    "success": false,
+    "scope": "Actual changed local controller: complete RED normal compile then20named13PASS7FAIL/exactfourexpectedasserts; GREEN compose/gofmtPASS then compiler killed. NO GREEN runtime/race/vet/fullsuite/main/practical/platform/browser/formal qualification. SDK/cache/binaries/SQLite/privatecaptures excluded."
+  }
+}

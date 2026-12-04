@@ -1831,17 +1831,48 @@
     },
     {
       "id": "CORE-readonly-listing-create-20261203",
-      "owner": "circula-readonly-listing-create-20261203-root",
-      "status": "active_isolated_implementation",
+      "owner": null,
+      "status": "released_implementation_and_semantic_red_green_native_pending",
       "scope": "PER001/FR021 membership-only listing creation GET/POST presentation refusal; two create handlers and focused HTTP regression. Existing listing edit, services, routes, network freeze semantics, policy and all prior31 source preserved. No product refs/integration/global takeover.",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
       "branch": "isolated-private-main-plus31; existing product candidate remains separately owned",
       "worktree": "/home/agent/circula-readonly-listing-create-20261203",
       "acceptance": "Inactive direct create GET and stale POST malformed/valid price refuse403 without form; active/restored/frozen GET retain behavior; scoped no-write comparisons after legitimate transitions; focused native normal/race/gofmt/vet; independent source/QA/runtime/artifact reviews.",
-      "workers_finished": false,
+      "workers_finished": true,
       "prior_checkpoint": "832d098f71ddac6ac055c7b5abba9315dee110da",
-      "handoff": "Implementation not yet started; root only publisher; local serial native execution planned, no hosted workflow/trigger."
+      "handoff": "Source frozen; actual meaningful RED accepted, corrected GREEN normal/race/vet still pending under changed demonstrably adequate capacity. Prepare reviewed GREEN-only continuation reusing accepted immutableRED, preserving exactsource/test/provenance/privacy/cleanup. No more unchanged native retries; no product publication/integration takeover. See reconciliation/2026-12-03-readonly-listing-create/README.md.",
+      "released_by": "circula-readonly-listing-create-20261203-root",
+      "source_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
+      "red_tree": "b891ea4fed375f87c08261724b6ae14932540b80",
+      "practical_content_only_tree": "68dac9db942be503ec96f6a2c5092e20fa447d70",
+      "qualification": {
+        "source_review": "approved_bounded",
+        "qa_review": "approved_original_and_compile_only_delta",
+        "actual_red": "20named13PASS7FAIL_exact_four_assertions0SKIP",
+        "green_gofmt": "pass_empty",
+        "green_normal_compile": "compiler_killed_before_tests",
+        "green_runtime_race_vet": "pending_not_run",
+        "attempt1": "compiler_killed_before_any_tests_16groups_absent_privateTMPremoved",
+        "attempt2": "39groups_absent_privateTMPremoved_no_further_retry",
+        "kill_cause": "unknown_memory_pressure_plausible_not_proven",
+        "formal_approval": false,
+        "current_main_or_practical_qualified": false
+      },
+      "evidence_components": {
+        "code": {
+          "bytes": 775353,
+          "sha256": "1acc761be3cd1d60df6ad6331dbfbd98fded81c6536ad3d9996dcc3afad98806"
+        },
+        "attempt1": {
+          "bytes": 245826,
+          "sha256": "836d46c89a40711a174272cde87896bc48f85d70adfc3d3e303b17dd47144f5a"
+        },
+        "attempt2": {
+          "bytes": 613512,
+          "sha256": "68a73cb66387614af5750a6a7ffcff1e86ed3a08af31cc870dbaddfd0976639f"
+        }
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
