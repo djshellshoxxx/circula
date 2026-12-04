@@ -1876,20 +1876,25 @@
     },
     {
       "id": "CORE-readonly-listing-green-continuation-prep-20261203",
-      "owner": null,
-      "status": "released_host_unavailable_before_source_preparation",
+      "owner": "circula-green-resume-20261203-root",
+      "status": "active_isolated_qa_preparation",
       "scope": "Prepare reviewed GREEN-only continuation for released listing-create correction, binding accepted immutableRED and exact32source/QA/provenance/privacy/deadline/cleanup. NO Go build/tests/browser/hosted execution in current capacity, no product changes or integration takeover.",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
-      "worktree": "/home/agent/circula-listing-green-continuation-20261203",
+      "worktree": "/home/agent/circula-green-resume-20261203",
       "prior_checkpoint": "496716e6455d5e099ccc1b3ee3c604fee23de2b5",
       "acceptance": "Byte-bound existing RED inputs with fail-closed rejection; independently reviewed GREEN-only controller preserving original full build/runtime/source/QA/Git/privacy/process gates; pure Python acceptance controls only; no new native acceptance claim.",
-      "workers_finished": true,
-      "handoff": "Local executor became unavailable (exec-server capability query HTTP502 before mkdir/command launch) immediately after claim publication. No source/QA writer or new native command started. Release only this unused preparation scope; source correction/acceptedRED/failedGREEN remain durable at496716e6455d5e099ccc1b3ee3c604fee23de2b5. Next changed available host: claim idle GREEN-only continuation preparation, inspect original drivers/acceptedRED bindings and independently review before any native execution; no unchangedcapacity retry. Global/foreign unchanged.",
+      "workers_finished": false,
+      "handoff": "Replacement host available; immutable code capsule recovery underway. Prepare GREEN-only controller and pure Python acceptance controls; NO Go/native execution in this preparation scope. Root only publisher.",
       "released_by": "circula-listing-green-continuation-prep-20261203-root",
       "implementation_started": false,
       "workers_spawned": 0,
-      "new_native_commands": 0
+      "new_native_commands": 0,
+      "previous_release": {
+        "commit": "a353750c58af824406c72426c4db8a6a0aa6e176",
+        "status": "released_host_unavailable_before_source_preparation",
+        "implementation_started": false
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
