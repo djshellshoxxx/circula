@@ -1873,6 +1873,19 @@
           "sha256": "68a73cb66387614af5750a6a7ffcff1e86ed3a08af31cc870dbaddfd0976639f"
         }
       }
+    },
+    {
+      "id": "CORE-readonly-listing-green-continuation-prep-20261203",
+      "owner": "circula-listing-green-continuation-prep-20261203-root",
+      "status": "active_isolated_qa_preparation",
+      "scope": "Prepare reviewed GREEN-only continuation for released listing-create correction, binding accepted immutableRED and exact32source/QA/provenance/privacy/deadline/cleanup. NO Go build/tests/browser/hosted execution in current capacity, no product changes or integration takeover.",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
+      "worktree": "/home/agent/circula-listing-green-continuation-20261203",
+      "prior_checkpoint": "496716e6455d5e099ccc1b3ee3c604fee23de2b5",
+      "acceptance": "Byte-bound existing RED inputs with fail-closed rejection; independently reviewed GREEN-only controller preserving original full build/runtime/source/QA/Git/privacy/process gates; pure Python acceptance controls only; no new native acceptance claim.",
+      "workers_finished": false,
+      "handoff": "Root writer/reviewer source-only preparation, never native-retry current capacity; previous correction record remains released/nativepending and foreign/global unchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
