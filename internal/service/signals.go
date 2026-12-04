@@ -252,6 +252,11 @@ func (s *Service) ResolveActivitySignal(ctx context.Context, actor domain.Actor,
 		if err := p.requireDecider(); err != nil {
 			return err
 		}
+		// A3-F02, DEC-014: break-glass authority reads and stabilises only. Closing a
+		// signal removes it from the open queue for good, so it needs a lasting role.
+		if err := p.requireLastingDecider(); err != nil {
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "signal.resolve", in.IdempotencyKey, in, func() (string, error) {
 			if !domain.ValidRecordID(in.SignalID) {
 				return "", domain.NotFound("signal")

@@ -74,10 +74,25 @@ func passwordDenylist(path string) (func(string) bool, error) {
 	if path == "" {
 		return nil, nil
 	}
+	l, err := openPasswordDenylist(path)
+	if err != nil {
+		return nil, err
+	}
+	return denylistLookup(l), nil
+}
+
+// openPasswordDenylist opens and checks the list. Split from passwordDenylist
+// so a test can close the handle: on Windows an open file cannot be removed,
+// which broke the temporary-directory cleanup of the fail-closed test.
+func openPasswordDenylist(path string) (*pwlist.List, error) {
 	l, err := pwlist.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("password-denylist-file: %w", err)
 	}
+	return l, nil
+}
+
+func denylistLookup(l *pwlist.List) func(string) bool {
 	return func(pw string) bool {
 		listed, err := l.Contains(pw)
 		if err != nil {
@@ -85,7 +100,7 @@ func passwordDenylist(path string) (func(string) bool, error) {
 			return true
 		}
 		return listed
-	}, nil
+	}
 }
 
 // signalFailureLog reports an activity signal evaluation that failed and was
