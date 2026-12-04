@@ -1734,6 +1734,23 @@
         "test_only_correction": "C7→db683 identityoracle,production2/catalogue/prior19unchanged"
       },
       "handoff": "FocusedPER017linkcorrectioncompleteonly; globalownership/provenanceunreconciled. SourceownerapplyONEbaseappropriate23aidtoEXISTINGcandidate afterfreshguards,actualinventory/handoffs,allrequiredexactpublishedcombination/full/native/formal/protectiongates; ordinaryserializedmerge thenSEPARATEactualmainqualification. NoCoreexhaustion/no completedproofreruns/noheldactivation."
+    },
+    {
+      "id": "CORE-readonly-trade-proposal-20261203",
+      "owner": "circula-readonly-trade-proposal-20261203-root",
+      "status": "claimed",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "prepared_base": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+      "branch": "isolated local source/qualification only; eventual existingcandidate via sourceowner, no productref",
+      "worktree": "/home/agent/circula-readonly-trade-proposal-20261203",
+      "owned_paths": [
+        "/home/agent/circula-readonly-trade-proposal-20261203",
+        "reconciliation/2026-12-03-readonly-trade-proposal"
+      ],
+      "scope": "P0 PER001/PER021 role-appropriate trade actions: suspended/departed own Trades/History reads remain available, hide forbidden proposal affordances and refuse proposal GET/stale form POST with existing membership guard. Reuse exact practical empty History/Directory template, directory.show_all key and named-active-empty-state regression as dependencies; do not reimplement or drop unique work. No service/domain/policy/routes/held/future changes or integration takeover.",
+      "acceptance": "Source provenance/dependency order+independent review, actual bounded local native HTTP RED then unchanged tests GREENnormal/race/gofmt/webvet. Active/suspended/restored/departed UI and direct GET, stale valid review/back/confirm forms, own readable history/export, membership-refusal/sampledbalance/transactions/ledger/audit state unchanged after each legitimate status transition. Preserve existing active/solo/navigation/catalogue assertions and prior23 source/key work. Exact frozen source/realGit/module/VCS/QA, private unexpected raw, ownedgroup/TMP cleanup; no hosted trigger/globalsetup/heldtests. Not fullsuite/practical/main/formal qualification.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
