@@ -1,0 +1,383 @@
+diff --git a/internal/web/h_trades.go b/internal/web/h_trades.go
+--- a/internal/web/h_trades.go
++++ b/internal/web/h_trades.go
+@@ -22,6 +22,7 @@
+ type option struct{ Value, Label string }
+ 
+ type tradesData struct {
++	MembershipActive     bool
+ 	Needs, Waiting, Past []txRow
+ 	Filter               string
+ 	Next                 string
+@@ -41,7 +42,7 @@
+ 		return
+ 	}
+ 	n := c.memberNames()
+-	d := &tradesData{Filter: f}
++	d := &tradesData{Filter: f, MembershipActive: c.isActive()}
+ 	for _, t := range txs {
+ 		if t.Kind != domain.KindTrade {
+ 			continue
+@@ -110,6 +111,10 @@
+ }
+ 
+ func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
++	if !c.isActive() {
++		s.fail(w, r, domain.ErrForbidden)
++		return
++	}
+ 	q := r.URL.Query()
+ 	v := map[string]string{"counterparty_id": q.Get("to"), "direction": "pay", "listing_id": q.Get("listing")}
+ 	if q.Get("direction") == "request" {
+@@ -131,6 +136,10 @@
+ }
+ 
+ func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
++	if !c.isActive() {
++		s.fail(w, r, domain.ErrForbidden)
++		return
++	}
+ 	v := formValues(r)
+ 	p := &page{Title: messages.Text("trade.propose.title"), V: v}
+ 	step := r.PostFormValue("step")
+diff --git a/internal/web/h_home.go b/internal/web/h_home.go
+--- a/internal/web/h_home.go
++++ b/internal/web/h_home.go
+@@ -153,11 +153,12 @@
+ }
+ 
+ type historyData struct {
+-	Pending, Done []txRow
+-	Filter        string
+-	Next          string
+-	Statuses      []string
+-	HistBal       histBalanceVM // UX-061 lookup; only queried when ?at= is present
++	MembershipActive bool
++	Pending, Done    []txRow
++	Filter           string
++	Next             string
++	Statuses         []string
++	HistBal          histBalanceVM // UX-061 lookup; only queried when ?at= is present
+ }
+ 
+ func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
+@@ -182,7 +183,7 @@
+ 		hb.FieldError = histBalanceReason(histbal.ReasonMissing) // submitted blank: say so rather than show the bare form
+ 	}
+ 	n := c.memberNames()
+-	h := &historyData{Filter: f, HistBal: hb}
++	h := &historyData{Filter: f, HistBal: hb, MembershipActive: c.isActive()}
+ 	for _, t := range txs {
+ 		row := c.row(t, n)
+ 		if row.Pending {
+diff --git a/internal/web/templates/trades.html b/internal/web/templates/trades.html
+--- a/internal/web/templates/trades.html
++++ b/internal/web/templates/trades.html
+@@ -1,6 +1,6 @@
+ {{define "content"}}
+ {{with .D}}
+-<div class="actions"><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></div>
++{{if .MembershipActive}}<div class="actions"><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></div>{{end}}
+ <section aria-labelledby="t1"><h2 id="t1">{{msg "trade.list.waiting"}}</h2>
+ {{if .Needs}}{{template "txlist" dict "Rows" .Needs "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.list.waiting_empty"}}</p>{{end}}</section>
+ <section aria-labelledby="t2"><h2 id="t2">{{msg "trade.status.pending"}}</h2>
+diff --git a/internal/web/templates/history.html b/internal/web/templates/history.html
+--- a/internal/web/templates/history.html
++++ b/internal/web/templates/history.html
+@@ -15,9 +15,9 @@
+   <div class="actions"><button type="submit" class="secondary">{{msg "trade.filter.apply"}}</button></div>
+ </form>
+ <section aria-labelledby="hp-h"><h2 id="hp-h">{{msg "trade.status.pending"}}</h2>
+-{{if .Pending}}<p>{{msg "trade.history.pending_notice"}}</p>{{template "txlist" dict "Rows" .Pending "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.pending_empty"}}</p><p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}</section>
++{{if .Pending}}<p>{{msg "trade.history.pending_notice"}}</p>{{template "txlist" dict "Rows" .Pending "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.pending_empty"}}</p>{{if .MembershipActive}}<p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}{{end}}</section>
+ <section aria-labelledby="hd-h"><h2 id="hd-h">{{msg "trade.history.closed"}}</h2>
+-{{if .Done}}{{template "histlist" dict "Rows" .Done "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.empty"}}</p><p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}</section>
++{{if .Done}}{{template "histlist" dict "Rows" .Done "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.empty"}}</p>{{if .MembershipActive}}<p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}{{end}}</section>
+ {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/history?status=%s&after=" $.Slug (qv .Filter))}}
+ {{template "histbal" .HistBal}}
+ {{end}}
+diff --git a/internal/web/trade_catalog_test.go b/internal/web/trade_catalog_test.go
+--- a/internal/web/trade_catalog_test.go
++++ b/internal/web/trade_catalog_test.go
+@@ -248,7 +248,18 @@
+ 			trades.Needs, trades.Waiting, trades.Past = []txRow{row}, []txRow{row}, []txRow{row}
+ 			history.Pending, history.Done = []txRow{row}, []txRow{row}
+ 		}
+-		for name, data := range map[string]any{"trades": trades, "history": history} {
++		// Keep the active presentation fixture compatible with the pre-gate
++		// structs so this test can also run against the baseline templates.
++		for name, data := range map[string]any{
++			"trades": &struct {
++				*tradesData
++				MembershipActive bool
++			}{trades, true},
++			"history": &struct {
++				*historyData
++				MembershipActive bool
++			}{history, true},
++		} {
+ 			body := renderTradePage(t, name, &page{Slug: "town", CSRF: "csrf-value", D: data})
+ 			wantTradeText(t, body, `<form method="get" action="/n/town/`+name+`">`, `for="f-status">Show</label>`,
+ 				`value="">All statuses</option>`, `value="declined" selected>Declined</option>`, ">Apply filter</button>",
+diff --git a/internal/web/readonly_trade_proposal_test.go b/internal/web/readonly_trade_proposal_test.go
+new file mode 100644
+--- /dev/null
++++ b/internal/web/readonly_trade_proposal_test.go
+@@ -0,0 +1,257 @@
++package web
++
++import (
++	"archive/zip"
++	"bytes"
++	"encoding/json"
++	"io"
++	"net/http"
++	"net/url"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/service"
++)
++
++// PER-001 / PER-021: own records stay readable after a membership change,
++// but an ineligible member is never offered a proposal or a usable stale form.
++func TestReadonlyMembershipTradeProposalHTTP(t *testing.T) {
++	w := newWorld(t)
++	b := w.browser(t)
++	b.login("alice@example.org")
++	base := w.base()
++	proposal := base + "/trades/new"
++	proposalHref := `href="` + proposal + `"`
++
++	post := func(t *testing.T, path string, from *pg, values url.Values) *pg {
++		t.Helper()
++		if from.csrf() == "" {
++			t.Fatal("readonly proposal fixture lacks CSRF token")
++		}
++		values.Set("csrf", from.csrf())
++		if from.idem() != "" {
++			values.Set("idem", from.idem())
++		}
++		req, err := http.NewRequest(http.MethodPost, b.url+path, strings.NewReader(values.Encode()))
++		if err != nil {
++			t.Fatal("readonly proposal request could not be built")
++		}
++		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
++		req.Header.Set("Origin", b.url)
++		return b.do(req)
++	}
++	values := func(step string) url.Values {
++		return url.Values{"step": {step}, "counterparty_id": {w.bobM.ID}, "direction": {"pay"}, "amount": {"1.00"}, "note": {"membership boundary"}}
++	}
++	checkForm := func(t *testing.T, form *pg) {
++		t.Helper()
++		if form.Status != http.StatusOK {
++			t.Error("active proposal form was not readable")
++		}
++		if strings.Count(form.Body, `<form method="post" action="`+proposal+`" novalidate>`) != 1 ||
++			!strings.Contains(form.Body, `name="step" value="review"`) || form.csrf() == "" || form.idem() == "" {
++			t.Error("active proposal form lost its valid review action")
++		}
++		if strings.Count(form.Body, `<option value="`) != 3 ||
++			strings.Count(form.Body, `value="`+w.bobM.ID+`">bob@example.org</option>`) != 1 ||
++			strings.Count(form.Body, `value="`+w.adminM.ID+`">Founder</option>`) != 1 {
++			t.Error("active proposal form lost its two real counterparties")
++		}
++		if strings.Contains(form.Body, "There is no other active member to trade with yet.") {
++			t.Error("active proposal form falsely reported no counterparty")
++		}
++	}
++	checkRefused := func(t *testing.T, p *pg) {
++		t.Helper()
++		if p.Status != http.StatusForbidden {
++			t.Error("inactive proposal request did not preserve the membership refusal boundary")
++		}
++		if strings.Contains(p.Body, `<form method="post" action="`+proposal+`"`) ||
++			strings.Contains(p.Body, `name="step" value="confirm"`) || strings.Contains(p.Body, `name="step" value="review"`) {
++			t.Error("inactive proposal request did not preserve the membership refusal boundary")
++		}
++		if strings.Contains(p.Body, "There is no other active member to trade with yet.") {
++			t.Error("inactive proposal request did not preserve the membership refusal boundary")
++		}
++		if strings.Contains(p.Body, "See the member directory") {
++			t.Error("inactive proposal request did not preserve the membership refusal boundary")
++		}
++	}
++
++	// Preserve a real form and a valid review before changing membership.
++	// The same authenticated browser and tokens are used after each transition.
++	staleForm := b.get(proposal)
++	checkForm(t, staleForm)
++	staleReview := post(t, proposal, staleForm, values("review"))
++	if staleReview.Status != http.StatusOK || staleReview.csrf() == "" || staleReview.idem() == "" ||
++		!strings.Contains(staleReview.Body, `name="step" value="confirm"`) ||
++		!strings.Contains(staleReview.Body, `name="step" value="back"`) ||
++		!strings.Contains(staleReview.Body, "You pay bob@example.org 1.00 credit") {
++		t.Fatal("active proposal fixture did not produce a valid review")
++	}
++
++	for _, stage := range []struct {
++		name    string
++		active  bool
++		prepare func() error
++	}{
++		{name: "active", active: true},
++		{name: "suspended", prepare: func() error {
++			return w.env.Svc.SuspendMember(w.env.Ctx, w.admin, w.net.ID, w.aliceM.ID, "review")
++		}},
++		{name: "restored", active: true, prepare: func() error {
++			return w.env.Svc.RestoreMember(w.env.Ctx, w.admin, w.net.ID, w.aliceM.ID, "review complete")
++		}},
++		{name: "departed", prepare: func() error {
++			_, err := w.env.Svc.DepartMember(w.env.Ctx, w.alice, w.net.ID, service.DepartInput{MemberID: w.aliceM.ID, Reason: "left"})
++			return err
++		}},
++	} {
++		t.Run(stage.name, func(t *testing.T) {
++			if stage.prepare != nil {
++				if err := stage.prepare(); err != nil {
++					t.Fatal("readonly proposal membership transition failed")
++				}
++			}
++			// Transition audit/notifications belong to the legitimate command.
++			before := readonlyProposalSnapshot(t, w)
++			var history *pg
++			for _, list := range []struct {
++				name  string
++				links int
++			}{{"trades", 1}, {"history", 2}} {
++				t.Run(list.name, func(t *testing.T) {
++					p := b.get(base + "/" + list.name)
++					if p.Status != http.StatusOK {
++						t.Error("own trade records were not readable")
++					}
++					wantLinks := 0
++					if stage.active {
++						wantLinks = list.links
++					}
++					if strings.Count(p.Body, proposalHref) != wantLinks {
++						t.Error("proposal links did not match current membership")
++					}
++					if list.name == "history" {
++						history = p
++						if !strings.Contains(p.Body, "No pending trades.") ||
++							!strings.Contains(p.Body, "Nothing here yet. Once you trade, each entry shows who paid whom, the signed amount, its status and ledger reference.") ||
++							!strings.Contains(p.Body, `href="`+base+`/audit"`) ||
++							!strings.Contains(p.Body, `<form method="post" action="`+base+`/export" data-loading-ignore>`) {
++							t.Error("own empty history lost its explanation or readable actions")
++						}
++					}
++				})
++			}
++			t.Run("proposal_get", func(t *testing.T) {
++				p := b.get(proposal)
++				if stage.active {
++					checkForm(t, p)
++				} else {
++					checkRefused(t, p)
++				}
++			})
++			if !stage.active {
++				for _, step := range []string{"review", "back", "confirm"} {
++					t.Run("stale_"+step, func(t *testing.T) {
++						from := staleReview
++						if step == "review" {
++							from = staleForm
++						}
++						checkRefused(t, post(t, proposal, from, values(step)))
++					})
++				}
++			}
++			if readonlyProposalSnapshot(t, w) != before {
++				t.Error("read or refused proposal request changed trade state")
++			}
++
++			t.Run("own_export", func(t *testing.T) {
++				beforeExport := readonlyProposalSnapshot(t, w)
++				download := post(t, base+"/export", history, url.Values{"format": {"json"}})
++				if download.Status != http.StatusOK || download.Header.Get("Content-Type") != "application/zip" ||
++					!strings.Contains(download.Header.Get("Content-Disposition"), "-mine-json.zip") {
++					t.Fatal("own transaction export was not downloadable")
++				}
++				archive, err := zip.NewReader(bytes.NewReader([]byte(download.Body)), int64(len(download.Body)))
++				if err != nil {
++					t.Fatal("own transaction export was not a valid archive")
++				}
++				files := map[string]int{}
++				for _, file := range archive.File {
++					files[file.Name]++
++					r, err := file.Open()
++					if err != nil {
++						t.Fatal("own transaction export file could not be opened")
++					}
++					data, readErr := io.ReadAll(r)
++					closeErr := r.Close()
++					if readErr != nil || closeErr != nil || !json.Valid(data) {
++						t.Fatal("own transaction export file was incomplete")
++					}
++					if file.Name == "mine.json" {
++						var document struct {
++							Scope  service.ExportScope          `json:"scope"`
++							Tables map[string][]json.RawMessage `json:"tables"`
++						}
++						if json.Unmarshal(data, &document) != nil || document.Scope != service.ExportMine ||
++							len(document.Tables) != 2 || document.Tables["transactions"] == nil || document.Tables["entries"] == nil ||
++							len(document.Tables["transactions"]) != 0 || len(document.Tables["entries"]) != 0 {
++							t.Error("own transaction export did not preserve empty own records")
++						}
++					}
++					if file.Name == "manifest.json" {
++						var manifest service.Manifest
++						if json.Unmarshal(data, &manifest) != nil || manifest.Scope != service.ExportMine ||
++							manifest.Format != service.FormatJSON || manifest.NetworkID != w.net.ID {
++							t.Error("own transaction export manifest had the wrong scope")
++						}
++					}
++				}
++				if len(archive.File) != 2 || files["manifest.json"] != 1 || files["mine.json"] != 1 {
++					t.Error("own transaction export had the wrong file set")
++				}
++				// Export is a real audited command, unlike the reads/refusals above.
++				beforeExport.Audit++
++				if readonlyProposalSnapshot(t, w) != beforeExport {
++					t.Error("own export changed trade state beyond its audit event")
++				}
++			})
++		})
++	}
++}
++
++type readonlyProposalState struct {
++	Balances, Reserved, PartyTransactions [2]int64
++	LedgerSeq, Transactions, Entries      int64
++	StatusEvents, Audit, Notifications    int64
++}
++
++func readonlyProposalSnapshot(t *testing.T, w *world) readonlyProposalState {
++	t.Helper()
++	var state readonlyProposalState
++	err := w.env.Store.DB().QueryRow(`SELECT ledger_seq,
++		(SELECT COUNT(*) FROM transactions WHERE network_id = networks.id),
++		(SELECT COUNT(*) FROM entries WHERE network_id = networks.id),
++		(SELECT COUNT(*) FROM transaction_status_events WHERE network_id = networks.id),
++		(SELECT COUNT(*) FROM audit_events WHERE network_id = networks.id),
++		(SELECT COUNT(*) FROM notifications WHERE network_id = networks.id)
++		FROM networks WHERE id = ?`, w.net.ID).Scan(&state.LedgerSeq, &state.Transactions, &state.Entries, &state.StatusEvents, &state.Audit, &state.Notifications)
++	if err != nil {
++		t.Fatal("readonly proposal state counts could not be read")
++	}
++	for i, member := range []string{w.aliceM.ID, w.bobM.ID} {
++		err := w.env.Store.DB().QueryRow(`SELECT balance,
++			(SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE network_id = accounts.network_id
++			 AND payer_account_id = accounts.id AND status = 'proposed' AND kind = 'trade'
++			 AND expires_at > ? AND created_by = accounts.member_id),
++			(SELECT COUNT(*) FROM transactions WHERE network_id = accounts.network_id
++			 AND (payer_account_id = accounts.id OR payee_account_id = accounts.id))
++			FROM accounts WHERE network_id = ? AND member_id = ?`,
++			w.env.Clock.Now().UnixMilli(), w.net.ID, member).Scan(&state.Balances[i], &state.Reserved[i], &state.PartyTransactions[i])
++		if err != nil {
++			t.Fatal("readonly proposal account state could not be read")
++		}
++	}
++	return state
++}

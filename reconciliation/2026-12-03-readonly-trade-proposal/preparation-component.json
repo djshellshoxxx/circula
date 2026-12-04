@@ -1,0 +1,10 @@
+{
+  "bytes": 393675,
+  "sha256": "602f3715e8fd67444425a3beb7c29d584e60441df90f6c8aa2310ce8b032f0c2",
+  "payloads": 72,
+  "members": 73,
+  "all_readback_exact": true,
+  "native_execution": false,
+  "scope": "Source/QA/recovery preparation only; excludesSDK/cache/checkouts/Gitindexes/binaries/DB/privatecaptures. No current native results or approval claimed.",
+  "scope_clarification": "No native/formal/product approval; independent source/QA approvals exist, actual native run pending."
+}

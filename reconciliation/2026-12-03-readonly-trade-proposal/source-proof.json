@@ -1,0 +1,114 @@
+{
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prior23_tree": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+  "prepared_tree": "14903ba9043d7a650a1591624c580de4c15119a9",
+  "red_tree": "be30ff101615f6b4103661d33b568c5ca85062bd",
+  "green_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
+  "patches": {
+    "base.patch": {
+      "bytes": 102079,
+      "sha256": "112b5bba9889b78cabb397254a170c249381f4371c0e7efb940fe47c63c5357a"
+    },
+    "red.patch": {
+      "bytes": 11999,
+      "sha256": "2b2def6c6cde98fc0fa234a7071f1ae1ca24b344ca79b7ecea0aba10209dd7f3",
+      "strict_forward_reverse_reapply": true
+    },
+    "green.patch": {
+      "bytes": 5164,
+      "sha256": "c52975dab8558bc9eecc52033deaf24813f8e4fd0113ce9040766391bc1d08ae",
+      "strict_forward_reverse_reapply": true
+    },
+    "role-only.patch": {
+      "bytes": 17163,
+      "sha256": "c4b0f7b277098e7d719573838d0aef0696692a0379a2d405df1144eeb3cacefe",
+      "strict_forward_reverse_reapply": true
+    },
+    "complete-main-code.patch": {
+      "bytes": 117539,
+      "sha256": "2a536265e9265621043db95525567d89611f1502206d60e7ee433f612894980d",
+      "strict_forward_reverse_reapply": true
+    }
+  },
+  "test_paths": [
+    "internal/web/readonly_trade_proposal_test.go",
+    "internal/web/trade_catalog_test.go"
+  ],
+  "production_paths": [
+    "internal/web/h_home.go",
+    "internal/web/h_trades.go",
+    "internal/web/templates/history.html",
+    "internal/web/templates/trades.html"
+  ],
+  "source_files": {
+    "internal/web/h_trades.go": {
+      "bytes": 11371,
+      "sha256": "37d46f7e00e2cc1987cf3ee51c4ae75f895a1d73696625a69fd75794eec6f91a",
+      "blob": "1fb5f93b77ae80a540430d438f7c884fcfd775d7"
+    },
+    "internal/web/h_home.go": {
+      "bytes": 14641,
+      "sha256": "95313e63c49143062a4126827a795448be524bc6baa84c43868c55fa66546207",
+      "blob": "c2e7ef702284caa2a9100f08f6b06fa0e199bf5b"
+    },
+    "internal/web/templates/trades.html": {
+      "bytes": 2011,
+      "sha256": "416846f9e56805052ce83f984be238bfe47efd5164b87347cafe3da1fb23c0a8",
+      "blob": "1daa40d3842b3d7b82cba9ec49da8f62f155f4ce"
+    },
+    "internal/web/templates/history.html": {
+      "bytes": 3751,
+      "sha256": "06bca24a5e9bf376da7eff051997280742c8a80041c08c7c2f4076b289b08b0b",
+      "blob": "3f2fef0baebd0f2ba52ec6614790fbc31774aaae"
+    },
+    "internal/web/trade_catalog_test.go": {
+      "bytes": 17388,
+      "sha256": "e8a6889b98cda9dfe99b7dddd48f63eb6214b97a995eb2303b5d64e268a96e72",
+      "blob": "81d324eb12f9e23d03984bc51ea3684337b06a8f"
+    },
+    "internal/web/readonly_trade_proposal_test.go": {
+      "bytes": 10318,
+      "sha256": "b099a597ea0cc797a74c1e1909fe1c25efb400ee06722843858a76e60d2c6aac",
+      "blob": "d35fc04381165e4d240bf7cd56e024c6df611665"
+    }
+  },
+  "final_paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/closure_blocker_links_test.go",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/format.go",
+    "internal/web/gaps_per021_test.go",
+    "internal/web/h_admin_network.go",
+    "internal/web/h_gov.go",
+    "internal/web/h_home.go",
+    "internal/web/h_trades.go",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/policy_network_catalog_test.go",
+    "internal/web/readonly_trade_proposal_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/admin_network.html",
+    "internal/web/templates/dashboard.html",
+    "internal/web/templates/directory.html",
+    "internal/web/templates/history.html",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/templates/trades.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "internal/web/trade_catalog_test.go",
+    "internal/web/zero_available_credit_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "prior23_blobs_except_catalogue_exact": true,
+  "prior23_catalogue_raw_bytes_values_preserved_except_exact_recovered_key_insertion": true,
+  "real_git_metadata_unchanged": true,
+  "full_objects_no_missing_ok": true,
+  "scope": "Current replacement-host strict Git content proof only, no Go/native/browser/fullproject/formal/main qualification. Existing practical dependencies recovered, not reimplemented."
+}
