@@ -1693,6 +1693,23 @@
           "members": 137
         }
       }
+    },
+    {
+      "id": "CORE-PER017-closure-blocker-links-20261203",
+      "owner": "circula-closure-links-20261203-root",
+      "status": "claimed",
+      "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+      "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+      "prepared_base": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
+      "branch": "isolated source preparation/local native qualification only; no productref",
+      "worktree": "/home/agent/circula-closure-links-20261203",
+      "owned_paths": [
+        "/home/agent/circula-closure-links-20261203",
+        "reconciliation/2026-12-03-closure-blocker-links"
+      ],
+      "scope": "PER017 closure preview individual disputed-transaction blocker links, web adapter/template+focused HTTP/catalogue regressions only. Preserve qualifiedprior19 source and all service/closure/notice/CSRF/consent/slug/role/MFA/ledger/audit/export policies, no held/future activation or integration takeover.",
+      "acceptance": "Genuine missinglink HTTP RED then unchangedtestsGREENnormal/race/vet/format on actual fullweb package; admin nonparty actual two link GETs, blocked/stale closure refusal and no schedule/sampledstatechanges, typedslug/CSRF/form/export/escaping guards. Independent source/runtime/finalreview. Reuse installed SDK/cache, one serial native lane, no duplicatehosted triggers while dispositionuncertain. Notfullsuite/main/practical/formal qualification.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
