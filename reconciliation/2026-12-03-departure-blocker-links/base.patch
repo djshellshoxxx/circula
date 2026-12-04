@@ -1,0 +1,1209 @@
+diff --git a/cmd/circula/password_denylist_test.go b/cmd/circula/password_denylist_test.go
+index 27118d6..c0c810a 100644
+--- a/cmd/circula/password_denylist_test.go
++++ b/cmd/circula/password_denylist_test.go
+@@ -5,10 +5,12 @@ import (
+ 	"crypto/sha1" //nolint:gosec // the list format is SHA-1 digests
+ 	"encoding/hex"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"sort"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+@@ -85,7 +87,21 @@ func TestPasswordDenylistRejectsMalformedFile(t *testing.T) {
+ // A lookup failure after start-up (the file was overwritten with garbage)
+ // refuses the password instead of skipping the check.
+ func TestPasswordDenylistFailsClosed(t *testing.T) {
+-	path := writeDenylist(t, "one listed passphrase", "two listed passphrase", "three listed phrase")
++	// The checker owns its file for the process lifetime. Keep the fixture in
++	// the parent so its cleanup runs only after the child releases that handle.
++	const childPathEnv = "CIRCULA_TEST_DENYLIST_FAILS_CLOSED_PATH"
++	path := os.Getenv(childPathEnv)
++	if path == "" {
++		path = writeDenylist(t, "one listed passphrase", "two listed passphrase", "three listed phrase")
++		ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
++		defer cancel()
++		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestPasswordDenylistFailsClosed$")
++		cmd.Env = append(os.Environ(), childPathEnv+"="+path)
++		if output, err := cmd.CombinedOutput(); err != nil {
++			t.Fatalf("fail-closed child: %v\n%s", err, output)
++		}
++		return
++	}
+ 	denied, err := passwordDenylist(path)
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/e2e/tests/csp-sweep.spec.js b/e2e/tests/csp-sweep.spec.js
+index e56a8e1..3cc9bf2 100644
+--- a/e2e/tests/csp-sweep.spec.js
++++ b/e2e/tests/csp-sweep.spec.js
+@@ -50,6 +50,8 @@ test('every page loads only local resources and breaks no CSP directive', async
+         if (new URL(request.url()).origin === origin && request.resourceType() !== 'document') failed.push(`${request.url()} ${request.failure()?.errorText}`);
+       });
+       page.on('response', (response) => {
++        if (new URL(response.url()).origin === origin && response.request().resourceType() !== 'document'
++          && response.status() >= 400) failed.push(`${response.url()} HTTP ${response.status()}`);
+         if (new URL(response.url()).pathname === '/static/cdl-mark.svg' && response.status() === 200
+           && /^image\/svg\+xml/.test(response.headers()['content-type'] || '')) markLoaded = true;
+       });
+diff --git a/e2e/tests/leave-confirm-correction.spec.js b/e2e/tests/leave-confirm-correction.spec.js
+new file mode 100644
+index 0000000..0929eda
+--- /dev/null
++++ b/e2e/tests/leave-confirm-correction.spec.js
+@@ -0,0 +1,93 @@
++// UX-021, UX-022, UX-038: departure errors target the actual confirmation control.
++// A separate instance keeps this irreversible membership change out of the shared seed.
++const { test, expect } = require('@playwright/test');
++const gs = require('../global-setup');
++const { register, login, submit, SETUP_SECRET } = gs.helpers;
++
++test('departure confirmation error supports keyboard correction and preserves export access', async ({ browser }) => {
++  test.setTimeout(90_000);
++  const instance = await gs.startInstance();
++  const contexts = [];
++  const slug = 'leave-correction';
++  const network = `/n/${slug}`;
++  const leavePath = `${network}/leave`;
++  const networkName = 'Leave Correction Circle';
++  try {
++    const adminContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(adminContext);
++    const admin = await adminContext.newPage();
++    await register(admin, 'leave-admin@example.org');
++    await login(admin, 'leave-admin@example.org');
++    await admin.goto('/setup');
++    await admin.getByLabel('Setup secret').fill(SETUP_SECRET);
++    await admin.getByLabel('Network name').fill(networkName);
++    await admin.getByLabel('Web address name').fill(slug);
++    await admin.getByLabel('Your display name in this network').fill('Leave Administrator');
++    await admin.getByLabel('Credit unit name').fill('credit');
++    await admin.getByLabel('Default credit limit per member').fill('100.00');
++    await admin.getByLabel('Sign-up grant').fill('0.00');
++    await admin.getByLabel('How people join').selectOption('open');
++    await submit(admin, 'Create network');
++    await expect(admin).toHaveURL((url) => url.pathname === `${network}/`);
++
++    const memberContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(memberContext);
++    const page = await memberContext.newPage();
++    await register(page, 'leaving-member@example.org');
++    await login(page, 'leaving-member@example.org');
++    await page.goto(`${network}/join`);
++    await page.getByLabel('Your display name', { exact: true }).fill('Leaving Member');
++    await submit(page, 'Join');
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/`);
++
++    await page.goto(leavePath);
++    const confirm = page.getByRole('checkbox', { name: `I understand and want to leave ${networkName}`, exact: true });
++    const reason = page.getByLabel('Reason (optional)', { exact: true });
++    const exportForm = page.locator(`form[action="${network}/export"]`);
++    const leaveForm = page.locator(`form[action="${leavePath}"]`);
++    await expect(page.locator('main form').nth(0)).toHaveAttribute('action', `${network}/export`);
++    await expect(page.locator('main form').nth(1)).toHaveAttribute('action', leavePath);
++    await expect(confirm).toHaveAttribute('id', 'f-confirm');
++    await expect(page.locator('#f-confirm')).toHaveCount(1);
++    await expect(confirm).not.toBeChecked();
++    await expect(confirm).not.toHaveAttribute('aria-invalid', 'true');
++    const exportToken = await exportForm.locator('input[name="csrf"]').inputValue();
++    expect(exportToken).not.toBe('');
++    await expect(leaveForm.locator('input[name="csrf"]')).toHaveValue(exportToken);
++    const retainedReason = 'Leaving <strong>with my records</strong>.';
++    await reason.fill(retainedReason);
++    const leave = async () => {
++      const [response] = await Promise.all([
++        page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === leavePath),
++        page.getByRole('button', { name: 'Leave this network', exact: true }).click(),
++      ]);
++      return response.status();
++    };
++
++    expect(await leave()).toBe(422);
++    await expect(page.locator('#error-summary')).toBeFocused();
++    await expect(confirm).toHaveAttribute('aria-invalid', 'true');
++    await expect(confirm).toHaveAttribute('aria-describedby', 'e-confirm');
++    await expect(confirm).not.toBeChecked();
++    await expect(page.locator('#e-confirm')).toHaveText('Error: Confirm: tick the box to leave this network.');
++    await expect(reason).toHaveValue(retainedReason);
++    await expect(page.locator('main strong').filter({ hasText: /^with my records$/ })).toHaveCount(0);
++    await expect(exportForm.getByLabel('File format', { exact: true })).toHaveValue('csv');
++    await expect(exportForm.getByRole('button', { name: 'Download my data', exact: true })).toBeEnabled();
++    await expect(exportForm.locator('input[name="csrf"]')).toHaveValue(exportToken);
++    await page.keyboard.press('Tab');
++    await expect(page.locator('#error-summary a[href="#f-confirm"]')).toBeFocused();
++    await page.keyboard.press('Enter');
++    await expect(confirm).toBeFocused();
++    await page.keyboard.press('Space');
++    await expect(confirm).toBeChecked();
++    expect(await leave()).toBe(303);
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/history`);
++    await expect(page.locator('#flash')).toContainText(`You have left ${networkName}.`);
++    const departedNotice = page.getByRole('note').filter({ hasText: 'You have left this network.' });
++    await expect(departedNotice).toBeVisible();
++    await expect(departedNotice).toContainText('You have left this network. You can still read your history and download your data.');
++  } finally {
++    await Promise.all(contexts.map((context) => context.close())).finally(() => instance.stop());
++  }
++});
+diff --git a/e2e/tests/session-extend-csp.spec.js b/e2e/tests/session-extend-csp.spec.js
+index a73f358..954c4f3 100644
+--- a/e2e/tests/session-extend-csp.spec.js
++++ b/e2e/tests/session-extend-csp.spec.js
+@@ -47,7 +47,12 @@ test('UX-030: the session warning extends the session under the real CSP', async
+     const failed = await box.getAttribute('data-failed-message');
+     expect(failed, 'failure message is supplied by the server').toBeTruthy();
+ 
+-    await page.locator('#session-extend').click();
++    const [extension] = await Promise.all([
++      page.waitForResponse((response) =>
++        response.url() === new URL('/session/extend', st.base).href && response.request().method() === 'POST'),
++      page.locator('#session-extend').click(),
++    ]);
++    expect(extension.status(), 'the session extension POST succeeds').toBe(200);
+     // Wait for the outcome: the warning closes (extended) or the failure sentence replaces its text.
+     await expect.poll(async () => (await box.isHidden()) || (await page.locator('#session-msg').textContent()) === failed,
+       { message: 'the extension request settles' }).toBe(true);
+diff --git a/e2e/tests/terms-confirm-correction.spec.js b/e2e/tests/terms-confirm-correction.spec.js
+new file mode 100644
+index 0000000..6226a61
+--- /dev/null
++++ b/e2e/tests/terms-confirm-correction.spec.js
+@@ -0,0 +1,91 @@
++// UX-021, UX-022, UX-038: existing-member terms errors target the acceptance checkbox.
++// Terms publication uses an isolated instance and does not alter the shared seed.
++const { test, expect } = require('@playwright/test');
++const gs = require('../global-setup');
++const { register, login, submit, SETUP_SECRET } = gs.helpers;
++
++test('terms acceptance error supports keyboard correction and retains its safe destination', async ({ browser }) => {
++  test.setTimeout(90_000);
++  const instance = await gs.startInstance();
++  const contexts = [];
++  const slug = 'terms-confirmation';
++  const network = `/n/${slug}`;
++  const termsPath = `${network}/terms`;
++  const destination = `${network}/directory`;
++  const termsText = 'Read the <em>current</em> rules before trading.';
++  try {
++    const adminContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(adminContext);
++    const admin = await adminContext.newPage();
++    await register(admin, 'terms-owner@example.org');
++    await login(admin, 'terms-owner@example.org');
++    await admin.goto('/setup');
++    await admin.getByLabel('Setup secret').fill(SETUP_SECRET);
++    await admin.getByLabel('Network name').fill('Terms Confirmation Circle');
++    await admin.getByLabel('Web address name').fill(slug);
++    await admin.getByLabel('Your display name in this network').fill('Terms Administrator');
++    await admin.getByLabel('Credit unit name').fill('credit');
++    await admin.getByLabel('Default credit limit per member').fill('100.00');
++    await admin.getByLabel('Sign-up grant').fill('0.00');
++    await admin.getByLabel('How people join').selectOption('open');
++    await submit(admin, 'Create network');
++    await expect(admin).toHaveURL((url) => url.pathname === `${network}/`);
++
++    const memberContext = await browser.newContext({ baseURL: instance.base });
++    contexts.push(memberContext);
++    const page = await memberContext.newPage();
++    await register(page, 'terms-member@example.org');
++    await login(page, 'terms-member@example.org');
++    await page.goto(`${network}/join`);
++    await page.getByLabel('Your display name', { exact: true }).fill('Terms Member');
++    await submit(page, 'Join');
++    await expect(page).toHaveURL((url) => url.pathname === `${network}/`);
++    await admin.goto(`${network}/admin/terms`);
++    await admin.getByLabel('Terms text').fill(termsText);
++    await submit(admin, 'Publish new version');
++    await expect(admin.locator('#flash')).toContainText('Published version 1.');
++
++    await page.goto(`${termsPath}?next=${encodeURIComponent(destination)}`);
++    const accept = page.getByRole('checkbox', { name: 'I have read and accept version 1 of these terms', exact: true });
++    const version = page.locator('input[name="version"]');
++    const next = page.locator('input[name="next"]');
++    await expect(accept).toHaveAttribute('id', 'f-accept');
++    await expect(page.locator('#f-accept')).toHaveCount(1);
++    await expect(accept).not.toBeChecked();
++    await expect(accept).not.toHaveAttribute('aria-invalid', 'true');
++    await expect(version).toHaveValue('1');
++    await expect(next).toHaveValue(destination);
++    const acceptTerms = async () => {
++      const [response] = await Promise.all([
++        page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === termsPath),
++        page.getByRole('button', { name: 'Accept these terms', exact: true }).click(),
++      ]);
++      return response.status();
++    };
++
++    expect(await acceptTerms()).toBe(422);
++    await expect(page.locator('#error-summary')).toBeFocused();
++    await expect(accept).toHaveAttribute('aria-invalid', 'true');
++    await expect(accept).toHaveAttribute('aria-describedby', 'e-accept');
++    await expect(page.locator('#e-accept')).toHaveText('Error: Accept: tick the box to accept these terms.');
++    await expect(accept).not.toBeChecked();
++    await expect(version).toHaveValue('1');
++    await expect(next).toHaveValue(destination);
++    await expect(page.getByText(termsText, { exact: true })).toBeVisible();
++    await expect(page.locator('main em')).toHaveCount(0);
++    await page.keyboard.press('Tab');
++    await expect(page.locator('#error-summary a[href="#f-accept"]')).toBeFocused();
++    await page.keyboard.press('Enter');
++    await expect(accept).toBeFocused();
++    await page.keyboard.press('Space');
++    await expect(accept).toBeChecked();
++    expect(await acceptTerms()).toBe(303);
++    await expect(page).toHaveURL((url) => url.pathname === destination);
++    await expect(page.locator('#flash')).toHaveText('You accepted version 1 of the network terms.');
++    await page.goto(termsPath);
++    await expect(page.getByText('You accepted version 1.', { exact: true })).toBeVisible();
++    await expect(page.getByRole('button', { name: 'Accept these terms', exact: true })).toHaveCount(0);
++  } finally {
++    await Promise.all(contexts.map((context) => context.close())).finally(() => instance.stop());
++  }
++});
+diff --git a/internal/web/format.go b/internal/web/format.go
+index cef8e24..32ceac4 100644
+--- a/internal/web/format.go
++++ b/internal/web/format.go
+@@ -54,6 +54,7 @@ type balanceCard struct {
+ 	Used      string // text for credit in use
+ 	UsedPct   int
+ 	InDebt    bool
++	NoCredit  bool
+ }
+ 
+ func makeCard(b *service.BalanceView, unit string) *balanceCard {
+@@ -62,7 +63,7 @@ func makeCard(b *service.BalanceView, unit string) *balanceCard {
+ 		return messages.Text("balance.amount", minus(plainAmt(v, d)), unitFor(unit, v, d))
+ 	}
+ 	c := &balanceCard{Balance: makeBalance(b.Balance, d, unit), Limit: amount(b.CreditLimit),
+-		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers)}
++		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers), NoCredit: b.Available == 0}
+ 	if b.Balance < 0 {
+ 		c.InDebt = true
+ 		c.Used = messages.Text("balance.limit_used", plainAmt(-b.Balance, d), plainAmt(b.CreditLimit, d))
+diff --git a/internal/web/leave_confirmation_test.go b/internal/web/leave_confirmation_test.go
+new file mode 100644
+index 0000000..4001417
+--- /dev/null
++++ b/internal/web/leave_confirmation_test.go
+@@ -0,0 +1,113 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/url"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++func checkLeaveConfirmation(t *testing.T, body string, invalid bool) {
++	t.Helper()
++	controls := regexp.MustCompile(`<input\b[^>]*name="confirm"[^>]*>`).FindAllString(body, -1)
++	if len(controls) != 1 {
++		t.Fatalf("want one departure confirmation checkbox, got %d", len(controls))
++	}
++	control := controls[0]
++	if !strings.Contains(control, `type="checkbox"`) || !strings.Contains(control, `id="f-confirm"`) ||
++		strings.Count(body, `id="f-confirm"`) != 1 {
++		t.Fatalf("departure summary must target the unique checkbox: %s", control)
++	}
++	if !strings.Contains(body, `<label for="f-confirm">`) {
++		t.Fatal("departure confirmation lost its associated label")
++	}
++	if strings.Contains(control, " checked") {
++		t.Fatal("departure confirmation must still require an explicit check")
++	}
++	if invalid {
++		wantAll(t, "departure confirmation error", body, `href="#f-confirm"`, `id="e-confirm"`)
++		wantAll(t, "checkbox error association", control, `aria-invalid="true"`, `aria-describedby="e-confirm"`)
++	} else if strings.Contains(control, "aria-invalid") || strings.Contains(control, "aria-describedby") || strings.Contains(body, `id="e-confirm"`) {
++		t.Fatal("departure confirmation gained an unrelated error association")
++	}
++}
++
++// UX-021/022, FR-014 and GOV-010: a refused departure targets the actual
++// confirmation control and leaves every nonvolatile table unchanged.
++func TestLeaveConfirmationCorrectionHTTP(t *testing.T) {
++	w := newWorld(t)
++	w.env.Trade(w.net.ID, w.alice, w.bob, w.aliceM, w.bobM, 500)
++	pending := testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, w.bob, w.net.ID, service.ProposeInput{
++		CounterpartyID: w.aliceM.ID, Direction: service.ProposerPays, Amount: 100, IdempotencyKey: w.env.Key()}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/leave"
++	form := b.get(path)
++	if form.Status != http.StatusOK {
++		t.Fatalf("leave form status %d: %s", form.Status, snippet(form.Body))
++	}
++	checkLeaveConfirmation(t, form.Body, false)
++	checkForms(t, path, form)
++	before := testutil.Snapshot(t, w.env.Store.DB())
++	aliceBefore := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	bobBefore := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID))
++	const reason = "Moving <em> & 100%"
++	refused := b.post(path, form, url.Values{"reason": {reason}})
++	if refused.Status != http.StatusUnprocessableEntity {
++		t.Fatalf("unchecked departure status %d: %s", refused.Status, snippet(refused.Body))
++	}
++	checkLeaveConfirmation(t, refused.Body, true)
++	checkForms(t, path, refused)
++	wantAll(t, "retained departure reason", refused.Body, `name="reason" type="text" value="`+html.EscapeString(reason)+`"`)
++	export := networkActionForm(t, refused.Body, w.base()+"/export")
++	wantAll(t, "unchanged export form", export, `name="csrf" value="`+refused.csrf()+`"`, `id="f-format"`, `name="format"`)
++	if strings.Contains(export, `aria-invalid`) || strings.Contains(export, `e-confirm`) ||
++		strings.Index(refused.Body, `action="`+w.base()+`/export"`) > strings.Index(refused.Body, `action="`+path+`"`) {
++		t.Fatal("departure error affected the preceding export form")
++	}
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("unchecked departure changed persistent state: %v", changed)
++	}
++	badCSRF := b.post(path, refused, url.Values{"reason": {reason}, "confirm": {"1"}, "csrf": {"invalid"}})
++	if badCSRF.Status != http.StatusForbidden {
++		t.Fatalf("departure accepted invalid CSRF: %d", badCSRF.Status)
++	}
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("invalid-CSRF departure changed persistent state: %v", changed)
++	}
++	done := b.post(path, refused, url.Values{"reason": {reason}, "confirm": {"1"}})
++	if done.Status != http.StatusOK || done.URL != w.base()+"/history" {
++		t.Fatalf("corrected departure status %d %s: %s", done.Status, done.URL, snippet(done.Body))
++	}
++	memberships := testutil.Must(w.env.Svc.MyMemberships(w.env.Ctx, w.alice))
++	if len(memberships) != 1 || memberships[0].Status != domain.MemberDeparted {
++		t.Fatalf("corrected departure did not end membership: %#v", memberships)
++	}
++	if tx := testutil.Must(w.env.Svc.GetTransaction(w.env.Ctx, w.bob, w.net.ID, pending.ID)); tx.Tx.Status != domain.TxCancelled {
++		t.Fatalf("departure did not cancel the pending proposal: %s", tx.Tx.Status)
++	}
++	aliceAfter := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	bobAfter := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID))
++	if aliceAfter.Balance != aliceBefore.Balance || bobAfter.Balance != bobBefore.Balance || aliceAfter.LedgerSeq != aliceBefore.LedgerSeq {
++		t.Fatal("retain-rule departure changed posted balances or ledger")
++	}
++
++	// The remaining administrator is still blocked, with self-export offered.
++	admin := w.browser(t)
++	admin.login("admin@example.org")
++	blocked := admin.get(path)
++	if blocked.Status != http.StatusOK {
++		t.Fatalf("blocked departure form status %d", blocked.Status)
++	}
++	wantAll(t, "blocked departure export", blocked.Body, "last active administrator", `action="`+w.base()+`/export"`)
++	if strings.Contains(blocked.Body, `action="`+path+`"`) || strings.Contains(blocked.Body, `name="confirm"`) {
++		t.Fatal("blocked member received a departure form")
++	}
++	checkForms(t, path, blocked)
++}
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+index 3f18dc8..5d3b466 100644
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -320,6 +320,9 @@
+   "dashboard.available": {
+     "other": "Available to spend"
+   },
++  "dashboard.no_credit": {
++    "other": "No credit available right now."
++  },
+   "dashboard.propose": {
+     "other": "Propose a trade"
+   },
+@@ -1316,7 +1319,7 @@
+     "other": "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
+   },
+   "listing.price_hint_edit": {
+-    "other": "Amount in credits. Empty removes the price."
++    "other": "Amount in credits, up to the network's decimal places. Empty removes the price."
+   },
+   "listing.publish": {
+     "other": "Publish listing"
+@@ -1996,7 +1999,7 @@
+     "other": "Sign-up grant"
+   },
+   "setup.grant.hint": {
+-    "other": "Credits given to each new member. Use 0 for none."
++    "other": "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none."
+   },
+   "setup.join_mode.label": {
+     "other": "How people join"
+diff --git a/internal/web/money_control_acceptance_test.go b/internal/web/money_control_acceptance_test.go
+new file mode 100644
+index 0000000..d82640f
+--- /dev/null
++++ b/internal/web/money_control_acceptance_test.go
+@@ -0,0 +1,229 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/url"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// Check the actual control, its label and its referenced hint, rather than
++// accepting an unrelated inputmode or label elsewhere in the rendered page.
++func checkMoneyControlAcceptance(t *testing.T, p *pg, name, label, hint, value string, required, invalid bool) {
++	t.Helper()
++	id := "f-" + name
++	controls := regexp.MustCompile(`<input\b[^>]*\bid="`+regexp.QuoteMeta(id)+`"[^>]*>`).FindAllString(p.Body, -1)
++	if len(controls) != 1 {
++		t.Fatalf("%s: want one amount control, got %d", name, len(controls))
++	}
++	control := controls[0]
++	for key, want := range map[string]string{"id": id, "name": name, "type": "text", "inputmode": "decimal", "value": value} {
++		if got := html.UnescapeString(attr(control, key)); got != want {
++			t.Errorf("%s %s=%q, want %q", name, key, got, want)
++		}
++	}
++	if got := regexp.MustCompile(`\srequired(?:\s|>)`).MatchString(control); got != required {
++		t.Errorf("%s required=%v, want %v", name, got, required)
++	}
++	for _, text := range []struct{ pattern, want string }{
++		{`<label\b[^>]*\bfor="` + regexp.QuoteMeta(id) + `"[^>]*>(.*?)</label>`, label},
++		{`<p\b[^>]*\bid="h-` + regexp.QuoteMeta(name) + `"[^>]*>(.*?)</p>`, hint},
++	} {
++		matches := regexp.MustCompile(text.pattern).FindAllStringSubmatch(p.Body, -1)
++		if len(matches) != 1 || strings.TrimSpace(html.UnescapeString(matches[0][1])) != text.want || text.want == "" {
++			t.Errorf("%s: want one associated nonempty text %q, got %v", name, text.want, matches)
++		}
++	}
++	describedBy := "h-" + name
++	if invalid {
++		describedBy += " e-" + name
++		if attr(control, "aria-invalid") != "true" || !strings.Contains(p.Body, `href="#`+id+`"`) || !strings.Contains(p.Body, `id="e-`+name+`"`) {
++			t.Errorf("%s refusal lost the actual control's error association", name)
++		}
++	} else if attr(control, "aria-invalid") != "" || strings.Contains(p.Body, `id="e-`+name+`"`) {
++		t.Errorf("%s fresh control gained an error", name)
++	}
++	if got := attr(control, "aria-describedby"); got != describedBy {
++		t.Errorf("%s aria-describedby=%q, want %q", name, got, describedBy)
++	}
++}
++
++// UX-023/022: setup's two money fields keep their numeric keyboard, labelled
++// format hints and exact values through real precision refusals. Snapshot omits
++// only sessions, api_tokens and person_activity, as documented by testutil.
++func TestSetupMoneyControlAcceptanceHTTP(t *testing.T) {
++	for _, tc := range []struct{ decimals, excess, valid, zero, correction string }{
++		{"0", "1.1", "1250", "0", "up to 0 decimal places, for example 1250."},
++		{"1", "1.11", "125.0", "0.0", "up to 1 decimal place, for example 125.0."},
++		{"2", "1.111", "12.50", "0.00", "up to 2 decimal places, for example 12.50."},
++		{"4", "1.11111", "0.1250", "0.0000", "up to 4 decimal places, for example 0.1250."},
++	} {
++		t.Run(tc.decimals, func(t *testing.T) {
++			w := newWorld(t)
++			b := w.browser(t)
++			b.login("alice@example.org")
++			form := b.get("/setup")
++			if form.Status != http.StatusOK {
++				t.Fatalf("setup form status %d", form.Status)
++			}
++			fields := []struct{ name, label, hint, errorLabel string }{
++				{"default_credit_limit", "Default credit limit per member", "How far below zero a member's balance may go. Amount in credits, using the decimal places chosen above.", "Default credit limit"},
++				{"signup_grant", "Sign-up grant", "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none.", "Sign-up grant"},
++			}
++			checkForms(t, "/setup", form)
++			for _, field := range fields {
++				checkMoneyControlAcceptance(t, form, field.name, field.label, field.hint, "0.00", true, false)
++			}
++			values := setupVals("", "money-controls-"+tc.decimals)
++			values.Set("decimals", tc.decimals)
++			for _, input := range []string{tc.excess, `invalid <amount&"`} {
++				values.Set("default_credit_limit", input)
++				values.Set("signup_grant", input)
++				before := testutil.Snapshot(t, w.env.Store.DB())
++				refused := b.post("/setup", form, values)
++				if refused.Status != http.StatusUnprocessableEntity {
++					t.Fatalf("setup %s at precision %s: status %d", input, tc.decimals, refused.Status)
++				}
++				checkForms(t, "/setup", refused)
++				b.mustContain(refused, `<option value="`+tc.decimals+`" selected>`)
++				for _, field := range fields {
++					checkMoneyControlAcceptance(t, refused, field.name, field.label, field.hint, input, true, true)
++					correction := field.errorLabel + ": enter a number with " + tc.correction
++					if strings.Count(refused.Body, correction) != 2 {
++						t.Errorf("%s: want selected-precision correction in summary and inline error", field.name)
++					}
++					if !strings.Contains(refused.Body, `value="`+html.EscapeString(input)+`"`) {
++						t.Errorf("%s value was not retained as escaped attribute text", field.name)
++					}
++				}
++				if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++					t.Fatalf("refused setup changed nonvolatile storage: %v", changed)
++				}
++				if hasNetwork(w, values.Get("slug")) {
++					t.Fatal("refused setup created a network")
++				}
++				form = refused
++			}
++			values.Set("default_credit_limit", tc.valid)
++			values.Set("signup_grant", tc.zero)
++			done := b.post("/setup", form, values)
++			if done.Status != http.StatusOK || done.URL != "/n/"+values.Get("slug")+"/" {
++				t.Fatalf("corrected setup status %d %s: %s", done.Status, done.URL, snippet(done.Body))
++			}
++			info := testutil.Must(w.env.Svc.NetworkBySlug(w.env.Ctx, values.Get("slug")))
++			network := testutil.Must(w.env.Svc.GetNetwork(w.env.Ctx, w.alice, info.ID))
++			if network.Policy.DefaultCreditLimit != 1250 || network.Policy.SignupGrant != 0 || domain.FormatAmount(1250, network.Policy.Decimals) != tc.valid {
++				t.Fatalf("setup correction did not persist exact selected-scale minor units: %#v", network.Policy)
++			}
++		})
++	}
++}
++
++// UX-023/022: create and edit expose the same optional decimal price control.
++// Refused prices preserve escaped input and nonvolatile storage; a correction
++// stores int64 minor units, while an empty price creates/removes no price.
++func TestListingMoneyControlAcceptanceHTTP(t *testing.T) {
++	w := newWorld(t)
++	b := w.browser(t)
++	b.login("alice@example.org")
++	originalPrice := int64(500)
++	original := testutil.Must(w.env.Svc.CreateListing(w.env.Ctx, w.alice, w.net.ID, service.ListingInput{
++		Type: domain.ListingOffer, Title: "Original priced listing", Price: &originalPrice, IdempotencyKey: w.env.Key(),
++	}))
++	for _, action := range []string{"create", "edit"} {
++		t.Run(action, func(t *testing.T) {
++			path := w.base() + "/listings/new"
++			hint := "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
++			freshValue := ""
++			if action == "edit" {
++				path = w.base() + "/listings/" + original.ID + "/edit"
++				hint, freshValue = "Amount in credits, up to the network's decimal places. Empty removes the price.", "5.00"
++			}
++			form := b.get(path)
++			if form.Status != http.StatusOK {
++				t.Fatalf("listing form status %d", form.Status)
++			}
++			checkForms(t, path, form)
++			checkMoneyControlAcceptance(t, form, "price", "Price (optional)", hint, freshValue, false, false)
++			title := "Corrected " + action + " <em> & 100%"
++			const description = "Retain literal <strong> & 100%"
++			values := url.Values{"type": {"offer"}, "title": {title}, "description": {description}, "status": {"paused"}}
++			for _, input := range []string{"1.234", `invalid <price&"`, "0.00"} {
++				values.Set("price", input)
++				before := testutil.Snapshot(t, w.env.Store.DB())
++				refused := b.post(path, form, values)
++				if refused.Status != http.StatusUnprocessableEntity {
++					t.Fatalf("%s price %q: status %d", action, input, refused.Status)
++				}
++				checkForms(t, path, refused)
++				checkMoneyControlAcceptance(t, refused, "price", "Price (optional)", hint, input, false, true)
++				correction := "Price: enter a positive amount with up to 2 decimal places, for example 12.50."
++				if strings.Count(refused.Body, correction) != 2 {
++					t.Error("price correction must name the network's precision in summary and inline error")
++				}
++				for _, retained := range []string{`value="` + html.EscapeString(input) + `"`, html.EscapeString(title), html.EscapeString(description)} {
++					if !strings.Contains(refused.Body, retained) {
++						t.Errorf("refusal lost escaped value %q", retained)
++					}
++				}
++				if strings.Contains(refused.Body, "<em>") || strings.Contains(refused.Body, "<strong> & 100%") {
++					t.Fatal("retained member text became markup")
++				}
++				if action == "edit" {
++					b.mustContain(refused, `value="paused" selected`)
++				}
++				if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++					t.Fatalf("refused %s changed nonvolatile storage: %v", action, changed)
++				}
++				form = refused
++			}
++			values.Set("price", "1.25")
++			done := b.post(path, form, values)
++			if done.Status != http.StatusOK || done.URL != w.base()+"/listings" {
++				t.Fatalf("corrected %s status %d %s: %s", action, done.Status, done.URL, snippet(done.Body))
++			}
++			stored := testutil.Must(w.env.Svc.ListListings(w.env.Ctx, w.alice, w.net.ID, service.ListingQuery{MemberID: w.aliceM.ID}))
++			matches := 0
++			for _, listing := range stored {
++				if listing.Title == title {
++					matches++
++					if listing.Price == nil || *listing.Price != 125 || listing.Description != description {
++						t.Fatalf("corrected listing lost exact price or retained content: %#v", listing)
++					}
++				}
++			}
++			if matches != 1 {
++				t.Fatalf("corrected %s matched %d stored listings, want one", action, matches)
++			}
++
++			// Optional empty input is distinct from the refused numeric zero.
++			form = b.get(path)
++			values.Del("idem") // A separate create must use the fresh form's idempotency key.
++			values.Set("price", "")
++			values.Set("title", "Unpriced "+action)
++			done = b.post(path, form, values)
++			if done.Status != http.StatusOK || done.URL != w.base()+"/listings" {
++				t.Fatalf("empty optional price status %d %s", done.Status, done.URL)
++			}
++			stored = testutil.Must(w.env.Svc.ListListings(w.env.Ctx, w.alice, w.net.ID, service.ListingQuery{MemberID: w.aliceM.ID}))
++			matches = 0
++			for _, listing := range stored {
++				if listing.Title == "Unpriced "+action {
++					matches++
++					if listing.Price != nil {
++						t.Fatalf("empty optional price stored a number: %v", *listing.Price)
++					}
++				}
++			}
++			if matches != 1 {
++				t.Fatalf("optional %s matched %d stored listings, want one", action, matches)
++			}
++		})
++	}
++}
+diff --git a/internal/web/static/app.js b/internal/web/static/app.js
+index 496045f..7df6980 100644
+--- a/internal/web/static/app.js
++++ b/internal/web/static/app.js
+@@ -110,7 +110,6 @@
+     msg.textContent = box.getAttribute(extendable ? 'data-extendable-message' : 'data-fixed-message')
+       .replace('{time}', function () { return expiryText || clock(expires); });
+     box.hidden = false;
+-    box.focus();
+     clearTimeout(endTimer);
+     endTimer = setTimeout(over, Math.max(0, expires - Date.now()));
+   }
+diff --git a/internal/web/templates/dashboard.html b/internal/web/templates/dashboard.html
+index 72900ec..9e76eea 100644
+--- a/internal/web/templates/dashboard.html
++++ b/internal/web/templates/dashboard.html
+@@ -10,7 +10,7 @@
+   <dl class="kv">
+     <dt>{{msg "dashboard.limit"}}</dt><dd>{{.Card.Limit}}</dd>
+     <dt>{{msg "dashboard.reserved"}}</dt><dd>{{.Card.Reserved}}</dd>
+-    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong></dd>
++    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong>{{if .Card.NoCredit}} <span>{{msg "dashboard.no_credit"}}</span>{{end}}</dd>
+     <dt>{{msg "dashboard.awaiting"}}</dt><dd>{{.Card.Awaiting}}</dd>
+   </dl>
+   {{if .Card.InDebt}}<p>{{.Card.Used}}</p>
+diff --git a/internal/web/templates/leave.html b/internal/web/templates/leave.html
+index ac34785..c039b39 100644
+--- a/internal/web/templates/leave.html
++++ b/internal/web/templates/leave.html
+@@ -25,7 +25,7 @@
+   {{template "field" dict "P" . "Name" "reason" "Label" (msg "leave.reason_label") "Hint" (msg "leave.reason_hint") "Max" 500}}
+   <div class="field{{if .Err "confirm"}} has-error{{end}}">
+     {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+-    <label><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
++    <label for="f-confirm"><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
+   </div>
+   <div class="actions"><button type="submit">{{msg "leave.title"}}</button> <a href="/n/{{.Slug}}">{{msg "leave.cancel"}}</a></div>
+ </form>
+diff --git a/internal/web/templates/terms.html b/internal/web/templates/terms.html
+index bf06f2e..3ead182 100644
+--- a/internal/web/templates/terms.html
++++ b/internal/web/templates/terms.html
+@@ -10,7 +10,7 @@
+   <input type="hidden" name="next" value="{{$.D.Next}}">
+   <div class="field{{if $.Err "accept"}} has-error{{end}}">
+     {{with $.Err "accept"}}<p class="error" id="e-accept"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+-    <label><input type="checkbox" id="f-accept" name="accept" value="1"{{if $.Err "accept"}} aria-invalid="true" aria-describedby="e-accept"{{end}}> {{msg "terms.accept_version" (printf "%d" .Version)}}</label>
++    <label for="f-accept"><input type="checkbox" id="f-accept" name="accept" value="1"{{if $.Err "accept"}} aria-invalid="true" aria-describedby="e-accept"{{end}}> {{msg "terms.accept_version" (printf "%d" .Version)}}</label>
+   </div>
+   <p>{{msg "terms.before_trade"}}</p>
+   <div class="actions"><button type="submit">{{msg "terms.accept_button"}}</button></div>
+diff --git a/internal/web/terms_next_test.go b/internal/web/terms_next_test.go
+index a78dbf7..60dac9c 100644
+--- a/internal/web/terms_next_test.go
++++ b/internal/web/terms_next_test.go
+@@ -2,13 +2,40 @@ package web
+ 
+ import (
+ 	"html"
++	"net/http"
+ 	"net/url"
+ 	"regexp"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/testutil"
+ )
+ 
++func checkTermsAcceptance(t *testing.T, body string, invalid bool) {
++	t.Helper()
++	controls := regexp.MustCompile(`<input\b[^>]*name="accept"[^>]*>`).FindAllString(body, -1)
++	if len(controls) != 1 {
++		t.Fatalf("want one current-terms checkbox, got %d", len(controls))
++	}
++	control := controls[0]
++	if !strings.Contains(control, `type="checkbox"`) || !strings.Contains(control, `id="f-accept"`) ||
++		strings.Count(body, `id="f-accept"`) != 1 {
++		t.Fatalf("terms summary must target the unique checkbox: %s", control)
++	}
++	if !strings.Contains(body, `<label for="f-accept">`) {
++		t.Fatal("terms checkbox lost its associated label")
++	}
++	if strings.Contains(control, " checked") {
++		t.Fatal("current terms must still require an explicit check")
++	}
++	if invalid {
++		wantAll(t, "terms acceptance error", body, `href="#f-accept"`, `id="e-accept"`)
++		wantAll(t, "terms checkbox error association", control, `aria-invalid="true"`, `aria-describedby="e-accept"`)
++	} else if strings.Contains(control, "aria-invalid") || strings.Contains(control, "aria-describedby") || strings.Contains(body, `id="e-accept"`) {
++		t.Fatal("current-terms checkbox gained an unrelated error association")
++	}
++}
++
+ // A validation error must keep the local return destination through the
+ // rendered retry form, rather than sending the member to the trades index.
+ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+@@ -29,6 +56,9 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if form.Status != 200 {
+ 		t.Fatalf("GET terms: status %d", form.Status)
+ 	}
++	checkTermsAcceptance(t, form.Body, false)
++	checkForms(t, base+"/terms", form)
++	before := testutil.Snapshot(t, w.env.Store.DB())
+ 
+ 	invalid := member.post(base+"/terms", form, url.Values{
+ 		"version": {"1"},
+@@ -38,6 +68,13 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if invalid.Status != 422 {
+ 		t.Fatalf("POST terms without acceptance: status %d, want 422", invalid.Status)
+ 	}
++	checkTermsAcceptance(t, invalid.Body, true)
++	checkForms(t, base+"/terms", invalid)
++	wantAll(t, "retained current terms", invalid.Body, `name="version" value="1"`,
++		"Terms for the retry test.", `name="csrf" value="`+invalid.csrf()+`"`)
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("unchecked terms acceptance changed persistent state: %v", changed)
++	}
+ 
+ 	nextField := regexp.MustCompile(`name="next" value="([^"]*)"`)
+ 	m := nextField.FindStringSubmatch(invalid.Body)
+@@ -60,8 +97,42 @@ func TestTermsAcceptanceRetryPreservesSafeNext(t *testing.T) {
+ 	if accepted.Status != 200 {
+ 		t.Fatalf("accepted retry: status %d, want 200", accepted.Status)
+ 	}
+-	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.NeedsAcceptance() {
+-		t.Error("terms acceptance was not recorded")
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.NeedsAcceptance() || v.Accepted != 1 {
++		t.Errorf("current terms acceptance was not recorded: %#v", v)
++	}
++}
++
++// Correcting the checkbox cannot accept an old version after an administrator
++// publishes new terms. The current redirect and fresh-consent behavior remain.
++func TestTermsAcceptanceStaleVersionPreservesState(t *testing.T) {
++	w := newWorld(t)
++	base := w.base()
++	testutil.Must(w.env.Svc.PublishTerms(w.env.Ctx, w.admin, w.net.ID, "First terms."))
++	member := w.browser(t)
++	member.login("alice@example.org")
++	old := member.get(base + "/terms?next=" + url.QueryEscape(base+"/directory"))
++	checkTermsAcceptance(t, old.Body, false)
++	testutil.Must(w.env.Svc.PublishTerms(w.env.Ctx, w.admin, w.net.ID, "Revised terms <em> & 100%."))
++	before := testutil.Snapshot(t, w.env.Store.DB())
++	stale := member.post(base+"/terms", old, url.Values{"version": {"1"}, "accept": {"1"}, "next": {base + "/directory"}})
++	if stale.Status != http.StatusOK || stale.URL != base+"/terms" {
++		t.Fatalf("stale terms response %d %s: %s", stale.Status, stale.URL, snippet(stale.Body))
++	}
++	checkTermsAcceptance(t, stale.Body, false)
++	wantAll(t, "current version after stale acceptance", stale.Body, `name="version" value="2"`,
++		html.EscapeString("Revised terms <em> & 100%."), "These terms changed while you were reading.")
++	if changed := before.Changed(testutil.Snapshot(t, w.env.Store.DB())); len(changed) != 0 {
++		t.Fatalf("stale terms acceptance changed persistent state: %v", changed)
++	}
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.Accepted != 0 || !v.NeedsAcceptance() {
++		t.Fatalf("stale submission accepted terms: %#v", v)
++	}
++	done := member.post(base+"/terms", stale, url.Values{"version": {"2"}, "accept": {"1"}})
++	if done.Status != http.StatusOK || done.URL != base+"/trades" {
++		t.Fatalf("current terms acceptance response %d %s", done.Status, done.URL)
++	}
++	if v := testutil.Must(w.env.Svc.CurrentTerms(w.env.Ctx, w.alice, w.net.ID)); v.Accepted != 2 || v.NeedsAcceptance() {
++		t.Fatalf("explicit acceptance of current terms was not recorded: %#v", v)
+ 	}
+ }
+ 
+diff --git a/internal/web/terms_rules_leave_catalog_test.go b/internal/web/terms_rules_leave_catalog_test.go
+index f95c44f..1544205 100644
+--- a/internal/web/terms_rules_leave_catalog_test.go
++++ b/internal/web/terms_rules_leave_catalog_test.go
+@@ -56,10 +56,15 @@ func TestTermsPagesCatalogue(t *testing.T) {
+ 			wantGovCatalogue(t, body, `action="/n/town/terms"`, `name="csrf" value="csrf-token"`, `name="version" value="1000"`,
+ 				`name="next" value="/n/town/trades/new?to=member-id&keep=1"`, `name="accept" value="1"`, `href="#f-accept"`, `id="e-accept"`,
+ 				"I have read and accept version 1000 of these terms", "You can read your balance and history without accepting, but you must accept before you propose or accept a trade.", "Accept these terms")
++			// The authored fixture contains "%!"; mask only its escaped literal for structural checks.
++			checkTermsAcceptance(t, strings.ReplaceAll(body, template.HTMLEscapeString(unsafe), "[authored fixture]"), true)
+ 		} else if strings.Contains(body, `name="accept"`) || !strings.Contains(body, "You accepted version 1000.") {
+ 			t.Fatal("accepted terms gained another acceptance form")
+ 		}
+ 	}
++	fresh := renderGovCatalogue(t, "terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"accept": "1"},
++		D: &termsData{Terms: terms, NeedsAcceptance: true, Next: "/n/town/trades"}})
++	checkTermsAcceptance(t, fresh, false)
+ 	for _, current := range []*domain.Terms{nil, terms} {
+ 		body := renderGovCatalogue(t, "admin_terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"body": unsafe}, D: &termsData{Terms: current}})
+ 		wantGovCatalogue(t, body, `action="/n/town/admin/terms"`, `name="csrf" value="csrf-token"`, `for="f-body">Terms text</label>`,
+@@ -196,6 +201,8 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
+ 						t.Fatal("export is not offered before leaving")
+ 					}
+ 					wantGovCatalogue(t, body, `name="confirm" value="1"`, `href="#f-confirm"`, `id="e-confirm"`, `for="f-reason">Reason (optional)</label>`, `maxlength="500"`, `href="/n/town">Cancel</a>`)
++					// The authored fixture contains "%!"; mask only its escaped literal for structural checks.
++					checkLeaveConfirmation(t, strings.ReplaceAll(body, template.HTMLEscapeString(unsafe), "[authored fixture]"), true)
+ 					if !strings.Contains(body, `name="reason" type="text" value="`+template.HTMLEscapeString(unsafe)+`"`) {
+ 						t.Fatal("retained reason changed")
+ 					}
+@@ -208,6 +215,25 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
+ 	}
+ }
+ 
++func TestLeaveConfirmationCatalogueStates(t *testing.T) {
++	for _, tc := range []struct {
++		name    string
++		confirm string
++		errors  []fieldErr
++		invalid bool
++	}{
++		{name: "fresh"},
++		{name: "unchecked refusal", errors: []fieldErr{{"confirm", messages.Text("leave.confirm_error")}}, invalid: true},
++		{name: "unrelated refusal keeps explicit confirmation semantics", confirm: "1", errors: []fieldErr{{"reason", "Reason is too long."}}},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			p := &page{Slug: "town", NetName: "Local network", CSRF: "csrf-token", D: &service.DepartPreview{},
++				V: map[string]string{"confirm": tc.confirm}, Errors: tc.errors}
++			checkLeaveConfirmation(t, renderGovCatalogue(t, "leave", p), tc.invalid)
++		})
++	}
++}
++
+ func TestTermsRulesLeaveCatalogueEscapesMessages(t *testing.T) {
+ 	const unsafe = `"><img src=x> & catalogue`
+ 	for _, tc := range []struct {
+diff --git a/internal/web/zero_available_credit_test.go b/internal/web/zero_available_credit_test.go
+new file mode 100644
+index 0000000..f2e9e1e
+--- /dev/null
++++ b/internal/web/zero_available_credit_test.go
+@@ -0,0 +1,119 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// PER-013: exactly zero available credit is explained in ordinary visible
++// text, while the dashboard retains the numeric amount. Build the accounts
++// through the service and exercise the real authenticated dashboard route.
++func TestZeroAvailableCreditHTTP(t *testing.T) {
++	cases := []struct {
++		name                       string
++		paid, received, reserved   int64
++		lowerLimit                 bool
++		wantBalance, wantAvailable int64
++		wantAmount                 string
++	}{
++		{"fresh-level-balance", 0, 0, 0, false, 0, 10000, "100.00"},
++		{"positive-balance", 0, 500, 0, false, 500, 10500, "105.00"},
++		{"negative-balance-with-credit", 2000, 0, 0, false, -2000, 8000, "80.00"},
++		{"one-minor-unit-remaining", 9999, 0, 0, false, -9999, 1, "0.01"},
++		{"posted-to-limit", 10000, 0, 0, false, -10000, 0, "0.00"},
++		{"all-credit-reserved", 0, 0, 10000, false, 0, 0, "0.00"},
++		{"posted-and-reserved-to-limit", 4000, 0, 6000, false, -4000, 0, "0.00"},
++		{"reservation-with-credit-remaining", 1000, 0, 1500, false, -1000, 7500, "75.00"},
++		{"negative-available-after-limit-reduction", 4000, 0, 0, true, -4000, -3000, "−30.00"},
++	}
++	cardRE := regexp.MustCompile(`(?s)<section\b[^>]*aria-labelledby="bal-h"[^>]*>(.*?)</section>`)
++	availableRE := regexp.MustCompile(`(?s)<dt>Available to spend</dt>\s*<dd>(.*?)</dd>`)
++	errorRE := regexp.MustCompile(`(?i)\brole\s*=\s*["']alert["']|\bid\s*=\s*["']error-summary["']`)
++	hiddenRE := regexp.MustCompile(`(?i)\bhidden\b|\baria-hidden\s*=\s*["']true["']|\bstyle\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden)|\b(?:sr-only|visually-hidden)\b`)
++	const noCredit = "No credit available right now."
++
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			w := newWorld(t)
++			if c.paid > 0 {
++				w.env.Trade(w.net.ID, w.alice, w.bob, w.aliceM, w.bobM, c.paid)
++			}
++			if c.received > 0 {
++				w.env.Trade(w.net.ID, w.bob, w.alice, w.bobM, w.aliceM, c.received)
++			}
++			if c.reserved > 0 {
++				testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, w.alice, w.net.ID, service.ProposeInput{
++					CounterpartyID: w.bobM.ID, Direction: service.ProposerPays, Amount: c.reserved, IdempotencyKey: w.env.Key(),
++				}))
++			}
++			if c.lowerLimit {
++				limit := int64(1000)
++				if err := w.env.Svc.SetCreditLimit(w.env.Ctx, w.admin, w.net.ID, service.SetLimitInput{
++					MemberID: w.aliceM.ID, Limit: &limit, Reason: "dashboard regression fixture",
++				}); err != nil {
++					t.Fatal(err)
++				}
++			}
++			before := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++			if before.Balance != c.wantBalance || before.ReservedOutgoing != c.reserved || before.Available != c.wantAvailable {
++				t.Fatalf("fixture balance=%d reserved=%d available=%d; want %d, %d, %d",
++					before.Balance, before.ReservedOutgoing, before.Available, c.wantBalance, c.reserved, c.wantAvailable)
++			}
++
++			br := w.browser(t)
++			br.login("alice@example.org")
++			dashboardPath := w.base() + "/"
++			p := br.get(dashboardPath)
++			if p.Status != http.StatusOK || p.URL != dashboardPath {
++				t.Fatalf("dashboard: status=%d path=%s", p.Status, p.URL)
++			}
++			card := cardRE.FindStringSubmatch(p.Body)
++			if card == nil {
++				t.Fatal("dashboard balance card missing")
++			}
++			available := availableRE.FindStringSubmatch(card[1])
++			if available == nil {
++				t.Fatal("dashboard available-to-spend value missing")
++			}
++			wantAmount := c.wantAmount + " credits"
++			if !strings.Contains(html.UnescapeString(available[1]), "<strong>"+wantAmount+"</strong>") {
++				t.Errorf("available-to-spend numeric amount changed: got %q, want %q", available[1], wantAmount)
++			}
++			text := availableCreditVisibleText(available[1])
++			if c.wantAvailable == 0 {
++				if !strings.Contains(text, noCredit) {
++					t.Errorf("zero available credit lacks visible wording %q: %q", noCredit, text)
++				}
++				if hiddenRE.MatchString(available[1]) {
++					t.Errorf("zero available credit explanation must be visible: %s", available[1])
++				}
++			} else if strings.Contains(strings.ToLower(p.Body), strings.ToLower(noCredit)) {
++				t.Errorf("nonzero available credit %d must not show the zero-credit explanation", c.wantAvailable)
++			}
++			if errorRE.MatchString(card[1]) {
++				t.Error("available credit must be ordinary balance information, not an error")
++			}
++			after := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++			if after.Balance != before.Balance || after.ReservedOutgoing != before.ReservedOutgoing || after.Available != before.Available {
++				t.Fatal("viewing the dashboard changed the account")
++			}
++		})
++	}
++}
++
++// Exclude comments and inert/code content before checking rendered text so a
++// message hidden in markup or a script cannot satisfy the copy assertion.
++func availableCreditVisibleText(markup string) string {
++	markup = regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(markup, " ")
++	for _, tag := range []string{"script", "style", "template"} {
++		markup = regexp.MustCompile(`(?is)<`+tag+`\b[^>]*>.*?</`+tag+`\s*>`).ReplaceAllString(markup, " ")
++	}
++	markup = regexp.MustCompile(`(?s)<[^>]*>`).ReplaceAllString(markup, " ")
++	return strings.Join(strings.Fields(html.UnescapeString(markup)), " ")
++}
+diff --git a/scripts/test_app_messages.cjs b/scripts/test_app_messages.cjs
+index 5bf0f63..f9e7ef4 100644
+--- a/scripts/test_app_messages.cjs
++++ b/scripts/test_app_messages.cjs
+@@ -10,38 +10,50 @@ const script = fs.readFileSync(path.join(__dirname, '../internal/web/static/app.
+ const now = Date.UTC(2026, 10, 19, 12, 0);
+ const snapshot = 'Page generated <time>Zoë $& $\' $` $$</time>. Figures stay at this snapshot.';
+ 
+-function element(attributes = {}, textContent = '') {
++function element(attributes = {}, textContent = '', onFocus = () => {}) {
+   const listeners = new Map();
+   return {
+     hidden: true,
+     textContent,
+     focused: false,
++    focusCalls: 0,
+     getAttribute(name) { return attributes[name] ?? null; },
+     setAttribute(name, value) { attributes[name] = value; },
+     addEventListener(name, callback) { listeners.set(name, callback); },
+     dispatch(name) { listeners.get(name)?.(); },
+-    focus() { this.focused = true; },
++    focus() { this.focused = true; this.focusCalls++; onFocus(this); },
+     set innerHTML(_) { assert.fail('catalogue text must not become HTML'); },
+   };
+ }
+ 
+-function run({ online = true, session = false, extendable = true, remaining = 180000, response, expiryText, pathname = '/n/one/trades/new' } = {}) {
++function run({ online = true, session = false, extendable = true, remaining = 180000, response, expiryText, pathname = '/n/one/trades/new', errorSummary = false, flash = false } = {}) {
+   let current = now;
+   let timerID = 0;
+   const timers = new Map();
+   const events = new Map();
+   const requests = [];
+-  const draft = { value: 'Unsent form values <stay> $&' };
++  const focusCalls = [];
++  function trackedElement(attributes = {}, textContent = '') {
++    return element(attributes, textContent, target => {
++      document.activeElement = target;
++      focusCalls.push(target);
++    });
++  }
++  const draft = trackedElement();
++  draft.value = 'Unsent form values <stay> $&';
++  draft.focused = true;
+   const csrf = { value: 'csrf-token' };
+   const elements = {
+-    'figure-freshness': element({}, snapshot),
+-    'figure-stale': element({
++    'figure-freshness': trackedElement({}, snapshot),
++    'figure-stale': trackedElement({
+       'data-offline-message': 'Offline catalogue sentence: {snapshot}',
+       'data-history-message': 'History catalogue sentence: {snapshot}',
+     }),
+   };
++  if (errorSummary) elements['error-summary'] = trackedElement();
++  if (flash) elements.flash = trackedElement();
+   if (session) {
+-    elements['session-warning'] = element({
++    elements['session-warning'] = trackedElement({
+       'data-expires': String((now + remaining) / 1000),
+       'data-expires-text': expiryText,
+       'data-extendable': String(extendable),
+@@ -51,10 +63,15 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+       'data-failed-message': 'Extension failed; sign in again.',
+     });
+     for (const id of ['session-msg', 'session-extend', 'session-dismiss']) {
+-      elements[id] = element();
++      elements[id] = trackedElement();
+     }
+-    elements['session-login'] = element({ href: '/login' });
++    elements['session-login'] = trackedElement({ href: '/login' });
+   }
++  const document = {
++    activeElement: draft,
++    getElementById(id) { return elements[id] ?? null; },
++    querySelector(selector) { return selector === 'input[name=csrf]' ? csrf : draft; },
++  };
+   const window = {
+     addEventListener(name, callback) { events.set(name, callback); },
+   };
+@@ -67,10 +84,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+     location[method] = () => assert.fail('warnings must not navigate');
+   }
+   vm.runInNewContext(script, {
+-    document: {
+-      getElementById(id) { return elements[id] ?? null; },
+-      querySelector(selector) { return selector === 'input[name=csrf]' ? csrf : draft; },
+-    },
++    document,
+     window,
+     navigator: { onLine: online },
+     Date: class extends Date { static now() { return current; } },
+@@ -82,7 +96,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+     },
+   }, { filename: 'app.js' });
+   return {
+-    elements, requests, draft, location, timers,
++    elements, requests, draft, location, timers, document, focusCalls,
+     dispatch(name, event = {}) { events.get(name)?.(event); },
+     fireTimer(delay) {
+       const matches = [...timers].filter(([, timer]) => timer.delay === delay);
+@@ -106,6 +120,28 @@ function assertDraftRetained(app) {
+   assert.equal(app.location.search, '?member=Zo%C3%AB&keep=1');
+ }
+ 
++function assertDraftFocused(app) {
++  assert.equal(app.document.activeElement, app.draft, 'session updates must preserve focus in the draft');
++  assert.equal(app.focusCalls.length, 0, 'session updates must not call focus');
++  assert.equal(app.elements['session-warning'].focusCalls, 0);
++}
++
++test('post-submit error summaries and flash messages keep their intentional initial focus', () => {
++  for (const [errorSummary, flash, target] of [
++    [true, false, 'error-summary'],
++    [false, true, 'flash'],
++    [true, true, 'error-summary'],
++  ]) {
++    const app = run({ errorSummary, flash });
++    assert.equal(app.document.activeElement, app.elements[target]);
++    assert.equal(app.elements[target].focused, true);
++    assert.equal(app.elements[target].focusCalls, 1);
++    assert.deepEqual(app.focusCalls, [app.elements[target]]);
++    if (errorSummary && flash) assert.equal(app.elements.flash.focusCalls, 0);
++    assertDraftRetained(app);
++  }
++});
++
+ test('offline and history warnings use supplied sentences and preserve the last snapshot literally', () => {
+   const app = run();
+   const stale = app.elements['figure-stale'];
+@@ -137,9 +173,11 @@ test('an initially offline page keeps its server snapshot and a new page starts
+ test('session warning appears two minutes before expiry and uses the supplied time sentence', () => {
+   const app = run({ session: true });
+   assert.equal(app.elements['session-warning'].hidden, true);
++  assertDraftFocused(app);
+   app.fireTimer(60000);
+   assert.equal(app.elements['session-warning'].hidden, false);
+-  assert.equal(app.elements['session-warning'].focused, true);
++  assert.equal(app.elements['session-warning'].focused, false);
++  assertDraftFocused(app);
+   assert.equal(app.elements['session-extend'].hidden, false);
+   assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 180000)}; use the stay button.`);
+   assert.equal(app.elements['session-login'].getAttribute('href'), '/login?next=' + encodeURIComponent('/n/one/trades/new?member=Zo%C3%AB&keep=1'));
+@@ -149,6 +187,22 @@ test('session warning appears two minutes before expiry and uses the supplied ti
+   assert.equal(app.elements['session-warning'].hidden, false);
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
++  assertDraftRetained(app);
++});
++
++test('an immediate extendable warning preserves focus in the draft through expiry', () => {
++  const app = run({ session: true, remaining: 30000 });
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, false);
++  assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 30000)}; use the stay button.`);
++  assertDraftFocused(app);
++  app.fireTimer(30000);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
++  assert.equal(app.requests.length, 0);
+   assertDraftRetained(app);
+ });
+ 
+@@ -156,8 +210,10 @@ test('fixed sessions hide extension and retain the draft when they expire', () =
+   const app = run({ session: true, extendable: false, remaining: 30000 });
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, `This fixed session ends at ${clock(now + 30000)}; save your work.`);
++  assertDraftFocused(app);
+   app.fireTimer(30000);
+   assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftFocused(app);
+   assert.equal(app.requests.length, 0);
+   assertDraftRetained(app);
+ });
+@@ -176,10 +232,12 @@ test('successful extension keeps the request contract and reschedules from the s
+   assert.equal(app.requests[0].options.headers['X-CSRF-Token'], 'csrf-token');
+   assert.equal(app.elements['session-warning'].hidden, true);
+   assert.equal(app.timers.size, 1, 'the previous expiry timer is cancelled');
++  assertDraftFocused(app);
+   app.fireTimer(480000);
+   assert.equal(app.elements['session-warning'].hidden, false);
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assert.equal(app.elements['session-msg'].textContent, `This fixed session ends at ${clock(now + 600000)}; save your work.`);
++  assertDraftFocused(app);
+   assertDraftRetained(app);
+ });
+ 

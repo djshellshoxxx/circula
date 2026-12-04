@@ -1,0 +1,19 @@
+{
+  "reviewer": "/root/departure_qa_review_final",
+  "decision": "approved for bounded coordinator-only isolated native QA publication/execution",
+  "source_only": true,
+  "native_execution_by_reviewer": false,
+  "formal_pr_approval": false,
+  "engine_sha256": "f76b288ea86e61809b0dd25c015fd25e84320b6171405b2f4fcfc69746354744",
+  "workflow_sha256": "dbcc9038132620c78354385d88a42c41b93f446648e749154e8bed853b050480",
+  "source_manifest_sha256": "ab1db8b940ae30499c23d69d45855e877013e472d8f98655e176d2e842f345cc",
+  "composer_sha256": "a39446abc5d25afb5f929db2d9668ed3fa9235094100fba5dd153fa11099a034",
+  "verified": [
+    "Frozen test postimages and patch hashes",
+    "Eight selected parents and twenty named cases",
+    "RED expects four exact missing-link assertions plus parent rollup; GREEN expects twenty passes",
+    "Failure helper emits only fixed classification, known action counters and bounded source coordinates, without captured diagnostic text",
+    "Strict stream acceptance and raw-publication gate retained"
+  ],
+  "unresolved_actionable_findings": []
+}

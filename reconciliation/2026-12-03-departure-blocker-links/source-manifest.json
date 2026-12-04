@@ -1,0 +1,102 @@
+{
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
+  "red_tree": "ac6733b59a8c86a6dbced4eae348e2554de94deb",
+  "green_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
+  "patches": {
+    "red.patch": {
+      "bytes": 13843,
+      "sha256": "37ab576588cccc706806453678ccb0382dc754b9cbcab8dc7daa07c7659797f0",
+      "strict_forward_reverse": true
+    },
+    "green.patch": {
+      "bytes": 2423,
+      "sha256": "ee4efed49a6ea09cb6938c9fb03581aab4f01ad618595af78c9c95f20ae395a1",
+      "strict_forward_reverse": true
+    },
+    "complete-main-code.patch": {
+      "bytes": 76707,
+      "sha256": "4003897c704c2a7c57029b0cb7aa7ba0ed125a103108a4bafd3adc4a7c6668e0",
+      "strict_forward_reverse": true
+    },
+    "departure-only.patch": {
+      "bytes": 16266,
+      "sha256": "fd5f07369178ec3f078313173743373e555341bd98809381e707da040c231637",
+      "strict_forward_reverse": true
+    },
+    "base.patch": {
+      "bytes": 60879,
+      "sha256": "13960b3b404fec6f14afc3e9b7c3a3921b609b188e58826264086b5c14fea0d7"
+    }
+  },
+  "package": "github.com/djshellshoxxx/circula/internal/web",
+  "test_path": "internal/web/departure_blocker_links_test.go",
+  "test_sha256": "eea53786202e8839ef3af2148ed9124f495760b51e309518076a7378195518c0",
+  "frozen_tests": {
+    "internal/web/departure_blocker_links_test.go": "eea53786202e8839ef3af2148ed9124f495760b51e309518076a7378195518c0",
+    "internal/web/terms_rules_leave_catalog_test.go": "0be78cc9ab5451b227193542129193cea81989f48bd07c41205034815e61ad8b"
+  },
+  "test_selection": [
+    "TestDepartureBlockerLinksHTTP",
+    "TestDepartureBlockerFallbackEscaping",
+    "TestLeavePages",
+    "TestLeaveOffersSelfExport",
+    "TestLeaveConfirmationCorrectionHTTP",
+    "TestLeaveCataloguePreviewAndControls",
+    "TestLeaveConfirmationCatalogueStates",
+    "TestTermsRulesLeaveCatalogueEscapesMessages"
+  ],
+  "expected_name_counts": {
+    "TestDepartureBlockerLinksHTTP": 1,
+    "TestDepartureBlockerLinksHTTP/disputed_trade": 1,
+    "TestDepartureBlockerLinksHTTP/last_administrator": 1,
+    "TestDepartureBlockerLinksHTTP/mfa_required_administrator": 1,
+    "TestDepartureBlockerLinksHTTP/stale_preview": 1,
+    "TestDepartureBlockerLinksHTTP/missing_confirmation_and_csrf": 1,
+    "TestDepartureBlockerFallbackEscaping": 1,
+    "TestLeavePages": 1,
+    "TestLeaveOffersSelfExport": 1,
+    "TestLeaveConfirmationCorrectionHTTP": 1,
+    "TestLeaveCataloguePreviewAndControls": 1,
+    "TestLeaveConfirmationCatalogueStates": 1,
+    "TestLeaveConfirmationCatalogueStates/fresh": 1,
+    "TestLeaveConfirmationCatalogueStates/unchecked_refusal": 1,
+    "TestLeaveConfirmationCatalogueStates/unrelated_refusal_keeps_explicit_confirmation_semantics": 1,
+    "TestTermsRulesLeaveCatalogueEscapesMessages": 1,
+    "TestTermsRulesLeaveCatalogueEscapesMessages/terms": 1,
+    "TestTermsRulesLeaveCatalogueEscapesMessages/admin_terms": 1,
+    "TestTermsRulesLeaveCatalogueEscapesMessages/rules": 1,
+    "TestTermsRulesLeaveCatalogueEscapesMessages/leave": 1
+  },
+  "red_fail_names": [
+    "TestDepartureBlockerLinksHTTP",
+    "TestDepartureBlockerLinksHTTP/disputed_trade",
+    "TestDepartureBlockerLinksHTTP/last_administrator",
+    "TestDepartureBlockerLinksHTTP/mfa_required_administrator",
+    "TestDepartureBlockerLinksHTTP/stale_preview"
+  ],
+  "red_assertions": {
+    "TestDepartureBlockerLinksHTTP/disputed_trade": {
+      "marker": "departure blocker link is missing",
+      "count": 1
+    },
+    "TestDepartureBlockerLinksHTTP/last_administrator": {
+      "marker": "departure blocker link is missing",
+      "count": 1
+    },
+    "TestDepartureBlockerLinksHTTP/mfa_required_administrator": {
+      "marker": "departure blocker link is missing",
+      "count": 1
+    },
+    "TestDepartureBlockerLinksHTTP/stale_preview": {
+      "marker": "departure blocker link is missing",
+      "count": 1
+    }
+  },
+  "format_paths": [
+    "internal/web/h_gov.go",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go"
+  ]
+}
