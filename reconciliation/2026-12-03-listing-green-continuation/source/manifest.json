@@ -1,0 +1,18 @@
+{
+  "accepted_red_summary_sha256": "bed43949d456789a9db2c8f3e3926f08d3d73a7fcedb1ebdde39c420c5170eeb",
+  "files": {
+    "README.md": "b789e9e05f6e225d51bcba5be55ca6c96d6e85e54604f510e31c86a9fec8139e",
+    "green-continuation.py": "e7a991732d5380adbf14c582c8f276aa84f456a34720ac7b631ad7d454fd26ea",
+    "test_green_continuation.py": "5f6e678cdc7a3c6797d015645668b2e8daadd8c1ebb815a876243e6e731eb57c"
+  },
+  "green_qualified": false,
+  "kind": "source-only-green-continuation-preparation",
+  "native_executed": false,
+  "python_controls": {
+    "historical_fixture_validation_only": true,
+    "native_process_creation": "denied-before-launch",
+    "status": "pass",
+    "test_methods": 12
+  },
+  "schema": 1
+}

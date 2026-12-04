@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/home/agent/circula-green-resume-20261203/source/test_green_continuation.py",
+    "--qa",
+    "/home/agent/circula-green-resume-20261203/recovered/attempt2-qa",
+    "--accepted-red",
+    "/home/agent/circula-green-resume-20261203/native-recovered",
+    "-v"
+  ],
+  "cwd": "/home/agent/circula-green-resume-20261203",
+  "elapsed_seconds": 0.366047,
+  "environment_override": {
+    "TMPDIR": "/home/agent/circula-green-resume-20261203/review/tmp"
+  },
+  "exit": 0,
+  "finished_at": "2026-12-04T06:55:13.076502+00:00",
+  "prepared_at": "2026-12-04T06:55:12.710321+00:00",
+  "scope": "Python historical evidence controls only; never NativeCheck.execute",
+  "started_at": "2026-12-04T06:55:12.710409+00:00",
+  "status": "completed",
+  "stderr": "python-controls-stderr.log",
+  "stderr_bytes": 1439,
+  "stderr_sha256": "211df1a7884e9659970520ddfee2fd9ea12eb6b1a44f34e992c8872e730f2102",
+  "stdout": "python-controls-stdout.log",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

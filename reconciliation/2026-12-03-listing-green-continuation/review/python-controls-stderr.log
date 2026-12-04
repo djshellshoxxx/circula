@@ -1,0 +1,17 @@
+test_capacity_gate_positive_and_negative (__main__.BoundControls.test_capacity_gate_positive_and_negative) ... ok
+test_inherited_guards_private_qa_and_static_green_order (__main__.BoundControls.test_inherited_guards_private_qa_and_static_green_order) ... ok
+test_late_controller_change_invalidates_summary (__main__.BoundControls.test_late_controller_change_invalidates_summary) ... ok
+test_negative_command_capture_receipt (__main__.BoundControls.test_negative_command_capture_receipt) ... ok
+test_negative_compiled_provenance (__main__.BoundControls.test_negative_compiled_provenance) ... ok
+test_negative_each_of_fourteen_qa_files (__main__.BoundControls.test_negative_each_of_fourteen_qa_files) ... ok
+test_negative_every_pinned_record (__main__.BoundControls.test_negative_every_pinned_record) ... ok
+test_negative_output_and_tmp_overlap (__main__.BoundControls.test_negative_output_and_tmp_overlap) ... ok
+test_negative_red_semantics_and_privacy (__main__.BoundControls.test_negative_red_semantics_and_privacy) ... ok
+test_negative_symlink_qa_file (__main__.BoundControls.test_negative_symlink_qa_file) ... ok
+test_positive_all_historical_bindings (__main__.BoundControls.test_positive_all_historical_bindings) ... ok
+test_positive_exact_historical_red_parser (__main__.BoundControls.test_positive_exact_historical_red_parser) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.168s
+
+OK

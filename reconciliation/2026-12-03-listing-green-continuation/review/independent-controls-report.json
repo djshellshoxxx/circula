@@ -1,0 +1,42 @@
+{
+  "NativeCheck_execute_invoked": false,
+  "finished_at": "2026-12-04T06:55:13.279972+00:00",
+  "independent_checks": [
+    "default_entrypoint_verifies_historical_bytes_without_processes_or_TMP",
+    "native_only_arguments_and_incomplete_explicit_execution_refused",
+    "protected_output_and_TMP_paths_refused_without_probes",
+    "all_original_methods_except_initialization_and_execute_inherited_identically",
+    "external_QA_change_after_pinning_cannot_change_private_composer_bytes",
+    "static_order_pristine_main_RED_composition_GREEN_normal_race_final_snapshot",
+    "all_four_controller_all_fourteen_QA_all_eighty_seven_native_evidence_files_unchanged"
+  ],
+  "inherited_original_methods": [
+    "check_frozen_tests",
+    "compile",
+    "compose",
+    "flush",
+    "git",
+    "git_metadata",
+    "qa_snapshot",
+    "read_contract",
+    "run",
+    "safe_failed_test_diagnostics",
+    "snapshot",
+    "stop_group",
+    "test"
+  ],
+  "native_execution": false,
+  "protected_input_counts": {
+    "controller": 4,
+    "historical_native_evidence": 87,
+    "qa": 14
+  },
+  "python_controls_exit": 0,
+  "source_hashes": {
+    "README.md": "b789e9e05f6e225d51bcba5be55ca6c96d6e85e54604f510e31c86a9fec8139e",
+    "green-continuation.py": "e7a991732d5380adbf14c582c8f276aa84f456a34720ac7b631ad7d454fd26ea",
+    "manifest.json": "dfeb219da96169b8477bfa264217cc3a7bd02904fde92b9f9bfd55378e57dbbc",
+    "test_green_continuation.py": "5f6e678cdc7a3c6797d015645668b2e8daadd8c1ebb815a876243e6e731eb57c"
+  },
+  "status": "pass"
+}
