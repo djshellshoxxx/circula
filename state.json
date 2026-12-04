@@ -1596,12 +1596,20 @@
       "green_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
       "test_sha256": "eea53786202e8839ef3af2148ed9124f495760b51e309518076a7378195518c0",
       "handoff": "reconciliation/2026-12-03-departure-blocker-links/README.md",
-      "next": "Readonly hosted focused native RED/GREEN pending; preserve original artifact, review results, repair findings, retire ONLY own workflow and release only own task. Product/source/integration ownership and policy holds remain untouched.",
+      "next": "Prepare verified official Go1.26.11 SDK and actual fresh main checkout in HOME, then run unchanged reviewed focused native QA locally if readiness succeeds. No test execution or full SDK readiness yet; global/foreign ownership and all holds unchanged.",
       "previous_qa": {
         "sha": "03880d0ac4795add92bbabf19ae8f6247a670beb",
         "run_observed": false,
         "workflow_lookup": 404,
         "classification": "No hosted execution observed; registration cause unproven. One changed installed-workflow trigger tests registration order."
+      },
+      "hosted_execution": {
+        "qa_first": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+        "qa_installed_trigger": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
+        "run_observed": false,
+        "latest_provider_run": 47234288622,
+        "workflow_registration_lookup": 404,
+        "classification": "No hosted execution observed. Changed registration-order trigger did not establish a run; cause unproven. Retire only owned workflow, prepare actual local native SDK/checkout."
       }
     }
   ],
