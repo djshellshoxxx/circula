@@ -1591,12 +1591,18 @@
       "scope": "PER016/FR014 presentation-only links for existing departure blockers; web adapter/template and focused regressions. Preserve prior17paths, service contract/business/CSRF/export/consent/last-admin/tenant rules. No held/future activation, source or integration takeover.",
       "acceptance": "Follow actual same-network trade and active-member management links with HTTP fixtures; stale-preview refusal/export/CSRF and escaping/fallback. Actual normal/race compile and focused execution/vet/format, meaningful RED/GREEN and independent reviews. Not fullsuite/main/formal qualification.",
       "workers_finished": false,
-      "qa_manifest_sha256": "0dafa8601b509c6968f987a224c2bc9d87f7804f7a0cbfff69ecd5a094d3817c",
+      "qa_manifest_sha256": "ed328391c3b63b7fa708088f18b7e2eb141eedc410b67b001011b51d235a5d1f",
       "red_tree": "ac6733b59a8c86a6dbced4eae348e2554de94deb",
       "green_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
       "test_sha256": "eea53786202e8839ef3af2148ed9124f495760b51e309518076a7378195518c0",
       "handoff": "reconciliation/2026-12-03-departure-blocker-links/README.md",
-      "next": "Readonly hosted focused native RED/GREEN pending; preserve original artifact, review results, repair findings, retire ONLY own workflow and release only own task. Product/source/integration ownership and policy holds remain untouched."
+      "next": "Readonly hosted focused native RED/GREEN pending; preserve original artifact, review results, repair findings, retire ONLY own workflow and release only own task. Product/source/integration ownership and policy holds remain untouched.",
+      "previous_qa": {
+        "sha": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+        "run_observed": false,
+        "workflow_lookup": 404,
+        "classification": "No hosted execution observed; registration cause unproven. One changed installed-workflow trigger tests registration order."
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

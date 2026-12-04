@@ -2,5 +2,6 @@
   "task": "CORE-PER016-departure-blocker-links-20261203",
   "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
   "green_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
-  "source_manifest_sha256": "ab1db8b940ae30499c23d69d45855e877013e472d8f98655e176d2e842f345cc"
+  "source_manifest_sha256": "ab1db8b940ae30499c23d69d45855e877013e472d8f98655e176d2e842f345cc",
+  "trigger_phase": "workflow-installed"
 }

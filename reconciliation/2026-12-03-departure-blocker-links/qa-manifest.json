@@ -28,6 +28,10 @@
       "bytes": 31787,
       "sha256": "f76b288ea86e61809b0dd25c015fd25e84320b6171405b2f4fcfc69746354744"
     },
+    "qa-review-final.md": {
+      "bytes": 7053,
+      "sha256": "78df5e33691a7924cffd5ae5c815b7c166067ef03e5981dbcac137fd48b84eb9"
+    },
     "qa-review.json": {
       "bytes": 1074,
       "sha256": "72505757d80a21cd5704344e087155e4a82c62294fd81e1310ed235dda2c8ba9"
@@ -49,13 +53,13 @@
       "sha256": "5f1bc3cd27d0b25e4a543e751e3d537ede9af13b98707933db59c523a92a5818"
     },
     "trigger.json": {
-      "bytes": 271,
-      "sha256": "b77d9866f08c30616c0cd1088716229254592553f7e088ecbb3beb15f696a0cd"
+      "bytes": 312,
+      "sha256": "abc5e9b2f786f7da497176aaa015f2589a21d910044cbd6e94cce123275e3c23"
     },
     "workflow.yml": {
       "bytes": 1881,
       "sha256": "dbcc9038132620c78354385d88a42c41b93f446648e749154e8bed853b050480"
     }
   },
-  "scope": "Frozen coordinator-only readonly QA; product source is separately composed and never coordinator tree"
+  "scope": "Frozen coordinator-only readonly QA; second trigger tests installed-workflow registration. Product source separately composed, no source/assertion change."
 }
