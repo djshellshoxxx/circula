@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "components": {
+    "preparation-evidence.tar.gz": {
+      "bytes": 393675,
+      "sha256": "602f3715e8fd67444425a3beb7c29d584e60441df90f6c8aa2310ce8b032f0c2",
+      "payloads": 72,
+      "members": 73,
+      "all_readback_exact": true,
+      "native_execution": false,
+      "scope": "Source/QA/recovery preparation only; excludesSDK/cache/checkouts/Gitindexes/binaries/DB/privatecaptures. No current native results or approval claimed."
+    },
+    "native-evidence.tar.gz": {
+      "bytes": 987816,
+      "sha256": "c1f67cb738b74dea8433a1ef8f40207d9de9b496125a3f71cb26fcbc89ed0355",
+      "payloads": 137,
+      "members": 138,
+      "all_readback_exact": true,
+      "scope": "Actual first local native35-caseRED/GREENnormal/race/format/vet. SDK/cache/binaries/SQLite/privatecaptures excluded. Same35repeated,not70unique/fullsuite/main/practical/platform/browser/formal qualification."
+    }
+  },
+  "preparation_commit": "144ebfb10ad7ac440e9840846768941eafca0044",
+  "runtime_review": {
+    "path": "runtime-review.md",
+    "sha256": "758e9884f98209a2fec50c093abca14f137972f621ee53320c3ef43bfe80a418",
+    "external_to_capsules": true
+  },
+  "limits": "Two separate immutable capsules: preexecutioncode/QA/recovery + actualfirstnative. Finalreviews external. Not largerpractical/fullsuite/main/nativeplatform/browser/formal qualification.",
+  "final_artifact_review": {
+    "path": "final-artifact-review.md",
+    "bytes": 6578,
+    "sha256": "64244aa049f0e9b4214706921f3e63288bbafa38cac5d1d6231204412c35fcca",
+    "external_to_capsules": true
+  }
+}

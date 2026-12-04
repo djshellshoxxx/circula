@@ -1,0 +1,144 @@
+{
+  "success": true,
+  "go_env": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/home/agent/circula-readonly-trade-proposal-20261203/go-cache",
+    "GOFLAGS": "",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "linux",
+    "GOMOD": "/home/agent/circula-readonly-trade-proposal-20261203/checkout/go.mod",
+    "GOMODCACHE": "/home/agent/circula-readonly-trade-proposal-20261203/mod-cache",
+    "GOOS": "linux",
+    "GOSUMDB": "sum.golang.org",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.11",
+    "GOWORK": "off"
+  },
+  "native_os": {
+    "machine": "x86_64",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "release": "6.18.64",
+    "system": "Linux"
+  },
+  "home_preserved": true,
+  "git_selectors_removed": [
+    "GIT_PAGER"
+  ],
+  "denylist_test_marker_absent": true,
+  "private_runtime_removed": true,
+  "real_index_config_head_unchanged": true,
+  "binaries": {
+    "green-normal": {
+      "bytes": 31565900,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "7ec3180f294e37af1fe15145e8b718e14350a92b1466ea72ab7328808df97639",
+      "vcs_modified": true
+    },
+    "green-race": {
+      "bytes": 46227639,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": true,
+      "sha256": "baf597ead1dec098c30cbbc39297f234afcf31486c52e088f5959d1000d3e790",
+      "vcs_modified": true
+    },
+    "red-normal": {
+      "bytes": 31566924,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "2bf6f1040e3324cd41632faa35a6193a46cd05c7ba5962c852a46b13a106ec88",
+      "vcs_modified": true
+    }
+  },
+  "controller_session": 74033,
+  "controller_exit": 0,
+  "commands": 63,
+  "source_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
+  "red_tree": "be30ff101615f6b4103661d33b568c5ca85062bd",
+  "tests": {
+    "green-normal-test": {
+      "exit": 0,
+      "named": 35,
+      "counts": {
+        "pass": 35,
+        "fail": 0,
+        "skip": 0
+      },
+      "stdout_sha256": "a02a8c75c6a710305da5546097c1caab9c20a8d295762e8e70e2163a8b7d5ee2"
+    },
+    "green-race-test": {
+      "exit": 0,
+      "named": 35,
+      "counts": {
+        "pass": 35,
+        "fail": 0,
+        "skip": 0
+      },
+      "stdout_sha256": "652c3cd637cd3afb700d81d30b30048d684e99524a2126247d1387d38339a172"
+    },
+    "red-normal-test": {
+      "exit": 1,
+      "named": 35,
+      "counts": {
+        "pass": 20,
+        "fail": 15,
+        "skip": 0
+      },
+      "stdout_sha256": "563895a163749f8cf713935638807e43c45a15bba6f012c5d2bdc829875f80bb"
+    }
+  },
+  "command_results": [
+    {
+      "label": "red-normal-compile",
+      "exit": 0,
+      "elapsed_seconds": 114.074
+    },
+    {
+      "label": "red-normal-test",
+      "exit": 1,
+      "elapsed_seconds": 1.926
+    },
+    {
+      "label": "green-gofmt",
+      "exit": 0,
+      "elapsed_seconds": 0.033
+    },
+    {
+      "label": "green-normal-compile",
+      "exit": 0,
+      "elapsed_seconds": 11.096
+    },
+    {
+      "label": "green-normal-test",
+      "exit": 0,
+      "elapsed_seconds": 1.947
+    },
+    {
+      "label": "green-race-compile",
+      "exit": 0,
+      "elapsed_seconds": 180.246
+    },
+    {
+      "label": "green-race-test",
+      "exit": 0,
+      "elapsed_seconds": 21.561
+    },
+    {
+      "label": "green-vet",
+      "exit": 0,
+      "elapsed_seconds": 28.167
+    }
+  ],
+  "source_counts": {
+    "PUBLIC-source-green-after.json": 2250,
+    "PUBLIC-source-green-before.json": 2250,
+    "PUBLIC-source-green-normal-compiled.json": 2250,
+    "PUBLIC-source-green-race-compiled.json": 2250,
+    "PUBLIC-source-main.json": 2241,
+    "PUBLIC-source-red-after.json": 2250,
+    "PUBLIC-source-red-before.json": 2250,
+    "PUBLIC-source-red-normal-compiled.json": 2250
+  },
+  "limits": "Same35 cases repeatednormal/race, not70unique; focused nativeLinux afterfullwebcompiles only. No largerpractical/fullsuite/platform/browser/CLI/currentmain/formal approval. Binaryhashes childbindings/deletednotuploaded."
+}

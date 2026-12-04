@@ -1738,7 +1738,7 @@
     {
       "id": "CORE-readonly-trade-proposal-20261203",
       "owner": "circula-readonly-trade-proposal-20261203-root",
-      "status": "claimed",
+      "status": "released",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
       "prepared_base": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
@@ -1750,13 +1750,13 @@
       ],
       "scope": "P0 PER001/PER021 role-appropriate trade actions: suspended/departed own Trades/History reads remain available, hide forbidden proposal affordances and refuse proposal GET/stale form POST with existing membership guard. Reuse exact practical empty History/Directory template, directory.show_all key and named-active-empty-state regression as dependencies; do not reimplement or drop unique work. No service/domain/policy/routes/held/future changes or integration takeover.",
       "acceptance": "Source provenance/dependency order+independent review, actual bounded local native HTTP RED then unchanged tests GREENnormal/race/gofmt/webvet. Active/suspended/restored/departed UI and direct GET, stale valid review/back/confirm forms, own readable history/export, membership-refusal/sampledbalance/transactions/ledger/audit state unchanged after each legitimate status transition. Preserve existing active/solo/navigation/catalogue assertions and prior23 source/key work. Exact frozen source/realGit/module/VCS/QA, private unexpected raw, ownedgroup/TMP cleanup; no hosted trigger/globalsetup/heldtests. Not fullsuite/practical/main/formal qualification.",
-      "workers_finished": false,
-      "stage": "source_and_qa_reviewed_recovery_preserved_first_native_pending",
+      "workers_finished": true,
+      "stage": "focused_native_qualification_complete",
       "checkpoint": "reconciliation/2026-12-03-readonly-trade-proposal/README.md",
       "dependency_prepared_tree": "14903ba9043d7a650a1591624c580de4c15119a9",
       "prepared_red_tree": "be30ff101615f6b4103661d33b568c5ca85062bd",
       "prepared_green_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
-      "native_executed": false,
+      "native_executed": true,
       "preparation_component": {
         "bytes": 393675,
         "sha256": "602f3715e8fd67444425a3beb7c29d584e60441df90f6c8aa2310ce8b032f0c2",
@@ -1774,7 +1774,60 @@
       },
       "source_review_sha256": "0679b2f9213fe3b8864f93d3e8870df1a8b4e156077a3a36decc6d77cd2c72b5",
       "qa_review_sha256": "cc3527cc93ebb2a363052edbb920b59ab90f46293346bb00a3a27a45030842a7",
-      "environment": "Replacement HOME recovered; new SDK1.26.11 actualversion/env/GOMOD commandsPASS, cachesNEW; fullsourcepristinemain beforecomposer, no packagecompile readiness yet. Old metadata regenerated not byteexact, code/QA anchored exact."
+      "environment": "Replacement-host officialSDK1.26.11 installed/hashverified; actualcompletewebnormal/racecompiles+focused35+vet/format PASS, currentcachewarm. Notfullproject/allmoduleverify/CLI readiness. Metadataregenerated, source/QA anchors exact; originalworkspace7dirty/headunchanged.",
+      "released_at": "2026-12-04T05:16:01.017Z",
+      "prepared_tree": "7c898c4131deb486b6374ac14bb32b41dfdae8fc",
+      "source_patch": {
+        "main_paths": 31,
+        "main_bytes": 117539,
+        "main_sha256": "2a536265e9265621043db95525567d89611f1502206d60e7ee433f612894980d",
+        "practical_paths": 29,
+        "practical_bytes": 113560,
+        "practical_sha256": "2e9a1344b94156cb8b26b3999cbb3838b82f77d7f1d6345736d2a059b4e663e0",
+        "practical_tree": "57d82e5ed95cf0ad894e4e5fae08e71fc4fab1a2",
+        "practical_runtime_qualified": false
+      },
+      "native": {
+        "controller_exit": 0,
+        "session": 74033,
+        "commands": 63,
+        "source_entries": 2250,
+        "go": "1.26.11 linux/amd64 CGO1",
+        "red": "same35named20PASS15FAIL/36markers12leaves+rollups",
+        "green": "same35normal/racePASS0FAIL/SKIP/racewarnings;gofmt/vetPASS",
+        "owned_groups_absent": true,
+        "private_runtime_removed": true,
+        "whole_source_real_git_module_QA14_frozen2_exact": true,
+        "limits": "Focused nativeLinux HTTP only after completeweb packagecompiles; notfullsuite/CLI/security/browser/platform/main/practical/formal approval; exportedemptyownrecords/sampledinvariance notwholeDB/populatedhistory."
+      },
+      "components": {
+        "preparation-evidence.tar.gz": {
+          "bytes": 393675,
+          "sha256": "602f3715e8fd67444425a3beb7c29d584e60441df90f6c8aa2310ce8b032f0c2",
+          "payloads": 72,
+          "members": 73,
+          "all_readback_exact": true,
+          "native_execution": false,
+          "scope": "Source/QA/recovery preparation only; excludesSDK/cache/checkouts/Gitindexes/binaries/DB/privatecaptures. No current native results or approval claimed.",
+          "scope_clarification": "No native/formal/product approval; independent source/QA approvals exist, actual native run pending."
+        },
+        "native-evidence.tar.gz": {
+          "bytes": 987816,
+          "sha256": "c1f67cb738b74dea8433a1ef8f40207d9de9b496125a3f71cb26fcbc89ed0355",
+          "payloads": 137,
+          "members": 138,
+          "all_readback_exact": true,
+          "scope": "Actual first local native35-caseRED/GREENnormal/race/format/vet. SDK/cache/binaries/SQLite/privatecaptures excluded. Same35repeated,not70unique/fullsuite/main/practical/platform/browser/formal qualification."
+        }
+      },
+      "runtime_review_sha256": "758e9884f98209a2fec50c093abca14f137972f621ee53320c3ef43bfe80a418",
+      "handoff": "Existingintegration/sourceowner reconcilesactualglobal/L9/foregroundownership+decisionprovenance; chooseONEbaseappropriatecurrent31/29aid, preservehistory/EN/hgov/unrelatedbytes, actualinventory/handoffs/fullpublishedcombination/native/security/browser/formal/protectiongates, ordinaryserializedmerge+SEPARATEactualmainqualification. NoCoreexhaustion/heldactivation/genericpermissionask/finishedproofrerun. Nextsource-onlylistingCREATEreview isnotimplementation/claim.",
+      "artifact_review_sha256": "64244aa049f0e9b4214706921f3e63288bbafa38cac5d1d6231204412c35fcca",
+      "next_source_review": {
+        "path": "next-readonly-listing-review.md",
+        "sha256": "34c54fc967eae313bbfa64df6c85bb55c9b8d7b1baca3ca4b6c64978335386dd",
+        "classification": "Source-only listingCREATE form gap, notclaimed/implemented/runtime; EDIT alreadyblocked."
+      }
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

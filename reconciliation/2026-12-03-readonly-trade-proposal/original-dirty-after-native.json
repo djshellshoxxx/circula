@@ -1,0 +1,16 @@
+{
+  "head": "fdb29140fc200d402de74d61cdc5d449362e4ac4",
+  "files": {
+    "internal/web/h_gov.go": "ac70f70fdfcabcf56361c5300044308970ac6a265c071ec957661150d80ae9fd",
+    "internal/web/messages/en.json": "1a4aa4b99958a7496e63d10300626d341e05520d3c831e066b9d45cee451bea5",
+    "internal/web/messages/messages_test.go": "03fb0a91c952227372b5d9cbb31a8badfb9aac4f5c0912e937f318cebdde5f84",
+    "internal/web/messages/terms_rules_leave_test.go": "867ec69f76cfba707b3ac00775791337df5f5d9621f275b582c9b8b15769451f",
+    "internal/web/static/app.js": "1cb13acc069cdcb1de27205611c927252fed8710a54ed7212bc29a7e8dae1c75",
+    "internal/web/terms_rules_leave_catalog_test.go": "89d877b4d0f7e3a3faedda3cfc9e55afa50d429b9b87e250bcf73cf650c92c8a",
+    "scripts/test_app_messages.cjs": "a5fcd0098f2031b19d768b1a038804f530f02cf848efe7a1509c3ffce908907c"
+  },
+  "all_seven_exact": true,
+  "remote_names": [],
+  "after_native_controller": 74033,
+  "scope": "Original unrelated dirtysource untouched before/after current native run."
+}
