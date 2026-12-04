@@ -1,0 +1,19 @@
+{
+  "code-evidence.tar.gz": {
+    "bytes": 164450,
+    "sha256": "793366b0f7527556482fb3119d354512c9e0e30d4462ac4367f0e48758b5b8ba",
+    "gitblob": "31be3e58625eb6f48b8a96a60afb50f26e427c03",
+    "payloads": 39,
+    "members": 40
+  },
+  "attempt1-original.zip": {
+    "bytes": 485621,
+    "sha256": "fb7f866f03a2b26f92fa8238ae4c64a2f4009d77d7f684bb2f7f6bd99cef703a",
+    "gitblob": "f2e1b39a0a4ead29ccb6168e42f119c828111e81"
+  },
+  "attempt2-original.zip": {
+    "bytes": 612068,
+    "sha256": "f0c3cde65cb67466c9f4a182eb7ad32c82f051a88630651f3365f53714cba8b9",
+    "gitblob": "ccfc1a89c44fdd79492919fde5e9e877f64eb344"
+  }
+}

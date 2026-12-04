@@ -1,0 +1,15 @@
+{
+  "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+  "main_en_blob": "3f18dc8dc25a26844adc36d319f7e2e403498de7",
+  "practical_en_blob": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+  "per013_new_key": "dashboard.no_credit",
+  "new_key_absent_main": true,
+  "new_key_absent_practical_root_read": true,
+  "green_new_entry": {
+    "other": "No credit available right now."
+  },
+  "all_prior_entries_preserved": true,
+  "prior_two_hint_compatibility": "Inheritedsamepinnedblobs immutableaaaebc35/source-review; notwholecatalogequality.",
+  "limits": "Merge3cataloguekeyhunks/additionONLY; doNOTreplacewholepracticalEnglish."
+}

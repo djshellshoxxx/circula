@@ -1,0 +1,124 @@
+{
+  "source_red_tree": "92f28b851f1db9d6f4b8e1c38fc251ec7105bd69",
+  "source_green_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
+  "success": true,
+  "go_env": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/home/runner/.cache/go-build",
+    "GOFLAGS": "",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "linux",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOMODCACHE": "/home/runner/go/pkg/mod",
+    "GOOS": "linux",
+    "GOSUMDB": "sum.golang.org",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.11",
+    "GOWORK": "off"
+  },
+  "native_os": {
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "release": "7.0.0-1020-azure",
+    "system": "Linux"
+  },
+  "red_gate_passed": true,
+  "private_runtime_removed": true,
+  "real_git_unchanged": true,
+  "binaries": {
+    "green-normal": {
+      "bytes": 31228650,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "ce1e6eceed4add66d3b9c87b80ee023af4a177a76b1cdc299e230ad5b550ec83",
+      "vcs_modified": true
+    },
+    "green-race": {
+      "bytes": 45774898,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": true,
+      "sha256": "6727ca4ca2c2f61b518232e3eab9e303180e52092da9aa15632a5fe2e116613a",
+      "vcs_modified": true
+    },
+    "red-normal": {
+      "bytes": 31228642,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "949edae9f7aaa6436d3f6f93d758e4d47096ed21fcb1c8b353d0e43773aa6be4",
+      "vcs_modified": true
+    }
+  },
+  "checks": {
+    "green-normal-test": {
+      "exit": 0,
+      "named": 10,
+      "outcomes": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    "green-race-test": {
+      "exit": 0,
+      "named": 10,
+      "outcomes": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    "red-normal-test": {
+      "exit": 1,
+      "named": 10,
+      "outcomes": {
+        "pass": 6,
+        "fail": 4,
+        "skip": 0
+      }
+    }
+  },
+  "commands": [
+    {
+      "label": "red-normal-compile",
+      "exit": 0,
+      "seconds": 15.55
+    },
+    {
+      "label": "red-normal-test",
+      "exit": 1,
+      "seconds": 1.518
+    },
+    {
+      "label": "green-gofmt",
+      "exit": 0,
+      "seconds": 0.227
+    },
+    {
+      "label": "green-normal-compile",
+      "exit": 0,
+      "seconds": 4.275
+    },
+    {
+      "label": "green-normal-test",
+      "exit": 0,
+      "seconds": 1.168
+    },
+    {
+      "label": "green-race-compile",
+      "exit": 0,
+      "seconds": 65.866
+    },
+    {
+      "label": "green-race-test",
+      "exit": 0,
+      "seconds": 14.547
+    },
+    {
+      "label": "green-vet",
+      "exit": 0,
+      "seconds": 8.233
+    }
+  ],
+  "limits": "CompletewebNORMAL/RACEcompiles,butONLYnew9caseHTTPregression(10namedincludingparent)executed;notfullsuite/browser/platform/main/formal."
+}

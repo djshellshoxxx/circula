@@ -1503,7 +1503,7 @@
     {
       "id": "CORE-PER013-zero-available-20261203",
       "owner": "circula-zero-available-20261203-root",
-      "status": "in_progress",
+      "status": "released",
       "run": "per013-zero-available-20261203",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
@@ -1517,13 +1517,13 @@
       ],
       "scope": "PER013 exactzero available ordinary-state wording with retainednumericamount; presentation-only balanceview/dashboard/existingEnglishcatalog+HTTPregressions. Preserveprior14paths/decimals/integer/service/ledger/auth/policy/defaults; noheld/futureactivation or source/integrationtakeover.",
       "acceptance": "RealHTTP oldUIassertionRED thenunchangedtestsGREEN normal/race/vet onexactpreparedsource; zero/positive/nonzero boundary/numericretention/ordinarynonerrorstate andindependentsource/runtime/evidencereview. Hostedpreparecompileronlyclaimreadinessaftersuccess. Nofullsuite/main/formalapproval.",
-      "workers_finished": false,
+      "workers_finished": true,
       "qa_manifest_sha256": "5c35a25beb93154edabe9b5878685a8a4fea7cc672712bf3e7ed10c6d66fe45d",
       "red_tree": "92f28b851f1db9d6f4b8e1c38fc251ec7105bd69",
       "green_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
       "test_sha256": "198f31ba51509e8b818a57b905d27d0682fd78eca74b788f0a029eb7d32714ed",
       "handoff": "reconciliation/2026-12-03-zero-available/README.md",
-      "next": "Collectactualsame-jobqualifiedHTTPassertionRED thennormal/raceGREEN/vet/gofmt/source/provenancereceipts; nonREDfailuresarenotpasses, no assertionweakening. Preserveoriginalnativeartifacts+independentreview, retireONLYownworkflowandreleaseOWNtask. Global/source/L9integrationownershipunchanged.",
+      "next": "ReusequalifiedPER013 actualRED/normal/race/vet/gofmt+previoussource-boundproof; doNOTreruncompletedmilestones/stackoldcompleteaids. Recordedsource/integrationowner reconcilesglobal/L9/foregroundownership+decisionprovenance, applycurrentguarded17aidONCEinEXISTINGcandidate preservinghistory/newer3ENkeyhunks, regenerateactualinventory/handoff/TODO, allrequiredexactpublishedcombinationfull/security/browser/native/formal/protectiongates thenordinaryserializedmerge+SEPARATEactualmainqualification. OnlyownQAworkflowretired/globalforeignuntouched/15futureholdsremain. PER016blocker-link report isnextconcreteunheldgap, source-review/designonly.",
       "first_failed_attempt": {
         "qa": "8fe2bf5b00755080d53918f99dd68bd881c56961",
         "run": 47232641650,
@@ -1534,6 +1534,44 @@
         "members": 71,
         "result": "FullwebNORMALcompile0/19.201s;10namedrealHTTPRED6PASS4FAIL(parent+3missingcopy)exit1/test1.316s/sourceREDunchanged. GreencomposedthenGoFmtgateFAILstdoutnewtestpath43bytes; NO GREENcompile/tests/race/vet.",
         "correction": "ONLY8spaces formatterfix/allliterals/assertions/fixturesunchanged; actualpinnedformatter-l2files0empty. Localformatteronly/notSDKready. Newnativequalrequired; noassertion/gateweakening."
+      },
+      "released_at": "2026-12-04 00:26:21 UTC",
+      "prepared_tree": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
+      "source_patch": {
+        "path": "reconciliation/2026-12-03-zero-available/complete-main-code.patch",
+        "bytes": 60879,
+        "sha256": "13960b3b404fec6f14afc3e9b7c3a3921b609b188e58826264086b5c14fea0d7",
+        "paths": 17
+      },
+      "native_evidence": {
+        "qa": "c584c1e818cbde6e1681b012242c082fabc5ae1e",
+        "run": 47234288622,
+        "job": 144709153744,
+        "artifact": 15789010784,
+        "zip_bytes": 612068,
+        "zip_sha256": "f0c3cde65cb67466c9f4a182eb7ad32c82f051a88630651f3365f53714cba8b9",
+        "zip_members": 98,
+        "result": "NativeLinuxGo1.26.11CGO1GOWORKoff completewebnormal/racecompiles; exact10namedRED6PASS4FAIL(3missingcopy+parent), same10GREENnormal/racePASS0FAIL/SKIP/racewarning; gofmt/vetPASS.45ownedgroupsabsent/privateTMPremoved/source2246entriesunchangedwithinphases, only3intendedproductionfileschangeacrossphases.",
+        "limits": "Onlynew9caseHTTPregressionexecutedaftercompletepackagecompiles; notfullsuite/browser/platform/main/formal. Samples3balancefields, notwholeDB/auditinvariance."
+      },
+      "components": {
+        "code-evidence.tar.gz": {
+          "bytes": 164450,
+          "sha256": "793366b0f7527556482fb3119d354512c9e0e30d4462ac4367f0e48758b5b8ba",
+          "gitblob": "31be3e58625eb6f48b8a96a60afb50f26e427c03",
+          "payloads": 39,
+          "members": 40
+        },
+        "attempt1-original.zip": {
+          "bytes": 485621,
+          "sha256": "fb7f866f03a2b26f92fa8238ae4c64a2f4009d77d7f684bb2f7f6bd99cef703a",
+          "gitblob": "f2e1b39a0a4ead29ccb6168e42f119c828111e81"
+        },
+        "attempt2-original.zip": {
+          "bytes": 612068,
+          "sha256": "f0c3cde65cb67466c9f4a182eb7ad32c82f051a88630651f3365f53714cba8b9",
+          "gitblob": "ccfc1a89c44fdd79492919fde5e9e877f64eb344"
+        }
       }
     }
   ],

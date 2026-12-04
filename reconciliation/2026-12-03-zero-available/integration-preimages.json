@@ -1,0 +1,285 @@
+{
+  "main": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+  "practical_tree": "aea33657413e3b23878afc7ae3a3a5ca282900b6",
+  "prepared": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
+  "rows": [
+    {
+      "path": "cmd/circula/password_denylist_test.go",
+      "main": {
+        "path": "cmd/circula/password_denylist_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "27118d62013a710689dd8b3289c03a78e758b2e7",
+        "size": 3662,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/27118d62013a710689dd8b3289c03a78e758b2e7"
+      },
+      "practical": {
+        "path": "cmd/circula/password_denylist_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "27118d62013a710689dd8b3289c03a78e758b2e7",
+        "size": 3662,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/27118d62013a710689dd8b3289c03a78e758b2e7"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "main": {
+        "path": "e2e/tests/csp-sweep.spec.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e56a8e153b462b83fad47767703d5f78f579336d",
+        "size": 3565,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/e56a8e153b462b83fad47767703d5f78f579336d"
+      },
+      "practical": {
+        "path": "e2e/tests/csp-sweep.spec.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e56a8e153b462b83fad47767703d5f78f579336d",
+        "size": 3565,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/e56a8e153b462b83fad47767703d5f78f579336d"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "e2e/tests/leave-confirm-correction.spec.js",
+      "main": null,
+      "practical": null,
+      "status": "absent-both"
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "main": {
+        "path": "e2e/tests/session-extend-csp.spec.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+        "size": 3530,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/a73f358ba99a6e95b6c6cca8e250af05e1109b6b"
+      },
+      "practical": {
+        "path": "e2e/tests/session-extend-csp.spec.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+        "size": 3530,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/a73f358ba99a6e95b6c6cca8e250af05e1109b6b"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "e2e/tests/terms-confirm-correction.spec.js",
+      "main": null,
+      "practical": null,
+      "status": "absent-both"
+    },
+    {
+      "path": "internal/web/format.go",
+      "main": {
+        "path": "internal/web/format.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cef8e241da8eee29b7511b43ee71517de604238f",
+        "size": 9475,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/cef8e241da8eee29b7511b43ee71517de604238f"
+      },
+      "practical": {
+        "path": "internal/web/format.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cef8e241da8eee29b7511b43ee71517de604238f",
+        "size": 9475,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/cef8e241da8eee29b7511b43ee71517de604238f"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/leave_confirmation_test.go",
+      "main": null,
+      "practical": null,
+      "status": "absent-both"
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "main": {
+        "path": "internal/web/messages/en.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3f18dc8dc25a26844adc36d319f7e2e403498de7",
+        "size": 145260,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/3f18dc8dc25a26844adc36d319f7e2e403498de7"
+      },
+      "practical": {
+        "path": "internal/web/messages/en.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+        "size": 149003,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/de74a02a4e90f436c334b790d3cf66fd96bcf810"
+      },
+      "status": "English-wholeblob-exception"
+    },
+    {
+      "path": "internal/web/money_control_acceptance_test.go",
+      "main": null,
+      "practical": null,
+      "status": "absent-both"
+    },
+    {
+      "path": "internal/web/static/app.js",
+      "main": {
+        "path": "internal/web/static/app.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "496045fb6880542c0af5c01c7219e5bbe026f24b",
+        "size": 6794,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/496045fb6880542c0af5c01c7219e5bbe026f24b"
+      },
+      "practical": {
+        "path": "internal/web/static/app.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "496045fb6880542c0af5c01c7219e5bbe026f24b",
+        "size": 6794,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/496045fb6880542c0af5c01c7219e5bbe026f24b"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "main": {
+        "path": "internal/web/templates/dashboard.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce",
+        "size": 2075,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/72900ec369ef6ede5c28c105c809dd3df5b2adce"
+      },
+      "practical": {
+        "path": "internal/web/templates/dashboard.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce",
+        "size": 2075,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/72900ec369ef6ede5c28c105c809dd3df5b2adce"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/templates/leave.html",
+      "main": {
+        "path": "internal/web/templates/leave.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "size": 2165,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ac3478541ca6ff0f295d6087701ae454f95180df"
+      },
+      "practical": {
+        "path": "internal/web/templates/leave.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac3478541ca6ff0f295d6087701ae454f95180df",
+        "size": 2165,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ac3478541ca6ff0f295d6087701ae454f95180df"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/templates/terms.html",
+      "main": {
+        "path": "internal/web/templates/terms.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "size": 1332,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/bf06f2e9665f17cae73fa37d5ffe837579028ff5"
+      },
+      "practical": {
+        "path": "internal/web/templates/terms.html",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+        "size": 1332,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/bf06f2e9665f17cae73fa37d5ffe837579028ff5"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/terms_next_test.go",
+      "main": {
+        "path": "internal/web/terms_next_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "size": 2813,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/a78dbf7e7126af11133438599ac4285edd2824b3"
+      },
+      "practical": {
+        "path": "internal/web/terms_next_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a78dbf7e7126af11133438599ac4285edd2824b3",
+        "size": 2813,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/a78dbf7e7126af11133438599ac4285edd2824b3"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/terms_rules_leave_catalog_test.go",
+      "main": {
+        "path": "internal/web/terms_rules_leave_catalog_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "size": 11953,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/f95c44fad96ceddeb962f8d1042a1ca1b11c4500"
+      },
+      "practical": {
+        "path": "internal/web/terms_rules_leave_catalog_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+        "size": 11953,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/f95c44fad96ceddeb962f8d1042a1ca1b11c4500"
+      },
+      "status": "exact"
+    },
+    {
+      "path": "internal/web/zero_available_credit_test.go",
+      "main": null,
+      "practical": null,
+      "status": "absent-both"
+    },
+    {
+      "path": "scripts/test_app_messages.cjs",
+      "main": {
+        "path": "scripts/test_app_messages.cjs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5bf0f63367958a8896ba5fc830683470364a8f1d",
+        "size": 19915,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/5bf0f63367958a8896ba5fc830683470364a8f1d"
+      },
+      "practical": {
+        "path": "scripts/test_app_messages.cjs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5bf0f63367958a8896ba5fc830683470364a8f1d",
+        "size": 19915,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/5bf0f63367958a8896ba5fc830683470364a8f1d"
+      },
+      "status": "exact"
+    }
+  ],
+  "counts": {
+    "exact": 11,
+    "absent-both": 5,
+    "English-wholeblob-exception": 1
+  },
+  "limits": "Pinnedmetadatareuse withsameheadrefs; currentrootnewkeyabsentpracticalfreshread;3ENkeyhunksONLY, neverwholesaleENreplace. Noactualpracticalapply/qualification orpolicyadoption."
+}
