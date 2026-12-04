@@ -1,0 +1,40 @@
+# PER016 independent final artifact review
+
+Disposition: approved for preserving and publishing the four bounded evidence components and this external review. No unresolved actionable artifact-integrity or reported-scope finding. This review has not executed Go, application tests, browsers, or remote actions and has not changed source, product refs, coordination state, or provider state. Approval is an evidence-integrity disposition, not formal product approval or integration authority.
+
+## Independently checked archive bytes
+
+| Component | Bytes | SHA-256 | Payloads |
+|---|---:|---|---:|
+| evidence/code-evidence.tar.gz | 186173 | 51067701d4e740f7eb7d82a3aa43683813f6de3d0c153068b33ddaf8c3838a17 | 67 plus manifest |
+| evidence/native-evidence.tar.gz | 981468 | cc0c4411c4475de179cd108b345ad6ae10d8769b48a21c7a3e1b67e39ac50c36 | 137 plus manifest |
+| evidence/hosted-47242012280-original.zip | 976512 | a115eb964fea118e2fc4f41d4c0774d2282519e1027837e8113d49fcb00e9966 | 137 |
+| evidence/hosted-47242253279-original.zip | 976716 | 27d55343ec38eb92bc185d20fc3097de500258c33214fccdbffbe6d94334da12 | 137 |
+
+The native tar has exactly 138 unique regular top-level members: 137 names matching `PUBLIC-[A-Za-z0-9-]+.(json|jsonl|log)` and `manifest.json`. Every payload's exact byte count and SHA-256 match the embedded manifest and original native-evidence folder; the original folder has exactly the same payload names. There are no paths, directories, links, source files, binaries, databases, SDKs, caches, or private runtime captures in this archive.
+
+Both original hosted ZIPs have exactly 137 unique, top-level, non-directory, non-symlink PUBLIC JSON/JSONL/log members. Every CRC check passes. Each payload's bytes, SHA-256 and CRC32 match its adjacent hosted manifest and its extracted public folder; each folder has exactly the same member names. Archive sizes and SHA-256 match the supplied original provider artifact bindings. This reviewer checked local original artifact bytes and receipts, not a new provider download or API query.
+
+The code capsule has exactly 68 unique safe regular members: 67 payloads and `manifest.json`. Every name is relative with no parent traversal or backslash; every payload's byte count and SHA-256 match the embedded manifest and its exact original local file. All payloads decode as UTF-8 text. No SDK, cache, compiled binary, SQLite/database, private runtime capture, Git object repository, or nested native/hosted archive is present. The three original execution archives remain separate components rather than being duplicated in this capsule. The final review is external to the capsule to avoid circular binding. `component-manifest.json` has exactly four components, and I independently rehashed all four actual files against its recorded sizes and SHA-256 values; the native archive identity remains unchanged.
+
+The native remote readback receipt binds blob `9e26fe3aad69b320c1ef4812791dd6d9737f267d`, whole 981468-byte SHA-256 above, and unpublished readback commit `b18cf1733dd41d326073fe6844a73ea4b2f7c6a1`; it records whole base64 readback exact and `readback_ref_published=false`. That receipt is consistent with the independently hashed archive. This reviewer did not re-execute the remote readback. Generic Fetch/FetchBlob UTF-8 binary rejection is a transport limitation, while FetchFile with base64 is the recorded successful path; it is not an application test failure.
+
+The capsule's `evidence/binary-readbacks.json` additionally records whole base64 equality for the two original hosted ZIPs at unpublished preview commit `81cb3910af8d849bdbe08c26131dc8e28763b451`, blobs `54e7e4b81552e6acbe66204e6f5a9ec4d9d5ec62` and `b89c24b31d3a53bd9d84fd9ffc29ea3e721cde60`, with the exact component byte counts above. Its local binding agrees with the earlier receipt. These are root's recorded remote readbacks; this review independently checked the corresponding local archive bytes and did not make those remote calls.
+
+## Reported execution and qualification boundaries
+
+The local controller receipt records actual local Linux execution and final exit 0/success. It is distinct from the two later-observed successful hosted runs `47242012280` (job `144735089072`, QA snapshot `03880`) and `47242253279` (job `144737296733`, snapshot `fa084`). The initial no-observed-run/workflow-404 observations were time-bounded and do not negate the later provider evidence. No provider failure or latency cause follows from those earlier observations. Only the owned workflow was retired at `387f8e` before local execution; later discovered executions do not establish that retirement prevented them. The three executions repeat the same focused selection; they are not sixty unique cases or a globally single build lane.
+
+Runtime interpretation belongs to the independent runtime review and its hosted addendum. The artifact/result documentation must retain the actual selection: twenty named tests comprising eight parents and twelve subtests; RED fifteen PASS plus four missing-anchor leaf failures and their parent FAIL; GREEN twenty PASS in normal and race phases; formatting and web vet pass. No whole Core, full suite/platform matrix, browser, formal approval, current-main CI, or resulting-main qualification follows from these focused receipts.
+
+The capsule contains both approved runtime reports; the unchanged local report's earlier no-observed-hosted-run context is explicitly superseded by `review/hosted-runtime-review.md` and the current result README. The corrected README limits the observed overlap statement to the two hosted intervals. `qa/README.md` remains a preparation contract, explicitly not an execution result; the current evidence README reports the actual outcomes. The source and QA reviews remain separately scoped reviews rather than substitute runtime claims.
+
+The QA-control transcript source/stdout copies and their provenance note are accurately labeled post-execution copies of historical inline source/stdout, not original on-disk captures or a fresh rerun. Their provenance distinguishes the historical parser-control driver hash from the later frozen driver and does not claim the parser controls were rerun after the failure-extractor addition. The PER017 next-gap report is explicitly read-only source review, with no implementation, runtime, ownership takeover, or release claim. The preparation history preserves corrected packaging/verifier preparation errors separately from application test outcomes.
+
+The tested nineteen-path source tree is `5cf4bc82b20b2785723073fb4378f7f7f9a12001`. The separate practical composition `8fafd06183fd34b547520c3308ebb42d8c599663` is content-only proof. Its recorded nineteen paths comprise eleven exact preimages, six required absences and two whole-blob exceptions, with 2278 unrelated leaves preserved, unrelated English raw bytes/order retained, and unrelated governance prefix preserved. It has no compile or runtime qualification here.
+
+The main aid and practical aid are alternative base-bound compositions. Each is 76707 bytes: main SHA-256 `4003897c704c2a7c57029b0cb7aa7ba0ed125a103108a4bafd3adc4a7c6668e0`; practical SHA-256 `9168f9467d58d22e2d385dc6c30f9612a9cc8fcfdadb6076b434b4025f049955`. Choose the appropriate freshly checked base and apply once; overlapping aids must not be stacked. This review does not grant integration authority.
+
+I independently hashed all five QA patch files against `evidence/source-proof.json`, all four frozen source postimages against that receipt, and the practical aid against its content-proof binding. Their byte counts and SHA-256 values match. These were passive integrity checks; this reviewer did not reapply the patches or repeat the private-index content proof.
+
+Only the owned task's release is planned after review. Global/foreign ownership, held PRs and activations, main protection uncertainty, source/foreground/L9 reconciliation, and future full candidate qualification remain separate. No global takeover, product merge, or resulting-main acceptance is authorized by this artifact review.

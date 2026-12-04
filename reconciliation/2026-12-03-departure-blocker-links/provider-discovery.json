@@ -1,0 +1,69 @@
+{
+  "classification": "Initial no-observed-run disposition superseded by later actual completed successful hosted records; visibility cause unproven",
+  "first_qa": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+  "first_readbacks": "all17 exact",
+  "installed_workflow_trigger_qa": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
+  "second_readbacks": "all18 exact",
+  "changed_second_inputs": [
+    "trigger phase",
+    "QA manifest",
+    "independent final review record",
+    "own state"
+  ],
+  "product_source_or_assertion_change": false,
+  "runs_for_these_heads_observed": [
+    47242012280,
+    47242253279
+  ],
+  "latest_provider_run_at_checks": 47242253279,
+  "workflow_retirement_commit": "387f8e5856be9f50adca5130a0b7490227be4b58",
+  "only_owned_workflow_removed": true,
+  "hosted_active_observed_before_local_execution": 0,
+  "fallback": "fresh public Git clone plus checksum-verified official full Go1.26.11 SDK; unchanged reviewed driver executed locally",
+  "limits": "Both hosted proofs are focused nativeLinux acceptance, not wholeCore/currentmain/practical/formal/platform-matrix qualification.",
+  "initial_observations": {
+    "queries_showed_no_run": true,
+    "workflow_lookup": 404,
+    "not_proof_of_no_execution": true,
+    "latest_provider_run": 47234288622,
+    "runs_for_these_heads": [],
+    "individual_workflow_lookup": 404
+  },
+  "later_completed_runs": [
+    {
+      "run": 47242012280,
+      "job": 144735089072,
+      "head": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-04T01:16:39Z",
+      "started_at": "2026-12-04T01:16:39Z",
+      "updated_at": "2026-12-04T01:21:16Z",
+      "artifact": {
+        "id": 15792120848,
+        "name": "isolated-departure-links-native-evidence",
+        "size": 976512,
+        "digest": "sha256:a115eb964fea118e2fc4f41d4c0774d2282519e1027837e8113d49fcb00e9966"
+      },
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47242012280"
+    },
+    {
+      "run": 47242253279,
+      "job": 144737296733,
+      "head": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-04T01:18:08Z",
+      "started_at": "2026-12-04T01:18:08Z",
+      "updated_at": "2026-12-04T01:25:14Z",
+      "artifact": {
+        "id": 15791673868,
+        "name": "isolated-departure-links-native-evidence",
+        "size": 976716,
+        "digest": "sha256:27d55343ec38eb92bc185d20fc3097de500258c33214fccdbffbe6d94334da12"
+      },
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/47242253279"
+    }
+  ],
+  "observed_duplicate_execution": "Same20cases executed in local and2hostedcontrollers. The2hostedintervalsoverlapped; localoverlapnotclaimed. Eachcontroller serial, no globalone-laneclaim."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "components": {
+    "code-evidence.tar.gz": {
+      "path": "code-evidence.tar.gz",
+      "bytes": 186173,
+      "sha256": "51067701d4e740f7eb7d82a3aa43683813f6de3d0c153068b33ddaf8c3838a17",
+      "payloads": 67,
+      "members": 68,
+      "all_readback_exact": true,
+      "separate_native_components_not_duplicated": true
+    },
+    "native-evidence.tar.gz": {
+      "path": "native-evidence.tar.gz",
+      "bytes": 981468,
+      "sha256": "cc0c4411c4475de179cd108b345ad6ae10d8769b48a21c7a3e1b67e39ac50c36",
+      "payloads": 137,
+      "members": 138,
+      "all_readback_exact": true,
+      "original_public_evidence_unchanged": true,
+      "scope": "Actual local native controller output. Two separate hosted runs were discovered later and have their own original ZIP components. Binaries/private captures/TMP/cache/SQLite excluded."
+    },
+    "hosted-47242012280-original.zip": {
+      "bytes": 976512,
+      "sha256": "a115eb964fea118e2fc4f41d4c0774d2282519e1027837e8113d49fcb00e9966",
+      "run": 47242012280,
+      "artifact": 15792120848,
+      "members": 137,
+      "original_provider_zip": true
+    },
+    "hosted-47242253279-original.zip": {
+      "bytes": 976716,
+      "sha256": "27d55343ec38eb92bc185d20fc3097de500258c33214fccdbffbe6d94334da12",
+      "run": 47242253279,
+      "artifact": 15791673868,
+      "members": 137,
+      "original_provider_zip": true
+    }
+  },
+  "limits": "Same20 named cases across three native executions; not unique60 tests/fullsuite/main/platform/formal qualification. SDK/caches/binaries/TMP/SQLite/private captures excluded; final-review external to capsule."
+}

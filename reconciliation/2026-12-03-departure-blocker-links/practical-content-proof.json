@@ -1,0 +1,207 @@
+{
+  "scope": "Isolated native Git private-index content only. Missing unchanged blobs require write-tree --missing-ok. No full checkout/build/runtime/semantic/authority or published-combination qualification.",
+  "practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+  "practical_tree": "aea33657413e3b23878afc7ae3a3a5ca282900b6",
+  "canonical_directories_verified": 136,
+  "preparation": "Frozen patch applied successfully in isolated private index; reversed and reapplied exactly",
+  "exception_blobs": {
+    "internal/web/messages/en.json": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+    "internal/web/h_gov.go": "ff44d4f28beb51e657887906455c1a2d71b31b86"
+  },
+  "input_bindings": {
+    "/home/agent/circula-session-focus-browser-20261203/evidence/recovered-practical-metadata.json": {
+      "bytes": 634182,
+      "sha256": "e88d962ec177fe0213049f25e32bd2cf1a74a80608b8afd6c42ff94647960916"
+    },
+    "/home/agent/circula-departure-links-20261203/consolidation/practical-en.json": {
+      "bytes": 149003,
+      "sha256": "569bd1953a55e7038f7f48cebfc81d112f1ee5a3e7103c71f4f6df9a7dd3ebe2"
+    },
+    "/home/agent/circula-departure-links-20261203/evidence/practical-h_gov.go": {
+      "bytes": 9053,
+      "sha256": "59114a743264a67998d1e71ee6a41563d361d5719444155eb742ca3ab6c05831"
+    }
+  },
+  "input_patch": {
+    "path": "/home/agent/circula-departure-links-20261203/qa/complete-main-code.patch",
+    "bytes": 76707,
+    "sha256": "4003897c704c2a7c57029b0cb7aa7ba0ed125a103108a4bafd3adc4a7c6668e0"
+  },
+  "combined_tree": "8fafd06183fd34b547520c3308ebb42d8c599663",
+  "changed_paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/format.go",
+    "internal/web/h_gov.go",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/dashboard.html",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "internal/web/zero_available_credit_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "preimages": [
+    {
+      "path": "cmd/circula/password_denylist_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27118d62013a710689dd8b3289c03a78e758b2e7",
+      "main_sha": "27118d62013a710689dd8b3289c03a78e758b2e7"
+    },
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e56a8e153b462b83fad47767703d5f78f579336d",
+      "main_sha": "e56a8e153b462b83fad47767703d5f78f579336d"
+    },
+    {
+      "path": "e2e/tests/leave-confirm-correction.spec.js",
+      "status": "required-absence"
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+      "main_sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b"
+    },
+    {
+      "path": "e2e/tests/terms-confirm-correction.spec.js",
+      "status": "required-absence"
+    },
+    {
+      "path": "internal/web/departure_blocker_links_test.go",
+      "status": "required-absence"
+    },
+    {
+      "path": "internal/web/format.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cef8e241da8eee29b7511b43ee71517de604238f",
+      "main_sha": "cef8e241da8eee29b7511b43ee71517de604238f"
+    },
+    {
+      "path": "internal/web/h_gov.go",
+      "status": "whole-blob-exception",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff44d4f28beb51e657887906455c1a2d71b31b86",
+      "main_sha": "ecbe6a48cf2ece1e38eb3b8e6043f97e6d18f7a1"
+    },
+    {
+      "path": "internal/web/leave_confirmation_test.go",
+      "status": "required-absence"
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "status": "whole-blob-exception",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+      "main_sha": "3f18dc8dc25a26844adc36d319f7e2e403498de7"
+    },
+    {
+      "path": "internal/web/money_control_acceptance_test.go",
+      "status": "required-absence"
+    },
+    {
+      "path": "internal/web/static/app.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "496045fb6880542c0af5c01c7219e5bbe026f24b",
+      "main_sha": "496045fb6880542c0af5c01c7219e5bbe026f24b"
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce",
+      "main_sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce"
+    },
+    {
+      "path": "internal/web/templates/leave.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac3478541ca6ff0f295d6087701ae454f95180df",
+      "main_sha": "ac3478541ca6ff0f295d6087701ae454f95180df"
+    },
+    {
+      "path": "internal/web/templates/terms.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+      "main_sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5"
+    },
+    {
+      "path": "internal/web/terms_next_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a78dbf7e7126af11133438599ac4285edd2824b3",
+      "main_sha": "a78dbf7e7126af11133438599ac4285edd2824b3"
+    },
+    {
+      "path": "internal/web/terms_rules_leave_catalog_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+      "main_sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500"
+    },
+    {
+      "path": "internal/web/zero_available_credit_test.go",
+      "status": "required-absence"
+    },
+    {
+      "path": "scripts/test_app_messages.cjs",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bf0f63367958a8896ba5fc830683470364a8f1d",
+      "main_sha": "5bf0f63367958a8896ba5fc830683470364a8f1d"
+    }
+  ],
+  "unchanged_leaf_entries": 2278,
+  "strict_forward_reverse": true,
+  "diff_check": true,
+  "catalogue": {
+    "changed_keys": [
+      "dashboard.no_credit",
+      "listing.price_hint_edit",
+      "setup.grant.hint"
+    ],
+    "all_unrelated_entry_raw_bytes_exact": true,
+    "unrelated_order_exact": true,
+    "before_blob": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+    "after_blob": "670382431a31cec99bfb77e960796781dbac0ab7",
+    "unrelated_rules_quantity_preserved": true
+  },
+  "h_gov": {
+    "unrelated_prefix_before_departure_exact": true,
+    "before_blob": "ff44d4f28beb51e657887906455c1a2d71b31b86",
+    "after_blob": "8eb4a35a337ba6e549125a1370ae2827ce25aba8"
+  },
+  "output_patch": {
+    "path": "practical-only.patch",
+    "bytes": 76707,
+    "sha256": "9168f9467d58d22e2d385dc6c30f9612a9cc8fcfdadb6076b434b4025f049955"
+  }
+}

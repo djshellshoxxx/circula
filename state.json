@@ -1577,7 +1577,7 @@
     {
       "id": "CORE-PER016-departure-blocker-links-20261203",
       "owner": "circula-departure-links-20261203-root",
-      "status": "claimed",
+      "status": "released",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
       "prepared_base": "f1eed0594aae933660876dd8f1b7d1182169a5a4",
@@ -1590,26 +1590,108 @@
       ],
       "scope": "PER016/FR014 presentation-only links for existing departure blockers; web adapter/template and focused regressions. Preserve prior17paths, service contract/business/CSRF/export/consent/last-admin/tenant rules. No held/future activation, source or integration takeover.",
       "acceptance": "Follow actual same-network trade and active-member management links with HTTP fixtures; stale-preview refusal/export/CSRF and escaping/fallback. Actual normal/race compile and focused execution/vet/format, meaningful RED/GREEN and independent reviews. Not fullsuite/main/formal qualification.",
-      "workers_finished": false,
+      "workers_finished": true,
       "qa_manifest_sha256": "ed328391c3b63b7fa708088f18b7e2eb141eedc410b67b001011b51d235a5d1f",
       "red_tree": "ac6733b59a8c86a6dbced4eae348e2554de94deb",
       "green_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
       "test_sha256": "eea53786202e8839ef3af2148ed9124f495760b51e309518076a7378195518c0",
       "handoff": "reconciliation/2026-12-03-departure-blocker-links/README.md",
-      "next": "Prepare verified official Go1.26.11 SDK and actual fresh main checkout in HOME, then run unchanged reviewed focused native QA locally if readiness succeeds. No test execution or full SDK readiness yet; global/foreign ownership and all holds unchanged.",
+      "next": "ReusecompletedPER016source/native/contentproof, no reimplementation/testrepeat/overlappingaids. Source/integrationowner reconcileglobal/L9/foregroundownership+actualdecisionprovenance, refreshEXISTINGcandidate, chooseONEbaseappropriate19aid preservingEN/hgovbytes/history, regenerateACTUALinventory/HANDOFF/TODO, exactpublishedcombinationfull/native/security/browser/formal/protectiongates, ordinaryserializedmerge+SEPARATEactualmainqualification. NextconcreteunheldPER017closureblocker-link report issource/designONLY; claimidleownscopebeforewriter/noheldactivation. NoCoreexhaustionclaim. LocalfullSDK+webcacheinstalled/actualcompileproven; revalidatebindings/disksbeforeuse. OnlyOWNrecordreleased/globalforeignunchanged.",
       "previous_qa": {
         "sha": "03880d0ac4795add92bbabf19ae8f6247a670beb",
-        "run_observed": false,
         "workflow_lookup": 404,
-        "classification": "No hosted execution observed; registration cause unproven. One changed installed-workflow trigger tests registration order."
+        "classification": "No hosted execution observed; registration cause unproven. One changed installed-workflow trigger tests registration order.",
+        "initial_run_observed": false,
+        "later_run": 47242012280,
+        "later_conclusion": "success"
       },
       "hosted_execution": {
-        "qa_first": "03880d0ac4795add92bbabf19ae8f6247a670beb",
-        "qa_installed_trigger": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
-        "run_observed": false,
-        "latest_provider_run": 47234288622,
-        "workflow_registration_lookup": 404,
-        "classification": "No hosted execution observed. Changed registration-order trigger did not establish a run; cause unproven. Retire only owned workflow, prepare actual local native SDK/checkout."
+        "initial_discovery": {
+          "qa_first": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+          "qa_installed_trigger": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
+          "run_observed": false,
+          "latest_provider_run": 47234288622,
+          "workflow_registration_lookup": 404,
+          "classification": "No hosted execution observed. Changed registration-order trigger did not establish a run; cause unproven. Retire only owned workflow, prepare actual local native SDK/checkout."
+        },
+        "later_disposition": "Both earlier pushes actually completed successfully; emptyrunqueries/workflow404 didnotprovewouldneverexecute. Preserveinitialobservations andactual2originalZIPs. Twohostedintervalsoverlapped; eachcontroller serial, noglobalone-laneclaim. No furthertrigger/rerun.",
+        "own_workflow_retired": "387f8e5856be9f50adca5130a0b7490227be4b58"
+      },
+      "released_at": "2026-12-04 01:48:38 UTC",
+      "prepared_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
+      "source_patch": {
+        "path": "reconciliation/2026-12-03-departure-blocker-links/complete-main-code.patch",
+        "bytes": 76707,
+        "sha256": "4003897c704c2a7c57029b0cb7aa7ba0ed125a103108a4bafd3adc4a7c6668e0",
+        "paths": 19
+      },
+      "practical_content": {
+        "base": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+        "tree": "8fafd06183fd34b547520c3308ebb42d8c599663",
+        "runtime_qualified": false,
+        "unchanged_leaf_entries": 2278,
+        "preimages": "11exact+6absent+2EN/h_govwholeblobexceptions",
+        "patch_sha256": "9168f9467d58d22e2d385dc6c30f9612a9cc8fcfdadb6076b434b4025f049955",
+        "bytes": 76707
+      },
+      "native_evidence": {
+        "local": {
+          "controller_exit": 0,
+          "commands": 63,
+          "source_files": 2247,
+          "red": "20named15PASS5FAIL(fouranchors+parent)",
+          "green": "same20normal/racePASS0FAIL/SKIP/race;gofmt/vetPASS",
+          "owned_groups_absent": true,
+          "private_runtime_removed": true
+        },
+        "hosted": [
+          {
+            "run": 47242012280,
+            "job": 144735089072,
+            "qa": "03880d0ac4795add92bbabf19ae8f6247a670beb",
+            "status": "completed",
+            "conclusion": "success",
+            "artifact": 15792120848
+          },
+          {
+            "run": 47242253279,
+            "job": 144737296733,
+            "qa": "fa0849d79a10660ff90827170ca2bf08a5bb8387",
+            "status": "completed",
+            "conclusion": "success",
+            "artifact": 15791673868
+          }
+        ],
+        "shared": "Each same20named8parents12subs RED15PASS5FAIL/fourassertions, GREEN20normal+20racePASS/gofmtvet, source2247/realmetadata/QAexact,63ownedgroupsabsent percontroller,privateTMPremoved. Samecases repeated, not60unique.",
+        "limits": "Focused nativeLinux internal/web after completepackagecompiles; notlargerpractical/fullsuite/browser/platformmatrix/formal/actualmain qualification."
+      },
+      "components": {
+        "code-evidence.tar.gz": {
+          "bytes": 186173,
+          "sha256": "51067701d4e740f7eb7d82a3aa43683813f6de3d0c153068b33ddaf8c3838a17",
+          "gitblob": "8e0a56fadceb1599e6835c41a41471d1ef4bf94f",
+          "payloads": 67,
+          "members": 68
+        },
+        "native-evidence.tar.gz": {
+          "bytes": 981468,
+          "sha256": "cc0c4411c4475de179cd108b345ad6ae10d8769b48a21c7a3e1b67e39ac50c36",
+          "gitblob": "9e26fe3aad69b320c1ef4812791dd6d9737f267d",
+          "payloads": 137,
+          "members": 138
+        },
+        "hosted-47242012280-original.zip": {
+          "bytes": 976512,
+          "sha256": "a115eb964fea118e2fc4f41d4c0774d2282519e1027837e8113d49fcb00e9966",
+          "gitblob": "54e7e4b81552e6acbe66204e6f5a9ec4d9d5ec62",
+          "members": 137
+        },
+        "hosted-47242253279-original.zip": {
+          "bytes": 976716,
+          "sha256": "27d55343ec38eb92bc185d20fc3097de500258c33214fccdbffbe6d94334da12",
+          "gitblob": "b89c24b31d3a53bd9d84fd9ffc29ea3e721cde60",
+          "members": 137
+        }
       }
     }
   ],

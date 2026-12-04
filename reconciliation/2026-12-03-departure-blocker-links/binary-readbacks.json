@@ -1,0 +1,31 @@
+{
+  "preview_commit": "f3aeb8678a4601530815b8c89b211133a187328f",
+  "ref_published": false,
+  "code": {
+    "sha": "8e0a56fadceb1599e6835c41a41471d1ef4bf94f",
+    "bytes": 186173,
+    "whole_base64_exact": true,
+    "preview_commit": "f3aeb8678a4601530815b8c89b211133a187328f"
+  },
+  "local": {
+    "sha": "9e26fe3aad69b320c1ef4812791dd6d9737f267d",
+    "bytes": 981468,
+    "base64_exact": true,
+    "readback_commit": "b18cf1733dd41d326073fe6844a73ea4b2f7c6a1"
+  },
+  "hosted": [
+    {
+      "run": 47242012280,
+      "sha": "54e7e4b81552e6acbe66204e6f5a9ec4d9d5ec62",
+      "bytes": 976512,
+      "whole_base64_exact": true
+    },
+    {
+      "run": 47242253279,
+      "sha": "b89c24b31d3a53bd9d84fd9ffc29ea3e721cde60",
+      "bytes": 976716,
+      "whole_base64_exact": true
+    }
+  ],
+  "scope": "All four archive whole base64 readbacks exact before final ref publication; final published tree will be checked separately."
+}
