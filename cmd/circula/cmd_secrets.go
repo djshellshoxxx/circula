@@ -30,9 +30,12 @@ func cmdKeygen(args []string, stdout, stderr io.Writer) int {
 // network (SEC-028). It is audited as a system action and, like every writer,
 // refuses to run beside `serve`.
 func cmdSetupReset(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	cfg, _, code, done := resolveFlags("setup-reset", args, stderr, nil)
+	cfg, rest, code, done := resolveFlags("setup-reset", args, stderr, nil)
 	if done {
 		return code
+	}
+	if !noExtraArgs("setup-reset", rest, stderr) {
+		return exitUsage
 	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()

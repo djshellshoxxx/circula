@@ -50,7 +50,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	name := "break-glass " + sub
 	var network, reason, operator, second, session, login string
 	var ttl time.Duration
-	cfg, _, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.StringVar(&operator, "operator", "", "name of the operator opening the session")
@@ -61,6 +61,9 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs(name, rest, stderr) {
+		return exitUsage
 	}
 	switch sub {
 	case "open":

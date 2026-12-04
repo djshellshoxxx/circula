@@ -16,12 +16,15 @@ import (
 // The temporary password goes to stdout exactly once and is never logged.
 func cmdResetPassword(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var login, reason string
-	cfg, _, code, done := resolveFlags("reset-password", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("reset-password", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login of the person whose password is reset (required)")
 		fs.StringVar(&reason, "reason", "", "why the reset is done, recorded in the audit log (required)")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("reset-password", rest, stderr) {
+		return exitUsage
 	}
 	if login == "" || reason == "" {
 		fmt.Fprintln(stderr, "usage: circula reset-password -login <login> -reason <text>")

@@ -21,7 +21,7 @@ func init() {
 func cmdEraseMember(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var network, member, reason string
 	var confirm bool
-	cfg, _, code, done := resolveFlags("erase-member", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("erase-member", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&member, "member", "", "member id of a departed member")
 		fs.StringVar(&reason, "reason", "", "reason, recorded in the audit log; do not put personal data in it")
@@ -29,6 +29,9 @@ func cmdEraseMember(ctx context.Context, args []string, stdout, stderr io.Writer
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("erase-member", rest, stderr) {
+		return exitUsage
 	}
 	if network == "" || member == "" || reason == "" {
 		fmt.Fprintln(stderr, "usage: circula erase-member -network SLUG -member ID -reason TEXT -confirm")

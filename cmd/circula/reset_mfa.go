@@ -17,12 +17,15 @@ import (
 // use reset-password as well if it may be known to someone else.
 func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var login, reason string
-	cfg, _, code, done := resolveFlags("reset-mfa", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("reset-mfa", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login of the person whose second factor is removed (required)")
 		fs.StringVar(&reason, "reason", "", "why it is done, recorded in the audit log (required)")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("reset-mfa", rest, stderr) {
+		return exitUsage
 	}
 	if login == "" || reason == "" {
 		fmt.Fprintln(stderr, "usage: circula reset-mfa -login <login> -reason <text>")
