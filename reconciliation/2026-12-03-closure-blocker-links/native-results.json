@@ -1,0 +1,145 @@
+{
+  "success": true,
+  "go_env": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/home/agent/circula-departure-links-20261203/go-cache",
+    "GOFLAGS": "",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "linux",
+    "GOMOD": "/home/agent/circula-closure-links-20261203/attempt2-checkout/go.mod",
+    "GOMODCACHE": "/home/agent/circula-departure-links-20261203/mod-cache",
+    "GOOS": "linux",
+    "GOSUMDB": "sum.golang.org",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.11",
+    "GOWORK": "off"
+  },
+  "native_os": {
+    "machine": "x86_64",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "release": "6.18.64",
+    "system": "Linux"
+  },
+  "home_preserved": true,
+  "git_selectors_removed": [
+    "GIT_PAGER"
+  ],
+  "denylist_test_marker_absent": true,
+  "private_runtime_removed": true,
+  "real_index_config_head_unchanged": true,
+  "binaries": {
+    "green-normal": {
+      "bytes": 31505697,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "af7f499073839609cd8f638f632f45471e8734f42a531f0d2eeb964fbf67c5a8",
+      "vcs_modified": true
+    },
+    "green-race": {
+      "bytes": 46145852,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": true,
+      "sha256": "77182d4bdb762630913a67f2fb8dbe754e9c3f25a02347bd6dbbfb3adc12d71b",
+      "vcs_modified": true
+    },
+    "red-normal": {
+      "bytes": 31499304,
+      "package_path": "github.com/djshellshoxxx/circula/internal/web.test",
+      "race": false,
+      "sha256": "431b012a9fa893a110761cee1febd795ec2ada86ea0dd2c6178372c1c652a42e",
+      "vcs_modified": true
+    }
+  },
+  "source_tree": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+  "red_tree": "7496d6c060bdcb2f6df395cb9f6fd8435c7faa8a",
+  "controller_exit": 0,
+  "session": 59993,
+  "commands": 63,
+  "owned_groups_absent": true,
+  "tests": {
+    "green-normal-test": {
+      "exit": 0,
+      "named": 32,
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "skip": 0
+      },
+      "stdout_sha256": "786959fbd58fc0d17d14b54902416929e199381e599103f71ccd15db20e8875b"
+    },
+    "green-race-test": {
+      "exit": 0,
+      "named": 32,
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "skip": 0
+      },
+      "stdout_sha256": "8ee34373dc6c225ea00ce4ec2c68e0399d1cc2f6db3c78616a436da5be9bbb5f"
+    },
+    "red-normal-test": {
+      "exit": 1,
+      "named": 32,
+      "counts": {
+        "pass": 27,
+        "fail": 5,
+        "skip": 0
+      },
+      "stdout_sha256": "7bf0881bb46da3cd5e4423e1233b9da4e7d6fbced19a5fa53a96add305aeb430"
+    }
+  },
+  "command_results": [
+    {
+      "label": "red-normal-compile",
+      "exit": 0,
+      "elapsed_seconds": 9.71
+    },
+    {
+      "label": "red-normal-test",
+      "exit": 1,
+      "elapsed_seconds": 2.131
+    },
+    {
+      "label": "green-gofmt",
+      "exit": 0,
+      "elapsed_seconds": 0.009
+    },
+    {
+      "label": "green-normal-compile",
+      "exit": 0,
+      "elapsed_seconds": 5.285
+    },
+    {
+      "label": "green-normal-test",
+      "exit": 0,
+      "elapsed_seconds": 2.321
+    },
+    {
+      "label": "green-race-compile",
+      "exit": 0,
+      "elapsed_seconds": 12.487
+    },
+    {
+      "label": "green-race-test",
+      "exit": 0,
+      "elapsed_seconds": 26.552
+    },
+    {
+      "label": "green-vet",
+      "exit": 0,
+      "elapsed_seconds": 1.173
+    }
+  ],
+  "source_counts": {
+    "PUBLIC-source-green-after.json": 2248,
+    "PUBLIC-source-green-before.json": 2248,
+    "PUBLIC-source-green-normal-compiled.json": 2248,
+    "PUBLIC-source-green-race-compiled.json": 2248,
+    "PUBLIC-source-main.json": 2241,
+    "PUBLIC-source-red-after.json": 2248,
+    "PUBLIC-source-red-before.json": 2248,
+    "PUBLIC-source-red-normal-compiled.json": 2248
+  },
+  "limits": "Focused local native Linux acceptance after complete web package compiles, not full suite/CLI/security/browser/native WindowsMac/main/practical/formal approval. Ephemeral binary hashes are childbindings, not uploaded or externally rehashed."
+}

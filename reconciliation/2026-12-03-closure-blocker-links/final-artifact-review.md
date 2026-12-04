@@ -1,0 +1,22 @@
+# Independent final artifact integrity/privacy review
+
+2026-12-04. **Approved for the bounded four-component evidence publication described in `evidence/README.md`; no blocking artifact finding.** This is an integrity/privacy disposition, not product, integration, runtime or formal PR approval. Only this report was written; no tests, builds, Go commands, composition proofs or remote operations were run.
+
+| Component | Payloads / members | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| attempt1-native-evidence.tar.gz | 101 / 102 | 735724 | 82f510bc27ca087a33c4cc944257d2b8af70dc691c662a6b491d4a2459f85287 |
+| diagnostic-native-evidence.tar.gz | 79 / 80 | 610149 | c36392ecd8fa9aef643d019e08e93dfb1375af39eedf2a6d1f2f423b25ca6603 |
+| attempt2-native-evidence.tar.gz | 137 / 138 | 985110 | 3e63d0dbe666ead36e92bf670d979c1ca19e21e3ec55f2ca3c5d292dcc85ec75 |
+| code-evidence.tar.gz | 114 / 115 | 349707 | b2d3e55285f5c8c2722a82f1c4f1a6312a83f744508f56ffb4b4bb3b67e16761 |
+
+Independently checked every tar member for regular-file type, safe relative name, no duplicates/links/special members, exact manifest payload set, byte count and SHA-256. All four outer receipts match `evidence/component-manifest.json`; the three native receipts also match `native-components.json`. All 317 native payloads are byte-exact to the complete original public evidence directories. The code capsule matches the complete selected source inventory: 113 payloads byte-exact to their current original files, plus one generated index-exclusion receipt. No native capsule or final artifact review is nested in the code capsule.
+
+Independently checked the preserved attempt-1 map, both 13-file QA snapshots and their 12 listed manifest entries, current four-source postimages, practical current bindings, and identical original dirty-source before/after receipts. Corrected source, independent source/QA/final runtime reviews, diagnostic source/result/reviews, original C7 failure history, and explicitly unexecuted earlier oracle draft are preserved. `package-native-components.py` labels itself a post-execution copy of the inline packager; its inclusion does not imply another native execution.
+
+All payloads decode as UTF-8. Member/content inspection found no executable, SDK, cache, SQLite database, private runtime capture, private key or Bearer credential. Native JSONL contains only known test actions/results, four constant RED assertions, and three diagnostic lines with fixed contexts/statuses/booleans; it includes no response body or raw UUID. The only UUID literals in code/patch history are two fixed synthetic malformed/missing-target fixtures. Binary and database magic checks passed. This is not a general security certification.
+
+Exactly two historical private Git indexes have byte-count/SHA receipts in `excluded-private-indexes.json`; both match the retained local originals and are absent from the capsule. Current `consolidation/proof.index` is separately excluded without a receipt. The capsule preserves source/tree/command proofs, not historical whole-index recovery.
+
+The original attempt remains unsuccessful: GREEN exits 1, no original race/vet is implied, and its 28,276-byte unexpected raw output is absent. Only SHA-256 `a702142fc418d201e7bac62cacab32c6157e3a58201ccbda620a349feda168f8`, size/exit receipts and bounded known-test/source-coordinate diagnostics survive. This review verifies exclusion and receipts; it cannot recover or independently reconstruct discarded raw bytes. All native cleanup receipts report absence/private runtime removal, and the current temporary directory is empty.
+
+Final README and current handoff accurately distinguish that failure, the single three-context diagnostic, and corrected attempt-2 qualification. Runtime acceptance is independently assessed in `review/attempt2-runtime-review.md`, included byte-exact. The three phases are not summed into a larger suite. Tested source is frozen 23-path tree `2b624ae9d31b2fe9b9551af53db4a8f28afebfbf`; practical tree `a6b326322eb7fc87a1c59ee3a65c31224beafdc0` is explicitly content-only and unexecuted. Publication wording preserves main/practical ownership holds, EN/h_gov exceptions, prior history, full-suite/platform/browser/security/formal/protection limits, and separate actual-main qualification. It claims no hosted workflow/run or product merge. This approval authorizes no product ref or held-state change. This report remains external to the immutable code capsule.

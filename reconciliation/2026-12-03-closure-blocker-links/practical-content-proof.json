@@ -1,0 +1,381 @@
+{
+  "scope": "Isolated native Git full-object private-index content proof only. No worktree application, Go/browser/runtime/readiness, semantic equivalence, direct-main merge tree, published combination qualification or integration authority.",
+  "practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
+  "practical_tree": "aea33657413e3b23878afc7ae3a3a5ca282900b6",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "main_green_tree": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+  "combined_tree": "a6b326322eb7fc87a1c59ee3a65c31224beafdc0",
+  "full_object_clone": true,
+  "missing_ok_used": false,
+  "main_object_repo": "/home/agent/circula-closure-links-20261203/attempt2-checkout",
+  "canonical_metadata_entries_exact": 2426,
+  "canonical_directories_verified": 136,
+  "full_objects_type_size_verified": 2365,
+  "input_bindings": [
+    {
+      "path": "/home/agent/circula-closure-links-20261203/attempt2-qa/complete-main-code.patch",
+      "bytes": 96397,
+      "sha256": "fa90ffb45b2b62555c7a782709adafcb1c825d0d41e6422bc1856cc3b6a54e97"
+    },
+    {
+      "path": "/home/agent/circula-closure-links-20261203/evidence/attempt2-source-proof.json",
+      "bytes": 3266,
+      "sha256": "0fa9a9a4c3c58f006fd559107eb3dbb4566672f2ea449010b479d7bb67dfa758"
+    },
+    {
+      "path": "/home/agent/circula-session-focus-browser-20261203/evidence/recovered-main-metadata.json",
+      "bytes": 621521,
+      "sha256": "89457755f4bb3a90d565f9ae905aa848c13c6bec47869164adcc388a0cbc5ce1"
+    },
+    {
+      "path": "/home/agent/circula-session-focus-browser-20261203/evidence/recovered-practical-metadata.json",
+      "bytes": 634182,
+      "sha256": "e88d962ec177fe0213049f25e32bd2cf1a74a80608b8afd6c42ff94647960916"
+    }
+  ],
+  "changed_paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/closure_blocker_links_test.go",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/format.go",
+    "internal/web/h_admin_network.go",
+    "internal/web/h_gov.go",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/policy_network_catalog_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/admin_network.html",
+    "internal/web/templates/dashboard.html",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "internal/web/zero_available_credit_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "preimages": [
+    {
+      "path": "cmd/circula/password_denylist_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27118d62013a710689dd8b3289c03a78e758b2e7",
+      "bytes": 3662,
+      "sha256": "92b23505edc8a32fcbf7909e94d28776f1a2cd8f2e28d6a15805abe07288679a",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "27118d62013a710689dd8b3289c03a78e758b2e7"
+      }
+    },
+    {
+      "path": "e2e/tests/csp-sweep.spec.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e56a8e153b462b83fad47767703d5f78f579336d",
+      "bytes": 3565,
+      "sha256": "1074de6135c5e048f2708bc5542ae26460e281f05443c3181b75a38e68b438d8",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e56a8e153b462b83fad47767703d5f78f579336d"
+      }
+    },
+    {
+      "path": "e2e/tests/leave-confirm-correction.spec.js",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b",
+      "bytes": 3530,
+      "sha256": "6b15503aaac528d8f01acd6c55dfcd22a02c03e083b22665fcf0f7f78e0cd306",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a73f358ba99a6e95b6c6cca8e250af05e1109b6b"
+      }
+    },
+    {
+      "path": "e2e/tests/terms-confirm-correction.spec.js",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "internal/web/closure_blocker_links_test.go",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "internal/web/departure_blocker_links_test.go",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "internal/web/format.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cef8e241da8eee29b7511b43ee71517de604238f",
+      "bytes": 9475,
+      "sha256": "2cf48218c243b018a1e0baa5f9569c3a531e29792cfad071dd98578f280de75c",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cef8e241da8eee29b7511b43ee71517de604238f"
+      }
+    },
+    {
+      "path": "internal/web/h_admin_network.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7afec81e0db6c6d698c0c888961e8c524f4f1c80",
+      "bytes": 6691,
+      "sha256": "838b5ea60159225916f1f22d00625d72c5555a75553a5ea88c8d1eeea533e587",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7afec81e0db6c6d698c0c888961e8c524f4f1c80"
+      }
+    },
+    {
+      "path": "internal/web/h_gov.go",
+      "status": "whole-blob-exception",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff44d4f28beb51e657887906455c1a2d71b31b86",
+      "bytes": 9053,
+      "sha256": "59114a743264a67998d1e71ee6a41563d361d5719444155eb742ca3ab6c05831",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ecbe6a48cf2ece1e38eb3b8e6043f97e6d18f7a1"
+      }
+    },
+    {
+      "path": "internal/web/leave_confirmation_test.go",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "status": "whole-blob-exception",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+      "bytes": 149003,
+      "sha256": "569bd1953a55e7038f7f48cebfc81d112f1ee5a3e7103c71f4f6df9a7dd3ebe2",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3f18dc8dc25a26844adc36d319f7e2e403498de7"
+      }
+    },
+    {
+      "path": "internal/web/money_control_acceptance_test.go",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "internal/web/policy_network_catalog_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33b1c5298562073de7c1802dd8708ba1a6d2c56a",
+      "bytes": 16490,
+      "sha256": "d8c1f4ad0c701ce84bdf5da532dfd2b8e698c1e45596794155070738fee7552d",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "33b1c5298562073de7c1802dd8708ba1a6d2c56a"
+      }
+    },
+    {
+      "path": "internal/web/static/app.js",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "496045fb6880542c0af5c01c7219e5bbe026f24b",
+      "bytes": 6794,
+      "sha256": "82020b74ba76e657af6a7c65616eb09e912fe52e167fb599874e7cdfa275be4d",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "496045fb6880542c0af5c01c7219e5bbe026f24b"
+      }
+    },
+    {
+      "path": "internal/web/templates/admin_network.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cec2f0d87d16ea05198ab3e58006fd726dc748d5",
+      "bytes": 4647,
+      "sha256": "61a056104c6f4d60ba3d3cd6446a7e44149ec2a4fe8fbacf3c27eda0c8eec12f",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cec2f0d87d16ea05198ab3e58006fd726dc748d5"
+      }
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce",
+      "bytes": 2075,
+      "sha256": "e6ccf94a50658b46e4da78dc38f3c1790fd2166827bf60de493ce8badd77c866",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "72900ec369ef6ede5c28c105c809dd3df5b2adce"
+      }
+    },
+    {
+      "path": "internal/web/templates/leave.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac3478541ca6ff0f295d6087701ae454f95180df",
+      "bytes": 2165,
+      "sha256": "f8a702a053d3ef03c5e7e6fc6895f224eed798c0a91d0563b79e5249fe3d4da7",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ac3478541ca6ff0f295d6087701ae454f95180df"
+      }
+    },
+    {
+      "path": "internal/web/templates/terms.html",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5",
+      "bytes": 1332,
+      "sha256": "96881e76ddfca69815eb19b1e473c8710e45b965278bc9381126504e06c5328f",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bf06f2e9665f17cae73fa37d5ffe837579028ff5"
+      }
+    },
+    {
+      "path": "internal/web/terms_next_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a78dbf7e7126af11133438599ac4285edd2824b3",
+      "bytes": 2813,
+      "sha256": "40418d4db9965cedd8a1d1c4980a6db1b9a51048d4e6a3822aa9d8a6685f451f",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a78dbf7e7126af11133438599ac4285edd2824b3"
+      }
+    },
+    {
+      "path": "internal/web/terms_rules_leave_catalog_test.go",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500",
+      "bytes": 11953,
+      "sha256": "804d070f1787d9e5f17a0bee96c1a0a1d96f238e9690a99dceafcbcbe456eb94",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f95c44fad96ceddeb962f8d1042a1ca1b11c4500"
+      }
+    },
+    {
+      "path": "internal/web/zero_available_credit_test.go",
+      "status": "required-absence",
+      "practical_absent": true,
+      "main_absent": true
+    },
+    {
+      "path": "scripts/test_app_messages.cjs",
+      "status": "exact-main-preimage",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bf0f63367958a8896ba5fc830683470364a8f1d",
+      "bytes": 19915,
+      "sha256": "6974335febffa136d62bc255e59a4b94ce0d074ee492ca1d8618329ed0ff5c0c",
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5bf0f63367958a8896ba5fc830683470364a8f1d"
+      }
+    }
+  ],
+  "preimage_counts": {
+    "exact-main-preimage": 14,
+    "required-absence": 7,
+    "whole-blob-exception": 2
+  },
+  "unchanged_leaf_entries": 2275,
+  "all_unrelated_leaf_fields_modes_and_absences_exact": true,
+  "prior19_blobs_byte_exact_to_old_practical_combination": true,
+  "new4_preimages_compatible": true,
+  "catalogue_wrapper_whole_blob_matches_main_preimage": true,
+  "exact_main_green_owned_postimages": 21,
+  "intentional_postimage_exceptions": [
+    "internal/web/h_gov.go",
+    "internal/web/messages/en.json"
+  ],
+  "catalogue": {
+    "exact_only_two_literal_replacements_and_one_new_entry_insertion": true,
+    "all_other_raw_bytes_and_order_preserved": true,
+    "rules_quantity_exact": true,
+    "before": {
+      "blob": "de74a02a4e90f436c334b790d3cf66fd96bcf810",
+      "bytes": 149003,
+      "sha256": "569bd1953a55e7038f7f48cebfc81d112f1ee5a3e7103c71f4f6df9a7dd3ebe2"
+    },
+    "after": {
+      "blob": "670382431a31cec99bfb77e960796781dbac0ab7",
+      "bytes": 149175,
+      "sha256": "a63df299d29735264a72c017ddaa0c565037d416abc07fa8236d30b34fa0d184"
+    }
+  },
+  "governance": {
+    "unrelated_prefix_exact": true,
+    "departure_suffix_matches_main_green": true,
+    "before_blob": "ff44d4f28beb51e657887906455c1a2d71b31b86",
+    "after_blob": "8eb4a35a337ba6e549125a1370ae2827ce25aba8"
+  },
+  "frozen_and_emitted_patches_strict_forward_reverse_reapply": true,
+  "diff_check": true,
+  "real_git_metadata_unchanged": true,
+  "worktree_unmaterialized": true,
+  "output_patch": {
+    "path": "/home/agent/circula-closure-links-20261203/consolidation/practical-only.patch",
+    "bytes": 96397,
+    "sha256": "653dce0fb19f96694c904f647fd7aa9df333ab3726f6cb605cbe7802bbc1475e"
+  },
+  "environment": {
+    "GIT_DIR": "/home/agent/circula-closure-links-20261203/consolidation/object-repo/.git",
+    "GIT_WORK_TREE": "/home/agent/circula-closure-links-20261203/consolidation/object-repo",
+    "GIT_INDEX_FILE": "/home/agent/circula-closure-links-20261203/consolidation/proof.index",
+    "GIT_OPTIONAL_LOCKS": "0"
+  },
+  "authority": "Source approval independent; baseline qualification is 19-path tree 5cf4bc82b20b2785723073fb4378f7f7f9a12001. Global ownership/L9/held-policy reconciliation remains outside this lane."
+}

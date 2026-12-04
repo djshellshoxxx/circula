@@ -1,0 +1,87 @@
+{
+  "head": "15733e653554c9d189a1055d4699c44a05ab1b01",
+  "main_tree": "b0ab3d2a7c74dd771083ae2f57dffbf47e959028",
+  "prepared_tree": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
+  "red_tree": "7496d6c060bdcb2f6df395cb9f6fd8435c7faa8a",
+  "green_tree": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+  "patches": {
+    "red.patch": {
+      "bytes": 17074,
+      "sha256": "8a52d4b3b50ad0b4bf79c8c5bc1dd891bb834e26f6d0b74cd67177b0b9d250c4",
+      "strict_forward_reverse": true
+    },
+    "green.patch": {
+      "bytes": 2616,
+      "sha256": "21bb533e58ab7cb137355c89082a36f4e57ba1fd5435f276cec73a81c2f38e84",
+      "strict_forward_reverse": true
+    },
+    "complete-main-code.patch": {
+      "bytes": 96397,
+      "sha256": "fa90ffb45b2b62555c7a782709adafcb1c825d0d41e6422bc1856cc3b6a54e97",
+      "strict_forward_reverse": true
+    },
+    "closure-only.patch": {
+      "bytes": 19690,
+      "sha256": "f9a20af81dbf87106745a81f07668294b98ccfb7577ffc4db5a9de006f78c50c",
+      "strict_forward_reverse": true
+    },
+    "base.patch": {
+      "bytes": 76707,
+      "sha256": "4003897c704c2a7c57029b0cb7aa7ba0ed125a103108a4bafd3adc4a7c6668e0"
+    }
+  },
+  "test_paths": [
+    "internal/web/policy_network_catalog_test.go",
+    "internal/web/closure_blocker_links_test.go"
+  ],
+  "production_paths": [
+    "internal/web/h_admin_network.go",
+    "internal/web/templates/admin_network.html"
+  ],
+  "source_files": {
+    "internal/web/h_admin_network.go": {
+      "bytes": 7195,
+      "sha256": "ac924c9df450977e3e829c2a02490941b0eaae41858fc3058f9487e053e9ecf8"
+    },
+    "internal/web/templates/admin_network.html": {
+      "bytes": 4714,
+      "sha256": "96b285817bda693ab28b55738657480f5fa75e858fe423262baa58be6d34a5da"
+    },
+    "internal/web/policy_network_catalog_test.go": {
+      "bytes": 16818,
+      "sha256": "25936dac5f19b7331854b6997173bdb087c9729ef6967c4920b654b96f35a715"
+    },
+    "internal/web/closure_blocker_links_test.go": {
+      "bytes": 15201,
+      "sha256": "db6838816ec2ae5199e700ff7ce6849761b048441292b583807ada817fc0b593"
+    }
+  },
+  "final_paths": [
+    "cmd/circula/password_denylist_test.go",
+    "e2e/tests/csp-sweep.spec.js",
+    "e2e/tests/leave-confirm-correction.spec.js",
+    "e2e/tests/session-extend-csp.spec.js",
+    "e2e/tests/terms-confirm-correction.spec.js",
+    "internal/web/closure_blocker_links_test.go",
+    "internal/web/departure_blocker_links_test.go",
+    "internal/web/format.go",
+    "internal/web/h_admin_network.go",
+    "internal/web/h_gov.go",
+    "internal/web/leave_confirmation_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/money_control_acceptance_test.go",
+    "internal/web/policy_network_catalog_test.go",
+    "internal/web/static/app.js",
+    "internal/web/templates/admin_network.html",
+    "internal/web/templates/dashboard.html",
+    "internal/web/templates/leave.html",
+    "internal/web/templates/terms.html",
+    "internal/web/terms_next_test.go",
+    "internal/web/terms_rules_leave_catalog_test.go",
+    "internal/web/zero_available_credit_test.go",
+    "scripts/test_app_messages.cjs"
+  ],
+  "prior19_blobs_exact": true,
+  "real_git_metadata_unchanged": true,
+  "scope": "Native strict full-object private-index proof; no missing-ok, no worktree apply, no Go execution yet."
+}

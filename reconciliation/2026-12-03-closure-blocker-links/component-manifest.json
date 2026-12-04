@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "components": {
+    "attempt1-native-evidence.tar.gz": {
+      "bytes": 735724,
+      "sha256": "82f510bc27ca087a33c4cc944257d2b8af70dc691c662a6b491d4a2459f85287",
+      "payloads": 101,
+      "members": 102,
+      "all_readback_exact": true
+    },
+    "diagnostic-native-evidence.tar.gz": {
+      "bytes": 610149,
+      "sha256": "c36392ecd8fa9aef643d019e08e93dfb1375af39eedf2a6d1f2f423b25ca6603",
+      "payloads": 79,
+      "members": 80,
+      "all_readback_exact": true
+    },
+    "attempt2-native-evidence.tar.gz": {
+      "bytes": 985110,
+      "sha256": "3e63d0dbe666ead36e92bf670d979c1ca19e21e3ec55f2ca3c5d292dcc85ec75",
+      "payloads": 137,
+      "members": 138,
+      "all_readback_exact": true
+    },
+    "code-evidence.tar.gz": {
+      "bytes": 349707,
+      "sha256": "b2d3e55285f5c8c2722a82f1c4f1a6312a83f744508f56ffb4b4bb3b67e16761",
+      "payloads": 114,
+      "members": 115,
+      "all_readback_exact": true,
+      "scope": "Source/QA/reviews/contentproof/history only. Three native components separate, no binaries/SDK/cache/DB/privatecaptures; final artifact review external."
+    }
+  },
+  "limits": "Four disjoint components. InitialfailedGREEN/diagnostic/corrected32casequalification remain separate; no fullsuite/main/practical/platform/formal approval. Finalartifactreview external.",
+  "final_artifact_review": {
+    "bytes": 4470,
+    "sha256": "907d4e1c8cf432091ebb9dc02898024e322d7d6bae671124cba4d4b018c7039c",
+    "path": "final-artifact-review.md",
+    "external_to_capsule": true
+  }
+}

@@ -1697,7 +1697,7 @@
     {
       "id": "CORE-PER017-closure-blocker-links-20261203",
       "owner": "circula-closure-links-20261203-root",
-      "status": "claimed",
+      "status": "released",
       "baseline_main": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "baseline_practical": "de2887a21769e83e6aa9fbca98e9deb8a8c3d831",
       "prepared_base": "5cf4bc82b20b2785723073fb4378f7f7f9a12001",
@@ -1709,7 +1709,31 @@
       ],
       "scope": "PER017 closure preview individual disputed-transaction blocker links, web adapter/template+focused HTTP/catalogue regressions only. Preserve qualifiedprior19 source and all service/closure/notice/CSRF/consent/slug/role/MFA/ledger/audit/export policies, no held/future activation or integration takeover.",
       "acceptance": "Genuine missinglink HTTP RED then unchangedtestsGREENnormal/race/vet/format on actual fullweb package; admin nonparty actual two link GETs, blocked/stale closure refusal and no schedule/sampledstatechanges, typedslug/CSRF/form/export/escaping guards. Independent source/runtime/finalreview. Reuse installed SDK/cache, one serial native lane, no duplicatehosted triggers while dispositionuncertain. Notfullsuite/main/practical/formal qualification.",
-      "workers_finished": false
+      "workers_finished": true,
+      "released_at": "2026-12-04T03:19:45.694Z",
+      "checkpoint": "reconciliation/2026-12-03-closure-blocker-links/README.md",
+      "prepared_tree": "2b624ae9d31b2fe9b9551af53db4a8f28afebfbf",
+      "source_patch": {
+        "paths": 23,
+        "bytes": 96397,
+        "sha256": "fa90ffb45b2b62555c7a782709adafcb1c825d0d41e6422bc1856cc3b6a54e97",
+        "practical_sha256": "653dce0fb19f96694c904f647fd7aa9df333ab3726f6cb605cbe7802bbc1475e",
+        "practical_tree": "a6b326322eb7fc87a1c59ee3a65c31224beafdc0",
+        "practical_runtime_qualified": false
+      },
+      "native": {
+        "controller_exit": 0,
+        "commands": 63,
+        "source_entries": 2248,
+        "red": "same32names27PASS5FAIL/fourmissinganchors+parent",
+        "green": "same32normal/racePASS0FAIL/SKIP/racewarnings,gofmt/vetPASS",
+        "owned_groups_absent": true,
+        "private_runtime_removed": true,
+        "first_attempt": "actualnormalGREENfailed; no race/vet; privateunexpectedrawhashonlyremoved",
+        "diagnostic": "oneparent3freshcontexts rawtradeUUIDbodyfalse,exacttradecaseURLsanchorbacklinktrue;sourceoldGREENrestored",
+        "test_only_correction": "C7→db683 identityoracle,production2/catalogue/prior19unchanged"
+      },
+      "handoff": "FocusedPER017linkcorrectioncompleteonly; globalownership/provenanceunreconciled. SourceownerapplyONEbaseappropriate23aidtoEXISTINGcandidate afterfreshguards,actualinventory/handoffs,allrequiredexactpublishedcombination/full/native/formal/protectiongates; ordinaryserializedmerge thenSEPARATEactualmainqualification. NoCoreexhaustion/no completedproofreruns/noheldactivation."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
