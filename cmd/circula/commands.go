@@ -225,7 +225,7 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		dest, dest, mf.SHA256, mf.SchemaVersion, mf.Ledger.Status, mf.Encrypted)
 	printHistoricalLimits(stdout, mf.Ledger.HistoricalLimits)
 	if !mf.Encrypted {
-		fmt.Fprintln(stderr, "circula: WARNING: the backup is not encrypted (backup-require-encryption=false and no backup-encryption-key); it holds password hashes and every member's data in the clear (OPS-019, SEC-028)")
+		fmt.Fprintln(stderr, "circula: WARNING: the backup is not encrypted (no backup-encryption-key configured); it holds password hashes and every member's data in the clear (OPS-019, SEC-028)")
 	}
 	if mf.Ledger.Status == "failed" {
 		fmt.Fprintln(stderr, "circula: WARNING: the backup contains a ledger verification failure; see verify-ledger")
@@ -439,7 +439,7 @@ func checkEncryptionPolicy(src string, m *Manifest, cfg *Config) error {
 		return err
 	}
 	if !m.Encrypted && cfg.BackupRequireEncryption {
-		return errors.New("the backup is not encrypted and backup-require-encryption is on (the default, SEC-028); " +
+		return errors.New("the backup is not encrypted and backup-require-encryption is on (SEC-028); " +
 			"to restore a plaintext backup you trust, opt out for this restore with backup-require-encryption=false " +
 			"(flag -backup-require-encryption=false or env " + envName("backup-require-encryption") + "=false)")
 	}

@@ -107,9 +107,9 @@ func baseEnv(t *testing.T, extra map[string]string) lookupEnv {
 		envName("public-base-url"): "https://circula.example.test",
 		envName("database"):        filepath.Join(dir, "circula.db"),
 	}
-	// Backup encryption is required by default (SEC-028), so a serve
-	// configuration carries a key unless the test names its own key source
-	// (an empty value means "no key").
+	// Provide a backup encryption key by default in test environments so
+	// auto mode exercises encrypted backups (SA2-11) unless a test explicitly
+	// clears the key source (empty value means "no key").
 	_, hasKey := extra[envName("backup-encryption-key")]
 	_, hasKeyFile := extra[envName("backup-encryption-key-file")]
 	if !hasKey && !hasKeyFile {

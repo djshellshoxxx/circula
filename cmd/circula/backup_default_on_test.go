@@ -69,27 +69,37 @@ func assertRequiredRefusal(t *testing.T, what, msg string) {
 	}
 }
 
-// SEC-028 H1: without a key, encryption is required: serve, backup and migrate of a
-// database holding data refuse with the remediation; only an explicit false
-// writes plaintext; auto no longer switches the requirement off.
-func TestBackupEncryptionRequiredByDefault(t *testing.T) {
+// SEC-028 / SA2-11: backup-require-encryption defaults to "auto" (preserving
+// the open owner choice allowing plaintext backups with a warning when no key
+// is configured, while enforcing encryption automatically whenever a key is
+// configured). Explicit backup-require-encryption=true refuses serve, backup,
+// migrate (populated DB) and plaintext restore without a key, with actionable
+// remediation and no secret leakage.
+func TestBackupEncryptionRequirePolicy(t *testing.T) {
 	cfg, vals, err := resolveCLI(t, nil, noKeyEnv(t, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !cfg.BackupRequireEncryption || vals["backup-require-encryption"] != (resolved{value: "true", source: "default"}) {
-		t.Fatalf("default: required=%v value=%+v", cfg.BackupRequireEncryption, vals["backup-require-encryption"])
+	if cfg.BackupRequireEncryption || vals["backup-require-encryption"] != (resolved{value: "auto", source: "default"}) {
+		t.Fatalf("default without key: required=%v value=%+v", cfg.BackupRequireEncryption, vals["backup-require-encryption"])
 	}
-	if cfg, _, err := resolveCLI(t, nil, noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "auto"})); err != nil || !cfg.BackupRequireEncryption {
-		t.Fatalf("auto must be an alias of true: required=%v err=%v", cfg != nil && cfg.BackupRequireEncryption, err)
+	keyFile := zqKeyFile(t)
+	if cfg, _, err := resolveCLI(t, []string{"-backup-encryption-key-file", keyFile}, noKeyEnv(t, nil)); err != nil || !cfg.BackupRequireEncryption {
+		t.Fatalf("auto default with key must require encryption (SA2-11): required=%v err=%v", cfg != nil && cfg.BackupRequireEncryption, err)
+	}
+	if cfg, _, err := resolveCLI(t, nil, noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err != nil || !cfg.BackupRequireEncryption {
+		t.Fatalf("explicit true: required=%v err=%v", cfg != nil && cfg.BackupRequireEncryption, err)
 	}
 	if cfg, _, err := resolveCLI(t, nil, noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "false"})); err != nil || cfg.BackupRequireEncryption {
 		t.Fatalf("explicit false: %v", err)
 	}
-	// serve validates it as configuration (also -check-config).
-	_, _, err = resolveWith(t, nil, noKeyEnv(t, map[string]string{envName("backup-key"): "backupsign-Zq81canary-0003"}))
+	// serve with explicit true without a key fails configuration validation.
+	_, _, err = resolveWith(t, nil, noKeyEnv(t, map[string]string{
+		envName("backup-key"):                "backupsign-Zq81canary-0003",
+		envName("backup-require-encryption"): "true",
+	}))
 	if err == nil {
-		t.Fatal("serve configuration without a key accepted")
+		t.Fatal("serve configuration with backup-require-encryption=true without a key accepted")
 	}
 	assertRequiredRefusal(t, "serve config", err.Error())
 
@@ -97,36 +107,43 @@ func TestBackupEncryptionRequiredByDefault(t *testing.T) {
 	db := seedDatabase(t, dir)
 	signKey := writeSecret(t, "backupsign-Zq81canary-0003", 0o600)
 	var out, errOut bytes.Buffer
-	code := run([]string{"serve", "-check-config", "-public-base-url", "https://circula.example.test", "-database", db, "-backup-key-file", signKey}, &out, &errOut)
+	// Under default auto without a key, serve -check-config succeeds.
+	if code := run([]string{"serve", "-check-config", "-public-base-url", "https://circula.example.test", "-database", db, "-backup-key-file", signKey}, &out, &errOut); code != exitOK {
+		t.Fatalf("serve -check-config under auto default without a key: %d\n%s", code, errOut.String())
+	}
+	out.Reset()
+	errOut.Reset()
+	// Under explicit true without a key, serve -check-config refuses.
+	code := run([]string{"serve", "-check-config", "-public-base-url", "https://circula.example.test", "-database", db, "-backup-key-file", signKey, "-backup-require-encryption=true"}, &out, &errOut)
 	if code != exitUsage {
-		t.Fatalf("serve -check-config without a key: %d\n%s", code, errOut.String())
+		t.Fatalf("serve -check-config with required=true without a key: %d\n%s", code, errOut.String())
 	}
 	assertRequiredRefusal(t, "serve -check-config", errOut.String())
 	out.Reset()
 	errOut.Reset()
 	if code := run([]string{"serve", "-check-config", "-public-base-url", "https://circula.example.test", "-database", db, "-backup-require-encryption=false"}, &out, &errOut); code != exitOK {
-		t.Fatalf("serve -check-config with the explicit opt-out: %d %s", code, errOut.String())
+		t.Fatalf("serve -check-config with explicit opt-out: %d %s", code, errOut.String())
 	}
 
-	// backup refuses and writes nothing.
+	// backup with required=true and no key refuses and writes nothing.
 	dest := filepath.Join(t.TempDir(), "dest")
 	if err := os.Mkdir(dest, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	errOut.Reset()
-	if code := run([]string{"backup", "-database", db, "-backup-key-file", signKey, dest}, &out, &errOut); code != exitUsage {
-		t.Fatalf("backup without a key: %d %s", code, errOut.String())
+	if code := run([]string{"backup", "-database", db, "-backup-key-file", signKey, "-backup-require-encryption=true", dest}, &out, &errOut); code != exitUsage {
+		t.Fatalf("backup with required=true without a key: %d %s", code, errOut.String())
 	}
 	assertRequiredRefusal(t, "backup", errOut.String())
 	if names := listDir(t, dest); len(names) != 0 {
 		t.Fatalf("refused backup wrote %v", names)
 	}
 
-	// migrate of a populated database refuses before it changes anything; a dry run is unaffected.
+	// migrate of a populated database with required=true refuses before changing anything; dry run is unaffected.
 	old := seedV1Database(t, t.TempDir())
 	errOut.Reset()
-	if code := run([]string{"migrate", "-database", old}, &out, &errOut); code != exitUsage {
-		t.Fatalf("migrate without a key: %d %s", code, errOut.String())
+	if code := run([]string{"migrate", "-database", old, "-backup-require-encryption=true"}, &out, &errOut); code != exitUsage {
+		t.Fatalf("migrate with required=true without a key: %d %s", code, errOut.String())
 	}
 	assertRequiredRefusal(t, "migrate", errOut.String())
 	if st, err := inspectSchema(context.Background(), old); err != nil || st.Pending() == 0 {
@@ -135,7 +152,7 @@ func TestBackupEncryptionRequiredByDefault(t *testing.T) {
 	if n := countBackups(t, filepath.Join(filepath.Dir(old), "backups")); n != 0 {
 		t.Fatalf("refused migrate wrote %d backups", n)
 	}
-	if code := run([]string{"migrate", "-dry-run", "-database", old}, &out, &errOut); code != exitOK {
+	if code := run([]string{"migrate", "-dry-run", "-database", old, "-backup-require-encryption=true"}, &out, &errOut); code != exitOK {
 		t.Fatalf("migrate -dry-run without a key: %d", code)
 	}
 
@@ -146,11 +163,11 @@ func TestBackupEncryptionRequiredByDefault(t *testing.T) {
 		assertRequiredRefusal(t, "backupTo", err.Error())
 	}
 
-	// Only the explicit opt-out writes plaintext, and it warns.
+	// Without a key under default auto, backup writes plaintext and warns.
 	errOut.Reset()
 	out.Reset()
-	if code := run([]string{"backup", "-database", db, "-backup-require-encryption=false", dest}, &out, &errOut); code != exitOK {
-		t.Fatalf("backup with opt-out: %d %s", code, errOut.String())
+	if code := run([]string{"backup", "-database", db, dest}, &out, &errOut); code != exitOK {
+		t.Fatalf("backup under auto default without a key: %d %s", code, errOut.String())
 	}
 	if !strings.Contains(errOut.String(), "not encrypted") {
 		t.Errorf("plaintext backup not warned about: %s", errOut.String())
@@ -164,18 +181,24 @@ func TestBackupEncryptionRequiredByDefault(t *testing.T) {
 	if plain == "" {
 		t.Fatalf("no plaintext backup in %v", listDir(t, dest))
 	}
-	// Restoring that plaintext backup needs the same explicit opt-out.
+	// Restoring a plaintext backup when an encryption key is configured (SA2-11 auto)
+	// or when backup-require-encryption=true is refused unless opted out with false.
 	target := filepath.Join(t.TempDir(), "restored.db")
 	errOut.Reset()
-	if code := run([]string{"restore", "-allow-unsigned", "-database", target, plain}, &out, &errOut); code == exitOK ||
+	if code := run([]string{"restore", "-allow-unsigned", "-backup-encryption-key-file", keyFile, "-database", target, plain}, &out, &errOut); code == exitOK ||
 		!strings.Contains(errOut.String(), "backup-require-encryption=false") {
-		t.Fatalf("plaintext restore under the default: %d %s", code, errOut.String())
+		t.Fatalf("plaintext restore when encryption key is set: %d %s", code, errOut.String())
+	}
+	errOut.Reset()
+	if code := run([]string{"restore", "-allow-unsigned", "-backup-require-encryption=true", "-database", target, plain}, &out, &errOut); code == exitOK ||
+		!strings.Contains(errOut.String(), "backup-require-encryption=false") {
+		t.Fatalf("plaintext restore under required=true: %d %s", code, errOut.String())
 	}
 	if _, err := os.Stat(target); err == nil {
 		t.Fatal("refused restore created the database")
 	}
 	if code := run([]string{"restore", "-allow-unsigned", "-backup-require-encryption=false", "-database", target, plain}, &out, &errOut); code != exitOK {
-		t.Fatalf("plaintext restore with the opt-out: %d %s", code, errOut.String())
+		t.Fatalf("plaintext restore with explicit opt-out: %d %s", code, errOut.String())
 	}
 
 	// With a key, the same backup command writes an encrypted file.
@@ -183,7 +206,7 @@ func TestBackupEncryptionRequiredByDefault(t *testing.T) {
 	if err := os.Mkdir(enc, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if code := run([]string{"backup", "-database", db, "-backup-encryption-key-file", zqKeyFile(t), enc}, &out, &errOut); code != exitOK {
+	if code := run([]string{"backup", "-database", db, "-backup-encryption-key-file", keyFile, enc}, &out, &errOut); code != exitOK {
 		t.Fatalf("backup with a key: %d %s", code, errOut.String())
 	}
 	for _, n := range listDir(t, enc) {

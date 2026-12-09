@@ -544,10 +544,11 @@ func TestRestoreRefusesUnsignedByDefault(t *testing.T) {
 	}
 }
 
-// SA2-11, SEC-028: backup-require-encryption is on by default (fail closed),
-// with or without a key; only an explicit false opts out, and the deprecated
-// "auto" now means true.
-func TestRequireEncryptionDefaultsToTrue(t *testing.T) {
+// SA2-11, SEC-028: backup-require-encryption defaults to "auto": required
+// whenever a key is configured, and plaintext-with-warning when no key is
+// configured (preserving the open owner choice); explicit "true" fails closed
+// without a key, and explicit "false" opts out.
+func TestRequireEncryptionDefaultsToKeyPresence(t *testing.T) {
 	keyFile := writeKeyFile(t, t.TempDir(), "k", testKey(t))
 	get := func(env lookupEnv, args ...string) *Config {
 		t.Helper()
@@ -557,14 +558,17 @@ func TestRequireEncryptionDefaultsToTrue(t *testing.T) {
 		}
 		return c
 	}
-	if !get(noKeyEnv(t, nil)).BackupRequireEncryption {
-		t.Error("not required by default without a key")
+	if get(noKeyEnv(t, nil)).BackupRequireEncryption {
+		t.Error("auto default required encryption without a key")
 	}
 	if !get(noKeyEnv(t, nil), "-backup-encryption-key-file", keyFile).BackupRequireEncryption {
-		t.Error("not required by default with a key")
+		t.Error("not required by default with a key (SA2-11)")
 	}
-	if !get(noKeyEnv(t, nil), "-backup-require-encryption", "auto").BackupRequireEncryption {
-		t.Error("auto no longer means required")
+	if get(noKeyEnv(t, nil), "-backup-require-encryption", "auto").BackupRequireEncryption {
+		t.Error("explicit auto required encryption without a key")
+	}
+	if !get(noKeyEnv(t, nil), "-backup-encryption-key-file", keyFile, "-backup-require-encryption", "auto").BackupRequireEncryption {
+		t.Error("explicit auto ignored key presence (SA2-11)")
 	}
 	if get(noKeyEnv(t, nil), "-backup-encryption-key-file", keyFile, "-backup-require-encryption", "false").BackupRequireEncryption {
 		t.Error("explicit false ignored with a key")
@@ -572,8 +576,12 @@ func TestRequireEncryptionDefaultsToTrue(t *testing.T) {
 	if get(noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "false"})).BackupRequireEncryption {
 		t.Error("explicit false in the environment ignored")
 	}
-	// serve resolves with the requirement enforced: no key, no start.
-	if _, _, err := resolveWith(t, nil, noKeyEnv(t, nil)); err == nil || !strings.Contains(err.Error(), "backup-require-encryption") {
-		t.Errorf("serve config without a key: %v", err)
+	// Default serve config without a key is allowed (open owner choice).
+	if _, _, err := resolveWith(t, nil, noKeyEnv(t, nil)); err != nil {
+		t.Errorf("serve config without a key under auto default failed: %v", err)
+	}
+	// Explicit true without a key refuses serve configuration.
+	if _, _, err := resolveWith(t, nil, noKeyEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err == nil || !strings.Contains(err.Error(), "backup-require-encryption") {
+		t.Errorf("serve config with backup-require-encryption=true and no key: %v", err)
 	}
 }

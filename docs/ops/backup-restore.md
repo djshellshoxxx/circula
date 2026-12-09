@@ -47,17 +47,17 @@ compared after them, and a backup that changed is discarded. Backup files and ma
 
 ## Encryption at rest (OPS-019, SEC-028)
 
-Backups are encrypted by default. `backup-require-encryption` defaults to `true` (fail closed): `serve`, `migrate` (on
-a populated database) and `backup` refuse to start without `backup-encryption-key`, and the error names the setting,
-the `circula keygen` command and the opt-out. With the key, every backup (manual, scheduled, `pre-migration`,
-`pre-restore`) is written encrypted as `circula-<UTC time>.db.enc` with its manifest, and `restore` refuses a plaintext
-backup.
+`backup-require-encryption` defaults to `auto` (SA2-11): whenever `backup-encryption-key` is configured, every backup
+(manual, scheduled, `pre-migration`, `pre-restore`) is written encrypted as `circula-<UTC time>.db.enc` with its
+manifest, and `restore` refuses plaintext backups unless `-backup-require-encryption=false` is passed for that command.
+When no `backup-encryption-key` is configured, `auto` preserves the open owner choice allowing plaintext `.db` backups
+and `serve` and `backup` log a warning that the backup holds password hashes and member data in the clear.
 
-Opting out. `backup-require-encryption=false` (env `CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false`) writes plaintext `.db`
-backups when no key is set; `serve` and `backup` then warn that the backup holds password hashes and member data in the
-clear. Use it only where the backup storage is itself encrypted and access-controlled. Restoring an old plaintext
-backup also needs the opt-out, for that one command: `circula restore -backup-require-encryption=false <backup>`. The
-value `auto` (the old default) is still accepted and now means `true`.
+Fail-closed enforcement. Set `backup-require-encryption=true` (env `CIRCULA_BACKUP_REQUIRE_ENCRYPTION=true`) to refuse
+running `serve`, `migrate` (on a populated database) or `backup` without `backup-encryption-key` and to refuse plaintext
+restores unless `backup-require-encryption=false` is passed for that command. Use `backup-require-encryption=false`
+only where the backup storage is itself encrypted and access-controlled or when restoring a trusted legacy plaintext
+backup: `circula restore -backup-require-encryption=false <backup>`.
 
 Generate a key and store it on the host that takes and restores backups, apart from the backup storage:
 
@@ -119,7 +119,8 @@ Overwriting is best effort on copy-on-write file systems and SSDs: keep the host
 Restore decrypts transparently when the key is configured (`CIRCULA_BACKUP_ENCRYPTION_KEY` or
 `backup-encryption-key-file`). `restore` refuses, before changing anything: an encrypted backup with no key, a wrong key,
 a modified or truncated file, a manifest that disagrees with the file about being encrypted, a manifest that names a
-cipher this binary does not know, and (unless `backup-require-encryption=false`) any plaintext backup.
+cipher this binary does not know, and (when an encryption key is configured or `backup-require-encryption=true`, unless
+`backup-require-encryption=false` is passed) any plaintext backup.
 
 Restore staging. The decrypted database is staged as `<database>.restore-partial`, created `0600`, and removed with its
 `-wal`, `-shm` and `-journal` files (overwritten first) on every failure. A leftover from a killed restore is removed at
@@ -204,7 +205,7 @@ the manifest signature verifies under the configured `backup-key`. If no `backup
 error that names the flag `-allow-unsigned`; pass it only for a file you made yourself and kept in storage nobody else
 can write to (for example a restore drill on your own host, or an old backup from before the key existed). A configured
 key is never bypassed: an unsigned or wrongly signed manifest is refused even with `-allow-unsigned`. Together with
-`backup-require-encryption` (on by default) this closes the forgery path where an attacker
+`backup-require-encryption` (enabled automatically whenever an encryption key is configured, or explicitly via `true`) this closes the forgery path where an attacker
 with write access to the backup directory substitutes a plaintext database and a matching manifest. `serve` logs a
 warning at start when scheduled backups run without `backup-key`.
 
@@ -273,9 +274,9 @@ kept off-host.
 ## Off-host copies
 
 Copy each backup and its manifest off the host, and copy the restore record too. Restrict who can read the copies to the
-operator roles that need them. Hosted deployments keep one copy outside the primary failure domain (OPS-019). The copies
-are encrypted by default; never store the key beside them. With `backup-require-encryption=false` and no key, the copy
-location must itself be encrypted.
+operator roles that need them. Hosted deployments keep one copy outside the primary failure domain (OPS-019). Configure
+`backup-encryption-key` so the copies are encrypted at rest, and never store the key beside them. Without an encryption
+key (or with `backup-require-encryption=false`), the copy location must itself be encrypted.
 
 ## Interrupted restore recovery
 

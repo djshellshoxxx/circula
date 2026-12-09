@@ -284,7 +284,7 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		logger.Warn("no setup-secret configured: any signed-in person can create a network (FR-002); set setup-secret-file or " + envPrefix + "SETUP_SECRET")
 	}
 	if len(cfg.BackupEncryptionKey) == 0 && cfg.BackupInterval > 0 {
-		logger.Warn("backup-require-encryption=false and no backup-encryption-key: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019, SEC-028)")
+		logger.Warn("no backup-encryption-key configured: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019, SEC-028)")
 	}
 	if msg := legacyBackupKeyWarning(cfg); msg != "" {
 		logger.Warn(msg)

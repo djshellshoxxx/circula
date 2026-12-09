@@ -20,12 +20,12 @@ sudo -u circula env CIRCULA_DATABASE=/var/lib/circula/circula.db \
 systemctl enable --now circula
 ```
 
-Backups are encrypted by default and `serve` refuses to start without the key (SEC-028). The unit loads
-`/etc/circula/backup-encryption-key` as the credential `backup-encryption-key`; the key stays outside
+The systemd unit loads `/etc/circula/backup-encryption-key` as the credential `backup-encryption-key` so backups are
+encrypted at rest (`backup-require-encryption` defaults to `auto`, which enforces encryption whenever a key is
+configured [SA2-11], and can be set to `true` for fail-closed enforcement without a key). The key stays outside
 `/var/lib/circula/backups`, and a key file inside `backup-dir` is refused. Keep an escrow copy of the key apart from the
-backups and their off-host copies: a backup cannot be restored without it. To run with plaintext backups instead
-(not recommended), remove the two key lines from the unit in a drop-in and set
-`CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false`.
+backups and their off-host copies: a backup cannot be restored without it. To run without an encryption key
+(not recommended), remove the two key lines from the unit in a drop-in.
 
 `migrate-mode` is `explicit` by default, so run `circula migrate` on every upgrade ([upgrade.md](upgrade.md)). A first
 start on a database file that does not exist yet creates it at the current schema without `migrate`.

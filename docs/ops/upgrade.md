@@ -120,12 +120,11 @@ Review these before you restart; each is a behaviour change, not a schema change
 
 - `restore` refuses a backup it cannot authenticate: configure `backup-key-file`, or pass `-allow-unsigned` for files you
   trust (SA2-11).
-- Backups are encrypted by default (SEC-028): `backup-require-encryption` now defaults to `true`, so `serve`, `backup`
-  and `migrate` (on a populated database) refuse to start without `backup-encryption-key`. Before upgrading, create a
-  key (`umask 077; circula keygen > /etc/circula/backup-encryption-key`), set `backup-encryption-key-file` to it (the
-  shipped systemd unit and compose file already do) and keep an escrow copy apart from the backups. To keep plaintext
-  backups, set `backup-require-encryption=false` explicitly. `auto` now means `true`.
-- Restoring a plaintext backup taken before the upgrade needs `-backup-require-encryption=false` on that `restore`.
+- Backup encryption policy (`backup-require-encryption`, SA2-11 / SEC-028): defaults to `auto`, which enforces
+  encryption whenever `backup-encryption-key` is configured and allows plaintext backups with a warning when no key is
+  configured (preserving the open owner choice on keyless backups). Operators wanting fail-closed refusal without a key
+  can set `backup-require-encryption=true` explicitly. When an encryption key is configured (or `true` is set),
+  restoring an earlier plaintext backup needs `-backup-require-encryption=false` on that `restore`.
 - Raw backup encryption keys now carry the prefix `circula-backup-key-v1:`. An unprefixed base64 key from an earlier
   release still opens the backups it wrote; new backups under it are stretched with Argon2id and `serve` warns. Do not
   add the prefix to an old key by hand; rotate to a new `circula keygen` key when convenient and keep the old value for

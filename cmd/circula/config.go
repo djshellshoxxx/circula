@@ -91,7 +91,7 @@ var settingDefs = []settingDef{
 	{key: "metrics-token-file", help: "file holding a bearer token required for /metrics (SA-15); or env " + envPrefix + "METRICS_TOKEN"},
 	{key: "mfa-secret-file", help: "file holding the key that seals two-step sign-in secrets at rest (SEC-007); or env " + envPrefix + "MFA_SECRET"},
 	{key: "backup-encryption-key-file", help: "file holding the key that encrypts backups at rest (OPS-019, SEC-028): the output of `circula keygen` (" + backupRawKeyPrefix + "...) or a passphrase of 16+ characters; must not be inside backup-dir; or env " + envPrefix + "BACKUP_ENCRYPTION_KEY"},
-	{key: "backup-require-encryption", def: "true", help: "true (default): serve, backup and migrate refuse to run without backup-encryption-key, and restore refuses plaintext backups (SEC-028); false is the explicit opt-out that writes and restores plaintext backups; auto is a deprecated alias of true"},
+	{key: "backup-require-encryption", def: "auto", help: "auto (default): require encryption whenever backup-encryption-key is configured (SA2-11), and allow plaintext backups with a warning when no key is configured (open owner choice for SEC-028); true requires encryption and refuses to run without backup-encryption-key; false opts out"},
 	{key: "state-dir", help: "directory for runtime state such as the web signing key (default: the database directory)"},
 	{key: "export-spool-dir", help: "directory API export archives are written to and kept in until they expire, at most 64 MiB in all (FR-095, BR-06); must be writable or serve refuses to start (default: <state-dir>/export-spool)"},
 	{key: "audit-anchor-key-file", help: "file holding the key that HMACs audit anchors (RB-010); keep a copy off the database host; or env " + envPrefix + "AUDIT_ANCHOR_KEY"},
@@ -159,9 +159,13 @@ type Config struct {
 	TLSCertFile             string
 	TLSKeyFile              string
 	AuditMirrorFile         string
-	// BackupRequireEncryption (default true, SEC-028) refuses to write a
-	// backup without BackupEncryptionKey and to restore a plaintext one.
+	// BackupRequireEncryption refuses to write a backup without
+	// BackupEncryptionKey and to restore a plaintext one. With the default
+	// "auto" mode (backupRequireAuto), it is turned on automatically whenever
+	// BackupEncryptionKey is configured (SA2-11) while allowing plaintext
+	// backups with a warning when no key is configured (open owner choice).
 	BackupRequireEncryption bool
+	backupRequireAuto       bool
 	// StateDir holds runtime state such as the web signing key (SEC-027).
 	StateDir string
 	// ExportSpoolDir holds API export archives until they expire (BR-06).
@@ -528,13 +532,14 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	cfg.AuditMirrorFile = get("audit-mirror-file")
 	parseMailSettings(cfg, get, fail) // OPS-029
 
-	// SEC-028: required by default. "auto" used to follow the presence of the
-	// key (SA2-11); it is kept as a deprecated alias of true so that existing
-	// configuration files still parse, and fails closed like the default.
+	// SA2-11: "auto" (default) requires encryption whenever an encryption key
+	// is configured, while preserving plaintext backups without a configured
+	// key until the owner decides SEC-028. Explicit "true" refuses without a
+	// key; explicit "false" opts out.
 	if v := strings.ToLower(strings.TrimSpace(get("backup-require-encryption"))); v == "auto" || v == "" {
-		cfg.BackupRequireEncryption = true
+		cfg.backupRequireAuto = true
 	} else if b, err := strconv.ParseBool(v); err != nil {
-		fail("backup-require-encryption", "must be true or false")
+		fail("backup-require-encryption", "must be auto, true or false")
 	} else {
 		cfg.BackupRequireEncryption = b
 	}
@@ -760,6 +765,9 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv, forServe 
 				"; keep the key apart from the backups it protects, for example in /etc/circula (SEC-028)"})
 		}
 	}
+	if cfg.backupRequireAuto && len(cfg.BackupEncryptionKey) > 0 {
+		cfg.BackupRequireEncryption = true
+	}
 	if forServe {
 		if err := requireBackupEncryption(cfg); err != nil {
 			errs = append(errs, err)
@@ -769,13 +777,13 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv, forServe 
 }
 
 // requireBackupEncryption refuses a backup writer that has no encryption key
-// while encryption is required (SEC-028, default on). The message names the
-// setting, the remediation and the explicit opt-out, and holds no secret.
+// while encryption is required (SEC-028). The message names the setting, the
+// remediation and the explicit opt-out, and holds no secret.
 func requireBackupEncryption(cfg *Config) error {
 	if !cfg.BackupRequireEncryption || len(cfg.BackupEncryptionKey) > 0 {
 		return nil
 	}
-	return &settingError{key: "backup-require-encryption", msg: "is true (the default), but no backup-encryption-key is configured, " +
+	return &settingError{key: "backup-require-encryption", msg: "is true, but no backup-encryption-key is configured, " +
 		"so backups would hold password hashes and member data in the clear (SEC-028). Generate a key with " +
 		"`umask 077; circula keygen > /etc/circula/backup-encryption-key`, set backup-encryption-key-file (env " +
 		envName("backup-encryption-key-file") + ") to that file and keep a copy apart from the backups; " +
