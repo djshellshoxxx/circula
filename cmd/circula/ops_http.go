@@ -117,7 +117,10 @@ func (o *opsServer) bounded(next http.Handler) http.Handler {
 }
 
 func (o *opsServer) requestTimeoutFor(r *http.Request) time.Duration {
-	if o.cfg != nil && o.cfg.ExportTimeout > 0 && isExportRoute(r) {
+	if o.cfg == nil {
+		return 0
+	}
+	if o.cfg.ExportTimeout > 0 && isExportRoute(r) {
 		return o.cfg.ExportTimeout
 	}
 	return o.cfg.RequestTimeout
