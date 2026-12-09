@@ -18,7 +18,7 @@ import (
 // the proposal itself succeeds.
 func TestSEC026SignalFailureIsLogged(t *testing.T) {
 	var logs bytes.Buffer
-	logger := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
+	logger, _ := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
 	var fs *testutil.FaultStore
 	e := testutil.NewEnvWith(t, func(s store.Store) store.Store { fs = testutil.NewFaultStore(s); return fs })
 	e.Svc.SetSignalFailureHandler(signalFailureLog(logger))

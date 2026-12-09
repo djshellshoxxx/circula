@@ -44,6 +44,8 @@ type Options struct {
 	// file can be created there, exports are refused with 503; archives are
 	// never held in memory instead.
 	ExportSpoolDir string
+	// ExportTimeout bounds streaming export generation (FR-095). Default: 5m.
+	ExportTimeout time.Duration
 }
 
 type server struct {
@@ -76,6 +78,9 @@ func NewHandlerWithOptions(svc *service.Service, opt Options) http.Handler {
 	opt.Logger = logx.New(opt.Logger) // redacts credentials, escapes control characters
 	if opt.Now == nil {
 		opt.Now = time.Now
+	}
+	if opt.ExportTimeout <= 0 {
+		opt.ExportTimeout = 5 * time.Minute
 	}
 	if opt.MaxBodyBytes <= 0 {
 		opt.MaxBodyBytes = 64 << 10

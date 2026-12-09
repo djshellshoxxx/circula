@@ -507,8 +507,9 @@ func TestJobUntilNextBackupLogsFutureDatedBackups(t *testing.T) {
 				}
 			}
 			var logs bytes.Buffer
+			logger, _ := newLogger(&Config{LogFormat: "json"}, &logs)
 			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour},
-				logger: newLogger(&Config{LogFormat: "json"}, &logs)}
+				logger: logger}
 			// The production caller passes time.Now(), which is in local time.
 			local := now.In(time.FixedZone("UTC+14", 14*60*60))
 			for eval := 1; eval <= 2; eval++ {

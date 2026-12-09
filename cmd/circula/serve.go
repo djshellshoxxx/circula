@@ -122,15 +122,33 @@ func signalFailureLog(logger *slog.Logger) func(netID, kind string, err error) {
 	}
 }
 
-// newLogger builds the process logger. Every handler is wrapped by logx, so
-// all serve output (access log, jobs, adapters) is redacted, control
-// characters are escaped and timestamps are UTC (SEC-020, OPS-032).
-func newLogger(cfg *Config, w io.Writer) *slog.Logger {
-	opts := &slog.HandlerOptions{Level: cfg.LogLevel}
+// newLogger builds the process logger and its live level control. Every handler
+// is wrapped by logx, so all serve output (access log, jobs, adapters) is
+// redacted, control characters are escaped and timestamps are UTC (SEC-020, OPS-032).
+func newLogger(cfg *Config, w io.Writer) (*slog.Logger, *slog.LevelVar) {
+	lv := &slog.LevelVar{}
+	lv.Set(cfg.LogLevel)
+	opts := &slog.HandlerOptions{Level: lv}
 	if cfg.LogFormat == "text" {
-		return slog.New(logx.Wrap(slog.NewTextHandler(w, opts)))
+		return slog.New(logx.Wrap(slog.NewTextHandler(w, opts))), lv
 	}
-	return slog.New(logx.Wrap(slog.NewJSONHandler(w, opts)))
+	return slog.New(logx.Wrap(slog.NewJSONHandler(w, opts))), lv
+}
+
+func resolvedConfigPath(sf *settingsFlags, env lookupEnv) string {
+	explicit := false
+	sf.fs.Visit(func(f *flag.Flag) {
+		if f.Name == "config" {
+			explicit = true
+		}
+	})
+	if explicit && sf.configPath != "" {
+		return sf.configPath
+	}
+	if v, ok := env(configFileEnv); ok && v != "" {
+		return v
+	}
+	return ""
 }
 
 // cmdServe runs the HTTP service and its scheduled jobs.
@@ -151,10 +169,10 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 		writeSecretStatus(stdout, cfg)
 		return exitOK
 	}
-	logger := newLogger(cfg, stderr)
+	logger, levelVar := newLogger(cfg, stderr)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := runServe(ctx, cfg, logger); err != nil {
+	if err := runServeWithLevel(ctx, cfg, logger, levelVar, resolvedConfigPath(sf, os.LookupEnv)); err != nil {
 		if errors.Is(err, ErrLocked) {
 			fmt.Fprintf(stderr, "circula: cannot start: %v (%s). Only one serve process may use a database file (ARC-011); stop the other process first.\n",
 				err, lockPath(cfg.Database))
@@ -170,6 +188,10 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 // or the listener fails. Order: lock; schema check and pre-migration backup;
 // open and migrate; pragma check; startup ledger verification; listen.
 func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
+	return runServeWithLevel(ctx, cfg, logger, nil, "")
+}
+
+func runServeWithLevel(ctx context.Context, cfg *Config, logger *slog.Logger, levelVar *slog.LevelVar, configPath string) error {
 	if err := ensurePrivateDir(cfg.BackupDir); err != nil && cfg.BackupInterval > 0 {
 		return fmt.Errorf("backup directory %s: %w", cfg.BackupDir, err)
 	}
@@ -265,6 +287,9 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 			return err
 		}
 		defer certs.reloadOnSIGHUP(logger)()
+	}
+	if levelVar != nil {
+		defer reloadLogLevelOnSIGHUP(levelVar, configPath, logger)()
 	}
 
 	ln, err := net.Listen("tcp", cfg.Listen)
@@ -390,11 +415,11 @@ func newHandlers(svc *service.Service, cfg *Config, logger *slog.Logger) (apiH, 
 	}
 	apiH = api.NewHandlerWithOptions(svc, api.Options{Logger: logger, CSRFKey: key, Edge: edge,
 		PrincipalPerMinute: cfg.APIRatePrincipal, IPPerMinute: cfg.APIRateAddress, // SEC-006
-		ExportSpoolDir: spool})
+		ExportSpoolDir: spool, ExportTimeout: cfg.ExportTimeout})
 	webH = web.NewHandlerWith(svc, web.Options{
 		SetupSecret: cfg.SetupSecret, Edge: edge, PublicBaseURL: cfg.PublicBaseURL, CSRFKey: key,
 		SessionIdle: cfg.SessionIdle, SessionMax: cfg.SessionMax, Logger: logger,
-		Limits: webLimits(cfg),
+		Limits: webLimits(cfg), ExportTimeout: cfg.ExportTimeout,
 	})
 	return apiH, webH, nil
 }

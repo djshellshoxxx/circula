@@ -2,11 +2,14 @@ package web
 
 import (
 	"archive/zip"
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -359,8 +362,15 @@ func (s *server) sendExport(w http.ResponseWriter, r *http.Request, c *rc, scope
 		s.fail(w, r, domain.NotFound("format"))
 		return
 	}
+	ctx := r.Context()
+	if s.opts.ExportTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, s.opts.ExportTimeout)
+		defer cancel()
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(s.opts.ExportTimeout + 5*time.Second))
+	}
 	z := &zipSink{w: w, name: fmt.Sprintf("circula-%s-%s-%s.zip", c.Net.Slug, scope, f)}
-	_, err := s.svc.Export(r.Context(), c.actor, c.netID(), scope, f, z)
+	_, err := s.svc.Export(ctx, c.actor, c.netID(), scope, f, z)
 	if z.zw != nil {
 		if err == nil {
 			err = z.zw.Close()
@@ -374,6 +384,11 @@ func (s *server) sendExport(w http.ResponseWriter, r *http.Request, c *rc, scope
 		return
 	}
 	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			s.log.Error("web export timed out", "request_id", reqID(r), "timeout", s.opts.ExportTimeout, "err", err)
+			s.fail(w, r, domain.Errf(domain.CodeUnavailable, "export timed out"))
+			return
+		}
 		s.fail(w, r, err)
 		return
 	}

@@ -46,7 +46,7 @@ Summary (recounted 2026-12-03): built 35, deferred 1, partial 3 (39 rows; the ea
 | DOM-022 | P0 | built | Adjustment: reason, system counter-entry, own-account refused |
 | DOM-023 | P0 | built | No edit or delete of completed records; corrections are new transactions |
 | DOM-024 | P0 | built | Departure preconditions, retain and settle-to-zero rules |
-| DOM-025 | P1 | partial | Status refresh 2026-12-03: the default flag is built with no ledger effect (`TestDefaultFlagAPI`), and `TestDOM025DefaultFlagAuditEvents` asserts one audit event each for setting and clearing (actor, reason, target, state), no entry or balance change and no event for a refused repeat. The hourly job sends a limit warning to the member once per ISO week once used credit reaches the policy percentage (`TestRunLimitWarnings`, `TestPurgeAndWarnSendsLimitWarning`, `cmd/circula/jobs_limits.go`). Remaining: the warning goes to the member, not to administrators, and is not driven by days beyond the limit as the statement describes (administrator notice after N days is not built) |
+| DOM-025 | P1 | partial | Status refresh 2026-12-03 (reconciled 2026-12-09): the default flag is built with no ledger effect (`TestDefaultFlagAPI`), and `TestDOM025DefaultFlagAuditEvents` asserts one audit event each for setting and clearing (actor, reason, target, state), no entry or balance change and no event for a refused repeat. The hourly job sends a limit warning to the member once per ISO week once used credit reaches the configured threshold (`TestRunLimitWarnings`, `TestPurgeAndWarnSendsLimitWarning`, `cmd/circula/jobs_limits.go`). Remaining: whether to also add an administrator notice after N days in default remains an open owner question in [DECISIONS.md §6](../DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner) (`DOM-025`). |
 | DOM-026 | P0 | built | One system account per network; exempt from limit |
 | DOM-027 | P1 | built | Sign-up grant posted from system account on activation; off by default (DEC-051) |
 | DOM-028 | P0 | built | No configuration key for invariants |
@@ -301,10 +301,10 @@ stateDiagram-v2
 
 ### DOM-025 · P1 · Default handling
 - **Statement.** "Default" is a governance concept, not a ledger status. A network MAY configure:
-  1. a **limit warning**: an administrator notice when a member has remained at or beyond their effective limit for a configured number of days (the threshold is a network policy with no platform default);
+  1. a **limit warning**: as built, an automatic notice sent to the **member** once per ISO week when their used credit reaches the configured limit-warning percentage threshold. Whether to also add an **administrator notice** when a member has remained at or beyond their effective limit for a configured number of days is not built and remains an open owner question in [DECISIONS.md §6](../DECISIONS.md#6-questions-raised-by-the-second-2026-12-03-build-waiting-for-the-owner) (`DOM-025`);
   2. a **default flag**: an administrator-applied, reasoned marker on a member. Setting the flag MUST NOT post entries and MUST NOT change balances. Its effect is limited to what the network configures (for example, blocking new payer proposals). Clearing the flag is audited.
 - **What the software does not do.** It does not collect debts, send payment demands, reduce balances by itself, or report anyone externally. Any such action is outside the platform and is a governance matter.
-- **Acceptance.** Setting and clearing the flag produces audit events and no entries; limit warning is produced once per period and is visible to administrators only.
+- **Acceptance.** Setting and clearing the flag produces audit events and no entries; the built member limit warning is emitted at most once per ISO week when the configured threshold is reached (any administrator N-day notice policy remains pending owner decision in `DECISIONS.md` §6).
 
 ### DOM-026 · P0 · System account
 - **Statement.** Each network has exactly one system account. It is exempt from the credit limit check, may have any sign, and is the counterpart of adjustments and grants. The invariant that the sum of all account balances in a network is zero (LED-1) includes the system account.
@@ -347,7 +347,7 @@ stateDiagram-v2
 | Dispute window | Positive duration; platform maximum to be set | DOM-017 |
 | Departure rule | `retain` or `settle-to-zero` | DOM-024 |
 | Sign-up grant | Disabled, or a non-negative amount | DOM-027 |
-| Limit warning threshold | Disabled, or a positive number of days | DOM-025 |
+| Limit warning threshold | `limit_warning_percent` 1 to 100 (default 80, member weekly warning as built); `limit_warning_days` 0 (disabled) to 3650 (administrator N-day notice not built; open in `DECISIONS.md` §6) | DOM-025 |
 
 - **Validation.** Out-of-bounds or wrong-type values are refused with the field name and allowed range. Unknown policy keys are refused.
 - **Acceptance.** Every bound has a test with a value at the edge (accepted) and just beyond (refused).

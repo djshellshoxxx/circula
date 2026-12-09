@@ -1,8 +1,10 @@
 package api
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -84,8 +86,14 @@ func (s *server) createExport(c *reqCtx) error { // API-065
 		s.log.Error("export spool directory unusable; export refused", "dir", s.jobs.dir, "err", err)
 		return storeFull("spool")
 	}
+	exportCtx := c.r.Context()
+	if s.opt.ExportTimeout > 0 {
+		var cancel context.CancelFunc
+		exportCtx, cancel = context.WithTimeout(exportCtx, s.opt.ExportTimeout)
+		defer cancel()
+	}
 	zs := service.NewZipSink(art)
-	_, err = s.svc.Export(c.r.Context(), c.actor, c.netID, scope, format, zs)
+	_, err = s.svc.Export(exportCtx, c.actor, c.netID, scope, format, zs)
 	if err == nil {
 		err = zs.Close()
 	}
@@ -93,6 +101,11 @@ func (s *server) createExport(c *reqCtx) error { // API-065
 		art.discard()
 		if art.full {
 			return storeFull("full")
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			s.log.Error("export generation timed out", "request_id", c.rid, "timeout", s.opt.ExportTimeout, "err", err)
+			return &apiError{status: http.StatusServiceUnavailable, code: "unavailable",
+				detail: "export timed out; retry later", retryAfter: "30"}
 		}
 		return err
 	}

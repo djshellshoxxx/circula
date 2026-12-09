@@ -48,6 +48,8 @@ type Options struct {
 	// Limits tunes the in-process rate limits (SEC-006). Zero fields keep the
 	// built-in defaults.
 	Limits Limits
+	// ExportTimeout bounds streaming export generation (FR-095). Default: 5m.
+	ExportTimeout time.Duration
 }
 
 // Limit is one fixed-window rate limit: at most Max events per Window for
@@ -123,6 +125,9 @@ func newServer(svc *service.Service, opts Options) *server {
 	s.csrf = httpx.CSRF{Key: s.key}
 	if s.opts.Clock == nil {
 		s.opts.Clock = wallClock{}
+	}
+	if s.opts.ExportTimeout <= 0 {
+		s.opts.ExportTimeout = 5 * time.Minute
 	}
 	s.pages = mustLoadTemplates()
 	s.mux = http.NewServeMux()

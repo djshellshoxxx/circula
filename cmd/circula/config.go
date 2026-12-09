@@ -94,6 +94,7 @@ var settingDefs = []settingDef{
 	{key: "backup-require-encryption", def: "auto", help: "auto (default): require encryption whenever backup-encryption-key is configured (SA2-11), and allow plaintext backups with a warning when no key is configured (open owner choice for SEC-028); true requires encryption and refuses to run without backup-encryption-key; false opts out"},
 	{key: "state-dir", help: "directory for runtime state such as the web signing key (default: the database directory)"},
 	{key: "export-spool-dir", help: "directory API export archives are written to and kept in until they expire, at most 64 MiB in all (FR-095, BR-06); must be writable or serve refuses to start (default: <state-dir>/export-spool)"},
+	{key: "export-timeout", def: "5m", help: "deadline for generating a streaming export archive; 5s to 1h (FR-095)"},
 	{key: "audit-anchor-key-file", help: "file holding the key that HMACs audit anchors (RB-010); keep a copy off the database host; or env " + envPrefix + "AUDIT_ANCHOR_KEY"},
 	{key: "audit-anchor-with-backups", def: "true", help: "write <backup>.anchor.json beside each scheduled backup (RB-010); copy these off-host"},
 	{key: "tls-cert-file", help: "PEM certificate chain: serve HTTPS directly (RB-013); requires tls-key-file; reloaded on SIGHUP"},
@@ -170,6 +171,8 @@ type Config struct {
 	StateDir string
 	// ExportSpoolDir holds API export archives until they expire (BR-06).
 	ExportSpoolDir string
+	// ExportTimeout bounds streaming export generation (FR-095).
+	ExportTimeout time.Duration
 	// Role-specific session lifetimes (SEC-003); equal to SessionIdle /
 	// SessionMax unless set shorter.
 	SessionIdleAdmin, SessionMaxAdmin       time.Duration
@@ -553,6 +556,7 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	} else if cfg.StateDir != "" {
 		cfg.ExportSpoolDir = filepath.Join(cfg.StateDir, "export-spool")
 	}
+	cfg.ExportTimeout = parseDuration(get("export-timeout"), "export-timeout", fail, 5*time.Second, time.Hour)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

@@ -19,7 +19,7 @@ Reconciliation provenance for 2026-10-24: see [RESUME-2026-10-24.md](../audit/RE
 
 Snapshot: HEAD `925f637` (branch claude/circula-build). Statuses were first read at `31b1015` and re-checked at `925f637` (see TRACEABILITY.md). **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run.
 
-Summary (recounted 2026-12-03): built 49 (one marked unreviewed), partial 2.
+Summary (recounted 2026-12-03, reconciled 2026-12-09): built 50 (one marked unreviewed), partial 1.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Summary (recounted 2026-12-03): built 49 (one marked unreviewed), partial 2.
 | DAT-009 | P0 | built | Network sum checked by verify; Evidence: `TestRandomisedLedgerInvariants`, `TestVerifyDetectsBalanceCorruptionAndBalanceAt` (zero-sum checks and deliberate balance corruption). Citations are not execution results |
 | DAT-010 | P0 | built | Triggers block update and delete on append-only tables |
 | DAT-011 | P0 | built | Enforcement tested via raw SQL |
-| DAT-012 | P1 | partial | Status refresh 2026-12-03: one reversal per original is deliberately not enforced: several reversals share a cumulative cap (CHECK `reversed_total <= amount` in `internal/store/migrations/0001_init.sql`; `TestPartialReversalCumulativeCap`; ledger check `ReversalMismatches`) under accepted deviation DEC-040. Remaining: the requirement text still demands a uniqueness constraint; revise DAT-012 or add one. |
+| DAT-012 | P1 | built | Reconciled with DEC-040 (cumulative reversal cap): reversal transactions reference the original transaction (`original_tx_id`), and several partial reversals are permitted provided their cumulative reversed total never exceeds the original transaction amount (`CHECK (reversed_total <= amount)` in `internal/store/migrations/0001_init.sql`; `TestPartialReversalCumulativeCap`; ledger check `ReversalMismatches`). A uniqueness constraint forcing at most one reversal per original is not used under accepted deviation DEC-040. |
 | DAT-013 | P1 | built | Adjustment reason required; counter-account is system account; Evidence: `TestAdjustments` (nonempty reason, authorization and paired adjustment entries). Citations are not execution results |
 | DAT-014 | P0 | built | Posting writes status, entries, balances, audit in one transaction |
 | DAT-015 | P0 | built | Limit check under write gate before posting; Evidence: `TestParallelAcceptsNeverBreachCreditLimit`, `TestAcceptRechecksLimit` (concurrent acceptance and current-limit recheck). Citations are not execution results |
@@ -134,7 +134,7 @@ Each entity is listed with its owning context and key attributes. Types are conc
 | DAT-009 · P0 | Account balances per network MUST sum to zero, including the system account (LED-1). |
 | DAT-010 · P0 | LedgerEntry, TransactionStatusEvent, AuditEvent, DisputeEvent and ConsistencyCheckRun rows MUST NOT be updated or deleted by the application or by any administrative tool, except through the documented repair procedure in section 10, which itself writes audit events. Database permissions for the application role MUST NOT grant UPDATE or DELETE on these tables where the storage engine supports it. |
 | DAT-011 · P0 | Enforcement of DAT-010 MUST be tested, including attempts through the repository layer and raw database access in the test environment. |
-| DAT-012 · P1 | Reversal transactions MUST reference the original transaction; a transaction MUST NOT be reversed more than once. Enforced by a uniqueness constraint on `original transaction id` for kind `reversal`. |
+| DAT-012 · P1 | Reversal transactions MUST reference the original transaction; partial and multiple reversals are allowed provided their cumulative reversed total does not exceed the original transaction amount (enforced by `CHECK (reversed_total <= amount)` and service/ledger verification rather than a single-reversal uniqueness constraint, per accepted deviation DEC-040). |
 | DAT-013 · P1 | Each adjustment MUST carry a non-empty reason (maximum length to be set in 03) and MUST reference the system account as its counter-account (00 section 3). |
 
 ## 5. Ledger and balances

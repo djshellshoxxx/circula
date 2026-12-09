@@ -16,9 +16,13 @@ import (
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
-// operatorPasswordEnv carries the operator password for admin create-operator.
-// The password is never accepted as a command-line argument.
-const operatorPasswordEnv = envPrefix + "OPERATOR_PASSWORD"
+// operatorPasswordEnv and operatorPasswordFileEnv carry the operator password
+// or a 0600 file holding it for admin create-operator. The password is never
+// accepted as a command-line argument.
+const (
+	operatorPasswordEnv     = envPrefix + "OPERATOR_PASSWORD"
+	operatorPasswordFileEnv = envPrefix + "OPERATOR_PASSWORD_FILE"
+)
 
 // resolveFlags parses a command's flags with the shared settings and returns
 // the configuration. done reports that the caller must return code.
@@ -572,12 +576,13 @@ func cmdVerifyLedger(ctx context.Context, args []string, stdout, stderr io.Write
 
 func cmdAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] != "create-operator" {
-		fmt.Fprintln(stderr, "usage: circula admin create-operator -login <login>  (password from "+operatorPasswordEnv+" or stdin)")
+		fmt.Fprintln(stderr, "usage: circula admin create-operator -login <login> [-password-file <path>]  (password from -password-file, "+operatorPasswordFileEnv+", "+operatorPasswordEnv+" or stdin)")
 		return exitUsage
 	}
-	var login string
+	var login, passwordFile string
 	cfg, rest, code, done := resolveFlags("admin create-operator", args[1:], stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login name for the new operator")
+		fs.StringVar(&passwordFile, "password-file", "", "file holding the operator password (env "+operatorPasswordFileEnv+")")
 	})
 	if done {
 		return code
@@ -589,7 +594,12 @@ func cmdAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		fmt.Fprintln(stderr, "circula: admin create-operator: -login is required")
 		return exitUsage
 	}
-	password, err := readOperatorPassword()
+	if passwordFile == "" {
+		if v, ok := os.LookupEnv(operatorPasswordFileEnv); ok && v != "" {
+			passwordFile = v
+		}
+	}
+	password, err := readOperatorPassword(passwordFile)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: admin create-operator: %v\n", err)
 		return exitUsage
@@ -618,11 +628,28 @@ func cmdAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	return exitOK
 }
 
-// readOperatorPassword reads the password from the environment or, when that
-// is unset, the first line of stdin. It is never taken from the command line.
-func readOperatorPassword() (string, error) {
-	if v, ok := os.LookupEnv(operatorPasswordEnv); ok && v != "" {
-		return v, nil
+// readOperatorPassword reads the password from passwordFile (enforcing 0600
+// permissions on Unix via readSecretFile), from the environment, or, when
+// neither is set, from the first line of stdin. It is never taken from the
+// command line.
+func readOperatorPassword(passwordFile string) (string, error) {
+	envVal, envSet := os.LookupEnv(operatorPasswordEnv)
+	envSet = envSet && envVal != ""
+	if passwordFile != "" && envSet {
+		return "", fmt.Errorf("password-file set together with %s; configure the password in one place", operatorPasswordEnv)
+	}
+	if passwordFile != "" {
+		pw, err := readSecretFile(passwordFile)
+		if err != nil {
+			return "", fmt.Errorf("password-file: %w", err)
+		}
+		if pw == "" {
+			return "", fmt.Errorf("password-file %s is empty", passwordFile)
+		}
+		return pw, nil
+	}
+	if envSet {
+		return envVal, nil
 	}
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
@@ -630,7 +657,7 @@ func readOperatorPassword() (string, error) {
 	}
 	pw := strings.TrimRight(line, "\r\n")
 	if pw == "" {
-		return "", fmt.Errorf("no password: set %s or pipe the password on stdin", operatorPasswordEnv)
+		return "", fmt.Errorf("no password: set -password-file, %s, %s, or pipe the password on stdin", operatorPasswordFileEnv, operatorPasswordEnv)
 	}
 	return pw, nil
 }

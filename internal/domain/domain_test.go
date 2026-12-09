@@ -62,7 +62,8 @@ func TestFormatAmount(t *testing.T) {
 
 // DOM-005: decimal round trips never change a value, for every supported decimals setting.
 func TestAmountRoundTripProperty(t *testing.T) {
-	rng := rand.New(rand.NewSource(1))
+	const seed = int64(1)
+	rng := rand.New(rand.NewSource(seed))
 	for i := 0; i < 20000; i++ {
 		dec := rng.Intn(domain.MaxDecimals + 1)
 		v := rng.Int63()
@@ -72,7 +73,7 @@ func TestAmountRoundTripProperty(t *testing.T) {
 		s := domain.FormatAmount(v, dec)
 		got, err := domain.ParseAmount(s, dec)
 		if err != nil || got != v {
-			t.Fatalf("round trip v=%d dec=%d s=%q got=%d err=%v", v, dec, s, got, err)
+			t.Fatalf("seed=%d round trip v=%d dec=%d s=%q got=%d err=%v", seed, v, dec, s, got, err)
 		}
 	}
 }

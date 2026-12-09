@@ -164,6 +164,12 @@ func (m *metrics) backupSucceeded(at time.Time) {
 	m.backupOKAt = float64(at.Unix())
 }
 
+type diskUsage struct {
+	mount      string
+	freeBytes  uint64
+	totalBytes uint64
+}
+
 // dynamicMetrics are read at scrape time.
 type dynamicMetrics struct {
 	version    string
@@ -172,6 +178,7 @@ type dynamicMetrics struct {
 	dbBytes    int64
 	walBytes   int64
 	now        time.Time
+	disks      []diskUsage
 
 	maintenance bool // maintenance mode active
 	frozen      int  // networks frozen after a ledger failure
@@ -197,6 +204,16 @@ func (m *metrics) write(w io.Writer, dyn dynamicMetrics) {
 	gauge("circula_schema_pending_migrations", "Migrations this binary knows that the database does not have.", dyn.schemaPend)
 	gauge("circula_database_size_bytes", "Size of the database file.", dyn.dbBytes)
 	gauge("circula_database_wal_size_bytes", "Size of the write-ahead log file.", dyn.walBytes)
+	if len(dyn.disks) > 0 {
+		fmt.Fprintf(&b, "# HELP circula_disk_free_bytes Available disk bytes for non-privileged users on the configured path filesystem.\n# TYPE circula_disk_free_bytes gauge\n")
+		for _, d := range dyn.disks {
+			fmt.Fprintf(&b, "circula_disk_free_bytes{mount=%q} %d\n", d.mount, d.freeBytes)
+		}
+		fmt.Fprintf(&b, "# HELP circula_disk_total_bytes Total disk bytes on the configured path filesystem.\n# TYPE circula_disk_total_bytes gauge\n")
+		for _, d := range dyn.disks {
+			fmt.Fprintf(&b, "circula_disk_total_bytes{mount=%q} %d\n", d.mount, d.totalBytes)
+		}
+	}
 
 	var mirror auditMirrorStats
 	mirrorEnabled := 0

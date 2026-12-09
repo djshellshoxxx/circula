@@ -43,7 +43,8 @@ func TestStressHotspotBalancesMatchRecordedTrades(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			rng := rand.New(rand.NewSource(int64(wi) + 7))
+			seed := int64(wi) + 7
+			rng := rand.New(rand.NewSource(seed))
 			<-start
 			for i := 0; i < ops; i++ {
 				me := ps[rng.Intn(len(ps))]
@@ -58,17 +59,17 @@ func TestStressHotspotBalancesMatchRecordedTrades(t *testing.T) {
 				amt := 1 + rng.Int63n(2500)
 				tx, err := w.Svc.ProposeTransaction(w.Ctx, me.actor, w.net.ID, service.ProposeInput{
 					CounterpartyID: other.m.ID, Direction: dir, Amount: amt, IdempotencyKey: fmt.Sprintf("hs-p-%d-%d", wi, i)})
-				noServerFault(t, "propose", err)
+				noServerFault(t, fmt.Sprintf("seed %d propose", seed), err)
 				if err != nil {
 					continue
 				}
 				done, err := w.Svc.AcceptTransaction(w.Ctx, other.actor, w.net.ID, service.TxRef{TxID: tx.ID, IdempotencyKey: fmt.Sprintf("hs-a-%d-%d", wi, i)})
-				noServerFault(t, "accept", err)
+				noServerFault(t, fmt.Sprintf("seed %d accept", seed), err)
 				if err != nil {
 					continue
 				}
 				if done.Status != domain.TxCompleted || done.Amount != amt {
-					t.Errorf("accepted trade came back %s amount %d, want completed %d", done.Status, done.Amount, amt)
+					t.Errorf("seed %d: accepted trade came back %s amount %d, want completed %d", seed, done.Status, done.Amount, amt)
 					continue
 				}
 				mu.Lock()

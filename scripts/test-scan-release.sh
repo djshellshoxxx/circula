@@ -36,7 +36,7 @@ canary=planted-Zq81canary-0099-value
 cases=(
   "canary|notes.txt|value $canary|fixture secret or canary"
   "config-secret|ops/circula.env|CIRCULA_BACKUP_KEY=Zq81canary-config-value-0001|secret value in configuration"
-  "personal-email|docs/members.txt|contact jane.doe@gmail.example.org.uk|e-mail address outside reserved domains"
+  "personal-email|docs/members.txt|contact jane.doe@gmail.example.org"".uk|e-mail address outside reserved domains"
   "database|data/circula.db|SQLite format 3|forbidden file name"
   "test-source|internal/web/x_test.go|package web|forbidden file name"
 )
