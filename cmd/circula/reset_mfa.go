@@ -17,12 +17,15 @@ import (
 // use reset-password as well if it may be known to someone else.
 func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var login, reason string
-	cfg, _, code, done := resolveFlags("reset-mfa", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("reset-mfa", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login of the person whose second factor is removed (required)")
 		fs.StringVar(&reason, "reason", "", "why it is done, recorded in the audit log (required)")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("reset-mfa", rest, stderr) {
+		return exitUsage
 	}
 	if login == "" || reason == "" {
 		fmt.Fprintln(stderr, "usage: circula reset-mfa -login <login> -reason <text>")
@@ -37,11 +40,12 @@ func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: reset-mfa: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	if err := svc.OperatorResetMFA(ctx, domain.SystemActor("cli-reset-mfa"), login, reason); err != nil {
 		fmt.Fprintf(stderr, "circula: reset-mfa: %v\n", err)

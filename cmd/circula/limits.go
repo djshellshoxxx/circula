@@ -28,7 +28,7 @@ func init() {
 func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var network, login, reason, expires string
 	var limit int64
-	cfg, _, code, done := resolveFlags("credit-limit", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("credit-limit", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&login, "login", "", "login of the member")
 		fs.Int64Var(&limit, "limit-minor", -1, "new credit limit in minor units (e.g. cents)")
@@ -37,6 +37,9 @@ func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("credit-limit", rest, stderr) { // an unquoted "-reason fraud suspected" would audit "fraud"
+		return exitUsage
 	}
 	if network == "" || login == "" || reason == "" || limit < 0 {
 		fmt.Fprintln(stderr, "circula: credit-limit: -network, -login, -limit-minor and -reason are required")
@@ -64,7 +67,7 @@ func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writ
 	var network, reason string
 	var def, grant int64
 	var confirm bool
-	cfg, _, code, done := resolveFlags("network-limits", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("network-limits", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.Int64Var(&def, "default-limit-minor", -1, "new default credit limit in minor units")
 		fs.Int64Var(&grant, "signup-grant-minor", -1, "new sign-up grant in minor units")
@@ -73,6 +76,9 @@ func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writ
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("network-limits", rest, stderr) {
+		return exitUsage
 	}
 	if network == "" || reason == "" || (def < 0 && grant < 0) {
 		fmt.Fprintln(stderr, "circula: network-limits: -network, -reason and -default-limit-minor or -signup-grant-minor are required")

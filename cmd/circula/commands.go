@@ -145,11 +145,12 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return exitFailure
 	}
 	defer func() { _ = st.Close() }()
-	svc, err := newService(st, cfg)
+	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	if err := svc.CheckStorage(ctx); err != nil {
 		fmt.Fprintf(stderr, "circula: %v\n", err)
 		return exitFailure
@@ -383,8 +384,9 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		if err != nil {
 			return fmt.Errorf("opening the restored database: %w", err)
 		}
-		svc, err := newService(st, cfg)
+		svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 		if err == nil {
+			defer cleanupSvc()
 			err = svc.CheckStorage(ctx)
 		}
 		if err != nil {
@@ -480,10 +482,11 @@ func checkKeyApart(cfg *Config, dir string) error {
 // audit chain of the restored database (OPS-020). The restore already
 // succeeded, so callers treat a failure as a warning.
 func recordRestoreAudit(ctx context.Context, cfg *Config, m *Manifest) error {
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		return err
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	nets, err := svc.OperatorNetworks(ctx, domain.SystemActor("restore"), "")
 	if err != nil {
@@ -545,11 +548,12 @@ func cmdVerifyLedger(ctx context.Context, args []string, stdout, stderr io.Write
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: verify-ledger: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	checks, err := verifyAllNetworks(ctx, svc, "cli-verify", network)
 	if err != nil {
@@ -598,11 +602,12 @@ func cmdAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: admin create-operator: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	p, err := svc.RegisterPersonAsOperator(ctx, domain.SystemActor("cli-create-operator"), service.RegisterInput{Login: login, Password: password})
 	if err != nil {

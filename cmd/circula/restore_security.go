@@ -15,7 +15,8 @@ func invalidateRestoreCopy(ctx context.Context, path string, cfg *Config) (servi
 	if err != nil {
 		return service.RestoredCredentialCounts{}, err
 	}
-	svc, err := newService(st, cfg)
+	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
+	defer cleanupSvc()
 	var counts service.RestoredCredentialCounts
 	if err == nil {
 		counts, err = svc.InvalidateRestoredCredentials(ctx, domain.SystemActor("restore"))

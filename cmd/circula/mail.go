@@ -190,12 +190,12 @@ func cmdMail(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		defer func() { _ = lock.Release() }()
 	}
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: mail %s: %v\n", sub, err)
 		return exitFailure
 	}
-	defer func() { _ = st.Close() }()
+	defer func() { cleanupSvc(); _ = st.Close() }()
 	actor := domain.SystemActor("cli-mail")
 	switch sub {
 	case "set-address":

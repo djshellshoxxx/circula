@@ -415,8 +415,10 @@ func TestAcceptanceScenarioHTTP(t *testing.T) {
 		if !strings.Contains(out, "schema is up to date") {
 			t.Fatalf("schema not current after initialisation: %q", out)
 		}
-		r.st, r.svc, err = openDatabase(r.ctx, cfg)
+		var cleanupSvc func()
+		r.st, r.svc, cleanupSvc, err = openDatabase(r.ctx, cfg)
 		r.must(err, "start application")
+		t.Cleanup(cleanupSvc)
 		r.rebuild()
 	})
 
@@ -757,8 +759,10 @@ func TestAcceptanceScenarioHTTP(t *testing.T) {
 		r.need(r.st != nil, "application running")
 		r.must(r.st.Close(), "close store")
 		var err error
-		r.st, r.svc, err = openDatabase(r.ctx, cfg)
+		var cleanupSvc func()
+		r.st, r.svc, cleanupSvc, err = openDatabase(r.ctx, cfg)
 		r.must(err, "reopen application")
+		t.Cleanup(cleanupSvc)
 		r.rebuild()
 	})
 

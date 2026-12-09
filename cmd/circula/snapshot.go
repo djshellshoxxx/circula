@@ -206,10 +206,11 @@ func verifyFileChecks(ctx context.Context, path string, cfg *Config) ([]networkC
 		return nil, err
 	}
 	defer func() { _ = st.Close() }()
-	svc, err := newService(st, cfg)
+	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 	if err != nil {
 		return nil, err
 	}
+	defer cleanupSvc()
 	return verifyAllNetworks(ctx, svc, "backup-verify", "")
 }
 

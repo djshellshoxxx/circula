@@ -17,13 +17,16 @@ func init() {
 func cmdDualControl(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var network, reason string
 	var threshold int64
-	cfg, _, code, done := resolveFlags("dual-control", args, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags("dual-control", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.Int64Var(&threshold, "threshold-minor", -1, "new threshold in minor units (e.g. cents); 0 disables")
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs("dual-control", rest, stderr) {
+		return exitUsage
 	}
 	if network == "" || reason == "" || threshold < 0 {
 		fmt.Fprintln(stderr, "circula: dual-control: -network, -threshold-minor and -reason are required")

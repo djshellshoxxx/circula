@@ -52,10 +52,11 @@ func TestPasswordDenylistRefusesListedPasswords(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = st.Close() })
-			svc, err := newService(st, cfg)
+			svc, cleanup, err := newServiceWithCleanup(st, cfg)
 			if err != nil {
 				t.Fatal(err)
 			}
+			t.Cleanup(cleanup)
 			_, err = svc.RegisterPerson(ctx, service.RegisterInput{Login: "denied01", Password: listed})
 			if refused := domain.CodeOf(err) == domain.CodeValidation; refused != tc.wantRefuse || (err != nil && !refused) {
 				t.Fatalf("listed password: err = %v, want refused = %v", err, tc.wantRefuse)
@@ -86,10 +87,13 @@ func TestPasswordDenylistRejectsMalformedFile(t *testing.T) {
 // refuses the password instead of skipping the check.
 func TestPasswordDenylistFailsClosed(t *testing.T) {
 	path := writeDenylist(t, "one listed passphrase", "two listed passphrase", "three listed phrase")
-	denied, err := passwordDenylist(path)
+	l, err := openPasswordDenylist(path)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Closed before the temporary directory is removed (Windows cannot delete an open file).
+	t.Cleanup(func() { _ = l.Close() })
+	denied := denylistLookup(l)
 	if denied("not on the list at all") {
 		t.Fatal("unlisted password denied before damage")
 	}

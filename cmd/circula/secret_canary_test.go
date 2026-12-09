@@ -202,8 +202,10 @@ func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
 	st0, err := store.Open(ctx, db)
 	r.must(err, "create database")
 	r.must(st0.Close(), "close bootstrap handle")
-	r.st, r.svc, err = openDatabase(ctx, cfg)
+	var cleanupSvc func()
+	r.st, r.svc, cleanupSvc, err = openDatabase(ctx, cfg)
 	r.must(err, "open database")
+	t.Cleanup(cleanupSvc)
 	closed := false
 	closeStore := func() {
 		if !closed {

@@ -188,3 +188,44 @@ func TestSEC026ResolveSignalAPI(t *testing.T) {
 		t.Fatalf("resolved: %+v", res.Data)
 	}
 }
+
+// SEC-026 with A3-F02 / DEC-014: an administrator only through a break-glass
+// grant cannot resolve an activity signal, nor replay a cached API resolution
+// response after losing a lasting role.
+func TestSEC026BreakGlassAdminCannotReplaySignalResolve(t *testing.T) {
+	w := newWorld(t)
+	pol := w.net.Policy
+	pol.ActivitySignalsEnabled = true
+	testutil.Must(w.env.Svc.UpdatePolicy(w.env.Ctx, w.admin, w.net.ID, service.PolicyChange{
+		Policy: pol, Reason: "explicitly enable activity signals", IdempotencyKey: w.env.Key()}))
+	for i := 0; i <= domain.DefaultVelocitySignalProposals; i++ {
+		testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, w.alice, w.net.ID, service.ProposeInput{
+			CounterpartyID: w.bobM.ID, Direction: service.ProposerPays, Amount: 1, IdempotencyKey: w.key()}))
+	}
+	list := decode[signalPage](t, w.get(w.adminT, "/activity-signals?status=open"))
+	if len(list.Data) != 1 {
+		t.Fatalf("open signals %+v", list.Data)
+	}
+	path := "/api/v1/activity-signals/" + list.Data[0].ID + "/resolve"
+	carol, carolM := w.env.Member(w.admin, w.net, "carol")
+	testutil.Must(0, w.env.Svc.AssignRole(w.env.Ctx, w.admin, w.net.ID, carolM.ID, domain.RoleReviewer))
+	carolT := w.token(carol, domain.ScopeRead, domain.ScopeWrite)
+
+	// While holding a lasting reviewer role, carol resolves the signal and caches the response.
+	body := m{"outcome": "no-action", "reason": "checked"}
+	rec := w.do(req{method: "POST", path: path, token: carolT, hdr: map[string]string{"Idempotency-Key": "k-bg-replay"}, body: body})
+	if rec.Code != 200 {
+		t.Fatalf("resolve as lasting reviewer: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Revoke carol's lasting reviewer role and grant temporary break-glass admin only.
+	testutil.Must(0, w.env.Svc.RevokeRole(w.env.Ctx, w.admin, w.net.ID, carolM.ID, domain.RoleReviewer))
+	sys := domain.SystemActor("ops")
+	testutil.LiveBreakGlass(t, w.env.Ctx, w.env.Svc, w.net.ID, "incident 42", time.Hour)
+	testutil.Must(w.env.Svc.GrantBreakGlassAdmin(w.env.Ctx, sys, service.GrantBreakGlassInput{
+		Network: w.net.ID, Login: "carol", Reason: "temporary stabilization"}))
+
+	// Replaying the cached response with only break-glass authority must be refused (403).
+	replay := w.do(req{method: "POST", path: path, token: carolT, hdr: map[string]string{"Idempotency-Key": "k-bg-replay"}, body: body})
+	wantProblem(t, replay, 403, "forbidden")
+}
