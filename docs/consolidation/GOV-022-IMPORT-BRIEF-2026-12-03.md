@@ -1,42 +1,32 @@
-# GOV-022 per-network import: owner brief (2026-12-03)
+# GOV-022 per-network import: design & implementation brief
 
-Status: **waiting for the owner's go-ahead; not built.** GOV-022 in
-[10](../specs/10-governance-operations.md) defers the import to the hosted-launch gate (owner decision of
-2026-12-03, [DECISIONS section 5](../DECISIONS.md#5-owner-decisions-of-2026-12-03)). Today a deployment moves by
-instance backup and restore (`TestQA028BackupUnderLoadAndRestore`).
+Status: **Option A implemented and qualified** (`Service.ImportNetwork`, `circula import-network`, `FuzzImportNetwork`). Option B (multi-network identity-merging import into a populated instance) remains deliberately unbuilt and out of scope unless explicitly approved later.
 
-## What exists
+GOV-022 in [10](../specs/10-governance-operations.md) covers exporting and importing a single network without platform lock-in. Instance-wide disaster recovery uses encrypted backup and restore ([backup-restore.md](../ops/backup-restore.md)); per-network clean migration uses `ExportFull` plus Option A `import-network` ([import-export.md](../ops/import-export.md)).
 
-- `full` export scope (`internal/service/export.go`, FR-094): JSON manifest plus CSV parts, reconciliation summary
-  (`TestExportReconciliationSummary`), schema and fuzz tests. Credentials, tokens and recovery codes are excluded.
-- Ledger verification and the audit hash chain are already checkable offline (`verify-ledger`, `internal/integrity`).
+## Implemented architecture (Option A: clean empty target only)
 
-## Options
+- **Service & Repository contract:**
+  - `internal/repository/import_iface.go` (`ImportRepo`, `ImportBundle`) and `internal/store/import.go` (`IsDatabaseEmpty`, `ImportNetwork`).
+  - `internal/service/import.go` (`ActNetworkImported`, `ImportResult`, `Service.ImportNetwork`).
+  - `cmd/circula/import.go` (`circula import-network -file <archive.zip> [-database ...]`).
+- **Authorization & Target Precondition:**
+  - `ImportNetwork` requires `actor.System` (refuses all non-system actors with `domain.Forbidden`).
+  - Refuses any non-empty target database with `domain.InvalidState` if any row exists in `networks`, `persons`, `members`, `accounts`, `transactions`, or non-migration `audit_events` rows (leaving existing data untouched).
+- **Untrusted Archive & Manifest Verification:**
+  - Accepts both `FormatJSON` (`full.json`) and `FormatCSV` (`*.csv`) `ExportFull` (`schema_version == 1`) ZIP archives.
+  - Enforces strict resource bounds before touching the database: max compressed archive size (`32 MiB`), max total uncompressed bytes (`64 MiB`), max single file size (`64 MiB`), max manifest size (`1 MiB`), max archive entry count (`32`), and max row count (`500,000`).
+  - Rejects path traversal / zip-slip (`..`, `/`, `\`, leading `.`, control characters, symlinks, directories), duplicate entry names, missing or extra unexpected archive entries, unsupported schema versions/scopes/formats, and manifest SHA-256 / byte-size / row-count mismatches.
+  - Parses JSON strictly (disallowing unknown fields and floating-point values in `int64` columns), decodes CSV strictly (exact base-10 integers, exact un-neutralisation of spreadsheet formula-neutralised text cells), and rejects any cross-network `network_id` or foreign entity references.
+- **Single All-or-Nothing Transaction & In-Tx Verification:**
+  - Inserts `networks`, `network_policies`, locked placeholder `persons` (`!imported` or `!erased`, `must_change_password = 1`, zero sessions/MFA/tokens/recovery codes), `members`, `member_erasures` (preserving anonymised members with zero PII), `role_assignments`, `accounts`, `listings`, topologically ordered `transactions` (+ balanced `entries` + reconstructed `posting_credit_checks` witnesses + `dispute_deadline_at`/`dispute_policy_version`), `transaction_status_events`, `disputes` (bound to historical `policy_version`), `activity_signals`, `policy_objections`, and `audit_events` (reconstructing `audit_subjects` verified against `AuditHash`, preserving `seq`, `prev_hash`, `hash`, and `audit_heads`).
+  - Recomputes and verifies zero-sum conservation (`SUM(entries.amount) == 0`), per-account balance equality (`accounts.balance == SUM(entries)`), `manifest.reconciliation` (`Entries`, `EntrySum`, `BalanceTotal`, `Accounts.NonZero`, `Accounts.SHA256`), `integrity.CheckLedger`, and `integrity.CheckAudit` inside the transaction prior to commit; any finding aborts and rolls back completely.
+  - Appends one audited `network.imported` (`ActNetworkImported`) event naming `network_id`, source `manifest_sha256`, `ledger_seq`, and `format` (zero PII), then re-verifies `integrity.CheckAudit` before commit.
+- **Credential Lockout After Import:**
+  - Because `ExportFull` deliberately omits passwords, sessions, API tokens, MFA secrets, and recovery codes, imported members cannot authenticate after import until an administrator or operator resets or re-invites them (`reset-password` / `AdminResetPassword` / `OperatorResetPassword`), after which members set a new password and re-enrol MFA.
 
-| Option | What it is | Effort | Risk |
-|---|---|---|---|
-| A. Import into a clean instance | `circula import-network -file X` on an empty database only | L, about 1,000 lines plus tests | Lowest: no identity or id collisions |
-| B. Import into a running instance | Target network id absent; members may already exist on the instance | L+, about 1,500 lines | Identity merging, id collisions, partial-state handling |
-| C. Keep backup and restore only | No import; drop any public no-lock-in claim | none | Lock-in claim cannot be made |
+## Qualification suite
 
-## Recommendation: A now, B only if hosted multi-network moves need it
-
-Design to build when approved:
-
-1. Parse the untrusted file with size and count limits. Verify the manifest (format version, hash of every part,
-   no missing or extra part) before any write.
-2. One transaction: insert members, configuration, policy log, transactions, entries, disputes and audit events.
-   Check zero sum, every cached balance equals its entries and the exported balances, counts equal the manifest,
-   and the audit chain re-verifies. Any failure rolls back and leaves the database unchanged.
-3. Credentials are not in the export, so imported members get no password. An administrator sends reset or
-   invitation links after import, and members must enrol a second factor again.
-4. Append one audited `network.imported` event that names the source manifest hash.
-5. Tests: round trip equals source, each tamper class is refused (manifest hash, missing or extra part, reordered or
-   broken audit chain, non-zero sum, balance mismatch, duplicate ids, oversized input), a non-empty target is refused,
-   a failure injected mid-import leaves no change, and a `FuzzImport` target is added to the CI fuzz smoke.
-
-## Decisions needed
-
-1. Build the import now, or keep it as the hosted-launch gate (current decision)?
-2. Option A or B?
-3. Do members need to reset their credentials after import (recommended, because the export holds no credentials)?
+- `internal/service/import_test.go`: full JSON & CSV round-trip verification (`VerifyLedger`, re-export reconciliation parity, formula-trigger string round-trip), financial boundaries (`decimals` 0 and 4, large `int64` minor units), authorization (`actor.System` only), non-empty & duplicate target refusals, tamper/malformed/zip-slip/zip-bomb/cross-network/audit/balance rejections, mid-transaction fault rollback, locked credentials, and SEC-018 erasure preservation.
+- `internal/service/import_fuzz_test.go`: `FuzzImportNetwork` seeded with valid JSON/CSV export ZIPs and corrupted inputs, asserting bounded execution, zero panics, atomic empty-DB rollback on error, and passing `VerifyLedger` on accept.
+- `cmd/circula/import_test.go`: CLI tests covering `circula import-network` happy path (JSON & CSV), `verify-ledger`, non-empty DB refusal, stray arguments, missing flags/files, and single-writer lock contention.
