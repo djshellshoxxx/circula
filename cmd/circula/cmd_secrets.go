@@ -30,9 +30,12 @@ func cmdKeygen(args []string, stdout, stderr io.Writer) int {
 // network (SEC-028). It is audited as a system action and, like every writer,
 // refuses to run beside `serve`.
 func cmdSetupReset(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	cfg, _, code, done := resolveFlags("setup-reset", args, stderr, nil)
+	cfg, rest, code, done := resolveFlags("setup-reset", args, stderr, nil)
 	if done {
 		return code
+	}
+	if !noExtraArgs("setup-reset", rest, stderr) {
+		return exitUsage
 	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
@@ -41,11 +44,12 @@ func cmdSetupReset(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: setup-reset: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	was, err := svc.ResetSetupSecret(ctx, domain.SystemActor("cli-setup-reset"))
 	if err != nil {

@@ -32,13 +32,13 @@ func openOperatorService(ctx context.Context, cfg *Config, name string, stderr i
 	if err != nil {
 		return nil, nil, reportLockError(stderr, err, cfg.Database)
 	}
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		_ = lock.Release()
 		fmt.Fprintf(stderr, "circula: %s: %v\n", name, err)
 		return nil, nil, exitFailure
 	}
-	return svc, func() { _ = st.Close(); _ = lock.Release() }, exitOK
+	return svc, func() { cleanupSvc(); _ = st.Close(); _ = lock.Release() }, exitOK
 }
 
 func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -50,7 +50,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	name := "break-glass " + sub
 	var network, reason, operator, second, session, login string
 	var ttl time.Duration
-	cfg, _, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
+	cfg, rest, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.StringVar(&operator, "operator", "", "name of the operator opening the session")
@@ -61,6 +61,9 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	})
 	if done {
 		return code
+	}
+	if !noExtraArgs(name, rest, stderr) {
+		return exitUsage
 	}
 	switch sub {
 	case "open":
