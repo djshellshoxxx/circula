@@ -65,30 +65,32 @@ func openStore(ctx context.Context, path string, cfg *Config) (*store.SQLite, er
 
 // openDatabase opens the configured database after checking that it exists
 // and has no pending migrations. Commands that must not migrate use it.
-func openDatabase(ctx context.Context, cfg *Config) (*store.SQLite, *service.Service, error) {
+// Callers must run the returned cleanup function when done so any open
+// password-denylist handle is closed.
+func openDatabase(ctx context.Context, cfg *Config) (*store.SQLite, *service.Service, func(), error) {
 	state, err := inspectSchema(ctx, cfg.Database)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if !state.Exists {
-		return nil, nil, fmt.Errorf("database %s does not exist", cfg.Database)
+		return nil, nil, nil, fmt.Errorf("database %s does not exist", cfg.Database)
 	}
 	if err := state.CheckNotNewer(); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if state.Pending() > 0 {
-		return nil, nil, fmt.Errorf("database has %d pending migration(s); run `circula migrate` first", state.Pending())
+		return nil, nil, nil, fmt.Errorf("database has %d pending migration(s); run `circula migrate` first", state.Pending())
 	}
 	st, err := openStore(ctx, cfg.Database, cfg)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	svc, err := newService(st, cfg)
+	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 	if err != nil {
 		_ = st.Close()
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return st, svc, nil
+	return st, svc, cleanupSvc, nil
 }
 
 // vacuumInto writes a consistent online snapshot of db to dest (which must

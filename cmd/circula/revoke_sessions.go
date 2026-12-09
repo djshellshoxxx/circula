@@ -62,11 +62,12 @@ func cmdRevokeSessions(ctx context.Context, args []string, stdout, stderr io.Wri
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: revoke-sessions: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	n, err := svc.RevokeAllSessions(ctx, domain.SystemActor("cli-revoke-sessions"), service.RevokeSessionsInput{Login: login, Reason: reason, WebKeyRotated: rotate})
 	if err != nil {

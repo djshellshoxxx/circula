@@ -40,11 +40,12 @@ func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: reset-mfa: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	if err := svc.OperatorResetMFA(ctx, domain.SystemActor("cli-reset-mfa"), login, reason); err != nil {
 		fmt.Fprintf(stderr, "circula: reset-mfa: %v\n", err)

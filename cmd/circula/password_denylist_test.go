@@ -52,10 +52,11 @@ func TestPasswordDenylistRefusesListedPasswords(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = st.Close() })
-			svc, err := newService(st, cfg)
+			svc, cleanup, err := newServiceWithCleanup(st, cfg)
 			if err != nil {
 				t.Fatal(err)
 			}
+			t.Cleanup(cleanup)
 			_, err = svc.RegisterPerson(ctx, service.RegisterInput{Login: "denied01", Password: listed})
 			if refused := domain.CodeOf(err) == domain.CodeValidation; refused != tc.wantRefuse || (err != nil && !refused) {
 				t.Fatalf("listed password: err = %v, want refused = %v", err, tc.wantRefuse)

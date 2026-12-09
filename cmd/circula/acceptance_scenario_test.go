@@ -155,8 +155,10 @@ func TestAcceptanceScenario(t *testing.T) {
 		if !strings.Contains(out, "schema is up to date") {
 			t.Fatalf("schema not current after initialisation: %q", out)
 		}
-		sc.st, sc.svc, err = openDatabase(sc.ctx, sc.cfg)
+		var cleanupSvc func()
+		sc.st, sc.svc, cleanupSvc, err = openDatabase(sc.ctx, sc.cfg)
 		sc.must(err, "start application")
+		t.Cleanup(cleanupSvc)
 	})
 
 	t.Run("02 create a mutual-credit network", func(t *testing.T) {
@@ -399,8 +401,10 @@ func TestAcceptanceScenario(t *testing.T) {
 		sc.need(sc.st != nil, "application running")
 		sc.must(sc.st.Close(), "close store")
 		var err error
-		sc.st, sc.svc, err = openDatabase(sc.ctx, sc.cfg)
+		var cleanupSvc func()
+		sc.st, sc.svc, cleanupSvc, err = openDatabase(sc.ctx, sc.cfg)
 		sc.must(err, "reopen application")
+		t.Cleanup(cleanupSvc)
 	})
 
 	t.Run("17 balances and transaction history persist", func(t *testing.T) {
@@ -448,8 +452,9 @@ func TestAcceptanceScenario(t *testing.T) {
 		sc.runCLI("verify-ledger", "verify-ledger", "-database", sc.restoredDB)
 		// Keep the original store open until the restored copy has been
 		// checked: the restored file is a separate database.
-		rst, rsvc, err := openDatabase(sc.ctx, &Config{Database: sc.restoredDB})
+		rst, rsvc, cleanupRestored, err := openDatabase(sc.ctx, &Config{Database: sc.restoredDB})
 		sc.must(err, "open restored copy")
+		defer cleanupRestored()
 		defer func() { _ = rst.Close() }()
 		rep, err := rsvc.VerifyLedger(sc.ctx, sc.founder, sc.netID)
 		sc.must(err, "verify restored ledger")

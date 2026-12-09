@@ -40,13 +40,28 @@ const (
 )
 
 // newService builds the service layer with the configured session, password
-// and idempotency settings.
+// and idempotency settings. Callers that configure password-denylist-file
+// should use newServiceWithCleanup so the file handle is closed on exit.
 func newService(st store.Store, cfg *Config) (*service.Service, error) {
-	denied, err := passwordDenylist(cfg.PasswordDenylistFile)
-	if err != nil {
-		return nil, err
+	svc, _, err := newServiceWithCleanup(st, cfg)
+	return svc, err
+}
+
+// newServiceWithCleanup builds the service layer and returns a cleanup
+// function that closes any open password-denylist handle. Closing the handle
+// prevents leaked descriptors in long-lived tests and Windows TempDir cleanup.
+func newServiceWithCleanup(st store.Store, cfg *Config) (*service.Service, func(), error) {
+	var denied func(string) bool
+	cleanup := func() {}
+	if cfg.PasswordDenylistFile != "" {
+		l, err := openPasswordDenylist(cfg.PasswordDenylistFile)
+		if err != nil {
+			return nil, cleanup, err
+		}
+		denied = denylistLookup(l)
+		cleanup = func() { _ = l.Close() }
 	}
-	return service.New(st, service.Config{
+	svc, err := service.New(st, service.Config{
 		PasswordDenied: denied, // SEC-002 offline breached-password list; nil when unset
 		SessionIdle:    cfg.SessionIdle,
 		SessionMax:     cfg.SessionMax,
@@ -65,25 +80,16 @@ func newService(st store.Store, cfg *Config) (*service.Service, error) {
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
 	})
-}
-
-// passwordDenylist opens the offline breached-password list for the life of
-// the process. A lookup error (the file was replaced by a malformed one, or
-// cannot be read) refuses the password: the check fails closed and is logged.
-func passwordDenylist(path string) (func(string) bool, error) {
-	if path == "" {
-		return nil, nil
-	}
-	l, err := openPasswordDenylist(path)
 	if err != nil {
-		return nil, err
+		cleanup()
+		return nil, func() {}, err
 	}
-	return denylistLookup(l), nil
+	return svc, cleanup, nil
 }
 
-// openPasswordDenylist opens and checks the list. Split from passwordDenylist
-// so a test can close the handle: on Windows an open file cannot be removed,
-// which broke the temporary-directory cleanup of the fail-closed test.
+// openPasswordDenylist opens and checks the offline breached-password list
+// (SEC-002). Callers close the returned handle when done so Windows temporary
+// directories and long-lived test runs do not retain open file descriptors.
 func openPasswordDenylist(path string) (*pwlist.List, error) {
 	l, err := pwlist.Open(path)
 	if err != nil {
@@ -92,6 +98,8 @@ func openPasswordDenylist(path string) (*pwlist.List, error) {
 	return l, nil
 }
 
+// denylistLookup wraps an open breached-password list so lookup errors fail
+// closed (refusing the password and logging the error).
 func denylistLookup(l *pwlist.List) func(string) bool {
 	return func(pw string) bool {
 		listed, err := l.Contains(pw)
@@ -222,15 +230,15 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		m.migrationRan("applied")
 		logger.Info("migrations applied", "from", state.Applied, "to", state.Known)
 	}
-	svc, err := newService(st, cfg)
+	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 	if err != nil {
 		return err
 	}
+	defer cleanupSvc()
 	if err := svc.CheckStorage(ctx); err != nil {
 		return err
 	}
 	svc.SetObserver(m)
-	svc.SetSignalFailureHandler(signalFailureLog(logger))
 	svc.SetSignalFailureHandler(signalFailureLog(logger))
 
 	checks, err := verifyAllNetworks(ctx, svc, "startup-verify", "")

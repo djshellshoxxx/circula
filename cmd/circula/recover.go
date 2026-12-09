@@ -39,11 +39,12 @@ func cmdResetPassword(ctx context.Context, args []string, stdout, stderr io.Writ
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
-	st, svc, err := openDatabase(ctx, cfg)
+	st, svc, cleanupSvc, err := openDatabase(ctx, cfg)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: reset-password: %v\n", err)
 		return exitFailure
 	}
+	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
 	temp, err := svc.OperatorResetPassword(ctx, domain.SystemActor("cli-reset-password"), login, reason)
 	if err != nil {
