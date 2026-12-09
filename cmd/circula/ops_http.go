@@ -104,14 +104,37 @@ func (o *opsServer) observe(next http.Handler) http.Handler {
 }
 
 // bounded applies the request deadline to the context and the response write
-// deadline. Streaming responses longer than request-timeout are cut off.
+// deadline. Streaming responses longer than the deadline are cut off; export
+// routes use export-timeout when configured.
 func (o *opsServer) bounded(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), o.cfg.RequestTimeout)
+		timeout := o.requestTimeoutFor(r)
+		ctx, cancel := context.WithTimeout(r.Context(), timeout)
 		defer cancel()
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(o.cfg.RequestTimeout))
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(timeout + 5*time.Second))
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+func (o *opsServer) requestTimeoutFor(r *http.Request) time.Duration {
+	if o.cfg != nil && o.cfg.ExportTimeout > 0 && isExportRoute(r) {
+		return o.cfg.ExportTimeout
+	}
+	return o.cfg.RequestTimeout
+}
+
+func isExportRoute(r *http.Request) bool {
+	p := r.URL.Path
+	switch r.Method {
+	case http.MethodPost:
+		if p == "/api/v1/exports" {
+			return true
+		}
+		return strings.HasPrefix(p, "/n/") && (strings.HasSuffix(p, "/admin/exports") || strings.HasSuffix(p, "/export"))
+	case http.MethodGet:
+		return strings.HasPrefix(p, "/api/v1/exports/") && strings.HasSuffix(p, "/artefact")
+	}
+	return false
 }
 
 // healthz is the coarse liveness and database check (OPS-013). It reports the
@@ -251,6 +274,14 @@ func (o *opsServer) serveMetrics(w http.ResponseWriter, r *http.Request) {
 		dbBytes:    fileSize(o.cfg.Database),
 		walBytes:   fileSize(o.cfg.Database + "-wal"),
 		now:        now,
+	}
+	if o.cfg != nil {
+		if free, total, ok := diskSpace(o.cfg.Database); ok {
+			dyn.disks = append(dyn.disks, diskUsage{mount: "database", freeBytes: free, totalBytes: total})
+		}
+		if free, total, ok := diskSpace(o.cfg.BackupDir); ok {
+			dyn.disks = append(dyn.disks, diskUsage{mount: "backup", freeBytes: free, totalBytes: total})
+		}
 	}
 	if o.maint != nil {
 		dyn.maintenance, _ = o.maint.state()

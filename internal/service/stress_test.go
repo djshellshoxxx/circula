@@ -308,12 +308,13 @@ func TestStressMixedWorkloadTwoNetworks(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			rng := rand.New(rand.NewSource(int64(wi) + 100))
+			seed := int64(wi) + 100
+			rng := rand.New(rand.NewSource(seed))
 			for i := 0; i < ops; i++ {
 				me := parties[rng.Intn(len(parties))]
 				peers := byNet[me.net]
 				other := peers[rng.Intn(len(peers))]
-				what := fmt.Sprintf("w%d/op%d", wi, i)
+				what := fmt.Sprintf("w%d/seed%d/op%d", wi, seed, i)
 				switch rng.Intn(7) {
 				case 0, 1, 2:
 					dir := service.ProposerPays

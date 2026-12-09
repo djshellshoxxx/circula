@@ -80,6 +80,7 @@ var sampleValues = map[string]string{
 	"password-denylist-file":     "", // filled per test: a valid sorted digest list
 	"state-dir":                  "", // filled per test
 	"export-spool-dir":           "", // filled per test
+	"export-timeout":             "10m",
 	"audit-anchor-key-file":      "",
 	"audit-anchor-with-backups":  "false",
 	"tls-cert-file":              "",

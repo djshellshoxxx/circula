@@ -20,7 +20,7 @@ if [ -n "$artifacts" ]; then
 fi
 
 # --- QA-043 -----------------------------------------------------------------------------------------------------
-files="$(git ls-files 'e2e/*.js' 'internal/**/*_test.go' 'internal/testutil/*.go' 'docs/qa/*' | grep -v package-lock || true)"
+files="$(git ls-files 'e2e/*.js' 'internal/**/*_test.go' 'cmd/circula/*_test.go' 'internal/testutil/*.go' 'docs/qa/*' 'scripts/*.sh' 'scripts/*.py' 'scripts/*.cjs' | grep -v package-lock || true)"
 emails="$(echo "$files" | xargs grep -HEoh '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | sort -u || true)"
 badmail="$(echo "$emails" | grep -viE '@([a-z0-9.-]+\.)?(example(\.(org|com|net))?|invalid|test|localhost)$|@(noreply|users\.noreply)' | grep -vE '^$' || true)"
 if [ -n "$badmail" ]; then echo "QA-043: email addresses outside reserved domains:"; echo "$badmail"; fail=1; fi
@@ -37,6 +37,11 @@ if ! python3 scripts/check_migrations.py internal/store/migrations/*.sql; then
   fail=1
 fi
 if ! python3 -m unittest discover -s scripts -p 'test_check_migrations.py'; then
+  fail=1
+fi
+# --- OPS-026 ----------------------------------------------------------------------------------------------------
+if ! scripts/test-check-release-notes.sh >/dev/null; then
+  echo "OPS-026: scripts/test-check-release-notes.sh failed"
   fail=1
 fi
 # --- GOV-026 ----------------------------------------------------------------------------------------------------

@@ -92,6 +92,12 @@ func TestLoadConcurrentTrades(t *testing.T) {
 		unexpectedMu.Unlock()
 	}
 
+	const baseSeed uint64 = 42
+	defer func() {
+		if t.Failed() {
+			t.Logf("TestLoadConcurrentTrades seed=%d", baseSeed)
+		}
+	}()
 	ctx := context.Background()
 	var wg sync.WaitGroup
 	start := time.Now()
@@ -99,7 +105,7 @@ func TestLoadConcurrentTrades(t *testing.T) {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
-			rng := rand.New(rand.NewPCG(uint64(w)+1, 42))
+			rng := rand.New(rand.NewPCG(uint64(w)+1, baseSeed))
 			local := make([]sample, 0, trades)
 			for i := 0; i < trades; i++ {
 				pi := rng.IntN(members)

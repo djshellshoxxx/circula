@@ -24,7 +24,7 @@ import (
 func TestServeLoggerEscapesRedactsAndUsesUTC(t *testing.T) {
 	for _, format := range []string{"json", "text"} {
 		var buf bytes.Buffer
-		l := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: format}, &buf)
+		l, _ := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: format}, &buf)
 		l.Error("scheduled job failed", "job", "backup", "password", "Zq81canaryPassword",
 			"error", errors.New("open /x: refused\nlevel=INFO msg=\"forged entry\" token=Zq81canaryToken"))
 		out := buf.String()
@@ -65,7 +65,7 @@ func TestAccessLogCarriesNoCredentials(t *testing.T) {
 		t.Fatal(err)
 	}
 	var logs syncBuf
-	logger := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
+	logger, _ := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
 	apiH, webH, err := newHandlers(svc, cfg, logger)
 	if err != nil {
 		t.Fatal(err)
@@ -175,7 +175,7 @@ func TestRequestIDMatchesAcrossEdgeAndAdapters(t *testing.T) {
 		t.Fatal(err)
 	}
 	var logs syncBuf
-	logger := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
+	logger, _ := newLogger(&Config{LogLevel: slog.LevelDebug, LogFormat: "json"}, &logs)
 	apiH, webH, err := newHandlers(svc, cfg, logger)
 	if err != nil {
 		t.Fatal(err)
