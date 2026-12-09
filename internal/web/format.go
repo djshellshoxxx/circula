@@ -54,6 +54,7 @@ type balanceCard struct {
 	Used      string // text for credit in use
 	UsedPct   int
 	InDebt    bool
+	NoCredit  bool
 }
 
 func makeCard(b *service.BalanceView, unit string) *balanceCard {
@@ -62,7 +63,7 @@ func makeCard(b *service.BalanceView, unit string) *balanceCard {
 		return messages.Text("balance.amount", minus(plainAmt(v, d)), unitFor(unit, v, d))
 	}
 	c := &balanceCard{Balance: makeBalance(b.Balance, d, unit), Limit: amount(b.CreditLimit),
-		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers)}
+		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers), NoCredit: b.Available == 0}
 	if b.Balance < 0 {
 		c.InDebt = true
 		c.Used = messages.Text("balance.limit_used", plainAmt(-b.Balance, d), plainAmt(b.CreditLimit, d))

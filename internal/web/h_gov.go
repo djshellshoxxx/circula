@@ -250,6 +250,41 @@ func (s *server) policyCancel(w http.ResponseWriter, r *http.Request, c *rc) {
 
 // ---- leaving the network (FR-014, GOV-010) ----
 
+type leaveBlocker struct {
+	Text string
+	Href string
+}
+
+type leaveData struct {
+	*service.DepartPreview
+	BlockerRows []leaveBlocker
+}
+
+// departureRows decorates only the current service-authored blocker formats.
+// Unknown text stays visible and escaped, without inventing a navigation target.
+func (c *rc) departureRows(pv *service.DepartPreview) []leaveBlocker {
+	rows := make([]leaveBlocker, 0, len(pv.Blockers))
+	for _, text := range pv.Blockers {
+		row := leaveBlocker{Text: text}
+		switch {
+		case strings.HasPrefix(text, "disputed transaction "):
+			id := strings.TrimPrefix(text, "disputed transaction ")
+			if domain.ValidRecordID(id) {
+				row.Href = c.base() + "/trades/" + id
+			}
+		case text == "last active administrator":
+			row.Href = c.base() + "/admin/members?status=active"
+			// An administrator whose network requires MFA must first enrol.
+			// Keep the existing administrator gate; do not link to a forbidden page.
+			if c.isActive() && c.Me.HasRole(domain.RoleAdmin) && !c.isAdmin() {
+				row.Href = "/account/security/mfa/enrol"
+			}
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
 func (s *server) leaveForm(w http.ResponseWriter, r *http.Request, c *rc) {
 	s.leaveRender(w, r, c, 200, &page{})
 }
@@ -261,7 +296,7 @@ func (s *server) leaveRender(w http.ResponseWriter, r *http.Request, c *rc, stat
 		return
 	}
 	p.Title = messages.Text("leave.title")
-	p.D = pv
+	p.D = &leaveData{DepartPreview: pv, BlockerRows: c.departureRows(pv)}
 	s.render(w, r, c, "leave", status, p)
 }
 

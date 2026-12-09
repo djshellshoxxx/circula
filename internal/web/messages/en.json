@@ -320,6 +320,9 @@
   "dashboard.available": {
     "other": "Available to spend"
   },
+  "dashboard.no_credit": {
+    "other": "No credit available right now."
+  },
   "dashboard.propose": {
     "other": "Propose a trade"
   },
@@ -1331,7 +1334,7 @@
     "other": "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
   },
   "listing.price_hint_edit": {
-    "other": "Amount in credits. Empty removes the price."
+    "other": "Amount in credits, up to the network's decimal places. Empty removes the price."
   },
   "listing.publish": {
     "other": "Publish listing"
@@ -2023,7 +2026,7 @@
     "other": "Sign-up grant"
   },
   "setup.grant.hint": {
-    "other": "Credits given to each new member. Use 0 for none."
+    "other": "Credits given to each new member. Amount in credits, using the decimal places chosen above. Use 0 for none."
   },
   "setup.join_mode.label": {
     "other": "How people join"

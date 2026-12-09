@@ -56,10 +56,15 @@ func TestTermsPagesCatalogue(t *testing.T) {
 			wantGovCatalogue(t, body, `action="/n/town/terms"`, `name="csrf" value="csrf-token"`, `name="version" value="1000"`,
 				`name="next" value="/n/town/trades/new?to=member-id&keep=1"`, `name="accept" value="1"`, `href="#f-accept"`, `id="e-accept"`,
 				"I have read and accept version 1000 of these terms", "You can read your balance and history without accepting, but you must accept before you propose or accept a trade.", "Accept these terms")
+			// The authored fixture contains "%!"; mask only its escaped literal for structural checks.
+			checkTermsAcceptance(t, strings.ReplaceAll(body, template.HTMLEscapeString(unsafe), "[authored fixture]"), true)
 		} else if strings.Contains(body, `name="accept"`) || !strings.Contains(body, "You accepted version 1000.") {
 			t.Fatal("accepted terms gained another acceptance form")
 		}
 	}
+	fresh := renderGovCatalogue(t, "terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"accept": "1"},
+		D: &termsData{Terms: terms, NeedsAcceptance: true, Next: "/n/town/trades"}})
+	checkTermsAcceptance(t, fresh, false)
 	for _, current := range []*domain.Terms{nil, terms} {
 		body := renderGovCatalogue(t, "admin_terms", &page{Slug: "town", CSRF: "csrf-token", V: map[string]string{"body": unsafe}, D: &termsData{Terms: current}})
 		wantGovCatalogue(t, body, `action="/n/town/admin/terms"`, `name="csrf" value="csrf-token"`, `for="f-body">Terms text</label>`,
@@ -166,7 +171,15 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
 				if blocked {
 					pv.Blockers = []string{unsafe}
 				}
-				p := &page{Slug: "town", NetName: unsafe, CSRF: "csrf-token", D: pv, V: map[string]string{"reason": unsafe},
+				// Test-owned structural view compiles with both original and linked templates.
+				data := struct {
+					*service.DepartPreview
+					BlockerRows []struct{ Text, Href string }
+				}{DepartPreview: pv}
+				if blocked {
+					data.BlockerRows = []struct{ Text, Href string }{{Text: unsafe}}
+				}
+				p := &page{Slug: "town", NetName: unsafe, CSRF: "csrf-token", D: data, V: map[string]string{"reason": unsafe},
 					Summary: messages.Text("leave.confirm_required"), Errors: []fieldErr{{"confirm", messages.Text("leave.confirm_error")}}}
 				body := renderGovCatalogue(t, "leave", p)
 				wantGovCatalogue(t, body, "Your balance is −90071992547409.93.", `action="/n/town/export"`, `name="csrf" value="csrf-token"`,
@@ -188,6 +201,9 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
 				leaveAt := strings.Index(body, `action="/n/town/leave"`)
 				if blocked {
 					wantGovCatalogue(t, body, "You cannot leave yet:", "Resolve these first")
+					if !strings.Contains(body, "<li>"+template.HTMLEscapeString(unsafe)+"</li>") {
+						t.Fatal("unknown blocker lost its visible escaped list item")
+					}
 					if leaveAt >= 0 || strings.Contains(body, `name="confirm"`) {
 						t.Fatal("blocked member received a leave form")
 					}
@@ -196,6 +212,8 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
 						t.Fatal("export is not offered before leaving")
 					}
 					wantGovCatalogue(t, body, `name="confirm" value="1"`, `href="#f-confirm"`, `id="e-confirm"`, `for="f-reason">Reason (optional)</label>`, `maxlength="500"`, `href="/n/town">Cancel</a>`)
+					// The authored fixture contains "%!"; mask only its escaped literal for structural checks.
+					checkLeaveConfirmation(t, strings.ReplaceAll(body, template.HTMLEscapeString(unsafe), "[authored fixture]"), true)
 					if !strings.Contains(body, `name="reason" type="text" value="`+template.HTMLEscapeString(unsafe)+`"`) {
 						t.Fatal("retained reason changed")
 					}
@@ -205,6 +223,25 @@ func TestLeaveCataloguePreviewAndControls(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestLeaveConfirmationCatalogueStates(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		confirm string
+		errors  []fieldErr
+		invalid bool
+	}{
+		{name: "fresh"},
+		{name: "unchecked refusal", errors: []fieldErr{{"confirm", messages.Text("leave.confirm_error")}}, invalid: true},
+		{name: "unrelated refusal keeps explicit confirmation semantics", confirm: "1", errors: []fieldErr{{"reason", "Reason is too long."}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &page{Slug: "town", NetName: "Local network", CSRF: "csrf-token", D: &service.DepartPreview{},
+				V: map[string]string{"confirm": tc.confirm}, Errors: tc.errors}
+			checkLeaveConfirmation(t, renderGovCatalogue(t, "leave", p), tc.invalid)
+		})
 	}
 }
 

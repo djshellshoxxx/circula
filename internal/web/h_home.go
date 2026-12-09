@@ -153,11 +153,12 @@ func (s *server) dashboard(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 type historyData struct {
-	Pending, Done []txRow
-	Filter        string
-	Next          string
-	Statuses      []string
-	HistBal       histBalanceVM // UX-061 lookup; only queried when ?at= is present
+	MembershipActive bool
+	Pending, Done    []txRow
+	Filter           string
+	Next             string
+	Statuses         []string
+	HistBal          histBalanceVM // UX-061 lookup; only queried when ?at= is present
 }
 
 func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -182,7 +183,7 @@ func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
 		hb.FieldError = histBalanceReason(histbal.ReasonMissing) // submitted blank: say so rather than show the bare form
 	}
 	n := c.memberNames()
-	h := &historyData{Filter: f, HistBal: hb}
+	h := &historyData{Filter: f, HistBal: hb, MembershipActive: c.isActive()}
 	for _, t := range txs {
 		row := c.row(t, n)
 		if row.Pending {
@@ -353,10 +354,18 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 func (s *server) listingForm(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.ErrForbidden)
+		return
+	}
 	s.render(w, r, c, "listing_form", 200, &page{Title: messages.Text("listing.new"), V: map[string]string{"type": "offer"}})
 }
 
 func (s *server) listingCreate(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.ErrForbidden)
+		return
+	}
 	v := formValues(r)
 	p := &page{Title: messages.Text("listing.new"), V: v}
 	in := service.ListingInput{Type: domain.ListingType(v["type"]), Title: v["title"], Description: v["description"],

@@ -47,7 +47,12 @@ test('UX-030: the session warning extends the session under the real CSP', async
     const failed = await box.getAttribute('data-failed-message');
     expect(failed, 'failure message is supplied by the server').toBeTruthy();
 
-    await page.locator('#session-extend').click();
+    const [extension] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.url() === new URL('/session/extend', st.base).href && response.request().method() === 'POST'),
+      page.locator('#session-extend').click(),
+    ]);
+    expect(extension.status(), 'the session extension POST succeeds').toBe(200);
     // Wait for the outcome: the warning closes (extended) or the failure sentence replaces its text.
     await expect.poll(async () => (await box.isHidden()) || (await page.locator('#session-msg').textContent()) === failed,
       { message: 'the extension request settles' }).toBe(true);

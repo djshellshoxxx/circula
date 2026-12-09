@@ -26,6 +26,10 @@ type suspensionRow struct {
 	At                    template.HTML
 }
 
+type closureBlockerRow struct {
+	Text, Href string
+}
+
 type networkData struct {
 	FormAction      string // Only this operation owns submitted values and errors.
 	Status          string
@@ -33,6 +37,7 @@ type networkData struct {
 	Suspensions     []suspensionRow
 	AdminSuspended  bool
 	PlatformHolds   bool
+	BlockerRows     []closureBlockerRow
 	Blockers        []string
 	NonZeroBalances int
 	Members         int
@@ -85,6 +90,15 @@ func (s *server) renderNetworkPage(w http.ResponseWriter, r *http.Request, c *rc
 		Blockers: pv.Blockers, NonZeroBalances: pv.NonZeroBalances, Members: pv.Members, OpenProposals: pv.OpenProposals,
 		MinNoticeDays:  domain.MinClosureNoticeDays,
 		AdminSuspended: n.SuspensionOf(domain.SuspendedByAdmin) != nil, PlatformHolds: n.SuspensionOf(domain.SuspendedByPlatform) != nil}
+	// Only the service's known transaction blocker format identifies an item.
+	// Unknown text stays visible without a guessed destination.
+	for _, blocker := range pv.Blockers {
+		row := closureBlockerRow{Text: blocker}
+		if id, ok := strings.CutPrefix(blocker, "disputed transaction "); ok && domain.ValidRecordID(id) {
+			row.Href = c.base() + "/trades/" + id
+		}
+		d.BlockerRows = append(d.BlockerRows, row)
+	}
 	if cl := n.Closure; cl != nil {
 		d.ClosureReason, d.FinalSHA256 = cl.Reason, cl.FinalSHA256
 		d.ClosingAt = c.when(cl.ClosingAt)

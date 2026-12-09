@@ -10,7 +10,7 @@
   <dl class="kv">
     <dt>{{msg "dashboard.limit"}}</dt><dd>{{.Card.Limit}}</dd>
     <dt>{{msg "dashboard.reserved"}}</dt><dd>{{.Card.Reserved}}</dd>
-    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong></dd>
+    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong>{{if .Card.NoCredit}} <span>{{msg "dashboard.no_credit"}}</span>{{end}}</dd>
     <dt>{{msg "dashboard.awaiting"}}</dt><dd>{{.Card.Awaiting}}</dd>
   </dl>
   {{if .Card.InDebt}}<p>{{.Card.Used}}</p>

@@ -50,6 +50,8 @@ test('every page loads only local resources and breaks no CSP directive', async 
         if (new URL(request.url()).origin === origin && request.resourceType() !== 'document') failed.push(`${request.url()} ${request.failure()?.errorText}`);
       });
       page.on('response', (response) => {
+        if (new URL(response.url()).origin === origin && response.request().resourceType() !== 'document'
+          && response.status() >= 400) failed.push(`${response.url()} HTTP ${response.status()}`);
         if (new URL(response.url()).pathname === '/static/cdl-mark.svg' && response.status() === 200
           && /^image\/svg\+xml/.test(response.headers()['content-type'] || '')) markLoaded = true;
       });

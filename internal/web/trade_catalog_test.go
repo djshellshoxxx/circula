@@ -248,7 +248,18 @@ func TestTradeListAndHistoryTemplates(t *testing.T) {
 			trades.Needs, trades.Waiting, trades.Past = []txRow{row}, []txRow{row}, []txRow{row}
 			history.Pending, history.Done = []txRow{row}, []txRow{row}
 		}
-		for name, data := range map[string]any{"trades": trades, "history": history} {
+		// Keep the active presentation fixture compatible with the pre-gate
+		// structs so this test can also run against the baseline templates.
+		for name, data := range map[string]any{
+			"trades": &struct {
+				*tradesData
+				MembershipActive bool
+			}{trades, true},
+			"history": &struct {
+				*historyData
+				MembershipActive bool
+			}{history, true},
+		} {
 			body := renderTradePage(t, name, &page{Slug: "town", CSRF: "csrf-value", D: data})
 			wantTradeText(t, body, `<form method="get" action="/n/town/`+name+`">`, `for="f-status">Show</label>`,
 				`value="">All statuses</option>`, `value="declined" selected>Declined</option>`, ">Apply filter</button>",

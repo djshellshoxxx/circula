@@ -15,9 +15,9 @@
   <div class="actions"><button type="submit" class="secondary">{{msg "trade.filter.apply"}}</button></div>
 </form>
 <section aria-labelledby="hp-h"><h2 id="hp-h">{{msg "trade.status.pending"}}</h2>
-{{if .Pending}}<p>{{msg "trade.history.pending_notice"}}</p>{{template "txlist" dict "Rows" .Pending "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.pending_empty"}}</p><p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}</section>
+{{if .Pending}}<p>{{msg "trade.history.pending_notice"}}</p>{{template "txlist" dict "Rows" .Pending "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.pending_empty"}}</p>{{if .MembershipActive}}<p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}{{end}}</section>
 <section aria-labelledby="hd-h"><h2 id="hd-h">{{msg "trade.history.closed"}}</h2>
-{{if .Done}}{{template "histlist" dict "Rows" .Done "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.empty"}}</p><p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}</section>
+{{if .Done}}{{template "histlist" dict "Rows" .Done "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "trade.history.empty"}}</p>{{if .MembershipActive}}<p><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "trade.propose.title"}}</a></p>{{end}}{{end}}</section>
 {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/history?status=%s&after=" $.Slug (qv .Filter))}}
 {{template "histbal" .HistBal}}
 {{end}}

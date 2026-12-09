@@ -2,7 +2,7 @@
 <p>{{msg "leave.intro" .NetName}}</p>
 {{if .D.Blockers}}
 <div class="notice" role="note"><strong>{{msg "leave.blocked"}}</strong>
-  <ul>{{range .D.Blockers}}<li>{{.}}</li>{{end}}</ul>
+  <ul>{{range .D.BlockerRows}}<li>{{if .Href}}<a href="{{.Href}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}</li>{{end}}</ul>
   <p>{{msg "leave.resolve"}}</p></div>
 {{end}}
 <ul>
@@ -25,7 +25,7 @@
   {{template "field" dict "P" . "Name" "reason" "Label" (msg "leave.reason_label") "Hint" (msg "leave.reason_hint") "Max" 500}}
   <div class="field{{if .Err "confirm"}} has-error{{end}}">
     {{with .Err "confirm"}}<p class="error" id="e-confirm"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
-    <label><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
+    <label for="f-confirm"><input type="checkbox" id="f-confirm" name="confirm" value="1"{{if .Err "confirm"}} aria-invalid="true" aria-describedby="e-confirm"{{end}}> {{msg "leave.confirm" .NetName}}</label>
   </div>
   <div class="actions"><button type="submit">{{msg "leave.title"}}</button> <a href="/n/{{.Slug}}">{{msg "leave.cancel"}}</a></div>
 </form>

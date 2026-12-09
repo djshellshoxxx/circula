@@ -22,6 +22,7 @@ func (s *server) tradeRoutes() {
 type option struct{ Value, Label string }
 
 type tradesData struct {
+	MembershipActive     bool
 	Needs, Waiting, Past []txRow
 	Filter               string
 	Next                 string
@@ -41,7 +42,7 @@ func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	n := c.memberNames()
-	d := &tradesData{Filter: f}
+	d := &tradesData{Filter: f, MembershipActive: c.isActive()}
 	for _, t := range txs {
 		if t.Kind != domain.KindTrade {
 			continue
@@ -110,6 +111,10 @@ func (c *rc) counterpartyOptions() []option {
 }
 
 func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.ErrForbidden)
+		return
+	}
 	q := r.URL.Query()
 	v := map[string]string{"counterparty_id": q.Get("to"), "direction": "pay", "listing_id": q.Get("listing")}
 	if q.Get("direction") == "request" {
@@ -131,6 +136,10 @@ func (c *rc) amountHelp() string {
 }
 
 func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.ErrForbidden)
+		return
+	}
 	v := formValues(r)
 	p := &page{Title: messages.Text("trade.propose.title"), V: v}
 	step := r.PostFormValue("step")

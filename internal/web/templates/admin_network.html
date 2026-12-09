@@ -47,7 +47,7 @@
   {{$exports := msgAround "admin.network.export_explanation"}}<p>{{$exports.Before}}<a href="/n/{{$.Slug}}/admin/exports">{{msg "admin.network.exports"}}</a>{{$exports.After}}</p>
   {{if .Blockers}}
   <p><strong>{{msg "admin.network.blocked"}}</strong></p>
-  <ul class="rows">{{range .Blockers}}<li>{{.}}</li>{{end}}</ul>
+  <ul class="rows">{{range .BlockerRows}}<li>{{if .Href}}<a href="{{.Href}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}</li>{{end}}</ul>
   {{$review := msgAround "admin.network.review_explanation"}}<p>{{$review.Before}}<a href="/n/{{$.Slug}}/review">{{msg "admin.network.review"}}</a>{{$review.After}}</p>
   {{else}}
   <form method="post" action="/n/{{$.Slug}}/admin/network/close" novalidate>

@@ -143,7 +143,15 @@ func TestNetworkCatalogueStateControls(t *testing.T) {
 			if tc.data.AdminSuspended || tc.data.PlatformHolds {
 				tc.data.Suspensions = []suspensionRow{{Who: "An administrator", Category: unsafe, Reason: unsafe, At: when}}
 			}
-			body := renderPolicyNetworkCatalogue(t, "admin_network", &page{Slug: "town", CSRF: "csrf-value", D: &tc.data,
+			// A test-owned view preserves the original assertions on both templates.
+			data := struct {
+				*networkData
+				BlockerRows []struct{ Text, Href string }
+			}{networkData: &tc.data}
+			for _, blocker := range tc.data.Blockers {
+				data.BlockerRows = append(data.BlockerRows, struct{ Text, Href string }{Text: blocker})
+			}
+			body := renderPolicyNetworkCatalogue(t, "admin_network", &page{Slug: "town", CSRF: "csrf-value", D: &data,
 				V: map[string]string{"reason": unsafe, "notice_days": "45", "confirm": "town"}})
 			wantPolicyNetworkCatalogue(t, body, tc.wants...)
 			for _, action := range []string{"suspend", "resume", "close", "close/cancel"} {
