@@ -26,7 +26,7 @@ func init() {
 }
 
 func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var network, login, reason, expires string
+	var network, login, reason, expires, session, operator string
 	var limit int64
 	cfg, rest, code, done := resolveFlags("credit-limit", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
@@ -34,6 +34,8 @@ func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer
 		fs.Int64Var(&limit, "limit-minor", -1, "new credit limit in minor units (e.g. cents)")
 		fs.StringVar(&expires, "expires", "", "optional end of the override, RFC 3339 (e.g. 2027-01-31T00:00:00Z)")
 		fs.StringVar(&reason, "reason", "", "documented reason")
+		fs.StringVar(&session, "session", "", "optional live break-glass session id (required when multiple sessions are open)")
+		fs.StringVar(&operator, "operator", "", "optional operator label for audit attribution")
 	})
 	if done {
 		return code
@@ -45,7 +47,7 @@ func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer
 		fmt.Fprintln(stderr, "circula: credit-limit: -network, -login, -limit-minor and -reason are required")
 		return exitUsage
 	}
-	in := service.OperatorCreditLimitInput{Network: network, Login: login, Limit: limit, Reason: reason}
+	in := service.OperatorCreditLimitInput{Network: network, SessionID: session, Login: login, Limit: limit, Reason: reason}
 	if expires != "" {
 		at, err := time.Parse(time.RFC3339, expires)
 		if err != nil {
@@ -55,7 +57,7 @@ func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer
 		in.ExpiresAt = &at
 	}
 	return runOperator(ctx, cfg, "credit-limit", stderr, func(ctx context.Context, svc *service.Service) error {
-		if err := svc.OperatorSetCreditLimit(ctx, domain.SystemActor("cli-credit-limit"), in); err != nil {
+		if err := svc.OperatorSetCreditLimit(ctx, domain.OperatorActor("cli-credit-limit", operator), in); err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "credit limit of %s in %s set to %d minor units\n", login, network, limit)
@@ -64,7 +66,7 @@ func cmdCreditLimit(ctx context.Context, args []string, stdout, stderr io.Writer
 }
 
 func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var network, reason string
+	var network, reason, session, operator string
 	var def, grant int64
 	var confirm bool
 	cfg, rest, code, done := resolveFlags("network-limits", args, stderr, func(fs *flag.FlagSet) {
@@ -73,6 +75,8 @@ func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writ
 		fs.Int64Var(&grant, "signup-grant-minor", -1, "new sign-up grant in minor units")
 		fs.BoolVar(&confirm, "confirm-open-grant-risk", false, "confirm a sign-up grant in open join mode (SEC-032)")
 		fs.StringVar(&reason, "reason", "", "documented reason")
+		fs.StringVar(&session, "session", "", "optional live break-glass session id (required when multiple sessions are open)")
+		fs.StringVar(&operator, "operator", "", "optional operator label for audit attribution")
 	})
 	if done {
 		return code
@@ -84,7 +88,7 @@ func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writ
 		fmt.Fprintln(stderr, "circula: network-limits: -network, -reason and -default-limit-minor or -signup-grant-minor are required")
 		return exitUsage
 	}
-	in := service.OperatorNetworkLimitsInput{Network: network, ConfirmOpenGrantRisk: confirm, Reason: reason}
+	in := service.OperatorNetworkLimitsInput{Network: network, SessionID: session, ConfirmOpenGrantRisk: confirm, Reason: reason}
 	if def >= 0 {
 		in.DefaultCreditLimit = &def
 	}
@@ -92,7 +96,7 @@ func cmdNetworkLimits(ctx context.Context, args []string, stdout, stderr io.Writ
 		in.SignupGrant = &grant
 	}
 	return runOperator(ctx, cfg, "network-limits", stderr, func(ctx context.Context, svc *service.Service) error {
-		if err := svc.OperatorSetNetworkLimits(ctx, domain.SystemActor("cli-network-limits"), in); err != nil {
+		if err := svc.OperatorSetNetworkLimits(ctx, domain.OperatorActor("cli-network-limits", operator), in); err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "limits of %s changed\n", network)

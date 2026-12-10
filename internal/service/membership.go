@@ -131,6 +131,14 @@ func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, ne
 				return err
 			}
 		}
+		// A3-F02, DEC-014: reinstating a suspended administrator or dispute
+		// reviewer restores lasting privileged authority, so break-glass-only
+		// access cannot perform it. Ordinary member reinstatement stays open.
+		if to == domain.MemberActive && (m.HasRole(domain.RoleAdmin) || m.HasRole(domain.RoleReviewer)) {
+			if err := p.requireLasting(); err != nil {
+				return err
+			}
+		}
 		if err := checkMemberRevision(m, in.ExpectedRevision); err != nil {
 			return err
 		}

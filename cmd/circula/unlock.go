@@ -18,9 +18,11 @@ func init() {
 // login, recovery and second-factor throttle row of --login and records an
 // audit event as the system actor. It prints a count only, never a secret.
 func cmdUnlock(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var login string
+	var login, session, operator string
 	cfg, rest, code, done := resolveFlags("unlock", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login whose lockouts are cleared (required)")
+		fs.StringVar(&session, "session", "", "optional comma-separated live break-glass session id(s) for administered networks")
+		fs.StringVar(&operator, "operator", "", "optional operator label for audit attribution")
 	})
 	if done {
 		return code
@@ -29,7 +31,7 @@ func cmdUnlock(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		return exitUsage
 	}
 	if login == "" {
-		fmt.Fprintln(stderr, "usage: circula unlock -login <login>")
+		fmt.Fprintln(stderr, "usage: circula unlock -login <login> [-session <id[,id...]>] [-operator <name>]")
 		fmt.Fprintln(stderr, "circula: unlock: -login is required")
 		return exitUsage
 	}
@@ -47,7 +49,7 @@ func cmdUnlock(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
-	n, err := svc.OperatorUnlockLogin(ctx, domain.SystemActor("cli-unlock"), login)
+	n, err := svc.OperatorUnlockLoginWithSessions(ctx, domain.OperatorActor("cli-unlock", operator), login, splitSessionIDs(session)...)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: unlock: %v\n", err)
 		return exitFailure

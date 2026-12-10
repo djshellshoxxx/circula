@@ -2445,7 +2445,7 @@ paths:
       operationId: createInvitation
       tags: [Invitations]
       summary: Create an invitation (API-061)
-      description: Administrator only. Token is returned once. ttl_seconds 0 (default 7 days) to 90 days.
+      description: Administrator only. Token is returned once. ttl_seconds 0 (default 7 days) to 90 days. Retrying the same Idempotency-Key with the same payload returns 201 from the live in-process replay cache or 409 after restart/cache eviction without minting a second invitation; reusing the key with different inputs returns 422.
       security:
         - cookieAuth: []
           csrfToken: []
@@ -2468,6 +2468,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '415': {$ref: '#/components/responses/UnsupportedMediaType'}
         '422': {$ref: '#/components/responses/Unprocessable'}

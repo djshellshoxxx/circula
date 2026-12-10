@@ -9,21 +9,32 @@ import (
 )
 
 // operatorNetwork resolves the network of an operator command that changes a
-// network's rules or a member's position and requires a live break-glass
-// session of it (A3-04, DEC-014 accepted 2026-12-03). Sessions past their
-// expiry are closed first, as by every break-glass operator call.
-func (s *Service) operatorNetwork(tx store.Tx, actor domain.Actor, network string) (*domain.Network, error) {
+// network's rules or a member's position and resolves its single authorizing
+// live break-glass session (A3-04, DEC-014 accepted 2026-12-03). Sessions past
+// their expiry are closed first, as by every break-glass operator call.
+func (s *Service) operatorNetwork(tx store.Tx, actor domain.Actor, network, sessionID string) (*domain.Network, *domain.BreakGlassSession, error) {
 	net, err := resolveNetwork(tx, network)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if _, err := s.closeExpired(tx, actor, 100); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if _, err := s.requireBreakGlassTx(tx, net.ID); err != nil {
-		return nil, err
+	b, err := s.resolveBreakGlassSession(tx, net.ID, sessionID)
+	if err != nil {
+		return nil, nil, err
 	}
-	return net, nil
+	return net, b, nil
+}
+
+// OperatorDualControlInput configures a network's dual-control threshold via
+// the operator CLI (`circula dual-control`), optionally binding a specific
+// live break-glass session.
+type OperatorDualControlInput struct {
+	Network   string
+	SessionID string
+	Threshold int64
+	Reason    string
 }
 
 // weakensDualControl reports whether moving the dual-control threshold from
@@ -38,22 +49,34 @@ func weakensDualControl(old, nw int64) bool {
 // CLI `circula dual-control` is its caller. A reason is mandatory and audited.
 // The network must have a live break-glass session (A3-04, DEC-014).
 func (s *Service) OperatorSetDualControl(ctx context.Context, actor domain.Actor, network string, threshold int64, reason string) error {
+	return s.OperatorSetDualControlWithSession(ctx, actor, OperatorDualControlInput{
+		Network: network, Threshold: threshold, Reason: reason,
+	})
+}
+
+// OperatorSetDualControlWithSession is OperatorSetDualControl with explicit
+// break-glass session binding when multiple live sessions exist.
+func (s *Service) OperatorSetDualControlWithSession(ctx context.Context, actor domain.Actor, in OperatorDualControlInput) error {
 	if err := requireSystem(actor); err != nil {
 		return err
 	}
-	if err := requireReason(reason); err != nil {
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
 		return err
 	}
-	if threshold < 0 || threshold > domain.MaxPolicyAmount {
+	if err := requireReason(in.Reason); err != nil {
+		return err
+	}
+	if in.Threshold < 0 || in.Threshold > domain.MaxPolicyAmount {
 		return domain.Invalid("threshold", "must be between 0 and the platform maximum")
 	}
 	return s.update(ctx, func(tx store.Tx) error {
-		net, err := s.operatorNetwork(tx, actor, network)
+		net, bg, err := s.operatorNetwork(tx, actor, in.Network, in.SessionID)
 		if err != nil {
 			return err
 		}
 		pol := net.Policy
-		pol.DualControlThreshold = threshold
+		pol.DualControlThreshold = in.Threshold
 		if err := pol.Validate(); err != nil {
 			return err
 		}
@@ -80,7 +103,7 @@ func (s *Service) OperatorSetDualControl(ctx context.Context, actor domain.Actor
 				}
 			}
 		}
-		if err := tx.AppendPolicy(net.ID, v, pol, "", "operator: "+reason, now); err != nil {
+		if err := tx.AppendPolicy(net.ID, v, pol, "", "operator: "+in.Reason, now); err != nil {
 			return err
 		}
 		// A higher immediate version supersedes older pending versions. Carry
@@ -92,17 +115,24 @@ func (s *Service) OperatorSetDualControl(ctx context.Context, actor domain.Actor
 		preserved := make([]int, 0, len(pending))
 		for _, row := range pending {
 			v++
-			row.Policy.DualControlThreshold = threshold
+			row.Policy.DualControlThreshold = in.Threshold
 			if err := g.AppendPolicyNotice(net.ID, v, row.Policy, "",
-				"operator: "+reason+"; preserves scheduled policy version "+strconv.Itoa(row.Version),
+				"operator: "+in.Reason+"; preserves scheduled policy version "+strconv.Itoa(row.Version),
 				row.AnnouncedAt, row.EffectiveAt, row.NoticeDays, row.NoticeReason); err != nil {
 				return err
 			}
 			preserved = append(preserved, row.Version)
 		}
+		after, err := attachBreakGlassAttribution(tx, bg, opLabel, true, map[string]any{
+			"dual_control_threshold":       in.Threshold,
+			"preserved_scheduled_versions": preserved,
+		})
+		if err != nil {
+			return err
+		}
 		return s.auditBreakGlass(tx, actor, net.ID, auditEntry{Type: domain.ActorSystem, Action: domain.ActPolicyChanged,
-			TargetType: "policy", TargetID: net.ID, Reason: reason,
+			TargetType: "policy", TargetID: net.ID, Reason: in.Reason,
 			Before: map[string]any{"dual_control_threshold": net.Policy.DualControlThreshold},
-			After:  map[string]any{"dual_control_threshold": threshold, "preserved_scheduled_versions": preserved}})
+			After:  after})
 	})
 }

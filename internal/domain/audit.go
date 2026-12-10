@@ -115,11 +115,20 @@ type Actor struct {
 	// SessionID is the hashed id of the session behind this actor (empty for
 	// tokens and system actors); lets a call spare the caller's own session.
 	SessionID string
+	// OperatorLabel optionally identifies the staff member running an operator
+	// CLI command (SEC-013, LED-6). Ignored for non-System actors.
+	OperatorLabel string
 }
 
 // SystemActor is used by background jobs (expiry sweep) and operator CLI.
 func SystemActor(requestID string) Actor {
 	return Actor{System: true, RequestID: requestID, Scopes: []Scope{ScopeRead, ScopeWrite}}
+}
+
+// OperatorActor is a SystemActor attributed to a named staff member for
+// audited operator CLI commands (SEC-013, LED-6).
+func OperatorActor(requestID, operator string) Actor {
+	return Actor{System: true, RequestID: requestID, OperatorLabel: operator, Scopes: []Scope{ScopeRead, ScopeWrite}}
 }
 
 // Can reports whether the actor holds scope s.

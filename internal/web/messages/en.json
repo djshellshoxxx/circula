@@ -971,6 +971,9 @@
   "validation.label.operator": {
     "other": "Operator"
   },
+  "validation.label.session": {
+    "other": "Break-glass session"
+  },
   "validation.label.directory_visibility": {
     "other": "Directory visibility"
   },
@@ -3663,6 +3666,9 @@
   },
   "admin.invitations.created": {
     "other": "Invitation created. Copy this link now: it is shown only once."
+  },
+  "admin.invitations.already_created": {
+    "other": "This invitation was already created. Its link was shown once and cannot be shown again."
   },
   "admin.invitations.days_label": {
     "other": "Valid for (days)"

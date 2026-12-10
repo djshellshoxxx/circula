@@ -30,8 +30,10 @@ func replayPermission(pattern string) service.ReplayPermission {
 		return service.ReplayChallenge
 	case "POST " + v1 + "/admin/reports/{id}/handle":
 		return service.ReplayReportHandle
-	case "POST " + v1 + "/admin/members/{id}/reinstate", "POST " + v1 + "/admin/announcements":
+	case "POST " + v1 + "/admin/announcements":
 		return service.ReplayAdmin
+	case "POST " + v1 + "/admin/members/{id}/reinstate":
+		return service.ReplayReinstate
 	// Value-moving and admission commands refuse break-glass administrators
 	// (A3-F02, DEC-014), so their replays do too.
 	case "POST " + v1 + "/admin/terms", "POST " + v1 + "/admin/members/{id}/suspend",
