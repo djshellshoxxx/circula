@@ -1,0 +1,47 @@
+# CIR-FND-03 independent repair checkpoint — 2026-12-10
+
+Two concrete defects in separately owned [PR156](https://github.com/djshellshoxxx/circula/pull/156) were reproduced locally and repaired in isolation. The four-path proposal is independently reviewed and passes focused native Linux qualification. It has **not** been applied to the PR, merged, enabled, or deployed. The canonical coordination branch is evidence only and must never merge into main.
+
+## Exact proposal and behavior
+
+- Base: `3dee91a30f430ebc8b550fc234e3bcef2285da5d`; proposed complete Git tree: `e3082e4a1b1977ece1a0ab693f67245f50b932db`.
+- `repair.patch`: 7392 bytes, SHA-256 `c992da0109c524333b6dacd5278fbc30ed2a29cdbdd299ce28b6e860e2139a2c`. Strict native Git reverse/forward application succeeded with real index preserved. Apply once to the exact existing PR owner’s fresh source, preserving newer work; this is not a main-based cumulative patch.
+- `password.go`: round a nonintegral Argon work deficit upward, retaining existing bounds. The reachable stored `(48,5)` versus target `(64,6)` example previously produced modeled work 368 below 384; it now produces 432, inside the existing `[384,448]` oracle. This proves a parameter-work correction, not wall-clock equality or constant-time privacy.
+- `recovery.go`: resolve an explicitly selected break-glass session again after lazy-expiry cleanup. A deadline crossing previously left a stale open-session pointer authorizing reset-password, reset-MFA, or unlock. The existing resolver now refuses closed/expired/wrong-network sessions before credential mutation. No new recovery or operator policy is selected.
+- Tests: one extra legacy-Argon table case and one new real-SQLite expiry regression file. An injected clock crosses the exact deadline between existing reads, with the real transaction and governance repository retained. Three commands × explicit/sole-session controls assert forbidden, no temporary password returned, cleanup attempted, and full rows unchanged in 13 specifically sampled tables after rollback. This is not whole-database invariance or a claim that time is frozen through commit.
+
+## Actual native evidence
+
+Official Go1.26.11, Linux/amd64, CGO1, GOWORK=off, default GOSUMDB/HOME, serial cached compilation. Runtime Git selectors and the denylist child marker were absent. Compilation used explicit Git selectors and `-buildvcs=true`; actual normal/race build information binds exact PR head, dirty source, Go version, architecture, CGO and race flag. `source-green.json` covers all 2248 source files; source and real HEAD/index were unchanged around successful qualification. Binary hashes are not archived binaries; ephemeral binaries and owned temporary directories were removed.
+
+| Evidence | Actual outcome |
+|---|---|
+| First native attempt / session85069 | Complete service normal compile PASS151.464s; selected RED run exit1/1.612s: 13 named,7PASS/6FAIL/0SKIP. Exactly the added Argon leaf, three explicit-session leaves, and their two parents fail. Sole-session and older Argon controls pass. |
+| RED harness interruption | Raw JSON escapes `<nil>` as `\u003c...`; the initial raw-byte assertion incorrectly stopped after meaningful RED. The corrected reader decoded the **same** preserved stream and independent review accepted its exact names/assertions/hash. No RED test/build was repeated. Original failure remains a failure. |
+| Worktree GREEN attempt / session84765 | Complete normal compile PASS26.615s; buildinfo command exit0, but VCS fields absent. Provenance gate correctly stopped before GREEN tests/race/vet. Explicit selectors did not cure Go’s filesystem `.git` directory discovery. |
+| Full-clone GREEN / session98117 | Identical 2248 source postimages in a fresh full clone with a real `.git` directory. Normal compile33.465s; same13 normalPASS/0FAIL/SKIP0.995s. Race compile174.610s; same13 racePASS/0FAIL/SKIP12.176s, no race diagnostics. Service vet0/20.634s. Terminal success and seven absent owned process groups verified. |
+| Preservation / session44446 | Three additional unchanged operator-authority tests PASS once with race5.693s, after stamped compile2.831s. Covers valid explicit selections/tenant isolation, operator attribution and suspended-admin rules. Owned Go formatting empty; traceability check0/1.369s; source/HEAD/index unchanged. |
+
+This is 16 unique named records across focused selections, including parent records; the same13 normal/race records are not 26 unique cases. Complete service-package compilation is not full service-suite execution. No full project suite, CLI, HTTP/browser/device, security audit, Windows/macOS, current-main or exact published combination qualification is claimed for the repair. Agent reviews are independent source/runtime reviews, not formal PR approval.
+
+Pre-native preparation also retained an SDK extraction guard rejection of the ordinary top-level `go` directory and a preservation-runner Python SyntaxError before subprocess launch. The SDK checksum did match; correcting the safe directory guard allowed extraction. The final preservation launcher corrected only its source-splitting delimiter. Neither was a product test failure. No assertions or provenance gates were weakened.
+
+## Live consolidation reconciliation
+
+Main is now `c2032459e9a4ef5b7d3bf36f6cb2269004ce301d`, tree `f5ac07e8db173cb00c03264c5d8b058cfd0f32f5`, after external merge152. Actual [main run48350558078](https://github.com/djshellshoxxx/circula/actions/runs/48350558078) has all9 jobs SUCCESS, including native Windows/macOS. The old main run47109134789 Windows failure/macOS cancellation remains historical; it is removed from the active-current-main blocker list without being relabeled.
+
+PR156 still has exact head3dee, basec203; its [run48456992433](https://github.com/djshellshoxxx/circula/actions/runs/48456992433) has all9 jobs SUCCESS. Those checks missed these two newly reproduced edge defects and do not qualify the modified proposal. Practical is now `cc8b85bd07a33456a34e985faa6c9550ccce44be`; its larger composition is not qualified here. Main, PR156 and practical were refreshed unchanged after native testing.
+
+Paginated metadata covered192 heads (100+92), versus historical188: four added, zero removed, main/practical/coordinator changed. New heads are `claude/zen-tesla-g195ur`, the crypto0.60/sqlite1.64 Dependabot branches, and PR156. Open PR count6→6:156,154,153,107,85,83. No own product branch, PR, closure or merge. Metadata is not a fresh semantic review of every branch; 29 historical dispositions and unavailable anchors retain uncertainty. External152/151/150/149 merges and86/94 closures are completed, not queued again. Original workspace HEADfdb2914 and its seven dirty paths remain present and were not edited by this lane.
+
+The global recorded owner remains ACTIVE/workers_finished=false; foreground/source/Windows-local L9 are not reconciled. Our completed workers and CI lists do not release that owner. PR156 also remains separately owned. Protection is UNKNOWN (inherited403), not absent. SEC026/GOV021/recovery decisions, closure FR068 versus GOV025 discrepancy, UX047 partial/device/locale limits and fifteen future-module activation holds remain unresolved. No held setup, signal activation, browser workflow or future route was run.
+
+Invitation/idempotency source review found no concrete security defect. It did record a contract mismatch: OpenAPI intentionally documents a 409 retry after response-cache loss, while API022/DAT025 general wording still promises the original response. This lane did not choose policy or persist plaintext invitation credentials; existing owner must reconcile the authoritative wording.
+
+## Next action and durable evidence
+
+Recorded source/integration owner must reconcile actual ownership and decision provenance, apply this exact four-path proposal once to existing PR156 after fresh guards, resolve the documented contract mismatch, run required checks/formal reviews on the **published combination**, and use ordinary serialized qualified integration with actual-main checks afterward. No generic merge permission is missing. Do not create a competing product branch or merge the coordinator.
+
+Old [listing GREEN-only continuation](https://github.com/djshellshoxxx/circula/blob/038daa9b53151a373f1b42b14cc66a495fd92dfd/reconciliation/2026-12-03-listing-green-continuation/README.md) remains preparation only; its pinned main15733/practicalde288 cumulative32 aids are stale against moved refs. The accepted historical listing RED is retained, GREEN still pending, and no old proof was rerun or transferred to this tree. Prior completed PER017/PER016/PER013/focus/money/platform milestones stay closed with their original bounds.
+
+`repair.patch` and `proposal.json` are directly reviewable beside this checkpoint. `code-evidence.tar.gz` holds the exact four postimages, actual launchers, source/QA/runtime reviews, metadata/CI/census and preparation records. `native-evidence.tar.gz` separately preserves original RED, unstamped provenance rejection, successful stamped GREEN and preservation receipts/streams. Component manifests bind every regular safe member by length/SHA-256; SDK/cache/binaries/SQLite/private captures are excluded. The final artifact review is external to immutable capsules. Published standalone README/HANDOFF and actual state supersede capsule snapshots. Keep the engineering task enabled and its schedule unchanged; whole Core/integration is incomplete.

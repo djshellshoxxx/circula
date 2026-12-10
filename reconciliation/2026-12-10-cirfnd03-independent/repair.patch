@@ -1,0 +1,188 @@
+diff --git a/internal/service/cir_fnd_03_auth_test.go b/internal/service/cir_fnd_03_auth_test.go
+index 4aeffac..b587e75 100644
+--- a/internal/service/cir_fnd_03_auth_test.go
++++ b/internal/service/cir_fnd_03_auth_test.go
+@@ -439,6 +439,13 @@ func TestCIRFND03LegacyArgon2EqualizationEdgeCases(t *testing.T) {
+ 			minWork:   uint64(current.MemoryKiB) * uint64(current.Time),
+ 			maxWork:   uint64(current.MemoryKiB)*uint64(current.Time) + uint64(current.MemoryKiB),
+ 		},
++		{
++			name:      "padding_rounds_up_small_remainder",
++			stored:    &service.Argon2Params{MemoryKiB: 48, Time: 5, Threads: 2, KeyLen: 16, SaltLen: 8},
++			wantEvals: 2,
++			minWork:   uint64(current.MemoryKiB) * uint64(current.Time),
++			maxWork:   uint64(current.MemoryKiB)*uint64(current.Time) + uint64(current.MemoryKiB),
++		},
+ 		{
+ 			name:      "higher_cost_no_extra_padding",
+ 			stored:    &service.Argon2Params{MemoryKiB: 128, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8},
+diff --git a/internal/service/cir_fnd_03_expiry_race_test.go b/internal/service/cir_fnd_03_expiry_race_test.go
+new file mode 100644
+index 0000000..4ff2db8
+--- /dev/null
++++ b/internal/service/cir_fnd_03_expiry_race_test.go
+@@ -0,0 +1,133 @@
++package service_test
++
++import (
++	"context"
++	"reflect"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/store"
++	tu "github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// Advance only the injected clock after the explicit session was read. All
++// session lookups, expiry cleanup and credential changes use real SQLite.
++type operatorExpiryBoundaryStore struct {
++	store.Store
++	afterSessionRead atomic.Pointer[func()]
++	closed           atomic.Bool
++	sessionID        string
++}
++
++func (s *operatorExpiryBoundaryStore) Update(ctx context.Context, fn func(store.Tx) error) error {
++	return s.Store.Update(ctx, func(tx store.Tx) error {
++		return fn(operatorExpiryBoundaryTx{Tx: tx, GovRepo: tx.(store.GovRepo), boundary: s})
++	})
++}
++
++type operatorExpiryBoundaryTx struct {
++	store.Tx
++	store.GovRepo
++	boundary *operatorExpiryBoundaryStore
++}
++
++func (tx operatorExpiryBoundaryTx) GetBreakGlass(id string) (*domain.BreakGlassSession, error) {
++	b, err := tx.Tx.GetBreakGlass(id)
++	if err == nil && id == tx.boundary.sessionID {
++		if f := tx.boundary.afterSessionRead.Swap(nil); f != nil {
++			(*f)()
++		}
++	}
++	return b, err
++}
++
++func (tx operatorExpiryBoundaryTx) CloseBreakGlass(id string, at time.Time, reason string) (bool, error) {
++	ok, err := tx.Tx.CloseBreakGlass(id, at, reason)
++	if err == nil && ok && id == tx.boundary.sessionID {
++		tx.boundary.closed.Store(true)
++	}
++	return ok, err
++}
++
++func TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry(t *testing.T) {
++	for _, command := range []string{"reset-password", "reset-mfa", "unlock"} {
++		for _, explicit := range []bool{true, false} {
++			binding := "sole-session"
++			if explicit {
++				binding = "explicit-session"
++			}
++			t.Run(command+"/"+binding, func(t *testing.T) {
++				var boundary *operatorExpiryBoundaryStore
++				e := tu.NewEnvWith(t, func(st store.Store) store.Store {
++					boundary = &operatorExpiryBoundaryStore{Store: st}
++					return boundary
++				})
++				admin := e.Person("expiry-admin@example.org")
++				net, _ := e.Network(admin, "expiry-boundary", nil)
++				tu.Must(e.Svc.LoginStep(e.Ctx, "expiry-admin@example.org", pw))
++				enrol(t, e, admin)
++				codesFor(t, e, admin)
++				tu.Must2(e.Svc.CreateAPIToken(e.Ctx, admin, service.TokenInput{
++					Name: "expiry fixture", Scopes: []domain.Scope{domain.ScopeRead},
++				}))
++				tu.Must(0, e.Store.Update(e.Ctx, func(tx store.Tx) error {
++					return tx.PutThrottle("expiry-admin@example.org", 5, e.Clock.Now().Add(2*time.Hour))
++				}))
++				op := domain.OperatorActor("expiry-boundary", "Olga")
++				bg := tu.Must(e.Svc.OpenBreakGlass(e.Ctx, op, service.OpenBreakGlassInput{
++					Network: net.ID, Operator: "Olga", SecondOperator: "Sam",
++					Reason: "expiry boundary fixture", TTL: time.Hour,
++				}))
++				boundary.sessionID = bg.ID
++				var sessionIDs []string
++				if explicit {
++					e.Clock.Advance(time.Hour - time.Millisecond)
++					advance := func() { e.Clock.Advance(time.Millisecond) }
++					boundary.afterSessionRead.Store(&advance)
++					sessionIDs = []string{bg.ID}
++				} else {
++					// Control: a sole session at the exact deadline also refuses.
++					e.Clock.Advance(time.Hour)
++				}
++				tables := []string{"persons", "sessions", "api_tokens", "person_mfa", "recovery_codes",
++					"account_recovery_codes", "mfa_challenges", "login_throttle", "security_notices",
++					"break_glass_sessions", "audit_events", "audit_heads", "notifications"}
++				before := authorityTableRows(t, e, tables...)
++				var err error
++				switch command {
++				case "reset-password":
++					var temporary string
++					temporary, err = e.Svc.OperatorResetPasswordWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", "expiry fixture", sessionIDs...)
++					if temporary != "" {
++						t.Error("refused reset returned a temporary password")
++					}
++				case "reset-mfa":
++					err = e.Svc.OperatorResetMFAWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", "expiry fixture", sessionIDs...)
++				case "unlock":
++					_, err = e.Svc.OperatorUnlockLoginWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", sessionIDs...)
++				}
++				if domain.CodeOf(err) != domain.CodeForbidden {
++					t.Fatalf("operation at session expiry = %v, want forbidden", err)
++				}
++				if explicit && boundary.afterSessionRead.Load() != nil {
++					t.Fatal("explicit prevalidation boundary was not reached")
++				}
++				if !e.Clock.Now().Equal(bg.ExpiresAt) || !boundary.closed.Load() {
++					t.Fatal("fixture did not close the authorizing session at its exact expiry")
++				}
++				after := authorityTableRows(t, e, tables...)
++				for _, table := range tables {
++					if !reflect.DeepEqual(before[table], after[table]) {
++						t.Errorf("refused operation changed %s", table)
++					}
++				}
++			})
++		}
++	}
++}
+diff --git a/internal/service/password.go b/internal/service/password.go
+index 1e7dbde..bb083c2 100644
+--- a/internal/service/password.go
++++ b/internal/service/password.go
+@@ -168,7 +168,7 @@ func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
+ 	memTarget := uint64(target.MemoryKiB)
+ 	if deficit >= memTarget {
+ 		t := deficit / memTarget
+-		if rem := deficit % memTarget; rem >= (memTarget+1)/2 && t < uint64(target.Time) {
++		if deficit%memTarget != 0 && t < uint64(target.Time) {
+ 			t++
+ 		}
+ 		if t < 1 {
+diff --git a/internal/service/recovery.go b/internal/service/recovery.go
+index 4324859..8c76760 100644
+--- a/internal/service/recovery.go
++++ b/internal/service/recovery.go
+@@ -491,7 +491,12 @@ func (s *Service) requireBreakGlassForAdmin(tx store.Tx, actor domain.Actor, per
+ 		}
+ 		var b *domain.BreakGlassSession
+ 		if chosen, ok := explicit[m.NetworkID]; ok {
+-			b = chosen
++			// Lazy cleanup may have expired this session since the earlier
++			// explicit-ID check. Re-read it at the authorization boundary.
++			b, err = s.resolveBreakGlassSession(tx, m.NetworkID, chosen.ID)
++			if err != nil {
++				return nil, err
++			}
+ 			delete(explicit, m.NetworkID)
+ 		} else {
+ 			b, err = s.resolveBreakGlassSession(tx, m.NetworkID, "")
