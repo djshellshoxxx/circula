@@ -1,6 +1,6 @@
 # Consolidation Audit, 2026-12-10
 
-Branch: `chore/cir-core-consolidation` (from `origin/main` at `c2032459e9a4ef5b7d3bf36f6cb2269004ce301d`).
+Branch: `chore/cir-core-consolidation` (rebased onto `origin/main` at `34d84068dde5e1b831eddbf4f52243cbcb4f46f2`).
 
 ## 1. Post-Dec-3 branch audit: `origin/docs/owner-brief-20261203b`
 
@@ -21,7 +21,7 @@ Neither file is present on `origin/main`:
 1. `docs/consolidation/OWNER-DECISION-BRIEF-2026-12-03b.md`: Records the second 2026-12-03 owner decision brief covering four still-open owner decisions (`DEC-072`, `DEC-007`, `DEC-016`, `DEC-023`). Unlike the first 2026-12-03 decision brief (whose seven accepted decisions are recorded in `docs/DECISIONS.md` Section 5), these four decisions remain open on `origin/main`, and this brief document has not been merged.
 2. `docs/consolidation/BRANCH_TRIAGE_DELTA_20261203b.md`: Records a post-triage verification delta against `docs/consolidation/BRANCH_TRIAGE_20261203.md` auditing 180 branches against PR #151 (`3170920`) and PR #149 (`1967f18`), together with the `19179f2` follow-up mapping the `QA-042` branch family tests (`claude/quirky-babbage-y9fpmm`, etc.) to their superseding renamed tests on `745b40c` / `main`. Neither the delta table nor the QA-042 supersession mapping exists on `origin/main`.
 
-No product code or tests differ between `origin/docs/owner-brief-20261203b` and `origin/main`. This audit leaves `origin/docs/owner-brief-20261203b` untouched on the remote for owner disposition.
+All changes introduced by `origin/docs/owner-brief-20261203b` relative to its merge base (`3170920`) are strictly documentation (`origin/main` carries newer product code and tests). This audit leaves `origin/docs/owner-brief-20261203b` untouched on the remote for owner disposition.
 
 ## 2. Spec & documentation reconciliation (`chore/cir-core-consolidation`)
 
