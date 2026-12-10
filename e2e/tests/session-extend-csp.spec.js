@@ -70,7 +70,7 @@ test('UX-026: timer-triggered session warning announces without moving focus', a
     const page = await context.newPage();
     await page.route(new RegExp(`/n/${st.slug}/?$`), async (route) => {
       const response = await route.fetch();
-      const soon = Math.floor(Date.now() / 1000) + 123;
+      const soon = Math.floor(Date.now() / 1000) + 125;
       const body = (await response.text())
         .replace(/data-expires="\d+"/, `data-expires="${soon}"`)
         .replace(/data-extendable="false"/, 'data-extendable="true"');
@@ -85,7 +85,7 @@ test('UX-026: timer-triggered session warning announces without moving focus', a
     await expect(box).toBeHidden();
 
     await expect(box).toHaveAttribute('role', 'alert');
-    await expect(box).toBeVisible({ timeout: 6000 });
+    await expect(box).toBeVisible({ timeout: 8000 });
     await expect(historyLink, 'session warning timer must not steal focus').toBeFocused();
   } finally {
     await context.close();

@@ -96,4 +96,20 @@ func TestDepartureAndClosureBlockersRenderAsLinks(t *testing.T) {
 			t.Fatal("invalid network blocker unexpectedly became a link")
 		}
 	})
+
+	t.Run("suspended member leave blocker links work", func(t *testing.T) {
+		if err := w.env.Svc.SuspendMember(w.env.Ctx, w.admin, w.net.ID, w.aliceM.ID, "paused for review"); err != nil {
+			t.Fatal(err)
+		}
+		al := w.browser(t)
+		al.login("alice@example.org")
+		leave := al.get(b + "/leave")
+		if leave.Status != 200 {
+			t.Fatalf("suspended leave status = %d", leave.Status)
+		}
+		al.mustContain(leave, "You cannot leave yet", txLink, `<ul class="rows">`)
+		if dest := al.get(txHref); dest.Status != 200 {
+			t.Fatalf("suspended member following blocker link %s gave status %d", txHref, dest.Status)
+		}
+	})
 }

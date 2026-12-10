@@ -406,18 +406,25 @@ func (s *server) formFail(w http.ResponseWriter, r *http.Request, c *rc, tmpl st
 	s.render(w, r, c, tmpl, st, p)
 }
 
-func (c *rc) myListing(id string) *domain.Listing {
+func (c *rc) myListing(id string) (*domain.Listing, error) {
 	l, err := c.s.svc.GetListing(c.ctx, c.actor, c.netID(), id) // by id: no page cap can hide an old listing (A3-08)
-	if err != nil || l.MemberID != c.Me.ID {
-		return nil
+	if err != nil {
+		return nil, err
 	}
-	return l
+	if l.MemberID != c.Me.ID {
+		return nil, domain.NotFound("listing")
+	}
+	return l, nil
 }
 
 func (s *server) listingEditForm(w http.ResponseWriter, r *http.Request, c *rc) {
-	l := c.myListing(r.PathValue("id"))
-	if l == nil {
-		s.fail(w, r, domain.NotFound("listing"))
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can edit listings"))
+		return
+	}
+	l, err := c.myListing(r.PathValue("id"))
+	if err != nil {
+		s.fail(w, r, err)
 		return
 	}
 	v := map[string]string{"type": string(l.Type), "title": l.Title, "description": l.Description, "status": string(l.Status)}
@@ -428,14 +435,14 @@ func (s *server) listingEditForm(w http.ResponseWriter, r *http.Request, c *rc) 
 }
 
 func (s *server) listingEdit(w http.ResponseWriter, r *http.Request, c *rc) {
-	id := r.PathValue("id")
-	l, err := s.svc.GetListing(r.Context(), c.actor, c.netID(), id)
-	if err != nil {
-		s.fail(w, r, err)
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can edit listings"))
 		return
 	}
-	if l.MemberID != c.Me.ID {
-		s.fail(w, r, domain.NotFound("listing"))
+	id := r.PathValue("id")
+	l, err := c.myListing(id)
+	if err != nil {
+		s.fail(w, r, err)
 		return
 	}
 	v := formValues(r)

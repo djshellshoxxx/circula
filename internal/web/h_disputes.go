@@ -159,6 +159,10 @@ func (s *server) disputeFormData(r *http.Request, c *rc) (*disputeForm, error) {
 }
 
 func (s *server) disputeForm(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can open disputes"))
+		return
+	}
 	d, err := s.disputeFormData(r, c)
 	if err != nil {
 		s.fail(w, r, err)
@@ -168,6 +172,10 @@ func (s *server) disputeForm(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 func (s *server) disputePost(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can open disputes"))
+		return
+	}
 	d, err := s.disputeFormData(r, c)
 	if err != nil {
 		s.fail(w, r, err)

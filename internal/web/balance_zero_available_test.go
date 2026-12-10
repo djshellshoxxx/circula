@@ -90,4 +90,38 @@ func TestDashboardZeroAvailableWording(t *testing.T) {
 		}
 		b.mustContain(home, "0.00 credits", "No credit available right now")
 	})
+
+	t.Run("negative available credit shows zero available wording", func(t *testing.T) {
+		w := newWorld(t)
+		tx, err := w.env.Svc.ProposeTransaction(w.env.Ctx, w.alice, w.net.ID, service.ProposeInput{
+			CounterpartyID: w.bobM.ID,
+			Direction:      service.ProposerPays,
+			Amount:         500,
+			IdempotencyKey: w.env.Key(),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.env.Svc.AcceptTransaction(w.env.Ctx, w.bob, w.net.ID, service.TxRef{TxID: tx.ID, IdempotencyKey: w.env.Key()}); err != nil {
+			t.Fatal(err)
+		}
+		lower := int64(200)
+		if err := w.env.Svc.SetCreditLimit(w.env.Ctx, w.admin, w.net.ID, service.SetLimitInput{
+			MemberID: w.aliceM.ID,
+			Limit:    &lower,
+			Reason:   "lower limit below debt",
+		}); err != nil {
+			t.Fatal(err)
+		}
+		b := w.browser(t)
+		b.login("alice@example.org")
+		home := b.get(w.base())
+		if home.Status != 200 {
+			t.Fatalf("home status = %d", home.Status)
+		}
+		b.mustContain(home, "−3.00 credits", "No credit available right now")
+		if strings.Contains(home.Body, `id="error-summary"`) || strings.Contains(home.Body, `class="error"`) {
+			t.Fatal("negative available credit rendered error styling")
+		}
+	})
 }

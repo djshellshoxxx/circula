@@ -86,6 +86,10 @@ func (c *rc) actView(r *http.Request, action string) (*actData, error) {
 
 func (s *server) tradeActionForm(w http.ResponseWriter, r *http.Request, c *rc) {
 	act := r.PathValue("action")
+	if act == "accept" && !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can accept trades"))
+		return
+	}
 	a, err := c.actView(r, act)
 	if err != nil {
 		s.fail(w, r, err)
