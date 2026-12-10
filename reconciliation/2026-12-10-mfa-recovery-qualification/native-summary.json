@@ -1,0 +1,558 @@
+{
+  "absent_groups": [
+    12,
+    13,
+    18,
+    22,
+    23,
+    28,
+    29,
+    2781,
+    2785,
+    2856,
+    2857,
+    2862,
+    2863,
+    2867,
+    2921,
+    2925,
+    2955,
+    5731,
+    5735,
+    5766
+  ],
+  "binary_bindings": {
+    "green-normal": {
+      "binary_sha256": "1abcaa62959e27e271a776d4b1be427bf80fe5b32586ea6234913db99062c32f",
+      "binding_scope": "controller child binary, deleted after attempt; no outside-host rehash claim",
+      "bytes": 31237393,
+      "go": "go1.26.11",
+      "vcs_modified": true,
+      "vcs_revision": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2"
+    },
+    "green-race": {
+      "binary_sha256": "56e39f60453f7fc0f97a09f2b773885988543ba459b39ee80298d7d848b9e0c2",
+      "binding_scope": "controller child binary, deleted after attempt; no outside-host rehash claim",
+      "bytes": 45774023,
+      "go": "go1.26.11",
+      "vcs_modified": true,
+      "vcs_revision": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2"
+    },
+    "red": {
+      "binary_sha256": "d0f3e175e8171a56f366a356736d96aa45562354ec3f1c24bf1ba77c787f0a62",
+      "binding_scope": "controller child binary, deleted after attempt; no outside-host rehash claim",
+      "bytes": 31237769,
+      "go": "go1.26.11",
+      "vcs_modified": true,
+      "vcs_revision": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "label": "head",
+      "pid_pgid": 12,
+      "returncode": 0,
+      "seconds": 0.032583,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "sha256": "74d522afd5d672266bae0a50f9927d03bcf49ef4a09aa3ba6b4cca6118c0b778"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "label": "pristine",
+      "pid_pgid": 13,
+      "returncode": 0,
+      "seconds": 0.008286,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOWORK",
+        "GOSUMDB",
+        "CGO_ENABLED",
+        "GOOS",
+        "GOARCH"
+      ],
+      "label": "goenv",
+      "pid_pgid": 18,
+      "returncode": 0,
+      "seconds": 0.008227,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 181,
+        "sha256": "cb9598fbe0809fe999ad0bcafb547adf0c06957c0feef101cbcc46353d3f25f9"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "read-tree",
+        "34d84068dde5e1b831eddbf4f52243cbcb4f46f2"
+      ],
+      "label": "tree-read",
+      "pid_pgid": 22,
+      "returncode": 0,
+      "seconds": 0.008237,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "internal/web/mfa_departure_blocker_test.go",
+        "internal/web/render.go"
+      ],
+      "label": "tree-stage",
+      "pid_pgid": 23,
+      "returncode": 0,
+      "seconds": 0.008115,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "label": "tree-write",
+      "pid_pgid": 28,
+      "returncode": 0,
+      "seconds": 0.00403,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "sha256": "5901e4cd9a7905c6830123e0ed93d1e88d4ecd3bb3e37ce3de5c83c3960b921f"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-p=1",
+        "-o",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-red.test",
+        "./internal/web"
+      ],
+      "label": "red-compile",
+      "pid_pgid": 29,
+      "returncode": 0,
+      "seconds": 71.469851,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-red.test"
+      ],
+      "label": "red-buildinfo",
+      "pid_pgid": 2781,
+      "returncode": 0,
+      "seconds": 0.004459,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 564,
+        "sha256": "35e84c9ae2d0d1f63ffc544cc48753cf0a5fd85ccae3cc0b158d030fac223549"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "web",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-red.test",
+        "-test.v=test2json",
+        "-test.run=^(TestDepartureAdminBlockerMFAEnrolment|TestDepartureAndClosureBlockersRenderAsLinks)$",
+        "-test.timeout=3m"
+      ],
+      "label": "red-tests",
+      "pid_pgid": 2785,
+      "returncode": 1,
+      "seconds": 1.194711,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6849,
+        "sha256": "f8d5a2f646b5fc14d4bbf525f4d9de523bfedf2a56dcb8ab6bbd44dbb68262c0"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "read-tree",
+        "34d84068dde5e1b831eddbf4f52243cbcb4f46f2"
+      ],
+      "label": "tree-read",
+      "pid_pgid": 2856,
+      "returncode": 0,
+      "seconds": 0.008761,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "internal/web/mfa_departure_blocker_test.go",
+        "internal/web/render.go"
+      ],
+      "label": "tree-stage",
+      "pid_pgid": 2857,
+      "returncode": 0,
+      "seconds": 0.008548,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "label": "tree-write",
+      "pid_pgid": 2862,
+      "returncode": 0,
+      "seconds": 0.008364,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "sha256": "ecb929705df754a85a4549d678efd03d2a53c7957ca47e4fe0a18a6b8ef28e17"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/gofmt",
+        "-l",
+        "/home/agent/circula-mfa-recovery-20261210/checkout/internal/web/mfa_departure_blocker_test.go",
+        "/home/agent/circula-mfa-recovery-20261210/checkout/internal/web/render.go"
+      ],
+      "label": "gofmt",
+      "pid_pgid": 2863,
+      "returncode": 0,
+      "seconds": 0.089846,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-p=1",
+        "-o",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-normal.test",
+        "./internal/web"
+      ],
+      "label": "green-normal-compile",
+      "pid_pgid": 2867,
+      "returncode": 0,
+      "seconds": 5.539176,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-normal.test"
+      ],
+      "label": "green-normal-buildinfo",
+      "pid_pgid": 2921,
+      "returncode": 0,
+      "seconds": 0.004466,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 573,
+        "sha256": "cc04b6166d86765f367a2f7d977589b7fd3fb839fab6f105fafae14c8255119c"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "web",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-normal.test",
+        "-test.v=test2json",
+        "-test.run=^(TestDepartureAdminBlockerMFAEnrolment|TestDepartureAndClosureBlockersRenderAsLinks)$",
+        "-test.timeout=3m"
+      ],
+      "label": "green-normal-tests",
+      "pid_pgid": 2925,
+      "returncode": 0,
+      "seconds": 0.466644,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6609,
+        "sha256": "60ecd7eb299fa3a89e0219861c048050b8cbb0156a59d827788e7c951a0ff763"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-p=1",
+        "-race",
+        "-o",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-race.test",
+        "./internal/web"
+      ],
+      "label": "green-race-compile",
+      "pid_pgid": 2955,
+      "returncode": 0,
+      "seconds": 92.245411,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-race.test"
+      ],
+      "label": "green-race-buildinfo",
+      "pid_pgid": 5731,
+      "returncode": 0,
+      "seconds": 0.004348,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 589,
+        "sha256": "e5d3bdae653343b153ede96222481eada4d09c4e7eb73a8d9d3f3aab4d1bb2c8"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "web",
+        "/home/agent/circula-mfa-recovery-20261210/tmp/mfa-owned-uwcy2nec/web-green-race.test",
+        "-test.v=test2json",
+        "-test.run=^(TestDepartureAdminBlockerMFAEnrolment|TestDepartureAndClosureBlockersRenderAsLinks)$",
+        "-test.timeout=3m"
+      ],
+      "label": "green-race-tests",
+      "pid_pgid": 5735,
+      "returncode": 0,
+      "seconds": 5.906804,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6609,
+        "sha256": "81f0643608b6b90e448d0c8e9fe228734f5314902f91f57178451d1afc1599f6"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/home/agent/circula-mfa-recovery-20261210/sdk/go/bin/go",
+        "vet",
+        "-p=1",
+        "./internal/web"
+      ],
+      "label": "vet",
+      "pid_pgid": 5766,
+      "returncode": 0,
+      "seconds": 13.187924,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    }
+  ],
+  "controller_sha256": "e66fd37776ab91b6363c5db7ce41c9778c5e9e07ce8a664c8bc0490e1ee55dbf",
+  "last_command": "vet",
+  "native_executed": true,
+  "preservation": true,
+  "qualified": true,
+  "tests": {
+    "green-normal": {
+      "fail": 0,
+      "fixed_assertion": null,
+      "named": 7,
+      "pass": 7,
+      "skip": 0,
+      "terminals": {
+        "TestDepartureAdminBlockerMFAEnrolment": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/closure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_last_administrator_blocker_links_to_admin_members": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/suspended_member_leave_blocker_links_work": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/unknown_blocker_text_stays_escaped_plain_text": "pass"
+      }
+    },
+    "green-race": {
+      "fail": 0,
+      "fixed_assertion": null,
+      "named": 7,
+      "pass": 7,
+      "skip": 0,
+      "terminals": {
+        "TestDepartureAdminBlockerMFAEnrolment": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/closure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_last_administrator_blocker_links_to_admin_members": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/suspended_member_leave_blocker_links_work": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/unknown_blocker_text_stays_escaped_plain_text": "pass"
+      }
+    },
+    "red": {
+      "fail": 1,
+      "fixed_assertion": "MFA-gated administrator link does not lead to enrollment",
+      "named": 7,
+      "pass": 6,
+      "skip": 0,
+      "terminals": {
+        "TestDepartureAdminBlockerMFAEnrolment": "fail",
+        "TestDepartureAndClosureBlockersRenderAsLinks": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/closure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_disputed_transaction_blocker_links_to_trade": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/departure_last_administrator_blocker_links_to_admin_members": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/suspended_member_leave_blocker_links_work": "pass",
+        "TestDepartureAndClosureBlockersRenderAsLinks/unknown_blocker_text_stays_escaped_plain_text": "pass"
+      }
+    }
+  },
+  "tmp_empty": true
+}
