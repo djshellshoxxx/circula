@@ -17,9 +17,9 @@ Reconciliation provenance for 2026-10-24: see [RESUME-2026-10-24.md](../audit/RE
 
 ## Build status (as built)
 
-Snapshot: HEAD `925f637` (branch claude/circula-build). Statuses were first read at `31b1015` and re-checked at `925f637` (see TRACEABILITY.md). **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run.
+Snapshot: historical base HEAD `925f637` (branch claude/circula-build; status refresh updates dated inline, including DAT-012 on 2026-12-10; see TRACEABILITY.md). **built** = behaviour exists in code; **partial** = exists with the gaps stated, or the required verification was not run; **not built**; **deferred** = out of MVP by this spec or a recorded decision. Code paths and test names: [TRACEABILITY.md](../TRACEABILITY.md). Open owner decisions and resolved questions: [DECISIONS.md](../DECISIONS.md). Status is implementation status, not a compliance claim; no release gate has been run.
 
-Summary (recounted 2026-12-10): built 50 (one marked unreviewed), partial 1.
+Summary (recounted 2026-12-10 after DAT-012 alignment): built 50 (one marked unreviewed), partial 1.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|

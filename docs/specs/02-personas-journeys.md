@@ -141,7 +141,7 @@ Each journey lists the trigger, main path, error and accessible states, and the 
   - Duplicate submission (double click, retry): one transaction results (LED-4).
 - **Accessible states.** Direction is stated in words ("You pay Ana 25.00" / "Ana pays you 25.00"). Pending and completed status are stated in text. Confirmation after accept is announced to assistive technology. Keyboard can complete the whole path.
 - **Requirements.** FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-036, FR-038; DOM-011..DOM-014.
-- **Acceptance.** End-to-end scenario E2E-02 in [12-quality-test-plan.md](12-quality-test-plan.md) passes; the balances shown afterwards equal the recomputed sums of the postings.
+- **Acceptance.** Scenario QA-018 in [12-quality-test-plan.md](12-quality-test-plan.md) passes; the balances shown afterwards equal the recomputed sums of the postings.
 
 ### PER-013 · P0 · J4 Review balance and history
 - **Trigger.** A member wants to know their position.
