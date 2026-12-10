@@ -1955,13 +1955,16 @@
     {
       "id": "CORE-PR159-independent-ci-review-20261210",
       "owner": "circula-pr159-ci-review-root-20261210",
-      "status": "active_isolated_review",
+      "status": "released_failure_classified_and_preservation_proven",
       "baseline_main": "c2032459e9a4ef5b7d3bf36f6cb2269004ce301d",
       "head": "05f8a334bb4de6dd4ea027750e099d1cf2267efa",
       "scope": "Independent investigation of actual PR159 Linux CI failure and PR153 preservation proof; separately owned issue157 dependency workstream untouched. No productref/PRstate/rerun/global takeover/heldactivation.",
       "worktree": "/home/agent/circula-pr159-ci-review-20261210",
       "acceptance": "Exact failure classification from hosted logs and workflow/source; verify parent/tree/content preservation; independent review; preserve bounded evidence and release only owned record.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "PR159Linuxjob149078126192 service-package30m cumulative timeout;1s test interruptedinnewWorld migration,notassertion/hangproof. Partialterminalartifact3707pass8skip1packagefail,notuniquetests/fullpass. CImerge793treeadf exactcandidate05tree. PR153moduleblobs+ancestrypreserved;successoronlylegalrow. No newruntime/rerun/productchanges/closure/merge;driverperf/rootcauseunresolved.",
+      "handoff": "reconciliation/2026-12-10-pr159-ci-review/README.md",
+      "next": "Existingowner investigates finite headroom/concurrency/migrationcost/workload-preservingsharding under properauthority with exactpublishedcombination,timing,completeworkload/race/provenance/failureartifacts;noheldactivation/noassertionskip. PR153closureonlyafterfreshsuccessorpreservation/dependentrequirements/coordination. Global/foregroundownershipandprotections/formalgatesremain."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
