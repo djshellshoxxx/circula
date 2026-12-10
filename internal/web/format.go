@@ -45,15 +45,16 @@ func makeBalance(v int64, dec int, unit string) balanceVM {
 
 // balanceCard is the Home balance card data (UX-009..011).
 type balanceCard struct {
-	Balance   balanceVM
-	Limit     string
-	Reserved  string
-	Available string
-	AvailVM   balanceVM
-	Awaiting  string
-	Used      string // text for credit in use
-	UsedPct   int
-	InDebt    bool
+	Balance       balanceVM
+	Limit         string
+	Reserved      string
+	Available     string
+	ZeroAvailable bool
+	AvailVM       balanceVM
+	Awaiting      string
+	Used          string // text for credit in use
+	UsedPct       int
+	InDebt        bool
 }
 
 func makeCard(b *service.BalanceView, unit string) *balanceCard {
@@ -62,7 +63,8 @@ func makeCard(b *service.BalanceView, unit string) *balanceCard {
 		return messages.Text("balance.amount", minus(plainAmt(v, d)), unitFor(unit, v, d))
 	}
 	c := &balanceCard{Balance: makeBalance(b.Balance, d, unit), Limit: amount(b.CreditLimit),
-		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), Awaiting: amount(b.AwaitingFromOthers)}
+		Reserved: amount(b.ReservedOutgoing), Available: amount(b.Available), ZeroAvailable: b.Available <= 0,
+		Awaiting: amount(b.AwaitingFromOthers)}
 	if b.Balance < 0 {
 		c.InDebt = true
 		c.Used = messages.Text("balance.limit_used", plainAmt(-b.Balance, d), plainAmt(b.CreditLimit, d))

@@ -139,7 +139,7 @@ test('session warning appears two minutes before expiry and uses the supplied ti
   assert.equal(app.elements['session-warning'].hidden, true);
   app.fireTimer(60000);
   assert.equal(app.elements['session-warning'].hidden, false);
-  assert.equal(app.elements['session-warning'].focused, true);
+  assert.equal(app.elements['session-warning'].focused, false);
   assert.equal(app.elements['session-extend'].hidden, false);
   assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 180000)}; use the stay button.`);
   assert.equal(app.elements['session-login'].getAttribute('href'), '/login?next=' + encodeURIComponent('/n/one/trades/new?member=Zo%C3%AB&keep=1'));

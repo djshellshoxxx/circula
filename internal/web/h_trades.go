@@ -110,6 +110,10 @@ func (c *rc) counterpartyOptions() []option {
 }
 
 func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can propose trades"))
+		return
+	}
 	q := r.URL.Query()
 	v := map[string]string{"counterparty_id": q.Get("to"), "direction": "pay", "listing_id": q.Get("listing")}
 	if q.Get("direction") == "request" {
@@ -131,6 +135,10 @@ func (c *rc) amountHelp() string {
 }
 
 func (s *server) proposePost(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can propose trades"))
+		return
+	}
 	v := formValues(r)
 	p := &page{Title: messages.Text("trade.propose.title"), V: v}
 	step := r.PostFormValue("step")
