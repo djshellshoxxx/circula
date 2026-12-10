@@ -2020,6 +2020,17 @@
       "result": "No blockingintroducedfinding inexactPR160ninepathsource/spec/workflowdelta; ledgerpeer andfinalreportreviewsapprovedBOUNDEDsource/CIcontext. Actualmain48541919611 andPR16048543093399 all9success; LinuxraceSTEP1924s/job1993s—notpackage/rootcauseproof. Candidate17183/native directmainmerge/API CIMERGEbd924treeexact. No formalreviews/protectionunknown/globalowneractive; no productmutation/testexecution/rerun/artifactdownload/merge.",
       "handoff": "reconciliation/2026-12-10-pr160-review/README.md",
       "next": "ExistingPR160source/integrationownerfreshheads/ownership/protection/formal/serializationgatesbeforeordinarymerge,thenactualmainchecks. Do notreruncompletedreviewforstatus. QualifiedMFArepair039eeunmergedandnotincludedPR160; applyonceviaexistingownerafterguards. Global/foregroundandheldfuturetasksunchanged."
+    },
+    {
+      "id": "CORE-practical-mail-independent-review-20261210",
+      "owner": "circula-practical-mail-review-root-20261210",
+      "status": "active_isolated_readonly_review",
+      "baseline_main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+      "head": "cc8b85bd07a33456a34e985faa6c9550ccce44be",
+      "scope": "Independent read-only source/privacy review of uncovered optional OPS029 mail transport/outbox on separately owned practical candidate. No source edit/activation/network send/Go test/productref/PRstate/global takeover/future module integration.",
+      "worktree": "/home/agent/circula-practical-mail-review-20261210",
+      "acceptance": "Exact candidate source identities and source-backed delivery/privacy findings, independent transport versus queue review, bounded reviewed handoff/release; no runtime or policy approval claims.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
