@@ -2038,13 +2038,16 @@
     {
       "id": "CORE-practical-mail-native-probe-20261210",
       "owner": "circula-mail-native-probe-root-20261210",
-      "status": "active_isolated_native_probe_preparation",
+      "status": "released_preparation_interrupted_runtime_pending",
       "baseline_main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
       "head": "cc8b85bd07a33456a34e985faa6c9550ccce44be",
       "scope": "Advance missing runtime evidence for independently reviewed P2 using isolated test-only fake-sender queue fixture at exactpracticalhead. No production/sourceworker edits, realSMTP/networksend/routes/registration/deployment/global takeover/heldfeature activation. Only newtest/controller reviewed before single serial compile+anchoredprobe.",
       "worktree": "/home/agent/circula-mail-native-probe-20261210",
       "acceptance": "Pinnedpristinefullclone/SDK/GOMOD/lockedmodules/capacity; independently reviewed test+controller; synthetic2jobclearafterfirstcallback, strictfixedexpectedfailure only, no trades/heldsignal operations; fullsource/Git/buildVCS/privacy/deadline/cleanup; bounded reviewed preservation/release.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "Delegated preparation worker returned automatic cybersecurity screening error before delivering test/controller. Reviewer stopped: nofileswritten/generatedcode/nativeexecution; read-onlyGitinspectiononly, allended. Root created isolated --no-checkout fullclone only; no Go/moduleinstallation/compiler/applicationtest/SMTP/networksend/productionmutation. Later filesystem inspection attempt abortedbeforedispatch. No runtime result/repair/QAapproval. Existing sourcefinding4cceb unchanged; no bypass or unchangedretry.",
+      "handoff": "reconciliation/2026-12-10-mail-probe-interruption/README.md",
+      "next": "Runtime evidence remainspending. Resume only after materiallychanged execution/reviewcapability and freshownership/source/SDK/module/capacity guards; no unchanged screening retry or bypass. Existingpracticalowner retainsrepair/integration; prior source review closed/globalforeignholdsunchanged. Coreunfinished/connectedreadonlyworkstillavailable."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
