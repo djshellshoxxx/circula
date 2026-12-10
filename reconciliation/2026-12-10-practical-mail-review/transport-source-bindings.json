@@ -1,0 +1,65 @@
+{
+  "head": "cc8b85bd07a33456a34e985faa6c9550ccce44be",
+  "files": [
+    {
+      "path": "internal/mail/mail.go",
+      "bytes": 10009,
+      "sha256": "27310efb8271863029a7d16b76cc639754105ce831a2b6397e14c9ac13dbfc28",
+      "git_blob": "3e26d5449a7ed98bb669ef87d29c63dbb9d17f3d"
+    },
+    {
+      "path": "internal/mail/catalog.go",
+      "bytes": 1613,
+      "sha256": "e764c0f60548aa936f3d96ca40db15a39b5511d7d7c9946a0a88e5989f981a65",
+      "git_blob": "2775748224fcea5d3e59496a6a2538a86cbd3eb5"
+    },
+    {
+      "path": "internal/mail/mail_test.go",
+      "bytes": 9775,
+      "sha256": "fd634dbdcdc872ae51f46053af44db76d34dc398086b1a5091ab4856744302cc",
+      "git_blob": "d722a4f9d679ef2c9cc62ded70d7e06e17d4b82c"
+    },
+    {
+      "path": "internal/mail/fakesmtp_test.go",
+      "bytes": 5143,
+      "sha256": "d36791d5ad2cffafb18f765c626ea041b23335cecaf4cab19f8af7a10257b395",
+      "git_blob": "c2f55d05fdec7378e27518c2318785a0499ca615"
+    },
+    {
+      "path": "cmd/circula/mail.go",
+      "bytes": 8336,
+      "sha256": "48c0ff3940e44cf8c0424e411dfd1639a0b3aa29b4def6d13aad7213f954025f",
+      "git_blob": "05249ee9c46146161e1c2b82eb6effe760d26712"
+    },
+    {
+      "path": "cmd/circula/config.go",
+      "bytes": 39695,
+      "sha256": "a5c09d7a67e1fb1ecec3adb8ab2d4695c364f2916c842b58171c911bfddd6ccf",
+      "git_blob": "8dc0a02c634eb1942bb7049f63886708d60447ac"
+    },
+    {
+      "path": "docs/ops/mail.md",
+      "bytes": 5438,
+      "sha256": "8306cc04d31fa2135fc93f052fff120f7bde7fa6673db5f7367a03f6bc3907d7",
+      "git_blob": "a696f568facc4181e8e2ebe16e5b3a9bf706981a"
+    },
+    {
+      "path": "internal/service/outbox.go",
+      "bytes": 11143,
+      "sha256": "7468dd113326a2254a27126104a3b7ada42de8df46189e6e85c3d77450204df0",
+      "git_blob": "82f1c1b15f4918f73bf2d5a7c3257c8ecd3b6ded"
+    },
+    {
+      "path": "internal/store/sqlite_mail.go",
+      "bytes": 6466,
+      "sha256": "48940c9eb6c933df78ea7fea76434b31cdeb826ff5496d486416d105472c3c38",
+      "git_blob": "de1873d8edc0bc2c2f25fc565ec1267968074923"
+    },
+    {
+      "path": "internal/service/outbox_test.go",
+      "bytes": 20651,
+      "sha256": "15a81a22e03ef7bafbaeff945989ea45537a47c77c884e29fbe52720bba87935",
+      "git_blob": "906484bc1ef7c8416db342224e3fb0b333167ad5"
+    }
+  ]
+}

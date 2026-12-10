@@ -1,0 +1,92 @@
+{
+  "source_head": "cc8b85bd07a33456a34e985faa6c9550ccce44be",
+  "tree": "2b43ccb29ffb768562b55fe878d1934e7f00b6b5",
+  "main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+  "scope": "source-only exact14files; no test/application/SMTP execution or activation",
+  "files": [
+    {
+      "path": "internal/service/outbox.go",
+      "git_blob": "82f1c1b15f4918f73bf2d5a7c3257c8ecd3b6ded",
+      "bytes": 11143,
+      "sha256": "7468dd113326a2254a27126104a3b7ada42de8df46189e6e85c3d77450204df0"
+    },
+    {
+      "path": "internal/store/sqlite_mail.go",
+      "git_blob": "de1873d8edc0bc2c2f25fc565ec1267968074923",
+      "bytes": 6466,
+      "sha256": "48940c9eb6c933df78ea7fea76434b31cdeb826ff5496d486416d105472c3c38"
+    },
+    {
+      "path": "internal/repository/iface_mail.go",
+      "git_blob": "63311120ddb5599af2683b21e530fdad7ce58a33",
+      "bytes": 2715,
+      "sha256": "f46122faef91df9aeb315e3d29b8dd716d0aa43d0d71018cb7a53a70f3f88c65"
+    },
+    {
+      "path": "internal/store/migrations/0030_mail_outbox.sql",
+      "git_blob": "0b33186781c091fb34b7c623675bfbfbd7624e47",
+      "bytes": 1702,
+      "sha256": "99ff0a57f110bc19711c9152c2f35961bc5715a7f0cf917dc9cfecbae38b199f"
+    },
+    {
+      "path": "internal/service/outbox_test.go",
+      "git_blob": "906484bc1ef7c8416db342224e3fb0b333167ad5",
+      "bytes": 20651,
+      "sha256": "15a81a22e03ef7bafbaeff945989ea45537a47c77c884e29fbe52720bba87935"
+    },
+    {
+      "path": "internal/service/erasure.go",
+      "git_blob": "d9534a82c6179f1d49f4e0b890d4affcceb229b7",
+      "bytes": 10840,
+      "sha256": "9f4159d5c447180ff5d08028499674953e72292d56047675d052fed4abe5983e"
+    },
+    {
+      "path": "internal/mail/mail.go",
+      "git_blob": "3e26d5449a7ed98bb669ef87d29c63dbb9d17f3d",
+      "bytes": 10009,
+      "sha256": "27310efb8271863029a7d16b76cc639754105ce831a2b6397e14c9ac13dbfc28"
+    },
+    {
+      "path": "internal/mail/catalog.go",
+      "git_blob": "2775748224fcea5d3e59496a6a2538a86cbd3eb5",
+      "bytes": 1613,
+      "sha256": "e764c0f60548aa936f3d96ca40db15a39b5511d7d7c9946a0a88e5989f981a65"
+    },
+    {
+      "path": "internal/mail/mail_test.go",
+      "git_blob": "d722a4f9d679ef2c9cc62ded70d7e06e17d4b82c",
+      "bytes": 9775,
+      "sha256": "fd634dbdcdc872ae51f46053af44db76d34dc398086b1a5091ab4856744302cc"
+    },
+    {
+      "path": "internal/mail/fakesmtp_test.go",
+      "git_blob": "c2f55d05fdec7378e27518c2318785a0499ca615",
+      "bytes": 5143,
+      "sha256": "d36791d5ad2cffafb18f765c626ea041b23335cecaf4cab19f8af7a10257b395"
+    },
+    {
+      "path": "cmd/circula/mail.go",
+      "git_blob": "05249ee9c46146161e1c2b82eb6effe760d26712",
+      "bytes": 8336,
+      "sha256": "48c0ff3940e44cf8c0424e411dfd1639a0b3aa29b4def6d13aad7213f954025f"
+    },
+    {
+      "path": "cmd/circula/mail_test.go",
+      "git_blob": "af5e8b375964b6571616519d95927d7ce2a4e0e6",
+      "bytes": 5198,
+      "sha256": "99c6f236ff0e0e9b6a3167b703d9e8ab5be09d08f77e0539030387085a2f3778"
+    },
+    {
+      "path": "docs/ops/mail.md",
+      "git_blob": "a696f568facc4181e8e2ebe16e5b3a9bf706981a",
+      "bytes": 5438,
+      "sha256": "8306cc04d31fa2135fc93f052fff120f7bde7fa6673db5f7367a03f6bc3907d7"
+    },
+    {
+      "path": "docs/specs/11-deployment-operations.md",
+      "git_blob": "24fe8db334657dec637749bedee8475250b51d1e",
+      "bytes": 49400,
+      "sha256": "f9c0301fbbb3e5758833b6f20fb3292ae62ef7c947a67845e62a357e0c0caef0"
+    }
+  ]
+}
