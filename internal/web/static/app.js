@@ -110,7 +110,6 @@
     msg.textContent = box.getAttribute(extendable ? 'data-extendable-message' : 'data-fixed-message')
       .replace('{time}', function () { return expiryText || clock(expires); });
     box.hidden = false;
-    box.focus();
     clearTimeout(endTimer);
     endTimer = setTimeout(over, Math.max(0, expires - Date.now()));
   }

@@ -89,6 +89,9 @@
   "balance.limit_used": {
     "other": "You are using %[1]s of your %[2]s credit limit."
   },
+  "balance.no_credit_available": {
+    "other": "No credit available right now"
+  },
   "member.network": {
     "other": "the network"
   },

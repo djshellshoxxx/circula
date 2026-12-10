@@ -353,10 +353,18 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 func (s *server) listingForm(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can create listings"))
+		return
+	}
 	s.render(w, r, c, "listing_form", 200, &page{Title: messages.Text("listing.new"), V: map[string]string{"type": "offer"}})
 }
 
 func (s *server) listingCreate(w http.ResponseWriter, r *http.Request, c *rc) {
+	if !c.isActive() {
+		s.fail(w, r, domain.Forbidden("only active members can create listings"))
+		return
+	}
 	v := formValues(r)
 	p := &page{Title: messages.Text("listing.new"), V: v}
 	in := service.ListingInput{Type: domain.ListingType(v["type"]), Title: v["title"], Description: v["description"],
