@@ -1969,12 +1969,15 @@
     {
       "id": "CORE-main-mfa-blocker-repair-prep-20261210",
       "owner": "circula-main-mfa-repair-prep-root-20261210",
-      "status": "active_isolated_source_preparation",
+      "status": "released_source_preparation_complete_native_pending",
       "baseline_main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
       "scope": "Prepare minimal isolated source/test repair for confirmed MFA-gated departure blocker now present on main after completed external PR158 merge. No productref/PRstate/global integration takeover; foregroundPR160/otherworkers/holds untouched. Native host unavailable; no runtime acceptance claim.",
       "worktree": "connected GitHub objects/text preparation; no local readiness assumed",
       "acceptance": "Frozen render-only production delta+focusedHTTP regression source, independent review, exact baseline/patch/tree bindings and durable pending-native handoff; no new service/policy/auth behavior.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "Implemented minimal two-path render/test proposal41fb40a1719ed0d9289236dc06d33be0bf5fcd44/treed27534119fbcdc5fd7c3a051aebe009d03dcf0ec on actualmain34d; independent source review approvedboundedprep. ExactJStextforward/reverse proof only; no formatter/compiler/native/REDGREEN. Host transport unavailable before processlaunch. No productrefs/PR/merge/CItrigger/holds changed.",
+      "handoff": "reconciliation/2026-12-10-main-mfa-repair-prep/README.md",
+      "next": "On changed executioncapacity claimnativequalification, recoverfrozen2sources+base34d, nativeGit/fullbuild/provenance/privateREDthenGREEN7normal/race+vet/format/preservation/cleanup. Existingintegrationownerrefreshesactualheads/ownership/publishedcombination/formal/protectiongates; mergeordinarilyandverifyactualmain. External158/159/153mergedDONE; actualmainCIpendingnotpassed."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

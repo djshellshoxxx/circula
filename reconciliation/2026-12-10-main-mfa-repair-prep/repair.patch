@@ -1,0 +1,96 @@
+diff --git a/internal/web/mfa_departure_blocker_test.go b/internal/web/mfa_departure_blocker_test.go
+new file mode 100644
+index 0000000..a6f149ce56efd3b24de8cb73c506e0651e8a273e
+--- /dev/null
++++ b/internal/web/mfa_departure_blocker_test.go
+@@ -0,0 +1,56 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/http/httptest"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/service"
++)
++
++// PER-016/FR-014: an administrator blocked by required MFA must get a
++// reachable next action without bypassing the administrative capability gate.
++func TestDepartureAdminBlockerMFAEnrolment(t *testing.T) {
++	w := newWorld(t)
++	svc, err := service.New(w.env.Store, service.Config{
++		Clock: w.env.Clock, RequireMFAForAdmins: true,
++		Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
++	})
++	if err != nil {
++		t.Fatal("could not prepare MFA-required departure fixture")
++	}
++	w.env.Svc = svc
++	w.srv.Close()
++	w.srv = httptest.NewServer(NewHandlerWith(svc, Options{
++		CSRFKey: []byte("0123456789abcdef0123456789abcdef"), Clock: w.env.Clock,
++	}))
++	t.Cleanup(w.srv.Close)
++	br := w.browser(t)
++	br.login("admin@example.org")
++	members := w.base() + "/admin/members"
++	if br.get(members).Status != http.StatusForbidden {
++		t.Fatal("MFA administrator gate was not enforced")
++	}
++	leave := br.get(w.base() + "/leave")
++	if leave.Status != http.StatusOK || strings.Contains(leave.Body, "action=\""+w.base()+"/leave\"") {
++		t.Fatal("blocked departure preview lost its refusal")
++	}
++	match := regexp.MustCompile(`<a href="([^"]+)">last active administrator</a>`).FindStringSubmatch(leave.Body)
++	if len(match) != 2 {
++		t.Fatal("last administrator blocker has no next-action link")
++	}
++	href := html.UnescapeString(match[1])
++	if href != "/account/security/mfa/enrol" {
++		t.Fatal("MFA-gated administrator link does not lead to enrollment")
++	}
++	enrol := br.get(href)
++	if enrol.Status != http.StatusOK || enrol.URL != href || !strings.Contains(enrol.Body, `autocomplete="current-password"`) {
++		t.Fatal("MFA enrollment destination is not reachable")
++	}
++	if br.get(members).Status != http.StatusForbidden {
++		t.Fatal("following the blocker link changed the MFA gate")
++	}
++}
+diff --git a/internal/web/render.go b/internal/web/render.go
+index 3855a78396d9c6380461d6c8cfb38c2bb1ae6c3f..6afac0c848b06157afe796ab669402c14b08d6b8 100644
+--- a/internal/web/render.go
++++ b/internal/web/render.go
+@@ -61,6 +61,8 @@ type page struct {
+ 	SnapshotAt template.HTML
+ 	// ReadOnly hides active-only creation affordances for non-active memberships.
+ 	ReadOnly bool
++	// CanAdmin mirrors the current service capability for administrative navigation.
++	CanAdmin bool
+ 
+ 	displayZone *time.Location
+ }
+@@ -83,7 +85,11 @@ func (p *page) BlockerLinks(blockers []string, includeAdmin bool) []blockerLink
+ 			if id, ok := strings.CutPrefix(b, "disputed transaction "); ok && domain.ValidRecordID(id) {
+ 				link.Href = base + "/trades/" + id
+ 			} else if includeAdmin && b == "last active administrator" {
+-				link.Href = base + "/admin/members"
++				if p.CanAdmin {
++					link.Href = base + "/admin/members"
++				} else {
++					link.Href = "/account/security/mfa/enrol"
++				}
+ 			}
+ 		}
+ 		out = append(out, link)
+@@ -245,6 +251,7 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
+ 		p.Unread = c.unreadCount()
+ 		p.SnapshotAt = c.when(s.opts.Clock.Now())
+ 		p.ReadOnly = c.Me == nil || c.Me.Status != domain.MemberActive
++		p.CanAdmin = c.isAdmin()
+ 	} else {
+ 		if c != nil {
+ 			c.loadDisplayZone()

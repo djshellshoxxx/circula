@@ -1,0 +1,19 @@
+{
+  "source_commit": "41fb40a1719ed0d9289236dc06d33be0bf5fcd44",
+  "source_parent": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+  "source_tree": "d27534119fbcdc5fd7c3a051aebe009d03dcf0ec",
+  "changed_files": [
+    {
+      "path": "internal/web/mfa_departure_blocker_test.go",
+      "status": "added",
+      "blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e"
+    },
+    {
+      "path": "internal/web/render.go",
+      "status": "modified",
+      "blob": "6afac0c848b06157afe796ab669402c14b08d6b8"
+    }
+  ],
+  "native_executed": false,
+  "objects_only_no_product_ref": true
+}

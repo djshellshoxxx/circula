@@ -1,0 +1,115 @@
+{
+  "48525238627": [
+    {
+      "id": 149122118138,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122121102,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122121674,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122122424,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122173023,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122181542,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122187387,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122207753,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149122213706,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "48523545085": [
+    {
+      "id": 149110100622,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110103118,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110104351,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110104742,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110164153,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110171853,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110172921,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110176025,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149110187785,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "48541919611": []
+}

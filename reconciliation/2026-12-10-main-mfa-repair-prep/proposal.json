@@ -1,0 +1,31 @@
+{
+  "kind": "source-only-main-MFA-navigation-repair",
+  "baseline": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+  "baseline_tree": "ab788a6f2799d77767ccaa3b65004a6bf3c84ea5",
+  "proposal_commit": "41fb40a1719ed0d9289236dc06d33be0bf5fcd44",
+  "green_content_tree": "d27534119fbcdc5fd7c3a051aebe009d03dcf0ec",
+  "red_content_tree": "0cc64d606314d0165cfda023865871e9b10a63da",
+  "paths": [
+    {
+      "path": "internal/web/mfa_departure_blocker_test.go",
+      "status": "added",
+      "blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e"
+    },
+    {
+      "path": "internal/web/render.go",
+      "status": "modified",
+      "blob": "6afac0c848b06157afe796ab669402c14b08d6b8"
+    }
+  ],
+  "render_preimage": "3855a78396d9c6380461d6c8cfb38c2bb1ae6c3f",
+  "test_preimage": "absent (GitHub commit diff status added)",
+  "patch_chars": 3591,
+  "patch_validation": "Strict JS literal hunk forward/reverse replay exact; NOT native Git apply/tree or Go validation",
+  "source_review": "bounded approved; no blocking source finding",
+  "native_executed": false,
+  "formatter_executed": false,
+  "native_qualification": "pending",
+  "product_refs_changed": false,
+  "host_error": "exec-server transport disconnected/recovery timed out before native process launch",
+  "sha256_status": "Not computed without host; exact Git blob/tree object identities plus whole UTF8 readbacks bind source. Do not invent SHA256/native readiness."
+}
