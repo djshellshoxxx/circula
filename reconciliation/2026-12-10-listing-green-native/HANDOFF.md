@@ -1,0 +1,9 @@
+# Current Circula handoff — 2026-12-10
+
+Historical listing GREEN32 focused native acceptance COMPLETE: tree157e3aa490f6139feca354d86cbb48b8203d4454, officialGo1.26.11 Linux/amd64 CGO1. Session73947 exited0; completewebnormal/race compiles, SAME20 named normal/racePASS0FAIL/SKIP/racewarnings, gofmtempty/vetPASS, fullsource/Git/QA/controller/frozen-tests/cleanup verified. Accepted RED reused from exact original bytes, never rerun. No source/gate/assertion change. Bounds and all original failures retained in README.
+
+Own CORE-readonly-listing-green-native-20261210 claim3cfe039 only is released after preservation; all assigned commands/reviews ended, global/foreign unchanged. No product refs/PR changes/merges/workflows/held activation. Current192-head metadata coverage/6 open PRs; historical32 is not current-main/practical/formal qualification. Original source32 complete patches remain at496716, no stacking/overwrite/new-main blind application.
+
+Prior completed auth review722002 has four-path PR156 repair proposal treee3082e4a1b1977ece1a0ab693f67245f50b932db, patch7392B/c992da0109c524333b6dacd5278fbc30ed2a29cdbdd299ce28b6e860e2139a2c; normal/race13+3race/vet/format/traceability passed, not published into separately owned PR156.
+
+Next recorded integration/source owner reconciles actual ownership/decision provenance, incorporates these unique preserved corrections in existing candidates after fresh guards, resolves invitation contract wording, refreshes actual inventory/HANDOFF/TODO, qualifies exact published combination/formal/protections, then ordinary serialized merge and actualmain/native checks. Mainc203 and PR156head3dee have current9-job successful baseline CI; practicalcc8b moved. Global ACTIVE/workers_finished=false/L9 and substantive/future holds remain; protectionUNKNOWN403. No generic merge approval is missing. Keep enabled/schedule unchanged; whole Core incomplete.

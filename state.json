@@ -1926,14 +1926,17 @@
     {
       "id": "CORE-readonly-listing-green-native-20261210",
       "owner": "circula-listing-green-native-20261210-root",
-      "status": "active_isolated_native_qualification",
+      "status": "released_focused_historical_green_native_complete",
       "scope": "Recover exact historical GREEN32 continuation/evidence and qualify existing listing correction only after independently reviewed changed-capacity/source/SDK bindings. No RED rerun; no source edits, new policy/held activation, productrefs or global integration takeover. Historical15733 combination, not currentmainc203 qualification.",
       "baseline_main": "c2032459e9a4ef5b7d3bf36f6cb2269004ce301d",
       "historical_source": "15733e653554c9d189a1055d4699c44a05ab1b01",
       "green_tree": "157e3aa490f6139feca354d86cbb48b8203d4454",
       "worktree": "/home/agent/circula-listing-green-native-20261210",
       "acceptance": "Byte-bound recovery/default binding/Pythoncontrols; exact source/native/VCS/normal+race20PASS/vet/fullsource/QA/privacy/deadline/cleanup gates; independent runtime/artifact review and durable release. Preserve historical failed attempts and all foreign rawstate.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "Historical GREEN32 tree157e3aa490f6139feca354d86cbb48b8203d4454 now qualified: same20normal/racePASS0FAIL/SKIP/racewarnings,fullwebnormal/racecompiles,VCS,vet/format/source/Git/QA/controller/cleanup. OriginalRED reused, notrerun. No source/productrefs/PR/merge/heldactivation; no current-main/practical/formal qualification.",
+      "handoff": "reconciliation/2026-12-10-listing-green-native/README.md",
+      "next": "Existing integration/source owner refreshes ownership/decision provenance and current candidate, preserves historical unique corrections and PR156 repair722002 once, resolves contract wording, qualifies exact published combination/protection/formal gates then ordinaryserializedintegration+actualmain."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
