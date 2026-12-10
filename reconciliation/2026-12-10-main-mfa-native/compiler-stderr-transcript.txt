@@ -1,0 +1,4 @@
+Post-execution tool transcript copy, not independently recovered original capture bytes.
+Observed stderr239B SHA256707d75b494e3dfd3e8fe977cbb18a6e67ca1a32bb30615c0e9cc8a2883c6325d:
+github.com/djshellshoxxx/circula/internal/service: /home/agent/circula-dec10/runtime/go/pkg/tool/linux_amd64/compile: signal: killed
+modernc.org/sqlite/lib: /home/agent/circula-dec10/runtime/go/pkg/tool/linux_amd64/compile: signal: killed

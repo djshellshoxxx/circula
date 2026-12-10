@@ -1982,14 +1982,17 @@
     {
       "id": "CORE-main-mfa-blocker-native-20261210",
       "owner": "circula-main-mfa-native-root-20261210",
-      "status": "active_isolated_native_qualification",
+      "status": "released_compile_failure_native_pending",
       "baseline_main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
       "actual_main_at_claim": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
       "source_proposal": "41fb40a1719ed0d9289236dc06d33be0bf5fcd44",
       "scope": "One serial isolated native qualification of reviewed2pathMFAblockerrepair after actualhostrecovery; fullwebcompiles+anchored7normal/race only, strictprivatefailure/source/Git/provenance/cleanup. No productref/PR/globaltakeover/heldactivation. Source/integrationownerremainsseparate.",
       "worktree": "/home/agent/circula-main-mfa-qual-20261210",
       "acceptance": "Fresh SDK/source/GOMOD/cache/capacity, strictnativeGittrees/frozen2, REDonlynewtestfixedfailure thenGREENsame7normal/race/vet/format; independentQA/runtime/artifactreview; durablequalifiedorfailedhandoff/release.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "One approvedserialnativeattempt19395 exited1 at FIRST REDnormalcompile4.980s: internal/service andSQLitecompiler signal:killed. Zero tests/semanticRED/GREEN/race/vet/buildinfo;causeunknown/notprovenOOM. NativeREDtree0cc/2247source/Git/frozen/harness/6groups/TMP checkedunchanged byroot+reviewer beforehostoffline. FullnativearchiveNOTcreated; controlledtool/reviewertranscriptcopies only durablypublished. Sourcefixcomplete atd6d0d547; runtimepending; no retry/productref/PR/merge/holds changed.",
+      "handoff": "reconciliation/2026-12-10-main-mfa-native/README.md",
+      "next": "On changed adequatecapacity claimnativeidle, recoveractualHOMEfiles/harness againstobservedhashes ifavailable; iflost reconstructonlyasNEWreviewedcontroller notoriginal. Frozen2source d6d0d547 complete. Freshfullcheckout/provenance/privateacceptedREDthenGREEN7normal/race/vet/format/allpreservation required; no unchangedretry. Existingintegrationowner retainspublication/combination/formal/protection gates. Keepenabled;transienthostoffline/wholeCoreunfinished."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

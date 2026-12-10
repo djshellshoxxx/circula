@@ -1,0 +1,128 @@
+{
+  "provenance": "Post-execution copy of observed tool results and reviewer messages, NOT byte recovery of the original on-disk summary/streams/harness/source manifest. Host went offline before archive.",
+  "session": 19395,
+  "controller_exit": 1,
+  "baseline": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+  "red_tree": "0cc64d606314d0165cfda023865871e9b10a63da",
+  "green_tree_unexecuted": "d27534119fbcdc5fd7c3a051aebe009d03dcf0ec",
+  "harness_sha256_observed": "1d1a4e15f62bce75ded803cc8dde93d082ecf4f7c6f2859750fed8f144c63e44",
+  "commands": [
+    {
+      "label": "head",
+      "pid": 5,
+      "pgid": 5,
+      "exit": 0,
+      "seconds": 0.006,
+      "group_absent": true
+    },
+    {
+      "label": "pristine",
+      "pid": 6,
+      "pgid": 6,
+      "exit": 0,
+      "seconds": 0.016,
+      "group_absent": true
+    },
+    {
+      "label": "red-read-tree",
+      "pid": 11,
+      "pgid": 11,
+      "exit": 0,
+      "seconds": 0.016,
+      "group_absent": true
+    },
+    {
+      "label": "red-stage",
+      "pid": 12,
+      "pgid": 12,
+      "exit": 0,
+      "seconds": 0.165,
+      "group_absent": true
+    },
+    {
+      "label": "red-tree",
+      "pid": 17,
+      "pgid": 17,
+      "exit": 0,
+      "seconds": 0.005,
+      "group_absent": true
+    },
+    {
+      "label": "red-normal-compile",
+      "pid": 18,
+      "pgid": 18,
+      "exit": 1,
+      "seconds": 4.98,
+      "group_absent": true,
+      "argv": [
+        "go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-p",
+        "1",
+        "-o",
+        "/home/agent/circula-main-mfa-qual-20261210/tmp/mfa-qual-kyzeb74o/web.test",
+        "./internal/web"
+      ],
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 239,
+      "stderr_sha256": "707d75b494e3dfd3e8fe977cbb18a6e67ca1a32bb30615c0e9cc8a2883c6325d"
+    }
+  ],
+  "compile_profile": {
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "256MiB",
+    "GOGC": "25",
+    "package_concurrency": 1
+  },
+  "runtime_profile": {
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "384MiB",
+    "GOGC": "50"
+  },
+  "tests_executed": 0,
+  "binary_provenance": false,
+  "semantic_red": false,
+  "green": false,
+  "race": false,
+  "vet": false,
+  "harness_green_gofmt": false,
+  "standalone_frozen_gofmt": {
+    "exit": 0,
+    "combined_output": "",
+    "provenance": "tool transcript only"
+  },
+  "source_red_entries_observed": 2247,
+  "preservation_observed": {
+    "HEAD_before_after_sha256": "74d522afd5d672266bae0a50f9927d03bcf49ef4a09aa3ba6b4cca6118c0b778",
+    "index_before_after_sha256": "7e2732b5fec09627b1d9fe228c89b002ff2d5a1582ca5d5d13518e6be61d7d6d",
+    "config_before_after_sha256": "a64ca7891ee30d022fa57e9be6e242d1f656148ad8129d17d1119d86aebc69cb",
+    "full_source_unchanged": true,
+    "frozen2_unchanged": true,
+    "harness_unchanged": true,
+    "owned_TMP_empty": true
+  },
+  "capacity": {
+    "preflight_available_kB": 1491792,
+    "preflight_disk_free": 998043648,
+    "postfailure_available_kB": 1493500,
+    "postfailure_disk_free": 994000896,
+    "swap_free_kB": 0,
+    "cgroup_memory_counters": "unavailable FileNotFoundError"
+  },
+  "cause": "unknown; compiler signal:killed does not prove OOM or product/test defect",
+  "retry_performed": false,
+  "local_files_not_durably_archived": [
+    "native/source-red.json complete2247map",
+    "native/summary.json original bytes",
+    "all original stdout/stderr capture files",
+    "qualify.py original full bytes",
+    "review/qa-review.md original bytes",
+    "review/runtime-review.md original bytes",
+    "preflight.json/postfailure-capacity.json original bytes"
+  ],
+  "local_root": "/home/agent/circula-main-mfa-qual-20261210",
+  "host_status": "offline; persistence unknown"
+}

@@ -1,0 +1,34 @@
+{
+  "provenance": "Observed preflight tool output transcript copy; original savedJSON is local, not byte-recovered",
+  "go_env": {
+    "GOVERSION": "go1.26.11",
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "CGO_ENABLED": "1",
+    "GOMOD": "/home/agent/circula-main-mfa-qual-20261210/checkout/go.mod",
+    "GOWORK": "off",
+    "GOSUMDB": "sum.golang.org"
+  },
+  "sdk_go_sha256": "95499375c24b610cdc9e3684cec920174ec4c4f3f66d35b4332107f0f7d3d27d",
+  "module_download": {
+    "Path": "modernc.org/sqlite",
+    "Version": "v1.64.0",
+    "Sum": "h1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=",
+    "GoModSum": "h1:Jzjh1mt4s0HuQ0KvtB1LIuHiGRmU2D5pgj8dUhW7/SE=",
+    "exit": 0,
+    "seconds": 11.387,
+    "go_mod_sum_unchanged": true
+  },
+  "frozen": {
+    "render_go": {
+      "bytes": 14283,
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b",
+      "git_blob": "6afac0c848b06157afe796ab669402c14b08d6b8"
+    },
+    "test": {
+      "bytes": 1933,
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba",
+      "git_blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e"
+    }
+  }
+}
