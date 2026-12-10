@@ -1908,6 +1908,17 @@
         ]
       },
       "review": "Independent source-only review PASS; native/fullsuite/main/practical/formal/integration not qualified."
+    },
+    {
+      "id": "CORE-CIRFND03-independent-review-20261210",
+      "owner": "circula-dec10-independent-root",
+      "status": "active_isolated_review",
+      "scope": "Independent defensive correctness/privacy review of PR156 exact3dee91a vs mainc203; reconcile changed/new heads and CI. No edit of separately owned PR156/product refs, no global integration takeover, no held policy activation. Isolated synthetic reproduction or repair proposal only after concrete finding.",
+      "baseline_main": "c2032459e9a4ef5b7d3bf36f6cb2269004ce301d",
+      "head": "3dee91a30f430ebc8b550fc234e3bcef2285da5d",
+      "worktree": "/home/agent/circula-dec10/repo",
+      "acceptance": "Independent review exactsource/contracts/tests, evidence-backed findings and checks/ownership handoff; preserve all foreign rawstate and productwork.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
