@@ -1,0 +1,22 @@
+# Independent final capsule review
+
+Reviewed `/home/agent/circula-pr158-review-20261210/capsules/evidence.tar.gz` as a read-only artifact on 2026-12-10. Final archive size is **153,325 bytes**; SHA-256 is **`c9ccd84384710c3cafb96b281360b239a210ab5a65306693aefad091f7dcd9ff`**, exactly matching external `components.json`. This report remains external to the frozen capsule. No native, Go, application or browser tests were executed, and no included source/report, archive, refs, remote or foreign task state was changed by this artifact review.
+
+## Checks
+
+- All 25 members are unique regular files with safe relative POSIX paths, no traversal, backslash, absolute path, symlink or hardlink. There are 24 payloads plus `MANIFEST.json`; manifest names exactly match the payload set. Independently recomputed every payload byte length and SHA-256; all match. **Every final payload also byte-matches its frozen current local source.** `artifact-review.md` is not included.
+- All payloads decode as UTF-8 JSON/text. No SDK, cache, SQLite/database, executable/test binary, Git index/metadata, bytecode or private temporary runtime capture is included. `native/source.json` contains file-path hashes, not product contents, databases or secrets. The validated runtime JSON is the previously reviewed fixed safe framing/diagnostic stream. Foreground issue/comment snapshots contain attributed public task/qualification claims. Reviewed visible payload contents and checked common private-key/provider-token/bearer-secret signatures; no credential material found. Synthetic fixture strings are test source.
+- The archived probe source/controller, native receipts, fixture source and 32-path census match the independently reviewed evidence. The prior runtime review independently verified the 2,247-file launch manifest/current probe, 2,246 exact candidate production files and sole fixture addition, all stream digests, precise selected-test framing, current TMP cleanup and complete old/new/main blob census. The rebuild changes no runtime result and introduces no execution or proof.
+- `README.md` binds candidate `d49f5af18daf7c5374bd9ddfdfe38e3538cadc3c` and comparison main `c2032459e9a4ef5b7d3bf36f6cb2269004ce301d`; distinguishes the isolated expected application failure from controller success and any GREEN result; names two failed tests as parent plus selected leaf; keeps full-suite/platform/formal/combined-tree limitations; and explicitly states that past HEAD/index/config and process-group claims are controller assertions without persisted pre-run hashes/PGIDs.
+- Captured `pr158-ci.json` contains ten checks all bound to the exact candidate head: seven completed successes, two in progress (Ubuntu/macOS), one completed neutral (Mergify). README accurately describes this as a snapshot, not final status or approval. It does not conflate those jobs with the newly added isolated MFA regression.
+- Historical counts are accurately framed as byte classifications: one identical, eleven different, ten main postimages retained, ten old added test filenames absent. README and preservation review expressly reject treating filename absence as missing behavior or counts as semantic completion/loss. Active PR158/issue157 ownership, older preserving sources, held/future work and the absence of implementation takeover are retained.
+
+## Previous wording drift resolved
+
+The initial unpublished capsule was 152,995 bytes, SHA-256 `04cfb4132db98a837ef170dfe753104b26f9430594625d4a66fdd408bc260cbc`. It captured a runtime-report sentence before the reviewer's precision correction from "extension request proof" to "extension test". That correction narrows wording to the retained main test; it changes no evidence, finding or scope.
+
+The final capsule includes the corrected frozen `runtime-review.md` and `artifact-correction.json`, which records the original digest and why it was rebuilt. Independently confirmed the old phrase is absent from the final runtime report and every included payload now matches the frozen local source. The original capsule is retained only as local unpublished history; this review's result applies to the **new digest above**. Native evidence was not rerun.
+
+## Result
+
+**No artifact safety, privacy, integrity or material evidence-framing blocker found in the final capsule.** The earlier wording drift is resolved and recorded. This is artifact-review evidence only, not product qualification, remediation completion, merge/release approval or authority to take over another workstream.
