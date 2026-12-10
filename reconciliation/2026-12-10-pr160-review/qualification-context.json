@@ -1,0 +1,263 @@
+{
+  "review_scope": "PR160 exact nine-path delta; source+hosted status only; no local Go/native/browser execution, artifact download or rerun",
+  "main": "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+  "head": "23431d71cbc06e9084a8fe900497788ad87deaf0",
+  "candidate_tree": "17183e8a4be95f5d499af04c423c84450332fc3a",
+  "ci_merge": "bd924cbeb1c63a5708de38d6a144912b14d09d79",
+  "merge_parents": [
+    "34d84068dde5e1b831eddbf4f52243cbcb4f46f2",
+    "23431d71cbc06e9084a8fe900497788ad87deaf0"
+  ],
+  "changed_paths": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "a069bfa2f86a84eda43416bb6c8e6921345a61ac",
+      "status": "modified"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "sha": "05fb6deec0b8ba4069ba56fe4ff46cf29dd31745",
+      "status": "modified"
+    },
+    {
+      "path": "docs/TODO.md",
+      "sha": "1956db478982a11c1af923e72fbaf4416d2f727f",
+      "status": "modified"
+    },
+    {
+      "path": "docs/TRACEABILITY.md",
+      "sha": "ccc29c3aac9a2c260bd3ee2bc21db0664c7c87ea",
+      "status": "modified"
+    },
+    {
+      "path": "docs/consolidation/CONSOLIDATION_20261210.md",
+      "sha": "2c512ff8bc6b70cacf394ab3d4cb79c76b2f5996",
+      "status": "added"
+    },
+    {
+      "path": "docs/specs/02-personas-journeys.md",
+      "sha": "1ed07919a7eca1556854aa441f5d36e82bf993e1",
+      "status": "modified"
+    },
+    {
+      "path": "docs/specs/06-data-ledger-audit.md",
+      "sha": "bc07123780f6ef48f33ad49703218a6df3c4bb19",
+      "status": "modified"
+    },
+    {
+      "path": "docs/specs/07-api-contract.md",
+      "sha": "b65f2f5f5bb4d06c3f6cd72ed6930a27cce6ffd6",
+      "status": "modified"
+    },
+    {
+      "path": "docs/specs/11-deployment-operations.md",
+      "sha": "2e9fb5f6820056e8d164779d3817a85f792bd71f",
+      "status": "modified"
+    }
+  ],
+  "main_jobs": [
+    {
+      "id": 149171255799,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256009,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256108,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256113,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256197,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256320,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256406,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256426,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 149171256466,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "pr_jobs": [
+    {
+      "id": 149140024727,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:12:09Z",
+      "completed_at": "2026-12-10T12:15:18Z"
+    },
+    {
+      "id": 149140025144,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:33:21Z",
+      "completed_at": "2026-12-10T12:43:23Z"
+    },
+    {
+      "id": 149140025201,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:34:14Z",
+      "completed_at": "2026-12-10T13:07:27Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T12:34:15Z",
+          "completed_at": "2026-12-10T12:34:16Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T12:34:16Z",
+          "completed_at": "2026-12-10T12:34:18Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T12:34:18Z",
+          "completed_at": "2026-12-10T12:34:25Z"
+        },
+        {
+          "name": "UI message catalogue regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T12:34:25Z",
+          "completed_at": "2026-12-10T12:35:16Z"
+        },
+        {
+          "name": "test with race detector",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T12:35:16Z",
+          "completed_at": "2026-12-10T13:07:20Z"
+        },
+        {
+          "name": "Match requirement citations to recorded test results",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T13:07:20Z",
+          "completed_at": "2026-12-10T13:07:22Z"
+        },
+        {
+          "name": "Upload test evidence and property failure fixtures",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T13:07:22Z",
+          "completed_at": "2026-12-10T13:07:23Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T13:07:23Z",
+          "completed_at": "2026-12-10T13:07:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T13:07:23Z",
+          "completed_at": "2026-12-10T13:07:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T13:07:24Z",
+          "completed_at": "2026-12-10T13:07:24Z"
+        }
+      ]
+    },
+    {
+      "id": 149140025214,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:42:03Z",
+      "completed_at": "2026-12-10T12:44:28Z"
+    },
+    {
+      "id": 149140025264,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:41:06Z",
+      "completed_at": "2026-12-10T12:50:34Z"
+    },
+    {
+      "id": 149140025290,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:16:15Z",
+      "completed_at": "2026-12-10T13:01:05Z"
+    },
+    {
+      "id": 149140025314,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:43:27Z",
+      "completed_at": "2026-12-10T12:44:11Z"
+    },
+    {
+      "id": 149140025327,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:35:39Z",
+      "completed_at": "2026-12-10T12:38:26Z"
+    },
+    {
+      "id": 149140025345,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-10T12:34:07Z",
+      "completed_at": "2026-12-10T12:36:10Z"
+    }
+  ],
+  "formal_reviews": [],
+  "protection": "UNKNOWN; prior403, not newly queried",
+  "product_mutations": 0
+}
