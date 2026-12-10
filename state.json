@@ -1937,6 +1937,17 @@
       "result": "Historical GREEN32 tree157e3aa490f6139feca354d86cbb48b8203d4454 now qualified: same20normal/racePASS0FAIL/SKIP/racewarnings,fullwebnormal/racecompiles,VCS,vet/format/source/Git/QA/controller/cleanup. OriginalRED reused, notrerun. No source/productrefs/PR/merge/heldactivation; no current-main/practical/formal qualification.",
       "handoff": "reconciliation/2026-12-10-listing-green-native/README.md",
       "next": "Existing integration/source owner refreshes ownership/decision provenance and current candidate, preserves historical unique corrections and PR156 repair722002 once, resolves contract wording, qualifies exact published combination/protection/formal gates then ordinaryserializedintegration+actualmain."
+    },
+    {
+      "id": "CORE-PR158-independent-preservation-review-20261210",
+      "owner": "circula-pr158-review-root-20261210",
+      "status": "active_isolated_review",
+      "baseline_main": "c2032459e9a4ef5b7d3bf36f6cb2269004ce301d",
+      "head": "d49f5af18daf7c5374bd9ddfdfe38e3538cadc3c",
+      "scope": "Independent source/regression and historical content-preservation review of separately-owned PR158; no edit/productref/global takeover/held policy activation. Review PR159 metadata only; foreground issue157 workstreams remain owned.",
+      "worktree": "/home/agent/circula-pr158-review-20261210",
+      "acceptance": "Concrete findings or preserved/superseded classifications using exact head/source/CI bounds; reuse old qualified evidence without transferring to new combination; independent review and durable owned release.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
