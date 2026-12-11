@@ -18,3 +18,24 @@ Example base 1000, weight 11000, privacy 12500, quality 8000 => 1100 minor units
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Authorized transfer from system account, not free money; pending eligibility is not spendable.
+
+## Use case
+700-unit award debits system and credits member; two concurrent awards compete for remaining budget.
+
+## Integration flow
+PRV/REF/MKT events → ABU → ECO weight → RWD → ledger; DSP corrections.
+
+## Developer do's and don'ts with rationale
+Use atomic budget/posting/audit and stable IDs; never edit balance cache, use floats or reset entitlement on policy change. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Conservation does not ensure sustainability; budget can deny valid award; reversal may exceed capacity.
+
+## Failure modes and recovery
+Crash before commit rolls back; retry after commit returns original; overflow rejects; recovery debit exceeding limit defers.
+
+## Negative acceptance examples
+Inject failures between writes; restore and replay; test final budget unit race.
