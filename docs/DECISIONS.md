@@ -191,16 +191,16 @@ Entries use the template in [13 section 1.3](specs/13-assumptions-risks-decision
 
 ### DEC-040 · Partial reversals: cumulative cap instead of one reversal per original
 
-- Status: accepted (as built), deviation from DAT-012
-- Dates: opened 2026-10-21; as-built record written 2026-10-21 (this pass)
+- Status: accepted (as built), aligned with DAT-012 and API-056 (2026-12-10)
+- Dates: opened 2026-10-21; as-built record written 2026-10-21; specs aligned 2026-12-10
 - Owner who decides: Ledger and data lead
-- Context and requirements: DOM-020 (cumulative partial reversals) versus DAT-012 (one reversal per original).
+- Context and requirements: DOM-020 (cumulative partial reversals) versus the original DAT-012 (one reversal per original).
 - Decision: Any number of reversals may reference one original, provided the cumulative reversed total never exceeds the original amount (DB CHECK `reversed_total <= amount`, checked by VerifyLedger). A full reversal sets `reversed`.
-- Rationale: DOM-020 requires partial reversals; DAT-012 contradicts it.
+- Rationale: DOM-020 governs; DAT-012 and API-056 were updated on 2026-12-10 to match this rule.
 - Recommended default and whether adopted: DOM-020 governs
 - Requirements or documents changed: 06 DAT-012; 07 API-056
 - Verification impact: TestPartialReversalCumulativeCap ReversalMismatches
-- Review or revisit: when DAT-012 is revised
+- Review or revisit: closed by DAT-012 and API-056 alignment (2026-12-10)
 - Counsel review required: no
 - Code and tests: `internal/service/reversal_test.go` (TestPartialReversalCumulativeCap); `internal/store/sqlite_verify.go` (ReversalMismatches)
 
