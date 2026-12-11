@@ -17,3 +17,24 @@ API propose/approve/activate/pause commands use expected version and idempotency
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Policy control plane: governance sets guardrails, controller drives within them.
+
+## Use case
+Dual-control budget increase; automatic bounded weight adjustment; emergency pause.
+
+## Integration flow
+GOV → ECO/RWD/ABU/REF/PRV/verifier registry; QAE evidence.
+
+## Developer do's and don'ts with rationale
+Version policies and bind approvals to digest; never let controller change budget, credit limits or trust roots, because these exceed delegated authority.
+
+## Constraints and limitations
+Governance cannot guarantee wise policy; unresolved authority blocks activation.
+
+## Failure modes and recovery
+Stale approval rejects; concurrent activation CAS fails; rollback creates new version.
+
+## Negative acceptance examples
+Test unauthorized change, pause race, historical replay and rollback.
