@@ -18,3 +18,24 @@ Reserve inside store.Update: verify membership, listing version, stock, capacity
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Catalog, reservation and fulfillment coordinator; ledger remains authoritative.
+
+## Use case
+Baker lists five loaves at 200 units; buyer reserves two and confirms delivery.
+
+## Integration flow
+KEY authorization; COM/MAIL fulfillment; FHE matching; DSP disputes; RWD/REP settled events.
+
+## Developer do's and don'ts with rationale
+Check stock/capacity atomically and snapshot terms; never trust client totals or settle on listing creation. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Physical fulfillment not provable by software; partial fulfillment needs policy.
+
+## Failure modes and recovery
+Stock race one winner; stale price fresh consent; expiry releases once; payment failure safe retry.
+
+## Negative acceptance examples
+Test last-item race, stale price, cancellation versus confirmation and cross-network access.
