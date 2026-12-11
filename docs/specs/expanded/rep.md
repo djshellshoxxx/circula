@@ -7,3 +7,24 @@ Example 8 positive of 10 => 10/14 = 71.43%; label limited evidence where appropr
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Reliability summary with uncertainty, not social-credit score.
+
+## Use case
+Two trades insufficient evidence; resolved dispute corrects aggregate.
+
+## Integration flow
+MKT/DSP outcomes → ABU → REP; GOV rules; ZKP threshold; UXE.
+
+## Developer do's and don'ts with rationale
+One feedback per eligible party/order; never penalize privacy or publish full history, to reduce bias and disclosure.
+
+## Constraints and limitations
+Scores biased by participation and collusion; small samples unreliable.
+
+## Failure modes and recovery
+Missing source stale; duplicate rejects; reversal recomputes; appeal corrects source.
+
+## Negative acceptance examples
+Test low sample, privacy parity, duplicate feedback and deterministic recompute.
