@@ -36,3 +36,6 @@ Invalid scenario rejects; invariant violation fails with reproduction; timeout m
 
 ## Negative acceptance examples
 Repeat seeds; inject broken accounting; test zero gain and holdout.
+
+## Optimization extension
+The [economic optimization specification](economic-optimization.md) defines candidate generation, paired seeds, Pareto objectives, scarcity, fairness, holdout validation and simulator self-tests. Its proposed parameters are experimental, not production policy.
