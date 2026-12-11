@@ -94,3 +94,12 @@ sequenceDiagram
 | Tenant mismatch | Deny access before disclosure or mutation |
 
 Every design document now includes feature definition, use case, integration flow, developer do's/don'ts, constraints, failure recovery and negative acceptance examples. These supplement the initial algorithms and contracts; they do not establish implementation status. Review all proposed defaults and namespace changes against the authoritative core specs.
+
+## Extended qualification suite
+- [QA/QC methodology](qa-methodology.md)
+- [Fuzz, property, stress and resilience](fuzz-stress.md)
+- [Security, red-team and blue-team audits](security-audits.md)
+- [Bug audit and regression management](bug-audit.md)
+- [Economic simulation and optimization](economic-optimization.md)
+
+All feature implementations must use the applicable qualification protocols. Economic optimization is offline and advisory; governance controls activation. Participation, access to essentials and equitable value are objectives, not guarantees of poverty elimination.
