@@ -28,3 +28,6 @@ Flake investigate; missing artifact unverified; changed revision rerun; critical
 
 ## Negative acceptance examples
 Inject failed invariant; audit skips; verify evidence links and restore prior schema.
+
+## Mandatory extended qualification references
+Apply [QA/QC](qa-methodology.md), [fuzz/stress](fuzz-stress.md), [security/red/blue audits](security-audits.md), [bug audit](bug-audit.md) and, for economic behavior, [simulation optimization](economic-optimization.md). Record applicability, evidence and blockers for each feature. No unverified test may be counted as a pass.
