@@ -1,5 +1,13 @@
 # Circula handoff
 
+## 2026-12-11 Pacific: pure incentive core and simulator (proposed, not wired)
+
+Branch `claude/amazing-galileo-9hbqq5`, from main `de3533f`. Adds `internal/econ` (controller, reward arithmetic, budget model) and
+`internal/econ/sim` (offline simulator) for the draft ECO/RWD/SIM/ABU designs in PR #163. Stdlib only; no service, store, API or UI
+touches them and nothing is gated on. Owner decisions (funding, caps, targets, namespaces, activation) block any wiring; see the
+2026-12-11 entry in [docs/TODO.md](docs/TODO.md). Do not re-derive the controller or the simulator; extend the scenario matrix
+and wire the reward service only after the specs are adopted. Held PRs #83, #85 and #107 are untouched.
+
 ## 2026-12-03 Pacific: consolidation, audit, fuzz and two Core features (PR #151)
 
 Branch `nodata/clever-gates-bw8h37`, draft [PR #151](https://github.com/djshellshoxxx/circula/pull/151), starts from
