@@ -44,11 +44,11 @@ Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`doc
   SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
   count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
   DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
-  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical; PER-021
+  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical (done 2026-12-11); PER-021
   next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
   a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
-  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision (done 2026-12-11: `internal/service/audit_actor_test.go`); SEC-005 invitation refusals (done 2026-12-11: `internal/service/invitation_uniform_test.go`); UX-023 inputmode on listing
-  price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
+  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision (done 2026-12-11: `internal/service/audit_actor_test.go`); SEC-005 invitation refusals (done 2026-12-11: `internal/service/invitation_uniform_test.go`, and web and API in `sec005_invitation_uniform_test.go`); UX-023 inputmode on listing
+  price and setup amounts (done 2026-12-11); ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
   scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
   timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
   personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh` (done 2026-12-11: `scripts/test-check-release-notes.sh` in CI);
