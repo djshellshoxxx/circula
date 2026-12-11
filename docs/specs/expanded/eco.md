@@ -50,3 +50,6 @@ Missing data freezes weight; stale policy discards candidate; crash replays wind
 
 ## Negative acceptance examples
 Alternate extreme observations for 365 days; assert bounds and pause race.
+
+## Economic optimization dependency
+Use [economic optimization](economic-optimization.md) to select candidate controller parameters offline. Never optimize live production rewards without governance-approved bounds, shadow evaluation and rollback.
