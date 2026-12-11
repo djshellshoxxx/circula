@@ -12,8 +12,8 @@ Entries use the template in [13 section 1.3](specs/13-assumptions-risks-decision
 - Dates: opened 2026-10-21; as-built record written 2026-10-21 (this pass)
 - Owner who decides: Engineering lead
 - Context and requirements: Language and stdlib choice for the service (DEC-001).
-- Decision: Module pins `go 1.26.10`; CI reads go.mod. Toolchain moved 1.25.9 -> 1.25.14 -> 1.26.10 for stdlib CVE fixes (commits e7677f4, ef34159, 5aee3ae).
-- Rationale: Stdlib net/http and html/template security fixes flagged by govulncheck.
+- Decision: Module pins `go 1.26.12`; CI reads go.mod. Toolchain moved 1.25.9 -> 1.25.14 -> 1.26.10 (commits e7677f4, ef34159, 5aee3ae) -> 1.26.11 (GO-2026-6859) -> 1.26.12 (GO-2026-7037, GO-2026-7039, GO-2026-7052) for stdlib CVE fixes.
+- Rationale: Stdlib net/http, mime/multipart, net/http/httputil, and html/template security fixes flagged by govulncheck.
 - Recommended default and whether adopted: Go 1.26 (DEC-001 baseline)
 - Requirements or documents changed: 00 section 6; 13 register
 - Verification impact: govulncheck runs in CI (ci.yml); go vet clean in this pass

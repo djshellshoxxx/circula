@@ -29,7 +29,7 @@ Rules that the code depends on (from [`docs/dev/SERVICE.md`](https://github.com/
 
 ## Prerequisites
 
-- **Go 1.26.11**, as declared in [`go.mod`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/go.mod). The SQLite driver is pure Go, so ordinary builds need no C compiler.
+- **Go 1.26.12**, as declared in [`go.mod`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/go.mod). The SQLite driver is pure Go, so ordinary builds need no C compiler.
 - **Race tests need cgo.** The Makefile defaults `CGO_ENABLED` to `0`, so set `CGO_ENABLED=1` and have a C compiler for `make test-race`.
 - **End-to-end tests:** Node 20 or later and a Chromium. `make e2e` reads `CHROMIUM_PATH` (default `/opt/pw-browsers`) and uses the locked `e2e/package-lock.json`.
 - Optional for `make check`: `golangci-lint` and `govulncheck` (the `vuln` target runs govulncheck through `go run`, so it needs network access to the vulnerability database).
