@@ -304,7 +304,7 @@ func InputHash(p Policy, prev State, in Snapshot) string {
 	h := sha256.New()
 	put := func(v int64) {
 		var b [8]byte
-		binary.BigEndian.PutUint64(b[:], uint64(v))
+		binary.BigEndian.PutUint64(b[:], uint64(v)) //nolint:gosec // G115: the two's-complement bit pattern is hashed on purpose
 		h.Write(b[:])
 	}
 	str := func(s string) {
@@ -319,7 +319,7 @@ func InputHash(p Policy, prev State, in Snapshot) string {
 		}
 	}
 	str("econ.input.v1")
-	put(int64(p.Version))
+	put(int64(p.Version)) //nolint:gosec // G115: only the bit pattern is hashed; a wrapped version still hashes uniquely
 	str(in.WindowEnd)
 	flag(in.Paused)
 	for _, c := range p.Categories {

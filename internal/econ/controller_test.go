@@ -316,7 +316,7 @@ func TestZeroGainIsTheStaticBaseline(t *testing.T) {
 
 func FuzzStep(f *testing.F) {
 	f.Add(int64(4000), int64(50), int64(10000), int64(7), true, false)
-	f.Add(int64(MaxObservedBP), int64(0), int64(math.MaxInt64), int64(0), false, true)
+	f.Add(MaxObservedBP, int64(0), int64(math.MaxInt64), int64(0), false, true)
 	f.Fuzz(func(t *testing.T, value, cohort, prior, windows int64, breach, pause bool) {
 		p := Policy{Version: 1, Tuning: DefaultTuning(), Categories: []Category{{
 			ID: "participation", TargetBP: 7000, Direction: RaiseBelowTarget, GainBP: MaxGainBP,

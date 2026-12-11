@@ -1,5 +1,14 @@
 # Circula current work
 
+## 2026-12-11 Pacific: proposed incentive engine, pure core and simulator (not wired)
+
+Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`docs/specs/expanded`, unadopted; its own text says to review namespaces and defaults before adoption). Nothing below is activated, called by a service, API or page, or backed by a migration.
+
+- [x] `internal/econ`: bounded weight controller (EWMA 2/15, deadband 200 bp, 500 bp step cap, seven-window warmup, cohort floor 20, guardrail and pause only hold or lower, replay-safe input hash), reward floor with member/category/budget caps over exact big-integer products, in-memory budget invariant. Purity test bans floats, clock, randomness, I/O and project imports. 12 controller/reward/budget mutants were each killed by a test; `FuzzStep` added to the CI fuzz job.
+- [x] `internal/econ/sim`: offline, seeded, counter-based generator, so paired runs share one random world; ledger model checked after every posting; strict JSON scenario loader; injected-fault tests prove the checks can fail. Finding: a calendar pair window let circular rings earn again at every window boundary; the rolling window is pinned by `TestRingsDoNotEarnAgainWhenTheWindowTurns`. The ABU rules in the sim (two counterparties, three rewarded trades per pair per rolling 30 days) are candidates to put in the spec, not approved values.
+- [ ] Owner: adopt or amend the expanded specs (PR #163), settle namespaces (ECO, RWD, SIM, ABU) against existing IDs, and decide funding, caps, targets and the activation gate. Until then no behaviour may be enabled.
+- [ ] After adoption: reward service and store (`reward_event`, `budget`, `controller_run` tables, atomic with the posting and the audit), shadow-mode scheduler, abuse eligibility with reviewer release, `/rewards/me` read API, the scenario matrix of the SIM design (100/1000/10000 members, 20 seeds, adverse cases), concurrent final-budget-unit and crash-between-writes tests against the real store.
+
 ## 2026-12-11 Pacific: PR #156 independent-review follow-ups (low)
 
 - [x] Reinstating a suspended member who holds administrator authority only through a live break-glass grant now needs lasting authority (reviewer finding; `TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee`).
