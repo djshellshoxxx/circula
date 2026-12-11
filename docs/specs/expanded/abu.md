@@ -14,3 +14,24 @@ Example: A and B exchange same 100 units repeatedly; reciprocal concentration fl
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Loss-limiting eligibility filter, not identity oracle.
+
+## Use case
+Legitimate neighbors trade repeatedly and trigger review; ordinary trades remain available.
+
+## Integration flow
+MKT/REF/PRV evidence → ABU → RWD cap; GOV policy and appeal.
+
+## Developer do's and don'ts with rationale
+Use explainable rules and appeal; never fingerprint, confiscate balances on risk score or publish private relationship graphs. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Sybil detection imperfect; false positives and collusion remain.
+
+## Failure modes and recovery
+Missing evidence defers; duplicate denies; reviewer unavailable retains pending; compromised admin pauses awards.
+
+## Negative acceptance examples
+Test legitimate reciprocal trades and adversarial rings; measure false positives.
