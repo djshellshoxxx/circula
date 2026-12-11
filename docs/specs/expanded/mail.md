@@ -7,3 +7,24 @@ API concept POST orders/{id}/delivery-envelope with bounded ciphertext, GET auth
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Private delivery envelope, not anonymous postal service.
+
+## Use case
+Buyer encrypts address to seller after reservation; service order needs no address.
+
+## Integration flow
+MKT order authorization → KEY/COM envelope → seller; DSP selective disclosure.
+
+## Developer do's and don'ts with rationale
+Confirm recipient and minimize retention; never put address in audit or promise anonymous delivery. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Carrier labels, customs, recipient copies and backups may reveal information.
+
+## Failure modes and recovery
+Changed key requires verified re-encryption; expired envelope fresh consent; dispute selective evidence.
+
+## Negative acceptance examples
+Test revoked device, wrong order, expiry, log scan and restore.
