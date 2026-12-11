@@ -2,6 +2,7 @@
 {{if .D.NewLink}}<div class="flash" role="status" tabindex="-1" id="flash"><p>{{msg "admin.invitations.created"}}</p><p><code>{{.D.NewLink}}</code></p></div>{{end}}
 <form method="post" action="/n/{{.Slug}}/admin/invitations" novalidate>
   {{template "csrf" .}}
+  {{template "idem" .}}
   {{template "field" dict "P" . "Name" "days" "Label" (msg "admin.invitations.days_label") "Hint" (msg "admin.invitations.days_hint") "Mode" "numeric" "Req" true}}
   <div class="actions"><button type="submit">{{msg "admin.invitations.create"}}</button></div>
 </form>

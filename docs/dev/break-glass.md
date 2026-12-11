@@ -12,8 +12,8 @@ All take the usual `-config`/`-database` flags and the single-writer lock, so st
 ```sh
 circula break-glass open  -network SLUG -operator "Olga" -second-operator "Sam" -reason "ticket 42: lost admin" [-ttl 2h]
 circula break-glass list  -network SLUG
-circula break-glass grant-admin -network SLUG -login member@example.org -reason "ticket 42"
-circula break-glass close -session ID [-reason TEXT]
+circula break-glass grant-admin -network SLUG -login member@example.org -reason "ticket 42" [-session ID] [-operator "Olga"]
+circula break-glass close -session ID [-reason TEXT] [-operator "Olga"]
 ```
 
 * `-ttl` defaults to 4h and is capped at 4h: `-ttl 99h` opens a 4 h session.
@@ -21,12 +21,13 @@ circula break-glass close -session ID [-reason TEXT]
   the `break_glass.opened` audit payloads and shown by `list` (DEC-014 b).
 * Every active administrator of the network gets an inbox notice when the session opens and when it closes or expires
   (operators, reason, times; DEC-014 c).
-* `grant-admin` needs an open session of that network, an existing person who is an active member, and a reason.
+* `grant-admin` needs an open session of that network, an existing person who is an active member, and a reason. Pass
+  `-session ID` when more than one live session exists for the network (omitting `-session` fails closed when ambiguous).
   The member holds the admin role until the session closes or expires, whichever is first. Nothing else is needed to take it away.
   The role reads and stabilises only (DEC-014 a): no adjustments, approvals, reversals, limit changes, dispute
-  decisions, invitations, admissions or password resets. The list is in the addendum ("Guarded paths").
-* `reset-password` for an administrator, `dual-control`, `credit-limit` and `network-limits` need an open session of
-  the network (each administered network, for `reset-password`).
+  decisions, invitations, admissions, password resets, or reinstatement of suspended administrators/reviewers. The list is in the addendum ("Guarded paths").
+* `reset-password`, `reset-mfa` and `unlock` for an administrator (active or suspended), plus `dual-control`, `credit-limit` and `network-limits` need an open session of
+  the network (each administered network, for person-level credential commands). Each accepts `-session ID` (comma-separated `-session ID1,ID2` on person-level commands) and optional `-operator NAME` so audit rows record the bound session and operator identities.
 * The reason is shown to the network's administrators. Do not put secrets or personal data in it.
 
 ## What gets written
@@ -59,5 +60,5 @@ Actor type is `platform_operator`; the operator label is in the event summary.
 ## Not covered
 
 The operator can still read the database file directly (TA-5). `restore` and `migrate` are not gated by decision but
-write a platform audit event; `create-operator`, `reset-mfa`, `unlock` and `revoke-sessions` are not gated. See the
-addendum for the list.
+write a platform audit event; `create-operator` and `revoke-sessions` are not gated (`reset-mfa` and `unlock` for an
+administrator — active or suspended — are gated since decision 14). See the addendum for the list.

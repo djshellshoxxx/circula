@@ -35,6 +35,10 @@ const (
 	// only a break-glass grant gets no replay (A3-F02, DEC-014). Appended so the
 	// earlier values keep their meaning.
 	ReplayLastingDecider
+	// ReplayReinstate is member reinstatement: ordinary members stay within
+	// break-glass stabilising scope, while reinstating an administrator or
+	// dispute reviewer requires lasting administrator authority (A3-F02, DEC-014).
+	ReplayReinstate
 )
 
 // ReplayAuthorization carries only server-selected permission and identifiers
@@ -51,7 +55,7 @@ type ReplayAuthorization struct {
 // freeze restrictions without running a command or modifying durable replay
 // records. Business state changed by the successful command is not rechecked.
 func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID string, in ReplayAuthorization) error {
-	if in.Permission <= ReplayDenied || in.Permission > ReplayLastingDecider {
+	if in.Permission <= ReplayDenied || in.Permission > ReplayReinstate {
 		return domain.Forbidden("cached response is not available for this operation")
 	}
 	if in.Permission == ReplayExport {
@@ -158,6 +162,24 @@ func (s *Service) AuthorizeReplay(ctx context.Context, actor domain.Actor, netID
 				return err
 			}
 			return p.requireLastingDecider()
+		case ReplayReinstate:
+			if err := p.requireAdmin(); err != nil {
+				return err
+			}
+			if err := p.notSelf(in.MemberID); err != nil {
+				return err
+			}
+			if !domain.ValidRecordID(in.MemberID) {
+				return domain.NotFound("member")
+			}
+			m, err := tx.GetMember(netID, in.MemberID)
+			if err != nil {
+				return domain.NotFound("member")
+			}
+			if m.HasRole(domain.RoleAdmin) || m.HasRole(domain.RoleReviewer) {
+				return p.requireLasting()
+			}
+			return nil
 		default:
 			return domain.Forbidden("cached response is not available for this operation")
 		}
