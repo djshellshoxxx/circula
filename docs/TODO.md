@@ -41,7 +41,7 @@
   price and setup amounts; ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
   scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
   timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
-  personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh`;
+  personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh` (done 2026-12-11: `scripts/test-check-release-notes.sh` in CI);
   SEC-004 browser cross-origin refusal and "GET changes nothing" route inventory; SEC-014 optional fields marked
   optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
   check (ratchet done 2026-12-11; the 41 baseline files still to move to the injected clock, seed reporting open); QA-043 (done 2026-12-11: `cmd/` and script tests scanned, planted-address self-test in CI); UX-027 guard against silently disabled controls.

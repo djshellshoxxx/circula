@@ -66,6 +66,8 @@ jobs:
         run: scripts/test-govulncheck-gate.sh
       - name: Release archive scan reports planted secrets and personal data (OPS-035)
         run: scripts/test-scan-release.sh
+      - name: Release notes check refuses incomplete records (OPS-026)
+        run: scripts/test-check-release-notes.sh
       - name: Requirement traceability is current
         run: make traceability-check
       - name: Export reader and property-runner tests
