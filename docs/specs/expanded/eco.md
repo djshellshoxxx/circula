@@ -29,3 +29,24 @@ Example: weight 10000, target 7000, observed 4000, gain 2000, smoothed error 300
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Thermostat for participation, not a central bank. Observes closed aggregate windows and adjusts prospective incentives.
+
+## Use case
+Declining trade completion raises weight gradually; rising disputes freeze increases.
+
+## Integration flow
+GOV bounds → SIM validation → ECO candidate → RWD active weight; MKT/REF supply outcomes.
+
+## Developer do's and don'ts with rationale
+Use deadbands, checked arithmetic and static baseline; never optimize raw signups or change balances, because feedback can amplify abuse. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Sparse cohorts, delayed data and correlation limit effectiveness; no growth guarantee.
+
+## Failure modes and recovery
+Missing data freezes weight; stale policy discards candidate; crash replays window; oscillation pauses controller.
+
+## Negative acceptance examples
+Alternate extreme observations for 365 days; assert bounds and pause race.
