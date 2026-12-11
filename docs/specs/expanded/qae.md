@@ -7,3 +7,24 @@ Release gates: zero LED-1..7 violations; no unresolved critical/high security fi
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Evidence system, not test-count scoreboard.
+
+## Use case
+Unit tests pass but Tor unavailable: optional feature unqualified; ledger regression blocks release.
+
+## Integration flow
+All specs → traceability/CI/review → QAE → GOV activation.
+
+## Developer do's and don'ts with rationale
+Pin commit/environment and retain seeds; never weaken assertions or substitute mocks for required integration, because evidence must match actual behavior.
+
+## Constraints and limitations
+Tests cannot prove absence of bugs; external review may remain necessary.
+
+## Failure modes and recovery
+Flake investigate; missing artifact unverified; changed revision rerun; critical finding blocks.
+
+## Negative acceptance examples
+Inject failed invariant; audit skips; verify evidence links and restore prior schema.
