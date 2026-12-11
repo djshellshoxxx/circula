@@ -240,6 +240,8 @@ jobs:
         run: go test -run '^$' -fuzz '^FuzzServiceCommands$' -fuzztime 300x -timeout 3m ./internal/service
       - name: fuzz breached-password list parsing for 20000 executions (SEC-002)
         run: go test -run '^$' -fuzz '^FuzzOpenContains$' -fuzztime 20000x -timeout 3m ./internal/pwlist
+      - name: fuzz the bounded weight controller for 100000 executions (proposed ECO design, not wired)
+        run: go test -run '^$' -fuzz '^FuzzStep$' -fuzztime 100000x -timeout 3m ./internal/econ
 
   contract:
     name: API contract and load smoke

@@ -1,5 +1,15 @@
 # Circula current work
 
+## 2026-12-11 Pacific: proposed incentive engine, pure core and simulator (not wired)
+
+Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`docs/specs/expanded`, unadopted; its own text says to review namespaces and defaults before adoption). Nothing below is activated, called by a service, API or page, or backed by a migration.
+
+- [x] `internal/econ`: bounded weight controller (EWMA 2/15, deadband 200 bp, 500 bp step cap, seven-window warmup, cohort floor 20, guardrail and pause only hold or lower, replay-safe input hash), reward floor with member/category/budget caps over exact big-integer products, in-memory budget invariant. Purity test bans floats, clock, randomness, I/O and project imports. 12 controller/reward/budget mutants were each killed by a test; `FuzzStep` added to the CI fuzz job.
+- [x] `internal/econ/sim`: offline, seeded, counter-based generator, so paired runs share one random world; ledger model checked after every posting; strict JSON scenario loader; injected-fault tests prove the checks can fail. Finding: a calendar pair window let circular rings earn again at every window boundary; the rolling window is pinned by `TestRingsDoNotEarnAgainWhenTheWindowTurns`. The ABU rules in the sim (two counterparties, three rewarded trades per pair per rolling 30 days) are candidates to put in the spec, not approved values.
+- [x] Independent review of the above found nine defects (rewards-share overflow at the money limit, a config field that acted like a bool, trailing-data and size-limit gaps, a step cap that truncated to zero for tiny weights, a hash that ignored policy content, two tests that could not fail, a fault that could silently not fire); all fixed with tests and re-mutation-checked.
+- [ ] Owner: adopt or amend the expanded specs (PR #163), settle namespaces (ECO, RWD, SIM, ABU) against existing IDs, and decide funding, caps, targets and the activation gate. Until then no behaviour may be enabled.
+- [ ] After adoption: reward service and store (`reward_event`, `budget`, `controller_run` tables, atomic with the posting and the audit), shadow-mode scheduler, abuse eligibility with reviewer release, `/rewards/me` read API, the scenario matrix of the SIM design (100/1000/10000 members, 20 seeds, adverse cases), concurrent final-budget-unit and crash-between-writes tests against the real store.
+
 ## 2026-12-11 Pacific: PR #156 independent-review follow-ups (low)
 
 - [x] Reinstating a suspended member who holds administrator authority only through a live break-glass grant now needs lasting authority (reviewer finding; `TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee`).
@@ -37,7 +47,7 @@
   which the code does not implement); SEC-005 unknown-invitation and used-token messages identical (done 2026-12-11); PER-021
   next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
   a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
-  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision; UX-023 inputmode on listing
+  DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision (done 2026-12-11: `internal/service/audit_actor_test.go`); SEC-005 invitation refusals (done 2026-12-11: `internal/service/invitation_uniform_test.go`, and web and API in `sec005_invitation_uniform_test.go`); UX-023 inputmode on listing
   price and setup amounts (done 2026-12-11); ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
   scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
   timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
