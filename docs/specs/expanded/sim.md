@@ -15,3 +15,24 @@ Scenario matrix: 100/1000/10000 members, 30/90/365 days, baseline fixed rewards 
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Wind tunnel for economic policy using synthetic agents and paired seeds.
+
+## Use case
+Compare static and adaptive rewards under declining activity and collusion.
+
+## Integration flow
+ECO/RWD pure functions + ABU/MKT assumptions → SIM evidence → GOV/QAE.
+
+## Developer do's and don'ts with rationale
+Publish seeds, assumptions and adverse outcomes; never tune on final holdout or claim simulated gains prove real-world causation. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Simplified agents omit rare shocks and strategic behavior.
+
+## Failure modes and recovery
+Invalid scenario rejects; invariant violation fails with reproduction; timeout marks incomplete.
+
+## Negative acceptance examples
+Repeat seeds; inject broken accounting; test zero gain and holdout.
