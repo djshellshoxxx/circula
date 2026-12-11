@@ -94,6 +94,11 @@ func (p Policy) Validate() error {
 		if c.LowerBP < 1 || c.LowerBP > c.UpperBP || c.UpperBP > HardMaxWeightBP {
 			return ErrPolicy
 		}
+		// A step is weight*cap/10000 truncated: below this weight it is zero and
+		// the category could never move.
+		if t.StepCapBP > 0 && c.LowerBP < (BPScale+t.StepCapBP-1)/t.StepCapBP {
+			return ErrPolicy
+		}
 		for _, g := range c.Guardrails {
 			if g == "" {
 				return ErrPolicy
@@ -279,6 +284,9 @@ func Step(p Policy, prev State, in Snapshot) (Candidate, error) {
 				ch.Reason = ReasonBounded
 			}
 			ch.NextBP, ch.DeltaBP = bounded, bounded-cs.WeightBP
+			if ch.DeltaBP == 0 && ch.Reason == ReasonMoved {
+				ch.Reason = ReasonHeld // nothing changed: do not report a move
+			}
 			cs.WeightBP = bounded
 		}
 		next.Categories[c.ID] = cs
@@ -297,9 +305,9 @@ func breached(c Category, in Snapshot) bool {
 	return false
 }
 
-// InputHash is a SHA-256 over the policy version, prior state and snapshot in
-// a canonical, length-prefixed order. Two runs with the same hash are the same
-// run.
+// InputHash is a SHA-256 over the policy (version, tuning and categories),
+// prior state and snapshot in a canonical, length-prefixed order. Two runs with
+// the same hash are the same run.
 func InputHash(p Policy, prev State, in Snapshot) string {
 	h := sha256.New()
 	put := func(v int64) {
@@ -318,12 +326,30 @@ func InputHash(p Policy, prev State, in Snapshot) string {
 			put(0)
 		}
 	}
-	str("econ.input.v1")
+	str("econ.input.v2")
 	put(int64(p.Version)) //nolint:gosec // G115: only the bit pattern is hashed; a wrapped version still hashes uniquely
+	// The policy content is hashed too, so a changed policy under a reused
+	// version number cannot pass as the same run.
+	t := p.Tuning
+	put(t.StepCapBP)
+	put(t.DeadbandBP)
+	put(t.AlphaNum)
+	put(t.AlphaDen)
+	put(int64(t.MinWindows))
+	put(t.MinCohort)
 	str(in.WindowEnd)
 	flag(in.Paused)
 	for _, c := range p.Categories {
 		str(c.ID)
+		put(c.TargetBP)
+		put(int64(c.Direction))
+		put(c.GainBP)
+		put(c.LowerBP)
+		put(c.UpperBP)
+		put(int64(len(c.Guardrails)))
+		for _, g := range c.Guardrails {
+			str(g)
+		}
 		cs := prev.Categories[c.ID]
 		put(cs.WeightBP)
 		put(cs.PrevErrorBP)

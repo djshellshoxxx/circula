@@ -278,11 +278,14 @@ func TestScenarioValidationAndLoading(t *testing.T) {
 		t.Fatalf("shipped scenario: %+v", r)
 	}
 	for name, in := range map[string]string{
-		"unknown field": strings.Replace(`{"version":1,"members":100,"days":1,"trade_amount":1,"bogus":1}`, "1,\"bogus\"", "1,\"bogus\"", 1),
-		"trailing data": `{"version":1,"members":100,"days":1,"trade_amount":1}{}`,
-		"not json":      `version: 1`,
-		"invalid":       `{"version":1,"members":3,"days":1,"trade_amount":1}`,
-		"too big":       `{"name":"` + strings.Repeat("a", maxFileBytes) + `"}`,
+		"unknown field":  strings.Replace(`{"version":1,"members":100,"days":1,"trade_amount":1,"bogus":1}`, "1,\"bogus\"", "1,\"bogus\"", 1),
+		"trailing data":  `{"version":1,"members":100,"days":1,"trade_amount":1}{}`,
+		"not json":       `version: 1`,
+		"invalid":        `{"version":1,"members":3,"days":1,"trade_amount":1}`,
+		"too big":        `{"version":1,"members":100,"days":1,"trade_amount":1,"name":"` + strings.Repeat("a", maxFileBytes) + `"}`,
+		"extra brace":    `{"version":1,"members":100,"days":1,"trade_amount":1}}`,
+		"extra bracket":  `{"version":1,"members":100,"days":1,"trade_amount":1}]`,
+		"counterparties": `{"version":1,"members":100,"days":1,"trade_amount":1,"min_counterparties":3}`,
 	} {
 		if _, err := LoadScenario(strings.NewReader(in)); err == nil {
 			t.Errorf("%s: accepted", name)
@@ -295,8 +298,16 @@ func TestScenarioValidationAndLoading(t *testing.T) {
 
 func TestRngIsStableAndKeyedByItsInputs(t *testing.T) {
 	// Pinned values: a change here changes every published seed.
-	if got := rnd(1, 0, 1, 1); got != rnd(1, 0, 1, 1) {
-		t.Fatal("unstable")
+	for _, c := range []struct {
+		seed          uint64
+		day, agent    int
+		purpose, want uint64
+	}{
+		{1, 0, 1, 1, 9959998932681476353}, {1, 0, 1, 2, 9518062948273171431}, {1, 5, 7, 3, 2885055960372347586}, {20261211, 364, 99999, 1, 12295569433587283753},
+	} {
+		if got := rnd(c.seed, c.day, c.agent, c.purpose); got != c.want {
+			t.Errorf("rnd(%d,%d,%d,%d) = %d, pinned %d", c.seed, c.day, c.agent, c.purpose, got, c.want)
+		}
 	}
 	seen := map[uint64]bool{}
 	for d := 0; d < 50; d++ {
@@ -308,5 +319,47 @@ func TestRngIsStableAndKeyedByItsInputs(t *testing.T) {
 	}
 	if len(seen) != 50*49*3 {
 		t.Fatalf("collisions: %d distinct of %d", len(seen), 50*49*3)
+	}
+}
+
+// A share is a ratio of two sums that each fit int64, but the sum times 10000
+// does not: it must be formed with wide arithmetic.
+func TestTopDecileShareSurvivesLargeSums(t *testing.T) {
+	per := make([]int64, 20)
+	per[0], per[1] = 1_000_000_000_000_000, 100_000_000_000_000 // 1e15, 1e14
+	if got := topDecileShare(per, 1_100_000_000_000_000); got != 10000 {
+		t.Fatalf("top two of twenty hold all rewards: %d", got)
+	}
+	per[2] = 100_000_000_000_000
+	if got := topDecileShare(per, 1_200_000_000_000_000); got != 9166 { // (1e15+1e14)/1.2e15
+		t.Fatalf("got %d, want 9166", got)
+	}
+	if topDecileShare(nil, 5) != 0 || topDecileShare(per, 0) != 0 {
+		t.Fatal("empty and zero totals must give zero")
+	}
+	// The largest legal scenario stays inside the valid range.
+	s := base()
+	s.Members, s.Days, s.ColludingBP, s.ChurnBP = 20, 3650, 0, 0
+	s.TradeBPPerDay, s.BaseReward, s.BudgetPerDay, s.MemberDailyCap = econ.BPScale, maxMoney, maxMoney, maxMoney
+	s.TradeAmount, s.CreditLimit, s.Adaptive = 1, maxMoney, false
+	r := run(t, s)
+	if !r.OK() || r.TopDecileRewardBP < 0 || r.TopDecileRewardBP > econ.BPScale || r.GrossRewards <= 0 {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestUnreachedFaultIsAnErrorNotACleanReport(t *testing.T) {
+	s := base()
+	s.Days, s.Fault = 1, FaultSkipCreditLeg // fewer than 50 trades in one day
+	if _, err := Run(s); err != ErrFaultNotFired {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestMinCounterpartiesAboveTwoIsRefused(t *testing.T) {
+	s := base()
+	s.MinCounterparties = 3
+	if _, err := Run(s); err == nil {
+		t.Fatal("a value that only acts like 2 was accepted")
 	}
 }

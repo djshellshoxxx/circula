@@ -40,7 +40,7 @@ func (b Budget) Remaining() int64 {
 // Reserve commits n units. n must be positive and fit the remaining budget.
 func (b *Budget) Reserve(n int64) error {
 	if n <= 0 {
-		return ErrOverflow
+		return ErrInput
 	}
 	if n > b.Remaining() {
 		return ErrBudgetExhausted
@@ -51,7 +51,7 @@ func (b *Budget) Reserve(n int64) error {
 
 // Settle converts n committed units to spent.
 func (b *Budget) Settle(n int64) error {
-	if n <= 0 || n > b.Committed {
+	if !b.Valid() || n <= 0 || n > b.Committed {
 		return ErrBudgetState
 	}
 	b.Committed -= n

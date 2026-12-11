@@ -99,8 +99,11 @@ func TestBudgetLifecycleAndInvariant(t *testing.T) {
 	if err := b.Reserve(301); err != ErrBudgetExhausted {
 		t.Fatalf("over limit: %v", err)
 	}
-	if err := b.Reserve(0); err == nil {
-		t.Fatal("zero reservation accepted")
+	if err := b.Reserve(0); err != ErrInput {
+		t.Fatalf("zero reservation: %v", err)
+	}
+	if err := b.Reserve(-5); err != ErrInput {
+		t.Fatalf("negative reservation: %v", err)
 	}
 	if err := b.Settle(500); err != nil {
 		t.Fatal(err)
@@ -119,6 +122,10 @@ func TestBudgetLifecycleAndInvariant(t *testing.T) {
 	}
 	if (Budget{Limit: 10, Committed: 6, Spent: 6}).Valid() || (Budget{Limit: -1}).Valid() || (Budget{Limit: math.MaxInt64, Committed: math.MaxInt64, Spent: 1}).Valid() {
 		t.Fatal("invalid budget reported valid")
+	}
+	broken := Budget{Limit: 10, Committed: 6, Spent: 6}
+	if err := broken.Settle(1); err != ErrBudgetState || broken != (Budget{Limit: 10, Committed: 6, Spent: 6}) {
+		t.Fatalf("an invalid budget must refuse to change: %v %+v", err, broken)
 	}
 	if (Budget{Limit: 10, Committed: 6, Spent: 6}).Remaining() != 0 {
 		t.Fatal("invalid budget has remaining capacity")

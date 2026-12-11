@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"sort"
 
 	"github.com/djshellshoxxx/circula/internal/econ"
@@ -51,12 +52,15 @@ type Scenario struct {
 
 	// Rewards. The payee of a completed, eligible trade earns BaseReward scaled
 	// by the active weight.
-	BaseReward        int64 `json:"base_reward"`
-	BudgetPerDay      int64 `json:"budget_per_day"`
-	MemberDailyCap    int64 `json:"member_daily_cap"`
-	AbuseChecks       bool  `json:"abuse_checks"`
-	MinCounterparties int   `json:"min_counterparties"`
-	PairLimit         int   `json:"pair_limit"` // rewarded trades per pair per 30-day window
+	BaseReward     int64 `json:"base_reward"`
+	BudgetPerDay   int64 `json:"budget_per_day"`
+	MemberDailyCap int64 `json:"member_daily_cap"`
+	AbuseChecks    bool  `json:"abuse_checks"`
+	// MinCounterparties: 0 or 1 turns the maturity rule off; 2 defers rewards to a
+	// member with fewer than two distinct counterparties. Larger values are
+	// refused because only two are tracked.
+	MinCounterparties int `json:"min_counterparties"`
+	PairLimit         int `json:"pair_limit"` // rewarded trades per pair per 30-day window
 
 	// Controller.
 	Adaptive              bool  `json:"adaptive"`
@@ -72,12 +76,17 @@ const (
 	MaxDays      = 3650
 	maxFileBytes = 1 << 20
 	windowDays   = 30
-	// maxMoney keeps every sum of members, days and amounts far inside int64.
+	// maxMoney keeps every sum of members, days and amounts inside int64. Products
+	// with basis points are formed with wide arithmetic (see topDecileShare).
 	maxMoney int64 = 1 << 40
 )
 
 // ErrScenario means a scenario is invalid.
 var ErrScenario = errors.New("sim: invalid scenario")
+
+// ErrFaultNotFired means the scenario asked for an injected fault that the run
+// never reached, so a clean report would prove nothing.
+var ErrFaultNotFired = errors.New("sim: requested fault was never injected")
 
 // Validate checks every field.
 func (s Scenario) Validate() error {
@@ -91,7 +100,7 @@ func (s Scenario) Validate() error {
 		s.TradeAmount <= 0, s.TradeAmount > maxMoney, s.CreditLimit < 0, s.CreditLimit > maxMoney,
 		s.BaseReward < 0, s.BaseReward > maxMoney, s.BudgetPerDay < 0, s.BudgetPerDay > maxMoney,
 		s.MemberDailyCap < 0, s.MemberDailyCap > maxMoney,
-		s.MinCounterparties < 0, s.PairLimit < 0,
+		s.MinCounterparties < 0, s.MinCounterparties > 2, s.PairLimit < 0,
 		s.TargetParticipationBP < 0 || s.TargetParticipationBP > econ.MaxObservedBP,
 		s.GainBP < 0 || s.GainBP > econ.MaxGainBP,
 		s.Fault != FaultNone && s.Fault != FaultSkipCreditLeg && s.Fault != FaultDoubleReward:
@@ -110,8 +119,9 @@ func (s Scenario) Hash() string {
 	return hex.EncodeToString(h[:])
 }
 
-// LoadScenario reads one strict JSON scenario: unknown fields, trailing data
-// and files over 1 MiB are refused.
+// LoadScenario reads one JSON scenario. Unknown fields, any data after the
+// object and files over 1 MiB are refused. encoding/json still accepts
+// duplicate keys (the last wins) and matches field names without regard to case.
 func LoadScenario(r io.Reader) (Scenario, error) {
 	data, err := io.ReadAll(io.LimitReader(r, maxFileBytes+1))
 	if err != nil || len(data) > maxFileBytes {
@@ -123,7 +133,7 @@ func LoadScenario(r io.Reader) (Scenario, error) {
 	if err := dec.Decode(&s); err != nil {
 		return Scenario{}, fmt.Errorf("%w: %v", ErrScenario, err)
 	}
-	if dec.More() {
+	if _, err := dec.Token(); err != io.EOF {
 		return Scenario{}, ErrScenario
 	}
 	if err := s.Validate(); err != nil {
@@ -426,6 +436,9 @@ func Run(s Scenario) (Report, error) {
 		rep.WeightMinBP, rep.WeightMaxBP = min(rep.WeightMinBP, w), max(rep.WeightMaxBP, w)
 	}
 
+	if s.Fault != FaultNone && !faultFired {
+		return Report{}, ErrFaultNotFired
+	}
 	rep.WeightFinalBP = weight()
 	rep.ActiveFinal = activeCount
 	rep.RetentionBP = int64(activeCount) * econ.BPScale / int64(n)
@@ -481,11 +494,13 @@ func topDecileShare(per []int64, total int64) int64 {
 	}
 	c := append([]int64(nil), per...)
 	sort.Slice(c, func(i, j int) bool { return c[i] > c[j] })
-	var top int64
+	top := new(big.Int)
 	for _, v := range c[:max(len(c)/10, 1)] {
-		top += v
+		top.Add(top, big.NewInt(v))
 	}
-	return top * econ.BPScale / total
+	top.Mul(top, big.NewInt(econ.BPScale))
+	top.Quo(top, big.NewInt(total))
+	return top.Int64() // top <= total, so the share is at most 10000
 }
 
 // rnd is a counter-based generator (SplitMix64 over seed, day, agent and

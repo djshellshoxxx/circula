@@ -183,23 +183,24 @@ func TestStepRefusesStaleOrBrokenInput(t *testing.T) {
 
 func TestPolicyValidateRejects(t *testing.T) {
 	bad := map[string]func(*Policy){
-		"no categories":     func(p *Policy) { p.Categories = nil },
-		"duplicate id":      func(p *Policy) { p.Categories = append(p.Categories, p.Categories[0]) },
-		"unsorted":          func(p *Policy) { c := p.Categories[0]; c.ID = "a"; p.Categories = append(p.Categories, c) },
-		"empty id":          func(p *Policy) { p.Categories[0].ID = "" },
-		"bad direction":     func(p *Policy) { p.Categories[0].Direction = 0 },
-		"lower above upper": func(p *Policy) { p.Categories[0].LowerBP = 30000 },
-		"zero lower":        func(p *Policy) { p.Categories[0].LowerBP = 0 },
-		"upper over hard":   func(p *Policy) { p.Categories[0].UpperBP = HardMaxWeightBP + 1 },
-		"negative gain":     func(p *Policy) { p.Categories[0].GainBP = -1 },
-		"gain over limit":   func(p *Policy) { p.Categories[0].GainBP = MaxGainBP + 1 },
-		"negative target":   func(p *Policy) { p.Categories[0].TargetBP = -1 },
-		"step cap over 1":   func(p *Policy) { p.Tuning.StepCapBP = BPScale + 1 },
-		"alpha zero":        func(p *Policy) { p.Tuning.AlphaNum = 0 },
-		"alpha over one":    func(p *Policy) { p.Tuning.AlphaNum = 16 },
-		"no warmup":         func(p *Policy) { p.Tuning.MinWindows = 0 },
-		"no cohort floor":   func(p *Policy) { p.Tuning.MinCohort = 0 },
-		"empty guardrail":   func(p *Policy) { p.Categories[0].Guardrails = []string{""} },
+		"no categories":                 func(p *Policy) { p.Categories = nil },
+		"duplicate id":                  func(p *Policy) { p.Categories = append(p.Categories, p.Categories[0]) },
+		"unsorted":                      func(p *Policy) { c := p.Categories[0]; c.ID = "a"; p.Categories = append(p.Categories, c) },
+		"empty id":                      func(p *Policy) { p.Categories[0].ID = "" },
+		"bad direction":                 func(p *Policy) { p.Categories[0].Direction = 0 },
+		"lower above upper":             func(p *Policy) { p.Categories[0].LowerBP = 30000 },
+		"zero lower":                    func(p *Policy) { p.Categories[0].LowerBP = 0 },
+		"weight too small to ever move": func(p *Policy) { p.Categories[0].LowerBP = 19 }, // 19*500/10000 truncates to 0
+		"upper over hard":               func(p *Policy) { p.Categories[0].UpperBP = HardMaxWeightBP + 1 },
+		"negative gain":                 func(p *Policy) { p.Categories[0].GainBP = -1 },
+		"gain over limit":               func(p *Policy) { p.Categories[0].GainBP = MaxGainBP + 1 },
+		"negative target":               func(p *Policy) { p.Categories[0].TargetBP = -1 },
+		"step cap over 1":               func(p *Policy) { p.Tuning.StepCapBP = BPScale + 1 },
+		"alpha zero":                    func(p *Policy) { p.Tuning.AlphaNum = 0 },
+		"alpha over one":                func(p *Policy) { p.Tuning.AlphaNum = 16 },
+		"no warmup":                     func(p *Policy) { p.Tuning.MinWindows = 0 },
+		"no cohort floor":               func(p *Policy) { p.Tuning.MinCohort = 0 },
+		"empty guardrail":               func(p *Policy) { p.Categories[0].Guardrails = []string{""} },
 	}
 	for name, mut := range bad {
 		p := Policy{Version: 1, Tuning: DefaultTuning(), Categories: []Category{{ID: "participation", TargetBP: 7000, Direction: RaiseBelowTarget, GainBP: 2000, LowerBP: 5000, UpperBP: 20000}}}
@@ -272,7 +273,7 @@ func TestAlternatingExtremesStayBoundedForAYear(t *testing.T) {
 func TestRandomWalksKeepEveryInvariant(t *testing.T) {
 	p := Policy{Version: 7, Tuning: DefaultTuning(), Categories: []Category{
 		{ID: "a", TargetBP: 5000, Direction: RaiseBelowTarget, GainBP: 50000, LowerBP: 5000, UpperBP: 20000, Guardrails: []string{"x"}},
-		{ID: "b", TargetBP: 300, Direction: RaiseAboveTarget, GainBP: 10000, LowerBP: 1, UpperBP: 50000},
+		{ID: "b", TargetBP: 300, Direction: RaiseAboveTarget, GainBP: 10000, LowerBP: 20, UpperBP: 50000},
 		{ID: "c", TargetBP: 0, Direction: RaiseBelowTarget, GainBP: 0, LowerBP: 10000, UpperBP: 10000},
 	}}
 	if err := p.Validate(); err != nil {
@@ -336,4 +337,39 @@ func FuzzStep(f *testing.F) {
 		}
 		checkInvariants(t, p, st, in, c)
 	})
+}
+
+// A policy edited under a reused version number must not look like the same run.
+func TestInputHashCoversThePolicyContent(t *testing.T) {
+	p := onePolicy(t, nil)
+	st, _ := NewState(p)
+	in := snap("2026-12-01", 4000, 50)
+	base := InputHash(p, st, in)
+	for name, mut := range map[string]func(*Policy){
+		"target":    func(p *Policy) { p.Categories[0].TargetBP = 1000 },
+		"gain":      func(p *Policy) { p.Categories[0].GainBP = 1 },
+		"bounds":    func(p *Policy) { p.Categories[0].UpperBP = 19000 },
+		"direction": func(p *Policy) { p.Categories[0].Direction = RaiseAboveTarget },
+		"guardrail": func(p *Policy) { p.Categories[0].Guardrails = []string{"budget"} },
+		"step cap":  func(p *Policy) { p.Tuning.StepCapBP = 400 },
+		"deadband":  func(p *Policy) { p.Tuning.DeadbandBP = 100 },
+		"alpha":     func(p *Policy) { p.Tuning.AlphaNum = 3 },
+		"warmup":    func(p *Policy) { p.Tuning.MinWindows = 3 },
+		"cohort":    func(p *Policy) { p.Tuning.MinCohort = 10 },
+	} {
+		q := onePolicy(t, mut) // same Version
+		if InputHash(q, st, in) == base {
+			t.Errorf("%s: changed policy, same input hash", name)
+		}
+	}
+}
+
+// A move that rounds to nothing is reported as held, not as a move.
+func TestZeroMoveIsReportedAsHeld(t *testing.T) {
+	p := onePolicy(t, func(p *Policy) { p.Tuning.MinWindows = 1; p.Categories[0].GainBP = 1 })
+	st, _ := NewState(p)
+	c, _ := Step(p, st, snap("d", 4000, 50)) // 1 * 3000 / 10000 truncates to 0
+	if ch := c.Changes[0]; ch.DeltaBP != 0 || ch.Reason != ReasonHeld {
+		t.Fatalf("%+v", ch)
+	}
 }
