@@ -15,3 +15,24 @@ Example settled 1000-unit order, approved 400-unit partial remedy only if existi
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Case management for authorized accounting corrections, not automatic refund engine.
+
+## Use case
+Buyer reports non-delivery; reviewer authorizes supported remedy; original posting remains.
+
+## Integration flow
+MKT order → DSP; COM/MAIL evidence; ledger correction → REP/RWD.
+
+## Developer do's and don'ts with rationale
+Preserve entries and remedy limits; never expose unrelated messages or force debit beyond capacity, preserving ledger integrity and privacy.
+
+## Constraints and limitations
+Physical delivery truth may require external evidence; partial remedies depend on policy.
+
+## Failure modes and recovery
+Duplicate resolution returns original; insufficient capacity escalates; appeal follows approved transition.
+
+## Negative acceptance examples
+Test duplicate refund, cumulative cap, concurrent appeal and crash.
