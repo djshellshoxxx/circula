@@ -13,3 +13,24 @@ Example MFA + key + FHE = 14000 bp; 1000 base => 1400 before other caps. Store e
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Capped security incentive schedule; setup awards separate from activity multipliers.
+
+## Use case
+Member registers key once, enables MFA and completes eligible FHE trade; toggling MFA earns nothing new.
+
+## Integration flow
+KEY/auth/COM/FHE/ZKP evidence → ABU → ECO → RWD; UXE explains caps.
+
+## Developer do's and don'ts with rationale
+Group overlapping protections; never request secrets or pay per message. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Encryption does not prove meaningful activity or unique identity; device compatibility affects fairness.
+
+## Failure modes and recovery
+Missing evidence no bonus; duplicate returns prior entitlement; revocation stops future eligibility.
+
+## Negative acceptance examples
+Test MFA toggling, key churn, overlap, unsupported browser and budget exhaustion.
