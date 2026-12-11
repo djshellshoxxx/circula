@@ -39,14 +39,15 @@
   SEC-004 browser cross-origin refusal and "GET changes nothing" route inventory; SEC-014 optional fields marked
   optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
   check; QA-043 personal-data scan of `cmd/` tests; UX-027 guard against silently disabled controls.
-- [ ] Small product defects found by the refresh: UX-026 the session-expiry warning moves focus from a timer without a
-  user action (`internal/web/static/app.js`); PER-016 departure blockers are plain text, not links; PER-013 "no credit
-  available right now" wording missing from the catalogue; SEC-018 erasure blocked by an open dispute is not recorded
-  as deferred; OPS-023 post-migration verification runs after commit and cannot refuse the migration.
-- [ ] Spec corrections the refresh found: DAT-012 still demands a one-reversal uniqueness constraint although DEC-040
-  accepted a cumulative cap; PER-014 cites scenario E2E-04, which no spec defines; DOM-025 describes an administrator
-  notice after N days that the code implements as a member warning at a policy percentage. Owner choices: SEC-028
-  plaintext backups when no key is configured; SEC-032/DEC-011 open self-joins receive a grant after confirmation.
+- [ ] Small product defects found by the refresh: SEC-018 erasure blocked by an open dispute is not recorded as
+  deferred. (Fixed in PR #158 on 2026-12-10: UX-026 no-unprompted-focus warning, PER-016 blocker links, and PER-013
+  `balance.no_credit_available` wording; OPS-023 pre-commit verification is built and tested via `migrationFindings`
+  and `refuseNewMigrationFindings` inside `BEGIN IMMEDIATE` in `internal/store/migrate.go` and
+  `migration_integrity.go`; explicit `circula migrate` structured logging/metric emission and `QA-027` remain open.)
+- [ ] Spec corrections the refresh found: DOM-025 describes an administrator notice after N days that the code implements
+  as a member warning at a policy percentage. (DAT-012, DEC-040, API-056, PER-012 -> QA-018, and PER-014 -> QA-021 aligned
+  on 2026-12-10.) Owner choices: SEC-028 plaintext backups when no key is configured; SEC-032/DEC-011 open self-joins
+  receive a grant after confirmation.
 - [ ] Confirm the first hosted CI run of the SEC-029 gate steps.
 
 ## 2026-12-02 Pacific: recovered core and form corrections

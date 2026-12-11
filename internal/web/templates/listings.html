@@ -1,7 +1,7 @@
 {{define "content"}}
 {{with .D}}
-<div class="actions"><a class="btn" href="/n/{{$.Slug}}/listings/new">{{msg "listing.new"}}</a>
-{{if .Mine}}<a class="btn secondary" href="/n/{{$.Slug}}/listings">{{msg "listing.all"}}</a>{{else}}<a class="btn secondary" href="/n/{{$.Slug}}/listings?mine=1">{{msg "listing.mine"}}</a>{{end}}</div>
+<div class="actions">{{if not $.ReadOnly}}<a class="btn" href="/n/{{$.Slug}}/listings/new">{{msg "listing.new"}}</a>
+{{end}}{{if .Mine}}<a class="btn secondary" href="/n/{{$.Slug}}/listings">{{msg "listing.all"}}</a>{{else}}<a class="btn secondary" href="/n/{{$.Slug}}/listings?mine=1">{{msg "listing.mine"}}</a>{{end}}</div>
 {{if not .Mine}}
 <form method="get" action="/n/{{$.Slug}}/listings" role="search">
   <div class="field"><label for="f-type">{{msg "listing.kind"}}</label>
@@ -17,9 +17,9 @@
   <p><strong>{{if eq (printf "%s" .Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> {{.Title}} <span class="tag">{{msg (printf "listing.tag.%s" .Status)}}</span></p>
   <p>{{.Description}}</p>
   <p>{{if .Price}}{{msg "listing.owner_price" .Owner .Price (unit $.Unit (deref .Listing.Price) $.Dec)}}{{else}}{{msg "listing.by_owner" .Owner}}{{end}}</p>
-  <p>{{if .Own}}<a href="/n/{{$.Slug}}/listings/{{.ID}}/edit" aria-label="{{msg "listing.edit_named" .Title}}">{{msg "listing.edit"}}</a>{{else}}<a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}&amp;listing={{.ID}}" aria-label="{{msg "listing.propose_about" .Title}}">{{msg "listing.propose"}}</a> &middot; <a href="/n/{{$.Slug}}/report?type=listing&amp;id={{.ID}}" aria-label="{{msg "listing.report_named" .Title}}">{{msg "listing.report"}}</a>{{end}}</p>
+  {{if not $.ReadOnly}}<p>{{if .Own}}<a href="/n/{{$.Slug}}/listings/{{.ID}}/edit" aria-label="{{msg "listing.edit_named" .Title}}">{{msg "listing.edit"}}</a>{{else}}<a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}&amp;listing={{.ID}}" aria-label="{{msg "listing.propose_about" .Title}}">{{msg "listing.propose"}}</a> &middot; <a href="/n/{{$.Slug}}/report?type=listing&amp;id={{.ID}}" aria-label="{{msg "listing.report_named" .Title}}">{{msg "listing.report"}}</a>{{end}}</p>{{end}}
 </li>{{end}}</ul>
-{{else}}<p>{{msg "listing.empty"}} <a href="/n/{{$.Slug}}/listings/new">{{msg "listing.publish_first"}}</a></p>{{end}}
+{{else}}<p>{{msg "listing.empty"}}{{if not $.ReadOnly}} <a href="/n/{{$.Slug}}/listings/new">{{msg "listing.publish_first"}}</a>{{end}}</p>{{end}}
 {{if .Next}}<p><a href="{{.Next}}">{{msg "pager.next"}}</a></p>{{end}}
 {{end}}
 {{end}}

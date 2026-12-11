@@ -10,14 +10,14 @@
   <dl class="kv">
     <dt>{{msg "dashboard.limit"}}</dt><dd>{{.Card.Limit}}</dd>
     <dt>{{msg "dashboard.reserved"}}</dt><dd>{{.Card.Reserved}}</dd>
-    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong></dd>
+    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Card.Available}}</strong>{{if .Card.ZeroAvailable}} &middot; {{msg "balance.no_credit_available"}}{{end}}</dd>
     <dt>{{msg "dashboard.awaiting"}}</dt><dd>{{.Card.Awaiting}}</dd>
   </dl>
   {{if .Card.InDebt}}<p>{{.Card.Used}}</p>
   {{if .Card.UsedPct}}<meter class="meter" min="0" max="100" value="{{.Card.UsedPct}}" aria-label="{{msg "dashboard.used"}}">{{msg "dashboard.meter_percentage" .Card.UsedPct}}</meter>{{end}}{{end}}
   <p>{{msg "dashboard.explain"}} <a href="/help">{{msg "dashboard.help"}}</a></p>
 </section>
-<div class="actions"><a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "dashboard.propose"}}</a> <a class="btn secondary" href="/n/{{$.Slug}}/history">{{msg "dashboard.history"}}</a></div>
+<div class="actions">{{if not $.ReadOnly}}<a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "dashboard.propose"}}</a> {{end}}<a class="btn secondary" href="/n/{{$.Slug}}/history">{{msg "dashboard.history"}}</a></div>
 <section aria-labelledby="needs-h">
   <h2 id="needs-h">{{msg "dashboard.needs"}}</h2>
   {{if .Needs}}{{template "txlist" dict "Rows" .Needs "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "dashboard.needs_empty"}}</p>{{end}}

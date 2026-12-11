@@ -6,7 +6,7 @@
 </form>
 <p>{{msg "directory.results" .Pages.Total}}</p>
 {{if .Entries}}
-<ul class="rows">{{range .Entries}}<li><a href="/n/{{$.Slug}}/members/{{.MemberID}}">{{.DisplayName}}</a> {{msg "directory.member_reference" ($.MemberRef .MemberID)}} &middot; <a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}" aria-label="{{msg "directory.propose_with" .DisplayName}}">{{msg "directory.propose"}}</a></li>{{end}}</ul>
+<ul class="rows">{{range .Entries}}<li><a href="/n/{{$.Slug}}/members/{{.MemberID}}">{{.DisplayName}}</a> {{msg "directory.member_reference" ($.MemberRef .MemberID)}}{{if not $.ReadOnly}} &middot; <a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}" aria-label="{{msg "directory.propose_with" .DisplayName}}">{{msg "directory.propose"}}</a>{{end}}</li>{{end}}</ul>
 {{else}}<p>{{msg "directory.empty"}}</p>{{end}}
 {{template "pagenav" dict "Label" (msg "directory.pages") "Pages" .Pages}}
 {{end}}

@@ -84,10 +84,10 @@ jobs:
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The complete service race suite has passed in 1295s; its 20m package budget
-    # expired in CI while a newly started property shard was still progressing.
+    # The complete service race suite runs ~22-24m and can exceed a 30m package budget
+    # under shared runner CPU contention while property shards are still progressing.
     # Keep the full workload, with bounded package time and setup/reporting headroom.
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +105,7 @@ jobs:
       - name: test with race detector
         env:
           CIRCULA_QA001_FAILDIR: ${{ runner.temp }}/qa001-failures
-        run: go run ./scripts/traceability -record-results "$RUNNER_TEMP/traceability-results.json" -- -race -timeout 30m ./...
+        run: go run ./scripts/traceability -record-results "$RUNNER_TEMP/traceability-results.json" -- -race -timeout 45m ./...
       - name: Match requirement citations to recorded test results
         if: always()
         run: |

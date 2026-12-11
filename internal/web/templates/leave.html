@@ -2,7 +2,7 @@
 <p>{{msg "leave.intro" .NetName}}</p>
 {{if .D.Blockers}}
 <div class="notice" role="note"><strong>{{msg "leave.blocked"}}</strong>
-  <ul>{{range .D.Blockers}}<li>{{.}}</li>{{end}}</ul>
+  <ul class="rows">{{range $.BlockerLinks .D.Blockers true}}<li>{{if .Href}}<a href="{{.Href}}">{{.Text}}</a>{{else}}{{.Text}}{{end}}</li>{{end}}</ul>
   <p>{{msg "leave.resolve"}}</p></div>
 {{end}}
 <ul>

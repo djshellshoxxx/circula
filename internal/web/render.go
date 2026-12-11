@@ -59,8 +59,36 @@ type page struct {
 	FrozenSince template.HTML
 	// SnapshotAt labels network figures even when scripting or connectivity fails (PER-022).
 	SnapshotAt template.HTML
+	// ReadOnly hides active-only creation affordances for non-active memberships.
+	ReadOnly bool
 
 	displayZone *time.Location
+}
+
+type blockerLink struct {
+	Text, Href string
+}
+
+// BlockerLinks turns known departure or closure blockers into navigable links
+// within the current network while keeping unknown text plain and escaped.
+func (p *page) BlockerLinks(blockers []string, includeAdmin bool) []blockerLink {
+	out := make([]blockerLink, 0, len(blockers))
+	base := ""
+	if p != nil && p.Slug != "" {
+		base = "/n/" + p.Slug
+	}
+	for _, b := range blockers {
+		link := blockerLink{Text: b}
+		if base != "" {
+			if id, ok := strings.CutPrefix(b, "disputed transaction "); ok && domain.ValidRecordID(id) {
+				link.Href = base + "/trades/" + id
+			} else if includeAdmin && b == "last active administrator" {
+				link.Href = base + "/admin/members"
+			}
+		}
+		out = append(out, link)
+	}
+	return out
 }
 
 // Time renders a stored instant in the viewer's display zone.
@@ -216,6 +244,7 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
 		}
 		p.Unread = c.unreadCount()
 		p.SnapshotAt = c.when(s.opts.Clock.Now())
+		p.ReadOnly = c.Me == nil || c.Me.Status != domain.MemberActive
 	} else {
 		if c != nil {
 			c.loadDisplayZone()
