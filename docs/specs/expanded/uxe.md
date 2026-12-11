@@ -7,3 +7,24 @@ Example flow: browse -> select -> review price and privacy -> reserve -> fulfill
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Interface over service contracts, not business-rule authority.
+
+## Use case
+Mobile buyer reviews amount and privacy, reserves, confirms; no-JS ordinary trade works.
+
+## Integration flow
+MKT/RWD/KEY/COM/PRV/REP/DSP/GOV → UXE; QAE verifies.
+
+## Developer do's and don'ts with rationale
+Show exact amounts and limitations; never present pending rewards as spendable or trust client validation alone, to avoid misleading consent.
+
+## Constraints and limitations
+Browser capabilities vary; accessibility requires manual evidence.
+
+## Failure modes and recovery
+Stale listing fresh review; interruption recover by idempotency; crypto unavailable no downgrade.
+
+## Negative acceptance examples
+Test 320px, 200% zoom, keyboard, screen reader, no-JS and duplicate submit.
