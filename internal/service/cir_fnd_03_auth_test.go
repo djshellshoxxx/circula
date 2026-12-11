@@ -66,6 +66,28 @@ func TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer(t *testing.T)
 	}
 }
 
+// Reviewer finding (low): a suspended member whose administrator authority comes
+// only from a live break-glass grant has no persisted role, so the reinstate
+// guard must apply the live grant to the target before judging it privileged.
+func TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee(t *testing.T) {
+	d, carol, _ := bgCarol(t)
+	_, daveM := d.Member(d.admin, d.net, "dave@example.org")
+	tu.Must(d.Svc.GrantBreakGlassAdmin(d.Ctx, sys, service.GrantBreakGlassInput{
+		Network: d.net.ID, Login: "dave@example.org", Reason: "Second temporary recovery access"}))
+	tu.Must(0, d.Svc.SuspendMember(d.Ctx, d.admin, d.net.ID, daveM.ID, "under review"))
+
+	err := d.Svc.RestoreMember(d.Ctx, carol, d.net.ID, daveM.ID, "reinstating break-glass grantee")
+	wantCode(t, err, domain.ErrForbidden)
+	got := tu.Must(d.Svc.AdminGetMember(d.Ctx, d.admin, d.net.ID, daveM.ID))
+	if got.Status != domain.MemberSuspended {
+		t.Fatalf("refused reinstate changed status to %s", got.Status)
+	}
+	// Control: a lasting administrator may reinstate the grantee.
+	if err := d.Svc.RestoreMember(d.Ctx, d.admin, d.net.ID, daveM.ID, "lasting admin restores grantee"); err != nil {
+		t.Fatalf("lasting admin restoring grantee: %v", err)
+	}
+}
+
 // WS-2 (A3-04, DEC-014 d): suspended administrators retain RoleAdmin and can be
 // reinstated, so operator credential operations (reset-password, reset-mfa,
 // unlock) must also require a live break-glass session for their network.
