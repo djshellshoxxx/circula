@@ -56,3 +56,41 @@ flowchart TD
 
 ## Open decisions
 Funding and caps; production controller targets; cryptographic library, trust and licensing choices; privacy-network reward eligibility; retention and legal review; confidential settlement (out of initial FHE scope). Do not activate unresolved behavior. Existing future-only features remain outside MVP unless separately authorized.
+
+## Integrated end-to-end example
+A new member accepts a referral invitation, registers a signing key and enables MFA. Registration records eligibility but pays no referral reward. The member browses an offer, optionally uses a qualified confidential matching job, explicitly consents to the ordinary credit amount, and reserves inventory. If physical delivery is required, encrypted instructions are sent to the verified seller device. Fulfillment confirmation triggers the existing transaction service; only committed settlement events feed reputation, referral and reward eligibility. The reward service checks abuse, active policy and budget before posting an authorized double entry. Closed-window aggregate outcomes feed the adaptive controller, which proposes bounded future weights. A dispute can correct the transaction and derived eligibility without rewriting ledger history.
+
+```mermaid
+sequenceDiagram
+ participant U as Member
+ participant M as Marketplace
+ participant C as Optional crypto
+ participant L as Ledger
+ participant R as Rewards
+ participant E as Economic controller
+ U->>M: Browse and reserve
+ opt Confidential matching
+ M->>C: Authorized bounded job
+ C-->>M: Verified result or failure
+ end
+ U->>M: Explicit consent and fulfillment
+ M->>L: Atomic settlement
+ L-->>R: Committed event
+ R->>R: Eligibility and budget checks
+ R->>L: Authorized reward posting
+ L-->>E: Closed aggregate outcomes
+ E->>R: Future bounded policy weight
+```
+
+## Cross-feature failure containment
+| Failure | Required containment |
+|---|---|
+| Optional crypto unavailable | Ordinary trades remain available; no silent downgrade |
+| Reward budget exhausted | Trade settlement remains valid; no unauthorized reward |
+| Controller data missing | Freeze affected weights; existing ledger unaffected |
+| Delivery disputed | Authorized case review; immutable original postings |
+| Lost encryption key | Explain recovery limits; never bypass encryption |
+| Qualification missing | Keep affected optional feature disabled |
+| Tenant mismatch | Deny access before disclosure or mutation |
+
+Every design document now includes feature definition, use case, integration flow, developer do's/don'ts, constraints, failure recovery and negative acceptance examples. These supplement the initial algorithms and contracts; they do not establish implementation status. Review all proposed defaults and namespace changes against the authoritative core specs.
