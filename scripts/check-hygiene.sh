@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Static repository checks:
-#  * QA-043: no real-looking personal data in tests, fixtures or e2e (email addresses must use a reserved domain,
+#  * QA-043: no real-looking personal data in tests, fixtures or e2e (internal, cmd, script tests) (email addresses must use a reserved domain,
 #    no phone-number or IBAN-like patterns).
 #  * QA-037: migrations are numbered 0001.. without gaps or duplicates, and never edited destructively
 #    (no destructive statements or append-only updates without a reviewed
@@ -20,12 +20,22 @@ if [ -n "$artifacts" ]; then
 fi
 
 # --- QA-043 -----------------------------------------------------------------------------------------------------
-files="$(git ls-files 'e2e/*.js' 'internal/**/*_test.go' 'internal/testutil/*.go' 'docs/qa/*' | grep -v package-lock || true)"
+# Scope: e2e scripts, internal and cmd Go tests, test helpers, script unit tests and their fixtures, QA records.
+# scripts/test-*.sh are not scanned: test-scan-release.sh plants personal-data-like strings on purpose to prove
+# that the release scan refuses them.
+files="$(git ls-files 'e2e/*.js' 'internal/**/*_test.go' 'internal/testutil/*.go' 'cmd/*_test.go' 'scripts/*_test.go' \
+  'scripts/test_*' 'scripts/testdata/*' 'docs/qa/*' | grep -v package-lock || true)"
 emails="$(echo "$files" | xargs grep -HEoh '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | sort -u || true)"
 badmail="$(echo "$emails" | grep -viE '@([a-z0-9.-]+\.)?(example(\.(org|com|net))?|invalid|test|localhost)$|@(noreply|users\.noreply)' | grep -vE '^$' || true)"
 if [ -n "$badmail" ]; then echo "QA-043: email addresses outside reserved domains:"; echo "$badmail"; fail=1; fi
 phones="$(echo "$files" | xargs grep -HnE '(\+[0-9]{1,3}[ -]?)?\(?[0-9]{3}\)?[ -][0-9]{3}[ -][0-9]{4}' 2>/dev/null | grep -v 'ledger\|time\|uuid' || true)"
 if [ -n "$phones" ]; then echo "QA-043: phone-number-like strings:"; echo "$phones"; fail=1; fi
+
+# scripts/test-check-hygiene.sh runs only this section against a scratch repository.
+if [ "${1:-}" = "--qa043-only" ]; then
+  [ "$fail" -eq 0 ] && echo "hygiene checks (QA-043 only): ok"
+  exit "$fail"
+fi
 
 # --- QA-037 -----------------------------------------------------------------------------------------------------
 n=0

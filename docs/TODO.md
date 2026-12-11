@@ -38,7 +38,7 @@
   personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh`;
   SEC-004 browser cross-origin refusal and "GET changes nothing" route inventory; SEC-014 optional fields marked
   optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
-  check; QA-043 personal-data scan of `cmd/` tests; UX-027 guard against silently disabled controls.
+  check; QA-043 (done 2026-12-11: `cmd/` and script tests scanned, planted-address self-test in CI); UX-027 guard against silently disabled controls.
 - [ ] Small product defects found by the refresh: SEC-018 erasure blocked by an open dispute is not recorded as
   deferred. (Fixed in PR #158 on 2026-12-10: UX-026 no-unprompted-focus warning, PER-016 blocker links, and PER-013
   `balance.no_credit_available` wording; OPS-023 pre-commit verification is built and tested via `migrationFindings`
