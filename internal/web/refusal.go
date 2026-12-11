@@ -82,6 +82,7 @@ var fieldLabels = map[string]string{
 	"idempotency_key":        messages.Text("validation.label.idempotency_key"),
 	"operator":               messages.Text("validation.label.operator"),
 	"second_operator":        messages.Text("validation.label.second_operator"),
+	"session":                messages.Text("validation.label.session"),
 	"limits":                 messages.Text("validation.label.limits"),
 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
 	"ids":                    messages.Text("validation.label.ids"),

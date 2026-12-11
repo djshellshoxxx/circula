@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/base32"
 	"encoding/hex"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -443,30 +444,82 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 }
 
 // requireBreakGlassForAdmin is the A3-04 gate (DEC-014, accepted 2026-12-03):
-// taking over the login of a person who is an active administrator of any
-// network needs a live break-glass session of EACH such network. Any lookup
-// failure refuses (fail closed). what names the action for the refusal text.
-func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID, what string) error {
+// taking over the login of a person who holds the administrator role in any
+// network (active or suspended, since a suspended administrator retains the
+// role and can be reinstated) needs a live break-glass session of EACH such
+// network. Any lookup failure refuses (fail closed). what names the action for
+// the refusal text. Returns the resolved authorizing sessions for audit
+// attribution.
+func (s *Service) requireBreakGlassForAdmin(tx store.Tx, actor domain.Actor, personID, what string, sessionIDs ...string) ([]adminBreakGlassAuth, error) {
 	ms, err := tx.ListMembershipsOfPerson(personID)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	for _, m := range ms {
-		if m.Status != domain.MemberActive || !m.HasRole(domain.RoleAdmin) {
+	now := s.now()
+	explicit := map[string]*domain.BreakGlassSession{}
+	for _, raw := range sessionIDs {
+		sid := strings.TrimSpace(raw)
+		if sid == "" {
 			continue
 		}
-		if _, err := s.requireBreakGlassTx(tx, m.NetworkID); err != nil {
-			if domain.CodeOf(err) != domain.CodeForbidden {
-				return err
+		b, err := tx.GetBreakGlass(sid)
+		if err != nil {
+			if domain.CodeOf(err) == domain.CodeNotFound {
+				return nil, domain.Forbidden("break-glass session is not open")
 			}
-			name := m.NetworkID
-			if n, nerr := tx.GetNetwork(m.NetworkID); nerr == nil {
-				name = n.Slug
-			}
-			return domain.Forbidden("this person is an administrator of %s; %s needs an open break-glass session for that network", name, what)
+			return nil, err
 		}
+		if b.ClosedAt != nil || !now.Before(b.ExpiresAt) {
+			return nil, domain.Forbidden("break-glass session is not open")
+		}
+		if _, dup := explicit[b.NetworkID]; dup {
+			return nil, domain.Invalid("session", "duplicate break-glass session specified for the same network")
+		}
+		explicit[b.NetworkID] = b
 	}
-	return nil
+	var auths []adminBreakGlassAuth
+	closedExpired := false
+	for _, m := range ms {
+		if (m.Status != domain.MemberActive && m.Status != domain.MemberSuspended) || !m.HasRole(domain.RoleAdmin) {
+			continue
+		}
+		if !closedExpired {
+			if _, err := s.closeExpired(tx, actor, 100); err != nil {
+				return nil, err
+			}
+			closedExpired = true
+		}
+		var b *domain.BreakGlassSession
+		if chosen, ok := explicit[m.NetworkID]; ok {
+			b = chosen
+			delete(explicit, m.NetworkID)
+		} else {
+			b, err = s.resolveBreakGlassSession(tx, m.NetworkID, "")
+			if err != nil {
+				name := m.NetworkID
+				if n, nerr := tx.GetNetwork(m.NetworkID); nerr == nil {
+					name = n.Slug
+				}
+				switch domain.CodeOf(err) {
+				case domain.CodeForbidden:
+					return nil, domain.Forbidden("this person is an administrator of %s; %s needs an open break-glass session for that network", name, what)
+				case domain.CodeValidation:
+					return nil, domain.Invalid("session", fmt.Sprintf("multiple live break-glass sessions are open for %s; specify -session", name))
+				default:
+					return nil, err
+				}
+			}
+		}
+		second, err := secondOperatorOf(tx, b)
+		if err != nil {
+			return nil, err
+		}
+		auths = append(auths, adminBreakGlassAuth{networkID: m.NetworkID, memberID: m.ID, session: b, second: second})
+	}
+	if len(explicit) > 0 {
+		return nil, domain.Forbidden("break-glass session does not match an administered network of this person")
+	}
+	return auths, nil
 }
 
 // OperatorResetPassword is the platform operator's reset for use from the CLI
@@ -474,13 +527,23 @@ func (s *Service) requireBreakGlassForAdmin(tx store.Tx, personID, what string) 
 // AdminResetPassword does without a network: temporary password returned once,
 // forced change, every session, token and recovery code revoked, audit event
 // with the mandatory reason. An unknown login is NotFound (the CLI is trusted).
-// The login of an active administrator of any network is reset only while
-// every such network has a live break-glass session (A3-04).
+// The login of an active or suspended administrator of any network is reset
+// only while every such network has a live break-glass session (A3-04).
 func (s *Service) OperatorResetPassword(ctx context.Context, actor domain.Actor, login, reason string) (string, error) {
+	return s.OperatorResetPasswordWithSessions(ctx, actor, login, reason)
+}
+
+// OperatorResetPasswordWithSessions is OperatorResetPassword with optional
+// explicit break-glass session IDs when a network has multiple live sessions.
+func (s *Service) OperatorResetPasswordWithSessions(ctx context.Context, actor domain.Actor, login, reason string, sessionIDs ...string) (string, error) {
 	if !actor.System {
 		return "", domain.ErrForbidden
 	}
-	reason, err := checkResetReason(reason)
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return "", err
+	}
+	reason, err = checkResetReason(reason)
 	if err != nil {
 		return "", err
 	}
@@ -503,15 +566,15 @@ func (s *Service) OperatorResetPassword(ctx context.Context, actor domain.Actor,
 		if err != nil {
 			return domain.NotFound("person")
 		}
-		if err := s.requireBreakGlassForAdmin(tx, person.ID, "resetting the password"); err != nil {
+		auths, err := s.requireBreakGlassForAdmin(tx, actor, person.ID, "resetting the password", sessionIDs...)
+		if err != nil {
 			return err
 		}
 		if err := s.resetPerson(tx, person.ID, login, th); err != nil {
 			return err
 		}
-		return s.auditPlatform(tx, actor, auditEntry{Type: domain.ActorOperator, Action: domain.ActPersonPasswordReset,
-			TargetType: "person", TargetID: person.ID, Reason: reason,
-			After: map[string]any{"by": "operator", "must_change_password": true}})
+		return s.auditOperatorPersonAction(tx, actor, opLabel, person.ID, domain.ActPersonPasswordReset, reason, auths,
+			map[string]any{"by": "operator", "must_change_password": true})
 	})
 	if err != nil {
 		return "", err

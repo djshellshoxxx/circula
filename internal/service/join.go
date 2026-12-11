@@ -10,13 +10,23 @@ import (
 
 const inviteTokenPrefix = "inv_"
 
+// ErrInvitationAlreadyCreated reports that an invitation was already created
+// under the supplied idempotency key, so retrying after a restart or cache
+// eviction refuses to mint a duplicate credential; the one-time token is never
+// stored in plaintext and cannot be shown again (API-061, DAT-025..028, A3-10).
+var ErrInvitationAlreadyCreated = domain.Errf(domain.CodeConflict, "an invitation was already created with this idempotency key; its one-time token cannot be shown again")
+
 // InviteInput creates a single-use invitation.
 type InviteInput struct {
-	TTL time.Duration // default 7 days, max 90 days
+	TTL            time.Duration // default 7 days, max 90 days
+	IdempotencyKey string        // optional durable deduplication key (DAT-025..028, A3-10)
 }
 
 // CreateInvitation returns the one-time token (shown once; only its hash is
-// stored) and the invitation record (FR-010, FR-063).
+// stored) and the invitation record (FR-010, FR-063). When IdempotencyKey is
+// supplied, retries with a different payload fail with CodeKeyReused and
+// retries with the same payload after a cache miss return ("", existing,
+// ErrInvitationAlreadyCreated) without creating a duplicate invitation.
 func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netID string, in InviteInput) (string, *domain.Invitation, error) {
 	ttl := in.TTL
 	if ttl == 0 {
@@ -25,12 +35,16 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 	if ttl < time.Minute || ttl > 90*24*time.Hour {
 		return "", nil, domain.Invalid("ttl", "must be between 1 minute and 90 days")
 	}
+	if in.IdempotencyKey != "" && len(in.IdempotencyKey) > maxKeyLen {
+		return "", nil, domain.Invalid("idempotency_key", "too long")
+	}
 	raw, err := randToken(32)
 	if err != nil {
 		return "", nil, err
 	}
 	token := inviteTokenPrefix + raw
 	var inv *domain.Invitation
+	var duplicate bool
 	err = s.update(ctx, func(tx store.Tx) error {
 		p, err := s.open(tx, actor, netID, domain.ScopeWrite)
 		if err != nil {
@@ -48,14 +62,63 @@ func (s *Service) CreateInvitation(ctx context.Context, actor domain.Actor, netI
 			return domain.InvalidState("network is closed")
 		}
 		now := s.now()
+		actorID := actor.PersonID
+		if actor.System {
+			actorID = "system"
+		}
+		const op = "invitation.create"
+		var fp, idemRef string
+		if in.IdempotencyKey != "" {
+			fp = fingerprint(struct{ TTL int64 }{int64(ttl)})
+			idemRef = keyRef(in.IdempotencyKey)
+			rec, err := tx.GetIdem(netID, actorID, op, in.IdempotencyKey)
+			if err != nil {
+				return err
+			}
+			if rec != nil {
+				if rec.ExpiresAt.After(now) {
+					if rec.Fingerprint != fp {
+						return domain.Errf(domain.CodeKeyReused, "idempotency key reused with a different request")
+					}
+					s.unit.replays++
+					duplicate = true
+					ls, lerr := tx.ListInvitations(netID)
+					if lerr != nil {
+						return lerr
+					}
+					for _, existing := range ls {
+						if existing.ID == rec.ResultRef {
+							inv = existing
+							break
+						}
+					}
+					return nil
+				}
+				if err := tx.DeleteIdem(netID, actorID, op, in.IdempotencyKey); err != nil {
+					return err
+				}
+			}
+		}
 		inv = &domain.Invitation{ID: s.id(), NetworkID: netID, CreatedBy: p.memberID(), CreatedAt: now, ExpiresAt: now.Add(ttl)}
 		if err := tx.InsertInvitation(inv, hashToken(token)); err != nil {
 			return err
 		}
-		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActInviteCreated, TargetType: "invitation", TargetID: inv.ID})
+		if in.IdempotencyKey != "" {
+			// Store only the invitation ID (never the plaintext bearer token) in idempotency_keys (SEC-027).
+			if err := tx.PutIdem(store.IdemRecord{
+				NetworkID: netID, ActorID: actorID, Operation: op, Key: in.IdempotencyKey,
+				Fingerprint: fp, ResultRef: inv.ID, CreatedAt: now, ExpiresAt: now.Add(s.cfg.IdempotencyTTL),
+			}); err != nil {
+				return err
+			}
+		}
+		return s.audit(tx, p, auditEntry{Type: domain.ActorAdmin, Action: domain.ActInviteCreated, TargetType: "invitation", TargetID: inv.ID, IdemRef: idemRef})
 	})
 	if err != nil {
 		return "", nil, err
+	}
+	if duplicate {
+		return "", inv, ErrInvitationAlreadyCreated
 	}
 	return token, inv, nil
 }

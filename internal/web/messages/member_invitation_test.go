@@ -20,6 +20,7 @@ func TestMemberInvitationMessages(t *testing.T) {
 		{"admin.members.matches", []any{1000}, "1,000 members match this filter."},
 		{"admin.invitations.days_error", nil, "Valid for: enter a whole number of days from 1 to 90."},
 		{"admin.invitations.invalid", nil, "Not created. Fix the problems below. Nothing changed."},
+		{"admin.invitations.already_created", nil, "This invitation was already created. Its link was shown once and cannot be shown again."},
 		{"admin.member_action.invalid", nil, "Not saved. Fix the problems below. Nothing changed."},
 	} {
 		if got := Text(tc.key, tc.args...); got != tc.want {

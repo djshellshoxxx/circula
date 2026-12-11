@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"strings"
@@ -349,8 +350,14 @@ func (s *server) invitationCreate(w http.ResponseWriter, r *http.Request, c *rc)
 		s.renderInvites(w, r, c, 422, p, "")
 		return
 	}
-	tok, _, err := s.svc.CreateInvitation(r.Context(), c.actor, c.netID(), service.InviteInput{TTL: time.Duration(days) * 24 * time.Hour})
+	tok, _, err := s.svc.CreateInvitation(r.Context(), c.actor, c.netID(),
+		service.InviteInput{TTL: time.Duration(days) * 24 * time.Hour, IdempotencyKey: idemKey(r)})
 	if err != nil {
+		if errors.Is(err, service.ErrInvitationAlreadyCreated) {
+			p.Summary = messages.Text("admin.invitations.already_created")
+			s.renderInvites(w, r, c, http.StatusConflict, p, "")
+			return
+		}
 		if sum, fe, ok := c.refuse(err); ok {
 			p.Summary, p.Errors = sum, fe
 			s.renderInvites(w, r, c, 422, p, "")

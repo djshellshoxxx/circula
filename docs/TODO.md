@@ -1,5 +1,11 @@
 # Circula current work
 
+## 2026-12-11 Pacific: PR #156 independent-review follow-ups (low)
+
+- [x] Reinstating a suspended member who holds administrator authority only through a live break-glass grant now needs lasting authority (reviewer finding; `TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee`).
+- [ ] `equalizeArgonParams` (`internal/service/password.go`) counts cost as memory x time and ignores Threads, so a legacy hash with another thread count can keep a wall-time difference from the unknown-login dummy pass. Pad only when every parameter but time equals the target, otherwise run a full target-parameter pass; measure real time, not the model.
+- [ ] Invitation double-submit (`internal/service/join.go`): when the first response is lost, the duplicate path returns 409 and the first invitation stays valid with a token nobody holds. Say so in the message or revoke on duplicate (owner UX choice).
+
 ## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
 
 [Audit record](audit/AUDIT-2026-12-03.md) · [branch triage](consolidation/BRANCH_TRIAGE_20261203.md)

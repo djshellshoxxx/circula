@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/service"
 )
 
 func init() {
@@ -15,11 +16,13 @@ func init() {
 }
 
 func cmdDualControl(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var network, reason string
+	var network, reason, session, operator string
 	var threshold int64
 	cfg, rest, code, done := resolveFlags("dual-control", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
+		fs.StringVar(&session, "session", "", "optional live break-glass session id (required when multiple sessions are open)")
+		fs.StringVar(&operator, "operator", "", "optional operator label for audit attribution")
 		fs.Int64Var(&threshold, "threshold-minor", -1, "new threshold in minor units (e.g. cents); 0 disables")
 	})
 	if done {
@@ -39,8 +42,10 @@ func cmdDualControl(ctx context.Context, args []string, stdout, stderr io.Writer
 		return code
 	}
 	defer release()
-	actor := domain.SystemActor("cli-dual-control")
-	if err := svc.OperatorSetDualControl(ctx, actor, network, threshold, reason); err != nil {
+	actor := domain.OperatorActor("cli-dual-control", operator)
+	if err := svc.OperatorSetDualControlWithSession(ctx, actor, service.OperatorDualControlInput{
+		Network: network, SessionID: session, Threshold: threshold, Reason: reason,
+	}); err != nil {
 		fmt.Fprintf(stderr, "circula: dual-control: %v\n", err)
 		return exitFailure
 	}
