@@ -7,3 +7,24 @@ Flow: browser -> privacy network -> local proxy -> Go service -> SQLite. Test wi
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Transport privacy compatibility, not application anonymity.
+
+## Use case
+Tor Browser with JS disabled completes ordinary trade; FHE explicitly unavailable.
+
+## Integration flow
+Trusted proxy → Go service; KEY/COM/FHE/ZKP optional; PRV network rewards disabled.
+
+## Developer do's and don'ts with rationale
+Test real clients and origins; never trust arbitrary forwarded headers or force clearnet fallback. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Service knows account metadata; latency and security settings limit features.
+
+## Failure modes and recovery
+Proxy outage no fallback; JS unavailable ordinary flow; invalid origin rejects.
+
+## Negative acceptance examples
+Capture requests, test cookies, CSRF, login/recovery and no external assets.
