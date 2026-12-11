@@ -19,3 +19,24 @@ API POST confidential-jobs returns 202/job ID; GET job returns queued/running/su
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Computing through a locked box: arithmetic on ciphertext, not identity hiding or proof of honest evaluation.
+
+## Use case
+Buyer encrypts maximum price; approved evaluator returns comparison; ordinary settlement requires consent.
+
+## Integration flow
+KEY lifecycle → WRK evaluator → optional ZKP evidence → MKT → PRV.
+
+## Developer do's and don'ts with rationale
+Pin parameters and document decryption/output leakage; never invent crypto or silently downgrade. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Key ownership and multi-party computation need review; latency, ciphertext expansion and repeated-query inference limit utility.
+
+## Failure modes and recovery
+Unknown parameters reject; timeout fails without settlement; invalid evidence quarantines; lost key may be unrecoverable.
+
+## Negative acceptance examples
+Known-answer, wrong-key, wrong-circuit, repeated-query leakage and plaintext log checks.
