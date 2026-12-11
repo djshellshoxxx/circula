@@ -13,3 +13,24 @@ API POST proofs/verify for authorized operation; do not expose a reusable boolea
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Narrow mathematical proof, not universal certificate of trust.
+
+## Use case
+Member proves credential eligibility; scoped nullifier prevents repeat epoch claim.
+
+## Integration flow
+KEY issuer + GOV verifier registry → WRK verification → atomic PRV/RWD action.
+
+## Developer do's and don'ts with rationale
+Bind network, operation, epoch and policy; never accept arbitrary keys or generic proof authorization. These boundaries preserve the stated trust and correctness guarantees; deviations require documented review.
+
+## Constraints and limitations
+Circuit correctness, issuer trust, public inputs and revocation matter; nullifiers may link activity.
+
+## Failure modes and recovery
+Malformed rejects cheaply; unknown circuit fails closed; duplicate nullifier rejects; outage blocks protected action.
+
+## Negative acceptance examples
+Test public-input substitution, concurrent nullifiers, wrong network and stale policy.
