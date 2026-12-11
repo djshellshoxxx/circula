@@ -15,3 +15,24 @@ Backup format versioned, authenticated encrypted with reviewed password KDF and 
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Separate locks for authentication, signing and encryption.
+
+## Use case
+Member adds device, revokes lost device; password reset cannot decrypt old messages.
+
+## Integration flow
+Authentication step-up → KEY → COM/MAIL/FHE/ZKP; PRV registration.
+
+## Developer do's and don'ts with rationale
+Separate purposes and encrypt backups; never upload private keys or silently replace peer keys, because compromise would defeat E2EE.
+
+## Constraints and limitations
+Lost keys may mean permanent loss; malicious server key substitution needs review.
+
+## Failure modes and recovery
+Expired challenge renews; lost old key explicit recovery and warning; corrupt backup fails safely.
+
+## Negative acceptance examples
+Test wrong-purpose signature, replay, interrupted rotation and missing backup.
