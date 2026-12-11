@@ -17,3 +17,24 @@ Crash recovery marks interrupted jobs retryable only if safe; stable job ID and 
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Circuit breaker and bounded queue protecting ordinary ledger traffic.
+
+## Use case
+FHE queue fills; new jobs get retry guidance while ordinary trades continue.
+
+## Integration flow
+FHE/ZKP → WRK → verified result → MKT/PRV; OPS metrics.
+
+## Developer do's and don'ts with rationale
+Limit before expensive parsing and avoid DB locks; never spawn unbounded workers or treat timeout as success, to prevent denial of service and invalid authorization.
+
+## Constraints and limitations
+Hardware and scheme determine limits; some libraries cannot cancel in-process.
+
+## Failure modes and recovery
+Queue full 429/503; crash interrupted; deadline fail closed; restart only safe jobs.
+
+## Negative acceptance examples
+Saturate queue and measure trade p95; kill worker, cancel, restart.
