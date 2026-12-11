@@ -14,3 +14,24 @@ Example total 500 minor units: 100,150,250; inactive signup earns 0. No multi-le
 
 ## Delivery and evidence
 Implement behind a disabled-by-default feature gate where applicable. Reconcile existing code and decisions, add migrations only where needed, implement service and authorization before UI, add tests for each acceptance case, independently review and update traceability. Record unresolved policy decisions; do not enable production behavior before approval and qualification. No cross-network data access; audit state changes atomically; preserve existing ledger invariants and idempotency.
+
+## Feature definition and mental model
+Staged subsidy for active members, not recruitment commission.
+
+## Use case
+Inactive signup pays zero; qualified trade and retention earn staged awards.
+
+## Integration flow
+Membership invitation → MKT activity → ABU → ECO/RWD; GOV policy.
+
+## Developer do's and don'ts with rationale
+Hash tokens and stable milestone IDs; never reward signup alone or disclose invitee trades, to prevent farming and privacy leakage.
+
+## Constraints and limitations
+Activity not proof of unique identity; attribution disputes possible.
+
+## Failure modes and recovery
+Expired token no attribution; reversed trade defers/corrects; duplicate returns original.
+
+## Negative acceptance examples
+Test self-referral, token reuse, concurrent milestone, reversal and privacy.
