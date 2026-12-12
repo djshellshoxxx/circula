@@ -2090,6 +2090,17 @@
       "result": "Implemented web attribute-context/raw-text echo guard and API baseline raw-response check. Exact oldwebREDparent+visibleleafFAIL/fixedassert; same47namedGREEN normal/racePASS(4parents43subs),0unexpectedFAIL/SKIP/racewarnings; fullweb/APIcompiles/gofmt/vet/source2274/Git/TMP/binarycleanup. Actual2invitationflowtests compatible withdefaultoff syntheticfixtures. Independent source/controller/runtime/capsulereviewapprovedboundedresults. No APIomissionRED/fullsuite/platform/formal/productintegration claim. Initial wronggo/proxyDNSprep failure preserved; corrected transportmoddownload0.",
       "handoff": "reconciliation/2026-12-11-pr166-oracle-repair/README.md",
       "next": "Existing source/qualification owner applies frozen2/patch once afterfreshguards, reconcilesSEC005wording and qualifies exactpublishedcombination/formal/protection/nativegates. Auth/MFA/mail ownership, Mac runner communication causeunknown andglobalforegroundwork remain; no takeover/screenedmailretry/heldactivation. WholeCoreunfinished."
+    },
+    {
+      "id": "CORE-PR166-API-oracle-mutation-qualification-20261211",
+      "owner": "circula-api-oracle-mutation-root-20261211",
+      "status": "active_isolated_mutation_qualification",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "proposed_source_tree": "0a6080f642483e5d403ead69ba5d1f23df007307",
+      "scope": "Close remaining API omitted-baseline oracle evidence gap with a synthetic in-process response-only fault in separate isolated old/new test variants. Existing qualified frozen2 proposal and source/integration ownership retained. No product-source repair/edit/ref/PRstate/merge/CI rerun/SMTP/deployed-target/held activation; no unchanged healthy47 rerun.",
+      "worktree": "new api-oracle-mutation-20261211 full Git clone; reuse validated Go1.26.12 cache only after fresh guards",
+      "acceptance": "Independently reviewed controlled baseline-only echo injector, source/SDK/GOMOD/VCS/deadline/privacy/cleanup guards; old oracle falsely passes the injected fault, new oracle rejects precisely that fault; independent results review; preserve exact variants/control and receipts; release only own task.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
