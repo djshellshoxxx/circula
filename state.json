@@ -2075,6 +2075,16 @@
       "result": "Independent source review of exact mergedPR166/main29a tree82455. P2 web oracle globally excludes joinURL visibletext; P3 API unknown baseline lacks echo assertion after masking. Root and independent cross-review confirm source false-negative paths, NOT current production leaks/runtime results. Amount hint/template delta no introduced product defect identified; fixedprecision2/syntheticerror/nameheuristic bounds. No sourcefix/native/CItrigger/productrefs/PRstate/merges/activation.",
       "handoff": "reconciliation/2026-12-11-pr166-source-review/README.md",
       "next": "Existing qualification/source owner tightens allowed attribute exemptions, asserts baseline redaction before normalization and adds synthetic helper controls; preserves response contracts then qualifies exact published combination. Existing auth/MFA/mail ownership and Mac runner communication/native qualification remain; no takeover or screened retry."
+    },
+    {
+      "id": "CORE-PR166-isolated-oracle-repair-prep-20261211",
+      "owner": "circula-pr166-oracle-prep-root-20261211",
+      "status": "active_isolated_source_proposal",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "Nonconflicting isolated test-only source proposal for two previously source-confirmed PR166 oracle gaps. Existing source/integration ownership retained; no productref/PRstate/merge/shared source checkout edit/CI rerun/native claim/held activation. Proposal publication only under owned coordinator evidence.",
+      "worktree": "isolated scratch proposal; connected pinned source",
+      "acceptance": "Exact preimages, conservative helper repair and synthetic control tests, independent source review/repair, durable complete postimages and patch, bounded actual verification; release own record with runtime pending unless actual valid toolchain succeeds.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
