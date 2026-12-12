@@ -2255,6 +2255,16 @@
       "handoff": "reconciliation/2026-12-11-current-main-reconciliation/qualification-20261212/README.md",
       "result": "New actual-main29a/tree82455 scheduledrun49007612124 attempt1 terminalSUCCESS/all9jobsSUCCESS. Macfullrace21packageok+1notestfiles; Windowsnormal21ok+1notestfiles; Linuxfullracerecorder4035TERMINALnot4035passes/artifactskipcountsNOTparsed; e2e608PASS. Workflowb906/exactmetadata/logsummariesindependentlyreviewed. CurrentmainMacpendinggapCLOSEDfor29aonly; old488582scheduledfailure/causeUNKNOWNunchanged. NOprooftransfer to13tree6e67/futurepublishedhead/formal/protections/ownership/policy/release/adoption. No localnative/source/runtime/CItrigger/productref/PR/merge/activation.",
       "next": "Reuse CLOSED actualmain qualification, don'trerun/statuspollsamecompletedrun. Existingrecordedsourceintegrationowner reconcilesownership/newerwork/appliespreferred13onceexistingcandidate/qualifiesexactPUBLISHEDtree/allrequiredgates including futurecandidate native/formal/protections/ordinaryserializedmerge+separateactualmain. Main29aMac no longerpending. Foreignglobalowners/policyfutureHOLD unchanged."
+    },
+    {
+      "id": "UX047-self-erasure-password-detail-20261212",
+      "owner": "circula-ux047-erasure-detail-root-20261212",
+      "status": "active_isolated_implementation",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "One proved idle unheld UX047 exact self-erasure wrong-password field/detail catalogue gap. Isolated main29a source proposal only; preserve English/service/API/erasure/auth/privacy/unknownfallback semantics. Own refusal.go/en.json/newfocusedtests/docsderivation only in new clone. No competingproductpublication/PR/CI/merge/globaltakeover/heldpolicyactivation.",
+      "worktree": "new ux047-erasure-detail-20261212 isolated clone; all prior dirty proposals untouched",
+      "acceptance": "Independent source/design/controller/result review, exactfield/detaildispatchnegativecontrols, meaningfulRED/GREEN+actualHTTPwrong-password no-erasure/correctable error, escape/ARIA/secret-notretained safeguards, serialselectednormal/race/fmtvet/trace. Preservepatch+postimages+evidence/release.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
