@@ -1,0 +1,10 @@
+{
+  "sdk_manifest_sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a",
+  "sdk_manifest_durable_capsule": "https://github.com/djshellshoxxx/circula/blob/a7fafe73d506b482001366f9fa03b22bb7edda1d/reconciliation/2026-12-12-econ-native-qualification/README.md",
+  "sdk_capsule_sha256": "2c054b07c203e502452501112c43dc051816752a1abda8d3ebd7371008cbf92e",
+  "protected_inventory_sha256": "e9fda3884d92eeb5febe7dc10952bb17ffab999181ae1dd28b898bfb588d4624",
+  "protected_inventory_local_only": true,
+  "protected_source_files": 15980,
+  "protected_worktrees": 8,
+  "raw_policy": "All70stdout/stderr captures PRIVATE0600/native0700 locally reviewed; NOT archived or later-reparse evidence."
+}

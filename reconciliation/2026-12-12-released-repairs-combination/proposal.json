@@ -1,0 +1,128 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "native_git_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "docs/specs/09-security-privacy.md",
+    "internal/api/sec005_invitation_uniform_test.go",
+    "internal/econ/controller.go",
+    "internal/econ/input_identity_regression_test.go",
+    "internal/service/argon_shape_padding_test.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/web/mfa_departure_blocker_test.go",
+    "internal/web/render.go",
+    "internal/web/sec005_invitation_uniform_test.go"
+  ],
+  "source_files": 2278,
+  "changed_paths": 13,
+  "patch_bytes": 87698,
+  "patch_sha256": "2a903277c659b5a273495f8e366b341023cdfcecbf76e2fc3839f3414e5cf723",
+  "git_metadata_unchanged": true,
+  "all_final_source_hashes_match_actual_runtime_bindings": true,
+  "source_other_2265_match_baseline_git_blobs": true,
+  "github_unreferenced_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "postimages": {
+    "docs/TRACEABILITY.md": {
+      "mode": "100644",
+      "git_blob": "df25c5c6d3d73b8464bacd86e0d01b6015bd7eff",
+      "sha256": "9e65dac2f71b36f0ee493ed6c05721f77b96fabcc73e7ae4d3119e60029e48fb",
+      "bytes": 325122
+    },
+    "docs/specs/09-security-privacy.md": {
+      "mode": "100644",
+      "git_blob": "f0688c9669e3d5768057c19e9784e7f26b8a5e94",
+      "sha256": "c4292cf9a48f1c94e3bf6e66a73c4126cc4c26e19391017acb935635271c7af0",
+      "bytes": 69580
+    },
+    "internal/api/sec005_invitation_uniform_test.go": {
+      "mode": "100644",
+      "git_blob": "0df65cf14dddb8aad228abb20dff3496f4ca6890",
+      "sha256": "6e8e11413b22fe6f58860889d5684bf9a67c4b55d0e72c6cc0cffb62e0e66207",
+      "bytes": 6593
+    },
+    "internal/econ/controller.go": {
+      "mode": "100644",
+      "git_blob": "bfc74842c032d19d81c457e1d384fb991c673c26",
+      "sha256": "1e4717ecd07c135a74dc48cf5c59f3528d52cb851e94b08268ab70b8c26e2bcd",
+      "bytes": 12352
+    },
+    "internal/econ/input_identity_regression_test.go": {
+      "mode": "100644",
+      "git_blob": "ccb82a9201bfaca8199f46158c8ca63cd4c20427",
+      "sha256": "afb374911423f52b76497bcb309faac41bde7ddb9ddb7b966e1cbc2af2377683",
+      "bytes": 5445
+    },
+    "internal/service/argon_shape_padding_test.go": {
+      "mode": "100644",
+      "git_blob": "28ea65bef869cc1da4c169b872030ace5c80a35c",
+      "sha256": "fabbde18a3b1966ce5f13196ab539b649887c35699baa8693fa355887fda3989",
+      "bytes": 8245
+    },
+    "internal/service/cir_fnd_03_auth_test.go": {
+      "mode": "100644",
+      "git_blob": "42db6fcafd3b8a7a343c6026533eeedd3b6e789a",
+      "sha256": "d72b0d6de631a508933b6a6eea526d4a33fec2446de37793fe3e7caf5c0dca1e",
+      "bytes": 28436
+    },
+    "internal/service/cir_fnd_03_expiry_race_test.go": {
+      "mode": "100644",
+      "git_blob": "4ff2db84a764a6984204cbb9ba73ac0e06c92357",
+      "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76",
+      "bytes": 4788
+    },
+    "internal/service/password.go": {
+      "mode": "100644",
+      "git_blob": "ec88bb57a8b18bba564b4e5cc9599ada13fbcd87",
+      "sha256": "89139d56350bf6d2e956986497bcd673e1db11260e10afa3a7f3493b7d083e35",
+      "bytes": 10001
+    },
+    "internal/service/recovery.go": {
+      "mode": "100644",
+      "git_blob": "8c76760e82cebdc0c9ef3bb8b58ef8fefef87843",
+      "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20",
+      "bytes": 21085
+    },
+    "internal/web/mfa_departure_blocker_test.go": {
+      "mode": "100644",
+      "git_blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e",
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba",
+      "bytes": 1933
+    },
+    "internal/web/render.go": {
+      "mode": "100644",
+      "git_blob": "6afac0c848b06157afe796ab669402c14b08d6b8",
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b",
+      "bytes": 14283
+    },
+    "internal/web/sec005_invitation_uniform_test.go": {
+      "mode": "100644",
+      "git_blob": "cebe93c84bd2a5c4415e7d0ec046a226bc786b8e",
+      "sha256": "72009380574e0a8619f43016b43772d82f24641c1f674b5094307f1a3dde0ac5",
+      "bytes": 10979
+    }
+  },
+  "capsule": {
+    "bytes": 303952,
+    "sha256": "94e121006db11b6e27f0ddd60d58d4847f041f2d15f12d7f08d545543b704e44",
+    "git_blob": "6d00e58e273f41bddda16ec4d23e8953ace7989a",
+    "base64_chars": 405272,
+    "payload_members": 26,
+    "total_members": 27,
+    "transport_values_absent": true
+  },
+  "selected_named_per_mode": {
+    "./internal/api": 12,
+    "./internal/econ": 27,
+    "./internal/econ/sim": 17,
+    "./internal/service": 45,
+    "./internal/web": 42
+  },
+  "preferred_application": "Apply one13path patch once after fresh ownership/main/head/source guards; do not stack included8/oracle4/econ2 or their older auth/MFA aids. Exactpublishedcombination stillrequirescurrentformal/protection/fullCI/nativegates.",
+  "source_commit_or_product_ref_created": false,
+  "no_red_rerun": true,
+  "timing_privacy_acceptance_pending": true,
+  "pure_econ_unwired": true
+}

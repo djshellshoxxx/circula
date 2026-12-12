@@ -2206,12 +2206,16 @@
     {
       "id": "CORE-released-repairs-combination-20261212",
       "owner": "circula-released-combination-root-20261212",
-      "status": "active_isolated_composition",
+      "status": "released_exact_combination_native_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Compose released Argon/auth/MFA8, oracle4 and pure econ2 source proposals in isolated checkout; regenerate traceability once; independently review and qualify new exact combined sources. Reuse closed RED/source proofs, no status reruns. No productrefs/PR/CI/merge/integration takeover/activation/policy decisions.",
       "worktree": "new released-combination-20261212 full Git isolated clone; prior dirty proposals untouched",
       "acceptance": "Exact source postimage/hash and preservation guards, one coherent combined patch/tree, single generated traceability, independent source/controller/result review, affected-package selected normal/race checks after readiness; preserve work and release explicitly.",
-      "workers_finished": false
+      "workers_finished": true,
+      "proposed_source_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+      "handoff": "reconciliation/2026-12-12-released-repairs-combination/README.md",
+      "result": "Exact13path composition of releasedArgon/auth/MFA8+oracle4+econ2,ONEnewgeneratedTRACE. Nativecontroller90451EXIT0actualfull10binarycompiles,143package-qualifiednamed/mode(61tops82subs/seeds)normalracePASSsameexactsets0FAILSKIPracewarnings,fmt11/vet5/generatorfreshnessPASS.2278source/SDK15066/prior8worktrees15980+Git24/TMPbinaryguards; no REDrerun/oldpassinference. NativeGit+GitHub+independenttree6e67e822,full13patch87698B/2a903277...; receipt-onlycapsule303952B/94e12100...26payload+manifest27 completeindependentlyverified.70RAWPRIVATEexcluded/notdurable. No productcommit/ref/PR/CI/merge/activation/formal/fullproject/timingprivacyclaim.",
+      "next": "Closednewcombinationqualification,no statusreruns. Preferredsingle13patch supersedes8+oracle4+econ2 applicationaids; do NOTstackincludedpatches. Existingrecordedsource/integrationowner reconcilesfreshmain/head/newerwork andappliesONCEappropriateexistingcandidate; exactPUBLISHEDcombination/allrequiredGo/race/security/browser/native/formal/protectiongates,ordinaryserializedmerge+SEPARATEactualmainchecks. Maccommunicationcauseunknown/timingQA040DEC023/minimumserverbenchmark/foreignglobalownership/policyfutureHOLD/UX047partialremain. No takeover/Corecompletion."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

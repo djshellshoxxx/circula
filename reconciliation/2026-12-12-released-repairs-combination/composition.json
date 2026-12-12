@@ -1,0 +1,26 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "native_git_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "docs/specs/09-security-privacy.md",
+    "internal/api/sec005_invitation_uniform_test.go",
+    "internal/econ/controller.go",
+    "internal/econ/input_identity_regression_test.go",
+    "internal/service/argon_shape_padding_test.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/web/mfa_departure_blocker_test.go",
+    "internal/web/render.go",
+    "internal/web/sec005_invitation_uniform_test.go"
+  ],
+  "source_files": 2278,
+  "changed_paths": 13,
+  "patch_bytes": 87698,
+  "patch_sha256": "2a903277c659b5a273495f8e366b341023cdfcecbf76e2fc3839f3414e5cf723",
+  "git_metadata_unchanged": true,
+  "all_final_source_hashes_match_actual_runtime_bindings": true,
+  "source_other_2265_match_baseline_git_blobs": true
+}
