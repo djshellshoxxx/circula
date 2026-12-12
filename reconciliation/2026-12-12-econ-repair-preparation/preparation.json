@@ -1,0 +1,47 @@
+{
+  "status": "source_review_complete_native_pending",
+  "native_dispatch": "aborted before dispatch; no reason/PID/session; no runtime directory or receipts",
+  "sdk_archive_sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+  "sdk_archive_regular_files_verified": 15066,
+  "sdk_manifest_sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a",
+  "sdk_manifest_durability": "local only; reconstruct new verified manifest if lost",
+  "reviewed_bindings": {
+    "reviewed-green-controller.go": {
+      "sha256": "1e4717ecd07c135a74dc48cf5c59f3528d52cb851e94b08268ab70b8c26e2bcd",
+      "bytes": 12352
+    },
+    "reviewed-proposal.patch": {
+      "sha256": "c3eb8739477ec2a79c798b8098289bafd56c383bb5c233a5243b89b466767c40",
+      "bytes": 7723
+    },
+    "frozen/green/internal/econ/input_identity_regression_test.go": {
+      "sha256": "afb374911423f52b76497bcb309faac41bde7ddb9ddb7b966e1cbc2af2377683",
+      "bytes": 5445
+    },
+    "sdk-bindings.json": {
+      "sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a",
+      "bytes": 1723198
+    }
+  },
+  "capacity": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "disk_free": 10285469696,
+    "meminfo_selected": [
+      "MemAvailable:    8207720 kB",
+      "SwapTotal:             0 kB"
+    ],
+    "cgroup": {
+      "memory.max": "unavailable",
+      "memory.current": "unavailable",
+      "cpu.max": "unavailable",
+      "pids.max": "unavailable"
+    }
+  },
+  "format_discovery": {
+    "exit": 0,
+    "stdout": "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/frozen/green/internal/econ/controller.go\n",
+    "stderr": "",
+    "scope": "formatting discovery only; no Go tests"
+  }
+}

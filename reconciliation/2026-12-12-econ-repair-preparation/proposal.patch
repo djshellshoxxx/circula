@@ -1,0 +1,214 @@
+--- a/internal/econ/controller.go
++++ b/internal/econ/controller.go
+@@ -10,11 +10,12 @@
+ 
+ // Hard platform limits. Governance bounds must lie inside them.
+ const (
+-	HardMaxWeightBP   int64 = 50000   // five times the baseline
+-	MaxObservedBP     int64 = 1000000 // ratios above 100x are data errors
+-	MaxGainBP         int64 = 50000
+-	BaselineWeightBP  int64 = 10000
+-	maxCategoryNameLn       = 64
++	HardMaxWeightBP      int64 = 50000   // five times the baseline
++	MaxObservedBP        int64 = 1000000 // ratios above 100x are data errors
++	MaxGainBP            int64 = 50000
++	BaselineWeightBP     int64 = 10000
++	maxCategoryNameLn          = 64
++	maxControllerWindows       = 2147483647 // existing saturation ceiling for qualifying windows
+ )
+ 
+ // Direction says which side of its target a metric needs more incentive.
+@@ -76,7 +77,8 @@
+ func (p Policy) Validate() error {
+ 	t := p.Tuning
+ 	if t.StepCapBP < 0 || t.StepCapBP > BPScale || t.DeadbandBP < 0 || t.DeadbandBP > MaxObservedBP ||
+-		t.AlphaNum < 1 || t.AlphaDen < t.AlphaNum || t.AlphaDen > 1000 || t.MinWindows < 1 || t.MinCohort < 1 {
++		t.AlphaNum < 1 || t.AlphaDen < t.AlphaNum || t.AlphaDen > 1000 ||
++		t.MinWindows < 1 || t.MinWindows > maxControllerWindows || t.MinCohort < 1 {
+ 		return ErrPolicy
+ 	}
+ 	prev := ""
+@@ -251,7 +253,7 @@
+ 				smoothed = sum / t.AlphaDen
+ 			}
+ 			cs.PrevErrorBP, cs.HasPrev = smoothed, true
+-			if cs.Windows < int(^uint32(0)>>1) {
++			if cs.Windows < maxControllerWindows {
+ 				cs.Windows++
+ 			}
+ 			ch.SmoothBP = smoothed
+@@ -326,7 +328,7 @@
+ 			put(0)
+ 		}
+ 	}
+-	str("econ.input.v2")
++	str("econ.input.v3")
+ 	put(int64(p.Version)) //nolint:gosec // G115: only the bit pattern is hashed; a wrapped version still hashes uniquely
+ 	// The policy content is hashed too, so a changed policy under a reused
+ 	// version number cannot pass as the same run.
+@@ -339,6 +341,7 @@
+ 	put(t.MinCohort)
+ 	str(in.WindowEnd)
+ 	flag(in.Paused)
++	put(int64(len(p.Categories)))
+ 	for _, c := range p.Categories {
+ 		str(c.ID)
+ 		put(c.TargetBP)
+--- /dev/null
++++ b/internal/econ/input_identity_regression_test.go
+@@ -0,0 +1,155 @@
++package econ
++
++import (
++	"encoding/binary"
++	"reflect"
++	"strconv"
++	"testing"
++)
++
++// These inputs are both accepted, including their non-printable category IDs
++// and breached-signal names. In v2 the second category's bytes could instead
++// be read as the first input's breached-name trailer.
++func TestInputHashCategoryBoundaryRegression(t *testing.T) {
++	p := Policy{
++		Version: 1,
++		Tuning:  Tuning{StepCapBP: 500, AlphaNum: 1, AlphaDen: 1, MinWindows: 1, MinCohort: 1},
++		Categories: []Category{{
++			ID: "\x00", Direction: RaiseBelowTarget, LowerBP: 20, UpperBP: 20,
++		}},
++	}
++	q := p
++	q.Categories = append([]Category(nil), p.Categories...)
++	q.Categories = append(q.Categories, Category{
++		ID: "\x00\x00", TargetBP: 655360, Direction: RaiseBelowTarget, GainBP: 88,
++		LowerBP: 20, UpperBP: 20,
++	})
++	var tail [88]byte
++	for i, word := range [...]uint64{20, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0} {
++		binary.BigEndian.PutUint64(tail[i*8:], word)
++	}
++	pInput := Snapshot{WindowEnd: "d", Breached: map[string]bool{
++		"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01": true,
++		string(tail[:]): true,
++	}}
++	qInput := Snapshot{WindowEnd: "d"}
++	var candidates [2]Candidate
++	for i, fixture := range []struct {
++		policy Policy
++		input  Snapshot
++	}{{p, pInput}, {q, qInput}} {
++		if err := fixture.policy.Validate(); err != nil {
++			t.Fatalf("fixture %d policy refused: %v", i, err)
++		}
++		state, err := NewState(fixture.policy)
++		if err != nil {
++			t.Fatalf("fixture %d state refused: %v", i, err)
++		}
++		candidates[i], err = Step(fixture.policy, state, fixture.input)
++		if err != nil {
++			t.Fatalf("fixture %d Step refused: %v", i, err)
++		}
++		if len(candidates[i].Changes) != i+1 {
++			t.Fatalf("fixture %d changes = %d, want %d", i, len(candidates[i].Changes), i+1)
++		}
++		for _, change := range candidates[i].Changes {
++			if change.Reason != ReasonMissing {
++				t.Fatalf("fixture %d reason = %q, want %q", i, change.Reason, ReasonMissing)
++			}
++		}
++	}
++	if candidates[0].InputHash == candidates[1].InputHash {
++		t.Fatalf("accepted one-category and two-category runs share input hash %s", candidates[0].InputHash)
++	}
++}
++
++func TestWarmupUpperBoundRegression(t *testing.T) {
++	if strconv.IntSize < 64 {
++		t.Skip("unsupported warmup above 2147483647 cannot be represented by a 32-bit int")
++	}
++	p := onePolicy(t, nil)
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Convert a variable so this source also compiles for 32-bit targets.
++	tooMany := int64(2147483648)
++	p.Tuning.MinWindows = int(tooMany)
++	if err := p.Validate(); err != ErrPolicy {
++		t.Errorf("MinWindows %d: Validate error = %v, want %v", p.Tuning.MinWindows, err, ErrPolicy)
++	}
++	if _, err := NewState(p); err != ErrPolicy {
++		t.Errorf("MinWindows %d: NewState error = %v, want %v", p.Tuning.MinWindows, err, ErrPolicy)
++	}
++	state.Categories["participation"] = CategoryState{WeightBP: BaselineWeightBP, Windows: 2147483647}
++	if candidate, err := Step(p, state, snap("d", 4000, 50)); err != ErrPolicy {
++		t.Errorf("MinWindows %d: Step error = %v, want %v; changes = %+v", p.Tuning.MinWindows, err, ErrPolicy, candidate.Changes)
++	}
++}
++
++func TestWarmupMaximumSupportedBoundary(t *testing.T) {
++	p := onePolicy(t, func(p *Policy) { p.Tuning.MinWindows = 2147483647 })
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state.Categories["participation"] = CategoryState{WeightBP: BaselineWeightBP, Windows: 2147483646}
++	for i := 0; i < 2; i++ {
++		candidate, err := Step(p, state, snap("d", 4000, 50))
++		if err != nil {
++			t.Fatalf("boundary step %d: %v", i, err)
++		}
++		if got := candidate.Next.Categories["participation"].Windows; got != 2147483647 {
++			t.Fatalf("boundary step %d windows = %d, want 2147483647", i, got)
++		}
++		if change := candidate.Changes[0]; change.Reason != ReasonMoved || change.DeltaBP <= 0 {
++			t.Fatalf("boundary step %d must finish warmup and move: %+v", i, change)
++		}
++		state = candidate.Next
++	}
++}
++
++func TestInputHashMapOrderAndReplayControls(t *testing.T) {
++	p := onePolicy(t, func(p *Policy) {
++		p.Tuning.MinWindows = 1
++		other := p.Categories[0]
++		other.ID = "z"
++		p.Categories = append(p.Categories, other)
++	})
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	reordered := State{PolicyVersion: state.PolicyVersion, Categories: make(map[string]CategoryState)}
++	reordered.Categories["z"] = state.Categories["z"]
++	reordered.Categories["participation"] = state.Categories["participation"]
++	first := Snapshot{WindowEnd: "d", Observed: make(map[string]Observation), Breached: make(map[string]bool)}
++	first.Observed["participation"] = Observation{ValueBP: 4000, Cohort: 50}
++	first.Observed["z"] = Observation{ValueBP: 5000, Cohort: 60}
++	first.Breached["budget"] = true
++	first.Breached["disputes"] = true
++	second := Snapshot{WindowEnd: "d", Observed: make(map[string]Observation), Breached: make(map[string]bool)}
++	second.Observed["z"] = first.Observed["z"]
++	second.Observed["participation"] = first.Observed["participation"]
++	second.Breached["disputes"] = true
++	second.Breached["budget"] = true
++	before := state.clone()
++	a, err := Step(p, state, first)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, err := Step(p, reordered, second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	replay, err := Step(p, state, first)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(a, replay) {
++		t.Fatal("map insertion order or identical retry changed the candidate")
++	}
++	if !reflect.DeepEqual(state, before) {
++		t.Fatal("Step changed the prior state")
++	}
++}

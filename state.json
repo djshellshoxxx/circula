@@ -2136,12 +2136,16 @@
     {
       "id": "CORE-econ-isolated-repair-qualification-20261212",
       "owner": "circula-econ-repair-root-20261212",
-      "status": "active_isolated_repair_and_native_qualification",
+      "status": "released_reviewed_source_native_dispatch_interrupted",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Isolated repair proposal for released ECON-IR-01/02: category-count/domain-version hashing and consistent warmup validation with regressions. Only pure unwired econ source/test; no activation/new policy values, PR163 adoption, productrefs/PRstate/CI triggers/merge or global/source integration takeover. Serial bounded econ-only Go qualification after independent source/prelaunch review.",
       "worktree": "new econ-repair-20261212 isolated full Git checkout",
       "acceptance": "Meaningful Go RED for both findings; source-reviewed minimal fixes preserving defaults, native normal/race econ tests, format/vet, source/Git/provenance/cleanup; independent result review; exact postimages/patch/evidence preserved and release owned scope.",
-      "workers_finished": false
+      "workers_finished": true,
+      "proposed_source_tree": "0b9918c02ae1add18314a930cb2bc76b91deb3db",
+      "handoff": "reconciliation/2026-12-12-econ-repair-preparation/README.md",
+      "result": "Exact2path source proposal countframing+v3hashdomain and warmupceiling; independent source/prelaunchreview approved5c66controller/1e471GREEN/afb374test. SDKarchive/full15066filesverified and formattingpreparation only. Native launch ABORTED BEFORE DISPATCH/noPIDsession/reason; independent native-dirabsence. NO Go/compiler/app/RED/GREEN/race/results occurred; no unchangednative retry. Prior dirtycheckout/foreignowners/holds preserved.",
+      "next": "Resume isolated native qualification only after materiallychanged execution capability/freshclaim/sourceSDKmanifestGOMODGitcapacityguards and independentreview. Need meaningful2namedRED then fullecon+simnormal/race/format/vet/resultsreview. Existing source owner retains integration after exactpublishedcombination/formal/protection/nativegates. Do not rerun closedsourceaudit/claimmainfixed/activate/wire/assumeownership."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
