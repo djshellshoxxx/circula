@@ -2178,12 +2178,16 @@
     {
       "id": "CORE-auth-MFA-main-combination-20261212",
       "owner": "circula-auth-mfa-combination-root-20261212",
-      "status": "active_isolated_combination",
+      "status": "released_six_path_combination_native_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Compose qualified current-main auth4 plus preserved MFA2 into coherent current-main service/web proposal, preserving all newer source. Independently review exact six-path combination and run affected auth+MFA selections on composed bytes; no RED rerun/statusproofrepeat. No source/global integration takeover, productrefs/PRstate/CI/activation/policy/route/schema/ledger changes.",
       "worktree": "new auth-mfa-combination-20261212 fullGit isolated checkout; all prior dirty worktrees protected",
       "acceptance": "Exact source hunk/hash guards/preservation, native+GitHub combinedtree, independent source/fixture/controller review, serial current-combination service9tops and web2tops normal/race+format/vet after readiness, sourceSDKGit/provenance/cleanup/privacy; preserve/release owned scope.",
-      "workers_finished": false
+      "workers_finished": true,
+      "proposed_source_tree": "afac9842d3cd48102d2b7cbfb5c1eb08b5a2a15c",
+      "handoff": "reconciliation/2026-12-12-auth-mfa-combination/README.md",
+      "result": "Coherentcurrentmain6patch11280B/c96d6147... exactauth4unchanged+MFA2guarded/2276source nativeGit+independent+GitHubtreeequalafac. Actualapprovedcontroller99307EXIT0: complete4service/webcompiles,29named/mode(11tops18subs)normal/racePASSsameperpkgsets0FAILSKIPracewarnings, gofmt/vet0empty/sourceSDKGitprior/TMPbinaryguards. Newcombinedexecutionnotseparategreeninference; historicalREDsnotrerun/transferred. Independentprelaunch/results/privacy/capsulereviewaccepted137112B/e682eea7...18payload+manifest19, all30rawPRIVATEexcluded/nondurable. No prodrefs/PR/CI/merge/activation/formalclaim.",
+      "next": "Closedcombinationqualification, no statusreruns. Existing source/integrationowner appliesONEsix-pathcurrentbaselinepatch afterfreshownership/base/headguards preservingnewerwork; do NOTstackoldauth/MFAaids. Actualpublishedcombination/fullCI/native/formal/protectiongates thenordinaryserializedmerge+actualmainchecks. Global/policy/futureholds/UX047partialremain; otheroracle/econ/mailproofsoriginalbounds."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

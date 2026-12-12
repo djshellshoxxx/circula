@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "task": "CORE-auth-MFA-main-combination-20261212",
+  "claim": "a79c34bf2e2537af0e8e4a7448bad0286e591bb1",
+  "status": "SOURCE_FROZEN_FOR_ROOT_COMBINED_QUALIFICATION; GO_NATIVE_NOT_RUN_BY_COMPOSER",
+  "checkout": "/workspace/scratch/95ea9c3691cf/auth-mfa-combination-20261212/checkout",
+  "baseline": {
+    "commit": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6"
+  },
+  "proposed_tree": "afac9842d3cd48102d2b7cbfb5c1eb08b5a2a15c",
+  "clone": {
+    "full": true,
+    "no_hardlinks_verified": true,
+    "same_named_object_files_checked": 15,
+    "alternates": false,
+    "protected_source_checkout_untouched": true,
+    "protected_source_checkout_status_verified": " M internal/service/cir_fnd_03_auth_test.go\n M internal/service/password.go\n M internal/service/recovery.go\n?? internal/service/cir_fnd_03_expiry_race_test.go\n"
+  },
+  "files": [
+    {
+      "path": "internal/service/password.go",
+      "mode": "100644",
+      "preimage_absent": false,
+      "preimage": {
+        "bytes": 10885,
+        "sha256": "3593f98215b2dd968a10bfc34682898f695a00b3068d74fb51d4fcfbfe357ebe",
+        "git_blob": "1e7dbdedc8f636e735d1d0f069933300590b795b"
+      },
+      "postimage": {
+        "bytes": 10857,
+        "sha256": "63a0034d55686e7aad2b6c3f7353ac12b73b1c34a03212e88e7433a6c3dae2c3",
+        "git_blob": "bb083c2546a23296a9d3cd1076857a68b643242c"
+      }
+    },
+    {
+      "path": "internal/service/recovery.go",
+      "mode": "100644",
+      "preimage_absent": false,
+      "preimage": {
+        "bytes": 20854,
+        "sha256": "5d1a61c3a87fdea718627769784d12824c32858674ab9a621d94f5ac16f645a6",
+        "git_blob": "4324859860923407d92ba2ee480321537cd104b8"
+      },
+      "postimage": {
+        "bytes": 21085,
+        "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20",
+        "git_blob": "8c76760e82cebdc0c9ef3bb8b58ef8fefef87843"
+      }
+    },
+    {
+      "path": "internal/service/cir_fnd_03_auth_test.go",
+      "mode": "100644",
+      "preimage_absent": false,
+      "preimage": {
+        "bytes": 28281,
+        "sha256": "5eea48a5d7489fdeef7974c51b5d75e32b1ce9e70f898e02ee45c68918038b45",
+        "git_blob": "58a1fe9c3c0398ab567355615bedabc6c9892918"
+      },
+      "postimage": {
+        "bytes": 28609,
+        "sha256": "4d0eb2f431ffbd23f9d60dac142a3b74495943707c25e988b8e00d9bd2c53212",
+        "git_blob": "d07ec4d1e3e4ff1dc0506cd37b35e9095fdd0e84"
+      }
+    },
+    {
+      "path": "internal/service/cir_fnd_03_expiry_race_test.go",
+      "mode": "100644",
+      "preimage_absent": true,
+      "preimage": null,
+      "postimage": {
+        "bytes": 4788,
+        "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76",
+        "git_blob": "4ff2db84a764a6984204cbb9ba73ac0e06c92357"
+      }
+    },
+    {
+      "path": "internal/web/render.go",
+      "mode": "100644",
+      "preimage_absent": false,
+      "preimage": {
+        "bytes": 14071,
+        "sha256": "7382835937c09bb68f0251477cfc7afd5f2123b0d73c6e32bf81b736b8337f89",
+        "git_blob": "3855a78396d9c6380461d6c8cfb38c2bb1ae6c3f"
+      },
+      "postimage": {
+        "bytes": 14283,
+        "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b",
+        "git_blob": "6afac0c848b06157afe796ab669402c14b08d6b8"
+      }
+    },
+    {
+      "path": "internal/web/mfa_departure_blocker_test.go",
+      "mode": "100644",
+      "preimage_absent": true,
+      "preimage": null,
+      "postimage": {
+        "bytes": 1933,
+        "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba",
+        "git_blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e"
+      }
+    }
+  ],
+  "patch": {
+    "file": "/workspace/scratch/95ea9c3691cf/auth-mfa-combination-20261212/combined.patch",
+    "bytes": 11280,
+    "sha256": "c96d61476023cca4f8c4703b36038c85c68e2a6419ae5ddce2a167cd15426650",
+    "git_blob": "d6fc06c34652acbbd632ba906f0b6dbbd51eb8d8",
+    "exact_baseline_index_apply_check": "PASS",
+    "resulting_tree_recreated": true,
+    "diff_check": "PASS"
+  },
+  "composition_proof": {
+    "auth_paths_byte_identical_to_qualified_auth4": [
+      {
+        "path": "internal/service/password.go",
+        "byte_identical": true,
+        "previous": {
+          "bytes": 10857,
+          "sha256": "63a0034d55686e7aad2b6c3f7353ac12b73b1c34a03212e88e7433a6c3dae2c3",
+          "git_blob": "bb083c2546a23296a9d3cd1076857a68b643242c"
+        },
+        "combined": {
+          "bytes": 10857,
+          "sha256": "63a0034d55686e7aad2b6c3f7353ac12b73b1c34a03212e88e7433a6c3dae2c3",
+          "git_blob": "bb083c2546a23296a9d3cd1076857a68b643242c"
+        }
+      },
+      {
+        "path": "internal/service/recovery.go",
+        "byte_identical": true,
+        "previous": {
+          "bytes": 21085,
+          "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20",
+          "git_blob": "8c76760e82cebdc0c9ef3bb8b58ef8fefef87843"
+        },
+        "combined": {
+          "bytes": 21085,
+          "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20",
+          "git_blob": "8c76760e82cebdc0c9ef3bb8b58ef8fefef87843"
+        }
+      },
+      {
+        "path": "internal/service/cir_fnd_03_auth_test.go",
+        "byte_identical": true,
+        "previous": {
+          "bytes": 28609,
+          "sha256": "4d0eb2f431ffbd23f9d60dac142a3b74495943707c25e988b8e00d9bd2c53212",
+          "git_blob": "d07ec4d1e3e4ff1dc0506cd37b35e9095fdd0e84"
+        },
+        "combined": {
+          "bytes": 28609,
+          "sha256": "4d0eb2f431ffbd23f9d60dac142a3b74495943707c25e988b8e00d9bd2c53212",
+          "git_blob": "d07ec4d1e3e4ff1dc0506cd37b35e9095fdd0e84"
+        }
+      },
+      {
+        "path": "internal/service/cir_fnd_03_expiry_race_test.go",
+        "byte_identical": true,
+        "previous": {
+          "bytes": 4788,
+          "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76",
+          "git_blob": "4ff2db84a764a6984204cbb9ba73ac0e06c92357"
+        },
+        "combined": {
+          "bytes": 4788,
+          "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76",
+          "git_blob": "4ff2db84a764a6984204cbb9ba73ac0e06c92357"
+        }
+      }
+    ],
+    "auth_only_tree_after_exact_mfa_reverse": "fbbfc690770d6913e4ced217f0976bc952c57ba7",
+    "matches_prior_auth_only_tree": true,
+    "mfa_baseline_guard": "3855a78396d9c6380461d6c8cfb38c2bb1ae6c3f",
+    "mfa_postimage_matches_exact_GitHub_source": true,
+    "exact_baseline_index_apply": "PASS",
+    "combined_diff_check": "PASS",
+    "changed_paths_exactly_six": true
+  },
+  "historical_MFA_source": {
+    "commit_prefix": "d6d0d547",
+    "provenance": "Exact full GitHub source copies supplied by root; original old-HOME files absent. These are not recovered historical originals.",
+    "render": {
+      "bytes": 14283,
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b",
+      "git_blob": "6afac0c848b06157afe796ab669402c14b08d6b8"
+    },
+    "test": {
+      "bytes": 1933,
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba",
+      "git_blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e"
+    },
+    "patch": {
+      "bytes": 3591,
+      "sha256": "f2a44ebc771d601ccb137a9de8c44a096bd51e49cbcfee9dbbe8ae3884b50c43",
+      "git_blob": "ab2e51d82aaad875b63aadaac1ff2ce9dc5cadec"
+    }
+  },
+  "runtime": {
+    "go_commands_executed_by_composer": false,
+    "gofmt_executed_by_composer": false,
+    "native_compiles_executed_by_composer": false,
+    "tests_executed_by_composer": false,
+    "combined_normal": "NOT_RUN",
+    "combined_race": "NOT_RUN",
+    "prior_passes_transfer": false,
+    "prior_auth_current_main_evidence_commit_prefix": "97099a",
+    "prior_auth_scope": "auth4 alone on current main, 22 named normal and race; supplied by root, not rerun or independently reparsed",
+    "prior_MFA_evidence_commit_prefix": "039ee",
+    "prior_MFA_scope": "MFA2 alone on old34d, 7 named normal and race; supplied by root, not rerun or independently reparsed",
+    "historical_auth_RED": {
+      "status": "REUSED_PRIOR_MEANINGFUL_RED; NOT_RERUN",
+      "commit": "72200276fd0ced9676140edb7bb74522ac5f8b2d",
+      "readme": "reconciliation/2026-12-10-cirfnd03-independent/README.md",
+      "archive": "reconciliation/2026-12-10-cirfnd03-independent/native-evidence.tar.gz",
+      "native_session": "85069",
+      "normal_service_compile_seconds": 151.464,
+      "named": 13,
+      "pass": 7,
+      "fail": 6,
+      "decoding": "raw same-stream decoded correction",
+      "basis": "Production preimages byte-identical to historical repair; prior result binding supplied by root; not independently reparsed or rerun for status."
+    },
+    "MFA_RED": "Reuse root-held meaningful prior evidence within exact rendering preimage bounds; no RED rerun for status.",
+    "combined_qualification_owner": "root isolated controller",
+    "combined_required_service_tops": [
+      "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer",
+      "TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee",
+      "TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps",
+      "TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID",
+      "TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators",
+      "TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork",
+      "TestCIRFND03ExplicitSessionBindingAndTenantIsolation",
+      "TestCIRFND03LegacyArgon2EqualizationEdgeCases",
+      "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry"
+    ],
+    "combined_required_service_named": 22,
+    "combined_required_web_tops": [
+      "TestDepartureAdminBlockerMFAEnrolment",
+      "TestDepartureAndClosureBlockersRenderAsLinks"
+    ],
+    "combined_required_web_named": 7,
+    "execution_instruction": "Root will qualify the frozen six-path combination normal/race with serial fully compiled service and web binaries; never transfer auth-only or old-base MFA passes as combination passes."
+  },
+  "unchanged_call_path_bindings": [
+    {
+      "path": "go.mod",
+      "bytes": 863,
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+      "git_blob": "c0093b5ada9d577969c76ff938465002108ce6e5",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "go.sum",
+      "bytes": 6613,
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "git_blob": "a04870f49dcca399319150954019d3839ab90b18",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/web/session.go",
+      "bytes": 7777,
+      "sha256": "dc794904f86fec5e6bac0b71df94b4b82d254ad01172e0e3460877469b494df4",
+      "git_blob": "6ec43dac6094d92dee1bcac3d0a3591dab094803",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/web/h_security.go",
+      "bytes": 9891,
+      "sha256": "c3711fd23ff16ca93b81b8b973cee746076a7db7107875603f04a7d86db55dcf",
+      "git_blob": "b9e3914b63b9a187748404111a96f366fb1250bc",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/web/blocker_links_test.go",
+      "bytes": 4388,
+      "sha256": "d90bdae5016c48759482674c7a4280f21c9e385f22134ec78335cb110b87b6f7",
+      "git_blob": "85afe4521de4cb6f542d8b1b3b3a6938005ffb6d",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/testutil/testutil.go",
+      "bytes": 4972,
+      "sha256": "2510969c58b49299354561ff070adfe2da93b8c0c6f2df7332c63b958a88a9a9",
+      "git_blob": "e2e31f246973e980d455336698cbe825d8033c85",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/service/mfa.go",
+      "bytes": 18826,
+      "sha256": "649b32b7e3b8b990ae468faeb419496b323459cadaee244a83b14a90eb65d5d9",
+      "git_blob": "f220a3e1ae64036cef0c43be4cd33b8191db2fa7",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/service/breakglass.go",
+      "bytes": 18931,
+      "sha256": "30c676612280940542a37ceb20a9e2910e59a3cc07f86e239738a76a359550e8",
+      "git_blob": "3ecad5b8bb929aa0cdf2321c333cfb3acd7147a9",
+      "unchanged_from_main": true
+    },
+    {
+      "path": "internal/web/helpers_test.go",
+      "bytes": 4086,
+      "sha256": "d72cf170c9718f61098756153648fffa98b22a1a97997ca8ef1d21548fc5217a",
+      "git_blob": "414ec961cde495f8faa47426c49a39d37240ef53",
+      "unchanged_from_main": true
+    }
+  ],
+  "boundaries": {
+    "ownership": "Root owns isolated controller, qualification and evidence publication; existing global integration owner retains product integration.",
+    "owned_paths": [
+      "internal/service/password.go",
+      "internal/service/recovery.go",
+      "internal/service/cir_fnd_03_auth_test.go",
+      "internal/service/cir_fnd_03_expiry_race_test.go",
+      "internal/web/render.go",
+      "internal/web/mfa_departure_blocker_test.go"
+    ],
+    "product_refs_or_commits_created": false,
+    "remote_actions": false,
+    "PR_or_CI_actions": false,
+    "ActivitySignalsEnable_changes": false,
+    "global_step12_changes": false,
+    "SMTP_changes": false,
+    "policy_adoption_or_activation_changes": false,
+    "MFA_required_admin_fixture_only": true,
+    "private_environment_json_read": false
+  },
+  "worktree_status": " M internal/service/cir_fnd_03_auth_test.go\n M internal/service/password.go\n M internal/service/recovery.go\n M internal/web/render.go\n?? internal/service/cir_fnd_03_expiry_race_test.go\n?? internal/web/mfa_departure_blocker_test.go\n",
+  "inspection": {
+    "mandatory_documents_consulted": [
+      "CONTRIBUTING.md",
+      "docs/specs/00-conventions.md",
+      "HANDOFF.md",
+      "docs/TODO.md",
+      "docs/DECISIONS.md"
+    ],
+    "AGENTS_paths_present": []
+  }
+}

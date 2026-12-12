@@ -1,0 +1,18 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "tree": "afac9842d3cd48102d2b7cbfb5c1eb08b5a2a15c",
+  "source_files": 2276,
+  "paths": [
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/web/render.go",
+    "internal/web/mfa_departure_blocker_test.go"
+  ],
+  "named_per_mode": 29,
+  "top_level_per_mode": 11,
+  "same_normal_race_names": true,
+  "receipts": 15,
+  "private_raw_streams": 30
+}

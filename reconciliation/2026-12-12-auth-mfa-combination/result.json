@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "named_per_mode": 29,
+  "top_level_per_mode": 11,
+  "same_normal_race_names": true,
+  "source_files": 2276,
+  "controller_sha256": "8ba9b7cda3c53efb1bad193d05e8173f3b31f30eca8199a875ae1e42ab89b76c",
+  "input_bindings_sha256": "b4457674c1d2e21d27467969b532cf0cf87c06248ca50728f9895362b48b582c",
+  "scope": "current-main auth4+MFA2 exact combination; service9tops22named +web2tops7named; historicalREDreused/notrepeated",
+  "git_source_prior_sdk_guards": true,
+  "tmp_empty": true,
+  "binaries_deleted": true
+}

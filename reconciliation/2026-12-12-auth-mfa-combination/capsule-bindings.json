@@ -1,0 +1,81 @@
+{
+  "bytes": 137112,
+  "sha256": "e682eea7f0a7cbeaa626ad5e884f83471fbf304d80efea9deb70ffca50da88ea",
+  "payloads": 18,
+  "members": 19,
+  "manifest": {
+    "combined.patch": {
+      "bytes": 11280,
+      "sha256": "c96d61476023cca4f8c4703b36038c85c68e2a6419ae5ddce2a167cd15426650"
+    },
+    "proposal.json": {
+      "bytes": 13774,
+      "sha256": "8abb9c50f7b3b30eced4d82a516381534bf0bc606d843abd3e8b4e97aca3cd87"
+    },
+    "DESIGN.md": {
+      "bytes": 5762,
+      "sha256": "12153f63982d89a6e31673c38fa731b794e5ed291132450a617ab59d96131042"
+    },
+    "native-bindings.json": {
+      "bytes": 1391,
+      "sha256": "b4457674c1d2e21d27467969b532cf0cf87c06248ca50728f9895362b48b582c"
+    },
+    "preflight.json": {
+      "bytes": 350,
+      "sha256": "850b3065aef3baf5492c1bffc3cf35ae99c35a029362d77df1ca081e3712567f"
+    },
+    "green-source-map.json": {
+      "bytes": 371688,
+      "sha256": "f9822d674eaf861a0a7afdab1989aff2d50526bdc54a0c80d5283dce677c5890"
+    },
+    "native-tree-binding.json": {
+      "bytes": 544,
+      "sha256": "138771e31bbf40710a50a23f7b693fa65b3681accab18e82774e468869dad7bd"
+    },
+    "dependencies.json": {
+      "bytes": 753,
+      "sha256": "3f877dd228bf8145894429296f3ae4d689bd5b067e901b70a0e6b00a05c4db75"
+    },
+    "preservation/composition-proof.json": {
+      "bytes": 2415,
+      "sha256": "ec9145ea795370728c8765b29098498efb4176f4376d32e1315001edef74a095"
+    },
+    "native/receipts.json": {
+      "bytes": 28039,
+      "sha256": "f26c44c597e3a5d5f40b3c9d9ea2ed3a6e3d2dc5355121f07424461635a2c7f3"
+    },
+    "native/result.json": {
+      "bytes": 595,
+      "sha256": "f68de020cc123ea3ae01a091f2da4640b36a1fe55dba392d4fc274f3f02a987c"
+    },
+    "postimage/internal/service/password.go": {
+      "bytes": 10857,
+      "sha256": "63a0034d55686e7aad2b6c3f7353ac12b73b1c34a03212e88e7433a6c3dae2c3"
+    },
+    "postimage/internal/service/recovery.go": {
+      "bytes": 21085,
+      "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20"
+    },
+    "postimage/internal/service/cir_fnd_03_auth_test.go": {
+      "bytes": 28609,
+      "sha256": "4d0eb2f431ffbd23f9d60dac142a3b74495943707c25e988b8e00d9bd2c53212"
+    },
+    "postimage/internal/service/cir_fnd_03_expiry_race_test.go": {
+      "bytes": 4788,
+      "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76"
+    },
+    "postimage/internal/web/render.go": {
+      "bytes": 14283,
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b"
+    },
+    "postimage/internal/web/mfa_departure_blocker_test.go": {
+      "bytes": 1933,
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba"
+    },
+    "qualify.py": {
+      "bytes": 11038,
+      "sha256": "8ba9b7cda3c53efb1bad193d05e8173f3b31f30eca8199a875ae1e42ab89b76c"
+    }
+  },
+  "privacy": "ALL30raw/privateenv/SDKbits/DB/cache/index/bin excluded"
+}
