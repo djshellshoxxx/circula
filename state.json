@@ -2094,23 +2094,31 @@
     {
       "id": "CORE-PR166-API-oracle-mutation-qualification-20261211",
       "owner": "circula-api-oracle-mutation-root-20261211",
-      "status": "active_isolated_mutation_qualification",
+      "status": "released_api_fault_qualification_complete",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "proposed_source_tree": "0a6080f642483e5d403ead69ba5d1f23df007307",
       "scope": "Close remaining API omitted-baseline oracle evidence gap with a synthetic in-process response-only fault in separate isolated old/new test variants. Existing qualified frozen2 proposal and source/integration ownership retained. No product-source repair/edit/ref/PRstate/merge/CI rerun/SMTP/deployed-target/held activation; no unchanged healthy47 rerun.",
       "worktree": "new api-oracle-mutation-20261211 full Git clone; reuse validated Go1.26.12 cache only after fresh guards",
       "acceptance": "Independently reviewed controlled baseline-only echo injector, source/SDK/GOMOD/VCS/deadline/privacy/cleanup guards; old oracle falsely passes the injected fault, new oracle rejects precisely that fault; independent results review; preserve exact variants/control and receipts; release only own task.",
-      "workers_finished": false
+      "workers_finished": true,
+      "combined_source_tree": "e33649c8846837ccd7820f3f3be80de938937731",
+      "handoff": "reconciliation/2026-12-11-pr166-oracle-repair/supplement-20261212/README.md",
+      "result": "Actual normal-only identical once-only synthetic unknown-baseline instance fault: old sixnamedPASS falsegreen; repaired parentexpectedFAIL+fivechildrenPASS. TwofullAPIcompiles/eightreceipts/strictsourceSDKGitguards/cleanup; independentprelaunch+resultreview approved. Not productionleak/racefault/healthy47rerun/fullsuite/platform/formal/publishedcombo. Earlier prepaborts no approvalreason, guards repaired beforeGo.",
+      "next": "Existing source/integration owner applies coherent four-path proposal once afterfreshownership/base/headguards, qualifies exactpublishedcombination/formal/protection/nativegates, ordinaryserializedintegration+actualmainchecks. Auth/MFA/mail/globalownership/holds retained; no takeover/repeatclosedproofs. WholeCoreunfinished."
     },
     {
       "id": "CORE-PR166-SEC005-coverage-wording-20261211",
       "owner": "circula-sec005-wording-root-20261211",
-      "status": "active_isolated_documentation_proposal",
+      "status": "released_documentation_proposal_complete",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Parallel within same invitation-oracle feature: isolated descriptive SEC005 invitation coverage wording plus generated traceability alignment for existing frozen2 repair proposal. No normative policy/behavior change, no productrefs/PRstate/merge/CI rerun, no held activation; preserve unrelated status/decision bytes.",
       "worktree": "new sec005-wording-20261211 full isolated clone; code overlay frozen2 unchanged, docs09 status clause+generated TRACEABILITY only",
       "acceptance": "Precise test-bound wording and preserved partial/timing caveat, actual deterministic traceability regeneration/check, exact four-path combined source binding, independent doc/source review and unchanged Go-source evidence reuse, durable coherent proposal; release owned task.",
-      "workers_finished": false
+      "workers_finished": true,
+      "combined_source_tree": "e33649c8846837ccd7820f3f3be80de938937731",
+      "handoff": "reconciliation/2026-12-11-pr166-oracle-repair/supplement-20261212/README.md",
+      "result": "Descriptive SEC005clause aligned with bounded fixtures/exceptions; normative/partial/Argon/timingunchanged. Actual generator+freshness0;531IDs/14uncited/895of906legacyretain. Root standalone diffcheck0. Four-path native/GitHubtreeequal,2272non-docfilesexact priorGREEN; independentreviewapproved. No newwhole-tree runtimeclaim.",
+      "next": "Existing source/integration owner applies coherent four-path proposal once afterfreshownership/base/headguards, qualifies exactpublishedcombination/formal/protection/nativegates, ordinaryserializedintegration+actualmainchecks. Auth/MFA/mail/globalownership/holds retained; no takeover/repeatclosedproofs. WholeCoreunfinished."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

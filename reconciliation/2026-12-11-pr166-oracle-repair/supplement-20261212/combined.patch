@@ -1,0 +1,263 @@
+--- a/internal/web/sec005_invitation_uniform_test.go
++++ b/internal/web/sec005_invitation_uniform_test.go
+@@ -1,7 +1,9 @@
+ package web
+ 
+ import (
++	"encoding/xml"
+ 	"html"
++	"io"
+ 	"net/url"
+ 	"regexp"
+ 	"strings"
+@@ -73,16 +75,134 @@
+ 	return strings.ReplaceAll(body, tok, "{token}")
+ }
+ 
+-// sec005EchoesToken reports whether the page repeats the token anywhere other
+-// than in the join form's own action or next link, which are the caller's own
+-// URL.
++// sec005EchoesToken exempts only the join form action and local authentication
++// links emitted by join.html and join_anon.html. Count occurrences in the raw
++// source of each lexical HTML token, so text, comments, attribute names and
++// other attributes remain checked even when an allowed URL is on the same tag.
++// The decoder is only a locator: no HTML is rewritten or normalized here.
+ func sec005EchoesToken(p *pg, tok string) bool {
+-	body := p.Body
+-	for _, n := range sec005Next(tok) {
+-		body = strings.ReplaceAll(body, n, "")
+-	}
+-	body = strings.ReplaceAll(body, "/join/"+tok, "")
+-	return strings.Contains(html.UnescapeString(body), tok)
++	dec := xml.NewDecoder(strings.NewReader(p.Body))
++	dec.Strict = false
++	dec.Entity = xml.HTMLEntity
++	rawText := ""
++	for {
++		start := dec.InputOffset()
++		token, err := dec.RawToken()
++		end := dec.InputOffset()
++		source := p.Body[start:end]
++		raw := html.UnescapeString(source)
++		exempt := 0
++		switch element := token.(type) {
++		case xml.StartElement:
++			name := strings.ToLower(element.Name.Local)
++			if rawText == "" && element.Name.Space == "" {
++				for _, attr := range element.Attr {
++					if sec005AllowedTokenURL(name, attr, tok) {
++						// Duplicate attributes are ambiguous in HTML; exempt none.
++						count := 0
++						for _, other := range element.Attr {
++							if strings.EqualFold(other.Name.Local, attr.Name.Local) {
++								count++
++							}
++						}
++						if count == 1 {
++							exempt++
++						}
++					}
++				}
++			}
++			if rawText == "" {
++				switch name {
++				case "script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes", "noscript", "plaintext":
++					rawText = name
++				}
++			}
++		case xml.EndElement:
++			// XML synthesizes an empty-span end token for <script/>, whereas
++			// HTML keeps that raw-text element open. Prefixed names such as
++			// </x:script> also do not close an HTML script element.
++			if rawText != "plaintext" && end > start && strings.HasPrefix(source, "</") &&
++				element.Name.Space == "" && strings.EqualFold(element.Name.Local, rawText) {
++				rawText = ""
++			}
++		}
++		if strings.Count(raw, tok) > exempt {
++			return true
++		}
++		if err == io.EOF {
++			return false
++		}
++		if err != nil {
++			// An unparsed suffix must never make an echo disappear.
++			return true
++		}
++	}
++}
++
++func sec005AllowedTokenURL(tag string, attr xml.Attr, tok string) bool {
++	if attr.Name.Space != "" {
++		return false
++	}
++	name := strings.ToLower(attr.Name.Local)
++	if tag == "form" && name == "action" {
++		return attr.Value == "/join/"+tok
++	}
++	if tag == "a" && name == "href" {
++		for _, next := range sec005Next(tok) {
++			if attr.Value == "/login?next="+next || attr.Value == "/register?next="+next {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func TestSEC005EchoesTokenContexts(t *testing.T) {
++	const tok = "inv_test-token"
++	join := "/join/" + tok
++	next := sec005Next(tok)[0]
++	for _, tc := range []struct {
++		name string
++		body string
++		want bool
++	}{
++		{"no token", `<p>Invitation unavailable</p>`, false},
++		{"form action", `<form method="post" action="` + join + `" novalidate><input required></form>`, false},
++		{"login next", `<a class="btn" href="/login?next=` + next + `">Sign in</a>`, false},
++		{"register next lowercase escapes", `<a href="/register?next=` + sec005Next(tok)[1] + `">Register</a>`, false},
++		{"visible join URL", `<p>` + join + `</p>`, true},
++		{"visible encoded next", `<p>` + next + `</p>`, true},
++		{"visible link label", `<a href="/login?next=` + next + `">` + join + `</a>`, true},
++		{"comment", `<!-- <form action="` + join + `"> -->`, true},
++		{"other attribute", `<form action="` + join + `" title="` + join + `"></form>`, true},
++		{"attribute contains fake form", `<div title='form action="` + join + `"'></div>`, true},
++		{"wrong tag", `<div action="` + join + `"></div>`, true},
++		{"join href", `<a href="` + join + `">Join</a>`, true},
++		{"offsite next", `<a href="https://example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"network-path next", `<a href="//example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"offsite action", `<form action="https://example.org` + join + `"></form>`, true},
++		{"extra query", `<a href="/login?next=` + next + `&amp;debug=` + tok + `">Sign in</a>`, true},
++		{"duplicate action", `<form action="` + join + `" action="` + join + `"></form>`, true},
++		{"script fake form", `<script><form action="` + join + `"></form></script>`, true},
++		{"script prefixed close", `<script></x:script><form action="` + join + `"></form></script>`, true},
++		{"script self-closing flag", `<script/><form action="` + join + `"></form></script>`, true},
++		{"script actual close", `<script></script><form action="` + join + `"></form>`, false},
++		{"style prefixed close", `<style></x:style><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"style self-closing flag", `<style/><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"textarea fake link", `<textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea prefixed close", `<textarea></x:textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea self-closing flag", `<textarea/><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"noscript fake link", `<noscript><a href="/login?next=` + next + `">Sign in</a></noscript>`, true},
++		{"escaped text", `&lt;form action=&quot;` + join + `&quot;&gt;`, true},
++		{"numeric entity in text", `<p>inv_&#116;est-token</p>`, true},
++		{"malformed suffix", `<form action="` + join + `"></form><`, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(&pg{Body: tc.body}, tok); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v; body %s", got, tc.want, tc.body)
++			}
++		})
++	}
+ }
+ 
+ // SEC-005: the public invitation link answers an unknown token and a used,
+--- a/internal/api/sec005_invitation_uniform_test.go
++++ b/internal/api/sec005_invitation_uniform_test.go
+@@ -54,6 +54,42 @@
+ 
+ var sec005RequestID = regexp.MustCompile(`"request_id":"[^"]*"`)
+ 
++// sec005EchoesToken checks the raw problem document before masking can erase
++// an echo. A malformed token is the caller's own text and remains exempt.
++func sec005EchoesToken(body, tok string) bool {
++	return strings.HasPrefix(tok, "inv_") && strings.Contains(body, tok)
++}
++
++func TestSEC005EchoesTokenRawProblem(t *testing.T) {
++	const unknown = "inv_unknown-test"
++	const used = "inv_used-test"
++	for _, tc := range []struct {
++		name  string
++		token string
++		body  string
++		want  bool
++	}{
++		{"unknown baseline echo", unknown, `{"instance":"/invitations/` + unknown + `/accept"}`, true},
++		{"used echo", used, `{"detail":"` + used + `"}`, true},
++		{"redacted", unknown, `{"instance":"/invitations/inv_REDACTED/accept"}`, false},
++		{"no echo", used, `{"title":"Not found"}`, false},
++		{"malformed caller text", "not-an-invitation", `{"instance":"/invitations/not-an-invitation/accept"}`, false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(tc.body, tc.token); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v", got, tc.want)
++			}
++		})
++	}
++
++	// An echo confined to the unknown baseline is still a failure, even though
++	// every non-baseline response is already redacted.
++	if !sec005EchoesToken(`{"instance":"/invitations/`+unknown+`/accept"}`, unknown) ||
++		sec005EchoesToken(`{"instance":"/invitations/inv_REDACTED/accept"}`, used) {
++		t.Error("baseline-only token echo was not distinguished from a redacted refusal")
++	}
++}
++
+ // SEC-005: the accept endpoint answers an unknown invitation token and a used,
+ // revoked or expired one with the same status, problem code, title, detail and
+ // body, so a caller with a valid API token cannot tell which tokens exist, and
+@@ -68,7 +104,13 @@
+ 	accept := func(tok string) statusBody {
+ 		t.Helper()
+ 		r := w.post(outsiderT, "/invitations/"+tok+"/accept", m{"display_name": "Outsider"}, w.key())
+-		return statusBody{status: r.Code, header: r.Header(), body: r.Body.String(), p: decode[problem](t, r)}
++		body := r.Body.String()
++		// Every response, including the unknown baseline, is checked here before
++		// any normalization used for the uniformity comparison.
++		if sec005EchoesToken(body, tok) {
++			t.Errorf("invitation refusal echoes the token: %s", body)
++		}
++		return statusBody{status: r.Code, header: r.Header(), body: body, p: decode[problem](t, r)}
+ 	}
+ 	// mask removes what may differ between two refusals of the same kind: the
+ 	// request id, and the caller's own token in the instance path.
+@@ -105,11 +147,6 @@
+ 					t.Errorf("%s token header %s = %q, unknown token %q", tc.state, h, got.header.Get(h), want.header.Get(h))
+ 				}
+ 			}
+-			// Tokens in the invitation format are redacted from the instance path.
+-			// A string in another format is the caller's own text and is exempt.
+-			if strings.HasPrefix(tc.token, "inv_") && strings.Contains(got.body, tc.token) {
+-				t.Errorf("%s token refusal echoes the token: %s", tc.state, got.body)
+-			}
+ 		})
+ 	}
+ 
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index aff12e25..ace215f8 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `3846fd3` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `29a2a271` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -479,7 +479,7 @@ Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · bui
+ | SEC-002 | P0 | Password policy | built | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`cmd/circula/serve.go` (openPasswordDenylist)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (validatePassword)<br>+1 more | `cmd/circula/password_denylist_test.go:TestPasswordDenylistRefusesListedPasswords`<br>`internal/service/auth_test.go:TestPasswordPolicy` | CLI, service | not recorded | Length 12 enforced; embedded common-password and login-derived refusal built. Offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`). DEC-006 source settled 2026-12-03: offline only, supplied by the operator in the sorted SHA-1 format; the check is on whenever the file is configured. No online lookup service and no bundled list. |
+ | SEC-003 | P0 | Sessions | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`internal/api/h_password.go` (changePassword)<br>`internal/api/routes.go` (routes)<br>`internal/service/auth.go` (Authenticate)<br>+8 more | `cmd/circula/config_auth_test.go:TestAuthSettingsDefaultsKeepBehaviour`<br>`internal/service/aud4_auth_test.go:TestLoginStraddlingPasswordChangeGetsNoSession`<br>`internal/service/auth_test.go:TestChangePasswordRevokesSessions`<br>`internal/service/auth_test.go:TestLoginSessionLifecycle`<br>`internal/service/sessions_review_test.go:TestBreakGlassAdminGetsAdministratorSessionLifetime`<br>`internal/service/sessions_test.go:TestRoleSessionTimeoutsDefaultUnchanged`<br>+4 more | CLI, service, web | not recorded | Status refresh 2026-12-03: Server-side revocable sessions with idle and absolute timeouts checked on each request; role-specific timeouts are implemented and ship unchanged (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`); `TestLoginSessionLifecycle` and `TestChangePasswordRevokesSessions` cover the session lifecycle and revocation on password change. Remaining: DEC-005 (the timeout values) is still an open owner decision; DEC-064 keeps one pair (720 h idle, 2160 h absolute) for every role |
+ | SEC-004 | P0 | CSRF protection | partial | `internal/httpx/httpx.go` (CSRF) † | `internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementValidationPreservesContracts`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_FingerprintDetectsChange`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_GETRouteInventory`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_GETRoutesChangeNoState`<br>`internal/web/sec004_get_readonly_test.go:sec004AuditedReads`<br>`internal/web/sec004_get_readonly_test.go:sec004Registered`<br>+2 more | httpx, web | not recorded | Status refresh 2026-12-03: Signed-in CSRF tokens bind to the session (`internal/web/session.go`, shared HTTP middleware); pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers a missing token, a token from another session, cross-site Origin and Sec-Fetch-Site signals, and POST-only logout. Update 2026-12-11: `TestSEC004_GETRouteInventory` and the sweep in `internal/web/sec004_get_readonly_test.go` parse the web package for every route that answers GET (65 today; a new one fails until reviewed) and request each as an administrator, two members, a departed member and an anonymous visitor, asserting that no table changes except `sessions.last_seen_at` (idle-timeout refresh, SEC-003). The one named exception is the administrator's audit-history read, which DAT-034 requires to be audited and which adds exactly one `audit.read` event. Remaining: no real-browser cross-origin form post test; the API package has no equivalent inventory |
+-| SEC-005 | P0 | Uniform responses and anti-enumeration | partial | `internal/service/auth.go` (LoginStep)<br>`internal/service/auth.go` (RegisterPerson)<br>`internal/service/auth.go` (rehashOnLogin)<br>`internal/service/gov_terms.go` (InvitationTerms)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/password.go` (argonObserver)<br>+5 more | `internal/api/sec005_invitation_uniform_test.go:TestSEC005InvitationRefusalIsUniformInAPI`<br>`internal/service/auth_test.go:TestLoginDoesNotRevealExistence`<br>`internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/enum_timing_test.go`<br>`internal/service/hardening_test.go:TestRegisterIsUniform`<br>`internal/service/invitation_uniform_test.go:TestInvitationRefusalsAreIndistinguishable`<br>+6 more | api, service, web | not recorded | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: `TestSEC005InvitationRefusalIsUniform*` (service, web and API; the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`) show that an unknown, malformed, used, revoked, expired and used-then-expired invitation token get the same refusal (code, message, status, page) with no membership created and the token not echoed. Remaining: the median timing threshold is pending QA-040 and DEC-023 |
++| SEC-005 | P0 | Uniform responses and anti-enumeration | partial | `internal/service/auth.go` (LoginStep)<br>`internal/service/auth.go` (RegisterPerson)<br>`internal/service/auth.go` (rehashOnLogin)<br>`internal/service/gov_terms.go` (InvitationTerms)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/password.go` (argonObserver)<br>+5 more | `internal/api/sec005_invitation_uniform_test.go:TestSEC005EchoesTokenRawProblem`<br>`internal/api/sec005_invitation_uniform_test.go:TestSEC005InvitationRefusalIsUniformInAPI`<br>`internal/service/auth_test.go:TestLoginDoesNotRevealExistence`<br>`internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/enum_timing_test.go`<br>`internal/service/hardening_test.go:TestRegisterIsUniform`<br>+8 more | api, service, web | not recorded | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: in the outsider fixture with unknown, malformed, used, revoked, expired and used-then-expired invitation tokens, `TestSEC005InvitationRefusalIsUniform*` compare service refusal code/message and web/API refusal status, selected headers and normalized page/problem responses, and assert zero outsider memberships (the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`). The web echo check exempts only exact caller-supplied `/join/{token}` form-action and local login/register `next`-link attributes; visible text, comments and additional attributes remain checked (`TestSEC005EchoesTokenContexts`). The API test checks every invitation-format response body, including the unknown baseline, for the raw token before comparison masking; malformed caller input in the problem `instance` is an exception to this echo check (`TestSEC005EchoesTokenRawProblem`). Remaining: the median timing threshold is pending QA-040 and DEC-023 |
+ | SEC-006 | P0 | Rate limiting and backoff for authentication | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (maxRateCount)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newHandlers)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`cmd/circula/serve.go` (proxyWarning)<br>+13 more | `cmd/circula/config_auth_test.go:TestAuthSettingsDefaultsKeepBehaviour`<br>`internal/service/auth_test.go:TestDefaultLoginThrottleExpiryRestoresAllowance`<br>`internal/service/auth_test.go:TestLoginThrottle`<br>`internal/service/mfa_throttle_test.go:TestMFASignInLockNotRenewableByOneFailure`<br>`internal/service/mfa_throttle_test.go:TestStolenSessionCannotLockOwnerOutOfMFA`<br>`internal/service/signup_controls_test.go:TestNetworkJoinLimit`<br>+7 more | CLI, service, web | not recorded | Status refresh 2026-12-03: Durable per-login and per-address throttles (DEC-042), recovery throttling, and configurable network-aggregate join and invitation limits are built (`TestNetworkJoinLimit`, `TestNetworkJoinLimitRefusalIsThrottledInWeb`, `TestDefaultLoginThrottleExpiryRestoresAllowance`, `TestStolenSessionCannotLockOwnerOutOfMFA`). The lock is a fixed 15 minutes by default, not the increasing delay recommended above (see the implementation note), and sign-in has no network context so there is no network-wide sign-in limit. Remaining: owner decisions on the delay policy and the approved bounds and defaults |
+ | SEC-007 | P1 | Multi-factor authentication for privileged roles | partial | `cmd/circula/config.go` (settingDefs)<br>`internal/domain/audit_mfa.go` (ActMFAEnrolBegun)<br>`internal/service/auth.go` (LoginStep)<br>`internal/service/service.go` (Config)<br>`internal/store/migrations/0003_mfa.sql`<br>`internal/web/h_auth.go` (loginPost)<br>+1 more | `internal/service/ledger_auth_integration_regression_test.go:TestDeciderEntryPointsRequireAdministratorMFA`<br>`internal/service/mfa_test.go:TestMFAEnrolFlow`<br>`internal/service/mfa_test.go:TestRecoveryCodes`<br>`internal/service/mfa_test.go:TestRequireMFAForAdmins`<br>`internal/service/mfa_test.go:TestSecurityNotices`<br>`internal/service/mfa_throttle_test.go:TestMFASessionThrottleBoundAndUnlock`<br>+2 more | service, web | not recorded | Status refresh 2026-12-03: TOTP and recovery codes are built for web sign-in (addenda/SEC-007.md; `internal/service/totp.go`, `mfa.go`; `TestSecurityNotices`, `TestWebSecurityNoticesAndDisable`); `require-mfa-admins` makes a second factor mandatory for privileged roles as a platform setting, default off, not per network. Remaining: DEC-007 (mandatory for privileged roles) is an open owner decision; the JSON API has no MFA endpoints or login step; UX-053 is only partly met (enrolment and recovery codes are typed; no QR code or WebAuthn) |
+ | SEC-008 | P0 | Account recovery | partial | `cmd/circula/recover.go` (cmdResetPassword)<br>`internal/domain/audit.go` (Actor)<br>`internal/domain/audit_recovery.go` (ActPersonRecovered)<br>`internal/repository/recovery_iface.go` (RecoveryRepo)<br>`internal/service/auth.go` (ChangePasswordWith)<br>`internal/service/join.go` (joinableActor)<br>+9 more | `cmd/circula/recover_test.go:TestResetPasswordCommand`<br>`internal/api/recovery_test.go:TestForcedPasswordChangeOnAPI`<br>`internal/service/password_tokens_test.go:TestChangePasswordForcedChangeRevokesTokens`<br>`internal/service/recovery_password_budget_test.go:TestPasswordRecoveryRestoresCurrentPasswordAttemptBudget`<br>`internal/service/recovery_test.go:TestOperatorReset`<br>`internal/service/recovery_test.go:TestRecoverReplay`<br>+4 more | CLI, api, service, web | not recorded | Status refresh 2026-12-03: Channel-free recovery is built (addenda/SEC-008.md; `internal/service/recovery.go`; `TestRecoverReplay`, `TestWebRecoveryFlow`, `TestRecoverUnknownLoginIndistinguishable`, `TestOperatorReset`). It deviates from the requirement, which keeps it partial: pre-issued codes without expiry instead of a 60-minute token to a verified contact; no notice to a previous contact (DEC-009 open); administrator-assisted reset needs one administrator, not a second approver; the operator CLI can reset a password outside break-glass, audited |
+diff --git a/docs/specs/09-security-privacy.md b/docs/specs/09-security-privacy.md
+index 0fb1c50f..f0688c96 100644
+--- a/docs/specs/09-security-privacy.md
++++ b/docs/specs/09-security-privacy.md
+@@ -26,7 +26,7 @@ Previously recorded historical summary: built 8, deferred 1, not built 7, partia
+ | SEC-002 | P0 | built | Length 12 enforced; embedded common-password and login-derived refusal built. Offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`). DEC-006 source settled 2026-12-03: offline only, supplied by the operator in the sorted SHA-1 format; the check is on whenever the file is configured. No online lookup service and no bundled list. |
+ | SEC-003 | P0 | partial | Status refresh 2026-12-03: Server-side revocable sessions with idle and absolute timeouts checked on each request; role-specific timeouts are implemented and ship unchanged (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`); `TestLoginSessionLifecycle` and `TestChangePasswordRevokesSessions` cover the session lifecycle and revocation on password change. Remaining: DEC-005 (the timeout values) is still an open owner decision; DEC-064 keeps one pair (720 h idle, 2160 h absolute) for every role |
+ | SEC-004 | P0 | partial | Status refresh 2026-12-03: Signed-in CSRF tokens bind to the session (`internal/web/session.go`, shared HTTP middleware); pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers a missing token, a token from another session, cross-site Origin and Sec-Fetch-Site signals, and POST-only logout. Update 2026-12-11: `TestSEC004_GETRouteInventory` and the sweep in `internal/web/sec004_get_readonly_test.go` parse the web package for every route that answers GET (65 today; a new one fails until reviewed) and request each as an administrator, two members, a departed member and an anonymous visitor, asserting that no table changes except `sessions.last_seen_at` (idle-timeout refresh, SEC-003). The one named exception is the administrator's audit-history read, which DAT-034 requires to be audited and which adds exactly one `audit.read` event. Remaining: no real-browser cross-origin form post test; the API package has no equivalent inventory |
+-| SEC-005 | P0 | partial | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: `TestSEC005InvitationRefusalIsUniform*` (service, web and API; the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`) show that an unknown, malformed, used, revoked, expired and used-then-expired invitation token get the same refusal (code, message, status, page) with no membership created and the token not echoed. Remaining: the median timing threshold is pending QA-040 and DEC-023 |
++| SEC-005 | P0 | partial | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: in the outsider fixture with unknown, malformed, used, revoked, expired and used-then-expired invitation tokens, `TestSEC005InvitationRefusalIsUniform*` compare service refusal code/message and web/API refusal status, selected headers and normalized page/problem responses, and assert zero outsider memberships (the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`). The web echo check exempts only exact caller-supplied `/join/{token}` form-action and local login/register `next`-link attributes; visible text, comments and additional attributes remain checked (`TestSEC005EchoesTokenContexts`). The API test checks every invitation-format response body, including the unknown baseline, for the raw token before comparison masking; malformed caller input in the problem `instance` is an exception to this echo check (`TestSEC005EchoesTokenRawProblem`). Remaining: the median timing threshold is pending QA-040 and DEC-023 |
+ | SEC-006 | P0 | partial | Status refresh 2026-12-03: Durable per-login and per-address throttles (DEC-042), recovery throttling, and configurable network-aggregate join and invitation limits are built (`TestNetworkJoinLimit`, `TestNetworkJoinLimitRefusalIsThrottledInWeb`, `TestDefaultLoginThrottleExpiryRestoresAllowance`, `TestStolenSessionCannotLockOwnerOutOfMFA`). The lock is a fixed 15 minutes by default, not the increasing delay recommended above (see the implementation note), and sign-in has no network context so there is no network-wide sign-in limit. Remaining: owner decisions on the delay policy and the approved bounds and defaults |
+ | SEC-007 | P1 | partial | Status refresh 2026-12-03: TOTP and recovery codes are built for web sign-in (addenda/SEC-007.md; `internal/service/totp.go`, `mfa.go`; `TestSecurityNotices`, `TestWebSecurityNoticesAndDisable`); `require-mfa-admins` makes a second factor mandatory for privileged roles as a platform setting, default off, not per network. Remaining: DEC-007 (mandatory for privileged roles) is an open owner decision; the JSON API has no MFA endpoints or login step; UX-053 is only partly met (enrolment and recovery codes are typed; no QR code or WebAuthn) |
+ | SEC-008 | P0 | partial | Status refresh 2026-12-03: Channel-free recovery is built (addenda/SEC-008.md; `internal/service/recovery.go`; `TestRecoverReplay`, `TestWebRecoveryFlow`, `TestRecoverUnknownLoginIndistinguishable`, `TestOperatorReset`). It deviates from the requirement, which keeps it partial: pre-issued codes without expiry instead of a 60-minute token to a verified contact; no notice to a previous contact (DEC-009 open); administrator-assisted reset needs one administrator, not a second approver; the operator CLI can reset a password outside break-glass, audited |

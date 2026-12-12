@@ -1,0 +1,14 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "baseline_tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+  "qualified_two_file_tree": "0a6080f642483e5d403ead69ba5d1f23df007307",
+  "combined_tree": "e33649c8846837ccd7820f3f3be80de938937731",
+  "blobs": {
+    "docs/TRACEABILITY.md": "ace215f8daec71b7ee9d7101b5ee5650fa2a9a4f",
+    "docs/specs/09-security-privacy.md": "f0688c9669e3d5768057c19e9784e7f26b8a5e94",
+    "internal/api/sec005_invitation_uniform_test.go": "0df65cf14dddb8aad228abb20dff3496f4ca6890",
+    "internal/web/sec005_invitation_uniform_test.go": "cebe93c84bd2a5c4415e7d0ec046a226bc786b8e"
+  },
+  "no_source_commit_or_ref": true,
+  "combination_runtime_executed": false
+}

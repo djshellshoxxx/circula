@@ -1,0 +1,110 @@
+{
+  "archive_bytes": 202884,
+  "archive_sha256": "bae64ec3e2b9b28594eee2a7142f934892118cf90e60e9fd0bb665f45b25e6aa",
+  "payload_count": 22,
+  "member_count": 23,
+  "manifest": {
+    "api-proof/controller.py": {
+      "bytes": 13548,
+      "sha256": "5721f1ff1e605e833f21ef02ab3a1cc9b56f072251d1c3c791327dad52d66bde"
+    },
+    "api-proof/bindings.json": {
+      "bytes": 879974,
+      "sha256": "d044a8a91079d7e9e284639b1d23df5c9fad53e47d2fe966237c6a47222e5a8c"
+    },
+    "api-proof/result.json": {
+      "bytes": 765,
+      "sha256": "c154c60817072368e580fb62235170c4b49a47b68f10d426437c88a54e552d58"
+    },
+    "api-proof/receipts.json": {
+      "bytes": 5684,
+      "sha256": "ff20dd17c227f5b0db5c577a3995ea708380d5c442e28b51c3c1d6e1201cc640"
+    },
+    "api-proof/pre-hardening-hashes.json": {
+      "bytes": 443,
+      "sha256": "bb2fb2d109c0c5a3f22617889d669d9ec6a0478cbb1389292230eccc3da747ac"
+    },
+    "api-proof/DESIGN.md": {
+      "bytes": 3308,
+      "sha256": "a7a01bbe1579d9897bbd2c74aa67ce678ccecbe861f04fe6e1289291e83286c0"
+    },
+    "api-proof/variants/old/internal/api/sec005_invitation_uniform_test.go": {
+      "bytes": 6356,
+      "sha256": "eee92164a1c7f1ed45df8e779b712f590963a573d6579d833503484d91833893"
+    },
+    "api-proof/variants/new/internal/api/sec005_invitation_uniform_test.go": {
+      "bytes": 7760,
+      "sha256": "522362466fe1dca6b61e0cf4bd5ce24d00ebacc334944f24ca0070094ad6d4c8"
+    },
+    "documentation/postimage/docs/specs/09-security-privacy.md": {
+      "bytes": 69580,
+      "sha256": "c4292cf9a48f1c94e3bf6e66a73c4126cc4c26e19391017acb935635271c7af0"
+    },
+    "documentation/postimage/docs/TRACEABILITY.md": {
+      "bytes": 324791,
+      "sha256": "3af04eec23ff362952637a1e03cc38d4273bd3a76b04ed20c6a68d5fbe6f5b5b"
+    },
+    "documentation/result.json": {
+      "bytes": 1588,
+      "sha256": "b7bac2b36c9f39cffd8d6a54a4417e0918d500d4f293122d8c8d3075a9e3000b"
+    },
+    "documentation/receipts.json": {
+      "bytes": 1480,
+      "sha256": "00601743dd6701cf4631e2a3cb15e0f7673db730c3091f561cdabf9a1275f408"
+    },
+    "documentation/diff-check-receipt.json": {
+      "bytes": 313,
+      "sha256": "9d0356b3e48fa0f5eff0b7f5d360f2cf463835638938c328d35f419946d906f4"
+    },
+    "documentation/HANDOFF.md": {
+      "bytes": 5355,
+      "sha256": "34c91d3510ffcf9f993f91e6af9514a23a658a11a8705046af72e74339e19fcf"
+    },
+    "documentation/sec005-row.txt": {
+      "bytes": 1425,
+      "sha256": "6b163a5610f6c04faf68623335d102354e5c3b42757522bd49cc2812bd70703b"
+    },
+    "documentation/combined-tree.json": {
+      "bytes": 706,
+      "sha256": "f0b8a8d0c136f51f8f9488fff69f40b376d036ea96627e958129a395e545b1c4"
+    },
+    "documentation/gomod.stdout": {
+      "bytes": 72,
+      "sha256": "633b92eb5f8960029033ddc1146c707e5e4a49e066a7a84984415184bb919d87"
+    },
+    "documentation/gomod.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "documentation/generate.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "documentation/generate.stderr": {
+      "bytes": 154,
+      "sha256": "765e6d8ece1b05e670e91c8843439fe7322362ffcd2688a1411e63cf560a0d74"
+    },
+    "documentation/check.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "documentation/check.stderr": {
+      "bytes": 49,
+      "sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+    }
+  },
+  "publication_files": {
+    "combined.patch": {
+      "bytes": 29270,
+      "sha256": "541a2c9a1f3934a0f0c857697d735147eba2b54cd38e42cc8f6853c2c321505d"
+    },
+    "reviews.md": {
+      "bytes": 11623,
+      "sha256": "d769e92edb5599487e45a8062196aa18b3e25a9a0b5d3be1e30a8e3c0240afa6"
+    },
+    "source-bindings.json": {
+      "bytes": 706,
+      "sha256": "f0b8a8d0c136f51f8f9488fff69f40b376d036ea96627e958129a395e545b1c4"
+    }
+  }
+}
