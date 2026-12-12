@@ -1,0 +1,24 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "qualified_runtime_seven_tree": "3fc9de73ce5461df9cfc6b20a74cff9738b8326f",
+  "eight_tree": "953ff90f05dafaefad1e07a5ba95c326a81ee6a1",
+  "native_git_matches_github_unreferenced": true,
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "internal/service/argon_shape_padding_test.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/web/mfa_departure_blocker_test.go",
+    "internal/web/render.go"
+  ],
+  "source_files": 2277,
+  "all_2276_nondoc_files_same_as_runtime_seven": true,
+  "trace_sha256": "243af10e844b51f8241fae34bf7acc6f4260172f43f23d8a9e48fb6011a1ca41",
+  "patch_bytes": 62427,
+  "patch_sha256": "ccee140e38edbae461cf4ba194856775b8ce177ca99ff0f120e782b4b8e7f6b7",
+  "trace_freshness_passed": true,
+  "index_unchanged": true,
+  "no_new_whole_eight_runtime_claim": true
+}

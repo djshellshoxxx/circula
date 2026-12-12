@@ -1,0 +1,86 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "qualified_runtime_seven_tree": "3fc9de73ce5461df9cfc6b20a74cff9738b8326f",
+  "eight_tree": "953ff90f05dafaefad1e07a5ba95c326a81ee6a1",
+  "native_git_matches_github_unreferenced": true,
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "internal/service/argon_shape_padding_test.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/web/mfa_departure_blocker_test.go",
+    "internal/web/render.go"
+  ],
+  "source_files": 2277,
+  "all_2276_nondoc_files_same_as_runtime_seven": true,
+  "trace_sha256": "243af10e844b51f8241fae34bf7acc6f4260172f43f23d8a9e48fb6011a1ca41",
+  "patch_bytes": 62427,
+  "patch_sha256": "ccee140e38edbae461cf4ba194856775b8ce177ca99ff0f120e782b4b8e7f6b7",
+  "trace_freshness_passed": true,
+  "index_unchanged": true,
+  "no_new_whole_eight_runtime_claim": true,
+  "postimages": {
+    "docs/TRACEABILITY.md": {
+      "mode": "100644",
+      "git_blob": "724a264b1dbcdeff88afb77ed0e594ef81a06824",
+      "sha256": "243af10e844b51f8241fae34bf7acc6f4260172f43f23d8a9e48fb6011a1ca41",
+      "bytes": 324562
+    },
+    "internal/service/argon_shape_padding_test.go": {
+      "mode": "100644",
+      "git_blob": "28ea65bef869cc1da4c169b872030ace5c80a35c",
+      "sha256": "fabbde18a3b1966ce5f13196ab539b649887c35699baa8693fa355887fda3989",
+      "bytes": 8245
+    },
+    "internal/service/cir_fnd_03_auth_test.go": {
+      "mode": "100644",
+      "git_blob": "42db6fcafd3b8a7a343c6026533eeedd3b6e789a",
+      "sha256": "d72b0d6de631a508933b6a6eea526d4a33fec2446de37793fe3e7caf5c0dca1e",
+      "bytes": 28436
+    },
+    "internal/service/cir_fnd_03_expiry_race_test.go": {
+      "mode": "100644",
+      "git_blob": "4ff2db84a764a6984204cbb9ba73ac0e06c92357",
+      "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76",
+      "bytes": 4788
+    },
+    "internal/service/password.go": {
+      "mode": "100644",
+      "git_blob": "ec88bb57a8b18bba564b4e5cc9599ada13fbcd87",
+      "sha256": "89139d56350bf6d2e956986497bcd673e1db11260e10afa3a7f3493b7d083e35",
+      "bytes": 10001
+    },
+    "internal/service/recovery.go": {
+      "mode": "100644",
+      "git_blob": "8c76760e82cebdc0c9ef3bb8b58ef8fefef87843",
+      "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20",
+      "bytes": 21085
+    },
+    "internal/web/mfa_departure_blocker_test.go": {
+      "mode": "100644",
+      "git_blob": "a6f149ce56efd3b24de8cb73c506e0651e8a273e",
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba",
+      "bytes": 1933
+    },
+    "internal/web/render.go": {
+      "mode": "100644",
+      "git_blob": "6afac0c848b06157afe796ab669402c14b08d6b8",
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b",
+      "bytes": 14283
+    }
+  },
+  "preferred_application": "Apply complete eight-path patch once on exact guarded29a or reconcile with newer work. Do not stack included old auth/MFA patches. Regenerate traceability after final oracle/econ composition.",
+  "capsule": {
+    "capsule_bytes": 252640,
+    "capsule_sha256": "68b9a331b6b8f867fa97d73220070475e2acb357b904b7cd8b7f4ada921559ee",
+    "payload_members": 31,
+    "total_members": 32
+  },
+  "incremental_patch_sha256": "d19ec6adb993f18eba11e16b7717fbb2f01e1a0c1fb0ebd28ee96f6bdaacc505",
+  "native_controller_sha256": "35e6e95cd2eb1ad33c0d2c2b123f20371432c50b886bc3ea4c4823ddd03980f7",
+  "trace_controller_sha256": "0860fa07b1ffdc95fff72d04d553e056defb6cb672b8908f0086d04bcafd797e",
+  "no_product_source_commit_ref": true,
+  "timing_privacy_acceptance_pending": true
+}
