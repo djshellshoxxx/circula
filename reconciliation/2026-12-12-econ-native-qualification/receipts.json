@@ -1,0 +1,1070 @@
+[
+  {
+    "name": "gomod",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "env",
+      "-json",
+      "GOMOD",
+      "GOWORK",
+      "GOVERSION",
+      "GOSUMDB",
+      "CGO_ENABLED"
+    ],
+    "exit": 0,
+    "stdout_bytes": 181,
+    "stderr_bytes": 0,
+    "stdout_sha256": "eaefff5b408531b27db79701997e68c639028e1ab54e48677752dd41d3d936b6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.005,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "red-econ-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/red-econ",
+      "./internal/econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.097,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "red-econ-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/red-econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 561,
+    "stderr_bytes": 0,
+    "stdout_sha256": "f648072880e258e9f552db5db87e6cbe029aa101769ee15834ee89fd07b28a34",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.004,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "red-econ-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/econ",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/red-econ",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=120s",
+      "-test.run=^(TestInputHashCategoryBoundaryRegression|TestWarmupUpperBoundRegression)$"
+    ],
+    "exit": 1,
+    "stdout_bytes": 2907,
+    "stderr_bytes": 0,
+    "stdout_sha256": "f06a9904e91dfed4e7abbad416c7ca78100513ca907aedce9402f7683a55b69a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.085,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "7ce62faa9978de08e0e31f1a1caede6dddb4db9bdedb145fffe3035936d8334a",
+    "normal_or_race": "normal",
+    "terminal": [
+      {
+        "Time": "2026-12-12T02:37:34.919860051-08:00",
+        "Action": "fail",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashCategoryBoundaryRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:34.91989465-08:00",
+        "Action": "fail",
+        "Package": "./internal/econ",
+        "Test": "TestWarmupUpperBoundRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:34.920194935-08:00",
+        "Action": "fail",
+        "Package": "./internal/econ",
+        "Elapsed": 0.002
+      }
+    ]
+  },
+  {
+    "name": "normal-econ-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-econ",
+      "./internal/econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.666,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-econ-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 564,
+    "stderr_bytes": 0,
+    "stdout_sha256": "2818154605a09c91ecc1ac5a57cc959b8cb1a5854a325425a9a1eb266d50fb1a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.004,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-econ-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/econ",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-econ",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit": 0,
+    "stdout_bytes": 18128,
+    "stderr_bytes": 0,
+    "stdout_sha256": "5bb3fa01ed461034429386413e41e26958cd46718cc0325941e2e379782fe4f1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.177,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "e8e605c22defed42de35795dc18a83263275336d057509aba4c207c9947dac45",
+    "normal_or_race": "normal",
+    "terminal": [
+      {
+        "Time": "2026-12-12T02:37:35.898339434-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepWorkedExampleCapsTheRise",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898362726-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepIsPureAndReplaysIdentically",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898372787-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepFreezesOnMissingOrThinData",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898412259-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepWarmupThenMoves",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.89844124-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepDirectionAndDeadband",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898472222-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestGuardrailAndPauseBlockRisesButNotFalls",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898492672-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepRefusesStaleOrBrokenInput",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.898501746-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestPolicyValidateRejects",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.899779983-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestAlternatingExtremesStayBoundedForAYear",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964130066-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRandomWalksKeepEveryInvariant",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964267454-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestZeroGainIsTheStaticBaseline",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964296976-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashCoversThePolicyContent",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964319295-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestZeroMoveIsReportedAsHeld",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964347284-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashCategoryBoundaryRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964365652-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestWarmupUpperBoundRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964392439-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestWarmupMaximumSupportedBoundary",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.964440307-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashMapOrderAndReplayControls",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.965282203-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestPackageStaysPure",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.965304469-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardWorkedExample",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.965332798-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardDeniedByAnExhaustedCap",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:35.965360391-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardRoundsDownAndRejectsBadInput",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.005677865-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardMatchesExactRationalReference",
+        "Elapsed": 0.04
+      },
+      {
+        "Time": "2026-12-12T02:37:36.005686175-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestBudgetLifecycleAndInvariant",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.006863737-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestBudgetNeverExceedsLimitUnderRandomOperations",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.007045378-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep/seed#0",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.007056499-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep/seed#1",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.007058545-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.007398875-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Elapsed": 0.111
+      }
+    ]
+  },
+  {
+    "name": "normal-sim-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-sim",
+      "./internal/econ/sim"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.6,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-sim-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-sim"
+    ],
+    "exit": 0,
+    "stdout_bytes": 567,
+    "stderr_bytes": 0,
+    "stdout_sha256": "05c27f30f6f3e884d02bf0db7bd23ed79e8b7ea8ee3a843cb143e4cb7f0a7654",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.005,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-sim-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/econ/sim",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/normal-sim",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit": 0,
+    "stdout_bytes": 12517,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e1aa484b2c7148862f4c8f4cef55dfbf6fc0e773e2de8ad78af2719d6a59f335",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.192,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "1161d1c3e6912a0e2aa74d5c8717897185bbc5583b5dace79802df91763604ff",
+    "normal_or_race": "normal",
+    "terminal": [
+      {
+        "Time": "2026-12-12T02:37:36.838864109-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestSameScenarioGivesByteEqualReports",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.840826188-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestZeroGainEqualsTheStaticBaseline",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.842167763-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestBudgetAndLedgerHoldWithCollusion",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.843544895-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestAbuseChecksBoundRingRewards",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.843977531-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestCreditLimitRefusesTradesInsteadOfOverdrawing",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.8489839-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestGuardrailsStopTheWeightRising",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.850002886-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestRingsDoNotEarnAgainWhenTheWindowTurns",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.850114934-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestMaturityRuleDefersTradesWithASingleCounterparty",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.878179084-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestInvariantsHoldAcrossSeedsAndScenarios",
+        "Elapsed": 0.03
+      },
+      {
+        "Time": "2026-12-12T02:37:36.879724183-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestControllerFollowsParticipationTarget",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.901153629-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestAYearOfAThousandMembersStaysStable",
+        "Elapsed": 0.02
+      },
+      {
+        "Time": "2026-12-12T02:37:36.903288898-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestInjectedFaultsAreDetected",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.914715204-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestScenarioValidationAndLoading",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:36.91536363-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestRngIsStableAndKeyedByItsInputs",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.928635619-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestTopDecileShareSurvivesLargeSums",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:36.928677604-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestUnreachedFaultIsAnErrorNotACleanReport",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.928708497-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestMinCounterpartiesAboveTwoIsRefused",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:36.929084722-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Elapsed": 0.096
+      }
+    ]
+  },
+  {
+    "name": "race-econ-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-race",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-econ",
+      "./internal/econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.101,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-econ-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-econ"
+    ],
+    "exit": 0,
+    "stdout_bytes": 580,
+    "stderr_bytes": 0,
+    "stdout_sha256": "fe879828ff8b77a8bbc27a7534ebaffdc4b4e1807a501346792f57e9a36469b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.005,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-econ-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/econ",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-econ",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit": 0,
+    "stdout_bytes": 18132,
+    "stderr_bytes": 0,
+    "stdout_sha256": "cd10498f315e97ebfc27942933733b5db2f1041e24779cef1395b4ace08a930b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.877,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "667033364442f3983cdc06b0ae8779a9802f08d8e22090e9f40faf1fde891559",
+    "normal_or_race": "race",
+    "terminal": [
+      {
+        "Time": "2026-12-12T02:37:38.259643233-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepWorkedExampleCapsTheRise",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.259849573-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepIsPureAndReplaysIdentically",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260010821-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepFreezesOnMissingOrThinData",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260239527-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepWarmupThenMoves",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260385822-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepDirectionAndDeadband",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260531687-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestGuardrailAndPauseBlockRisesButNotFalls",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260659384-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestStepRefusesStaleOrBrokenInput",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.260765127-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestPolicyValidateRejects",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.267045301-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestAlternatingExtremesStayBoundedForAYear",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:38.735376087-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRandomWalksKeepEveryInvariant",
+        "Elapsed": 0.47
+      },
+      {
+        "Time": "2026-12-12T02:37:38.736539029-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestZeroGainIsTheStaticBaseline",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737111968-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashCoversThePolicyContent",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737178938-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestZeroMoveIsReportedAsHeld",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737276124-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashCategoryBoundaryRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737351647-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestWarmupUpperBoundRegression",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737448741-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestWarmupMaximumSupportedBoundary",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.737655981-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestInputHashMapOrderAndReplayControls",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.743264699-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestPackageStaysPure",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:38.743353715-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardWorkedExample",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.743431433-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardDeniedByAnExhaustedCap",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:38.743530666-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardRoundsDownAndRejectsBadInput",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:39.024578595-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestRewardMatchesExactRationalReference",
+        "Elapsed": 0.28
+      },
+      {
+        "Time": "2026-12-12T02:37:39.024736834-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestBudgetLifecycleAndInvariant",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:39.034514249-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "TestBudgetNeverExceedsLimitUnderRandomOperations",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:39.035898549-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep/seed#0",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:39.035904548-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep/seed#1",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:39.035906659-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Test": "FuzzStep",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:40.038935067-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ",
+        "Elapsed": 1.792
+      }
+    ]
+  },
+  {
+    "name": "race-sim-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-race",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-sim",
+      "./internal/econ/sim"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.798,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-sim-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-sim"
+    ],
+    "exit": 0,
+    "stdout_bytes": 583,
+    "stderr_bytes": 0,
+    "stdout_sha256": "af7557439d69fa5081dd28aa8afe34a9d4c3e7a2bb67892ae03cfc3145995202",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.006,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-sim-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/econ/sim",
+      "/workspace/scratch/95ea9c3691cf/econ-repair-20261212/native/bins/race-sim",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit": 0,
+    "stdout_bytes": 12536,
+    "stderr_bytes": 0,
+    "stdout_sha256": "3be95deccd26f32a103e34561d10947c47abef8d0a7c2e796eef49f4b2a50468",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.649,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "451b2a15268eee110275ec57e16145012312339933a930e69403d4152a9a5e50",
+    "normal_or_race": "race",
+    "terminal": [
+      {
+        "Time": "2026-12-12T02:37:41.110538062-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestSameScenarioGivesByteEqualReports",
+        "Elapsed": 0.04
+      },
+      {
+        "Time": "2026-12-12T02:37:41.126206164-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestZeroGainEqualsTheStaticBaseline",
+        "Elapsed": 0.02
+      },
+      {
+        "Time": "2026-12-12T02:37:41.134373377-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestBudgetAndLedgerHoldWithCollusion",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:41.142066767-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestAbuseChecksBoundRingRewards",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:41.144349213-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestCreditLimitRefusesTradesInsteadOfOverdrawing",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:41.175333634-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestGuardrailsStopTheWeightRising",
+        "Elapsed": 0.03
+      },
+      {
+        "Time": "2026-12-12T02:37:41.178804213-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestRingsDoNotEarnAgainWhenTheWindowTurns",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:41.179351385-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestMaturityRuleDefersTradesWithASingleCounterparty",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:41.363923714-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestInvariantsHoldAcrossSeedsAndScenarios",
+        "Elapsed": 0.18
+      },
+      {
+        "Time": "2026-12-12T02:37:41.373062025-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestControllerFollowsParticipationTarget",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:41.488848109-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestAYearOfAThousandMembersStaysStable",
+        "Elapsed": 0.12
+      },
+      {
+        "Time": "2026-12-12T02:37:41.503813867-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestInjectedFaultsAreDetected",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T02:37:41.554456889-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestScenarioValidationAndLoading",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T02:37:41.556325837-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestRngIsStableAndKeyedByItsInputs",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:41.628493093-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestTopDecileShareSurvivesLargeSums",
+        "Elapsed": 0.07
+      },
+      {
+        "Time": "2026-12-12T02:37:41.628825677-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestUnreachedFaultIsAnErrorNotACleanReport",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:41.628934681-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Test": "TestMinCounterpartiesAboveTwoIsRefused",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T02:37:42.633477614-08:00",
+        "Action": "pass",
+        "Package": "./internal/econ/sim",
+        "Elapsed": 1.58
+      }
+    ]
+  },
+  {
+    "name": "gofmt",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/gofmt",
+      "-l",
+      "internal/econ/controller.go",
+      "internal/econ/input_identity_regression_test.go"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.004,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "vet",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "vet",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "./internal/econ/..."
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.232,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  }
+]

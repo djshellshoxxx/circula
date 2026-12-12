@@ -1,3 +1,5 @@
+> Update: [Completed native qualification](../2026-12-12-econ-native-qualification/README.md) now supersedes this historical preparation record's pending-runtime status. The original pre-dispatch interruption remains unchanged; the source proposal is still unmerged and unwired.
+
 # Isolated economic-controller repair preparation
 
 Prepared 2026-12-12 against main29a2a2714bf426e642245fa445b905baaa4a36a9/tree82455a3e102d3271d7f1c85d8594437aaa5a4fe6. This advances the [independent source findings](https://github.com/djshellshoxxx/circula/blob/8945e334754bca893c6e3a615f52984da71f42ca/reconciliation/2026-12-12-econ-source-review/README.md). **The source proposal is prepared and independently reviewed; Go RED/GREEN/race execution remains pending. Nothing was applied to a product ref or activated.**

@@ -1,0 +1,13 @@
+{
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "tree": "0b9918c02ae1add18314a930cb2bc76b91deb3db",
+  "source_files": 2275,
+  "go_files": [
+    "internal/econ/controller.go",
+    "internal/econ/input_identity_regression_test.go"
+  ],
+  "normal_race_identical_named_sets": true,
+  "green_named_per_mode": 44,
+  "receipts": 18,
+  "raw_streams": 36
+}

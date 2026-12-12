@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_files": 2275,
+  "red_named_fail": 2,
+  "green_modes": [
+    "normal",
+    "race"
+  ],
+  "scope": "pure econ and sim only; no service/store/application/activation",
+  "controller_sha256": "5c66cc0a7e912c204df32c16c3ee753eb36e35d2a8f3406f1aa2c96337bcf4d3",
+  "red_controller_sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+  "green_controller_sha256": "1e4717ecd07c135a74dc48cf5c59f3528d52cb851e94b08268ab70b8c26e2bcd",
+  "test_sha256": "afb374911423f52b76497bcb309faac41bde7ddb9ddb7b966e1cbc2af2377683",
+  "prior_checkout_unchanged": true,
+  "git_index_config_unchanged": true,
+  "tmp_empty": true,
+  "binaries_deleted": true
+}
