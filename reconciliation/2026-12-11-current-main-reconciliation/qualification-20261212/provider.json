@@ -1,0 +1,1139 @@
+{
+  "observed_utc": "2026-12-12 19:39:17 UTC",
+  "run": {
+    "id": 49007612124,
+    "url": "https://github.com/djshellshoxxx/circula/actions/runs/49007612124",
+    "event": "schedule",
+    "attempt": 1,
+    "created_at": "2026-12-12T18:04:06Z",
+    "started_at": "2026-12-12T18:04:06Z",
+    "updated_at": "2026-12-12T18:52:37Z",
+    "status": "completed",
+    "conclusion": "success",
+    "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+    "workflow_blob": "b906011bda3e706ea1b3f0558cf2686af20f52f2"
+  },
+  "jobs": [
+    {
+      "id": 150738802561,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:10Z",
+      "completed_at": "2026-12-12T18:06:04Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:13Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:13Z",
+          "completed_at": "2026-12-12T18:04:19Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:19Z",
+          "completed_at": "2026-12-12T18:04:25Z"
+        },
+        {
+          "name": "build twice (different directory and cache) and compare",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:25Z",
+          "completed_at": "2026-12-12T18:05:59Z"
+        },
+        {
+          "name": "deploy smoke (binary under the systemd unit's settings, minus systemd)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:05:59Z",
+          "completed_at": "2026-12-12T18:06:01Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:06:01Z",
+          "completed_at": "2026-12-12T18:06:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:06:01Z",
+          "completed_at": "2026-12-12T18:06:01Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:06:01Z",
+          "completed_at": "2026-12-12T18:06:01Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802860,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:06:12Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:11Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:11Z",
+          "completed_at": "2026-12-12T18:04:13Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:13Z",
+          "completed_at": "2026-12-12T18:04:23Z"
+        },
+        {
+          "name": "cross-build all OPS-003 targets from this commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:23Z",
+          "completed_at": "2026-12-12T18:06:07Z"
+        },
+        {
+          "name": "upload packaged artifacts for inspection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:06:07Z",
+          "completed_at": "2026-12-12T18:06:09Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:06:09Z",
+          "completed_at": "2026-12-12T18:06:09Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:06:09Z",
+          "completed_at": "2026-12-12T18:06:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:06:09Z",
+          "completed_at": "2026-12-12T18:06:09Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802868,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:10Z",
+      "completed_at": "2026-12-12T18:12:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:11Z",
+          "completed_at": "2026-12-12T18:04:13Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:13Z",
+          "completed_at": "2026-12-12T18:04:18Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:18Z",
+          "completed_at": "2026-12-12T18:04:29Z"
+        },
+        {
+          "name": "install e2e dependencies and Chromium (CI only; versions pinned in e2e/package-lock.json)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:29Z",
+          "completed_at": "2026-12-12T18:05:12Z"
+        },
+        {
+          "name": "make e2e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:05:12Z",
+          "completed_at": "2026-12-12T18:12:38Z"
+        },
+        {
+          "name": "upload failure screenshots",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-12T18:12:38Z",
+          "completed_at": "2026-12-12T18:12:38Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:12:38Z",
+          "completed_at": "2026-12-12T18:12:38Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-12T18:12:38Z",
+          "completed_at": "2026-12-12T18:12:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-12T18:12:38Z",
+          "completed_at": "2026-12-12T18:12:38Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802899,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:27:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:11Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:11Z",
+          "completed_at": "2026-12-12T18:04:13Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:13Z",
+          "completed_at": "2026-12-12T18:04:23Z"
+        },
+        {
+          "name": "UI message catalogue regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:23Z",
+          "completed_at": "2026-12-12T18:05:03Z"
+        },
+        {
+          "name": "test with race detector",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:05:03Z",
+          "completed_at": "2026-12-12T18:27:05Z"
+        },
+        {
+          "name": "Match requirement citations to recorded test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-12T18:27:05Z",
+          "completed_at": "2026-12-12T18:27:06Z"
+        },
+        {
+          "name": "Upload test evidence and property failure fixtures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-12T18:27:06Z",
+          "completed_at": "2026-12-12T18:27:07Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-12T18:27:07Z",
+          "completed_at": "2026-12-12T18:27:07Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-12T18:27:07Z",
+          "completed_at": "2026-12-12T18:27:07Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-12T18:27:07Z",
+          "completed_at": "2026-12-12T18:27:07Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802906,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:15:51Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:12Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:12Z",
+          "completed_at": "2026-12-12T18:04:23Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:23Z",
+          "completed_at": "2026-12-12T18:05:14Z"
+        },
+        {
+          "name": "test with race detector (macOS Intel, bounded parallelism)",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-12T18:05:14Z",
+          "completed_at": "2026-12-12T18:05:14Z"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:05:14Z",
+          "completed_at": "2026-12-12T18:15:47Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:15:47Z",
+          "completed_at": "2026-12-12T18:15:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:15:47Z",
+          "completed_at": "2026-12-12T18:15:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:15:48Z",
+          "completed_at": "2026-12-12T18:15:48Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802908,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:20Z",
+      "completed_at": "2026-12-12T18:52:37Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:21Z",
+          "completed_at": "2026-12-12T18:04:22Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:22Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:05:19Z"
+        },
+        {
+          "name": "test with race detector (macOS Intel, bounded parallelism)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:05:19Z",
+          "completed_at": "2026-12-12T18:52:18Z"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-12T18:52:18Z",
+          "completed_at": "2026-12-12T18:52:18Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:52:18Z",
+          "completed_at": "2026-12-12T18:52:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:52:22Z",
+          "completed_at": "2026-12-12T18:52:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:52:23Z",
+          "completed_at": "2026-12-12T18:52:25Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802910,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:07:25Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:09Z",
+          "completed_at": "2026-12-12T18:04:10Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:12Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:12Z",
+          "completed_at": "2026-12-12T18:04:23Z"
+        },
+        {
+          "name": "seed corpora of every fuzz target (also part of go test ./...)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:23Z",
+          "completed_at": "2026-12-12T18:04:42Z"
+        },
+        {
+          "name": "fuzz amount parser for 1000000 executions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:04:42Z",
+          "completed_at": "2026-12-12T18:05:10Z"
+        },
+        {
+          "name": "fuzz strict JSON decoder for 100000 executions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-12T18:05:10Z",
+          "completed_at": "2026-12-12T18:06:13Z"
+        },
+        {
+          "name": "fuzz signed pagination cursors for 100000 executions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-12T18:06:13Z",
+          "completed_at": "2026-12-12T18:06:26Z"
+        },
+        {
+          "name": "fuzz session keyset positions for 100000 executions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-12T18:06:26Z",
+          "completed_at": "2026-12-12T18:06:46Z"
+        },
+        {
+          "name": "fuzz noncredential session selectors for 100000 executions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:06:46Z",
+          "completed_at": "2026-12-12T18:06:59Z"
+        },
+        {
+          "name": "fuzz post-sign-in redirect targets for 100000 executions (SEC-024)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:06:59Z",
+          "completed_at": "2026-12-12T18:07:02Z"
+        },
+        {
+          "name": "fuzz API command bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:07:02Z",
+          "completed_at": "2026-12-12T18:07:05Z"
+        },
+        {
+          "name": "fuzz HTML form bodies, no 5xx and no state change when refused, for 300 executions (ARC-010, TB1)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-12T18:07:05Z",
+          "completed_at": "2026-12-12T18:07:16Z"
+        },
+        {
+          "name": "fuzz service commands, no state change when refused, for 300 executions (ARC-010, TB2)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-12T18:07:16Z",
+          "completed_at": "2026-12-12T18:07:19Z"
+        },
+        {
+          "name": "fuzz breached-password list parsing for 20000 executions (SEC-002)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-12T18:07:19Z",
+          "completed_at": "2026-12-12T18:07:21Z"
+        },
+        {
+          "name": "fuzz the bounded weight controller for 100000 executions (proposed ECO design, not wired)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-12T18:07:21Z",
+          "completed_at": "2026-12-12T18:07:23Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-12T18:07:23Z",
+          "completed_at": "2026-12-12T18:07:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-12T18:07:23Z",
+          "completed_at": "2026-12-12T18:07:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-12T18:07:23Z",
+          "completed_at": "2026-12-12T18:07:23Z"
+        }
+      ]
+    },
+    {
+      "id": 150738802933,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:06:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:11Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:11Z",
+          "completed_at": "2026-12-12T18:04:14Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:14Z",
+          "completed_at": "2026-12-12T18:04:25Z"
+        },
+        {
+          "name": "Check workflow action pins",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:25Z",
+          "completed_at": "2026-12-12T18:04:25Z"
+        },
+        {
+          "name": "Repository hygiene (fixture PII scan QA-043, migration static check QA-037)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:04:25Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "Hygiene scan reports a planted address and phone number (QA-043)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "Verify post-snapshot evidence SHA-256 manifest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "Dependency licences against the approved list (ARC-024)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "Secret scan (ARC-023, SEC-027)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:05:00Z"
+        },
+        {
+          "name": "gofmt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:05:00Z",
+          "completed_at": "2026-12-12T18:05:01Z"
+        },
+        {
+          "name": "go vet",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:05:01Z",
+          "completed_at": "2026-12-12T18:05:13Z"
+        },
+        {
+          "name": "Modified dependency checksum fails the build (SEC-029)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-12T18:05:13Z",
+          "completed_at": "2026-12-12T18:05:13Z"
+        },
+        {
+          "name": "Gate decision logic tests (SEC-029)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-12T18:05:13Z",
+          "completed_at": "2026-12-12T18:05:13Z"
+        },
+        {
+          "name": "Seeded vulnerable dependency fails the gate (SEC-029)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-12T18:05:13Z",
+          "completed_at": "2026-12-12T18:06:05Z"
+        },
+        {
+          "name": "Release archive scan reports planted secrets and personal data (OPS-035)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-12T18:06:05Z",
+          "completed_at": "2026-12-12T18:06:06Z"
+        },
+        {
+          "name": "Release notes check refuses incomplete records (OPS-026)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-12T18:06:06Z",
+          "completed_at": "2026-12-12T18:06:06Z"
+        },
+        {
+          "name": "Requirement traceability is current",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-12T18:06:06Z",
+          "completed_at": "2026-12-12T18:06:07Z"
+        },
+        {
+          "name": "Export reader and property-runner tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-12T18:06:07Z",
+          "completed_at": "2026-12-12T18:06:20Z"
+        },
+        {
+          "name": "Progressive browser message and keyboard helper tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-12T18:06:20Z",
+          "completed_at": "2026-12-12T18:06:23Z"
+        },
+        {
+          "name": "golangci-lint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-12T18:06:23Z",
+          "completed_at": "2026-12-12T18:06:41Z"
+        },
+        {
+          "name": "govulncheck (called vulnerabilities fail, SEC-029)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-12T18:06:41Z",
+          "completed_at": "2026-12-12T18:06:46Z"
+        },
+        {
+          "name": "Post golangci-lint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40,
+          "started_at": "2026-12-12T18:06:46Z",
+          "completed_at": "2026-12-12T18:06:46Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41,
+          "started_at": "2026-12-12T18:06:46Z",
+          "completed_at": "2026-12-12T18:06:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42,
+          "started_at": "2026-12-12T18:06:46Z",
+          "completed_at": "2026-12-12T18:06:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-12T18:06:46Z",
+          "completed_at": "2026-12-12T18:06:47Z"
+        }
+      ]
+    },
+    {
+      "id": 150738803004,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T18:04:09Z",
+      "completed_at": "2026-12-12T18:04:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-12T18:04:10Z",
+          "completed_at": "2026-12-12T18:04:11Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-12T18:04:11Z",
+          "completed_at": "2026-12-12T18:04:13Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-12T18:04:13Z",
+          "completed_at": "2026-12-12T18:04:23Z"
+        },
+        {
+          "name": "contract (JSON API against docs/api/openapi.yaml)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-12T18:04:23Z",
+          "completed_at": "2026-12-12T18:04:26Z"
+        },
+        {
+          "name": "load smoke (small, QA-008 and QA-040 evidence)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-12T18:04:26Z",
+          "completed_at": "2026-12-12T18:04:34Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-12T18:04:34Z",
+          "completed_at": "2026-12-12T18:04:34Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-12T18:04:34Z",
+          "completed_at": "2026-12-12T18:04:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-12T18:04:35Z",
+          "completed_at": "2026-12-12T18:04:35Z"
+        }
+      ]
+    }
+  ],
+  "mac": {
+    "characters": 23995,
+    "packages": [
+      {
+        "path": "cmd/circula",
+        "seconds": 782.708
+      },
+      {
+        "path": "internal/api",
+        "seconds": 927.846
+      },
+      {
+        "path": "internal/contract",
+        "seconds": 88.335
+      },
+      {
+        "path": "internal/domain",
+        "seconds": 2.517
+      },
+      {
+        "path": "internal/econ",
+        "seconds": 2.595
+      },
+      {
+        "path": "internal/econ/sim",
+        "seconds": 2.053
+      },
+      {
+        "path": "internal/histbal",
+        "seconds": 1.046
+      },
+      {
+        "path": "internal/httpx",
+        "seconds": 1.025
+      },
+      {
+        "path": "internal/integrity",
+        "seconds": 1.123
+      },
+      {
+        "path": "internal/logx",
+        "seconds": 1.193
+      },
+      {
+        "path": "internal/passwordwork",
+        "seconds": 1.03
+      },
+      {
+        "path": "internal/pwlist",
+        "seconds": 1.69
+      },
+      {
+        "path": "internal/repository",
+        "seconds": 1.382
+      },
+      {
+        "path": "internal/service",
+        "seconds": 1810.176
+      },
+      {
+        "path": "internal/store",
+        "seconds": 967.775
+      },
+      {
+        "path": "internal/testutil",
+        "seconds": 2.336
+      },
+      {
+        "path": "internal/web",
+        "seconds": 888.673
+      },
+      {
+        "path": "internal/web/messages",
+        "seconds": 1.452
+      },
+      {
+        "path": "scripts/argon2calibrate",
+        "seconds": 4.191
+      },
+      {
+        "path": "scripts/sbom",
+        "seconds": 1.256
+      },
+      {
+        "path": "scripts/traceability",
+        "seconds": 17.648
+      }
+    ],
+    "no_test_files": [
+      "internal/storetest"
+    ],
+    "failure_or_race_warning": false
+  },
+  "windows": {
+    "characters": 24229,
+    "packages": [
+      {
+        "path": "cmd/circula",
+        "seconds": 232.048
+      },
+      {
+        "path": "internal/api",
+        "seconds": 245.128
+      },
+      {
+        "path": "internal/contract",
+        "seconds": 14.516
+      },
+      {
+        "path": "internal/domain",
+        "seconds": 0.083
+      },
+      {
+        "path": "internal/econ",
+        "seconds": 0.161
+      },
+      {
+        "path": "internal/econ/sim",
+        "seconds": 0.11
+      },
+      {
+        "path": "internal/histbal",
+        "seconds": 0.072
+      },
+      {
+        "path": "internal/httpx",
+        "seconds": 0.058
+      },
+      {
+        "path": "internal/integrity",
+        "seconds": 0.033
+      },
+      {
+        "path": "internal/logx",
+        "seconds": 0.032
+      },
+      {
+        "path": "internal/passwordwork",
+        "seconds": 0.053
+      },
+      {
+        "path": "internal/pwlist",
+        "seconds": 1.768
+      },
+      {
+        "path": "internal/repository",
+        "seconds": 0.397
+      },
+      {
+        "path": "internal/service",
+        "seconds": 608.588
+      },
+      {
+        "path": "internal/store",
+        "seconds": 582.405
+      },
+      {
+        "path": "internal/testutil",
+        "seconds": 0.213
+      },
+      {
+        "path": "internal/web",
+        "seconds": 192.835
+      },
+      {
+        "path": "internal/web/messages",
+        "seconds": 0.091
+      },
+      {
+        "path": "scripts/argon2calibrate",
+        "seconds": 0.175
+      },
+      {
+        "path": "scripts/sbom",
+        "seconds": 0.323
+      },
+      {
+        "path": "scripts/traceability",
+        "seconds": 7.985
+      }
+    ],
+    "no_test_files": [
+      "internal/storetest"
+    ],
+    "failure_or_race_warning": false
+  },
+  "linux": {
+    "terminal_results": 4035,
+    "pass_skip_counts": "not parsed: uploaded artifact not fetched",
+    "race_command": "go run ./scripts/traceability -record-results <runner temp>/traceability-results.json -- -race -timeout 45m ./..."
+  },
+  "browser": {
+    "passed": 608,
+    "scope": "Hosted Chromium Playwright suite, no device/platform/manual or adoption inference"
+  },
+  "native_commands": {
+    "mac": "go test -race -count=1 -p 2 -timeout=45m ./...",
+    "windows": "go test -count=1 -timeout=20m ./..."
+  },
+  "historical": {
+    "run": 48858266442,
+    "conclusion": "failure",
+    "event": "schedule",
+    "attempt": 1,
+    "mac_job": 150241869850,
+    "reason": "Previously recorded runner-lost-communication; root cause still unknown, not fixed/reclassified by new green run"
+  },
+  "limits": [
+    "Only actualmain29a/tree82455 qualification; not unpublished13tree6e67 or any future publishedhead",
+    "Step-level platform branches/conditional failure uploads skipped normally; no applicable whole job skipped",
+    "Nonverbose native logs do not enumerate named test skips",
+    "No root-triggered CI/rerun/cancellation/localnative/sourcechange/deployment/activation",
+    "Formal approvals/protections/ownership/heldpolicy/manual/timing/release/adoption remain separate"
+  ]
+}

@@ -2247,12 +2247,14 @@
     {
       "id": "CORE-main-native-provider-20261212",
       "owner": "circula-main-provider-root-20261212",
-      "status": "active_isolated_provider_review",
+      "status": "released_actual_main_all9_ci_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "New terminal scheduled actual-main CI49007612124 all9jobs success including previouspendingMac. Nonconflicting read-only provider/log/source-context qualification and durable evidence only. No oldruntime/staticfuzz reruns/sourceedits/integrationauthority/PRstate/CItrigger/activation.",
       "acceptance": "Independentlyreview exactrunhead/tree/workflow/nativecommands/terminalall9/no jobskip; distinguish testskip/unparsedartifacts/windowsnonrace/oldfailureunknown from actualnewmain pass; preservequalifiedrecord and release.",
-      "workers_finished": false,
-      "handoff": "reconciliation/2026-12-11-current-main-reconciliation/qualification-20261212/README.md"
+      "workers_finished": true,
+      "handoff": "reconciliation/2026-12-11-current-main-reconciliation/qualification-20261212/README.md",
+      "result": "New actual-main29a/tree82455 scheduledrun49007612124 attempt1 terminalSUCCESS/all9jobsSUCCESS. Macfullrace21packageok+1notestfiles; Windowsnormal21ok+1notestfiles; Linuxfullracerecorder4035TERMINALnot4035passes/artifactskipcountsNOTparsed; e2e608PASS. Workflowb906/exactmetadata/logsummariesindependentlyreviewed. CurrentmainMacpendinggapCLOSEDfor29aonly; old488582scheduledfailure/causeUNKNOWNunchanged. NOprooftransfer to13tree6e67/futurepublishedhead/formal/protections/ownership/policy/release/adoption. No localnative/source/runtime/CItrigger/productref/PR/merge/activation.",
+      "next": "Reuse CLOSED actualmain qualification, don'trerun/statuspollsamecompletedrun. Existingrecordedsourceintegrationowner reconcilesownership/newerwork/appliespreferred13onceexistingcandidate/qualifiesexactPUBLISHEDtree/allrequiredgates including futurecandidate native/formal/protections/ordinaryserializedmerge+separateactualmain. Main29aMac no longerpending. Foreignglobalowners/policyfutureHOLD unchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
