@@ -1,0 +1,7 @@
+{
+  "disk_free": 1036746752,
+  "unchanged_prelaunch_floor": 1073741824,
+  "native_absent": true,
+  "native_message_absent": true,
+  "reason": "Source preparation preserved; no known-failing qualification attempt launched; capacity cause UNKNOWN; cgroupfilesunavailable"
+}

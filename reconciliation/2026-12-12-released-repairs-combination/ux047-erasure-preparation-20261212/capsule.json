@@ -1,0 +1,9 @@
+{
+  "bytes": 316612,
+  "sha256": "3fe709c24ebea8db4f691af46ad49acfd29ddabb528e2ef275fcd496a30c036e",
+  "payload_members": 42,
+  "total_members": 43,
+  "scope": "SOURCE/PRELAUNCH PREPARATION ONLY; no compiler/tests/trace receipts or final19tree",
+  "native_absent": true,
+  "native_message_absent": true
+}

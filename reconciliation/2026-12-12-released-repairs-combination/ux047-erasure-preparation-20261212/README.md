@@ -1,0 +1,45 @@
+# UX-047 self-erasure password detail: source preparation, native pending
+
+2026-12-12 Pacific. Scope UX047-self-erasure-password-detail-20261212, initial claim c4dc21d85fcb4aa939eefa608fc1d7142d8e99ae, extended owned-record checkpoint ae7ecf6b4f489aabdc8da5748b8d51d6d108a027. Coordination/evidence only: this branch must never merge into main. No product source commit/ref/PR/CI trigger/merge/deployment/activation was made.
+
+## Implemented in isolation
+
+The exact shared-refusal pair password / is not correct now resolves through new catalogue key validation.detail.password_incorrect. Its English is unchanged. The existing three title/body exact-pair mappings move to the same exact-key table with their keys and precedence preserved; machine-choice, policy-bound and unknown literal fallbacks remain. MFA has its own already-catalogued refusal mapper and is untouched. Actual catalogue size is1551 to1552 entries; older dated counts in MESSAGES.md remain historical.
+
+New focused tests are prepared for the catalogue entry, real wrong-password self-erasure HTTP422 with summary/inline/ARIA associations, blank correctable password input, escaped retained reason, selected protected SQL rows and exact literal fallbacks. A serial copied/restored registry sentinel checks actual HTTP catalogue dispatch so unchanged English cannot conceal a bypass. These tests have NOT executed. They submit only a synthetic wrong password and never successfully erase. Existing attempt throttles/session bookkeeping may legitimately write; the tests do not assert whole-database invariance. The fixture has no posted trades, so empty entry-row comparison is not populated-ledger evidence. No service/domain/API/authentication/erasure/privacy rule changed, new locale added or whole UX-047 completion claimed.
+
+The root formatted four owned Go files successfully after verifying all15,066 SDK file hashes. This is parser/format preparation, not compilation, import-binding, HTTP or runtime acceptance. The original writer's pre-format artifacts are preserved separately and superseded only as application copies by the formatted postimages.
+
+## One composed source proposal, not a qualified final tree
+
+To avoid publishing a soon-superseded standalone aid, the isolated source composes the twelve non-generated postimages of the [released thirteen-path proposal](../README.md) with the six new UX paths. They do not overlap. The qualified prior source and all original writer artifacts remain preserved.
+
+Baseline main29a2a2714bf426e642245fa445b905baaa4a36a9/tree82455a3e102d3271d7f1c85d8594437aaa5a4fe6 yields **18 changed non-generated paths**,2,281 source files, pre-trace tree **8f9aca009072420d70a049a461c89472323b3485**. Native Git, independent source/Merkle review and GitHub create_tree agree on that unreferenced tree. No source commit or source ref was created. Complete main-based patch is63,446 bytes, SHA256 b8a05594db920ee8b8fe2221f3663eb4713ecfd54b23a58888ea298a20db94ea.
+
+Baseline TRACEABILITY.md is still present and stale for new tests. The generator never ran. The planned final19-path tree, freshness result and actual combined runtime qualification therefore do not exist yet. Do not call pre-trace8f9 a complete nineteen-path candidate or transfer any old143-name/normal/race/static/fuzz/actual-main CI pass to it. The previously qualified13 remains the existing qualified application aid; this incomplete UX continuation must not create a new gate for otherwise authorized qualified repairs.
+
+## Capacity hold before qualification dispatch
+
+Available disk fell during preparation from about1.8GB to1,249,738,752 bytes, then below the unchanged1GiB prelaunch floor to an independently observed1,037,901,824 bytes and root final1,036,746,752 bytes. Cause is unknown. Cgroup memory/CPU/pid files are unavailable; host MemAvailable readings are not a cgroup guarantee. Shared valid caches, prior source and old evidence were not deleted.
+
+The reviewed full controller retains1GiB pre-child and512MiB continuous disk guards, serial p1/GOMAX2/GOMEM1GiB/GOGC50/offline locked-module preparation and owned-process cleanup. A proposed smaller messages-only derivative retained the same guards. Once capacity fell below the floor, neither was launched. Both native and native-message directories are absent. No qualification controller, Go env, compiler, RED/GREEN, HTTP test, race, vet or trace command was dispatched. No qualification-controller PID/session or test failure exists to relabel. Root Git/source bookkeeping, SDK hash verification and gofmt did run.
+
+The complete full-plan controller SHA256 is5a46dbb7515b89711c1ddad4604b25de1ab06ab8062af939fd75ef3fdb15aa8c; its input SHA25642c737f1f297620f2d79a88b335c4f41ba62a2159147061397d3a2f0ee5313e3. The smaller unexecuted controller SHA256c7da272d82f28185b833415ed8ed9673f52ed8aa98efb3c7198198a0e029914d/input5b65c2bb3b0c0524adcb6bec179171dc02e90e1767a7e0c7d552b227049748b0. These are preserved plans, not recorded executions or automatic launch authorization on a later host.
+
+Planned meaningful RED is the new message-entry test compiled against exact-main en.json, then failing on the absent key at runtime. The GREEN-only new-table marker test must not be compiled against main and mislabeled as a meaningful undefined-symbol RED. Intended final19 GREEN checks include the full messages package plus affected service/web/API/econ/sim selections in normal/race modes, old three mapping HTTP/fallback controls, formatter/vet and one generated trace inventory. Neither planned selection nor source review is a pass.
+
+## Durable source and review
+
+[source-preparation.tar.xz](source-preparation.tar.xz):316,612 bytes, SHA256 **3fe709c24ebea8db4f691af46ad49acfd29ddabb528e2ef275fcd496a30c036e**,42 payload members plus manifest43. It contains complete18 formatted postimages/patch/source-map, frozen writer pre-format artifacts, both unexecuted controllers/bindings/selections, capacity records and dependency references. No SDK bits, caches, database, Git index/objects, test binary, private environment/proxy values or test outputs are included; no native receipts/results were invented. Source-mode bindings preserve Git modes independently of the archive's regular0644 transport members.
+
+Full SDK manifest068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a remains durable in prior Econ capsule2c054b07c203e502452501112c43dc051816752a1abda8d3ebd7371008cbf92e, linked from the [Econ qualification record](https://github.com/djshellshoxxx/circula/blob/a7fafe73d506b482001366f9fa03b22bb7edda1d/reconciliation/2026-12-12-econ-native-qualification/README.md). The SDK executable hash is1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f; no current Go compiler execution is implied.
+
+Independent review accepts the source changes and composition, records the original full-plan approval followed by materially changed capacity, and holds dispatch under current conditions. Final public-artifact/archive review is separately recorded in review.md. Agent review is not formal approval, integration ownership or runtime acceptance. Root separately verifies complete remote publication bytes/parent/tree/path list/ref and only its own state change.
+
+## Resume without repeating completed proofs
+
+After materially restored free space with enough build headroom, obtain a fresh isolated claim and recheck host/HOME/source/Git/SDK/cache/GOMOD/capacity and current ownership. Reuse exact reviewed source if still current; preserve newer work. Refresh controller/input bindings and independent prelaunch review before the first actual qualification dispatch. Prefer one full final-combination run if capacity supports it; do not lower guards, purge another worker's cache or launch a known-failing preflight for status.
+
+Main remains29a and its [actual nine-job hosted CI qualification](../../2026-12-11-current-main-reconciliation/qualification-20261212/README.md) is closed, including Mac; it does not qualify this unpublished source. Four open PRs163/107/85/83 remain unchanged. Global codex-autonomous-01a2318d-20261201 remains ACTIVE/workers_finished=false; source/L9/Windows/integration ownership is unreconciled. Protection remains unknown after prior403. SEC026/GOV021/recovery/closure provenance, fifteen future-module activation/integration holds, UX047partial, manual/device/locale and QA040/DEC023 timing/minimum-server gates remain. Econ stays pure/unwired/PR163unadopted; no funding/caps/weights/targets/activation/adoption metrics approved or measured. Mail remains separately owned, unfixed and outside this composition; this is not a retry of its screened probe.
+
+The recorded integration owner ultimately applies eligible qualified work once to an appropriate existing candidate, regenerates traceability once for the final composition, qualifies that exact published head/reviews/protections/native platforms, merges normally under serialization and verifies actual main separately. No generic merge reapproval is requested. This isolated source-preparation scope is released after preserving work; whole Core remains unfinished.
