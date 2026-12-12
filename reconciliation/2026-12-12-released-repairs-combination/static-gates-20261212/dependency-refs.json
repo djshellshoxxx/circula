@@ -1,0 +1,24 @@
+{
+  "source_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "source_capsule": "https://github.com/djshellshoxxx/circula/blob/a49ba4bf87b63a56a5c91cb31f70f86745ce255b/reconciliation/2026-12-12-released-repairs-combination/README.md",
+  "source_capsule_sha256": "94e121006db11b6e27f0ddd60d58d4847f041f2d15f12d7f08d545543b704e44",
+  "sdk_manifest_sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a",
+  "sdk_capsule": "https://github.com/djshellshoxxx/circula/blob/a7fafe73d506b482001366f9fa03b22bb7edda1d/reconciliation/2026-12-12-econ-native-qualification/README.md",
+  "sdk_capsule_sha256": "2c054b07c203e502452501112c43dc051816752a1abda8d3ebd7371008cbf92e",
+  "raw_policy": "All134rawPRIVATE0600/excluded/local-only hashes+results reviewed; not durable raw/later-reparse/DB-snapshot evidence",
+  "counts": {
+    "native": {
+      "receipts": 25,
+      "private_raw_files": 50
+    },
+    "tool-native": {
+      "receipts": 19,
+      "private_raw_files": 38
+    },
+    "tool-native-current-transport": {
+      "receipts": 23,
+      "private_raw_files": 46
+    }
+  },
+  "no_sdk_cache_tool_binary_index_objects_or_env_archived": true
+}

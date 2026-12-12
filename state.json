@@ -2220,13 +2220,16 @@
     {
       "id": "CORE-combined-static-gates-20261212",
       "owner": "circula-combined-static-root-20261212",
-      "status": "active_static_passed_pinned_scans_preparing",
+      "status": "released_static_and_pinned_tools_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Previously missing whole-project static/toolchain gates on unchanged qualified13 tree6e67: full go vet ./..., go mod verify, whole-source gofmt, action pins and hygiene with exact13 temporary index includingnew4. No closedruntime/REDrerun, productref/PR/CI/merge/takeover/activation. Missing optional lint/vulnerability binaries must not be claimed passed. Manifest inspection shows required govulncheck/gitleaks gates use pinned Go-run wrappers despite absent standalone binaries. Extend SAMEstatic scope to bounded manifest-pinned golangci-lint v2.15.0, govulncheck v1.1.4 wrapper, gitleaks v8.28.0 config+directory scan, serial source-preserving Go-run preparation/execution with defaultsumdb and independent review. No paidAPI/installers/activation/runtimeapp/tests.",
       "worktree": "new combined-static-gates-20261212 isolated exact13 full Git checkout; all prior dirtyworktrees untouched",
       "acceptance": "Independent source/script/controller review; explicitGOMOD/Git/stamping/lockedsourceSDK/capacity guards, serial bounded read-only staticcommands, meaningfulactual-index context including13paths, exactstatuses/missinggates, privatecaptures/provenance; preserve/release scope.",
-      "workers_finished": false,
-      "checkpoint": "First staticcontroller95978EXIT0:6gates pass Goenv/modverify/fullvet./.../wholefmt/actionpins/hygiene4parserunittests; exact13temporaryindex2278entries+sourceSDKGitguards+cleanup passed. Standalonebinaryabsence is NOT gateunavailability because CIusesGo-run exactmodulepins; former unexecuted-tool statuses remain historical until actualscanresults."
+      "workers_finished": true,
+      "checkpoint": "CLOSED actual unchanged13 whole-project static/tool qualification: Goenv, moduleverify, fullvet, wholefmt, actionpins, hygiene4parsertests and pinnedgovulncheck/gitleaks10controls/whole-sourcegitleaks/golangci-lint allPASS; no new Go runtime tests. Failedsavedtransportattempt preserved; one currenttransportattempt passed after boolean materiallychangedconfig proof.67receipts/134PRIVATEraw localbytehashreviewed; receipt-only168636BcapsuleSHA256a06fac4c60aeec329a3765cd52913ab1935b834591c1846b16c95bfc1fd4e73f independentlyverified. Source2278/SDK15066/Git exact/temporaryindexobjectsremoved. Both assignedworkers and allrootnativecommandsended. No productrefs/PR/CI/merge/activation.",
+      "handoff": "reconciliation/2026-12-12-released-repairs-combination/static-gates-20261212/README.md",
+      "proposed_source_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+      "next": "Reuse this CLOSED bounded proof; existing recorded source/integrationowner applies parent preferred13 once into appropriateEXISTINGcandidate after fresh ownership/source guards, refreshesHANDOFF/TODO, qualifies exactPUBLISHEDhead/all required fullruntime/browser/nativeplatform/formal/protectiongates and actualmain afterordinaryserializedmerge. MainMacCI failure causeUNKNOWN, foreignownership/policyholds unchanged; wholeCoreunfinished."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

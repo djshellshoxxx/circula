@@ -1,0 +1,154 @@
+{
+  "source_tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "source_map_sha256": "1a7c406c80c374f5f9ebc1a5c4753df6f719e06624c838786bafc34f0d342a53",
+  "no_source_fix": true,
+  "phase1": {
+    "controller_sha256": "49198d4b34ee4520d5eaec8e42e0fc7cb6567e3497e1763e675da36e93f6dda8",
+    "failure": null,
+    "no_runtime_go_tests_or_activation": true,
+    "post_guard_errors": [],
+    "seconds": 49.997,
+    "source_index_verified": true,
+    "static_gates": [
+      {
+        "name": "go-env",
+        "receipt": "go-env",
+        "status": "pass"
+      },
+      {
+        "name": "go-mod-verify",
+        "receipt": "go-mod-verify",
+        "status": "pass"
+      },
+      {
+        "name": "go-vet-whole-project",
+        "receipt": "go-vet-whole-project",
+        "status": "pass"
+      },
+      {
+        "name": "gofmt-whole-source",
+        "receipt": "gofmt-whole-source",
+        "status": "pass"
+      },
+      {
+        "name": "action-pins",
+        "receipt": "action-pins",
+        "status": "pass"
+      },
+      {
+        "name": "hygiene",
+        "receipt": "hygiene",
+        "status": "pass"
+      }
+    ],
+    "status": "completed_static_gates",
+    "temporary_index_objects_removed": true,
+    "unavailable_gates_are_not_passes": [
+      "golangci-lint",
+      "govulncheck",
+      "gitleaks"
+    ]
+  },
+  "preserved_first_tool_attempt": {
+    "aggregate_deadline_met": true,
+    "aggregate_deadline_seconds": 1800,
+    "controller_sha256": "7e0a3e252b541cb1271ed265457052fd939a0eb56c067d33ba8b504485b0ffd3",
+    "failure": {
+      "label": "tool gate failed; remaining tool gates not run",
+      "type": "RuntimeError"
+    },
+    "post_guard_errors": [],
+    "prior_six_static_gates_rerun": false,
+    "runtime_go_tests_or_activation": false,
+    "seconds": 6.897,
+    "source_index_verified": true,
+    "status": "failed",
+    "stop_on_first_failure_no_retry": true,
+    "temporary_index_objects_removed": true,
+    "tool_gates": [
+      {
+        "name": "govulncheck-gate",
+        "policy": "source-pinned tool command exit zero and wrapper success outcome where applicable",
+        "receipt": "govulncheck-gate",
+        "status": "fail"
+      },
+      {
+        "name": "gitleaks-exception-controls",
+        "reason": "stopped after first failed or timed-out tool; no retry",
+        "status": "not_run"
+      },
+      {
+        "name": "gitleaks-whole-source",
+        "reason": "stopped after first failed or timed-out tool; no retry",
+        "status": "not_run"
+      },
+      {
+        "name": "golangci-lint-whole-project",
+        "reason": "stopped after first failed or timed-out tool; no retry",
+        "status": "not_run"
+      }
+    ],
+    "tool_passes_require_actual_success_not_availability": true
+  },
+  "changed_current_transport": {
+    "aggregate_deadline_met": true,
+    "aggregate_deadline_seconds": 1800,
+    "controller_sha256": "250f98e09e7f29880db6626c5e09c7286b7839a7ba23447e8997db6f8f9749b8",
+    "failure": null,
+    "one_fresh_attempt_only_no_direct_fallback": true,
+    "post_guard_errors": [],
+    "prior_six_static_gates_rerun": false,
+    "runtime_go_tests_or_activation": false,
+    "seconds": 359.271,
+    "source_index_verified": true,
+    "status": "completed_tool_gates",
+    "stop_on_first_failure_no_retry": true,
+    "temporary_index_objects_removed": true,
+    "tool_gates": [
+      {
+        "name": "govulncheck-gate",
+        "policy": "source-pinned tool command exit zero and wrapper success outcome where applicable",
+        "receipt": "govulncheck-gate",
+        "status": "pass"
+      },
+      {
+        "name": "gitleaks-exception-controls",
+        "policy": "source-pinned tool command exit zero and wrapper success outcome where applicable",
+        "receipt": "gitleaks-exception-controls",
+        "status": "pass"
+      },
+      {
+        "name": "gitleaks-whole-source",
+        "policy": "source-pinned tool command exit zero and wrapper success outcome where applicable",
+        "receipt": "gitleaks-whole-source",
+        "status": "pass"
+      },
+      {
+        "name": "golangci-lint-whole-project",
+        "policy": "source-pinned tool command exit zero and wrapper success outcome where applicable",
+        "receipt": "golangci-lint-whole-project",
+        "status": "pass"
+      }
+    ],
+    "tool_passes_require_actual_success_not_availability": true,
+    "transport_source": "current process configured transport, verified changed from saved transport"
+  },
+  "vuln_wrapper_result": {
+    "called": 0,
+    "uncalled": 0,
+    "waivers": 0,
+    "status": "PASS",
+    "nested_json_and_db_snapshot_archived": false
+  },
+  "review_sha256": "15e828008ea1c2218e90200837feeccaaea840d1a1f1b3cb2488b05daaf44c5e",
+  "capsule": {
+    "bytes": 168636,
+    "sha256": "a06fac4c60aeec329a3765cd52913ab1935b834591c1846b16c95bfc1fd4e73f",
+    "git_blob": "84cc794744c1cf6f0f0d54f0a2e5d11c22879003",
+    "base64_chars": 224848,
+    "payload_members": 47,
+    "total_members": 48,
+    "transport_values_absent": true
+  },
+  "remaining": "Fullruntime/fullCI/nativeplatforms/browser/device/formal/protection/exactfuturepublishedhead; Macexistingrunnerfailure/rootcauseunknown; ArgonQA040DEC023/minimumserverbenchmark; foreignownership/policyholds remain."
+}
