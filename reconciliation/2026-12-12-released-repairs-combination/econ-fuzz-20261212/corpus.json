@@ -1,0 +1,77 @@
+{
+  "scope": "Interesting synthetic inputs saved by Go FuzzStep, not all execution inputs and not defects",
+  "entries": [
+    {
+      "path": "FuzzStep/0166092dfbdc7710",
+      "bytes": 86,
+      "sha256": "0166092dfbdc7710352fad1571280ad574b4a7fa45b7aee576def3a218c4c7c8",
+      "content": "go test fuzz v1\nint64(4000)\nint64(50)\nint64(10008)\nint64(152)\nbool(false)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/0490090375248e42",
+      "bytes": 102,
+      "sha256": "0490090375248e425ca1354b2599d857f3fb906e667b76f605317ebe90b6f7b1",
+      "content": "go test fuzz v1\nint64(999988)\nint64(-31)\nint64(9223372036854775766)\nint64(-67)\nbool(false)\nbool(true)\n"
+    },
+    {
+      "path": "FuzzStep/24eb4b4c38fd043a",
+      "bytes": 101,
+      "sha256": "24eb4b4c38fd043a1b59e15d965ba964bbcdf95c2621588fdcd5f622eeb54e58",
+      "content": "go test fuzz v1\nint64(999988)\nint64(34)\nint64(9223372036854775766)\nint64(57)\nbool(false)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/3a28bcbd759fe3aa",
+      "bytes": 99,
+      "sha256": "3a28bcbd759fe3aa5cd2d17c7cf2e8e16f5f915e0203d0cecb66cbd717f1f4c8",
+      "content": "go test fuzz v1\nint64(1000076)\nint64(0)\nint64(9223372036854775807)\nint64(0)\nbool(false)\nbool(true)\n"
+    },
+    {
+      "path": "FuzzStep/4819d93543f8f6d2",
+      "bytes": 85,
+      "sha256": "4819d93543f8f6d24e2c9150f364ed5d9e6f7fc67e102ac8cb2e0ba236a77bc0",
+      "content": "go test fuzz v1\nint64(4000)\nint64(50)\nint64(10068)\nint64(152)\nbool(true)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/4d69d84027c4fc2c",
+      "bytes": 101,
+      "sha256": "4d69d84027c4fc2cb826a987649294e9a52eaead830efc34029dd5e5f8d3a993",
+      "content": "go test fuzz v1\nint64(999988)\nint64(34)\nint64(9223372036854775766)\nint64(22)\nbool(false)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/4f2a5f5d90aa2d94",
+      "bytes": 84,
+      "sha256": "4f2a5f5d90aa2d94e2fe8d7b10429581131d81e58f23297aa8691e7d34165f70",
+      "content": "go test fuzz v1\nint64(4000)\nint64(50)\nint64(10068)\nint64(80)\nbool(true)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/5be9a9239a5db5fc",
+      "bytes": 85,
+      "sha256": "5be9a9239a5db5fcaa233dbb1af26c8e3a5706da58ce5bf2922343ec1b1b0c78",
+      "content": "go test fuzz v1\nint64(4000)\nint64(50)\nint64(9980)\nint64(152)\nbool(false)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/89df0f3ad255604d",
+      "bytes": 102,
+      "sha256": "89df0f3ad255604dffdede359cda722b8a72074d2997a6243905c9c3a3081bef",
+      "content": "go test fuzz v1\nint64(999988)\nint64(34)\nint64(9223372036854775766)\nint64(-38)\nbool(false)\nbool(false)\n"
+    },
+    {
+      "path": "FuzzStep/a9e6ddf7bef0022a",
+      "bytes": 101,
+      "sha256": "a9e6ddf7bef0022aa31ed8b562f9baaf8db51a41490fa7f2dd5f3c31fc0ef5c4",
+      "content": "go test fuzz v1\nint64(1000157)\nint64(0)\nint64(9223372036854775766)\nint64(-27)\nbool(false)\nbool(true)\n"
+    },
+    {
+      "path": "FuzzStep/beff792d610dd3c7",
+      "bytes": 101,
+      "sha256": "beff792d610dd3c78a419405aaa1b647973b251c1f42b917e51217c3ab5d78cd",
+      "content": "go test fuzz v1\nint64(999988)\nint64(34)\nint64(9223372036854775766)\nint64(-67)\nbool(false)\nbool(true)\n"
+    },
+    {
+      "path": "FuzzStep/db64932012532284",
+      "bytes": 83,
+      "sha256": "db6493201253228450846ef69c2b3d57c29008cd2eefef2f9d77962ea839266c",
+      "content": "go test fuzz v1\nint64(4000)\nint64(50)\nint64(10068)\nint64(7)\nbool(true)\nbool(false)\n"
+    }
+  ]
+}

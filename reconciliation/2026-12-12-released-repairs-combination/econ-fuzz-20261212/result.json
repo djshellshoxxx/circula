@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "tree": "6e67e8223d61a599d4d3a39b0bc610bf635d5d3c",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "receipts": 10,
+  "source_count": 2278,
+  "fuzz": {
+    "max_executions": 1369101,
+    "one_worker": true,
+    "baseline": 2,
+    "seconds_requested": 60,
+    "race": false,
+    "not_full_campaign_or_security_adoption_proof": true,
+    "binary_sha256": "6b0766110ab877c7cb449e14df0696bc9a2950179525342c4a71c6432213c9e6",
+    "buildinfo": "/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/econ-fuzz.test: go1.26.12\n\tpath\tgithub.com/djshellshoxxx/circula/internal/econ.test\n\tmod\tgithub.com/djshellshoxxx/circula\tv0.0.0-20261211173049-29a2a2714bf4+dirty\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=29a2a2714bf426e642245fa445b905baaa4a36a9\n\tbuild\tvcs.time=2026-12-11T17:30:49Z\n\tbuild\tvcs.modified=true\n"
+  },
+  "limits": "Pure existing FuzzStep only, normal instrumentation/singleworker60s. No policy activation, other fuzz targets, race campaign, fullproject/runtime/platform/formal/publishedhead or adoption claim. RAW private."
+}

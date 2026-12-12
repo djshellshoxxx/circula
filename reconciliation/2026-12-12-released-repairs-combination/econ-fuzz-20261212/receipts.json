@@ -1,0 +1,217 @@
+[
+  {
+    "name": "clone",
+    "argv": [
+      "git",
+      "clone",
+      "--no-hardlinks",
+      "--no-checkout",
+      "/workspace/scratch/95ea9c3691cf/combined-static-gates-20261212/checkout",
+      "/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/checkout"
+    ],
+    "exit": 0,
+    "seconds": 0.315,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 566,
+      "sha256": "bc96071bc706ba9daee077814f2463846fac27b0fb1b23bd0318a2debbb20fb0"
+    }
+  },
+  {
+    "name": "checkout",
+    "argv": [
+      "git",
+      "checkout",
+      "--detach",
+      "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    ],
+    "exit": 0,
+    "seconds": 0.465,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 98,
+      "sha256": "f66efa820d32abce7fa2a132630e2ba8c28a8b1dbc1d50e110f05f4dbf77aa10"
+    }
+  },
+  {
+    "name": "stage",
+    "argv": [
+      "git",
+      "add",
+      "--all"
+    ],
+    "exit": 0,
+    "seconds": 0.165,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "tree",
+    "argv": [
+      "git",
+      "write-tree"
+    ],
+    "exit": 0,
+    "seconds": 0.008,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 41,
+      "sha256": "fed66b4ca693bc7f0c76ee1602c3d87561ce221ce47369acf000fde351175d10"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "head",
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "seconds": 0.004,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 41,
+      "sha256": "a6899a2b7ed3c67ec0ae2fe56e4527e7dac96973f6ff660ce28b218da3099919"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "version",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version"
+    ],
+    "exit": 0,
+    "seconds": 0.008,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "gomod",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "env",
+      "GOMOD"
+    ],
+    "exit": 0,
+    "seconds": 0.004,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 67,
+      "sha256": "11a106b70c48c3077bef84e64a82000baf0ef4a9cb5f4932e8f5139161887eae"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-fuzz=^FuzzStep$",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/econ-fuzz.test",
+      "./internal/econ"
+    ],
+    "exit": 0,
+    "seconds": 20.436,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/econ-fuzz.test"
+    ],
+    "exit": 0,
+    "seconds": 0.004,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 553,
+      "sha256": "731f95f168671503c75d1ee6f771865b9a5b69413ce0005a43d1104c3095c0d0"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "name": "fuzz",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/econ-fuzz.test",
+      "-test.run=^$",
+      "-test.fuzz=^FuzzStep$",
+      "-test.fuzztime=60s",
+      "-test.parallel=1",
+      "-test.timeout=100s",
+      "-test.fuzzcachedir=/workspace/scratch/95ea9c3691cf/econ-fuzz-20261212/fuzzcache",
+      "-test.v"
+    ],
+    "exit": 0,
+    "seconds": 60.077,
+    "timed_out": false,
+    "namespace_group_absent": true,
+    "stdout": {
+      "bytes": 63,
+      "sha256": "3dcb7270cd31d86fc18f24e7b4aa017fde86b011364ed5f88a7f182715b62ca6"
+    },
+    "stderr": {
+      "bytes": 1812,
+      "sha256": "a1d3f6f14820c90de3c4c339bacb5e401d0deddb8f2374795c4e9caf4f17490e"
+    }
+  }
+]

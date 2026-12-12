@@ -1,0 +1,29 @@
+{
+  "source": {
+    "count": 2278,
+    "map_sha256": "1a7c406c80c374f5f9ebc1a5c4753df6f719e06624c838786bafc34f0d342a53",
+    "extras": []
+  },
+  "sdk": {
+    "files": 15066,
+    "go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+    "manifest_sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a"
+  },
+  "git": {
+    "HEAD": "a6899a2b7ed3c67ec0ae2fe56e4527e7dac96973f6ff660ce28b218da3099919",
+    "index": "24231249e426760aa2b13fd1e737b7d7624df071f7fb23e5eab228f588a95898",
+    "config": "e9c824be3e9f5a5bc7ce63d8e9c038134a34e97bf877b797bd348db8d66b9902"
+  },
+  "own_source": {
+    "count": 2278,
+    "map_sha256": "1a7c406c80c374f5f9ebc1a5c4753df6f719e06624c838786bafc34f0d342a53",
+    "extras": []
+  },
+  "own_git": {
+    "HEAD": "a6899a2b7ed3c67ec0ae2fe56e4527e7dac96973f6ff660ce28b218da3099919",
+    "index": "28ce39919c81c7b005c2fc2129ed14a1260a4b8b73b54b98e986b9a28bb9937b",
+    "config": "b729ca90f961c3f54c15246d7f44094484f7fb63fee451fd0a00eff8ff54c5e1"
+  },
+  "binary_absent": true,
+  "tmp_files": []
+}

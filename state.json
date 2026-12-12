@@ -2234,12 +2234,15 @@
     {
       "id": "CORE-combined-econ-bounded-fuzz-20261212",
       "owner": "circula-econ-fuzz-root-20261212",
-      "status": "active_isolated_fuzz_preparation",
+      "status": "released_bounded_fuzz_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Previously missing continuous bounded FuzzStep campaign on unchanged preferred13 tree6e67, pure unwired internal/econ only. One60s serial singleworker native campaign after independent prelaunch review, no closed normal/race/RED reruns or policy/adoption/runtime app/SMTP/setup/CI/productrefs/integration takeover.",
       "worktree": "new isolated econ-fuzz-20261212 checkout, prior dirty checkouts preserved",
       "acceptance": "Source SDK/GOMOD/Git capacity guards; strict actual fuzz baseline+positive execution summary, error corpus preserved, normal timeout cleanup and source preservation; independent results review; durable evidence and explicit release.",
-      "workers_finished": false
+      "workers_finished": true,
+      "handoff": "reconciliation/2026-12-12-released-repairs-combination/econ-fuzz-20261212/README.md",
+      "result": "ONEreviewedroot17841EXIT0; unchanged13tree6e67/2278files; actualinstrumentedcompile20.436s+existingFuzzStep60.077s/oneworker/baseline2/max1369101executions/PASS/noFAILSKIPtimeout.12interestingpure-syntheticinputs retained and exactpubliccorpusJSONreviewed; notdistincttests/alluniqueinputs/defects.10receipts20RAWprivate/localhashreviewed/excluded/notdurablereparse. FullSDK15066/sourceboth/Gitguards/binaryremoved/TMPempty; reviewerended. No productrefs/PR/CI/merge/activation.",
+      "next": "CLOSEDreuseboundedexisting-targetproof/no statusrerun. Fixedonecategorypolicy/windowclamp0..100 doesNOTfuzzcategoryboundaryserialization/MinWindowsceiling/race/alltargets orclearformal/platform/exactpublishedhead. Existing recordedintegrationowner reconcilesnewersource/ownership, appliespreferred13onceexistingcandidate, completesremaininggates andMacqualification thenordinaryserializedmerge+separateactualmain. Holds/defaultoff/pureunwired/adoptionunchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

@@ -1,0 +1,19 @@
+{
+  "source": {
+    "count": 2278,
+    "map_sha256": "1a7c406c80c374f5f9ebc1a5c4753df6f719e06624c838786bafc34f0d342a53",
+    "extras": []
+  },
+  "sdk": {
+    "files": 15066,
+    "go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+    "manifest_sha256": "068dbda81d289f44636bffd05acb7282926892b4216a8f39e837556ae8b5b74a"
+  },
+  "git": {
+    "HEAD": "a6899a2b7ed3c67ec0ae2fe56e4527e7dac96973f6ff660ce28b218da3099919",
+    "index": "24231249e426760aa2b13fd1e737b7d7624df071f7fb23e5eab228f588a95898",
+    "config": "e9c824be3e9f5a5bc7ce63d8e9c038134a34e97bf877b797bd348db8d66b9902"
+  },
+  "disk_free": 4103036928,
+  "mem_available": 8136933376
+}
