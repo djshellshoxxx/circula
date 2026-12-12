@@ -1,0 +1,228 @@
+--- a/internal/web/sec005_invitation_uniform_test.go
++++ b/internal/web/sec005_invitation_uniform_test.go
+@@ -1,7 +1,9 @@
+ package web
+ 
+ import (
++	"encoding/xml"
+ 	"html"
++	"io"
+ 	"net/url"
+ 	"regexp"
+ 	"strings"
+@@ -73,16 +75,134 @@
+ 	return strings.ReplaceAll(body, tok, "{token}")
+ }
+ 
+-// sec005EchoesToken reports whether the page repeats the token anywhere other
+-// than in the join form's own action or next link, which are the caller's own
+-// URL.
++// sec005EchoesToken exempts only the join form action and local authentication
++// links emitted by join.html and join_anon.html. Count occurrences in the raw
++// source of each lexical HTML token, so text, comments, attribute names and
++// other attributes remain checked even when an allowed URL is on the same tag.
++// The decoder is only a locator: no HTML is rewritten or normalized here.
+ func sec005EchoesToken(p *pg, tok string) bool {
+-	body := p.Body
+-	for _, n := range sec005Next(tok) {
+-		body = strings.ReplaceAll(body, n, "")
+-	}
+-	body = strings.ReplaceAll(body, "/join/"+tok, "")
+-	return strings.Contains(html.UnescapeString(body), tok)
++	dec := xml.NewDecoder(strings.NewReader(p.Body))
++	dec.Strict = false
++	dec.Entity = xml.HTMLEntity
++	rawText := ""
++	for {
++		start := dec.InputOffset()
++		token, err := dec.RawToken()
++		end := dec.InputOffset()
++		source := p.Body[start:end]
++		raw := html.UnescapeString(source)
++		exempt := 0
++		switch element := token.(type) {
++		case xml.StartElement:
++			name := strings.ToLower(element.Name.Local)
++			if rawText == "" && element.Name.Space == "" {
++				for _, attr := range element.Attr {
++					if sec005AllowedTokenURL(name, attr, tok) {
++						// Duplicate attributes are ambiguous in HTML; exempt none.
++						count := 0
++						for _, other := range element.Attr {
++							if strings.EqualFold(other.Name.Local, attr.Name.Local) {
++								count++
++							}
++						}
++						if count == 1 {
++							exempt++
++						}
++					}
++				}
++			}
++			if rawText == "" {
++				switch name {
++				case "script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes", "noscript", "plaintext":
++					rawText = name
++				}
++			}
++		case xml.EndElement:
++			// XML synthesizes an empty-span end token for <script/>, whereas
++			// HTML keeps that raw-text element open. Prefixed names such as
++			// </x:script> also do not close an HTML script element.
++			if rawText != "plaintext" && end > start && strings.HasPrefix(source, "</") &&
++				element.Name.Space == "" && strings.EqualFold(element.Name.Local, rawText) {
++				rawText = ""
++			}
++		}
++		if strings.Count(raw, tok) > exempt {
++			return true
++		}
++		if err == io.EOF {
++			return false
++		}
++		if err != nil {
++			// An unparsed suffix must never make an echo disappear.
++			return true
++		}
++	}
++}
++
++func sec005AllowedTokenURL(tag string, attr xml.Attr, tok string) bool {
++	if attr.Name.Space != "" {
++		return false
++	}
++	name := strings.ToLower(attr.Name.Local)
++	if tag == "form" && name == "action" {
++		return attr.Value == "/join/"+tok
++	}
++	if tag == "a" && name == "href" {
++		for _, next := range sec005Next(tok) {
++			if attr.Value == "/login?next="+next || attr.Value == "/register?next="+next {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func TestSEC005EchoesTokenContexts(t *testing.T) {
++	const tok = "inv_test-token"
++	join := "/join/" + tok
++	next := sec005Next(tok)[0]
++	for _, tc := range []struct {
++		name string
++		body string
++		want bool
++	}{
++		{"no token", `<p>Invitation unavailable</p>`, false},
++		{"form action", `<form method="post" action="` + join + `" novalidate><input required></form>`, false},
++		{"login next", `<a class="btn" href="/login?next=` + next + `">Sign in</a>`, false},
++		{"register next lowercase escapes", `<a href="/register?next=` + sec005Next(tok)[1] + `">Register</a>`, false},
++		{"visible join URL", `<p>` + join + `</p>`, true},
++		{"visible encoded next", `<p>` + next + `</p>`, true},
++		{"visible link label", `<a href="/login?next=` + next + `">` + join + `</a>`, true},
++		{"comment", `<!-- <form action="` + join + `"> -->`, true},
++		{"other attribute", `<form action="` + join + `" title="` + join + `"></form>`, true},
++		{"attribute contains fake form", `<div title='form action="` + join + `"'></div>`, true},
++		{"wrong tag", `<div action="` + join + `"></div>`, true},
++		{"join href", `<a href="` + join + `">Join</a>`, true},
++		{"offsite next", `<a href="https://example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"network-path next", `<a href="//example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"offsite action", `<form action="https://example.org` + join + `"></form>`, true},
++		{"extra query", `<a href="/login?next=` + next + `&amp;debug=` + tok + `">Sign in</a>`, true},
++		{"duplicate action", `<form action="` + join + `" action="` + join + `"></form>`, true},
++		{"script fake form", `<script><form action="` + join + `"></form></script>`, true},
++		{"script prefixed close", `<script></x:script><form action="` + join + `"></form></script>`, true},
++		{"script self-closing flag", `<script/><form action="` + join + `"></form></script>`, true},
++		{"script actual close", `<script></script><form action="` + join + `"></form>`, false},
++		{"style prefixed close", `<style></x:style><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"style self-closing flag", `<style/><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"textarea fake link", `<textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea prefixed close", `<textarea></x:textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea self-closing flag", `<textarea/><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"noscript fake link", `<noscript><a href="/login?next=` + next + `">Sign in</a></noscript>`, true},
++		{"escaped text", `&lt;form action=&quot;` + join + `&quot;&gt;`, true},
++		{"numeric entity in text", `<p>inv_&#116;est-token</p>`, true},
++		{"malformed suffix", `<form action="` + join + `"></form><`, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(&pg{Body: tc.body}, tok); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v; body %s", got, tc.want, tc.body)
++			}
++		})
++	}
+ }
+ 
+ // SEC-005: the public invitation link answers an unknown token and a used,
+--- a/internal/api/sec005_invitation_uniform_test.go
++++ b/internal/api/sec005_invitation_uniform_test.go
+@@ -54,6 +54,42 @@
+ 
+ var sec005RequestID = regexp.MustCompile(`"request_id":"[^"]*"`)
+ 
++// sec005EchoesToken checks the raw problem document before masking can erase
++// an echo. A malformed token is the caller's own text and remains exempt.
++func sec005EchoesToken(body, tok string) bool {
++	return strings.HasPrefix(tok, "inv_") && strings.Contains(body, tok)
++}
++
++func TestSEC005EchoesTokenRawProblem(t *testing.T) {
++	const unknown = "inv_unknown-test"
++	const used = "inv_used-test"
++	for _, tc := range []struct {
++		name  string
++		token string
++		body  string
++		want  bool
++	}{
++		{"unknown baseline echo", unknown, `{"instance":"/invitations/` + unknown + `/accept"}`, true},
++		{"used echo", used, `{"detail":"` + used + `"}`, true},
++		{"redacted", unknown, `{"instance":"/invitations/inv_REDACTED/accept"}`, false},
++		{"no echo", used, `{"title":"Not found"}`, false},
++		{"malformed caller text", "not-an-invitation", `{"instance":"/invitations/not-an-invitation/accept"}`, false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(tc.body, tc.token); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v", got, tc.want)
++			}
++		})
++	}
++
++	// An echo confined to the unknown baseline is still a failure, even though
++	// every non-baseline response is already redacted.
++	if !sec005EchoesToken(`{"instance":"/invitations/`+unknown+`/accept"}`, unknown) ||
++		sec005EchoesToken(`{"instance":"/invitations/inv_REDACTED/accept"}`, used) {
++		t.Error("baseline-only token echo was not distinguished from a redacted refusal")
++	}
++}
++
+ // SEC-005: the accept endpoint answers an unknown invitation token and a used,
+ // revoked or expired one with the same status, problem code, title, detail and
+ // body, so a caller with a valid API token cannot tell which tokens exist, and
+@@ -68,7 +104,13 @@
+ 	accept := func(tok string) statusBody {
+ 		t.Helper()
+ 		r := w.post(outsiderT, "/invitations/"+tok+"/accept", m{"display_name": "Outsider"}, w.key())
+-		return statusBody{status: r.Code, header: r.Header(), body: r.Body.String(), p: decode[problem](t, r)}
++		body := r.Body.String()
++		// Every response, including the unknown baseline, is checked here before
++		// any normalization used for the uniformity comparison.
++		if sec005EchoesToken(body, tok) {
++			t.Errorf("invitation refusal echoes the token: %s", body)
++		}
++		return statusBody{status: r.Code, header: r.Header(), body: body, p: decode[problem](t, r)}
+ 	}
+ 	// mask removes what may differ between two refusals of the same kind: the
+ 	// request id, and the caller's own token in the instance path.
+@@ -105,11 +147,6 @@
+ 					t.Errorf("%s token header %s = %q, unknown token %q", tc.state, h, got.header.Get(h), want.header.Get(h))
+ 				}
+ 			}
+-			// Tokens in the invitation format are redacted from the instance path.
+-			// A string in another format is the caller's own text and is exempt.
+-			if strings.HasPrefix(tc.token, "inv_") && strings.Contains(got.body, tc.token) {
+-				t.Errorf("%s token refusal echoes the token: %s", tc.state, got.body)
+-			}
+ 		})
+ 	}
+ 

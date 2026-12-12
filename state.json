@@ -2079,12 +2079,17 @@
     {
       "id": "CORE-PR166-isolated-oracle-repair-prep-20261211",
       "owner": "circula-pr166-oracle-prep-root-20261211",
-      "status": "active_isolated_source_proposal",
+      "status": "released_isolated_proposal_native_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
-      "scope": "Nonconflicting isolated test-only source proposal for two previously source-confirmed PR166 oracle gaps. Existing source/integration ownership retained; no productref/PRstate/merge/shared source checkout edit/CI rerun/native claim/held activation. Proposal publication only under owned coordinator evidence.",
+      "scope": "Nonconflicting isolated two-test-file proposal plus bounded actual Linux helper/invitation-flow qualification after valid toolchain preparation and independent prelaunch reviews. Existing source/integration ownership retained; publication only under owned coordinator evidence and unreferenced source tree. No productrefs/PRstate/merge/CI trigger/held activation; no full-suite/formal/published-combination claim.",
       "worktree": "isolated scratch proposal; connected pinned source",
       "acceptance": "Exact preimages, conservative helper repair and synthetic control tests, independent source review/repair, durable complete postimages and patch, bounded actual verification; release own record with runtime pending unless actual valid toolchain succeeds.",
-      "workers_finished": false
+      "workers_finished": true,
+      "initial_preparation_scope": "Nonconflicting isolated test-only source proposal for two previously source-confirmed PR166 oracle gaps. Existing source/integration ownership retained; no productref/PRstate/merge/shared source checkout edit/CI rerun/native claim/held activation. Proposal publication only under owned coordinator evidence.",
+      "proposed_source_tree": "0a6080f642483e5d403ead69ba5d1f23df007307",
+      "result": "Implemented web attribute-context/raw-text echo guard and API baseline raw-response check. Exact oldwebREDparent+visibleleafFAIL/fixedassert; same47namedGREEN normal/racePASS(4parents43subs),0unexpectedFAIL/SKIP/racewarnings; fullweb/APIcompiles/gofmt/vet/source2274/Git/TMP/binarycleanup. Actual2invitationflowtests compatible withdefaultoff syntheticfixtures. Independent source/controller/runtime/capsulereviewapprovedboundedresults. No APIomissionRED/fullsuite/platform/formal/productintegration claim. Initial wronggo/proxyDNSprep failure preserved; corrected transportmoddownload0.",
+      "handoff": "reconciliation/2026-12-11-pr166-oracle-repair/README.md",
+      "next": "Existing source/qualification owner applies frozen2/patch once afterfreshguards, reconcilesSEC005wording and qualifies exactpublishedcombination/formal/protection/nativegates. Auth/MFA/mail ownership, Mac runner communication causeunknown andglobalforegroundwork remain; no takeover/screenedmailretry/heldactivation. WholeCoreunfinished."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

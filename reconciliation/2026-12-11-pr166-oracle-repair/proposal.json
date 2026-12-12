@@ -1,0 +1,35 @@
+{
+  "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "baseline_tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+  "scope": "two test files only; isolated proposal, no product reference",
+  "files": [
+    {
+      "path": "internal/web/sec005_invitation_uniform_test.go",
+      "preimage_sha256": "41bdf1594d365d363f58cbe089bdec33e47356340689c8d1b66bab7c3a800fd8",
+      "postimage_sha256": "72009380574e0a8619f43016b43772d82f24641c1f674b5094307f1a3dde0ac5"
+    },
+    {
+      "path": "internal/api/sec005_invitation_uniform_test.go",
+      "preimage_sha256": "b12ea53c95f37f3e0bb048ca878ecab9ce68947f345de6efe99f5c2adf1e9c3f",
+      "postimage_sha256": "6e8e11413b22fe6f58860889d5684bf9a67c4b55d0e72c6cc0cffb62e0e66207"
+    }
+  ],
+  "patch_sha256": "026938f3b9dce54882f7f4fa158cedf3610c029ae1047c8843051707535f8fde",
+  "proposed_green_tree": "0a6080f642483e5d403ead69ba5d1f23df007307",
+  "qualification": {
+    "normal_named": 47,
+    "race_named": 47,
+    "same_named_sets": true,
+    "parents": 4,
+    "subtests": 43,
+    "api_omission_red": false,
+    "full_suite": false,
+    "published_combination": false
+  },
+  "native_capsule": {
+    "bytes": 101888,
+    "sha256": "f5500c3d8c2fae55365ac222322d1efa01f111ea987d5820775f5dece7bf26d8",
+    "payload_count": 13,
+    "members": 14
+  }
+}
