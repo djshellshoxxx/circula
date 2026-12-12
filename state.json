@@ -2061,6 +2061,17 @@
       "result": "Main29a/tree82455 after external merges160/161/154/156/162/164/165/166;4openPR163/107/85/83;196metadataheads100+96+0,29inheritedsemanticuncertainties retained. Current ci48858266442:8success+Macfailure150241869850; public annotation runnerlostcommunication, cause unresolved. Current-source independent review confirms priorauthceiling+expirycorrections andMFAmapping absent. No sourcefix/native/rerun/productref/PRstate/closure/merge/activation. Finalreview summary-bound only.",
       "handoff": "reconciliation/2026-12-11-current-main-reconciliation/README.md",
       "next": "Existing source/integration owner reconciles ownership, composes preserved auth/MFA corrections once preserving newer regression/history and qualifies exact published combination; investigate Mac runner communication and obtain native qualification. No global takeover/mail-prep retry/held activation. Coreunfinished; schedule unchanged."
+    },
+    {
+      "id": "CORE-PR166-independent-source-review-20261211",
+      "owner": "circula-pr166-source-review-root-20261211",
+      "status": "active_isolated_readonly_review",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "head": "b06dc413b7328153b424ed3006e42683db4b970b",
+      "scope": "Independent source review of previously unreviewed merged PR166 invitation-refusal and amount-input delta. No production edits/native tests/CI triggers/productrefs/PRstate/merge/global takeover/policy activation.",
+      "worktree": "connected GitHub source only",
+      "acceptance": "Review exact source/spec/test/error-handling delta, obtain independent review, distinguish source findings from runtime evidence, preserve only own record and release.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
