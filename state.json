@@ -2065,13 +2065,16 @@
     {
       "id": "CORE-PR166-independent-source-review-20261211",
       "owner": "circula-pr166-source-review-root-20261211",
-      "status": "active_isolated_readonly_review",
+      "status": "released_source_review_two_oracle_gaps",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "head": "b06dc413b7328153b424ed3006e42683db4b970b",
       "scope": "Independent source review of previously unreviewed merged PR166 invitation-refusal and amount-input delta. No production edits/native tests/CI triggers/productrefs/PRstate/merge/global takeover/policy activation.",
       "worktree": "connected GitHub source only",
       "acceptance": "Review exact source/spec/test/error-handling delta, obtain independent review, distinguish source findings from runtime evidence, preserve only own record and release.",
-      "workers_finished": false
+      "workers_finished": true,
+      "result": "Independent source review of exact mergedPR166/main29a tree82455. P2 web oracle globally excludes joinURL visibletext; P3 API unknown baseline lacks echo assertion after masking. Root and independent cross-review confirm source false-negative paths, NOT current production leaks/runtime results. Amount hint/template delta no introduced product defect identified; fixedprecision2/syntheticerror/nameheuristic bounds. No sourcefix/native/CItrigger/productrefs/PRstate/merges/activation.",
+      "handoff": "reconciliation/2026-12-11-pr166-source-review/README.md",
+      "next": "Existing qualification/source owner tightens allowed attribute exemptions, asserts baseline redaction before normalization and adds synthetic helper controls; preserves response contracts then qualifies exact published combination. Existing auth/MFA/mail ownership and Mac runner communication/native qualification remain; no takeover or screened retry."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

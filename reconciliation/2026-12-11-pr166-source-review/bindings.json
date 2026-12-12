@@ -1,0 +1,161 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "prHead": "b06dc413b7328153b424ed3006e42683db4b970b",
+  "sourceTree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+  "changedPaths": [
+    {
+      "path": "docs/TODO.md",
+      "sha": "fd19a5e839e0d7d3dd6deaf4438d7b575891d62b",
+      "status": "modified"
+    },
+    {
+      "path": "docs/TRACEABILITY.md",
+      "sha": "aff12e257651b0df2670d29b89651383107142ae",
+      "status": "modified"
+    },
+    {
+      "path": "docs/specs/08-ux-accessibility.md",
+      "sha": "788b08a3b562af538d6870427789e1215b327a7d",
+      "status": "modified"
+    },
+    {
+      "path": "docs/specs/09-security-privacy.md",
+      "sha": "0fb1c50f1676e237b04ba93b4ad83cc39bd4d39d",
+      "status": "modified"
+    },
+    {
+      "path": "internal/api/sec005_invitation_uniform_test.go",
+      "sha": "222b5467fadb92e5aab40f7aa560dd23fc1be41b",
+      "status": "added"
+    },
+    {
+      "path": "internal/service/sec005_invitation_uniform_test.go",
+      "sha": "09e7e3443aa0c1b7803bf1b00af26e120a127d6f",
+      "status": "added"
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "sha": "7fe5ba2215cb018d34320c435ab13244880661c1",
+      "status": "modified"
+    },
+    {
+      "path": "internal/web/sec005_invitation_uniform_test.go",
+      "sha": "18d04d23ac79ff37ca09849af7f8ea42014dd681",
+      "status": "added"
+    },
+    {
+      "path": "internal/web/ux023_listing_setup_inputmode_test.go",
+      "sha": "685ca61bfce4215689d3e820ab427029bab56dda",
+      "status": "added"
+    }
+  ],
+  "comparison": "GitHub API reported equal PR-head/main tree; preceding-main to main delta matches PR nine paths/blobs; not native execution",
+  "amountContext": [
+    {
+      "path": "internal/web/templates/listing_form.html",
+      "sha": "e78ef54b91b9d552f5b738b5413664ff6f385c15"
+    },
+    {
+      "path": "internal/web/templates/listing_edit.html",
+      "sha": "05b3d90ece566e74687c68bfcfa4a9596a91feb6"
+    },
+    {
+      "path": "internal/web/templates/setup.html",
+      "sha": "57eefee3806f2566cea5729b117a7b647c76fa1b"
+    },
+    {
+      "path": "internal/web/templates/base.html",
+      "sha": "f5ced8695e56c586b14a40565fa09a1a2ea4f97f"
+    }
+  ],
+  "census": {
+    "pages": [
+      100,
+      96,
+      0
+    ],
+    "count": 196,
+    "delta": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "automation/circula-coordinator",
+          "sha": "642eaf0a9df8ccf0bbe5ec559b17afda70f9be16"
+        }
+      ]
+    },
+    "semanticCensus": false,
+    "prior": "642eaf0a9df8ccf0bbe5ec559b17afda70f9be16/reconciliation/2026-12-11-current-main-reconciliation/heads.json"
+  },
+  "openPRs": [
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "ciRuns": [
+    {
+      "id": 48858266442,
+      "name": "ci",
+      "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 48837093454,
+      "name": "scorecard",
+      "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48837093521,
+      "name": "ci",
+      "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "status": "completed",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 48819203223,
+      "name": "ci",
+      "head": "debbbc3691da423f8406ffb785bc10d577e2438c",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48819203338,
+      "name": "scorecard",
+      "head": "debbbc3691da423f8406ffb785bc10d577e2438c",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48803749781,
+      "name": "scorecard",
+      "head": "de3533f10063f75401ed214e6f2df76a8da62e9d",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "prComments": {
+    "reviewComments": 0,
+    "issueComments": 0
+  }
+}
