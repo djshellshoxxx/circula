@@ -2174,6 +2174,16 @@
       "handoff": "reconciliation/2026-12-12-auth-main-composition/README.md",
       "result": "Prepared current-main auth4 patch7656B/73aab74a... preservingentiremainauth_test except328Binsertion andnew988Bgranteetest; historicalprod2/expiryblobsexact. Nativecontroller24624EXIT0 Go1.26.12 fullservice2binarycompiles/selected9tops22namednormal/racePASSsameidentities0SKIPFAILwarnings; gofmt/vet0empty. HistoricalRED72200276reusedonly/no currentRED/oldpass transfer. Independentprelaunch/results/SDK15066/source2275/tree/capsuleprivacyreviewapproved.15payload+manifest16receipt-onlycapsule130744B/28374518... All18raw0600locallyverifiedEXCLUDEDnotdurable. SourceGit+GitHubsamefbbfc; no prodrefs/PR/CI/merge/activation.",
       "next": "Closedcurrent-compositionqualification, do notrepeatforstatus. Existing source/integrationowner appliesONEcurrentmain4patch afterfreshownership/base/headguards preservingnewerwork; do NOTstackoldPR156patch. Qualifyactualpublishedcombination/formal/protection/browser/nativegates thenordinaryserializedmerge+actualmainchecks. BroaderArgonThreads/walltime/invitation409contractchoices/globalpolicyholds remain; no ownershiptakeover."
+    },
+    {
+      "id": "CORE-auth-MFA-main-combination-20261212",
+      "owner": "circula-auth-mfa-combination-root-20261212",
+      "status": "active_isolated_combination",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "Compose qualified current-main auth4 plus preserved MFA2 into coherent current-main service/web proposal, preserving all newer source. Independently review exact six-path combination and run affected auth+MFA selections on composed bytes; no RED rerun/statusproofrepeat. No source/global integration takeover, productrefs/PRstate/CI/activation/policy/route/schema/ledger changes.",
+      "worktree": "new auth-mfa-combination-20261212 fullGit isolated checkout; all prior dirty worktrees protected",
+      "acceptance": "Exact source hunk/hash guards/preservation, native+GitHub combinedtree, independent source/fixture/controller review, serial current-combination service9tops and web2tops normal/race+format/vet after readiness, sourceSDKGit/provenance/cleanup/privacy; preserve/release owned scope.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
