@@ -1,0 +1,69 @@
+{
+  "bytes": 130744,
+  "sha256": "283745184bb30a1310fc1a332225db06a98a6e8d5a473b600d634164535641c0",
+  "payloads": 15,
+  "members": 16,
+  "manifest": {
+    "main-composition.patch": {
+      "bytes": 7656,
+      "sha256": "73aab74a8acace5a0f77634b0febd4a3d63192a43c52091e9d793df7d5e5fa8a"
+    },
+    "proposal.json": {
+      "bytes": 12780,
+      "sha256": "55ffdcf76177e15cbf8ada4dc8ce959b15137e17f734bf10e9b0c898292bfa78"
+    },
+    "DESIGN.md": {
+      "bytes": 5209,
+      "sha256": "d7f0aa25e4b319dd903b5166cded741f26a1231fcf696d217ec02ed383e59cb4"
+    },
+    "native-bindings.json": {
+      "bytes": 1175,
+      "sha256": "dcc897be0548631b40da66ed7151b954558411ba976ac49d4f6e8d4fd2509f0a"
+    },
+    "preflight.json": {
+      "bytes": 350,
+      "sha256": "0e88047f03896b7b6bd52d37cb304cd19a854e944ce3c7c8dc85705a83d04b14"
+    },
+    "green-source-map.json": {
+      "bytes": 371533,
+      "sha256": "8feb94388b26185c1813ff8c3ab238099962157ea50f5668f9b9212819c77cb9"
+    },
+    "native-tree-binding.json": {
+      "bytes": 358,
+      "sha256": "7b44275a8bc63356bea8aea40000b4830dd2dcba91890dd143f40eb390cc41d0"
+    },
+    "dependencies.json": {
+      "bytes": 520,
+      "sha256": "6becd46c855c68314f759b719da053d72efcd72b9559da8a8679b0fb60b656f7"
+    },
+    "native/receipts.json": {
+      "bytes": 19206,
+      "sha256": "895e305c275de5ab269d5f0cafa259715fbc1c3164ba659884495718bc87a046"
+    },
+    "native/result.json": {
+      "bytes": 574,
+      "sha256": "080a9157e24150be6427721bef8b95e26a06b06ec7a92a20069be69cd3e2560e"
+    },
+    "postimage/internal/service/password.go": {
+      "bytes": 10857,
+      "sha256": "63a0034d55686e7aad2b6c3f7353ac12b73b1c34a03212e88e7433a6c3dae2c3"
+    },
+    "postimage/internal/service/recovery.go": {
+      "bytes": 21085,
+      "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20"
+    },
+    "postimage/internal/service/cir_fnd_03_auth_test.go": {
+      "bytes": 28609,
+      "sha256": "4d0eb2f431ffbd23f9d60dac142a3b74495943707c25e988b8e00d9bd2c53212"
+    },
+    "postimage/internal/service/cir_fnd_03_expiry_race_test.go": {
+      "bytes": 4788,
+      "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76"
+    },
+    "qualify.py": {
+      "bytes": 10329,
+      "sha256": "c115fe8f1daa901be992163c566e3dca766b9aff96c0c41ea97ef83b19bc4f91"
+    }
+  },
+  "privacy": "ALL18private raw captures/values excluded"
+}

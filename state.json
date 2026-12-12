@@ -2164,12 +2164,16 @@
     {
       "id": "CORE-auth-main-composition-20261212",
       "owner": "circula-auth-composition-root-20261212",
-      "status": "active_isolated_composition",
+      "status": "released_main_based_composition_native_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Compose released exact auth4 repair hunks onto current merged main preserving newer suspended-grantee regression/history; isolate main-based source proposal, independently review and qualify the changed combination with current Go1.26.12. Reuse prior meaningful RED for byte-identical production preimages; do not rerun old proof for status. No global/source integration takeover, productrefs/PRstate/CI triggers, policy changes or held activation.",
       "worktree": "new auth-main-composition-20261212 full Git clone; original dirty worktrees untouched",
       "acceptance": "Exact production preimage guards and scoped hunk application; preserve every newer auth-test byte outside single addedcase; independent source/fixture/controller review; current-combination focused normal/race plus newly merged regression, format/vet/sourceGitSDK/cleanup after readiness; durable complete proposal/evidence and release own scope.",
-      "workers_finished": false
+      "workers_finished": true,
+      "proposed_source_tree": "fbbfc690770d6913e4ced217f0976bc952c57ba7",
+      "handoff": "reconciliation/2026-12-12-auth-main-composition/README.md",
+      "result": "Prepared current-main auth4 patch7656B/73aab74a... preservingentiremainauth_test except328Binsertion andnew988Bgranteetest; historicalprod2/expiryblobsexact. Nativecontroller24624EXIT0 Go1.26.12 fullservice2binarycompiles/selected9tops22namednormal/racePASSsameidentities0SKIPFAILwarnings; gofmt/vet0empty. HistoricalRED72200276reusedonly/no currentRED/oldpass transfer. Independentprelaunch/results/SDK15066/source2275/tree/capsuleprivacyreviewapproved.15payload+manifest16receipt-onlycapsule130744B/28374518... All18raw0600locallyverifiedEXCLUDEDnotdurable. SourceGit+GitHubsamefbbfc; no prodrefs/PR/CI/merge/activation.",
+      "next": "Closedcurrent-compositionqualification, do notrepeatforstatus. Existing source/integrationowner appliesONEcurrentmain4patch afterfreshownership/base/headguards preservingnewerwork; do NOTstackoldPR156patch. Qualifyactualpublishedcombination/formal/protection/browser/nativegates thenordinaryserializedmerge+actualmainchecks. BroaderArgonThreads/walltime/invitation409contractchoices/globalpolicyholds remain; no ownershiptakeover."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

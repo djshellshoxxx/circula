@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "named_per_mode": 22,
+  "top_level_per_mode": 9,
+  "same_normal_race_names": true,
+  "source_files": 2275,
+  "controller_sha256": "c115fe8f1daa901be992163c566e3dca766b9aff96c0c41ea97ef83b19bc4f91",
+  "input_bindings_sha256": "dcc897be0548631b40da66ed7151b954558411ba976ac49d4f6e8d4fd2509f0a",
+  "scope": "current-main auth4 composition selected9top tests only; historical RED reused, not repeated",
+  "git_source_prior_sdk_guards": true,
+  "tmp_empty": true,
+  "binaries_deleted": true
+}

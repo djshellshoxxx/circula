@@ -1,0 +1,525 @@
+[
+  {
+    "name": "gomod",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "env",
+      "-json",
+      "GOMOD",
+      "GOWORK",
+      "GOVERSION",
+      "GOSUMDB",
+      "CGO_ENABLED"
+    ],
+    "exit": 0,
+    "stdout_bytes": 191,
+    "stderr_bytes": 0,
+    "stdout_sha256": "39fca28717604b8e5c424f323bb4564d60354ff6e1932ac427fcc5a72c492d1d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.004,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/normal",
+      "./internal/service"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 14.697,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/normal"
+    ],
+    "exit": 0,
+    "stdout_bytes": 572,
+    "stderr_bytes": 0,
+    "stdout_sha256": "2ed76c2ce3e6467a8657996ac2ffc449784cd6f07675f4b1aed8ff60015b7a75",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.003,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "normal-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/service",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/normal",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=180s",
+      "-test.run=^(TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer|TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee|TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps|TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID|TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators|TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork|TestCIRFND03ExplicitSessionBindingAndTenantIsolation|TestCIRFND03LegacyArgon2EqualizationEdgeCases|TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry)$"
+    ],
+    "exit": 0,
+    "stdout_bytes": 21028,
+    "stderr_bytes": 0,
+    "stdout_sha256": "411d499acf77071f89d1d35c9dbb4d96ab1f73192838809833cef5ae21c37ed2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.878,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "efccbd1c60404001f46d4ece701e59d42fa1b8335405d4f9da06b18802d4cff9",
+    "mode": "normal",
+    "terminal": [
+      {
+        "Time": "2026-12-12T03:53:35.703852393-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer/suspended_admin",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:35.70390589-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer/suspended_reviewer",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:35.703956819-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer",
+        "Elapsed": 0.07
+      },
+      {
+        "Time": "2026-12-12T03:53:35.758665376-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:35.821817402-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:35.878053418-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:35.93674116-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:35.984722745-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:36.047802368-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03ExplicitSessionBindingAndTenantIsolation",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103387495-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/lower_memory_and_threads",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103438237-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/padding_rounds_up_small_remainder",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103452044-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/higher_cost_no_extra_padding",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103458135-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/equal_cost_no_extra_padding",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103464387-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/corrupt_erased_hash_matches_target",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-12-12T03:53:36.103466576-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418712782-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-password/explicit-session",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418721014-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-password/sole-session",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418740059-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-mfa/explicit-session",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418744493-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-mfa/sole-session",
+        "Elapsed": 0.05
+      },
+      {
+        "Time": "2026-12-12T03:53:36.41874785-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/unlock/explicit-session",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418752175-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/unlock/sole-session",
+        "Elapsed": 0.06
+      },
+      {
+        "Time": "2026-12-12T03:53:36.418753812-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry",
+        "Elapsed": 0.32
+      },
+      {
+        "Time": "2026-12-12T03:53:36.419897423-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Elapsed": 0.797
+      }
+    ]
+  },
+  {
+    "name": "race-compile",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "-race",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/race",
+      "./internal/service"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 21.68,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-buildinfo",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/race"
+    ],
+    "exit": 0,
+    "stdout_bytes": 588,
+    "stderr_bytes": 0,
+    "stdout_sha256": "c734a60ee0775ce9c076731c60576fb11082378e9fa3de873ec59c4d5bbe07f3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.005,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "race-run",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "./internal/service",
+      "/workspace/scratch/95ea9c3691cf/auth-main-composition-20261212/native/bins/race",
+      "-test.v",
+      "-test.count=1",
+      "-test.timeout=180s",
+      "-test.run=^(TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer|TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee|TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps|TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID|TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators|TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork|TestCIRFND03ExplicitSessionBindingAndTenantIsolation|TestCIRFND03LegacyArgon2EqualizationEdgeCases|TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry)$"
+    ],
+    "exit": 0,
+    "stdout_bytes": 21045,
+    "stderr_bytes": 0,
+    "stdout_sha256": "6c8090691f2171a3b9d30a4cd964f84bf19f6a2bd0ffc5e273dfa95fa5a022a0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 21.043,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true,
+    "binary_sha256": "af77e8bf9a1870f30c1d6d714edcda7ced779ba72f724e99e3d712f521a69e5f",
+    "mode": "race",
+    "terminal": [
+      {
+        "Time": "2026-12-12T03:54:00.114027534-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer/suspended_admin",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:00.114187059-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer/suspended_reviewer",
+        "Elapsed": 0.02
+      },
+      {
+        "Time": "2026-12-12T03:54:00.114189402-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer",
+        "Elapsed": 1.64
+      },
+      {
+        "Time": "2026-12-12T03:54:01.614109914-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee",
+        "Elapsed": 1.5
+      },
+      {
+        "Time": "2026-12-12T03:54:03.119707871-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps",
+        "Elapsed": 1.51
+      },
+      {
+        "Time": "2026-12-12T03:54:04.513639899-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID",
+        "Elapsed": 1.39
+      },
+      {
+        "Time": "2026-12-12T03:54:06.060631207-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators",
+        "Elapsed": 1.55
+      },
+      {
+        "Time": "2026-12-12T03:54:07.383103018-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork",
+        "Elapsed": 1.32
+      },
+      {
+        "Time": "2026-12-12T03:54:08.988102425-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03ExplicitSessionBindingAndTenantIsolation",
+        "Elapsed": 1.6
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312596582-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/lower_memory_and_threads",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312630294-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/padding_rounds_up_small_remainder",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312636247-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/higher_cost_no_extra_padding",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312646524-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/equal_cost_no_extra_padding",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312653152-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases/corrupt_erased_hash_matches_target",
+        "Elapsed": 0.01
+      },
+      {
+        "Time": "2026-12-12T03:54:10.312656299-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03LegacyArgon2EqualizationEdgeCases",
+        "Elapsed": 1.32
+      },
+      {
+        "Time": "2026-12-12T03:54:18.361860193-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-password/explicit-session",
+        "Elapsed": 1.35
+      },
+      {
+        "Time": "2026-12-12T03:54:18.361871705-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-password/sole-session",
+        "Elapsed": 1.33
+      },
+      {
+        "Time": "2026-12-12T03:54:18.361877638-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-mfa/explicit-session",
+        "Elapsed": 1.35
+      },
+      {
+        "Time": "2026-12-12T03:54:18.361882669-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/reset-mfa/sole-session",
+        "Elapsed": 1.36
+      },
+      {
+        "Time": "2026-12-12T03:54:18.361887653-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/unlock/explicit-session",
+        "Elapsed": 1.33
+      },
+      {
+        "Time": "2026-12-12T03:54:18.364324922-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry/unlock/sole-session",
+        "Elapsed": 1.32
+      },
+      {
+        "Time": "2026-12-12T03:54:18.364355259-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Test": "TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry",
+        "Elapsed": 8.05
+      },
+      {
+        "Time": "2026-12-12T03:54:19.373249351-08:00",
+        "Action": "pass",
+        "Package": "./internal/service",
+        "Elapsed": 20.937
+      }
+    ]
+  },
+  {
+    "name": "gofmt",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/gofmt",
+      "-l",
+      "internal/service/password.go",
+      "internal/service/recovery.go",
+      "internal/service/cir_fnd_03_auth_test.go",
+      "internal/service/cir_fnd_03_expiry_race_test.go"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 0.012,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  },
+  {
+    "name": "vet",
+    "argv": [
+      "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+      "vet",
+      "-buildvcs=true",
+      "-mod=readonly",
+      "-p=1",
+      "./internal/service"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 2.069,
+    "timed_out": false,
+    "group_cleanup_kill": false,
+    "owned_group_absent_current_namespace": true
+  }
+]
