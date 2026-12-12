@@ -2048,6 +2048,16 @@
       "result": "Delegated preparation worker returned automatic cybersecurity screening error before delivering test/controller. Reviewer stopped: nofileswritten/generatedcode/nativeexecution; read-onlyGitinspectiononly, allended. Root created isolated --no-checkout fullclone only; no Go/moduleinstallation/compiler/applicationtest/SMTP/networksend/productionmutation. Later filesystem inspection attempt abortedbeforedispatch. No runtime result/repair/QAapproval. Existing sourcefinding4cceb unchanged; no bypass or unchangedretry.",
       "handoff": "reconciliation/2026-12-10-mail-probe-interruption/README.md",
       "next": "Runtime evidence remainspending. Resume only after materiallychanged execution/reviewcapability and freshownership/source/SDK/module/capacity guards; no unchanged screening retry or bypass. Existingpracticalowner retainsrepair/integration; prior source review closed/globalforeignholdsunchanged. Coreunfinished/connectedreadonlyworkstillavailable."
+    },
+    {
+      "id": "CORE-current-main-reconciliation-20261211",
+      "owner": "circula-main-reconciliation-root-20261211",
+      "status": "active_isolated_readonly_reconciliation",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "Independent read-only reconciliation after external merges160/161/154/156/162/164/165/166; investigate currentmainMacCI failure with available hosted evidence and reassess preserving authfix applicability. No rerun/native/sourcefix/productrefs/PRstate/merge/globaltakeover/activation.",
+      "worktree": "connected GitHub/browser read-only evidence; no local execution assumed",
+      "acceptance": "Fresh head/base/ownership/CI attribution, bounded current failure classification without inaccessible-log inference, independently reviewed auth/source and report bounds, preserve completed queue transitions and release only own task.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
