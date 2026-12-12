@@ -1,0 +1,1287 @@
+{
+  "native-message": [
+    {
+      "name": "goenv",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOWORK",
+        "GOVERSION",
+        "GOSUMDB",
+        "CGO_ENABLED"
+      ],
+      "exit": 0,
+      "seconds": 0.202,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 190,
+        "sha256": "60350d170285220418a8d1fb35e128a08472bf29c1e122d3d572192a8dfb6639"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1753411584
+    },
+    {
+      "name": "red-messages-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message/current.test",
+        "./internal/web/messages"
+      ],
+      "exit": 0,
+      "seconds": 1.608,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1742716928
+    },
+    {
+      "name": "red-messages-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 585,
+        "sha256": "14ca97e4e37f1d63663a082464e84ecbb8e76c438b28034fac4720df2938fa1e"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1742712832
+    },
+    {
+      "name": "red-messages-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/web/messages",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message/current.test",
+        "-test.v",
+        "-test.run=^TestErasurePasswordDetailMessage$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 1,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 4702,
+        "sha256": "de055e9915c68ab1bbd512b402d34f2f6dd503100d055c0a7388ec59481c20b5"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1742696448
+    }
+  ],
+  "native-message-green": [
+    {
+      "name": "goenv",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOWORK",
+        "GOVERSION",
+        "GOSUMDB",
+        "CGO_ENABLED"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 190,
+        "sha256": "60350d170285220418a8d1fb35e128a08472bf29c1e122d3d572192a8dfb6639"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1750429696
+    },
+    {
+      "name": "trace-generate",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "run",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "./scripts/traceability",
+        "-root",
+        ".",
+        "-head",
+        "29a2a27",
+        "-o",
+        "docs/TRACEABILITY.md"
+      ],
+      "exit": 0,
+      "seconds": 1.402,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 154,
+        "sha256": "765e6d8ece1b05e670e91c8843439fe7322362ffcd2688a1411e63cf560a0d74"
+      },
+      "disk_after": 1746366464
+    },
+    {
+      "name": "trace-check",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "run",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "./scripts/traceability",
+        "-root",
+        ".",
+        "-check",
+        "-o",
+        "docs/TRACEABILITY.md"
+      ],
+      "exit": 0,
+      "seconds": 1.001,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 49,
+        "sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+      },
+      "disk_after": 1746362368
+    },
+    {
+      "name": "normal-internal-web-messages-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test",
+        "./internal/web/messages"
+      ],
+      "exit": 0,
+      "seconds": 1.003,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1735712768
+    },
+    {
+      "name": "normal-internal-web-messages-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 591,
+        "sha256": "bf28fdf456b012fb931c311752f9fc089f99fdee4b81250533322ed826c2ff78"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1735708672
+    },
+    {
+      "name": "normal-internal-web-messages-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/web/messages",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 348677,
+        "sha256": "43541fb2897ce68886285006435e7c6baa6c6851b5a428c9ca911c0775aa3166"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1735348224
+    },
+    {
+      "name": "race-internal-web-messages-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test",
+        "-race",
+        "./internal/web/messages"
+      ],
+      "exit": 0,
+      "seconds": 1.602,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1731039232
+    },
+    {
+      "name": "race-internal-web-messages-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 609,
+        "sha256": "8fb522e7777c6b2347c5d772eae8e45d2de01806af2a0ddd56a336bcea4bc734"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1731035136
+    },
+    {
+      "name": "race-internal-web-messages-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/web/messages",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-message-green/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 1.402,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 348709,
+        "sha256": "04d9886ffdc88f3e5e3d1c07baaa99555676137fa2d371900b792cacb2805635"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1730682880
+    },
+    {
+      "name": "format",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/gofmt",
+        "-l",
+        "internal/api/sec005_invitation_uniform_test.go",
+        "internal/econ/controller.go",
+        "internal/econ/input_identity_regression_test.go",
+        "internal/service/argon_shape_padding_test.go",
+        "internal/service/cir_fnd_03_auth_test.go",
+        "internal/service/cir_fnd_03_expiry_race_test.go",
+        "internal/service/password.go",
+        "internal/service/recovery.go",
+        "internal/web/erasure_password_detail_routing_test.go",
+        "internal/web/erasure_password_detail_test.go",
+        "internal/web/messages/erasure_password_detail_test.go",
+        "internal/web/mfa_departure_blocker_test.go",
+        "internal/web/refusal.go",
+        "internal/web/render.go",
+        "internal/web/sec005_invitation_uniform_test.go"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1741721600
+    },
+    {
+      "name": "vet",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "vet",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "./internal/web/messages"
+      ],
+      "exit": 0,
+      "seconds": 0.2,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1741713408
+    }
+  ],
+  "native-combined": [
+    {
+      "name": "goenv",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOWORK",
+        "GOVERSION",
+        "GOSUMDB",
+        "CGO_ENABLED"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 190,
+        "sha256": "60350d170285220418a8d1fb35e128a08472bf29c1e122d3d572192a8dfb6639"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1739165696
+    },
+    {
+      "name": "normal-internal-api-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "./internal/api"
+      ],
+      "exit": 0,
+      "seconds": 9.82,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1671872512
+    },
+    {
+      "name": "normal-internal-api-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 577,
+        "sha256": "9a527765b58110d1ab783f8a15f5b70ec069a4bc724f2f061631266f27a1b098"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1671868416
+    },
+    {
+      "name": "normal-internal-api-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/api",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestSEC005EchoesTokenRawProblem|TestSEC005InvitationRefusalIsUniformInAPI)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 9309,
+        "sha256": "4dc58927c7bec713db1d4396e2a9d0097a4b1182f20532dc165c2fb76ca77d61"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1671847936
+    },
+    {
+      "name": "normal-internal-service-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "./internal/service"
+      ],
+      "exit": 0,
+      "seconds": 13.842,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1612292096
+    },
+    {
+      "name": "normal-internal-service-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 581,
+        "sha256": "03ce9281a72e4e9b4e2ddfdefb3e767ce566dd5e2406f29132978ec3c1a782f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1612288000
+    },
+    {
+      "name": "normal-internal-service-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/service",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestArgonShapePaddingCorrectPasswordTrace|TestArgonShapePaddingReusesAdmissionAndCancels|TestArgonShapePaddingSaltBounds|TestArgonShapePaddingWrongPasswordTrace|TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer|TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee|TestCIRFND03ExplicitSessionBindingAndTenantIsolation|TestCIRFND03LegacyArgon2EqualizationEdgeCases|TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork|TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID|TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators|TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry|TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 2.008,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 40147,
+        "sha256": "2e2eccb105757797de9d267f3067efdfaec945b7c92609b99db480e8f8d31887"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1612242944
+    },
+    {
+      "name": "normal-internal-web-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "./internal/web"
+      ],
+      "exit": 0,
+      "seconds": 7.419,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1594499072
+    },
+    {
+      "name": "normal-internal-web-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 577,
+        "sha256": "bf9388695ef28fe7930d62ce976b37e1adff01cbc21234bed4f081956881b731"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1594494976
+    },
+    {
+      "name": "normal-internal-web-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/web",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestAnnouncementBodyValidationCatalogueHTTP|TestAnnouncementBodyValidationDetailFallbacks|TestAnnouncementBodyValidationLabelOverrideFallbacks|TestAnnouncementTitleControlDetailFallbacks|TestAnnouncementTitleControlsCatalogueHTTP|TestDepartureAdminBlockerMFAEnrolment|TestDepartureAndClosureBlockersRenderAsLinks|TestListingTitleValidationCatalogueHTTP|TestListingTitleValidationDetailFallbacks|TestPolicyBoundDetailRoutingUsesCatalogueAndPreservesLiterals|TestSEC005EchoesTokenContexts|TestSEC005InvitationRefusalIsUniformInWeb|TestSelfErasurePasswordDetailCatalogueRoutingHTTP|TestSelfErasurePasswordDetailFallbacks|TestSelfErasurePasswordDetailHTTP)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 1.403,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 69720,
+        "sha256": "45afeee02f72aa928e9682c948c35f31accfdb9cf784f2ec9b848029cc45e73b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1594421248
+    },
+    {
+      "name": "normal-internal-econ-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "./internal/econ"
+      ],
+      "exit": 0,
+      "seconds": 0.803,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618845696
+    },
+    {
+      "name": "normal-internal-econ-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 578,
+        "sha256": "35e0fc140d0f3060fc48cff09f1108103902e641a5aa53646544582a36ed6f56"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618841600
+    },
+    {
+      "name": "normal-internal-econ-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/econ",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 18119,
+        "sha256": "5a90bb30b96c97e0a6733bfd48370c667a32fd4ba393ee518e2fc0d039de4518"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618821120
+    },
+    {
+      "name": "normal-internal-econ-sim-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "./internal/econ/sim"
+      ],
+      "exit": 0,
+      "seconds": 0.802,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618833408
+    },
+    {
+      "name": "normal-internal-econ-sim-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 582,
+        "sha256": "4f47fc8e0cd71670ab9173175e7a31c94357099b6e4fbade2bef47f4b2580e65"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618829312
+    },
+    {
+      "name": "normal-internal-econ-sim-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/econ/sim",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 12524,
+        "sha256": "e3682c960f6c0533820292d865baadfa4d2fa9624973983fc6d0967cf662fef5"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1618808832
+    },
+    {
+      "name": "race-internal-api-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-race",
+        "./internal/api"
+      ],
+      "exit": 0,
+      "seconds": 13.623,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1537601536
+    },
+    {
+      "name": "race-internal-api-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 595,
+        "sha256": "a8f4cfc193f4470c99180aedf472c3ed1a3546003a29538a74afc9932be8e6d4"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1537597440
+    },
+    {
+      "name": "race-internal-api-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/api",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestSEC005EchoesTokenRawProblem|TestSEC005InvitationRefusalIsUniformInAPI)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 2.605,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 9308,
+        "sha256": "a470b2398f3c3f7bf8484349f60a9a279e90f9cce5e2940c2cb55ca08a1f6e2f"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1537585152
+    },
+    {
+      "name": "race-internal-service-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-race",
+        "./internal/service"
+      ],
+      "exit": 0,
+      "seconds": 20.028,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1466839040
+    },
+    {
+      "name": "race-internal-service-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 599,
+        "sha256": "563abdc8f7fa5b76a391a7e0ca565398641050020bcb0248ad0b4c3b40d0acb4"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1466834944
+    },
+    {
+      "name": "race-internal-service-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/service",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestArgonShapePaddingCorrectPasswordTrace|TestArgonShapePaddingReusesAdmissionAndCancels|TestArgonShapePaddingSaltBounds|TestArgonShapePaddingWrongPasswordTrace|TestCIRFND03BreakGlassCannotReinstateSuspendedAdminOrReviewer|TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee|TestCIRFND03ExplicitSessionBindingAndTenantIsolation|TestCIRFND03LegacyArgon2EqualizationEdgeCases|TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork|TestCIRFND03MultipleLiveBreakGlassSessionsFailClosedWithoutSessionID|TestCIRFND03OperatorActionsAttributeBreakGlassSessionAndOperators|TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry|TestCIRFND03SuspendedAdminRequiresBreakGlassForOperatorCredentialOps)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 48.86,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 40161,
+        "sha256": "22aaf65d138eae19b11033d6d76156d792aa77f56a13b68fbdf0b21c1a0f41d4"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1466789888
+    },
+    {
+      "name": "race-internal-web-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-race",
+        "./internal/web"
+      ],
+      "exit": 0,
+      "seconds": 10.012,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1445523456
+    },
+    {
+      "name": "race-internal-web-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 595,
+        "sha256": "40f65d7342691aec889b42faebb98fb96e10a29bd4428e0d15df634948e72de0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1445519360
+    },
+    {
+      "name": "race-internal-web-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/web",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=^(TestAnnouncementBodyValidationCatalogueHTTP|TestAnnouncementBodyValidationDetailFallbacks|TestAnnouncementBodyValidationLabelOverrideFallbacks|TestAnnouncementTitleControlDetailFallbacks|TestAnnouncementTitleControlsCatalogueHTTP|TestDepartureAdminBlockerMFAEnrolment|TestDepartureAndClosureBlockersRenderAsLinks|TestListingTitleValidationCatalogueHTTP|TestListingTitleValidationDetailFallbacks|TestPolicyBoundDetailRoutingUsesCatalogueAndPreservesLiterals|TestSEC005EchoesTokenContexts|TestSEC005InvitationRefusalIsUniformInWeb|TestSelfErasurePasswordDetailCatalogueRoutingHTTP|TestSelfErasurePasswordDetailFallbacks|TestSelfErasurePasswordDetailHTTP)$",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 17.226,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 69765,
+        "sha256": "ed72fb51b8a2672af03642c572aa410be8abe8fe58b5dd6fe4e98bc3a6cc41d1"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1445445632
+    },
+    {
+      "name": "race-internal-econ-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-race",
+        "./internal/econ"
+      ],
+      "exit": 0,
+      "seconds": 1.002,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482735616
+    },
+    {
+      "name": "race-internal-econ-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 596,
+        "sha256": "757ca4e2021fdbcf7c7dc1ba894c527eb3c3c22487e7caca98c3e3089acab571"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482731520
+    },
+    {
+      "name": "race-internal-econ-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/econ",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 2.003,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 18131,
+        "sha256": "68ba6a34161d78330c3c7aa21b4300c9e222c71ddc01176184b336994fc6cae4"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482706944
+    },
+    {
+      "name": "race-internal-econ-sim-compile",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "test",
+        "-c",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "-o",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-race",
+        "./internal/econ/sim"
+      ],
+      "exit": 0,
+      "seconds": 1.002,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482956800
+    },
+    {
+      "name": "race-internal-econ-sim-buildinfo",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "version",
+        "-m",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 600,
+        "sha256": "4ce2d5f9345a06bdc4b216c4172b4f4a85a82833ca91134ca02fd0a59bb2c4ca"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482952704
+    },
+    {
+      "name": "race-internal-econ-sim-run",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "tool",
+        "test2json",
+        "-t",
+        "-p",
+        "./internal/econ/sim",
+        "/workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/native-combined/current.test",
+        "-test.v",
+        "-test.run=.",
+        "-test.count=1",
+        "-test.timeout=180s"
+      ],
+      "exit": 0,
+      "seconds": 1.803,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 12542,
+        "sha256": "d9158a27a6881e63bb7c7a4da9195f9745055e7d34752163ede2e3e8786a5671"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1482932224
+    },
+    {
+      "name": "format",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/gofmt",
+        "-l",
+        "internal/api/sec005_invitation_uniform_test.go",
+        "internal/econ/controller.go",
+        "internal/econ/input_identity_regression_test.go",
+        "internal/service/argon_shape_padding_test.go",
+        "internal/service/cir_fnd_03_auth_test.go",
+        "internal/service/cir_fnd_03_expiry_race_test.go",
+        "internal/service/password.go",
+        "internal/service/recovery.go",
+        "internal/web/erasure_password_detail_routing_test.go",
+        "internal/web/erasure_password_detail_test.go",
+        "internal/web/messages/erasure_password_detail_test.go",
+        "internal/web/mfa_departure_blocker_test.go",
+        "internal/web/refusal.go",
+        "internal/web/render.go",
+        "internal/web/sec005_invitation_uniform_test.go"
+      ],
+      "exit": 0,
+      "seconds": 0.201,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1489391616
+    },
+    {
+      "name": "vet",
+      "args": [
+        "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/sdk/go/bin/go",
+        "vet",
+        "-buildvcs=true",
+        "-mod=readonly",
+        "-p=1",
+        "./internal/api",
+        "./internal/service",
+        "./internal/web",
+        "./internal/econ",
+        "./internal/econ/sim"
+      ],
+      "exit": 0,
+      "seconds": 3.204,
+      "abort_reason": null,
+      "namespace_group_absent": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "disk_after": 1489178624
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "status": "PASS bounded final19 combined runtime; original RED controller failure preserved",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "pretrace_tree": "8f9aca009072420d70a049a461c89472323b3485",
+  "final_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "native_and_independent_merkle_equal": true,
+  "source_files": 2281,
+  "changed_paths": 19,
+  "patch_bytes": 122729,
+  "patch_sha256": "7f12515e94f449e7e56849f332e16f76dfaf9644374bd6ec55299d03ac7353d6",
+  "trace_sha256": "e4c2e360c492a7ec84a1ee37964c40c61bcbd410fd92ff0cb6cf9c339bb0c39a",
+  "unique_named_per_mode": 565,
+  "execution_outcomes": 1130,
+  "raw_private_excluded": 96,
+  "receipts": 48,
+  "full_combined_runtime": "Actual selected service/web/API plus unrestricted pure econ/sim normal+races; same-source full messages normal/race+trace reused. NOT full service/web/API runtime/full-project/platform/browser/formal/published-head",
+  "claim": "fb7fdbfa52f8c9893efcc5003fcde7b466ce5597",
+  "product_refs": 0,
+  "merges": 0,
+  "runs": [
+    {
+      "package": "./internal/api",
+      "race": false,
+      "unique_named": 12,
+      "top_level": 2,
+      "subtests_seeds": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/service",
+      "race": false,
+      "unique_named": 45,
+      "top_level": 13,
+      "subtests_seeds": 32,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/web",
+      "race": false,
+      "unique_named": 83,
+      "top_level": 15,
+      "subtests_seeds": 68,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/econ",
+      "race": false,
+      "unique_named": 27,
+      "top_level": 25,
+      "subtests_seeds": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/econ/sim",
+      "race": false,
+      "unique_named": 17,
+      "top_level": 17,
+      "subtests_seeds": 0,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/api",
+      "race": true,
+      "unique_named": 12,
+      "top_level": 2,
+      "subtests_seeds": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/service",
+      "race": true,
+      "unique_named": 45,
+      "top_level": 13,
+      "subtests_seeds": 32,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/web",
+      "race": true,
+      "unique_named": 83,
+      "top_level": 15,
+      "subtests_seeds": 68,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/econ",
+      "race": true,
+      "unique_named": 27,
+      "top_level": 25,
+      "subtests_seeds": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "package": "./internal/econ/sim",
+      "race": true,
+      "unique_named": 17,
+      "top_level": 17,
+      "subtests_seeds": 0,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "messages_unique_named_per_mode": 381,
+  "package_qualified_unique_per_mode": 565,
+  "controllers": [
+    "50748 original REDpredicate failure",
+    "4320 messages GREEN exit0",
+    "27306 actual five-package continuation exit0"
+  ]
+}
