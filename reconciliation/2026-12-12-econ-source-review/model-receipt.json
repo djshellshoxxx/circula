@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python",
+    "hash-model.py"
+  ],
+  "exit": 0,
+  "stdout_bytes": 839,
+  "stdout_sha256": "c9996cb1ebd5d0737150176d1d99d87b03a7f04a23e55f20c477727879ff2427",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "independent Python serialization model only; no Go/compiler/application execution"
+}

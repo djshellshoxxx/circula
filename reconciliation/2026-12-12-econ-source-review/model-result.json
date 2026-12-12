@@ -1,0 +1,32 @@
+{
+  "scope": "Python serialization model, not Go/application reproduction",
+  "p_categories": 1,
+  "q_categories": 2,
+  "p_true_breach_keys": 2,
+  "q_true_breach_keys": 0,
+  "serialized_bytes": 329,
+  "byte_equal": true,
+  "sha256": "5a524bf4d9bb7b7dcedc6702d6187b21a6086e2f95606f6863ba99e36d9a6c4e",
+  "policy_tuning": {
+    "step_cap_bp": 500,
+    "deadband_bp": 0,
+    "alpha_num": 1,
+    "alpha_den": 1,
+    "min_windows": 1,
+    "min_cohort": 1
+  },
+  "bounds": [
+    20,
+    20
+  ],
+  "category_ids_utf8_hex": [
+    "00",
+    "0000"
+  ],
+  "second_target_bp": 655360,
+  "second_gain_bp": 88,
+  "p_breach_key_hex": [
+    "00000000000000000001",
+    "00000000000000140000000000000014000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  ]
+}

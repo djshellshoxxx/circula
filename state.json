@@ -2123,12 +2123,15 @@
     {
       "id": "CORE-econ-simulation-independent-review-20261212",
       "owner": "circula-econ-review-root-20261212",
-      "status": "active_isolated_source_review",
+      "status": "released_source_review_two_findings",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Nonconflicting independent correctness review of merged pure unwired internal/econ and econ/sim source/test invariants. No feature implementation, production source edits, runtime activation, PR163 adoption, funding/caps/weights choice, integration takeover or productrefs/CI triggers. Only new owned review evidence may be published.",
       "worktree": "pinned Git objects read-only; isolated review reports",
       "acceptance": "Read applicable records/specs, exact source/test coverage analysis with independent cross-review, actionable source findings or explicit bounded no-finding result; distinguish unexecuted models from tests/adoption; preserve evidence and release own record.",
-      "workers_finished": false
+      "workers_finished": true,
+      "handoff": "reconciliation/2026-12-12-econ-source-review/README.md",
+      "result": "Independent source review confirms P2 ambiguous InputHash category serialization: different accepted one/two-category inputs have same preimage. Independent Python model329equalbytes/SHA5a524bf4...; NOTGo/runtime/exploit reproduction. P3 64bit acceptedMinWindows exceeds saturatedcounter/default7unaffected. All17publicsource/context blobs bound/fullbytes/SHA/Git verified. No sourcefix/native/app/CI/productrefs/PRstate/merge/activation.",
+      "next": "Existing source owner prepares category-count serialization/domain-version and consistent warmup-validation fixes plus native regressions in appropriate candidate under fresh ownership/head guards. Preserve pure/unwired status/unadoptedPR163/defaults/holds. Exactpublishedcombination/formal/protection/nativegates then ordinary serialized integration/actualmainchecks; no globaltakeover. Priororacle/auth/MFA/mail proposals retained."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
