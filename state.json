@@ -2342,6 +2342,20 @@
         "runtime_commands": 0
       },
       "limits": "Hostmemorysnapshot1814876160B below3758096384B prehostfloor; no nativeadmission or cachecleanup. Prior8statics/565runtime remainclosedunchanged. Historical29events/unavailableanchors not freshlyproven."
+    },
+    {
+      "id": "CORE-current-dashboard-preservation-20261213",
+      "owner": "circula-dashboard-preservation-root-20261213",
+      "status": "active_source_review",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "source_head": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "scope": "Isolated read-only current-source preservation review of historical dashboard amount/debt-meter branch, exact three-path delta only. No product edits, native runtime, policy changes, source ownership takeover or integration.",
+      "owned_paths": [
+        "reconciliation/2026-12-13-dashboard-source-preservation"
+      ],
+      "acceptance": "Compare complete branch delta, main implementation and retained regression assertions; independent review; retain historical/runtime uncertainty; publish owned evidence only and release.",
+      "workers_finished": false,
+      "handoff": "Review underway; no implementation/publication authority on foreign sources."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
