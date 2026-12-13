@@ -2399,6 +2399,20 @@
         "product_test_commands": 0
       },
       "limits": "Admissionmemory/disk snapshots/percommandtimeouts ONLY, GOMEMLIMITsoft/cgroupunknown/no continuousmonitor; SDKguard optional-lock fix postexecution notrerun/executedscriptSHAunknown. Originalpreservation measuredHEAD/index/status/7dirtybytesonly, not prefirststatusindex or allcleanfiles. Externalmain49141053386attempt1all9SUCCESSmetadata only/no rawlogs/artifactreparse/newcounts/final19transfer."
+    },
+    {
+      "id": "CORE-final19-cli-build-20261213",
+      "owner": "circula-final19-build-root-20261213",
+      "status": "active_isolated_build_qualification",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "scope": "Restore exact released final19 application aid into NEW isolated clone and qualify missing complete CLI build/VCS stamp under continuous guards. No product publication/integration/source modification beyond exact aid reconstruction, no runtime test/held activation, no oldproof rerun or lostRAW recovery.",
+      "owned_paths": [
+        "local final19-native-build-20261213",
+        "reconciliation/2026-12-13-final19-cli-build"
+      ],
+      "acceptance": "Whole patch/capsule hashes/exact19paths/2281files/treece8707; pinnedSDK/source/moduleinput/oldcheckout guards; continuous1GiBpre512MiBabortdisk3.5GiBpre2GiBaborthost/timeout/groupreap; offlineGo1.26.12p1GOMAX2GOMEM1GiBsoft/explicitownGit/VCSstamp; fullCLIbuild+buildinfo; independent prelaunch/actual/evidence review; release preserving artifacts.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
