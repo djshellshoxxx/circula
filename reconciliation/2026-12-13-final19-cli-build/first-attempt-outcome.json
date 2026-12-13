@@ -1,0 +1,21 @@
+{
+  "controller_exit_code": 1,
+  "boundary": "strict complete module-cache manifest equality",
+  "build_exit_code": 0,
+  "buildinfo_correct": true,
+  "source_sdk_original_git_guards_equal": true,
+  "module_added_files": 1,
+  "module_existing_changed": 0,
+  "module_removed": 0,
+  "added_metadata_path": "native-ready-20261213/modules/cache/download/github.com/djshellshoxxx/circula/@v/v0.0.0-20261211173049-29a2a2714bf4.info",
+  "added_metadata_sha256": "2f37d5dad386c8e30f8afaecc48f897a1591dc02363fb31a19e82ef5e9ad024f",
+  "added_metadata_content": {
+    "Version": "v0.0.0-20261211173049-29a2a2714bf4",
+    "Time": "2026-12-11T17:30:49Z",
+    "Origin": {
+      "VCS": "git",
+      "Hash": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    }
+  },
+  "not_claimed": "No overall initial controller pass. No product/compiler failure. Retain initial attempt and valid new cache entry."
+}

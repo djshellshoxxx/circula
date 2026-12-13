@@ -1,0 +1,64 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0160209810001106,
+    "minimum_observed": {
+      "disk": 11933810688,
+      "host_memory_available": 8343732224
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 88,
+    "stderr_bytes": 0,
+    "stdout_sha256": "bc7a31183ced5f20e6cf032457fbc6cbafeec55ab006db83cc5186d4b6ca9e32",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build",
+    "args": [
+      "build",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/final19-native-build-20261213/windows-amd64-attempt/bin/circula",
+      "./cmd/circula"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 46.04763549800009,
+    "minimum_observed": {
+      "disk": 11535609856,
+      "host_memory_available": 6566969344
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/final19-native-build-20261213/windows-amd64-attempt/bin/circula"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.000629067999398,
+    "minimum_observed": {
+      "disk": 11720581120,
+      "host_memory_available": 6667624448
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 1527,
+    "stderr_bytes": 0,
+    "stdout_sha256": "2052f11d7df32aaafa9be73d0d21ecfd8c921623331f626c8226834927d18e25",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

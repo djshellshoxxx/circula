@@ -2403,7 +2403,7 @@
     {
       "id": "CORE-final19-cli-build-20261213",
       "owner": "circula-final19-build-root-20261213",
-      "status": "active_isolated_build_qualification",
+      "status": "released_five_target_cli_builds_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
       "scope": "Restore exact released final19 application aid into NEW isolated clone and qualify missing complete CLI build/VCS stamp under continuous guards. No product publication/integration/source modification beyond exact aid reconstruction, no runtime test/held activation, no oldproof rerun or lostRAW recovery. Extend same isolated compile qualification serially to remaining documented targets linux/arm64, windows/amd64, darwin/amd64, darwin/arm64; no target binary execution/release packaging/native platform acceptance.",
@@ -2412,14 +2412,37 @@
         "reconciliation/2026-12-13-final19-cli-build"
       ],
       "acceptance": "Whole patch/capsule hashes/exact19paths/2281files/treece8707; pinnedSDK/source/moduleinput/oldcheckout guards; continuous1GiBpre512MiBabortdisk3.5GiBpre2GiBaborthost/timeout/groupreap; offlineGo1.26.12p1GOMAX2GOMEM1GiBsoft/explicitownGit/VCSstamp; fullCLIbuild+buildinfo; independent prelaunch/actual/evidence review; release preserving artifacts.",
-      "workers_finished": false,
+      "workers_finished": true,
       "targets": [
         "linux/amd64",
         "linux/arm64",
         "windows/amd64",
         "darwin/amd64",
         "darwin/arm64"
-      ]
+      ],
+      "reviewer": "final19_build_review finished exact prelaunch/actual/full sourceSDKmodule rehashes/18receipts36RAW6binaryhashes/strictguards/finalprose. PriorLinuxreview600721c0... and finalcrossreviewac2b66c529dbb321c8089c6eb4b201bfb956b83100585756a37a230bc3abb1ee retained; NOTformalapproval.",
+      "result": "Exactfinal19 treece870720d97f9cce7f9b83082bac952b60766010/2281files/19paths reconstructedONCE fromverified300624Bcapsule/122729Bpatch. Go1.26.12 CGO0 CLI+reachableimports built linuxamd64/linuxarm64/windowsamd64/darwinamd64/darwinarm64 with target+VCS29a/modifiedtrue stamps. 18EXIT0childCOMMANDS/6compilerEXIT0 nottests; five targetcontrollersPASS. InitialLinuxcontrollerEXIT1 strictmodulecachepostguard: ONEnew rootmodule.info/0existingchanged/removed. Retainedvalidmetadata/firstfailure, reviewednewbaseline warmretrySAMEstrictassertions passed, no assertionweakening. Source2281/SDK15066/modules15621/originaldirty7+GitguardsPASS. No productbinaryexecuted.",
+      "handoff": "reconciliation/2026-12-13-final19-cli-build/README.md; CLOSEDfive-targetCGO0compile/stamp proof, reuseunchangedsourcebounds/no statusrerun. NEW localfinal19-native-build-20261213/checkout exact19; sourcecapsule/controllers/privateRAW/manifests/all6binaries retained; newnative-ready SDK/modules/warmcompiler cache retained. No runtime/race/nativeplatform/browser/reproducibleclean/formal/exactpublishedhead/release/integration acceptance. RecordedGLOBALintegrationownerstillACTIVE; ownerreconcilesexistingcandidate/apply19ONCE/exactpublishedgates/serializedordinarymerge/actualmainchecks. Reviewheldfixturesbeforebroadruntime; neverstandardSEC026e2esetup. Old8statics/565runtimeCLOSEDoriginalbounds; no oldRAWrecovery.",
+      "released_at": "2026-12-13 20:01 UTC",
+      "metrics": {
+        "heads_metadata": 196,
+        "head_names_added": 0,
+        "head_names_removed": 0,
+        "only_expected_coordinator_advance": true,
+        "open_pr_before": 4,
+        "open_pr_after": 4,
+        "new_product_branches": 0,
+        "product_source_commits": 0,
+        "merges": 0,
+        "closures": 0,
+        "ci_dispatches": 0,
+        "cli_compiler_successes": 6,
+        "qualified_build_targets": 5,
+        "successful_child_commands": 18,
+        "product_test_commands": 0,
+        "binaries_executed": 0
+      },
+      "limits": "Crosscompileonlynotnativeplatform/runtime/device/formal/protectionqualification. Wholehashscansnotwallclockinterruptible/hostMemshared/cgroupunknown/GOMEMLIMITsoft/1ssamplingnotreservation; PGabsenceownnamespaceonly/uncatchablecontrollerloss+spawnassignment+repeatedsignalslimits. FullprivateRAW/manifestsnotpublished/localreviewNOTdurableRAWreparse. All29historicalevents/unavailableanchorsretainuncertainty. Globalforeignownership+substantiveholdsunchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

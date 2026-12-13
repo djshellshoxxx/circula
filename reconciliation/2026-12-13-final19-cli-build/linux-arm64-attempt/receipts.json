@@ -1,0 +1,64 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0047685869994893,
+    "minimum_observed": {
+      "disk": 12144398336,
+      "host_memory_available": 7951818752
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 88,
+    "stderr_bytes": 0,
+    "stdout_sha256": "bc7a31183ced5f20e6cf032457fbc6cbafeec55ab006db83cc5186d4b6ca9e32",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build",
+    "args": [
+      "build",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/final19-native-build-20261213/linux-arm64-attempt/bin/circula",
+      "./cmd/circula"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 48.033838745999674,
+    "minimum_observed": {
+      "disk": 11789144064,
+      "host_memory_available": 7358652416
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/final19-native-build-20261213/linux-arm64-attempt/bin/circula"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0011796740000136,
+    "minimum_observed": {
+      "disk": 11942113280,
+      "host_memory_available": 8298815488
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 1346,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e1b533faa5338bba7d3e358aa729a608779b371310992f625cfaf9df8a6b87b5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

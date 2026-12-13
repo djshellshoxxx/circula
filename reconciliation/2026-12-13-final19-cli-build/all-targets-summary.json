@@ -1,0 +1,64 @@
+{
+  "targets": [
+    {
+      "target": "linux/amd64",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "binary_sha256": "140e1a5536ffc66f2c4c944a3e01d7c972aee8549e237015e9b79d9ea845ee9b",
+      "binary_bytes": 26489326,
+      "commands": 3,
+      "pass": true,
+      "limits": "Single linux/amd64 CGO0 CLI compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration.",
+      "build_seconds": 2.0010295379997842
+    },
+    {
+      "target": "linux/arm64",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "binary_sha256": "8b39aac57eed50ca1565989d0463a29bdfa5edcb2d6975bbefd9e463fa498064",
+      "binary_bytes": 24724562,
+      "commands": 3,
+      "pass": true,
+      "limits": "Single linux/arm64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration.",
+      "build_seconds": 48.033838745999674
+    },
+    {
+      "target": "windows/amd64",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "binary_sha256": "ffdc1c596f67087812799aa54bb8e8d3a0ca9ba8a5c2f4639ff54ec0d66e80d8",
+      "binary_bytes": 26733056,
+      "commands": 3,
+      "pass": true,
+      "limits": "Single windows/amd64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration.",
+      "build_seconds": 46.04763549800009
+    },
+    {
+      "target": "darwin/amd64",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "binary_sha256": "44e90009a66a12e222981a117020e39c1b8478413f73de6eee98a26cf98aaa5a",
+      "binary_bytes": 26845856,
+      "commands": 3,
+      "pass": true,
+      "limits": "Single darwin/amd64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration.",
+      "build_seconds": 46.03974703699896
+    },
+    {
+      "target": "darwin/arm64",
+      "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "binary_sha256": "978a7ba4771dbd5a40319e54178551d53c6dba049f3e9aa7bacd76ebc254593a",
+      "binary_bytes": 25275922,
+      "commands": 3,
+      "pass": true,
+      "limits": "Single darwin/arm64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration.",
+      "build_seconds": 48.038573938998525
+    }
+  ],
+  "successful_child_commands": 18,
+  "product_test_commands": 0,
+  "compiler_exits0": 6,
+  "qualified_target_controllers": 5,
+  "initial_controller_exit1_retained": true,
+  "minimum_observed": {
+    "disk": 11063214080,
+    "host_memory_available": 6566969344
+  },
+  "limits": "CGO0 cross-compilation and buildinfo only; no binary execution/native target acceptance/release/formal/integration qualification."
+}

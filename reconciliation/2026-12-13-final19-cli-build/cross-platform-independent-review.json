@@ -1,0 +1,363 @@
+{
+  "status": "four_serial_crosscompiles_actual_and_final_prose_accepted",
+  "scope": "Independent read/hash/AST/diff review only; no compiler or Go invocation. Prior native independent-review.json remains unchanged.",
+  "prior_native_review_sha256": "600721c019d1bd39dfc992460f87e83e62e095a8ca5c4d65883cfcca50e4cd8f",
+  "controllers": [
+    {
+      "target": "linux-arm64",
+      "controller_sha256": "9c38e5cbddaf8696dedf6f2a510edb7ffdb7958a050e2b21c9fb20ae2e1290cc",
+      "prelaunch": "accepted",
+      "changes_from_accepted_warm": "Exclusive target output directory, GOOS/GOARCH, matching buildinfo target assertions, target-specific compile limit wording only."
+    },
+    {
+      "target": "windows-amd64",
+      "controller_sha256": "a476a3b42c5f9401a3af971339b3beca8bc5b9a068cf076b912466eee3f2fa58",
+      "prelaunch": "accepted",
+      "changes_from_accepted_warm": "Exclusive target output directory, GOOS/GOARCH, matching buildinfo target assertions, target-specific compile limit wording only."
+    },
+    {
+      "target": "darwin-amd64",
+      "controller_sha256": "9d402e8e44b97a79a948208284032ef19944699c5ae1e894b8efb2d3ff1738de",
+      "prelaunch": "accepted",
+      "changes_from_accepted_warm": "Exclusive target output directory, GOOS/GOARCH, matching buildinfo target assertions, target-specific compile limit wording only."
+    },
+    {
+      "target": "darwin-arm64",
+      "controller_sha256": "db30462a9aacf1345a7d51c244163dc8e68c89ff0cc9be9c2f24db155f5d7bc9",
+      "prelaunch": "accepted",
+      "changes_from_accepted_warm": "Exclusive target output directory, GOOS/GOARCH, matching buildinfo target assertions, target-specific compile limit wording only."
+    }
+  ],
+  "assessment": {
+    "same_source_sdk_modules_and_explicit_git": true,
+    "strict_full_guards_unchanged": true,
+    "offline_readonly_modules": true,
+    "target_buildinfo_assertions": true,
+    "deadline_resource_process_controls_unchanged": true,
+    "no_product_binary_execution_commands": true,
+    "exclusive_output_directories": true
+  },
+  "decision": "Accept evidence of successful CGO0 complete CLI/reachable-import builds for linux/arm64, windows/amd64, darwin/amd64, darwin/arm64 plus retained prior linux/amd64 review. All strict guards and exact controller/target buildinfo checks pass; serial baselines chain unchanged. Initial Linux controller EXIT1 remains preserved. No native target runtime/test/release/formal/integration acceptance.",
+  "limits": [
+    "Cross-compilation is not native-platform runtime, testing, release acceptance, formal approval or integration authority.",
+    "Previously recorded shared-host resource sampling, soft memory ceiling, hash-scan timing and signal/controller-loss limits continue to apply.",
+    "No claims of cache/source/SDK edits or compiler/test/product execution by reviewer."
+  ],
+  "actual_verification": {
+    "targets": [
+      {
+        "target": "linux-arm64",
+        "controller_sha256": "9c38e5cbddaf8696dedf6f2a510edb7ffdb7958a050e2b21c9fb20ae2e1290cc",
+        "guards_private_equal": {
+          "git_head": true,
+          "git_index": true,
+          "modules": true,
+          "old": true,
+          "sdk": true,
+          "seed_head": true,
+          "source": true
+        },
+        "counts": {
+          "source": 2281,
+          "sdk": 15066,
+          "modules": 15621
+        },
+        "private_manifest_modes_0600": true,
+        "binary_bytes": 24724562,
+        "binary_sha256": "8b39aac57eed50ca1565989d0463a29bdfa5edcb2d6975bbefd9e463fa498064",
+        "binary_matches_result": true,
+        "result_pass": true,
+        "buildinfo_matches": true,
+        "buildinfo_matches_raw": true,
+        "receipts": [
+          {
+            "name": "binding",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0047685869994893,
+            "minimum_observed": {
+              "disk": 12144398336,
+              "host_memory_available": 7951818752
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "build",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 48.033838745999674,
+            "minimum_observed": {
+              "disk": 11789144064,
+              "host_memory_available": 7358652416
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "buildinfo",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0011796740000136,
+            "minimum_observed": {
+              "disk": 11942113280,
+              "host_memory_available": 8298815488
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          }
+        ]
+      },
+      {
+        "target": "windows-amd64",
+        "controller_sha256": "a476a3b42c5f9401a3af971339b3beca8bc5b9a068cf076b912466eee3f2fa58",
+        "guards_private_equal": {
+          "git_head": true,
+          "git_index": true,
+          "modules": true,
+          "old": true,
+          "sdk": true,
+          "seed_head": true,
+          "source": true
+        },
+        "counts": {
+          "source": 2281,
+          "sdk": 15066,
+          "modules": 15621
+        },
+        "private_manifest_modes_0600": true,
+        "binary_bytes": 26733056,
+        "binary_sha256": "ffdc1c596f67087812799aa54bb8e8d3a0ca9ba8a5c2f4639ff54ec0d66e80d8",
+        "binary_matches_result": true,
+        "result_pass": true,
+        "buildinfo_matches": true,
+        "buildinfo_matches_raw": true,
+        "receipts": [
+          {
+            "name": "binding",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0160209810001106,
+            "minimum_observed": {
+              "disk": 11933810688,
+              "host_memory_available": 8343732224
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "build",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 46.04763549800009,
+            "minimum_observed": {
+              "disk": 11535609856,
+              "host_memory_available": 6566969344
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "buildinfo",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.000629067999398,
+            "minimum_observed": {
+              "disk": 11720581120,
+              "host_memory_available": 6667624448
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          }
+        ]
+      },
+      {
+        "target": "darwin-amd64",
+        "controller_sha256": "9d402e8e44b97a79a948208284032ef19944699c5ae1e894b8efb2d3ff1738de",
+        "guards_private_equal": {
+          "git_head": true,
+          "git_index": true,
+          "modules": true,
+          "old": true,
+          "sdk": true,
+          "seed_head": true,
+          "source": true
+        },
+        "counts": {
+          "source": 2281,
+          "sdk": 15066,
+          "modules": 15621
+        },
+        "private_manifest_modes_0600": true,
+        "binary_bytes": 26845856,
+        "binary_sha256": "44e90009a66a12e222981a117020e39c1b8478413f73de6eee98a26cf98aaa5a",
+        "binary_matches_result": true,
+        "result_pass": true,
+        "buildinfo_matches": true,
+        "buildinfo_matches_raw": true,
+        "receipts": [
+          {
+            "name": "binding",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0008799110000837,
+            "minimum_observed": {
+              "disk": 11712270336,
+              "host_memory_available": 6631272448
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "build",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 46.03974703699896,
+            "minimum_observed": {
+              "disk": 11301015552,
+              "host_memory_available": 7075950592
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "buildinfo",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0012184980005259,
+            "minimum_observed": {
+              "disk": 11480006656,
+              "host_memory_available": 7975092224
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          }
+        ]
+      },
+      {
+        "target": "darwin-arm64",
+        "controller_sha256": "db30462a9aacf1345a7d51c244163dc8e68c89ff0cc9be9c2f24db155f5d7bc9",
+        "guards_private_equal": {
+          "git_head": true,
+          "git_index": true,
+          "modules": true,
+          "old": true,
+          "sdk": true,
+          "seed_head": true,
+          "source": true
+        },
+        "counts": {
+          "source": 2281,
+          "sdk": 15066,
+          "modules": 15621
+        },
+        "private_manifest_modes_0600": true,
+        "binary_bytes": 25275922,
+        "binary_sha256": "978a7ba4771dbd5a40319e54178551d53c6dba049f3e9aa7bacd76ebc254593a",
+        "binary_matches_result": true,
+        "result_pass": true,
+        "buildinfo_matches": true,
+        "buildinfo_matches_raw": true,
+        "receipts": [
+          {
+            "name": "binding",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0007900849996076,
+            "minimum_observed": {
+              "disk": 11471704064,
+              "host_memory_available": 7850979328
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "build",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 48.038573938998525,
+            "minimum_observed": {
+              "disk": 11063214080,
+              "host_memory_available": 6665527296
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          },
+          {
+            "name": "buildinfo",
+            "exit_code": 0,
+            "reason": null,
+            "seconds": 1.0007649149993085,
+            "minimum_observed": {
+              "disk": 11242233856,
+              "host_memory_available": 8090824704
+            },
+            "process_group_absent_in_namespace": true,
+            "stdout_hash_bytes_mode_match": true,
+            "stderr_hash_bytes_mode_match": true
+          }
+        ]
+      }
+    ],
+    "current_full_content_matches_final_after": {
+      "source": true,
+      "sdk": true,
+      "modules": true
+    },
+    "prior_native_review_sha256": "600721c019d1bd39dfc992460f87e83e62e095a8ca5c4d65883cfcca50e4cd8f",
+    "preserved_prior_readme_sha256": "bc0b7b9336781c385252fea073e0a0a804eaf8d12cb49508656ec97475e8fa8a",
+    "new_readme_sha256": "39f250efc4b7aa89693641d93b7138256c6b4ee9820e12c1eb95d76b4d55ef8d",
+    "combined_checks": {
+      "all_serial_baselines_chain": [
+        {
+          "target": "linux-arm64",
+          "baseline_equals_prior_after": true
+        },
+        {
+          "target": "windows-amd64",
+          "baseline_equals_prior_after": true
+        },
+        {
+          "target": "darwin-amd64",
+          "baseline_equals_prior_after": true
+        },
+        {
+          "target": "darwin-arm64",
+          "baseline_equals_prior_after": true
+        }
+      ],
+      "current_old_matches_final_after": true,
+      "current_own_head_index_matches_final_after": true,
+      "current_source_status_19staged_only": true,
+      "all_receipt_commands": 18,
+      "all_compiler_commands": 6,
+      "all_command_exits_zero": true,
+      "all_process_groups_absent": true,
+      "minimum_observed": {
+        "disk": 11063214080,
+        "host_memory_available": 6566969344
+      }
+    }
+  },
+  "prose_review": {
+    "final_readme_sha256": "39f250efc4b7aa89693641d93b7138256c6b4ee9820e12c1eb95d76b4d55ef8d",
+    "scope_target_environment_and_totals_correct": true,
+    "four_target_bytes_hashes_times_match_receipts": true,
+    "initial_failed_controller_preserved": true,
+    "native_platform_runtime_tests_release_formal_integration_limits_retained": true,
+    "external_github_ownership_inventory_history_claims": "Coordinator evidence outside local independent review; not independently verified here."
+  },
+  "reviewer_actions": "Read/hash/parse/Git metadata only; no Go execution, compiler, test, download, binary runtime, source/SDK/module/cache edits, publication or activation. Only owned review artifacts written.",
+  "privacy": "Full private manifests and raw stdout/stderr contents omitted; all measured private raw/manifests mode0600. Binary hashes and aggregate guard results are review evidence."
+}

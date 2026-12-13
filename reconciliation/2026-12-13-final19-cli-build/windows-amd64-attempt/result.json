@@ -1,0 +1,8 @@
+{
+  "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "binary_sha256": "ffdc1c596f67087812799aa54bb8e8d3a0ca9ba8a5c2f4639ff54ec0d66e80d8",
+  "binary_bytes": 26733056,
+  "commands": 3,
+  "pass": true,
+  "limits": "Single windows/amd64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration."
+}

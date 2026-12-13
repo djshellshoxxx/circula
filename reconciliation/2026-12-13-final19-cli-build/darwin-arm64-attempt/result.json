@@ -1,0 +1,8 @@
+{
+  "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "binary_sha256": "978a7ba4771dbd5a40319e54178551d53c6dba049f3e9aa7bacd76ebc254593a",
+  "binary_bytes": 25275922,
+  "commands": 3,
+  "pass": true,
+  "limits": "Single darwin/arm64 CGO0 cross-compile/buildinfo only, no binary execution, tests, other platforms, formal approval, exact published candidate or integration."
+}

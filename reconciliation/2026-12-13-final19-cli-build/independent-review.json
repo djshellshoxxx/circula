@@ -1,0 +1,221 @@
+{
+  "phase": "final_actual_and_prose_review",
+  "status": "bounded_cli_compile_evidence_accepted_first_controller_failure_preserved",
+  "scope": "Independent local read/hash and controller review; no Go execution/build/test/download/product run/source publication/activation/integration; only this review artifact written by reviewer.",
+  "reviewed_controller_sha256": "9fa13b828bc2454e1d22375c28a6fcd82b64ebf594e56f5fba486fdcdd19c723",
+  "reviewed_restorer_sha256": "6e0faa582e56021f8e546c1008f78a1999fd2f56f78418e9d7bd96ee71549cee",
+  "observed": {
+    "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+    "source_base": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "staged_changed_paths": 19,
+    "source_tracked_expected": 2281,
+    "working_unstaged_and_untracked_status": [],
+    "capsule_bytes": 300624,
+    "capsule_sha256": "daa9f46b9651b0b2211a47235328b7134a5c24609dc8257f48b105dce2d449bb",
+    "sdk_binary_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+    "sdk_archive_sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+    "sdk_archive_bytes": 67114759,
+    "retained_official_entry_matches": true,
+    "original_head_index_seven_dirty_hashes_match_retained": true
+  },
+  "assessment": {
+    "native_isolated_new_checkout": true,
+    "patch_once_claim_supported_by_restorer": true,
+    "explicit_git_binding_and_vcs_stamp": true,
+    "go_version_env_binding_asserted": true,
+    "target_linux_amd64_cgo0": true,
+    "offline_readonly_modules": true,
+    "source_sdk_modules_before_after_hashes_planned": true,
+    "resource_admission_and_sampled_abort": true,
+    "child_deadline_and_process_group_check": true,
+    "controller_signal_exception_cleanup_and_child_wait": true,
+    "retained_original_head_index_status_seven_dirty_admission_assertion": true,
+    "popen_inside_cleanup_try": true
+  },
+  "blockers": [],
+  "recommendations": [],
+  "limits": [
+    "SDK and archive matched retained official manifest entry; reviewer did not fetch official manifest.",
+    "Full hash scans lack interruptible deadlines; host memory is shared/cgroup unknown; GOMEMLIMIT soft; once-per-second resource sampling and namespace-only process absence.",
+    "Source before/after planned guards cover tracked contents; admission observed no untracked files.",
+    "No actual product build evidence yet; no formal/integration acceptance.",
+    "SIGKILL/controller loss, repeated signals during cleanup, and signal during Popen return-to-assignment are not guaranteed hard isolation; no adversarial interruption testing performed.",
+    "Current full byte manifests independently rehashed; no filesystem metadata/configuration invariance claim.",
+    "Twelve raw files and four private manifests verified mode0600; private contents are not reproduced in this artifact.",
+    "No independent GitHub coordinator/ownership claims verification by this reviewer."
+  ],
+  "initial_reviewed_controller_sha256": "45da04cd05032acc046921d4915d9c7960c76cd0207d52e237f99684b07f611f",
+  "prelaunch_decision": "Accept launch of exact reviewed controller only for bounded isolated CLI compile/buildinfo; actual pass awaits receipts and private guard equality review.",
+  "first_attempt": {
+    "controller_exit_code": 1,
+    "all_three_commands_exit_zero": true,
+    "all_three_namespace_process_groups_absent": true,
+    "build_seconds": 47.07614243700118,
+    "binary_sha256": "140e1a5536ffc66f2c4c944a3e01d7c972aee8549e237015e9b79d9ea845ee9b",
+    "binary_bytes": 26489326,
+    "buildinfo_correct": true,
+    "source_sdk_original_git_guards_equal": true,
+    "modules_added": 1,
+    "modules_changed": 0,
+    "modules_removed": 0,
+    "added_file_kind": "root module VCS metadata .info",
+    "added_file_sha256": "2f37d5dad386c8e30f8afaecc48f897a1591dc02363fb31a19e82ef5e9ad024f",
+    "added_info_matches_git_head_and_commit_time": true,
+    "controller_failure_boundary": "strict complete module-cache equality, after successful CLI compilation and buildinfo"
+  },
+  "warm_prelaunch": {
+    "controller_sha256": "914b405edbd8983a5a60beae30cd52b58914b0c4a0cb0392059510e69acd35da",
+    "decision": "accept one bounded warm retry",
+    "reviewed_diff": "Only exclusive warm output directory/source_root/wt/original paths rebinding; commands, strict equality assertions and guards unchanged. Existing first-attempt files and root-module metadata retained.",
+    "requires_fresh_baseline": true
+  },
+  "actual_verification": {
+    "warm_private_equal": {
+      "git_head": true,
+      "git_index": true,
+      "modules": true,
+      "old": true,
+      "sdk": true,
+      "seed_head": true,
+      "source": true
+    },
+    "counts": {
+      "source": 2281,
+      "sdk": 15066,
+      "modules": 15621
+    },
+    "current_matches_after": {
+      "source": true,
+      "sdk": true,
+      "modules": true
+    },
+    "receipts": [
+      {
+        "attempt": "initial",
+        "name": "binding",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      },
+      {
+        "attempt": "initial",
+        "name": "build",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      },
+      {
+        "attempt": "initial",
+        "name": "buildinfo",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      },
+      {
+        "attempt": "warm",
+        "name": "binding",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      },
+      {
+        "attempt": "warm",
+        "name": "build",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      },
+      {
+        "attempt": "warm",
+        "name": "buildinfo",
+        "exit_code": 0,
+        "reason": null,
+        "process_group_absent": true,
+        "stdout_sha256_matches": true,
+        "stdout_bytes_match": true,
+        "stdout_mode_private": true,
+        "stderr_sha256_matches": true,
+        "stderr_bytes_match": true,
+        "stderr_mode_private": true
+      }
+    ],
+    "binaries": {
+      "initial": {
+        "bytes": 26489326,
+        "sha256": "140e1a5536ffc66f2c4c944a3e01d7c972aee8549e237015e9b79d9ea845ee9b"
+      },
+      "warm": {
+        "bytes": 26489326,
+        "sha256": "140e1a5536ffc66f2c4c944a3e01d7c972aee8549e237015e9b79d9ea845ee9b"
+      }
+    },
+    "controllers": {
+      "final19-native-build-20261213": "9fa13b828bc2454e1d22375c28a6fcd82b64ebf594e56f5fba486fdcdd19c723",
+      "warm": "914b405edbd8983a5a60beae30cd52b58914b0c4a0cb0392059510e69acd35da"
+    },
+    "private_modes": {
+      "before-private.json": "0o600",
+      "after-private.json": "0o600",
+      "warm-attempt/before-private.json": "0o600",
+      "warm-attempt/after-private.json": "0o600"
+    },
+    "old_after_matches_retained": true,
+    "readme_sha256": "bc0b7b9336781c385252fea073e0a0a804eaf8d12cb49508656ec97475e8fa8a",
+    "warm_buildinfo_sha256": "ea94c1425735d5be33389f95c08e8be7ce4d46ad2753b0066141da3601fc3f71",
+    "initial_buildinfo_sha256": "4356e3649046de11d9e0a1781ec2b35f1fa89653672d627754ae5d23982c0a8b",
+    "original_current_matches_warm_after": true,
+    "source_status_staged19_only": true,
+    "source_current_head_matches_after": true,
+    "source_current_index_matches_after": true,
+    "seed_current_head_matches_after": true
+  },
+  "warm_actual": {
+    "controller_exit_code_coordinator_report": 0,
+    "result_json_pass": true,
+    "build_seconds": 2.0010295379997842,
+    "all_commands_exit_zero": true,
+    "all_guard_sections_equal": true,
+    "unweakened_full_module_guard": true,
+    "same_binary_as_initial": true
+  },
+  "prose_review": {
+    "readme_sha256": "bc0b7b9336781c385252fea073e0a0a804eaf8d12cb49508656ec97475e8fa8a",
+    "local_build_claims_match_reviewed_evidence": true,
+    "preserves_initial_controller_failure": true,
+    "warm_retry_is_not_clean_reproducibility": true,
+    "privacy_and_limits_accurately_bounded": true,
+    "external_github_ownership_inventory_history_claims": "Coordinator evidence outside this local independent review; not independently verified here."
+  },
+  "final_decision": "Accept evidence of one successful complete CLI/reachable-import linux/amd64 CGO0 compilation with verified Go1.26.12/VCS stamping and unchanged warm preservation guards. Initial controller EXIT1 remains a failed module-cache equality attempt despite successful build. No runtime/test/formal/integration/release acceptance.",
+  "reviewer_actions": "Read/hash/parse-only verification with Git metadata reads; no Go execution, compiler/test/download/product runtime, source/SDK/module/cache edits, activation or publication. Reviewer wrote only owned review artifacts."
+}

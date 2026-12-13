@@ -1,0 +1,31 @@
+{
+  "base": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "tracked_files": 2281,
+  "changed_paths": [
+    "docs/TRACEABILITY.md",
+    "docs/dev/MESSAGES.md",
+    "docs/specs/09-security-privacy.md",
+    "internal/api/sec005_invitation_uniform_test.go",
+    "internal/econ/controller.go",
+    "internal/econ/input_identity_regression_test.go",
+    "internal/service/argon_shape_padding_test.go",
+    "internal/service/cir_fnd_03_auth_test.go",
+    "internal/service/cir_fnd_03_expiry_race_test.go",
+    "internal/service/password.go",
+    "internal/service/recovery.go",
+    "internal/web/erasure_password_detail_routing_test.go",
+    "internal/web/erasure_password_detail_test.go",
+    "internal/web/messages/en.json",
+    "internal/web/messages/erasure_password_detail_test.go",
+    "internal/web/mfa_departure_blocker_test.go",
+    "internal/web/refusal.go",
+    "internal/web/render.go",
+    "internal/web/sec005_invitation_uniform_test.go"
+  ],
+  "patch_applied_once": true,
+  "capsule_sha256": "daa9f46b9651b0b2211a47235328b7134a5c24609dc8257f48b105dce2d449bb",
+  "patch_sha256": "7f12515e94f449e7e56849f332e16f76dfaf9644374bd6ec55299d03ac7353d6",
+  "patch_bytes": 122729,
+  "limits": "NEW source reconstruction from published application aid, not recovery/reparse of old original private raw evidence. No product commit/ref or runtime."
+}
