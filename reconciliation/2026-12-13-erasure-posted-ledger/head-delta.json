@@ -1,0 +1,20 @@
+{
+  "baseline": "5204a5902d445bfed9f5bdbc99843dbb30243f43/reconciliation/2026-12-13-native-environment-readiness/head-snapshot.json",
+  "pages": [
+    100,
+    96,
+    0
+  ],
+  "at_inventory_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "delta": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "e3e2947b33ac9a87c89b9cea4986e5f8a4adc9ee"
+      }
+    ]
+  },
+  "limits": "Metadata only; later own4fe735claim/publication expected. No all-branch semantic/historicalevent proof."
+}

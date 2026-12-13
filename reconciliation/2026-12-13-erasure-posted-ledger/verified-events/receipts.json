@@ -1,0 +1,120 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.00081345199942,
+    "minimum_observed": {
+      "disk": 11003179008,
+      "host_memory_available": 8542416896
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 89,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3528484c12b4131fc2fc3591b5c2735653b32245c4a849b8264d372e415709b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/continuation/bin/web.normal.test",
+      "-test.v=test2json",
+      "-test.run=^TestSelfErasureWrongPasswordPreservesPostedLedger$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0025258599998779,
+    "minimum_observed": {
+      "disk": 11003166720,
+      "host_memory_available": 8541495296
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 1290,
+    "stderr_bytes": 0,
+    "stdout_sha256": "12b2a82832feb62cba492726d3129d61fb20ab8c821ff6ea0d4bfeaf4a98edd3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-compile",
+    "args": [
+      "test",
+      "-c",
+      "-race",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/verified-events/bin/web.race.test",
+      "./internal/web"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 82.05628870800138,
+    "minimum_observed": {
+      "disk": 10450944000,
+      "host_memory_available": 7476670464
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/verified-events/bin/web.race.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0019718330004252,
+    "minimum_observed": {
+      "disk": 10705690624,
+      "host_memory_available": 7701995520
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 601,
+    "stderr_bytes": 0,
+    "stdout_sha256": "7a2fa91c8cb62ae54200e0494b94e6f1a7a842d8cdac57388982bc23955b9a1f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/verified-events/bin/web.race.test",
+      "-test.v=test2json",
+      "-test.run=^TestSelfErasureWrongPasswordPreservesPostedLedger$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 4.005163697000171,
+    "minimum_observed": {
+      "disk": 10702389248,
+      "host_memory_available": 7330369536
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 1304,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a3235969b161de6aac5baf03ce052274c90d55787fb22e3792eb9f9abe0a5a2e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

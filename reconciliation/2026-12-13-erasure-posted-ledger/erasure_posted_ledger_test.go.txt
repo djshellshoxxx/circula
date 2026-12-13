@@ -1,0 +1,137 @@
+package web
+
+import (
+	"net/http"
+	"net/url"
+	"reflect"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/service"
+	"github.com/djshellshoxxx/circula/internal/testutil"
+)
+
+// UX-047: a wrong-only self-erasure refusal preserves selected identity,
+// erasure and ledger state even when zero balances have nonzero posted history.
+func TestSelfErasureWrongPasswordPreservesPostedLedger(t *testing.T) {
+	w := newWorld(t)
+	if w.net.Policy.ActivitySignalsEnabled {
+		t.Fatal("self-erasure fixture must keep activity signals disabled")
+	}
+	accountID := func(memberID string) string {
+		t.Helper()
+		var id string
+		if err := w.env.Store.DB().QueryRow(`SELECT id FROM accounts WHERE network_id = ? AND member_id = ?`,
+			w.net.ID, memberID).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	aliceAccount, bobAccount := accountID(w.aliceM.ID), accountID(w.bobM.ID)
+	type entryKey struct{ tx, account string }
+	wantEntries := make(map[entryKey]int64)
+	for _, trade := range []struct {
+		from, acceptBy   domain.Actor
+		to, payer, payee string
+	}{
+		{w.alice, w.bob, w.bobM.ID, aliceAccount, bobAccount},
+		{w.bob, w.alice, w.aliceM.ID, bobAccount, aliceAccount},
+	} {
+		proposal := testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, trade.from, w.net.ID, service.ProposeInput{
+			CounterpartyID: trade.to, Direction: service.ProposerPays, Amount: 500, IdempotencyKey: w.env.Key(),
+		}))
+		completed := testutil.Must(w.env.Svc.AcceptTransaction(w.env.Ctx, trade.acceptBy, w.net.ID, service.TxRef{
+			TxID: proposal.ID, IdempotencyKey: w.env.Key(),
+		}))
+		if completed.Status != domain.TxCompleted || !completed.IsPosted() || completed.Amount != 500 ||
+			completed.PayerAccountID != trade.payer || completed.PayeeAccountID != trade.payee {
+			t.Fatal("offsetting fixture trade did not complete with its intended posting")
+		}
+		wantEntries[entryKey{completed.ID, trade.payer}] = -500
+		wantEntries[entryKey{completed.ID, trade.payee}] = 500
+	}
+	posted := captureErasurePasswordState(t, w)
+	if len(posted.Entries) != 4 || len(wantEntries) != 4 {
+		t.Fatal("offsetting fixture must contain exactly four nonzero posted entries")
+	}
+	var netAmount int64
+	for _, entry := range posted.Entries {
+		key := entryKey{entry.TxID, entry.AccountID}
+		amount, ok := wantEntries[key]
+		if !ok || entry.Amount != amount || entry.Sequence <= 0 {
+			t.Fatalf("unexpected offsetting fixture entry for transaction %s account %s", entry.TxID, entry.AccountID)
+		}
+		delete(wantEntries, key)
+		netAmount += entry.Amount
+	}
+	if len(wantEntries) != 0 || netAmount != 0 {
+		t.Fatal("offsetting fixture must retain both opposite posting pairs with net zero")
+	}
+	seenAlice, seenBob := false, false
+	for _, account := range posted.Accounts {
+		if account.Balance != 0 {
+			t.Fatalf("offsetting fixture account %s has balance %d", account.ID, account.Balance)
+		}
+		seenAlice = seenAlice || account.ID == aliceAccount
+		seenBob = seenBob || account.ID == bobAccount
+	}
+	if !seenAlice || !seenBob {
+		t.Fatal("offsetting fixture must include Alice's and Bob's zero-balance accounts")
+	}
+	if report := testutil.Must(w.env.Svc.VerifyLedger(w.env.Ctx, w.admin, w.net.ID)); !report.OK {
+		t.Fatalf("populated fixture ledger failed verification: %v", report.Findings)
+	}
+
+	testutil.Must(w.env.Svc.DepartMember(w.env.Ctx, w.admin, w.net.ID, service.DepartInput{
+		MemberID: w.aliceM.ID, ReasonCode: domain.RemovalRuleBreach, Reason: "left",
+	}))
+	b := w.browser(t)
+	b.login("alice@example.org")
+	path := w.base() + "/erase-my-data"
+	form := b.get(path)
+	if form.Status != http.StatusOK {
+		t.Fatalf("self-erasure form returned %d", form.Status)
+	}
+	before := captureErasurePasswordState(t, w)
+	if before.Status != string(domain.MemberDeparted) || before.Erasures != 0 || before.ErasureAudits != 0 {
+		t.Fatal("self-erasure fixture must begin departed and not erased")
+	}
+	if !reflect.DeepEqual(before.Accounts, posted.Accounts) || !reflect.DeepEqual(before.Entries, posted.Entries) {
+		t.Fatal("self-erasure fixture lost its populated zero-balance ledger before submission")
+	}
+	const wrong = "wrong-only populated-ledger canary 20261213"
+	p := b.post(path, form, url.Values{
+		"password": {wrong}, "confirm": {"yes"}, "reason": {"Keep posted history intact"},
+	})
+	if p.Status != http.StatusUnprocessableEntity || p.URL != path {
+		t.Fatalf("wrong-password refusal returned %d at %s", p.Status, p.URL)
+	}
+	const message = "Password: is not correct. Type it again carefully and try again."
+	for _, want := range []string{
+		`<a href="#f-password">` + message + `</a>`,
+		`id="e-password"`, `aria-invalid="true" aria-describedby="e-password"`,
+	} {
+		if !strings.Contains(p.Body, want) {
+			t.Errorf("wrong-password refusal lacks %q", want)
+		}
+	}
+	password := regexp.MustCompile(`<input[^>]*name="password"[^>]*>`).FindString(p.Body)
+	if password == "" || !strings.Contains(password, `type="password"`) ||
+		!strings.Contains(password, `autocomplete="current-password"`) || strings.Contains(password, `value=`) ||
+		strings.Contains(p.Body, wrong) || strings.Contains(p.Body, testPW) {
+		t.Error("wrong-password refusal must leave a blank correctable password field")
+	}
+	// Compare only the helper's selected SQL state; session and throttle
+	// bookkeeping are outside this assertion.
+	if after := captureErasurePasswordState(t, w); !reflect.DeepEqual(after, before) {
+		t.Error("wrong password changed selected identity, erasure, account or posted-entry state")
+	}
+	if report := testutil.Must(w.env.Svc.VerifyLedger(w.env.Ctx, w.admin, w.net.ID)); !report.OK {
+		t.Errorf("ledger failed verification after wrong-password refusal: %v", report.Findings)
+	}
+	if again := b.get(path); again.Status != http.StatusOK || again.URL != path || strings.Contains(again.Body, `aria-invalid="true"`) {
+		t.Error("refused erasure must leave its correction form reachable")
+	}
+}

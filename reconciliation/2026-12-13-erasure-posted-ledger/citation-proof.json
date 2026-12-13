@@ -1,0 +1,10 @@
+{
+  "canonical_max_cites": 6,
+  "diagnostic_max_cites": 10000,
+  "canonical_trace_sha256": "53f57f6571a909830a3c1725087545dae2129fcb4844297569705fe17ba1da66",
+  "diagnostic_report_sha256": "34401edcebef9609fcefd36d58494278755bc72b6e3cf7ed3e723cb4e7fdc100",
+  "diagnostic_report_bytes": 367841,
+  "new_test_explicit_in_full_UX047_row": true,
+  "canonical_freshness_check_exit_code": 0,
+  "limits": "Citation inventory, not execution or completion status. Full diagnostic local; row excerpt public."
+}

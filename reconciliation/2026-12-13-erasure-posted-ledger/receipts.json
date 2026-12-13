@@ -1,0 +1,64 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0069189040004858,
+    "minimum_observed": {
+      "disk": 11185733632,
+      "host_memory_available": 8541347840
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 89,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3528484c12b4131fc2fc3591b5c2735653b32245c4a849b8264d372e415709b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "format",
+    "args": [
+      "-w",
+      "internal/web/erasure_posted_ledger_test.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0024640680003358,
+    "minimum_observed": {
+      "disk": 11185725440,
+      "host_memory_available": 8539205632
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "trace-generate",
+    "args": [
+      "run",
+      "./scripts/traceability",
+      "-head",
+      "29a2a271",
+      "-o",
+      "docs/TRACEABILITY.md"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 3.0020375849999255,
+    "minimum_observed": {
+      "disk": 11169914880,
+      "host_memory_available": 8502165504
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 154,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "765e6d8ece1b05e670e91c8843439fe7322362ffcd2688a1411e63cf560a0d74"
+  }
+]

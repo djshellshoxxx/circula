@@ -1,0 +1,16 @@
+{
+  "independent_review_sha256": "e13a2d8713e8a434ece37e2162f4affa353cfd35de068bc1317d020326980e0c",
+  "readme_sha256": "32315381be8c426b92e668935bc1108c2c1fbb922645399f3b4f256f2688adc9",
+  "root_applied_review_wording": "Changed session, login and throttle bookkeeping to session and throttle bookkeeping exactly as reviewer suggested.",
+  "unexecuted_rejected_draft_sha256": "17cb14390cd1fd5826a76d3db0e330f167bfc0b2265ec9012b5fd50e6c06acf2",
+  "rejected_draft_executed": false,
+  "public_exclusions": [
+    "32privateRAW",
+    "eightprivatehashmanifestfiles",
+    "testbinaries",
+    "SDK/module/compilercachebits",
+    "temporaryGitindexobjects",
+    "fullcitationdiagnosticlocalonly"
+  ],
+  "limits": "Root publication preparation, not independent formal signoff."
+}

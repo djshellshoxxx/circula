@@ -1,0 +1,15 @@
+{
+  "equal": {
+    "source": false,
+    "sdk": true,
+    "modules": true,
+    "old": true,
+    "git_head": true,
+    "git_index": true,
+    "seed_head": true
+  },
+  "source_files": 2282,
+  "sdk_files": 15066,
+  "module_files": 15621,
+  "limits": "Full hash scans not interruptible wall-clock bounds; host memory shared/cgroup unknown; GOMEMLIMIT soft; sampled once/second, not hard resource reservation; PG absence namespace only."
+}

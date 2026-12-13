@@ -2447,7 +2447,7 @@
     {
       "id": "UX047-populated-ledger-wrong-password-20261213",
       "owner": "circula-erasure-ledger-root-20261213",
-      "status": "active_isolated_acceptance_test",
+      "status": "released_populated_ledger_regression_normal_race_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
       "scope": "NEW isolated regression closing explicit empty-ledger acceptance gap in self-erasure wrong-password refusal. Add one test using two offsetting completed synthetic trades/nonempty ledger/zero-balance departed member; protected identity+ledger state equality, VerifyLedgerOK before/after. Wrong-password-only HTTP422/defaultoff activitysignals, NOsuccessfulerasure/MFAenrol/SEC026 setup/productionlogic edit/integration takeover.",
@@ -2458,7 +2458,45 @@
         "reconciliation/2026-12-13-erasure-posted-ledger"
       ],
       "acceptance": "Independent source/fixture/prelaunch/actual review; native selected newHTTP normal/race Go1.26.12 with strictsourceSDKmodule/originalguards/continuousresource+deadlines; format/vet/tracegenerationfreshness; exactnewtestandqualifiedsourcepatch preserved. Priorproofsreusewithinunchangedbounds/no fullruntimeclaim. Publishonlyownedrecord/evidence and release.",
-      "workers_finished": false
+      "workers_finished": true,
+      "writer": "erasure_ledger_writer finished onlynewtestfile; rootgofmt+derivedTRACE",
+      "reviewer": "erasure_ledger_review finished exactsource/fixture/prelaunch/actual32RAW/8privatehashmanifests/patchmap/prose review. SHAe13a2d8713e8a434ece37e2162f4affa353cfd35de068bc1317d020326980e0c; rootappliedexactminorbookkeepingwordfix. Notformalapproval.",
+      "source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+      "result": "ONE newnamedHTTPtestidentity passed PERnormal/racemode=2qualifiedPASSoutcomes,0fail/skip/racewarnings; normal/raceGo1.26.12CGO1/main29a/modifiedtrue stamps. Twoactualcompletedoffsetting500minorunittrades/4exactnonzeropostings/allaccountszero,departedmemberwrong-passwordHTTP422/blankreachablecorrectionform,selectedSQLidentity+erasure+accounts+entriesunchanged/VerifyLedgerOKbeforeafter/defaultoffsignals. No successfulerasure/MFAenrol/SMTP/heldsetup/wholeDBproof.",
+      "controller_history": "Threecontrollerexits1,1,0;16childCOMMANDSallEXIT0/2testcompiles/3selectedruntimecommands. InitialdefaultTRACEmaxcites6hidnewcitation, predicatefailed; WalkDirincludeduntrackedtest, trackinghypothesisrejectedbeforeexecution. Correctfullcitationdiagnostic+canonicalfreshness reuseddefaultgenerationonce. ContinuationnormalnonverbosepackagePASS lackedTestevents; strictparserfailed, raceunattempted. Finalproper-test.v=test2json reusednormalbinary andfreshbuilt/rannamedrace; no sourceassertionweakening/productdefect/relabel. Prior565notrerun/no fresh566claim.",
+      "source_application_aid": {
+        "paths": 20,
+        "tracked_files": 2282,
+        "bytes": 129008,
+        "sha256": "070d691e35bea2f26b5294843e59add6c960ed97352b3ce00bf40df1de134002",
+        "delta_above_prior19": [
+          "internal/web/erasure_posted_ledger_test.go",
+          "docs/TRACEABILITY.md"
+        ],
+        "production_source_changed": false,
+        "application": "Complete20 aid APPLY ONCE in an eligible EXISTING candidate afterownership/newerworkreconciliation; NEVERstack full20with19/13/8/4/2aids. Earlier19/13remaineligible/newtestNOTgateotherwiseeligible repairs."
+      },
+      "handoff": "reconciliation/2026-12-13-erasure-posted-ledger/README.md; CLOSEDnewselectedtestnormal/race proof+fmt/webvet/TRACEfreshness. Source20e94 independent2282blobMerkle=tempindexapplytree. SourceSDK15066/modules15621/original7dirty+Git/reusednormalbinaryguardsPASS. Preserveallnewsource/code/controllers/raw/SDK/cache/bin/proofstores. Priorce8707eightstatics/565runtime/fivetargetbuildproofsretainoriginalbounds, no full20CI/fullweb/platform/browser/formal/publishedheadacceptance. ForeignGLOBALsource/integrationownerACTIVE/workersfalse; ownerreconcilesexistingcandidate/fullpublishedgates/ordinaryserializedmerge/actualmainchecks. UX047partial/holdsunchanged.",
+      "released_at": "2026-12-13 21:08 UTC",
+      "metrics": {
+        "heads_metadata": 196,
+        "head_names_added": 0,
+        "head_names_removed": 0,
+        "only_expected_coordinator_advance": true,
+        "open_pr_before": 4,
+        "open_pr_after": 4,
+        "new_product_branches": 0,
+        "product_source_commits": 0,
+        "merges": 0,
+        "closures": 0,
+        "ci_dispatches": 0,
+        "new_test_identities": 1,
+        "qualified_normal_pass_outcomes": 1,
+        "qualified_race_pass_outcomes": 1,
+        "successful_controller_child_commands": 16,
+        "root_controller_failures_retained": 2
+      },
+      "limits": "SelectedSQLnotwholeDB; session/throttlewriteslegitimate. Onefixture/populatedpostedhistory notsuccessfulerasure/foreignnetwork/device/runtimeallproject/formalproof. 32RAW+8hashmanifestsprivate0600excluded/localreviewNOTdurableRAWreparse. SharedhostMem/cgroupunknown/GOMEMsoft/1ssamplingnotreservation/scansnotwallclockinterruptible/PGownnamespaceonly/uncatchableloss+spawnwindow+repeatedsignallimits. FirstreviewstatusmayrefreshOWNnewindexbeforebaseline; originalmeasured7dirtyguardpreserved. All29historicaleventsremainuncertain."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

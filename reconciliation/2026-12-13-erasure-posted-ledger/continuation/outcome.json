@@ -1,0 +1,13 @@
+{
+  "controller_exit_code": 1,
+  "successful_child_commands": 8,
+  "normal_compile_exit0": true,
+  "normal_test_command_exit0": true,
+  "normal_named_passes_qualified": 0,
+  "race_attempted": false,
+  "normal_binary_sha256": "f7689e69aea4175139a4d992ecdf46b5df3f13aa037540c14f82fba008f608d7",
+  "source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+  "cause": "Missing -test.v=test2json suppressed individual test events; parser correctly rejected absence of named PASS despite packagePASS.",
+  "guards_all_equal": true,
+  "not_claimed": "No product test/compiler defect. No named identity count inferred from nonverbose output."
+}

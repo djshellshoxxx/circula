@@ -1,0 +1,97 @@
+{
+  "base_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "baseline19_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "source20_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+  "tracked_files": 2282,
+  "changed_paths_against_main": 20,
+  "changed_above_final19": [
+    "docs/TRACEABILITY.md",
+    "internal/web/erasure_posted_ledger_test.go"
+  ],
+  "patch_bytes": 129008,
+  "patch_sha256": "070d691e35bea2f26b5294843e59add6c960ed97352b3ce00bf40df1de134002",
+  "postimages": {
+    "docs/TRACEABILITY.md": {
+      "bytes": 325123,
+      "sha256": "53f57f6571a909830a3c1725087545dae2129fcb4844297569705fe17ba1da66"
+    },
+    "docs/dev/MESSAGES.md": {
+      "bytes": 63367,
+      "sha256": "8a03919208eff7275051fa905bbd66df700509de35971abaf9d7decc5f4b65ed"
+    },
+    "docs/specs/09-security-privacy.md": {
+      "bytes": 69580,
+      "sha256": "c4292cf9a48f1c94e3bf6e66a73c4126cc4c26e19391017acb935635271c7af0"
+    },
+    "internal/api/sec005_invitation_uniform_test.go": {
+      "bytes": 6593,
+      "sha256": "6e8e11413b22fe6f58860889d5684bf9a67c4b55d0e72c6cc0cffb62e0e66207"
+    },
+    "internal/econ/controller.go": {
+      "bytes": 12352,
+      "sha256": "1e4717ecd07c135a74dc48cf5c59f3528d52cb851e94b08268ab70b8c26e2bcd"
+    },
+    "internal/econ/input_identity_regression_test.go": {
+      "bytes": 5445,
+      "sha256": "afb374911423f52b76497bcb309faac41bde7ddb9ddb7b966e1cbc2af2377683"
+    },
+    "internal/service/argon_shape_padding_test.go": {
+      "bytes": 8245,
+      "sha256": "fabbde18a3b1966ce5f13196ab539b649887c35699baa8693fa355887fda3989"
+    },
+    "internal/service/cir_fnd_03_auth_test.go": {
+      "bytes": 28436,
+      "sha256": "d72b0d6de631a508933b6a6eea526d4a33fec2446de37793fe3e7caf5c0dca1e"
+    },
+    "internal/service/cir_fnd_03_expiry_race_test.go": {
+      "bytes": 4788,
+      "sha256": "1dc6130787973ea012cc98c71da3544e4435f5d56a65460dc8700762a28dac76"
+    },
+    "internal/service/password.go": {
+      "bytes": 10001,
+      "sha256": "89139d56350bf6d2e956986497bcd673e1db11260e10afa3a7f3493b7d083e35"
+    },
+    "internal/service/recovery.go": {
+      "bytes": 21085,
+      "sha256": "ee249631c33210277ce0070d9f018198ff747bd1e65855c433285b055b714d20"
+    },
+    "internal/web/erasure_password_detail_routing_test.go": {
+      "bytes": 1518,
+      "sha256": "cce6d754b953d6a465ef9ef21c12d5945fb064e8b431c36283f6359343b82164"
+    },
+    "internal/web/erasure_password_detail_test.go": {
+      "bytes": 6810,
+      "sha256": "9ccdb1f46453f31ac8c43d09c6901ec419caa6ef5e895829c0f332d815d1cdb0"
+    },
+    "internal/web/erasure_posted_ledger_test.go": {
+      "bytes": 5913,
+      "sha256": "9c9a20c13a19f0efc9cf8ae889d87e0eb0155e3043c7840f8f75f9b4cbcb856e"
+    },
+    "internal/web/messages/en.json": {
+      "bytes": 145730,
+      "sha256": "9f374541ddafd59bf9de5f796c14a27b02fd7f0f03b9eba8bd06296150e644ea"
+    },
+    "internal/web/messages/erasure_password_detail_test.go": {
+      "bytes": 310,
+      "sha256": "a36cccfc6ab7546752a38d7525132b87e837a5b5706ee302156e9a398d29a866"
+    },
+    "internal/web/mfa_departure_blocker_test.go": {
+      "bytes": 1933,
+      "sha256": "3f9f4308e0af608937f459953f96b51b717ab38e89e070c6e4b410064d011bba"
+    },
+    "internal/web/refusal.go": {
+      "bytes": 16404,
+      "sha256": "383b6205074ce5e3a6bc93d62dcd7147f87d885dddaf56de0044f3966605b285"
+    },
+    "internal/web/render.go": {
+      "bytes": 14283,
+      "sha256": "2f4470c4c176f6a6155b8ed4e6f7fa296e15b1e14d52184a08317badaaf98f4b"
+    },
+    "internal/web/sec005_invitation_uniform_test.go": {
+      "bytes": 10979,
+      "sha256": "72009380574e0a8619f43016b43772d82f24641c1f674b5094307f1a3dde0ac5"
+    }
+  },
+  "application": "Complete20path aid includes old19 plus new test/derived TRACE. Apply ONCE on eligible existingcandidate after ownership/newerwork reconciliation; NEVERstack full20with19/13/8/4/2 aids. Prior19/13 remains eligible independently; newacceptance supplement must not block earlierqualifiedrepairintegration.",
+  "qualification_limits": "Finalselectednewnormal/race1identityPERmode/2PASSoutcomes only; priorproofs retainoriginalsourcebounds, notfresh566combinedexecution/full20CI."
+}

@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "mode": "normal",
+      "passed": [
+        "TestSelfErasureWrongPasswordPreservesPostedLedger"
+      ],
+      "failures": 0,
+      "skips": 0,
+      "binary_sha256": "f7689e69aea4175139a4d992ecdf46b5df3f13aa037540c14f82fba008f608d7"
+    },
+    {
+      "mode": "race",
+      "passed": [
+        "TestSelfErasureWrongPasswordPreservesPostedLedger"
+      ],
+      "failures": 0,
+      "skips": 0,
+      "binary_sha256": "d45fb936db9c0ffb2afeb7cb1030fc10d26cef2c1f13a1cd3ca87374b197ceee"
+    }
+  ],
+  "identities_per_mode": 1,
+  "pass_outcomes": 2,
+  "not_distinct_tests": true,
+  "limits": "Selected wrong-password HTTP regression only; no successfulerasure/heldfeatureactivation/wholeDBinvariance/fullweb/browser/platform/formal qualification."
+}

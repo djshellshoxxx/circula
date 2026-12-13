@@ -1,0 +1,7 @@
+{
+  "tracked_blob_bytes_verified": 2282,
+  "independent_merkle_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+  "temporary_index_patch_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+  "own_source_index_preserved": true,
+  "limits": "NativeGit temporary index/object-store source application check plus independent blob/tree hashing, no Go runtime or oldraw recovery. Temporary proof stores retained."
+}

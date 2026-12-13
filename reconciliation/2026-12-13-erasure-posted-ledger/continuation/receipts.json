@@ -1,0 +1,176 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0007919990002847,
+    "minimum_observed": {
+      "disk": 11169447936,
+      "host_memory_available": 8547508224
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 89,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3528484c12b4131fc2fc3591b5c2735653b32245c4a849b8264d372e415709b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "format-check",
+    "args": [
+      "-l",
+      "internal/web/erasure_posted_ledger_test.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0010687980011426,
+    "minimum_observed": {
+      "disk": 11169439744,
+      "host_memory_available": 8545812480
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "trace-full-citations",
+    "args": [
+      "run",
+      "./scripts/traceability",
+      "-head",
+      "29a2a271",
+      "-max-cites",
+      "10000",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/continuation/full-citations.md"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0009170949997497,
+    "minimum_observed": {
+      "disk": 11169439744,
+      "host_memory_available": 8545042432
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 227,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "dd2cac2e05f17f5b61b3a70a1423c98a24a37689160a6d8d2cae25e73c4e06d5"
+  },
+  {
+    "name": "trace-check",
+    "args": [
+      "run",
+      "./scripts/traceability",
+      "-check",
+      "-o",
+      "docs/TRACEABILITY.md"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0021764379998785,
+    "minimum_observed": {
+      "disk": 11169067008,
+      "host_memory_available": 8542740480
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 49,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+  },
+  {
+    "name": "vet",
+    "args": [
+      "vet",
+      "./internal/web"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 39.0430132019992,
+    "minimum_observed": {
+      "disk": 10970300416,
+      "host_memory_available": 7714611200
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-compile",
+    "args": [
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/continuation/bin/web.normal.test",
+      "./internal/web"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 17.01566130899846,
+    "minimum_observed": {
+      "disk": 10993750016,
+      "host_memory_available": 7721598976
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/continuation/bin/web.normal.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.006933165999726,
+    "minimum_observed": {
+      "disk": 11015749632,
+      "host_memory_available": 8355188736
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 582,
+    "stderr_bytes": 0,
+    "stdout_sha256": "29656af56b05e6df871a03ee0070e93b83382185a78996b99c3703ec25ba5b00",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/erasure-posted-ledger-20261213/continuation/bin/web.normal.test",
+      "-test.run=^TestSelfErasureWrongPasswordPreservesPostedLedger$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0028699399990728,
+    "minimum_observed": {
+      "disk": 11015737344,
+      "host_memory_available": 8374272000
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 399,
+    "stderr_bytes": 0,
+    "stdout_sha256": "d9ddd1dec207271174e38f8414ef2ced3346e50668bd982bfe59912f0c149969",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

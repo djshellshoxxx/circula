@@ -1,0 +1,10 @@
+{
+  "tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+  "files": 2282,
+  "changed_paths": 20,
+  "allowed_changes_above_final19": [
+    "internal/web/erasure_posted_ledger_test.go",
+    "docs/TRACEABILITY.md"
+  ],
+  "limits": "Only new acceptance test plus generated citation; production code unchanged."
+}

@@ -1,0 +1,21 @@
+{
+  "successful_child_commands": 16,
+  "controller_exit_codes": [
+    1,
+    1,
+    0
+  ],
+  "named_test_identities_per_mode": 1,
+  "qualified_named_pass_outcomes": 2,
+  "product_test_commands": 3,
+  "normal_nonverbose_command_not_a_named_qualification": true,
+  "test_compiles": 2,
+  "race_compiles": 1,
+  "fail_events_in_final_named_runs": 0,
+  "skip_events_in_final_named_runs": 0,
+  "minimum_observed": {
+    "disk": 10450944000,
+    "host_memory_available": 7330369536
+  },
+  "limits": "Commands are not tests; one unique test identity across two modes; not fresh566combined runtime, fullweb/fullproject/browser/platform/formal qualification."
+}

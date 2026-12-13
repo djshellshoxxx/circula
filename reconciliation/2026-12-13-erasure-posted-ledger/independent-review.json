@@ -1,0 +1,164 @@
+{
+  "reviewer": "erasure_ledger_review",
+  "phase": "verified_events_actual_complete",
+  "decision": "accept_narrow_selected_normal_race_regression",
+  "final_prose_review": {
+    "files": ["README.md", "aggregate.json", "citation-proof.json", "full-UX047-citation-row.txt", "source-map.json"],
+    "decision": "accept_with_minor_bookkeeping_wording_clarification",
+    "checks": [
+      "README correctly distinguishes controller exit codes 1,1,0 from all 16 successful child commands",
+      "three successful runtime commands but only two verbose named outcomes; one test identity across normal/race",
+      "both instrumentation failures retained without asserting product/compiler failure",
+      "prior565 identities not rerun and no fresh566 or full20 CI claimed",
+      "whole database, successful erasure, activation, browser/platform and formal limits explicit",
+      "complete20 application aid apply once, never stack with complete prior aids; prior19/13 remain independently eligible",
+      "all 32 raw streams and eight private manifests mode0600, citation diagnostic hash/bytes and exact public UX047 row match",
+      "aggregate receipt minima independently recomputed as disk10450944000 and host memory7330369536 bytes; stated rounded compile/runtime durations match receipts"
+    ],
+    "minor_suggestion": "Replace session, login and throttle bookkeeping with session and throttle bookkeeping because selected SQL explicitly protects the person's login.",
+    "scope_boundary": "Remote inventory, ownership and publication statements are root-observed and not independently reverified by this local source/raw reviewer. Local review does not create durable raw-reparse proof or formal approval."
+  },
+  "final_actual_review": {
+    "verified_events_controller_exit": 0,
+    "source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+    "named_identity": "TestSelfErasureWrongPasswordPreservesPostedLedger",
+    "named_runs_per_mode": 1,
+    "named_passes_per_mode": 1,
+    "modes": ["normal", "race"],
+    "pass_outcomes": 2,
+    "distinct_test_identities": 1,
+    "failures": 0,
+    "skips": 0,
+    "test_stderr_bytes": 0,
+    "normal_binary_sha256": "f7689e69aea4175139a4d992ecdf46b5df3f13aa037540c14f82fba008f608d7",
+    "race_binary_sha256": "d45fb936db9c0ffb2afeb7cb1030fc10d26cef2c1f13a1cd3ca87374b197ceee",
+    "provenance": "Both buildinfos identify Go1.26.12, Linux/amd64 CGO enabled, revision 29a2a2714bf426e642245fa445b905baaa4a36a9 with modified=true; race buildinfo has -race=true. Normal binary is the pinned prior compilation, not freshly recompiled in the final attempt.",
+    "receipts_verified": 16,
+    "raw_streams_rehashed_against_receipts": 32,
+    "receipt_outcomes": "All child commands exit zero with null abort reason and namespace-local process-group absence. The first two controller processes still exit one for instrumentation assertions; final controller exits zero.",
+    "private_guards_recomputed": "First attempt differs only for permitted formatting/TRACE source derivation; frozen continuation and final all equal, including cross-attempt source/SDK/modules/old/Git chains and final normal binary.",
+    "source_files": 2282,
+    "sdk_files": 15066,
+    "module_files": 15621,
+    "fresh_source_validation": "Fresh-read all 2282 file hashes equal final private source manifest and all 2282 Git blob object IDs in e94ec680849d2d26e26eeb85e4910efe50c691e2.",
+    "citation_validation": "Canonical default trace-check exit zero; separate full-citation UX-047 row directly contains exact new test path and function.",
+    "patch_bytes": 129008,
+    "patch_sha256": "070d691e35bea2f26b5294843e59add6c960ed97352b3ce00bf40df1de134002",
+    "postimages_rehashed": 20,
+    "paths_above_final19": ["docs/TRACEABILITY.md", "internal/web/erasure_posted_ledger_test.go"],
+    "patch_application_evidence_reviewed": "source-application-check.json reports 2282 blobs, independent Merkle and temporary-index patch application on main all matching e94 tree, preserving own index. Reviewer independently rehashed current source/tree blobs, patch and all mapped postimages, but did not rerun temporary patch application.",
+    "limits": "Only selected wrong-password HTTP regression. One test identity, two normal/race outcomes. No successful erasure, MFA enrolment, activity-signal activation, whole-DB invariance, full20 CI, fresh566 tests, browser/device/platform or formal qualification. Earlier candidate proofs retain their original source bounds."
+  },
+  "verified_events_prelaunch_review": {
+    "path": "qualify_verified_events.py",
+    "sha256": "675fa14a1df17095285550fa8e29e4392c47fa4d9aa77d3bdc3696e0c2c33ca9",
+    "decision": "accept",
+    "fix_review": [
+      "separate exclusive verified-events root preserves both failed controller attempts",
+      "pins current source tree and formatted test; pinned existing normal test binary receives before/after hash guard",
+      "reuses completed vet, format and trace checks plus original normal compilation/buildinfo without regenerating source",
+      "both exact selected runtime invocations now use -test.v=test2json",
+      "strict parser still requires exactly one named pass per mode and rejects fail/skip/race warning/stderr",
+      "race binary is freshly compiled with -race and buildvcs=true; buildinfo checked",
+      "unchanged source/SDK/module/original/Git guards and per-command resource/deadline/process cleanup"
+    ],
+    "actual_execution_pending": true
+  },
+  "continuation_actual_review": {
+    "controller_exit": 1,
+    "completed_commands_exit_zero": ["binding", "format-check", "trace-full-citations", "trace-check", "vet", "normal-compile", "normal-buildinfo", "normal-test"],
+    "normal_runtime_exit": 0,
+    "named_test_passes_countable": 0,
+    "race_compiled_or_executed": false,
+    "cause": "Direct test binary invocation lacked -test.v=test2json, so the raw test2json stream contains only package start, PASS output and package pass. Strict named-pass assertion correctly rejects it.",
+    "guards_all_true": true,
+    "source_files": 2282,
+    "sdk_files": 15066,
+    "module_files": 15621,
+    "source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+    "normal_binary_sha256": "f7689e69aea4175139a4d992ecdf46b5df3f13aa037540c14f82fba008f608d7",
+    "go_testing_source_review": "Pinned SDK src/testing/testing.go chattyFlag.Set accepts test2json and enables both verbose output and JSON framing.",
+    "review_correction": "Previous prelaunch review missed the required verbose binary flag. No named pass is inferred from nonverbose package PASS. Preserve both failed-controller attempts and review an explicit verbose event-recording continuation."
+  },
+  "continuation_prelaunch_review": {
+    "path": "qualify_continuation.py",
+    "sha256": "3928ceaba8bd072b1cfd8326bf6d6bab2bde3ce10cfc2d33ecfdd341312fa076",
+    "decision": "accept",
+    "fix_review": [
+      "first-attempt evidence remains preserved; new evidence uses a separate continuation directory created exclusively",
+      "pins already formatted test and canonical generated TRACE hashes, baseline index tree and tracked difference limited to TRACE",
+      "format-check is read-only; canonical default TRACE is reused and checked without regeneration",
+      "supported max-cites=10000 diagnostic generated outside checkout; exact new path:function citation required in the single UX-047 row",
+      "source equality required after diagnostic generation and canonical check",
+      "only the new test and canonical TRACE are staged, then source/index are frozen",
+      "unchanged vet, fresh normal/race builds, exact single-test parser, private full manifests and resource/deadline/process cleanup guards"
+    ],
+    "actual_execution_pending": true
+  },
+  "first_attempt_review": {
+    "controller_exit": 1,
+    "completed_commands": ["binding", "format", "trace-generate"],
+    "completed_command_exits": [0, 0, 0],
+    "product_test_compiles": 0,
+    "product_test_executions": 0,
+    "cause": "Assertion requires the new test name to be displayed in canonical TRACEABILITY.md, but the UX-047 cell displays only six citations then a count. scanTree uses filepath.WalkDir and already includes the untracked test; Git staging is not the cause.",
+    "direct_evidence": [
+      "scan.go scanTree walks source files without checking Git tracking",
+      "main.go citeCell truncates at default max-cites=6",
+      "baseline UX-047 cell ends +59 more, first generated cell ends +60 more",
+      "selected test name does not appear in the truncated canonical report"
+    ],
+    "formatted_test_sha256": "9c9a20c13a19f0efc9cf8ae889d87e0eb0155e3043c7840f8f75f9b4cbcb856e",
+    "source_manifest_changes": ["docs/TRACEABILITY.md", "internal/web/erasure_posted_ledger_test.go"],
+    "source_manifest_added_deleted": 0,
+    "guards": {"source": false, "sdk": true, "modules": true, "old": true, "git_head": true, "git_index": true, "seed_head": true},
+    "interpretation": "Source false reflects the permitted formatting and trace derivation before freeze, not SDK/module/original-checkout drift. First evidence must remain preserved and cannot be represented as a passing run.",
+    "review_correction": "Initial prelaunch source/controller acceptance missed the default report display truncation. Staging alone is blocked as a sufficient fix; review an explicit citation visibility proof or correctly scoped canonical-report predicate before restart."
+  },
+  "claim": "4fe7353121f39317f0614a420bc1862395eda3c7",
+  "source": {
+    "test": "internal/web/erasure_posted_ledger_test.go",
+    "sha256_before_format": "b1267210b85d588eeb1697cade89b9a049727f673647057c42b9102e571af7ee",
+    "baseline_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+    "tracked_diff_against_baseline": "empty",
+    "test_name": "TestSelfErasureWrongPasswordPreservesPostedLedger",
+    "fixture_review": [
+      "newWorld uses a fresh temporary SQL store and the real service/HTTP handler; no policy override or MFA enrolment",
+      "two distinct real propose/accept trades of 500, with Alice and Bob exchanging payer/payee roles",
+      "completed status and IsPosted plus amount and account identities checked",
+      "exactly four SQL entries mapped to transaction/account pairs at -500/+500 with positive sequences",
+      "every captured network account has zero balance and Alice/Bob accounts are present",
+      "VerifyLedger succeeds on the populated fixture before departure and after the wrong-password refusal",
+      "Alice departs, logs in through the real HTTP form, and submits exactly one wrong erasure password",
+      "HTTP 422 at the self-erasure path, linked password error, field invalid/described-by markup, blank current-password input, no supplied/correct password disclosure, and reachable clean retry form",
+      "selected login/hash/name/status, erasure counts, accounts and posted entries compare exactly before and after",
+      "ActivitySignalsEnabled is default false and asserted false"
+    ]
+  },
+  "controller": {
+    "path": "qualify_test.py",
+    "sha256": "24865937a7d87f9516aaea06d0a57dd15ce318de3bf778036416528adb8d08cd",
+    "review": [
+      "explicit checkout Git binding, pinned Go binary and expected Go 1.26.12, local toolchain, offline readonly modules, CGO enabled",
+      "derivation permits gofmt of only the new test and one traceability regeneration, followed by check and frozen source/index snapshot",
+      "fresh normal and race web test binaries built with buildvcs=true; binary build information checked for revision 29a2a2714bf426e642245fa445b905baaa4a36a9 and modified=true",
+      "test2json invocation anchors the sole test name; parser requires exactly one named pass per mode, no fail/skip/race warning, and empty test stderr",
+      "no web TestMain or test-file init was found",
+      "per-command disk/host-memory preflight, once-per-second abort sampling, explicit deadlines and process-group kill/reap",
+      "full source/SDK/module before-after hashes and original dirty-checkout/seed-head/index guards"
+    ]
+  },
+  "limits": [
+    "prelaunch review only; no test execution or result assertion yet",
+    "selected SQL state only, excluding session/throttle and other tables; not whole-database invariance",
+    "one wrong-password refusal with already zero balances; no successful erasure or activity-signal activation",
+    "normal and race outcomes will be two executions of one test identity",
+    "no full package, browser/device, product CLI, native-platform, published-head or formal qualification",
+    "resource guards sample shared host memory and disk; GOMEMLIMIT is soft; manifest scans are outside run deadlines; process-group absence is namespace-local"
+  ],
+  "review_actions": {
+    "go_gofmt_tests_downloads_run": false,
+    "source_controller_mutations": false,
+    "note": "An initial read-only git status lacked GIT_OPTIONAL_LOCKS=0; subsequent Git reads used it. This review wrote only independent-review.json."
+  }
+}

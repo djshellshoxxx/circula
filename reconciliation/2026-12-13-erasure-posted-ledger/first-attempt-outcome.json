@@ -1,0 +1,21 @@
+{
+  "controller_exit_code": 1,
+  "successful_child_commands": 3,
+  "product_compiles": 0,
+  "product_tests": 0,
+  "cause_observed": "The default report caps citations at max-cites6. New UX-047 citation increased +59more to+60more but its name is not displayed. Controller incorrectly required name in truncated default TRACE; no product test/compile ran.",
+  "source_changes": [
+    "docs/TRACEABILITY.md",
+    "internal/web/erasure_posted_ledger_test.go"
+  ],
+  "other_guards_equal": {
+    "sdk": true,
+    "modules": true,
+    "old": true,
+    "git_head": true,
+    "git_index": true,
+    "seed_head": true
+  },
+  "not_claimed": "No product/compiler/test failure; no runtime acceptance or full initial controller pass.",
+  "initial_hypothesis_rejected": "Root initially hypothesized git tracking excluded the test. Independent source review showed scanTree uses filepath.WalkDir and includes untracked files; hypothesis rejected before continuation execution."
+}
