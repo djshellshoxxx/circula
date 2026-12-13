@@ -1,0 +1,8 @@
+{
+  "bytes": 143172,
+  "sha256": "150674fdf07ada23e709bd11757de775dbe29427f9d813f35882a31ef7074903",
+  "payload_files": 95,
+  "members_including_manifest": 96,
+  "manifest_sha256": "32a5da0d0fe6d64baf5e6bebc08180c162070a5cef25f224e0844891d2dbdbc3",
+  "private_raw_inventories_sdk_cache_modules_excluded": true
+}

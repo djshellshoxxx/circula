@@ -2283,15 +2283,41 @@
     {
       "id": "CORE-final19-static-20261213",
       "owner": "circula-final19-static-root-20261213",
-      "status": "active_alternate_capacity_preparation",
+      "status": "released_final19_static_and_pinned_tools_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
-      "scope": "New final19 source static qualification only: whole-project vet/modverify/format/hygiene/pins. Prior13 static does not cover newUX; previous565runtime/RED/trace remainCLOSED, no reruns. Isolated executable tmpfs workspace with bounded1GiBcache seed and memory monitoring, read-only originalsource/SDK/modules, unchangedFSfloors+strongerhostmemoryadmission/abort; no mount changes/swap/protection bypass/source edits/runtimeapp/SMTP/setup/productrefs/PRCI/merge/integration takeover.",
-      "worktree": "planned owned /dev/shm/circula-final19-static-20261213; preparation/evidence under final19-static-20261213 scratch then canonical own evidence only",
-      "acceptance": "Fresh sourceSDKGit/cache/capacity guards, independent concreteprelaunch approval, no privateenvread, actual commands/exits/limits+sourcepreservation, independentlyreviewed derived evidence/archive/normalguardedpublication and explicit release. Python migration tests lexical only, not real migrations.",
-      "workers_finished": false,
-      "reviewer": "alternate_capacity_review",
-      "handoff": "prelaunch preparation pending; native static Go/commands NOT executed"
+      "scope": "Exact final19 source2281/treece870720d97f9cce7f9b83082bac952b60766010: wholefmt/pins/hygiene with4lexicalparser tests/modverify/vet, pinnedconfiguredGitleaks/lint/defaultliveGovuln+originalpolicywrapper. Boundedcurrenttwo-filedeparturebranch source-equivalence review. No new productcode/runtime/RED/TRACE/fuzz/browser/device/SMTP/heldsetup/source refs/PRs/merges/integration takeover.",
+      "worktree": "Preserved original /workspace/scratch/95ea9c3691cf/ux047-erasure-detail-20261212/checkout (HEAD29a/indexprepared18+TRACEworkingedit19); qualified own /dev/shm/circula-final19-static-20261213-empty-cache3/{checkout,modules,cache,tmp,tmp-warm-vet,bin-tools,home-tools,xdg-tools,lint-cache,raw,raw-tools}; independent source-only scan /dev/shm/circula-final19-gitleaks-20261213; evidence final19-static-20261213 scratch and canonical path.",
+      "acceptance": "Eight source-pinned static/tool checks PASS with independent prelaunch/actual/prose/archive review.16 rootchildreceipts=15EXIT0+1controlled600s coldvet timeout preserved; NOT16tests. Focusedvet132.941s passed using measuredpartialcache+1GiBsoftlimit/stronger3.5GiBprehost2GiBabort. Gitleaks0findings/lint0issues/Govuln0called0uncalled0waivers on freshdefaultDBstream. Fullsource/Git/SDK/original+ownedmodule/binary/identity preservation completed for qualifyingphases. No formal/publichead/platform/runtime acceptance.",
+      "workers_finished": true,
+      "reviewer": "alternate_capacity_review completed exactsource/prelaunch/actualRAW/prose/ALL96archive-member reviews; root native sessions ended",
+      "handoff": "CLOSED final19 static and pinned-tool qualification. Reuse this bounded proof for unchangedsource; do notrerunforstatus or blindlyrelauncholdcontrollers. Prior565normal/race-per-mode runtimeproof remainsCLOSED/originalbounds, UX047partial. Recorded GLOBALsource/integrationowner remainsACTIVE/workers_finished=false; no takeover. Owner reconcilesnewerwork/holds, applies19aidONCE eligibleEXISTINGcandidate preservingnewhistory/tests, qualifiesactualpublishedcombination/fullrequiredGo-race-browser-native-formal-protection gates, ordinaryserializedguardedmerge then separateactualmainchecks. Prior13eligibleaid remainsunblocked bypartialUX. Keeptaskenabled/Coreunfinished, no Coreexhaustion/permanentcapacityclaim.",
+      "claim_commit": "2a25c380e064a0fb906c66943c50beefda5fd8e8",
+      "released_at_utc": "2026-12-13 13:30:45 UTC",
+      "evidence_path": "reconciliation/2026-12-13-final19-static-qualification/README.md",
+      "capsule": {
+        "path": "reconciliation/2026-12-13-final19-static-qualification/static-attempts-capsule.tar.xz",
+        "bytes": 143172,
+        "sha256": "150674fdf07ada23e709bd11757de775dbe29427f9d813f35882a31ef7074903",
+        "payload_files": 95,
+        "members_with_manifest": 96,
+        "scope": "derivedreceipts/controllers/bindings/reviews, safe644; excludesRAW/privateinventories/SDK/cache/module/binbits; notdurableRAWreparse"
+      },
+      "source_application_aid": "Existing final19 aid at158b75d6e7ee9818055aaf7571238967cf54e824;19patch122729B/7f12515e94f449e7e56849f332e16f76dfaf9644374bd6ec55299d03ac7353d6; do notstackold13/8/4/2aids ormergecoordinator.",
+      "retention": "Originaldirtysource/SDK/validcaches/modules/privateRAW and qualifiedownedsource/warmGo+lint/DBcaches/modules/TMP retained. Only first exactpartialduplicate modules7666files248652415B+emptycache removed after independentreview/fsync/privateinventoryreadback; no othercleanup.",
+      "census_scope": "196headmetadata100+96+0, no new/removednames, onlyexpectedcoordadvance. Onefreshcurrenttwo-filedeparture sourceproof at8abff32...main29a; notnewallbranchsemantic/historicalanchorproof. All29inherited historicalevents retainuncertainty. FourPRs163/107/85/83 unchanged, no release inissue157twoexistingcomments; zero active/queuedActions withinstatusqueries doesnotproveforeignworkersended.",
+      "metrics": {
+        "open_prs_before": 4,
+        "open_prs_after": 4,
+        "new_product_branches": 0,
+        "source_refs_changed": 0,
+        "pr_closures": 0,
+        "product_merges": 0,
+        "ci_dispatches_requested": 0,
+        "deployments": 0,
+        "activations": 0
+      },
+      "limits": "DefaultliveDBlastmodified2026-12-11T21:51:05Z/timebound/NOsnapshot/securityaudit claim; cachedbinarySHA+embeddedmoduleconsistency not releaseattestation. SharedhostMemAvailable/cgroupunknown/scanscanblock/softlimits. SEC026/GOV021/recoveryprovenance/FR068-GOV025/fifteenfutureactivationholds/manualdevice-external-locale/Argonbenchmark/fuzz/adoptionpolicy limits unchanged."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

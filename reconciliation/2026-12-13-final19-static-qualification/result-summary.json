@@ -1,0 +1,237 @@
+{
+  "status": "FINAL19_STATIC_AND_PINNED_TOOLS_QUALIFIED",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+  "source_paths": 2281,
+  "Go_version": "go1.26.12",
+  "SDK_paths": 15066,
+  "gates": {
+    "whole_gofmt": "PASS",
+    "action_pins": "PASS",
+    "hygiene": "PASS; four lexical parser unit tests, not SQLite migration runtime",
+    "go_mod_verify": "PASS; all modules verified",
+    "whole_go_vet": {
+      "status": "PASS",
+      "seconds": 132.941,
+      "soft_Go_memory": "1GiB",
+      "pre_host_floor": 3758096384,
+      "continuous_host_abort": 2147483648
+    },
+    "Gitleaks": {
+      "status": "PASS",
+      "scope": "final19 configured directory Gitleaks scan only; prior controls inherited unchanged; no history/runtime/CI/formal/integration proof",
+      "tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "findings": 0,
+      "source_files": 2281,
+      "copy_charged": 63832064,
+      "report": {
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "inherited_controls": "prior13 ten controls; unchanged policy+script, not rerun",
+      "tool_provenance": "recovered cached binary SHA-pinned; embedded moduleversion/sum consistent with prior qualified tool; not release attestation",
+      "receipts": 1
+    },
+    "golangci_lint": {
+      "status": "PASS",
+      "issues": 0
+    },
+    "govulncheck_policy": {
+      "status": "PASS",
+      "called": 0,
+      "not_called": 0,
+      "waivers": 0,
+      "actual_stream_sha256": "2fae0b691c051e4752e856eff4ffd8c41ff4bcecd1770354fd956cf9ace1b351",
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.1.4",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-12-11T21:51:05Z",
+        "go_version": "go1.26.12",
+        "scan_level": "symbol",
+        "scan_mode": "source"
+      },
+      "default_live_DB_timebound_not_full_snapshot": true
+    }
+  },
+  "command_outcomes": {
+    "root_child_receipts": 16,
+    "successful_commands": 15,
+    "controlled_cold_vet_timeout": 1,
+    "not_distinct_test_counts": true,
+    "no_new_Go_runtime_tests": true
+  },
+  "attempts": [
+    {
+      "name": "initial512MiBseed",
+      "outer_session": 62999,
+      "exit": 1,
+      "native_children": 0,
+      "outcome": "copy aborted on host memory floor; source/Git/SDK preserved; exact private partialcopies cleaned after manifests/readbacks/review"
+    },
+    {
+      "name": "admission2",
+      "outer_session": 54405,
+      "exit": 1,
+      "native_children": 0,
+      "outcome": "post-validation full-cap projection rejected before ownedroot creation"
+    },
+    {
+      "name": "empty-cache3",
+      "outer_session": 82407,
+      "exit": 1,
+      "native_children": 8,
+      "outcome": "four staticchecks plus bindings passed; coldvet600.292s childdeadline killed/reaped, empty diagnostics; fullpostflight preserved"
+    },
+    {
+      "name": "gitleaks",
+      "outer_session": 23318,
+      "exit": 0,
+      "native_children": 1
+    },
+    {
+      "name": "warm-vet",
+      "outer_session": 25285,
+      "exit": 0,
+      "native_children": 3,
+      "outcome": "measuredpartialcache+newstrongerhostbudget; vet132.941s; no rootcause/timingguarantee claim"
+    },
+    {
+      "name": "pinned-tools",
+      "outer_session": 82819,
+      "exit": 0,
+      "native_children": 4,
+      "outcome": "seriallint/liveGovuln/originalpolicywrapperonfreshstream; fullpostflight"
+    }
+  ],
+  "tool_artifacts": [
+    {
+      "name": "golangci-lint",
+      "path": "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/cache/1d/1d9554ca0e0f8c61e15d9a4fdd555cc78e2ff2e87ffc5ec65f5026bb74e6f9d7-d/golangci-lint",
+      "bytes": 52642384,
+      "sha256": "1d9554ca0e0f8c61e15d9a4fdd555cc78e2ff2e87ffc5ec65f5026bb74e6f9d7",
+      "main": "github.com/golangci/golangci-lint/v2/cmd/golangci-lint",
+      "module": "github.com/golangci/golangci-lint/v2",
+      "version": "v2.15.0",
+      "module_sum": "h1:w94zf8HAYI7hm3164kwKsvZRuqXvY+YxeFoTbu1OLg8=",
+      "build_info_prefix": [
+        "path\tgithub.com/golangci/golangci-lint/v2/cmd/golangci-lint",
+        "mod\tgithub.com/golangci/golangci-lint/v2\tv2.15.0\th1:w94zf8HAYI7hm3164kwKsvZRuqXvY+YxeFoTbu1OLg8=",
+        "dep\t4d63.com/gocheckcompilerdirectives\tv1.4.0\th1:ZLq62rbGWVmQhiZ8kuNVIT/M09xCSTdJz9K3xOdT/CY="
+      ],
+      "cache_id_matches_content_hash": true
+    },
+    {
+      "name": "govulncheck",
+      "path": "/workspace/scratch/95ea9c3691cf/oracle-native-20261211/cache/9f/9f4874086090128a76eeded8d8f22a5d25628d190de58bad741f3dbf939f9940-d/govulncheck",
+      "bytes": 10440969,
+      "sha256": "9f4874086090128a76eeded8d8f22a5d25628d190de58bad741f3dbf939f9940",
+      "main": "golang.org/x/vuln/cmd/govulncheck",
+      "module": "golang.org/x/vuln",
+      "version": "v1.1.4",
+      "module_sum": "h1:Ju8QsuyhX3Hk8ma3CesTbO8vfJD9EvUBgHvkxHBzj0I=",
+      "build_info_prefix": [
+        "path\tgolang.org/x/vuln/cmd/govulncheck",
+        "mod\tgolang.org/x/vuln\tv1.1.4\th1:Ju8QsuyhX3Hk8ma3CesTbO8vfJD9EvUBgHvkxHBzj0I=",
+        "dep\tgolang.org/x/mod\tv0.22.0\th1:D4nJWe9zXqHOmWqj4VMOJhvzj7bEZg4wEYa759z1pH4="
+      ],
+      "cache_id_matches_content_hash": true
+    }
+  ],
+  "all_owned_native_sessions_terminal": true,
+  "preservation": "Each phase checked its applicable source/Git/binary inputs; Go phases checked fullSDK and original/ownedmoduleinputs. Mutablecacheoutputs were inventoried. Firstabortedcopy had no fullmodule-inputmanifest and makes no retrospectivefullmoduleproof. PrivateRAW/inventories retained and excluded from capsule.",
+  "prior_runtime": {
+    "source": "https://github.com/djshellshoxxx/circula/blob/158b75d6e7ee9818055aaf7571238967cf54e824/reconciliation/2026-12-12-released-repairs-combination/ux047-erasure-preparation-20261212/combined-qualification-20261212/README.md",
+    "unique_per_normal_and_race_mode": 565,
+    "pass_outcomes": 1130,
+    "scope": "fullmessages/econ/sim and selectedservice/web/API, not fullproject runtime; not rerun this round"
+  },
+  "application_aid": {
+    "paths": 19,
+    "patch_bytes": 122729,
+    "patch_sha256": "7f12515e94f449e7e56849f332e16f76dfaf9644374bd6ec55299d03ac7353d6",
+    "capsule_bytes": 300624,
+    "capsule_sha256": "daa9f46b9651b0b2211a47235328b7134a5c24609dc8257f48b105dce2d449bb",
+    "instruction": "Use prior final19 aid ONCE on an eligible existingcandidate preserving newerhistory/tests. Do not stack old13/8/4/2 application aids; no source aid is newly duplicated here."
+  },
+  "retained": "Originaldirtycheckout/source/SDK/cache/modules/privateRAW and ownN3source/validwarmcache/modules/TMP/lintcache/DBcache plus source-onlyGitleakscopy retained; only first exact duplicatedpartialmodulecopy+emptycache removed after independentreview.",
+  "limits": [
+    "No fullproject Go runtime/race, fullmakecheck, browser/device/nativeplatform acceptance, exactpublishedheadCI, formal review or knownprotectionconfiguration for final19",
+    "No sourceproductcommit/ref/PR/merge/activation/deployment; UX047 partial",
+    "DefaultlivevulnerabilityDB timebound; no fullnestedDBsnapshot or durableRAWreparseproof",
+    "RecoveredcachedtoolsSHA/modulemetadata consistency, not releaseattestation/reproduciblebuild",
+    "HostMemAvailable shared and cgroups unavailable; Go memorysoftlimits and scanblockinglimitations retained; futurecapacity not guaranteed"
+  ],
+  "coordination": {
+    "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "canonical_before_publication": "2a25c380e064a0fb906c66943c50beefda5fd8e8",
+    "open_prs": [
+      {
+        "number": 163,
+        "head": "67900e8a81454b74a8becabc88406aaab08da251",
+        "base": "0040d0334a0ce9e7868c4c3214ada044534936cb",
+        "updated_at": "2026-12-11T11:16:17Z"
+      },
+      {
+        "number": 107,
+        "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+        "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "updated_at": "2026-11-23T10:04:55Z"
+      },
+      {
+        "number": 85,
+        "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+        "updated_at": "2026-11-23T10:04:26Z"
+      },
+      {
+        "number": 83,
+        "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+        "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+        "updated_at": "2026-11-23T10:03:51Z"
+      }
+    ],
+    "branch_metadata": {
+      "pages": [
+        100,
+        96,
+        0
+      ],
+      "heads": 196,
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "name": "automation/circula-coordinator",
+          "from": "158b75d6e7ee9818055aaf7571238967cf54e824",
+          "to": "2a25c380e064a0fb906c66943c50beefda5fd8e8"
+        }
+      ],
+      "scope": "metadata census only; not new all-branch semantic proof"
+    },
+    "historical_current_review": {
+      "branch": "chatgpt/circula-departure-pagination-20261115",
+      "observed_head": "8abff32c1b4a30507497d1e43dc4f88d0c7e6eab",
+      "reviewed_head": "8abff32c1b4a30507497d1e43dc4f88d0c7e6eab",
+      "scope": "two-file current source preservation independently reviewed; old historical disposition events/anchors not re-proven"
+    },
+    "active_actions": {
+      "in_progress": 0,
+      "queued": 0,
+      "page_size": 100,
+      "not_foreign_worker_termination": true
+    },
+    "issue157": {
+      "comments": 2,
+      "last_updated": "2026-12-10T12:07:09Z",
+      "no_release_seen": true
+    },
+    "product_refs_prs_closures_merges_deployments_activations_requested": 0,
+    "new_product_branches": 0,
+    "open_pr_count_before": 4,
+    "open_pr_count_after": 4
+  },
+  "next": "Recordedsource/integrationowner reconcilesnewerwork/ownership/holds, applies19once appropriateEXISTINGcandidate, qualifiesactualpublishedcombinedhead/fullrequiredGo-race-security-browser-native-formal-protection gates, serializedordinaryguardedmerge and separateactual-main checks. No foreignownershiprelease or genericmergepermission gate.",
+  "product_source_changes_this_round": 0
+}

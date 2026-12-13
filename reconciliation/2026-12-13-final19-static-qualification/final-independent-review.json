@@ -1,0 +1,138 @@
+{
+  "qualification_review_file_sha256": "7353238be241bbeef825ad101df05eedcaa8a165bf1dfdb0944f82b7879c27ec",
+  "archive_review_file_sha256": "88b2c322bd4bb6a70388fcbf0510f723c021d417bbfcdf6390d723d71bb131a2",
+  "qualification_review": {
+    "reviewer": "independent alternate-capacity reviewer",
+    "review_status": "QUALIFICATION/SUMMARY/PROPOSED-CAPSULE-CONTENTS REVIEW COMPLETE; archive not yet built or independently checked",
+    "pinned_reviewed_artifacts": {
+      "README.md": {
+        "bytes": 12438,
+        "sha256": "eeb78f5980ec4d10218e5f550faf819020e80b548303569824f30afbeb472d19"
+      },
+      "result-summary.json": {
+        "bytes": 10140,
+        "sha256": "c847323dd975dcd0187922ad488989fbf146726978eda5c4a73b5e14b645b197"
+      },
+      "make-capsule.py": {
+        "bytes": 2821,
+        "sha256": "9f16971a3f31a7d7e4c0040aaadecc9202a25b55497db54e13109faa463d7344"
+      },
+      "live-reconciliation.json": {
+        "bytes": 2103,
+        "sha256": "a82c46e3bb81b002ca4d35f3a7b210576058a32e5c718b096fa39268301ddbba"
+      },
+      "future-local-proxy-design.json": {
+        "bytes": 1645,
+        "sha256": "b17c9ed03e2b014452b3f9009b06b2d4d10887738725b7685433175c2f30db19"
+      },
+      "departure-current-source-review.json": {
+        "bytes": 32910,
+        "sha256": "adf255541aecd46344f04d2f86aabd54eff35704aa90cd8ca245adfe284fef14"
+      },
+      "departure-independent-review.json": {
+        "bytes": 3233,
+        "sha256": "fd8e1d73f56ff4c395b017b523c55dafdea2ab2525e2a07f4d8372d212eb2037"
+      },
+      "independent-review.json": {
+        "bytes": 4375,
+        "sha256": "65f250be83c16a59cac9d50a1efcd46d26c1d9a47f1342ec5d4fdd5ee4e63771"
+      },
+      "admission2/independent-review.json": {
+        "bytes": 1804,
+        "sha256": "ae5bf23954a60377309e8de2189c204aff13987ab5570d75260d2373f3f861f6"
+      },
+      "empty-cache3/independent-review.json": {
+        "bytes": 2235,
+        "sha256": "14348306487e800c950e06a3dd743c1406aa3213bb232d5bce82505aae2b5077"
+      },
+      "gitleaks/independent-review.json": {
+        "bytes": 2402,
+        "sha256": "8cc7f9a441671b8deb4fa96c20fbe472a7cf7edf28ac904e0ed8a6246936018b"
+      },
+      "warm-vet/independent-review.json": {
+        "bytes": 2947,
+        "sha256": "23696e962816c8fe24d52f9f73dbdf437557dd7d3f12164552623d2ce3a4131a"
+      },
+      "tools/independent-review.json": {
+        "bytes": 5073,
+        "sha256": "a5019f2b9724a8d9265ee401c314f50bf5e0c31186e40cdf3fa25fccc5b38867"
+      }
+    },
+    "qualified_source": {
+      "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "source_paths": 2281,
+      "Go_version": "go1.26.12",
+      "SDK_paths": 15066
+    },
+    "eight_checks": {
+      "whole_Go_formatting": "PASS; exact pinned .go input list and empty output verified",
+      "action_pins_permissions": "PASS; exact success output verified",
+      "hygiene": "PASS; exact success output plus four lexical Python parser tests; no SQLite migration runtime claim",
+      "module_verification": "PASS; full copied module cache present, all modules verified",
+      "whole_project_vet": "PASS; separate focused phase132.941s, exit0/empty diagnostics, full preservation; original cold timeout remains INCOMPLETE",
+      "configured_directory_Gitleaks_v8_28_0": "PASS; exact source/config/redaction/report/zero findings and preservation verified; prior ten controls inherited unchanged, no history scan",
+      "golangci_lint_v2_15_0": "PASS; explicit unchanged config, zero issues, exit0/274.635s, full preservation",
+      "govulncheck_v1_1_4_and_original_policy": "PASS; fresh native source/symbol stream, unchanged evaluator/default empty waiver list/actual UTC, zero called/not-called/waivers; live default DB scope retained"
+    },
+    "command_count_audit": {
+      "root_child_receipts": 16,
+      "successes": 15,
+      "controlled_cold_vet_timeouts": 1,
+      "new_unit_test_cases": 4,
+      "unit_test_scope": "Lexical Python parser tests only; 16 commands are not16 distinct tests. Earlier Go application/runtime/race/RED/fuzz/TRACE proof not rerun."
+    },
+    "vulnerability_stream_audit": {
+      "sha256": "2fae0b691c051e4752e856eff4ffd8c41ff4bcecd1770354fd956cf9ace1b351",
+      "bytes": 705942,
+      "config_messages": 1,
+      "SBOM_messages": 1,
+      "progress_messages": 2,
+      "OSV_metadata_messages": 236,
+      "finding_messages": 0,
+      "error_messages": 0,
+      "default_DB": "https://vuln.go.dev",
+      "DB_last_modified": "2026-12-11T21:51:05Z",
+      "limits": "Exact native stream/hash/receipt and wrapper input/verdict reviewed; metadata is not application vulnerability count. Default live DB observation is timebound, not a complete frozen DB snapshot or universal security assurance."
+    },
+    "provenance_and_reuse": "Recovered three native cached binaries were full-hash/ELF/module-version/sum checked against module ziphashes and prior tool pins. This is cached-artifact consistency, not release attestation or an independently reproduced build. Prior565 package-qualified unique cases per normal/race mode/1130PASS and ten Gitleaks controls remain inherited evidence within their original limits, not new executions here. Prior aid identifiers in summary are carried forward, not re-derived by this final audit.",
+    "preservation_and_retention": "Applicable original/owned source/Git/SDK/modules/tool/identity pre/post checks and mutable-cache inventories were reviewed at each phase. Initial copy abort lacked a complete original-module input manifest; no retrospective full-module proof is claimed. Only exact first-attempt partial module duplicate/empty cache were removed under separately reviewed manifest/fsync/readback/inode guards. Later valid warm cache/modules/source and all raw/private inventories remain; no further cleanup authorized.",
+    "reconciliation_scope": "Provided live-reconciliation summary is internally consistent with result-summary:196 heads via100/96/0 pages, existing coordination-only advance, PR/Actions/issue observations. Reviewer did not independently repeat API queries or derive all-branch semantic coverage. Four supplied departure blobs were independently Git-blob checked and production pagination function/test fixture diff reviewed: intended current two-path work is source-covered; whole files differ and old historical disposition/anchor events remain unproven. Foreign GLOBAL ACTIVE/workers_finished=false and source/integration ownership/policy holds remain intact.",
+    "prose_audit": "README and result-summary accurately separate eight current static checks, controlled failed attempts, reused runtime/controls, metadata census, limited current source proof, tool/DB provenance and ongoing acceptance/ownership holds. Corrected top independent-review link targets final-independent-review.json. No product source/PR/merge/CI/deployment request or general Core exhaustion is claimed.",
+    "capsule_plan_review": {
+      "builder": "make-capsule.py explicit allowlist plus scoped cleanup receipt names",
+      "reviewed_controls": "No RAW/private-inventory/SDK/cache/module binaries selected; manifest binds file bytes/hashes; deterministic regular-file metadata, traversal/duplicate checks and archive roundtrip checks. Summary/archive excluded from payload to avoid self-reference.",
+      "archive_actual_status": "NOT YET REVIEWED; actual archive membership/manifest/hash and private exclusions require separate readback review.",
+      "publication_note": "If final published review combines this qualification record with later archive review, preserve this qualification portion unmodified and distinguish it from the capsule-contained qualification-only record; no archive digest is embedded here."
+    },
+    "completion_and_authority": "All16 native child receipts show exited outcomes with owned-group cleanup; this does not establish global worker absence. Do not mark final archive/review workers complete until actual archive review/readback. This audit supports releasing only the owned static task after evidence preservation, not source/integration ownership takeover, application-aid stacking, product/ref publication, PR/merge/deployment/formal approval or foreign-worker release.",
+    "review_activity": "Only final-independent-review.json written; no Go/native execution, network probes, further cleanup or full source/SDK/cache rehash."
+  },
+  "archive_review": {
+    "reviewer": "independent alternate-capacity reviewer",
+    "review_status": "ACTUAL ARCHIVE VERIFIED; assigned archive/qualification review worker complete",
+    "archive": {
+      "file": "static-attempts-capsule.tar.xz",
+      "bytes": 143172,
+      "sha256": "150674fdf07ada23e709bd11757de775dbe29427f9d813f35882a31ef7074903",
+      "payload_files": 95,
+      "members_including_manifest": 96,
+      "manifest_sha256": "32a5da0d0fe6d64baf5e6bebc08180c162070a5cef25f224e0844891d2dbdbc3",
+      "uncompressed_payload_bytes": 1461254
+    },
+    "actual_readback_checks": [
+      "Independently opened XZ tar and read every member byte; no extraction or native execution.",
+      "Exactly96 unique member paths, matching exact95 existing explicit/scoped allowlisted payload paths plus MANIFEST.json.",
+      "All members regular644, uid/gid0, mtime0; no absolute/traversal/backslash/noncanonical paths, links or duplicate names.",
+      "Every payload size and SHA256 matches MANIFEST.json and exact current local95 payload bytes. Manifest has exactly those95 payload entries.",
+      "Qualification record pins match actual archived README/result-summary/builder bytes. Source bindings retain exact2281-path source tree and expected binding hash."
+    ],
+    "exclusions_verified": "No raw child outputs/native vuln stream, private full module/cache inventories, SDK/modules/cache/checkout/binary directories or compiled artifact bits selected. Explicit binary-discovery JSON metadata is included; binaries themselves are excluded.",
+    "critical_scope_preserved": "Eight current static/tool checks,16 root command receipts/15successes+one controlled cold-vet deadline; initial host-memory abort and admission2 projection rejection remain INCOMPLETE/zerochildren, cold attempt remains INCOMPLETE, warm/gitleaks/tools remain separate PASS. Policy/defaultDB/freshstream hashes, preservation summaries, initial partial-copy limits and no-further-cleanup retention remain represented. Raw semantic checks were performed separately before exclusion, not reconstructed from this public capsule.",
+    "qualification_record_sha256": "7353238be241bbeef825ad101df05eedcaa8a165bf1dfdb0944f82b7879c27ec",
+    "publication_and_cycle_bounds": "This archive contains the qualification-only final-independent-review record. This archive-review file is outside the archive. A public combined review may wrap the unmodified qualification record plus this archive review, clearly distinguishing the capsule-contained qualification-only bytes and avoiding self-reference.",
+    "completion_scope": "Assigned independent capacity/controller/actual-output/prose/archive reviews are complete. Root remains responsible for exact full remote UTF/base64 readbacks, expected parent/tree/ref publication guards and owned task release. No source/integration ownership takeover, product publication/PR/merge/CI/deployment, global worker absence or formal acceptance is authorized.",
+    "review_activity": "Only archive-review.json written, flushed/fsynced and exact-byte read back; no Go/native execution, full SDK/cache hash scans or cleanup."
+  },
+  "composition_note": "The unmodified qualification review is inside the capsule. The archive-only review was created after capsule bytes froze and is included here outside it to avoid a hash cycle. Root performs publication byte/parent/tree/ref checks separately."
+}
