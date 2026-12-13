@@ -2318,6 +2318,16 @@
         "activations": 0
       },
       "limits": "DefaultliveDBlastmodified2026-12-11T21:51:05Z/timebound/NOsnapshot/securityaudit claim; cachedbinarySHA+embeddedmoduleconsistency not releaseattestation. SharedhostMemAvailable/cgroupunknown/scanscanblock/softlimits. SEC026/GOV021/recoveryprovenance/FR068-GOV025/fifteenfutureactivationholds/manualdevice-external-locale/Argonbenchmark/fuzz/adoptionpolicy limits unchanged."
+    },
+    {
+      "id": "CORE-current-secure-json-preservation-20261213",
+      "owner": "circula-json-preservation-root-20261213",
+      "status": "active_read_only_source_review",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "Fresh current-source preservation review of historical secure-json branch e02085a6aa1a1394f874b304fdf0961cc0888423 versus main29a, exactfourchangedpaths only. No runtime/symlinkreproduction/source edits/productrefs/PRclosure/integration takeover. Old historicaldisposition/anchors not re-proven.",
+      "worktree": "read-only GitHub blobs; evidence scratch json-preservation-20261213",
+      "acceptance": "Full intended branchdelta/callers/helper/tests compared against currentmain, independentreview, retainuncertainty and exactblobIDs; onlyownedrecord/evidence published and released.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
