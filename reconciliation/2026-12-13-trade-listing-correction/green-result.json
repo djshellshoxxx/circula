@@ -1,0 +1,8 @@
+{
+  "controller_exit": 1,
+  "all_19_child_commands_exit0": true,
+  "failed_guard": "git_index",
+  "source_sdk_modules_old_head_seed_guards": true,
+  "index_change_root_cause": "unproven; hash captured before ownwrite-tree, original indexbytes notsaved",
+  "not_relabelled_pass": true
+}

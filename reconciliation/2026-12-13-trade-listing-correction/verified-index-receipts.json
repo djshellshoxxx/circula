@@ -1,0 +1,210 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0009860110003501,
+    "minimum_observed": {
+      "disk": 9864265728,
+      "host_memory_available": 6631018496
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 92,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a4d9e7422bae0f48d4a0eb8a099d39311ee319b8e535f8808f00dd477093a02e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "web-normal-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/web.normal.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0010088779999933,
+    "minimum_observed": {
+      "disk": 9864253440,
+      "host_memory_available": 6726696960
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 578,
+    "stderr_bytes": 0,
+    "stdout_sha256": "d3465d7ce2c55e2c969cf45f137aebc7850a3ff0ee428c3a8ee51fd1e860d144",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "web-normal-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/web.normal.test",
+      "-test.v=test2json",
+      "-test.run=^Test(TradeArchivedListingCorrectionHTTP|TradeInvalidListingCorrectionHTTP|TradeListingDetailCatalogueRouting|TradeProposalTemplates|SelfErasurePasswordDetailCatalogueRoutingHTTP)$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 2.0018744179978967,
+    "minimum_observed": {
+      "disk": 9862377472,
+      "host_memory_available": 6702673920
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 8927,
+    "stderr_bytes": 0,
+    "stdout_sha256": "627ceae28e5f50d52829b7b87fd2f8f05420460c953617485f5b49614128e40b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "web-race-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/web.race.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0006711460009683,
+    "minimum_observed": {
+      "disk": 9864212480,
+      "host_memory_available": 6526382080
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 594,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a00824aca5f3a32b125d3ec7a691733ed6f1a7957aa18c1fa2fb8d5ee3040f05",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "web-race-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/web.race.test",
+      "-test.v=test2json",
+      "-test.run=^Test(TradeArchivedListingCorrectionHTTP|TradeInvalidListingCorrectionHTTP|TradeListingDetailCatalogueRouting|TradeProposalTemplates|SelfErasurePasswordDetailCatalogueRoutingHTTP)$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 15.010672754000552,
+    "minimum_observed": {
+      "disk": 9862086656,
+      "host_memory_available": 6591176704
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 8926,
+    "stderr_bytes": 0,
+    "stdout_sha256": "d533fb972e2fa98ef92c0935c857a02129a7f370c5c4a0281a2f425673c43d2e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "messages-normal-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/messages.normal.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0007133549988794,
+    "minimum_observed": {
+      "disk": 9864183808,
+      "host_memory_available": 6703628288
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 592,
+    "stderr_bytes": 0,
+    "stdout_sha256": "f02e59b6a11c62e0b62f5df308ea6a785859aea2291d81488c114de6f065bed7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "messages-normal-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web/messages",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/messages.normal.test",
+      "-test.v=test2json",
+      "-test.run=.",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.004072144998645,
+    "minimum_observed": {
+      "disk": 9864171520,
+      "host_memory_available": 7289270272
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 397123,
+    "stderr_bytes": 0,
+    "stdout_sha256": "87adf78b24c0c715f8813f64a52c827eceb044ba7d0ba36299e0c1c367669774",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "messages-race-buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/messages.race.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0018780780010275,
+    "minimum_observed": {
+      "disk": 9863774208,
+      "host_memory_available": 7363297280
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 608,
+    "stderr_bytes": 0,
+    "stdout_sha256": "01a7a230cdd1b55396c7491d7f40b8b5aee0beb0908437f1483af4bc7f341fb4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "messages-race-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web/messages",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/green/bin/messages.race.test",
+      "-test.v=test2json",
+      "-test.run=.",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 2.0065617129985185,
+    "minimum_observed": {
+      "disk": 9863364608,
+      "host_memory_available": 7330471936
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 397130,
+    "stderr_bytes": 0,
+    "stdout_sha256": "af1b027f99fab977b6049177566a53e045b41487ee3167c6a7069ac302c32adc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

@@ -1,0 +1,251 @@
+{
+  "head_delta": {
+    "pages": [
+      100,
+      96,
+      0
+    ],
+    "heads": 196,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "ae880a1e1260055d94939c3cdc8bcfa356138e81",
+        "previous": "b5ae64924f44c9249f0686958f4231050052ab45"
+      }
+    ],
+    "limits": "Metadata-only delta against durable5204 snapshot; not fresh semanticallbranch proof;29historical disposition events uncertain."
+  },
+  "live": {
+    "main": {
+      "ref": "refs/heads/main",
+      "node_id": "REF_kwDOVRni9q9yZWZzL2hlYWRzL21haW4",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/refs/heads/main",
+      "object": {
+        "sha": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+        "type": "commit",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/29a2a2714bf426e642245fa445b905baaa4a36a9"
+      }
+    },
+    "prs": [
+      {
+        "number": 163,
+        "head": "67900e8a81454b74a8becabc88406aaab08da251",
+        "base": "0040d0334a0ce9e7868c4c3214ada044534936cb",
+        "updated_at": "2026-12-11T11:16:17Z"
+      },
+      {
+        "number": 107,
+        "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+        "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "updated_at": "2026-11-23T10:04:55Z"
+      },
+      {
+        "number": 85,
+        "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+        "updated_at": "2026-11-23T10:04:26Z"
+      },
+      {
+        "number": 83,
+        "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+        "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+        "updated_at": "2026-11-23T10:03:51Z"
+      }
+    ],
+    "issue157_comments": [
+      {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7582939410",
+        "html_url": "https://github.com/djshellshoxxx/circula/issues/157#issuecomment-7582939410",
+        "issue_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/157",
+        "id": 7582939410,
+        "node_id": "IC_kwDOVRni9s8AAAABw_p5Eg",
+        "user": {
+          "login": "djshellshoxxx",
+          "id": 127660907,
+          "node_id": "U_kgDOB5vzaw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/djshellshoxxx",
+          "html_url": "https://github.com/djshellshoxxx",
+          "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+          "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+          "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+          "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+          "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+          "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "created_at": "2026-12-10T10:27:51Z",
+        "updated_at": "2026-12-10T10:28:02Z",
+        "body": "## Wave 1 M4-M8 Progress Checkpoint\n\n1. **UX, A11y & Read-Only Membership (`UX-026`, `PER-013`, `PER-016`/`PER-017`, `PER-001`/`PER-021`/`FR-021`) — PR #158:**\n   - Implemented & verified locally (full `./internal/web` non-race `244.1s`, targeted `-race` `62.6s`, `./internal/contract`, `make fmt-check vet traceability-check`, hygiene/pins/licenses, `test_app_messages.cjs` 18/18, Playwright `session-extend-csp.spec.js` 2/2 & `a11y.spec.js` 86/86).\n   - Independent M6 Bug Audit (`1ff8a72b`, 5 findings remediated in `d49f5af`) and fresh M6 Security Audit (`df4eba97`, 0 Critical/High/Medium/Low findings) complete.\n   - PR #158 open with `ci:cross-platform` label; CI workflow running.\n\n2. **Dependabot Consolidation — `modernc.org/sqlite v1.64.0` (#153) & `golang.org/x/crypto v0.60.0` (#154):**\n   - **#153 superseded by PR #159:** Added `docs/legal/DEPENDENCIES.md` update via `scripts/licenses.sh`; verified `licenses.sh --check`, SQLite VFS/WAL-truncate `-race` tests, `TestUpgradeFromEverySchemaVersion` (26/26), full `./internal/store` + `./cmd/circula`, and M6 Security + Bug Audits (`1822df4e`, `4587cb52`). Applied `ci:cross-platform`.\n   - **#154 diagnosis:** `vet/lint` failed solely because `docs/legal/DEPENDENCIES.md` was stale (`v0.59.0` vs `v0.60.0`); `test (ubuntu-24.04)` timed out at `1800.142s` (`-timeout 30m` on `TestSEC026ThresholdBoundsAndAudit -> newWorld -> migrateTo`) due to tight 30m CI headroom (vs `21m43s` on `main` / `22m51s` on #153), not an `x/crypto` regression (zero upstream diff in `argon2/` or `blake2b/`, and `TestSEC026ThresholdBoundsAndAudit` passed in `17.48s` under `-race` on `0.60.0`). Holding #154 remediation for post-Wave-1 consolidation.\n\n3. **L9 Storage & ARC-010 (`WT-1`, `feat/cir-core-l9-arc010-qualification`) and Qualification Gaps (`WT-3`, `test/cir-core-qualification-gaps`):**\n   - Both branches committed locally (`06dc006` and `e662cfd`) with M6 independent Security and Bug Audits underway before sequential rebase onto updated `main`.\n   - Open PR #156 (`fix/cir-fnd-03-auth-identity-integrity`, #155) verified untouched throughout.\n",
+        "author_association": "OWNER",
+        "pin": null,
+        "reactions": {
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7582939410/reactions",
+          "total_count": 0,
+          "+1": 0,
+          "-1": 0,
+          "laugh": 0,
+          "hooray": 0,
+          "confused": 0,
+          "heart": 0,
+          "rocket": 0,
+          "eyes": 0
+        },
+        "performed_via_github_app": {
+          "id": 5080568,
+          "client_id": "Iv23liuNmlOTgaZ5mkpZ",
+          "slug": "antigravity-for-github",
+          "node_id": "A_kwHODm19CM4ATYX4",
+          "owner": {
+            "login": "google-antigravity",
+            "id": 242056456,
+            "node_id": "O_kgDODm19CA",
+            "avatar_url": "https://avatars.githubusercontent.com/u/242056456?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/google-antigravity",
+            "html_url": "https://github.com/google-antigravity",
+            "followers_url": "https://api.github.com/users/google-antigravity/followers",
+            "following_url": "https://api.github.com/users/google-antigravity/following{/other_user}",
+            "gists_url": "https://api.github.com/users/google-antigravity/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/google-antigravity/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/google-antigravity/subscriptions",
+            "organizations_url": "https://api.github.com/users/google-antigravity/orgs",
+            "repos_url": "https://api.github.com/users/google-antigravity/repos",
+            "events_url": "https://api.github.com/users/google-antigravity/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/google-antigravity/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "Antigravity for GitHub",
+          "description": "",
+          "external_url": "https://antigravity.google",
+          "html_url": "https://github.com/apps/antigravity-for-github",
+          "created_at": "2026-09-26T00:12:42Z",
+          "updated_at": "2026-12-10T23:06:26Z",
+          "permissions": {
+            "actions": "write",
+            "actions_variables": "write",
+            "administration": "write",
+            "contents": "write",
+            "deployments": "write",
+            "issues": "write",
+            "metadata": "read",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_projects": "write",
+            "secrets": "write",
+            "workflows": "write"
+          },
+          "events": []
+        },
+        "minimized": null
+      },
+      {
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7585403967",
+        "html_url": "https://github.com/djshellshoxxx/circula/issues/157#issuecomment-7585403967",
+        "issue_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/157",
+        "id": 7585403967,
+        "node_id": "IC_kwDOVRni9s8AAAABxCAUPw",
+        "user": {
+          "login": "djshellshoxxx",
+          "id": 127660907,
+          "node_id": "U_kgDOB5vzaw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/djshellshoxxx",
+          "html_url": "https://github.com/djshellshoxxx",
+          "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+          "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+          "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+          "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+          "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+          "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "created_at": "2026-12-10T12:07:09Z",
+        "updated_at": "2026-12-10T12:07:09Z",
+        "body": "### Wave 1 M9 Checkpoint — PR #159 (#153) & PR #158 Merged into `main`\n\n1. **PR #159 (`chore/pr153-sqlite-1.64.0`) — Merged (`2f2624e`)**\n   - Consolidated `modernc.org/sqlite` `v1.63.0` -> `v1.64.0` (with direct `modernc.org/libc` `v1.80.1` and updated `docs/legal/DEPENDENCIES.md`).\n   - All 9/9 CI checks passed on `run/48525238627` (including `test (ubuntu-24.04)` rerun in `22m2s`, `test (macos-15-intel)` `47m55s`, `test (windows-2022)` `10m42s`, `e2e`, `fuzz smoke`, `vet/gofmt/golangci-lint/govulncheck`, `reproducible build`, `build release targets`, `API contract and load smoke`).\n   - Dependabot PR #153 was automatically marked merged by GitHub at `ce8d3c9998d6c1c2afd856f265cfb4406def96da`.\n\n2. **PR #158 (`feat/cir-core-ux-a11y-readonly`) — Merged (`34d8406`)**\n   - Completed Core UX, a11y, read-only membership hardening (`myListing`, suspended/departed `403` enforcement, negative available credit formatting, blocker link spacing/gating, CSP timer margin, and `UX-026`/`PER-013`/`PER-016` doc updates).\n   - All 9/9 CI checks passed on `run/48523545085` (including `test (ubuntu-24.04)` rerun in `23m44s`, `test (macos-15-intel)` `53m49s`, `test (windows-2022)` `13m31s`, `e2e` `9m10s`, `fuzz smoke`, `vet/gofmt/golangci-lint/govulncheck`, `reproducible build`, `build release targets`, `API contract and load smoke`).\n\n3. **Post-merge verification & next sequence**\n   - Post-merge `main` CI (`run/48541919611`) triggered and running; local `/home/antigravity/djshellshoxxx/circula` fast-forwarded to `34d8406`.\n   - Next in Wave 1: sequential rebase, qualification, M6 delta audit, CI, and merge for `WT-4` (`chore/cir-core-consolidation`) -> `WT-1` (`feat/cir-core-l9-arc010-qualification`) -> `WT-3` (`test/cir-core-qualification-gaps`).\n",
+        "author_association": "OWNER",
+        "pin": null,
+        "reactions": {
+          "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments/7585403967/reactions",
+          "total_count": 0,
+          "+1": 0,
+          "-1": 0,
+          "laugh": 0,
+          "hooray": 0,
+          "confused": 0,
+          "heart": 0,
+          "rocket": 0,
+          "eyes": 0
+        },
+        "performed_via_github_app": {
+          "id": 5080568,
+          "client_id": "Iv23liuNmlOTgaZ5mkpZ",
+          "slug": "antigravity-for-github",
+          "node_id": "A_kwHODm19CM4ATYX4",
+          "owner": {
+            "login": "google-antigravity",
+            "id": 242056456,
+            "node_id": "O_kgDODm19CA",
+            "avatar_url": "https://avatars.githubusercontent.com/u/242056456?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/google-antigravity",
+            "html_url": "https://github.com/google-antigravity",
+            "followers_url": "https://api.github.com/users/google-antigravity/followers",
+            "following_url": "https://api.github.com/users/google-antigravity/following{/other_user}",
+            "gists_url": "https://api.github.com/users/google-antigravity/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/google-antigravity/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/google-antigravity/subscriptions",
+            "organizations_url": "https://api.github.com/users/google-antigravity/orgs",
+            "repos_url": "https://api.github.com/users/google-antigravity/repos",
+            "events_url": "https://api.github.com/users/google-antigravity/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/google-antigravity/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "Antigravity for GitHub",
+          "description": "",
+          "external_url": "https://antigravity.google",
+          "html_url": "https://github.com/apps/antigravity-for-github",
+          "created_at": "2026-09-26T00:12:42Z",
+          "updated_at": "2026-12-10T23:06:26Z",
+          "permissions": {
+            "actions": "write",
+            "actions_variables": "write",
+            "administration": "write",
+            "contents": "write",
+            "deployments": "write",
+            "issues": "write",
+            "metadata": "read",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_projects": "write",
+            "secrets": "write",
+            "workflows": "write"
+          },
+          "events": []
+        },
+        "minimized": null
+      }
+    ],
+    "in_progress": 0,
+    "queued": 0,
+    "limits": "Actions firstpage100 total_count0; notforeignworkersended. Metadata-only196heads;29historicaldispositionsuncertain. PRs4before/after;0newproductbranches/closures/merges."
+  }
+}

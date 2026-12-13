@@ -1,0 +1,190 @@
+{
+  "controllers": [
+    {
+      "controller": "red",
+      "commands": [
+        {
+          "name": "binding",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "format",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "compile",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "red-test",
+          "exit_code": 1,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "controller": "green",
+      "commands": [
+        {
+          "name": "binding",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "format",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "trace-generate",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "trace-citations",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "trace-freshness",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-normal-compile",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-normal-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-normal-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-race-compile",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-race-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-race-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-normal-compile",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-normal-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-normal-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-race-compile",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-race-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-race-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-vet",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "format-check",
+          "exit_code": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "controller": "verified-index",
+      "commands": [
+        {
+          "name": "binding",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-normal-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-normal-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-race-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "web-race-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-normal-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-normal-test",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-race-buildinfo",
+          "exit_code": 0,
+          "reason": null
+        },
+        {
+          "name": "messages-race-test",
+          "exit_code": 0,
+          "reason": null
+        }
+      ]
+    }
+  ],
+  "minimum_observed_disk_bytes": 9856188416,
+  "minimum_observed_host_memory_available_bytes": 6526382080,
+  "raw_streams": 66,
+  "raw_included": false,
+  "diff_check": "pass",
+  "scope": "Controlledchildrenonly; Gitmetadata/proof commands notincluded; observations notguarantees."
+}

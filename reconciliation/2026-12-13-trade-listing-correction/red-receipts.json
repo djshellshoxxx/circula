@@ -1,0 +1,111 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0009337379997305,
+    "minimum_observed": {
+      "disk": 10113441792,
+      "host_memory_available": 8542519296
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 92,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a4d9e7422bae0f48d4a0eb8a099d39311ee319b8e535f8808f00dd477093a02e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "format",
+    "args": [
+      "-w",
+      "internal/web/trade_listing_correction_test.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0009807640017243,
+    "minimum_observed": {
+      "disk": 10113433600,
+      "host_memory_available": 8541880320
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "compile",
+    "args": [
+      "test",
+      "-c",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/red/bin/web.normal.test",
+      "./internal/web"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 10.006566930002009,
+    "minimum_observed": {
+      "disk": 10011697152,
+      "host_memory_available": 8234926080
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "buildinfo",
+    "args": [
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/red/bin/web.normal.test"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0041051890002564,
+    "minimum_observed": {
+      "disk": 10047111168,
+      "host_memory_available": 8424542208
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 576,
+    "stderr_bytes": 0,
+    "stdout_sha256": "91d2ebcf42038bd0d96b58a3fe82e687f3e747d2f2f7c5e63ed1ca2f356ce973",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "red-test",
+    "args": [
+      "tool",
+      "test2json",
+      "-t",
+      "-p",
+      "github.com/djshellshoxxx/circula/internal/web",
+      "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/red/bin/web.normal.test",
+      "-test.v=test2json",
+      "-test.run=^TestTradeArchivedListingCorrectionHTTP$",
+      "-test.count=1",
+      "-test.timeout=120s"
+    ],
+    "exit_code": 1,
+    "reason": null,
+    "seconds": 1.0015468439996766,
+    "minimum_observed": {
+      "disk": 10047102976,
+      "host_memory_available": 8437055488
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 1501,
+    "stderr_bytes": 0,
+    "stdout_sha256": "3aa92367597540d101345a0e47df17b87db9bf083528fb43f8c1a8abf4525522",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

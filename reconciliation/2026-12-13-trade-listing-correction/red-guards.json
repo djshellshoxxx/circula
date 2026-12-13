@@ -1,0 +1,14 @@
+{
+  "equal": {
+    "source": true,
+    "sdk": true,
+    "modules": true,
+    "old": true,
+    "git_head": true,
+    "git_index": true,
+    "seed_head": true
+  },
+  "source_files": 2283,
+  "sdk_files": 15066,
+  "module_files": 15621
+}

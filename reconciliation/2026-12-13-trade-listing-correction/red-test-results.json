@@ -1,0 +1,6 @@
+{
+  "expected_red": true,
+  "named_failure": "TestTradeArchivedListingCorrectionHTTP",
+  "failure": "listing refusal has no visible correction control",
+  "binary_sha256": "284b408c57ebcbdc3b54263f7989049d2754a20bab092bb3f4f61b4f614efdc3"
+}

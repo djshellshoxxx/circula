@@ -1,0 +1,420 @@
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index df58c35e..b593f6a6 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -427,7 +427,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-018 | P0 | Accepting a trade, proposing a trade, creating a reversal or adjustment, and raising a... | built | `internal/web/templates/propose_review.html` †<br>`internal/web/templates/trade_confirm.html` † | `internal/web/admin_test.go:TestAdminMembersAdjustPolicy`<br>`internal/web/flow_test.go:TestLoginTradeFlow`<br>`internal/web/money_confirmation_test.go:TestReReviewRequiresReviewedConfirmation` | web | not recorded | Review step before accept, propose, dispute; Evidence: `TestLoginTradeFlow`, `TestAdminMembersAdjustPolicy`, `TestReReviewRequiresReviewedConfirmation` (trade, dispute, adjustment and re-review confirmation flows). Citations are not execution results |
+ | UX-019 | P0 | After a successful posting the confirmation message MUST state the new balance and... | built | `internal/web/h_trade_act.go` (tradeActionPost) †<br>`internal/web/session.go` (setFlash) † | `internal/web/flow_test.go:TestLoginTradeFlow` | web | not recorded | Confirmation message after posting; Evidence: `TestLoginTradeFlow` (posted balance confirmation; does not independently assert available-credit copy). Citations are not execution results |
+ | UX-020 | P0 | Refusals MUST state the cause in plain language and the fact that nothing changed, for... | built | `internal/web/refusal.go` (fieldDetail) | `internal/web/form_decoding_http_test.go:TestMalformedFormPreservesCreditLimitHTTP`<br>`internal/web/trade_catalog_test.go:TestTradeProposalTemplates`<br>`internal/web/ux021_refusal_test.go:TestRefusalCoversEveryCode`<br>`internal/web/ux021_refusal_test.go:TestRemoveAboveDualControlThresholdRefusesOnForm` | web | not recorded | Refusal copy names cause and that nothing changed |
+-| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeRationaleCharacterLimitMatchesService`<br>+11 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
++| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeRationaleCharacterLimitMatchesService`<br>+13 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
+ | UX-022 | P0 | On a failed submission, the page MUST show an error summary at the top that links to each... | partial | `internal/web/refusal.go` † | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/zz-noscript.spec.js` (QA-034/UX-022: no-script keyboard validation links retain and correct...)<br>`internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>+12 more | browser, web | not recorded | Status refresh 2026-12-03: base templates render an error summary linking each invalid field and retain nonsecret values; `internal/web/static/app.js` moves focus to it. `TestValidationErrorSummary` asserts summary, field links and the retained note; `e2e/tests/core-form-corrections.spec.js` and `announcement-replacement.spec.js` assert focus and keyboard correction. Remaining: no check enumerates every form; manual accessibility qualification is separate. |
+ | UX-023 | P0 | Amount inputs MUST state the accepted format in the label or helper text ("Amount in... | partial | `internal/web/templates/propose.html` † | `internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>`internal/web/flow_test.go:TestValidationErrorSummary`<br>`internal/web/member_invitation_catalog_test.go:TestMemberActionCatalogueControls`<br>`internal/web/messages/dispute_templates_test.go:TestDisputeDetailCatalogueConditionalControls`<br>`internal/web/policy_network_catalog_test.go:TestPolicyCatalogueControls`<br>+6 more | web | not recorded | Status refresh 2026-12-03: every amount field template sets `inputmode="decimal"` with format hint text; tests assert it for trade, member limit, policy, adjustment, reversal and dispute forms (`TestTradeProposalTemplates`, `TestMemberActionCatalogueControls`, `TestPolicyCatalogueControls`, `TestAdminAdjustmentFormAndConfirmTemplates`, `TestAdminReversalFormAndReviewTemplates`, `TestDisputeDetailCatalogueConditionalControls`), and precision refusals name the limit (`TestRefusePrecisionCatalogue`, `TestSetupAmountValidationUsesSelectedPrecision`, `TestValidationErrorSummary`). Update 2026-12-11: `internal/web/ux023_listing_setup_inputmode_test.go` asserts `inputmode="decimal"`, a label and format helper text (through `aria-describedby`) for the listing create and edit price and the setup default credit limit and sign-up grant fields, also when the form is redisplayed with errors, and fails if an unreviewed amount field appears; two hints (`listing.price_hint_edit`, `setup.grant.hint`) now state the format. Remaining: none known. |
+ | UX-024 | P1 | Dates and times MUST be shown in the member's chosen time zone with its abbreviation, in... | partial | `internal/web/render.go` † | `internal/web/f2_test.go:TestTimeZoneDisplay`<br>`internal/web/inactive_test.go:TestInactivePage` | web | not recorded | Status refresh 2026-12-03: `TestTimeZoneDisplay` exercises per-person preferences on trade history, inbox, active sessions and session confirmation; `TestInactivePage` covers date-only membership records across local midnight; HTML instants carry UTC to millisecond precision. Remaining: other pages are not enumerated by a test; manual qualification is open. |
+@@ -453,7 +453,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-044 | P0 | Each page MUST have a unique title that includes the network name and screen name.... | built | `internal/web/templates/base.html` † | `internal/web/a11y_test.go:TestPageStructure` † | web | not recorded | Page title includes network name and screen |
+ | UX-045 | P0 | Structures (lists, tables with header cells and scope, forms with labels, landmarks:... | built | `internal/web/templates/base.html` † | `e2e/tests/join-terms-correction.spec.js`<br>`internal/web/a11y_test.go:TestPageStructure` † | browser, web | not recorded | Semantic lists, tables, landmarks |
+ | UX-046 | P0 | The document language MUST be set. The MVP language is English; all strings MUST be... | built | `internal/web/templates/base.html` † | `internal/web/a11y_test.go:TestPageStructure` | web | not recorded | Document language en; Evidence: `TestPageStructure` (English document language on rendered pages; translation externalization is separately tracked by UX-047). Citations are not execution results |
+-| UX-047 | P1 | The UI MUST be structured for localisation: no concatenated sentences in code, plural and... | partial | `internal/web/messages/messages.go`<br>`internal/web/refusal.go` (boundDetailRules) | `e2e/tests/announcement-replacement.spec.js`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_reset_catalog_test.go:TestAdministratorResetPagesCatalogue`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/audit_export_catalog_test.go:TestAdminExportsCatalogueControls`<br>+60 more | browser, web | not recorded | Status refresh 2026-12-03: English message catalogue and CLDR plural and number formatting cover the flows in `docs/dev/MESSAGES.md`; setup amount-validation precision picks singular or plural from the first integer argument (`TestSetupAmountValidationMessages`, `TestSetupAmountValidationUsesSelectedPrecision`, both amount fields at precisions 0, 1, 2 and 4). Remaining: whole-UI completion is not claimed (`docs/dev/MESSAGES.md`); translation scope is a product decision. |
++| UX-047 | P1 | The UI MUST be structured for localisation: no concatenated sentences in code, plural and... | partial | `internal/web/messages/messages.go`<br>`internal/web/refusal.go` (boundDetailRules) | `e2e/tests/announcement-replacement.spec.js`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_reset_catalog_test.go:TestAdministratorResetPagesCatalogue`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/audit_export_catalog_test.go:TestAdminExportsCatalogueControls`<br>+64 more | browser, web | not recorded | Status refresh 2026-12-03: English message catalogue and CLDR plural and number formatting cover the flows in `docs/dev/MESSAGES.md`; setup amount-validation precision picks singular or plural from the first integer argument (`TestSetupAmountValidationMessages`, `TestSetupAmountValidationUsesSelectedPrecision`, both amount fields at precisions 0, 1, 2 and 4). Remaining: whole-UI completion is not claimed (`docs/dev/MESSAGES.md`); translation scope is a product decision. |
+ | UX-048 | P0 | Form labels MUST be visible text; the accessible name MUST contain the visible label... | built | - | `internal/web/a11y_test.go:TestFormLabelsAndAutocomplete` † | web | not recorded | Visible labels and autocomplete |
+ | UX-049 | P1 | Help links MUST appear in the same location on every page of the same section. | built | `internal/web/templates/base.html` † | `e2e/tests/help-location.spec.js` (UX-049: shared Help landmark, ${section}, ${viewport.name})<br>`internal/web/ux049_help_link_test.go:TestEveryPageTemplateHasHelpLink`<br>`internal/web/ux049_help_link_test.go:TestEveryRouteHasHelpLinkInFooter` | browser, web | not recorded | Go tests render every page template and every GET route (anonymous, member, admin, error pages) and pin the footer Help link; earlier six section/viewport e2e cases at 32a8314 |
+ | UX-050 | P0 | Copy MUST NOT use the words "money", "cash", "coins", "tokens" (except for the API token... | built | `internal/web/templates/help.html` † | `internal/web/a11y_test.go:checkStructure` | web | not recorded | Copy avoids money and cash wording for credits |
+diff --git a/docs/dev/MESSAGES.md b/docs/dev/MESSAGES.md
+index 7c156379..e32c8c02 100644
+--- a/docs/dev/MESSAGES.md
++++ b/docs/dev/MESSAGES.md
+@@ -895,8 +895,32 @@ Bound descriptions for the sixteen application-authored policy fields
+ `internal/web/refusal.go`, scoped by `policyFields` so other fields' details stay
+ literal data. Each rule matches one exact service phrase and passes its numbers as
+ arguments; the English wording is unchanged, so existing UX-021 refusal text is identical.
+-Twelve `validation.detail.*` rules/entries were added. Other service detail phrases
+-(many remaining, such as "is not correct" and "unknown listing") still reach members
+-as domain English.
++Twelve `validation.detail.*` rules/entries were added. At that checkpoint other
++service detail phrases, including "is not correct" and "unknown listing", still
++reached members as domain English; later continuations below cover those exact pairs.
+ `TestBoundDetailsMatchServicePolicyPhrases` fails if a policy phrase has no rule.
+ UX-047 remains partial.
++## Linked-trade listing correction — 2026-12-13 Pacific (isolated proposal)
++
++The three exact `listing_id` validation details (unknown listing, wrong
++counterparty and wrong direction) use catalogue keys while retaining their
++existing English and uniform unavailable-listing wording. Other field/detail
++pairs remain literal, escaped data. The earlier isolated wrong-password
++continuation covers only `(password, "is not correct")`.
++
++On a listing validation refusal the proposal form replaces its hidden listing
++reference with a labelled select, summary target and inline/ARIA error. The
++submitted link remains selected as “Keep linked listing”. A member can explicitly
++choose “Continue without a listing”, review the retained counterparty, direction,
++amount and note, then confirm an unlinked proposal. No listing is automatically
++discarded; service validation, tenant boundaries and API semantics are unchanged.
++Ordinary linked forms keep the hidden field. This repairs UX-021 correction and
++advances UX-047; it does not complete localization or qualify a published head.
++
++`TestTradeArchivedListingCorrectionHTTP` exercises archive-after-review refusal,
++no transaction/entry/audit-count or payer-balance mutation, unchanged retry,
++explicit unlink through review/back/confirm, and idempotent replay.
++`TestTradeInvalidListingCorrectionHTTP` covers malformed, missing, paused,
++wrong-owner and wrong-direction references; catalogue sentinel and escaped
++fallback tests check exact dispatch. These are acceptance definitions; execution
++results and limits are maintained in the coordinator reconciliation record.
+diff --git a/internal/web/h_trades.go b/internal/web/h_trades.go
+index 917aed76..f759d07c 100644
+--- a/internal/web/h_trades.go
++++ b/internal/web/h_trades.go
+@@ -63,7 +63,8 @@ func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
+ }
+ 
+ type proposeData struct {
+-	Members []option
++	Members        []option
++	ListingChoices []option
+ 	// NoCounterparty is set when no other active member exists, so the page
+ 	// explains the empty choice instead of offering only "Choose a member"
+ 	// (UX-028).
+@@ -124,7 +125,16 @@ func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
+ 
+ func (s *server) renderPropose(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page) {
+ 	opts := c.counterpartyOptions()
+-	p.D = &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
++	d := &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
++	if p.Err("listing_id") != "" {
++		// Keep the submitted link selected until the member explicitly removes
++		// it. A service refusal must never silently change the proposed trade.
++		if id := p.Val("listing_id"); id != "" {
++			d.ListingChoices = append(d.ListingChoices, option{id, messages.Text("trade.propose.listing_keep")})
++		}
++		d.ListingChoices = append(d.ListingChoices, option{"", messages.Text("trade.propose.listing_remove")})
++	}
++	p.D = d
+ 	p.Warn = c.limitNotice()
+ 	s.render(w, r, c, "propose", st, p)
+ }
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+index e18ab81d..787fd4a6 100644
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -1040,6 +1040,21 @@
+   "validation.detail.password_incorrect": {
+     "other": "is not correct"
+   },
++  "validation.detail.listing_unknown": {
++    "other": "unknown listing"
++  },
++  "validation.detail.listing_counterparty": {
++    "other": "listing does not belong to the counterparty"
++  },
++  "validation.detail.listing_direction": {
++    "other": "listing does not match the direction of the trade"
++  },
++  "trade.propose.listing_keep": {
++    "other": "Keep linked listing"
++  },
++  "trade.propose.listing_remove": {
++    "other": "Continue without a listing"
++  },
+   "validation.detail.length_range": {
+     "other": "must be %[1]s to %[2]s characters"
+   },
+diff --git a/internal/web/messages/trade_listing_detail_test.go b/internal/web/messages/trade_listing_detail_test.go
+new file mode 100644
+index 00000000..318b75b3
+--- /dev/null
++++ b/internal/web/messages/trade_listing_detail_test.go
+@@ -0,0 +1,18 @@
++package messages
++
++import "testing"
++
++// UX-047: externalising known listing refusals keeps their existing English.
++func TestTradeListingDetailMessages(t *testing.T) {
++	for key, want := range map[string]string{
++		"validation.detail.listing_unknown":      "unknown listing",
++		"validation.detail.listing_counterparty": "listing does not belong to the counterparty",
++		"validation.detail.listing_direction":    "listing does not match the direction of the trade",
++		"trade.propose.listing_keep":             "Keep linked listing",
++		"trade.propose.listing_remove":           "Continue without a listing",
++	} {
++		if got := Text(key); got != want {
++			t.Errorf("%s = %q; want %q", key, got, want)
++		}
++	}
++}
+diff --git a/internal/web/refusal.go b/internal/web/refusal.go
+index 3e400b96..4539e7e8 100644
+--- a/internal/web/refusal.go
++++ b/internal/web/refusal.go
+@@ -125,10 +125,13 @@ var machineChoices = regexp.MustCompile(`^(required, )?(must be )?(one of )?[a-z
+ // knownFieldDetailKeys maps exact application-authored constraints. A phrase
+ // reused for another field remains literal data until that pair is supported.
+ var knownFieldDetailKeys = map[domain.FieldError]string{
+-	{Field: "title", Detail: "must be 1 to 120 characters"}:         "validation.detail.title_length",
+-	{Field: "title", Detail: "must not contain control characters"}: "validation.detail.announcement_title_control",
+-	{Field: "body", Detail: "must be 1 to 4000 characters"}:         "validation.detail.announcement_body_length",
+-	{Field: "password", Detail: "is not correct"}:                   "validation.detail.password_incorrect",
++	{Field: "listing_id", Detail: "unknown listing"}:                                   "validation.detail.listing_unknown",
++	{Field: "listing_id", Detail: "listing does not belong to the counterparty"}:       "validation.detail.listing_counterparty",
++	{Field: "listing_id", Detail: "listing does not match the direction of the trade"}: "validation.detail.listing_direction",
++	{Field: "title", Detail: "must be 1 to 120 characters"}:                            "validation.detail.title_length",
++	{Field: "title", Detail: "must not contain control characters"}:                    "validation.detail.announcement_title_control",
++	{Field: "body", Detail: "must be 1 to 4000 characters"}:                            "validation.detail.announcement_body_length",
++	{Field: "password", Detail: "is not correct"}:                                      "validation.detail.password_incorrect",
+ }
+ 
+ // fieldDetail is the problem description shown for f. For a field filled from a list, a
+diff --git a/internal/web/templates/propose.html b/internal/web/templates/propose.html
+index 21dbc98e..7f7e51d0 100644
+--- a/internal/web/templates/propose.html
++++ b/internal/web/templates/propose.html
+@@ -3,7 +3,9 @@
+ <form method="post" action="/n/{{.Slug}}/trades/new" novalidate>
+   {{template "csrf" .}}{{template "idem" .}}
+   <input type="hidden" name="step" value="review">
+-  <input type="hidden" name="listing_id" value="{{.Val "listing_id"}}">
++  {{if .Err "listing_id"}}
++  {{template "select" dict "P" . "Name" "listing_id" "Label" (msg "validation.label.listing_id") "Opts" .D.ListingChoices}}
++  {{else}}<input type="hidden" name="listing_id" value="{{.Val "listing_id"}}">{{end}}
+   {{template "select" dict "P" . "Name" "counterparty_id" "Label" (msg "trade.propose.counterparty") "Opts" .D.Members}}
+   <fieldset class="radio"><legend>{{msg "trade.propose.direction"}}</legend>
+     {{with .Err "direction"}}<p class="error" id="e-direction">{{.}}</p>{{end}}
+diff --git a/internal/web/trade_listing_correction_test.go b/internal/web/trade_listing_correction_test.go
+new file mode 100644
+index 00000000..ce76f8b5
+--- /dev/null
++++ b/internal/web/trade_listing_correction_test.go
+@@ -0,0 +1,233 @@
++package web
++
++import (
++	"database/sql"
++	"html"
++	"net/url"
++	"reflect"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++	"github.com/djshellshoxxx/circula/internal/web/messages"
++)
++
++// UX-021, UX-047: a listing archived after review must leave an explicit,
++// accessible correction, retain the trade, and never silently discard its link.
++func TestTradeArchivedListingCorrectionHTTP(t *testing.T) {
++	checkTradeArchivedListingCorrectionHTTP(t, "unknown listing")
++}
++
++// UX-021, UX-047: service privacy wording and the same explicit correction
++// apply to invalid and unavailable references, including mismatched links.
++func TestTradeInvalidListingCorrectionHTTP(t *testing.T) {
++	for _, kind := range []string{"malformed", "missing", "paused", "wrong owner", "wrong direction"} {
++		t.Run(kind, func(t *testing.T) {
++			w := newWorld(t)
++			if w.net.Policy.ActivitySignalsEnabled {
++				t.Fatal("fixture must keep activity signals disabled")
++			}
++			owner, listingType := w.bob, domain.ListingOffer
++			if kind == "wrong owner" {
++				owner = w.alice
++			}
++			if kind == "wrong direction" {
++				listingType = domain.ListingRequest
++			}
++			l := testutil.Must(w.env.Svc.CreateListing(w.env.Ctx, owner, w.net.ID, service.ListingInput{Type: listingType, Title: "Synthetic link", IdempotencyKey: w.env.Key()}))
++			id, detail := l.ID, "unknown listing"
++			switch kind {
++			case "malformed":
++				id = `<not-a-listing>&"`
++			case "missing":
++				id = "018f0000-0000-7000-8000-000000000099"
++			case "paused":
++				paused := domain.ListingPaused
++				testutil.Must(w.env.Svc.UpdateListing(w.env.Ctx, owner, w.net.ID, service.ListingUpdate{ListingID: l.ID, Status: &paused}))
++			case "wrong owner":
++				detail = "listing does not belong to the counterparty"
++			case "wrong direction":
++				detail = "listing does not match the direction of the trade"
++			}
++			b := w.browser(t)
++			b.login("alice@example.org")
++			path := w.base() + "/trades/new"
++			p := b.post(path, b.get(path), url.Values{"counterparty_id": {w.bobM.ID}, "listing_id": {id}, "direction": {"pay"}, "amount": {"1.00"}, "step": {"confirm"}})
++			if p.Status != 422 || !strings.Contains(p.Body, `<select id="f-listing_id" name="listing_id" aria-invalid="true" aria-describedby="e-listing_id">`) ||
++				!strings.Contains(html.UnescapeString(p.Body), "Listing: "+detail+".") || !strings.Contains(html.UnescapeString(p.Body), `<option value="`+id+`" selected>Keep linked listing</option>`) {
++				t.Fatalf("%s did not receive the correct listing correction", kind)
++			}
++			if strings.Contains(p.Body, "<not-a-listing>") {
++				t.Fatal("invalid listing reference became markup")
++			}
++			var n int
++			if err := w.env.Store.DB().QueryRow(`SELECT count(*) FROM transactions WHERE network_id = ?`, w.net.ID).Scan(&n); err != nil || n != 0 {
++				t.Fatal("invalid listing persisted a trade")
++			}
++		})
++	}
++}
++
++// UX-047: distinct sentinel text proves dispatch rather than unchanged English.
++func TestTradeListingDetailCatalogueRouting(t *testing.T) {
++	original := knownFieldDetailKeys
++	knownFieldDetailKeys = make(map[domain.FieldError]string, len(original))
++	for pair, key := range original {
++		knownFieldDetailKeys[pair] = key
++	}
++	t.Cleanup(func() { knownFieldDetailKeys = original })
++	const sentinelKey = "validation.detail.choice_required"
++	sentinel := messages.Text(sentinelKey)
++	for detail, key := range map[string]string{
++		"unknown listing": "validation.detail.listing_unknown",
++		"listing does not belong to the counterparty":       "validation.detail.listing_counterparty",
++		"listing does not match the direction of the trade": "validation.detail.listing_direction",
++	} {
++		pair := domain.FieldError{Field: "listing_id", Detail: detail}
++		if knownFieldDetailKeys[pair] != key {
++			t.Fatalf("listing detail %q lacks exact catalogue mapping", detail)
++		}
++		knownFieldDetailKeys[pair] = sentinelKey
++		if got := fieldDetail(pair); got != sentinel || got == detail {
++			t.Fatal("listing detail bypassed catalogue")
++		}
++		for _, other := range []domain.FieldError{{Field: "reason", Detail: detail}, {Field: "listing_id", Detail: detail + " "}} {
++			if got := fieldDetail(other); got != other.Detail {
++				t.Fatal("listing mapping escaped its exact field/detail pair")
++			}
++		}
++	}
++	const unknown = `<unknown> & "listing detail"`
++	var c *rc
++	summary, fields, ok := c.refuse(domain.Invalid("listing_id", unknown))
++	if !ok || fieldDetail(domain.FieldError{Field: "listing_id", Detail: unknown}) != unknown {
++		t.Fatal("unknown detail fallback changed")
++	}
++	body := renderTradePage(t, "propose", &page{Slug: "town", V: map[string]string{"listing_id": unknown}, Summary: summary, Errors: fields,
++		D: &proposeData{ListingChoices: []option{{unknown, "Keep linked listing"}, {"", "Continue without a listing"}}}})
++	if strings.Contains(body, "<unknown>") || !strings.Contains(body, "&lt;unknown&gt;") {
++		t.Fatal("fallback detail or retained reference escaped as markup")
++	}
++	checkTradeArchivedListingCorrectionHTTP(t, sentinel)
++}
++
++func checkTradeArchivedListingCorrectionHTTP(t *testing.T, detail string) {
++	t.Helper()
++	w := newWorld(t)
++	if w.net.Policy.ActivitySignalsEnabled {
++		t.Fatal("fixture must leave activity signals disabled")
++	}
++	l := testutil.Must(w.env.Svc.CreateListing(w.env.Ctx, w.bob, w.net.ID, service.ListingInput{
++		Type: domain.ListingOffer, Title: "Synthetic listing", IdempotencyKey: w.env.Key(),
++	}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/trades/new"
++	form := b.get(path + "?to=" + w.bobM.ID + "&listing=" + l.ID)
++	if form.Status != 200 || strings.Contains(form.Body, `<select id="f-listing_id"`) {
++		t.Fatal("ordinary linked proposal must retain its hidden listing")
++	}
++	const note = `Keep <this> & "note"`
++	v := url.Values{"counterparty_id": {w.bobM.ID}, "listing_id": {l.ID}, "direction": {"pay"}, "amount": {"5.00"}, "note": {note}, "step": {"review"}}
++	review := b.post(path, form, v)
++	if review.Status != 200 || !strings.Contains(review.Body, `name="step" value="confirm"`) {
++		t.Fatal("valid linked proposal must reach review")
++	}
++	archived := domain.ListingArchived
++	testutil.Must(w.env.Svc.UpdateListing(w.env.Ctx, w.bob, w.net.ID, service.ListingUpdate{ListingID: l.ID, Status: &archived}))
++	counts := func() [3]int {
++		t.Helper()
++		var out [3]int
++		for i, q := range []string{
++			`SELECT count(*) FROM transactions WHERE network_id = ?`,
++			`SELECT count(*) FROM entries WHERE network_id = ?`,
++			`SELECT count(*) FROM audit_events WHERE network_id = ?`,
++		} {
++			if err := w.env.Store.DB().QueryRow(q, w.net.ID).Scan(&out[i]); err != nil {
++				t.Fatal(err)
++			}
++		}
++		return out
++	}
++	before := counts()
++	balance := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	v.Set("step", "confirm")
++	refused := b.post(path, review, v)
++	if refused.Status != 422 || refused.URL != path {
++		t.Fatalf("listing refusal: %d at %s", refused.Status, refused.URL)
++	}
++	if counts() != before || !reflect.DeepEqual(balance, testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))) {
++		t.Fatal("refused listing changed transaction, entry, audit counts or payer balance")
++	}
++	control := regexp.MustCompile(`(?s)<select id="f-listing_id"[^>]*>.*?</select>`).FindString(refused.Body)
++	if control == "" {
++		t.Fatal("listing refusal has no visible correction control")
++	}
++	for _, want := range []string{`name="listing_id"`, `aria-invalid="true"`, `aria-describedby="e-listing_id"`,
++		`<option value="` + l.ID + `" selected>Keep linked listing</option>`, `<option value="">Continue without a listing</option>`} {
++		if !strings.Contains(control, want) {
++			t.Errorf("listing correction lacks %q", want)
++		}
++	}
++	for _, want := range []string{`<label for="f-listing_id">Listing</label>`, `href="#f-listing_id"`, `id="e-listing_id"`,
++		"Listing: " + detail + ". Start again from the other member's listing, or propose without one.",
++		`value="5.00"`, `value="pay" checked`, `value="` + w.bobM.ID + `" selected`, html.EscapeString(note)} {
++		if !strings.Contains(html.UnescapeString(refused.Body), html.UnescapeString(want)) {
++			t.Errorf("refused form lacks %q", want)
++		}
++	}
++	if strings.Contains(refused.Body, `type="hidden" name="listing_id"`) || strings.Contains(refused.Body, "Keep <this>") {
++		t.Fatal("correction duplicated the hidden listing or rendered note markup")
++	}
++	// Retaining the selected link must refuse again; no automatic unlinking.
++	again := b.post(path, refused, v)
++	if again.Status != 422 || counts() != before {
++		t.Fatal("retaining the stale listing silently changed the trade")
++	}
++	// Explicitly choose the empty option, then review and confirm normally.
++	v.Set("listing_id", "")
++	v.Set("step", "review")
++	corrected := b.post(path, again, v)
++	if corrected.Status != 200 || !strings.Contains(corrected.Body, `name="listing_id" value=""`) {
++		t.Fatal("explicit unlink must reach review without a listing")
++	}
++	back := b.post(path, corrected, func() url.Values {
++		x := url.Values{}
++		for k, vals := range v {
++			x[k] = append([]string(nil), vals...)
++		}
++		x.Set("step", "back")
++		return x
++	}())
++	if back.Status != 200 || !strings.Contains(back.Body, `name="listing_id" value=""`) || strings.Contains(back.Body, `<select id="f-listing_id"`) {
++		t.Fatal("back from review must preserve explicit unlink")
++	}
++	corrected = b.post(path, back, v)
++	if corrected.Status != 200 {
++		t.Fatal("corrected proposal failed a second review")
++	}
++	v.Set("step", "confirm")
++	confirmed := b.post(path, corrected, v)
++	if confirmed.Status != 200 || !strings.HasPrefix(confirmed.URL, w.base()+"/trades/") || confirmed.URL == path {
++		t.Fatalf("corrected proposal: %d %s", confirmed.Status, confirmed.URL)
++	}
++	var link sql.NullString
++	var amount int64
++	var gotNote, status string
++	if err := w.env.Store.DB().QueryRow(`SELECT listing_id, amount, note, status FROM transactions WHERE network_id = ?`, w.net.ID).Scan(&link, &amount, &gotNote, &status); err != nil {
++		t.Fatal(err)
++	}
++	if link.Valid || amount != 500 || gotNote != note || status != "proposed" {
++		t.Fatal("corrected persisted proposal lost its values or kept the listing")
++	}
++	if after := counts(); after[0] != before[0]+1 || after[1] != before[1] {
++		t.Fatal("proposal must create exactly one unposted trade")
++	}
++	replay := b.post(path, corrected, v)
++	if replay.URL != confirmed.URL || counts()[0] != before[0]+1 {
++		t.Fatal("proposal replay duplicated the corrected trade")
++	}
++}

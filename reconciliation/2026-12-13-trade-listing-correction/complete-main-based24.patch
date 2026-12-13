@@ -1,0 +1,1997 @@
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index aff12e25..b593f6a6 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `3846fd3` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `29a2a271` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -95,7 +95,7 @@ Source: [02-personas-journeys.md](specs/02-personas-journeys.md) · IDs: 15 · b
+ | PER-013 | P0 | J4 Review balance and history | partial | `internal/service/accounts.go` (GetBalance) †<br>`internal/service/tx_queries.go` (ListTransactions) † | `internal/service/trades_test.go:TestAvailableCreditTable`<br>`internal/web/balance_zero_available_test.go:TestDashboardZeroAvailableWording`<br>`internal/web/flow_test.go:TestLoginTradeFlow`<br>`internal/web/freshness_test.go:TestFinancialPagesStateSnapshotTime`<br>`internal/web/hardening_test.go:TestDashboardShowsOldProposalBehindManyTrades` † | service, web | not recorded | Status refresh 2026-12-10: balance card (balance, limit, reserved, available, credit used in words) and history are built (`internal/web/format.go` makeCard; `TestAvailableCreditTable`, `TestLoginTradeFlow`); zero or negative available credit displays "No credit available right now" (`balance.no_credit_available`, `TestDashboardZeroAvailableWording`) without error styling; pages state their snapshot time and keep an offline stale notice (PER-022: `TestFinancialPagesStateSnapshotTime`, `e2e/tests/freshness.spec.js`); `home.activity_unavailable` names data that failed to load; `e2e/tests/keyboard.spec.js` checks Tab stops and focus rings on History. Remaining: no test compares the displayed balance with an independent oracle on a fixture network or checks every history row for keyboard reach. |
+ | PER-014 | P0 | J5 Raise a dispute | partial | `internal/service/disputes.go` (OpenDispute) †<br>`internal/service/disputes_decide.go` (ResolveDispute) † | `internal/service/dispute_deadline_clock_test.go:TestDisputeRaiseWindowAcrossDSTAndYearBoundary`<br>`internal/service/dispute_test.go:TestOpenDisputeRules`<br>`internal/service/dispute_test.go:TestOpenDisputeWindowAndNoPostings`<br>`internal/service/dispute_test.go:TestResolveOutcomes`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeStatementCharacterLimitMatchesService` | service, web | not recorded | Status refresh 2026-12-10: open (party, completed-status, category and window rules), no postings on open, response by the other party and decision are built and tested (`TestOpenDisputeRules`, `TestOpenDisputeWindowAndNoPostings`, `TestDisputeRaiseWindowAcrossDSTAndYearBoundary`, `TestResolveOutcomes`, `TestDisputeStatementCharacterLimitMatchesService`; `e2e/tests/dispute-unicode.spec.js`, `zz-noscript.spec.js`). Remaining: acceptance cites scenario QA-021 in `12-quality-test-plan.md`, and no single browser test is named for open through decision with both parties seeing the outcome. |
+ | PER-015 | P0 | J6 Administer network rules | partial | `internal/service/adjustments.go` (CreateAdjustment) †<br>`internal/service/membership.go` (SetCreditLimit) †<br>`internal/service/membership.go` (SuspendMember) †<br>`internal/service/networks.go` (UpdatePolicy) † | `internal/service/dualcontrol_test.go:TestDualControlApproveFlow`<br>`internal/service/dualcontrol_totals_test.go:TestRollingCapBlocksSplitAdjustments`<br>`internal/service/suspend_test.go:TestAdminSuspensionRefusesPostingsKeepsReads`<br>`internal/web/feedback_test.go:TestLimitNoticePages` | service, web | not recorded | Status refresh 2026-12-03: limit notices (`TestLimitNoticePages`), administrator adjustment dual control (`TestDualControlApproveFlow`), the SEC-011 owner decision of 2026-12-03 (`TestRollingCapBlocksSplitAdjustments`) and network suspension (`TestAdminSuspensionRefusesPostingsKeepsReads`) are built. Remaining: write-offs below the threshold and pending limit changes are not under dual control (addenda/SEC-011.md Gaps); this is not approval of those policies |
+-| PER-016 | P1 | J7 Leave a network or be offboarded | partial | `internal/service/departure.go` (DepartMember) † | `internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/blocker_links_test.go:TestDepartureAndClosureBlockersRenderAsLinks`<br>`internal/web/gov010_leave_export_test.go:TestLeaveOffersSelfExport`<br>`internal/web/gov_h1_test.go:TestLeavePages` | service, web | not recorded | Status refresh 2026-12-10: departure preview, blockers (disputed transactions, last administrator), cancellation of open proposals with counterparty notices, administrative offboarding and the self-export offer are built and tested (`TestDeparturePreviewAndNotices`, `TestDepartureBlockersAndAdminOffboarding`, `TestLeavePages`, `TestLeaveOffersSelfExport`). Departure and closure blocker strings (`disputed transaction <id>`, `last active administrator`) render via `BlockerLinks` (`internal/web/render.go`, `leave.html`, `admin_network.html`, `TestDepartureAndClosureBlockersRenderAsLinks`) as links to the disputed trade or admin member directory while keeping unknown blockers escaped plain text; open proposals are cancelled, not blocking. Remaining: manual screen-reader verification (UX-056). |
++| PER-016 | P1 | J7 Leave a network or be offboarded | partial | `internal/service/departure.go` (DepartMember) † | `internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/blocker_links_test.go:TestDepartureAndClosureBlockersRenderAsLinks`<br>`internal/web/gov010_leave_export_test.go:TestLeaveOffersSelfExport`<br>`internal/web/gov_h1_test.go:TestLeavePages`<br>`internal/web/mfa_departure_blocker_test.go:TestDepartureAdminBlockerMFAEnrolment` | service, web | not recorded | Status refresh 2026-12-10: departure preview, blockers (disputed transactions, last administrator), cancellation of open proposals with counterparty notices, administrative offboarding and the self-export offer are built and tested (`TestDeparturePreviewAndNotices`, `TestDepartureBlockersAndAdminOffboarding`, `TestLeavePages`, `TestLeaveOffersSelfExport`). Departure and closure blocker strings (`disputed transaction <id>`, `last active administrator`) render via `BlockerLinks` (`internal/web/render.go`, `leave.html`, `admin_network.html`, `TestDepartureAndClosureBlockersRenderAsLinks`) as links to the disputed trade or admin member directory while keeping unknown blockers escaped plain text; open proposals are cancelled, not blocking. Remaining: manual screen-reader verification (UX-056). |
+ | PER-017 | P1 | J8 Close a network | built | `internal/service/closure_schedule.go` (ScheduleClosure) † | `internal/service/admin_test.go:TestNetworkLifecycle`<br>`internal/service/closure_test.go:TestClosureBlockersPreviewAndNotice`<br>`internal/service/departure_test.go:TestDepartureSettlementRefusedAfterClosure`<br>`internal/web/blocker_links_test.go:TestDepartureAndClosureBlockersRenderAsLinks`<br>`internal/web/network_admin_test.go:TestNetworkSuspendAndCloseWeb` | service, web | not recorded | Status refresh 2026-12-03: closure routes (`POST /api/v1/admin/network/close`, cancel; `internal/api/routes.go`) and the web form exist (FR-068). `TestNetworkLifecycle` shows a closed network refuses proposals while history and export still work; `TestDepartureSettlementRefusedAfterClosure` shows postings refused; `TestNetworkSuspendAndCloseWeb` and `TestClosureBlockersPreviewAndNotice` cover the web form and blockers |
+ | PER-020 | P0 | Error states are specific and safe | built | - | `internal/service/authz_test.go:TestCrossNetworkIdsAreNotFound` † | service | not recorded | Not-found is uniform for other-network and missing ids |
+ | PER-021 | P0 | Empty states explain the next step | partial | `internal/web/templates/history.html` † | `internal/web/empty_state_test.go:TestListsDefineAnEmptyState`<br>`internal/web/readonly_membership_test.go:TestReadOnlyMembershipBlocksProposalsAndListingCreation`<br>`internal/web/trade_catalog_test.go:TestTradeListAndHistoryTemplates` | web | not recorded | Status refresh 2026-12-03: empty-state copy is in templates, and `TestListsDefineAnEmptyState` (`internal/web/empty_state_test.go`) fails when a list has neither an empty branch nor a recorded reason; `TestTradeListAndHistoryTemplates` asserts the pending and history empty-state text. Remaining: no test asserts the explanation and next action for each of the directory, history, pending-proposal and dispute empty states |
+@@ -163,7 +163,7 @@ Source: [04-functional-requirements.md](specs/04-functional-requirements.md) ·
+ | FR-011 | P0 | Join by approval | built | `internal/api/routes.go` (routes)<br>`internal/service/join.go` (DecideJoinRequest)<br>`internal/web/h_admin.go` (memberActionPost) † | `internal/api/hardening_test.go:TestAPIDenyJoinRequest`<br>`internal/service/membership_test.go:TestJoinModes`<br>`internal/service/regress_rejoin_test.go:TestDeniedApplicantStaysOutAfterPolicyChange` | api, service | not recorded | Approve and deny applicants; deny via API and web |
+ | FR-012 | P1 | Join by open link | built | `cmd/circula/config.go` (settingDefs)<br>`internal/web/h_auth.go` (joinNetPost)<br>`internal/service/join.go` (JoinNetwork) † | `internal/service/membership_test.go:TestJoinModes`<br>`internal/web/fr012_025_test.go:TestJoinRateLimited` | service, web | not recorded | Open join creates active member; join attempts rate limited (10 per 10 minutes per person and address, retry-later page) |
+ | FR-013 | P0 | Membership lifecycle states | built | - | `internal/service/membership_test.go:TestJoinModes`<br>`internal/domain/statemachine_test.go:TestMemberTransitionsExhaustive` † | domain, service | not recorded | Membership transitions table-tested |
+-| FR-014 | P0 | Voluntary departure | built | `internal/service/accounts.go` (GetBalance)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (PreviewDeparture)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_gov.go` | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov_h1_test.go:TestLeavePages`<br>`internal/web/messages/terms_rules_leave_test.go:TestTermsRulesLeaveMessages`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>`internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding` † | service, web | not recorded | Departure in service, JSON API and a web "Leave this network" form that shows blockers and consequences |
++| FR-014 | P0 | Voluntary departure | built | `internal/service/accounts.go` (GetBalance)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (PreviewDeparture)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_gov.go` | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/gov_h1_test.go:TestDeparturePreviewAndNotices`<br>`internal/web/gov_h1_test.go:TestLeavePages`<br>`internal/web/messages/terms_rules_leave_test.go:TestTermsRulesLeaveMessages`<br>`internal/web/mfa_departure_blocker_test.go:TestDepartureAdminBlockerMFAEnrolment`<br>`internal/web/terms_rules_leave_catalog_test.go:TestLeaveCataloguePreviewAndControls`<br>+1 more | service, web | not recorded | Departure in service, JSON API and a web "Leave this network" form that shows blockers and consequences |
+ | FR-015 | P0 | Administrative offboarding | built | `internal/service/audit_read.go` (ListAudit)<br>`internal/service/departure.go` (DepartMember)<br>`internal/service/departure.go` (departBlockers)<br>`internal/web/h_admin.go` (memberActionPost) † | `internal/service/admin_test.go:TestDepartureRetain`<br>`internal/service/admin_test.go:TestDepartureBlockersAndAdminOffboarding` † | service | not recorded | Admin removal with mandatory reason; last-admin guard |
+ | FR-016 | P1 | Member profile minimum | built | `internal/service/validate.go` (cleanName)<br>`internal/service/auth.go` (RegisterPerson) † | `internal/service/membership_test.go:TestJoinModes` | service | not recorded | Display name is the only required profile field; Evidence: `TestJoinModes` exercises joining with a display name and no additional profile fields; full minimum-profile validation remains an inspection item. No execution result is implied |
+ | FR-017 | P0 | Duplicate join is idempotent | built | `internal/service/join.go` (JoinNetwork)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/join.go` (RedeemInvitationTerms)<br>`internal/service/join.go` (existingMembership) | `internal/service/membership_test.go:TestJoinModes`<br>`internal/service/regress_rejoin_test.go:TestDeniedApplicantStaysOutAfterPolicyChange`<br>`internal/service/hardening_test.go:TestRejoinSemantics` † | service | not recorded | Duplicate join returns existing membership |
+@@ -427,8 +427,8 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-018 | P0 | Accepting a trade, proposing a trade, creating a reversal or adjustment, and raising a... | built | `internal/web/templates/propose_review.html` †<br>`internal/web/templates/trade_confirm.html` † | `internal/web/admin_test.go:TestAdminMembersAdjustPolicy`<br>`internal/web/flow_test.go:TestLoginTradeFlow`<br>`internal/web/money_confirmation_test.go:TestReReviewRequiresReviewedConfirmation` | web | not recorded | Review step before accept, propose, dispute; Evidence: `TestLoginTradeFlow`, `TestAdminMembersAdjustPolicy`, `TestReReviewRequiresReviewedConfirmation` (trade, dispute, adjustment and re-review confirmation flows). Citations are not execution results |
+ | UX-019 | P0 | After a successful posting the confirmation message MUST state the new balance and... | built | `internal/web/h_trade_act.go` (tradeActionPost) †<br>`internal/web/session.go` (setFlash) † | `internal/web/flow_test.go:TestLoginTradeFlow` | web | not recorded | Confirmation message after posting; Evidence: `TestLoginTradeFlow` (posted balance confirmation; does not independently assert available-credit copy). Citations are not execution results |
+ | UX-020 | P0 | Refusals MUST state the cause in plain language and the fact that nothing changed, for... | built | `internal/web/refusal.go` (fieldDetail) | `internal/web/form_decoding_http_test.go:TestMalformedFormPreservesCreditLimitHTTP`<br>`internal/web/trade_catalog_test.go:TestTradeProposalTemplates`<br>`internal/web/ux021_refusal_test.go:TestRefusalCoversEveryCode`<br>`internal/web/ux021_refusal_test.go:TestRemoveAboveDualControlThresholdRefusesOnForm` | web | not recorded | Refusal copy names cause and that nothing changed |
+-| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeRationaleCharacterLimitMatchesService`<br>+10 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
+-| UX-022 | P0 | On a failed submission, the page MUST show an error summary at the top that links to each... | partial | `internal/web/refusal.go` † | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/zz-noscript.spec.js` (QA-034/UX-022: no-script keyboard validation links retain and correct...)<br>`internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>+11 more | browser, web | not recorded | Status refresh 2026-12-03: base templates render an error summary linking each invalid field and retain nonsecret values; `internal/web/static/app.js` moves focus to it. `TestValidationErrorSummary` asserts summary, field links and the retained note; `e2e/tests/core-form-corrections.spec.js` and `announcement-replacement.spec.js` assert focus and keyboard correction. Remaining: no check enumerates every form; manual accessibility qualification is separate. |
++| UX-021 | P0 | Validation errors MUST identify the field in text, describe the problem, and suggest a... | built | `internal/web/refusal.go` (choiceFixes)<br>`internal/web/refusal.go` (fieldDetail)<br>`internal/web/refusal.go` (fieldFix)<br>`internal/web/refusal.go` (fieldLabels) | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementRemovedBeforeSubmit`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/dispute_unicode_limit_test.go:TestDisputeRationaleCharacterLimitMatchesService`<br>+13 more | browser, web | not recorded | Field messages name the field, describe the problem in words and suggest a correction; table tests over every domain code and every service field name |
++| UX-022 | P0 | On a failed submission, the page MUST show an error summary at the top that links to each... | partial | `internal/web/refusal.go` † | `e2e/tests/announcement-replacement.spec.js`<br>`e2e/tests/core-form-corrections.spec.js`<br>`e2e/tests/zz-noscript.spec.js` (QA-034/UX-022: no-script keyboard validation links retain and correct...)<br>`internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>+12 more | browser, web | not recorded | Status refresh 2026-12-03: base templates render an error summary linking each invalid field and retain nonsecret values; `internal/web/static/app.js` moves focus to it. `TestValidationErrorSummary` asserts summary, field links and the retained note; `e2e/tests/core-form-corrections.spec.js` and `announcement-replacement.spec.js` assert focus and keyboard correction. Remaining: no check enumerates every form; manual accessibility qualification is separate. |
+ | UX-023 | P0 | Amount inputs MUST state the accepted format in the label or helper text ("Amount in... | partial | `internal/web/templates/propose.html` † | `internal/web/admin_amount_catalog_test.go:TestAdminAdjustmentFormAndConfirmTemplates`<br>`internal/web/admin_amount_catalog_test.go:TestAdminReversalFormAndReviewTemplates`<br>`internal/web/flow_test.go:TestValidationErrorSummary`<br>`internal/web/member_invitation_catalog_test.go:TestMemberActionCatalogueControls`<br>`internal/web/messages/dispute_templates_test.go:TestDisputeDetailCatalogueConditionalControls`<br>`internal/web/policy_network_catalog_test.go:TestPolicyCatalogueControls`<br>+6 more | web | not recorded | Status refresh 2026-12-03: every amount field template sets `inputmode="decimal"` with format hint text; tests assert it for trade, member limit, policy, adjustment, reversal and dispute forms (`TestTradeProposalTemplates`, `TestMemberActionCatalogueControls`, `TestPolicyCatalogueControls`, `TestAdminAdjustmentFormAndConfirmTemplates`, `TestAdminReversalFormAndReviewTemplates`, `TestDisputeDetailCatalogueConditionalControls`), and precision refusals name the limit (`TestRefusePrecisionCatalogue`, `TestSetupAmountValidationUsesSelectedPrecision`, `TestValidationErrorSummary`). Update 2026-12-11: `internal/web/ux023_listing_setup_inputmode_test.go` asserts `inputmode="decimal"`, a label and format helper text (through `aria-describedby`) for the listing create and edit price and the setup default credit limit and sign-up grant fields, also when the form is redisplayed with errors, and fails if an unreviewed amount field appears; two hints (`listing.price_hint_edit`, `setup.grant.hint`) now state the format. Remaining: none known. |
+ | UX-024 | P1 | Dates and times MUST be shown in the member's chosen time zone with its abbreviation, in... | partial | `internal/web/render.go` † | `internal/web/f2_test.go:TestTimeZoneDisplay`<br>`internal/web/inactive_test.go:TestInactivePage` | web | not recorded | Status refresh 2026-12-03: `TestTimeZoneDisplay` exercises per-person preferences on trade history, inbox, active sessions and session confirmation; `TestInactivePage` covers date-only membership records across local midnight; HTML instants carry UTC to millisecond precision. Remaining: other pages are not enumerated by a test; manual qualification is open. |
+ | UX-025 | P0 | Server failures (5xx) MUST show a generic message with the request reference (07 API-030)... | built | - | `internal/web/security_test.go:TestErrorPagesHideInternals` † | web | not recorded | Generic 5xx page with request reference |
+@@ -453,7 +453,7 @@ Source: [08-ux-accessibility.md](specs/08-ux-accessibility.md) · IDs: 61 · bui
+ | UX-044 | P0 | Each page MUST have a unique title that includes the network name and screen name.... | built | `internal/web/templates/base.html` † | `internal/web/a11y_test.go:TestPageStructure` † | web | not recorded | Page title includes network name and screen |
+ | UX-045 | P0 | Structures (lists, tables with header cells and scope, forms with labels, landmarks:... | built | `internal/web/templates/base.html` † | `e2e/tests/join-terms-correction.spec.js`<br>`internal/web/a11y_test.go:TestPageStructure` † | browser, web | not recorded | Semantic lists, tables, landmarks |
+ | UX-046 | P0 | The document language MUST be set. The MVP language is English; all strings MUST be... | built | `internal/web/templates/base.html` † | `internal/web/a11y_test.go:TestPageStructure` | web | not recorded | Document language en; Evidence: `TestPageStructure` (English document language on rendered pages; translation externalization is separately tracked by UX-047). Citations are not execution results |
+-| UX-047 | P1 | The UI MUST be structured for localisation: no concatenated sentences in code, plural and... | partial | `internal/web/messages/messages.go`<br>`internal/web/refusal.go` (boundDetailRules) | `e2e/tests/announcement-replacement.spec.js`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_reset_catalog_test.go:TestAdministratorResetPagesCatalogue`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/audit_export_catalog_test.go:TestAdminExportsCatalogueControls`<br>+55 more | browser, web | not recorded | Status refresh 2026-12-03: English message catalogue and CLDR plural and number formatting cover the flows in `docs/dev/MESSAGES.md`; setup amount-validation precision picks singular or plural from the first integer argument (`TestSetupAmountValidationMessages`, `TestSetupAmountValidationUsesSelectedPrecision`, both amount fields at precisions 0, 1, 2 and 4). Remaining: whole-UI completion is not claimed (`docs/dev/MESSAGES.md`); translation scope is a product decision. |
++| UX-047 | P1 | The UI MUST be structured for localisation: no concatenated sentences in code, plural and... | partial | `internal/web/messages/messages.go`<br>`internal/web/refusal.go` (boundDetailRules) | `e2e/tests/announcement-replacement.spec.js`<br>`internal/web/admin_amount_catalog_test.go:TestAdminAmountUnitTemplates`<br>`internal/web/admin_reset_catalog_test.go:TestAdministratorResetPagesCatalogue`<br>`internal/web/announcement_title_control_test.go:TestAnnouncementTitleControlsCatalogueHTTP`<br>`internal/web/announcement_validation_catalog_test.go:TestAnnouncementBodyValidationCatalogueHTTP`<br>`internal/web/audit_export_catalog_test.go:TestAdminExportsCatalogueControls`<br>+64 more | browser, web | not recorded | Status refresh 2026-12-03: English message catalogue and CLDR plural and number formatting cover the flows in `docs/dev/MESSAGES.md`; setup amount-validation precision picks singular or plural from the first integer argument (`TestSetupAmountValidationMessages`, `TestSetupAmountValidationUsesSelectedPrecision`, both amount fields at precisions 0, 1, 2 and 4). Remaining: whole-UI completion is not claimed (`docs/dev/MESSAGES.md`); translation scope is a product decision. |
+ | UX-048 | P0 | Form labels MUST be visible text; the accessible name MUST contain the visible label... | built | - | `internal/web/a11y_test.go:TestFormLabelsAndAutocomplete` † | web | not recorded | Visible labels and autocomplete |
+ | UX-049 | P1 | Help links MUST appear in the same location on every page of the same section. | built | `internal/web/templates/base.html` † | `e2e/tests/help-location.spec.js` (UX-049: shared Help landmark, ${section}, ${viewport.name})<br>`internal/web/ux049_help_link_test.go:TestEveryPageTemplateHasHelpLink`<br>`internal/web/ux049_help_link_test.go:TestEveryRouteHasHelpLinkInFooter` | browser, web | not recorded | Go tests render every page template and every GET route (anonymous, member, admin, error pages) and pin the footer Help link; earlier six section/viewport e2e cases at 32a8314 |
+ | UX-050 | P0 | Copy MUST NOT use the words "money", "cash", "coins", "tokens" (except for the API token... | built | `internal/web/templates/help.html` † | `internal/web/a11y_test.go:checkStructure` | web | not recorded | Copy avoids money and cash wording for credits |
+@@ -479,7 +479,7 @@ Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · bui
+ | SEC-002 | P0 | Password policy | built | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`cmd/circula/serve.go` (openPasswordDenylist)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (validatePassword)<br>+1 more | `cmd/circula/password_denylist_test.go:TestPasswordDenylistRefusesListedPasswords`<br>`internal/service/auth_test.go:TestPasswordPolicy` | CLI, service | not recorded | Length 12 enforced; embedded common-password and login-derived refusal built. Offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`). DEC-006 source settled 2026-12-03: offline only, supplied by the operator in the sorted SHA-1 format; the check is on whenever the file is configured. No online lookup service and no bundled list. |
+ | SEC-003 | P0 | Sessions | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`internal/api/h_password.go` (changePassword)<br>`internal/api/routes.go` (routes)<br>`internal/service/auth.go` (Authenticate)<br>+8 more | `cmd/circula/config_auth_test.go:TestAuthSettingsDefaultsKeepBehaviour`<br>`internal/service/aud4_auth_test.go:TestLoginStraddlingPasswordChangeGetsNoSession`<br>`internal/service/auth_test.go:TestChangePasswordRevokesSessions`<br>`internal/service/auth_test.go:TestLoginSessionLifecycle`<br>`internal/service/sessions_review_test.go:TestBreakGlassAdminGetsAdministratorSessionLifetime`<br>`internal/service/sessions_test.go:TestRoleSessionTimeoutsDefaultUnchanged`<br>+4 more | CLI, service, web | not recorded | Status refresh 2026-12-03: Server-side revocable sessions with idle and absolute timeouts checked on each request; role-specific timeouts are implemented and ship unchanged (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`); `TestLoginSessionLifecycle` and `TestChangePasswordRevokesSessions` cover the session lifecycle and revocation on password change. Remaining: DEC-005 (the timeout values) is still an open owner decision; DEC-064 keeps one pair (720 h idle, 2160 h absolute) for every role |
+ | SEC-004 | P0 | CSRF protection | partial | `internal/httpx/httpx.go` (CSRF) † | `internal/web/announcement_replacement_validation_test.go:TestAnnouncementReplacementValidationPreservesContracts`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_FingerprintDetectsChange`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_GETRouteInventory`<br>`internal/web/sec004_get_readonly_test.go:TestSEC004_GETRoutesChangeNoState`<br>`internal/web/sec004_get_readonly_test.go:sec004AuditedReads`<br>`internal/web/sec004_get_readonly_test.go:sec004Registered`<br>+2 more | httpx, web | not recorded | Status refresh 2026-12-03: Signed-in CSRF tokens bind to the session (`internal/web/session.go`, shared HTTP middleware); pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers a missing token, a token from another session, cross-site Origin and Sec-Fetch-Site signals, and POST-only logout. Update 2026-12-11: `TestSEC004_GETRouteInventory` and the sweep in `internal/web/sec004_get_readonly_test.go` parse the web package for every route that answers GET (65 today; a new one fails until reviewed) and request each as an administrator, two members, a departed member and an anonymous visitor, asserting that no table changes except `sessions.last_seen_at` (idle-timeout refresh, SEC-003). The one named exception is the administrator's audit-history read, which DAT-034 requires to be audited and which adds exactly one `audit.read` event. Remaining: no real-browser cross-origin form post test; the API package has no equivalent inventory |
+-| SEC-005 | P0 | Uniform responses and anti-enumeration | partial | `internal/service/auth.go` (LoginStep)<br>`internal/service/auth.go` (RegisterPerson)<br>`internal/service/auth.go` (rehashOnLogin)<br>`internal/service/gov_terms.go` (InvitationTerms)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/password.go` (argonObserver)<br>+5 more | `internal/api/sec005_invitation_uniform_test.go:TestSEC005InvitationRefusalIsUniformInAPI`<br>`internal/service/auth_test.go:TestLoginDoesNotRevealExistence`<br>`internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/enum_timing_test.go`<br>`internal/service/hardening_test.go:TestRegisterIsUniform`<br>`internal/service/invitation_uniform_test.go:TestInvitationRefusalsAreIndistinguishable`<br>+6 more | api, service, web | not recorded | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: `TestSEC005InvitationRefusalIsUniform*` (service, web and API; the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`) show that an unknown, malformed, used, revoked, expired and used-then-expired invitation token get the same refusal (code, message, status, page) with no membership created and the token not echoed. Remaining: the median timing threshold is pending QA-040 and DEC-023 |
++| SEC-005 | P0 | Uniform responses and anti-enumeration | partial | `internal/service/auth.go` (LoginStep)<br>`internal/service/auth.go` (RegisterPerson)<br>`internal/service/auth.go` (rehashOnLogin)<br>`internal/service/gov_terms.go` (InvitationTerms)<br>`internal/service/join.go` (RedeemInvitation)<br>`internal/service/password.go` (argonObserver)<br>+5 more | `internal/api/sec005_invitation_uniform_test.go:TestSEC005EchoesTokenRawProblem`<br>`internal/api/sec005_invitation_uniform_test.go:TestSEC005InvitationRefusalIsUniformInAPI`<br>`internal/service/argon_shape_padding_test.go:TestArgonShapePaddingWrongPasswordTrace`<br>`internal/service/auth_test.go:TestLoginDoesNotRevealExistence`<br>`internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/enum_timing_test.go`<br>+9 more | api, service, web | not recorded | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: in the outsider fixture with unknown, malformed, used, revoked, expired and used-then-expired invitation tokens, `TestSEC005InvitationRefusalIsUniform*` compare service refusal code/message and web/API refusal status, selected headers and normalized page/problem responses, and assert zero outsider memberships (the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`). The web echo check exempts only exact caller-supplied `/join/{token}` form-action and local login/register `next`-link attributes; visible text, comments and additional attributes remain checked (`TestSEC005EchoesTokenContexts`). The API test checks every invitation-format response body, including the unknown baseline, for the raw token before comparison masking; malformed caller input in the problem `instance` is an exception to this echo check (`TestSEC005EchoesTokenRawProblem`). Remaining: the median timing threshold is pending QA-040 and DEC-023 |
+ | SEC-006 | P0 | Rate limiting and backoff for authentication | partial | `cmd/circula/config.go` (Config)<br>`cmd/circula/config.go` (maxRateCount)<br>`cmd/circula/config.go` (settingDefs)<br>`cmd/circula/serve.go` (newHandlers)<br>`cmd/circula/serve.go` (newServiceWithCleanup)<br>`cmd/circula/serve.go` (proxyWarning)<br>+13 more | `cmd/circula/config_auth_test.go:TestAuthSettingsDefaultsKeepBehaviour`<br>`internal/service/auth_test.go:TestDefaultLoginThrottleExpiryRestoresAllowance`<br>`internal/service/auth_test.go:TestLoginThrottle`<br>`internal/service/mfa_throttle_test.go:TestMFASignInLockNotRenewableByOneFailure`<br>`internal/service/mfa_throttle_test.go:TestStolenSessionCannotLockOwnerOutOfMFA`<br>`internal/service/signup_controls_test.go:TestNetworkJoinLimit`<br>+7 more | CLI, service, web | not recorded | Status refresh 2026-12-03: Durable per-login and per-address throttles (DEC-042), recovery throttling, and configurable network-aggregate join and invitation limits are built (`TestNetworkJoinLimit`, `TestNetworkJoinLimitRefusalIsThrottledInWeb`, `TestDefaultLoginThrottleExpiryRestoresAllowance`, `TestStolenSessionCannotLockOwnerOutOfMFA`). The lock is a fixed 15 minutes by default, not the increasing delay recommended above (see the implementation note), and sign-in has no network context so there is no network-wide sign-in limit. Remaining: owner decisions on the delay policy and the approved bounds and defaults |
+ | SEC-007 | P1 | Multi-factor authentication for privileged roles | partial | `cmd/circula/config.go` (settingDefs)<br>`internal/domain/audit_mfa.go` (ActMFAEnrolBegun)<br>`internal/service/auth.go` (LoginStep)<br>`internal/service/service.go` (Config)<br>`internal/store/migrations/0003_mfa.sql`<br>`internal/web/h_auth.go` (loginPost)<br>+1 more | `internal/service/ledger_auth_integration_regression_test.go:TestDeciderEntryPointsRequireAdministratorMFA`<br>`internal/service/mfa_test.go:TestMFAEnrolFlow`<br>`internal/service/mfa_test.go:TestRecoveryCodes`<br>`internal/service/mfa_test.go:TestRequireMFAForAdmins`<br>`internal/service/mfa_test.go:TestSecurityNotices`<br>`internal/service/mfa_throttle_test.go:TestMFASessionThrottleBoundAndUnlock`<br>+2 more | service, web | not recorded | Status refresh 2026-12-03: TOTP and recovery codes are built for web sign-in (addenda/SEC-007.md; `internal/service/totp.go`, `mfa.go`; `TestSecurityNotices`, `TestWebSecurityNoticesAndDisable`); `require-mfa-admins` makes a second factor mandatory for privileged roles as a platform setting, default off, not per network. Remaining: DEC-007 (mandatory for privileged roles) is an open owner decision; the JSON API has no MFA endpoints or login step; UX-053 is only partly met (enrolment and recovery codes are typed; no QR code or WebAuthn) |
+ | SEC-008 | P0 | Account recovery | partial | `cmd/circula/recover.go` (cmdResetPassword)<br>`internal/domain/audit.go` (Actor)<br>`internal/domain/audit_recovery.go` (ActPersonRecovered)<br>`internal/repository/recovery_iface.go` (RecoveryRepo)<br>`internal/service/auth.go` (ChangePasswordWith)<br>`internal/service/join.go` (joinableActor)<br>+9 more | `cmd/circula/recover_test.go:TestResetPasswordCommand`<br>`internal/api/recovery_test.go:TestForcedPasswordChangeOnAPI`<br>`internal/service/password_tokens_test.go:TestChangePasswordForcedChangeRevokesTokens`<br>`internal/service/recovery_password_budget_test.go:TestPasswordRecoveryRestoresCurrentPasswordAttemptBudget`<br>`internal/service/recovery_test.go:TestOperatorReset`<br>`internal/service/recovery_test.go:TestRecoverReplay`<br>+4 more | CLI, api, service, web | not recorded | Status refresh 2026-12-03: Channel-free recovery is built (addenda/SEC-008.md; `internal/service/recovery.go`; `TestRecoverReplay`, `TestWebRecoveryFlow`, `TestRecoverUnknownLoginIndistinguishable`, `TestOperatorReset`). It deviates from the requirement, which keeps it partial: pre-issued codes without expiry instead of a 60-minute token to a verified contact; no notice to a previous contact (DEC-009 open); administrator-assisted reset needs one administrator, not a second approver; the operator CLI can reset a password outside break-glass, audited |
+@@ -492,7 +492,7 @@ Source: [09-security-privacy.md](specs/09-security-privacy.md) · IDs: 34 · bui
+ | SEC-015 | P0 | Tenant isolation between networks | built | `internal/service/breakglass.go` (auditOperatorPersonAction) | `internal/service/breakglass_test.go:TestBreakGlassCrossTenant`<br>`internal/service/authz_test.go:TestCrossNetworkIdsAreNotFound` †<br>`internal/store/sqlite_test.go:TestCrossNetworkReferencesRejected` † | service, store | not recorded | Network-scoped queries and cross-network tests |
+ | SEC-016 | P0 | Directory visibility and identity display | built | `internal/service/membership.go` (DirectoryEntry)<br>`internal/service/reads.go` (GetMember)<br>`internal/web/format.go` (memberRef)<br>`internal/web/h_trades.go` (counterpartyOptions)<br>`internal/service/membership.go` (ListDirectory) † | `internal/service/member_visibility_test.go:TestSameNetworkMemberReadExposesDirectoryFieldsOnly`<br>`internal/web/inbox_report_catalog_test.go:TestReportFormCatalogue`<br>`internal/web/inbox_report_catalog_test.go:TestReportQueueCatalogue`<br>`internal/web/marketplace_catalog_test.go:TestMarketplacePagesCatalogue`<br>`internal/web/network_picker_catalog_test.go:TestNetworkPickerCatalogue`<br>`internal/web/same_network_member_test.go:TestSameNetworkMemberPageShowsDirectoryDataOnly`<br>+5 more | service, web | not recorded | Members-only directory; no-index header and meta on every page; stable member reference on trade confirmation steps, directory, member page and same-name entries of the trade form (tests) |
+ | SEC-017 | P0 | Export controls | built | `internal/repository/iface.go` (ExportRepo)<br>`internal/service/export.go` (Export)<br>`internal/service/export_write.go` (csvCell)<br>`internal/store/sqlite_export.go` (exportQuery)<br>`internal/api/jobs.go` (jobTTL) † | `internal/service/export_fuzz_test.go:FuzzCSVCell`<br>`internal/service/export_test.go:TestCSVFormulaNeutralisation`<br>`internal/service/export_test.go:TestMemberExportIsScoped`<br>`internal/web/gov010_leave_export_test.go:TestLeaveOffersSelfExport` | service, web | not recorded | Member and admin scopes; CSV formula neutralisation; 24h download expiry |
+-| SEC-018 | P0 | Retention and erasure | partial | `cmd/circula/erase.go` (init)<br>`cmd/circula/jobs_closure.go` (closures)<br>`internal/domain/audit_breakglass.go` (ActBreakGlassOpened)<br>`internal/repository/breakglass_iface.go` (ErasureRepo)<br>`internal/repository/mfa_iface.go` (MFARepo)<br>`internal/service/closure_schedule.go` (EraseClosedNetworks)<br>+5 more | `internal/service/erasure_password_test.go`<br>`internal/service/erasure_test.go:TestAnonymiseMemberKeepsLedger`<br>`internal/service/erasure_test.go:TestAnonymiseMemberLiveDisputeBlocks`<br>`internal/service/erasure_test.go:TestEraseMyData`<br>`internal/service/export_authorization_test.go:TestExportRefusesErasedMembership`<br>`internal/service/notification_erasure_test.go:TestNotificationErasureUsesResourceRelations`<br>+4 more | service, web | not recorded | Status refresh 2026-12-03: Erasure and anonymisation of departed members is built (addenda/SEC-018.md; `internal/service/erasure.go`): `TestAnonymiseMemberKeepsLedger` finds no personal data in any table or export and unchanged ledger totals, plus `TestAnonymiseMemberLiveDisputeBlocks` and `TestEraseMyData`. Remaining: erasure blocked by an open dispute is refused with nothing recorded, not deferred and recorded; nothing erases at the end of a retention period (DEC-020 open, no scheduled job); no legal-hold flag; backups keep pre-erasure data until backup retention ends (SEC-028); counsel review open |
++| SEC-018 | P0 | Retention and erasure | partial | `cmd/circula/erase.go` (init)<br>`cmd/circula/jobs_closure.go` (closures)<br>`internal/domain/audit_breakglass.go` (ActBreakGlassOpened)<br>`internal/repository/breakglass_iface.go` (ErasureRepo)<br>`internal/repository/mfa_iface.go` (MFARepo)<br>`internal/service/closure_schedule.go` (EraseClosedNetworks)<br>+5 more | `internal/service/erasure_password_test.go`<br>`internal/service/erasure_test.go:TestAnonymiseMemberKeepsLedger`<br>`internal/service/erasure_test.go:TestAnonymiseMemberLiveDisputeBlocks`<br>`internal/service/erasure_test.go:TestEraseMyData`<br>`internal/service/export_authorization_test.go:TestExportRefusesErasedMembership`<br>`internal/service/notification_erasure_test.go:TestNotificationErasureUsesResourceRelations`<br>+6 more | service, web | not recorded | Status refresh 2026-12-03: Erasure and anonymisation of departed members is built (addenda/SEC-018.md; `internal/service/erasure.go`): `TestAnonymiseMemberKeepsLedger` finds no personal data in any table or export and unchanged ledger totals, plus `TestAnonymiseMemberLiveDisputeBlocks` and `TestEraseMyData`. Remaining: erasure blocked by an open dispute is refused with nothing recorded, not deferred and recorded; nothing erases at the end of a retention period (DEC-020 open, no scheduled job); no legal-hold flag; backups keep pre-erasure data until backup retention ends (SEC-028); counsel review open |
+ | SEC-019 | P0 | Audit event access and content | partial | `internal/service/audit_read.go` (memberSafeKeys)<br>`internal/service/audit_read.go` (ListAudit) † | `internal/service/audit_test.go:TestAppendOnlyThroughRawAccess`<br>`internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/service/audit_test.go:TestAuditEventContent` † | service | not recorded | Status refresh 2026-12-03: the audit trail has an administrator read path and a member read of own events (`GET /api/v1/audit-events`, web audit page; `TestAuditVisibilityForMembers`), and raw `UPDATE` or `DELETE` on audit rows is refused (`TestAppendOnlyThroughRawAccess`). Remaining: no seeded-canary test scans audit storage and views for a password, token and recovery code (the scans in `cmd/circula/secret_canary_test.go` cover service secrets in the database and backups) |
+ | SEC-020 | P0 | Secure logging | built | `cmd/circula/ops_http.go` (requestIDPattern)<br>`cmd/circula/serve.go` (newLogger)<br>`internal/api/api.go` (Options)<br>`internal/logx/logx.go`<br>`internal/service/purge.go` (RedactSecrets)<br>`internal/web/middleware.go` (reqIDPattern)<br>+2 more | `cmd/circula/log_safety_test.go:TestAccessLogCarriesNoCredentials`<br>`cmd/circula/log_safety_test.go:TestRequestIDMatchesAcrossEdgeAndAdapters`<br>`cmd/circula/log_safety_test.go:TestServeLoggerEscapesRedactsAndUsesUTC`<br>`internal/api/log_test.go:TestAPILogForgeryAndCredentialsInErrors`<br>`internal/logx/logx_test.go:forged`<br>`internal/web/log_test.go:TestLogsCarryNoCanaryAcrossFlows`<br>+3 more | CLI, api, logx, service, web | not recorded | internal/logx redacts, masks and escapes every serve log entry; canary scan over web, API and access log (TestLogsCarryNoCanaryAcrossFlows, TestAccessLogCarriesNoCredentials); request_id on request entries only, job and server entries have none |
+ | SEC-021 | P1 | Log retention and access | built | `cmd/circula/config.go` (settingDefs)<br>`cmd/circula/log_retention.go` | `cmd/circula/log_retention_test.go:TestPruneLogs` | CLI | not recorded | `log-retention` setting (default 90 days) and `circula prune-logs`, which removes stored log files older than the retention (`TestPruneLogs`); retention, access and backup/deletion coverage documented in 11 section 9 and the ops monitoring guide |
+@@ -631,7 +631,7 @@ Source: [12-quality-test-plan.md](specs/12-quality-test-plan.md) · IDs: 46 · b
+ | QA-037 | P0 | Change gate (every merge request) | partial | `scripts/check-hygiene.sh`<br>`scripts/check_migrations.py`<br>`scripts/test_check_migrations.py`<br>`.github/workflows/ci.yml` † | `internal/api/route_inventory_test.go:TestRouteAuthorizationMatrix`<br>`internal/service/authz_test.go:TestAuthorizationMatrix` | api, service | not recorded | Status refresh 2026-12-03: `.github/workflows/ci.yml` defines each listed check: gofmt, vet, golangci-lint, the race suite including the authorization matrices (`TestAuthorizationMatrix`, `TestRouteAuthorizationMatrix`), the gitleaks secret scan, the govulncheck gate (SEC-029), the migration static check (`scripts/check_migrations.py` through `scripts/check-hygiene.sh`), fuzz smoke, contract and e2e. Remaining: no hosted run has completed on this branch, so no CI record shows the checks passing on a change commit |
+ | QA-038 | P0 | Integration gate (branch merged to the release line) | partial | `.github/workflows/ci.yml` † | - | - | not recorded | Status refresh 2026-12-03: the CI `e2e` job runs the Playwright suite (axe, keyboard, no-script, contrast); QA-017 to QA-026 are covered by Go service, HTTP and API tests, not as browser scenarios. Remaining: the browser scenario set, a CI record on the merged commit and a list of skipped scenarios are not recorded |
+ | QA-039 | P0 | Release gate | partial | `scripts/check-release-notes.sh`<br>`scripts/release-gate.sh` | - | - | not recorded | Status refresh 2026-12-03: `scripts/release-gate.sh` (`make release-gate`) runs fmt, vet, race, lint, contract, golden migration, e2e, load, vuln, pins, hygiene, restore drill, defects and threshold checks and writes an evidence file; manual items print as MANUAL and never auto-pass (docs/qa/RELEASE-GATE.md); `scripts/check-release-notes.sh` checks the release record. Remaining: no complete gate evidence (no manual accessibility or screen-reader record, no SEC-033 independent review, no per-target smoke runs, no performance results on recorded reference hardware, DEC-023 unconfirmed) and no release record. The owner's sign-off on every release (DECISIONS section 5) names the approver and is not evidence for any of these |
+-| QA-040 | P0 | Quality thresholds | partial | `scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/enum_timing_test.go:TestLoginTimingStatistical` | service | not recorded | Status refresh 2026-12-03: The threshold table is in docs/qa/THRESHOLDS.md and `scripts/check_thresholds.py` (tested by `scripts/test_check_thresholds.py`, run in CI) lets the release gate report any unconfirmed value as blocking; the absolute thresholds hold. Remaining: DEC-023 is open, so every non-absolute value is UNCONFIRMED and the release record cannot yet list decision references |
++| QA-040 | P0 | Quality thresholds | partial | `internal/service/password.go` (verifyLoginPassword)<br>`scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/enum_timing_test.go:TestLoginTimingStatistical` | service | not recorded | Status refresh 2026-12-03: The threshold table is in docs/qa/THRESHOLDS.md and `scripts/check_thresholds.py` (tested by `scripts/test_check_thresholds.py`, run in CI) lets the release gate report any unconfirmed value as blocking; the absolute thresholds hold. Remaining: DEC-023 is open, so every non-absolute value is UNCONFIRMED and the release record cannot yet list decision references |
+ | QA-041 | P0 | Test determinism | partial | `internal/testutil/testutil.go` † | `internal/service/qa001_sequences_test.go:TestQA001InvariantSequences`<br>`internal/testutil/determinism_test.go:TestQA041DetectorSeesPlantedUses`<br>`internal/testutil/determinism_test.go:TestQA041NoNewDirectTimeNowInTests`<br>`internal/testutil/determinism_test.go:TestQA041RatchetRefusesNewAndRisingUses` | service, testutil | not recorded | Status refresh 2026-12-03: Time-dependent tests use injected clocks and `TestQA001InvariantSequences` logs its start seed for reproduction. Update 2026-12-11: `TestQA041NoNewDirectTimeNowInTests` (`internal/testutil`) is a ratchet: a test file may not add or raise direct `time.Now` uses beyond `testdata/time_now_baseline.txt` (41 files, 105 uses today), and the baseline must shrink when uses are removed; the detector and the ratchet have their own tests. Remaining: the 41 listed files still call `time.Now` and are not yet moved to the injected clock, and no test shows that every randomised test reports its seed |
+ | QA-042 | P0 | Traceability matrix | partial | - | `scripts/traceability/evidence_test.go:TestEvidenceRecorderRejectsSourceChangeDuringRun`<br>`scripts/traceability/evidence_test.go:TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`<br>`scripts/traceability/evidence_test.go:TestTerminalEventsRejectMalformedAndRepeatedResults`<br>`scripts/traceability/main_test.go:TestGenerateIsDeterministicAndFlags` | tooling | not recorded | Status refresh 2026-12-03: `make traceability` generates the citation inventory (`docs/TRACEABILITY.md`) with source and test identifiers and layer, and `make traceability-check` (CI lint job) rejects a stale inventory. `-record-results` captures actual uncached Go test events with UTC time, HEAD and source fingerprint, and `-evidence` renders a runtime report only when provenance matches (`TestGenerateIsDeterministicAndFlags`, `TestTerminalEventsRejectMalformedAndRepeatedResults`, `TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`, `TestEvidenceRecorderRejectsSourceChangeDuringRun`). Remaining: the matrix's last-result column reads `not recorded` because no recorded run is committed; citation-only and inspection-only rows stay unqualified; regeneration per release is a release check |
+ | QA-043 | P0 | Test data | partial | `scripts/check-hygiene.sh`<br>`scripts/scan-release.sh`<br>`scripts/test-check-hygiene.sh`<br>`internal/testutil/testutil.go` † | - | - | not recorded | Status refresh 2026-12-03: Fixtures are synthetic, and `scripts/check-hygiene.sh` (CI lint job; passes at this head) scans e2e scripts, `internal/**/*_test.go`, `internal/testutil` and `docs/qa` for e-mail addresses outside reserved domains and phone-number patterns. Update 2026-12-11: the scan also covers `cmd/` tests, `scripts/*_test.go`, `scripts/test_*` and `scripts/testdata` (`scripts/test-*.sh` are excluded because `test-scan-release.sh` plants personal-data-like strings on purpose), and `scripts/test-check-hygiene.sh` (CI lint job) shows it reports a planted address and phone number. Remaining: only e-mail and phone patterns are checked, and fixture directories outside the listed paths are not scanned |
+@@ -646,7 +646,7 @@ Source: [13-assumptions-risks-decisions.md](specs/13-assumptions-risks-decisions
+ | ID | Pri | Requirement (short) | Status | Code | Tests | Layer | Last recorded test result | Note |
+ |---|---|---|---|---|---|---|---|---|
+ | DEC-005 | - | Session idle and absolute timeouts | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/service/auth.go` (Authenticate)<br>`internal/service/service.go` (Config)<br>`internal/service/sessions_revoke.go` (sessionLifetimes) | `internal/service/sessions_test.go:TestRoleSpecificSessionTimeouts` | service | not recorded | Single idle (720 h) and absolute (2160 h) timeouts for all roles; role split not built |
+-| DEC-006 | - | Password minimum length, maximum accepted length, breached-password check source,... | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (DefaultArgon2Params)<br>`internal/service/password.go` (equalizeArgonParams)<br>`internal/service/password.go` (verifyLoginPassword)<br>`internal/service/service.go` (Config)<br>+2 more | `internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/password_bench_test.go`<br>`scripts/argon2calibrate/main_test.go:TestRecommend` | service, tooling | not recorded | Min length 12 and Argon2id built; benchmark and breached-password list not |
++| DEC-006 | - | Password minimum length, maximum accepted length, breached-password check source,... | open, partly built | `cmd/circula/config.go` (settingDefs)<br>`internal/pwlist/pwlist.go`<br>`internal/service/password.go` (DefaultArgon2Params)<br>`internal/service/password.go` (equalizeArgonParams)<br>`internal/service/password.go` (verifyLoginPassword)<br>`internal/service/service.go` (Config)<br>+2 more | `internal/service/argon_shape_padding_test.go:TestArgonShapePaddingWrongPasswordTrace`<br>`internal/service/cir_fnd_03_auth_test.go:TestCIRFND03LegacyPasswordHashWrongPasswordMatchesUnknownLoginWork`<br>`internal/service/password_bench_test.go`<br>`scripts/argon2calibrate/main_test.go:TestRecommend` | service, tooling | not recorded | Min length 12 and Argon2id built; benchmark and breached-password list not |
+ | DEC-007 | - | Mandatory second factor for privileged roles | open, partly built | `cmd/circula/config.go` (settingDefs) | - | - | not recorded | [Refreshed 2026-11-16; "No second factor built" is stale.] TOTP and recovery codes built (addenda/SEC-007.md); mandatory-for-admins is a platform setting, default off. Decision still open |
+ | DEC-008 | - | Hosted storage isolation: one database file per network, or one shared file with tenant... | open, partly built | `internal/store/sqlite.go` (Open) † | - | - | not recorded | One shared database with network-scoped rows; per-network files not built |
+ | DEC-009 | - | Recovery channel and mail dependency | open, partly built | - | - | - | not recorded | [Refreshed 2026-11-16; "not built" is stale.] Channel-free recovery built (addenda/SEC-008.md). No mail channel. Recovery channel decision still open |
+@@ -663,7 +663,7 @@ Source: [13-assumptions-risks-decisions.md](specs/13-assumptions-risks-decisions
+ | DEC-020 | - | Retention of personal data and of closed-network records | open, not built | `internal/domain/closure.go` (MinClosureNoticeDays) | - | - | not recorded | Retention periods not set |
+ | DEC-021 | - | Governance decision method for policy changes | open, partly built | `internal/service/networks.go` (UpdatePolicy) † | - | - | not recorded | Unilateral administrator change built; objection right not built |
+ | DEC-022 | - | Support objectives and any external commitment | open, not built | - | `cmd/circula/alert_rules_test.go:TestIncidentProcedureDocumented` | CLI | not recorded | Support objectives not set |
+-| DEC-023 | - | Numerical thresholds: property-test run sizes, interleaving counts, coverage,... | open, not built | `scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/disjoint_test.go:TestQA008DisjointConcurrentTrades`<br>`internal/service/enum_timing_test.go:TestLoginTimingStatistical`<br>`internal/service/qa001_sequences_test.go` | service | not recorded | Numerical thresholds not confirmed |
++| DEC-023 | - | Numerical thresholds: property-test run sizes, interleaving counts, coverage,... | open, not built | `internal/service/password.go` (verifyLoginPassword)<br>`scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/disjoint_test.go:TestQA008DisjointConcurrentTrades`<br>`internal/service/enum_timing_test.go:TestLoginTimingStatistical`<br>`internal/service/qa001_sequences_test.go` | service | not recorded | Numerical thresholds not confirmed |
+ | DEC-024 | - | Accessibility conformance level and supported browser and screen reader combinations | open, not built | `e2e/fixtures.js` | - | - | not recorded | Accessibility level and browser list not recorded |
+ | DEC-025 | - | Notice periods for adverse policy changes and for closure | open, partly built | `internal/domain/closure.go` (MinClosureNoticeDays)<br>`internal/domain/terms.go` (DefaultNoticeDays)<br>`internal/service/closure_schedule.go` (ClosureInput)<br>`internal/store/migrations/0014_closure_challenges.sql` | `internal/service/closure_test.go:TestClosureBlockersPreviewAndNotice` | service | not recorded | Closure notice built (30 days minimum, no override); adverse policy changes use the 14-day default of GOV-003 |
+ | DEC-026 | - | Vulnerability disclosure contact | open, partly built | `SECURITY.md` † | - | - | not recorded | Private vulnerability reporting named in SECURITY.md; owner approval not recorded |
+diff --git a/docs/dev/MESSAGES.md b/docs/dev/MESSAGES.md
+index 930050cc..e32c8c02 100644
+--- a/docs/dev/MESSAGES.md
++++ b/docs/dev/MESSAGES.md
+@@ -40,6 +40,32 @@ retains its own wording until separately supported. No new locale or schema is
+ introduced. See the [qualification record](../qa/UX047-platform-notices-2026-11-26.md).
+ UX-047 remains partial.
+ 
++## Self-erasure password-detail continuation — 2026-12-12 Pacific
++
++The exact service field/detail pair `password` / `is not correct` now resolves
++through `validation.detail.password_incorrect`. Its English is unchanged, so
++the self-erasure refusal still says "Password: is not correct. Type it again
++carefully and try again." The summary link, inline error, blank current-password
++input and correction form keep their existing behavior. Only the shared form
++refusal renderer changes; MFA's separate refusal mapper is already catalogued
++and is not changed here.
++
++`knownFieldDetailKeys` is an exact-pair table. It also preserves the three
++existing title/body constraint mappings without broadening their field or
++phrase scope. Different fields, altered phrases and unknown details remain
++literal data and are escaped by the templates. This does not translate all
++service errors or add a language, locale, erasure rule, password rule or policy.
++
++`TestErasurePasswordDetailMessage` pins the catalogue's original English.
++`TestSelfErasurePasswordDetailHTTP` checks an actual wrong-password refusal;
++`TestSelfErasurePasswordDetailFallbacks` covers literal and escaping controls.
++The serial `TestSelfErasurePasswordDetailCatalogueRoutingHTTP` temporarily maps
++the exact pair to a distinct existing message, proving dispatch through the
++real HTTP refusal while restoring the table afterwards. The wrong-only HTTP
++fixtures do not erase anyone; they check selected identity, erasure and ledger
++state. Password-guess throttle and session bookkeeping may legitimately change.
++UX-047 and broader locale, manual and external acceptance remain partial.
++
+ ## Earlier continuation records
+ 
+ The sections below preserve the scope and qualification recorded for each
+@@ -869,8 +895,32 @@ Bound descriptions for the sixteen application-authored policy fields
+ `internal/web/refusal.go`, scoped by `policyFields` so other fields' details stay
+ literal data. Each rule matches one exact service phrase and passes its numbers as
+ arguments; the English wording is unchanged, so existing UX-021 refusal text is identical.
+-Twelve `validation.detail.*` rules/entries were added. Other service detail phrases
+-(many remaining, such as "is not correct" and "unknown listing") still reach members
+-as domain English.
++Twelve `validation.detail.*` rules/entries were added. At that checkpoint other
++service detail phrases, including "is not correct" and "unknown listing", still
++reached members as domain English; later continuations below cover those exact pairs.
+ `TestBoundDetailsMatchServicePolicyPhrases` fails if a policy phrase has no rule.
+ UX-047 remains partial.
++## Linked-trade listing correction — 2026-12-13 Pacific (isolated proposal)
++
++The three exact `listing_id` validation details (unknown listing, wrong
++counterparty and wrong direction) use catalogue keys while retaining their
++existing English and uniform unavailable-listing wording. Other field/detail
++pairs remain literal, escaped data. The earlier isolated wrong-password
++continuation covers only `(password, "is not correct")`.
++
++On a listing validation refusal the proposal form replaces its hidden listing
++reference with a labelled select, summary target and inline/ARIA error. The
++submitted link remains selected as “Keep linked listing”. A member can explicitly
++choose “Continue without a listing”, review the retained counterparty, direction,
++amount and note, then confirm an unlinked proposal. No listing is automatically
++discarded; service validation, tenant boundaries and API semantics are unchanged.
++Ordinary linked forms keep the hidden field. This repairs UX-021 correction and
++advances UX-047; it does not complete localization or qualify a published head.
++
++`TestTradeArchivedListingCorrectionHTTP` exercises archive-after-review refusal,
++no transaction/entry/audit-count or payer-balance mutation, unchanged retry,
++explicit unlink through review/back/confirm, and idempotent replay.
++`TestTradeInvalidListingCorrectionHTTP` covers malformed, missing, paused,
++wrong-owner and wrong-direction references; catalogue sentinel and escaped
++fallback tests check exact dispatch. These are acceptance definitions; execution
++results and limits are maintained in the coordinator reconciliation record.
+diff --git a/docs/specs/09-security-privacy.md b/docs/specs/09-security-privacy.md
+index 0fb1c50f..f0688c96 100644
+--- a/docs/specs/09-security-privacy.md
++++ b/docs/specs/09-security-privacy.md
+@@ -26,7 +26,7 @@ Previously recorded historical summary: built 8, deferred 1, not built 7, partia
+ | SEC-002 | P0 | built | Length 12 enforced; embedded common-password and login-derived refusal built. Offline breached-password list built (`password-denylist-file`, `internal/pwlist`, `TestPasswordDenylistRefusesListedPasswords`). DEC-006 source settled 2026-12-03: offline only, supplied by the operator in the sorted SHA-1 format; the check is on whenever the file is configured. No online lookup service and no bundled list. |
+ | SEC-003 | P0 | partial | Status refresh 2026-12-03: Server-side revocable sessions with idle and absolute timeouts checked on each request; role-specific timeouts are implemented and ship unchanged (`TestRoleSpecificSessionTimeouts`, `TestRoleSessionTimeoutsDefaultUnchanged`); `TestLoginSessionLifecycle` and `TestChangePasswordRevokesSessions` cover the session lifecycle and revocation on password change. Remaining: DEC-005 (the timeout values) is still an open owner decision; DEC-064 keeps one pair (720 h idle, 2160 h absolute) for every role |
+ | SEC-004 | P0 | partial | Status refresh 2026-12-03: Signed-in CSRF tokens bind to the session (`internal/web/session.go`, shared HTTP middleware); pre-sign-in forms use the random-cookie binding. `TestCSRFRejections` covers a missing token, a token from another session, cross-site Origin and Sec-Fetch-Site signals, and POST-only logout. Update 2026-12-11: `TestSEC004_GETRouteInventory` and the sweep in `internal/web/sec004_get_readonly_test.go` parse the web package for every route that answers GET (65 today; a new one fails until reviewed) and request each as an administrator, two members, a departed member and an anonymous visitor, asserting that no table changes except `sessions.last_seen_at` (idle-timeout refresh, SEC-003). The one named exception is the administrator's audit-history read, which DAT-034 requires to be audited and which adds exactly one `audit.read` event. Remaining: no real-browser cross-origin form post test; the API package has no equivalent inventory |
+-| SEC-005 | P0 | partial | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: `TestSEC005InvitationRefusalIsUniform*` (service, web and API; the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`) show that an unknown, malformed, used, revoked, expired and used-then-expired invitation token get the same refusal (code, message, status, page) with no membership created and the token not echoed. Remaining: the median timing threshold is pending QA-040 and DEC-023 |
++| SEC-005 | P0 | partial | Status refresh 2026-12-03: recovery answers a known and an unknown login identically, including throttling (`TestRecoverUnknownLoginIndistinguishable`); sign-up is uniform (`TestRegisterIsUniform`); channel-free recovery is built (SEC-008). A hash written with older Argon2id parameters answers a wrong password faster than an unknown login until the next correct sign-in re-hashes it (`TestSignInUpgradesOldParameterHash`). Update 2026-12-11: in the outsider fixture with unknown, malformed, used, revoked, expired and used-then-expired invitation tokens, `TestSEC005InvitationRefusalIsUniform*` compare service refusal code/message and web/API refusal status, selected headers and normalized page/problem responses, and assert zero outsider memberships (the service layer is also covered by `TestInvitationRefusalsAreIndistinguishable`). The web echo check exempts only exact caller-supplied `/join/{token}` form-action and local login/register `next`-link attributes; visible text, comments and additional attributes remain checked (`TestSEC005EchoesTokenContexts`). The API test checks every invitation-format response body, including the unknown baseline, for the raw token before comparison masking; malformed caller input in the problem `instance` is an exception to this echo check (`TestSEC005EchoesTokenRawProblem`). Remaining: the median timing threshold is pending QA-040 and DEC-023 |
+ | SEC-006 | P0 | partial | Status refresh 2026-12-03: Durable per-login and per-address throttles (DEC-042), recovery throttling, and configurable network-aggregate join and invitation limits are built (`TestNetworkJoinLimit`, `TestNetworkJoinLimitRefusalIsThrottledInWeb`, `TestDefaultLoginThrottleExpiryRestoresAllowance`, `TestStolenSessionCannotLockOwnerOutOfMFA`). The lock is a fixed 15 minutes by default, not the increasing delay recommended above (see the implementation note), and sign-in has no network context so there is no network-wide sign-in limit. Remaining: owner decisions on the delay policy and the approved bounds and defaults |
+ | SEC-007 | P1 | partial | Status refresh 2026-12-03: TOTP and recovery codes are built for web sign-in (addenda/SEC-007.md; `internal/service/totp.go`, `mfa.go`; `TestSecurityNotices`, `TestWebSecurityNoticesAndDisable`); `require-mfa-admins` makes a second factor mandatory for privileged roles as a platform setting, default off, not per network. Remaining: DEC-007 (mandatory for privileged roles) is an open owner decision; the JSON API has no MFA endpoints or login step; UX-053 is only partly met (enrolment and recovery codes are typed; no QR code or WebAuthn) |
+ | SEC-008 | P0 | partial | Status refresh 2026-12-03: Channel-free recovery is built (addenda/SEC-008.md; `internal/service/recovery.go`; `TestRecoverReplay`, `TestWebRecoveryFlow`, `TestRecoverUnknownLoginIndistinguishable`, `TestOperatorReset`). It deviates from the requirement, which keeps it partial: pre-issued codes without expiry instead of a 60-minute token to a verified contact; no notice to a previous contact (DEC-009 open); administrator-assisted reset needs one administrator, not a second approver; the operator CLI can reset a password outside break-glass, audited |
+diff --git a/internal/api/sec005_invitation_uniform_test.go b/internal/api/sec005_invitation_uniform_test.go
+index 222b5467..0df65cf1 100644
+--- a/internal/api/sec005_invitation_uniform_test.go
++++ b/internal/api/sec005_invitation_uniform_test.go
+@@ -54,6 +54,42 @@ func sec005Tokens(t *testing.T, w *world) []sec005Token {
+ 
+ var sec005RequestID = regexp.MustCompile(`"request_id":"[^"]*"`)
+ 
++// sec005EchoesToken checks the raw problem document before masking can erase
++// an echo. A malformed token is the caller's own text and remains exempt.
++func sec005EchoesToken(body, tok string) bool {
++	return strings.HasPrefix(tok, "inv_") && strings.Contains(body, tok)
++}
++
++func TestSEC005EchoesTokenRawProblem(t *testing.T) {
++	const unknown = "inv_unknown-test"
++	const used = "inv_used-test"
++	for _, tc := range []struct {
++		name  string
++		token string
++		body  string
++		want  bool
++	}{
++		{"unknown baseline echo", unknown, `{"instance":"/invitations/` + unknown + `/accept"}`, true},
++		{"used echo", used, `{"detail":"` + used + `"}`, true},
++		{"redacted", unknown, `{"instance":"/invitations/inv_REDACTED/accept"}`, false},
++		{"no echo", used, `{"title":"Not found"}`, false},
++		{"malformed caller text", "not-an-invitation", `{"instance":"/invitations/not-an-invitation/accept"}`, false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(tc.body, tc.token); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v", got, tc.want)
++			}
++		})
++	}
++
++	// An echo confined to the unknown baseline is still a failure, even though
++	// every non-baseline response is already redacted.
++	if !sec005EchoesToken(`{"instance":"/invitations/`+unknown+`/accept"}`, unknown) ||
++		sec005EchoesToken(`{"instance":"/invitations/inv_REDACTED/accept"}`, used) {
++		t.Error("baseline-only token echo was not distinguished from a redacted refusal")
++	}
++}
++
+ // SEC-005: the accept endpoint answers an unknown invitation token and a used,
+ // revoked or expired one with the same status, problem code, title, detail and
+ // body, so a caller with a valid API token cannot tell which tokens exist, and
+@@ -68,7 +104,13 @@ func TestSEC005InvitationRefusalIsUniformInAPI(t *testing.T) {
+ 	accept := func(tok string) statusBody {
+ 		t.Helper()
+ 		r := w.post(outsiderT, "/invitations/"+tok+"/accept", m{"display_name": "Outsider"}, w.key())
+-		return statusBody{status: r.Code, header: r.Header(), body: r.Body.String(), p: decode[problem](t, r)}
++		body := r.Body.String()
++		// Every response, including the unknown baseline, is checked here before
++		// any normalization used for the uniformity comparison.
++		if sec005EchoesToken(body, tok) {
++			t.Errorf("invitation refusal echoes the token: %s", body)
++		}
++		return statusBody{status: r.Code, header: r.Header(), body: body, p: decode[problem](t, r)}
+ 	}
+ 	// mask removes what may differ between two refusals of the same kind: the
+ 	// request id, and the caller's own token in the instance path.
+@@ -105,11 +147,6 @@ func TestSEC005InvitationRefusalIsUniformInAPI(t *testing.T) {
+ 					t.Errorf("%s token header %s = %q, unknown token %q", tc.state, h, got.header.Get(h), want.header.Get(h))
+ 				}
+ 			}
+-			// Tokens in the invitation format are redacted from the instance path.
+-			// A string in another format is the caller's own text and is exempt.
+-			if strings.HasPrefix(tc.token, "inv_") && strings.Contains(got.body, tc.token) {
+-				t.Errorf("%s token refusal echoes the token: %s", tc.state, got.body)
+-			}
+ 		})
+ 	}
+ 
+diff --git a/internal/econ/controller.go b/internal/econ/controller.go
+index 71e5c664..bfc74842 100644
+--- a/internal/econ/controller.go
++++ b/internal/econ/controller.go
+@@ -10,11 +10,12 @@ import (
+ 
+ // Hard platform limits. Governance bounds must lie inside them.
+ const (
+-	HardMaxWeightBP   int64 = 50000   // five times the baseline
+-	MaxObservedBP     int64 = 1000000 // ratios above 100x are data errors
+-	MaxGainBP         int64 = 50000
+-	BaselineWeightBP  int64 = 10000
+-	maxCategoryNameLn       = 64
++	HardMaxWeightBP      int64 = 50000   // five times the baseline
++	MaxObservedBP        int64 = 1000000 // ratios above 100x are data errors
++	MaxGainBP            int64 = 50000
++	BaselineWeightBP     int64 = 10000
++	maxCategoryNameLn          = 64
++	maxControllerWindows       = 2147483647 // existing saturation ceiling for qualifying windows
+ )
+ 
+ // Direction says which side of its target a metric needs more incentive.
+@@ -76,7 +77,8 @@ var (
+ func (p Policy) Validate() error {
+ 	t := p.Tuning
+ 	if t.StepCapBP < 0 || t.StepCapBP > BPScale || t.DeadbandBP < 0 || t.DeadbandBP > MaxObservedBP ||
+-		t.AlphaNum < 1 || t.AlphaDen < t.AlphaNum || t.AlphaDen > 1000 || t.MinWindows < 1 || t.MinCohort < 1 {
++		t.AlphaNum < 1 || t.AlphaDen < t.AlphaNum || t.AlphaDen > 1000 ||
++		t.MinWindows < 1 || t.MinWindows > maxControllerWindows || t.MinCohort < 1 {
+ 		return ErrPolicy
+ 	}
+ 	prev := ""
+@@ -251,7 +253,7 @@ func Step(p Policy, prev State, in Snapshot) (Candidate, error) {
+ 				smoothed = sum / t.AlphaDen
+ 			}
+ 			cs.PrevErrorBP, cs.HasPrev = smoothed, true
+-			if cs.Windows < int(^uint32(0)>>1) {
++			if cs.Windows < maxControllerWindows {
+ 				cs.Windows++
+ 			}
+ 			ch.SmoothBP = smoothed
+@@ -326,7 +328,7 @@ func InputHash(p Policy, prev State, in Snapshot) string {
+ 			put(0)
+ 		}
+ 	}
+-	str("econ.input.v2")
++	str("econ.input.v3")
+ 	put(int64(p.Version)) //nolint:gosec // G115: only the bit pattern is hashed; a wrapped version still hashes uniquely
+ 	// The policy content is hashed too, so a changed policy under a reused
+ 	// version number cannot pass as the same run.
+@@ -339,6 +341,7 @@ func InputHash(p Policy, prev State, in Snapshot) string {
+ 	put(t.MinCohort)
+ 	str(in.WindowEnd)
+ 	flag(in.Paused)
++	put(int64(len(p.Categories)))
+ 	for _, c := range p.Categories {
+ 		str(c.ID)
+ 		put(c.TargetBP)
+diff --git a/internal/econ/input_identity_regression_test.go b/internal/econ/input_identity_regression_test.go
+new file mode 100644
+index 00000000..ccb82a92
+--- /dev/null
++++ b/internal/econ/input_identity_regression_test.go
+@@ -0,0 +1,155 @@
++package econ
++
++import (
++	"encoding/binary"
++	"reflect"
++	"strconv"
++	"testing"
++)
++
++// These inputs are both accepted, including their non-printable category IDs
++// and breached-signal names. In v2 the second category's bytes could instead
++// be read as the first input's breached-name trailer.
++func TestInputHashCategoryBoundaryRegression(t *testing.T) {
++	p := Policy{
++		Version: 1,
++		Tuning:  Tuning{StepCapBP: 500, AlphaNum: 1, AlphaDen: 1, MinWindows: 1, MinCohort: 1},
++		Categories: []Category{{
++			ID: "\x00", Direction: RaiseBelowTarget, LowerBP: 20, UpperBP: 20,
++		}},
++	}
++	q := p
++	q.Categories = append([]Category(nil), p.Categories...)
++	q.Categories = append(q.Categories, Category{
++		ID: "\x00\x00", TargetBP: 655360, Direction: RaiseBelowTarget, GainBP: 88,
++		LowerBP: 20, UpperBP: 20,
++	})
++	var tail [88]byte
++	for i, word := range [...]uint64{20, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0} {
++		binary.BigEndian.PutUint64(tail[i*8:], word)
++	}
++	pInput := Snapshot{WindowEnd: "d", Breached: map[string]bool{
++		"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01": true,
++		string(tail[:]): true,
++	}}
++	qInput := Snapshot{WindowEnd: "d"}
++	var candidates [2]Candidate
++	for i, fixture := range []struct {
++		policy Policy
++		input  Snapshot
++	}{{p, pInput}, {q, qInput}} {
++		if err := fixture.policy.Validate(); err != nil {
++			t.Fatalf("fixture %d policy refused: %v", i, err)
++		}
++		state, err := NewState(fixture.policy)
++		if err != nil {
++			t.Fatalf("fixture %d state refused: %v", i, err)
++		}
++		candidates[i], err = Step(fixture.policy, state, fixture.input)
++		if err != nil {
++			t.Fatalf("fixture %d Step refused: %v", i, err)
++		}
++		if len(candidates[i].Changes) != i+1 {
++			t.Fatalf("fixture %d changes = %d, want %d", i, len(candidates[i].Changes), i+1)
++		}
++		for _, change := range candidates[i].Changes {
++			if change.Reason != ReasonMissing {
++				t.Fatalf("fixture %d reason = %q, want %q", i, change.Reason, ReasonMissing)
++			}
++		}
++	}
++	if candidates[0].InputHash == candidates[1].InputHash {
++		t.Fatalf("accepted one-category and two-category runs share input hash %s", candidates[0].InputHash)
++	}
++}
++
++func TestWarmupUpperBoundRegression(t *testing.T) {
++	if strconv.IntSize < 64 {
++		t.Skip("unsupported warmup above 2147483647 cannot be represented by a 32-bit int")
++	}
++	p := onePolicy(t, nil)
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Convert a variable so this source also compiles for 32-bit targets.
++	tooMany := int64(2147483648)
++	p.Tuning.MinWindows = int(tooMany)
++	if err := p.Validate(); err != ErrPolicy {
++		t.Errorf("MinWindows %d: Validate error = %v, want %v", p.Tuning.MinWindows, err, ErrPolicy)
++	}
++	if _, err := NewState(p); err != ErrPolicy {
++		t.Errorf("MinWindows %d: NewState error = %v, want %v", p.Tuning.MinWindows, err, ErrPolicy)
++	}
++	state.Categories["participation"] = CategoryState{WeightBP: BaselineWeightBP, Windows: 2147483647}
++	if candidate, err := Step(p, state, snap("d", 4000, 50)); err != ErrPolicy {
++		t.Errorf("MinWindows %d: Step error = %v, want %v; changes = %+v", p.Tuning.MinWindows, err, ErrPolicy, candidate.Changes)
++	}
++}
++
++func TestWarmupMaximumSupportedBoundary(t *testing.T) {
++	p := onePolicy(t, func(p *Policy) { p.Tuning.MinWindows = 2147483647 })
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state.Categories["participation"] = CategoryState{WeightBP: BaselineWeightBP, Windows: 2147483646}
++	for i := 0; i < 2; i++ {
++		candidate, err := Step(p, state, snap("d", 4000, 50))
++		if err != nil {
++			t.Fatalf("boundary step %d: %v", i, err)
++		}
++		if got := candidate.Next.Categories["participation"].Windows; got != 2147483647 {
++			t.Fatalf("boundary step %d windows = %d, want 2147483647", i, got)
++		}
++		if change := candidate.Changes[0]; change.Reason != ReasonMoved || change.DeltaBP <= 0 {
++			t.Fatalf("boundary step %d must finish warmup and move: %+v", i, change)
++		}
++		state = candidate.Next
++	}
++}
++
++func TestInputHashMapOrderAndReplayControls(t *testing.T) {
++	p := onePolicy(t, func(p *Policy) {
++		p.Tuning.MinWindows = 1
++		other := p.Categories[0]
++		other.ID = "z"
++		p.Categories = append(p.Categories, other)
++	})
++	state, err := NewState(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	reordered := State{PolicyVersion: state.PolicyVersion, Categories: make(map[string]CategoryState)}
++	reordered.Categories["z"] = state.Categories["z"]
++	reordered.Categories["participation"] = state.Categories["participation"]
++	first := Snapshot{WindowEnd: "d", Observed: make(map[string]Observation), Breached: make(map[string]bool)}
++	first.Observed["participation"] = Observation{ValueBP: 4000, Cohort: 50}
++	first.Observed["z"] = Observation{ValueBP: 5000, Cohort: 60}
++	first.Breached["budget"] = true
++	first.Breached["disputes"] = true
++	second := Snapshot{WindowEnd: "d", Observed: make(map[string]Observation), Breached: make(map[string]bool)}
++	second.Observed["z"] = first.Observed["z"]
++	second.Observed["participation"] = first.Observed["participation"]
++	second.Breached["disputes"] = true
++	second.Breached["budget"] = true
++	before := state.clone()
++	a, err := Step(p, state, first)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, err := Step(p, reordered, second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	replay, err := Step(p, state, first)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(a, replay) {
++		t.Fatal("map insertion order or identical retry changed the candidate")
++	}
++	if !reflect.DeepEqual(state, before) {
++		t.Fatal("Step changed the prior state")
++	}
++}
+diff --git a/internal/service/argon_shape_padding_test.go b/internal/service/argon_shape_padding_test.go
+new file mode 100644
+index 00000000..28ea65be
+--- /dev/null
++++ b/internal/service/argon_shape_padding_test.go
+@@ -0,0 +1,188 @@
++package service_test
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/passwordwork"
++	"github.com/djshellshoxxx/circula/internal/service"
++	tu "github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// SEC-005 / DEC-006: the observer proves the configured work floor and exact
++// parameter choices. It does not establish equal elapsed time across shapes.
++func TestArgonShapePaddingWrongPasswordTrace(t *testing.T) {
++	target := service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8}
++	delta := target
++	delta.Time = 4
++	for _, tc := range []struct {
++		name    string
++		stored  service.Argon2Params
++		padding []service.Argon2Params
++	}{
++		{"threads_lower_work", service.Argon2Params{MemoryKiB: 64, Time: 2, Threads: 1, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"threads_equal_work", service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 1, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"threads_higher_work", service.Argon2Params{MemoryKiB: 64, Time: 7, Threads: 1, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"memory_lower_work", service.Argon2Params{MemoryKiB: 32, Time: 2, Threads: 2, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"memory_equal_work", service.Argon2Params{MemoryKiB: 32, Time: 12, Threads: 2, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"memory_higher_work", service.Argon2Params{MemoryKiB: 128, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{target}},
++		{"key_length_lower_work", service.Argon2Params{MemoryKiB: 64, Time: 2, Threads: 2, KeyLen: 32, SaltLen: 8}, []service.Argon2Params{target}},
++		{"key_length_equal_work", service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 32, SaltLen: 8}, []service.Argon2Params{target}},
++		{"salt_length_lower_work", service.Argon2Params{MemoryKiB: 64, Time: 2, Threads: 2, KeyLen: 16, SaltLen: 16}, []service.Argon2Params{target}},
++		{"salt_length_equal_work", service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 16}, []service.Argon2Params{target}},
++		{"same_shape_time_delta", service.Argon2Params{MemoryKiB: 64, Time: 2, Threads: 2, KeyLen: 16, SaltLen: 8}, []service.Argon2Params{delta}},
++		{"same_shape_equal_time", target, nil},
++		{"same_shape_higher_time", service.Argon2Params{MemoryKiB: 64, Time: 7, Threads: 2, KeyLen: 16, SaltLen: 8}, nil},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			e := tu.NewEnvConfig(t, nil, func(c *service.Config) {
++				c.Argon = target
++				c.PasswordWork = tu.Must(passwordwork.New(1))
++			})
++			login := "shape@example.org"
++			person := e.Person(login)
++			before := oldHash(t, pw, tc.stored)
++			setHash(t, e, person.PersonID, before)
++			var got []service.Argon2Params
++			stop := service.ObserveArgon2(func(p service.Argon2Params) { got = append(got, p) })
++			defer stop()
++			result, err := e.Svc.LoginStep(e.Ctx, login, "wrong-passphrase-12345")
++			stop()
++			if result != nil || !errors.Is(err, domain.ErrUnauthenticated) {
++				t.Fatalf("wrong-password sign-in = %v, %v", result, err)
++			}
++			want := append([]service.Argon2Params{tc.stored}, tc.padding...)
++			if !slices.Equal(got, want) {
++				t.Fatalf("Argon2id trace = %+v, want %+v", got, want)
++			}
++			if storedHash(t, e, person.PersonID) != before || countRows(t, e, "sessions") != 0 || countRows(t, e, "mfa_challenges") != 0 {
++				t.Fatal("wrong-password padding changed credentials or issued sign-in material")
++			}
++			// The unknown-login reference remains one full target evaluation.
++			got = nil
++			stop = service.ObserveArgon2(func(p service.Argon2Params) { got = append(got, p) })
++			result, err = e.Svc.LoginStep(e.Ctx, "unknown@example.org", "wrong-passphrase-12345")
++			stop()
++			if result != nil || !errors.Is(err, domain.ErrUnauthenticated) || !slices.Equal(got, []service.Argon2Params{target}) {
++				t.Fatalf("unknown sign-in = %v, %v; Argon2id trace = %+v", result, err, got)
++			}
++		})
++	}
++}
++
++func TestArgonShapePaddingCorrectPasswordTrace(t *testing.T) {
++	target := service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8}
++	stored := target
++	stored.Threads = 1
++	e := tu.NewEnvConfig(t, nil, func(c *service.Config) {
++		c.Argon = target
++		c.PasswordWork = tu.Must(passwordwork.New(1))
++	})
++	person := e.Person("shape@example.org")
++	before := oldHash(t, pw, stored)
++	setHash(t, e, person.PersonID, before)
++	var got []service.Argon2Params
++	stop := service.ObserveArgon2(func(p service.Argon2Params) { got = append(got, p) })
++	defer stop()
++	result, err := e.Svc.LoginStep(e.Ctx, "shape@example.org", pw)
++	stop()
++	if result == nil || err != nil {
++		t.Fatalf("correct-password sign-in = %v, %v", result, err)
++	}
++	if want := []service.Argon2Params{stored, target}; !slices.Equal(got, want) {
++		t.Fatalf("Argon2id trace = %+v, want verify and rehash %+v", got, want)
++	}
++	if storedHash(t, e, person.PersonID) == before {
++		t.Fatal("correct-password sign-in did not upgrade the stored shape")
++	}
++}
++
++func TestArgonShapePaddingReusesAdmissionAndCancels(t *testing.T) {
++	target := service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8}
++	stored := target
++	stored.Threads = 1
++	limit := tu.Must(passwordwork.New(1))
++	e := tu.NewEnvConfig(t, nil, func(c *service.Config) { c.Argon, c.PasswordWork = target, limit })
++	person := e.Person("shape@example.org")
++	before := oldHash(t, pw, stored)
++	setHash(t, e, person.PersonID, before)
++	ctx, cancel := context.WithCancel(e.Ctx)
++	defer cancel()
++	var got []service.Argon2Params
++	var admissionErr error
++	stop := service.ObserveArgon2(func(p service.Argon2Params) {
++		got = append(got, p)
++		if len(got) == 2 {
++			work, err := limit.Acquire(e.Ctx)
++			admissionErr = err
++			if work != nil {
++				work.Release()
++			}
++			cancel() // target padding was admitted; its Argon2 body has not run
++		}
++	})
++	defer stop()
++	result, err := e.Svc.LoginStep(ctx, "shape@example.org", "wrong-passphrase-12345")
++	stop()
++	if result != nil || !errors.Is(err, context.Canceled) || !errors.Is(admissionErr, domain.ErrUnavailable) {
++		t.Fatalf("canceled padding = %v, %v; competing admission = %v", result, err, admissionErr)
++	}
++	if want := []service.Argon2Params{stored, target}; !slices.Equal(got, want) {
++		t.Fatalf("Argon2id trace = %+v, want %+v", got, want)
++	}
++	if storedHash(t, e, person.PersonID) != before || countRows(t, e, "sessions") != 0 || countRows(t, e, "mfa_challenges") != 0 {
++		t.Fatal("canceled padding changed credentials or issued sign-in material")
++	}
++	work, err := limit.Acquire(e.Ctx)
++	if err != nil {
++		t.Fatalf("canceled padding retained admission: %v", err)
++	}
++	work.Release()
++}
++
++func TestArgonShapePaddingSaltBounds(t *testing.T) {
++	for _, tc := range []struct {
++		name       string
++		targetSalt uint32
++		storedSalt uint32
++		storedTime uint32
++		wantSalt   uint32
++		wantTime   uint32
++	}{
++		{"same_shape_zero_salt_delta", 0, 0, 2, 8, 4},
++		{"same_shape_short_salt_delta", 4, 4, 2, 8, 4},
++		{"same_shape_short_salt_equal", 4, 4, 6, 0, 0},
++		{"same_shape_short_salt_higher", 4, 4, 7, 0, 0},
++		{"different_raw_salt_lengths", 4, 8, 2, 8, 6},
++		{"oversized_target_salt", 65, 8, 6, 64, 6},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			target := service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: tc.targetSalt}
++			stored := target
++			stored.SaltLen, stored.Time = tc.storedSalt, tc.storedTime
++			e := tu.NewEnvConfig(t, nil, func(c *service.Config) { c.Argon = target })
++			person := e.Person("shape@example.org")
++			setHash(t, e, person.PersonID, oldHash(t, pw, stored))
++			var got []service.Argon2Params
++			stop := service.ObserveArgon2(func(p service.Argon2Params) { got = append(got, p) })
++			defer stop()
++			result, err := e.Svc.LoginStep(e.Ctx, "shape@example.org", "wrong-passphrase-12345")
++			stop()
++			if result != nil || !errors.Is(err, domain.ErrUnauthenticated) {
++				t.Fatalf("wrong-password sign-in = %v, %v", result, err)
++			}
++			want := []service.Argon2Params{stored}
++			if tc.wantTime != 0 {
++				pad := target
++				pad.SaltLen, pad.Time = tc.wantSalt, tc.wantTime
++				want = append(want, pad)
++			}
++			if !slices.Equal(got, want) {
++				t.Fatalf("Argon2id trace = %+v, want %+v", got, want)
++			}
++		})
++	}
++}
+diff --git a/internal/service/cir_fnd_03_auth_test.go b/internal/service/cir_fnd_03_auth_test.go
+index 58a1fe9c..42db6fca 100644
+--- a/internal/service/cir_fnd_03_auth_test.go
++++ b/internal/service/cir_fnd_03_auth_test.go
+@@ -434,8 +434,8 @@ func TestCIRFND03ExplicitSessionBindingAndTenantIsolation(t *testing.T) {
+ 	}
+ }
+ 
+-// WS-6 edge cases: lower memory, different threads, equal/higher cost (zero extra
+-// work), corrupt hash marker, and single-slot PasswordWork limiter (no deadlock).
++// WS-6 edge cases: a different shape adds one full target pass; the same shape
++// at equal cost adds no work. Corrupt hashes use the target, with one admission slot.
+ func TestCIRFND03LegacyArgon2EqualizationEdgeCases(t *testing.T) {
+ 	current := service.Argon2Params{MemoryKiB: 64, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8}
+ 	lim, err := passwordwork.New(1)
+@@ -458,15 +458,22 @@ func TestCIRFND03LegacyArgon2EqualizationEdgeCases(t *testing.T) {
+ 			name:      "lower_memory_and_threads",
+ 			stored:    &service.Argon2Params{MemoryKiB: 32, Time: 2, Threads: 1, KeyLen: 16, SaltLen: 8},
+ 			wantEvals: 2,
+-			minWork:   uint64(current.MemoryKiB) * uint64(current.Time),
+-			maxWork:   uint64(current.MemoryKiB)*uint64(current.Time) + uint64(current.MemoryKiB),
++			minWork:   32*2 + 64*6,
++			maxWork:   32*2 + 64*6,
+ 		},
+ 		{
+-			name:      "higher_cost_no_extra_padding",
++			name:      "different_memory_uses_full_target",
++			stored:    &service.Argon2Params{MemoryKiB: 48, Time: 5, Threads: 2, KeyLen: 16, SaltLen: 8},
++			wantEvals: 2,
++			minWork:   48*5 + 64*6,
++			maxWork:   48*5 + 64*6,
++		},
++		{
++			name:      "higher_cost_different_shape_uses_full_target",
+ 			stored:    &service.Argon2Params{MemoryKiB: 128, Time: 6, Threads: 2, KeyLen: 16, SaltLen: 8},
+-			wantEvals: 1,
+-			minWork:   128 * 6,
+-			maxWork:   128 * 6,
++			wantEvals: 2,
++			minWork:   128*6 + 64*6,
++			maxWork:   128*6 + 64*6,
+ 		},
+ 		{
+ 			name:      "equal_cost_no_extra_padding",
+diff --git a/internal/service/cir_fnd_03_expiry_race_test.go b/internal/service/cir_fnd_03_expiry_race_test.go
+new file mode 100644
+index 00000000..4ff2db84
+--- /dev/null
++++ b/internal/service/cir_fnd_03_expiry_race_test.go
+@@ -0,0 +1,133 @@
++package service_test
++
++import (
++	"context"
++	"reflect"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/store"
++	tu "github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// Advance only the injected clock after the explicit session was read. All
++// session lookups, expiry cleanup and credential changes use real SQLite.
++type operatorExpiryBoundaryStore struct {
++	store.Store
++	afterSessionRead atomic.Pointer[func()]
++	closed           atomic.Bool
++	sessionID        string
++}
++
++func (s *operatorExpiryBoundaryStore) Update(ctx context.Context, fn func(store.Tx) error) error {
++	return s.Store.Update(ctx, func(tx store.Tx) error {
++		return fn(operatorExpiryBoundaryTx{Tx: tx, GovRepo: tx.(store.GovRepo), boundary: s})
++	})
++}
++
++type operatorExpiryBoundaryTx struct {
++	store.Tx
++	store.GovRepo
++	boundary *operatorExpiryBoundaryStore
++}
++
++func (tx operatorExpiryBoundaryTx) GetBreakGlass(id string) (*domain.BreakGlassSession, error) {
++	b, err := tx.Tx.GetBreakGlass(id)
++	if err == nil && id == tx.boundary.sessionID {
++		if f := tx.boundary.afterSessionRead.Swap(nil); f != nil {
++			(*f)()
++		}
++	}
++	return b, err
++}
++
++func (tx operatorExpiryBoundaryTx) CloseBreakGlass(id string, at time.Time, reason string) (bool, error) {
++	ok, err := tx.Tx.CloseBreakGlass(id, at, reason)
++	if err == nil && ok && id == tx.boundary.sessionID {
++		tx.boundary.closed.Store(true)
++	}
++	return ok, err
++}
++
++func TestCIRFND03OperatorCredentialsRecheckExplicitSessionAfterLazyExpiry(t *testing.T) {
++	for _, command := range []string{"reset-password", "reset-mfa", "unlock"} {
++		for _, explicit := range []bool{true, false} {
++			binding := "sole-session"
++			if explicit {
++				binding = "explicit-session"
++			}
++			t.Run(command+"/"+binding, func(t *testing.T) {
++				var boundary *operatorExpiryBoundaryStore
++				e := tu.NewEnvWith(t, func(st store.Store) store.Store {
++					boundary = &operatorExpiryBoundaryStore{Store: st}
++					return boundary
++				})
++				admin := e.Person("expiry-admin@example.org")
++				net, _ := e.Network(admin, "expiry-boundary", nil)
++				tu.Must(e.Svc.LoginStep(e.Ctx, "expiry-admin@example.org", pw))
++				enrol(t, e, admin)
++				codesFor(t, e, admin)
++				tu.Must2(e.Svc.CreateAPIToken(e.Ctx, admin, service.TokenInput{
++					Name: "expiry fixture", Scopes: []domain.Scope{domain.ScopeRead},
++				}))
++				tu.Must(0, e.Store.Update(e.Ctx, func(tx store.Tx) error {
++					return tx.PutThrottle("expiry-admin@example.org", 5, e.Clock.Now().Add(2*time.Hour))
++				}))
++				op := domain.OperatorActor("expiry-boundary", "Olga")
++				bg := tu.Must(e.Svc.OpenBreakGlass(e.Ctx, op, service.OpenBreakGlassInput{
++					Network: net.ID, Operator: "Olga", SecondOperator: "Sam",
++					Reason: "expiry boundary fixture", TTL: time.Hour,
++				}))
++				boundary.sessionID = bg.ID
++				var sessionIDs []string
++				if explicit {
++					e.Clock.Advance(time.Hour - time.Millisecond)
++					advance := func() { e.Clock.Advance(time.Millisecond) }
++					boundary.afterSessionRead.Store(&advance)
++					sessionIDs = []string{bg.ID}
++				} else {
++					// Control: a sole session at the exact deadline also refuses.
++					e.Clock.Advance(time.Hour)
++				}
++				tables := []string{"persons", "sessions", "api_tokens", "person_mfa", "recovery_codes",
++					"account_recovery_codes", "mfa_challenges", "login_throttle", "security_notices",
++					"break_glass_sessions", "audit_events", "audit_heads", "notifications"}
++				before := authorityTableRows(t, e, tables...)
++				var err error
++				switch command {
++				case "reset-password":
++					var temporary string
++					temporary, err = e.Svc.OperatorResetPasswordWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", "expiry fixture", sessionIDs...)
++					if temporary != "" {
++						t.Error("refused reset returned a temporary password")
++					}
++				case "reset-mfa":
++					err = e.Svc.OperatorResetMFAWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", "expiry fixture", sessionIDs...)
++				case "unlock":
++					_, err = e.Svc.OperatorUnlockLoginWithSessions(e.Ctx, op,
++						"expiry-admin@example.org", sessionIDs...)
++				}
++				if domain.CodeOf(err) != domain.CodeForbidden {
++					t.Fatalf("operation at session expiry = %v, want forbidden", err)
++				}
++				if explicit && boundary.afterSessionRead.Load() != nil {
++					t.Fatal("explicit prevalidation boundary was not reached")
++				}
++				if !e.Clock.Now().Equal(bg.ExpiresAt) || !boundary.closed.Load() {
++					t.Fatal("fixture did not close the authorizing session at its exact expiry")
++				}
++				after := authorityTableRows(t, e, tables...)
++				for _, table := range tables {
++					if !reflect.DeepEqual(before[table], after[table]) {
++						t.Errorf("refused operation changed %s", table)
++					}
++				}
++			})
++		}
++	}
++}
+diff --git a/internal/service/password.go b/internal/service/password.go
+index 1e7dbded..ec88bb57 100644
+--- a/internal/service/password.go
++++ b/internal/service/password.go
+@@ -135,80 +135,40 @@ func verifyPassword(ctx context.Context, work *passwordwork.Ticket, pw, encoded
+ 	return subtle.ConstantTimeCompare(got, want) == 1, nil
+ }
+ 
+-// equalizeArgonParams computes a bounded padding Argon2id pass when a stored
+-// legacy hash has lower work than target, so a wrong password against a legacy
+-// hash does not return faster than an unknown login evaluated against target
+-// (SEC-005, DEC-006). Returns ok=false when stored already costs at least target.
++// equalizeArgonParams chooses bounded padding for a wrong password against a
++// stored hash (SEC-005, DEC-006). Only the same parameter shape can use a Time
++// delta; a different shape requires a full target pass, regardless of modeled
++// memory x time work. This is a work floor, not an elapsed-time guarantee.
+ func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
+ 	if target.Threads == 0 || target.Time == 0 || target.MemoryKiB == 0 || target.KeyLen == 0 {
+ 		return Argon2Params{}, false
+ 	}
+-	storedWork := uint64(stored.MemoryKiB) * uint64(stored.Time)
+-	targetWork := uint64(target.MemoryKiB) * uint64(target.Time)
+-	if storedWork >= targetWork {
+-		return Argon2Params{}, false
+-	}
+-	saltLen := target.SaltLen
+-	if saltLen < 8 {
+-		saltLen = 8
+-	}
+-	if saltLen > maxPHCBytes {
+-		saltLen = maxPHCBytes
+-	}
+-	if stored.MemoryKiB == target.MemoryKiB && stored.Threads == target.Threads && stored.Time < target.Time {
+-		return Argon2Params{
+-			MemoryKiB: target.MemoryKiB,
+-			Time:      target.Time - stored.Time,
+-			Threads:   target.Threads,
+-			KeyLen:    target.KeyLen,
+-			SaltLen:   saltLen,
+-		}, true
+-	}
+-	deficit := targetWork - storedWork
+-	memTarget := uint64(target.MemoryKiB)
+-	if deficit >= memTarget {
+-		t := deficit / memTarget
+-		if rem := deficit % memTarget; rem >= (memTarget+1)/2 && t < uint64(target.Time) {
+-			t++
+-		}
+-		if t < 1 {
+-			t = 1
+-		}
+-		if t > uint64(target.Time) {
+-			t = uint64(target.Time)
++	// Compare raw configured lengths before normalizing the padding salt.
++	if stored.MemoryKiB == target.MemoryKiB && stored.Threads == target.Threads &&
++		stored.KeyLen == target.KeyLen && stored.SaltLen == target.SaltLen {
++		if stored.Time >= target.Time {
++			return Argon2Params{}, false
+ 		}
+-		return Argon2Params{
+-			MemoryKiB: target.MemoryKiB,
+-			Time:      uint32(t), //nolint:gosec // clamped to target.Time
+-			Threads:   target.Threads,
+-			KeyLen:    target.KeyLen,
+-			SaltLen:   saltLen,
+-		}, true
++		target.Time -= stored.Time
+ 	}
+-	minMem := uint64(8) * uint64(target.Threads)
+-	m := deficit
+-	if m < minMem {
+-		m = minMem
++	if target.SaltLen < 8 {
++		target.SaltLen = 8
+ 	}
+-	if m > memTarget {
+-		m = memTarget
++	if target.SaltLen > maxPHCBytes {
++		target.SaltLen = maxPHCBytes
+ 	}
+-	return Argon2Params{
+-		MemoryKiB: uint32(m), //nolint:gosec // clamped to target.MemoryKiB
+-		Time:      1,
+-		Threads:   target.Threads,
+-		KeyLen:    target.KeyLen,
+-		SaltLen:   saltLen,
+-	}, true
++	return target, true
+ }
+ 
+ // verifyLoginPassword is verifyPassword for sign-in. A stored hash that cannot
+ // be evaluated (an erased person's marker, a damaged row) still costs one
+ // Argon2id evaluation with the current parameters, exactly like an unknown
+-// login, so response time does not single such an account out (SEC-005, BR-05).
+-// A wrong password against a lower-cost legacy hash runs bounded padding work
+-// inside the same admission ticket so legacy hashes do not reveal account
+-// existence during parameter migration (SEC-005, DEC-006).
++// login's parameter work (SEC-005, BR-05).
++// A wrong password against a legacy hash runs bounded padding inside the same
++// admission ticket: a Time delta for a matching shape, or a full target pass
++// for another shape. This establishes a target work floor during parameter
++// migration, without promising equal elapsed time (SEC-005, DEC-006).
++// Timing acceptance still requires measurement (QA-040, DEC-023).
+ func (s *Service) verifyLoginPassword(ctx context.Context, work *passwordwork.Ticket, pw, encoded string) (bool, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return false, err
+diff --git a/internal/service/recovery.go b/internal/service/recovery.go
+index 43248598..8c76760e 100644
+--- a/internal/service/recovery.go
++++ b/internal/service/recovery.go
+@@ -491,7 +491,12 @@ func (s *Service) requireBreakGlassForAdmin(tx store.Tx, actor domain.Actor, per
+ 		}
+ 		var b *domain.BreakGlassSession
+ 		if chosen, ok := explicit[m.NetworkID]; ok {
+-			b = chosen
++			// Lazy cleanup may have expired this session since the earlier
++			// explicit-ID check. Re-read it at the authorization boundary.
++			b, err = s.resolveBreakGlassSession(tx, m.NetworkID, chosen.ID)
++			if err != nil {
++				return nil, err
++			}
+ 			delete(explicit, m.NetworkID)
+ 		} else {
+ 			b, err = s.resolveBreakGlassSession(tx, m.NetworkID, "")
+diff --git a/internal/web/erasure_password_detail_routing_test.go b/internal/web/erasure_password_detail_routing_test.go
+new file mode 100644
+index 00000000..25b5d1d8
+--- /dev/null
++++ b/internal/web/erasure_password_detail_routing_test.go
+@@ -0,0 +1,42 @@
++package web
++
++import (
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/web/messages"
++)
++
++// UX-047: English is unchanged, so a distinct existing catalogue message proves
++// real dispatch. Stay serial, copy the table, and restore it before the test ends.
++func TestSelfErasurePasswordDetailCatalogueRoutingHTTP(t *testing.T) {
++	f := domain.FieldError{Field: "password", Detail: "is not correct"}
++	const key = "validation.detail.choice_required"
++	sentinel := messages.Text(key)
++	if sentinel == f.Detail {
++		t.Fatal("catalogue routing sentinel must differ from the service detail")
++	}
++	original := knownFieldDetailKeys
++	knownFieldDetailKeys = make(map[domain.FieldError]string, len(original))
++	for pair, message := range original {
++		knownFieldDetailKeys[pair] = message
++	}
++	t.Cleanup(func() { knownFieldDetailKeys = original })
++	if knownFieldDetailKeys[f] != "validation.detail.password_incorrect" {
++		t.Fatal("wrong-password field/detail must use its own catalogue entry")
++	}
++	knownFieldDetailKeys[f] = key
++	if got := fieldDetail(f); got != sentinel {
++		t.Fatal("wrong-password detail bypassed the catalogue")
++	}
++	for _, other := range []domain.FieldError{
++		{Field: "code", Detail: f.Detail},
++		{Field: "reason", Detail: f.Detail},
++		{Field: f.Field, Detail: f.Detail + " "},
++	} {
++		if got := fieldDetail(other); got != other.Detail {
++			t.Fatal("catalogue routing escaped its exact field/detail scope")
++		}
++	}
++	checkSelfErasureWrongPasswordHTTP(t, sentinel)
++}
+diff --git a/internal/web/erasure_password_detail_test.go b/internal/web/erasure_password_detail_test.go
+new file mode 100644
+index 00000000..9bbac061
+--- /dev/null
++++ b/internal/web/erasure_password_detail_test.go
+@@ -0,0 +1,177 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/url"
++	"reflect"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++type erasurePasswordAccount struct {
++	ID      string
++	Balance int64
++}
++
++type erasurePasswordEntry struct {
++	ID, TxID, AccountID        string
++	Amount, Sequence, PostedAt int64
++}
++
++type erasurePasswordState struct {
++	Login, Hash, Name, Status string
++	Erasures, ErasureAudits   int
++	Accounts                  []erasurePasswordAccount
++	Entries                   []erasurePasswordEntry
++}
++
++func captureErasurePasswordState(t *testing.T, w *world) erasurePasswordState {
++	t.Helper()
++	db := w.env.Store.DB()
++	var s erasurePasswordState
++	if err := db.QueryRow(`SELECT p.login, p.password_hash, m.display_name, m.status,
++		(SELECT COUNT(*) FROM member_erasures WHERE network_id = ? AND member_id = ?),
++		(SELECT COUNT(*) FROM audit_events WHERE network_id = ? AND action = ?)
++		FROM members m JOIN persons p ON p.id = m.person_id WHERE m.network_id = ? AND m.id = ?`,
++		w.net.ID, w.aliceM.ID, w.net.ID, domain.ActMemberAnonymised, w.net.ID, w.aliceM.ID).
++		Scan(&s.Login, &s.Hash, &s.Name, &s.Status, &s.Erasures, &s.ErasureAudits); err != nil {
++		t.Fatal(err)
++	}
++	accounts, err := db.Query(`SELECT id, balance FROM accounts WHERE network_id = ? ORDER BY id`, w.net.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for accounts.Next() {
++		var a erasurePasswordAccount
++		if err := accounts.Scan(&a.ID, &a.Balance); err != nil {
++			_ = accounts.Close()
++			t.Fatal(err)
++		}
++		s.Accounts = append(s.Accounts, a)
++	}
++	if err := accounts.Err(); err != nil {
++		_ = accounts.Close()
++		t.Fatal(err)
++	}
++	if err := accounts.Close(); err != nil {
++		t.Fatal(err)
++	}
++	entries, err := db.Query(`SELECT id, tx_id, account_id, amount, ledger_seq, posted_at FROM entries WHERE network_id = ? ORDER BY id`, w.net.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for entries.Next() {
++		var e erasurePasswordEntry
++		if err := entries.Scan(&e.ID, &e.TxID, &e.AccountID, &e.Amount, &e.Sequence, &e.PostedAt); err != nil {
++			_ = entries.Close()
++			t.Fatal(err)
++		}
++		s.Entries = append(s.Entries, e)
++	}
++	if err := entries.Err(); err != nil {
++		_ = entries.Close()
++		t.Fatal(err)
++	}
++	if err := entries.Close(); err != nil {
++		t.Fatal(err)
++	}
++	return s
++}
++
++// This helper only submits a wrong password: it never performs erasure. The
++// existing recgen throttle and session bookkeeping may legitimately change.
++func checkSelfErasureWrongPasswordHTTP(t *testing.T, detail string) {
++	t.Helper()
++	w := newWorld(t)
++	if w.net.Policy.ActivitySignalsEnabled {
++		t.Fatal("self-erasure fixture must keep activity signals disabled")
++	}
++	testutil.Must(w.env.Svc.DepartMember(w.env.Ctx, w.admin, w.net.ID, service.DepartInput{
++		MemberID: w.aliceM.ID, ReasonCode: domain.RemovalRuleBreach, Reason: "left"}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/erase-my-data"
++	form := b.get(path)
++	if form.Status != http.StatusOK {
++		t.Fatalf("self-erasure form returned %d", form.Status)
++	}
++	before := captureErasurePasswordState(t, w)
++	if before.Status != string(domain.MemberDeparted) || before.Erasures != 0 || before.ErasureAudits != 0 {
++		t.Fatal("self-erasure fixture must begin departed and not erased")
++	}
++	const wrong = "wrong-only self-erasure canary 20261212"
++	const reason = `Retain <em> & 100%`
++	p := b.post(path, form, url.Values{"confirm": {"yes"}, "reason": {reason}, "password": {wrong}})
++	if p.Status != http.StatusUnprocessableEntity || p.URL != path {
++		t.Fatalf("wrong-password refusal returned %d at %s", p.Status, p.URL)
++	}
++	message := "Password: " + detail + ". Type it again carefully and try again."
++	for _, want := range []string{
++		`id="error-summary" class="errsum" role="alert" tabindex="-1"`,
++		`<a href="#f-password">` + html.EscapeString(message) + `</a>`,
++		`<label for="f-password">Current password</label>`, `id="e-password"`,
++		`aria-invalid="true" aria-describedby="e-password"`, html.EscapeString(reason),
++	} {
++		if !strings.Contains(p.Body, want) {
++			t.Errorf("wrong-password refusal lacks required markup or message %q", want)
++		}
++	}
++	if strings.Count(p.Body, html.EscapeString(message)) != 2 {
++		t.Error("summary and inline password refusal must use the same detail")
++	}
++	password := regexp.MustCompile(`<input[^>]*name="password"[^>]*>`).FindString(p.Body)
++	if password == "" || !strings.Contains(password, `type="password"`) ||
++		!strings.Contains(password, `autocomplete="current-password"`) || !strings.Contains(password, ` required`) || strings.Contains(password, `value=`) {
++		t.Error("wrong-password refusal must keep a blank correctable current-password field")
++	}
++	if strings.Contains(p.Body, wrong) || strings.Contains(p.Body, testPW) || strings.Contains(p.Body, "<em>") {
++		t.Error("password was retained or reason markup was trusted")
++	}
++	if after := captureErasurePasswordState(t, w); !reflect.DeepEqual(after, before) {
++		t.Error("wrong password changed protected identity, erasure or ledger state")
++	}
++	if again := b.get(path); again.Status != http.StatusOK || strings.Contains(again.Body, `aria-invalid="true"`) {
++		t.Error("refused erasure must leave its correction form reachable")
++	}
++}
++
++// UX-021, UX-022, UX-047, SEC-018: preserve the real wrong-only HTTP refusal,
++// its accessible correction path, unretained password and protected SQL state.
++func TestSelfErasurePasswordDetailHTTP(t *testing.T) {
++	checkSelfErasureWrongPasswordHTTP(t, "is not correct")
++}
++
++// UX-047: only an exact supported field/detail pair is catalogue content.
++func TestSelfErasurePasswordDetailFallbacks(t *testing.T) {
++	for _, f := range []domain.FieldError{
++		{Field: "code", Detail: "is not correct"},
++		{Field: "reason", Detail: "is not correct"},
++		{Field: "future_field", Detail: "is not correct"},
++		{Field: "password ", Detail: "is not correct"},
++		{Field: "password", Detail: "Is not correct"},
++		{Field: "password", Detail: "is not correct "},
++		{Field: "password", Detail: "is not correct."},
++		{Field: "password", Detail: "is not correct\n"},
++		{Field: "password", Detail: `is not correct <em> & 100%`},
++	} {
++		if got := fieldDetail(f); got != f.Detail {
++			t.Errorf("literal field detail changed for %q", f.Field)
++		}
++	}
++	const unsafe = `is not correct <em> & 100%`
++	summary, fields, ok := (&rc{}).refuse(domain.Invalid("password", unsafe))
++	if !ok || len(fields) != 1 {
++		t.Fatal("literal password refusal was not rendered as one field")
++	}
++	body := renderErasureCatalogue(t, "erase_confirm", &page{Slug: "town", Summary: summary, Errors: fields,
++		D: &eraseData{Self: true}})
++	if !strings.Contains(body, html.EscapeString(unsafe)) || strings.Contains(body, "<em>") {
++		t.Error("literal password detail crossed the template escaping boundary")
++	}
++}
+diff --git a/internal/web/erasure_posted_ledger_test.go b/internal/web/erasure_posted_ledger_test.go
+new file mode 100644
+index 00000000..5db5b455
+--- /dev/null
++++ b/internal/web/erasure_posted_ledger_test.go
+@@ -0,0 +1,137 @@
++package web
++
++import (
++	"net/http"
++	"net/url"
++	"reflect"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// UX-047: a wrong-only self-erasure refusal preserves selected identity,
++// erasure and ledger state even when zero balances have nonzero posted history.
++func TestSelfErasureWrongPasswordPreservesPostedLedger(t *testing.T) {
++	w := newWorld(t)
++	if w.net.Policy.ActivitySignalsEnabled {
++		t.Fatal("self-erasure fixture must keep activity signals disabled")
++	}
++	accountID := func(memberID string) string {
++		t.Helper()
++		var id string
++		if err := w.env.Store.DB().QueryRow(`SELECT id FROM accounts WHERE network_id = ? AND member_id = ?`,
++			w.net.ID, memberID).Scan(&id); err != nil {
++			t.Fatal(err)
++		}
++		return id
++	}
++	aliceAccount, bobAccount := accountID(w.aliceM.ID), accountID(w.bobM.ID)
++	type entryKey struct{ tx, account string }
++	wantEntries := make(map[entryKey]int64)
++	for _, trade := range []struct {
++		from, acceptBy   domain.Actor
++		to, payer, payee string
++	}{
++		{w.alice, w.bob, w.bobM.ID, aliceAccount, bobAccount},
++		{w.bob, w.alice, w.aliceM.ID, bobAccount, aliceAccount},
++	} {
++		proposal := testutil.Must(w.env.Svc.ProposeTransaction(w.env.Ctx, trade.from, w.net.ID, service.ProposeInput{
++			CounterpartyID: trade.to, Direction: service.ProposerPays, Amount: 500, IdempotencyKey: w.env.Key(),
++		}))
++		completed := testutil.Must(w.env.Svc.AcceptTransaction(w.env.Ctx, trade.acceptBy, w.net.ID, service.TxRef{
++			TxID: proposal.ID, IdempotencyKey: w.env.Key(),
++		}))
++		if completed.Status != domain.TxCompleted || !completed.IsPosted() || completed.Amount != 500 ||
++			completed.PayerAccountID != trade.payer || completed.PayeeAccountID != trade.payee {
++			t.Fatal("offsetting fixture trade did not complete with its intended posting")
++		}
++		wantEntries[entryKey{completed.ID, trade.payer}] = -500
++		wantEntries[entryKey{completed.ID, trade.payee}] = 500
++	}
++	posted := captureErasurePasswordState(t, w)
++	if len(posted.Entries) != 4 || len(wantEntries) != 4 {
++		t.Fatal("offsetting fixture must contain exactly four nonzero posted entries")
++	}
++	var netAmount int64
++	for _, entry := range posted.Entries {
++		key := entryKey{entry.TxID, entry.AccountID}
++		amount, ok := wantEntries[key]
++		if !ok || entry.Amount != amount || entry.Sequence <= 0 {
++			t.Fatalf("unexpected offsetting fixture entry for transaction %s account %s", entry.TxID, entry.AccountID)
++		}
++		delete(wantEntries, key)
++		netAmount += entry.Amount
++	}
++	if len(wantEntries) != 0 || netAmount != 0 {
++		t.Fatal("offsetting fixture must retain both opposite posting pairs with net zero")
++	}
++	seenAlice, seenBob := false, false
++	for _, account := range posted.Accounts {
++		if account.Balance != 0 {
++			t.Fatalf("offsetting fixture account %s has balance %d", account.ID, account.Balance)
++		}
++		seenAlice = seenAlice || account.ID == aliceAccount
++		seenBob = seenBob || account.ID == bobAccount
++	}
++	if !seenAlice || !seenBob {
++		t.Fatal("offsetting fixture must include Alice's and Bob's zero-balance accounts")
++	}
++	if report := testutil.Must(w.env.Svc.VerifyLedger(w.env.Ctx, w.admin, w.net.ID)); !report.OK {
++		t.Fatalf("populated fixture ledger failed verification: %v", report.Findings)
++	}
++
++	testutil.Must(w.env.Svc.DepartMember(w.env.Ctx, w.admin, w.net.ID, service.DepartInput{
++		MemberID: w.aliceM.ID, ReasonCode: domain.RemovalRuleBreach, Reason: "left",
++	}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/erase-my-data"
++	form := b.get(path)
++	if form.Status != http.StatusOK {
++		t.Fatalf("self-erasure form returned %d", form.Status)
++	}
++	before := captureErasurePasswordState(t, w)
++	if before.Status != string(domain.MemberDeparted) || before.Erasures != 0 || before.ErasureAudits != 0 {
++		t.Fatal("self-erasure fixture must begin departed and not erased")
++	}
++	if !reflect.DeepEqual(before.Accounts, posted.Accounts) || !reflect.DeepEqual(before.Entries, posted.Entries) {
++		t.Fatal("self-erasure fixture lost its populated zero-balance ledger before submission")
++	}
++	const wrong = "wrong-only populated-ledger canary 20261213"
++	p := b.post(path, form, url.Values{
++		"password": {wrong}, "confirm": {"yes"}, "reason": {"Keep posted history intact"},
++	})
++	if p.Status != http.StatusUnprocessableEntity || p.URL != path {
++		t.Fatalf("wrong-password refusal returned %d at %s", p.Status, p.URL)
++	}
++	const message = "Password: is not correct. Type it again carefully and try again."
++	for _, want := range []string{
++		`<a href="#f-password">` + message + `</a>`,
++		`id="e-password"`, `aria-invalid="true" aria-describedby="e-password"`,
++	} {
++		if !strings.Contains(p.Body, want) {
++			t.Errorf("wrong-password refusal lacks %q", want)
++		}
++	}
++	password := regexp.MustCompile(`<input[^>]*name="password"[^>]*>`).FindString(p.Body)
++	if password == "" || !strings.Contains(password, `type="password"`) ||
++		!strings.Contains(password, `autocomplete="current-password"`) || strings.Contains(password, `value=`) ||
++		strings.Contains(p.Body, wrong) || strings.Contains(p.Body, testPW) {
++		t.Error("wrong-password refusal must leave a blank correctable password field")
++	}
++	// Compare only the helper's selected SQL state; session and throttle
++	// bookkeeping are outside this assertion.
++	if after := captureErasurePasswordState(t, w); !reflect.DeepEqual(after, before) {
++		t.Error("wrong password changed selected identity, erasure, account or posted-entry state")
++	}
++	if report := testutil.Must(w.env.Svc.VerifyLedger(w.env.Ctx, w.admin, w.net.ID)); !report.OK {
++		t.Errorf("ledger failed verification after wrong-password refusal: %v", report.Findings)
++	}
++	if again := b.get(path); again.Status != http.StatusOK || again.URL != path || strings.Contains(again.Body, `aria-invalid="true"`) {
++		t.Error("refused erasure must leave its correction form reachable")
++	}
++}
+diff --git a/internal/web/h_trades.go b/internal/web/h_trades.go
+index 917aed76..f759d07c 100644
+--- a/internal/web/h_trades.go
++++ b/internal/web/h_trades.go
+@@ -63,7 +63,8 @@ func (s *server) trades(w http.ResponseWriter, r *http.Request, c *rc) {
+ }
+ 
+ type proposeData struct {
+-	Members []option
++	Members        []option
++	ListingChoices []option
+ 	// NoCounterparty is set when no other active member exists, so the page
+ 	// explains the empty choice instead of offering only "Choose a member"
+ 	// (UX-028).
+@@ -124,7 +125,16 @@ func (s *server) proposeForm(w http.ResponseWriter, r *http.Request, c *rc) {
+ 
+ func (s *server) renderPropose(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page) {
+ 	opts := c.counterpartyOptions()
+-	p.D = &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
++	d := &proposeData{Members: append([]option{{"", messages.Text("trade.propose.choose_member")}}, opts...), NoCounterparty: len(opts) == 0}
++	if p.Err("listing_id") != "" {
++		// Keep the submitted link selected until the member explicitly removes
++		// it. A service refusal must never silently change the proposed trade.
++		if id := p.Val("listing_id"); id != "" {
++			d.ListingChoices = append(d.ListingChoices, option{id, messages.Text("trade.propose.listing_keep")})
++		}
++		d.ListingChoices = append(d.ListingChoices, option{"", messages.Text("trade.propose.listing_remove")})
++	}
++	p.D = d
+ 	p.Warn = c.limitNotice()
+ 	s.render(w, r, c, "propose", st, p)
+ }
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+index 7fe5ba22..787fd4a6 100644
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -1037,6 +1037,24 @@
+   "validation.detail.announcement_title_control": {
+     "other": "must not contain control characters"
+   },
++  "validation.detail.password_incorrect": {
++    "other": "is not correct"
++  },
++  "validation.detail.listing_unknown": {
++    "other": "unknown listing"
++  },
++  "validation.detail.listing_counterparty": {
++    "other": "listing does not belong to the counterparty"
++  },
++  "validation.detail.listing_direction": {
++    "other": "listing does not match the direction of the trade"
++  },
++  "trade.propose.listing_keep": {
++    "other": "Keep linked listing"
++  },
++  "trade.propose.listing_remove": {
++    "other": "Continue without a listing"
++  },
+   "validation.detail.length_range": {
+     "other": "must be %[1]s to %[2]s characters"
+   },
+diff --git a/internal/web/messages/erasure_password_detail_test.go b/internal/web/messages/erasure_password_detail_test.go
+new file mode 100644
+index 00000000..dabdd4cc
+--- /dev/null
++++ b/internal/web/messages/erasure_password_detail_test.go
+@@ -0,0 +1,10 @@
++package messages
++
++import "testing"
++
++// UX-047, SEC-018: the shared self-erasure password detail keeps its English.
++func TestErasurePasswordDetailMessage(t *testing.T) {
++	if got := Text("validation.detail.password_incorrect"); got != "is not correct" {
++		t.Fatalf("wrong-password detail changed: %q", got)
++	}
++}
+diff --git a/internal/web/messages/trade_listing_detail_test.go b/internal/web/messages/trade_listing_detail_test.go
+new file mode 100644
+index 00000000..318b75b3
+--- /dev/null
++++ b/internal/web/messages/trade_listing_detail_test.go
+@@ -0,0 +1,18 @@
++package messages
++
++import "testing"
++
++// UX-047: externalising known listing refusals keeps their existing English.
++func TestTradeListingDetailMessages(t *testing.T) {
++	for key, want := range map[string]string{
++		"validation.detail.listing_unknown":      "unknown listing",
++		"validation.detail.listing_counterparty": "listing does not belong to the counterparty",
++		"validation.detail.listing_direction":    "listing does not match the direction of the trade",
++		"trade.propose.listing_keep":             "Keep linked listing",
++		"trade.propose.listing_remove":           "Continue without a listing",
++	} {
++		if got := Text(key); got != want {
++			t.Errorf("%s = %q; want %q", key, got, want)
++		}
++	}
++}
+diff --git a/internal/web/mfa_departure_blocker_test.go b/internal/web/mfa_departure_blocker_test.go
+new file mode 100644
+index 00000000..a6f149ce
+--- /dev/null
++++ b/internal/web/mfa_departure_blocker_test.go
+@@ -0,0 +1,56 @@
++package web
++
++import (
++	"html"
++	"net/http"
++	"net/http/httptest"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/service"
++)
++
++// PER-016/FR-014: an administrator blocked by required MFA must get a
++// reachable next action without bypassing the administrative capability gate.
++func TestDepartureAdminBlockerMFAEnrolment(t *testing.T) {
++	w := newWorld(t)
++	svc, err := service.New(w.env.Store, service.Config{
++		Clock: w.env.Clock, RequireMFAForAdmins: true,
++		Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8},
++	})
++	if err != nil {
++		t.Fatal("could not prepare MFA-required departure fixture")
++	}
++	w.env.Svc = svc
++	w.srv.Close()
++	w.srv = httptest.NewServer(NewHandlerWith(svc, Options{
++		CSRFKey: []byte("0123456789abcdef0123456789abcdef"), Clock: w.env.Clock,
++	}))
++	t.Cleanup(w.srv.Close)
++	br := w.browser(t)
++	br.login("admin@example.org")
++	members := w.base() + "/admin/members"
++	if br.get(members).Status != http.StatusForbidden {
++		t.Fatal("MFA administrator gate was not enforced")
++	}
++	leave := br.get(w.base() + "/leave")
++	if leave.Status != http.StatusOK || strings.Contains(leave.Body, "action=\""+w.base()+"/leave\"") {
++		t.Fatal("blocked departure preview lost its refusal")
++	}
++	match := regexp.MustCompile(`<a href="([^"]+)">last active administrator</a>`).FindStringSubmatch(leave.Body)
++	if len(match) != 2 {
++		t.Fatal("last administrator blocker has no next-action link")
++	}
++	href := html.UnescapeString(match[1])
++	if href != "/account/security/mfa/enrol" {
++		t.Fatal("MFA-gated administrator link does not lead to enrollment")
++	}
++	enrol := br.get(href)
++	if enrol.Status != http.StatusOK || enrol.URL != href || !strings.Contains(enrol.Body, `autocomplete="current-password"`) {
++		t.Fatal("MFA enrollment destination is not reachable")
++	}
++	if br.get(members).Status != http.StatusForbidden {
++		t.Fatal("following the blocker link changed the MFA gate")
++	}
++}
+diff --git a/internal/web/refusal.go b/internal/web/refusal.go
+index c68d0797..4539e7e8 100644
+--- a/internal/web/refusal.go
++++ b/internal/web/refusal.go
+@@ -122,20 +122,26 @@ var choiceFixes = map[string]string{
+ // ("required, one of rule_breach, confirmed_fraud", "must be pay or request").
+ var machineChoices = regexp.MustCompile(`^(required, )?(must be )?(one of )?[a-z_]+((, | or )[a-z_]+)+$`)
+ 
++// knownFieldDetailKeys maps exact application-authored constraints. A phrase
++// reused for another field remains literal data until that pair is supported.
++var knownFieldDetailKeys = map[domain.FieldError]string{
++	{Field: "listing_id", Detail: "unknown listing"}:                                   "validation.detail.listing_unknown",
++	{Field: "listing_id", Detail: "listing does not belong to the counterparty"}:       "validation.detail.listing_counterparty",
++	{Field: "listing_id", Detail: "listing does not match the direction of the trade"}: "validation.detail.listing_direction",
++	{Field: "title", Detail: "must be 1 to 120 characters"}:                            "validation.detail.title_length",
++	{Field: "title", Detail: "must not contain control characters"}:                    "validation.detail.announcement_title_control",
++	{Field: "body", Detail: "must be 1 to 4000 characters"}:                            "validation.detail.announcement_body_length",
++	{Field: "password", Detail: "is not correct"}:                                      "validation.detail.password_incorrect",
++}
++
+ // fieldDetail is the problem description shown for f. For a field filled from a list, a
+ // detail that only lists the stored values is put in plain words instead, so the member
+ // never sees values such as "rule_breach" (UX-020, UX-021).
+ func fieldDetail(f domain.FieldError) string {
+ 	// Translate only exact known application-authored constraints. Other details
+ 	// are literal data, even when they happen to mention the same range.
+-	if f.Field == "title" && f.Detail == "must be 1 to 120 characters" {
+-		return messages.Text("validation.detail.title_length")
+-	}
+-	if f.Field == "title" && f.Detail == "must not contain control characters" {
+-		return messages.Text("validation.detail.announcement_title_control")
+-	}
+-	if f.Field == "body" && f.Detail == "must be 1 to 4000 characters" {
+-		return messages.Text("validation.detail.announcement_body_length")
++	if key, ok := knownFieldDetailKeys[f]; ok {
++		return messages.Text(key)
+ 	}
+ 	if _, choice := choiceFixes[f.Field]; choice && machineChoices.MatchString(f.Detail) {
+ 		if strings.HasPrefix(f.Detail, "required") {
+diff --git a/internal/web/render.go b/internal/web/render.go
+index 3855a783..6afac0c8 100644
+--- a/internal/web/render.go
++++ b/internal/web/render.go
+@@ -61,6 +61,8 @@ type page struct {
+ 	SnapshotAt template.HTML
+ 	// ReadOnly hides active-only creation affordances for non-active memberships.
+ 	ReadOnly bool
++	// CanAdmin mirrors the current service capability for administrative navigation.
++	CanAdmin bool
+ 
+ 	displayZone *time.Location
+ }
+@@ -83,7 +85,11 @@ func (p *page) BlockerLinks(blockers []string, includeAdmin bool) []blockerLink
+ 			if id, ok := strings.CutPrefix(b, "disputed transaction "); ok && domain.ValidRecordID(id) {
+ 				link.Href = base + "/trades/" + id
+ 			} else if includeAdmin && b == "last active administrator" {
+-				link.Href = base + "/admin/members"
++				if p.CanAdmin {
++					link.Href = base + "/admin/members"
++				} else {
++					link.Href = "/account/security/mfa/enrol"
++				}
+ 			}
+ 		}
+ 		out = append(out, link)
+@@ -245,6 +251,7 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
+ 		p.Unread = c.unreadCount()
+ 		p.SnapshotAt = c.when(s.opts.Clock.Now())
+ 		p.ReadOnly = c.Me == nil || c.Me.Status != domain.MemberActive
++		p.CanAdmin = c.isAdmin()
+ 	} else {
+ 		if c != nil {
+ 			c.loadDisplayZone()
+diff --git a/internal/web/sec005_invitation_uniform_test.go b/internal/web/sec005_invitation_uniform_test.go
+index 18d04d23..cebe93c8 100644
+--- a/internal/web/sec005_invitation_uniform_test.go
++++ b/internal/web/sec005_invitation_uniform_test.go
+@@ -1,7 +1,9 @@
+ package web
+ 
+ import (
++	"encoding/xml"
+ 	"html"
++	"io"
+ 	"net/url"
+ 	"regexp"
+ 	"strings"
+@@ -73,16 +75,134 @@ func sec005Shape(p *pg, tok string) string {
+ 	return strings.ReplaceAll(body, tok, "{token}")
+ }
+ 
+-// sec005EchoesToken reports whether the page repeats the token anywhere other
+-// than in the join form's own action or next link, which are the caller's own
+-// URL.
++// sec005EchoesToken exempts only the join form action and local authentication
++// links emitted by join.html and join_anon.html. Count occurrences in the raw
++// source of each lexical HTML token, so text, comments, attribute names and
++// other attributes remain checked even when an allowed URL is on the same tag.
++// The decoder is only a locator: no HTML is rewritten or normalized here.
+ func sec005EchoesToken(p *pg, tok string) bool {
+-	body := p.Body
+-	for _, n := range sec005Next(tok) {
+-		body = strings.ReplaceAll(body, n, "")
++	dec := xml.NewDecoder(strings.NewReader(p.Body))
++	dec.Strict = false
++	dec.Entity = xml.HTMLEntity
++	rawText := ""
++	for {
++		start := dec.InputOffset()
++		token, err := dec.RawToken()
++		end := dec.InputOffset()
++		source := p.Body[start:end]
++		raw := html.UnescapeString(source)
++		exempt := 0
++		switch element := token.(type) {
++		case xml.StartElement:
++			name := strings.ToLower(element.Name.Local)
++			if rawText == "" && element.Name.Space == "" {
++				for _, attr := range element.Attr {
++					if sec005AllowedTokenURL(name, attr, tok) {
++						// Duplicate attributes are ambiguous in HTML; exempt none.
++						count := 0
++						for _, other := range element.Attr {
++							if strings.EqualFold(other.Name.Local, attr.Name.Local) {
++								count++
++							}
++						}
++						if count == 1 {
++							exempt++
++						}
++					}
++				}
++			}
++			if rawText == "" {
++				switch name {
++				case "script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes", "noscript", "plaintext":
++					rawText = name
++				}
++			}
++		case xml.EndElement:
++			// XML synthesizes an empty-span end token for <script/>, whereas
++			// HTML keeps that raw-text element open. Prefixed names such as
++			// </x:script> also do not close an HTML script element.
++			if rawText != "plaintext" && end > start && strings.HasPrefix(source, "</") &&
++				element.Name.Space == "" && strings.EqualFold(element.Name.Local, rawText) {
++				rawText = ""
++			}
++		}
++		if strings.Count(raw, tok) > exempt {
++			return true
++		}
++		if err == io.EOF {
++			return false
++		}
++		if err != nil {
++			// An unparsed suffix must never make an echo disappear.
++			return true
++		}
++	}
++}
++
++func sec005AllowedTokenURL(tag string, attr xml.Attr, tok string) bool {
++	if attr.Name.Space != "" {
++		return false
++	}
++	name := strings.ToLower(attr.Name.Local)
++	if tag == "form" && name == "action" {
++		return attr.Value == "/join/"+tok
++	}
++	if tag == "a" && name == "href" {
++		for _, next := range sec005Next(tok) {
++			if attr.Value == "/login?next="+next || attr.Value == "/register?next="+next {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func TestSEC005EchoesTokenContexts(t *testing.T) {
++	const tok = "inv_test-token"
++	join := "/join/" + tok
++	next := sec005Next(tok)[0]
++	for _, tc := range []struct {
++		name string
++		body string
++		want bool
++	}{
++		{"no token", `<p>Invitation unavailable</p>`, false},
++		{"form action", `<form method="post" action="` + join + `" novalidate><input required></form>`, false},
++		{"login next", `<a class="btn" href="/login?next=` + next + `">Sign in</a>`, false},
++		{"register next lowercase escapes", `<a href="/register?next=` + sec005Next(tok)[1] + `">Register</a>`, false},
++		{"visible join URL", `<p>` + join + `</p>`, true},
++		{"visible encoded next", `<p>` + next + `</p>`, true},
++		{"visible link label", `<a href="/login?next=` + next + `">` + join + `</a>`, true},
++		{"comment", `<!-- <form action="` + join + `"> -->`, true},
++		{"other attribute", `<form action="` + join + `" title="` + join + `"></form>`, true},
++		{"attribute contains fake form", `<div title='form action="` + join + `"'></div>`, true},
++		{"wrong tag", `<div action="` + join + `"></div>`, true},
++		{"join href", `<a href="` + join + `">Join</a>`, true},
++		{"offsite next", `<a href="https://example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"network-path next", `<a href="//example.org/login?next=` + next + `">Sign in</a>`, true},
++		{"offsite action", `<form action="https://example.org` + join + `"></form>`, true},
++		{"extra query", `<a href="/login?next=` + next + `&amp;debug=` + tok + `">Sign in</a>`, true},
++		{"duplicate action", `<form action="` + join + `" action="` + join + `"></form>`, true},
++		{"script fake form", `<script><form action="` + join + `"></form></script>`, true},
++		{"script prefixed close", `<script></x:script><form action="` + join + `"></form></script>`, true},
++		{"script self-closing flag", `<script/><form action="` + join + `"></form></script>`, true},
++		{"script actual close", `<script></script><form action="` + join + `"></form>`, false},
++		{"style prefixed close", `<style></x:style><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"style self-closing flag", `<style/><a href="/login?next=` + next + `">Sign in</a></style>`, true},
++		{"textarea fake link", `<textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea prefixed close", `<textarea></x:textarea><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"textarea self-closing flag", `<textarea/><a href="/login?next=` + next + `">Sign in</a></textarea>`, true},
++		{"noscript fake link", `<noscript><a href="/login?next=` + next + `">Sign in</a></noscript>`, true},
++		{"escaped text", `&lt;form action=&quot;` + join + `&quot;&gt;`, true},
++		{"numeric entity in text", `<p>inv_&#116;est-token</p>`, true},
++		{"malformed suffix", `<form action="` + join + `"></form><`, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			if got := sec005EchoesToken(&pg{Body: tc.body}, tok); got != tc.want {
++				t.Errorf("sec005EchoesToken() = %v, want %v; body %s", got, tc.want, tc.body)
++			}
++		})
+ 	}
+-	body = strings.ReplaceAll(body, "/join/"+tok, "")
+-	return strings.Contains(html.UnescapeString(body), tok)
+ }
+ 
+ // SEC-005: the public invitation link answers an unknown token and a used,
+diff --git a/internal/web/templates/propose.html b/internal/web/templates/propose.html
+index 21dbc98e..7f7e51d0 100644
+--- a/internal/web/templates/propose.html
++++ b/internal/web/templates/propose.html
+@@ -3,7 +3,9 @@
+ <form method="post" action="/n/{{.Slug}}/trades/new" novalidate>
+   {{template "csrf" .}}{{template "idem" .}}
+   <input type="hidden" name="step" value="review">
+-  <input type="hidden" name="listing_id" value="{{.Val "listing_id"}}">
++  {{if .Err "listing_id"}}
++  {{template "select" dict "P" . "Name" "listing_id" "Label" (msg "validation.label.listing_id") "Opts" .D.ListingChoices}}
++  {{else}}<input type="hidden" name="listing_id" value="{{.Val "listing_id"}}">{{end}}
+   {{template "select" dict "P" . "Name" "counterparty_id" "Label" (msg "trade.propose.counterparty") "Opts" .D.Members}}
+   <fieldset class="radio"><legend>{{msg "trade.propose.direction"}}</legend>
+     {{with .Err "direction"}}<p class="error" id="e-direction">{{.}}</p>{{end}}
+diff --git a/internal/web/trade_listing_correction_test.go b/internal/web/trade_listing_correction_test.go
+new file mode 100644
+index 00000000..ce76f8b5
+--- /dev/null
++++ b/internal/web/trade_listing_correction_test.go
+@@ -0,0 +1,233 @@
++package web
++
++import (
++	"database/sql"
++	"html"
++	"net/url"
++	"reflect"
++	"regexp"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	"github.com/djshellshoxxx/circula/internal/testutil"
++	"github.com/djshellshoxxx/circula/internal/web/messages"
++)
++
++// UX-021, UX-047: a listing archived after review must leave an explicit,
++// accessible correction, retain the trade, and never silently discard its link.
++func TestTradeArchivedListingCorrectionHTTP(t *testing.T) {
++	checkTradeArchivedListingCorrectionHTTP(t, "unknown listing")
++}
++
++// UX-021, UX-047: service privacy wording and the same explicit correction
++// apply to invalid and unavailable references, including mismatched links.
++func TestTradeInvalidListingCorrectionHTTP(t *testing.T) {
++	for _, kind := range []string{"malformed", "missing", "paused", "wrong owner", "wrong direction"} {
++		t.Run(kind, func(t *testing.T) {
++			w := newWorld(t)
++			if w.net.Policy.ActivitySignalsEnabled {
++				t.Fatal("fixture must keep activity signals disabled")
++			}
++			owner, listingType := w.bob, domain.ListingOffer
++			if kind == "wrong owner" {
++				owner = w.alice
++			}
++			if kind == "wrong direction" {
++				listingType = domain.ListingRequest
++			}
++			l := testutil.Must(w.env.Svc.CreateListing(w.env.Ctx, owner, w.net.ID, service.ListingInput{Type: listingType, Title: "Synthetic link", IdempotencyKey: w.env.Key()}))
++			id, detail := l.ID, "unknown listing"
++			switch kind {
++			case "malformed":
++				id = `<not-a-listing>&"`
++			case "missing":
++				id = "018f0000-0000-7000-8000-000000000099"
++			case "paused":
++				paused := domain.ListingPaused
++				testutil.Must(w.env.Svc.UpdateListing(w.env.Ctx, owner, w.net.ID, service.ListingUpdate{ListingID: l.ID, Status: &paused}))
++			case "wrong owner":
++				detail = "listing does not belong to the counterparty"
++			case "wrong direction":
++				detail = "listing does not match the direction of the trade"
++			}
++			b := w.browser(t)
++			b.login("alice@example.org")
++			path := w.base() + "/trades/new"
++			p := b.post(path, b.get(path), url.Values{"counterparty_id": {w.bobM.ID}, "listing_id": {id}, "direction": {"pay"}, "amount": {"1.00"}, "step": {"confirm"}})
++			if p.Status != 422 || !strings.Contains(p.Body, `<select id="f-listing_id" name="listing_id" aria-invalid="true" aria-describedby="e-listing_id">`) ||
++				!strings.Contains(html.UnescapeString(p.Body), "Listing: "+detail+".") || !strings.Contains(html.UnescapeString(p.Body), `<option value="`+id+`" selected>Keep linked listing</option>`) {
++				t.Fatalf("%s did not receive the correct listing correction", kind)
++			}
++			if strings.Contains(p.Body, "<not-a-listing>") {
++				t.Fatal("invalid listing reference became markup")
++			}
++			var n int
++			if err := w.env.Store.DB().QueryRow(`SELECT count(*) FROM transactions WHERE network_id = ?`, w.net.ID).Scan(&n); err != nil || n != 0 {
++				t.Fatal("invalid listing persisted a trade")
++			}
++		})
++	}
++}
++
++// UX-047: distinct sentinel text proves dispatch rather than unchanged English.
++func TestTradeListingDetailCatalogueRouting(t *testing.T) {
++	original := knownFieldDetailKeys
++	knownFieldDetailKeys = make(map[domain.FieldError]string, len(original))
++	for pair, key := range original {
++		knownFieldDetailKeys[pair] = key
++	}
++	t.Cleanup(func() { knownFieldDetailKeys = original })
++	const sentinelKey = "validation.detail.choice_required"
++	sentinel := messages.Text(sentinelKey)
++	for detail, key := range map[string]string{
++		"unknown listing": "validation.detail.listing_unknown",
++		"listing does not belong to the counterparty":       "validation.detail.listing_counterparty",
++		"listing does not match the direction of the trade": "validation.detail.listing_direction",
++	} {
++		pair := domain.FieldError{Field: "listing_id", Detail: detail}
++		if knownFieldDetailKeys[pair] != key {
++			t.Fatalf("listing detail %q lacks exact catalogue mapping", detail)
++		}
++		knownFieldDetailKeys[pair] = sentinelKey
++		if got := fieldDetail(pair); got != sentinel || got == detail {
++			t.Fatal("listing detail bypassed catalogue")
++		}
++		for _, other := range []domain.FieldError{{Field: "reason", Detail: detail}, {Field: "listing_id", Detail: detail + " "}} {
++			if got := fieldDetail(other); got != other.Detail {
++				t.Fatal("listing mapping escaped its exact field/detail pair")
++			}
++		}
++	}
++	const unknown = `<unknown> & "listing detail"`
++	var c *rc
++	summary, fields, ok := c.refuse(domain.Invalid("listing_id", unknown))
++	if !ok || fieldDetail(domain.FieldError{Field: "listing_id", Detail: unknown}) != unknown {
++		t.Fatal("unknown detail fallback changed")
++	}
++	body := renderTradePage(t, "propose", &page{Slug: "town", V: map[string]string{"listing_id": unknown}, Summary: summary, Errors: fields,
++		D: &proposeData{ListingChoices: []option{{unknown, "Keep linked listing"}, {"", "Continue without a listing"}}}})
++	if strings.Contains(body, "<unknown>") || !strings.Contains(body, "&lt;unknown&gt;") {
++		t.Fatal("fallback detail or retained reference escaped as markup")
++	}
++	checkTradeArchivedListingCorrectionHTTP(t, sentinel)
++}
++
++func checkTradeArchivedListingCorrectionHTTP(t *testing.T, detail string) {
++	t.Helper()
++	w := newWorld(t)
++	if w.net.Policy.ActivitySignalsEnabled {
++		t.Fatal("fixture must leave activity signals disabled")
++	}
++	l := testutil.Must(w.env.Svc.CreateListing(w.env.Ctx, w.bob, w.net.ID, service.ListingInput{
++		Type: domain.ListingOffer, Title: "Synthetic listing", IdempotencyKey: w.env.Key(),
++	}))
++	b := w.browser(t)
++	b.login("alice@example.org")
++	path := w.base() + "/trades/new"
++	form := b.get(path + "?to=" + w.bobM.ID + "&listing=" + l.ID)
++	if form.Status != 200 || strings.Contains(form.Body, `<select id="f-listing_id"`) {
++		t.Fatal("ordinary linked proposal must retain its hidden listing")
++	}
++	const note = `Keep <this> & "note"`
++	v := url.Values{"counterparty_id": {w.bobM.ID}, "listing_id": {l.ID}, "direction": {"pay"}, "amount": {"5.00"}, "note": {note}, "step": {"review"}}
++	review := b.post(path, form, v)
++	if review.Status != 200 || !strings.Contains(review.Body, `name="step" value="confirm"`) {
++		t.Fatal("valid linked proposal must reach review")
++	}
++	archived := domain.ListingArchived
++	testutil.Must(w.env.Svc.UpdateListing(w.env.Ctx, w.bob, w.net.ID, service.ListingUpdate{ListingID: l.ID, Status: &archived}))
++	counts := func() [3]int {
++		t.Helper()
++		var out [3]int
++		for i, q := range []string{
++			`SELECT count(*) FROM transactions WHERE network_id = ?`,
++			`SELECT count(*) FROM entries WHERE network_id = ?`,
++			`SELECT count(*) FROM audit_events WHERE network_id = ?`,
++		} {
++			if err := w.env.Store.DB().QueryRow(q, w.net.ID).Scan(&out[i]); err != nil {
++				t.Fatal(err)
++			}
++		}
++		return out
++	}
++	before := counts()
++	balance := testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))
++	v.Set("step", "confirm")
++	refused := b.post(path, review, v)
++	if refused.Status != 422 || refused.URL != path {
++		t.Fatalf("listing refusal: %d at %s", refused.Status, refused.URL)
++	}
++	if counts() != before || !reflect.DeepEqual(balance, testutil.Must(w.env.Svc.GetBalance(w.env.Ctx, w.alice, w.net.ID))) {
++		t.Fatal("refused listing changed transaction, entry, audit counts or payer balance")
++	}
++	control := regexp.MustCompile(`(?s)<select id="f-listing_id"[^>]*>.*?</select>`).FindString(refused.Body)
++	if control == "" {
++		t.Fatal("listing refusal has no visible correction control")
++	}
++	for _, want := range []string{`name="listing_id"`, `aria-invalid="true"`, `aria-describedby="e-listing_id"`,
++		`<option value="` + l.ID + `" selected>Keep linked listing</option>`, `<option value="">Continue without a listing</option>`} {
++		if !strings.Contains(control, want) {
++			t.Errorf("listing correction lacks %q", want)
++		}
++	}
++	for _, want := range []string{`<label for="f-listing_id">Listing</label>`, `href="#f-listing_id"`, `id="e-listing_id"`,
++		"Listing: " + detail + ". Start again from the other member's listing, or propose without one.",
++		`value="5.00"`, `value="pay" checked`, `value="` + w.bobM.ID + `" selected`, html.EscapeString(note)} {
++		if !strings.Contains(html.UnescapeString(refused.Body), html.UnescapeString(want)) {
++			t.Errorf("refused form lacks %q", want)
++		}
++	}
++	if strings.Contains(refused.Body, `type="hidden" name="listing_id"`) || strings.Contains(refused.Body, "Keep <this>") {
++		t.Fatal("correction duplicated the hidden listing or rendered note markup")
++	}
++	// Retaining the selected link must refuse again; no automatic unlinking.
++	again := b.post(path, refused, v)
++	if again.Status != 422 || counts() != before {
++		t.Fatal("retaining the stale listing silently changed the trade")
++	}
++	// Explicitly choose the empty option, then review and confirm normally.
++	v.Set("listing_id", "")
++	v.Set("step", "review")
++	corrected := b.post(path, again, v)
++	if corrected.Status != 200 || !strings.Contains(corrected.Body, `name="listing_id" value=""`) {
++		t.Fatal("explicit unlink must reach review without a listing")
++	}
++	back := b.post(path, corrected, func() url.Values {
++		x := url.Values{}
++		for k, vals := range v {
++			x[k] = append([]string(nil), vals...)
++		}
++		x.Set("step", "back")
++		return x
++	}())
++	if back.Status != 200 || !strings.Contains(back.Body, `name="listing_id" value=""`) || strings.Contains(back.Body, `<select id="f-listing_id"`) {
++		t.Fatal("back from review must preserve explicit unlink")
++	}
++	corrected = b.post(path, back, v)
++	if corrected.Status != 200 {
++		t.Fatal("corrected proposal failed a second review")
++	}
++	v.Set("step", "confirm")
++	confirmed := b.post(path, corrected, v)
++	if confirmed.Status != 200 || !strings.HasPrefix(confirmed.URL, w.base()+"/trades/") || confirmed.URL == path {
++		t.Fatalf("corrected proposal: %d %s", confirmed.Status, confirmed.URL)
++	}
++	var link sql.NullString
++	var amount int64
++	var gotNote, status string
++	if err := w.env.Store.DB().QueryRow(`SELECT listing_id, amount, note, status FROM transactions WHERE network_id = ?`, w.net.ID).Scan(&link, &amount, &gotNote, &status); err != nil {
++		t.Fatal(err)
++	}
++	if link.Valid || amount != 500 || gotNote != note || status != "proposed" {
++		t.Fatal("corrected persisted proposal lost its values or kept the listing")
++	}
++	if after := counts(); after[0] != before[0]+1 || after[1] != before[1] {
++		t.Fatal("proposal must create exactly one unposted trade")
++	}
++	replay := b.post(path, corrected, v)
++	if replay.URL != confirmed.URL || counts()[0] != before[0]+1 {
++		t.Fatal("proposal replay duplicated the corrected trade")
++	}
++}

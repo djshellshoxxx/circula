@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "UX047-trade-listing-correction-20261213",
-      "owner": "circula-listing-correction-root-20261213",
-      "status": "active",
+      "owner": null,
+      "status": "released_listing_correction_normal_race_qualified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
       "worktree": "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/checkout",
@@ -27,7 +27,17 @@
         "reconciliation/2026-12-13-trade-listing-correction"
       ],
       "acceptance": "Synthetic real HTTP archived-listing refusal must identify reachable visible listing control and preserve fields; explicit unlink then review/confirm succeeds once without listing; no persistence on refusal; exact known catalogue dispatch and unknown fallback controls; RED before fix, normal/race selected regression, independent source/controller/result review. New isolated source only, existing candidate destination after recorded integration owner reconciliation.",
-      "handoff": "In progress; no source or integration ownership takeover."
+      "handoff": "Isolatedimplementation/evidence complete. Allassignednative sessionsended; source/SDK/modules/cache/5testbins/66privateRAW/6privatemanifests/proofstores retained. No productcommit/ref/PR/closure/merge/CI/activation/deployment. ForeignGLOBAL/source/integrationowners and holds untouched; recordedowner appliesappropriateaidONCE in existingcandidate, qualifiesactualpublishedcombination/fullrequiredgates/formal/protections, ordinaryserializedmerge then separateactualmainchecks. UX047partial; keepenabled/scheduleunchanged.",
+      "last_owner": "circula-listing-correction-root-20261213",
+      "released_at": "2026-12-13 22:02:34 UTC",
+      "source_tree": "2e7dfae0e55cfe5b757b5cad77c49bf38f766e02",
+      "source_files": 2284,
+      "main_changed_paths": 24,
+      "delta_paths": 8,
+      "receipt": "reconciliation/2026-12-13-trade-listing-correction/README.md",
+      "qualification": "ExpectedRED missingvisiblelistingcontrol; finalcontinuation web10+messages382 identities pernormal/race mode=784outcomes/0fail-skip-racewarnings.33controlledcommands/5compiles/controllers0,1,0; originalGREENindexhashfailure preserved/causeunproven; continuationpinsunchangedsource+4bins/stableindex/allguardsPASS. Fmt/affectedvet/TRACEfreshnessPASS; notfullproject/browser/platform/formal/publishedhead.",
+      "application_aids": "Complete24mainbased146907B/c09fe07574be2e6d41469233fbff9ff33fe1dd70f9ad1e745de0507ac0626dc3 OR delta8onexactprepared20 31897B/536229455e28a7adbc52f06bf2d1a2fdb54dc56f4f00a148199a3547140bd6a0; applyONCE existingcandidate afterownership/newerworkreconciliation; neverstackcompleteaids. Nativeindependent2284blobMerkle+tempindexapplymatchtree.",
+      "independent_review": "Separatelisting_correction_review source/controller/actualRAW/patch/prose approved; review.mdSHA5f7aaa2febbe7d343dd27f31a6f5a3348154685f4b029dad48b2f933f9ef2f72; agentreviewNOTformal; reviewerfinished."
     },
     {
       "id": "UX047-143",
