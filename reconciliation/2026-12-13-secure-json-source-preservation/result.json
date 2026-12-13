@@ -1,0 +1,53 @@
+{
+  "classification": "current_source_covered_or_superseded",
+  "branch_head": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+  "preserving_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "function_comparisons": [
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeJSONFile",
+      "branch_bytes": 185,
+      "branch_function_sha256": "e71688a9a56e2db9db48677f6d46be3944aee5da4a00dc0e95d302a26f6da260",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeAtomicPrivateFile",
+      "branch_bytes": 535,
+      "branch_function_sha256": "7a1d3076f410d2537eb24e8fcf8da0e0aaf21b9500fb87068abdc05b05285f24",
+      "literal_equal": false,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/auditanchor.go",
+      "function": "writeAnchorFile",
+      "branch_bytes": 189,
+      "branch_function_sha256": "33630384641ad0ca0273fa7be925c792a5baa1e420fa10c2843710ef710ed5d1",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "function": "writeManifest",
+      "branch_bytes": 191,
+      "branch_function_sha256": "cc1ad2c24a5647415d24363f0ff2ac6350de6ad83d262a0ce7451406e593e093",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    }
+  ],
+  "test_file_byte_identical": true,
+  "eight_Git_blobs_recomputed": true,
+  "runtime_commands": 0,
+  "historical_disposition_event_reproven": false,
+  "limits": [
+    "Fullproductionfiles differ due latermainwork",
+    "No nativeGo/runtime/platform/securityaudit or historicalanchor reconstruction",
+    "Untrusted-parent-directory threat/directoryfsync/otherfilesystemguarantees not established by this equivalence proof"
+  ],
+  "native_capacity_snapshot": {
+    "host_available": 1814876160,
+    "required_prehost": 3758096384,
+    "no_execution_dispatched": true
+  }
+}

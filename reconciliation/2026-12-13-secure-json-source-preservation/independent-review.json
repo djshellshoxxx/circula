@@ -1,0 +1,300 @@
+{
+  "review_type": "Independent read-only static source preservation review",
+  "repository": "djshellshoxxx/circula",
+  "evidence_file": "/workspace/scratch/95ea9c3691cf/json-preservation-20261213/source-evidence.json",
+  "evidence_file_sha256": "6cd81c7c10fd1db8db37c14f7edcb0c78c7775d55cd2829984f7540449117e20",
+  "historical_branch": "chatgpt/circula-secure-json-write-20261115",
+  "historical_head": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+  "pinned_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "result": {
+    "intended_private_atomic_json_writer_repair_preserved_in_pinned_main": true,
+    "all_three_callers_preserved": true,
+    "complete_regression_test_file_preserved": true,
+    "unique_missing_intended_repair_or_test_content": [],
+    "scope": "All intended changes represented by the supplied four-path historical branch delta are present in pinned main. This is a source-preservation conclusion only."
+  },
+  "method": [
+    "Read only supplied source-evidence.json as source material.",
+    "Recomputed Git object SHA-1 using UTF-8 content bytes and the blob <length> NUL header for all eight blobs.",
+    "Inspected whole-file source differences.",
+    "Extracted function bodies through their balanced closing braces using a Go-aware comment/string/rune/raw-string mask; following-function comments were excluded.",
+    "Compared all three caller bodies exactly; compared helper body exactly and after deleting only its two added trailing #nosec annotations; compared full test file byte-for-byte."
+  ],
+  "input_metadata": {
+    "branch_delta_paths": [
+      "cmd/circula/auditanchor.go",
+      "cmd/circula/snapshot.go",
+      "cmd/circula/util.go",
+      "cmd/circula/util_atomic_test.go"
+    ],
+    "listed_branch_only_commit_count": 8,
+    "listed_branch_only_commits": [
+      "9165572985541cb7066440fe5496baa52e232531",
+      "f50371bacf299be78d5334ab9cfc72a16cdf1e2d",
+      "e87cd6eb0237df9650c06f0e6cef40b1ef354e9f",
+      "00e7958d18547947c705e325e1b4ca2518dd84a0",
+      "5419b52dd74ede64b432668746031a9a54c74077",
+      "f9b63fe97c5b4ff2a1e2065f5a702615b872b012",
+      "629fdaa61249599323e48faac6f130d6b210973b",
+      "e02085a6aa1a1394f874b304fdf0961cc0888423"
+    ],
+    "qualification": "Commit list and branch-delta metadata were supplied by the evidence file; commit objects, ancestry, and live ref freshness were not independently re-fetched or proven."
+  },
+  "blob_integrity": [
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/auditanchor.go",
+      "byte_length": 7233,
+      "recorded_git_blob_sha1": "b44a1fc21d148d77d39f5fe330f78283157552e8",
+      "recomputed_git_blob_sha1": "b44a1fc21d148d77d39f5fe330f78283157552e8",
+      "matches": true
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/snapshot.go",
+      "byte_length": 17445,
+      "recorded_git_blob_sha1": "08b0b905a9e9f57016a32797b5b17985a25a7cb3",
+      "recomputed_git_blob_sha1": "08b0b905a9e9f57016a32797b5b17985a25a7cb3",
+      "matches": true
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/util.go",
+      "byte_length": 3444,
+      "recorded_git_blob_sha1": "9c50869efc92c67db6fd4b8931d258be32bfcf43",
+      "recomputed_git_blob_sha1": "9c50869efc92c67db6fd4b8931d258be32bfcf43",
+      "matches": true
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/util_atomic_test.go",
+      "byte_length": 1882,
+      "recorded_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "recomputed_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "matches": true
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/auditanchor.go",
+      "byte_length": 11867,
+      "recorded_git_blob_sha1": "600bb4e9ff14887539186cf1b5cb6b36569ac4b4",
+      "recomputed_git_blob_sha1": "600bb4e9ff14887539186cf1b5cb6b36569ac4b4",
+      "matches": true
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/snapshot.go",
+      "byte_length": 20575,
+      "recorded_git_blob_sha1": "78db3c7581b5be434bdc4e415f2540af588834e6",
+      "recomputed_git_blob_sha1": "78db3c7581b5be434bdc4e415f2540af588834e6",
+      "matches": true
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/util.go",
+      "byte_length": 4348,
+      "recorded_git_blob_sha1": "fb3b0928cd423b2406e223164c12d01f2b68e094",
+      "recomputed_git_blob_sha1": "fb3b0928cd423b2406e223164c12d01f2b68e094",
+      "matches": true
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/util_atomic_test.go",
+      "byte_length": 1882,
+      "recorded_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "recomputed_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "matches": true
+    }
+  ],
+  "whole_files": [
+    {
+      "path": "cmd/circula/auditanchor.go",
+      "whole_file_byte_identical": false,
+      "historical_git_blob_sha1": "b44a1fc21d148d77d39f5fe330f78283157552e8",
+      "main_git_blob_sha1": "600bb4e9ff14887539186cf1b5cb6b36569ac4b4"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "whole_file_byte_identical": false,
+      "historical_git_blob_sha1": "08b0b905a9e9f57016a32797b5b17985a25a7cb3",
+      "main_git_blob_sha1": "78db3c7581b5be434bdc4e415f2540af588834e6"
+    },
+    {
+      "path": "cmd/circula/util.go",
+      "whole_file_byte_identical": false,
+      "historical_git_blob_sha1": "9c50869efc92c67db6fd4b8931d258be32bfcf43",
+      "main_git_blob_sha1": "fb3b0928cd423b2406e223164c12d01f2b68e094"
+    },
+    {
+      "path": "cmd/circula/util_atomic_test.go",
+      "whole_file_byte_identical": true,
+      "historical_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "main_git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9"
+    }
+  ],
+  "functions": [
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeJSONFile",
+      "historical_lines": [
+        41,
+        48
+      ],
+      "main_lines": [
+        50,
+        57
+      ],
+      "historical_body_sha256": "9b13e646011a1438e69f8d009539a63e5c135f3e215f52308c07cda861d9f9f3",
+      "main_body_sha256": "9b13e646011a1438e69f8d009539a63e5c135f3e215f52308c07cda861d9f9f3",
+      "exact_body_equal": true,
+      "body": "{\n\tb, err := json.MarshalIndent(v, \"\", \"  \")\n\tif err != nil {\n\t\treturn err\n\t}\n\tb = append(b, '\\n')\n\treturn writeAtomicPrivateFile(path, b)\n}",
+      "calls_shared_helper": true,
+      "preserves_indented_json_and_final_newline": true
+    },
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeAtomicPrivateFile",
+      "historical_lines": [
+        52,
+        76
+      ],
+      "main_lines": [
+        61,
+        85
+      ],
+      "historical_body_sha256": "61135865e55c8c7f1f4b85440356d949a56fd19870043a32875f3760c46616b0",
+      "main_body_sha256": "cf5170a26ff91ad94d41c3b0c5d4f4a2617641648345d76799b732f27170b987",
+      "exact_body_equal": false,
+      "equal_after_removing_exact_two_main_trailing_comments": true,
+      "only_body_differences": [
+        " // #nosec G703 -- tmp is the exclusively created temporary file, not request input.",
+        " // #nosec G703 -- destination is an operator-configured output path; tmp is created exclusively alongside it."
+      ],
+      "historical_body": "{\n\tdir := filepath.Dir(path)\n\tf, err := os.CreateTemp(dir, \".\"+filepath.Base(path)+\".tmp-*\")\n\tif err != nil {\n\t\treturn err\n\t}\n\ttmp := f.Name()\n\tdefer func() { _ = os.Remove(tmp) }()\n\tif err := f.Chmod(0o600); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif _, err := f.Write(data); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif err := f.Sync(); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif err := f.Close(); err != nil {\n\t\treturn err\n\t}\n\treturn os.Rename(tmp, path)\n}",
+      "main_body": "{\n\tdir := filepath.Dir(path)\n\tf, err := os.CreateTemp(dir, \".\"+filepath.Base(path)+\".tmp-*\")\n\tif err != nil {\n\t\treturn err\n\t}\n\ttmp := f.Name()\n\tdefer func() { _ = os.Remove(tmp) }() // #nosec G703 -- tmp is the exclusively created temporary file, not request input.\n\tif err := f.Chmod(0o600); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif _, err := f.Write(data); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif err := f.Sync(); err != nil {\n\t\t_ = f.Close()\n\t\treturn err\n\t}\n\tif err := f.Close(); err != nil {\n\t\treturn err\n\t}\n\treturn os.Rename(tmp, path) // #nosec G703 -- destination is an operator-configured output path; tmp is created exclusively alongside it.\n}",
+      "preserved_operations": [
+        "derive destination directory with filepath.Dir",
+        "create unpredictable temporary file alongside destination with os.CreateTemp and basename-based pattern",
+        "defer temporary-file removal",
+        "Chmod 0o600 before writing",
+        "write data",
+        "Sync temporary file",
+        "Close temporary file",
+        "rename temporary file to destination",
+        "return failures and close file on chmod/write/sync failures"
+      ]
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "function": "writeManifest",
+      "historical_lines": [
+        367,
+        374
+      ],
+      "main_lines": [
+        401,
+        408
+      ],
+      "historical_body_sha256": "cd3281440718fc5fb72c71a3f7b829c4840bb1ebc8d4012cd3b7b3bc7ed0bb0d",
+      "main_body_sha256": "cd3281440718fc5fb72c71a3f7b829c4840bb1ebc8d4012cd3b7b3bc7ed0bb0d",
+      "exact_body_equal": true,
+      "body": "{\n\tb, err := json.MarshalIndent(m, \"\", \"  \")\n\tif err != nil {\n\t\treturn err\n\t}\n\tb = append(b, '\\n')\n\treturn writeAtomicPrivateFile(path, b)\n}",
+      "calls_shared_helper": true,
+      "preserves_indented_json_and_final_newline": true
+    },
+    {
+      "path": "cmd/circula/auditanchor.go",
+      "function": "writeAnchorFile",
+      "historical_lines": [
+        105,
+        111
+      ],
+      "main_lines": [
+        137,
+        143
+      ],
+      "historical_body_sha256": "bd36d0d723d62190930c521e75827b4956e7f7fc32864728a13322f23d7c2341",
+      "main_body_sha256": "bd36d0d723d62190930c521e75827b4956e7f7fc32864728a13322f23d7c2341",
+      "exact_body_equal": true,
+      "body": "{\n\tb, err := json.MarshalIndent(a, \"\", \"  \")\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn writeAtomicPrivateFile(path, append(b, '\\n'))\n}",
+      "calls_shared_helper": true,
+      "preserves_indented_json_and_final_newline": true
+    }
+  ],
+  "tests": {
+    "path": "cmd/circula/util_atomic_test.go",
+    "full_file_byte_identical": true,
+    "byte_length": 1882,
+    "line_count": 76,
+    "git_blob_sha1": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+    "sha256": "26682c95c4a14e0a17c2a597deaf59fc86b263ef1403fd822ed2b1ab6728d1ee",
+    "test_names": [
+      "TestWriteJSONFileDoesNotFollowPredictableTempSymlink",
+      "TestManifestAndAnchorWritersDoNotFollowTempSymlinks"
+    ],
+    "static_observations": [
+      "The first test covers the generic JSON writer and exact indented JSON with final newline.",
+      "The second test retains manifest and anchor writer subtests.",
+      "Both test functions retain their Windows skip.",
+      "Protected-target-content assertions remain present in both test functions."
+    ],
+    "executed": false
+  },
+  "limitations": [
+    "No Go command, runtime test, symlink operation, vulnerability reproduction, source edit, Git ref update, PR action, or integration takeover was performed.",
+    "This review reads supplied pinned source, not a live current main ref.",
+    "The three implementation files differ as whole files; preservation is established for the scoped repair bodies and full regression test file, not whole-file identity.",
+    "No historical branch disposition event or old missing-anchor claim is proven by this review.",
+    "No runtime behavior, platform guarantee, or whole-repository security conclusion is established.",
+    "Native Go execution remains on hold under the parent-provided resource condition: host MemAvailable approximately 1.815 GB is below 3.5 GiB."
+  ],
+  "publication_evidence_boundary": {
+    "reviewed_files": {
+      "README.md": {
+        "byte_length": 2716,
+        "sha256": "48b5c069dac5c3c40e6c04029d380a13dd747283d795d7cee27dc1d08b5f7328"
+      },
+      "result.json": {
+        "byte_length": 2027,
+        "sha256": "7550dd1700adc917a7e5822ae8650b819d22c22eaff49b5ac1ed14e2b80cfedc"
+      },
+      "public-source-evidence.json": {
+        "byte_length": 4862,
+        "sha256": "d61ab60dad153c65c69a672a0eb6bcc91d10bfb696a076c0a95e0754db811d95"
+      }
+    },
+    "review_input": "The reviewer recomputed hashes and inspected the full eight original blob contents in local source-evidence.json, then independently read the prepared README.md, result.json and public-source-evidence.json.",
+    "public_anchor_verification": "All eight public ref/path/blob-SHA triples exactly match the full-blob source evidence and independent recomputation. Public branch/main IDs, changed paths, listed commit metadata, and comparisons match the supplied full evidence.",
+    "published_function_hash_verification": [
+      {
+        "function": "writeJSONFile",
+        "signature_through_closing_brace_bytes": 185,
+        "signature_through_closing_brace_sha256": "e71688a9a56e2db9db48677f6d46be3944aee5da4a00dc0e95d302a26f6da260",
+        "published_comparison_matches": true
+      },
+      {
+        "function": "writeAtomicPrivateFile",
+        "signature_through_closing_brace_bytes": 535,
+        "signature_through_closing_brace_sha256": "7a1d3076f410d2537eb24e8fcf8da0e0aaf21b9500fb87068abdc05b05285f24",
+        "published_comparison_matches": true
+      },
+      {
+        "function": "writeAnchorFile",
+        "signature_through_closing_brace_bytes": 189,
+        "signature_through_closing_brace_sha256": "33630384641ad0ca0273fa7be925c792a5baa1e420fa10c2843710ef710ed5d1",
+        "published_comparison_matches": true
+      },
+      {
+        "function": "writeManifest",
+        "signature_through_closing_brace_bytes": 191,
+        "signature_through_closing_brace_sha256": "cc1ad2c24a5647415d24363f0ff2ac6350de6ad83d262a0ce7451406e593e093",
+        "published_comparison_matches": true
+      }
+    ],
+    "source_claim_assessment": "The README and result source-preservation prose agrees with the independent exact-body and full-test-file comparisons. No unique missing scoped repair or test content was found. Scope limitations correctly exclude runtime, platform, directory-fsync/crash durability, untrusted-parent mutation, overall filesystem security, and historical disposition reconstruction.",
+    "evidence_packaging": "public-source-evidence.json contains anchors and comparison metadata, not the eight full original blobs. The full originals remain in local source-evidence.json. The independent report includes selected function bodies and full-file hashes. Repeating the complete eight-blob rehash or full test-file comparison requires the local full evidence or exact anchored GitHub blobs.",
+    "relative_link_requirement": "README links source-evidence.json; the prepared public-source-evidence.json must be published under that relative public name for this link to resolve.",
+    "outside_independent_scope": "README live-head census, PR inventory, coordination-owner status, previously accepted proof status and other policy/gate statuses were not independently established by this source comparison. Commit ancestry and branch-only completeness are metadata in the supplied evidence, not independently fetched commit objects.",
+    "bounded_public_claim": "Scoped source preservation at pinned main 29a2a2714bf426e642245fa445b905baaa4a36a9 is supported. No runtime execution, new source repair, historical disposition event, integration action, or overall security guarantee is asserted."
+  }
+}

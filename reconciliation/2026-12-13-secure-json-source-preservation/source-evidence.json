@@ -1,0 +1,125 @@
+{
+  "scope": "Fresh current-source preservation review of historical secure-json branch e02085a6aa1a1394f874b304fdf0961cc0888423 versus main29a, exactfourchangedpaths only. No runtime/symlinkreproduction/source edits/productrefs/PRclosure/integration takeover. Old historicaldisposition/anchors not re-proven.",
+  "branch": "chatgpt/circula-secure-json-write-20261115",
+  "branch_head": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "merge_base": "a4ccc84eb4608170270c21b8e0aba339c5cf33f1",
+  "commits": [
+    {
+      "sha": "9165572985541cb7066440fe5496baa52e232531",
+      "message": "test(security): reproduce predictable JSON temporary symlink overwrite"
+    },
+    {
+      "sha": "f50371bacf299be78d5334ab9cfc72a16cdf1e2d",
+      "message": "fix(security): write JSON using private unpredictable atomic temp file"
+    },
+    {
+      "sha": "e87cd6eb0237df9650c06f0e6cef40b1ef354e9f",
+      "message": "fix(security): use private atomic writes for audit anchors"
+    },
+    {
+      "sha": "00e7958d18547947c705e325e1b4ca2518dd84a0",
+      "message": "fix(security): prevent symlink overwrite in backup manifest writing"
+    },
+    {
+      "sha": "5419b52dd74ede64b432668746031a9a54c74077",
+      "message": "test(security): cover manifest and audit anchor symlink preplant"
+    },
+    {
+      "sha": "f9b63fe97c5b4ff2a1e2065f5a702615b872b012",
+      "message": "style: format atomic write helper and anchor writer"
+    },
+    {
+      "sha": "629fdaa61249599323e48faac6f130d6b210973b",
+      "message": "style: format atomic write helper and anchor writer"
+    },
+    {
+      "sha": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "message": "style: format security regression tests"
+    }
+  ],
+  "changed_paths": [
+    "cmd/circula/auditanchor.go",
+    "cmd/circula/snapshot.go",
+    "cmd/circula/util.go",
+    "cmd/circula/util_atomic_test.go"
+  ],
+  "blob_anchors": [
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/auditanchor.go",
+      "sha": "b44a1fc21d148d77d39f5fe330f78283157552e8"
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/snapshot.go",
+      "sha": "08b0b905a9e9f57016a32797b5b17985a25a7cb3"
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/util.go",
+      "sha": "9c50869efc92c67db6fd4b8931d258be32bfcf43"
+    },
+    {
+      "ref": "e02085a6aa1a1394f874b304fdf0961cc0888423",
+      "path": "cmd/circula/util_atomic_test.go",
+      "sha": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9"
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/auditanchor.go",
+      "sha": "600bb4e9ff14887539186cf1b5cb6b36569ac4b4"
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/snapshot.go",
+      "sha": "78db3c7581b5be434bdc4e415f2540af588834e6"
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/util.go",
+      "sha": "fb3b0928cd423b2406e223164c12d01f2b68e094"
+    },
+    {
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "path": "cmd/circula/util_atomic_test.go",
+      "sha": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9"
+    }
+  ],
+  "function_comparisons": [
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeJSONFile",
+      "branch_bytes": 185,
+      "branch_function_sha256": "e71688a9a56e2db9db48677f6d46be3944aee5da4a00dc0e95d302a26f6da260",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/util.go",
+      "function": "writeAtomicPrivateFile",
+      "branch_bytes": 535,
+      "branch_function_sha256": "7a1d3076f410d2537eb24e8fcf8da0e0aaf21b9500fb87068abdc05b05285f24",
+      "literal_equal": false,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/auditanchor.go",
+      "function": "writeAnchorFile",
+      "branch_bytes": 189,
+      "branch_function_sha256": "33630384641ad0ca0273fa7be925c792a5baa1e420fa10c2843710ef710ed5d1",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "function": "writeManifest",
+      "branch_bytes": 191,
+      "branch_function_sha256": "cc1ad2c24a5647415d24363f0ff2ac6350de6ad83d262a0ce7451406e593e093",
+      "literal_equal": true,
+      "equal_after_only_trailing_G703_comments_removed": true
+    }
+  ],
+  "test_file_byte_identical": true,
+  "source_readback_scope": "All eight complete blob bodies were read and GitblobSHA recomputed locally and independently; anchors retained, full bodies remain in local source-evidence.json and original GitHub source refs. No runtime or historical disposition event proof."
+}
