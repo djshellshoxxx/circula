@@ -1,0 +1,149 @@
+{
+  "review_scope": "Read/hash only; no SDK execution, source writes, build/test, downloads, remote ref changes, or activation by reviewer.",
+  "status": "bounded_sdk_and_module_setup_ready_after_owned_checksum_repair; initial_dependency_controller_FAILED; no_product_qualification",
+  "archive_sha256_observed": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+  "archive_bytes_observed": 67114759,
+  "binary_sha256_observed": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "index_matches_before": true,
+  "dirty_file_matches_before": {
+    "internal/web/h_gov.go": true,
+    "internal/web/messages/en.json": true,
+    "internal/web/messages/messages_test.go": true,
+    "internal/web/messages/terms_rules_leave_test.go": true,
+    "internal/web/static/app.js": true,
+    "internal/web/terms_rules_leave_catalog_test.go": true,
+    "scripts/test_app_messages.cjs": true
+  },
+  "script_assessment": {
+    "no_product_compile_test_or_activation": true,
+    "archive_hash_and_size_verified_before_extract": true,
+    "extraction_uses_data_filter": true,
+    "expected_binary_hash_and_reported_version_checked_by_script": true,
+    "version_independently_executed": false
+  },
+  "limitations": [
+    "Official manifest entry retained locally; reviewer did not independently fetch manifest.",
+    "Original guard proves only measured HEAD/index/status/seven dirty-file bytes; first status might refresh index before baseline; no full tracked-tree digest.",
+    "SDK guard correction added after execution was not rerun.",
+    "Host memory/disk admission snapshots and per-command timeouts are not continuous resource monitoring; cgroup limits not established; GOMEMLIMIT is soft.",
+    "Initial dependency controller FAILED on eight new checksum lines despite four subprocess successes; repaired owncheckout exactHEAD inputs then separately reverified.",
+    "No reviewer Go execution/download/build/test; go mod verify result is reviewed controller evidence.",
+    "No compiled VCS stamp, product compilation/test/runtime, controller qualification, activation, integration authority, or lost raw evidence recovery established."
+  ],
+  "prepare_sdk_execution_script_sha256": null,
+  "prepare_sdk_current_script_sha256": "3f7fa78fe8516c3a14761a14ba56d31d99bac81d728ef1d0846f25932a63a545",
+  "prepare_sdk_correction": "GIT_OPTIONAL_LOCKS=0 added after SDK run; not rerun. Initial measured baseline may follow index refresh by first git status.",
+  "dependency_preparation": {
+    "initial_controller_exit_code": 1,
+    "initial_source_guard_failed": true,
+    "initial_subprocesses": [
+      {
+        "args": [
+          "version"
+        ],
+        "exit_code": 0,
+        "seconds": 0.0026449819997651502,
+        "stdout": "go version go1.26.12 linux/amd64\n",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "env",
+          "GOMOD",
+          "GOVERSION",
+          "GOWORK",
+          "GOTOOLCHAIN",
+          "GOSUMDB",
+          "GOPROXY"
+        ],
+        "exit_code": 0,
+        "seconds": 0.003192060999936075,
+        "stdout": "/workspace/scratch/95ea9c3691cf/native-ready-20261213/checkout/go.mod\ngo1.26.12\noff\nlocal\nsum.golang.org\nhttps://proxy.golang.org,direct\n",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "mod",
+          "download",
+          "all"
+        ],
+        "exit_code": 0,
+        "seconds": 23.12710451000021,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "mod",
+          "verify"
+        ],
+        "exit_code": 0,
+        "seconds": 1.4786202860004778,
+        "stdout": "all modules verified\n",
+        "stderr": ""
+      }
+    ],
+    "failure_receipt": {
+      "controller": "prepare_dependencies.py",
+      "exit_code": 1,
+      "boundary": "Final go.mod/go.sum source-hash equality assertion",
+      "cause_observed": "go mod download all appended eight go.sum lines despite GOFLAGS=-mod=readonly; all four subprocesses exited0.",
+      "expanded_sha256": "12717fc88a31de98d66b7e9ad13db5ba41cf04b8b2a3abe046bfae84943aa9a4",
+      "committed_sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "not_claimed": "Not product/test/compiler failure; not full initial preparation success."
+    },
+    "expanded_file_sha256_verified": "12717fc88a31de98d66b7e9ad13db5ba41cf04b8b2a3abe046bfae84943aa9a4",
+    "diff_added_lines_verified": 8,
+    "diff_removed_lines_verified": 0,
+    "repair_script_sha256": "24cb7a927616320e03f03d5d5d0bfc7b1f7b1f8e1488e0fa3d29506dbeb544cc",
+    "repair_result": {
+      "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+      "source_hashes": {
+        "go.mod": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+        "go.sum": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab"
+      },
+      "clean": true,
+      "repair": "Preserved eight added go.sum lines and diff; restored owncheckout exactHEAD go.sum; did not repeat download.",
+      "verification": {
+        "args": [
+          "mod",
+          "verify"
+        ],
+        "exit_code": 0,
+        "seconds": 1.6485573549998662,
+        "stdout": "all modules verified\n",
+        "stderr": ""
+      },
+      "GOROOT_explicit": true,
+      "GOOS": "linux",
+      "GOARCH": "amd64",
+      "limits": "Environment preparation only; no product compile/test/VCS-stamped binary. Snapshot admission, no continuous resource monitor; GOMEMLIMIT soft not enforced ceiling."
+    },
+    "reviewer_module_inputs": {
+      "go.mod": {
+        "observed_sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+        "head_sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+        "equals_head_bytes": true
+      },
+      "go.sum": {
+        "observed_sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+        "head_sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+        "equals_head_bytes": true
+      }
+    },
+    "reviewer_checkout_clean": true,
+    "reviewer_checkout_head_tree_match": true,
+    "download_not_repeated_in_repair_script": true,
+    "reviewer_reran_go": false
+  },
+  "original_preservation": {
+    "measured_guard_matches_before_after": true,
+    "head": "fdb29140fc200d402de74d61cdc5d449362e4ac4",
+    "dirty_files_count": 7,
+    "scope": "HEAD/status/measured index/seven dirty-file bytes from initial measured baseline; no prefirst-status index or all tracked clean-content proof."
+  },
+  "reviewed_readme_sha256": "d1d33c18c7a8cd78cd8de9ea134ce89630b6b7617edd485eb984594692b646a7",
+  "readme_review": "Local setup claims match reviewed evidence and explicitly bound initial failure/repair/resource/stamping limitations. External GitHub and ownership metadata are coordinator evidence outside this independent SDK/setup review.",
+  "prepare_sdk_execution_script_sha256_reason": "Unknown/unmeasured: exact executed script bytes were not hashed or preserved before the GIT_OPTIONAL_LOCKS correction; the first reviewer snapshot was after correction."
+}

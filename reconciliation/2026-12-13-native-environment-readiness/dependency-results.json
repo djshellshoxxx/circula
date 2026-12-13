@@ -1,0 +1,47 @@
+[
+  {
+    "args": [
+      "version"
+    ],
+    "exit_code": 0,
+    "seconds": 0.0026449819997651502,
+    "stdout": "go version go1.26.12 linux/amd64\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "env",
+      "GOMOD",
+      "GOVERSION",
+      "GOWORK",
+      "GOTOOLCHAIN",
+      "GOSUMDB",
+      "GOPROXY"
+    ],
+    "exit_code": 0,
+    "seconds": 0.003192060999936075,
+    "stdout": "/workspace/scratch/95ea9c3691cf/native-ready-20261213/checkout/go.mod\ngo1.26.12\noff\nlocal\nsum.golang.org\nhttps://proxy.golang.org,direct\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mod",
+      "download",
+      "all"
+    ],
+    "exit_code": 0,
+    "seconds": 23.12710451000021,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mod",
+      "verify"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4786202860004778,
+    "stdout": "all modules verified\n",
+    "stderr": ""
+  }
+]

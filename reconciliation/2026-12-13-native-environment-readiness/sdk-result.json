@@ -1,0 +1,18 @@
+{
+  "archive": {
+    "filename": "go1.26.12.linux-amd64.tar.gz",
+    "os": "linux",
+    "arch": "amd64",
+    "version": "go1.26.12",
+    "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+    "size": 67114759,
+    "kind": "archive"
+  },
+  "archive_bytes": 67114759,
+  "archive_sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+  "binary_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "version": "go version go1.26.12 linux/amd64",
+  "original_preserved": true,
+  "elapsed_seconds": 17.064177725999798,
+  "limits": "New SDK preparation only, no product compilation/test or lost original recovery."
+}

@@ -1,0 +1,9 @@
+{
+  "controller": "prepare_dependencies.py",
+  "exit_code": 1,
+  "boundary": "Final go.mod/go.sum source-hash equality assertion",
+  "cause_observed": "go mod download all appended eight go.sum lines despite GOFLAGS=-mod=readonly; all four subprocesses exited0.",
+  "expanded_sha256": "12717fc88a31de98d66b7e9ad13db5ba41cf04b8b2a3abe046bfae84943aa9a4",
+  "committed_sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+  "not_claimed": "Not product/test/compiler failure; not full initial preparation success."
+}

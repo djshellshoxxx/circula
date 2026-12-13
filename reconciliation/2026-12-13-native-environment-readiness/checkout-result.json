@@ -1,0 +1,24 @@
+{
+  "head": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "tree": "82455a3e102d3271d7f1c85d8594437aaa5a4fe6",
+  "source_hashes": {
+    "go.mod": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+    "go.sum": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab"
+  },
+  "clean": true,
+  "repair": "Preserved eight added go.sum lines and diff; restored owncheckout exactHEAD go.sum; did not repeat download.",
+  "verification": {
+    "args": [
+      "mod",
+      "verify"
+    ],
+    "exit_code": 0,
+    "seconds": 1.6485573549998662,
+    "stdout": "all modules verified\n",
+    "stderr": ""
+  },
+  "GOROOT_explicit": true,
+  "GOOS": "linux",
+  "GOARCH": "amd64",
+  "limits": "Environment preparation only; no product compile/test/VCS-stamped binary. Snapshot admission, no continuous resource monitor; GOMEMLIMIT soft not enforced ceiling."
+}
