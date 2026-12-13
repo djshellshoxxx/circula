@@ -2346,7 +2346,7 @@
     {
       "id": "CORE-current-dashboard-preservation-20261213",
       "owner": "circula-dashboard-preservation-root-20261213",
-      "status": "active_source_review",
+      "status": "released_current_source_preserved",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "source_head": "d53196cc6907f27222661246a7767bb0aa123a76",
       "scope": "Isolated read-only current-source preservation review of historical dashboard amount/debt-meter branch, exact three-path delta only. No product edits, native runtime, policy changes, source ownership takeover or integration.",
@@ -2354,8 +2354,21 @@
         "reconciliation/2026-12-13-dashboard-source-preservation"
       ],
       "acceptance": "Compare complete branch delta, main implementation and retained regression assertions; independent review; retain historical/runtime uncertainty; publish owned evidence only and release.",
-      "workers_finished": false,
-      "handoff": "Review underway; no implementation/publication authority on foreign sources."
+      "workers_finished": true,
+      "handoff": "reconciliation/2026-12-13-dashboard-source-preservation/README.md; closed current-source proof, retain ref and all historical uncertainties; foreign integration/source ownership remains active.",
+      "reviewer": "dashboard_preservation_review finished; seven complete-body Git blob/SHA256/bytecount/URL and repair/assertion/prose checks accepted",
+      "result": "Main29a preserves scoped three-path dashboard repair fromd53196c; four per-amount inflections retained through catalogue, exact241B clamp block, four amount assertions and samefixture retained, stronger meter assertion. Fullfiles differ; no runtime/fullint64/historyproof.",
+      "released_at": "2026-12-13 16:10 UTC",
+      "metrics": {
+        "heads_metadata": 196,
+        "open_pr_before": 4,
+        "open_pr_after": 4,
+        "new_product_branches": 0,
+        "closures": 0,
+        "merges": 0,
+        "runtime_commands": 0
+      },
+      "limits": "No preceding196-headsnapshot complete name/head delta proof thisround; all29historical disposition events remainuncertain. HostMemAvailable3540340736B below3758096384B prehost floor; no nativeadmission/cleanup. Prior8static/565runtimeclosed."
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",

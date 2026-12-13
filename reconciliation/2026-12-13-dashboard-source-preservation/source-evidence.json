@@ -1,0 +1,70 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "branch": "codex/dashboard-amounts-meter-20261116",
+  "head": "d53196cc6907f27222661246a7767bb0aa123a76",
+  "merge_base": "bf33325d4ac77e979aa534f9c51281314b4f96ce",
+  "commits": [
+    {
+      "sha": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "message": "fix(web): inflect individual dashboard amounts and cap the debt meter safely"
+    }
+  ],
+  "blobs": [
+    {
+      "path": "internal/web/common_catalog_test.go",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "sha": "aa65a25ba22e501eb6c5bc89db9d2fc8901e8d0a",
+      "bytes": 2588,
+      "sha256": "d584f5f52ece9e3761af9fd603a9ae51b72f7b583121aa2ef452b03bfd5f879a",
+      "url": "https://github.com/djshellshoxxx/circula/blob/29a2a2714bf426e642245fa445b905baaa4a36a9/internal/web/common_catalog_test.go"
+    },
+    {
+      "path": "internal/web/common_catalog_test.go",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "sha": "1b0d95752955ba164200a0a5c90c54beafebfaf6",
+      "bytes": 2186,
+      "sha256": "b61cf47ee0ce3d933a0b414d2fc75ba3ae20d2d04ed62f9d659e2529bebea65e",
+      "url": "https://github.com/djshellshoxxx/circula/blob/d53196cc6907f27222661246a7767bb0aa123a76/internal/web/common_catalog_test.go"
+    },
+    {
+      "path": "internal/web/format.go",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "sha": "f9a2f726457a4987296975f675318d5fd463bafa",
+      "bytes": 9566,
+      "sha256": "e5e3595f1bcfff0ab2c1596fe4623e88bbce937429c77e8790fe27e4d4dedf07",
+      "url": "https://github.com/djshellshoxxx/circula/blob/29a2a2714bf426e642245fa445b905baaa4a36a9/internal/web/format.go"
+    },
+    {
+      "path": "internal/web/format.go",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "sha": "1636162638f9d23d9be45334a907840fb20546cb",
+      "bytes": 9425,
+      "sha256": "c430a8ce84360515166548e2b7ad2082c16a78f99635071b1e784d1e3ca036b4",
+      "url": "https://github.com/djshellshoxxx/circula/blob/d53196cc6907f27222661246a7767bb0aa123a76/internal/web/format.go"
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "sha": "155e736eec848cd96f77b1d929f85747496589c8",
+      "bytes": 2183,
+      "sha256": "ec6fa70e64d8a99fca1c5022111e151696d263388503d650dcbd6d8ec2f12d93",
+      "url": "https://github.com/djshellshoxxx/circula/blob/29a2a2714bf426e642245fa445b905baaa4a36a9/internal/web/templates/dashboard.html"
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "sha": "61ea074dfe3da4b72dc0f1a1f58db6a8a4b1d9b5",
+      "bytes": 2043,
+      "sha256": "fc6e89345a4458a93e45741e00726b5316b4f802f2434d4adc9914246672a472",
+      "url": "https://github.com/djshellshoxxx/circula/blob/d53196cc6907f27222661246a7767bb0aa123a76/internal/web/templates/dashboard.html"
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "sha": "7fe5ba2215cb018d34320c435ab13244880661c1",
+      "bytes": 145651,
+      "sha256": "f1bf8909ee788513d5d8a527bd296093d22563b001d4cb1cf21dc8e1005abbed",
+      "url": "https://github.com/djshellshoxxx/circula/blob/29a2a2714bf426e642245fa445b905baaa4a36a9/internal/web/messages/en.json"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "reviewer_task": "dashboard_preservation_review",
+  "review_type": "independent source-body comparison and publication-prose review",
+  "acceptance": "accepted for scoped current-source equivalence/supersession only",
+  "blocking_findings": [],
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_branch": "codex/dashboard-amounts-meter-20261116",
+  "source_head": "d53196cc6907f27222661246a7767bb0aa123a76",
+  "reported_merge_base": "bf33325d4ac77e979aa534f9c51281314b4f96ce",
+  "verified_blobs": [
+    {
+      "path": "internal/web/common_catalog_test.go",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "bytes": 2588,
+      "git_blob_sha1": "aa65a25ba22e501eb6c5bc89db9d2fc8901e8d0a",
+      "sha256": "d584f5f52ece9e3761af9fd603a9ae51b72f7b583121aa2ef452b03bfd5f879a",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/common_catalog_test.go",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "bytes": 2186,
+      "git_blob_sha1": "1b0d95752955ba164200a0a5c90c54beafebfaf6",
+      "sha256": "b61cf47ee0ce3d933a0b414d2fc75ba3ae20d2d04ed62f9d659e2529bebea65e",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/format.go",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "bytes": 9566,
+      "git_blob_sha1": "f9a2f726457a4987296975f675318d5fd463bafa",
+      "sha256": "e5e3595f1bcfff0ab2c1596fe4623e88bbce937429c77e8790fe27e4d4dedf07",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/format.go",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "bytes": 9425,
+      "git_blob_sha1": "1636162638f9d23d9be45334a907840fb20546cb",
+      "sha256": "c430a8ce84360515166548e2b7ad2082c16a78f99635071b1e784d1e3ca036b4",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "bytes": 2183,
+      "git_blob_sha1": "155e736eec848cd96f77b1d929f85747496589c8",
+      "sha256": "ec6fa70e64d8a99fca1c5022111e151696d263388503d650dcbd6d8ec2f12d93",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/templates/dashboard.html",
+      "ref": "d53196cc6907f27222661246a7767bb0aa123a76",
+      "bytes": 2043,
+      "git_blob_sha1": "61ea074dfe3da4b72dc0f1a1f58db6a8a4b1d9b5",
+      "sha256": "fc6e89345a4458a93e45741e00726b5316b4f802f2434d4adc9914246672a472",
+      "public_metrics_match": true
+    },
+    {
+      "path": "internal/web/messages/en.json",
+      "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "bytes": 145651,
+      "git_blob_sha1": "7fe5ba2215cb018d34320c435ab13244880661c1",
+      "sha256": "f1bf8909ee788513d5d8a527bd296093d22563b001d4cb1cf21dc8e1005abbed",
+      "public_metrics_match": true
+    }
+  ],
+  "findings": [
+    {
+      "topic": "per-amount inflection",
+      "status": "preserved through catalogue composition",
+      "detail": "Both source versions call amount separately with CreditLimit, ReservedOutgoing, Available and AwaitingFromOthers. The amount helper passes that same value to unitFor. Main replaces direct number-space-unit concatenation with balance.amount; the full current English catalogue specifies %[1]s %[2]s. Main unit.plural specifies %[1]ss; singular magnitude and already-suffixed unit checks are retained.",
+      "source_lines": {
+        "main_format.go": "20-31, 60-67",
+        "branch_format.go": "20-31, 59-65"
+      }
+    },
+    {
+      "topic": "clamp-before-scale",
+      "status": "byte-identical guarded block",
+      "bytes": 241,
+      "sha256": "627f748f3c81bc64da83d1709ac06acfe08dbb1b3f3d82610b03108381245bdd",
+      "detail": "The complete if b.CreditLimit > 0 block is identical, including min(-b.Balance, b.CreditLimit) before multiplication by 100. This comparison does not prove full int64-domain correctness or independently establish the referenced policy bound.",
+      "source_lines": {
+        "main_format.go": "71-75",
+        "branch_format.go": "69-73"
+      }
+    },
+    {
+      "topic": "template amount rendering",
+      "status": "preserved with newer main behavior",
+      "detail": "All four fields render already-inflected values and no shared Card.Unit is used. Main also retains ZeroAvailable feedback and read-only action gating. Meter percentage text is catalogued as %[1]d%%; min/max/value and ARIA label wiring remain.",
+      "source_lines": {
+        "main_dashboard.html": "11-20",
+        "branch_dashboard.html": "11-20"
+      }
+    },
+    {
+      "topic": "original regression assertions",
+      "status": "retained and strengthened in source",
+      "amount_expectations": [
+        "1.00 credit</dd>",
+        "2.00 credits</dd>",
+        "−1.00 credit</strong>",
+        "0.00 credits</dd>"
+      ],
+      "detail": "Both tests retain Decimals 2, limit 100, reserved 200, available -100, awaiting 0 and Balance -(1 << 62). Main replaces the original value=\"100\" substring assertion with value=\"100\" aria-label=\"Credit limit in use\">100%</meter>, and adds exact large-number/percent-bearing-unit interpolation and 37% catalogue assertions. These assertions were inspected, not executed.",
+      "source_lines": {
+        "main_common_catalog_test.go": "42-61",
+        "branch_common_catalog_test.go": "41-54"
+      }
+    }
+  ],
+  "publication_review": {
+    "README.md": "Accepted after evidence-filename description correction; final prose distinguishes published metrics from local full bodies and limits this round's branch-census claim.",
+    "result.json": "Scoped comparison claims match inspected source; branch graph/delta identity fields remain root-reported metadata.",
+    "public-source-evidence.json": "All seven path/ref/URL, byte-count, Git blob SHA-1 and raw-body SHA-256 entries independently match full supplied bodies.",
+    "root_reported_capacity": "Accepted as attributed transient snapshot only: 3540340736 < 3758096384 bytes; 3758096384 is exactly 3.5 GiB. Root free 1379332096 and RAM filesystem free 3151097856 bytes were not independently measured by reviewer.",
+    "root_reported_live_state": "PR/issue/branch/Actions counts, ownership and holds, previous qualification, publication and no-product-mutation claims are root reports; reviewer did not query remote state or independently reproduce them."
+  },
+  "reviewed_input_sha256": {
+    "source-evidence.json": "4dd3b6b58e2ab961debea397c0296b39e0825de61f71be1a4a4e66a19d212b08",
+    "catalogue-source.json": "3490e1a0d867a03ad2d4fa86ee13fdc0c373cbe1f5b39c822981884bc1204ab0",
+    "README.md": "c19d874e1342dcd544ab6175a40991630d3b73557c0ab0f44ff8f5ee99081fc8",
+    "result.json": "415ad57d753497bc025ec27a1e6e881afad7364cd546dcd96945cd286a3855ca",
+    "public-source-evidence.json": "70dfdc4e395affda67742a8e5f652f4f0a39274244e9ebebcc86790eed2b0894"
+  },
+  "precise_limits": [
+    "Seven Git blob identities were independently recomputed from supplied full UTF-8 bodies; retrieval provenance and ref-to-blob mapping rely on root-fetched evidence, not independent remote fetching.",
+    "Source preservation/supersession only; no whole-file equality claim. Main and branch full production/test bodies differ.",
+    "No Go compiler, native tests, runtime, browser, HTTP/device checks, reproduction, download, product-source edit or remote/ref publication performed by reviewer.",
+    "messages.Text implementation, amount helpers outside supplied bodies and policy-bound enforcement were not independently examined or executed; catalogue format strings and regression source were examined.",
+    "Not full int64 correctness: negation of the minimum int64 value and scaling bounds are outside this preservation conclusion.",
+    "Reported branch divergence, one branch-only commit, exact three-path branch delta and merge base were not independently reconstructed from a Git graph by reviewer.",
+    "No proof of historical disposition, unavailable old anchors, complete all-branch coverage, worker completion, policy release or integration authority.",
+    "Root must qualify the exact integration candidate separately; acceptance does not authorize ref deletion, PR closure or merge."
+  ]
+}

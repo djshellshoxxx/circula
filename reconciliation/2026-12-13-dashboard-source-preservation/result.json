@@ -1,0 +1,34 @@
+{
+  "classification": "intended current-source repair covered/superseded",
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_branch": "codex/dashboard-amounts-meter-20261116",
+  "source_head": "d53196cc6907f27222661246a7767bb0aa123a76",
+  "merge_base": "bf33325d4ac77e979aa534f9c51281314b4f96ce",
+  "branch_only_commits": 1,
+  "changed_paths": [
+    "internal/web/common_catalog_test.go",
+    "internal/web/format.go",
+    "internal/web/templates/dashboard.html"
+  ],
+  "comparisons": {
+    "per_amount_inflection": "All four fields still invoke amount with their own minor-unit value; main uses catalogue format %[1]s %[2]s instead of direct concatenation.",
+    "meter_clamp_block_exact": true,
+    "meter_clamp_block_bytes": 241,
+    "meter_clamp_block_sha256": "627f748f3c81bc64da83d1709ac06acfe08dbb1b3f3d82610b03108381245bdd",
+    "template": "All four fields render their already-inflected text without shared Card.Unit. Main adds ZeroAvailable messaging and catalogued meter percentage.",
+    "original_four_amount_expectations_retained": [
+      "1.00 credit</dd>",
+      "2.00 credits</dd>",
+      "\u22121.00 credit</strong>",
+      "0.00 credits</dd>"
+    ],
+    "meter_assertion": "Main strengthens original value=100 expectation with ARIA label and 100% text. Same Balance -(1<<62)/limit100 fixture retained.",
+    "newer_regressions": "Main additionally asserts exact large amount and percent-bearing unit interpolation and 37% meter catalogue rendering."
+  },
+  "limits": [
+    "Source review only; no Go/runtime/browser/HTTP or device tests ran.",
+    "Not fullfile equality, full int64-domain arithmetic proof, security audit, history-disposition or unavailable-anchor recovery.",
+    "No product ref/PR closure/merge/deletion or policy activation; source ref retained.",
+    "All29 inherited historical disposition events remain uncertain; three fresh narrow source reviews do not prove all196heads."
+  ]
+}
