@@ -8,6 +8,28 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "UX047-trade-listing-correction-20261213",
+      "owner": "circula-listing-correction-root-20261213",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_source_tree": "e94ec680849d2d26e26eeb85e4910efe50c691e2",
+      "worktree": "/workspace/scratch/95ea9c3691cf/trade-listing-correction-20261213/checkout",
+      "scope": "Isolated UX021/UX047 linked-trade listing correction: exact known listing field/detail catalogue dispatch; expose explicit retain/remove listing choice on validation error while preserving trade fields and service/API/tenant/idempotency rules. Preserve prior20 source and foreign integration ownership; no product refs/PR/CI/merge/held activation.",
+      "owned_paths": [
+        "isolated checkout internal/web/h_trades.go",
+        "isolated checkout internal/web/templates/propose.html",
+        "isolated checkout internal/web/refusal.go",
+        "isolated checkout internal/web/messages/en.json",
+        "isolated checkout internal/web/trade_listing_correction_test.go",
+        "isolated checkout internal/web/messages/trade_listing_detail_test.go",
+        "isolated checkout docs/dev/MESSAGES.md",
+        "isolated checkout docs/TRACEABILITY.md (derived)",
+        "reconciliation/2026-12-13-trade-listing-correction"
+      ],
+      "acceptance": "Synthetic real HTTP archived-listing refusal must identify reachable visible listing control and preserve fields; explicit unlink then review/confirm succeeds once without listing; no persistence on refusal; exact known catalogue dispatch and unknown fallback controls; RED before fix, normal/race selected regression, independent source/controller/result review. New isolated source only, existing candidate destination after recorded integration owner reconciliation.",
+      "handoff": "In progress; no source or integration ownership takeover."
+    },
+    {
       "id": "UX047-143",
       "owner": null,
       "destination_pr": 143,
