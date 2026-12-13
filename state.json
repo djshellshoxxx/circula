@@ -2443,6 +2443,22 @@
         "binaries_executed": 0
       },
       "limits": "Crosscompileonlynotnativeplatform/runtime/device/formal/protectionqualification. Wholehashscansnotwallclockinterruptible/hostMemshared/cgroupunknown/GOMEMLIMITsoft/1ssamplingnotreservation; PGabsenceownnamespaceonly/uncatchablecontrollerloss+spawnassignment+repeatedsignalslimits. FullprivateRAW/manifestsnotpublished/localreviewNOTdurableRAWreparse. All29historicalevents/unavailableanchorsretainuncertainty. Globalforeignownership+substantiveholdsunchanged."
+    },
+    {
+      "id": "UX047-populated-ledger-wrong-password-20261213",
+      "owner": "circula-erasure-ledger-root-20261213",
+      "status": "active_isolated_acceptance_test",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_source_tree": "ce870720d97f9cce7f9b83082bac952b60766010",
+      "scope": "NEW isolated regression closing explicit empty-ledger acceptance gap in self-erasure wrong-password refusal. Add one test using two offsetting completed synthetic trades/nonempty ledger/zero-balance departed member; protected identity+ledger state equality, VerifyLedgerOK before/after. Wrong-password-only HTTP422/defaultoff activitysignals, NOsuccessfulerasure/MFAenrol/SEC026 setup/productionlogic edit/integration takeover.",
+      "owned_paths": [
+        "local erasure-posted-ledger-20261213",
+        "isolated internal/web/erasure_posted_ledger_test.go",
+        "isolated docs/TRACEABILITY.md derived citation only",
+        "reconciliation/2026-12-13-erasure-posted-ledger"
+      ],
+      "acceptance": "Independent source/fixture/prelaunch/actual review; native selected newHTTP normal/race Go1.26.12 with strictsourceSDKmodule/originalguards/continuousresource+deadlines; format/vet/tracegenerationfreshness; exactnewtestandqualifiedsourcepatch preserved. Priorproofsreusewithinunchangedbounds/no fullruntimeclaim. Publishonlyownedrecord/evidence and release.",
+      "workers_finished": false
     }
   ],
   "checkpoint": "PR147 actual-main all9 passed. PR148 head69dc932 treee63636e:6of7 required checks passed in run46674312058; browser, lint/security, five-target build, reproducible, API/load and fuzz passed; full Linux race remains active. Published candidate frozen. Same L9 feature successor sync-boundary tests are local-only in separate new files; no successor commit/push before current qualified integration.",
