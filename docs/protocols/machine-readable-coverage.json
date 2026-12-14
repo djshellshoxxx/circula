@@ -102,7 +102,9 @@
         "controller-vector.schema.json",
         "controller-multicategory.schema.json",
         "controller-multicategory-vectors.json",
-        "workflow-graphs.schema.json"
+        "workflow-graphs.schema.json",
+        "controller-math.json",
+        "controller-math.schema.json"
       ]
     },
     {
