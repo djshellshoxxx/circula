@@ -136,3 +136,16 @@ python -B docs/protocols/conformance/math_qualification.py -v
 ```
 
 Starting head 1709c428c8b3c9200918a0819b22e450e4b907be, main unchanged, hosted ci at starting head completed/success; no evidence that it executes the new offline suite. Main TODO, draft MISSION.md, open PR list and discussion, and coordinator branch 814b82edced2f9950c7c5f8b8864f675bde128ab state blob 64c98366766f499e03c9c7b6635425bc13f0ae82 reviewed; no CPS overlap found. Git clone DNS still unavailable. No new native Go run this round; fixed multicategory fixtures still need Go replay. Next: qualify binding precedence as a decision table, controller exact expressions (including signed truncation), execute persistent multicategory Go vectors, and derive diagrams. Independent review and all-volume reconciliation remain pending. No production or architecture changes.
+
+## CPS-MODEL-002 — recovered reward cap decision table (2026-12-14)
+
+The [unique-hit decision table](reward-binding.json) captures existing strict cap precedence in internal/econ/reward.go (main 29a2a2714bf426e642245fa445b905baaa4a36a9, blob f1ca93a2a346428c99cc15a6a097c88237787496). It applies only after successful uncapped computation and overflow validation. Negative allowances normalize to zero. On ties the earliest minimum wins in uncapped/member/category/budget order. The four rows encode the condition that every earlier operand is strictly greater and every later operand is greater than or equal to the selected operand. Therefore a finite nonempty set of these four integers has exactly one earliest minimum; the rows are disjoint and collectively exhaustive on the stated domain. This is a paper argument, not a mechanized proof. No economic policy adopted.
+
+Python 3.13.5, jsonschema 4.26.0: 6/6 methods passed, including 1,715 order/boundary combinations, 3,000 seeded random cases, 96 row-order replays, four schema negatives, four invalid-domain cases and three schema-valid mutations detected. Reference evaluator reconstructed with exact blob dec7e6adef6c8bb1dcb41269c087943a75749dc8. Tested blobs: table bd725b55bcc1d1b641e91bf5456a5bd9f16cb977; schema d48a77b2fcc4ac3af60d63052c8ef8939effaa0c; harness 7a095f121037001c7ce4b8d73375759b65b38fad. Schema validation precedes evaluation. Arbitrary schema-valid tables are not guaranteed correct; semantic qualification is required. This is offline tooling, not a public endpoint or an integrated full reward interpreter.
+
+Reproduce with trusted jsonschema 4.x:
+```sh
+python -B docs/protocols/conformance/binding_qualification.py -v
+```
+
+Starting draft head 527bb0c04d8557af89e8f78bdb24c3245e49db39; main unchanged. Hosted CI run 49347778843 completed/success at starting head, not evidence of this new suite. Direct PR list, MISSION, main TODO and coordinator state blob 64c98366766f499e03c9c7b6635425bc13f0ae82 (73 tasks, no overlapping CPS entries) inspected. Coverage inventory updated without claiming complete volumes. No native Go replay or independent reviewer sign-off in this slice. Next: combined exact-math/table replay, controller math (signed truncation), persistent multicategory Go replay, generated diagrams. No production or architecture changes.

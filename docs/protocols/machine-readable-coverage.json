@@ -121,7 +121,9 @@
         "reward-boundary-vectors.json",
         "reward-vector.schema.json",
         "exact-math.schema.json",
-        "reward-math.json"
+        "reward-math.json",
+        "reward-binding.json",
+        "reward-binding.schema.json"
       ]
     },
     {
