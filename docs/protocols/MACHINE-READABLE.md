@@ -65,3 +65,26 @@ The suite is deliberately explicit, outside default unittest discovery, preservi
 Limits: schema validation is not economic replay or authorization. Stale policy versions, category key equality, byte-length/order, dependent numeric ranges and expected-result comparisons still require the existing semantic evaluator. JSON decoding must precede schema evaluation. The coverage registry semantic check enforces exactly one of each CPS-000 through CPS-019; its asset allowlist is the recovered current inventory and must be reviewed/expanded as assets are added. Neither existence on an arbitrary filesystem nor correctness of an asset's claimed coverage follows from schema validation. No new private data or undisclosed designs are included.
 
 Next: multicategory and UTF-8 ordering replay vectors, then Go/Python differential adapter. Native Go remains blocked locally by Go 1.23.2 versus the repository's newer required toolchain and GitHub DNS failure. Hosted conformance execution, cross-validator portability, wider integer coverage, independent review and complete volume coverage remain unqualified. No production, policy, ledger architecture, integration or automation changes.
+
+## CPS-EXEC-004 — first cross-language controller execution (2026-12-14)
+
+Bounded differential qualification of the existing unadopted CPS-006 controller. Main recovery anchor remains 29a2a2714bf426e642245fa445b905baaa4a36a9. Initial draft head 37a5684a2cf243a3a321bad9780bf0a5bbf57112 was open, draft, 37 commits ahead and zero behind main; hosted ci reported success. Reviewed main TODO, coordinator state blob 64c98366766f499e03c9c7b6635425bc13f0ae82, draft MISSION.md, open PR inventory and empty draft discussion. This round takes only the disjoint CPS-EXEC-004 documentation/conformance slice; no application or integration ownership is assumed. PR #163 remains unadopted.
+
+Actual local execution: direct git download still failed DNS, and the available toolchain is Go 1.23.2 linux/amd64 rather than the repository's required 1.26.12. To unblock a narrowly scoped test, reconstructed the two dependency-free Go source files and three Python/fixture files in an isolated temporary module with the same module path and an explicitly reduced Go version declaration; no repository go.mod or production source changes. Verified exact Git blob hashes before attribution:
+- internal/econ/controller.go: 71e5c6640a94c1d88ad536ce3935429320ba2e51
+- internal/econ/arith.go: bba67ca416d59693d0d5795cfbe0375ca6fe613f
+- conformance/controller.py: b6ae219c5cc3561f26e0731d4b1de83ecf525db2
+- conformance/reference.py: dec7e6adef6c8bb1dcb41269c087943a75749dc8
+- controller-vectors.json: 625a4b2adc6ec19b46e7a581f76cafd883b6024a
+
+New offline adapter (fbbe922ff821dc8e38a212e20193dd2680227cd4, blob 3c89bc27e0862858030e0f97805fc30202be96d0) calls actual recovered Go Step; build tag ignore keeps it out of ordinary package discovery. Differential harness (e6cef2d2b2235f198e90275329542891734cd76a, blob e6ffec01ebdd75b3bfd98caa65323495963400d2) compares complete candidate fields, ordered changes, next memory and digest, with exact uint64 conversion. Both published blobs match executed bytes. Results: 1,010 successful comparisons (five original fixtures independently qualified before comparison, four explicit multicategory version-boundary cases, one map-order permutation, and 1,000 fixed-seed generated six-category cases); six invalid semantic cases rejected by both, with exact expected Go error strings. Seed 167006. Unicode composed/decomposed IDs, BMP versus supplementary-plane ordering, 64-byte ID acceptance and 68-byte rejection, both directions, signed safe-profile errors, map ordering, missing observations, guardrails, pause, warmup, saturation and uint64 versions included. One local Go mutation reversed the true-breach-name sort; harness failed at unicode-version-0 with exit 1. Restored source blob and reran original adapter successfully (1,010/6). No production fix was necessary in this slice.
+
+Reproduce from a repository checkout using its declared toolchain:
+```sh
+go build -o /tmp/cps-controller-adapter docs/protocols/conformance/controller_adapter.go
+python -B docs/protocols/conformance/controller_differential.py /tmp/cps-controller-adapter
+```
+
+The adapter is an offline trusted synthetic test utility, not a strict external JSON parser, API, authorization mechanism, or activation command. The existing portable fixture profile is not widened: only the explicit version fields cross the Go wire as full uint64 numbers, via Python's exact integers; the adapter's internal wire format is not a public protocol contract. Generated windows above int32 max require 64-bit Go int; 32-bit portability remains unqualified. No hosted differential execution, full module build, reward Go adapter, independent reviewer approval, full signed int64 overflow coverage, persistent multicategory fixture envelope/schema, or formal proof is claimed. Local evidence is for the isolated two-file Go source slice only, not application release qualification.
+
+Next: Go reward adapter, full signed-boundary/overflow cases and multicategory portable fixture schema; then typed executable mathematics and decision tables. Keep the existing application, governance, privacy and ledger architecture unchanged.
