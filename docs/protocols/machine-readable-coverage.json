@@ -1,0 +1,276 @@
+{
+  "version": "0.1-draft",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "volumes": [
+    {
+      "id": "CPS-000",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-001",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-002",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-003",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "transaction-model.json",
+        "workflow-graphs.json"
+      ]
+    },
+    {
+      "id": "CPS-004",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-005",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-006",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "controller-vectors.json",
+        "workflow-graphs.json"
+      ]
+    },
+    {
+      "id": "CPS-007",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "reward-vectors.json",
+        "reward-boundary-vectors.json",
+        "reward-vector.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-008",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-009",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-010",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-011",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-012",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-013",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-014",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-015",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-016",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-017",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-018",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-019",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    }
+  ]
+}
