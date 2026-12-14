@@ -149,3 +149,19 @@ python -B docs/protocols/conformance/binding_qualification.py -v
 ```
 
 Starting draft head 527bb0c04d8557af89e8f78bdb24c3245e49db39; main unchanged. Hosted CI run 49347778843 completed/success at starting head, not evidence of this new suite. Direct PR list, MISSION, main TODO and coordinator state blob 64c98366766f499e03c9c7b6635425bc13f0ae82 (73 tasks, no overlapping CPS entries) inspected. Coverage inventory updated without claiming complete volumes. No native Go replay or independent reviewer sign-off in this slice. Next: combined exact-math/table replay, controller math (signed truncation), persistent multicategory Go replay, generated diagrams. No production or architecture changes.
+
+## CPS-MODEL-001/002 — integrated reward-model replay (2026-12-14)
+
+The existing recovered integer expression model and unique-hit cap decision table now compose into a full offline CPS-007 result (uncapped amount, capped amount, binding, or typed input/overflow error). Wire validation precedes arithmetic; model provenance must agree; overflow must precede cap selection; the independent amount computations must agree. This is conformance tooling for the unadopted reward core, not production integration or a new economic rule.
+
+Reproduce from checkout using trusted Python jsonschema 4.x:
+```sh
+python -B docs/protocols/conformance/binding_qualification.py -v
+python -B docs/protocols/conformance/reward_model_qualification.py -v
+```
+
+Executed Python 3.13.5 with jsonschema 4.26.0: existing binding suite 6/6 methods passed; new composition suite 7/7 methods passed, with 11 fixed vectors (both envelopes validated against the recovered schema), 5,250 Cartesian boundary cases, 5,000 seeded generated cases (seed 167703), two explicit overflow/zero-factor checks, 11 malformed wire inputs rejected, three inconsistent-model controls rejected and one coherent wrong-divisor mutation detected by the separate reference oracle despite internal amount agreement. 10,263 baseline full-result comparisons; no claim of exhaustive proof, cryptographic authentication of models or independent human review. The three metaschemas were checked. The evaluator's model schema validation is a prerequisite, not a public untrusted-input API.
+
+Direct GitHub checkout failed on DNS resolution. All ten reconstructed inputs were verified against Git blob hashes at starting head: reference.py dec7e6adef6c8bb1dcb41269c087943a75749dc8; exact_math.py 6cc7114b87f5673c0caa3a2a1f484a24bb17f323; binding_qualification.py 7a095f121037001c7ce4b8d73375759b65b38fad; reward-math.json 4eef87255f3558deabfbda37750167205ad0ef12; reward-binding.json bd725b55bcc1d1b641e91bf5456a5bd9f16cb977; exact-math.schema.json cfcbdc4868507f6b6bac1581bf451c6a8ca9e83c; reward-binding.schema.json d48a77b2fcc4ac3af60d63052c8ef8939effaa0c; reward-vector.schema.json 50530797df270442f64c5005439a9b58a60dc20c; reward-vectors.json 3f83500ae692134517f1e59901650e82f613f8d7; reward-boundary-vectors.json 807f8ad71058ed710c9443952177000edd85c8fd. New tested and uploaded blob: reward_model_qualification.py f298305ba616ceba55130c2f1d49d9d0dbb737a4.
+
+Starting PR #167 head ced80642c31ed57d931eaa5658e80b044d90b8a5; main 29a2a2714bf426e642245fa445b905baaa4a36a9. Starting hosted CI run 49359654460 completed/success, not evidence of execution of this new suite. Direct open PR inventory (five), MISSION.md, main docs/TODO.md and coordinator state (branch head 814b82edced2f9950c7c5f8b8864f675bde128ab, state blob 64c98366766f499e03c9c7b6635425bc13f0ae82, 73 tasks and explicit worker ownership) inspected; no overlapping CPS ownership identified. No changes to production, policy, coordinator, or ledger architecture. No new Go execution this round. Next: controller exact expressions with signed truncation, fixed multicategory native Go replay, deterministic diagram generation, mechanized proof and wider volume reconciliation.
