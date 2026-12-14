@@ -1,0 +1,11 @@
+# Machine-readable specification contract
+Draft; no policy adoption. JSON models are intended to drive derived diagrams, not override existing approved specifications. Each model must carry a version, source revision and status. Use explicit IDs, typed edges, state transitions, decision predicates, exact integer arithmetic and stable error labels. Never execute arbitrary expression strings. Future executable expressions require a typed, bounded operator vocabulary.
+
+## Validation layers
+Strict UTF-8 JSON; reject duplicate keys, trailing data, nonfinite numbers, invalid Unicode and excessive resource usage before schema validation. JSON Schema 2020-12 validates structure; semantic validation must check unique IDs, graph endpoints, reachable states, terminal states, transition ambiguity, cross references, range and invariant consistency. No schema alone proves financial correctness. Reward amounts are canonical signed int64 decimal strings; expected amounts nonnegative. Factors use safe JSON integers in this draft fixture profile, not the full int64 invalid-input space. Controller version strings require uint64 range validation; other wide controller integers need a reviewed exact representation before general interchange.
+
+## Coverage
+Transaction state machine and settlement/controller/architecture graphs are initial recovered models. Graph condition labels are descriptive, not executable predicates. Coverage registry enumerates all 20 CPS volumes; missing models remain pending. Add sequence/message models, decision tables, typed expression trees, data relationships, authorization contracts, error catalogs, dependency graphs and invariant predicates where applicable. Generate Mermaid or Graphviz views from structured models; verify drift. No claims of complete model coverage.
+
+## Evidence
+Five existing controller SHA-256 fixtures independently recalculated with Python hashlib and big-endian struct encoding; all matched. Graph endpoint and terminal transition checks passed in authoring script. Reward schema signed range regex checked against eight boundary/lexical cases. Full JSON Schema validator execution, duplicate-key rejection tests, negative controls, Go adapter execution and independent review remain pending. No production code changed.
