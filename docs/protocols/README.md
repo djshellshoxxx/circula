@@ -15,3 +15,11 @@ Purpose: preserve language-neutral economic and accounting behavior independentl
 - [Parallel mission](MISSION.md)
 
 CPS numbers are document identifiers, not replacement requirement IDs. Split volumes only when justified. Each future normative clause must map to existing IDs or receive a reviewed noncolliding ID. Public repository: do not add undisclosed proprietary inventions or confidential material without owner disclosure approval. Existing code-derived material only; proposed policy is explicitly marked.
+
+## Machine-readable models
+- [Transaction state machine](transaction-model.json) and [schema](transaction-model.schema.json)
+- [Workflow and architecture graphs](workflow-graphs.json) and [schema](workflow-graphs.schema.json)
+- [Coverage registry](machine-readable-coverage.json)
+- [Controller fixtures](controller-vectors.json)
+- [Reward boundary fixtures](reward-boundary-vectors.json) and [schema](reward-vector.schema.json)
+- [Machine-readable contract and qualification gaps](MACHINE-READABLE.md)
