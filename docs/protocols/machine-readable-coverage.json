@@ -54,7 +54,9 @@
       ],
       "available": [
         "transaction-model.json",
-        "workflow-graphs.json"
+        "workflow-graphs.json",
+        "transaction-model.schema.json",
+        "workflow-graphs.schema.json"
       ]
     },
     {
@@ -96,7 +98,11 @@
       ],
       "available": [
         "controller-vectors.json",
-        "workflow-graphs.json"
+        "workflow-graphs.json",
+        "controller-vector.schema.json",
+        "controller-multicategory.schema.json",
+        "controller-multicategory-vectors.json",
+        "workflow-graphs.schema.json"
       ]
     },
     {
@@ -113,7 +119,9 @@
       "available": [
         "reward-vectors.json",
         "reward-boundary-vectors.json",
-        "reward-vector.schema.json"
+        "reward-vector.schema.json",
+        "exact-math.schema.json",
+        "reward-math.json"
       ]
     },
     {
