@@ -88,3 +88,26 @@ python -B docs/protocols/conformance/controller_differential.py /tmp/cps-control
 The adapter is an offline trusted synthetic test utility, not a strict external JSON parser, API, authorization mechanism, or activation command. The existing portable fixture profile is not widened: only the explicit version fields cross the Go wire as full uint64 numbers, via Python's exact integers; the adapter's internal wire format is not a public protocol contract. Generated windows above int32 max require 64-bit Go int; 32-bit portability remains unqualified. No hosted differential execution, full module build, reward Go adapter, independent reviewer approval, full signed int64 overflow coverage, persistent multicategory fixture envelope/schema, or formal proof is claimed. Local evidence is for the isolated two-file Go source slice only, not application release qualification.
 
 Next: Go reward adapter, full signed-boundary/overflow cases and multicategory portable fixture schema; then typed executable mathematics and decision tables. Keep the existing application, governance, privacy and ledger architecture unchanged.
+
+## CPS-EXEC-004 — reward cross-language execution (2026-12-14)
+
+Scope: existing unadopted CPS-007 pure reward calculation only. Frozen main `29a2a2714bf426e642245fa445b905baaa4a36a9`; initial draft head `5dabb3f9b05cabf1f7c94e268150f1f0c059f916` open/draft, 40 ahead and zero behind main. Hosted ci at that exact initial head reported completed/success. Inspected main TODO, MISSION.md, draft discussion, PR #163, coordinator state blob `64c98366766f499e03c9c7b6635425bc13f0ae82` and worker ownership; no conflicting CPS task found in those records. Open-PR search returned an empty list despite direct PR retrieval, so it is not evidence of an exhaustive inventory. Rechecked head and coordinator before publication. No activation or integration ownership assumed.
+
+Direct git access still failed DNS. Reconstructed five source/fixture files locally and verified their Git blob hashes against the exact starting draft commit:
+- internal/econ/reward.go: `f1ca93a2a346428c99cc15a6a097c88237787496`
+- internal/econ/arith.go: `bba67ca416d59693d0d5795cfbe0375ca6fe613f`
+- conformance/reference.py: `dec7e6adef6c8bb1dcb41269c087943a75749dc8`
+- reward-vectors.json: `3f83500ae692134517f1e59901650e82f613f8d7`
+- reward-boundary-vectors.json: `807f8ad71058ed710c9443952177000edd85c8fd`
+
+Go 1.23.2 linux/amd64, isolated temporary module using the repository module path; no production go.mod edits. Existing Python reference evaluator unchanged. New offline adapter `a281b13612a6b27885417df5346695baac6c2b46` (blob `4115cf7f2a02706648f13fd416626ca4f5caab80`) and differential harness `344665f767856ee4dc1f9fd4e827d1f4f3ea5f1c` (blob `cf54621cdc6aeb09f90abc80bcae9db18ebda992`) were locally executed and published with matching blob hashes.
+
+Results: 2,103/2,103 portable-profile comparisons matched (11 original fixtures, 42 signed base/cap combinations, 30 factor-boundary cases, 20 exact overflow-neighbor cases, 2,000 fixed-seed generated cases; seed 167007). Both success outputs and stable input/overflow errors compared exactly. A further 18 Go-only cases with factors outside the portable safe JSON integer range were correctly rejected. One local mutation changed strict cap comparison from < to <=; the tie fixture detected the changed binding reason (expected member, got budget), exit 1. Restored and verified the original Go source hash. Isolated go vet passed; rebuilt with -race and reran all 2,121 cases successfully. Race instrumentation is not concurrent stress qualification.
+
+Reproduce in an actual checkout with its declared toolchain:
+```sh
+go build -o /tmp/cps-reward-adapter docs/protocols/conformance/reward_adapter.go
+python -B docs/protocols/conformance/reward_differential.py /tmp/cps-reward-adapter
+```
+
+Limits: offline synthetic trusted-input adapter, not a hardened public JSON endpoint; the existing portable factor encoding is not widened. No exhaustive int64 proof, production reward integration, full application build, independent reviewer sign-off or required Go 1.26.12 execution is claimed. Hosted conformance execution is not established by preceding CI success. Both controller and reward differential milestones now have bounded local execution evidence. Next: persistent multicategory controller fixture envelope/schema, typed mathematical expressions and executable decision tables, wider source reconciliation and formal invariant checks. No change to production, policy, or ledger architecture.
