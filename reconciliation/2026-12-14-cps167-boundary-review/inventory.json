@@ -1,0 +1,432 @@
+{
+  "reviewed_head": "73b5cea3aaaf35e9eff0362d15e87fff695a8b63",
+  "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "claim": "900a3cad6843ba61b823d21913464cc150a458e1",
+  "files": [
+    {
+      "path": "docs/protocols/CPS-000-master.md",
+      "sha": "8d6a9fac9faf6ad343521543c255c6fd668c33f5",
+      "status": "added",
+      "additions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-001-004-ledger.md",
+      "sha": "5976df071723f4486d0877a873f8d14d501e680d",
+      "status": "added",
+      "additions": 29,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-003-transition-recovery.md",
+      "sha": "3835aad722d9fc5db8f47e5d50796c847d72960b",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-005-010-economics.md",
+      "sha": "991dd2ef9785976e9587088213ce09d93578a5de",
+      "status": "added",
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-006-canonical-replay.md",
+      "sha": "14d3fcd9caebd7732a2b7eccdc2b4561d8fdef5d",
+      "status": "added",
+      "additions": 22,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-011-017-integrity.md",
+      "sha": "d6b868b9dc75ad2218b29798f71c306168e5797c",
+      "status": "added",
+      "additions": 12,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/CPS-018-019-conformance.md",
+      "sha": "2afbc68b8e735bf7c3df6002ce1f41e4671da325",
+      "status": "added",
+      "additions": 12,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/MACHINE-READABLE.md",
+      "sha": "87126cecc0adc437857e00db6768b0d854ad0017",
+      "status": "added",
+      "additions": 193,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/MISSION.md",
+      "sha": "e40b86b94947cca2792a8ea174b0f01aa7cad3ac",
+      "status": "added",
+      "additions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/README.md",
+      "sha": "4f55363ece6a73476ac4c9d80d70601dfb8f33d8",
+      "status": "added",
+      "additions": 25,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/REVIEW-2026-12-14.md",
+      "sha": "87e9632acb3841410c7e00b3279bf6be26153b0a",
+      "status": "added",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/TRACEABILITY.md",
+      "sha": "9f93fddb767af36dfd71692c9958bc3be971a6c7",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/binding_qualification.py",
+      "sha": "7a095f121037001c7ce4b8d73375759b65b38fad",
+      "status": "added",
+      "additions": 89,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller.py",
+      "sha": "b6ae219c5cc3561f26e0731d4b1de83ecf525db2",
+      "status": "added",
+      "additions": 210,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller_adapter.go",
+      "sha": "3c89bc27e0862858030e0f97805fc30202be96d0",
+      "status": "added",
+      "additions": 65,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller_decision_qualification.py",
+      "sha": "30352db40060fb1e8b1c33a15734693d65dc5920",
+      "status": "added",
+      "additions": 183,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller_differential.py",
+      "sha": "e6ffec01ebdd75b3bfd98caa65323495963400d2",
+      "status": "added",
+      "additions": 115,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller_math_qualification.mjs",
+      "sha": "cee4f47f20c0625566fe9fdd07e477c75b241673",
+      "status": "added",
+      "additions": 96,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/controller_math_schema_qualification.py",
+      "sha": "c893d7c5c244437e19625750e6ac8878a4c58b64",
+      "status": "added",
+      "additions": 122,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/exact_math.py",
+      "sha": "6cc7114b87f5673c0caa3a2a1f484a24bb17f323",
+      "status": "added",
+      "additions": 102,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/extended_schema_qualification.py",
+      "sha": "b77125547cdc7050b0831b040f95aa3c658449b0",
+      "status": "added",
+      "additions": 113,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/math_qualification.py",
+      "sha": "01471cf9f9739d6b7ff8d200b41cbf305e3c8fba",
+      "status": "added",
+      "additions": 130,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/multicategory_qualification.py",
+      "sha": "540a81e4540f54eef89b86f73e35f87cb262f805",
+      "status": "added",
+      "additions": 96,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/reference.py",
+      "sha": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+      "status": "added",
+      "additions": 79,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/reward_adapter.go",
+      "sha": "4115cf7f2a02706648f13fd416626ca4f5caab80",
+      "status": "added",
+      "additions": 65,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/reward_differential.py",
+      "sha": "cf54621cdc6aeb09f90abc80bcae9db18ebda992",
+      "status": "added",
+      "additions": 86,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/reward_model_qualification.py",
+      "sha": "f298305ba616ceba55130c2f1d49d9d0dbb737a4",
+      "status": "added",
+      "additions": 150,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/schema_qualification.py",
+      "sha": "52b5911c61a634b50265c83482afd22a57aa0506",
+      "status": "added",
+      "additions": 136,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/test_controller.py",
+      "sha": "1d673ec5d677114d47196522d883e86bcd85ced4",
+      "status": "added",
+      "additions": 128,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/conformance/test_reference.py",
+      "sha": "0ab5f2bd23f7a8de2ffb826deb5bf3e15c3f9b59",
+      "status": "added",
+      "additions": 17,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-decisions.json",
+      "sha": "7e40343d6739d0aba9a8a88f838ac933d73c02ec",
+      "status": "added",
+      "additions": 12,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-decisions.schema.json",
+      "sha": "f49ee127649aee1f6c6a786b44571b72c26c5ed8",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-math.json",
+      "sha": "34975284c7e8caaa05528e807351b4d7875d2e00",
+      "status": "added",
+      "additions": 294,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-math.schema.json",
+      "sha": "904b674710e3cc5d64a2746174b7ccb91c14408b",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-multicategory-vectors.json",
+      "sha": "398c61c4442743c8591e283bb76ff75c27bc9ae8",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-multicategory.schema.json",
+      "sha": "70458957ebf3e9137eb2b1853c297e76b1ae0425",
+      "status": "added",
+      "additions": 42,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-vector.schema.json",
+      "sha": "12df268ad7e43cdbe209ef5a3ffa0b0c005ca0ba",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/controller-vectors.json",
+      "sha": "625a4b2adc6ec19b46e7a581f76cafd883b6024a",
+      "status": "added",
+      "additions": 219,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/exact-math.schema.json",
+      "sha": "cfcbdc4868507f6b6bac1581bf451c6a8ca9e83c",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/machine-readable-coverage.json",
+      "sha": "d273fbc50010803da73c54e463a190bae659c8fd",
+      "status": "added",
+      "additions": 290,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/machine-readable-coverage.schema.json",
+      "sha": "74de88799cfbbf06a024cbd7641f1d23ebaa5d2b",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-binding.json",
+      "sha": "bd725b55bcc1d1b641e91bf5456a5bd9f16cb977",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-binding.schema.json",
+      "sha": "d48a77b2fcc4ac3af60d63052c8ef8939effaa0c",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-boundary-vectors.json",
+      "sha": "807f8ad71058ed710c9443952177000edd85c8fd",
+      "status": "added",
+      "additions": 104,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-math.json",
+      "sha": "4eef87255f3558deabfbda37750167205ad0ef12",
+      "status": "added",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-vector.schema.json",
+      "sha": "50530797df270442f64c5005439a9b58a60dc20c",
+      "status": "added",
+      "additions": 130,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/reward-vectors.json",
+      "sha": "3f83500ae692134517f1e59901650e82f613f8d7",
+      "status": "added",
+      "additions": 89,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/transaction-model.json",
+      "sha": "f46c57355342b2ebc708a6fbceb238f6d8800cf2",
+      "status": "added",
+      "additions": 93,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/transaction-model.schema.json",
+      "sha": "78370ed6e79089168c79d291480af719ba227c34",
+      "status": "added",
+      "additions": 93,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/workflow-graphs.json",
+      "sha": "f001392361d089c3764fb90be4bdb2ae1af89842",
+      "status": "added",
+      "additions": 272,
+      "deletions": 0
+    },
+    {
+      "path": "docs/protocols/workflow-graphs.schema.json",
+      "sha": "4b9235fbeb0efa7a5c134c5bc0c56f67aa3d2cf4",
+      "status": "added",
+      "additions": 90,
+      "deletions": 0
+    }
+  ],
+  "head_delta": {
+    "pages": [
+      100,
+      97,
+      0
+    ],
+    "heads": 197,
+    "added": [
+      {
+        "name": "docs/protocol-specification-formalization",
+        "sha": "73b5cea3aaaf35e9eff0362d15e87fff695a8b63"
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "814b82edced2f9950c7c5f8b8864f675bde128ab"
+      }
+    ]
+  },
+  "ci": {
+    "run_id": 49407948213,
+    "total": 8,
+    "jobs": [
+      {
+        "name": "build release targets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "fuzz smoke (RB-017)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "API contract and load smoke",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "test (ubuntu-24.04)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "reproducible build (two builds, same sha256)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "e2e (Playwright, axe, keyboard)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "test (${{ matrix.os }})",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "scope": "Source/metadata review only; no nativeconformance or formalapproval."
+}

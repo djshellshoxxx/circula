@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS167-boundary-review-20261214",
-      "owner": "circula-core-cps167-review-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_independent_cps167_boundary_review",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "reviewed_head": "73b5cea3aaaf35e9eff0362d15e87fff695a8b63",
       "scope": "Independent read-only consolidation review of new separately owned CPS PR167: source-path/runtime/activation boundaries, claim/evidence classification, current CI applicability and proposed description refresh. No CPS source editing/testing/claim takeover or integration authority. No rerun of CLOSEDCore proofs or environment reconstruction.",
@@ -18,7 +18,12 @@
         "reconciliation/2026-12-14-cps167-boundary-review",
         "own coordinator task only"
       ],
-      "acceptance": "Pin51file head/base; inspect adapter buildtags/workflow coverage and scope records; independent review; preserve bounded facts and ready-to-use PR description proposal; never equate defaultCI with offline conformance or reduced-toolchain evidence with requiredGo acceptance; release after publication."
+      "acceptance": "Pin51file head/base; inspect adapter buildtags/workflow coverage and scope records; independent review; preserve bounded facts and ready-to-use PR description proposal; never equate defaultCI with offline conformance or reduced-toolchain evidence with requiredGo acceptance; release after publication.",
+      "last_owner": "circula-core-cps167-review-root-20261214",
+      "released_at": "2026-12-14 22:46:49 UTC",
+      "receipt": "reconciliation/2026-12-14-cps167-boundary-review/README.md",
+      "result": "Pinned51-file scope independently reviewed; PRdescription and two initial noadapter/runner statements stale. Explicit CPS conformance not invoked by unchangedCI, Go adapters ignored bypackage discovery. RecordedGo1.23.2temporarymodule not requiredGo1.26.12repo acceptance. ConcretePRdescriptionproposal+nextgateprepared, no source/runtime execution or otherworkerstakeover.",
+      "handoff": "Existing CPSowner retains PR167 source. Apply/reconcile description proposal and historical-doc labels, qualify exacthead explicit adapters/suites/requiredtoolchain and persistent fixture replay; preserve unadoptedpolicy/holds. CoreGLOBAL integrationownership remainsunreconciled. Scope released after own evidence publication; no productrefs/PRcomments/CI/activation/deployment. Named oldlocalSDK/source paths absent; no oldRAW reconstruction/readinessclaim. Coreunfinished; task/schedule unchanged."
     },
     {
       "id": "UX047-trade-listing-correction-20261213",
