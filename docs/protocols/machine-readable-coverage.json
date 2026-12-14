@@ -104,7 +104,9 @@
         "controller-multicategory-vectors.json",
         "workflow-graphs.schema.json",
         "controller-math.json",
-        "controller-math.schema.json"
+        "controller-math.schema.json",
+        "controller-decisions.json",
+        "controller-decisions.schema.json"
       ]
     },
     {
