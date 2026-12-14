@@ -9,3 +9,23 @@ Transaction state machine and settlement/controller/architecture graphs are init
 
 ## Evidence
 Five existing controller SHA-256 fixtures independently recalculated with Python hashlib and big-endian struct encoding; all matched. Graph endpoint and terminal transition checks passed in authoring script. Reward schema signed range regex checked against eight boundary/lexical cases. Full JSON Schema validator execution, duplicate-key rejection tests, negative controls, Go adapter execution and independent review remain pending. No production code changed.
+
+## Executed qualification checkpoint — 2026-12-14
+
+CPS-EXEC-001 / CPS-EXEC-002 (bounded existing fixture slice). Tested source tree `8793eae379d517fa7577a5890f42c37ed8634b1f`; original head `64d483606da0c20b659f77f5e1c11301b470dfb7`. Frozen main recovery anchor unchanged. PR #167 remains draft. Main TODO, draft mission and open PR inventory reviewed; no conflicting claim found in available records. No changes outside docs/protocols.
+
+The execution environment could not resolve raw.githubusercontent.com. Reconstructed the retrieved files locally and compared Git blob SHA-1 values against the connector's exact-commit file metadata: all ten executed input/code/schema blobs match the tested source tree. Python 3.13.5 and already-installed jsonschema 4.26.0; no dependency or runtime changes to Circula. From docs/protocols run:
+
+```sh
+python -m unittest discover -s conformance -v
+python conformance/reference.py
+python conformance/schema_qualification.py -v
+```
+
+The last command explicitly requires an offline environment with a trusted jsonschema 4.x installation; it is a separate qualification entry point, not part of the default unittest discovery or existing hosted CI. Missing dependency fails visibly.
+
+Results: five original unit tests passed; eleven reward vectors evaluated and matched; transaction model semantic check passed. New schema qualification suite: seven test methods passed (74 parameterized subcases), covering three Draft 2020-12 metaschema checks, four existing JSON instances, graph/transition integrity and strict decoding. All three existing schemas validated their corresponding fixtures even before the fixes; fixture-only testing was insufficient. The new suite reproduced twelve failing subcases before correction: ten noncanonical 19-digit amount encodings with leading zeroes (input and expected fields), two source SHA strings with trailing newline. Corrected the amount pattern and both baseline patterns; all twelve previously failing subcases now pass. The negative transition cases use structurally valid input, unlike the original dangling-edge unit test, which also contains malformed fields. Neither economic rules nor fixture expected values changed.
+
+Commit sequence: test `b566c6d193e7180291ebf35f54affecea6e622b4`; reward schema `bd7a2bebab882d93fc9f92b2cb61785636b7bea9`; transaction schema `88ae9bac5c45c814ea2546d7abe78c3c00c1e97a`; graph schema `8793eae379d517fa7577a5890f42c37ed8634b1f`. Hosted CI at the original head reported success; hosted CI at the tested tree was queued when inspected. Neither result proves independent Python conformance is a hosted gate.
+
+Next: CPS-EXEC-003 independent controller evaluation and canonical replay hash verification, plus schemas for controller vectors and coverage registry (no schemas yet for these two assets). Then Go adapter against pinned source, mutation and stress testing, source reconciliation and expanded model coverage. Full schema coverage, Go conformance, independent review, formal proofs, and release qualification remain open. The explicit schema test suite is separate from reference.py's deliberately conservative "schema_validation": "not_run" output; that runner itself does not invoke schema validation.
