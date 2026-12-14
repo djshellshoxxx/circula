@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS167-boundary-review-20261214",
+      "owner": "circula-core-cps167-review-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "reviewed_head": "73b5cea3aaaf35e9eff0362d15e87fff695a8b63",
+      "scope": "Independent read-only consolidation review of new separately owned CPS PR167: source-path/runtime/activation boundaries, claim/evidence classification, current CI applicability and proposed description refresh. No CPS source editing/testing/claim takeover or integration authority. No rerun of CLOSEDCore proofs or environment reconstruction.",
+      "owned_paths": [
+        "reconciliation/2026-12-14-cps167-boundary-review",
+        "own coordinator task only"
+      ],
+      "acceptance": "Pin51file head/base; inspect adapter buildtags/workflow coverage and scope records; independent review; preserve bounded facts and ready-to-use PR description proposal; never equate defaultCI with offline conformance or reduced-toolchain evidence with requiredGo acceptance; release after publication."
+    },
+    {
       "id": "UX047-trade-listing-correction-20261213",
       "owner": null,
       "status": "released_listing_correction_normal_race_qualified",
