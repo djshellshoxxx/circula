@@ -8,6 +8,23 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-strict-json-independent-20261215",
+      "owner": "circula-strict-json-root-20261215",
+      "status": "active_independent_source_and_bounded_native_review",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+      "scope": "Independent exact strict_json_qualification.mjs source review and bounded local synthetic Node/Python decoding profile only. No implementation/CPSowner/integration/global takeover, productrefs/PR/CI/adoption/policy/activation/Go/DB/closedproof reruns.",
+      "owned_paths": [
+        "local cps-strict-json-independent-20261215",
+        "reconciliation/2026-12-15-cps-strict-json-independent",
+        "owncoordrecord"
+      ],
+      "acceptance": "Full Gitblob-bound source/profile review on Standards+Spec axes; independently reviewed controller and actual bounded native results, exact safe input parity with reference.py and separately declared unsafe-number divergence, byte/depth/Unicode/duplicate controls; silent import. Same disk1GiB host3.5GiB pre and512MiB/2GiB sampled abort/deadlines; retain exact rejection if blocked. No schema/semantic/integratedcomposition/fullCPS/formal claims.",
+      "workers_finished": false,
+      "started_at": "2026-12-15T08:46:19Z",
+      "next": "Review source before native execution; preserve publication/handoff and release only this isolated scope."
+    },
+    {
       "id": "CORE-PR163-govuln-diagnosis-20261214",
       "owner": null,
       "status": "released_pr163_security_cause_and_minimal_source_aid_verified",
