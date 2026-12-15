@@ -127,7 +127,9 @@
         "exact-math.schema.json",
         "reward-math.json",
         "reward-binding.json",
-        "reward-binding.schema.json"
+        "reward-binding.schema.json",
+        "budget-model.json",
+        "budget-model.schema.json"
       ]
     },
     {
