@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-fresh-git-sdk-binding-20261214",
-      "owner": "circula-fresh-runtime-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_setup_blocked_before_first_child",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "47820239edaa94a0418e03a3a6ae90ac0de3ed59",
       "scope": "NEW isolated exactCPS checkout and requiredGo1.26.12SDK setup after namedoldsourceSDKloss. Fixper-processGitCA binding usingcurrentconfiguredtruststore/TLSverificationfullyenabled. No globalconfig/oldsource/CPSproductsource edits, no modules/tests/builds/activation/integration takeover.",
@@ -19,7 +19,12 @@
         "reconciliation/2026-12-14-fresh-git-sdk",
         "owncoordrecord"
       ],
-      "acceptance": "Boundedclone exacthead/stagedclean; officialHTTPSGoSDKmanifest+archivehash/safeextraction; actualgoversion+GOMOD/Gitbinding; preserveoriginal7dirtyHEAD/index/bytes; independentreview; scopeboundevidence/no deps/VCSstampedproduct/readinessoverclaims;release."
+      "acceptance": "Boundedclone exacthead/stagedclean; officialHTTPSGoSDKmanifest+archivehash/safeextraction; actualgoversion+GOMOD/Gitbinding; preserveoriginal7dirtyHEAD/index/bytes; independentreview; scopeboundevidence/no deps/VCSstampedproduct/readinessoverclaims;release.",
+      "last_owner": "circula-fresh-runtime-root-20261214",
+      "released_at": "2026-12-15 01:51:49 UTC",
+      "receipt": "reconciliation/2026-12-14-fresh-git-sdk/README.md",
+      "result": "ChangedCURRENTCA perprocessGitHTTPSprobe returnedmain29a/TLSverified; defaulttrustprobeSSLfailed. Reviewedsetupcontroller exited1 atfirstprecloneadmission,0children/no clone/manifest/download/SDK/modules/build/tests. Exactrejectedresourcesnotretained;AFTERsnapshotdisk9241858048B/host1648631808B. Original7dirtyHEAD/index/status/hashbeforeafterequal. Resourceadmissionblockedsetup/notcompilerproducterror; durationunknown. Allartifactsretained/controllerfailurepreserved/reviewerfinished.",
+      "handoff": "NoSDK/source/dependencyreadiness. Futurefreshownedsetupneedsrestoredcapacityheadroom+samefloors, NEWoutputdir/plan and rejectionreceiptcapture; no blindrerun/loweredguard/oldRAWreconstruction/TLSbypass. CoreandCPSforeignowners retained/no productrefs/PR/CI/merge/activation. Coreunfinished;keepenabled/scheduleunchanged."
     },
     {
       "id": "CORE-CPS-diagram-independent-20261214",

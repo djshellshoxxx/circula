@@ -1,0 +1,5 @@
+# Independent review
+
+Separate fresh_runtime_review agent reviewed the controller before launch and completed blocked-setup evidence afterward. Found tar root-directory normalization issue before launch; root fixed it. Revised6897B/SHA8845ed97c3b9e072d3924856c6f11557eee49b67ba00a83bc247675bb37c5cde accepted for scoped setup only. Reviewer used read-only inspection and a Python stdlib synthetic tar round-trip, not SDK/controller execution.
+
+Afterward reviewer confirmed unchanged controller SHA, identical original-before/after bytes (HEAD/index/status/seven dirty-file hashes), guards true, empty raw and no checkout/SDK/receipts. Root's exit1/traceback observation establishes the admission-failure location; directory absence alone does not independently prove exit status. Exact rejected sample is unretained.1,648,631,808B memory is AFTER failure only. Accepted wording: resource admission blocked setup, not SDK readiness or Go/compiler failure; duration/transience is not established. Reviewer finished. This review does not independently verify Git network probes, remote coordination or product qualification and is not formal approval.

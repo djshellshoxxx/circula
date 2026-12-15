@@ -1,0 +1,17 @@
+{
+  "controller_exit": 1,
+  "phase": "pre-clone admission",
+  "child_commands_started": 0,
+  "clone_attempted": false,
+  "sdk_download_attempted": false,
+  "failed_predicate": "disk>=1073741824 and hostMemAvailable>=3758096384",
+  "exact_rejected_snapshot": "not retained by controller; do not infer exact failing value",
+  "after_failure_snapshot": {
+    "disk_free": 9241858048,
+    "host_memory_available": 1648631808
+  },
+  "original_guard": {
+    "original_equal": true
+  },
+  "limits": "Shared-host resource admission blocked setup; not product/compiler/Go failure. GitTLSfix independently returned main29a with currentCAandTLSverification. No retry/source or SDK readiness."
+}
