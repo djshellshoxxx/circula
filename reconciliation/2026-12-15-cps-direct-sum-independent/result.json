@@ -1,0 +1,41 @@
+{
+  "pass": true,
+  "source": "a5a60b40dc7d28e5b29ac1d1cc597bdc1bc6f6da",
+  "runtime": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "import": "/tmp/circula-direct-sum-a5a60-20261215/source/docs/protocols/conformance/direct_sum_qualification.py"
+  },
+  "observations": [
+    {
+      "method": "BalanceMismatches",
+      "fixed_generated_exact": 1005,
+      "positive_overflow": true,
+      "negative_overflow": true,
+      "cancellation": "exact"
+    },
+    {
+      "method": "TxProblems",
+      "fixed_generated_exact": 1005,
+      "positive_overflow": true,
+      "negative_overflow": true,
+      "cancellation": "overflow"
+    },
+    {
+      "method": "ReversalMismatches",
+      "fixed_generated_exact": 1005,
+      "positive_overflow": true,
+      "negative_overflow": false,
+      "cancellation": "not applicable to positive reversals"
+    }
+  ],
+  "call_count": 3022,
+  "source_pin_negative": true,
+  "output_lines": [
+    "BalanceMismatches: 1005 exact; positive overflow; negative overflow=yes; cancellation=exact",
+    "TxProblems: 1005 exact; positive overflow; negative overflow=yes; cancellation=overflow",
+    "ReversalMismatches: 1005 exact; positive overflow; negative overflow=n/a; cancellation=not applicable to positive reversals",
+    "source mutation refused; SQLite 3.55.0 source 5049513fc8eb943ab861a6fcfe06fbb75f3bdad1"
+  ],
+  "limits": "Unchanged maintained m.run through traced SQLite cursor/observe wrapper; synthetic schema/Python SQLite only; no Go/store driver/errorpropagation/fullCPS/formal acceptance"
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "cases-private.json",
+    "bytes": 377563,
+    "sha256": "14b6b28748e1840abad7c1cfaf45680e358fc1d63367a278d1e01bd1d7a92269"
+  },
+  {
+    "path": "raw/direct-sum-entry.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/direct-sum-entry.stdout",
+    "bytes": 547,
+    "sha256": "f7be9de05b1026a43376fc6659eccb714f34c8e3711715f50e40a9138c930849"
+  }
+]

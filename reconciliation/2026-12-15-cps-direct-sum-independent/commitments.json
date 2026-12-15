@@ -1,0 +1,38 @@
+{
+  "docs/protocols/conformance/direct_sum_qualification.py": {
+    "sha256": "2a68f4f216b260b4ca51188d4b5b97c9e1b4af26d0e89f6337094ff9360ab594",
+    "bytes": 4550
+  },
+  "internal/store/sqlite_verify.go": {
+    "sha256": "11bd51f958d17d76f619a59afda93a459273481c34591aa3c58f0266c807abd2",
+    "bytes": 3925
+  },
+  "inputs.json": {
+    "sha256": "028be97489caf809b2ff6ceb0bde8f1ff2049a7eb84a0e95582da13f3eec4938",
+    "bytes": 1105
+  },
+  "qualify.py": {
+    "sha256": "d254fcc7ece0e442e7d5722bdaffed3e9d9fd5532cacadb4bd74c82059635680",
+    "bytes": 4881
+  },
+  "entry.py": {
+    "sha256": "58293a3128512933b045e812897e1a20f18bf4c5fbeaa9108ff669bbb7eec9c0",
+    "bytes": 1563
+  },
+  "extension": {
+    "sha256": "8a0e109e318487e1c38f1ab292a8fc7845fad4a78e032221494071b283beb40a",
+    "bytes": 2914432
+  },
+  "python_binary": {
+    "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "bytes": 13363368
+  },
+  "sqlite_module": {
+    "sha256": "f7cc982617b68e147540ef352d38310fe4d25c2c9c2542b67d0590c871df09a8",
+    "bytes": 2501
+  },
+  "sqlite_dbapi": {
+    "sha256": "7c5c8d98df1f2c50c4062a3be2c0f0499190c179fa4fc281507a1ef763a98f28",
+    "bytes": 3631
+  }
+}

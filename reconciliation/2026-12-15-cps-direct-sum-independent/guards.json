@@ -1,0 +1,11 @@
+{
+  "docs/protocols/conformance/direct_sum_qualification.py": true,
+  "internal/store/sqlite_verify.go": true,
+  "inputs.json": true,
+  "qualify.py": true,
+  "entry.py": true,
+  "extension": true,
+  "python_binary": true,
+  "sqlite_module": true,
+  "sqlite_dbapi": true
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "direct-sum-entry",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-direct-sum-a5a60-20261215/entry.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20112624300236348,
+    "minimum_observed": {
+      "output_free": 3309359104,
+      "host_memory_available": 6207774720
+    },
+    "stdout_bytes": 547,
+    "stdout_sha256": "f7be9de05b1026a43376fc6659eccb714f34c8e3711715f50e40a9138c930849",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

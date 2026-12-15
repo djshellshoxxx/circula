@@ -9,8 +9,8 @@
   "tasks": [
 {
   "id": "CORE-CPS-direct-sum-independent-20261215",
-  "owner": "circula-direct-sum-root-20261215",
-  "status": "active",
+  "owner": null,
+  "status": "released_independent_direct_sql_profile_pass",
   "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
   "baseline_cps": "a5a60b40dc7d28e5b29ac1d1cc597bdc1bc6f6da",
   "scope": "Independent new direct_sum_qualification.py source/SQL review and bounded native Python SQLite profile only; no prior aggregate rerun/Go/store-driver/fullrepo/production/policy/sourceowner takeover.",
@@ -22,8 +22,12 @@
     "/tmp/circula-direct-sum-a5a60-20261215"
   ],
   "acceptance": "Exact2Gitblobexports/importbinding/runtimeSQLitehashversion;unchanged maintained CLI and traced-call wrapper counts3015exact/5overflow/2cancellationobservations/sourcepinnegative;independentprelaunch+actualreview.1GiBoutput3.5GiBhostpre/.2s512MiB2GiBabort/60schilddeadline;preserveRAW/newsource/runtimeguards.",
-  "workers_finished": false,
-  "next": "Export exactsource/script,prepare runtime and guarded controller;independentreview before execution."
+  "workers_finished": true,
+  "next": "DeclaredboundedrawSQLprofileCLOSED/no statusreruns. ExistingCPSownerretainsimplementation;actualproduction-schema/Go-driver/methoderrorpropagation/VerifyLedger/portableCPS002contracts/widercapacityCI-platform-formal-protectiongatesremain. ForeignintegrationownerACTIVEworkersfalse/xSyncunreconciled. Preserve allnewrootcaseRAW/source/guards, freshcapacity-runtime-source-bindingreviewbeforeNEWnativework.",
+  "reviewer_finished": true,
+  "evidence": "reconciliation/2026-12-15-cps-direct-sum-independent/README.md",
+  "result": "Exacta5a60/2Gitblobexports;Python3.12.16SQLite3.55.0 ONEcontrolledchildEXIT0/root0/3015fixed-generatedexactnativeRows+5explicitoverflowcontrols+2cancellationobservations=3022calls/internalmodifiedsourcepinrefusal. Independentseed167fixtures/types/rows/SQL/bothRAW/9before-after-currentguardsverified. Accounts cancellationexact/transactionoverflow runtimeobservationONLY.",
+  "limits": "Tracedmaintainedm.run(notunmodifiedCLI);customcursorcapturesrowsnoaddedqueries. SyntheticSQLiteDDLnotproductionconstraints/indexes/driver/transaction/arbitrarytenantintegrity. TxProblemsrawrowsNOTGopostprocessing;invalidnegativereversalfixturesacknowledged/cancellationnotinvariant-productionbug.9guardsPy/SQLiteextension+module/source/code/inputs;nostaleprooftransfer/fullGoCPS/formalacceptance.60schild/120srootcheckschildpollingONLY/nothardscanpostprocessdeadlines;tmpfssharedRAM/nohardcap/PGuncatchablelosslimits. RAWcases/fullprivatemanifestsEXCLUDED/localactualreviewNOTdurableRAWreparse/secondruntime/noSDK-originaldirtywholehostaudit."
 },
 {
   "id": "CORE-CPS-aggregate-independent-20261215",

@@ -1,0 +1,25 @@
+{
+  "source": "a5a60b40dc7d28e5b29ac1d1cc597bdc1bc6f6da",
+  "files": [
+    {
+      "path": "docs/protocols/conformance/direct_sum_qualification.py",
+      "blob": "6eeebc2365b401a69670532e3b8a6b9a999582be",
+      "bytes": 4550,
+      "sha256": "2a68f4f216b260b4ca51188d4b5b97c9e1b4af26d0e89f6337094ff9360ab594"
+    },
+    {
+      "path": "internal/store/sqlite_verify.go",
+      "blob": "5049513fc8eb943ab861a6fcfe06fbb75f3bdad1",
+      "bytes": 3925,
+      "sha256": "11bd51f958d17d76f619a59afda93a459273481c34591aa3c58f0266c807abd2"
+    }
+  ],
+  "runtime": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "extension": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so",
+    "python_binary": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "sqlite_module": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/sqlite3/__init__.py",
+    "sqlite_dbapi": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/sqlite3/dbapi2.py"
+  }
+}
