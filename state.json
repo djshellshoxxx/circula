@@ -8,6 +8,21 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-PR163-govuln-diagnosis-20261214",
+      "owner": "circula-pr163-security-prep-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_pr": "67900e8a81454b74a8becabc88406aaab08da251",
+      "scope": "Independent recoveredCIclassification+isolatedone-lineGo1.26.12repairaid for exactPR163 only. No productref/PR/CI/sourceowner/integrationtakeover/featureadoption/policy/activation/dependencyupgrades. Prefer ownerrefreshfromcurrentmain; aidonlyifrefreshnotcomposed, neverstackaftermainrefresh.",
+      "owned_paths": [
+        "local pr163-govuln-repair-20261214",
+        "reconciliation/2026-12-14-pr163-govuln-repair",
+        "unreferenced onepathsourcecommit parent67900e8",
+        "owncoordrecord"
+      ],
+      "acceptance": "Decodedoriginaljob149936534150 log+steps prove3calledstdlib1.26.11findings/fixed1.26.12 reported; exacthead/workflowgo-version-file/sourcepreimages. Independentreview, nativeGitapply-check/apply/posthash+secondapplyreject onownminimalfixture; onlygo linechanges/no deps/waivers/assertions weakened. Sourcecommitunreferenced/fullMerkle/readbacks/parent/exactpath verified. No freshgovuln/wholecandidate/runtime/CIpass or merge claim."
+    },
+    {
       "id": "CORE-CPS-controller-SMT-20261214",
       "owner": null,
       "status": "released_controller_smt_source_and_solver_pass",
