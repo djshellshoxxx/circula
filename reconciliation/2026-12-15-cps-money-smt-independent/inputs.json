@@ -1,0 +1,23 @@
+{
+  "source": "0b2ccb221a103e730e096737986d0578dfb08f6a",
+  "files": [
+    {
+      "path": "docs/protocols/money-invariants.smt2",
+      "blob": "7f4144dc4a79628dff40588e5b1b77cc4b9f01dd",
+      "sha256": "946784c791db226c4734da3825f614176bd7690cb117a81a6567c0de35892200",
+      "bytes": 4075
+    },
+    {
+      "path": "internal/domain/money.go",
+      "blob": "c7bed73265fce64bcb47cd27d5e9ea5bb0833329",
+      "sha256": "5e0dda52f29dd3f98a77802d136061860fa6d370274ba78e1f5d318555a0f581",
+      "bytes": 2824
+    }
+  ],
+  "library": {
+    "path": "/usr/lib/x86_64-linux-gnu/libz3.so.4",
+    "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+    "bytes": 27751664,
+    "version": "4.13.3.0"
+  }
+}

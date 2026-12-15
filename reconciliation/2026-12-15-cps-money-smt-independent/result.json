@@ -1,0 +1,52 @@
+{
+  "pass": true,
+  "source": "0b2ccb221a103e730e096737986d0578dfb08f6a",
+  "python": "3.12.16",
+  "z3": "4.13.3.0",
+  "unsat": 8,
+  "sat": 5,
+  "labels": [
+    "P1 positive guard subtraction fits int64",
+    "P2 negative guard subtraction fits int64",
+    "P3 checked success iff mathematical sum fits int64",
+    "P4 checked result is exact on success and zero on rejection",
+    "P5 bounded success iff mathematical sum is within inclusive balance cap",
+    "P6 bounded result is exact on success and zero on rejection",
+    "P7 bounded input pairs can exceed balance cap but not below int64 minimum",
+    "P8 negative formatting intermediate fits signed range and magnitude is exact",
+    "N1 omission of positive overflow guard admits overflow",
+    "N2 omission of negative overflow guard admits underflow",
+    "N3 omission of balance guard admits out-of-cap signed result",
+    "N4 requiring initial balance inside cap wrongly rejects helper success",
+    "N5 zero aggregate can have overflowing int64 prefix despite bounded entries"
+  ],
+  "witnesses": [
+    [
+      9223372036854775807,
+      1,
+      9223372036854775808
+    ],
+    [
+      -9223372036854775808,
+      -1,
+      -9223372036854775809
+    ],
+    [
+      4611686018427387904,
+      1,
+      4611686018427387905
+    ],
+    [
+      9223372036854775807,
+      -9223372036854775807,
+      0
+    ],
+    [
+      4611686018427387904,
+      4611686018427387904,
+      9223372036854775808
+    ]
+  ],
+  "checks": "Exact labels/status order and fifteen native get-value integers matched",
+  "limits": "Mathematical integer abstraction/manual source relation, not Go compiled equivalence or formal approval"
+}

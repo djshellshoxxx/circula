@@ -9,8 +9,8 @@
   "tasks": [
 {
   "id": "CORE-CPS-money-SMT-independent-20261215",
-  "owner": "circula-money-smt-root-20261215",
-  "status": "active",
+  "owner": null,
+  "status": "released_independent_money_smt_source_native_pass",
   "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
   "baseline_cps": "0b2ccb221a103e730e096737986d0578dfb08f6a",
   "scope": "Independent new money-invariants.smt2 source relation and bounded native Z3 replay only; no prior closed profile rerun or CPS implementation/global integration takeover.",
@@ -19,11 +19,15 @@
     "owncoordrecord"
   ],
   "acceptance": "Full exported Git blob checks; independent source/prelaunch/actual review; native exact Z3 library hash/version, 8UNSAT5SAT plus five witness values checked; actual output filesystem1GiB and host3.5GiB pre, sampled512MiB/2GiB abort,30s child deadline. No Go/parser/aggregate implementation/compiled equivalence/formal approval claim.",
-  "workers_finished": false,
+  "workers_finished": true,
   "worktrees": [
     "/tmp/circula-money-smt-0b2ccb-20261215"
   ],
-  "next": "Review source model and native launch plan, execute only after fresh admission, preserve exact results and release owned scope."
+  "next": "NewmonetarySMTprofileCLOSEDwithinbounds/no statusreruns. RequiredGo1.26.12fullmodulemoneyadapter/stampedcandidate/platform/explicitCPSCI/broaderinputerror-volume/formal-protectiongates remain; existingCPSownerretainsimplementation,globalintegrationownerACTIVEworkersfalse/xSyncunreconciled. Preserve /tmp source/code/RAW/newcapacityadmissionforfuturework.",
+  "reviewer_finished": true,
+  "evidence": "reconciliation/2026-12-15-cps-money-smt-independent/README.md",
+  "result": "Exact0b2ccb/2Gitblobmatchedexports;Python3.12.16/Z34.13.3.0pinnedlib;ONEchildEXIT0/rootEXIT0/exact13labels8UNSAT5SAT+15nativewitnessintegers.7before-after-currentguards/2privateRAW independentactualreviewPASS.10safe filesreviewPASS. No rerun/Go/formal/compiled-equivalence claim.",
+  "limits": "Mathematicalinteger/manualmapping;P7lowerboundonly/P8magnitudeonly/N5notproductiondefect. SameZ3asownerNOTsecondsolver/certificate/formalapproval. TmpfssharesRAM/nohardcap/snapshotfloors/notreservation/PGuncatchablelosslimits. RAWprivateexcluded/localreviewNOTdurableRAWreparse/nooriginalSDKdirtywholehostaudit."
 },
     {
       "id": "CORE-CPS-composition-source-review-20261215",

@@ -1,0 +1,30 @@
+{
+  "source_model": {
+    "sha256": "946784c791db226c4734da3825f614176bd7690cb117a81a6567c0de35892200",
+    "bytes": 4075
+  },
+  "source_go": {
+    "sha256": "5e0dda52f29dd3f98a77802d136061860fa6d370274ba78e1f5d318555a0f581",
+    "bytes": 2824
+  },
+  "inputs": {
+    "sha256": "9d7b2c350a00b4730e5a7d664ab854ab221e5add3c904ecd41cbfa2791be64f4",
+    "bytes": 725
+  },
+  "controller": {
+    "sha256": "807eda8d3099939149b047d8b065c7d862dfa756ccb5920d3d174f217d15bcdd",
+    "bytes": 4381
+  },
+  "child": {
+    "sha256": "fef441ad124bd0fcd0df58e0ee076f95f410cf535d424861b600235778b94b69",
+    "bytes": 1212
+  },
+  "python_runtime": {
+    "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "bytes": 13363368
+  },
+  "z3_library": {
+    "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+    "bytes": 27751664
+  }
+}

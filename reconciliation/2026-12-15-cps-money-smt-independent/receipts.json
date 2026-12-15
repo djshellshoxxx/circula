@@ -1,0 +1,22 @@
+[
+  {
+    "name": "money-solver",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-money-smt-0b2ccb-20261215/solve.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20086901600006968,
+    "minimum_observed": {
+      "output_free": 3497467904,
+      "host_memory_available": 6523080704
+    },
+    "stdout_bytes": 1286,
+    "stdout_sha256": "8564282562ddefea2f59c3e8cf6aafdec5c2b27a44de9ee90ef1010ccd977bc1",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]
