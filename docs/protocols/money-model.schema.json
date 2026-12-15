@@ -5,8 +5,8 @@
   "additionalProperties": false,
   "properties": {
     "version":{"const":"0.1-draft"},"status":{"const":"recovered-not-approved"},"volume":{"const":"CPS-001"},
-    "baseline":{"type":"string","pattern":"^[0-9a-f]{40}$"},
-    "source_blobs":{"type":"object","minProperties":4,"maxProperties":4,"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{40}$"}},
+    "baseline":{"type":"string","pattern":"^[0-9a-f]{40}$","not":{"pattern":"[\\r\\n]"}},
+    "source_blobs":{"type":"object","minProperties":4,"maxProperties":4,"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{40}$","not":{"pattern":"[\\r\\n]"}}},
     "requirements":{"const":["DOM-005","LED-7"]},
     "constants":{"const":{"min_int64":"-9223372036854775808","max_int64":"9223372036854775807","max_balance":"4611686018427387904","max_decimals":4}},
     "contracts":{"type":"object","required":["parse","format","checked","bounded"],"additionalProperties":false,"properties":{"parse":{"$ref":"#/$defs/contract"},"format":{"$ref":"#/$defs/contract"},"checked":{"$ref":"#/$defs/contract"},"bounded":{"$ref":"#/$defs/contract"}}},

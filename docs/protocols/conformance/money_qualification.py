@@ -31,6 +31,13 @@ def strict(raw):
     return obj
 
 
+def verify_native_output(raw, expected):
+    actual = strict(raw)
+    # Python equality treats bool as int; compare the JSON value types too.
+    if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError('native mismatch')
+
+
 def integer(s):
     if not re.fullmatch(r'0|-?[1-9][0-9]{0,18}', s):
         raise ValueError('noncanonical integer')
@@ -125,6 +132,19 @@ def qualify(binary=None):
             controls += 1
         else:
             raise AssertionError('bad schema accepted')
+    for name in ('baseline', 'source_blobs'):
+        bad_model = copy.deepcopy(model)
+        if name == 'baseline':
+            bad_model[name] += '\n'
+        else:
+            first = next(iter(bad_model[name]))
+            bad_model[name][first] += '\n'
+        try:
+            validator.validate(bad_model)
+        except ValidationError:
+            controls += 1
+        else:
+            raise AssertionError('newline source binding accepted')
     bad = copy.deepcopy(fixed)
     bad[0]['expected']['value'] = '2551'
     validator.validate(dict(model, vectors=bad))
@@ -134,13 +154,25 @@ def qualify(binary=None):
         controls += 1
     else:
         raise AssertionError('bad result accepted')
+    for actual, expected in (
+        ([{'value': '0', 'ok': 0}], [{'value': '0', 'ok': False}]),
+        ([{'value': '0', 'ok': 1}], [{'value': '0', 'ok': True}]),
+    ):
+        try:
+            verify_native_output(json.dumps(actual).encode(), expected)
+        except ValueError:
+            controls += 1
+        else:
+            raise AssertionError('numeric boolean result accepted')
+    for ok in (False, True):
+        verify_native_output(json.dumps([{'ok': ok, 'value': '0'}]).encode(),
+                             [{'value': '0', 'ok': ok}])
     extra = [{'input':v,'expected':oracle(v)} for v in generated()]
     validator.validate(dict(model, vectors=extra))
     rows = fixed + extra
     if binary:
         raw = subprocess.run([binary], input=json.dumps([r['input'] for r in rows]).encode(), capture_output=True, check=True, timeout=30).stdout
-        if strict(raw) != [r['expected'] for r in rows]:
-            raise ValueError('native mismatch')
+        verify_native_output(raw, [r['expected'] for r in rows])
     return {'fixed':len(fixed),'generated':len(extra),'negative_controls':controls,'native':len(rows) if binary else 0}
 
 
