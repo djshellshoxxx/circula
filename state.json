@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-budget-traces-go12612-20261214",
+      "owner": "circula-budget-traces-qualification-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "scope": "Independent exact pinnedCPS budget adapter+NEW serialtrace qualification on actualrequiredGo1.26.12 fullunchangedrepo module. Use successfulfreshSDK/privatecheckout read-only, no CPSimplementation/sourceworker/integration takeover, no policy/activation/heldsetup. Serialnormal/racebuild+metadata+selectedtraceharness/vet only.",
+      "owned_paths": [
+        "local cps-budget-traces-go12612-20261214",
+        "reconciliation/2026-12-14-cps-budget-traces-go12612",
+        "owncoordrecord"
+      ],
+      "acceptance": "Independentprelaunch/actualreview; explicitSDK/GOMOD/Git/VCSenabled binding; source2335+SDK15066/index/old7dirtyguards; actualbuildinfo/binaryhashes; exacttracecounts/negativecontrols fromexistingfixtures; normal/race/no sourceassertionweakening; samecontinuousfloors/deadlines; recordlimits/sourcehead and formal/fullproject/CImissinggates."
+    },
+    {
       "id": "CORE-fresh-git-sdk-resume-20261214",
       "owner": null,
       "status": "released_fresh_checkout_sdk_binding_pass",
