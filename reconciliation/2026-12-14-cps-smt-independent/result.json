@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "model": "budget-invariants.smt2",
+      "labels": [
+        "01-valid-prestate-preservation",
+        "02-no-int64-overflow-all-prestates",
+        "03-rejection-atomicity",
+        "04-spent-nondecreasing",
+        "05-reserve-remaining",
+        "06-settle-remaining",
+        "07-release-remaining-valid-prestate",
+        "08-invalid-reserve-or-settle-refusal",
+        "09-success-positive-amount",
+        "10-invalid-release-repairs",
+        "11-invalid-release-remains-invalid",
+        "12-mutated-reserve-overcommit",
+        "13-mutated-settle-remaining",
+        "14-mutated-release-spent"
+      ],
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat",
+        "sat",
+        "sat"
+      ]
+    },
+    {
+      "model": "reward-invariants.smt2",
+      "labels": [
+        "01-floor-quotient",
+        "02-overflow-threshold",
+        "03-successful-amount-bounds",
+        "04-minimum-attained",
+        "05-table-unique-total",
+        "06-table-loop-equivalence",
+        "07-zero-amount-characterization",
+        "08-no-binding-iff-uncapped",
+        "09-mutated-tie-precedence",
+        "10-mutated-negative-normalization",
+        "11-mutated-overflow-order"
+      ],
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ]
+    }
+  ],
+  "pass": true,
+  "solver_version": "4.13.3.0",
+  "limits": "ManualSMTmodels only; sameZ3versionasowner notsecondsolver/certificate/extraction/compiledGo-equivalence/concurrency/fullCPS/formalapproval."
+}

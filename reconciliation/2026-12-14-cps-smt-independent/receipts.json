@@ -1,0 +1,44 @@
+[
+  {
+    "name": "budget-invariants.smt2",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/cps-smt-independent-20261214/solve.py",
+      "budget-invariants.smt2"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0011608410022745,
+    "minimum_observed": {
+      "disk_free": 2721615872,
+      "host_memory_available": 6037078016
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 538,
+    "stderr_bytes": 0,
+    "stdout_sha256": "33780cdb51768d6cbeb37e662b0f2722921cb7e8d1e154f9112057f3b74caedd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "reward-invariants.smt2",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/cps-smt-independent-20261214/solve.py",
+      "reward-invariants.smt2"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012330140016275,
+    "minimum_observed": {
+      "disk_free": 2721595392,
+      "host_memory_available": 6092189696
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 401,
+    "stderr_bytes": 0,
+    "stdout_sha256": "dbb2cb97b80d0bdde3a741277930bb6771e7273170d003ff2fe099efb6bebc37",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

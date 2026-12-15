@@ -1,0 +1,72 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "prs": [
+    {
+      "number": 167,
+      "head": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "initial_issue157": {
+    "count": 2,
+    "last_updated": "2026-12-10T12:07:09Z"
+  },
+  "final_issue157_query": "No successful final response retained; do not infer final comment status.",
+  "actions": {
+    "in_progress": 1,
+    "queued": 0,
+    "coverage": "firstpage100each; pendingnotpass/no foreigntermination"
+  },
+  "census": {
+    "pages": [
+      100,
+      97,
+      0
+    ],
+    "count": 197,
+    "added": [
+      {
+        "name": "docs/protocol-specification-formalization",
+        "sha": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638"
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "5aa5bb6047787d7049876c56f1a707789cac152a"
+      }
+    ],
+    "limits": "Metadataonly/not allsemanticproof;29inheritedhistoricaldispositions/unavailableanchors remainuncertain"
+  },
+  "counts": {
+    "open_prs_before": 5,
+    "open_prs_after": 5,
+    "new_product_branches": 0,
+    "pr_updates": 0,
+    "closures": 0,
+    "merges": 0
+  },
+  "foreign_owner": "codex-autonomous-01a2318d-20261201",
+  "foreign_workers_finished": false
+}

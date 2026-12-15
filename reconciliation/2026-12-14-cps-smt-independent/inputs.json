@@ -1,0 +1,51 @@
+{
+  "source_head": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638",
+  "files": {
+    "docs/protocols/reward-math.json": {
+      "git_blob_sha1": "4eef87255f3558deabfbda37750167205ad0ef12",
+      "sha256": "5c6439f24524061e39d953df2343f1b8ad9b596f79f0334befbc3cddec5f9b08",
+      "bytes": 1229
+    },
+    "internal/econ/reward.go": {
+      "git_blob_sha1": "f1ca93a2a346428c99cc15a6a097c88237787496",
+      "sha256": "159a7fc7b26fcc9acf68036f6fb086150b94a3c10e821566ed000919d66f3f31",
+      "bytes": 2420
+    },
+    "docs/protocols/reward-invariants.smt2": {
+      "git_blob_sha1": "a217293b0d9c7bc70e91480ce746254cd946146c",
+      "sha256": "de8d9b7010810bed0d38c782ce626e1968e4168b822164cb31f2da2c06d5713d",
+      "bytes": 3402
+    },
+    "docs/protocols/budget-model.json": {
+      "git_blob_sha1": "63d23fec928ed5357eacf6cf6274a4379e110370",
+      "sha256": "89392900113161dd29a2d0133351bd0e69eecd3c422d215cccab62930b4429af",
+      "bytes": 775
+    },
+    "docs/protocols/reward-binding.json": {
+      "git_blob_sha1": "bd725b55bcc1d1b641e91bf5456a5bd9f16cb977",
+      "sha256": "f9cbae04506caa4fcfac0c1b3d5236cdd26f61f10fffc3d7495922dc972e3c5d",
+      "bytes": 601
+    },
+    "internal/econ/arith.go": {
+      "git_blob_sha1": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+      "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+      "bytes": 1002
+    },
+    "internal/econ/budget.go": {
+      "git_blob_sha1": "f9c78ed278a5c6020458e1e612639cef8783c058",
+      "sha256": "1a25e64d42d944845e24af7f0f07af012cf6c0bff0d9ca89ea77ded0963847a4",
+      "bytes": 1900
+    },
+    "docs/protocols/budget-invariants.smt2": {
+      "git_blob_sha1": "8a34b46dbb6c849457e3f9659dbcf15a6a63b2d7",
+      "sha256": "538b84e532c37f726d253e17358830405da67b75b02b6a921c40fe3f575d49be",
+      "bytes": 3307
+    }
+  },
+  "library": {
+    "path": "/usr/lib/x86_64-linux-gnu/libz3.so.4",
+    "bytes": 27751664,
+    "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+    "version": "4.13.3.0"
+  }
+}

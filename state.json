@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-SMT-independent-20261214",
-      "owner": "circula-smt-independent-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_independent_smt_source_review_and_solver_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638",
       "scope": "Independent source-anchor/manualrelation review and bounded native Z3 execution of existing budget/rewardSMT models only. No model/sourceworker edits, implementation/integrationtakeover, policy/adoption/activation/app/DB/Go/CI/productrefs or closednativeproofreruns.",
@@ -19,7 +19,12 @@
         "reconciliation/2026-12-14-cps-smt-independent",
         "owncoordrecord"
       ],
-      "acceptance": "ExactGitblobmatchedSMT+source/modelinputs; independentstandards/spec reviews and prelaunch/actualreview. Existinglibz3version/hash+explicitctypesbindings; expectedbudget9unsat5sat/reward8unsat3sat labels/counts, no unknown/errors, resourcefloors/deadlines/childreaping/source-old7dirtyguards. No certificates/secondsolver/formalGo-equivalence/fullCPS proof."
+      "acceptance": "ExactGitblobmatchedSMT+source/modelinputs; independentstandards/spec reviews and prelaunch/actualreview. Existinglibz3version/hash+explicitctypesbindings; expectedbudget9unsat5sat/reward8unsat3sat labels/counts, no unknown/errors, resourcefloors/deadlines/childreaping/source-old7dirtyguards. No certificates/secondsolver/formalGo-equivalence/fullCPS proof.",
+      "workers_finished": true,
+      "reviewers_finished": true,
+      "evidence": "reconciliation/2026-12-14-cps-smt-independent/README.md",
+      "result": "Exact8Gitblobmatchedexports. Two controlledsolverchildren/rootEXIT0, budget9UNSAT5SAT/reward8UNSAT3SAT/noobservedunknown-error. ActualZ3 4.13.3.0/libraryhash/sourceSDK-old7dirty-HEADindex/controllerchildinputs guards pass. IndependentStandards-Spec source and prelaunch-actualreview accepted; optionalbudgetarithanchor improvement. ManualmodelsONLY/notcertificates/secondsolver/compiledGo-equivalence/formalapproval.",
+      "next": "ExistingCPSownerretains167/implementation/unifiedcontroller-JS scope. ReuseexactSMTproof withinbounds; no closedadapter reruns. Optionalheaderarithanchor sourceownerfollowup; source-to-codeformalproof/CPSsuiteCI/fullcandidateplatform-formal-protectiongates remain. ForeignCoreintegrationowner retained."
     },
     {
       "id": "CORE-CPS-reward-go12612-20261214",
