@@ -1,0 +1,22 @@
+[
+  {
+    "name": "reservation-entry",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-reservation-106203-20261215/entry.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.8041178960120305,
+    "minimum_observed": {
+      "output_free": 3304767488,
+      "host_memory_available": 6155849728
+    },
+    "stdout_bytes": 419,
+    "stdout_sha256": "91799c56026b2ac6df7480e1f8871c1ac02e97e7ac285b4f0fc638c9db689dcd",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

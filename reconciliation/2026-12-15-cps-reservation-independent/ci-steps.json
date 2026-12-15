@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Set up job",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 1
+  },
+  {
+    "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 2
+  },
+  {
+    "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 3
+  },
+  {
+    "name": "install e2e dependencies and Chromium (CI only; versions pinned in e2e/package-lock.json)",
+    "status": "completed",
+    "conclusion": "failure",
+    "number": 4
+  },
+  {
+    "name": "make e2e",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 5
+  },
+  {
+    "name": "upload failure screenshots",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 6
+  },
+  {
+    "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 11
+  },
+  {
+    "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 12
+  },
+  {
+    "name": "Complete job",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 13
+  }
+]

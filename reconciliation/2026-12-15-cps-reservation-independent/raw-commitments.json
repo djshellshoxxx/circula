@@ -1,0 +1,17 @@
+[
+  {
+    "path": "cases-private.json",
+    "bytes": 3731748,
+    "sha256": "0e362cbd971fe4eb198cf61b626f8c5f2785396b1a498307fb04251b82880046"
+  },
+  {
+    "path": "raw/reservation-entry.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/reservation-entry.stdout",
+    "bytes": 419,
+    "sha256": "91799c56026b2ac6df7480e1f8871c1ac02e97e7ac285b4f0fc638c9db689dcd"
+  }
+]

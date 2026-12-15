@@ -9,11 +9,11 @@
   "tasks": [
 {
   "id": "CORE-CPS-reservation-independent-20261215",
-  "owner": "circula-reservation-root-20261215",
-  "status": "active",
+  "owner": null,
+  "status": "released_independent_reservation_profile_pass_ci_setup_failure_classified",
   "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
   "baseline_cps": "106203c7ece3d70027bec0fbf5ee9870b649ac93",
-  "scope": "Independent new reservation profile/source review and full-file-pinned synthetic PythonSQLite projection only; no prior closed rerun/Go/store-driver/authorization/policy/sourceowner takeover.",
+  "scope": "Independent new reservation profile/source review and full-file-pinned synthetic PythonSQLite projection only; no prior closed rerun/Go/store-driver/authorization/policy/sourceowner takeover. Also read-only classification of newly observed same-candidate e2e setup failure; no workflow ownership/change or rerun.",
   "owned_paths": [
     "reconciliation/2026-12-15-cps-reservation-independent",
     "owncoordrecord"
@@ -22,8 +22,12 @@
     "/tmp/circula-reservation-106203-20261215"
   ],
   "acceptance": "Exactexports/importbinding/installedPythonjsonschema-referencingSQLite readiness;15fixed2000generated/6SQLpredicatecontrols6invalidfixtures/sourcepinrefusal/native-rowtrace/source-runtimeguards/independentprelaunchactualreviews.1GiBoutput3.5GiBhostpre/.2s512MiB2GiBabort/60schilddeadline;preserveRAW.",
-  "workers_finished": false,
-  "next": "Export source/script;prepare guarded runner and independent source/contract review before candidate execution."
+  "workers_finished": true,
+  "next": "Reservation bounded SQL profile CLOSED/no statusrerun. Existingownerqualifies strictportableCPS004contracts/nativeGo/actualproductiondriver-schema/authorization/errors/CI-platform-formal-protections. e2esetupclosure requires restoredapproveddependencyinstall+actualrequiredbrowserexecution underexistingowner/holds;no blindrerun/signature-TLSbypass. Globalintegrationownerworkersfalse/xSyncunreconciled;preserveallsource-caseRAW-privateCIlog/cache;freshplan-binding-capacitybeforeNEWexecution.",
+  "reviewer_finished": true,
+  "evidence": "reconciliation/2026-12-15-cps-reservation-independent/README.md",
+  "result": "Exact106203/3Gitblobexports/Python3.12.16SQLite3.55.0jsonschema4.26referencing0.37;ONEcontrolledchild0/root0/15fixed2000generated6predicatecontrols6fixture-refusals/sourcepinnegative/2027records. Allnativevalues/types/seeds/mutants/refusals/2RAW/197guards CURRENT independentlyverified;14safefilesreviewPASS. NEW e2ejob152789441541/run49613634442 source106203 syntheticmerge3d039e5: externalMSapt403/apt100/step4failed/step5makee2eskipped;causeclassified/no browserassertions/fixpass.",
+  "limits": "Traced imported full-file-pin maintainedrun NOTunmodifiedCLI/extractedonly;syntheticSQLiteprojectiononly/notwiredecode/Go/fullrepo/auth/productionCPS/formalapproval. 197guards10base+187packages/versionimportbinding;noSDK-originaldirtywholehostaudit. RAWcases-fullmanifests-CIfull-logprivateexcluded/localactualreviewNOTdurableRAWreparse/secondruntime. Samefloors/tmpfssharedRAM/nohardcap/childloopdeadlinesnotabsolutescanbounds/PGuncatchablelosslimits;CIexternaldenialrootcausebeyond403unknown/no workflowrepair/rerun."
 },
 {
   "id": "CORE-CPS-direct-sum-independent-20261215",

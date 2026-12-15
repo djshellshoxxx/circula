@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "source": "106203c7ece3d70027bec0fbf5ee9870b649ac93",
+  "runtime": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "import": "/tmp/circula-reservation-106203-20261215/source/docs/protocols/conformance/reservation_qualification.py",
+    "versions": {
+      "jsonschema": "4.26.0",
+      "referencing": "0.37.0",
+      "attrs": "26.1.0",
+      "jsonschema-specifications": "2025.9.1",
+      "rpds-py": "2026.6.3",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "fixed": 15,
+  "generated": 2000,
+  "predicate_mutations": 6,
+  "fixture_refusals": 6,
+  "source_pin_refusal": true,
+  "calls": 2027,
+  "limits": "Explicit full-file-pin imported maintained run with traced SQLite cursor/observe wrappers; synthetic projection only, not Go/authorization/production driver/formal acceptance"
+}

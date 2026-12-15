@@ -1,0 +1,9 @@
+# New browser CI infrastructure blocker
+
+[Job152789441541](https://github.com/djshellshoxxx/circula/actions/runs/49613634442/job/152789441541), run49613634442, PR167head106203c7ece3d70027bec0fbf5ee9870b649ac93 merged synthetically into main29a2a2714bf426e642245fa445b905baaa4a36a9. Actual checked-out merge3d039e5afa9ed77fd3dca55a79c6ced4d770940a, hosted Go1.26.12. Observed2026-12-15 18:21UTC (10:21Pacific).
+
+Dedicated decoded-job-log and step tools recovered the evidence. Generic job fetch returned no parseable payload; no unchanged generic retry. npm ci completed, then npx playwright install --with-deps chromium ran apt dependency setup. packages.microsoft.com Ubuntu24.04 noble InRelease returned HTTP403. apt subsequently reported repository metadata unavailable and exited100; Playwright browser install failed. Step4 dependency/Chromium installation failed; step5 make e2e skipped. Upload step succeeded but reported no test-results files. No browser assertions executed in this job; no product test failure or pass inferred.
+
+Full decoded log26201B SHA256c95d3bf816a4dc99357480fdb4688d4310e82dedc1ac5ba313b08b34de702668 retained private0600 as job-private.log, excluded. Only selected setup/error lines and safe step metadata published. This identifies the immediate setup cause, not why the external server denied access or evidence of a persistent incident.
+
+No workflow/source patch, rerun, cancellation, browser download, local standard-e2e/SEC026 setup or external attack performed. Do not disable signature/TLS checks or weaken tests. Closure requires restored approved dependency installation plus actual required browser execution on the qualified candidate under existing ownership/protections and activation holds. Existing owner can assess a durable runner/dependency isolation repair if the external failure persists; no speculative workaround is claimed tested here.

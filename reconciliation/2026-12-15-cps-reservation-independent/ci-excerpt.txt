@@ -1,0 +1,8 @@
+2026-12-15T18:20:40.9866708Z HEAD is now at 3d039e5 Merge 106203c7ece3d70027bec0fbf5ee9870b649ac93 into 29a2a2714bf426e642245fa445b905baaa4a36a9
+2026-12-15T18:20:52.9617342Z [36;1mnpm ci[0m
+2026-12-15T18:20:52.9617555Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-15T18:21:01.3770514Z   403  Forbidden [IP: 13.107.246.70 443]
+2026-12-15T18:21:18.3694598Z E: Failed to fetch https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/InRelease  403  Forbidden [IP: 13.107.246.70 443]
+2026-12-15T18:21:18.3713176Z Failed to install browsers
+2026-12-15T18:21:18.3713877Z Error: Installation process exited with code: 100
+2026-12-15T18:21:18.5078757Z No files were found with the provided path: e2e/test-results. No artifacts will be uploaded.

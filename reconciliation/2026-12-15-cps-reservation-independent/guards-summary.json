@@ -1,0 +1,58 @@
+{
+  "total": 197,
+  "all_pass": true,
+  "base": {
+    "docs/protocols/conformance/reservation_qualification.py": {
+      "pass": true,
+      "sha256": "6bc3de939530a50f3b5fbad0f3eda937d841bf8dd0727446b97fd31a5d2823c1",
+      "bytes": 6167
+    },
+    "internal/store/sqlite_account.go": {
+      "pass": true,
+      "sha256": "4b52807a594a222b1d973b569a8607dda687d4f3487e6e2fd09d5230efb2ad0c",
+      "bytes": 3149
+    },
+    "docs/protocols/CPS-004-reservation-recovery.md": {
+      "pass": true,
+      "sha256": "f45721bafd15ffa18be15428f640f560e3ec7fb2d6369753bf83909e44a698fc",
+      "bytes": 5795
+    },
+    "inputs.json": {
+      "pass": true,
+      "sha256": "94dae13b0451ee98a39822d71c78508c0f3346f5365561c406a1b8f23f332149",
+      "bytes": 2449
+    },
+    "qualify.py": {
+      "pass": true,
+      "sha256": "92794d67b1d84cc4db0c012d0b4f18b69b4c648a1ed46fa3601ba0b61d7b1dbe",
+      "bytes": 4876
+    },
+    "entry.py": {
+      "pass": true,
+      "sha256": "67111bbcdd549a1810b5186a70bb1fe54f1a084c02f6f447cb85dd5bfa3f2788",
+      "bytes": 1850
+    },
+    "extension": {
+      "pass": true,
+      "sha256": "8a0e109e318487e1c38f1ab292a8fc7845fad4a78e032221494071b283beb40a",
+      "bytes": 2914432
+    },
+    "python_binary": {
+      "pass": true,
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "bytes": 13363368
+    },
+    "sqlite_module": {
+      "pass": true,
+      "sha256": "f7cc982617b68e147540ef352d38310fe4d25c2c9c2542b67d0590c871df09a8",
+      "bytes": 2501
+    },
+    "sqlite_dbapi": {
+      "pass": true,
+      "sha256": "7c5c8d98df1f2c50c4062a3be2c0f0499190c179fa4fc281507a1ef763a98f28",
+      "bytes": 3631
+    }
+  },
+  "package_files": 187,
+  "package_manifest_sha256": "abdf7c949313df83697be330ddd5a4d202210610f77df1362b57e56bd96ecf57"
+}
