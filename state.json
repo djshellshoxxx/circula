@@ -9,18 +9,18 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": null,
-      "status": "released_money_review_two_qualification_findings_untested_aid",
+      "owner": "circula-money-repair-qualification-root-20261215",
+      "status": "active_source_closure_and_tmpfs_python_qualification",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
-      "baseline_cps": "a3748920614b40bfd048a702c2cea4ac413fe3ca",
-      "scope": "Independent source-only consolidation review of NEWmoney model/schema/adapter/harness and concrete test-integrity repair aid. No ownerbranchimplementation/native/oldproofrerun/globaltakeover/activation; ownnamespaceonly.",
+      "baseline_cps": "701857fad12309a23f91fd8c89ccc8491af39c46",
+      "scope": "Source closure of owner-adopted moneyrepair; NEW bounded Python-only native validation on separately observed tmpfs output volume, no writes to constrained workspace, no Go/nativeadapter/oldwholeprofile/integration takeover.",
       "owned_paths": [
         "reconciliation/2026-12-15-cps-composition-source-review",
         "owncoordrecord"
       ],
-      "acceptance": "Exactsource/Goanchor/manual semantics and independentreview of native JSON type integrity and schema provenance anchors. Prepare bounded unexecuted repair aid if findings confirmed. Disk221495296B below1GiBfloor; no nativecandidate/controller/rejection/retry/cleanup/lowering.",
-      "workers_finished": true,
-      "reviewer_finished": true,
+      "acceptance": "Newreviewedcontroller/outputdir, exactsourceblob/importbinding, same1GiB freeOUTPUTvolume+3.5GiBHOST pre/512MiB+2GiBsampleabort/deadlines, account tmpfs RAM sharing. CurrentPython repairedoffline21fixed4458generated13negatives plus2positives, exacttargeted4historicalwrong-type/LF controls only; no Go1.26.12/fullmodulepass. Preserve privateRAW/source/runtimeguards and independentprelaunch+actualreview.",
+      "workers_finished": false,
+      "reviewer_finished": false,
       "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
       "result": "Root+money_review confirmedSOURCEONLY P2nativeoutputPythonbool-int-equalityfalsepasspath andP3SHAregexfinalLFgap. Unexecuted2pathrepair.patch uses type-sensitiveJSONcomparer/nativeboundary2negative2positivecontrols+2schemaLFcontrols/proposed13negativecontrols. Notapplied/no nativeRED-PASS/applycheck/sourcebranchmutation. MoneyGo/modelotherwisealignwithinboundedprofile. Originalowner4479/modevaluesNOTprovenwrong.",
       "next": "ExistingCPSownerreconcileexacta374/preimages b5fb2c42.../a96737b0..., applyappropriateaidonce-existingcandidate, execute type/LFregressions andrequiredGo1.26.12fullmodule/nativegates; aid source-onlyunqualified. Nativecontrollercombinedgate remainsunexecutedhere. Freshheadroom/samefloors/newplan before execution. ForeignCoreowner+xSyncpreservationunresolved/holdsunchanged.",
@@ -44,6 +44,11 @@
         "source": "1e8307af29fbe7404b715710f7dce0a584c4fe35",
         "evidence": "reconciliation/2026-12-15-cps-composition-source-review/envelope-1e830-review.md",
         "result": "Root+envelope_review no concrete source blocker. Normalized5Candidatefields now emitted/compared; metadataGoStep relation correct, generatedexactdecimalversions/windows preserveRNG,4outputonlycontrols+Pythonreportexpectation coherent. Previousmissing-envelopeimplementationgapCLOSED withinboundedprofile. OwnerV8shimresultsNOTindependentnative; disk14667776Bbelow1GiBfloor/no candidatecontroller launch/rejection/cleanup/retry/lowering. No freshwholefilebyte-Merkle/fullCPS/formalacceptance."
+      },
+      "prior_money_findings": {
+        "source": "a3748920614b40bfd048a702c2cea4ac413fe3ca",
+        "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
+        "result": "Root+money_review confirmedSOURCEONLY P2nativeoutputPythonbool-int-equalityfalsepasspath andP3SHAregexfinalLFgap. Unexecuted2pathrepair.patch uses type-sensitiveJSONcomparer/nativeboundary2negative2positivecontrols+2schemaLFcontrols/proposed13negativecontrols. Notapplied/no nativeRED-PASS/applycheck/sourcebranchmutation. MoneyGo/modelotherwisealignwithinboundedprofile. Originalowner4479/modevaluesNOTprovenwrong."
       }
     },
     {
