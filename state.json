@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-node-composition-20261214",
+      "owner": "circula-node-composition-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "db31eedd27a0e1b92221ba4900e99d22d1d65245",
+      "scope": "Independent exactexport standaloneNode+strictPythonpreflight qualification of newcontrollercomposition/mathimportguard, oneisolatedpin-negativefixture. No sourceimplementation/CPSowner/integrationtakeover/policy/adoption/activation/Go/DB/browser/CI/productrefs/closedproofreruns.",
+      "owned_paths": [
+        "local cps-node-composition-20261214",
+        "reconciliation/2026-12-14-cps-node-composition",
+        "owncoordrecord"
+      ],
+      "acceptance": "FullGitblobmatchedsources; independentprelaunch/actualreview, actualNodeversion/hash/importbinding; strictPythonmath/decisionpreflight, standalonearithmetic/composition exactcounts/importguard/no-sideoutput andpinnegativeEXIT1; samecontinuousfloors/deadlines/sourceSDK-old7dirtyguards. No hashinclusivecandidate/standaloneJSstrictpreflight/fullCPS/formal/protectionproof."
+    },
+    {
       "id": "CORE-L9-published-preservation-20261214",
       "owner": null,
       "status": "released_published_l9_source_preserved_stale_queue_reconciled",
