@@ -9,22 +9,27 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": null,
-      "status": "released_composition_source_review_native_unexecuted",
+      "owner": "circula-preflight-review-root-20261215",
+      "status": "active_preflight_source_followup",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
-      "baseline_cps": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
-      "scope": "Independent source-only review of new hash-inclusive composition/strict pinned-loader delta; preserve owner implementation. No native candidate/oldproof rerun, installs, productrefs/PR/CI/integration/policy/activation.",
+      "baseline_cps": "cf155a411f17f2c7a218a4c5c375ea12538a2414",
+      "scope": "Independent source-only review of new pinned controller_preflight.py within existing CPS composition review lane. No implementation/CPSownership/integrationtakeover/nativechild/oldproofrerun/cleanup/activation.",
       "owned_paths": [
         "reconciliation/2026-12-15-cps-composition-source-review",
         "owncoordrecord"
       ],
-      "acceptance": "Independent changed-module/dependency source review and evidence-bound native limitations; retire completed integration implementation gaps, retain schema/semantic and exact changed-module native gates. Snapshot disk858968064B below1GiB native admission, no candidate launch or lowered floor. No all-host/source/SDK audit or wholeCPS qualification.",
-      "workers_finished": true,
-      "reviewer_finished": true,
+      "acceptance": "Source linkage/schema/pin/dispatch review and independent reviewer; source-only classification, no nativequalification. Initial disk182087680B below1GiBfloor; no nativecontroller/testlaunch/admissionfailure/retry/loweredfloor.",
+      "workers_finished": false,
+      "reviewer_finished": false,
       "evidence": "reconciliation/2026-12-15-cps-composition-source-review/README.md",
       "result": "Independentroot+reviewer source-only delta acceptedwithinboundednormalizedprofile. Strict4pinloader/fullhashfixedcomparisonimplemented; no needreimplement. JScomparesinput_hash/changes/next, NOTGoCandidate top-levelpolicy_version/window_end. Nativechangedrunner unexecuted; ownerV8shimonlynotnativeproof. Initialdisk858968064Bbelow1GiBfloor=>no nativecontroller launched/rejected/retry/loweredlimit. FivePRunchanged/no productrefs/merges.",
       "next": "CPSowner retainsimplementation; exactnativeentry/import/pin/schema-semantic/fullGoenvelopegates remain. Freshheadroom/newreviewedoutputplan before nativework; no oldproofreruns. GlobalCoreowner release+unpublishedxSyncpreservation stillunresolved; no takeover.",
-      "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds."
+      "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
+      "previous_source_review": {
+        "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
+        "evidence": "reconciliation/2026-12-15-cps-composition-source-review/README.md",
+        "result": "Independentroot+reviewer source-only delta acceptedwithinboundednormalizedprofile. Strict4pinloader/fullhashfixedcomparisonimplemented; no needreimplement. JScomparesinput_hash/changes/next, NOTGoCandidate top-levelpolicy_version/window_end. Nativechangedrunner unexecuted; ownerV8shimonlynotnativeproof. Initialdisk858968064Bbelow1GiBfloor=>no nativecontroller launched/rejected/retry/loweredlimit. FivePRunchanged/no productrefs/merges."
+      }
     },
     {
       "id": "CORE-CPS-strict-json-independent-20261215",
