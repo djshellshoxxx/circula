@@ -1,0 +1,32 @@
+{
+  "version": "0.1-draft",
+  "status": "recovered-partial",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "sources": {
+    "internal/domain/types.go": "f4a5e6559ca3546f4f9c4772ccf2debb3e9d9f4d",
+    "internal/domain/money.go": "c7bed73265fce64bcb47cd27d5e9ea5bb0833329",
+    "internal/domain/policy.go": "1ecc85839de9dbc447405ab54d5174ed0a896a2e",
+    "internal/service/transactions.go": "a12649452aa843d9e664594b981c88bd738e6c57",
+    "internal/service/posting.go": "7b053ae72012cd320f8551082d65da7b079f1ad6",
+    "internal/service/accounts.go": "dcf1fb329c1c77491a7405bc1c8ac58ffa2473d6"
+  },
+  "profile": "Arithmetic only after upstream validation; canonical decimal strings; timestamp ticks are ordered synthetic instants; int64 intermediates must be representable. No authorization, rate limits, lifecycle or storage decisions.",
+  "input_fields": ["balance", "payee_balance", "default_limit", "override", "expiry", "now", "reserved", "amount", "request_sum", "direction", "system"],
+  "output_fields": ["limit", "available", "need", "proposal", "posting"],
+  "vectors": [
+    {"id":"default-equality","input":["0","0","100",null,null,"0","0","100","0","pay",false],"expected":["100","100","100",true,"allow"]},
+    {"id":"override-no-expiry","input":["0","0","100","200",null,"0","0","150","0","pay",false],"expected":["200","200","150",true,"allow"]},
+    {"id":"override-before","input":["0","0","100","200","1","0","0","150","0","pay",false],"expected":["200","200","150",true,"allow"]},
+    {"id":"override-at-expiry","input":["0","0","100","200","0","0","0","150","0","pay",false],"expected":["100","100","150",false,"credit"]},
+    {"id":"override-after","input":["0","0","100","200","-1","0","0","150","0","pay",false],"expected":["100","100","150",false,"credit"]},
+    {"id":"missing-override","input":["0","0","100",null,"1","0","0","100","0","pay",false],"expected":["100","100","100",true,"allow"]},
+    {"id":"reserved-not-posting","input":["0","0","100",null,null,"0","90","20","0","pay",false],"expected":["100","10","20",false,"allow"]},
+    {"id":"request-exposure","input":["0","0","100",null,null,"0","0","40","61","request",false],"expected":["100","100","101",false,"allow"]},
+    {"id":"pay-ignores-request-sum","input":["0","0","100",null,null,"0","0","40","61","pay",false],"expected":["100","100","40",true,"allow"]},
+    {"id":"negative-availability","input":["-120","0","100",null,null,"0","0","1","0","pay",false],"expected":["100","-20","1",false,"credit"]},
+    {"id":"system-exempt","input":["0","0","0",null,null,"0","0","1","0","pay",true],"expected":["0","0","1",false,"allow"]},
+    {"id":"payer-bound-first","input":["-4611686018427387904","4611686018427387904","0",null,null,"0","0","1","0","pay",true],"expected":["0","-4611686018427387904","1",false,"payer-bound"]},
+    {"id":"payee-bound-before-credit","input":["0","4611686018427387904","0",null,null,"0","0","1","0","pay",false],"expected":["0","0","1",false,"payee-bound"]},
+    {"id":"inclusive-bounds","input":["-4611686018427387903","4611686018427387903","0",null,null,"0","0","1","0","pay",true],"expected":["0","-4611686018427387903","1",false,"allow"]}
+  ]
+}

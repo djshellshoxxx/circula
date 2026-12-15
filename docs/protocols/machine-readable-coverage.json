@@ -64,7 +64,7 @@
     },
     {
       "id": "CPS-004",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -73,7 +73,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "capacity-model.json",
+        "capacity-model.schema.json"
+      ]
     },
     {
       "id": "CPS-005",

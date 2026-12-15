@@ -1,0 +1,24 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["version","status","baseline","sources","profile","input_fields","output_fields","vectors"],
+  "properties":{
+    "version":{"const":"0.1-draft"},"status":{"const":"recovered-partial"},
+    "baseline":{"$ref":"#/$defs/hash"},
+    "sources":{"type":"object","minProperties":6,"maxProperties":6,"additionalProperties":{"$ref":"#/$defs/hash"}},
+    "profile":{"type":"string","minLength":1},
+    "input_fields":{"const":["balance","payee_balance","default_limit","override","expiry","now","reserved","amount","request_sum","direction","system"]},
+    "output_fields":{"const":["limit","available","need","proposal","posting"]},
+    "vectors":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/vector"}}
+  },
+  "$defs":{
+    "hash":{"type":"string","pattern":"^[0-9a-f]{40}$","not":{"pattern":"[\\r\\n]"}},
+    "integer":{"type":"string","pattern":"^(0|-?[1-9][0-9]{0,18})$","not":{"pattern":"[\\r\\n]"}},
+    "optional":{"anyOf":[{"$ref":"#/$defs/integer"},{"type":"null"}]},
+    "vector":{"type":"object","additionalProperties":false,"required":["id","input","expected"],"properties":{
+      "id":{"type":"string","minLength":1},
+      "input":{"type":"array","minItems":11,"maxItems":11,"prefixItems":[{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/optional"},{"$ref":"#/$defs/optional"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"enum":["pay","request"]},{"type":"boolean"}]},
+      "expected":{"type":"array","minItems":5,"maxItems":5,"prefixItems":[{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"$ref":"#/$defs/integer"},{"type":"boolean"},{"enum":["allow","payer-bound","payee-bound","credit"]}]}
+    }}
+  }
+}
