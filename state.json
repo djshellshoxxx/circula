@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-fresh-git-sdk-binding-20261214",
+      "owner": "circula-fresh-runtime-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "47820239edaa94a0418e03a3a6ae90ac0de3ed59",
+      "scope": "NEW isolated exactCPS checkout and requiredGo1.26.12SDK setup after namedoldsourceSDKloss. Fixper-processGitCA binding usingcurrentconfiguredtruststore/TLSverificationfullyenabled. No globalconfig/oldsource/CPSproductsource edits, no modules/tests/builds/activation/integration takeover.",
+      "owned_paths": [
+        "local fresh-git-sdk-20261214",
+        "reconciliation/2026-12-14-fresh-git-sdk",
+        "owncoordrecord"
+      ],
+      "acceptance": "Boundedclone exacthead/stagedclean; officialHTTPSGoSDKmanifest+archivehash/safeextraction; actualgoversion+GOMOD/Gitbinding; preserveoriginal7dirtyHEAD/index/bytes; independentreview; scopeboundevidence/no deps/VCSstampedproduct/readinessoverclaims;release."
+    },
+    {
       "id": "CORE-CPS-diagram-independent-20261214",
       "owner": null,
       "status": "released_independent_diagram_python312_dot_pass",
