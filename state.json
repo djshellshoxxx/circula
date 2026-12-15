@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-SMT-independent-20261214",
+      "owner": "circula-smt-independent-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638",
+      "scope": "Independent source-anchor/manualrelation review and bounded native Z3 execution of existing budget/rewardSMT models only. No model/sourceworker edits, implementation/integrationtakeover, policy/adoption/activation/app/DB/Go/CI/productrefs or closednativeproofreruns.",
+      "owned_paths": [
+        "local cps-smt-independent-20261214",
+        "reconciliation/2026-12-14-cps-smt-independent",
+        "owncoordrecord"
+      ],
+      "acceptance": "ExactGitblobmatchedSMT+source/modelinputs; independentstandards/spec reviews and prelaunch/actualreview. Existinglibz3version/hash+explicitctypesbindings; expectedbudget9unsat5sat/reward8unsat3sat labels/counts, no unknown/errors, resourcefloors/deadlines/childreaping/source-old7dirtyguards. No certificates/secondsolver/formalGo-equivalence/fullCPS proof."
+    },
+    {
       "id": "CORE-CPS-reward-go12612-20261214",
       "owner": null,
       "status": "released_reward_go12612_serial_profile_pass",
