@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-L9-published-preservation-20261214",
+      "owner": "circula-l9-preservation-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "scope": "Independent current-source preservation review of publishedPR148/69dc932 vs actualmain, clarify stalepublished_ci_pending and ownershiprecoveryremaining. No L9implementation/localunpublishedsuccessortakeover, nativequalification/productrefs/PRwrites/CI/merge/activation/globalrelease.",
+      "owned_paths": [
+        "local l9-published-preservation-20261214",
+        "reconciliation/2026-12-14-l9-published-preservation",
+        "owncoordrecord"
+      ],
+      "acceptance": "FreshPR/head/ancestry PLUS fullsourcebytes/hashes intendedpublishedtestbehaviorpreservation, independentreview; separatehistoricalmerge facts/current-source proof from nativeCI/foreignworkertermination/unpublishedsuccessorpreservation. Recordcurrentintegrationhandoff/checklistwithoutalteringforeignrecords."
+    },
+    {
       "id": "CORE-CPS-SMT-independent-20261214",
       "owner": null,
       "status": "released_independent_smt_source_review_and_solver_pass",
