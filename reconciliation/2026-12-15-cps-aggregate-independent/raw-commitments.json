@@ -1,0 +1,102 @@
+[
+  {
+    "path": "raw/aggregate-entry.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/aggregate-entry.stdout",
+    "bytes": 423,
+    "sha256": "80f3ee7428c4a484fe5ca0ecd4b7d0db3aedc42a2ea8ca40d834cc6b68094daf"
+  },
+  {
+    "path": "raw/go-metadata.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/go-metadata.stdout",
+    "bytes": 150,
+    "sha256": "7336c580cc887bc4336955a5c3779e32fe5fec527e4a02e492e28fa76a9dc41c"
+  },
+  {
+    "path": "raw/pin-negative.stderr",
+    "bytes": 379,
+    "sha256": "df94e16a9ad326613357c98c7ec208aa6f60a8d8b23458e4da848e159e6abe49"
+  },
+  {
+    "path": "raw/pin-negative.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/0.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/0.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/1.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/1.stdout",
+    "bytes": 129109,
+    "sha256": "1e645741e4f564b7eb39dac98b706880f96e700296825046cb9b396fdb6e0dba"
+  },
+  {
+    "path": "nested/2.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/2.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/3.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/3.stdout",
+    "bytes": 129109,
+    "sha256": "1e645741e4f564b7eb39dac98b706880f96e700296825046cb9b396fdb6e0dba"
+  },
+  {
+    "path": "nested/adapter-1",
+    "bytes": 2997508,
+    "sha256": "c5a64a7e218fa1d268786d2ff727a61901377d79b8a14ce7be7bbc071e7e8bae"
+  },
+  {
+    "path": "nested/adapter-1.metadata",
+    "bytes": 312,
+    "sha256": "42c192b358b2235262341c53f3140d54688aca4448d9fb796da46072a5acc4df"
+  },
+  {
+    "path": "nested/adapter-1.metadata.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "nested/adapter-3",
+    "bytes": 3757439,
+    "sha256": "b5cca120d9cdcad9238de24be33d347ae8feef47c442cf2a33c3a7dbaec109d5"
+  },
+  {
+    "path": "nested/adapter-3.metadata",
+    "bytes": 330,
+    "sha256": "2d9d16a8a17576d1cf2222df66bee5eafcef2bdb6acc5218e95df4c75ee655de"
+  },
+  {
+    "path": "nested/adapter-3.metadata.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

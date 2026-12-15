@@ -1,0 +1,41 @@
+[
+  {
+    "args": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/adapter",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/recovered.go",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/harness.go"
+    ],
+    "exit": 0,
+    "race": false
+  },
+  {
+    "args": [
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/adapter"
+    ],
+    "exit": 0,
+    "race": false
+  },
+  {
+    "args": [
+      "go",
+      "build",
+      "-race",
+      "-o",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/adapter",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/recovered.go",
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/harness.go"
+    ],
+    "exit": 0,
+    "race": true
+  },
+  {
+    "args": [
+      "/tmp/circula-aggregate-11b8-20261215/tmp/cps-aggregate-0dj6gjvc/adapter"
+    ],
+    "exit": 0,
+    "race": false
+  }
+]

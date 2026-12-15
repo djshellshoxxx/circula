@@ -1,0 +1,60 @@
+{
+  "total": 15079,
+  "all_pass": true,
+  "sdk_files": 15066,
+  "sdk_manifest_sha256": "1a63af61681516e423ee12f1a89cb8bb4b10e7aaa03e5139c584f3228f2e7c25",
+  "other_commitments": {
+    "task/source/docs/protocols/conformance/aggregate_qualification.py": {
+      "sha256": "5dfdce925f2270d6edc7e03e99fd05a76a1bf59bd236ddcefb35f5aed6c88c9c",
+      "bytes": 6198
+    },
+    "task/source/internal/store/sqlite_verify.go": {
+      "sha256": "11bd51f958d17d76f619a59afda93a459273481c34591aa3c58f0266c807abd2",
+      "bytes": 3925
+    },
+    "task/source/go.mod": {
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+      "bytes": 863
+    },
+    "task/source/go.sum": {
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "bytes": 6613
+    },
+    "task/inputs.json": {
+      "sha256": "d47f24e862af08ac1a617134300a12518445f5f90fae82894ae4e3a907199a83",
+      "bytes": 1107
+    },
+    "task/qualify.py": {
+      "sha256": "8c49204df69a1706fcfeb6aa162fef1f722eedf5678e6925e531033242de2567",
+      "bytes": 4987
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "bytes": 13363368
+    },
+    "task/entry.py": {
+      "sha256": "c43f9221c95555067ddb4a0b4de879ce9debb4824b35653f8d032c96814fba64",
+      "bytes": 1740
+    },
+    "task/source/.git/HEAD": {
+      "sha256": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+      "bytes": 23
+    },
+    "task/source/.git/index": {
+      "sha256": "02d6004cdeaa2a4e84a89df12439dfb0ca24e69525fda380bdc8b60303c87e20",
+      "bytes": 587
+    },
+    "task/source/.git/config": {
+      "sha256": "cfe7ba1238c9a78be7535d7c63bcaf5a4d5011d46b07c9b45d3bbf7d6c312dfe",
+      "bytes": 92
+    },
+    "task/negative/internal/store/sqlite_verify.go": {
+      "sha256": "09a0dcf9a19c8196e3353ac42e222feb5f37bad05ceec29d35cee0ee5505bb45",
+      "bytes": 3926
+    },
+    "task/negative/docs/protocols/conformance/aggregate_qualification.py": {
+      "sha256": "5dfdce925f2270d6edc7e03e99fd05a76a1bf59bd236ddcefb35f5aed6c88c9c",
+      "bytes": 6198
+    }
+  }
+}

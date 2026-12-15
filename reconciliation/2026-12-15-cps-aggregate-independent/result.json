@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "source": "11b8aeeef9728731a3539f7f30e1415b7ab4de88",
+  "runtime": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "import": "/tmp/circula-aggregate-11b8-20261215/source/docs/protocols/conformance/aggregate_qualification.py"
+  },
+  "go_metadata": [
+    "go1.26.12",
+    "/tmp/circula-aggregate-11b8-20261215/source/go.mod",
+    "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go",
+    "-buildvcs=true -p=1"
+  ],
+  "output_lines": [
+    "race=False: 2024 sums, 4 error paths, 1 expected-value control passed; SQLite fast=318, overflow=1706",
+    "race=True: 2024 sums, 4 error paths, 1 expected-value control passed; SQLite fast=318, overflow=1706",
+    "source blob 5049513fc8eb943ab861a6fcfe06fbb75f3bdad1 SQLite 3.55.0"
+  ],
+  "scope": "Unchanged aggregate script, preserved tempdir/nestedcapture wrapper; isolated namedfile normal/race builds, NOT fullrepo/store-driver/platform/formal qualification"
+}

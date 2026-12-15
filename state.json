@@ -9,8 +9,8 @@
   "tasks": [
 {
   "id": "CORE-CPS-aggregate-independent-20261215",
-  "owner": "circula-aggregate-root-20261215",
-  "status": "active",
+  "owner": null,
+  "status": "released_independent_aggregate_go12612_profile_pass",
   "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
   "baseline_cps": "11b8aeeef9728731a3539f7f30e1415b7ab4de88",
   "scope": "Independent new aggregate script/source review and standalone extracted-method native Go1.26.12/PythonSQLite profile only, NOT fullrepo/store-driver qualification. No CPS sourceowner/integration takeover.",
@@ -22,8 +22,12 @@
     "/tmp/circula-aggregate-11b8-20261215"
   ],
   "acceptance": "Twoexactexports,requiredSDKhash/binding,explicitisolatedGOMOD/Gitbinding/stampenabled,normal+raceserial2024sums4errors1mutation each;nestedRAWretained/importbound;preserveTempdirbywrapperonly.1GiBoutput3.5GiBhostpre/.2s512MiB2GiBabort/perchilddeadline/independentreview.",
-  "workers_finished": false,
-  "next": "Prepare isolated exports/module/runtime; independent source/prelaunch review before any candidate execution."
+  "workers_finished": true,
+  "next": "DeclaredextractedaggregateprofileCLOSEDwithinbounds/no statusrerun. Actualstore-driver/fullmodule/stampedcandidate/CPS002contracts/explicitCPSCI/nativeplatform/formal-protectiongatesremain;existingCPSowner/globalintegrationownerretained/xSyncunreconciled. Preserve allnewtmpfsroots/cache/binaries/RAW;freshplan-binding-capacitybeforeNEWwork.",
+  "reviewer_finished": true,
+  "evidence": "reconciliation/2026-12-15-cps-aggregate-independent/README.md",
+  "result": "Exact11b8script/source/module4exports;Python3.12.16 SQLite3.55.0 Go1.26.12 normal+raceserial EACH2024sums318fast1706fallback/4mockederrors/1expected-valueinequalitycontrol.3outerchildren0/0/expected1/root0,2builds2adapterruns+2buildinfocommandsEXIT0;nestedRAWarchived/15079guardsPASS. Independent source/prelaunch/actual/all13safe filesaccepted.",
+  "limits": "IsolatedminimalexportGitmodule/namedfilebuildsNOTfullrepo/storepackage/productionSQLite;explicitGOMOD+Gitbinding/buildvcs=true butbinaryVCSfieldsABSENT. PythonSQLiteinmemorysynthetictables+Goquery/rowmock/serialraceNOTconcurrentproductionqualification. RAWprivate/fullmanifestsexcluded/localindependentreviewNOTsecondruntime/durableRAWreparse. Samefloors/tmpfssharedRAM/nohardcap/GOMEMsoft/sharedhostcgroupunknown/PGuncatchablelosslimits;nooriginaldirtywholehostaudit."
 },
 {
   "id": "CORE-CPS-money-SMT-independent-20261215",

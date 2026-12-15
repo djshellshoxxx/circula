@@ -1,0 +1,64 @@
+[
+  {
+    "name": "go-metadata",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "env",
+      "GOVERSION",
+      "GOMOD",
+      "GOROOT",
+      "GOFLAGS"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20139710800140165,
+    "minimum_observed": {
+      "output_free": 3435806720,
+      "host_memory_available": 5735264256
+    },
+    "stdout_bytes": 150,
+    "stdout_sha256": "7336c580cc887bc4336955a5c3779e32fe5fec527e4a02e492e28fa76a9dc41c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "aggregate-entry",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-aggregate-11b8-20261215/entry.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 25.885871656006202,
+    "minimum_observed": {
+      "output_free": 3299069952,
+      "host_memory_available": 5377228800
+    },
+    "stdout_bytes": 423,
+    "stdout_sha256": "80f3ee7428c4a484fe5ca0ecd4b7d0db3aedc42a2ea8ca40d834cc6b68094daf",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "pin-negative",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-aggregate-11b8-20261215/negative/docs/protocols/conformance/aggregate_qualification.py"
+    ],
+    "exit_code": 1,
+    "reason": null,
+    "seconds": 0.20130232100200374,
+    "minimum_observed": {
+      "output_free": 3341533184,
+      "host_memory_available": 5552922624
+    },
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 379,
+    "stderr_sha256": "df94e16a9ad326613357c98c7ec208aa6f60a8d8b23458e4da848e159e6abe49"
+  }
+]

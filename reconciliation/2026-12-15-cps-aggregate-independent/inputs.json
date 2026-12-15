@@ -1,0 +1,31 @@
+{
+  "files": [
+    {
+      "path": "docs/protocols/conformance/aggregate_qualification.py",
+      "blob": "cddfa1a7352a2ac6ea8f1e35ef0d2ce01c07b1bc",
+      "sha256": "5dfdce925f2270d6edc7e03e99fd05a76a1bf59bd236ddcefb35f5aed6c88c9c",
+      "bytes": 6198
+    },
+    {
+      "path": "internal/store/sqlite_verify.go",
+      "blob": "5049513fc8eb943ab861a6fcfe06fbb75f3bdad1",
+      "sha256": "11bd51f958d17d76f619a59afda93a459273481c34591aa3c58f0266c807abd2",
+      "bytes": 3925
+    },
+    {
+      "path": "go.mod",
+      "blob": "c0093b5ada9d577969c76ff938465002108ce6e5",
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+      "bytes": 863
+    },
+    {
+      "path": "go.sum",
+      "blob": "a04870f49dcca399319150954019d3839ab90b18",
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "bytes": 6613
+    }
+  ],
+  "sdk": "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go",
+  "go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "source": "11b8aeeef9728731a3539f7f30e1415b7ab4de88"
+}
