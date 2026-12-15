@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-fresh-git-sdk-resume-20261214",
+      "owner": "circula-runtime-resume-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "scope": "Fresh isolated native Git checkout and Go1.26.12SDK metadata/binding preparation after observedrestoredheadroom. NEWoutputdir/controller/rejectionreceipts, preservepriorfailedattempt. No source/CPSworker/integrationtakeover, no dependencies/build/tests/activation.",
+      "owned_paths": [
+        "local fresh-git-sdk-resume-20261214",
+        "reconciliation/2026-12-14-fresh-git-sdk-resume",
+        "own coordinator record"
+      ],
+      "acceptance": "Independentprelaunch+actualreview; exactpinnedcleancheckout+trackedbyteguards; HTTPSofficialSDKmanifest/archivehash/safeuntar+actualversion/GOMOD; currentCAperprocess/TLSfullyverified; old7dirtyHEAD-index-status-byteguards; actualresource/deadline evidence incladmissionrejections. No readinessoverclaim beyondsucceededsetup."
+    },
+    {
       "id": "CORE-fresh-git-sdk-binding-20261214",
       "owner": null,
       "status": "released_setup_blocked_before_first_child",
