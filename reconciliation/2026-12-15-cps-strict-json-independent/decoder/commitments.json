@@ -1,0 +1,50 @@
+{
+  "source/CONTRIBUTING.md": {
+    "sha256": "a4cfeb9dcbf22be1d6c43cca3fc51dbe885ad4a35e594ac14c7739e55c02d1d5",
+    "size": 2341
+  },
+  "source/MACHINE-READABLE.md": {
+    "sha256": "64a60a6da2bf0b6e77a1a178dfceba58b9265a22fd5e695249e51d67d159e6d7",
+    "size": 78242
+  },
+  "source/reference.py": {
+    "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+    "size": 3731
+  },
+  "source/strict_json_qualification.mjs": {
+    "sha256": "b4d36eed5e94477da6c3a6b00ee83c22b82deb7a820386f8d61295e70f69edde",
+    "size": 4820
+  },
+  "inputs.json": {
+    "sha256": "a6ede68335df800661772f7141aa4c982402ce9144c85f3645393dd72d6d8586",
+    "size": 773
+  },
+  "make_cases.py": {
+    "sha256": "c587138d56a781a0591ae584e693ce61209e716afe7e210499e8311c93b8caac",
+    "size": 3119
+  },
+  "cases.json": {
+    "sha256": "c4e3ceb8ff8e24bc17e4457db005ce9e8b1e8c0f6342deafe649073785900699",
+    "size": 2864434
+  },
+  "replay.mjs": {
+    "sha256": "54cf6a94eafcc16634caf5b0951ccb1c0d29f1b13553da263afc69724363d391",
+    "size": 825
+  },
+  "crosscheck.py": {
+    "sha256": "c24e0f5e2ca88bbe64d4188db60fd400f5da59243b71ab394996a1d829de74c4",
+    "size": 1281
+  },
+  "qualify.py": {
+    "sha256": "510f73daa8f3817c95014cbcaa80a370c3fee05a21bc9d51d706b0d6cafb2369",
+    "size": 4786
+  },
+  "node_binary": {
+    "sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+    "size": 129068136
+  },
+  "python_binary": {
+    "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "size": 13363368
+  }
+}

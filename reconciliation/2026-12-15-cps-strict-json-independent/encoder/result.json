@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "source_head": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+  "node_version_reused_same_binary": "v24.24.0",
+  "profile": {
+    "fixed": 8,
+    "orders": 77,
+    "preserved": 16,
+    "changed": 28,
+    "rejected": 9
+  },
+  "silent_import": true,
+  "pin_negative_expected_exit": 1,
+  "scope": "encoder fixture/property/refusal profile only; not full validation/composition/compiledGo equivalence/CPS/CI/formal/activation"
+}

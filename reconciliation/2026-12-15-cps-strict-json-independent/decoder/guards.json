@@ -1,0 +1,14 @@
+{
+  "source/CONTRIBUTING.md": true,
+  "source/MACHINE-READABLE.md": true,
+  "source/reference.py": true,
+  "source/strict_json_qualification.mjs": true,
+  "inputs.json": true,
+  "make_cases.py": true,
+  "cases.json": true,
+  "replay.mjs": true,
+  "crosscheck.py": true,
+  "qualify.py": true,
+  "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": true,
+  "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": true
+}

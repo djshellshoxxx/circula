@@ -1,0 +1,54 @@
+{
+  "source/conformance/controller_hash_qualification.mjs": {
+    "sha256": "6a3aa357f2931d3fc9d220779f26e55eb0375bf0105252b7ac5199a1a7575835",
+    "size": 5665
+  },
+  "source/controller-multicategory-vectors.json": {
+    "sha256": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+    "size": 4586
+  },
+  "source/controller-vectors.json": {
+    "sha256": "067f103b047d7eb84de8238175218db87e484da5ace987e60a7ce14d00ce3126",
+    "size": 5128
+  },
+  "negative/conformance/controller_hash_qualification.mjs": {
+    "sha256": "6a3aa357f2931d3fc9d220779f26e55eb0375bf0105252b7ac5199a1a7575835",
+    "size": 5665
+  },
+  "negative/controller-multicategory-vectors.json": {
+    "sha256": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+    "size": 4586
+  },
+  "negative/controller-vectors.json": {
+    "sha256": "a453a0f3bcd229c8215edf094cb79375f65b51f0d0cc069f25222a56ee0d82f3",
+    "size": 5129
+  },
+  "anchors/arith.go": {
+    "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+    "size": 1002
+  },
+  "anchors/controller.go": {
+    "sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+    "size": 12168
+  },
+  "anchors/controller.py": {
+    "sha256": "8c4ea1bb9e57d4846ca5b30ee1693bc10e8e47ec54dea4b3f0036041aa1d08af",
+    "size": 7795
+  },
+  "inputs.json": {
+    "sha256": "d6566e1be6faa7a567ca1467aa15d67066163d7ef022058ee7fbc131a1fa2300",
+    "size": 1211
+  },
+  "qualify.py": {
+    "sha256": "536a01f96c97b514e2decec349e3df4c74e0601f3f08892c862157e0a500a276",
+    "size": 4935
+  },
+  "prior_decoder_result": {
+    "sha256": "697a5879b95314decfff0fb94f74fb5cc269a536420d75cf223f0d11ec84cb03",
+    "size": 753
+  },
+  "node_binary": {
+    "sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+    "size": 129068136
+  }
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "name": "node-version",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--version"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20071844699850772,
+    "minimum_observed": {
+      "disk_free": 2003267584,
+      "host_memory_available": 6214127616
+    },
+    "stdout_bytes": 9,
+    "stdout_sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "standalone",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/source/strict_json_qualification.mjs"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.2007765969974571,
+    "minimum_observed": {
+      "disk_free": 2003218432,
+      "host_memory_available": 6214135808
+    },
+    "stdout_bytes": 115,
+    "stdout_sha256": "fbf03cdb6163761758c7a315df76ffe24a4bdf1054813861484a49595a0f11a7",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "cross-node",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/replay.mjs"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20073653000144986,
+    "minimum_observed": {
+      "disk_free": 2003173376,
+      "host_memory_available": 6193709056
+    },
+    "stdout_bytes": 43478,
+    "stdout_sha256": "9254b18251c1de9517fa24c785983323fd3d725473b089938760ee2194b8c809",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "cross-python",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-I",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/crosscheck.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.202375184999255,
+    "minimum_observed": {
+      "disk_free": 2003087360,
+      "host_memory_available": 6199812096
+    },
+    "stdout_bytes": 249,
+    "stdout_sha256": "a6b542dd4f5d9d7afe008b0d05b58e074ef90359c0fb9c77e197f53785c58cae",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "silent-import",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--input-type=module",
+      "-e",
+      "const m=await import(\"file:///workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/source/strict_json_qualification.mjs\");if(typeof m.strictJSON!==\"function\")throw Error(\"missing export\");"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.2018340159993386,
+    "minimum_observed": {
+      "disk_free": 2003050496,
+      "host_memory_available": 6207537152
+    },
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

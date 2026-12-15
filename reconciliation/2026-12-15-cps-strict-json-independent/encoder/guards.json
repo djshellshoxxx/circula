@@ -1,0 +1,15 @@
+{
+  "source/conformance/controller_hash_qualification.mjs": true,
+  "source/controller-multicategory-vectors.json": true,
+  "source/controller-vectors.json": true,
+  "negative/conformance/controller_hash_qualification.mjs": true,
+  "negative/controller-multicategory-vectors.json": true,
+  "negative/controller-vectors.json": true,
+  "anchors/arith.go": true,
+  "anchors/controller.go": true,
+  "anchors/controller.py": true,
+  "inputs.json": true,
+  "qualify.py": true,
+  "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/result.json": true,
+  "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": true
+}

@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-strict-json-independent-20261215",
-      "owner": "circula-strict-json-root-20261215",
-      "status": "active_independent_source_and_bounded_native_review",
+      "owner": null,
+      "status": "released_independent_decoder_and_encoder_profiles_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "a7319e072015dc916f9bbf5feed1345b83d541d5",
       "scope": "Independent exact strict_json_qualification.mjs source review and bounded local synthetic Node/Python decoding profile only. No implementation/CPSowner/integration/global takeover, productrefs/PR/CI/adoption/policy/activation/Go/DB/closedproof reruns. Extend within same wire/hash conformance boundary to independent unchanged canonical encoder fixture/pin-negative/import profile; no decoder rerun.",
@@ -21,10 +21,27 @@
         "local cps-strict-json-independent-20261215/hash"
       ],
       "acceptance": "Full Gitblob-bound source/profile review on Standards+Spec axes; independently reviewed controller and actual bounded native results, exact safe input parity with reference.py and separately declared unsafe-number divergence, byte/depth/Unicode/duplicate controls; silent import. Same disk1GiB host3.5GiB pre and512MiB/2GiB sampled abort/deadlines; retain exact rejection if blocked. No schema/semantic/integratedcomposition/fullCPS/formal claims. Added hash profile: exactGitblob fixtures+Goanchor/review, 8fixed77maps16preserved28changed9refusals, actualpinnegative/silentimport, separately bounded evidence without Go/fullcandidate claims.",
-      "workers_finished": false,
+      "workers_finished": true,
       "started_at": "2026-12-15T08:46:19Z",
-      "next": "Review source before native execution; preserve publication/handoff and release only this isolated scope.",
-      "extension_reason": "Decoder proof completed in five subsecond children; native capacity2.0GBdisk/6.1GBhost observed. Existing encoder independent qualification remains missing; samecandidate/owner-independent read-only lane, no extraPR/WIP."
+      "next": "CPSownerretains167/implementation; declareddecoder+encoderindependentprofilesCLOSED withinexactbounds/no statusreruns. Integrate strictfixture/schema-semantic/fullhashcandidate perowner; fullcandidateCPSCI/formal/protectiongates remain. ForeignCoreowner/unpublishedxSync release+preservation unresolved; no takeover. Reuse PR163causeaid/Core24 priorbounds.",
+      "extension_reason": "Decoder proof completed in five subsecond children; native capacity2.0GBdisk/6.1GBhost observed. Existing encoder independent qualification remains missing; samecandidate/owner-independent read-only lane, no extraPR/WIP.",
+      "reviewer_finished": true,
+      "released_at": "2026-12-15 09:00:00 UTC",
+      "evidence": "reconciliation/2026-12-15-cps-strict-json-independent/README.md",
+      "review": "Separate Standards+Spec source reviews no blocking discrepancy; strict_execution_review approved exact prelaunch/actual16RAW/19safe files. All reviewers finished. Not formal repository approval.",
+      "result": "Exacta731 decoder5children0/root0:sourceprofile18accepted34rejected3prototypeassertions+2000positive2000duplicate;extraPrototypeParse=>19nongeneratedacceptedcalls. Independent696cases565JSaccept131reject/693profileagreements3declaredunsafePythonaccept-JSreject/importbinding. Encoder3children0/0/expected1/root0:8fixed77orders16preserved28changed9refusals/silentimport/specificone-spacepinrefusal.12+13guardsPASS; no sourcechanges/retries/oldproofreruns.",
+      "metrics": {
+        "open_pr_before": 5,
+        "open_pr_after": 5,
+        "new_product_branches": 0,
+        "pr_updates": 0,
+        "merges": 0,
+        "closures": 0,
+        "controlled_decoder_children": 5,
+        "controlled_encoder_children": 3,
+        "expected_negative_child_exits": 1
+      },
+      "limits": "Isolated syntheticdecode/prevalidatedecon.input.v2encoder only; no integratedschema-semantic/fullcomposition/compiledGo/fullCPS/CI/platform/formal/adoption/activation acceptance. NativeRAWprivateexcluded/localreviewNOTdurablereparse. Samefloors/.2ssampling/deadlines/nohardmem-outputcap/sharedhost-cgroupunknown/PGnamespace-uncatchablelosslimits. No SDK/oldsourceinvarianceaudit. Sourceworkers/globalownership untouched."
     },
     {
       "id": "CORE-PR163-govuln-diagnosis-20261214",

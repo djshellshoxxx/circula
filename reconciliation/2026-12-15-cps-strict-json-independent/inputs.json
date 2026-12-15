@@ -1,0 +1,92 @@
+[
+  {
+    "path": "source/strict_json_qualification.mjs",
+    "repository_path": "docs/protocols/conformance/strict_json_qualification.mjs",
+    "sha": "fe7dd3cde0cac0aa9f0f3e90dd46070c82351b8e",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "decoder",
+    "sha256": "b4d36eed5e94477da6c3a6b00ee83c22b82deb7a820386f8d61295e70f69edde",
+    "bytes": 4820
+  },
+  {
+    "path": "source/reference.py",
+    "repository_path": "docs/protocols/conformance/reference.py",
+    "sha": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "decoder",
+    "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+    "bytes": 3731
+  },
+  {
+    "path": "source/MACHINE-READABLE.md",
+    "repository_path": "docs/protocols/MACHINE-READABLE.md",
+    "sha": "66bb86fbdf77cab3ece1a8b89529ee8f0ae3d0c6",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "decoder",
+    "sha256": "64a60a6da2bf0b6e77a1a178dfceba58b9265a22fd5e695249e51d67d159e6d7",
+    "bytes": 78242
+  },
+  {
+    "path": "source/CONTRIBUTING.md",
+    "repository_path": "CONTRIBUTING.md",
+    "sha": "47098a5088de93dd4a84c7d93b9a5b056f1cebba",
+    "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "profile": "decoder",
+    "sha256": "a4cfeb9dcbf22be1d6c43cca3fc51dbe885ad4a35e594ac14c7739e55c02d1d5",
+    "bytes": 2341
+  },
+  {
+    "path": "source/conformance/controller_hash_qualification.mjs",
+    "repository_path": "docs/protocols/conformance/controller_hash_qualification.mjs",
+    "sha": "92d06a425b4d0b97a9fce6e15df618d8e28d4cda",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "6a3aa357f2931d3fc9d220779f26e55eb0375bf0105252b7ac5199a1a7575835",
+    "bytes": 5665
+  },
+  {
+    "path": "source/controller-vectors.json",
+    "repository_path": "docs/protocols/controller-vectors.json",
+    "sha": "625a4b2adc6ec19b46e7a581f76cafd883b6024a",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "067f103b047d7eb84de8238175218db87e484da5ace987e60a7ce14d00ce3126",
+    "bytes": 5128
+  },
+  {
+    "path": "source/controller-multicategory-vectors.json",
+    "repository_path": "docs/protocols/controller-multicategory-vectors.json",
+    "sha": "398c61c4442743c8591e283bb76ff75c27bc9ae8",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+    "bytes": 4586
+  },
+  {
+    "path": "anchors/controller.go",
+    "repository_path": "internal/econ/controller.go",
+    "sha": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+    "bytes": 12168
+  },
+  {
+    "path": "anchors/arith.go",
+    "repository_path": "internal/econ/arith.go",
+    "sha": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+    "bytes": 1002
+  },
+  {
+    "path": "anchors/controller.py",
+    "repository_path": "docs/protocols/conformance/controller.py",
+    "sha": "b6ae219c5cc3561f26e0731d4b1de83ecf525db2",
+    "ref": "a7319e072015dc916f9bbf5feed1345b83d541d5",
+    "profile": "encoder",
+    "sha256": "8c4ea1bb9e57d4846ca5b30ee1693bc10e8e47ec54dea4b3f0036041aa1d08af",
+    "bytes": 7795
+  }
+]

@@ -1,0 +1,61 @@
+[
+  {
+    "name": "standalone",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/hash/source/conformance/controller_hash_qualification.mjs"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "reason": null,
+    "seconds": 0.20304272000066703,
+    "minimum_observed": {
+      "disk_free": 1395531776,
+      "host_memory_available": 6537465856
+    },
+    "stdout_bytes": 65,
+    "stdout_sha256": "8508a65036e3218a1bff68aa52d745ce387e2c0c9118cda85c467b0b023885a0",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "silent-import",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--input-type=module",
+      "-e",
+      "const m=await import(\"file:///workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/hash/source/conformance/controller_hash_qualification.mjs\");if(typeof m.inputHash!==\"function\")throw Error(\"missing export\");"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "reason": null,
+    "seconds": 0.20091932200011797,
+    "minimum_observed": {
+      "disk_free": 1395523584,
+      "host_memory_available": 6523817984
+    },
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "pin-negative",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-strict-json-independent-20261215/hash/negative/conformance/controller_hash_qualification.mjs"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1,
+    "reason": null,
+    "seconds": 0.20077396999840857,
+    "minimum_observed": {
+      "disk_free": 1395523584,
+      "host_memory_available": 6495145984
+    },
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 1170,
+    "stderr_sha256": "828045f89b09408687dc997b9b8278496407a5b29b8809f4848df0e1f194ceb1"
+  }
+]
