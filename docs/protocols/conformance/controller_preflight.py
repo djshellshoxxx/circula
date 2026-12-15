@@ -2,7 +2,8 @@
 
 Run without arguments for preflight, or --run-node to gate the existing
 composition runner. Requires jsonschema 4.x and referencing; no new app deps.
-Full controller semantics remain in the existing reference/model evaluators.
+Semantic qualification delegates to the existing portable Python replay;
+this does not broaden the profile to arbitrary Go inputs.
 """
 import argparse
 import copy
@@ -16,6 +17,7 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 from reference import strict_json
+from controller import replay
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
@@ -86,11 +88,29 @@ def linkage_check(data):
     return counts
 
 
+def semantic_check(data):
+    """Check all fixed inputs and expected projections against the Python oracle."""
+    count = 0
+    for name in ('controller-vectors.json', 'controller-multicategory-vectors.json'):
+        f = data[name]
+        for v in f['vectors']:
+            got = replay(f['policy'], f['prior'], v['snapshot'])
+            if name == 'controller-vectors.json':
+                if len(got['changes']) != 1:
+                    raise ValueError('single-category projection')
+                got['change'] = got.pop('changes')[0]
+            if json.dumps(got, sort_keys=True) != json.dumps(v['expected'], sort_keys=True):
+                raise ValueError('semantic mismatch ' + v['id'])
+            count += 1
+    return count
+
+
 def preflight(root=ROOT):
     data = load(root)
     schema_check(data)
     counts = linkage_check(data)
-    return {'pinned_assets': len(PINS), 'schemas': len(PAIRS), 'instances': len(PAIRS), 'fixed_vectors': sum(counts)}
+    return {'pinned_assets': len(PINS), 'schemas': len(PAIRS), 'instances': len(PAIRS),
+            'fixed_vectors': sum(counts), 'semantic_vectors': semantic_check(data)}
 
 
 def qualify(root=ROOT, run_node=False):
@@ -115,7 +135,7 @@ class PreflightTests(unittest.TestCase):
         self.data = load()
 
     def test_exact_assets(self):
-        self.assertEqual(preflight(), {'pinned_assets': 8, 'schemas': 4, 'instances': 4, 'fixed_vectors': 8})
+        self.assertEqual(preflight(), {'pinned_assets': 8, 'schemas': 4, 'instances': 4, 'fixed_vectors': 8, 'semantic_vectors': 8})
 
     def test_pin_controls(self):
         for name in PINS:
@@ -150,6 +170,31 @@ class PreflightTests(unittest.TestCase):
                 schema_check(data)
                 with self.assertRaises(ValueError):
                     linkage_check(data)
+
+    def test_semantic_controls(self):
+        name = 'controller-vectors.json'
+        for label, mutate, error in (
+            ('alpha', lambda f: f['policy']['tuning'].update(alpha_num=16), 'tuning'),
+            ('bounds', lambda f: f['policy']['categories'][0].update(lower_bp=21000), 'category bounds'),
+            ('immovable', lambda f: f['policy']['categories'][0].update(lower_bp=1), 'immovable lower bound'),
+            ('prior weight', lambda f: f['prior']['categories']['participation'].update(weight_bp=1), 'integer profile'),
+            ('hash', lambda f: f['vectors'][0]['expected'].update(input_hash='0'*64), 'semantic mismatch normal'),
+            ('delta', lambda f: f['vectors'][0]['expected']['change'].update(delta_bp=1), 'semantic mismatch normal'),
+            ('memory', lambda f: f['vectors'][0]['expected']['next']['categories']['participation'].update(windows=2), 'semantic mismatch normal'),
+        ):
+            with self.subTest(label=label):
+                data = copy.deepcopy(self.data)
+                mutate(data[name])
+                schema_check(data)
+                linkage_check(data)
+                with self.assertRaisesRegex(ValueError, error):
+                    semantic_check(data)
+
+    def test_semantic_failure_never_launches_node(self):
+        with patch(__name__ + '.semantic_check', side_effect=ValueError('semantic rejected')), patch('subprocess.run') as child:
+            with self.assertRaisesRegex(ValueError, 'semantic rejected'):
+                qualify(run_node=True)
+            child.assert_not_called()
 
     def test_failed_preflight_never_launches_node(self):
         with patch(__name__ + '.preflight', side_effect=ValueError('preflight rejected')), patch('subprocess.run') as child:
