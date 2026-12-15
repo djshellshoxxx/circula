@@ -129,7 +129,9 @@
         "reward-binding.json",
         "reward-binding.schema.json",
         "budget-model.json",
-        "budget-model.schema.json"
+        "budget-model.schema.json",
+        "budget-traces.json",
+        "budget-traces.schema.json"
       ]
     },
     {
