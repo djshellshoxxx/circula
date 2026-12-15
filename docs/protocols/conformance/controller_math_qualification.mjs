@@ -1,12 +1,13 @@
 // Offline recovered CPS-006 arithmetic qualification. No activation or runtime dependencies.
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 function assert(condition, message) {if(!condition) throw new Error(message);}
 
 function checked(n){assert(typeof n==="bigint"&&n>=-(1n<<63n)&&n<(1n<<63n),"signed int64 overflow");return n;}
 
 function keys(x,expected){assert(x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).sort().join(",")===expected.slice().sort().join(","),"unexpected fields");}
 
-function evaluate(model,stage,inputs){
+export function evaluate(model,stage,inputs){
   keys(model,["protocol","version","status","baseline","source_blobs","stages"]);
   assert(model.protocol==="CPS-006"&&model.version==="0.1-draft"&&model.status==="recovered-candidate"&&/^[0-9a-f]{40}$/.test(model.baseline),"model profile");
   assert(Array.isArray(model.stages)&&model.stages.length===4&&new Set(model.stages.map(s=>s.name)).size===4,"stage inventory");
@@ -86,6 +87,7 @@ function qualify(model,fixtures){
   return {fixed,categories,generated,negative,explicit:2,seed:167704};
 }
 
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const load=name=>JSON.parse(readFileSync(new URL('../'+name,import.meta.url),'utf8'));
 const model=load('controller-math.json'), fixtures=['controller-vectors.json','controller-multicategory-vectors.json'].map(load);
 const result=qualify(model,fixtures);
@@ -94,3 +96,5 @@ for(const mutate of [m=>m.stages[0].definitions[0].expression.args[1].op='add',m
  const m=JSON.parse(JSON.stringify(model));mutate(m);let failed=false;try{qualify(m,fixtures)}catch{failed=true}assert(failed,'mutation survived');mutants++;
 }
 console.log(JSON.stringify({...result,mutants}));
+
+}
