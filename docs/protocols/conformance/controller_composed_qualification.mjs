@@ -2,6 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { evaluate } from './controller_math_qualification.mjs';
+import { strictJSON } from './strict_json_qualification.mjs';
+import { inputHash } from './controller_hash_qualification.mjs';
+import { pathToFileURL } from 'node:url';
 const PINS = {
   "controller-math.json": "34975284c7e8caaa05528e807351b4d7875d2e00",
   "controller-decisions.json": "7e40343d6739d0aba9a8a88f838ac933d73c02ec",
@@ -45,7 +48,7 @@ function tablesFor(m,d){
   }
   return tables;
 }
-// Trusted portable profile only. Hash verification remains a separate CPS profile.
+// Trusted portable profile only. Fixed candidate comparison includes the canonical hash.
 function compose(math,tables,p,prior,snapshot){
   const t=p.tuning,next=clone(prior),changes=[];
   const decide=(name,flags)=>choose(tables.get(name),flags);
@@ -114,7 +117,8 @@ function qualifyComposition(math,decisions,fixtures){
   const reasons=new Set();
   for(const f of fixtures)for(const v of f.vectors){
     const got=compose(math,tables,f.policy,f.prior,v.snapshot);
-    assert(eq(got,{changes:v.expected.changes||[v.expected.change],next:v.expected.next}),'fixed '+v.id);
+    const candidate={input_hash:inputHash(f.policy,f.prior,v.snapshot),...got};
+    assert(eq(candidate,{input_hash:v.expected.input_hash,changes:v.expected.changes||[v.expected.change],next:v.expected.next}),'fixed candidate '+v.id);
     fixed++;projections+=got.changes.length;
   }
   let seed=167708;
@@ -160,15 +164,26 @@ function run(math,decisions,fixtures){
     let bad=false;try{qualifyComposition(m,d,fixtures);}catch{bad=true;}
     assert(bad,'coherent model mutation survived');detected++;
   }
-  return {...result,rejected,detected};
+  // A hash-only corruption must fail even when every arithmetic field is unchanged.
+  const badFixtures=clone(fixtures);
+  const first=badFixtures[0].vectors[0];
+  first.expected.input_hash=(first.expected.input_hash[0]==='0'?'1':'0')+first.expected.input_hash.slice(1);
+  let hashDetected=0;
+  try{qualifyComposition(math,decisions,badFixtures);}catch(e){
+    assert(e.message==='fixed candidate '+first.id,'unexpected hash control error');hashDetected++;
+  }
+  assert(hashDetected===1,'hash-only mutation survived');
+  return {...result,rejected,detected,hashDetected};
 }
-// No arbitrary input path: verify the exact known Git blobs before JSON.parse.
-// This is not a substitute for strict decoding and schema preflight of new input.
+// No arbitrary input path: verify exact known Git blobs, then strictly decode bytes.
+// Schema and semantic preflight remain separate; pinning is not schema validation.
 function load(name){
   const bytes=readFileSync(new URL('../'+name,import.meta.url));
   const digest=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
   assert(digest===PINS[name],'unqualified input blob '+name);
-  return JSON.parse(bytes.toString('utf8'));
+  return strictJSON(bytes);
 }
-console.log(JSON.stringify(run(load('controller-math.json'),load('controller-decisions.json'),
-  ['controller-vectors.json','controller-multicategory-vectors.json'].map(load))));
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
+  console.log(JSON.stringify(run(load('controller-math.json'),load('controller-decisions.json'),
+    ['controller-vectors.json','controller-multicategory-vectors.json'].map(load))));
+}
