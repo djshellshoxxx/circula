@@ -17,7 +17,7 @@
     },
     {
       "id": "CPS-001",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -26,7 +26,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "money-model.json",
+        "money-model.schema.json"
+      ]
     },
     {
       "id": "CPS-002",
