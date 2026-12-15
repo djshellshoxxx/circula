@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-envelope-review-root-20261215",
-      "status": "active_candidate_envelope_source_review",
+      "owner": null,
+      "status": "released_candidate_envelope_source_review_native_unexecuted",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1e8307af29fbe7404b715710f7dce0a584c4fe35",
       "scope": "Independent source-only review of new normalized5field Candidate envelope outputs/comparisons/4outputmutationcontrols andPythonreportbinding. Existingownreviewlane only/no implementation/CPSownership/integration/native/cleanup/activation.",
@@ -19,11 +19,11 @@
         "owncoordrecord"
       ],
       "acceptance": "Independent source/spec review againstGoStep envelope initialization/orderedcontrols/counter-report linkage; record completed sourcegap vs unexecutednative. Disk14667776B snapshot below1GiBfloor:no nativecandidate/controller/rejection/retry/lowering. Preservepriorproofs.",
-      "workers_finished": false,
-      "reviewer_finished": false,
-      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/semantic-cc1a-review.md",
-      "result": "Root+semantic_gate_review source-only no concrete defect in newfixed8replaygate. Correctlegacyprojection/orderedhash-changes-next/statecopy/semantic-before-Node/7negativecontrols.8methods8vectors17projections sourceinspected, ownerPythonresultsNOTindependentlyexecuted/RAWreparsed. Disk149196800Bbelow1GiBfloor/no nativecontroller launched/rejected/retry/loweredfloor. No wholefilebyte-Merkle/formal/currentcandidateacceptance.",
-      "next": "Do not requeue fixed8semantic replay implementation as absent. IndependentnativePython/Nodecombinedgate, broadermodelrelations/arbitraryinputsemantics/Candidatepolicy_version-window_endoutput/CPSCI-platform-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservationunresolved; priorproofbounds preserved.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/envelope-1e830-review.md",
+      "result": "Root+envelope_review no concrete source blocker. Normalized5Candidatefields now emitted/compared; metadataGoStep relation correct, generatedexactdecimalversions/windows preserveRNG,4outputonlycontrols+Pythonreportexpectation coherent. Previousmissing-envelopeimplementationgapCLOSED withinboundedprofile. OwnerV8shimresultsNOTindependentnative; disk14667776Bbelow1GiBfloor/no candidatecontroller launch/rejection/cleanup/retry/lowering. No freshwholefilebyte-Merkle/fullCPS/formalacceptance.",
+      "next": "Do not requeue normalizedCandidate output-envelope implementation as absent. ExactnativeNodeentry-import-pin+Pythoncombinedgate and broadermodel/inputsemantics/CPSCI/stamped-native-platform-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservationunresolved; preserve all prior proofs.",
       "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
       "previous_source_review": {
         "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
