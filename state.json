@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-money-review-root-20261215",
-      "status": "active_money_model_and_result_integrity_review",
+      "owner": null,
+      "status": "released_money_review_two_qualification_findings_untested_aid",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "a3748920614b40bfd048a702c2cea4ac413fe3ca",
       "scope": "Independent source-only consolidation review of NEWmoney model/schema/adapter/harness and concrete test-integrity repair aid. No ownerbranchimplementation/native/oldproofrerun/globaltakeover/activation; ownnamespaceonly.",
@@ -19,11 +19,11 @@
         "owncoordrecord"
       ],
       "acceptance": "Exactsource/Goanchor/manual semantics and independentreview of native JSON type integrity and schema provenance anchors. Prepare bounded unexecuted repair aid if findings confirmed. Disk221495296B below1GiBfloor; no nativecandidate/controller/rejection/retry/cleanup/lowering.",
-      "workers_finished": false,
-      "reviewer_finished": false,
-      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/envelope-1e830-review.md",
-      "result": "Root+envelope_review no concrete source blocker. Normalized5Candidatefields now emitted/compared; metadataGoStep relation correct, generatedexactdecimalversions/windows preserveRNG,4outputonlycontrols+Pythonreportexpectation coherent. Previousmissing-envelopeimplementationgapCLOSED withinboundedprofile. OwnerV8shimresultsNOTindependentnative; disk14667776Bbelow1GiBfloor/no candidatecontroller launch/rejection/cleanup/retry/lowering. No freshwholefilebyte-Merkle/fullCPS/formalacceptance.",
-      "next": "Do not requeue normalizedCandidate output-envelope implementation as absent. ExactnativeNodeentry-import-pin+Pythoncombinedgate and broadermodel/inputsemantics/CPSCI/stamped-native-platform-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservationunresolved; preserve all prior proofs.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
+      "result": "Root+money_review confirmedSOURCEONLY P2nativeoutputPythonbool-int-equalityfalsepasspath andP3SHAregexfinalLFgap. Unexecuted2pathrepair.patch uses type-sensitiveJSONcomparer/nativeboundary2negative2positivecontrols+2schemaLFcontrols/proposed13negativecontrols. Notapplied/no nativeRED-PASS/applycheck/sourcebranchmutation. MoneyGo/modelotherwisealignwithinboundedprofile. Originalowner4479/modevaluesNOTprovenwrong.",
+      "next": "ExistingCPSownerreconcileexacta374/preimages b5fb2c42.../a96737b0..., applyappropriateaidonce-existingcandidate, execute type/LFregressions andrequiredGo1.26.12fullmodule/nativegates; aid source-onlyunqualified. Nativecontrollercombinedgate remainsunexecutedhere. Freshheadroom/samefloors/newplan before execution. ForeignCoreowner+xSyncpreservationunresolved/holdsunchanged.",
       "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
       "previous_source_review": {
         "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",

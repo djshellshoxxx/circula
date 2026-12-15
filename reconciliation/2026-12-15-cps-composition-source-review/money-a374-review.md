@@ -1,0 +1,36 @@
+# Independent money conformance review and unexecuted repair aid
+2026-12-15 Pacific. Exact PR167 head a3748920614b40bfd048a702c2cea4ac413fe3ca versus1e8307af29fbe7404b715710f7dce0a584c4fe35. New CPS-001 money model/schema/Go adapter/Python harness plus coverage registry and MACHINE checkpoint. Existing CPS owner retains implementation/branch/Rust SDK/utility/design. No application source or product ref changed.
+
+## Findings
+Root and independent money_review source inspection confirmed:
+
+**P2: native result type-confusion in qualification.** money_qualification.py lines141–143 compares strict(raw) and expected result lists using Python equality. Strict JSON decoding permits integer tokens, and Python equates0 withFalse and1 withTrue recursively inside lists/dicts. Thus otherwise matching native results with numeric ok:0/1 can pass a declared boolean contract. The existing ok=1 schema negative mutates a fixture; it does not test actual native-output acceptance. This is a qualification-integrity defect, not evidence the real Go adapter emitted incorrect types. Its *bool output currently emits JSON booleans. Owner's historical4479 matches per binary are not declared invalid by this hypothetical wrong-type path.
+
+**P3: SHA lexical schema accepts terminal LF.** money-model.schema.json lines8–9 uses ^[0-9a-f]{40}$ with no length/newline exclusion for baseline and source_blobs values. Python/jsonschema regex matching permits $ immediately before a final newline. Forty hex characters plus LF can satisfy these patterns. This is not evidence any recorded hash is wrong or that this runner promises automatic source verification; external source reconciliation is explicitly documented.
+
+No other concrete source discrepancy found within the stated money profile: ParseAmount precedence/Go whitespace/ASCII digits/zero, int64 overflow, MinInt64 formatting, AddBounded inclusive result bound and out-of-bound starting balance behavior align with inspected Go money.go(blobc7bed73265fce64bcb47cd27d5e9ea5bb0833329). Format precision0..4, trusted prevalidated adapter requests, lexical schema range plus oracle int64 checks and externally reconciled source pins are documented limitations, not new findings.
+
+## Repair aid — prepared, not applied or executed
+[repair.patch](money-a374-repair.patch) changes only:
+- a shared verify_native_output helper: strict decode then sorted JSON serialization comparison, preserving array order/length/object keys and boolean-vs-integer value types;
+- native acceptance uses this same helper;
+- two numeric-boolean rejection controls at that exact output boundary, plus two proper-boolean/key-order positive controls;
+- SHA fields get explicit CR/LF exclusion and two schema refusal controls with an actual LF.
+
+Proposed negative count13=existing9+2output-type+2schema controls; positives do not increase that count. Independent reviewer confirmed the repair logic/counts in source. No candidate/test/helper execution, RED reproduction, Git apply-check, native PASS or source fix on the owner branch is claimed. Draft LF escaping was corrected before publication/execution; no failed run occurred.
+
+Aid is for exacta374 and full preimage blobs money_qualification.py b5fb2c42e035f722cd33c58ea11b1a8c7b7e1c51 and money-model.schema.json a96737b02927d601001c98ae2f3a2c6acef25f6a. Existing owner must reconcile newer work, verify/apply once in its existing candidate, and execute focused controls plus required-toolchain/native qualification. If head/preimages advance, recompose rather than blindly apply. No model fixture/expected money value/economic rule/adapter/domain code is changed. No application source commit/ref/PR/comment/CI trigger or unilateral foreign-branch edit.
+
+## Evidence bounds and gates
+Independent money_review fetched exact sources and compared Go money/error anchors, model/schema/harness. Review is source-only/connector binding, not new independent whole-file byte/Merkle/native/formal qualification. Native comparison outputs/regex counterexamples above follow language semantics, not this run's executed tests.
+
+Owner reports Go1.23.2 temporary reduced-module normal/race profiles21fixed+4458generated=4479/mode, nine negatives/mode, serial race, nested stderr unarchived. This is historical owner evidence, not independent Go1.26.12/full repository/module/VCS/platform/formal acceptance. Adapter has build-ignore, so ordinary app CI does not qualify it. Registry4partial/0fullyqualified is an implementation inventory, not independent acceptance of four volumes. New model/harness exists; do not requeue as absent.
+
+Initial disk221495296B/host MemAvailable6401792kB below unchanged1GiB admission. No native candidate/controller/test launched or rejected; no rejection receipt, retry, cleanup, lowering, runtime install, SDK build or shim substitute. Metadata Pythonjsonschema4.26/referencing0.37 available is not readiness. Cause/duration/recovery of headroom unknown; no permanent Core exhaustion claim. Fresh restored headroom, source/runtime/import/GOMOD/Git stamping binding as applicable and new reviewed plan/output/same1GiBdisk3.5GiBhostpre/512MiBdisk2GiBhostabort/deadlines before native work. Preserve all dirty source/cache/RAW; no fresh wholehost/SDK/original-source invariance audit.
+
+Main29a2a2714bf426e642245fa445b905baaa4a36a9 and five draft PR167/163/107/85/83 heads/bases unchanged through review, currentCPSa374. Six app jobs success/Linux running/native conditional skipped/Mergify neutral/zero formal reviews at inspection is not money/CPS gate acceptance. Initial direct Actions2active0queued(firstpage100each), not worker termination. GLOBALcodex-autonomous-01a2318d-20261201 active/workers_finished=false, issue157 same2comments last2026-12-10T12:07:09Z/no release; unpublished xSync preservation/handoff unresolved. Prior403 protections unknown/not freshly reread. No eligible ordinary merge proved.
+
+Only5PRheads refreshed; full197-head census not repeated (coverage gap), all29 historical disposition/unavailable-anchor uncertainties retained. This run0new product branches/PR edits/closures/merges. Own review claim only released after preservation. Core still unfinished; keep existing task and holds.
+
+Next CPS owner repairs these qualification gaps before claiming exact repaired native gate; verify focused wrong-type/newline controls and full required source/toolchain results, then broader/native/formal CPS acceptance. Recorded Core owner reconciles unpublished work/workers before valid handoff/release, eligible existing-candidate aids once/exact full gates/serialized ordinary merge/separate main checks. Preserve policy/future activation/UX047 partial and screened mail boundaries. No generic merge reapproval/takeover.
+Prior [normalized envelope source review](https://github.com/djshellshoxxx/circula/blob/8bb830896636a26f181bcc67a948f2b4e83a0049/reconciliation/2026-12-15-cps-composition-source-review/envelope-1e830-review.md) and [native-profile/Core24/PR163/L9 authorities](https://github.com/djshellshoxxx/circula/blob/a304a4964a68bd7a50a6e479af28ba0dd5d885da/reconciliation/2026-12-15-cps-strict-json-independent/checkpoint.md) stay closed within original bounds, no status rerun or new aggregate.
