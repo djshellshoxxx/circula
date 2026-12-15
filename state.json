@@ -9,8 +9,8 @@
   "tasks": [
 {
   "id": "CORE-CPS-capacity-independent-20261215",
-  "owner": "circula-capacity-root-20261215",
-  "status": "active",
+  "owner": null,
+  "status": "released_independent_capacity_arithmetic_pass_newer_browser_job_pass",
   "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
   "baseline_cps": "3902278ecb1a5c85120ad0b051e36a62d36afcbb",
   "scope": "Independent new capacity model/schema/runner source relation and bounded Python arithmetic qualification only; preserve sourceowner/global integration, no prior rerun/Go/DB/fullauthorization/policy takeover. Read-only current browser CI reconciliation.",
@@ -22,8 +22,12 @@
     "/tmp/circula-capacity-390227-20261215"
   ],
   "acceptance": "FullGitblobexports3profile+6sourceanchors+recoverydoc, freshPythondependencies/importbinding/guards;14fixed2000generated all5fields independentmanualoracle,14wire-schema-semantic-result negatives;independentsource-prelaunch-actualreview.1GiBoutput3.5GiBhostpre/.2s512MiB2GiBabort/60schild monitoreddeadline;privateRAW/sourcepreserved.",
-  "workers_finished": false,
-  "next": "Prepare exactexports/runtimebinding/newguardedcontroller; independent review before candidate execution."
+  "workers_finished": true,
+  "next": "BoundedcapacityPythonprofileCLOSED/no statusrerun. ExistingCPSownerbuildsnativesourceboundGoadapter/explicitoverflowobservations/production-schema-driver-errors/CPS002/widerCI-platform-formal-protections. Browsergatepassednew390227candidateonly/LinuxpendingnotallCIgreen/globalintegrationownerACTIVEworkersfalse/xSyncunreconciled;preserveallnewrootcaseRAW/privatebrowserlog;freshplan-binding-capacitybeforeNEWexecution.",
+  "reviewer_finished": true,
+  "evidence": "reconciliation/2026-12-15-cps-capacity-independent/README.md",
+  "result": "Exact390227/10Gitblobexports incl6Goanchors;Python3.12.16/jsonschema4.26/ref.37;ONEchild0/root0/14fixed2000generatedALL5fieldsmanualoracle/14controls/2019evaltraces(2015success4semanticerrors),201before-after-CURRENTguards. Independentallseedinputs/types/outputfields/controls/RAW/14safefilesreviewPASS. Newhostedbrowserjob152836623168/run49626771066/syntheticmergeee6b472... steps4install5e2eSUCCESS/608consecutivepassedrowsverified. Historical106203apt403jobSTILLfailed/no rootworkflowfix-rerun.",
+  "limits": "SamePythonmanualsource-relatedoracleNOTcompiledGo/secondruntime/fullauth/production/formal/adoption. Rootexternalsourcepinsnotcandidateautohashing;strictmodelcontrolsnotallJSONedges/schemausestandarddecoder;unrepresentableavailable-needexcludedNOTGo-refusalproof. TracedimportedrunNOTunmodifiedCLI.201guards14base187packages/RAWfullprivatemanifests-CIlogexcluded/localactualreviewNOTdurablereparse/noSDK-originaldirtywholehostaudit. Samefloors/tmpfsRAMshared/nohardcap/childloopdeadlinesonly/PGuncatchablelosslimits. Hosted608passnotblanketCPS-platform-formal/activationauthority;oldfailure notreclassified/persistentexternalrootcauseunknown."
 },
 {
   "id": "CORE-CPS-reservation-independent-20261215",

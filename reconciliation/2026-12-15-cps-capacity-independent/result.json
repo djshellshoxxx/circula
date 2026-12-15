@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "source": "3902278ecb1a5c85120ad0b051e36a62d36afcbb",
+  "runtime": {
+    "python": "3.12.16",
+    "import": "/tmp/circula-capacity-390227-20261215/source/docs/protocols/conformance/capacity_qualification.py",
+    "versions": {
+      "jsonschema": "4.26.0",
+      "referencing": "0.37.0",
+      "attrs": "26.1.0",
+      "jsonschema-specifications": "2025.9.1",
+      "rpds-py": "2026.6.3",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "fixed": 14,
+  "generated": 2000,
+  "all_five_output_fields": true,
+  "negative_controls": 14,
+  "evaluate_records": 2019,
+  "limits": "Same Python runtime manual source-related oracle, not compiled Go differential execution; portable bounded arithmetic only"
+}

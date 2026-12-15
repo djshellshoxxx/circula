@@ -1,0 +1,17 @@
+[
+  {
+    "path": "cases-private.json",
+    "bytes": 519790,
+    "sha256": "4b775fe7ea9b0a3c8b66082cfbb5b09e8a47998b51cb820a6f9199fed2e1e2c3"
+  },
+  {
+    "path": "raw/capacity-entry.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "raw/capacity-entry.stdout",
+    "bytes": 357,
+    "sha256": "6f35d80fda418419e280159ba8107429fb5ff3d4ae0903f6f8e8eb30b0ccca76"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "capacity-entry",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-capacity-390227-20261215/entry.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20070127199869603,
+    "minimum_observed": {
+      "output_free": 3304247296,
+      "host_memory_available": 6291931136
+    },
+    "stdout_bytes": 357,
+    "stdout_sha256": "6f35d80fda418419e280159ba8107429fb5ff3d4ae0903f6f8e8eb30b0ccca76",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "total": 201,
+  "all_pass": true,
+  "base": {
+    "docs/protocols/conformance/capacity_qualification.py": {
+      "pass": true,
+      "sha256": "28bf98d6cc3fe6ee2a5701d27ca80a7228a268d45a5e664584542b3eba731336",
+      "bytes": 4607
+    },
+    "docs/protocols/capacity-model.json": {
+      "pass": true,
+      "sha256": "e36c698d03eb843fa484ceb039a680471534038168a6b0a3a10622a24e94ea44",
+      "bytes": 3180
+    },
+    "docs/protocols/capacity-model.schema.json": {
+      "pass": true,
+      "sha256": "cb3805a120351abb4e9eacf4179e651b2bc32405a8a3bea887d2974184d8a311",
+      "bytes": 1867
+    },
+    "docs/protocols/CPS-004-reservation-recovery.md": {
+      "pass": true,
+      "sha256": "9b78a5c142d6b8dfa8d23b426e969f147550b052b59ec52e3dbd57dfebcec9c4",
+      "bytes": 9159
+    },
+    "internal/domain/money.go": {
+      "pass": true,
+      "sha256": "5e0dda52f29dd3f98a77802d136061860fa6d370274ba78e1f5d318555a0f581",
+      "bytes": 2824
+    },
+    "internal/domain/policy.go": {
+      "pass": true,
+      "sha256": "f19c636bb98e142ebabacfa719ce56916edd3607f27cf238ad983b463c47fb36",
+      "bytes": 7723
+    },
+    "internal/domain/types.go": {
+      "pass": true,
+      "sha256": "27b1ff792a94906bdc09a8fd8d339f52484b9a8a53ccdfd6bbb6cd2c0e8cb058",
+      "bytes": 8199
+    },
+    "internal/service/transactions.go": {
+      "pass": true,
+      "sha256": "48c7af8804b2026ad363b4742d89c385816f7b05b91be9b7f96f137e7a7552c4",
+      "bytes": 17533
+    },
+    "internal/service/posting.go": {
+      "pass": true,
+      "sha256": "4c7b6dca1d3a46d37f90e0d08df03eb8973479a0be928a735a7634ba0b75393b",
+      "bytes": 5365
+    },
+    "internal/service/accounts.go": {
+      "pass": true,
+      "sha256": "25579e06f99b7e78f0bb3250ff78ff0d740db3bc1e93ea4766bd1057757f558a",
+      "bytes": 5049
+    },
+    "inputs.json": {
+      "pass": true,
+      "sha256": "ec8a250d532501323a05d48add66b0e5a8d8bc21a29d463dd707069aa258a205",
+      "bytes": 3588
+    },
+    "qualify.py": {
+      "pass": true,
+      "sha256": "bb50fbbf2a868cc1ac57f71a6b016e97b99ed2244c85f762d4719828f47d2d5e",
+      "bytes": 5442
+    },
+    "entry.py": {
+      "pass": true,
+      "sha256": "d4ca202889f9da884cd1ee0afc8c6bbed31e66d26fd153fed087495511f681d4",
+      "bytes": 1311
+    },
+    "python_binary": {
+      "pass": true,
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "bytes": 13363368
+    }
+  },
+  "package_files": 187,
+  "package_manifest_sha256": "abdf7c949313df83697be330ddd5a4d202210610f77df1362b57e56bd96ecf57"
+}

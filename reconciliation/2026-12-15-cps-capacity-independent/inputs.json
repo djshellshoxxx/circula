@@ -1,0 +1,86 @@
+{
+  "source": "3902278ecb1a5c85120ad0b051e36a62d36afcbb",
+  "files": [
+    {
+      "path": "docs/protocols/conformance/capacity_qualification.py",
+      "blob": "b30dd3fac877aa096c5edf289db536431d595c74",
+      "bytes": 4607,
+      "sha256": "28bf98d6cc3fe6ee2a5701d27ca80a7228a268d45a5e664584542b3eba731336"
+    },
+    {
+      "path": "docs/protocols/capacity-model.json",
+      "blob": "d53389f0e4feb776b95cfa27fe241f080d331449",
+      "bytes": 3180,
+      "sha256": "e36c698d03eb843fa484ceb039a680471534038168a6b0a3a10622a24e94ea44"
+    },
+    {
+      "path": "docs/protocols/capacity-model.schema.json",
+      "blob": "8313ecf2464e34bf42f921866727269bb8a18698",
+      "bytes": 1867,
+      "sha256": "cb3805a120351abb4e9eacf4179e651b2bc32405a8a3bea887d2974184d8a311"
+    },
+    {
+      "path": "docs/protocols/CPS-004-reservation-recovery.md",
+      "blob": "c97c54141f74cd1f6925ecec42de2c0d070bd5f0",
+      "bytes": 9159,
+      "sha256": "9b78a5c142d6b8dfa8d23b426e969f147550b052b59ec52e3dbd57dfebcec9c4"
+    },
+    {
+      "path": "internal/domain/money.go",
+      "blob": "c7bed73265fce64bcb47cd27d5e9ea5bb0833329",
+      "bytes": 2824,
+      "sha256": "5e0dda52f29dd3f98a77802d136061860fa6d370274ba78e1f5d318555a0f581"
+    },
+    {
+      "path": "internal/domain/policy.go",
+      "blob": "1ecc85839de9dbc447405ab54d5174ed0a896a2e",
+      "bytes": 7723,
+      "sha256": "f19c636bb98e142ebabacfa719ce56916edd3607f27cf238ad983b463c47fb36"
+    },
+    {
+      "path": "internal/domain/types.go",
+      "blob": "f4a5e6559ca3546f4f9c4772ccf2debb3e9d9f4d",
+      "bytes": 8199,
+      "sha256": "27b1ff792a94906bdc09a8fd8d339f52484b9a8a53ccdfd6bbb6cd2c0e8cb058"
+    },
+    {
+      "path": "internal/service/transactions.go",
+      "blob": "a12649452aa843d9e664594b981c88bd738e6c57",
+      "bytes": 17533,
+      "sha256": "48c7af8804b2026ad363b4742d89c385816f7b05b91be9b7f96f137e7a7552c4"
+    },
+    {
+      "path": "internal/service/posting.go",
+      "blob": "7b053ae72012cd320f8551082d65da7b079f1ad6",
+      "bytes": 5365,
+      "sha256": "4c7b6dca1d3a46d37f90e0d08df03eb8973479a0be928a735a7634ba0b75393b"
+    },
+    {
+      "path": "internal/service/accounts.go",
+      "blob": "dcf1fb329c1c77491a7405bc1c8ac58ffa2473d6",
+      "bytes": 5049,
+      "sha256": "25579e06f99b7e78f0bb3250ff78ff0d740db3bc1e93ea4766bd1057757f558a"
+    }
+  ],
+  "runtime": {
+    "python": "3.12.16",
+    "python_binary": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+  },
+  "packages": {
+    "jsonschema": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jsonschema",
+    "referencing": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/referencing",
+    "attrs": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/attrs",
+    "attr": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/attr",
+    "jsonschema_specifications": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jsonschema_specifications",
+    "rpds": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/rpds",
+    "typing_extensions": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/typing_extensions.py"
+  },
+  "versions": {
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0",
+    "attrs": "26.1.0",
+    "jsonschema-specifications": "2025.9.1",
+    "rpds-py": "2026.6.3",
+    "typing_extensions": "4.16.0"
+  }
+}
