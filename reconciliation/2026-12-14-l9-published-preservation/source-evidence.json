@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "path": "29a2a2714bf426e642245fa445b905baaa4a36a9/internal/service/sqlite_checkpoint_truncate_linux_test.go",
+      "bytes": 8065,
+      "sha256": "fd72f9d7cd967be782ee4559410ac2d8df1f522ae1068d9d44f4e7ad1eb1cb20",
+      "git_blob_sha1": "ac5ce23d1d909ce9399cadc62b815c77f4999ddd"
+    },
+    {
+      "path": "29a2a2714bf426e642245fa445b905baaa4a36a9/internal/service/sqlite_vfs_fault_linux_test.go",
+      "bytes": 3091,
+      "sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0",
+      "git_blob_sha1": "564411a60308152534d1904277a37a304e2c584d"
+    },
+    {
+      "path": "69dc932c0f94a4c53c6416b717c76df876632d67/internal/service/sqlite_checkpoint_truncate_linux_test.go",
+      "bytes": 8065,
+      "sha256": "fd72f9d7cd967be782ee4559410ac2d8df1f522ae1068d9d44f4e7ad1eb1cb20",
+      "git_blob_sha1": "ac5ce23d1d909ce9399cadc62b815c77f4999ddd"
+    },
+    {
+      "path": "69dc932c0f94a4c53c6416b717c76df876632d67/internal/service/sqlite_vfs_fault_linux_test.go",
+      "bytes": 3091,
+      "sha256": "7c7dc8b2bc572699fe80033b418b0d7c536628dfc6b95ff82c9fdcabd44184c0",
+      "git_blob_sha1": "564411a60308152534d1904277a37a304e2c584d"
+    }
+  ],
+  "limits": "Fourcompleteexports/twopathsequal; sourcepreservationonly/notruntimeorunpublishedsuccessorproof."
+}

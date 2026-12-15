@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-L9-published-preservation-20261214",
-      "owner": "circula-l9-preservation-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_published_l9_source_preserved_stale_queue_reconciled",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "scope": "Independent current-source preservation review of publishedPR148/69dc932 vs actualmain, clarify stalepublished_ci_pending and ownershiprecoveryremaining. No L9implementation/localunpublishedsuccessortakeover, nativequalification/productrefs/PRwrites/CI/merge/activation/globalrelease.",
       "owned_paths": [
@@ -18,7 +18,12 @@
         "reconciliation/2026-12-14-l9-published-preservation",
         "owncoordrecord"
       ],
-      "acceptance": "FreshPR/head/ancestry PLUS fullsourcebytes/hashes intendedpublishedtestbehaviorpreservation, independentreview; separatehistoricalmerge facts/current-source proof from nativeCI/foreignworkertermination/unpublishedsuccessorpreservation. Recordcurrentintegrationhandoff/checklistwithoutalteringforeignrecords."
+      "acceptance": "FreshPR/head/ancestry PLUS fullsourcebytes/hashes intendedpublishedtestbehaviorpreservation, independentreview; separatehistoricalmerge facts/current-source proof from nativeCI/foreignworkertermination/unpublishedsuccessorpreservation. Recordcurrentintegrationhandoff/checklistwithoutalteringforeignrecords.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-14-l9-published-preservation/README.md",
+      "result": "PR148freshmetadata merged91905Dec1/head69dcancestor actualmain29a; twofullsourcefiles exactbytes/GitblobSHA1/SHA256 preserved. Independentreview accepted. OwnactivequeuePR148pendingmergeCLOSED; foreignL9recordUNMODIFIED. No native/CI/formal/runtime/unpublishedsuccessor/workertermination proof.",
+      "next": "RecordedownerreconcilesunpublishedxSync Windowsworktree andforeignworkers, thenexplicitrelease/qualifiedhandoff. PR167Linuxnowgreen butdraft/CPSsuite/formal/protectiongates unqualified; otherheld/failingPRs notmergeeligible. PreserveCore24existingcandidateinstructions/holds."
     },
     {
       "id": "CORE-CPS-SMT-independent-20261214",

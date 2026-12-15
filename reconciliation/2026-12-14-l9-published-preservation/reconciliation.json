@@ -1,0 +1,260 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "pr148": {
+    "merged": true,
+    "merged_at": "2026-12-01T15:30:08Z",
+    "merge_commit": "91905df494392680d8737fd53cf6c31423bc56c3",
+    "head": "69dc932c0f94a4c53c6416b717c76df876632d67",
+    "url": "https://github.com/djshellshoxxx/circula/pull/148"
+  },
+  "ancestry": {
+    "status": "ahead",
+    "ahead": 160,
+    "behind": 0,
+    "total_commits": 160,
+    "files_returned": 300,
+    "limits": "300filecap notwholefilecompare; sourceproof separatelyretrieved2paths"
+  },
+  "open_pr_gates": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 167,
+        "head": "1f4227d41501771d0b7f7bf5fceeb7e0c0f42638",
+        "draft": true,
+        "base": "main",
+        "checks": [
+          {
+            "name": "test (${{ matrix.os }})",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "API contract and load smoke",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "fuzz smoke (RB-017)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "reproducible build (two builds, same sha256)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "test (ubuntu-24.04)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "e2e (Playwright, axe, keyboard)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "build release targets",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "vet, gofmt, golangci-lint, govulncheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Mergify Merge Queue",
+            "status": "completed",
+            "conclusion": "neutral"
+          }
+        ],
+        "checks_total": 9
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 163,
+        "head": "67900e8a81454b74a8becabc88406aaab08da251",
+        "draft": true,
+        "base": "main",
+        "checks": [
+          {
+            "name": "test (${{ matrix.os }})",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "test (ubuntu-24.04)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "vet, gofmt, golangci-lint, govulncheck",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "e2e (Playwright, axe, keyboard)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "API contract and load smoke",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "build release targets",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "reproducible build (two builds, same sha256)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "fuzz smoke (RB-017)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Mergify Merge Queue",
+            "status": "completed",
+            "conclusion": "neutral"
+          }
+        ],
+        "checks_total": 9
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 107,
+        "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+        "draft": true,
+        "base": "claude/gov-021-admin-recovery",
+        "checks": [
+          {
+            "name": "test (${{ matrix.os }})",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "build release targets",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "API contract and load smoke",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "vet, gofmt, golangci-lint, govulncheck",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "test (ubuntu-24.04)",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "e2e (Playwright, axe, keyboard)",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "fuzz smoke (RB-017)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "reproducible build (two builds, same sha256)",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "checks_total": 8
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 85,
+        "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "draft": true,
+        "base": "main",
+        "checks": [],
+        "checks_total": 0
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 83,
+        "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+        "draft": true,
+        "base": "main",
+        "checks": [
+          {
+            "name": "test (${{ matrix.os }})",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "reproducible build (two builds, same sha256)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "fuzz smoke (RB-017)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "test (ubuntu-24.04)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "API contract and load smoke",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "vet, gofmt, golangci-lint, govulncheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "build release targets",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "e2e (Playwright, axe, keyboard)",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "checks_total": 8
+      }
+    }
+  ],
+  "open_prs_before": 5,
+  "open_prs_after": 5,
+  "new_product_branches": 0,
+  "new_merges": 0,
+  "initial_issue157_comments": {
+    "count": 2,
+    "last": "2026-12-10T12:07:09Z"
+  },
+  "foreign_owner": "codex-autonomous-01a2318d-20261201",
+  "foreign_workers_finished": false,
+  "limits": "No newcensus/allbranchsemanticproof/historical29dispositionproof/nativepasses/approval/protectionclaim."
+}
