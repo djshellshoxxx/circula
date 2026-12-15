@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-reward-go12612-20261214",
-      "owner": "circula-reward-qualification-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_reward_go12612_serial_profile_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_source": "1eceb816c987e1153cd57fcfd77213e271726682",
       "observed_cps": "1ee20ffdecbeccade2f3585abdd9e57c851c9858",
@@ -20,7 +20,12 @@
         "reconciliation/2026-12-14-cps-reward-go12612",
         "owncoordrecord"
       ],
-      "acceptance": "Independentprelaunch/actualreview; two explicitnormal/racebuilds, GoGOMOD/importbinding/buildinfo/vet, maintainedharness eachmode2103portable18Go-onlyinvalidfactors; explicitGORACEfailureondetection, nestedstderrunarchived; source2335SDK15066HEAD/index/old7dirty/binaryguards; unchangedresourcefloors/deadlines. NamedfileVCSabsence notstampedbinary/fullCPS proof."
+      "acceptance": "Independentprelaunch/actualreview; two explicitnormal/racebuilds, GoGOMOD/importbinding/buildinfo/vet, maintainedharness eachmode2103portable18Go-onlyinvalidfactors; explicitGORACEfailureondetection, nestedstderrunarchived; source2335SDK15066HEAD/index/old7dirty/binaryguards; unchangedresourcefloors/deadlines. NamedfileVCSabsence notstampedbinary/fullCPS proof.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-14-cps-reward-go12612/README.md",
+      "result": "RootEXIT0/10controlledcommandsEXIT0/twoexplicitbuilds. Pernormal/race2103portable18Go-onlyinvalidfactors. Source2335SDK15066/old7dirty/HEADindex/binaryguards; explicitGORACEfailureondetection/nestedstderrunarchived/VCSfieldsabsent. Sourcepin1ece/current1ee2docspaths separatelycompared; no wholehead/fullCPS/CI/formal/activation.",
+      "next": "CPSownerretainsimplementation; reuse declaredrewardprofile withinunchangedsourcebounds. NewSMTmodelpresent/owner9UNSAT5SAT notexecutedhere; unifiedcontroller/JS/otherCPSsuite+CI/stampedcandidate/formal/fullgates remain. ForeignCoreintegrationowner retained."
     },
     {
       "id": "CORE-CPS-controller-go12612-20261214",

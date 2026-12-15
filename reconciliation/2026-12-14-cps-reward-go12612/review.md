@@ -1,0 +1,5 @@
+# Independent review
+
+Reviewer runtime_resume_review reviewed controller SHA256 `cc71207e71f84e2f69ad751e328e4cf69a4d55a77bce32f305f94ba5709f3a8e` (7039B), adapter, maintained harness, reference and reward implementation before execution. Counts reconcile to 2103 portable plus18 Go-only invalid factors per mode. Synthetic arithmetic only; no database or activation. Reviewer executed no qualification controller/harness/binary and published nothing.
+
+Actual output review accepted ten successful receipts/twenty raw hashes and sizes, 2103 portable matches and18 Go-only refusals per mode, and checked receipts/raw hashes and sizes, results/buildinfo/binary identities, source/SDK/current preservation, explicit GORACE and original dirty work. Scope remains serial reward comparisons with unarchived nested stderr and absent VCS revision/dirty fields. The newer PR head's two documentation paths are separate source-delta evidence, not native whole-head qualification. Review is independent engineering evidence, not formal approval or durable raw reparse.

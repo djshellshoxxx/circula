@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "mode": "normal",
+      "counts": {
+        "portable_matches": 2103,
+        "go_only_invalid_factors": 18
+      },
+      "binary_sha256": "008487d36d5bce5c769ca3ece8bcb468199f09b5356759f08b5eb5fa2418e6d4",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    },
+    {
+      "mode": "race",
+      "counts": {
+        "portable_matches": 2103,
+        "go_only_invalid_factors": 18
+      },
+      "binary_sha256": "621f984657614b5360520bf3821189d6cf089f0d8f36b790368e0b31a9d69080",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    }
+  ],
+  "pass": true,
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "limits": "Explicitignoredadapterbuilds/VCSenabled; actualstampfieldsrecorded. Maintainedfixed/boundary/seededserialrewardprofile only. No concurrentstress/fullCPS/project/CI/nativeplatform/formal/policyadoption/activation."
+}

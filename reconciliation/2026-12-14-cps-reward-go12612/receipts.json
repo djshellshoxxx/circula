@@ -1,0 +1,225 @@
+[
+  {
+    "name": "binding",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0015180909977062,
+    "minimum_observed": {
+      "disk_free": 4866912256,
+      "host_memory_available": 6624694272
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 88,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e0350f05526597745e781743a631c43ecfc50cee7807620d5f91e17c5e500767",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "import-binding",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "list",
+      "-f",
+      "{{.Dir}}",
+      "./internal/econ"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0011339789998601,
+    "minimum_observed": {
+      "disk_free": 4866899968,
+      "host_memory_available": 6625816576
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 85,
+    "stderr_bytes": 0,
+    "stdout_sha256": "0dd5eeec32f2bd8b3570087e148c5e819dc392a943cc80b203dd1d686e90312e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "cc-version",
+    "args": [
+      "/usr/bin/cc",
+      "--version"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012815240006603,
+    "minimum_observed": {
+      "disk_free": 4866895872,
+      "host_memory_available": 6626385920
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 231,
+    "stderr_bytes": 0,
+    "stdout_sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-build",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "build",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-normal",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/reward_adapter.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0016545680009585,
+    "minimum_observed": {
+      "disk_free": 4866891776,
+      "host_memory_available": 6626402304
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-buildinfo",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-normal"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0014979320003476,
+    "minimum_observed": {
+      "disk_free": 4863389696,
+      "host_memory_available": 6629650432
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 365,
+    "stderr_bytes": 0,
+    "stdout_sha256": "230ab9b90bf6eb4ab195a601a199b00f93391eeae8eb9395e25a2dccd4aac3da",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "normal-differential",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/reward_differential.py",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-normal"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0047846060006123,
+    "minimum_observed": {
+      "disk_free": 4863381504,
+      "host_memory_available": 6627913728
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 58,
+    "stderr_bytes": 0,
+    "stdout_sha256": "6bd4d65eb4e8b28c44bf185bba18abc9f6592a41f951a884267ef3970e668242",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-build",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "build",
+      "-race",
+      "-buildvcs=true",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-race",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/reward_adapter.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0019430600004853,
+    "minimum_observed": {
+      "disk_free": 4863373312,
+      "host_memory_available": 6617808896
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-buildinfo",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-race"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0023114560026443,
+    "minimum_observed": {
+      "disk_free": 4859031552,
+      "host_memory_available": 6617395200
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 381,
+    "stderr_bytes": 0,
+    "stdout_sha256": "14dd95768e561c2bbe25681666ddf3e487c1ddbd3afdf66cf55ab2b1a9db42cd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-differential",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/reward_differential.py",
+      "/workspace/scratch/95ea9c3691cf/cps-reward-go12612-20261214/bin/reward-race"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 2.005447458002891,
+    "minimum_observed": {
+      "disk_free": 4859023360,
+      "host_memory_available": 6594260992
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 58,
+    "stderr_bytes": 0,
+    "stdout_sha256": "6bd4d65eb4e8b28c44bf185bba18abc9f6592a41f951a884267ef3970e668242",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "adapter-vet",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "vet",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/reward_adapter.go"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0019597620012064,
+    "minimum_observed": {
+      "disk_free": 4859019264,
+      "host_memory_available": 6620401664
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

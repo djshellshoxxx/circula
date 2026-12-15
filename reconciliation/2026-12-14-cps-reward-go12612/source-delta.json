@@ -1,0 +1,18 @@
+{
+  "from": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "to": "1ee20ffdecbeccade2f3585abdd9e57c851c9858",
+  "commits": 1,
+  "files": [
+    {
+      "path": "docs/protocols/MACHINE-READABLE.md",
+      "status": "modified",
+      "sha": "a8ed225b7e94b7e06cddf9b6a51a3c502670ab9d"
+    },
+    {
+      "path": "docs/protocols/budget-invariants.smt2",
+      "status": "added",
+      "sha": "8a34b46dbb6c849457e3f9659dbcf15a6a63b2d7"
+    }
+  ],
+  "limits": "API compare source-delta evidence; native runs executed frozen1ece unchangedfullcheckout, not wholecurrenthead acceptance."
+}

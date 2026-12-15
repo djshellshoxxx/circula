@@ -1,0 +1,77 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "open_prs": [
+    {
+      "number": 167,
+      "head": "1ee20ffdecbeccade2f3585abdd9e57c851c9858",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "actions_at_inventory": {
+    "active": 1,
+    "queued": 0,
+    "coverage": "firstpage100each; pendingnotpass/no foreigntermination"
+  },
+  "issue157": {
+    "comments": 2,
+    "last_updated": "2026-12-10T12:07:09Z",
+    "release_observed": false
+  },
+  "census": {
+    "pages": [
+      100,
+      97,
+      0
+    ],
+    "heads": 197,
+    "added": [
+      {
+        "name": "docs/protocol-specification-formalization",
+        "sha": "1ee20ffdecbeccade2f3585abdd9e57c851c9858"
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "9f1ddd8ca20edd84246cb855a547cc446cb2b5e6"
+      }
+    ],
+    "limits": "Metadata only compared to durable5204snapshot; all29inheritedhistoricaldispositions/anchors remainuncertain; not allbranchsemanticproof."
+  },
+  "counts": {
+    "open_prs_before": 5,
+    "open_prs_after": 5,
+    "new_product_branches": 0,
+    "pr_updates": 0,
+    "closures": 0,
+    "merges": 0
+  },
+  "source_delta": {
+    "new_SMT_model_present": true,
+    "solver_executed_here": false,
+    "old_native_budget_controller_proofs_acknowledged": true
+  },
+  "foreign_global_owner_active": true,
+  "foreign_workers_finished": false
+}

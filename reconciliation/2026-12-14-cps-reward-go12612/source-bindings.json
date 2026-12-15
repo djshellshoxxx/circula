@@ -1,0 +1,67 @@
+{
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "source_files_guarded": 2335,
+  "sdk_files_guarded": 15066,
+  "selected_sources": [
+    {
+      "path": "go.mod",
+      "bytes": 863,
+      "git_blob_sha1": "c0093b5ada9d577969c76ff938465002108ce6e5",
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e"
+    },
+    {
+      "path": "go.sum",
+      "bytes": 6613,
+      "git_blob_sha1": "a04870f49dcca399319150954019d3839ab90b18",
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab"
+    },
+    {
+      "path": "internal/econ/reward.go",
+      "bytes": 2420,
+      "git_blob_sha1": "f1ca93a2a346428c99cc15a6a097c88237787496",
+      "sha256": "159a7fc7b26fcc9acf68036f6fb086150b94a3c10e821566ed000919d66f3f31"
+    },
+    {
+      "path": "internal/econ/arith.go",
+      "bytes": 1002,
+      "git_blob_sha1": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+      "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf"
+    },
+    {
+      "path": "docs/protocols/conformance/reward_adapter.go",
+      "bytes": 1497,
+      "git_blob_sha1": "4115cf7f2a02706648f13fd416626ca4f5caab80",
+      "sha256": "8f0a5465cdfaff2255686bd6ee884437423c2265141e4acfab8dfa448d0f98e1"
+    },
+    {
+      "path": "docs/protocols/conformance/reward_differential.py",
+      "bytes": 3770,
+      "git_blob_sha1": "cf54621cdc6aeb09f90abc80bcae9db18ebda992",
+      "sha256": "de03d592f6db8543d30faa9cfd2c4cc2a51619ef80e00fd2b1b4011393c643eb"
+    },
+    {
+      "path": "docs/protocols/conformance/reference.py",
+      "bytes": 3731,
+      "git_blob_sha1": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+      "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98"
+    },
+    {
+      "path": "docs/protocols/reward-vectors.json",
+      "bytes": 1945,
+      "git_blob_sha1": "3f83500ae692134517f1e59901650e82f613f8d7",
+      "sha256": "49730a945b24909fc627edecd5c5cdcf5bd9fa081e77743709463f08a41d61ea"
+    },
+    {
+      "path": "docs/protocols/reward-boundary-vectors.json",
+      "bytes": 2370,
+      "git_blob_sha1": "807f8ad71058ed710c9443952177000edd85c8fd",
+      "sha256": "b694aa9b03407d9adbf6bc3cd30efc33e212257946ec3cc20b2e8294dec09286"
+    }
+  ],
+  "go_binary_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "controller_sha256": "cc71207e71f84e2f69ad751e328e4cf69a4d55a77bce32f305f94ba5709f3a8e",
+  "private_manifests": {
+    "before-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d",
+    "after-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d"
+  }
+}
