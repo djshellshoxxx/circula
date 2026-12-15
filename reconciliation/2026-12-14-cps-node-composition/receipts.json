@@ -1,0 +1,119 @@
+[
+  {
+    "name": "node-version",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--version"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.000886215002538,
+    "minimum_observed": {
+      "disk_free": 2282201088,
+      "host_memory_available": 6509510656
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 9,
+    "stderr_bytes": 0,
+    "stdout_sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "python-preflight",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/cps-node-composition-20261214/preflight.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.001060171998688,
+    "minimum_observed": {
+      "disk_free": 2282188800,
+      "host_memory_available": 6509457408
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 75,
+    "stderr_bytes": 0,
+    "stdout_sha256": "6d14503197449e2a76bec47e4cf3a35b6a7ea4e48daeb14fe09717700c247912",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "standalone-math",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-node-composition-20261214/source/conformance/controller_math_qualification.mjs"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.001237085001776,
+    "minimum_observed": {
+      "disk_free": 2282184704,
+      "host_memory_available": 6494978048
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 97,
+    "stderr_bytes": 0,
+    "stdout_sha256": "4589359056511d2bf5d10423826383f9f86ab3ad82c4d4718702b6a0bd95eefa",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "standalone-composition",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-node-composition-20261214/source/conformance/controller_composed_qualification.mjs"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012724120024359,
+    "minimum_observed": {
+      "disk_free": 2282180608,
+      "host_memory_available": 6490554368
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 225,
+    "stderr_bytes": 0,
+    "stdout_sha256": "69dd4d7ceb31bf49b1663b465e8f0f32b02bd8ae05c4a5c67ee17a75c382f420",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "import-guard",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--input-type=module",
+      "-e",
+      "const m=await import(\"file:///workspace/scratch/95ea9c3691cf/cps-node-composition-20261214/source/conformance/controller_math_qualification.mjs\");if(typeof m.evaluate!=='function')throw Error('missing export');"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012952739998582,
+    "minimum_observed": {
+      "disk_free": 2282176512,
+      "host_memory_available": 6477950976
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "pin-negative",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/95ea9c3691cf/cps-node-composition-20261214/negative/conformance/controller_composed_qualification.mjs"
+    ],
+    "exit_code": 1,
+    "reason": null,
+    "seconds": 1.0009579739999026,
+    "minimum_observed": {
+      "disk_free": 2282176512,
+      "host_memory_available": 6476926976
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 938,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "60232a7ee0bb594fe32a3bf3395ec0d4a496c5fdf8f527355a159589c4761b82"
+  }
+]

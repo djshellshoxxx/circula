@@ -1,0 +1,16 @@
+{
+  "equal": {
+    "exports": true,
+    "negative": true,
+    "inputs": true,
+    "controller": true,
+    "preflight": true,
+    "node": true,
+    "source": true,
+    "sdk": true,
+    "old": true,
+    "head": true,
+    "index": true
+  },
+  "clean_status": true
+}

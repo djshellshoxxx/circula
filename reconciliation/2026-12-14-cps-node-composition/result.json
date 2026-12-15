@@ -1,0 +1,34 @@
+{
+  "pass": true,
+  "node_version": "v24.24.0",
+  "math": {
+    "fixed": 8,
+    "categories": 17,
+    "generated": 4000,
+    "negative": 5,
+    "explicit": 2,
+    "seed": 167704,
+    "mutants": 4
+  },
+  "composition": {
+    "fixed": 8,
+    "projections": 17,
+    "generated": 2000,
+    "categories": 6000,
+    "reasons": [
+      "bounded",
+      "frozen_missing",
+      "frozen_small_cohort",
+      "frozen_warmup",
+      "held_at_target",
+      "increase_blocked",
+      "moved"
+    ],
+    "seed": 167708,
+    "rejected": 6,
+    "detected": 5
+  },
+  "import_guard_pass": true,
+  "pin_negative_expected_exit": 1,
+  "limits": "Pythonpreflight inwrapper; NOTintegratedstandaloneJSstrictpreflight/hashinclusivecandidate/fullCPS/CI/formal/activation."
+}

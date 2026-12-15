@@ -1,0 +1,34 @@
+{
+  "controlled_commands": 6,
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "expected_negative": "pin-negative exit1/unqualified input blob controller-math.json",
+  "node_binary_sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+  "python_version": "3.12.16",
+  "jsonschema": "4.26.0",
+  "referencing": "0.37.0",
+  "controllers": {
+    "qualify.py": {
+      "bytes": 7473,
+      "sha256": "4c0d82db922c2fecf96148afe581e1e7ec6bd2a0d3fc2dc1903d4a077f763219"
+    },
+    "preflight.py": {
+      "bytes": 585,
+      "sha256": "749975c7401f003501df4c948c2e946cc4a684cfe4068fc63bc46003ba4fc0b8"
+    }
+  },
+  "private_manifest_commitments": {
+    "before-private.json": "a2d520b8742287cffa6329ca1e7e97b5fb9cda6ecb6ed611ed865546b9bbce6d",
+    "after-private.json": "a2d520b8742287cffa6329ca1e7e97b5fb9cda6ecb6ed611ed865546b9bbce6d"
+  },
+  "minimum_observed": {
+    "disk_free": 2282176512,
+    "host_memory_available": 6476926976
+  }
+}

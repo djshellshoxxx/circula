@@ -1,0 +1,62 @@
+{
+  "controller-decisions.json": {
+    "bytes": 1737,
+    "sha256": "668d901fd9a8b761baca93832b716baeeb5f210c99d6468996bc6b282ec485e3",
+    "git_blob_sha1": "7e40343d6739d0aba9a8a88f838ac933d73c02ec"
+  },
+  "conformance/controller_composed_qualification.mjs": {
+    "bytes": 10391,
+    "sha256": "4354f554c0118f4a445902461f6c14fed4a7569c5c58f16cf96d1b6b011ba138",
+    "git_blob_sha1": "8c2928efbbba8fe0306b4ac1704539da58b6640f"
+  },
+  "controller-vectors.json": {
+    "bytes": 5128,
+    "sha256": "067f103b047d7eb84de8238175218db87e484da5ace987e60a7ce14d00ce3126",
+    "git_blob_sha1": "625a4b2adc6ec19b46e7a581f76cafd883b6024a"
+  },
+  "conformance/reference.py": {
+    "bytes": 3731,
+    "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+    "git_blob_sha1": "dec7e6adef6c8bb1dcb41269c087943a75749dc8"
+  },
+  "controller-math.schema.json": {
+    "bytes": 4351,
+    "sha256": "673590ff3e0f1129719fd2db4de8c5cd7d6b47ac38de46f85a968ad4891b1dcb",
+    "git_blob_sha1": "904b674710e3cc5d64a2746174b7ccb91c14408b"
+  },
+  "conformance/controller_math_qualification.mjs": {
+    "bytes": 7849,
+    "sha256": "56fc19d6a51bc45a1a42eb2c9cdde7e534870d2d1e7e34060d82dc4748a8400c",
+    "git_blob_sha1": "7476c35724a8990d249d9f353807b374b01fdf20"
+  },
+  "conformance/controller.py": {
+    "bytes": 7795,
+    "sha256": "8c4ea1bb9e57d4846ca5b30ee1693bc10e8e47ec54dea4b3f0036041aa1d08af",
+    "git_blob_sha1": "b6ae219c5cc3561f26e0731d4b1de83ecf525db2"
+  },
+  "conformance/controller_decision_qualification.py": {
+    "bytes": 9147,
+    "sha256": "54b0e364ca6784a53b9494425384be97950bc260a03ac9609a13cadb3376bfb1",
+    "git_blob_sha1": "30352db40060fb1e8b1c33a15734693d65dc5920"
+  },
+  "controller-multicategory-vectors.json": {
+    "bytes": 4586,
+    "sha256": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+    "git_blob_sha1": "398c61c4442743c8591e283bb76ff75c27bc9ae8"
+  },
+  "controller-math.json": {
+    "bytes": 6320,
+    "sha256": "7c69f73e7c0be1d33ae1b5d8362c01c5ee38fdd85cf4f2e4b4b94dd7d322609e",
+    "git_blob_sha1": "34975284c7e8caaa05528e807351b4d7875d2e00"
+  },
+  "conformance/controller_math_schema_qualification.py": {
+    "bytes": 5224,
+    "sha256": "b2104d41fdde983a06645ea2a5d368ef8171e900f6cc864b9fdf502473685229",
+    "git_blob_sha1": "c893d7c5c244437e19625750e6ac8878a4c58b64"
+  },
+  "controller-decisions.schema.json": {
+    "bytes": 1320,
+    "sha256": "969a7e50b030d65cca635f45792f400900d6f2426c2a83732c9fa517f3990f2c",
+    "git_blob_sha1": "f49ee127649aee1f6c6a786b44571b72c26c5ed8"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "open_prs": [
+    {
+      "number": 167,
+      "head": "db31eedd27a0e1b92221ba4900e99d22d1d65245",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "actions": {
+    "active": 0,
+    "queued": 0,
+    "coverage": "firstpage100each/pendingnotpass/no workertermination"
+  },
+  "issue157": {
+    "count": 2,
+    "last": "2026-12-10T12:07:09Z"
+  },
+  "counts": {
+    "open_prs_before": 5,
+    "open_prs_after": 5,
+    "new_product_branches": 0,
+    "pr_mutations": 0,
+    "merges": 0
+  },
+  "census": "Five PR heads refreshed; full197head census notrefreshedthisround, priorpagination/29historicaluncertainties retainoriginalbounds.",
+  "source_delta": [
+    {
+      "path": "docs/protocols/MACHINE-READABLE.md",
+      "sha": "cd8f1854fdfc3d67ad687609858d39dc5abfb226"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_composed_qualification.mjs",
+      "sha": "8c2928efbbba8fe0306b4ac1704539da58b6640f"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_math_qualification.mjs",
+      "sha": "7476c35724a8990d249d9f353807b374b01fdf20"
+    }
+  ],
+  "foreign_owner": "codex-autonomous-01a2318d-20261201",
+  "foreign_workers_finished": false
+}
