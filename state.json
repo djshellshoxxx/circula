@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-controller-go12612-20261214",
+      "owner": "circula-controller-qualification-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "scope": "Isolated independent nativeGo1.26.12 qualification of existing ignoredCPScontroller_adapter.go and maintainedfixed/generatedcontroller differentialharnesses in unchangedfullrepo module. Read-only sourceSDK, ownbinaries/evidence/cache. No implementation/Coreintegration/sourceowner/CPSowner takeover, policy/adoption/activation/DB/app/heldfixtures/CI/productrefs.",
+      "owned_paths": [
+        "local cps-controller-go12612-20261214",
+        "reconciliation/2026-12-14-cps-controller-go12612",
+        "owncoordrecord"
+      ],
+      "acceptance": "Independentprelaunch and actualreview. Two serialexplicitnormal/racebuilds with VCSenabled, Go/GOMOD/importbinding, buildinfo and namedvet. Each fixedprofile3vectors72mappermutations300projections4semanticrejections4expectedoutputmutations; differential1010accepted6rejected1000seededgenerated. Source2335/SDK15066/old7dirty/HEAD-index-clean/binaryguards, samecontinuousresourcefloors/deadlines. No fullCPS/concurrency/stampedbinary/formal/CI claims; preserve actualstampabsence if present."
+    },
+    {
       "id": "CORE-CPS-budget-traces-go12612-20261214",
       "owner": null,
       "status": "released_independent_go12612_budget_profiles_pass",
