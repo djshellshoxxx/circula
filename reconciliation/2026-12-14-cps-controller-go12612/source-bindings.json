@@ -1,0 +1,137 @@
+{
+  "head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "tree": "f0bcf00ab1bcb1ffd4ac8b57997d667a9b3dd85f",
+  "source_files_guarded": 2335,
+  "sdk_files_guarded": 15066,
+  "selected_source_files": [
+    {
+      "path": "go.mod",
+      "bytes": 863,
+      "git_blob_sha1": "c0093b5ada9d577969c76ff938465002108ce6e5",
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/go.mod"
+    },
+    {
+      "path": "go.sum",
+      "bytes": 6613,
+      "git_blob_sha1": "a04870f49dcca399319150954019d3839ab90b18",
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/go.sum"
+    },
+    {
+      "path": "docs/protocols/controller-vectors.json",
+      "bytes": 5128,
+      "git_blob_sha1": "625a4b2adc6ec19b46e7a581f76cafd883b6024a",
+      "sha256": "067f103b047d7eb84de8238175218db87e484da5ace987e60a7ce14d00ce3126",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/controller-vectors.json"
+    },
+    {
+      "path": "docs/protocols/controller-vector.schema.json",
+      "bytes": 4486,
+      "git_blob_sha1": "12df268ad7e43cdbe209ef5a3ffa0b0c005ca0ba",
+      "sha256": "0ccc33951500551668ee9c50976dc87001f6ea2cff3b489fd7fc981254ffc055",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/controller-vector.schema.json"
+    },
+    {
+      "path": "docs/protocols/controller-multicategory-vectors.json",
+      "bytes": 4586,
+      "git_blob_sha1": "398c61c4442743c8591e283bb76ff75c27bc9ae8",
+      "sha256": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/controller-multicategory-vectors.json"
+    },
+    {
+      "path": "docs/protocols/controller-multicategory.schema.json",
+      "bytes": 1793,
+      "git_blob_sha1": "70458957ebf3e9137eb2b1853c297e76b1ae0425",
+      "sha256": "18cfeb67731bd0bcf2b86459cdfab6375b225a887907a124ad16de9c5b95497e",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/controller-multicategory.schema.json"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_adapter.go",
+      "bytes": 1508,
+      "git_blob_sha1": "3c89bc27e0862858030e0f97805fc30202be96d0",
+      "sha256": "94e9e783a14a46091e5e8387098067c97be5b2849e6402eb762e1ba96f058e7f",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/controller_adapter.go"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_fixed_go_qualification.py",
+      "bytes": 5289,
+      "git_blob_sha1": "497082be9d02201b28bca19bd4fa8bacbbe70fbc",
+      "sha256": "5b9f9a860b9bed77973d85e491bb2cc3b0f945c2d160b9b953bf7b7adee877da",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/controller_fixed_go_qualification.py"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_differential.py",
+      "bytes": 5915,
+      "git_blob_sha1": "e6ffec01ebdd75b3bfd98caa65323495963400d2",
+      "sha256": "535c50c22552d04a18693742173dc91b8f7f1b499a6a7efc3ad82863ed787fe5",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/controller_differential.py"
+    },
+    {
+      "path": "docs/protocols/conformance/controller.py",
+      "bytes": 7795,
+      "git_blob_sha1": "b6ae219c5cc3561f26e0731d4b1de83ecf525db2",
+      "sha256": "8c4ea1bb9e57d4846ca5b30ee1693bc10e8e47ec54dea4b3f0036041aa1d08af",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/controller.py"
+    },
+    {
+      "path": "docs/protocols/conformance/reference.py",
+      "bytes": 3731,
+      "git_blob_sha1": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+      "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/reference.py"
+    },
+    {
+      "path": "internal/econ/arith.go",
+      "bytes": 1002,
+      "git_blob_sha1": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+      "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/arith.go"
+    },
+    {
+      "path": "internal/econ/budget.go",
+      "bytes": 1900,
+      "git_blob_sha1": "f9c78ed278a5c6020458e1e612639cef8783c058",
+      "sha256": "1a25e64d42d944845e24af7f0f07af012cf6c0bff0d9ca89ea77ded0963847a4",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/budget.go"
+    },
+    {
+      "path": "internal/econ/controller.go",
+      "bytes": 12168,
+      "git_blob_sha1": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+      "sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/controller.go"
+    },
+    {
+      "path": "internal/econ/doc.go",
+      "bytes": 1111,
+      "git_blob_sha1": "58e8d3ee5db6ef258d3a5019decc021f4557be80",
+      "sha256": "9868cdffa0a3ad0df3f091ed678158d8ec55f9f7f50f5efc3beb14b4797a7658",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/doc.go"
+    },
+    {
+      "path": "internal/econ/reward.go",
+      "bytes": 2420,
+      "git_blob_sha1": "f1ca93a2a346428c99cc15a6a097c88237787496",
+      "sha256": "159a7fc7b26fcc9acf68036f6fb086150b94a3c10e821566ed000919d66f3f31",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/reward.go"
+    }
+  ],
+  "go_binary_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "controller": {
+    "bytes": 7545,
+    "sha256": "acd32ad1fedb7fad94af791cae73aa3b5e8a71fa9ab6c356d95170da4aa5c5c8"
+  },
+  "python": {
+    "version": "3.12.16",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0"
+  },
+  "binding_stdout": "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/go.mod\ngo1.26.12\n",
+  "import_binding_stdout": "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/internal/econ\n",
+  "private_manifest_sha256": {
+    "before-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d",
+    "after-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d"
+  }
+}

@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-controller-go12612-20261214",
-      "owner": "circula-controller-qualification-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_independent_go12612_controller_profiles_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
       "scope": "Isolated independent nativeGo1.26.12 qualification of existing ignoredCPScontroller_adapter.go and maintainedfixed/generatedcontroller differentialharnesses in unchangedfullrepo module. Read-only sourceSDK, ownbinaries/evidence/cache. No implementation/Coreintegration/sourceowner/CPSowner takeover, policy/adoption/activation/DB/app/heldfixtures/CI/productrefs. Correct ONLY root-owned priorbudget publication wording: nestednative stderr was not archived and originalGORACE inherited; no closedbudgetexecution retry. Set explicit failure-on-detection GORACE for NEWcontrollerqualification.",
@@ -21,7 +21,12 @@
         "reconciliation/2026-12-14-cps-budget-traces-go12612/README.md",
         "reconciliation/2026-12-14-cps-budget-traces-go12612/review.md"
       ],
-      "acceptance": "Independentprelaunch and actualreview. Two serialexplicitnormal/racebuilds with VCSenabled, Go/GOMOD/importbinding, buildinfo and namedvet. Each fixedprofile3vectors72mappermutations300projections4semanticrejections4expectedoutputmutations; differential1010accepted6rejected1000seededgenerated. Source2335/SDK15066/old7dirty/HEAD-index-clean/binaryguards, samecontinuousresourcefloors/deadlines. No fullCPS/concurrency/stampedbinary/formal/CI claims; preserve actualstampabsence if present. NEWcontrollerGORACE halt_on_error=1 exitcode=66; review nestedstderr limits, no no-diagnostic claim from emptyouterstderr."
+      "acceptance": "Independentprelaunch and actualreview. Two serialexplicitnormal/racebuilds with VCSenabled, Go/GOMOD/importbinding, buildinfo and namedvet. Each fixedprofile3vectors72mappermutations300projections4semanticrejections4expectedoutputmutations; differential1010accepted6rejected1000seededgenerated. Source2335/SDK15066/old7dirty/HEAD-index-clean/binaryguards, samecontinuousresourcefloors/deadlines. No fullCPS/concurrency/stampedbinary/formal/CI claims; preserve actualstampabsence if present. NEWcontrollerGORACE halt_on_error=1 exitcode=66; review nestedstderr limits, no no-diagnostic claim from emptyouterstderr.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-14-cps-controller-go12612/README.md",
+      "result": "ControllerEXIT0/all12controlledchildrenEXIT0/twoexplicitbuilds. PERnormal/race:fixed3/72maps/300projections/4refusals/4expectedoutputcontrols; differential1010accepted6rejected1000seed167006. ActualGo1.26.12/fullmodule/importbinding/source2335/SDK15066/index/old7dirty/binaryguards. ExplicitGORACEfailureondetection; nestedstderrunarchived. VCSfieldsABSENT despiteenabledstamping. Independentreviewnotformal.",
+      "next": "CPSownerretains167/implementation; reuse declaredprofiles onlywithinunchangedbounds. OwnbudgetREADME/review clarify inheritedGORACE+unarchivednestedstderr withoutclosedrerun. Remainingreward/otherCPSsuites/CI/stampedcandidate/fullgates; foreignCoreintegrationownerretained."
     },
     {
       "id": "CORE-CPS-budget-traces-go12612-20261214",

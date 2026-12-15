@@ -1,0 +1,17 @@
+{
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "controller_exit_code": 0,
+  "controlled_commands": 12,
+  "all_controlled_exit_zero": true,
+  "explicit_build_commands": 2,
+  "private_raw_count": 24,
+  "raw_published": false,
+  "GORACE": "halt_on_error=1 exitcode=66",
+  "nested_native_stderr_archived": false,
+  "binary_vcs_revision_fields_present": false,
+  "minimum_observed": {
+    "disk_free": 5943709696,
+    "host_memory_available": 4975472640
+  },
+  "scope": "Only maintainedfixed/generatedserialsyntheticcontrollerprofiles. No fullproject/fullCPS/concurrentstress/nativeplatform/CI/formal/policyadoption/activation acceptance."
+}

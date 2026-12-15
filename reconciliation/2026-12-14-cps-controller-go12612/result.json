@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "mode": "normal",
+      "fixed_counts": {
+        "fixed": 3,
+        "map_permutations": 72,
+        "category_projections": 300,
+        "semantic_rejections": 4,
+        "expected_output_mutations_detected": 4
+      },
+      "differential_counts": {
+        "accepted": 1010,
+        "rejected": 6,
+        "seed": 167006,
+        "generated": 1000
+      },
+      "binary_sha256": "6ba2604daf9b84712d2f97cf3dce59bfcaace18cd29811fca3d735c2c228a85c",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    },
+    {
+      "mode": "race",
+      "fixed_counts": {
+        "fixed": 3,
+        "map_permutations": 72,
+        "category_projections": 300,
+        "semantic_rejections": 4,
+        "expected_output_mutations_detected": 4
+      },
+      "differential_counts": {
+        "accepted": 1010,
+        "rejected": 6,
+        "seed": 167006,
+        "generated": 1000
+      },
+      "binary_sha256": "16700d168f14fbb7f544bf0decb156c41afacb140d8b45d34bab8450c7a14903",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    }
+  ],
+  "pass": true,
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "limits": "Explicitignoredadapterbuilds/VCSenabled; actualstampfieldsrecorded. Maintainedfixedandseededserialcontrollerprofiles only. No concurrentstress/fullCPS/project/CI/nativeplatform/formal/policyadoption/activation."
+}
