@@ -1,0 +1,23 @@
+{
+  "pass": true,
+  "source": "701857fad12309a23f91fd8c89ccc8491af39c46",
+  "metadata": {
+    "python": "3.12.16",
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0"
+  },
+  "profile": {
+    "fixed": 21,
+    "generated": 4458,
+    "native": 0,
+    "negative_controls": 13
+  },
+  "controls": {
+    "original_acceptances": 4,
+    "repaired_refusals": 4,
+    "boolean_keyorder_positives": 2,
+    "exact_import_binding": true
+  },
+  "volume": "memory-backed tmpfs /tmp; no writes to constrained workspace",
+  "limits": "Python only; no Go/native adapter/full module/Node/CPS/formal qualification"
+}

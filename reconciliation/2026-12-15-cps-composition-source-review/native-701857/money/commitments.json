@@ -1,0 +1,38 @@
+{
+  "current/conformance/money_qualification.py": {
+    "sha256": "fd0834f675f86b5165b8294ad762a11a5292c51ca2ff8da65df872f363364937",
+    "bytes": 6807
+  },
+  "current/money-model.json": {
+    "sha256": "cd8029daa2332164a968dc37408d4a286ee6e5035cfa49db604d56f4243eff24",
+    "bytes": 5007
+  },
+  "current/money-model.schema.json": {
+    "sha256": "91aaef1a633572d836dcd46667d1b7e222068808749e02c0cfd638a4a3391ee2",
+    "bytes": 3390
+  },
+  "original/conformance/money_qualification.py": {
+    "sha256": "d2cf5618034daa547cb87abfe6033c5f325ccfda88ae402c0ce81b9bf43a887d",
+    "bytes": 5566
+  },
+  "original/money-model.schema.json": {
+    "sha256": "60a599518e2e6c832171e8850d51ee46fafdebf32fa58a1fe13913f8a59da488",
+    "bytes": 3332
+  },
+  "inputs.json": {
+    "sha256": "baa5a5b81c052baf674f74a453397910e46ba34b4ee8e23591141f3d926c5cb0",
+    "bytes": 484
+  },
+  "controls.py": {
+    "sha256": "c757d985cc8b3ff8d7931a521e270bde32f762e1e1dd0ff56ea94f2230f9a478",
+    "bytes": 1562
+  },
+  "qualify.py": {
+    "sha256": "ebbd7914462141b86cbcfe8c07784f2e9bcef8794a7530ecfb4f5717d9476b59",
+    "bytes": 4047
+  },
+  "python_binary": {
+    "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "bytes": 13363368
+  }
+}

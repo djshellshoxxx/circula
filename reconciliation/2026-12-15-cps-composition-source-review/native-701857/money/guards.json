@@ -1,0 +1,11 @@
+{
+  "/tmp/circula-money-repair-701857-20261215/current/conformance/money_qualification.py": true,
+  "/tmp/circula-money-repair-701857-20261215/current/money-model.json": true,
+  "/tmp/circula-money-repair-701857-20261215/current/money-model.schema.json": true,
+  "/tmp/circula-money-repair-701857-20261215/original/conformance/money_qualification.py": true,
+  "/tmp/circula-money-repair-701857-20261215/original/money-model.schema.json": true,
+  "/tmp/circula-money-repair-701857-20261215/inputs.json": true,
+  "/tmp/circula-money-repair-701857-20261215/controls.py": true,
+  "/tmp/circula-money-repair-701857-20261215/qualify.py": true,
+  "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": true
+}

@@ -1,0 +1,63 @@
+{
+  "pass": true,
+  "source": "701857fad12309a23f91fd8c89ccc8491af39c46",
+  "node": "v24.24.0",
+  "selftest_methods": 8,
+  "preflight": {
+    "fixed_vectors": 8,
+    "instances": 4,
+    "pinned_assets": 8,
+    "schemas": 4,
+    "semantic_vectors": 8
+  },
+  "composition": {
+    "fixed": 8,
+    "projections": 17,
+    "generated": 2000,
+    "categories": 6000,
+    "reasons": [
+      "bounded",
+      "frozen_missing",
+      "frozen_small_cohort",
+      "frozen_warmup",
+      "held_at_target",
+      "increase_blocked",
+      "moved"
+    ],
+    "seed": 167708,
+    "rejected": 6,
+    "detected": 5,
+    "hashDetected": 1,
+    "envelopeDetected": 4
+  },
+  "combined_gate": {
+    "composition": {
+      "categories": 6000,
+      "detected": 5,
+      "envelopeDetected": 4,
+      "fixed": 8,
+      "generated": 2000,
+      "hashDetected": 1,
+      "projections": 17,
+      "reasons": [
+        "bounded",
+        "frozen_missing",
+        "frozen_small_cohort",
+        "frozen_warmup",
+        "held_at_target",
+        "increase_blocked",
+        "moved"
+      ],
+      "rejected": 6,
+      "seed": 167708
+    },
+    "fixed_vectors": 8,
+    "instances": 4,
+    "pinned_assets": 8,
+    "schemas": 4,
+    "semantic_vectors": 8
+  },
+  "silent_import": true,
+  "pin_negative_exit": 1,
+  "limits": "Native exact offline controller combination only; no Go/nativeplatform/fullCPS/formal/activation acceptance; nested Node stderr inside combined helper unarchived; direct Node stderr archived"
+}

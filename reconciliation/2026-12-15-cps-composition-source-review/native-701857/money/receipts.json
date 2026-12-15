@@ -1,0 +1,63 @@
+[
+  {
+    "name": "python-metadata",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import sys,json,importlib.metadata as m;print(json.dumps({'python':sys.version.split()[0],'jsonschema':m.version('jsonschema'),'referencing':m.version('referencing')}))"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.2011191420024261,
+    "minimum_observed": {
+      "output_free": 3497955328,
+      "host_memory_available": 6650761216
+    },
+    "stdout_bytes": 71,
+    "stdout_sha256": "912d3f81977b1d39033c7d421e687b2fd47f46ad3cc68181a6a9a425a0522ef3",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "repaired-offline",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-money-repair-701857-20261215/current/conformance/money_qualification.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.4028093750021071,
+    "minimum_observed": {
+      "output_free": 3497947136,
+      "host_memory_available": 6626615296
+    },
+    "stdout_bytes": 71,
+    "stdout_sha256": "1fb3e44d61cd2dd959846bccf014b6e84b6c32a28a81fab7432721904e296d01",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "targeted-controls",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/circula-money-repair-701857-20261215/controls.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 0.20113847799802897,
+    "minimum_observed": {
+      "output_free": 3497943040,
+      "host_memory_available": 6650851328
+    },
+    "stdout_bytes": 115,
+    "stdout_sha256": "4cbb9c81b84fbd1671ee22c9867aa595875c82fb6c871fdb4e07c2d817353203",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

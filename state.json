@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-money-repair-qualification-root-20261215",
-      "status": "active_source_closure_and_tmpfs_python_qualification",
+      "owner": null,
+      "status": "released_independent_native_python_repair_and_controller_combination_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "701857fad12309a23f91fd8c89ccc8491af39c46",
       "scope": "Source closure of owner-adopted moneyrepair; NEW bounded Python-only native validation on separately observed tmpfs output volume, no writes to constrained workspace, no Go/nativeadapter/oldwholeprofile/integration takeover. Extend same isolated lane to never-independently-executed exact current controller native Node composition/preflight/combinedgate/import/pin checks on separate guarded tmpfs root; no standalone closedmath/hash/decoder reruns.",
@@ -19,12 +19,12 @@
         "owncoordrecord"
       ],
       "acceptance": "Newreviewedcontroller/outputdir, exactsourceblob/importbinding, same1GiB freeOUTPUTvolume+3.5GiBHOST pre/512MiB+2GiBsampleabort/deadlines, account tmpfs RAM sharing. CurrentPython repairedoffline21fixed4458generated13negatives plus2positives, exacttargeted4historicalwrong-type/LF controls only; no Go1.26.12/fullmodulepass. Preserve privateRAW/source/runtimeguards and independentprelaunch+actualreview. Nodeexistingbinaryhash/version,15exactsource/schema/modelexports/importbinding,8methodpreflightselftest,semantic8preflight,composed8/17/2000/6000/6/5/1/4,combinedsamecounters,silentimport,pinnegative; samefloors/guards/independentreview. NestedcombinedNode stderr remainsunarchived inoriginalhelper; directNode stderr archived.",
-      "workers_finished": false,
-      "reviewer_finished": false,
-      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
-      "result": "Root+money_review confirmedSOURCEONLY P2nativeoutputPythonbool-int-equalityfalsepasspath andP3SHAregexfinalLFgap. Unexecuted2pathrepair.patch uses type-sensitiveJSONcomparer/nativeboundary2negative2positivecontrols+2schemaLFcontrols/proposed13negativecontrols. Notapplied/no nativeRED-PASS/applycheck/sourcebranchmutation. MoneyGo/modelotherwisealignwithinboundedprofile. Originalowner4479/modevaluesNOTprovenwrong.",
-      "next": "ExistingCPSownerreconcileexacta374/preimages b5fb2c42.../a96737b0..., applyappropriateaidonce-existingcandidate, execute type/LFregressions andrequiredGo1.26.12fullmodule/nativegates; aid source-onlyunqualified. Nativecontrollercombinedgate remainsunexecutedhere. Freshheadroom/samefloors/newplan before execution. ForeignCoreowner+xSyncpreservationunresolved/holdsunchanged.",
-      "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/native-701857/README.md",
+      "result": "Owneradoptedaid exacttextpostimages/sourceclosed P2+P3. NEW independentlyreviewed tmpfs execution: moneyPython3children0/root0/21fixed4458generated13negative/native0 plus4originalacceptances4repairedrefusals2positives,9guards/6RAW. Controller8children7zero+expectedpinrefusal1/root0/8selftestmethods/preflight8pins4schema4instance8fixed8semantic; directNode+actualPythonNodecombined EACH8fixed17projections2000generated6000projections6refusals5model1hash4envelope/all7reasons;silentimport/pinrefusal/35guards16RAW. Node24.24.0/Python3.12.16. Samefloors/no retries/aborts/lowering; memorybackedtmpfsnewoutputnotworkspace. Independentprelaunch/actual22RAW/16publicfiles accepted/notformal.",
+      "next": "DeclaredindependentPythonmoneyrepair andexactnativeofflinecontrollercombination CLOSED withinbounds/no statusreruns/oldaidreapply. RequiredGo1.26.12fullmodulemoney adapter/nativeplatform/stampedcandidate/explicitCPSCI/broadermodel/formal/protectiongates remain. Fresh outputvolume/source-runtime-import/GOMOD-Gitbindingasapplicable+samefloors/newplan beforeexecution. ForeignCoreowner release+xSyncpreservationunresolved;holdsunchanged.",
+      "limits": "Python money native0 means NO Go/nativeadapter/requiredGo1.26.12/fullmodule/VCS/platform acceptance. ControllerexactofflinecombinationONLY/notfullCPS/formal/adoptionactivation. Tmpfs sharesRAM/observationalfloors/notreservation-hardcap/sharedhost-cgroupunknown/PGuncatchablelosslimits; no wholehost-SDK-oldsourceaudit. CombinednestedNode stderr unarchived;directstderrarchived. RAWprivateexcluded/localreviewNOTdurablereparse. Preservetmp roots/caches; no lostRAWrecovery.",
       "previous_source_review": {
         "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
         "evidence": "reconciliation/2026-12-15-cps-composition-source-review/README.md",
@@ -49,7 +49,11 @@
         "source": "a3748920614b40bfd048a702c2cea4ac413fe3ca",
         "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
         "result": "Root+money_review confirmedSOURCEONLY P2nativeoutputPythonbool-int-equalityfalsepasspath andP3SHAregexfinalLFgap. Unexecuted2pathrepair.patch uses type-sensitiveJSONcomparer/nativeboundary2negative2positivecontrols+2schemaLFcontrols/proposed13negativecontrols. Notapplied/no nativeRED-PASS/applycheck/sourcebranchmutation. MoneyGo/modelotherwisealignwithinboundedprofile. Originalowner4479/modevaluesNOTprovenwrong."
-      }
+      },
+      "worktrees": [
+        "/tmp/circula-money-repair-701857-20261215",
+        "/tmp/circula-controller-701857-20261215"
+      ]
     },
     {
       "id": "CORE-CPS-strict-json-independent-20261215",
