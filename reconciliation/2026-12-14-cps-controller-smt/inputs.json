@@ -1,0 +1,36 @@
+{
+  "source_head": "9822317baf89ea08f2c1d6e3ed1f4a5d1a43d1a8",
+  "files": {
+    "internal/econ/arith.go": {
+      "git_blob_sha1": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+      "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+      "bytes": 1002
+    },
+    "docs/protocols/controller-invariants.smt2": {
+      "git_blob_sha1": "df9b420994d61471e06b02b7889f59445a643ec8",
+      "sha256": "f9248a8edb9f96a2673887950ba64a8d6e728405713f24303a5aa18d2f1d2a1c",
+      "bytes": 4561
+    },
+    "docs/protocols/controller-decisions.json": {
+      "git_blob_sha1": "7e40343d6739d0aba9a8a88f838ac933d73c02ec",
+      "sha256": "668d901fd9a8b761baca93832b716baeeb5f210c99d6468996bc6b282ec485e3",
+      "bytes": 1737
+    },
+    "docs/protocols/controller-math.json": {
+      "git_blob_sha1": "34975284c7e8caaa05528e807351b4d7875d2e00",
+      "sha256": "7c69f73e7c0be1d33ae1b5d8362c01c5ee38fdd85cf4f2e4b4b94dd7d322609e",
+      "bytes": 6320
+    },
+    "internal/econ/controller.go": {
+      "git_blob_sha1": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+      "sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+      "bytes": 12168
+    }
+  },
+  "library": {
+    "path": "/usr/lib/x86_64-linux-gnu/libz3.so.4",
+    "bytes": 27751664,
+    "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+    "version": "4.13.3.0"
+  }
+}

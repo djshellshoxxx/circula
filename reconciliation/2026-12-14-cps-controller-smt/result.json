@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "model": "controller-invariants.smt2",
+      "labels": [
+        "01-weight-bounds",
+        "02-relative-step-bound",
+        "03-guardrail-no-increase",
+        "04-deadband-freeze",
+        "05-missing-or-small-cohort-memory-freeze",
+        "06-warmup-weight-freeze",
+        "07-eligible-memory-update",
+        "08-window-counter-increment-or-retain",
+        "09-zero-cap-freeze",
+        "10-moved-reason-nonzero",
+        "11-guardrail-reason-zero",
+        "12-bounded-reason-exact",
+        "13-mutant-ignore-suppression",
+        "14-mutant-ignore-relative-cap",
+        "15-mutant-ignore-governance-bounds",
+        "16-suppression-is-not-total-freeze"
+      ],
+      "results": [
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat",
+        "sat"
+      ]
+    }
+  ],
+  "pass": true,
+  "solver_version": "4.13.3.0",
+  "limits": "ManualSMTmodels only; sameZ3versionasowner notsecondsolver/certificate/extraction/compiledGo-equivalence/concurrency/fullCPS/formalapproval."
+}

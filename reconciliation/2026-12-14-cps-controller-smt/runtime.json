@@ -1,0 +1,28 @@
+{
+  "controlled_children": 1,
+  "exit_codes": [
+    0
+  ],
+  "expected_unsat": 12,
+  "expected_sat": 4,
+  "private_raw_files": 2,
+  "private_raw_published": false,
+  "minimum_observed": {
+    "disk_free": 1187373056,
+    "host_memory_available": 6475792384
+  },
+  "controllers": {
+    "qualify.py": {
+      "bytes": 6409,
+      "sha256": "56412b88a69dec8465d9476fc8739bc3050475283d3523bbd4955b620bef09f9"
+    },
+    "solve.py": {
+      "bytes": 1377,
+      "sha256": "7da548b23d87078c0193700b67626a3044eba8727c6474f3964d6380f4417315"
+    }
+  },
+  "private_manifest_commitments": {
+    "before-private.json": "1099358a8c57b8e4a68473988486aed2c24cd1e8d1216c65bffa9b42618f3d65",
+    "after-private.json": "1099358a8c57b8e4a68473988486aed2c24cd1e8d1216c65bffa9b42618f3d65"
+  }
+}

@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-controller-SMT-20261214",
-      "owner": "circula-controller-smt-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_controller_smt_source_and_solver_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "9822317baf89ea08f2c1d6e3ed1f4a5d1a43d1a8",
       "scope": "IndependentnewcontrollerSMT source-anchor/manualrelationreview andboundedexistingZ3 execution only. No closedbudget/reward/Node reruns, sourceimplementation/CPSowner/globaltakeover, policy/activation/Go/DB/CI/productrefs.",
@@ -19,7 +19,12 @@
         "reconciliation/2026-12-14-cps-controller-smt",
         "owncoordrecord"
       ],
-      "acceptance": "FivecompleteGitblobmatchedmodel-sourceexports; independent source/prelaunch/actualreviews; actualZ3version/hash, strict12UNSAT4SAT labels/noerrors; same1GiBdisk3.5GiBhostpreadmission/512MiBdisk2GiBhostabort/30schild10schecks/deadlines/guards. Preserveexactrejectionreceipt ifcapacityfails; no unchangedretry/loweredguards. No compiledGo-equivalence/certificates/secondsolver/formalapproval."
+      "acceptance": "FivecompleteGitblobmatchedmodel-sourceexports; independent source/prelaunch/actualreviews; actualZ3version/hash, strict12UNSAT4SAT labels/noerrors; same1GiBdisk3.5GiBhostpreadmission/512MiBdisk2GiBhostabort/30schild10schecks/deadlines/guards. Preserveexactrejectionreceipt ifcapacityfails; no unchangedretry/loweredguards. No compiledGo-equivalence/certificates/secondsolver/formalapproval.",
+      "workers_finished": true,
+      "reviewers_finished": true,
+      "evidence": "reconciliation/2026-12-14-cps-controller-smt/README.md",
+      "result": "FiveGitblobmatchedexports; source Standards/Spec reviewnoblockingdiscrepancy successfulsinglecategoryabstraction/manualwitnesses. Root+onecontrolledchildEXIT0/12UNSAT4SAT/noerrors; Z3runtime4.13.3.0/hash/sourceSDK-old7dirty/controllerchildinputguards pass. Admission1GiBfloorpassed/no retry/lowering; min1187373056Bdisk6475792384Bhost snapshots. NotcompiledGo-equivalence/certificates/secondsolver/formalapproval.",
+      "next": "CPSownerretainsimplementation. DeclaredexactcontrollerSMTsource/replaygapCLOSED; modelabstractionmappingmanual/noterrorpaths/multicategoryhash/convergence/wholeCPS. IntegratedJSstrictpreflight/fullhashcomposition/CPSsuiteCI/stampedcandidate/nativeformalprotectiongates remain; foreignCoreowner/unpublishedxSyncunreconciled."
     },
     {
       "id": "CORE-CPS-node-composition-20261214",

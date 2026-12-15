@@ -1,0 +1,23 @@
+[
+  {
+    "name": "controller-invariants.smt2",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/cps-controller-smt-20261214/solve.py",
+      "controller-invariants.smt2"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0008925479996833,
+    "minimum_observed": {
+      "disk_free": 1187373056,
+      "host_memory_available": 6475792384
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 592,
+    "stderr_bytes": 0,
+    "stdout_sha256": "1d026d9958b877949fd48dd81016550686226efd6b78581513bba9f3934eb43c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]
