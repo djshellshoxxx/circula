@@ -13,12 +13,12 @@
       "status": "active_source_closure_and_tmpfs_python_qualification",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "701857fad12309a23f91fd8c89ccc8491af39c46",
-      "scope": "Source closure of owner-adopted moneyrepair; NEW bounded Python-only native validation on separately observed tmpfs output volume, no writes to constrained workspace, no Go/nativeadapter/oldwholeprofile/integration takeover.",
+      "scope": "Source closure of owner-adopted moneyrepair; NEW bounded Python-only native validation on separately observed tmpfs output volume, no writes to constrained workspace, no Go/nativeadapter/oldwholeprofile/integration takeover. Extend same isolated lane to never-independently-executed exact current controller native Node composition/preflight/combinedgate/import/pin checks on separate guarded tmpfs root; no standalone closedmath/hash/decoder reruns.",
       "owned_paths": [
         "reconciliation/2026-12-15-cps-composition-source-review",
         "owncoordrecord"
       ],
-      "acceptance": "Newreviewedcontroller/outputdir, exactsourceblob/importbinding, same1GiB freeOUTPUTvolume+3.5GiBHOST pre/512MiB+2GiBsampleabort/deadlines, account tmpfs RAM sharing. CurrentPython repairedoffline21fixed4458generated13negatives plus2positives, exacttargeted4historicalwrong-type/LF controls only; no Go1.26.12/fullmodulepass. Preserve privateRAW/source/runtimeguards and independentprelaunch+actualreview.",
+      "acceptance": "Newreviewedcontroller/outputdir, exactsourceblob/importbinding, same1GiB freeOUTPUTvolume+3.5GiBHOST pre/512MiB+2GiBsampleabort/deadlines, account tmpfs RAM sharing. CurrentPython repairedoffline21fixed4458generated13negatives plus2positives, exacttargeted4historicalwrong-type/LF controls only; no Go1.26.12/fullmodulepass. Preserve privateRAW/source/runtimeguards and independentprelaunch+actualreview. Nodeexistingbinaryhash/version,15exactsource/schema/modelexports/importbinding,8methodpreflightselftest,semantic8preflight,composed8/17/2000/6000/6/5/1/4,combinedsamecounters,silentimport,pinnegative; samefloors/guards/independentreview. NestedcombinedNode stderr remainsunarchived inoriginalhelper; directNode stderr archived.",
       "workers_finished": false,
       "reviewer_finished": false,
       "evidence": "reconciliation/2026-12-15-cps-composition-source-review/money-a374-review.md",
