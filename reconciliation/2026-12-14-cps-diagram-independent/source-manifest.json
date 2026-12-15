@@ -1,0 +1,44 @@
+[
+  {
+    "path": "conformance/diagram_qualification.py",
+    "bytes": 7142,
+    "git_blob_sha1": "835ae60638446a5ebe83d2b036a6729bc4ef3d98",
+    "sha256": "f72e229ef960e9538b79feb5d32ce58b060add066ac2a019d32da8fb32946d01"
+  },
+  {
+    "path": "conformance/reference.py",
+    "bytes": 3731,
+    "git_blob_sha1": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+    "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98"
+  },
+  {
+    "path": "transaction-model.json",
+    "bytes": 1745,
+    "git_blob_sha1": "f46c57355342b2ebc708a6fbceb238f6d8800cf2",
+    "sha256": "8c230d6579cef7a8a2f433c0d59c818b7be6deed2e180fb27003d2bd87f383c2"
+  },
+  {
+    "path": "transaction-model.schema.json",
+    "bytes": 1819,
+    "git_blob_sha1": "78370ed6e79089168c79d291480af719ba227c34",
+    "sha256": "61cd833e6ca2ad4c288831a46c1d1fdb594b9c4ee41ccd79e28348c304011126"
+  },
+  {
+    "path": "workflow-graphs.json",
+    "bytes": 5686,
+    "git_blob_sha1": "f001392361d089c3764fb90be4bdb2ae1af89842",
+    "sha256": "8602c4ad3b22c9a8af7c6c65922b9873e7364c5cb59bfab763762ef14143afdf"
+  },
+  {
+    "path": "workflow-graphs.schema.json",
+    "bytes": 2044,
+    "git_blob_sha1": "4b9235fbeb0efa7a5c134c5bc0c56f67aa3d2cf4",
+    "sha256": "15e2311627b1091ddc746387b09ffabe09d139a6faa3b73ac13c479558ddfba5"
+  },
+  {
+    "path": "GENERATED-DIAGRAMS.md",
+    "bytes": 6611,
+    "git_blob_sha1": "7f92caf82140f5d9de1d367fdecb8fbbaae5f52f",
+    "sha256": "a7d9b9743adf2af4d06b1f01fce73068ea3af12e90b3efe649091d1e243e8698"
+  }
+]

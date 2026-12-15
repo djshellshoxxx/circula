@@ -1,0 +1,35 @@
+{
+  "head": "fae35424097d4d1717d71bd5f023ef49f0ff8b83",
+  "test_methods": [
+    "test_graph_rejections",
+    "test_inventory",
+    "test_order_and_regeneration",
+    "test_state_rejections",
+    "test_wire_and_schema_rejections"
+  ],
+  "tests": 5,
+  "dot_graphs": [
+    {
+      "graph": "architecture",
+      "nodes": 9,
+      "edges": 7
+    },
+    {
+      "graph": "controller",
+      "nodes": 11,
+      "edges": 14
+    },
+    {
+      "graph": "settlement",
+      "nodes": 6,
+      "edges": 7
+    },
+    {
+      "graph": "transaction",
+      "nodes": 8,
+      "edges": 10
+    }
+  ],
+  "pass": true,
+  "limits": "Independent Python3.12+Graphviz qualification only. Mermaidtext notrendered; no Go/fullCPS/CI/formal/protocoladoption/activation."
+}

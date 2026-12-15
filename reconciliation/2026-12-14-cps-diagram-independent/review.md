@@ -1,0 +1,7 @@
+# Independent review
+
+Separate agent diagram_independent_review performed read-only source/controller prelaunch review and actual completed-result inspection. No Go/Python/DOT tests were rerun by the reviewer; root performed execution. Reviewer finished; no assigned native sessions remain.
+
+Accepted exact head fae35424097d4d1717d71bd5f023ef49f0ff8b83. Verified actual5 named Python tests/OK under3.12.16, Graphviz2.42.4, seven receipts exit0/reasonnull, all14 RAW byte sizes/SHA256, allseven source SHA256/Gitblob IDs, controller SHA256 f07cbfde85a324093049e76447f10d0776cea8996af7f95ba0106553246c071e, and final source/controller guards. Independently counted SVG classgroups architecture9/7,controller11/14,settlement6/7,transaction8/10. No sampled resource abort; owned groups absent in namespace.
+
+Prelaunch review accepted current seven trusted synthetic files and narrowed renderer, not arbitrary untrusted graph scale. The controller checks five distinct method names against exact pinned source rather than a literal name allowlist. Aggregate success requires root exit0 plus guards, since result.json is written before finally guards. All passed here. Source refs and fixtures bind this slice only; no full CPS/Go/CI/formal/adoption/activation or Mermaid rendering acceptance. Host/cgroup/sampling/scanning/process-namespace limits remain. No independent refresh of foreign coordination/protection configuration is claimed; root performs publication ownership guards.

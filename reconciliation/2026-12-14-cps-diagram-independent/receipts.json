@@ -1,0 +1,138 @@
+[
+  {
+    "name": "python-binding",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "-c",
+      "import sys,reference,json,importlib.metadata as m;from pathlib import Path;assert Path(reference.__file__).resolve()==Path('conformance/reference.py').resolve();print(json.dumps({'python':sys.version.split()[0],'reference':str(Path(reference.__file__).resolve()),'jsonschema':m.version('jsonschema'),'referencing':m.version('referencing')}))"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0014800829994783,
+    "minimum_observed": {
+      "disk_free": 12844789760,
+      "host_memory_available": 7101517824
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 184,
+    "stderr_bytes": 0,
+    "stdout_sha256": "5fd12cee65d452cc4f57b51a2ce098e8d88ed509c40762b14ab34f7579e35ec0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "diagram-tests",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "conformance/diagram_qualification.py"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.001673643999311,
+    "minimum_observed": {
+      "disk_free": 12844777472,
+      "host_memory_available": 7097962496
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 491,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "ef315144d703caab95bbda3eb029024fd47fb63426881405c0f02c486d995e11"
+  },
+  {
+    "name": "graphviz-version",
+    "args": [
+      "/usr/bin/dot",
+      "-V"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0024367239984713,
+    "minimum_observed": {
+      "disk_free": 12844773376,
+      "host_memory_available": 7083077632
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 34,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1f7c7c2854395fafaefe914983f2c2cf673eb847600e50308846afcf8c7b1f5c"
+  },
+  {
+    "name": "dot-architecture",
+    "args": [
+      "/usr/bin/dot",
+      "-Tsvg"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.001582580000104,
+    "minimum_observed": {
+      "disk_free": 12844761088,
+      "host_memory_available": 7082983424
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 5808,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a834322ccbd48a38c49d2f9a709c2ff4c3c8728105988256b9033c0937c44103",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "dot-controller",
+    "args": [
+      "/usr/bin/dot",
+      "-Tsvg"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012120619994676,
+    "minimum_observed": {
+      "disk_free": 12844748800,
+      "host_memory_available": 7084933120
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 10045,
+    "stderr_bytes": 0,
+    "stdout_sha256": "924618e13d1a713593f0c8272f7546bf23437bb1db0a3f1ab317632f9d23e9d6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "dot-settlement",
+    "args": [
+      "/usr/bin/dot",
+      "-Tsvg"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0017092389989557,
+    "minimum_observed": {
+      "disk_free": 12844732416,
+      "host_memory_available": 7086931968
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 5291,
+    "stderr_bytes": 0,
+    "stdout_sha256": "76e02e3b68a3f5815ab4807985e0451f87e6e8eccbb7e9f55038120ddc76d9b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "dot-transaction",
+    "args": [
+      "/usr/bin/dot",
+      "-Tsvg"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0016256300004898,
+    "minimum_observed": {
+      "disk_free": 12844720128,
+      "host_memory_available": 7088914432
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 7641,
+    "stderr_bytes": 0,
+    "stdout_sha256": "f28e20901724a7828a370f189336bc5f7e078ba871d3297402c074b67bdd1f50",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

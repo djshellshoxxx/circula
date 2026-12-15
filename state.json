@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-diagram-independent-20261214",
-      "owner": "circula-core-diagram-review-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_independent_diagram_python312_dot_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "reviewed_head": "fae35424097d4d1717d71bd5f023ef49f0ff8b83",
       "scope": "Independent bounded Python3.12/Graphviz qualification of NEW CPS diagram generator and fixed JSON assets, read-only exact source reconstruction only. No CPS implementation, policy, sourceworker or integration takeover, no Go/oldCoretest rerun.",
@@ -19,7 +19,12 @@
         "reconciliation/2026-12-14-cps-diagram-independent",
         "own coordinator record"
       ],
-      "acceptance": "Exact7 retrieved source/input/generated-file Gitblobhashes; inspect before native execution; Python5tests/freshness withstrictnegativecontrols; four DOTblocks nativeSVG XMLcounts; resource/deadline/processreap/sourcepreservation guards; independent review; record actual commands and narrower limits; release after preserving evidence."
+      "acceptance": "Exact7 retrieved source/input/generated-file Gitblobhashes; inspect before native execution; Python5tests/freshness withstrictnegativecontrols; four DOTblocks nativeSVG XMLcounts; resource/deadline/processreap/sourcepreservation guards; independent review; record actual commands and narrower limits; release after preserving evidence.",
+      "last_owner": "circula-core-diagram-review-root-20261214",
+      "released_at": "2026-12-15 00:58:44 UTC",
+      "receipt": "reconciliation/2026-12-14-cps-diagram-independent/README.md",
+      "result": "Exact7Gitblobhashinputs; Python3.12.16/jsonschema4.26/referencing0.37 explicitimportbinding.5namedmethodsPASS includingfreshness/19source-definednegativecontrols; Graphviz2.42.4 fourfixedSVGXML inventories34nodes38edges.7commandsEXIT0/controllerEXIT0/14RAWhashes/source7+controllerguardsPASS; independentreviewaccepted. No Mermaidrender/Go/fullCPS/CI/formal/adoption/activation.",
+      "handoff": "CLOSEDnewdiagramindependentqualification only; source+controller+RAWretained, privateRAWexcluded/localreviewNOTdurableRAWreparse. No source/PR/CI/productrefs/merge/activation. CPSownerretains167; remainingMermaidrenderifclaimed/requiredGo1.26.12repositoryqualification/explicitCPSCI/unifiedmath-decision/JSpreflight/widermodelwork. CoreGLOBALintegrationownerunreconciled/policyholdsunchanged. SDKsourceoldnamedpathsabsent, no oldRAWreconstruction/Go readiness. Ownreviewerfinished/native sessionsended; releaseonlythisscope."
     },
     {
       "id": "CORE-CPS167-boundary-review-20261214",
