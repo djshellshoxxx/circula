@@ -1,0 +1,5 @@
+2026-12-11T11:18:13.7340432Z golangci-lint found no issues
+2026-12-11T11:18:21.1091900Z FAIL: called vulnerability GO-2026-7037: Excessive allocations in media type parsing in net/http, net/http/httputil, and mime/multipart [net/http (stdlib@v1.26.11) calls *Request.ParseMultipartForm; v1.26.12]
+2026-12-11T11:18:21.1092974Z FAIL: called vulnerability GO-2026-7039: Small field names can pin large Content-Disposition headers in memory in mime/multipart [mime/multipart (stdlib@v1.26.11) calls *Reader.ReadForm; v1.26.12]
+2026-12-11T11:18:21.1094000Z FAIL: called vulnerability GO-2026-7052: Excessive CPU usage in ReverseProxy when forwarding many trailers in net/http/httputil [net/http (stdlib@v1.26.11) calls *http2responseWriterState.writeChunk; v1.26.12]
+2026-12-11T11:18:21.1097386Z govulncheck gate: 3 called, 3 not called, 0 waiver(s): FAIL

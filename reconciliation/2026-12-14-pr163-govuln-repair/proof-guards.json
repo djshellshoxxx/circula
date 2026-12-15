@@ -1,0 +1,7 @@
+{
+  "go.mod.before": true,
+  "go.mod.after": true,
+  "ci.yml": true,
+  "toolchain.patch": true,
+  "verify_patch.py": true
+}

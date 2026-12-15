@@ -1,0 +1,45 @@
+{
+  "files": {
+    "go.mod.before": {
+      "bytes": 863,
+      "sha256": "b2be054247b72bc35d6e122065e4e3036623cabeef069a3d2823b9e214926b25",
+      "git_blob_sha1": "9ac11159d506ad71d611a1eefc1e15d066be2993"
+    },
+    "go.mod.after": {
+      "bytes": 863,
+      "sha256": "39ccc6ab4376a93cc554abd50f9563eebcd9dce9a5eff15ce79e56889bbf403b",
+      "git_blob_sha1": "a671b9d08a54b33ad9b06142f8308a622194c78a"
+    },
+    "ci.yml": {
+      "bytes": 13461,
+      "sha256": "0fbe50cfbd46f2feb1d95b0e51a37194e993526f818e8b67604bdcc762e84700",
+      "git_blob_sha1": "a069bfa2f86a84eda43416bb6c8e6921345a61ac"
+    },
+    "toolchain.patch": {
+      "bytes": 163,
+      "sha256": "006f6e20014f81b0d8f42b0b6fe030694214c4e7e822ed3d81acc94ba3eedda4",
+      "git_blob_sha1": "524b639686571f20c7bd166e5512c95cc1c8b19a"
+    },
+    "failure-excerpt.txt": {
+      "bytes": 851,
+      "sha256": "4beedb92e652e85b3e4cda403e406666191b94be8f9db0791dec7799dd8a60f9",
+      "git_blob_sha1": "77729b75339b37d5e78d5e48328ca5609fd087ec"
+    },
+    "job-private.log": {
+      "bytes": 46316,
+      "sha256": "d131cea72237c4d452395c3f781014709666aabeb90ec00b5a00f88b965ada2e",
+      "git_blob_sha1": "ff4d985875e146351274e773ccbafb0ed4219c81"
+    }
+  },
+  "minimum_observed": {
+    "disk": 1618718720,
+    "host_memory": 6555172864
+  },
+  "source_proof": {
+    "tree": "68968c444615424983226ce485a5fc7b739f1735",
+    "post_blob": "a671b9d08a54b33ad9b06142f8308a622194c78a",
+    "post_sha256": "39ccc6ab4376a93cc554abd50f9563eebcd9dce9a5eff15ce79e56889bbf403b",
+    "pre_blob": "9ac11159d506ad71d611a1eefc1e15d066be2993"
+  },
+  "private_raw_not_published": true
+}

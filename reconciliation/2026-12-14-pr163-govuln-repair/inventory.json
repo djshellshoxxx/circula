@@ -1,0 +1,71 @@
+{
+  "source_proposal": {
+    "commit": "8aa77e3c18feaa93cbf1201652a3f3d995ab691a",
+    "tree": "68968c444615424983226ce485a5fc7b739f1735",
+    "parent": "67900e8a81454b74a8becabc88406aaab08da251",
+    "changed_paths": [
+      "go.mod"
+    ],
+    "ref_updates_by_this_work": 0
+  },
+  "historical_run": {
+    "id": 48771507921,
+    "attempt": 1,
+    "head": "67900e8a81454b74a8becabc88406aaab08da251",
+    "event": "pull_request",
+    "conclusion": "failure",
+    "job": 149936534150
+  },
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "prs": [
+    {
+      "number": 167,
+      "head": "6b62d40eb48f98e8b07f8b9a5b3cf3f68686c66a",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "issue157": {
+    "comments": 2,
+    "last": "2026-12-10T12:07:09Z"
+  },
+  "actions": {
+    "active": 2,
+    "queued": 0,
+    "coverage": "firstpage100each/pendingnotpass/noforeigntermination"
+  },
+  "counts": {
+    "prs_before": 5,
+    "prs_after": 5,
+    "new_product_branches": 0,
+    "pr_updates": 0,
+    "merges": 0,
+    "unreferenced_source_proposal_commits": 1
+  },
+  "census": "FivePRheadsrefreshed/full197headcensusnotrefreshedthisround/priorbounds29historicaluncertainties.",
+  "cps_delta": [
+    "docs/protocols/MACHINE-READABLE.md",
+    "docs/protocols/conformance/controller_hash_qualification.mjs"
+  ],
+  "foreign_owner_active": true,
+  "foreign_workers_finished": false
+}

@@ -1,0 +1,8 @@
+{
+  "pass": true,
+  "minimal_fixture_only": true,
+  "postimage_sha256": "39ccc6ab4376a93cc554abd50f9563eebcd9dce9a5eff15ce79e56889bbf403b",
+  "git_binary_sha256": "56fcec578e2552192690a8ed9afca51f4a779425d8e8147299685557b8c9ad3c",
+  "controlled_commands": 4,
+  "limits": "Gitpatchmechanicsonly/notfullcheckout/Go-module-binding/build/vulnerabilityscan/CI/mergeacceptance"
+}

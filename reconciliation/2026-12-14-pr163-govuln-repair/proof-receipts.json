@@ -1,0 +1,75 @@
+[
+  {
+    "name": "init",
+    "args": [
+      "-c",
+      "init.defaultBranch=proof",
+      "init",
+      "-q",
+      "--template=/workspace/scratch/95ea9c3691cf/pr163-govuln-repair-20261214/empty-template"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "minimum_observed": {
+      "disk": 1618759680,
+      "host_memory": 6556303360
+    },
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "check",
+    "args": [
+      "apply",
+      "--check",
+      "/workspace/scratch/95ea9c3691cf/pr163-govuln-repair-20261214/toolchain.patch"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "minimum_observed": {
+      "disk": 1618718720,
+      "host_memory": 6555430912
+    },
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "apply",
+    "args": [
+      "apply",
+      "/workspace/scratch/95ea9c3691cf/pr163-govuln-repair-20261214/toolchain.patch"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "minimum_observed": {
+      "disk": 1618718720,
+      "host_memory": 6555435008
+    },
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "reapply-rejected",
+    "args": [
+      "apply",
+      "--check",
+      "/workspace/scratch/95ea9c3691cf/pr163-govuln-repair-20261214/toolchain.patch"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1,
+    "minimum_observed": {
+      "disk": 1618718720,
+      "host_memory": 6555172864
+    },
+    "stdout_bytes": 0,
+    "stderr_bytes": 66,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "c721a6c997fb2984129ffd34a94ae56bc96f8139ec5901af842abf45c9801466"
+  }
+]

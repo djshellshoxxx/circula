@@ -1,0 +1,7 @@
+# Independent review
+
+Reviewer runtime_resume_review inspected the actual decoded job log, safe subset excerpt and steps. Actual checkout/run-head and go1.26.11 agree; lint passed and govulncheck reported3called/3notcalled/0waivers FAIL. Before/source workflow Git blobs match root receipts. The after file changes exactly one directive to1.26.12; all dependency bytes remain unchanged. Current main also changes x/crypto, so this aid is not a full-main refresh.
+
+Prelaunch accepted verify_patch.py SHA089287bf431699a4734ae15d00357e73add122d339814e5460ab330ba00d7323/3245B and four Git-only isolated operations. Actual review verified four receipts/eight raw hashes and sizes, exits0/0/0/expected1, exact rejection text, unchanged final postimage, five frozen inputs, Git binary identity and guards. Observed minima1,618,718,720Bdisk/6,555,172,864Bhost are not future guarantees.
+
+Independent reconstruction of all2407 base-tree entries matched its SHA and the proposed tree68968c444615424983226ce485a5fc7b739f1735 with only go.mod replaced. Commit/sole-parent API readback is root-observed metadata. No Go/vulnerability scan/CI acceptance or ordinary merge eligibility follows. Proposal must not be merged into main or stacked after normal owner refresh. Private raw/full log excluded; actual local review is not durable raw reparse or formal approval. Reviewer executed no proof operations and published nothing.

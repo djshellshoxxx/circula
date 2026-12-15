@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-PR163-govuln-diagnosis-20261214",
-      "owner": "circula-pr163-security-prep-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_pr163_security_cause_and_minimal_source_aid_verified",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_pr": "67900e8a81454b74a8becabc88406aaab08da251",
       "scope": "Independent recoveredCIclassification+isolatedone-lineGo1.26.12repairaid for exactPR163 only. No productref/PR/CI/sourceowner/integrationtakeover/featureadoption/policy/activation/dependencyupgrades. Prefer ownerrefreshfromcurrentmain; aidonlyifrefreshnotcomposed, neverstackaftermainrefresh.",
@@ -20,7 +20,14 @@
         "unreferenced onepathsourcecommit parent67900e8",
         "owncoordrecord"
       ],
-      "acceptance": "Decodedoriginaljob149936534150 log+steps prove3calledstdlib1.26.11findings/fixed1.26.12 reported; exacthead/workflowgo-version-file/sourcepreimages. Independentreview, nativeGitapply-check/apply/posthash+secondapplyreject onownminimalfixture; onlygo linechanges/no deps/waivers/assertions weakened. Sourcecommitunreferenced/fullMerkle/readbacks/parent/exactpath verified. No freshgovuln/wholecandidate/runtime/CIpass or merge claim."
+      "acceptance": "Decodedoriginaljob149936534150 log+steps prove3calledstdlib1.26.11findings/fixed1.26.12 reported; exacthead/workflowgo-version-file/sourcepreimages. Independentreview, nativeGitapply-check/apply/posthash+secondapplyreject onownminimalfixture; onlygo linechanges/no deps/waivers/assertions weakened. Sourcecommitunreferenced/fullMerkle/readbacks/parent/exactpath verified. No freshgovuln/wholecandidate/runtime/CIpass or merge claim.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-14-pr163-govuln-repair/README.md",
+      "source_proposal_commit": "8aa77e3c18feaa93cbf1201652a3f3d995ab691a",
+      "source_proposal_tree": "68968c444615424983226ce485a5fc7b739f1735",
+      "result": "Recoveredoriginaljob149936534150/run48771507921steps+log; lintPASS/govuln3calledstdlibGo1.26.11/fixed1.26.12 reported; causepreviouslyunknownNOWclassified. One-linego.modproposalonly/depsunchanged; fourGitminimalfixturecommands0/0/0/expected1/exactposthash/frozeninputguards. Independentreview/wholeMerklesource-onlytree/readbacks/soleparent679/exactgo.modpath verified. Unreferencedcommit8aa/no productref/PR/CI. NO freshgovuln/Go/fullcandidatepass.",
+      "next": "Existingownerprefernormalmainrefresh (mainalsoxcrypto0.60); optionalone-lineaidONLYexact679+preimage9ac11159 beforecomposition/neverstackafterrefresh/nevermergeunrefsourcecommitMain. Qualifyactualpublishedcombination/currentgovulnDB/fullgates/formal/protections/nativeplatform beforeordinaryserializedmerge thenactualmainchecks. Foreignowner/unpublishedxSync unresolved; CPSnewhashencoderexistsownerreportednative/notindependentlyreviewedhere."
     },
     {
       "id": "CORE-CPS-controller-SMT-20261214",
