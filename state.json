@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-semantic-source-review-root-20261215",
-      "status": "active_fixed_semantic_source_review",
+      "owner": null,
+      "status": "released_fixed_semantic_source_review_native_unexecuted",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "cc1a86cffe6b9c875e506a936018f45310311217",
       "scope": "Independent source-only review of fixed8vector Python semantic replay gate/newnegativecontrols, existing released review lane; no implementation/native/oldproofrerun/globaltakeover.",
@@ -19,11 +19,11 @@
         "owncoordrecord"
       ],
       "acceptance": "Independent source/replay/order/control review; no native or byte-independent/fullCPS/formal acceptance. Disk149196800B observedbelow1GiBfloor, no candidate/controller launch/rejection/cleanup/retry/lowering.",
-      "workers_finished": false,
-      "reviewer_finished": false,
-      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/preflight-cf155-review.md",
-      "result": "Independent root+preflight_review source-only no concrete defect within pinned schema/linkage gate.8pins4schemas4instances8fixed reported/sourceinspected; no independenttestexecution/RAWreparse. Dispatch follows preflight/mockcontrols notnativecombinedgate. Prior Candidateenvelopegapacknowledged. Disk182087680B below1GiBfloor: no nativecontroller launched/rejected/retried/limitlowered. ExistingCPSimplementationretained.",
-      "next": "Do not queue preflight structural/linkage implementation as absent. IndependentnativePython/Nodeexactcomposition+combinedgate/fullsemantic+Candidatepolicy_version-window_endoutput coverage/CPSCI-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservation unresolved; previous source/native proofbounds preserved.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/semantic-cc1a-review.md",
+      "result": "Root+semantic_gate_review source-only no concrete defect in newfixed8replaygate. Correctlegacyprojection/orderedhash-changes-next/statecopy/semantic-before-Node/7negativecontrols.8methods8vectors17projections sourceinspected, ownerPythonresultsNOTindependentlyexecuted/RAWreparsed. Disk149196800Bbelow1GiBfloor/no nativecontroller launched/rejected/retry/loweredfloor. No wholefilebyte-Merkle/formal/currentcandidateacceptance.",
+      "next": "Do not requeue fixed8semantic replay implementation as absent. IndependentnativePython/Nodecombinedgate, broadermodelrelations/arbitraryinputsemantics/Candidatepolicy_version-window_endoutput/CPSCI-platform-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservationunresolved; priorproofbounds preserved.",
       "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
       "previous_source_review": {
         "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
