@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-preflight-review-root-20261215",
-      "status": "active_preflight_source_followup",
+      "owner": null,
+      "status": "released_preflight_source_review_native_unexecuted",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "cf155a411f17f2c7a218a4c5c375ea12538a2414",
       "scope": "Independent source-only review of new pinned controller_preflight.py within existing CPS composition review lane. No implementation/CPSownership/integrationtakeover/nativechild/oldproofrerun/cleanup/activation.",
@@ -19,11 +19,11 @@
         "owncoordrecord"
       ],
       "acceptance": "Source linkage/schema/pin/dispatch review and independent reviewer; source-only classification, no nativequalification. Initial disk182087680B below1GiBfloor; no nativecontroller/testlaunch/admissionfailure/retry/loweredfloor.",
-      "workers_finished": false,
-      "reviewer_finished": false,
-      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/README.md",
-      "result": "Independentroot+reviewer source-only delta acceptedwithinboundednormalizedprofile. Strict4pinloader/fullhashfixedcomparisonimplemented; no needreimplement. JScomparesinput_hash/changes/next, NOTGoCandidate top-levelpolicy_version/window_end. Nativechangedrunner unexecuted; ownerV8shimonlynotnativeproof. Initialdisk858968064Bbelow1GiBfloor=>no nativecontroller launched/rejected/retry/loweredlimit. FivePRunchanged/no productrefs/merges.",
-      "next": "CPSowner retainsimplementation; exactnativeentry/import/pin/schema-semantic/fullGoenvelopegates remain. Freshheadroom/newreviewedoutputplan before nativework; no oldproofreruns. GlobalCoreowner release+unpublishedxSyncpreservation stillunresolved; no takeover.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/preflight-cf155-review.md",
+      "result": "Independent root+preflight_review source-only no concrete defect within pinned schema/linkage gate.8pins4schemas4instances8fixed reported/sourceinspected; no independenttestexecution/RAWreparse. Dispatch follows preflight/mockcontrols notnativecombinedgate. Prior Candidateenvelopegapacknowledged. Disk182087680B below1GiBfloor: no nativecontroller launched/rejected/retried/limitlowered. ExistingCPSimplementationretained.",
+      "next": "Do not queue preflight structural/linkage implementation as absent. IndependentnativePython/Nodeexactcomposition+combinedgate/fullsemantic+Candidatepolicy_version-window_endoutput coverage/CPSCI-formal-protection remain. Freshheadroom/newreviewedplan/output/samefloors before native. ForeignCoreowner release+xSyncpreservation unresolved; previous source/native proofbounds preserved.",
       "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds.",
       "previous_source_review": {
         "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
