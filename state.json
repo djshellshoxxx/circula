@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-composition-source-review-20261215",
-      "owner": "circula-composition-source-root-20261215",
-      "status": "active_readonly_source_review",
+      "owner": null,
+      "status": "released_composition_source_review_native_unexecuted",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
       "scope": "Independent source-only review of new hash-inclusive composition/strict pinned-loader delta; preserve owner implementation. No native candidate/oldproof rerun, installs, productrefs/PR/CI/integration/policy/activation.",
@@ -19,7 +19,12 @@
         "owncoordrecord"
       ],
       "acceptance": "Independent changed-module/dependency source review and evidence-bound native limitations; retire completed integration implementation gaps, retain schema/semantic and exact changed-module native gates. Snapshot disk858968064B below1GiB native admission, no candidate launch or lowered floor. No all-host/source/SDK audit or wholeCPS qualification.",
-      "workers_finished": false
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-15-cps-composition-source-review/README.md",
+      "result": "Independentroot+reviewer source-only delta acceptedwithinboundednormalizedprofile. Strict4pinloader/fullhashfixedcomparisonimplemented; no needreimplement. JScomparesinput_hash/changes/next, NOTGoCandidate top-levelpolicy_version/window_end. Nativechangedrunner unexecuted; ownerV8shimonlynotnativeproof. Initialdisk858968064Bbelow1GiBfloor=>no nativecontroller launched/rejected/retry/loweredlimit. FivePRunchanged/no productrefs/merges.",
+      "next": "CPSowner retainsimplementation; exactnativeentry/import/pin/schema-semantic/fullGoenvelopegates remain. Freshheadroom/newreviewedoutputplan before nativework; no oldproofreruns. GlobalCoreowner release+unpublishedxSyncpreservation stillunresolved; no takeover.",
+      "limits": "Sourceonly/connectorbindings notnewwholefilebyte-Merkle/runtime/formalqualification. Old29historicaldispositions uncertain; keep source/caches/evidence; sameholds."
     },
     {
       "id": "CORE-CPS-strict-json-independent-20261215",

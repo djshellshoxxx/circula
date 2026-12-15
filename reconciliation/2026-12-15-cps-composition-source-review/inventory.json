@@ -1,0 +1,146 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
+  "source_runner_blob": "2299b0945d93db57d5f19015f2f281a006e8a051",
+  "go_anchor_blob": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+  "delta": [
+    {
+      "path": "docs/protocols/MACHINE-READABLE.md",
+      "sha": "32d2a7b8b0bcfedc1e8c8344dc5246158986db73",
+      "status": "modified"
+    },
+    {
+      "path": "docs/protocols/conformance/controller_composed_qualification.mjs",
+      "sha": "2299b0945d93db57d5f19015f2f281a006e8a051",
+      "status": "modified"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "controller_math_qualification.mjs",
+      "sha": "7476c35724a8990d249d9f353807b374b01fdf20"
+    },
+    {
+      "path": "strict_json_qualification.mjs",
+      "sha": "fe7dd3cde0cac0aa9f0f3e90dd46070c82351b8e"
+    },
+    {
+      "path": "controller_hash_qualification.mjs",
+      "sha": "92d06a425b4d0b97a9fce6e15df618d8e28d4cda"
+    }
+  ],
+  "heads_count": 197,
+  "pages": [
+    100,
+    97,
+    0
+  ],
+  "head_delta": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "name": "automation/circula-coordinator",
+        "sha": "b93a371d8a904ff95adf01712f22c4c5d65ce936"
+      },
+      {
+        "name": "docs/protocol-specification-formalization",
+        "sha": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782"
+      }
+    ]
+  },
+  "prs": [
+    {
+      "number": 167,
+      "head": "e3eb4cca51cb965c1383d1c235c5f11cd1b20782",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "draft": true
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb",
+      "draft": true
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "draft": true
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "draft": true
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "draft": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "test (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (ubuntu-24.04)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Mergify Merge Queue",
+      "status": "completed",
+      "conclusion": "neutral"
+    }
+  ],
+  "resources_snapshot": {
+    "disk_free_bytes": 858968064,
+    "host_MemAvailable_kB": 6392284,
+    "native_children_started": 0,
+    "not_controller_rejection": true
+  },
+  "metrics": {
+    "pr_before": 5,
+    "pr_after": 5,
+    "new_product_branches": 0,
+    "pr_changes": 0,
+    "merges": 0,
+    "closures": 0
+  },
+  "limits": "source-only; no native/byte-independent whole-file proof/formal/CPS acceptance, old29 historical disposition uncertainties retained"
+}
