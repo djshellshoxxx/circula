@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-controller-SMT-20261214",
+      "owner": "circula-controller-smt-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_cps": "9822317baf89ea08f2c1d6e3ed1f4a5d1a43d1a8",
+      "scope": "IndependentnewcontrollerSMT source-anchor/manualrelationreview andboundedexistingZ3 execution only. No closedbudget/reward/Node reruns, sourceimplementation/CPSowner/globaltakeover, policy/activation/Go/DB/CI/productrefs.",
+      "owned_paths": [
+        "local cps-controller-smt-20261214",
+        "reconciliation/2026-12-14-cps-controller-smt",
+        "owncoordrecord"
+      ],
+      "acceptance": "FivecompleteGitblobmatchedmodel-sourceexports; independent source/prelaunch/actualreviews; actualZ3version/hash, strict12UNSAT4SAT labels/noerrors; same1GiBdisk3.5GiBhostpreadmission/512MiBdisk2GiBhostabort/30schild10schecks/deadlines/guards. Preserveexactrejectionreceipt ifcapacityfails; no unchangedretry/loweredguards. No compiledGo-equivalence/certificates/secondsolver/formalapproval."
+    },
+    {
       "id": "CORE-CPS-node-composition-20261214",
       "owner": null,
       "status": "released_standalone_node_composition_profiles_pass",
