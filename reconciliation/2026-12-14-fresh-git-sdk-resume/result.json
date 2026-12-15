@@ -1,0 +1,19 @@
+{
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "tracked_files": 2335,
+  "source_preserved": true,
+  "sdk_version": "go1.26.12",
+  "sdk_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "archive": {
+    "filename": "go1.26.12.linux-amd64.tar.gz",
+    "os": "linux",
+    "arch": "amd64",
+    "version": "go1.26.12",
+    "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+    "size": 67114759,
+    "kind": "archive"
+  },
+  "commands": 7,
+  "pass": true,
+  "limits": "SDK+checkout+GOMOD binding only; no modules downloaded/verified, no product compile/test/VCS stampedbinary/CPS or main acceptance. HTTPS official manifest/archive integrity not releaseattestation."
+}

@@ -1,0 +1,10 @@
+{
+  "official_manifest_bytes": 2302669,
+  "official_manifest_sha256": "bdf57b5d37a9261f68956a8c2ff0cc9bef6473ac86a5c1bf37904b3dd342c941",
+  "sdk_files": 15066,
+  "modules_files": 0,
+  "cache_files": 0,
+  "controller_stdout_bytes": 3979,
+  "controller_stdout_sha256": "438154e9270763b69276233604958a442daa2e19ff28846681328500e14ba822",
+  "controller_stderr_bytes": 0
+}

@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-fresh-git-sdk-resume-20261214",
-      "owner": "circula-runtime-resume-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_fresh_checkout_sdk_binding_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
       "scope": "Fresh isolated native Git checkout and Go1.26.12SDK metadata/binding preparation after observedrestoredheadroom. NEWoutputdir/controller/rejectionreceipts, preservepriorfailedattempt. No source/CPSworker/integrationtakeover, no dependencies/build/tests/activation.",
@@ -19,7 +19,12 @@
         "reconciliation/2026-12-14-fresh-git-sdk-resume",
         "own coordinator record"
       ],
-      "acceptance": "Independentprelaunch+actualreview; exactpinnedcleancheckout+trackedbyteguards; HTTPSofficialSDKmanifest/archivehash/safeuntar+actualversion/GOMOD; currentCAperprocess/TLSfullyverified; old7dirtyHEAD-index-status-byteguards; actualresource/deadline evidence incladmissionrejections. No readinessoverclaim beyondsucceededsetup."
+      "acceptance": "Independentprelaunch+actualreview; exactpinnedcleancheckout+trackedbyteguards; HTTPSofficialSDKmanifest/archivehash/safeuntar+actualversion/GOMOD; currentCAperprocess/TLSfullyverified; old7dirtyHEAD-index-status-byteguards; actualresource/deadline evidence incladmissionrejections. No readinessoverclaim beyondsucceededsetup.",
+      "last_owner": "circula-runtime-resume-root-20261214",
+      "released_at": "2026-12-15 02:40:13 UTC",
+      "receipt": "reconciliation/2026-12-14-fresh-git-sdk-resume/README.md",
+      "result": "ControllerEXIT0/7children0/14RAWhashes/HTTPSmanifest+67114759Barchive625e6b.../GoSDKbinary1ab3.../actualGo1.26.12/GOMODowncheckoutPASS. Cleanpinned1eceb816...2335trackedhashbeforeafter/currentequal, oldfdb7dirtyHEAD-index-status-byteguardsPASS. Root0700/private0600/reviewerfinished. Modules/cache0files; no builds/tests/VCSstampedproduct/CPSqualification.",
+      "handoff": "RetainNEWfresh-git-sdk-resume-20261214/{checkout,sdk/go,modules,cache,tmp,home,archive,manifest,evidence}; no cleanup/oldRAWreconstruction. FutureNEWownedexecutionfreshsourceSDKcachecapacityguards, reusevalidSDK/checkout. Priorfailedsetup remainsfailed. ExistingCore/CPSsource/integrationownershipandholdsuntouched; no productrefs/PR/CI/merge/activation. Coreunfinished;keepenabled/scheduleunchanged."
     },
     {
       "id": "CORE-fresh-git-sdk-binding-20261214",

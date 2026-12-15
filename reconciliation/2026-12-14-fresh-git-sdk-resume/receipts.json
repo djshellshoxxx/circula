@@ -1,0 +1,158 @@
+[
+  {
+    "name": "clone",
+    "args": [
+      "git",
+      "clone",
+      "--single-branch",
+      "--no-tags",
+      "--branch",
+      "docs/protocol-specification-formalization",
+      "https://github.com/djshellshoxxx/circula",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 12.005912715001614,
+    "minimum_observed": {
+      "disk_free": 6473486336,
+      "host_memory_available": 6622081024
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 89,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "9416e76fdf0a9521f77cd25569ff3dc8b3b18ca9df2c94bf71dc064347418337"
+  },
+  {
+    "name": "pin",
+    "args": [
+      "git",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "checkout",
+      "--detach",
+      "1eceb816c987e1153cd57fcfd77213e271726682"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012103420012863,
+    "minimum_observed": {
+      "disk_free": 6425042944,
+      "host_memory_available": 6604369920
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 72,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "bec82dc0a405f1cd2eb7d12a6f2ad3c0c77476b2844af794e2f8f363c7607bdb"
+  },
+  {
+    "name": "head",
+    "args": [
+      "git",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0030346919993463,
+    "minimum_observed": {
+      "disk_free": 6425038848,
+      "host_memory_available": 6604873728
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 41,
+    "stderr_bytes": 0,
+    "stdout_sha256": "eb1c534ab6da080fcbb2912f12f11a8277428727ca55ef7b385a2ea3d24f136f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "status",
+    "args": [
+      "git",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "status",
+      "--porcelain=v1"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.002570446999016,
+    "minimum_observed": {
+      "disk_free": 6425034752,
+      "host_memory_available": 6604873728
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "tracked",
+    "args": [
+      "git",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "ls-files",
+      "-z"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012902349990327,
+    "minimum_observed": {
+      "disk_free": 6425034752,
+      "host_memory_available": 6610333696
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 119476,
+    "stderr_bytes": 0,
+    "stdout_sha256": "3a8ace7b7356b88b7eae1bc69a022d193baba913afb4b16c015e00293f7b09b3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "goversion",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "version"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012315569983912,
+    "minimum_observed": {
+      "disk_free": 6072299520,
+      "host_memory_available": 6611091456
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 33,
+    "stderr_bytes": 0,
+    "stdout_sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "gomod",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/sdk/go/bin/go",
+      "-C",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout",
+      "env",
+      "GOMOD",
+      "GOVERSION"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0012801109987777,
+    "minimum_observed": {
+      "disk_free": 6072295424,
+      "host_memory_available": 6612250624
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 88,
+    "stderr_bytes": 0,
+    "stdout_sha256": "e0350f05526597745e781743a631c43ecfc50cee7807620d5f91e17c5e500767",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]
