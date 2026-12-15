@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-diagram-independent-20261214",
+      "owner": "circula-core-diagram-review-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "reviewed_head": "fae35424097d4d1717d71bd5f023ef49f0ff8b83",
+      "scope": "Independent bounded Python3.12/Graphviz qualification of NEW CPS diagram generator and fixed JSON assets, read-only exact source reconstruction only. No CPS implementation, policy, sourceworker or integration takeover, no Go/oldCoretest rerun.",
+      "owned_paths": [
+        "local cps-diagram-independent-20261214",
+        "reconciliation/2026-12-14-cps-diagram-independent",
+        "own coordinator record"
+      ],
+      "acceptance": "Exact7 retrieved source/input/generated-file Gitblobhashes; inspect before native execution; Python5tests/freshness withstrictnegativecontrols; four DOTblocks nativeSVG XMLcounts; resource/deadline/processreap/sourcepreservation guards; independent review; record actual commands and narrower limits; release after preserving evidence."
+    },
+    {
       "id": "CORE-CPS167-boundary-review-20261214",
       "owner": null,
       "status": "released_independent_cps167_boundary_review",
