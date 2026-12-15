@@ -8,6 +8,21 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-CPS-reward-go12612-20261214",
+      "owner": "circula-reward-qualification-root-20261214",
+      "status": "active",
+      "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "baseline_source": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "observed_cps": "1ee20ffdecbeccade2f3585abdd9e57c851c9858",
+      "scope": "Independent unchanged reward_adapter.go + maintainedreward_differential.py qualification using retainedfullrepositoryGo1.26.12 checkout. NewCPSdelta2docs paths doesnotchangeinputs. No sourceimplementation/integration/CPSowner takeover, no adoption/policy/activation/DB/CI/productrefs. Preserveclosedbudget/controllerproofs.",
+      "owned_paths": [
+        "local cps-reward-go12612-20261214",
+        "reconciliation/2026-12-14-cps-reward-go12612",
+        "owncoordrecord"
+      ],
+      "acceptance": "Independentprelaunch/actualreview; two explicitnormal/racebuilds, GoGOMOD/importbinding/buildinfo/vet, maintainedharness eachmode2103portable18Go-onlyinvalidfactors; explicitGORACEfailureondetection, nestedstderrunarchived; source2335SDK15066HEAD/index/old7dirty/binaryguards; unchangedresourcefloors/deadlines. NamedfileVCSabsence notstampedbinary/fullCPS proof."
+    },
+    {
       "id": "CORE-CPS-controller-go12612-20261214",
       "owner": null,
       "status": "released_independent_go12612_controller_profiles_pass",
