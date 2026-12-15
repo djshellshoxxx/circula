@@ -13,13 +13,14 @@
       "status": "active",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
-      "scope": "Independent exact pinnedCPS budget adapter+NEW serialtrace qualification on actualrequiredGo1.26.12 fullunchangedrepo module. Use successfulfreshSDK/privatecheckout read-only, no CPSimplementation/sourceworker/integration takeover, no policy/activation/heldsetup. Serialnormal/racebuild+metadata+selectedtraceharness/vet only.",
+      "scope": "Independent exact pinnedCPS budget adapter+NEW serialtrace qualification on actualrequiredGo1.26.12 fullunchangedrepo module. Use successfulfreshSDK/privatecheckout read-only, no CPSimplementation/sourceworker/integration takeover, no policy/activation/heldsetup. Serialnormal/racebuild+metadata+selectedtraceharness/vet only. Extend same read-only budget qualification to existing budget_qualification.py model differential/negativecontrols using identical pinned normal/race binaries; no furtherbuilds/source changes.",
       "owned_paths": [
         "local cps-budget-traces-go12612-20261214",
         "reconciliation/2026-12-14-cps-budget-traces-go12612",
-        "owncoordrecord"
+        "owncoordrecord",
+        "local cps-budget-traces-go12612-20261214/model"
       ],
-      "acceptance": "Independentprelaunch/actualreview; explicitSDK/GOMOD/Git/VCSenabled binding; source2335+SDK15066/index/old7dirtyguards; actualbuildinfo/binaryhashes; exacttracecounts/negativecontrols fromexistingfixtures; normal/race/no sourceassertionweakening; samecontinuousfloors/deadlines; recordlimits/sourcehead and formal/fullproject/CImissinggates."
+      "acceptance": "Independentprelaunch/actualreview; explicitSDK/GOMOD/Git/VCSenabled binding; source2335+SDK15066/index/old7dirtyguards; actualbuildinfo/binaryhashes; exacttracecounts/negativecontrols fromexistingfixtures; normal/race/no sourceassertionweakening; samecontinuousfloors/deadlines; recordlimits/sourcehead and formal/fullproject/CImissinggates. Existingmodel profile exactexpected small12288/boundary12288/generated6000/native30576/5modelmutations perbinary, independentprelaunch+actualreview, sourceSDK/index/old/binaryguards."
     },
     {
       "id": "CORE-fresh-git-sdk-resume-20261214",
