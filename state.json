@@ -13,16 +13,18 @@
       "status": "active_independent_source_and_bounded_native_review",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "a7319e072015dc916f9bbf5feed1345b83d541d5",
-      "scope": "Independent exact strict_json_qualification.mjs source review and bounded local synthetic Node/Python decoding profile only. No implementation/CPSowner/integration/global takeover, productrefs/PR/CI/adoption/policy/activation/Go/DB/closedproof reruns.",
+      "scope": "Independent exact strict_json_qualification.mjs source review and bounded local synthetic Node/Python decoding profile only. No implementation/CPSowner/integration/global takeover, productrefs/PR/CI/adoption/policy/activation/Go/DB/closedproof reruns. Extend within same wire/hash conformance boundary to independent unchanged canonical encoder fixture/pin-negative/import profile; no decoder rerun.",
       "owned_paths": [
         "local cps-strict-json-independent-20261215",
         "reconciliation/2026-12-15-cps-strict-json-independent",
-        "owncoordrecord"
+        "owncoordrecord",
+        "local cps-strict-json-independent-20261215/hash"
       ],
-      "acceptance": "Full Gitblob-bound source/profile review on Standards+Spec axes; independently reviewed controller and actual bounded native results, exact safe input parity with reference.py and separately declared unsafe-number divergence, byte/depth/Unicode/duplicate controls; silent import. Same disk1GiB host3.5GiB pre and512MiB/2GiB sampled abort/deadlines; retain exact rejection if blocked. No schema/semantic/integratedcomposition/fullCPS/formal claims.",
+      "acceptance": "Full Gitblob-bound source/profile review on Standards+Spec axes; independently reviewed controller and actual bounded native results, exact safe input parity with reference.py and separately declared unsafe-number divergence, byte/depth/Unicode/duplicate controls; silent import. Same disk1GiB host3.5GiB pre and512MiB/2GiB sampled abort/deadlines; retain exact rejection if blocked. No schema/semantic/integratedcomposition/fullCPS/formal claims. Added hash profile: exactGitblob fixtures+Goanchor/review, 8fixed77maps16preserved28changed9refusals, actualpinnegative/silentimport, separately bounded evidence without Go/fullcandidate claims.",
       "workers_finished": false,
       "started_at": "2026-12-15T08:46:19Z",
-      "next": "Review source before native execution; preserve publication/handoff and release only this isolated scope."
+      "next": "Review source before native execution; preserve publication/handoff and release only this isolated scope.",
+      "extension_reason": "Decoder proof completed in five subsecond children; native capacity2.0GBdisk/6.1GBhost observed. Existing encoder independent qualification remains missing; samecandidate/owner-independent read-only lane, no extraPR/WIP."
     },
     {
       "id": "CORE-PR163-govuln-diagnosis-20261214",
