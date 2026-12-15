@@ -48,7 +48,8 @@ function tablesFor(m,d){
   }
   return tables;
 }
-// Trusted portable profile only. Fixed candidate comparison includes the canonical hash.
+// Trusted portable profile only. Candidate metadata is recovered from Go Step.
+// Fixed comparisons include all five Candidate fields (version as a decimal string).
 function compose(math,tables,p,prior,snapshot){
   const t=p.tuning,next=clone(prior),changes=[];
   const decide=(name,flags)=>choose(tables.get(name),flags);
@@ -78,7 +79,7 @@ function compose(math,tables,p,prior,snapshot){
     }
     changes.push({id:c.id,prior_bp:Number(w),next_bp:Number(n),delta_bp:Number(actual),reason,smoothed_error_bp:Number(smooth)});
   }
-  return {changes,next};
+  return {policy_version:p.version,window_end:snapshot.window_end,changes,next};
 }
 // Direct source-derived oracle independent of the two JSON models.
 function oracle(p,prior,i){
@@ -111,14 +112,14 @@ function oracle(p,prior,i){
   }
   return {changes,next};
 }
-function qualifyComposition(math,decisions,fixtures){
+function qualifyComposition(math,decisions,fixtures,composeFn=compose){
   const tables=tablesFor(math,decisions);
   let fixed=0,projections=0,generated=0,categories=0;
   const reasons=new Set();
   for(const f of fixtures)for(const v of f.vectors){
-    const got=compose(math,tables,f.policy,f.prior,v.snapshot);
+    const got=composeFn(math,tables,f.policy,f.prior,v.snapshot);
     const candidate={input_hash:inputHash(f.policy,f.prior,v.snapshot),...got};
-    assert(eq(candidate,{input_hash:v.expected.input_hash,changes:v.expected.changes||[v.expected.change],next:v.expected.next}),'fixed candidate '+v.id);
+    assert(eq(candidate,{policy_version:v.expected.next.policy_version,window_end:v.snapshot.window_end,input_hash:v.expected.input_hash,changes:v.expected.changes||[v.expected.change],next:v.expected.next}),'fixed candidate '+v.id);
     fixed++;projections+=got.changes.length;
   }
   let seed=167708;
@@ -126,9 +127,9 @@ function qualifyComposition(math,decisions,fixtures){
   const pick=a=>a[rand(a.length)];
   for(let j=0;j<2000;j++){
     const t={step_cap_bp:pick([0,500,10000]),deadband_bp:pick([0,1,200,1000000]),alpha_num:pick([1,2,15]),alpha_den:15,min_windows:pick([1,7,2147483648]),min_cohort:20};
-    const p={version:'18446744073709551615',tuning:t,categories:[]};
+    const p={version:['1','9007199254740993','18446744073709551615'][j%3],tuning:t,categories:[]};
     const s={policy_version:p.version,categories:{}};
-    const i={window_end:'2026-12-14',paused:!!rand(2),observed:{},breached:{g:!!rand(2),other:true}};
+    const i={window_end:['2026-12-14','2026-12-15','2027-01-01'][Math.floor(j/3)%3],paused:!!rand(2),observed:{},breached:{g:!!rand(2),other:true}};
     for(const id of ['__proto__','b','é']){
       const lower=100,upper=pick([100,10000,50000]);
       const c={id,target_bp:10000,direction:pick([-1,1]),gain_bp:pick([0,1,10000,50000]),lower_bp:lower,upper_bp:upper,guardrails:pick([[],['g'],['__proto__']])};
@@ -136,8 +137,8 @@ function qualifyComposition(math,decisions,fixtures){
       Object.defineProperty(s.categories,id,{value:{weight_bp:pick([lower,upper,Math.floor((lower+upper)/2)]),prev_error_bp:pick([-9007199254740991,-200,-1,0,200,9007199254740991]),has_prev:!!rand(2),windows:pick([0,6,7,2147483646,2147483647,2147483648])},enumerable:true,writable:true,configurable:true});
       if(rand(5))Object.defineProperty(i.observed,id,{value:{value_bp:pick([0,9800,9999,10000,10001,10200,1000000]),cohort:pick([19,20,21])},enumerable:true,writable:true,configurable:true});
     }
-    const before=clone([p,s,i]),got=compose(math,tables,p,s,i);
-    assert(eq(got,oracle(p,s,i)),'generated '+j);
+    const before=clone([p,s,i]),got=composeFn(math,tables,p,s,i);
+    assert(eq(got,{policy_version:s.policy_version,window_end:i.window_end,...oracle(p,s,i)}),'generated '+j);
     assert(eq([p,s,i],before),'input mutation');
     generated++;categories+=got.changes.length;got.changes.forEach(c=>reasons.add(c.reason));
   }
@@ -173,10 +174,22 @@ function run(math,decisions,fixtures){
     assert(e.message==='fixed candidate '+first.id,'unexpected hash control error');hashDetected++;
   }
   assert(hashDetected===1,'hash-only mutation survived');
-  return {...result,rejected,detected,hashDetected};
+  // Mutate only actual output metadata; hash and arithmetic are unchanged.
+  let envelopeDetected=0;
+  for(const mutate of [
+    c=>{c.policy_version='0';},c=>{c.policy_version=Number(c.policy_version);},
+    c=>{c.window_end='2027-01-01';},c=>{delete c.window_end;}
+  ]){
+    let bad=false;
+    try{qualifyComposition(math,decisions,fixtures,(...args)=>{
+      const got=compose(...args);mutate(got);return got;
+    });}catch(e){assert(e.message==='fixed candidate '+fixtures[0].vectors[0].id,'unexpected envelope control error');bad=true;}
+    assert(bad,'envelope-only mutation survived');envelopeDetected++;
+  }
+  return {...result,rejected,detected,hashDetected,envelopeDetected};
 }
 // No arbitrary input path: verify exact known Git blobs, then strictly decode bytes.
-// Schema and semantic preflight remain separate; pinning is not schema validation.
+// Use controller_preflight.py --run-node for the separate schema/semantic gate.
 function load(name){
   const bytes=readFileSync(new URL('../'+name,import.meta.url));
   const digest=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');

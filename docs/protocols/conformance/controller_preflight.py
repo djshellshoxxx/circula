@@ -123,7 +123,7 @@ def qualify(root=ROOT, run_node=False):
         expected = {'fixed': 8, 'projections': 17, 'generated': 2000, 'categories': 6000,
                     'reasons': ['bounded', 'frozen_missing', 'frozen_small_cohort', 'frozen_warmup',
                                 'held_at_target', 'increase_blocked', 'moved'],
-                    'seed': 167708, 'rejected': 6, 'detected': 5, 'hashDetected': 1}
+                    'seed': 167708, 'rejected': 6, 'detected': 5, 'hashDetected': 1, 'envelopeDetected': 4}
         if json.dumps(composition, sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError('unexpected composition result')
         report['composition'] = composition
@@ -207,7 +207,7 @@ class PreflightTests(unittest.TestCase):
             good = {'fixed': 8, 'projections': 17, 'generated': 2000, 'categories': 6000,
                     'reasons': ['bounded', 'frozen_missing', 'frozen_small_cohort', 'frozen_warmup',
                                 'held_at_target', 'increase_blocked', 'moved'],
-                    'seed': 167708, 'rejected': 6, 'detected': 5, 'hashDetected': 1}
+                    'seed': 167708, 'rejected': 6, 'detected': 5, 'hashDetected': 1, 'envelopeDetected': 4}
             child.return_value.stdout = json.dumps(good).encode()
             self.assertEqual(qualify(run_node=True)['composition'], good)
             child.assert_called_once_with(['node', str(ROOT / 'conformance/controller_composed_qualification.mjs')], check=True, capture_output=True, timeout=120)
