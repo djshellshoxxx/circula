@@ -1,0 +1,14 @@
+/workspace/scratch/95ea9c3691cf/cps-budget-traces-go12612-20261214/bin/budget-race: go1.26.12
+	path	command-line-arguments
+	dep	github.com/djshellshoxxx/circula	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-race=true
+	build	CGO_ENABLED=1
+	build	CGO_CFLAGS=
+	build	CGO_CPPFLAGS=
+	build	CGO_CXXFLAGS=
+	build	CGO_LDFLAGS=
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1

@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "mode": "normal",
+      "counts": {
+        "small": 12288,
+        "boundary": 12288,
+        "generated": 6000,
+        "native_matches": 30576,
+        "mutations_detected": 5
+      },
+      "binary_sha256": "49e78a6904b0bdd524695fc92ca48632588eb8bb3ba53f6a2e659aed981c998f"
+    },
+    {
+      "mode": "race",
+      "counts": {
+        "small": 12288,
+        "boundary": 12288,
+        "generated": 6000,
+        "native_matches": 30576,
+        "mutations_detected": 5
+      },
+      "binary_sha256": "fd1d0d8d9552576998de51414b59b624a66a671c3cee1ffd1d96da21eff50e22"
+    }
+  ],
+  "pass": true,
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "limits": "Twoexistingpinnedbins/no furtherbuilds. Generatedindependentserialcases/modelmutationcontrols only; notconcurrentstress/formal/fullCPS/CI/activation."
+}

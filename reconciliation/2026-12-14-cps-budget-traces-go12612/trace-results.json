@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "mode": "normal",
+      "counts": {
+        "traces": 6,
+        "steps": 22,
+        "negative_controls": 10
+      },
+      "binary_sha256": "49e78a6904b0bdd524695fc92ca48632588eb8bb3ba53f6a2e659aed981c998f",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    },
+    {
+      "mode": "race",
+      "counts": {
+        "traces": 6,
+        "steps": 22,
+        "negative_controls": 10
+      },
+      "binary_sha256": "fd1d0d8d9552576998de51414b59b624a66a671c3cee1ffd1d96da21eff50e22",
+      "vcs_revision_in_buildinfo": false,
+      "vcs_modified_false_in_buildinfo": false
+    }
+  ],
+  "pass": true,
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "limits": "Named ignored adapter builtwith VCSenabled; inspect actualstampfields (no disabledstamping or inventedstamp). Sixfixedserialtraces only, notfullbudget/CPS/project/CI/nativeplatform/formal/adoption/activation."
+}

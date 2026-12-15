@@ -1,0 +1,44 @@
+[
+  {
+    "name": "normal-model",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/budget_qualification.py",
+      "/workspace/scratch/95ea9c3691cf/cps-budget-traces-go12612-20261214/bin/budget-normal"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 1.0010197270021308,
+    "minimum_observed": {
+      "disk_free": 5968326656,
+      "host_memory_available": 6658830336
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 105,
+    "stderr_bytes": 0,
+    "stdout_sha256": "fc6d58bb288fa1c64af995aee01d2f654baa936b06dfa6dd63798e08f939e896",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "race-model",
+    "args": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/docs/protocols/conformance/budget_qualification.py",
+      "/workspace/scratch/95ea9c3691cf/cps-budget-traces-go12612-20261214/bin/budget-race"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 9.013588249999884,
+    "minimum_observed": {
+      "disk_free": 5968314368,
+      "host_memory_available": 6571868160
+    },
+    "process_group_absent_in_namespace": true,
+    "stdout_bytes": 105,
+    "stderr_bytes": 0,
+    "stdout_sha256": "fc6d58bb288fa1c64af995aee01d2f654baa936b06dfa6dd63798e08f939e896",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

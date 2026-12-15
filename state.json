@@ -9,8 +9,8 @@
   "tasks": [
     {
       "id": "CORE-CPS-budget-traces-go12612-20261214",
-      "owner": "circula-budget-traces-qualification-root-20261214",
-      "status": "active",
+      "owner": null,
+      "status": "released_independent_go12612_budget_profiles_pass",
       "baseline_main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
       "baseline_cps": "1eceb816c987e1153cd57fcfd77213e271726682",
       "scope": "Independent exact pinnedCPS budget adapter+NEW serialtrace qualification on actualrequiredGo1.26.12 fullunchangedrepo module. Use successfulfreshSDK/privatecheckout read-only, no CPSimplementation/sourceworker/integration takeover, no policy/activation/heldsetup. Serialnormal/racebuild+metadata+selectedtraceharness/vet only. Extend same read-only budget qualification to existing budget_qualification.py model differential/negativecontrols using identical pinned normal/race binaries; no furtherbuilds/source changes.",
@@ -20,7 +20,13 @@
         "owncoordrecord",
         "local cps-budget-traces-go12612-20261214/model"
       ],
-      "acceptance": "Independentprelaunch/actualreview; explicitSDK/GOMOD/Git/VCSenabled binding; source2335+SDK15066/index/old7dirtyguards; actualbuildinfo/binaryhashes; exacttracecounts/negativecontrols fromexistingfixtures; normal/race/no sourceassertionweakening; samecontinuousfloors/deadlines; recordlimits/sourcehead and formal/fullproject/CImissinggates. Existingmodel profile exactexpected small12288/boundary12288/generated6000/native30576/5modelmutations perbinary, independentprelaunch+actualreview, sourceSDK/index/old/binaryguards."
+      "acceptance": "Independentprelaunch/actualreview; explicitSDK/GOMOD/Git/VCSenabled binding; source2335+SDK15066/index/old7dirtyguards; actualbuildinfo/binaryhashes; exacttracecounts/negativecontrols fromexistingfixtures; normal/race/no sourceassertionweakening; samecontinuousfloors/deadlines; recordlimits/sourcehead and formal/fullproject/CImissinggates. Existingmodel profile exactexpected small12288/boundary12288/generated6000/native30576/5modelmutations perbinary, independentprelaunch+actualreview, sourceSDK/index/old/binaryguards.",
+      "workers_finished": true,
+      "reviewer_finished": true,
+      "evidence": "reconciliation/2026-12-14-cps-budget-traces-go12612/README.md",
+      "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "result": "12 controlledcommands allEXIT0; twoexplicitbuilds, fixed6traces22steps10controls and30576modelcomparisons5referencemutations PERnormal/racebinary. Source2335/SDK15066/index/old7dirty/reusedbinaryguards pass. ActualGo1.26.12 fullunchangedrepo module/import binding; namedfileVCSfieldsABSENT despite buildvcs=true. Scopeonly/notfullCPS/project/concurrency/CI/formal/activation.",
+      "next": "CPSowner retains167; reuse thisexactbudgetproof withinunchangedsourcebounds. Otheradapters/suites/CI/VCSstampedcandidate/fullgates remain; Coreintegrationowner remainsforeignactive."
     },
     {
       "id": "CORE-fresh-git-sdk-resume-20261214",

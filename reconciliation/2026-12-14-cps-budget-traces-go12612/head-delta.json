@@ -1,0 +1,21 @@
+{
+  "pages": [
+    100,
+    97,
+    0
+  ],
+  "heads": 197,
+  "added": [
+    {
+      "name": "docs/protocol-specification-formalization",
+      "sha": "1eceb816c987e1153cd57fcfd77213e271726682"
+    }
+  ],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "sha": "a11fd8769866ef7048c3a3d9ea437bcb980c6440"
+    }
+  ]
+}

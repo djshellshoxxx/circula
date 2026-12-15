@@ -1,0 +1,49 @@
+{
+  "main": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "pull_requests": [
+    {
+      "number": 167,
+      "head": "1eceb816c987e1153cd57fcfd77213e271726682",
+      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "updated_at": "2026-12-15T02:25:58Z"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb",
+      "updated_at": "2026-12-11T11:16:17Z"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "updated_at": "2026-11-23T10:04:55Z"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "updated_at": "2026-11-23T10:04:26Z"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "updated_at": "2026-11-23T10:03:51Z"
+    }
+  ],
+  "issue157": {
+    "comments": 2,
+    "last_updated_at": "2026-12-10T12:07:09Z",
+    "release_observed": false
+  },
+  "actions": {
+    "in_progress": 0,
+    "queued": 0,
+    "coverage": "status-filtered first page 100 each; no worker termination inference"
+  },
+  "foreign_integration_owner": "codex-autonomous-01a2318d-20261201",
+  "foreign_workers_finished": false,
+  "product_branch_pr_closure_merge_mutations_by_this_run": 0,
+  "limits": "Metadata only;197 heads not new allbranch semantic proof. All29 inherited historical dispositions/unavailableanchors remain uncertain."
+}

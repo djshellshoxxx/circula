@@ -1,0 +1,132 @@
+{
+  "head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "tree": "f0bcf00ab1bcb1ffd4ac8b57997d667a9b3dd85f",
+  "tracked_files_guarded": 2335,
+  "sdk_files_guarded": 15066,
+  "selected_bound_files": [
+    {
+      "path": "go.mod",
+      "bytes": 863,
+      "git_blob_sha1": "c0093b5ada9d577969c76ff938465002108ce6e5",
+      "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/go.mod"
+    },
+    {
+      "path": "go.sum",
+      "bytes": 6613,
+      "git_blob_sha1": "a04870f49dcca399319150954019d3839ab90b18",
+      "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/go.sum"
+    },
+    {
+      "path": "docs/protocols/budget-model.json",
+      "bytes": 775,
+      "git_blob_sha1": "63d23fec928ed5357eacf6cf6274a4379e110370",
+      "sha256": "89392900113161dd29a2d0133351bd0e69eecd3c422d215cccab62930b4429af",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/budget-model.json"
+    },
+    {
+      "path": "docs/protocols/budget-model.schema.json",
+      "bytes": 1129,
+      "git_blob_sha1": "bfd000d25efe8794266e848a09d1bfc5dd4cffeb",
+      "sha256": "7d20438df6a955db9da4a71770d615ef8ebe2d40bd573c1db7d23d5513cb1295",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/budget-model.schema.json"
+    },
+    {
+      "path": "docs/protocols/budget-traces.json",
+      "bytes": 1804,
+      "git_blob_sha1": "4403dc03c4adac6cf3cfdb188254eef546533e3e",
+      "sha256": "39082ed4082ac20faff4f84d5653db7d212e34e7e49697ed66d36763afc9bb9b",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/budget-traces.json"
+    },
+    {
+      "path": "docs/protocols/budget-traces.schema.json",
+      "bytes": 1064,
+      "git_blob_sha1": "421fb27ff791bfe035066ea8da55ef6bc3af8cbb",
+      "sha256": "823e06d15889216f6f9d34bfb89f0311c84e884032687a99260986040b88b0ba",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/budget-traces.schema.json"
+    },
+    {
+      "path": "docs/protocols/conformance/budget_adapter.go",
+      "bytes": 984,
+      "git_blob_sha1": "01c829ad528f976c0607930ff4452a3ae2a6ea4b",
+      "sha256": "0ba94b594525060cfd5354b9fcab2ec9a7cbb61f21c2bc61d5db539cfff4390f",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/budget_adapter.go"
+    },
+    {
+      "path": "docs/protocols/conformance/budget_qualification.py",
+      "bytes": 4133,
+      "git_blob_sha1": "82b6d4a6d1106649650a5183f36ce53c30f5d05f",
+      "sha256": "3d9f8f483c557e99391e4fa479aa522470c8043430002037c75ce69046de229f",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/budget_qualification.py"
+    },
+    {
+      "path": "docs/protocols/conformance/budget_trace_qualification.py",
+      "bytes": 3602,
+      "git_blob_sha1": "17a6be4ddae872d0f3755d80711c11a455028d09",
+      "sha256": "95bae326200fa6caf9c72e9dc7dbe69ec6ba04dbb0efb5780029c35df0c67e51",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/budget_trace_qualification.py"
+    },
+    {
+      "path": "docs/protocols/conformance/reference.py",
+      "bytes": 3731,
+      "git_blob_sha1": "dec7e6adef6c8bb1dcb41269c087943a75749dc8",
+      "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/docs/protocols/conformance/reference.py"
+    },
+    {
+      "path": "internal/econ/arith.go",
+      "bytes": 1002,
+      "git_blob_sha1": "bba67ca416d59693d0d5795cfbe0375ca6fe613f",
+      "sha256": "2007d29364555d03d12f2b81ddaac641d49bfec1166c93e3fcf5740372273adf",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/arith.go"
+    },
+    {
+      "path": "internal/econ/budget.go",
+      "bytes": 1900,
+      "git_blob_sha1": "f9c78ed278a5c6020458e1e612639cef8783c058",
+      "sha256": "1a25e64d42d944845e24af7f0f07af012cf6c0bff0d9ca89ea77ded0963847a4",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/budget.go"
+    },
+    {
+      "path": "internal/econ/controller.go",
+      "bytes": 12168,
+      "git_blob_sha1": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+      "sha256": "d64ea943bdc7412a2869d1b09e0d463523bef979ebfe63907c457c146fb13968",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/controller.go"
+    },
+    {
+      "path": "internal/econ/doc.go",
+      "bytes": 1111,
+      "git_blob_sha1": "58e8d3ee5db6ef258d3a5019decc021f4557be80",
+      "sha256": "9868cdffa0a3ad0df3f091ed678158d8ec55f9f7f50f5efc3beb14b4797a7658",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/doc.go"
+    },
+    {
+      "path": "internal/econ/reward.go",
+      "bytes": 2420,
+      "git_blob_sha1": "f1ca93a2a346428c99cc15a6a097c88237787496",
+      "sha256": "159a7fc7b26fcc9acf68036f6fb086150b94a3c10e821566ed000919d66f3f31",
+      "url": "https://github.com/djshellshoxxx/circula/blob/1eceb816c987e1153cd57fcfd77213e271726682/internal/econ/reward.go"
+    }
+  ],
+  "sdk_go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "binding_stdout": "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/go.mod\ngo1.26.12\n",
+  "import_binding_stdout": "/workspace/scratch/95ea9c3691cf/fresh-git-sdk-resume-20261214/checkout/internal/econ\n",
+  "controllers": {
+    "qualify.py": {
+      "bytes": 6837,
+      "sha256": "22360301f99168818834685d99a5c4dc911a7ec6a07f3b4e284d1f8f536f8e63"
+    },
+    "model_qualify.py": {
+      "bytes": 6166,
+      "sha256": "09f8984ce18f7bb45e4359a456092d04960a74ec4a6a886c42d24b2036c27650"
+    }
+  },
+  "private_manifest_sha256": {
+    "before-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d",
+    "after-private.json": "da6ef71b3a8f481aefaae11a254741870dd8ac92f152af93c9c6f9e45bfdd66d",
+    "model/before-private.json": "f1c516a837b050af027ccae45beb20fc75b167e3461872693d16146e822d5b05",
+    "model/after-private.json": "f1c516a837b050af027ccae45beb20fc75b167e3461872693d16146e822d5b05"
+  }
+}

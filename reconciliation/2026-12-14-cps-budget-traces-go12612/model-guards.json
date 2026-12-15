@@ -1,0 +1,11 @@
+{
+  "equal": {
+    "bins": true,
+    "source": true,
+    "sdk": true,
+    "old": true,
+    "head": true,
+    "index": true
+  },
+  "clean_status": true
+}

@@ -1,0 +1,32 @@
+{
+  "source_head": "1eceb816c987e1153cd57fcfd77213e271726682",
+  "required_go": "go1.26.12",
+  "actual_platform": "linux/amd64",
+  "controllers_exit_codes": [
+    0,
+    0
+  ],
+  "controlled_child_commands": 12,
+  "all_child_exit_codes_zero": true,
+  "explicit_build_commands": 2,
+  "counts_per_binary": {
+    "fixed_traces": 6,
+    "fixed_trace_steps": 22,
+    "trace_negative_controls": 10,
+    "small_model_cases": 12288,
+    "boundary_model_cases": 12288,
+    "seeded_generated_cases": 6000,
+    "native_model_matches": 30576,
+    "reference_model_mutation_controls": 5
+  },
+  "minimum_observed": {
+    "disk_free": 5932371968,
+    "host_memory_available": 6427086848
+  },
+  "local_raw_files": 24,
+  "raw_in_publication": false,
+  "vcs_build_enabled": true,
+  "actual_binary_vcs_revision_fields": false,
+  "agent_review_formal_approval": false,
+  "scope": "Serial synthetic CPS-007 budget adapter qualification only; no activation or implementation change."
+}
