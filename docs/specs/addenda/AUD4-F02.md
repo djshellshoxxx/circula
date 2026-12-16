@@ -1,6 +1,6 @@
 # Addendum AUD4-F02: reviewer independence from credential resets
 
-Status: implemented on `haiku/b1-reviewer-independence`. Migration `0028_credential_recovery_at.sql` (new table
+Status: implemented on `haiku/b1-reviewer-independence`. Migration `0031_credential_recovery_at.sql` (new table
 `person_credential_recovery`). Spec text is unchanged: DOM-038 (reviewer independence), SEC-008 (recovery codes),
 SA2-01 (network administrators reset only accounts that exist in their network alone).
 Finding: AUD4-F02, held PR #83. Owner direction 2026-12-16: layered reviewer independence with a 72-hour credential
