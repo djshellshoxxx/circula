@@ -120,8 +120,14 @@ Review these before you restart; each is a behaviour change, not a schema change
 
 - `restore` refuses a backup it cannot authenticate: configure `backup-key-file`, or pass `-allow-unsigned` for files you
   trust (SA2-11).
-- `backup-require-encryption` is now `auto`: with a `backup-encryption-key`, plaintext backups are refused on restore.
-  Pass `-backup-require-encryption false` to restore an old plaintext backup.
+- **Operator action required: configure `backup-encryption-key` before upgrading.** Backups without a key are now refused
+  (SEC-028, owner decision 2026-12-16). That includes scheduled backups, the `pre-migration` backup, and the `pre-restore`
+  backup taken by `restore -overwrite`. Without a key, `serve` does not migrate an existing database and does not take
+  scheduled backups. Plaintext is only for synthetic development and testing data and needs both
+  `-backup-require-encryption=false` and `-backup-allow-plaintext-synthetic=true`.
+- `backup-require-encryption` now defaults to `true`. With a key configured, restoring an old plaintext backup needs
+  `-backup-require-encryption=false -backup-allow-plaintext-synthetic=true`. Without a key, an old plaintext backup restores
+  with a warning.
 - `serve` warns when scheduled backups run without `backup-key`.
 - New setting `db-synchronous` (`normal` default; `full` for power-loss durability), see
   [configuration.md](configuration.md#durability-db-synchronous).

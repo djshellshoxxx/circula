@@ -460,15 +460,24 @@ func TestPlaintextBackupRefusedWhenEncryptionRequired(t *testing.T) {
 		!strings.Contains(errOut.String(), "not encrypted") {
 		t.Fatalf("plaintext restore under key-implied require: %d %s", code, errOut.String())
 	}
-	// ... and only an explicit false lets an old plaintext backup through.
+	// ... a bare false is refused at configuration: it needs the synthetic opt-in (SEC-028).
 	errOut.Reset()
-	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, "-backup-require-encryption", "false", path}, &out, &errOut); code != exitOK {
-		t.Fatalf("plaintext restore: %d %s", code, errOut.String())
+	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, "-backup-require-encryption=false", path}, &out, &errOut); code != exitUsage {
+		t.Fatalf("bare false accepted: %d %s", code, errOut.String())
 	}
-	// The requirement without a key is a configuration error, and backups refuse too.
+	// ... and false with the synthetic opt-in lets an old plaintext backup through, with a warning.
 	errOut.Reset()
-	if code := run([]string{"backup", "-database", db, "-backup-require-encryption", "true", filepath.Join(dir, "x.db")}, &out, &errOut); code != exitUsage {
-		t.Errorf("require without key: %d %s", code, errOut.String())
+	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf,
+		"-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true", path}, &out, &errOut); code != exitOK {
+		t.Fatalf("plaintext restore with opt-in: %d %s", code, errOut.String())
+	}
+	if !strings.Contains(errOut.String(), "WARNING") {
+		t.Errorf("no plaintext restore warning: %s", errOut.String())
+	}
+	// A key-less backup is refused under the default requirement.
+	errOut.Reset()
+	if code := run([]string{"backup", "-database", db, filepath.Join(dir, "x.db")}, &out, &errOut); code == exitOK {
+		t.Errorf("keyless backup under default requirement: %d %s", code, errOut.String())
 	}
 	cfg := testConfigFor(db)
 	cfg.BackupRequireEncryption = true
@@ -619,8 +628,10 @@ func TestEncryptionKeyConfig(t *testing.T) {
 		envName("backup-encryption-key"): key, envName("backup-key"): key})); err == nil {
 		t.Error("identical backup-key and backup-encryption-key accepted")
 	}
-	if _, _, err := resolveWith(t, nil, baseEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err == nil {
-		t.Error("require-encryption without a key accepted")
+	// Requiring encryption is the default; without a key the config still loads
+	// and each backup is refused at backup time (SEC-028), so serve can start.
+	if _, _, err := resolveWith(t, nil, baseEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err != nil {
+		t.Errorf("require-encryption without a key rejected at load: %v", err)
 	}
 	// Group-readable key file refused (POSIX modes only).
 	if runtime.GOOS != "windows" {

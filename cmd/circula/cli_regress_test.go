@@ -31,6 +31,7 @@ func corruptLive(t *testing.T, db string) {
 // Backup command: usage, destination handling, refusal to overwrite, and the
 // manifest it leaves behind.
 func TestBackupCommandPaths(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer
@@ -99,6 +100,7 @@ func TestBackupCommandPaths(t *testing.T) {
 // BACKUP-KEY: with backup-key-file set the manifest is signed; the signature
 // verifies under the key and fails under any other.
 func TestBackupCommandSignsManifestWithKey(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	const key = "0123456789abcdef-backup-key"

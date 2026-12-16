@@ -201,20 +201,21 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	defer func() { _ = raw.Close() }()
 	ledger := func(ctx context.Context, path string) (LedgerSummary, error) { return verifyFile(ctx, path, cfg) }
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		fmt.Fprintln(stderr, "circula: backup: backup-require-encryption is set but no backup-encryption-key is configured")
+	purpose, err := plaintextPurpose(cfg)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula: backup refused: %v\n", err)
 		return exitFailure
 	}
-	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey})
+	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey, Purpose: purpose})
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: backup failed: %v\n", err)
 		return exitFailure
 	}
-	fmt.Fprintf(stdout, "backup: %s\nmanifest: %s.manifest.json\nsha256: %s\nschema: v%d\nledger: %s\nencrypted: %t\n",
-		dest, dest, mf.SHA256, mf.SchemaVersion, mf.Ledger.Status, mf.Encrypted)
+	fmt.Fprintf(stdout, "backup: %s\nmanifest: %s.manifest.json\nsha256: %s\nschema: v%d\nledger: %s\nencrypted: %t\nplaintext: %t\n",
+		dest, dest, mf.SHA256, mf.SchemaVersion, mf.Ledger.Status, mf.Encrypted, mf.Plaintext)
 	printHistoricalLimits(stdout, mf.Ledger.HistoricalLimits)
-	if !mf.Encrypted {
-		fmt.Fprintln(stderr, "circula: WARNING: the backup is not encrypted (no backup-encryption-key configured); it holds password hashes and every member's data in the clear (OPS-019)")
+	if mf.Plaintext {
+		fmt.Fprintf(stderr, "circula: WARNING: the backup is PLAINTEXT (purpose %s, backup-allow-plaintext-synthetic); it holds password hashes and member data in the clear (OPS-019, SEC-028). Use only for synthetic data.\n", mf.Purpose)
 	}
 	if mf.Ledger.Status == "failed" {
 		fmt.Fprintln(stderr, "circula: WARNING: the backup contains a ledger verification failure; see verify-ledger")
@@ -247,6 +248,10 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	if err := checkEncryptionPolicy(src, m, cfg); err != nil {
 		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
 		return exitFailure
+	}
+	if !m.Encrypted {
+		// Old plaintext backups stay restorable for recovery (SEC-028), with a warning.
+		fmt.Fprintln(stderr, "circula: WARNING: restoring a PLAINTEXT backup; plaintext backups are restricted to synthetic development and testing data (OPS-019, SEC-028). Re-take the backup with backup-encryption-key configured.")
 	}
 	if err := verifyBackupFile(src, m); err != nil {
 		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
@@ -421,8 +426,10 @@ func checkEncryptionPolicy(src string, m *Manifest, cfg *Config) error {
 		return errors.New("the file is an encrypted backup but its manifest says it is not; the manifest was altered or belongs to another file")
 	case m.Encrypted && len(cfg.BackupEncryptionKey) == 0:
 		return errors.New("the backup is encrypted; configure backup-encryption-key (or backup-encryption-key-file) with the key it was written under")
-	case !m.Encrypted && cfg.BackupRequireEncryption:
-		return errors.New("the backup is not encrypted and backup-require-encryption is set")
+	case m.Encrypted && m.Plaintext:
+		return errors.New("the manifest says the backup is both encrypted and plaintext")
+	case !m.Encrypted && cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) > 0:
+		return errors.New("the backup is not encrypted and backup-require-encryption is set with a backup-encryption-key")
 	}
 	return nil
 }

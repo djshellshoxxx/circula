@@ -148,6 +148,7 @@ func TestAuditAnchorMAC(t *testing.T) {
 }
 
 func TestBackupWritesAnchorSidecar(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	cfg := testConfigFor(db)
 	cfg.AuditAnchorWithBackups = true

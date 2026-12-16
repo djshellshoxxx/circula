@@ -41,8 +41,12 @@ func seedDatabase(t *testing.T, dir string) string {
 	return path
 }
 
+// testConfigFor opts in to plaintext backups of synthetic test data (SEC-028):
+// without a key a backup is otherwise refused. Tests that exercise encryption
+// set a key, which always wins over the opt-in.
 func testConfigFor(db string) *Config {
-	return &Config{Database: db, BackupDir: filepath.Join(filepath.Dir(db), "backups"), BackupRetainDaily: 30, BackupRetainMonthly: 12}
+	return &Config{Database: db, BackupDir: filepath.Join(filepath.Dir(db), "backups"), BackupRetainDaily: 30, BackupRetainMonthly: 12,
+		BackupRequireEncryption: false, BackupAllowPlaintextSynthetic: true}
 }
 
 func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
@@ -93,6 +97,7 @@ func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
 }
 
 func TestRestoreRefusesOverwriteWithoutFlag(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	ctx := context.Background()
