@@ -17,4 +17,14 @@
 //     relative step per closed window;
 //   - missing or thin data freezes a weight; a guardrail breach or pause can
 //     only hold or lower it.
+//
+// Activity weighting (activity.go, draft, NOT wired): a pure scorer for member
+// activity. The owner approved the relative direction on 2026-12-16 only:
+// listings weigh less than purchases and sales, which weigh the same; new
+// counterparties and new items add bonuses; repeats with one counterparty
+// show diminishing returns. No numeric parameter has been approved, so
+// ActivityPolicy has no defaults and Validate checks only the ordinal rules and
+// overflow bounds. Activation needs owner-supplied values, a feature gate that
+// is off by default, and a decision on whether the score feeds rewards. See
+// docs/dev/econ-activity-weighting.md.
 package econ
