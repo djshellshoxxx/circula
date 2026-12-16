@@ -106,22 +106,33 @@ func TestGOV021AdminRecoveryCLI(t *testing.T) {
 		t.Fatal("one operator appointed an administrator")
 	}
 	code, out, errOut = approve("Piet")
-	if code != exitOK || !strings.Contains(out, "applied") || !strings.Contains(out, "Olga and Piet") {
+	if code != exitOK || !strings.Contains(out, "objection period open until") || !strings.Contains(out, "recorded by Piet") {
 		t.Fatalf("second approval: %d %s %s", code, out, errOut)
 	}
-	if admins() != 1 {
-		t.Fatal("dual-approved request did not appoint")
+	if admins() != 0 {
+		t.Fatal("the second approval appointed before the objection period ended")
+	}
+	// The objection window is 48 hours of real time here, so finalisation is refused now.
+	code, _, errOut = runCLI("admin-recovery", "finalize", "-database", db, "-network", "test-net", "-request", id,
+		"-operator", "Ravi", "-reason", "early")
+	if code != exitFailure || !strings.Contains(errOut, "objection period") || admins() != 0 {
+		t.Fatalf("finalize inside the objection period: %d %s", code, errOut)
 	}
 	if code, _, _ = approve("Ravi"); code != exitFailure {
-		t.Fatalf("approval after apply: %d", code)
+		t.Fatalf("approval during the objection period: %d", code)
 	}
-	code, _, errOut = runCLI("admin-recovery", "refuse", "-database", db, "-network", "test-net", "-request", id,
+	code, out, errOut = runCLI("admin-recovery", "refuse", "-database", db, "-network", "test-net", "-request", id,
+		"-operator", "Ravi", "-reason", "ticket 12: withdrawn")
+	if code != exitOK || !strings.Contains(out, "refused") {
+		t.Fatalf("refuse during the objection period: %d %s %s", code, out, errOut)
+	}
+	code, _, errOut = runCLI("admin-recovery", "finalize", "-database", db, "-network", "test-net", "-request", id,
 		"-operator", "Ravi", "-reason", "late")
-	if code != exitFailure || !strings.Contains(errOut, "applied") {
-		t.Fatalf("refuse after apply: %d %s", code, errOut)
+	if code != exitFailure || !strings.Contains(errOut, "refused") {
+		t.Fatalf("finalize after refusal: %d %s", code, errOut)
 	}
 	code, out, _ = runCLI("admin-recovery", "list", "-database", db, "-network", "test-net", "-all", "-operator", "Piet", "-reason", "ticket 12: check")
-	if code != exitOK || !strings.Contains(out, "applied") || !strings.Contains(out, "Olga") {
+	if code != exitOK || !strings.Contains(out, "refused") || !strings.Contains(out, "Olga") {
 		t.Fatalf("list -all: %d %s", code, out)
 	}
 	count := func(action string) (platform, network int) {
@@ -132,7 +143,7 @@ func TestGOV021AdminRecoveryCLI(t *testing.T) {
 		}
 		return
 	}
-	for _, act := range []string{domain.ActAdminRecoveryApproved, domain.ActAdminRecoveryApplied} {
+	for _, act := range []string{domain.ActAdminRecoveryApproved, domain.ActAdminRecoveryObjectionPeriod, domain.ActAdminRecoveryRefused} {
 		if p, n := count(act); p != 1 || n != 1 {
 			t.Errorf("%s audit rows: platform %d network %d, want 1 and 1", act, p, n)
 		}

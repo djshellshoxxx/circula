@@ -501,7 +501,7 @@
     "other": "First approval given; waiting for a second, different operator"
   },
   "admin_recovery.status.applied": {
-    "other": "Approved twice: the member is now an administrator"
+    "other": "Approved twice, the objection period ended, and the member is now an administrator"
   },
   "admin_recovery.status.refused": {
     "other": "Refused"
@@ -529,6 +529,36 @@
   },
   "admin_recovery.event.admin_recovery.superseded": {
     "other": "Closed because another request was applied"
+  },
+  "admin_recovery.objection_intro": {
+    "other": "A request to appoint an administrator is in its 48-hour objection period. Any active member other than the requester may object within that time. An objection stops the procedure."
+  },
+  "admin_recovery.objection_confirm": {
+    "other": "I object to this request."
+  },
+  "admin_recovery.objection_submit": {
+    "other": "Object"
+  },
+  "admin_recovery.col_objection": {
+    "other": "Objection period ends"
+  },
+  "admin_recovery.cannot_object": {
+    "other": "You cannot object to this request now. Only an active member other than the requester can object, and only during its objection period."
+  },
+  "admin_recovery.objected_flash": {
+    "other": "Your objection was recorded. The request has stopped."
+  },
+  "admin_recovery.status.objection_period": {
+    "other": "In its 48-hour objection period"
+  },
+  "admin_recovery.status.objected": {
+    "other": "Stopped by an objection"
+  },
+  "admin_recovery.event.admin_recovery.objection_period": {
+    "other": "Second approval; the 48-hour objection period began"
+  },
+  "admin_recovery.event.admin_recovery.objected": {
+    "other": "A member objected; the procedure stopped"
   },
   "admin_recovery.event.admin_recovery.listed": {
     "other": "A platform operator viewed the requests"

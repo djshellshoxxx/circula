@@ -73,11 +73,13 @@ func TestGOV021OpenRequestLookupBeyondFirstPage(t *testing.T) {
 	if domain.CodeOf(err) != domain.CodeConflict || !strings.Contains(err.Error(), "already have an open") {
 		t.Fatalf("second open request beyond the first page: %v", err)
 	}
-	// Applying one request supersedes every other open request, all pages of them.
+	// Finalising one request supersedes every other open request, all pages of them.
 	tu.Must(w.approveRecovery(again.ID, "Olga"))
 	tu.Must(w.approveRecovery(again.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(again.ID, "Ravi"))
 	var open int
-	if err := w.Store.DB().QueryRow(`SELECT COUNT(*) FROM admin_recovery_requests WHERE network_id = ? AND status IN ('requested','approved')`,
+	if err := w.Store.DB().QueryRow(`SELECT COUNT(*) FROM admin_recovery_requests WHERE network_id = ? AND status IN ('requested','approved','objection_period')`,
 		w.net.ID).Scan(&open); err != nil || open != 0 {
 		t.Fatalf("open requests after the appointment: %d, %v", open, err)
 	}
@@ -228,6 +230,8 @@ func TestGOV021OperatorListIsAudited(t *testing.T) {
 	}
 	tu.Must(w.approveRecovery(req.ID, "Olga"))
 	tu.Must(w.approveRecovery(req.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 	full := false
 	for _, e := range tu.Must(w.Svc.ListAudit(w.Ctx, w.a, w.net.ID, service.AuditQuery{Action: domain.ActAdminRecoveryListed, Limit: 50})) {
 		full = full || (e.Reason == "ticket 7: review open requests" && strings.Contains(e.SummaryAfter, `"operator":"Olga"`))

@@ -7,10 +7,10 @@ administrator, and it is deliberately narrow (T-17):
 - The operator **cannot start** it. A recorded, active member of the network must ask, signed in to the product
   (web page *Administrator recovery*, or `POST /api/v1/admin-recovery/requests` with a browser session). The member is
   the nominee; nobody can be nominated by someone else.
-- The operator **cannot appoint on its own authority**. A request needs **two approvals by two different operators**.
-  The first approval only records; the second applies it. One person must not give both approvals (see
-  [Residual risk](#residual-risk)).
-- The operator **cannot change balances**. Applying a request creates one ordinary, permanent administrator role
+- The operator **cannot appoint on its own authority**. A request needs **two approvals by two different operators**,
+  then a **48-hour objection period** in which any other active member can stop it, then **finalisation by a third
+  operator**. One person must not give more than one of these steps (see [Residual risk](#residual-risk)).
+- The operator **cannot change balances**. Finalising a request creates one ordinary, permanent administrator role
   assignment and nothing else: no entry, transaction, balance, credit limit or policy changes.
 - **Every current member** (active and suspended) is told at each step by an inbox notice, and every step is written to
   the network's audit log and at platform scope.
@@ -18,6 +18,18 @@ administrator, and it is deliberately narrow (T-17):
 This process is separate from break-glass ([docs/dev/break-glass.md](../dev/break-glass.md)). It neither needs nor opens
 a break-glass session, and `break-glass grant-admin` remains temporary and does not end the administrator-required
 state. Do not use break-glass to appoint a lasting administrator.
+
+## The steps, in order
+
+| # | Step | Who | Effect |
+|---|---|---|---|
+| 1 | Ask | the member (web or session API) | request `requested`; members notified |
+| 2 | First approval | operator A (CLI `approve`) | request `approved`; nothing else changes |
+| 3 | Second approval | operator B, a different name (CLI `approve`) | request `objection_period` for 48 hours; members notified that an objection stops the procedure |
+| 4a | Objection | any active member other than the requester (web or session API `objection`) | request `objected`, ends for good; members notified; nobody appointed |
+| 4b | Finalisation | operator C, a name different from A and B (CLI `finalize`), only after the 48 hours | request `applied`; the member becomes an administrator; members notified |
+
+If nobody objects and nobody finalises, the request expires **7 days after the objection period ends**.
 
 ## Before you approve
 
@@ -34,22 +46,23 @@ state. Do not use break-glass to appoint a lasting administrator.
 
    | Column | Why |
    |---|---|
-   | `ID`, `NETWORK` | the arguments of `approve` and `refuse` |
-   | `STATUS`, `EXPIRES` | whether and until when the request can be decided (`approved` means the next approval applies it) |
-   | `NO ADMIN` | `false` means approval will be refused: the network has an active administrator |
-   | `ELIGIBLE` | `false` means approval will be refused: the requester is no longer an active member (or lacks a required second factor) |
+   | `ID`, `NETWORK` | the arguments of `approve`, `refuse` and `finalize` |
+   | `STATUS`, `EXPIRES` | whether and until when the request can be decided. `approved` means the next approval opens the objection period; `objection_period` means it can be objected to, or finalised after its window |
+   | `NO ADMIN` | `false` means approval or finalisation will be refused: the network has an active administrator |
+   | `ELIGIBLE` | `false` means approval or finalisation will be refused: the requester is no longer an active member (or lacks a required second factor) |
    | `REQUESTER`, `NAME` | to match the request to the person's out-of-band confirmation (ticket) |
    | `MEMBER SINCE` | a date only; a membership opened just before the request (for example in an open network) is the main takeover signal |
-   | `FIRST APPROVAL` | the first approver's name and time: the second approver must be someone else |
-2. Check that `NO ADMIN` and `ELIGIBLE` are `true`. The service checks both again at each approval and refuses
-   otherwise; a member who was suspended, left or was erased can no longer be appointed.
+      | `FIRST APPROVAL` | the first approver's name and time: the second approver must be someone else |
+   | `OBJECTION ENDS` | when the 48-hour objection period ends; finalisation is possible only after this time |
+2. Check that `NO ADMIN` and `ELIGIBLE` are `true`. The service checks both again at each step and refuses otherwise; a
+   member who was suspended, left or was erased can no longer be appointed.
 3. Confirm the request out of band through the support channel your organisation uses for the network (for example a
    ticket raised by the member). The product has already matched the signed-in account against the network's recorded
    membership; it does not hold contact details.
 4. Write a reason that names the ticket, not the person. The reason is shown to the network's administrators and
    stays in the hash-chained audit log forever. Do not put personal data or secrets in it.
 
-## Approving and refusing
+## Approving, refusing and finalising
 
 Run with `serve` stopped (the command takes the single-writer lock, like `break-glass`).
 
@@ -57,30 +70,54 @@ Run with `serve` stopped (the command takes the single-writer lock, like `break-
 
 - **First operator**: prints `first approval of request ... recorded by ...`. Nothing else changes. Tell the second
   operator.
-- **Second operator** (a different person, a different `-operator` name): runs the same command with their own name
-  and reason. It prints `request ... applied: member ... is now an administrator`. The member now holds the ordinary
-  administrator role; the network leaves the administrator-required state at once. Other open requests of that network
-  are closed as `superseded`.
+- **Second operator** (a different person, a different `-operator` name): runs the same command with their own name and
+  reason. It prints `second approval of request ... recorded by ...; objection period open until <time>`. Nobody is
+  appointed yet. Members are told that they may object within 48 hours and that an objection stops the procedure.
 - The same `-operator` name twice (case and spacing are ignored) is refused with `forbidden`.
 
-To refuse (any operator, also the first approver):
+**Objection period.** For 48 hours after the second approval, any active member of the network other than the requester
+may object, once, on the *Administrator recovery* page or with `POST /api/v1/admin-recovery/requests/{id}/objection`
+(session only). An objection ends the request as `objected`: the procedure stops for good, nobody is appointed, and the
+members are told in neutral words that an objection stopped it. The objector is recorded in the audit log at network and
+platform scope; members do not see who objected. The requester cannot object to their own request, and a non-member
+cannot object at all.
 
-    circula admin-recovery refuse -network <slug> -request <id> -operator "<your name>" -reason "ticket 42: not confirmed"
+**Finalising.** After the objection period has ended, a **third** operator finalises the request:
+
+    circula admin-recovery finalize -network <slug> -request <id> -operator "<your name>" -reason "ticket 42: no objection"
+
+It applies the request only if all of these hold, checked in the same transaction as the appointment:
+
+- the 48 hours have passed (before that it is refused and nothing changes);
+- no objection was made (the request is still in `objection_period`);
+- the requester is still an active member (and has a second factor when that is required);
+- the network still has **no** active administrator (if one has appeared meanwhile, the request is refused and stays open
+  until it expires or is refused);
+- your name differs from both the first and the second approver.
+
+It prints `request ... applied: member ... is now an administrator`. Other open requests of that network are closed as
+`superseded`.
+
+To refuse (any operator, at any open stage, including the first approver):
+
+    circula admin-recovery refuse -network <slug> -request <id> -operator "<your name>" -reason "ticket 42: withdrawn"
 
 | Result | Meaning |
 |---|---|
 | `not-found` | No request with that id in that network (a request id of another network is not found too) |
-| `invalid-transaction-state` | The request is already applied, refused, expired or superseded; or the network has an active administrator again; or the requester is no longer an active member (or lacks a second factor when `require-mfa-admins` is on). Refuse the request in that case |
-| `forbidden` | The second approval used the first approver's name |
+| `invalid-transaction-state` | The request is already applied, objected, refused, expired or superseded; the objection period has not ended (finalise) or has ended (objection refused); or the network has an active administrator again; or the requester is no longer an active member (or lacks a second factor when `require-mfa-admins` is on). Refuse the request in that case |
+| `forbidden` | The second approval used the first approver's name, or the finalising operator used the name of either approver |
 | `validation-failed` | Missing or too long `-operator` or `-reason` |
 
 Exit codes: 0 success, 1 refused or failed, 2 usage.
 
 ## Expiry
 
-A request not applied within **7 days** of being made expires (provisional value, `domain.AdminRecoveryTTL`; the schema
-enforces the same maximum). The job runner of `serve` closes expired requests, audits `admin_recovery.expired` and
-notifies the members; an approval attempt on an expired request does the same and is refused. The member may ask again.
+A request is open for **7 days** from the member's ask (provisional value, `domain.AdminRecoveryTTL`) until its second
+approval. A request in its objection period is not bound by that limit: it expires **7 days after the objection period
+ends** (`domain.AdminRecoveryFinalizeWindow`) if no operator finalises it. The job runner of `serve` closes expired
+requests, audits `admin_recovery.expired` and notifies the members; an approval, objection or finalisation attempt on an
+expired request does the same and is refused. The member may ask again.
 
 ## What is recorded
 
@@ -88,26 +125,30 @@ notifies the members; an approval attempt on an expired request does the same an
 |---|---|---|---|
 | Member asks | `admin_recovery.requested` | network | member |
 | First approval | `admin_recovery.approved` | platform and network | platform_operator |
-| Second approval | `admin_recovery.applied`, plus `role.granted` for the member | platform and network (`role.granted`: network) | platform_operator |
+| Second approval (objection period opens) | `admin_recovery.objection_period` | platform and network | platform_operator |
+| Objection | `admin_recovery.objected` (objector identity in the audit record only) | platform and network | member |
+| Finalisation | `admin_recovery.applied`, plus `role.granted` for the member | platform and network (`role.granted`: network) | platform_operator |
 | Refusal | `admin_recovery.refused` | platform and network | platform_operator |
 | Expiry | `admin_recovery.expired` | platform and network | system |
 | Other open request closed | `admin_recovery.superseded` | platform and network | system |
 | Operator lists requests | `admin_recovery.listed` (reason, operator name, counts; subjects: the requesters shown) | platform, and each network shown | platform_operator |
 
 Members see these steps on the *Administrator recovery* page and through `GET /api/v1/admin-recovery/events` without
-operator names or reasons; the appointed administrator sees the full events in the audit log. Table:
-`admin_recovery_requests` (append-only, one transition per step, enforced by triggers).
+operator names, reasons or the objector's identity; the appointed administrator sees the full events in the audit log.
+Table: `admin_recovery_requests` (append-only, one transition per step, enforced by triggers; migration 0029 added the
+objection period by rebuilding the table, and kept every existing row).
 
 ## Residual risk
 
 - **Operator identity is a typed label.** The build has no stored operator accounts: `admin create-operator` creates an
   ordinary person, and operator commands take a free-text `-operator` name, as break-glass and platform suspension do.
   The service and the schema refuse the same name twice, but they cannot tell whether two different names were typed
-  by one person. Two-person approval therefore depends on your organisation's procedure: two named staff, each running
-  their own command, with the ticket recording both. The member notices and the audit log make every approval visible
-  to the network.
+  by one person. Dual approval and finalisation therefore depend on your organisation's procedure: named staff, each
+  running their own command, with the ticket recording each name. The member notices and the audit log make every step
+  visible to the network.
 - **Database access bypasses everything.** Whoever can write the SQLite file can change rows directly (TA-5). The
-  triggers stop accidental or partial edits (an applied request needs two different labels and the member's own admin
-  role row), not a determined operator with file access.
-- **No waiting period.** Two operators can approve within minutes of the request. Members are told immediately but the
-  product has no objection step.
+  triggers stop accidental or partial edits (an applied request needs a different label from each approver and the
+  member's own admin role row), not a determined operator with file access.
+- **The objection period is a delay, not a veto by the network's administrators.** The network has no administrator
+  during it, so the members' objection is the only check besides the operators' own procedure. Members who do not
+  read their inbox cannot object.

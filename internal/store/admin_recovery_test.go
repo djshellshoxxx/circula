@@ -3,6 +3,7 @@ package store_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -72,17 +73,36 @@ func TestGOV021RecoverySchemaGuards(t *testing.T) {
 		('ra-other',?,'mp2','admin',1), ('ra-rev',?,'mp1','reviewer',1)`, netID, netID, netID); err != nil {
 		t.Fatal(err)
 	}
-	apply := `UPDATE admin_recovery_requests SET status='applied', closed_by=?, closed_reason='ticket 2', closed_at=2, role_assignment_id=? WHERE id = 'r1'`
-	mustFail("same operator, other case", apply, " olga", "ra-own")
-	mustFail("no appointment", apply, "Piet", nil)
-	mustFail("someone else's role", apply, "Piet", "ra-other")
-	mustFail("not the admin role", apply, "Piet", "ra-rev")
+	// An approved request cannot skip its objection period.
+	mustFail("skip the objection period", `UPDATE admin_recovery_requests SET status='applied', closed_by='Piet', closed_reason='ticket 2',
+		closed_at=2, role_assignment_id='ra-own' WHERE id = 'r1'`)
+	ends := now.Add(domain.AdminRecoveryObjectionWindow)
+	mustFail("objection period without a second approval", `UPDATE admin_recovery_requests SET status='objection_period' WHERE id = 'r1'`)
 	err = s.Update(ctx, func(tx store.Tx) (err error) {
-		ok, err = tx.CloseAdminRecovery("r1", domain.AdminRecoveryApproved, domain.AdminRecoveryApplied, "Piet", "ticket 2", now, "ra-own")
+		ok, err = tx.ApproveAdminRecoverySecond("r1", "Piet", "ticket 2", now, ends)
 		return err
 	})
 	if err != nil || !ok {
-		t.Fatalf("apply: %v %v", ok, err)
+		t.Fatalf("second approval: %v %v", ok, err)
+	}
+	mustFail("a second objection window", `UPDATE admin_recovery_requests SET second_approved_at = 3, objection_ends_at = 3 + 172800000 WHERE id = 'r1'`)
+	// Finalisation is only possible once the window has ended, by a third operator label.
+	applyAt := func(at time.Time) string {
+		return fmt.Sprintf(`UPDATE admin_recovery_requests SET status='applied', closed_by=?, closed_reason='ticket 3', closed_at=%d,
+			role_assignment_id=? WHERE id = 'r1'`, at.UTC().UnixMilli())
+	}
+	mustFail("finalise inside the window", applyAt(ends.Add(-time.Millisecond)), "Ravi", "ra-own")
+	mustFail("same operator, other case", applyAt(ends), " olga", "ra-own")
+	mustFail("second operator again", applyAt(ends), " PIET ", "ra-own")
+	mustFail("no appointment", applyAt(ends), "Ravi", nil)
+	mustFail("someone else's role", applyAt(ends), "Ravi", "ra-other")
+	mustFail("not the admin role", applyAt(ends), "Ravi", "ra-rev")
+	err = s.Update(ctx, func(tx store.Tx) (err error) {
+		ok, err = tx.CloseAdminRecovery("r1", domain.AdminRecoveryObjectionPeriod, domain.AdminRecoveryApplied, "Ravi", "ticket 3", ends, "ra-own")
+		return err
+	})
+	if err != nil || !ok {
+		t.Fatalf("finalise: %v %v", ok, err)
 	}
 	for _, q := range []string{
 		`UPDATE admin_recovery_requests SET status='refused' WHERE id = 'r1'`,
@@ -98,13 +118,13 @@ func TestGOV021RecoverySchemaGuards(t *testing.T) {
 	if _, err := db.Exec(`UPDATE admin_recovery_requests SET status='approved', first_operator='Olga', first_reason='x', first_approved_at=1 WHERE id='r6'`); err != nil {
 		t.Fatal(err)
 	}
-	mustFail("reuse an appointment", apply[:len(apply)-len("'r1'")]+"'r6'", "Piet", "ra-own")
+	mustFail("reuse an appointment", strings.Replace(applyAt(ends), "'r1'", "'r6'", 1), "Ravi", "ra-own")
 
 	got, err := func() (out *domain.AdminRecoveryRequest, err error) {
 		err = s.View(ctx, func(tx store.Tx) (err error) { out, err = tx.GetAdminRecovery("r1"); return })
 		return
 	}()
-	if err != nil || got.Status != domain.AdminRecoveryApplied || got.FirstOperator != "Olga" || got.ClosedBy != "Piet" ||
+	if err != nil || got.Status != domain.AdminRecoveryApplied || got.FirstOperator != "Olga" || got.SecondOperator != "Piet" || got.ClosedBy != "Ravi" ||
 		got.RoleAssignment != "ra-own" || got.FirstApprovedAt == nil || got.ClosedAt == nil {
 		t.Fatalf("stored request = %+v, %v", got, err)
 	}
@@ -188,7 +208,7 @@ func TestGOV021RecoveryRepository(t *testing.T) {
 	}
 	// The open-request lookup is an index probe, not a scan of a page of rows.
 	rows, err := s.DB().Query(`EXPLAIN QUERY PLAN SELECT id FROM admin_recovery_requests
-		WHERE network_id = 'n1' AND requester_member_id = 'mp1' AND status IN ('requested','approved')`)
+		WHERE network_id = 'n1' AND requester_member_id = 'mp1' AND status IN ('requested','approved','objection_period')`)
 	if err != nil {
 		t.Fatal(err)
 	}

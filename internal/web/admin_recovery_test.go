@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -66,9 +67,20 @@ func TestGOV021AdminRecoveryPage(t *testing.T) {
 	}
 	bob := w.browser(t)
 	bob.login("bob@example.org")
+	// The second approval opens the 48-hour objection period: members see it and
+	// may object, and nobody is appointed yet.
+	pending := bob.get(w.base() + "/admin-recovery")
+	bob.mustContain(pending, "In its 48-hour objection period", "Object")
+	if a := alice.get(w.base() + "/admin"); a.Status == 200 {
+		t.Fatal("administrator appointed during the objection period")
+	}
+	// Nobody objects; after the window an operator finalises the request.
+	w.env.Clock.Advance(48 * time.Hour)
+	testutil.Must(w.env.Svc.FinalizeAdminRecovery(w.env.Ctx, op, service.AdminRecoveryDecision{Network: "town", RequestID: req.ID,
+		Operator: "Ravi", Reason: "ticket 5 objection period ended"}))
 	view := bob.get(w.base() + "/admin-recovery")
 	checkPage(t, "admin recovery history", view)
-	bob.mustContain(view, "alice@example.org", "Approved twice: the member is now an administrator", "First approval",
+	bob.mustContain(view, "alice@example.org", "Approved twice, the objection period ended, and the member is now an administrator", "First approval",
 		"Second approval by a different operator; administrator appointed", "Platform operator")
 	for _, secret := range []string{"Olga", "Piet", "ticket 5"} {
 		if strings.Contains(view.Body, secret) {

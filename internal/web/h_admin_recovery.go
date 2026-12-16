@@ -17,14 +17,17 @@ func init() {
 	extraRoutes = append(extraRoutes, func(s *server) {
 		s.mux.HandleFunc("GET /n/{slug}/admin-recovery", s.netH(s.adminRecoveryPage))
 		s.mux.HandleFunc("POST /n/{slug}/admin-recovery", s.netH(s.adminRecoveryPost))
+		s.mux.HandleFunc("POST /n/{slug}/admin-recovery/{id}/objection", s.netH(s.adminRecoveryObjectPost))
 	})
 }
 
 type adminRecoveryRow struct {
+	ID                        string
 	Requester, Status         string
 	Requested, Expires, First template.HTML
-	Closed                    template.HTML
+	Closed, Objection         template.HTML
 	HasFirst, HasClosed, Mine bool
+	HasObjection, CanObject   bool
 }
 
 type adminRecoveryEventRow struct {
@@ -37,6 +40,8 @@ type adminRecoveryData struct {
 	CanRequest    bool
 	Rows          []adminRecoveryRow
 	Events        []adminRecoveryEventRow
+	// HasObjectionOpen is true when a request is in its objection period.
+	HasObjectionOpen bool
 	// RowsNext and EventsNext continue the two lists (keyset: request id,
 	// audit sequence); empty when the list ended on this page.
 	RowsNext, EventsNext string
@@ -85,6 +90,13 @@ func (s *server) adminRecoveryRender(w http.ResponseWriter, r *http.Request, c *
 		if v.ClosedAt != nil {
 			row.Closed, row.HasClosed = c.when(*v.ClosedAt), true
 		}
+		if v.ObjectionEndsAt != nil {
+			row.Objection, row.HasObjection = c.when(*v.ObjectionEndsAt), true
+		}
+		row.ID, row.CanObject = v.ID, v.CanObject
+		if v.Status == domain.AdminRecoveryObjectionPeriod {
+			d.HasObjectionOpen = true
+		}
 		d.Rows = append(d.Rows, row)
 	}
 	for _, e := range evs {
@@ -106,6 +118,32 @@ func (s *server) adminRecoveryRender(w http.ResponseWriter, r *http.Request, c *
 	p.Title = messages.Text("admin_recovery.title")
 	p.D = d
 	s.render(w, r, c, "admin_recovery", status, p)
+}
+
+// adminRecoveryObjectPost records the caller's objection to a request in its
+// objection period. The form asks for a confirmation; the outcome is neutral
+// for everyone, so the page only says whether the objection was recorded.
+func (s *server) adminRecoveryObjectPost(w http.ResponseWriter, r *http.Request, c *rc) {
+	v := formValues(r)
+	if v["confirm"] != "1" {
+		s.adminRecoveryRender(w, r, c, http.StatusUnprocessableEntity, &page{V: v, Summary: messages.Text("admin_recovery.not_confirmed"),
+			Errors: []fieldErr{{"confirm", messages.Text("admin_recovery.confirm_error")}}})
+		return
+	}
+	if _, err := s.svc.ObjectAdminRecovery(r.Context(), c.actor, c.netID(), r.PathValue("id"), service.AdminRecoveryInput{IdempotencyKey: idemKey(r)}); err != nil {
+		sum, fe, ok := c.refuse(err)
+		if !ok {
+			s.fail(w, r, err)
+			return
+		}
+		if domain.CodeOf(err) == domain.CodeConflict || domain.CodeOf(err) == domain.CodeInvalidState {
+			sum = "Not recorded. " + messages.Text("admin_recovery.cannot_object") + " Nothing changed."
+		}
+		s.adminRecoveryRender(w, r, c, http.StatusConflict, &page{V: v, Summary: sum, Errors: fe})
+		return
+	}
+	s.setFlash(w, r, messages.Text("admin_recovery.objected_flash"))
+	http.Redirect(w, r, c.base()+"/admin-recovery", http.StatusSeeOther)
 }
 
 func (s *server) adminRecoveryPost(w http.ResponseWriter, r *http.Request, c *rc) {

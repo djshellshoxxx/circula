@@ -13,20 +13,26 @@ import (
 // immutable and the states final.
 
 const arCols = `id,network_id,requester_member_id,status,requested_at,expires_at,first_operator,first_reason,
-	first_approved_at,closed_by,closed_reason,closed_at,COALESCE(role_assignment_id,'')`
+	first_approved_at,closed_by,closed_reason,closed_at,COALESCE(role_assignment_id,''),
+	second_operator,second_reason,second_approved_at,objection_ends_at`
+
+// arOpen lists the statuses that can still be decided (domain.AdminRecoveryRequest.Open).
+const arOpen = `('requested','approved','objection_period')`
 
 func scanAdminRecovery(r rowScanner) (*domain.AdminRecoveryRequest, error) {
 	var a domain.AdminRecoveryRequest
 	var status string
 	var requested, expires int64
-	var first, closed sql.NullInt64
+	var first, closed, second, ends sql.NullInt64
 	if err := r.Scan(&a.ID, &a.NetworkID, &a.RequesterID, &status, &requested, &expires, &a.FirstOperator, &a.FirstReason,
-		&first, &a.ClosedBy, &a.ClosedReason, &closed, &a.RoleAssignment); err != nil {
+		&first, &a.ClosedBy, &a.ClosedReason, &closed, &a.RoleAssignment,
+		&a.SecondOperator, &a.SecondReason, &second, &ends); err != nil {
 		return nil, err
 	}
 	a.Status = domain.AdminRecoveryStatus(status)
 	a.RequestedAt, a.ExpiresAt = fromMS(requested), fromMS(expires)
 	a.FirstApprovedAt, a.ClosedAt = ptrTime(first), ptrTime(closed)
+	a.SecondApprovedAt, a.ObjectionEndsAt = ptrTime(second), ptrTime(ends)
 	return &a, nil
 }
 
@@ -65,7 +71,7 @@ func (t *txImpl) ListAdminRecovery(netID string, openOnly bool, afterID string, 
 		args = append(args, netID)
 	}
 	if openOnly {
-		q += ` AND status IN ('requested','approved')`
+		q += ` AND status IN ` + arOpen
 	}
 	if afterID != "" {
 		q += ` AND id < ?`
@@ -77,6 +83,19 @@ func (t *txImpl) ListAdminRecovery(netID string, openOnly bool, afterID string, 
 func (t *txImpl) ApproveAdminRecoveryFirst(id, operator, reason string, at time.Time) (bool, error) {
 	res, err := t.exec(`UPDATE admin_recovery_requests SET status = 'approved', first_operator = ?, first_reason = ?,
 		first_approved_at = ? WHERE id = ? AND status = 'requested'`, operator, reason, ms(at), id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// ApproveAdminRecoverySecond moves an approved request into its objection period:
+// the second approval and the window's end are recorded once, in the same write.
+func (t *txImpl) ApproveAdminRecoverySecond(id, operator, reason string, at, endsAt time.Time) (bool, error) {
+	res, err := t.exec(`UPDATE admin_recovery_requests SET status = 'objection_period', second_operator = ?, second_reason = ?,
+		second_approved_at = ?, objection_ends_at = ? WHERE id = ? AND status = 'approved'`,
+		operator, reason, ms(at), ms(endsAt), id)
 	if err != nil {
 		return false, err
 	}
@@ -97,7 +116,7 @@ func (t *txImpl) CloseAdminRecovery(id string, from, to domain.AdminRecoveryStat
 
 func (t *txImpl) GetOpenAdminRecovery(netID, memberID string) (*domain.AdminRecoveryRequest, error) {
 	a, err := scanAdminRecovery(t.row(`SELECT `+arCols+` FROM admin_recovery_requests
-		WHERE network_id = ? AND requester_member_id = ? AND status IN ('requested','approved')`, netID, memberID))
+		WHERE network_id = ? AND requester_member_id = ? AND status IN `+arOpen, netID, memberID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -105,6 +124,9 @@ func (t *txImpl) GetOpenAdminRecovery(netID, memberID string) (*domain.AdminReco
 }
 
 func (t *txImpl) ExpiredOpenAdminRecovery(now time.Time, afterID string, limit int) ([]*domain.AdminRecoveryRequest, error) {
+	// An objection period is due 7 days (domain.AdminRecoveryFinalizeWindow) after its window ends.
 	return t.listAdminRecovery(`SELECT `+arCols+` FROM admin_recovery_requests
-		WHERE status IN ('requested','approved') AND expires_at <= ? AND id > ? ORDER BY id LIMIT ?`, ms(now), afterID, limitOf(limit))
+		WHERE id > ? AND ((status IN ('requested','approved') AND expires_at <= ?)
+			OR (status = 'objection_period' AND objection_ends_at + 604800000 <= ?))
+		ORDER BY id LIMIT ?`, afterID, ms(now), ms(now), limitOf(limit))
 }

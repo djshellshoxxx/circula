@@ -17,13 +17,32 @@ type adminRecoveryDTO struct {
 	RequestedAt       string  `json:"requested_at"`
 	ExpiresAt         string  `json:"expires_at"`
 	FirstApprovedAt   *string `json:"first_approved_at"`
+	ObjectionEndsAt   *string `json:"objection_ends_at"`
 	ClosedAt          *string `json:"closed_at"`
 	Mine              bool    `json:"mine"`
+	CanObject         bool    `json:"can_object"`
 }
 
 func toAdminRecovery(v service.AdminRecoveryView) adminRecoveryDTO {
 	return adminRecoveryDTO{ID: v.ID, RequesterMemberID: v.RequesterID, Status: string(v.Status), RequestedAt: ts(v.RequestedAt),
-		ExpiresAt: ts(v.ExpiresAt), FirstApprovedAt: tsPtr(v.FirstApprovedAt), ClosedAt: tsPtr(v.ClosedAt), Mine: v.Mine}
+		ExpiresAt: ts(v.ExpiresAt), FirstApprovedAt: tsPtr(v.FirstApprovedAt), ObjectionEndsAt: tsPtr(v.ObjectionEndsAt),
+		ClosedAt: tsPtr(v.ClosedAt), Mine: v.Mine, CanObject: v.CanObject}
+}
+
+// objectAdminRecovery: the caller objects to a request in its objection period
+// (GOV-021). Session authentication only, like the request itself.
+func (s *server) objectAdminRecovery(c *reqCtx) error {
+	var in struct{}
+	if err := c.decodeOptional(&in); err != nil {
+		return err
+	}
+	r, err := s.svc.ObjectAdminRecovery(c.r.Context(), c.actor, c.netID, c.r.PathValue("id"), service.AdminRecoveryInput{IdempotencyKey: c.idemKey})
+	if err != nil {
+		return err
+	}
+	return ok(c, http.StatusOK, adminRecoveryDTO{ID: r.ID, RequesterMemberID: r.RequesterID, Status: string(r.Status),
+		RequestedAt: ts(r.RequestedAt), ExpiresAt: ts(r.ExpiresAt), FirstApprovedAt: tsPtr(r.FirstApprovedAt),
+		ObjectionEndsAt: tsPtr(r.ObjectionEndsAt), ClosedAt: tsPtr(r.ClosedAt), Mine: false, CanObject: false})
 }
 
 // requestAdminRecovery: the caller asks to be appointed administrator of a
@@ -40,7 +59,8 @@ func (s *server) requestAdminRecovery(c *reqCtx) error {
 	}
 	c.w.Header().Set("Location", v1+"/admin-recovery/requests")
 	return ok(c, http.StatusCreated, adminRecoveryDTO{ID: r.ID, RequesterMemberID: r.RequesterID, Status: string(r.Status),
-		RequestedAt: ts(r.RequestedAt), ExpiresAt: ts(r.ExpiresAt), FirstApprovedAt: tsPtr(r.FirstApprovedAt), ClosedAt: tsPtr(r.ClosedAt), Mine: true})
+		RequestedAt: ts(r.RequestedAt), ExpiresAt: ts(r.ExpiresAt), FirstApprovedAt: tsPtr(r.FirstApprovedAt),
+		ObjectionEndsAt: tsPtr(r.ObjectionEndsAt), ClosedAt: tsPtr(r.ClosedAt), Mine: true, CanObject: false})
 }
 
 func (s *server) listAdminRecovery(c *reqCtx) error {

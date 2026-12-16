@@ -106,7 +106,7 @@ func TestGOV021AppointmentNeedsSecondApproval(t *testing.T) {
 		t.Fatalf("request = %+v", req)
 	}
 	first := tu.Must(w.approveRecovery(req.ID, "Olga"))
-	if first.Applied || first.Request.Status != domain.AdminRecoveryApproved || first.Request.FirstOperator != "Olga" {
+	if first.Request.Status != domain.AdminRecoveryApproved || first.Request.FirstOperator != "Olga" {
 		t.Fatalf("first approval = %+v", first.Request)
 	}
 	if w.isAdmin(w.a) || w.adminGrants(w.aM.ID) != 0 || !tu.Must(w.Svc.GetNetwork(w.Ctx, w.a, w.net.ID)).AdminRequired {
@@ -131,21 +131,34 @@ func TestGOV021AppointmentNeedsSecondApproval(t *testing.T) {
 	}
 
 	second := tu.Must(w.approveRecovery(req.ID, "Piet"))
-	if !second.Applied || second.Request.Status != domain.AdminRecoveryApplied || second.Request.ClosedBy != "Piet" ||
-		second.Request.RoleAssignment == "" {
+	if second.Request.Status != domain.AdminRecoveryObjectionPeriod || second.Request.SecondOperator != "Piet" ||
+		second.Request.ClosedBy != "" || second.Request.RoleAssignment != "" {
 		t.Fatalf("second approval = %+v", second.Request)
+	}
+	if w.isAdmin(w.a) || w.adminGrants(w.aM.ID) != 0 || !tu.Must(w.Svc.GetNetwork(w.Ctx, w.a, w.net.ID)).AdminRequired {
+		t.Fatal("the second approval appointed before the objection period ended")
+	}
+	// Finalising during the window is refused: the operator must wait it out.
+	_, err = w.finalizeRecovery(req.ID, "Ravi")
+	wantCode(t, err, domain.ErrInvalidState)
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	done := tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
+	if done.Status != domain.AdminRecoveryApplied || done.ClosedBy != "Ravi" || done.RoleAssignment == "" {
+		t.Fatalf("finalised = %+v", done)
 	}
 	if !w.isAdmin(w.a) || w.adminGrants(w.aM.ID) != 1 || tu.Must(w.Svc.GetNetwork(w.Ctx, w.a, w.net.ID)).AdminRequired {
 		t.Fatal("the dual-approved request did not appoint the administrator")
 	}
 	var by string
-	if err := w.Store.DB().QueryRow(`SELECT granted_by FROM role_assignments WHERE id = ?`, second.Request.RoleAssignment).Scan(&by); err != nil || by != "" {
+	if err := w.Store.DB().QueryRow(`SELECT granted_by FROM role_assignments WHERE id = ?`, done.RoleAssignment).Scan(&by); err != nil || by != "" {
 		t.Fatalf("appointment row granted_by = %q, %v; want the ordinary row with no granting member", by, err)
 	}
-	// Applied once: no further approval or refusal changes it.
+	// Applied once: no further approval, refusal or finalisation changes it.
 	_, err = w.approveRecovery(req.ID, "Ravi")
 	wantCode(t, err, domain.ErrInvalidState)
 	_, err = w.refuseRecovery(req.ID, "Ravi")
+	wantCode(t, err, domain.ErrInvalidState)
+	_, err = w.finalizeRecovery(req.ID, "Sven")
 	wantCode(t, err, domain.ErrInvalidState)
 	if w.adminGrants(w.aM.ID) != 1 {
 		t.Fatal("request applied twice")
@@ -169,9 +182,12 @@ func TestGOV021RecoveryAuditVisibleToNetwork(t *testing.T) {
 	req := tu.Must(w.askRecovery(w.a))
 	tu.Must(w.approveRecovery(req.ID, "Olga"))
 	tu.Must(w.approveRecovery(req.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 
 	want := []string{domain.ActAdminRecoveryRequested, domain.ActAdminRecoveryRefused, domain.ActAdminRecoveryRequested,
-		domain.ActAdminRecoveryExpired, domain.ActAdminRecoveryRequested, domain.ActAdminRecoveryApproved, domain.ActAdminRecoveryApplied}
+		domain.ActAdminRecoveryExpired, domain.ActAdminRecoveryRequested, domain.ActAdminRecoveryApproved,
+		domain.ActAdminRecoveryObjectionPeriod, domain.ActAdminRecoveryApplied}
 	// A plain member who did not take part reads the whole sequence.
 	for _, reader := range []domain.Actor{c, w.b, w.a} {
 		evs := tu.Must(w.Svc.ListAdminRecoveryEvents(w.Ctx, reader, w.net.ID, service.AuditQuery{}))
@@ -196,7 +212,7 @@ func TestGOV021RecoveryAuditVisibleToNetwork(t *testing.T) {
 	}
 	ap := full[domain.ActAdminRecoveryApplied+"/"+req.ID]
 	if ap == nil || ap.ActorType != domain.ActorOperator || ap.Reason == "" || !strings.Contains(ap.SummaryAfter, `"first_operator":"Olga"`) ||
-		!strings.Contains(ap.SummaryAfter, `"operator":"Piet"`) {
+		!strings.Contains(ap.SummaryAfter, `"operator":"Ravi"`) {
 		t.Fatalf("applied event in the administrators' log = %+v", ap)
 	}
 	if g := full[domain.ActRoleGranted+"/"+w.aM.ID]; g == nil || g.ActorType != domain.ActorOperator {
@@ -254,6 +270,8 @@ func TestGOV021RecoveryChangesNoBalanceOrEntry(t *testing.T) {
 	req := tu.Must(w.askRecovery(w.a))
 	tu.Must(w.approveRecovery(req.ID, "Olga"))
 	tu.Must(w.approveRecovery(req.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 	if got := tu.Must(w.Svc.ListAdminRecoveryRequests(w.Ctx, w.b, w.net.ID, service.Page{})); got[1].ID != other.ID || got[1].Status != domain.AdminRecoverySuperseded {
 		t.Fatalf("other open request not superseded: %+v", got)
 	}
@@ -486,7 +504,7 @@ func TestGOV021ConcurrentSecondApprovals(t *testing.T) {
 	const n = 8
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	applied, refused := 0, 0
+	opened, refused := 0, 0
 	for i := 0; i < n; i++ {
 		wg.Add(1)
 		go func(i int) {
@@ -495,8 +513,8 @@ func TestGOV021ConcurrentSecondApprovals(t *testing.T) {
 			mu.Lock()
 			defer mu.Unlock()
 			switch {
-			case err == nil && out.Applied:
-				applied++
+			case err == nil && out.Request.Status == domain.AdminRecoveryObjectionPeriod:
+				opened++
 			case errors.Is(err, domain.ErrInvalidState) || errors.Is(err, domain.ErrUnavailable):
 				refused++
 			default:
@@ -505,9 +523,14 @@ func TestGOV021ConcurrentSecondApprovals(t *testing.T) {
 		}(i)
 	}
 	wg.Wait()
-	if applied != 1 || refused != n-1 {
-		t.Fatalf("applied %d, refused %d", applied, refused)
+	if opened != 1 || refused != n-1 {
+		t.Fatalf("opened %d, refused %d", opened, refused)
 	}
+	if w.adminGrants(w.aM.ID) != 0 {
+		t.Fatalf("appointed before the objection period ended: %d", w.adminGrants(w.aM.ID))
+	}
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 	if w.adminGrants(w.aM.ID) != 1 {
 		t.Fatalf("role assignments = %d", w.adminGrants(w.aM.ID))
 	}
@@ -550,9 +573,12 @@ func TestGOV021NoticesReachAllMembers(t *testing.T) {
 	req := tu.Must(w.askRecovery(w.a))
 	tu.Must(w.approveRecovery(req.ID, "Olga"))
 	tu.Must(w.approveRecovery(req.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 	// Current members: fillers, the suspended founder, a, b and suspended c.
 	current := fillers + 4
-	for _, kind := range []string{service.NotifAdminRecoveryRequested, service.NotifAdminRecoveryApproved, service.NotifAdminRecoveryApplied} {
+	for _, kind := range []string{service.NotifAdminRecoveryRequested, service.NotifAdminRecoveryApproved,
+		service.NotifAdminRecoveryObjectionPeriod, service.NotifAdminRecoveryApplied} {
 		var n, distinct int
 		if err := w.Store.DB().QueryRow(`SELECT COUNT(*), COUNT(DISTINCT member_id) FROM notifications WHERE network_id = ? AND kind = ?`,
 			w.net.ID, kind).Scan(&n, &distinct); err != nil {
@@ -591,6 +617,8 @@ func TestGOV021SeparateFromBreakGlass(t *testing.T) {
 	req := tu.Must(w.askRecovery(w.a))
 	tu.Must(w.approveRecovery(req.ID, "Olga"))
 	tu.Must(w.approveRecovery(req.ID, "Piet"))
+	w.Clock.Advance(domain.AdminRecoveryObjectionWindow)
+	tu.Must(w.finalizeRecovery(req.ID, "Ravi"))
 	var grants, sessions int
 	if err := w.Store.DB().QueryRow(`SELECT (SELECT COUNT(*) FROM break_glass_grants), (SELECT COUNT(*) FROM break_glass_sessions)`).Scan(&grants, &sessions); err != nil {
 		t.Fatal(err)

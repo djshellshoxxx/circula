@@ -18,13 +18,16 @@ import (
 //     against the network's membership, now and again at every later step.
 //  2. A platform operator records the first approval (ApproveAdminRecovery,
 //     operator CLI, System actor only, documented reason).
-//  3. A second operator with a different label approves; that approval applies
-//     the request in the same write unit: an ordinary, permanent admin role
-//     assignment (grantRoleTx), and nothing else. No balance, entry,
-//     transaction or credit limit is touched.
+//  3. A second operator with a different label approves; that approval opens
+//     an objection period of domain.AdminRecoveryObjectionWindow (48 hours).
+//     Any active member other than the requester may object once: an objection
+//     stops the procedure for good (ObjectAdminRecovery). Otherwise an operator
+//     finalises the request after the window (FinalizeAdminRecovery), and that
+//     applies it: an ordinary, permanent admin role assignment (grantRoleTx), and
+//     nothing else. No balance, entry, transaction or credit limit is touched.
 //
 // The operator cannot start a request, cannot appoint on its own authority and
-// cannot complete a request alone. Every step is audited at platform scope and
+// cannot complete a request alone; the finalising operator is a third one. Every step is audited at platform scope and
 // at network scope and every current member of the network is told. Requests
 // expire after domain.AdminRecoveryTTL. This flow is separate from ordinary
 // break-glass (SEC-013): it neither needs nor creates a break-glass session or
@@ -32,11 +35,13 @@ import (
 
 // Notification kinds of administrator recovery (GOV-021).
 const (
-	NotifAdminRecoveryRequested = "network.admin_recovery_requested"
-	NotifAdminRecoveryApproved  = "network.admin_recovery_approved"
-	NotifAdminRecoveryApplied   = "network.admin_recovery_applied"
-	NotifAdminRecoveryRefused   = "network.admin_recovery_refused"
-	NotifAdminRecoveryExpired   = "network.admin_recovery_expired"
+	NotifAdminRecoveryRequested       = "network.admin_recovery_requested"
+	NotifAdminRecoveryApproved        = "network.admin_recovery_approved"
+	NotifAdminRecoveryObjectionPeriod = "network.admin_recovery_objection_period"
+	NotifAdminRecoveryObjected        = "network.admin_recovery_objected"
+	NotifAdminRecoveryApplied         = "network.admin_recovery_applied"
+	NotifAdminRecoveryRefused         = "network.admin_recovery_refused"
+	NotifAdminRecoveryExpired         = "network.admin_recovery_expired"
 )
 
 // adminRecoveryLink is the members' page of the process, inside the network.
@@ -49,8 +54,12 @@ var adminRecoveryNotices = map[string][2]string{
 		"This network has no active administrator. A member asked the platform operator to appoint them as administrator. Two different operators must approve before anything changes, and balances and history are never changed by this process. See Administrator recovery for details."},
 	NotifAdminRecoveryApproved: {"Administrator recovery: first approval",
 		"A platform operator gave the first of two approvals to a request to appoint an administrator. A second, different operator must approve before anything changes."},
+	NotifAdminRecoveryObjectionPeriod: {"Administrator recovery: objection period of 48 hours",
+		"Two platform operators approved a member's request to be appointed administrator. Any active member other than that member may object within 48 hours. An objection stops the procedure. If nobody objects, an operator can then finish it. Nothing has changed yet."},
+	NotifAdminRecoveryObjected: {"Administrator recovery stopped by an objection",
+		"A member objected to a request to appoint an administrator during its objection period. The procedure has stopped. Nothing changed."},
 	NotifAdminRecoveryApplied: {"An administrator was appointed",
-		"Two platform operators approved a member's request, and that member is now an administrator of this network. Balances and history are unchanged."},
+		"A request to appoint an administrator passed its 48-hour objection period with no objection, and an operator finished it. That member is now an administrator of this network. Balances and history are unchanged."},
 	NotifAdminRecoveryRefused: {"Administrator recovery refused",
 		"A platform operator refused a request to appoint an administrator. Nothing changed."},
 	NotifAdminRecoveryExpired: {"Administrator recovery request expired",
@@ -71,11 +80,11 @@ type AdminRecoveryDecision struct {
 	Reason    string // documented reason, mandatory; shown to the network's administrators
 }
 
-// AdminRecoveryOutcome reports an approval. Applied is true when it was the
-// second approval and the requester now holds the administrator role.
+// AdminRecoveryOutcome reports an approval: the request as it now stands. A
+// second approval leaves it in its objection period; nobody is appointed until
+// it is finalised.
 type AdminRecoveryOutcome struct {
 	Request *domain.AdminRecoveryRequest
-	Applied bool
 }
 
 // AdminRecoveryView is what members of the network see of a request: who asked
@@ -87,8 +96,10 @@ type AdminRecoveryView struct {
 	RequestedAt     time.Time
 	ExpiresAt       time.Time
 	FirstApprovedAt *time.Time
+	ObjectionEndsAt *time.Time
 	ClosedAt        *time.Time
 	Mine            bool
+	CanObject       bool // the caller may object to it now (members other than the requester)
 }
 
 // AdminRecoveryListInput is an operator's audited read of recovery requests
@@ -131,6 +142,7 @@ type AdminRecoveryOperatorView struct {
 	MemberSince     time.Time // UTC date
 	FirstOperator   string
 	FirstApprovedAt *time.Time
+	ObjectionEndsAt *time.Time
 }
 
 func errRecoveryExpired() error {
@@ -224,7 +236,7 @@ func (s *Service) requestable(tx store.Tx, p *principal) error {
 	if err != nil {
 		return err
 	}
-	if r != nil && s.now().Before(r.ExpiresAt) {
+	if r != nil && s.now().Before(r.DueAt()) {
 		return domain.Errf(domain.CodeConflict, "you already have an open administrator recovery request")
 	}
 	return nil
@@ -326,9 +338,11 @@ func (s *Service) ListAdminRecoveryRequests(ctx context.Context, actor domain.Ac
 		out = make([]AdminRecoveryView, 0, len(rs))
 		for _, r := range rs {
 			v := AdminRecoveryView{ID: r.ID, RequesterID: r.RequesterID, Status: r.StatusAt(now), RequestedAt: r.RequestedAt,
-				ExpiresAt: r.ExpiresAt, FirstApprovedAt: r.FirstApprovedAt, ClosedAt: r.ClosedAt, Mine: r.RequesterID == p.member.ID}
+				ExpiresAt: r.ExpiresAt, FirstApprovedAt: r.FirstApprovedAt, ObjectionEndsAt: r.ObjectionEndsAt,
+				ClosedAt: r.ClosedAt, Mine: r.RequesterID == p.member.ID}
+			v.CanObject = objectable(p, r, now)
 			if v.Status == domain.AdminRecoveryExpired && v.ClosedAt == nil {
-				t := r.ExpiresAt
+				t := r.DueAt()
 				v.ClosedAt = &t
 			}
 			out = append(out, v)
@@ -418,7 +432,7 @@ func (s *Service) ListAdminRecoveryOperator(ctx context.Context, actor domain.Ac
 			}
 			v := AdminRecoveryOperatorView{ID: r.ID, NetworkSlug: n.Slug, Status: r.StatusAt(now), ExpiresAt: r.ExpiresAt,
 				AdminRequired: n.Status == domain.NetworkActive && n.AdminRequired, RequesterID: r.RequesterID,
-				FirstOperator: r.FirstOperator, FirstApprovedAt: r.FirstApprovedAt}
+				FirstOperator: r.FirstOperator, FirstApprovedAt: r.FirstApprovedAt, ObjectionEndsAt: r.ObjectionEndsAt}
 			if m, err := tx.GetMember(r.NetworkID, r.RequesterID); err == nil {
 				v.RequesterName = m.DisplayName
 				v.MemberSince = m.JoinedAt.UTC().Truncate(24 * time.Hour)
@@ -484,19 +498,29 @@ func recoveryOf(tx store.Tx, network, id string) (*domain.Network, *domain.Admin
 	return net, r, nil
 }
 
-// expireOne closes an open request at or past its expiry, audits it and tells
-// the members. The caller's unit must then commit.
+// objectable reports whether the principal may object to the request at now:
+// an active member other than the requester, while the request is in its
+// objection period and the window has not ended.
+func objectable(p *principal, r *domain.AdminRecoveryRequest, now time.Time) bool {
+	return p != nil && p.member != nil && !p.actor.System && p.member.Status == domain.MemberActive &&
+		p.member.ID != r.RequesterID && r.Status == domain.AdminRecoveryObjectionPeriod &&
+		r.ObjectionEndsAt != nil && now.Before(*r.ObjectionEndsAt)
+}
+
+// expireOne closes an open request at or past its due time (DueAt), audits it
+// and tells the members. The caller's unit must then commit.
 func (s *Service) expireOne(tx store.Tx, actor domain.Actor, r *domain.AdminRecoveryRequest) (bool, error) {
-	if !r.Open() || s.now().Before(r.ExpiresAt) {
+	due := r.DueAt()
+	if !r.Open() || s.now().Before(due) {
 		return false, nil
 	}
-	ok, err := tx.CloseAdminRecovery(r.ID, r.Status, domain.AdminRecoveryExpired, "", domain.AdminRecoveryClosedExpired, r.ExpiresAt, "")
+	ok, err := tx.CloseAdminRecovery(r.ID, r.Status, domain.AdminRecoveryExpired, "", domain.AdminRecoveryClosedExpired, due, "")
 	if err != nil || !ok {
 		return false, err
 	}
 	if err := s.auditRecovery(tx, actor, r.NetworkID, domain.ActorSystem, auditEntry{Action: domain.ActAdminRecoveryExpired, TargetType: "admin_recovery",
 		TargetID: r.ID, Subjects: []string{r.RequesterID}, Before: map[string]any{"status": string(r.Status)},
-		After: map[string]any{"status": string(domain.AdminRecoveryExpired), "closed_at": r.ExpiresAt.UnixMilli()}}); err != nil {
+		After: map[string]any{"status": string(domain.AdminRecoveryExpired), "closed_at": due.UnixMilli()}}); err != nil {
 		return false, err
 	}
 	return true, s.notifyCurrentMembers(tx, r.NetworkID, NotifAdminRecoveryExpired)
@@ -557,12 +581,10 @@ func (s *Service) ExpireAdminRecovery(ctx context.Context, actor domain.Actor) (
 
 // ApproveAdminRecovery records one operator approval of a request (operator
 // CLI, System actor only). The first approval only records; the second, by an
-// operator whose label differs from the first one's, applies the request:
-// the requester receives the permanent administrator role through the
-// ordinary role-assignment path, other open requests of the network are
-// superseded, and nothing else changes. Every rule is checked again in the
+// operator whose label differs from the first one's, opens the objection
+// period (48 hours) and appoints nobody yet. Every rule is checked again in the
 // same write unit: the network is still active and without an administrator,
-// the requester is still an active member. A request past its expiry is
+// the requester is still an active member. A request past its due time is
 // closed and audited by the attempt and nothing is approved.
 func (s *Service) ApproveAdminRecovery(ctx context.Context, actor domain.Actor, in AdminRecoveryDecision) (*AdminRecoveryOutcome, error) {
 	op, reason, err := recoveryDecision(actor, in)
@@ -618,26 +640,170 @@ func (s *Service) ApproveAdminRecovery(ctx context.Context, actor domain.Actor, 
 			out = &AdminRecoveryOutcome{Request: r}
 			return err
 		}
-		// Second approval: a different operator, then the appointment.
+		if r.Status == domain.AdminRecoveryObjectionPeriod {
+			return domain.InvalidState("recovery request is already in its objection period")
+		}
+		// Second approval: a different operator. It opens the objection period;
+		// nothing is appointed until an operator finalises after the window.
 		if domain.SameOperator(op, r.FirstOperator) {
 			return domain.Forbidden("the second approval must come from a different operator than the first approval (%s)", r.FirstOperator)
+		}
+		ends := now.Add(domain.AdminRecoveryObjectionWindow)
+		ok, err := tx.ApproveAdminRecoverySecond(r.ID, op, reason, now, ends)
+		if err != nil {
+			return err
+		}
+		if !ok { // cannot happen in one serialised write unit; rolls the change back if it ever does
+			return domain.InvalidState("recovery request is no longer waiting for a second approval")
+		}
+		if err := s.auditRecovery(tx, actor, net.ID, domain.ActorOperator, auditEntry{Action: domain.ActAdminRecoveryObjectionPeriod, TargetType: "admin_recovery",
+			TargetID: r.ID, Reason: reason, Subjects: []string{m.ID},
+			Before: map[string]any{"status": string(domain.AdminRecoveryApproved)},
+			After: map[string]any{"status": string(domain.AdminRecoveryObjectionPeriod), "operator": op, "approval": 2,
+				"objection_ends_at": ends.UnixMilli()}}); err != nil {
+			return err
+		}
+		if err := s.notifyCurrentMembers(tx, net.ID, NotifAdminRecoveryObjectionPeriod); err != nil {
+			return err
+		}
+		r, err = tx.GetAdminRecovery(r.ID)
+		out = &AdminRecoveryOutcome{Request: r}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if expired {
+		return nil, errRecoveryExpired()
+	}
+	return out, nil
+}
+
+// ObjectAdminRecovery records a member's objection to a request in its
+// objection period (GOV-021). Any active member of the network other than the
+// requester may object, once, before the window ends: the request ends as
+// objected, the procedure stops for good, and every member is told in neutral
+// words. The objector is recorded in the audit log at network and platform scope;
+// members see the event without the objector's identity. Idempotent on the key.
+func (s *Service) ObjectAdminRecovery(ctx context.Context, actor domain.Actor, netID, requestID string, in AdminRecoveryInput) (*domain.AdminRecoveryRequest, error) {
+	var out *domain.AdminRecoveryRequest
+	err := s.update(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeWrite)
+		if err != nil {
+			return err
+		}
+		if p.actor.System || p.member == nil || p.member.Status != domain.MemberActive {
+			return domain.Forbidden("only an active member of the network can object to administrator recovery")
+		}
+		out, err = idempotent(s, tx, p.net.ID, actor, "admin_recovery.object", in.IdempotencyKey,
+			map[string]string{"network": p.net.ID, "request": requestID, "member": p.member.ID},
+			func() (string, error) {
+				if !domain.ValidRecordID(requestID) {
+					return "", domain.NotFound("recovery request")
+				}
+				r, err := tx.GetAdminRecovery(requestID)
+				if err != nil || r.NetworkID != p.net.ID {
+					return "", domain.NotFound("recovery request")
+				}
+				if r.RequesterID == p.member.ID {
+					return "", domain.Forbidden("the requester cannot object to their own request")
+				}
+				if r.Status != domain.AdminRecoveryObjectionPeriod {
+					return "", domain.InvalidState("recovery request is %s; only a request in its objection period can be objected to", r.Status)
+				}
+				now := s.now()
+				if r.ObjectionEndsAt == nil || !now.Before(*r.ObjectionEndsAt) {
+					return "", domain.InvalidState("the objection period has ended; nothing was changed")
+				}
+				ok, err := tx.CloseAdminRecovery(r.ID, domain.AdminRecoveryObjectionPeriod, domain.AdminRecoveryObjected, "",
+					domain.AdminRecoveryClosedObjected, now, "")
+				if err != nil {
+					return "", err
+				}
+				if !ok {
+					return "", domain.InvalidState("recovery request is no longer in its objection period")
+				}
+				e := auditEntry{Type: p.actorType(domain.ActorMember), Action: domain.ActAdminRecoveryObjected, TargetType: "admin_recovery",
+					TargetID: r.ID, IdemRef: keyRef(in.IdempotencyKey), Subjects: []string{r.RequesterID},
+					Before: map[string]any{"status": string(domain.AdminRecoveryObjectionPeriod)},
+					After:  map[string]any{"status": string(domain.AdminRecoveryObjected)}}
+				if err := s.audit(tx, p, e); err != nil { // network scope, attributed to the objector
+					return "", err
+				}
+				if err := s.emit(tx, "", p.memberID(), p.actor.RequestID, e); err != nil { // platform scope
+					return "", err
+				}
+				return r.ID, s.notifyCurrentMembers(tx, p.net.ID, NotifAdminRecoveryObjected)
+			},
+			func(ref string) (*domain.AdminRecoveryRequest, error) { return tx.GetAdminRecovery(ref) })
+		return err
+	})
+	return out, err
+}
+
+// FinalizeAdminRecovery applies a request once its objection window has ended
+// (operator CLI, System actor only, documented reason). It applies only if the
+// window has ended, no objection was made (the request is still in its
+// objection period), the requester is still an active member, the network still
+// has no active administrator, and the finalising operator differs from both
+// approving operators. The checks and the appointment share one write unit.
+// A request past its due time is closed and audited by the attempt and nothing
+// is applied.
+func (s *Service) FinalizeAdminRecovery(ctx context.Context, actor domain.Actor, in AdminRecoveryDecision) (*domain.AdminRecoveryRequest, error) {
+	op, reason, err := recoveryDecision(actor, in)
+	if err != nil {
+		return nil, err
+	}
+	var out *domain.AdminRecoveryRequest
+	expired := false
+	err = s.update(ctx, func(tx store.Tx) error {
+		net, r, err := recoveryOf(tx, in.Network, in.RequestID)
+		if err != nil {
+			return err
+		}
+		if expired, err = s.expireOne(tx, actor, r); err != nil || expired {
+			return err // an expiry close commits: nothing is applied but the closure is audited
+		}
+		if r.Status != domain.AdminRecoveryObjectionPeriod {
+			return domain.InvalidState("recovery request is %s; only a request in its objection period can be finalised", r.Status)
+		}
+		now := s.now()
+		if r.ObjectionEndsAt == nil || now.Before(*r.ObjectionEndsAt) {
+			return domain.InvalidState("the objection period has not ended; nothing was changed")
+		}
+		p, err := s.open(tx, actor, net.ID, domain.ScopeWrite)
+		if err != nil {
+			return err
+		}
+		if err := recoveryNetworkErr(p.net); err != nil {
+			return err
+		}
+		m, err := tx.GetMember(net.ID, r.RequesterID)
+		if err != nil {
+			return domain.InvalidState("the requester is no longer a member of the network")
+		}
+		if err := s.recoveryRequesterErr(tx, m); err != nil {
+			return domain.InvalidState("the requester is no longer eligible: %v", err)
+		}
+		if domain.SameOperator(op, r.FirstOperator) || domain.SameOperator(op, r.SecondOperator) {
+			return domain.Forbidden("the finalising operator must differ from both approving operators (%s, %s)", r.FirstOperator, r.SecondOperator)
 		}
 		roleID, err := s.grantRoleTx(tx, p, m, domain.RoleAdmin, "", now)
 		if err != nil {
 			return err
 		}
-		ok, err := tx.CloseAdminRecovery(r.ID, domain.AdminRecoveryApproved, domain.AdminRecoveryApplied, op, reason, now, roleID)
+		ok, err := tx.CloseAdminRecovery(r.ID, domain.AdminRecoveryObjectionPeriod, domain.AdminRecoveryApplied, op, reason, now, roleID)
 		if err != nil {
 			return err
 		}
 		if !ok { // cannot happen in one serialised write unit; rolls the grant back if it ever does
-			return domain.InvalidState("recovery request is no longer waiting for a second approval")
+			return domain.InvalidState("recovery request is no longer in its objection period")
 		}
 		if err := s.auditRecovery(tx, actor, net.ID, domain.ActorOperator, auditEntry{Action: domain.ActAdminRecoveryApplied, TargetType: "admin_recovery",
 			TargetID: r.ID, Reason: reason, Subjects: []string{m.ID},
-			Before: map[string]any{"status": string(domain.AdminRecoveryApproved)},
+			Before: map[string]any{"status": string(domain.AdminRecoveryObjectionPeriod)},
 			After: map[string]any{"status": string(domain.AdminRecoveryApplied), "operator": op, "first_operator": r.FirstOperator,
-				"approval": 2, "member": m.ID, "role": string(domain.RoleAdmin), "role_assignment": roleID}}); err != nil {
+				"second_operator": r.SecondOperator, "approval": 2, "member": m.ID, "role": string(domain.RoleAdmin), "role_assignment": roleID}}); err != nil {
 			return err
 		}
 		if err := s.emit(tx, net.ID, "", actor.RequestID, auditEntry{Type: domain.ActorOperator, Action: domain.ActRoleGranted,
@@ -651,8 +817,7 @@ func (s *Service) ApproveAdminRecovery(ctx context.Context, actor domain.Actor, 
 		if err := s.notifyCurrentMembers(tx, net.ID, NotifAdminRecoveryApplied); err != nil {
 			return err
 		}
-		r, err = tx.GetAdminRecovery(r.ID)
-		out = &AdminRecoveryOutcome{Request: r, Applied: true}
+		out, err = tx.GetAdminRecovery(r.ID)
 		return err
 	})
 	if err != nil {
