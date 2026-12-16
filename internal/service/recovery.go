@@ -467,10 +467,16 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: a credential outlives the session
 			return err
 		}
+		// AUD4-F02: the reset is attributed to the administrator's person id in
+		// credential_reset_log and in the platform audit event. Without one the
+		// party link cannot be recorded, so refuse rather than reset unattributed.
+		if !p.actor.System && p.actor.PersonID == "" {
+			return domain.Forbidden("the administrator's account has no person identity; the reset cannot be attributed")
+		}
 		if m.Status != domain.MemberActive {
 			return domain.NotFound("member")
 		}
-		if actor.PersonID != "" && m.PersonID == actor.PersonID {
+		if p.actor.PersonID != "" && m.PersonID == p.actor.PersonID {
 			return domain.Forbidden("administrators cannot perform this action on themselves")
 		}
 		if !p.actor.System {
@@ -511,7 +517,7 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 		}
 		// AUD4-F02: the administrator who reset the credential is recorded, so a
 		// decision on a case they are party to stays refused (requireNoResetByParty).
-		by, kind := actor.PersonID, resetKindAdmin
+		by, kind := p.actor.PersonID, resetKindAdmin
 		if p.actor.System {
 			by, kind = "", resetKindOperator
 		}
@@ -524,7 +530,7 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 			After: map[string]any{"must_change_password": true, "high_risk": risk}}); err != nil {
 			return err
 		}
-		return s.auditPlatform(tx, actor, auditEntry{Action: domain.ActPersonPasswordReset,
+		return s.auditPlatform(tx, p.actor, auditEntry{Action: domain.ActPersonPasswordReset,
 			TargetType: "person", TargetID: person.ID, Reason: reason,
 			After: map[string]any{"by": "network_administrator", "high_risk": risk}})
 	})

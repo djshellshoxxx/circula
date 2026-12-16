@@ -3,6 +3,7 @@ package store_test
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -63,6 +64,25 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 	oldReports := []*store.Report{memberReport, listingReport, transactionReport}
 	for _, report := range oldReports {
 		tu.Must(0, insertHistoricalReport(legacy.DB(), *report))
+	}
+	// AUD4-F02 backfill: resets made before migration 33 are visible only in the
+	// platform audit events. Seed an administrator reset, an operator reset, a
+	// network-scope member reset (not a platform reset, must be ignored) and an
+	// unrelated recovery event.
+	resetAt := created.Add(time.Hour)
+	operatorAt := created.Add(2 * time.Hour)
+	seedLegacyAudit(t, legacy.DB(),
+		domain.AuditEvent{ID: ids.New(), OccurredAt: resetAt, ActorType: domain.ActorPerson, ActorID: admin.PersonID,
+			Action: domain.ActPersonPasswordReset, TargetType: "person", TargetID: alice.PersonID, Reason: "seeded"},
+		domain.AuditEvent{ID: ids.New(), OccurredAt: operatorAt, ActorType: domain.ActorOperator,
+			Action: domain.ActPersonPasswordReset, TargetType: "person", TargetID: bob.PersonID, Reason: "seeded"},
+		domain.AuditEvent{ID: ids.New(), NetworkID: net.ID, OccurredAt: resetAt, ActorType: domain.ActorAdmin, ActorID: adminM.ID,
+			Action: domain.ActMemberPasswordReset, TargetType: "member", TargetID: aliceM.ID, Reason: "seeded"},
+		domain.AuditEvent{ID: ids.New(), OccurredAt: operatorAt, ActorType: domain.ActorPerson, ActorID: alice.PersonID,
+			Action: domain.ActPersonRecovered, TargetType: "person", TargetID: alice.PersonID})
+	wantResets := []string{
+		fmt.Sprintf(`["%s","%s","admin",%d]`, alice.PersonID, admin.PersonID, resetAt.UnixMilli()),
+		fmt.Sprintf(`["%s",null,"operator",%d]`, bob.PersonID, operatorAt.UnixMilli()),
 	}
 	before := tu.Snapshot(t, legacy.DB())
 	// v26 adds event_date. Compare all ten old fields (in original row order)
@@ -135,11 +155,11 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d credential cooldown rows", recovered)
 		}
 		delete(after.Tables, "person_credential_recovery")
-		// Migration 33 (AUD4-F02) adds credential_reset_log; the upgrade must leave it empty.
-		var resets int
-		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM credential_reset_log").Scan(&resets))
-		if resets != 0 {
-			t.Fatalf("upgrade invented %d credential reset records", resets)
+		// Migration 33 (AUD4-F02) adds credential_reset_log and backfills the
+		// platform reset audit events seeded above: admin resets with their
+		// performer, operator resets with none, nothing else.
+		if got := resetLogRows(t, upgraded.DB()); !reflect.DeepEqual(got, wantResets) {
+			t.Fatalf("credential_reset_log = %v, want %v", got, wantResets)
 		}
 		delete(after.Tables, "credential_reset_log")
 		// Migration 32 (SEC-018) adds the deferred-erasure tables; the upgrade must leave them empty.
@@ -222,6 +242,51 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 		}
 		tu.Must(0, upgraded.Close())
 	}
+}
+
+// seedLegacyAudit appends events to a v24 fixture with the same columns and hash
+// chain (per network) the service writes.
+func seedLegacyAudit(t *testing.T, db *sql.DB, events ...domain.AuditEvent) {
+	t.Helper()
+	for _, e := range events {
+		var seq int64
+		var prev string
+		if err := db.QueryRow(`SELECT seq, hash FROM audit_events WHERE network_id = ? ORDER BY seq DESC LIMIT 1`,
+			e.NetworkID).Scan(&seq, &prev); err != nil && err != sql.ErrNoRows {
+			t.Fatal(err)
+		}
+		e.Seq, e.PrevHash = seq+1, prev
+		e.Hash = service.AuditHash(&e)
+		if _, err := db.Exec(`INSERT INTO audit_events(id,network_id,seq,occurred_at,actor_type,actor_id,action,target_type,
+			target_id,request_id,idem_ref,summary_before,summary_after,reason,prev_hash,hash)
+			VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, e.ID, e.NetworkID, e.Seq, e.OccurredAt.UnixMilli(), string(e.ActorType),
+			e.ActorID, e.Action, e.TargetType, e.TargetID, e.RequestID, e.IdemRef, "", "", e.Reason, e.PrevHash, e.Hash); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// resetLogRows returns credential_reset_log in sequence order as SQLite JSON
+// arrays (person, performer or null, kind, reset time in milliseconds).
+func resetLogRows(t *testing.T, db *sql.DB) []string {
+	t.Helper()
+	rows, err := db.Query(`SELECT json_array(person_id,performed_by,kind,reset_at) FROM credential_reset_log ORDER BY seq`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var row string
+		if err := rows.Scan(&row); err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, row)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
 
 // historicalNotifications reads every stored v24 notification field. Raw SQLite
