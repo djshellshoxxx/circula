@@ -139,7 +139,7 @@ func (s *Service) ActivateNetwork(ctx context.Context, actor domain.Actor, netID
 		if p.net.Status != domain.NetworkSetup {
 			return domain.InvalidState("network is %s; only a network in setup can be activated", p.net.Status)
 		}
-		if n, err := tx.CountActiveAdmins(netID); err != nil {
+		if n, err := tx.CountActiveAdmins(netID, s.now()); err != nil {
 			return err
 		} else if n < 1 {
 			return domain.InvalidState("network needs at least one active administrator")
@@ -281,7 +281,7 @@ func (s *Service) UpdatePolicy(ctx context.Context, actor domain.Actor, netID st
 					return "", err
 				}
 				// SEC-011 option B.1: large raises of the default limit or the grant need the operator.
-				if err := checkPolicyRaise(tx, p, in.Policy); err != nil {
+				if err := checkPolicyRaise(tx, p, s.now(), in.Policy); err != nil {
 					return "", err
 				}
 			}
@@ -292,7 +292,7 @@ func (s *Service) UpdatePolicy(ctx context.Context, actor domain.Actor, netID st
 			}
 			if t := in.Policy.DualControlThreshold; t > 0 && t != p.net.Policy.DualControlThreshold {
 				// SEC-011: dual control needs a second approver; refuse a control nobody can satisfy.
-				if n, err := tx.CountActiveAdmins(netID); err != nil {
+				if n, err := tx.CountActiveAdmins(netID, s.now()); err != nil {
 					return "", err
 				} else if n < 2 {
 					return "", domain.Invalid("dual_control_threshold", "needs at least two active administrators")

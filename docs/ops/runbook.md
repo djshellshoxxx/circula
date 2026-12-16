@@ -117,6 +117,12 @@ raises (lower the default through the network's own policy change, which carries
 refused while a policy change is scheduled; `-confirm-open-grant-risk` is needed for a sign-up grant in open join mode.
 Each change is audited as the platform operator in the platform and the network audit log. Close the session afterwards.
 
+## A network has no administrator (GOV-021)
+
+A member of the network asks for recovery in the product; two different operators then approve with
+`circula admin-recovery approve`. The operator never starts it, never appoints alone and never changes balances. Procedure,
+results and residual risk: [admin-recovery.md](admin-recovery.md).
+
 ## Restoring after a fault
 
 See [backup-restore.md](backup-restore.md#restoring). Stop the service first. `restore` needs `backup-key` (and

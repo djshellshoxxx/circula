@@ -43,6 +43,7 @@ type Tx interface {
 	SuspensionRepo
 	InactivityRepo
 	ClosureRepo
+	AdminRecoveryRepo
 	SignalRepo
 }
 
@@ -166,8 +167,17 @@ type MemberRepo interface {
 	// LatestAdminGrant returns who granted the member's most recent admin role
 	// (live or revoked) and when. ok is false when the member never held it.
 	LatestAdminGrant(netID, memberID string) (by string, at time.Time, ok bool, err error)
-	// CountActiveAdmins counts members holding admin whose status is active.
-	CountActiveAdmins(netID string) (int, error)
+	// CountActiveAdmins counts members whose live admin role is in force at now
+	// and whose status is active. A recovery-granted role whose term has ended
+	// does not count (GOV-021).
+	CountActiveAdmins(netID string, now time.Time) (int, error)
+	// AdminGrants lists the member's live admin role assignments, each with the
+	// end of its recovery term (nil for a lasting grant).
+	AdminGrants(netID, memberID string) ([]domain.AdminGrant, error)
+	// RevokeRoleByID revokes one live role assignment by id; false when it was
+	// not live. The GOV-021 term expiry uses it so that a lasting grant the
+	// member also holds is left alone.
+	RevokeRoleByID(netID, id string, at time.Time) (bool, error)
 }
 
 // AccountRepo covers accounts, cached balances and reservations.
