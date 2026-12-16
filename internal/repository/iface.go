@@ -87,6 +87,12 @@ type PersonRepo interface {
 	GetPersonByLogin(login string) (*domain.Person, string, error)
 	GetPerson(id string) (*domain.Person, string, error)
 	SetPasswordHash(id, hash string) error
+	// SetCredentialRecoveredAt records that the credential was recovered or
+	// reset by anyone (AUD4-F02); a self-service change does not call it.
+	SetCredentialRecoveredAt(id string, at time.Time) error
+	// GetCredentialRecoveredAt returns nil when the credential was never
+	// recovered or reset.
+	GetCredentialRecoveredAt(id string) (*time.Time, error)
 	GetThrottle(login string) (failures int, lockedUntil time.Time, found bool, err error)
 	PutThrottle(login string, failures int, lockedUntil time.Time) error
 	DeleteThrottle(login string) error
