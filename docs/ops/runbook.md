@@ -150,7 +150,7 @@ compromised. For an active administrator of any network, open a break-glass sess
 `circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
 
 A password reset by an administrator, by `circula reset-password` or by a recovery code starts a 72-hour cooldown: the
-person cannot decide disputes, challenges or re-reviews until it ends. A network administrator cannot reset a reviewer's
+person cannot decide disputes, challenges, re-reviews or activity signals until it ends. A network administrator cannot reset a reviewer's
 password; use `circula reset-password` for that. See [AUD4-F02](../specs/addenda/AUD4-F02.md).
 
 ## Signing everyone out (emergency revocation, SEC-027, OPS-010)
