@@ -53,7 +53,7 @@ func formerName(memberID string) string {
 // status, reasons written by administrators), status events, audit events and
 // their hashes (docs/dev/erasure.md). VerifyLedger passes before and after.
 func (s *Service) AnonymiseMember(ctx context.Context, actor domain.Actor, netID, memberID, reason string) (*ErasureReport, error) {
-	return s.anonymise(ctx, actor, netID, memberID, reason, false)
+	return s.anonymise(ctx, actor, netID, memberID, reason, erasureMode{})
 }
 
 // EraseMyData is the departed member erasing their own personal data (SEC-018).
@@ -77,26 +77,34 @@ func (s *Service) EraseMyData(ctx context.Context, actor domain.Actor, netID, re
 	if err != nil {
 		return nil, err
 	}
-	return s.anonymise(ctx, actor, netID, "", reason, true, hash)
+	return s.anonymise(ctx, actor, netID, "", reason, erasureMode{self: true, checkedHash: hash})
 }
 
-func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memberID, reason string, self bool, checkedHash ...string) (*ErasureReport, error) {
+// erasureMode says how an erasure was asked for.
+type erasureMode struct {
+	self        bool   // the member erases their own data (EraseMyData)
+	checkedHash string // self: the password hash checked before the unit of work
+	processing  bool   // ProcessDeferredErasures: runs a deferral already recorded
+}
+
+func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memberID, reason string, mode erasureMode) (*ErasureReport, error) {
 	if err := requireReason(reason); err != nil {
 		return nil, err
 	}
 	reason = strings.TrimSpace(reason)
 	var rep *ErasureReport
 	var personID string
+	var deferred *erasureDeferralRequest
 	err := s.update(ctx, func(tx store.Tx) error {
 		p, err := s.open(tx, actor, netID, domain.ScopeWrite)
 		if err != nil {
 			return err
 		}
-		if self {
+		if mode.self {
 			// The password was checked before this write; it must still be the stored one.
 			if _, cur, err := tx.GetPerson(actor.PersonID); err != nil {
 				return authnErr(err)
-			} else if len(checkedHash) != 1 || cur != checkedHash[0] {
+			} else if mode.checkedHash == "" || cur != mode.checkedHash {
 				return domain.Invalid("password", "is not correct")
 			}
 			if err := tx.DeleteThrottle(recgenKey(actor.PersonID)); err != nil { // a right password clears its guesses
@@ -129,9 +137,24 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		if target.Status != domain.MemberDeparted {
 			return domain.InvalidState("member is %s; only departed members can be anonymised", target.Status)
 		}
-		if blockers, err := erasureBlockers(tx, netID, target.ID); err != nil {
+		// A deferred erasure is re-checked from scratch; it must still have a recorded deferral.
+		pending, err := tx.GetPendingErasureDeferral(netID, target.ID)
+		if err != nil {
 			return err
-		} else if len(blockers) > 0 {
+		}
+		if mode.processing && pending == nil {
+			return domain.InvalidState("no deferred erasure is recorded for this member")
+		}
+		txBlockers, disputeBlockers, err := erasureBlockers(tx, netID, target.ID)
+		if err != nil {
+			return err
+		}
+		if blockers := append(txBlockers, disputeBlockers...); len(blockers) > 0 {
+			// A live dispute defers the request (SEC-018); anything else in flight refuses it.
+			if len(disputeBlockers) > 0 && !mode.processing {
+				deferred = &erasureDeferralRequest{memberID: target.ID, personID: target.PersonID, self: mode.self, blockers: blockers}
+				return &domain.Error{Code: domain.CodeBlocked, Msg: "erasure is deferred until the open dispute is closed", Blockers: blockers}
+			}
 			return &domain.Error{Code: domain.CodeBlocked, Msg: "anonymisation is blocked", Blockers: blockers}
 		}
 		now := s.now()
@@ -163,7 +186,10 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		// A3-05: a tenant administrator must not destroy a login that may serve
 		// other networks. The person row is erased only by the person (self) or
 		// the operator CLI (System actor).
-		if self || p.actor.System {
+		// A deferred administrator request never removes the login (A3-05). The
+		// member's own deferred request does: they passed the step-up when asking.
+		eraseLogin := mode.self || (p.actor.System && !(mode.processing && pending.RequestedBy == domain.DeferralRequestedByAdmin))
+		if eraseLogin {
 			if rep.PersonErased, err = s.erasePersonIfUnused(tx, target); err != nil {
 				return err
 			}
@@ -181,17 +207,33 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 			ErasedAt: now, PersonErased: rep.PersonErased}); err != nil {
 			return err
 		}
+		if pending != nil {
+			// The deferred request is complete: mark it done and audit it, in this unit.
+			if err := tx.MarkErasureDeferralDone(pending.ID, now); err != nil {
+				return err
+			}
+			if err := s.audit(tx, p, auditEntry{Type: p.actorType(domain.ActorSystem), Action: domain.ActErasureDeferralDone,
+				TargetType: "member", TargetID: target.ID, Subjects: []string{target.ID},
+				After: map[string]any{"requested_by": pending.RequestedBy}}); err != nil {
+				return err
+			}
+		}
 		at := domain.ActorAdmin
-		if self {
+		if mode.self {
 			at = domain.ActorMember
 		}
 		return s.audit(tx, p, auditEntry{Type: p.actorType(at), Action: domain.ActMemberAnonymised, TargetType: "member",
 			TargetID: target.ID, Reason: reason, Subjects: []string{target.ID},
 			Before: map[string]any{"status": target.Status},
 			After: map[string]any{"person_erased": rep.PersonErased, "listings": rep.Listings, "memos": rep.Memos,
-				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": self}})
+				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": mode.self}})
 	})
 	if err != nil {
+		if deferred != nil {
+			if derr := s.recordErasureDeferral(ctx, actor, netID, deferred); derr != nil {
+				return nil, derr
+			}
+		}
 		return nil, err
 	}
 	if s.cfg.OnMemberErased != nil {
@@ -201,25 +243,26 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 }
 
 // erasureBlockers lists what prevents anonymisation: anything still in flight.
-func erasureBlockers(tx store.Tx, netID, memberID string) ([]string, error) {
-	var out []string
+// Transactions and disputes are returned apart: a live dispute defers the
+// erasure (SEC-018), while a proposed or disputed transaction refuses it.
+func erasureBlockers(tx store.Tx, netID, memberID string) (txBlockers, disputeBlockers []string, err error) {
 	open, err := tx.ListTransactions(netID, store.TxFilter{MemberID: memberID,
 		Statuses: []domain.TxStatus{domain.TxProposed, domain.TxDisputed}, Limit: 500})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, t := range open {
-		out = append(out, string(t.Status)+" transaction "+t.ID)
+		txBlockers = append(txBlockers, string(t.Status)+" transaction "+t.ID)
 	}
 	ds, err := tx.ListDisputes(netID, store.DisputeFilter{PartyID: memberID, Limit: 500,
 		Statuses: []domain.DisputeStatus{domain.DisputeOpen, domain.DisputeUnderReview, domain.DisputePostingPending}})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, d := range ds {
-		out = append(out, "unresolved dispute "+d.ID)
+		disputeBlockers = append(disputeBlockers, "unresolved dispute "+d.ID)
 	}
-	return out, nil
+	return txBlockers, disputeBlockers, nil
 }
 
 // erasePersonIfUnused anonymises the person row when no membership of theirs
