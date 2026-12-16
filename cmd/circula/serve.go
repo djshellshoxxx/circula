@@ -540,7 +540,12 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	if _, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")); err != nil { // SEC-013
 		return err
 	}
-	_, err := j.svc.ExpireAdminRecovery(ctx, domain.SystemActor("job-admin-recovery")) // GOV-021
+	if _, err := j.svc.ExpireAdminRecovery(ctx, domain.SystemActor("job-admin-recovery")); err != nil { // GOV-021
+		return err
+	}
+	// GOV-021: revoke ended recovery terms here too, so the stored role state
+	// and its audit do not wait for an operator to run `admin-recovery expire`.
+	_, err := j.svc.ExpireAdminRecoveryTerms(ctx, domain.SystemActor("job-admin-recovery-term"))
 	return err
 }
 
