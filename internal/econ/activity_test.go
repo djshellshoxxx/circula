@@ -199,7 +199,7 @@ func TestOneListingScoresLessThanOneTrade(t *testing.T) {
 	for _, p := range testPolicies() {
 		l := mustScore(t, p, "a", []ActivityEvent{listing("a", "x")})
 		tr := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
-		if !(l.Total < tr.Total) {
+		if l.Total >= tr.Total {
 			t.Fatalf("policy %+v: listing %d not below trade %d", p, l.Total, tr.Total)
 		}
 		// Purchase and sale are the same weight (medium).
@@ -224,7 +224,7 @@ func TestDistinctCounterpartiesOutweighRepeatCounterparty(t *testing.T) {
 		}
 		d := mustScore(t, p, "a", distinct)
 		r := mustScore(t, p, "a", repeat)
-		if !(d.Total > r.Total) {
+		if d.Total <= r.Total {
 			t.Fatalf("policy %+v: distinct %d not above repeat %d", p, d.Total, r.Total)
 		}
 	}
@@ -245,7 +245,7 @@ func TestDistinctItemsOutweighSameItem(t *testing.T) {
 		}
 		d := mustScore(t, p, "a", distinct)
 		s := mustScore(t, p, "a", same)
-		if !(d.Total > s.Total) {
+		if d.Total <= s.Total {
 			t.Fatalf("policy %+v: distinct items %d not above same item %d", p, d.Total, s.Total)
 		}
 		if d.UniqueItems != 3 || s.UniqueItems != 1 {
@@ -343,7 +343,7 @@ func TestDistinctListingsScoreBelowDistinctTrades(t *testing.T) {
 			}
 			l := mustScore(t, p, "a", lst)
 			tr := mustScore(t, p, "a", trd)
-			if !(l.Total < tr.Total) {
+			if l.Total >= tr.Total {
 				t.Fatalf("policy %+v n=%d: %d listings %d not below %d trades %d", p, n, n, l.Total, n, tr.Total)
 			}
 		}
@@ -416,7 +416,7 @@ func TestScoreOverflowIsReportedNotWrapped(t *testing.T) {
 		NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
 		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 3, MaxListingsCounted: MaxListingsCap}
 	b := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
-	want := int64(MaxPolicyValue) + int64(MaxPolicyValue) + int64(MaxPolicyValue)
+	want := MaxPolicyValue + MaxPolicyValue + MaxPolicyValue
 	if b.Total != want {
 		t.Fatalf("total %d want %d", b.Total, want)
 	}
@@ -512,8 +512,8 @@ func checkBreakdown(t *testing.T, p ActivityPolicy, member string, evs []Activit
 func FuzzScore(f *testing.F) {
 	f.Add(int64(1), int64(10), int64(5), int64(2), int64(1), int64(2), 2, 5, []byte{0, 0, 1, 0, 1, 0, 2, 1})
 	f.Add(int64(0), int64(1), int64(1), int64(1), int64(1), int64(2), 0, 1, []byte{1, 0, 0, 0})
-	f.Add(int64(MaxPolicyValue-1), int64(MaxPolicyValue), int64(MaxPolicyValue), int64(MaxPolicyValue),
-		int64(MaxPolicyValue-1), int64(MaxPolicyValue), MaxRepeatsCap, MaxListingsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
+	f.Add(MaxPolicyValue-1, MaxPolicyValue, MaxPolicyValue, MaxPolicyValue,
+		MaxPolicyValue-1, MaxPolicyValue, MaxRepeatsCap, MaxListingsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
 	f.Fuzz(func(t *testing.T, lw, tw, cb, ub, num, den int64, maxRep, maxList int, data []byte) {
 		p := ActivityPolicy{Version: "fuzz", ListingWeight: lw, TradeWeight: tw,
 			NewCounterpartyBonus: cb, UniqueItemBonus: ub,
