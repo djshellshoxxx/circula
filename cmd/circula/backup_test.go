@@ -391,6 +391,7 @@ func TestLockRefusesSecondHolder(t *testing.T) {
 }
 
 func TestMigrateIsNoOpWhenCurrent(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := run([]string{"migrate", "-database", db}, &out, &errOut); code != exitOK {
@@ -408,6 +409,7 @@ func TestMigrateIsNoOpWhenCurrent(t *testing.T) {
 }
 
 func TestVerifyLedgerCleanDatabase(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := run([]string{"verify-ledger", "-database", db}, &out, &errOut); code != exitOK {

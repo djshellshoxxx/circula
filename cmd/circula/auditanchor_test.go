@@ -49,6 +49,7 @@ func runAnchor(t *testing.T, db string, args ...string) (int, string) {
 }
 
 func TestAuditAnchorWriteVerifyAndTamper(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	anchor := filepath.Join(t.TempDir(), "anchor.json")
@@ -114,6 +115,7 @@ func TestAuditAnchorWriteVerifyAndTamper(t *testing.T) {
 }
 
 func TestAuditAnchorMAC(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	keyFile := writeSecret(t, "0123456789abcdef-anchor-key\n", 0o600)
 	t.Setenv(envName("audit-anchor-key-file"), keyFile)

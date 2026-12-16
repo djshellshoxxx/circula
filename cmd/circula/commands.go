@@ -225,10 +225,11 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 }
 
 func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var overwrite, allowUnsigned bool
+	var overwrite, allowUnsigned, allowLegacyPlaintext bool
 	cfg, rest, code, done := resolveFlags("restore", args, stderr, func(fs *flag.FlagSet) {
 		fs.BoolVar(&allowUnsigned, "allow-unsigned", false, "restore a backup that carries no verifiable manifest signature (no backup-key); only for files you made yourself and kept safe")
 		fs.BoolVar(&overwrite, "overwrite", false, "replace an existing database (a pre-restore backup is taken first)")
+		fs.BoolVar(&allowLegacyPlaintext, "allow-plaintext-legacy-restore", false, "restore a plaintext backup taken before encryption was required while a backup-encryption-key is configured (SEC-028); logged in the restore record")
 	})
 	if done {
 		return code
@@ -245,11 +246,16 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
 		return exitFailure
 	}
-	if err := checkEncryptionPolicy(src, m, cfg); err != nil {
+	if err := checkEncryptionPolicy(src, m, cfg, allowLegacyPlaintext); err != nil {
 		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
 		return exitFailure
 	}
-	if !m.Encrypted {
+	legacyPlaintext := !m.Encrypted && allowLegacyPlaintext
+	switch {
+	case legacyPlaintext:
+		// SEC-028 recovery under a configured key: explicit, warned, and recorded in the restore record.
+		fmt.Fprintln(stderr, "circula: WARNING: -allow-plaintext-legacy-restore: restoring a PLAINTEXT backup while a backup-encryption-key is configured. This is logged in the restore record. Re-take the backup with the key (OPS-019, SEC-028).")
+	case !m.Encrypted:
 		// Old plaintext backups stay restorable for recovery (SEC-028), with a warning.
 		fmt.Fprintln(stderr, "circula: WARNING: restoring a PLAINTEXT backup; plaintext backups are restricted to synthetic development and testing data (OPS-019, SEC-028). Re-take the backup with backup-encryption-key configured.")
 	}
@@ -406,7 +412,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		fmt.Fprintln(stdout, "WARNING: the backup is not authenticated (no backup-key configured): ledger and audit chains verified, but "+
 			"accounts, password hashes and sessions are not covered by any check. Restore only files you trust.")
 	}
-	if err := writeRestoreRecord(cfg.BackupDir, m, restoredAt, true, src); err != nil {
+	if err := writeRestoreRecord(cfg.BackupDir, m, restoredAt, true, src, legacyPlaintext); err != nil {
 		fmt.Fprintf(stderr, "circula: warning: restore record not written: %v\n", err)
 	}
 	if err := recordRestoreAudit(ctx, cfg, m); err != nil {
@@ -417,7 +423,10 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 
 // checkEncryptionPolicy decides, before any bytes are decrypted, whether this
 // backup may be restored under the configured encryption settings (OPS-019).
-func checkEncryptionPolicy(src string, m *Manifest, cfg *Config) error {
+//
+// A plaintext backup under a configured key is refused unless the caller
+// names the legacy restore option (SEC-028).
+func checkEncryptionPolicy(src string, m *Manifest, cfg *Config, allowLegacyPlaintext bool) error {
 	sniffed := isEncryptedBackup(src)
 	switch {
 	case m.Encrypted && !sniffed:
@@ -428,8 +437,8 @@ func checkEncryptionPolicy(src string, m *Manifest, cfg *Config) error {
 		return errors.New("the backup is encrypted; configure backup-encryption-key (or backup-encryption-key-file) with the key it was written under")
 	case m.Encrypted && m.Plaintext:
 		return errors.New("the manifest says the backup is both encrypted and plaintext")
-	case !m.Encrypted && cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) > 0:
-		return errors.New("the backup is not encrypted and backup-require-encryption is set with a backup-encryption-key")
+	case !m.Encrypted && len(cfg.BackupEncryptionKey) > 0 && !allowLegacyPlaintext:
+		return errors.New("the backup is plaintext but a backup-encryption-key is configured; restore it only for recovery with -allow-plaintext-legacy-restore, which is logged")
 	}
 	return nil
 }
@@ -466,19 +475,23 @@ type restoreRecord struct {
 	RestoredAt        time.Time `json:"restored_at"`
 	LedgerOK          bool      `json:"ledger_ok"`
 	MayBeMissingAfter time.Time `json:"data_may_be_missing_after"`
+	// PlaintextLegacyRestore records a plaintext backup restored under a
+	// configured key with -allow-plaintext-legacy-restore (SEC-028).
+	PlaintextLegacyRestore bool `json:"plaintext_legacy_restore"`
 }
 
-func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string) error {
+func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string, plaintextLegacy bool) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
 	rec := restoreRecord{
-		BackupCreatedAt:   m.CreatedAt,
-		BackupSHA256:      m.SHA256,
-		BackupFile:        filepath.Base(src),
-		RestoredAt:        at,
-		LedgerOK:          ok,
-		MayBeMissingAfter: m.CreatedAt,
+		BackupCreatedAt:        m.CreatedAt,
+		BackupSHA256:           m.SHA256,
+		BackupFile:             filepath.Base(src),
+		RestoredAt:             at,
+		LedgerOK:               ok,
+		MayBeMissingAfter:      m.CreatedAt,
+		PlaintextLegacyRestore: plaintextLegacy,
 	}
 	name := filepath.Join(dir, "restore-"+at.Format("20060102T150405Z")+".json")
 	return writeJSONFile(name, rec)

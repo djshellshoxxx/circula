@@ -108,6 +108,8 @@ func TestRestoreOldPlaintextBackupWarns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Without a key, loading the configuration needs the synthetic opt-in (SEC-028).
+	allowSyntheticPlaintext(t)
 	target := filepath.Join(dir, "r.db")
 	var out, errOut bytes.Buffer
 	code := run([]string{"restore", "-allow-unsigned", "-database", target, path}, &out, &errOut)
@@ -122,7 +124,8 @@ func TestRestoreOldPlaintextBackupWarns(t *testing.T) {
 func TestRequireEncryptionDefaultsTrueAndFalseNeedsOptIn(t *testing.T) {
 	get := func(args ...string) (*Config, error) {
 		t.Helper()
-		c, _, err := resolveWith(t, args, baseEnv(t, nil))
+		// A key makes the defaults loadable; the keyless path is covered by TestDefaultConfigWithoutKeyFailsFast.
+		c, _, err := resolveWith(t, args, productionBaseEnv(t, map[string]string{envName("backup-encryption-key"): "sUper-secret-passphrase-that-is-long"}))
 		return c, err
 	}
 	c, err := get()
@@ -149,11 +152,17 @@ func TestRequireEncryptionDefaultsTrueAndFalseNeedsOptIn(t *testing.T) {
 	}
 }
 
-func TestDefaultConfigWithoutKeyLoads(t *testing.T) {
-	// The default requirement must not stop serve or other commands from
-	// starting when no backups are taken; the refusal happens at backup time.
-	if _, _, err := resolveWith(t, nil, baseEnv(t, nil)); err != nil {
-		t.Fatalf("default config without key rejected at load: %v", err)
+func TestDefaultConfigWithoutKeyFailsFast(t *testing.T) {
+	// Encryption is required by default, so a keyless configuration does not
+	// load: serve and every backup path refuse at start, not hours later (SEC-028).
+	_, _, err := resolveWith(t, nil, productionBaseEnv(t, nil))
+	if err == nil {
+		t.Fatal("default configuration without a backup-encryption-key loaded")
+	}
+	for _, want := range []string{"backup-encryption-key", "backup-allow-plaintext-synthetic"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("load refusal %q does not name %q", err, want)
+		}
 	}
 }
 
@@ -256,4 +265,60 @@ func countBackupFiles(t *testing.T, dir string) int {
 		t.Fatal(err)
 	}
 	return len(ents)
+}
+
+// SEC-028 legacy recovery: a plaintext backup taken before the policy can be
+// restored while a key is configured only with the explicit restore option.
+func TestLegacyPlaintextRestoreRefusedWithKeyWithoutFlag(t *testing.T) {
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	cfg := testConfigFor(db)
+	_, path, err := backupTo(context.Background(), cfg, filepath.Join(dir, "bk"), "manual", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(envName("backup-encryption-key"), "sUper-secret-passphrase-that-is-long")
+	target := filepath.Join(dir, "r.db")
+	var out, errOut bytes.Buffer
+	if code := run([]string{"restore", "-allow-unsigned", "-database", target, path}, &out, &errOut); code == exitOK {
+		t.Fatal("plaintext backup restored while a key is configured, without the legacy flag")
+	}
+	if !strings.Contains(errOut.String(), "-allow-plaintext-legacy-restore") {
+		t.Errorf("refusal does not name the flag: %s", errOut.String())
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Errorf("refused restore touched the target database (stat err %v)", err)
+	}
+}
+
+func TestLegacyPlaintextRestoreWithFlagWarnsAndRecords(t *testing.T) {
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	cfg := testConfigFor(db)
+	_, path, err := backupTo(context.Background(), cfg, filepath.Join(dir, "bk"), "manual", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(envName("backup-encryption-key"), "sUper-secret-passphrase-that-is-long")
+	target := filepath.Join(dir, "r.db")
+	logDir := filepath.Join(dir, "restore-log")
+	var out, errOut bytes.Buffer
+	code := run([]string{"restore", "-allow-unsigned", "-allow-plaintext-legacy-restore", "-backup-dir", logDir, "-database", target, path}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("legacy plaintext restore with flag: %d %s", code, errOut.String())
+	}
+	if !strings.Contains(errOut.String(), "-allow-plaintext-legacy-restore") || !strings.Contains(errOut.String(), "WARNING") {
+		t.Errorf("no legacy restore warning on stderr: %s", errOut.String())
+	}
+	recs, err := filepath.Glob(filepath.Join(logDir, "restore-*.json"))
+	if err != nil || len(recs) != 1 {
+		t.Fatalf("restore record: %v %v", recs, err)
+	}
+	b, err := os.ReadFile(recs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"plaintext_legacy_restore": true`) {
+		t.Errorf("restore record does not log the legacy plaintext restore: %s", b)
+	}
 }

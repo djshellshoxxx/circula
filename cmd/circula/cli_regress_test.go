@@ -139,6 +139,7 @@ func TestBackupCommandSignsManifestWithKey(t *testing.T) {
 // Exit code 3: the operation completes, but the ledger is faulty. Backup still
 // writes its copy and says so; verify-ledger names the failing network.
 func TestLedgerFailureExitCodeThree(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	corruptLive(t, db)
@@ -175,6 +176,7 @@ func TestLedgerFailureExitCodeThree(t *testing.T) {
 // CMD-01 / OPS-016: verification leaves the database file byte-identical, both
 // for a clean ledger and for one that fails.
 func TestVerifyLedgerLeavesDatabaseChecksumUnchanged(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer
@@ -207,6 +209,7 @@ func TestVerifyLedgerLeavesDatabaseChecksumUnchanged(t *testing.T) {
 // Admin create-operator: argument checks, password sources, and refusal of
 // duplicates. The password is never taken from the command line.
 func TestAdminCreateOperatorPaths(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer

@@ -728,8 +728,15 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 	if len(cfg.BackupEncryptionKey) > 0 && bytes.Equal(cfg.BackupEncryptionKey, cfg.BackupKey) {
 		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "must differ from backup-key; use separate keys"})
 	}
-	// Relaxing the requirement is honoured only with the synthetic opt-in; a
-	// bare false is refused rather than silently treated as permission (SEC-028).
+	// Without a key, the only permitted configuration is the synthetic opt-in
+	// (SEC-028). This fails at load, so serve and scheduled or pre-migration
+	// backups cannot fail silently hours later.
+	if len(cfg.BackupEncryptionKey) == 0 && (cfg.BackupRequireEncryption || !cfg.BackupAllowPlaintextSynthetic) {
+		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "no backup-encryption-key is configured and the server will not start without one (OPS-019); " +
+			"configure backup-encryption-key-file. Plaintext backups are for synthetic development and testing data only: set " +
+			"backup-require-encryption=false and backup-allow-plaintext-synthetic=true"})
+	}
+	// A bare false is refused rather than silently treated as permission (SEC-028).
 	if !cfg.BackupRequireEncryption && !cfg.BackupAllowPlaintextSynthetic {
 		errs = append(errs, &settingError{key: "backup-require-encryption", msg: "false needs backup-allow-plaintext-synthetic=true; plaintext backups are restricted to synthetic development and testing data"})
 	}

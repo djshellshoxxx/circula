@@ -48,6 +48,7 @@ func cliLedgerSum(t *testing.T, st *store.SQLite) string {
 // ends every session (old cookies are refused afterwards), replaces the web
 // signing key, audits the run and leaves the ledger unchanged.
 func TestRevokeSessionsCommand(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	ctx := context.Background()

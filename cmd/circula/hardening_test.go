@@ -480,6 +480,7 @@ func TestSwapDatabaseRollsBack(t *testing.T) {
 // CMD-02: verify-ledger and create-operator refuse to run beside another
 // process that holds the database.
 func TestOperatorCommandsTakeTheLock(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	held, err := acquireLock(lockPath(db))
 	if err != nil {
@@ -554,19 +555,19 @@ func TestRequireEncryptionDefaultsTrue(t *testing.T) {
 	keyFile := writeKeyFile(t, t.TempDir(), "k", testKey(t))
 	get := func(args ...string) *Config {
 		t.Helper()
-		c, _, err := resolveWith(t, args, baseEnv(t, nil))
+		c, _, err := resolveWith(t, args, productionBaseEnv(t, nil))
 		if err != nil {
 			t.Fatal(err)
 		}
 		return c
 	}
-	if !get().BackupRequireEncryption {
-		t.Error("not required by default without a key")
+	if _, _, err := resolveWith(t, nil, productionBaseEnv(t, nil)); err == nil {
+		t.Error("keyless configuration loaded by default")
 	}
 	if !get("-backup-encryption-key-file", keyFile).BackupRequireEncryption {
 		t.Error("not required by default with a key")
 	}
-	if _, _, err := resolveWith(t, []string{"-backup-require-encryption=false"}, baseEnv(t, nil)); err == nil {
+	if _, _, err := resolveWith(t, []string{"-backup-require-encryption=false"}, productionBaseEnv(t, nil)); err == nil {
 		t.Error("explicit false accepted without the synthetic opt-in")
 	}
 	if get("-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true").BackupRequireEncryption {
