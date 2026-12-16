@@ -57,8 +57,13 @@ func (s *Service) recordErasureDeferral(ctx context.Context, actor domain.Actor,
 		}
 		kind := domain.DeferralRequestedByAdmin
 		at := domain.ActorAdmin
-		if req.self {
+		switch {
+		case req.self:
 			kind, at = domain.DeferralRequestedBySelf, domain.ActorMember
+		case p.actor.System:
+			// The operator CLI keeps its own kind: its deferral erases the login
+			// when processed, as a direct operator erasure does.
+			kind, at = domain.DeferralRequestedBySystem, domain.ActorSystem
 		}
 		now := s.now()
 		if err := tx.InsertErasureDeferral(&domain.ErasureDeferral{ID: s.id(), NetworkID: netID, MemberID: req.memberID,

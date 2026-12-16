@@ -227,18 +227,40 @@ func TestErasureDeferredSelfRequest(t *testing.T) {
 	}
 }
 
-// The operator CLI path (System actor) keeps the existing behaviour: a refusal records a deferral
-// with the administrator kind and writes nothing else.
+// The operator CLI path (System actor) is recorded with its own requester kind,
+// not the administrator kind: an operator deferral is an operator request.
 func TestErasureDeferredSystemRequestRecorded(t *testing.T) {
 	w, _ := deferredWorld(t)
 	_, err := w.Svc.AnonymiseMember(w.Ctx, domain.SystemActor("cli-erase-member"), w.net.ID, w.aM.ID, "operator request")
 	wantCode(t, err, domain.ErrBlocked)
-	if n := w.count(t, `SELECT COUNT(*) FROM erasure_deferrals WHERE member_id = ?`, w.aM.ID); n != 1 {
-		t.Fatalf("deferral rows: %d", n)
+	if n := w.count(t, `SELECT COUNT(*) FROM erasure_deferrals WHERE member_id = ? AND requested_by = 'system'`, w.aM.ID); n != 1 {
+		t.Fatalf("system deferral rows: %d, want 1", n)
 	}
 	// The system requester has no member, so the data subject is told instead.
 	if n := countOfKind(w.inbox(w.a), service.NotifErasureDeferred); n != 1 {
 		t.Fatalf("notices to the member: %d", n)
+	}
+}
+
+// An operator's deferred erasure removes the login once processed, as a direct
+// operator erasure does (A3-05 restricts tenant administrators, not the operator).
+func TestErasureDeferredSystemRequestErasesLogin(t *testing.T) {
+	w, d := deferredWorld(t)
+	_, err := w.Svc.AnonymiseMember(w.Ctx, domain.SystemActor("cli-erase-member"), w.net.ID, w.aM.ID, "operator request")
+	wantCode(t, err, domain.ErrBlocked)
+	tu.Must(w.Svc.StartDisputeReview(w.Ctx, w.admin, w.net.ID, d.ID))
+	tu.Must(w.Svc.ResolveDispute(w.Ctx, w.admin, w.net.ID, service.ResolveInput{DisputeID: d.ID,
+		Outcome: domain.OutcomeDismissed, Rationale: "no case", IdempotencyKey: w.Key()}))
+	rep := tu.Must(w.Svc.ProcessDeferredErasures(w.Ctx))
+	if rep.Processed != 1 {
+		t.Fatalf("report: %+v", rep)
+	}
+	if n := w.count(t, `SELECT COUNT(*) FROM persons WHERE login = ?`, anaLogin); n != 0 {
+		t.Fatal("login kept after an operator's deferred erasure; a direct operator erasure removes it")
+	}
+	if n := w.count(t, `SELECT COUNT(*) FROM erasure_deferral_outcomes o JOIN erasure_deferrals d ON d.id = o.deferral_id
+		WHERE d.member_id = ? AND o.outcome = 'done'`, w.aM.ID); n != 1 {
+		t.Fatalf("deferral not marked done: %d", n)
 	}
 }
 

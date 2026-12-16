@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 )
@@ -11,8 +12,9 @@ func init() {
 	extraUsage = append(extraUsage, "  erasure process-deferred    run deferred erasures whose dispute is closed (SEC-018)")
 }
 
-const erasureUsage = "usage: circula erasure process-deferred [-database PATH ...]\n" +
-	"  runs each deferred erasure again; those still blocked by a dispute stay deferred. Safe to repeat.\n"
+const erasureUsage = "usage: circula erasure process-deferred -confirm [-database PATH ...]\n" +
+	"  runs each deferred erasure again; those still blocked by a dispute stay deferred. Safe to repeat.\n" +
+	"  erasure cannot be undone: -confirm acknowledges that.\n"
 
 // cmdErasure is the operator entry point for deferred erasure (SEC-018). It
 // only runs ProcessDeferredErasures; no erasure is triggered by a dispute.
@@ -21,11 +23,18 @@ func cmdErasure(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		fmt.Fprint(stderr, erasureUsage)
 		return exitUsage
 	}
-	cfg, rest, code, done := resolveFlags("erasure process-deferred", args[1:], stderr, nil)
+	var confirm bool
+	cfg, rest, code, done := resolveFlags("erasure process-deferred", args[1:], stderr, func(fs *flag.FlagSet) {
+		fs.BoolVar(&confirm, "confirm", false, "acknowledge that erasure cannot be undone")
+	})
 	if done {
 		return code
 	}
 	if !noExtraArgs("erasure process-deferred", rest, stderr) {
+		return exitUsage
+	}
+	if !confirm {
+		fmt.Fprintln(stderr, "circula: erasure process-deferred: erasure cannot be undone; re-run with -confirm")
 		return exitUsage
 	}
 	ctx, stop := withInterrupt(ctx)

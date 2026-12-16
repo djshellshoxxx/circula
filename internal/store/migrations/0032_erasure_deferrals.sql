@@ -3,7 +3,7 @@
 -- An erasure request refused by a live dispute is recorded here instead of
 -- being dropped, and runs later (ProcessDeferredErasures). The rows hold no
 -- personal data beyond the identifiers already kept in member_erasures: no
--- free text, a fixed reason code and the requester's kind (self or admin).
+-- free text, a fixed reason code and the requester's kind (self, admin or system).
 --
 -- Append-only: a deferral is never edited or deleted. Completion is recorded
 -- in erasure_deferral_outcomes, one row per deferral.
@@ -15,7 +15,7 @@ CREATE TABLE erasure_deferrals (
   person_id     TEXT NOT NULL,
   requested_at  INTEGER NOT NULL,
   reason_code   TEXT NOT NULL CHECK (reason_code IN ('open_dispute')),
-  requested_by  TEXT NOT NULL CHECK (requested_by IN ('self','admin')),
+  requested_by  TEXT NOT NULL CHECK (requested_by IN ('self','admin','system')),
   -- One deferral per member: a repeated request adds no second pending row.
   UNIQUE (network_id, member_id),
   FOREIGN KEY (network_id, member_id) REFERENCES members(network_id, id)

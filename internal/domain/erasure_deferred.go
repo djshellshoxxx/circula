@@ -11,9 +11,10 @@ const (
 // Reason codes and requester kinds of a deferred erasure. Minimal by design:
 // no free text is stored with a deferral.
 const (
-	DeferralOpenDispute      = "open_dispute"
-	DeferralRequestedBySelf  = "self"
-	DeferralRequestedByAdmin = "admin"
+	DeferralOpenDispute       = "open_dispute"
+	DeferralRequestedBySelf   = "self"
+	DeferralRequestedByAdmin  = "admin"
+	DeferralRequestedBySystem = "system" // the operator CLI (System actor)
 )
 
 // ErasureDeferral is an erasure request refused by a live dispute and kept
@@ -25,5 +26,5 @@ type ErasureDeferral struct {
 	PersonID    string
 	RequestedAt time.Time
 	ReasonCode  string // DeferralOpenDispute
-	RequestedBy string // DeferralRequestedBySelf or DeferralRequestedByAdmin
+	RequestedBy string // DeferralRequestedBySelf, DeferralRequestedByAdmin or DeferralRequestedBySystem
 }
