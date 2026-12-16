@@ -45,8 +45,14 @@ Violations return a `*PolicyError` that matches `ErrActivityPolicy` under `error
 - A repeat trade with the same counterparty scores the previous repeat's points times
   `RepeatDecayNum / RepeatDecayDen`, truncated. Repeats numbered above
   `MaxRepeatsCounted` score zero.
-- The first event involving an item adds `UniqueItemBonus`. Listings and trades both
-  count for items.
+- The first accepted purchase or sale involving an item adds `UniqueItemBonus`.
+  **Listings never earn the item bonus and do not add to `UniqueItems`.** Decision
+  recorded 2026-12-16 in response to review: before this change, listings counted
+  for items, so 10 distinct listings with no trades scored as much as trading.
+- Listing points are linear in count. Many listings can still add up to a few trades
+  when `ListingWeight` is close to `TradeWeight`. This is the aggregate behaviour
+  of linear scoring. Capping listing points would need owner-supplied numbers, so it
+  is an activation-gate decision, not a code default (see below).
 - `Total = ListingPoints + TradePoints + CounterpartyBonus + ItemBonus`. The
   `ScoreBreakdown` reports each component.
 
@@ -57,6 +63,9 @@ Violations return a `*PolicyError` that matches `ErrActivityPolicy` under `error
   one listing is below one trade, three new counterparties beat three repeats with
   one counterparty, three new items beat one item repeated, and the repeat
   contribution is strictly below the first trade and never increases.
+- Regression tests for the review findings: `TestListingsDoNotEarnItemBonus` (listings
+  earn no item bonus) and `TestDistinctListingsScoreBelowDistinctTrades` (N distinct
+  listings score below N distinct trades for every fixture policy).
 - `FuzzScore` checks the breakdown identities for arbitrary policies and events.
 - `TestPackageStaysPure` still enforces no floats, clock, randomness, I/O or project
   imports in non-test files.
@@ -70,3 +79,14 @@ Violations return a `*PolicyError` that matches `ErrActivityPolicy` under `error
 3. Events are sourced from the ledger in a replay-safe, time-ordered way.
 4. The weighting is reviewed against the ECO/RWD/SIM specifications in
    `docs/specs/expanded`, including caps and the budget model in `internal/econ`.
+5. **Sybil and wash-trade analysis.** The scorer does not defend against this. It
+   treats each distinct `Counterparty` string as a new counterparty, with no identity
+   check or normalisation. A member can create fresh counterparty identities and trade
+   with them, or trade back and forth with one account, to collect
+   `TradeWeight + NewCounterpartyBonus + UniqueItemBonus` per pair. Before activation,
+   either (a) specify counterparty identity or reciprocity limits and test them, or
+   (b) the owner records in the decision log that this risk is accepted. Until then the
+   score must not be used for rewards.
+6. Listing-volume aggregate: decide whether listing points need a per-member cap, or
+   whether linear listing points are accepted (see "Listing points are linear in count").
+   Record the decision with the owner-supplied policy.

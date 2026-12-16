@@ -140,8 +140,8 @@ type ScoreBreakdown struct {
 	UniqueCounterparties int64
 	CounterpartyBonus    int64
 
-	UniqueItems int64
-	ItemBonus   int64
+	UniqueItems int64 // distinct items in accepted purchases and sales (listings excluded)
+	ItemBonus   int64 // UniqueItems * UniqueItemBonus
 
 	SelfTradesRejected int64 // trades whose counterparty is the member; zero points
 	IgnoredEvents      int64 // events whose Member is not the scored member
@@ -216,12 +216,14 @@ func Score(p ActivityPolicy, member string, events []ActivityEvent) (ScoreBreakd
 			if b.TradePoints, err = addChecked(b.TradePoints, eff); err != nil {
 				return ScoreBreakdown{}, err
 			}
-		}
-		if _, known := items[ev.Item]; !known {
-			items[ev.Item] = struct{}{}
-			b.UniqueItems++
-			if b.ItemBonus, err = addChecked(b.ItemBonus, p.UniqueItemBonus); err != nil {
-				return ScoreBreakdown{}, err
+			// Only accepted trades count toward unique items. A listing never
+			// earns the item bonus, so listing-only activity cannot outscore trading.
+			if _, known := items[ev.Item]; !known {
+				items[ev.Item] = struct{}{}
+				b.UniqueItems++
+				if b.ItemBonus, err = addChecked(b.ItemBonus, p.UniqueItemBonus); err != nil {
+					return ScoreBreakdown{}, err
+				}
 			}
 		}
 	}

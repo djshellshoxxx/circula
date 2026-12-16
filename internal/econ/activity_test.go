@@ -126,8 +126,8 @@ func TestScoreWorkedExample(t *testing.T) {
 		PolicyVersion: "fixture", Listings: 1, ListingPoints: 1,
 		Trades: 3, TradePoints: 25, RepeatTrades: 1, DecayedPoints: 5,
 		UniqueCounterparties: 2, CounterpartyBonus: 10,
-		UniqueItems: 3, ItemBonus: 6,
-		SelfTradesRejected: 1, IgnoredEvents: 1, Total: 42,
+		UniqueItems: 2, ItemBonus: 4, // items y and z; listing item x earns no bonus
+		SelfTradesRejected: 1, IgnoredEvents: 1, Total: 40,
 	}
 	if b != want {
 		t.Fatalf("got %+v\nwant %+v", b, want)
@@ -233,6 +233,55 @@ func TestDistinctItemsOutweighSameItem(t *testing.T) {
 		}
 		if d.UniqueItems != 3 || s.UniqueItems != 1 {
 			t.Fatalf("unique item counts: %d %d", d.UniqueItems, s.UniqueItems)
+		}
+	}
+}
+
+// Regression: listings must not earn the unique-item bonus. Before the fix, 10
+// distinct listings with LW=0, TW=10, UIB=50 scored 500 with no trades.
+func TestListingsDoNotEarnItemBonus(t *testing.T) {
+	p := ActivityPolicy{Version: "reg", ListingWeight: 0, TradeWeight: 10,
+		NewCounterpartyBonus: 1, UniqueItemBonus: 50, RepeatDecayNum: 1, RepeatDecayDen: 2}
+	var evs []ActivityEvent
+	for i := 0; i < 10; i++ {
+		evs = append(evs, listing("a", string(rune('a'+i))))
+	}
+	b := mustScore(t, p, "a", evs)
+	if b.ItemBonus != 0 || b.UniqueItems != 0 || b.Total != 0 {
+		t.Fatalf("listings-only must earn no item bonus: %+v", b)
+	}
+	for _, p := range testPolicies() {
+		for n := 1; n <= 20; n++ {
+			evs := make([]ActivityEvent, n)
+			for i := range evs {
+				evs[i] = listing("a", string(rune('a'+i)))
+			}
+			l := mustScore(t, p, "a", evs)
+			if l.ItemBonus != 0 || l.UniqueItems != 0 || l.Total != int64(n)*p.ListingWeight {
+				t.Fatalf("policy %+v n=%d: listings scored %+v", p, n, l)
+			}
+		}
+	}
+}
+
+// Regression: N distinct listings must score below N distinct trades (new
+// counterparty, new item) for every valid policy. The listing-only aggregate
+// previously rose with the item bonus and could match or beat trading.
+func TestDistinctListingsScoreBelowDistinctTrades(t *testing.T) {
+	for _, p := range testPolicies() {
+		for n := 1; n <= 20; n++ {
+			lst := make([]ActivityEvent, n)
+			trd := make([]ActivityEvent, n)
+			for i := 0; i < n; i++ {
+				item := string(rune('a' + i))
+				lst[i] = listing("a", item)
+				trd[i] = trade(ActivityPurchase, "a", string(rune('A'+i)), item)
+			}
+			l := mustScore(t, p, "a", lst)
+			tr := mustScore(t, p, "a", trd)
+			if !(l.Total < tr.Total) {
+				t.Fatalf("policy %+v n=%d: %d listings %d not below %d trades %d", p, n, n, l.Total, n, tr.Total)
+			}
 		}
 	}
 }
@@ -347,6 +396,12 @@ func checkBreakdown(t *testing.T, p ActivityPolicy, member string, evs []Activit
 	if b.RepeatTrades+b.CappedTrades+b.UniqueCounterparties != b.Trades {
 		t.Fatalf("trade classes do not partition trades: %+v", b)
 	}
+	if b.ItemBonus != b.UniqueItems*p.UniqueItemBonus {
+		t.Fatalf("item bonus %d != %d items * %d", b.ItemBonus, b.UniqueItems, p.UniqueItemBonus)
+	}
+	if b.UniqueItems > b.Trades {
+		t.Fatalf("unique items %d exceed trades %d: listings must not count", b.UniqueItems, b.Trades)
+	}
 }
 
 // FuzzScore checks that for any inputs Score either validates the policy, or
@@ -393,6 +448,9 @@ func FuzzScore(f *testing.F) {
 		}
 		if b.RepeatTrades+b.CappedTrades+b.UniqueCounterparties != b.Trades {
 			t.Fatalf("trade classes do not partition trades: %+v", b)
+		}
+		if b.ItemBonus != b.UniqueItems*p.UniqueItemBonus || b.UniqueItems > b.Trades {
+			t.Fatalf("item accounting broken (listings must not count): %+v", b)
 		}
 	})
 }

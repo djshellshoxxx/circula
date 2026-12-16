@@ -24,7 +24,8 @@
 // counterparties and new items add bonuses; repeats with one counterparty
 // show diminishing returns. No numeric parameter has been approved, so
 // ActivityPolicy has no defaults and Validate checks only the ordinal rules and
-// overflow bounds. Activation needs owner-supplied values, a feature gate that
-// is off by default, and a decision on whether the score feeds rewards. See
-// docs/dev/econ-activity-weighting.md.
+// overflow bounds. Activation needs owner-supplied values, a sybil and
+// wash-trade review (the scorer does not defend against fake counterparties), a
+// feature gate that is off by default, and a decision on whether the score feeds
+// rewards. See docs/dev/econ-activity-weighting.md.
 package econ
