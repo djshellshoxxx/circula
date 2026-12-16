@@ -128,8 +128,20 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d administrator recovery requests", recoveries)
 		}
 		delete(after.Tables, "admin_recovery_requests")
-		// Migration 28 (AUD4-F02) adds person_credential_recovery; the upgrade must leave it empty.
+		// Migration 31 (AUD4-F02) adds person_credential_recovery; the upgrade must leave it empty.
+		var recovered int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM person_credential_recovery").Scan(&recovered))
+		if recovered != 0 {
+			t.Fatalf("upgrade invented %d credential cooldown rows", recovered)
+		}
 		delete(after.Tables, "person_credential_recovery")
+		// Migration 33 (AUD4-F02) adds credential_reset_log; the upgrade must leave it empty.
+		var resets int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM credential_reset_log").Scan(&resets))
+		if resets != 0 {
+			t.Fatalf("upgrade invented %d credential reset records", resets)
+		}
+		delete(after.Tables, "credential_reset_log")
 		// Migration 32 (SEC-018) adds the deferred-erasure tables; the upgrade must leave them empty.
 		var deferrals int
 		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM erasure_deferrals").Scan(&deferrals))

@@ -73,6 +73,9 @@ func (s *Service) resolve(tx store.Tx, p *principal, in ResolveInput) (string, e
 	if d.OpenedBy == p.member.ID { // implied by independence; explicit for clarity
 		return "", domain.Forbidden("the opener cannot decide")
 	}
+	if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, disputeConflict(tx, netID, t, d)); err != nil { // AUD4-F02
+		return "", err
+	}
 	if strings.TrimSpace(in.Rationale) == "" {
 		return "", domain.Invalid("rationale", "required")
 	}
@@ -199,6 +202,9 @@ func (s *Service) RetryDisputePosting(ctx context.Context, actor domain.Actor, n
 			return err
 		}
 		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02: a decision path
+			return err
+		}
+		if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, disputeConflict(tx, netID, t, d)); err != nil { // AUD4-F02
 			return err
 		}
 		next, err := domain.NextDisputeStatus(d.Status, domain.DCmdRetryPost)

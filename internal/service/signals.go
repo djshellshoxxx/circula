@@ -268,6 +268,14 @@ func (s *Service) ResolveActivitySignal(ctx context.Context, actor domain.Actor,
 			if err != nil || sig.MemberID == p.memberID() || sig.OtherMemberID == p.memberID() {
 				return "", domain.NotFound("signal")
 			}
+			if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, func(memberID string) error { // AUD4-F02
+				if memberID == sig.MemberID || memberID == sig.OtherMemberID {
+					return domain.Forbidden("conflict of interest: you were party to this signal")
+				}
+				return nil
+			}); err != nil {
+				return "", err
+			}
 			if in.Outcome != domain.SignalNoAction && in.Outcome != domain.SignalActionTaken {
 				return "", domain.Invalid("outcome", "must be no-action or action-taken")
 			}

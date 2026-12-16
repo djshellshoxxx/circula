@@ -95,6 +95,13 @@ type PersonRepo interface {
 	// GetCredentialRecoveredAt returns nil when the credential was never
 	// recovered or reset.
 	GetCredentialRecoveredAt(id string) (*time.Time, error)
+	// RecordCredentialReset appends one reset of the credential to the
+	// append-only log (AUD4-F02, second layer). performedBy is the
+	// administrator who reset it; "" for an operator or recovery-code reset.
+	RecordCredentialReset(personID, performedBy, kind string, at time.Time) error
+	// CredentialResetPerformers lists the administrators who ever reset the
+	// credential of personID, however long ago.
+	CredentialResetPerformers(personID string) ([]string, error)
 	GetThrottle(login string) (failures int, lockedUntil time.Time, found bool, err error)
 	PutThrottle(login string, failures int, lockedUntil time.Time) error
 	DeleteThrottle(login string) error
