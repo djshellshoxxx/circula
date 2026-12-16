@@ -170,6 +170,13 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 		}
 		delete(after.Tables, "erasure_deferrals")
 		delete(after.Tables, "erasure_deferral_outcomes")
+		// Migration 34 (SEC-018 self supersession) adds the supersession table; it must be empty too.
+		var supersessions int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM erasure_deferral_supersessions").Scan(&supersessions))
+		if supersessions != 0 {
+			t.Fatalf("upgrade invented %d erasure deferral supersessions", supersessions)
+		}
+		delete(after.Tables, "erasure_deferral_supersessions")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

@@ -4,8 +4,9 @@ import "time"
 
 // Audit actions for deferred erasure (SEC-018, addendum SEC-018 decision 11).
 const (
-	ActErasureDeferred     = "erasure.deferred"
-	ActErasureDeferralDone = "erasure.deferral_done"
+	ActErasureDeferred           = "erasure.deferred"
+	ActErasureDeferralDone       = "erasure.deferral_done"
+	ActErasureDeferralSuperseded = "erasure.deferral_superseded"
 )
 
 // Reason codes and requester kinds of a deferred erasure. Minimal by design:

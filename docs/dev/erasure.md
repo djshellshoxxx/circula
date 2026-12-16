@@ -44,6 +44,10 @@ The processed end state matches the direct erasure of the same requester kind (t
 | `admin` | kept (A3-05), as a direct administrator erasure | n/a | `false` |
 | `system` (operator CLI) | erased, as a direct operator erasure | n/a | `false` |
 
+A member's own request made while an administrator's or operator's deferral is pending upgrades that deferral to
+self semantics (`erasure_deferral_supersessions`, `erasure.deferral_superseded`); an administrator request never
+downgrades a pending self deferral, and a repeated self request adds nothing.
+
 The audit actor of a processed deferral is the operator process (`system`); the requester kind is kept in the
 `erasure.deferral_done` event (`requested_by`) and in `erasure_deferrals`.
 
