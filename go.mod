@@ -6,7 +6,7 @@ require (
 	github.com/getkin/kin-openapi v0.153.0
 	github.com/google/uuid v1.6.0
 	golang.org/x/crypto v0.60.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	modernc.org/libc v1.80.1
 	modernc.org/sqlite v1.64.0
 )
