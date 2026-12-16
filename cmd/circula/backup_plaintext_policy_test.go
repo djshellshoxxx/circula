@@ -166,6 +166,9 @@ func TestDefaultConfigWithoutKeyFailsFast(t *testing.T) {
 	}
 }
 
+// policyTestNow is the fixed clock these policy tests run on (QA-041: no time.Now in tests).
+var policyTestNow = time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+
 // allowSyntheticPlaintext opts a test that drives the CLI into plaintext
 // backups of synthetic data (SEC-028). It sets the environment the CLI reads,
 // so the test takes the same path an operator's configuration would.
@@ -190,7 +193,7 @@ func TestSnapshotWithRefusesPlaintextWithoutPurpose(t *testing.T) {
 	cfg := testConfigFor(db)
 	dest := filepath.Join(dir, "snap.db")
 	ledger := func(ctx context.Context, p string) (LedgerSummary, error) { return verifyFile(ctx, p, cfg) }
-	if _, err := snapshotWith(ctx, raw, dest, "manual", time.Now(), ledger, snapshotKeys{}); err == nil {
+	if _, err := snapshotWith(ctx, raw, dest, "manual", policyTestNow, ledger, snapshotKeys{}); err == nil {
 		t.Fatal("snapshotWith wrote a plaintext backup with no key and no purpose")
 	}
 	for _, p := range []string{dest, dest + ".manifest.json"} {
@@ -237,7 +240,7 @@ func TestPreMigrationBackupRefusedByDefaultLeavesSchemaAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := preMigrationBackup(ctx, cfg, discardLogger(), newMetrics(time.Now().UTC()), state); err == nil {
+	if err := preMigrationBackup(ctx, cfg, discardLogger(), newMetrics(policyTestNow), state); err == nil {
 		t.Fatal("pre-migration backup without key or opt-in succeeded")
 	} else if !strings.Contains(err.Error(), "backup-allow-plaintext-synthetic") {
 		t.Errorf("pre-migration refusal does not name the opt-in: %v", err)
