@@ -116,6 +116,13 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d activity signals", signals)
 		}
 		delete(after.Tables, "activity_signals")
+		// Migration 28 (GOV-021) adds admin_recovery_requests; the upgrade must leave it empty.
+		var recoveries int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM admin_recovery_requests").Scan(&recoveries))
+		if recoveries != 0 {
+			t.Fatalf("upgrade invented %d administrator recovery requests", recoveries)
+		}
+		delete(after.Tables, "admin_recovery_requests")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}
