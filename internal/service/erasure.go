@@ -218,6 +218,14 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 				return err
 			}
 		}
+		// A deferred self request is the member's own erasure, run later: it
+		// records as self and clears their password guesses, as EraseMyData does.
+		selfRequest := mode.self || (mode.processing && pending.RequestedBy == domain.DeferralRequestedBySelf)
+		if mode.processing && selfRequest {
+			if err := tx.DeleteThrottle(recgenKey(target.PersonID)); err != nil {
+				return err
+			}
+		}
 		at := domain.ActorAdmin
 		if mode.self {
 			at = domain.ActorMember
@@ -226,7 +234,7 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 			TargetID: target.ID, Reason: reason, Subjects: []string{target.ID},
 			Before: map[string]any{"status": target.Status},
 			After: map[string]any{"person_erased": rep.PersonErased, "listings": rep.Listings, "memos": rep.Memos,
-				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": mode.self}})
+				"dispute_statements": rep.DisputeStatements, "signals": rep.Signals, "self": selfRequest}})
 	})
 	if err != nil {
 		if deferred != nil {

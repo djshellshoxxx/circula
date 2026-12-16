@@ -18,6 +18,35 @@ Preconditions: the member is `departed`, was not anonymised before, and nothing 
 transaction, no unresolved dispute). Otherwise the call is refused and nothing changes; the refusal lists the blockers.
 The action cannot be undone.
 
+## Deferred erasure (open dispute)
+
+A request blocked only by a live dispute involving the member is not dropped. It is recorded in `erasure_deferrals`
+(with the requester's kind: `self`, `admin` or `system`), an `erasure.deferred` audit event and a fixed notice to the
+requester (or to the member, for an operator request). Nothing is erased yet. A repeated request adds nothing.
+
+Deferred erasures run only when the operator asks:
+
+```
+circula erasure process-deferred -confirm [-database PATH ...]
+```
+
+Each pending deferral is re-checked through the same path as a direct erasure. Those still blocked stay deferred
+(`N still blocked`). The others are erased and their deferral is marked done (`erasure.deferral_done`). The command
+is idempotent: a re-run with nothing pending changes nothing. Stop `serve` first, as for `erase-member`. Dispute
+resolution never erases anything by itself.
+
+The processed end state matches the direct erasure of the same requester kind (tests:
+`TestDeferredErasureMatchesImmediatePerRequesterKind`):
+
+| Requester kind | Person login | Password throttle | Audit `self` flag |
+|---|---|---|---|
+| `self` (member, password step-up at request) | erased, as direct self erasure | cleared, as direct self erasure | `true` |
+| `admin` | kept (A3-05), as a direct administrator erasure | n/a | `false` |
+| `system` (operator CLI) | erased, as a direct operator erasure | n/a | `false` |
+
+The audit actor of a processed deferral is the operator process (`system`); the requester kind is kept in the
+`erasure.deferral_done` event (`requested_by`) and in `erasure_deferrals`.
+
 ## What changes
 
 | Data | After |
