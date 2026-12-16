@@ -404,7 +404,7 @@ unchanged and does not claim complete SEC-006 conformance. See also
 
 **SEC-031** · P1 · Vulnerability disclosure
 - Requirement: The repository MUST publish a security policy describing how to report a vulnerability, the expected response time (recommended default: acknowledgement within 5 business days), and what is in scope. The contact channel is decided by DEC-026 and MUST NOT be a personal address published without the owner's approval.
-- Rationale: Reporters need a path that is not public disclosure (T-22). The repository currently has no LICENSE or contact file (see section 9).
+- Rationale: Reporters need a path that is not public disclosure (T-22). The repository has a `LICENSE` file (AGPL-3.0-only); the approved contact channel is still unresolved (see section 9).
 - Acceptance criteria:
   - A security policy file exists at the repository root before the first public release (release gate).
   - The policy names a contact channel approved by the owner (documentation check).

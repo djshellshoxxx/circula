@@ -13,19 +13,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 AGPL_SHA256 = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
-# Files that describe the product licence as absent or undecided. Each must agree with LICENSE.
+# Living docs (not docs/archive, not dated audit or QA records) that describe the product
+# licence. Each must agree with LICENSE and LICENSING.md.
 LICENCE_STATEMENT_FILES = [
+    "README.md",
+    "CONTRIBUTING.md",
+    "docs/DECISIONS.md",
     "docs/wiki/Home.md",
-    "scripts/licenses.sh",
     "docs/legal/DEPENDENCIES.md",
+    "docs/future-features/README.md",
+    "docs/future-features/UPSTREAM_PORTING_RESEARCH.md",
+    "docs/specs/00-conventions.md",
+    "docs/specs/01-vision-scope.md",
+    "docs/specs/05-architecture.md",
+    "docs/specs/09-security-privacy.md",
+    "docs/specs/13-assumptions-risks-decisions.md",
+    "scripts/licenses.sh",
 ]
 
+# Case-insensitive: any line that says the licence is absent, unchosen or undecided.
 STALE_PATTERNS = [
-    re.compile(r"No licence file yet"),
-    re.compile(r"`LICENSE` is absent"),
-    re.compile(r"Do not redistribute until one is added"),
-    re.compile(r"product itself is undecided"),
-    re.compile(r"Licence undecided"),
+    re.compile(r"No licence file yet", re.I),
+    re.compile(r"`LICENSE` is absent", re.I),
+    re.compile(r"Do not redistribute until one is added", re.I),
+    re.compile(r"product itself is undecided", re.I),
+    re.compile(r"licen[cs]e[^.\n]*undecided", re.I),
+    re.compile(r"no licen[cs]e( or contact)? file", re.I),
+    re.compile(r"without licen[cs]e", re.I),
+    re.compile(r"no licen[cs]e has been chosen", re.I),
+    re.compile(r"Decide the licen[cs]e", re.I),
+    re.compile(r"Not decided here", re.I),
 ]
 
 

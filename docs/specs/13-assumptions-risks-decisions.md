@@ -55,7 +55,7 @@ Summary: decided 2, deferred 1, open 20.
 | DEC-001 | Single self-hostable binary plus optional hosted deployment; Go; embedded SQLite; storage behind an interface | Recommended default, adopted as baseline | [05](05-architecture.md), [11](11-deployment-operations.md), OPS-001 to OPS-005 | [00 §6](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log) |
 | DEC-002 | Server-rendered HTML with progressive enhancement, plus versioned JSON API; both use one domain service layer | Recommended default, adopted as baseline | [07](07-api-contract.md), [08](08-ux-accessibility.md), SEC-023, QA-034 | [00 §6](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log) |
 | DEC-003 | Release targets windows/amd64, linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, with SHA-256 checksums | Recommended default, adopted as baseline | OPS-003, OPS-035, QA-039 | [00 §6](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log) |
-| DEC-004 | Product license undecided; repository ships without LICENSE until decided; recommendation AGPL-3.0 or MIT | Open, owner decision pending | Repository release gate; SEC-031 | [00 §6](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log) |
+| DEC-004 | Product licence: dual licence, AGPL-3.0-only open licence plus commercial licence (adopted 2026-12-16; commercial terms unpublished) | Adopted; open owner decisions in LICENSING.md | Repository release gate; SEC-031 | [00 §6](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log) |
 
 ### 1.2 Open decisions with recommended defaults
 
@@ -146,7 +146,7 @@ Likelihood (L) and impact (I) are rated low, medium or high before mitigation. "
 | RSK-013 | Supply-chain compromise of a dependency or release artifact | Low | High | SEC-029; OPS-035; DEC-027 deferred | Engineering lead |
 | RSK-014 | Accessibility regressions reach release because automated checks cover only part of the requirements | Medium | Medium | QA-033 to QA-036; DEC-024; manual review QA-035 | Interface lead |
 | RSK-015 | Scope creep into deferred capabilities before foundations are complete | High | Medium | Section 5 deferral list; sub-specification rule in section 6 | Product architect |
-| RSK-016 | Licence undecided blocks public release and external contribution | High | Medium | DEC-004; repository ships without LICENSE until decided | Product owner |
+| RSK-016 | Commercial licence terms are not yet published and the inbound contributor policy (CLA or DCO) is not yet agreed, which blocks commercial licensing of contributed code | High | Medium | DEC-004; LICENSING.md sections 2 and 3 | Product owner |
 | RSK-017 | Security or governance claims made in marketing exceed what is verified | Medium | High | Scope statement in [09](09-security-privacy.md) (no unverified anonymity, cryptographic or compliance claims); traceability and release record (QA-042) | Product owner |
 | RSK-018 | Key loss for backup encryption or session secrets makes backups unusable | Low | High | OPS-009, OPS-010; key storage separation (SEC-028) | Operations lead |
 
@@ -218,7 +218,7 @@ The following are deferred. Each requires its own specification, decision record
 ## 8. Open questions for the owner
 
 1. Confirm or replace each recommended default in section 1.2, starting with DEC-006, DEC-007, DEC-008, DEC-009 and DEC-014, which block the authentication and hosted-launch work.
-2. Decide the license (DEC-004) before the repository is published or accepts outside contributions.
+2. Decide the inbound contributor policy (CLA or DCO) for the commercial licence (DEC-004; see `LICENSING.md`) before contributed code is relicensed.
 3. Decide the jurisdictions for pilot and hosted launch so that section 4 can be scoped.
 4. Confirm whether DEC-011 (sign-up grants) is part of the MVP at all.
 5. Confirm the decision method for policy changes (DEC-021).
@@ -231,7 +231,7 @@ These owner decisions were raised or confirmed by the build and have no decision
 
 | ID | Question | Status after build | Recommended default |
 |---|---|---|---|
-| DEC-004 | Product licence | open; no LICENSE file in the repository | AGPL-3.0 or MIT (00 section 6). Needed before the repository is published or takes outside contributions (RSK-016). |
+| DEC-004 | Product licence | adopted 2026-12-16; LICENSE and LICENSING.md in the repository. Open: commercial terms, inbound CLA/DCO policy, -only vs -or-later, copyright holder name | AGPL-3.0-only plus commercial licence (adopted). Inbound policy needed before the commercial licence covers contributed code (RSK-016). |
 | DEC-007 | Mandatory second factor for privileged roles | open; no second factor built [Refreshed 2026-11-16: TOTP and recovery codes are built; see addenda/SEC-007.md] | Mandatory for network administrators and platform operators; optional for members and reviewers. Blocks the authentication build (SEC-007). |
 | DEC-009 | Recovery channel and mail dependency | open; historical snapshot had no recovery flow or mail settings | In-app notices are the baseline; email is an optional channel if configured. Recovery channel and fallback remain for owner decision. Blocks SEC-008. |
 | DEC-014 | Platform operator break-glass controls and notice period | open; no break-glass path built (operator has no data role in the product) [Refreshed 2026-11-16: a time-boxed break-glass path is built in part, see addenda/SEC-013.md] | Two-person approval; audit readable by affected administrators; access expires after 4 hours; notice within 24 hours where legally permitted (counsel review). |

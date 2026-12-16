@@ -14,7 +14,7 @@ Circula is a single Go server, using SQLite, server-rendered HTML with progressi
 - **C (reference only):** use user-flow/architecture inspiration; no source copying without separate license/architecture decision.
 - **N (native):** Circula already has most of the required primitives; adding a dependency would make the product less maintainable.
 
-All software licenses below are as stated by the upstream repositories at the time of research. Recheck **exact files, licenses, tags, dependencies, security advisories and full immutable source SHA** before importing. No upstream commit is yet pinned for incorporation; this document records candidates, not a supply-chain approval. Circula's own product LICENSE remains owner-undecided.
+All software licenses below are as stated by the upstream repositories at the time of research. Recheck **exact files, licenses, tags, dependencies, security advisories and full immutable source SHA** before importing. No upstream commit is yet pinned for incorporation; this document records candidates, not a supply-chain approval. Circula's own product licence is AGPL-3.0-only plus a commercial licence (see `LICENSING.md`); upstream licences still govern the code they cover.
 
 ## Candidates by module and code paths to investigate
 
