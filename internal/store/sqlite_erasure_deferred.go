@@ -13,7 +13,10 @@ func (t *txImpl) InsertErasureDeferral(d *domain.ErasureDeferral) error {
 	return err
 }
 
-const erasureDeferralCols = `d.id, d.network_id, d.member_id, d.person_id, d.requested_at, d.reason_code, d.requested_by`
+// erasureDeferralCols selects the effective requester kind: a self supersession
+// (migration 0034) overrides the kind the deferral was recorded with.
+const erasureDeferralCols = `d.id, d.network_id, d.member_id, d.person_id, d.requested_at, d.reason_code,
+	COALESCE((SELECT s.superseded_by FROM erasure_deferral_supersessions s WHERE s.deferral_id = d.id), d.requested_by)`
 
 func scanErasureDeferral(row interface{ Scan(...any) error }) (*domain.ErasureDeferral, error) {
 	var d domain.ErasureDeferral
@@ -55,6 +58,12 @@ func (t *txImpl) ListPendingErasureDeferrals() ([]domain.ErasureDeferral, error)
 		out = append(out, *d)
 	}
 	return out, mapErr(rows.Err())
+}
+
+func (t *txImpl) SupersedeErasureDeferral(deferralID string, at time.Time) error {
+	_, err := t.exec(`INSERT INTO erasure_deferral_supersessions(deferral_id,superseded_by,superseded_at) VALUES (?,'self',?)`,
+		deferralID, ms(at))
+	return mapErr(err)
 }
 
 func (t *txImpl) MarkErasureDeferralDone(deferralID string, at time.Time) error {

@@ -53,7 +53,20 @@ func (s *Service) recordErasureDeferral(ctx context.Context, actor domain.Actor,
 			return err
 		}
 		if pending != nil {
-			return nil
+			// A member's own request upgrades an administrator's or operator's
+			// pending deferral to self semantics; nothing else changes it.
+			if !req.self || pending.RequestedBy == domain.DeferralRequestedBySelf {
+				return nil
+			}
+			if err := tx.SupersedeErasureDeferral(pending.ID, s.now()); err != nil {
+				return err
+			}
+			if err := s.audit(tx, p, auditEntry{Type: p.actorType(domain.ActorMember), Action: domain.ActErasureDeferralSuperseded,
+				TargetType: "member", TargetID: req.memberID, Subjects: []string{req.memberID},
+				After: map[string]any{"requested_by": domain.DeferralRequestedBySelf, "superseded": pending.RequestedBy}}); err != nil {
+				return err
+			}
+			return s.notify(tx, netID, req.memberID, NotifErasureDeferred, erasureDeferredTitle, erasureDeferredBody, "", "")
 		}
 		kind := domain.DeferralRequestedByAdmin
 		at := domain.ActorAdmin

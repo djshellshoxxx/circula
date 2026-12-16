@@ -17,4 +17,7 @@ type ErasureDeferralRepo interface {
 	ListPendingErasureDeferrals() ([]domain.ErasureDeferral, error)
 	// MarkErasureDeferralDone records the outcome of a deferral (append-only).
 	MarkErasureDeferralDone(deferralID string, at time.Time) error
+	// SupersedeErasureDeferral records that a self request upgraded the pending
+	// deferral to self semantics (append-only; at most once per deferral).
+	SupersedeErasureDeferral(deferralID string, at time.Time) error
 }
