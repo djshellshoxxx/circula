@@ -38,6 +38,25 @@ func (t *txImpl) SetPasswordHash(id, hash string) error {
 	return err
 }
 
+func (t *txImpl) SetCredentialRecoveredAt(id string, at time.Time) error {
+	_, err := t.exec(`INSERT INTO person_credential_recovery(person_id,recovered_at) VALUES (?,?)
+		ON CONFLICT(person_id) DO UPDATE SET recovered_at = excluded.recovered_at`, id, ms(at))
+	return err
+}
+
+func (t *txImpl) GetCredentialRecoveredAt(id string) (*time.Time, error) {
+	var v int64
+	err := t.row(`SELECT recovered_at FROM person_credential_recovery WHERE person_id = ?`, id).Scan(&v)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	at := fromMS(v)
+	return &at, nil
+}
+
 func (t *txImpl) GetThrottle(login string) (int, time.Time, bool, error) {
 	var f int
 	var until int64

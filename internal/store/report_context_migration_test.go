@@ -128,6 +128,8 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d administrator recovery requests", recoveries)
 		}
 		delete(after.Tables, "admin_recovery_requests")
+		// Migration 28 (AUD4-F02) adds person_credential_recovery; the upgrade must leave it empty.
+		delete(after.Tables, "person_credential_recovery")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

@@ -257,6 +257,9 @@ func (s *Service) ResolveActivitySignal(ctx context.Context, actor domain.Actor,
 		if err := p.requireLastingDecider(); err != nil {
 			return err
 		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "signal.resolve", in.IdempotencyKey, in, func() (string, error) {
 			if !domain.ValidRecordID(in.SignalID) {
 				return "", domain.NotFound("signal")

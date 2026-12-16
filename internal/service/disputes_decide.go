@@ -43,6 +43,9 @@ func (s *Service) ResolveDispute(ctx context.Context, actor domain.Actor, netID 
 		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014
 			return err
 		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "dispute.resolve", in.IdempotencyKey, in, func() (string, error) {
 			return s.resolve(tx, p, in)
 		}, func(id string) (*domain.Dispute, error) { return tx.GetDispute(netID, id) })
@@ -193,6 +196,9 @@ func (s *Service) RetryDisputePosting(ctx context.Context, actor domain.Actor, n
 			return err
 		}
 		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014: the retry posts the reversal
+			return err
+		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02: a decision path
 			return err
 		}
 		next, err := domain.NextDisputeStatus(d.Status, domain.DCmdRetryPost)

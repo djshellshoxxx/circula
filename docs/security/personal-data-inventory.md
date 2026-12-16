@@ -113,6 +113,11 @@ it grants no additional access. Pending requests remain administrator-only and a
 references appear in network exports and the adjusted member's own history/export, with the relation also retained
 in append-only audit summaries. Standalone adjustments leave the reference empty.
 
+`person_credential_recovery` (AUD4-F02, migration 0028) holds one timestamp per person: when their credential was last
+recovered or reset by anyone. It is the only input to the 72-hour cooldown on dispute, challenge and re-review
+decisions. It is not written by an ordinary self-service password change. It holds no identity data, so it stays
+after erasure.
+
 `activity_signals` (SEC-026, migration 0027) holds automatic review prompts derived from the transactions table: a
 signal kind, the member (or ordered pair of members) it names, a fixed time window, the threshold in force and the
 observed count, and once resolved the resolver's member id, outcome and a short reason (listed under free text above).
@@ -166,6 +171,7 @@ subject and no free text, so they name no member.
 | `notifications` | `id`, `network_id`, `member_id`, `kind`, `title`, `link`, `dedupe_key`, `created_at`, `read_at` |
 | `pending_adjustments` | `id`, `network_id`, `proposer_member_id`, `target_member_id`, `amount`, `direction`, `status`, `created_at`, `expires_at`, `decided_by`, `decided_at`, `tx_id`, `related_tx_id` |
 | `person_activity` | `person_id` |
+| `person_credential_recovery` | `person_id`, `recovered_at` |
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |
