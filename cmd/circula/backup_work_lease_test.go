@@ -37,14 +37,14 @@ func TestAuditGActiveBackupSurvivesStaleSweep(t *testing.T) {
 		if err := os.Chtimes(work, old, old); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := snapshotWith(ctx, raw, second, "test", time.Now(), nil, snapshotKeys{}); err != nil {
+		if _, err := snapshotWith(ctx, raw, second, "test", time.Now(), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
 			t.Fatalf("second backup: %v", err)
 		}
 		if _, err := os.Stat(path); err != nil {
 			t.Errorf("second backup deleted the first active backup's verification file: %v", err)
 		}
 		return LedgerSummary{Status: "ok"}, nil
-	}, snapshotKeys{})
+	}, snapshotKeys{Purpose: syntheticPlaintextPurpose})
 	if err != nil {
 		t.Fatalf("first active backup failed: %v", err)
 	}

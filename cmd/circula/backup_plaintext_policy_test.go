@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Plaintext backups are restricted to synthetic development and testing
@@ -163,4 +164,96 @@ func allowSyntheticPlaintext(t *testing.T) {
 	t.Helper()
 	t.Setenv(envName("backup-require-encryption"), "false")
 	t.Setenv(envName("backup-allow-plaintext-synthetic"), "true")
+}
+
+// SEC-028: the policy gate lives in snapshotWith, not only in its callers, so a
+// keyless snapshot with no recorded purpose is refused rather than written in
+// the clear.
+func TestSnapshotWithRefusesPlaintextWithoutPurpose(t *testing.T) {
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	ctx := context.Background()
+	raw, err := openRaw(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = raw.Close() }()
+	cfg := testConfigFor(db)
+	dest := filepath.Join(dir, "snap.db")
+	ledger := func(ctx context.Context, p string) (LedgerSummary, error) { return verifyFile(ctx, p, cfg) }
+	if _, err := snapshotWith(ctx, raw, dest, "manual", time.Now(), ledger, snapshotKeys{}); err == nil {
+		t.Fatal("snapshotWith wrote a plaintext backup with no key and no purpose")
+	}
+	for _, p := range []string{dest, dest + ".manifest.json"} {
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("refused snapshot left %s behind (stat err %v)", filepath.Base(p), err)
+		}
+	}
+}
+
+// SEC-028: with the default policy the scheduled backup refuses to write a
+// plaintext file and reports why.
+func TestScheduledBackupRefusedByDefaultWritesNothing(t *testing.T) {
+	fx := newJobFixture(t)
+	fx.cfg.BackupRequireEncryption = true
+	fx.cfg.BackupAllowPlaintextSynthetic = false
+	fx.cfg.BackupEncryptionKey = nil
+	if err := fx.runner.backupNow(fx.ctx); err == nil {
+		t.Fatal("scheduled backup without key or opt-in succeeded")
+	} else if !strings.Contains(err.Error(), "backup-allow-plaintext-synthetic") {
+		t.Errorf("scheduled refusal does not name the opt-in: %v", err)
+	}
+	if n := countBackupFiles(t, fx.cfg.BackupDir); n != 0 {
+		t.Errorf("refused scheduled backup left %d files", n)
+	}
+}
+
+// OPS-023 / SEC-028: the pre-migration gate refuses to back up in plaintext by
+// default, so migration is not reached through that path.
+func TestPreMigrationBackupRefusedByDefaultLeavesSchemaAlone(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	cfg := testConfigFor(db)
+	cfg.BackupRequireEncryption = true
+	cfg.BackupAllowPlaintextSynthetic = false
+	state, err := inspectSchema(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Applied == 0 {
+		t.Fatal("fixture has no recorded schema; the gate would not run")
+	}
+	before, err := inspectSchema(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := preMigrationBackup(ctx, cfg, discardLogger(), newMetrics(time.Now().UTC()), state); err == nil {
+		t.Fatal("pre-migration backup without key or opt-in succeeded")
+	} else if !strings.Contains(err.Error(), "backup-allow-plaintext-synthetic") {
+		t.Errorf("pre-migration refusal does not name the opt-in: %v", err)
+	}
+	after, err := inspectSchema(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Applied != before.Applied {
+		t.Errorf("schema moved from %d to %d after refused gate", before.Applied, after.Applied)
+	}
+	if n := countBackupFiles(t, cfg.BackupDir); n != 0 {
+		t.Errorf("refused pre-migration backup left %d files", n)
+	}
+}
+
+// countBackupFiles counts entries in dir; a missing directory holds none.
+func countBackupFiles(t *testing.T, dir string) int {
+	t.Helper()
+	ents, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return 0
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(ents)
 }

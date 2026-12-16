@@ -273,10 +273,6 @@ func verifyCopy(ctx context.Context, path string, cfg *Config) ([]networkCheck, 
 // backup stays byte-identical to what VACUUM INTO produced (CMD-01), which snapshot proves
 // by comparing digests before and after the checks. A non-empty key signs the
 // manifest (SA-07). Files are created 0600 (SA-06).
-func snapshot(ctx context.Context, db *sql.DB, dest, reason string, now time.Time, ledger ledgerFunc, key []byte) (*Manifest, error) {
-	return snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: key})
-}
-
 // snapshotKeys are the secrets a snapshot may use: Sign signs the manifest
 // (SA-07) and Encrypt, when set, writes the backup as an encrypted container
 // (OPS-019). Plaintext and verification copies always live in a private temporary
@@ -295,6 +291,11 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		return nil, fmt.Errorf("backup destination %s already exists", dest)
 	}
 	encrypting := len(keys.Encrypt) > 0
+	// SEC-028: the policy is enforced here, not only by callers. A keyless
+	// snapshot is plaintext and needs an explicit synthetic purpose.
+	if !encrypting && keys.Purpose == "" {
+		return nil, errPlaintextRefused
+	}
 	sweepStaleTemp(filepath.Dir(dest))
 	work, cleanup, err := newBackupWork(filepath.Dir(dest))
 	if err != nil {
