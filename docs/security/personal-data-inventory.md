@@ -118,6 +118,11 @@ recovered or reset by anyone. It is the only input to the 72-hour cooldown on di
 decisions. It is not written by an ordinary self-service password change. It holds no identity data, so it stays
 after erasure.
 
+`credential_reset_log` (AUD4-F02 second layer, migration 0033) is an append-only log with one row per credential reset:
+the person reset, the administrator who performed it (NULL for an operator or recovery-code reset), the kind and the
+time. A decider whose credential was ever reset by an administrator who is a party to a case is refused on that case
+permanently. It holds only person ids and a timestamp, so it stays after erasure.
+
 `activity_signals` (SEC-026, migration 0027) holds automatic review prompts derived from the transactions table: a
 signal kind, the member (or ordered pair of members) it names, a fixed time window, the threshold in force and the
 observed count, and once resolved the resolver's member id, outcome and a short reason (listed under free text above).
@@ -148,6 +153,7 @@ subject and no free text, so they name no member.
 | `break_glass_sessions` | `id`, `network_id`, `opened_at`, `expires_at`, `closed_at` |
 | `challenges` | `id`, `network_id`, `member_id`, `kind`, `subject_id`, `involved_id`, `status`, `outcome`, `decided_by`, `created_at`, `decided_at` |
 | `consistency_runs` | `id`, `network_id`, `started_at`, `finished_at`, `ok`, `findings`, `historical_limit_coverage` |
+| `credential_reset_log` | `seq`, `person_id`, `performed_by`, `kind`, `reset_at` |
 | `dispute_deadline_notices` | `network_id`, `dispute_id`, `kind`, `notified_at` |
 | `dispute_events` | `id`, `network_id`, `dispute_id`, `actor_id`, `action`, `outcome`, `occurred_at` |
 | `dispute_event_order` | `seq`, `event_id` |

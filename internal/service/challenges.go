@@ -189,6 +189,14 @@ func (s *Service) DecideChallenge(ctx context.Context, actor domain.Actor, netID
 		if p.member.ID == c.MemberID || p.member.ID == c.InvolvedID {
 			return domain.Forbidden("a challenge is decided by someone who was not involved in the original decision")
 		}
+		if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, func(memberID string) error { // AUD4-F02
+			if memberID == c.MemberID || memberID == c.InvolvedID {
+				return domain.Forbidden("conflict of interest: you were involved in this challenge")
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
 		if in.Outcome != ChallengeUpheld && in.Outcome != ChallengeRejected {
 			return domain.Invalid("outcome", "must be upheld or rejected")
 		}
