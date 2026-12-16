@@ -18,11 +18,14 @@ func testPolicies() []ActivityPolicy {
 				for _, ub := range []int64{1, 50} {
 					for _, nd := range [][2]int64{{1, 2}, {9, 10}, {999, 1000}, {1, 3}} {
 						for _, rep := range []int{0, 1, 10, 1000} {
-							out = append(out, ActivityPolicy{
-								Version: "fixture", ListingWeight: lw, TradeWeight: tw,
-								NewCounterpartyBonus: cb, UniqueItemBonus: ub,
-								RepeatDecayNum: nd[0], RepeatDecayDen: nd[1], MaxRepeatsCounted: rep,
-							})
+							for _, lc := range []int{20, 1000} {
+								out = append(out, ActivityPolicy{
+									Version: "fixture", ListingWeight: lw, TradeWeight: tw,
+									NewCounterpartyBonus: cb, UniqueItemBonus: ub,
+									RepeatDecayNum: nd[0], RepeatDecayDen: nd[1], MaxRepeatsCounted: rep,
+									MaxListingsCounted: lc,
+								})
+							}
 						}
 					}
 				}
@@ -33,10 +36,11 @@ func testPolicies() []ActivityPolicy {
 	out = append(out,
 		ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
 			NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
-			RepeatDecayNum: MaxPolicyValue - 1, RepeatDecayDen: MaxPolicyValue, MaxRepeatsCounted: MaxRepeatsCap},
+			RepeatDecayNum: MaxPolicyValue - 1, RepeatDecayDen: MaxPolicyValue, MaxRepeatsCounted: MaxRepeatsCap,
+			MaxListingsCounted: MaxListingsCap},
 		ActivityPolicy{Version: "min", ListingWeight: 0, TradeWeight: 1,
 			NewCounterpartyBonus: 1, UniqueItemBonus: 1,
-			RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 0},
+			RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 0, MaxListingsCounted: 1},
 	)
 	return out
 }
@@ -44,7 +48,15 @@ func testPolicies() []ActivityPolicy {
 func fixturePolicy() ActivityPolicy {
 	return ActivityPolicy{Version: "fixture", ListingWeight: 1, TradeWeight: 10,
 		NewCounterpartyBonus: 5, UniqueItemBonus: 2,
-		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 2}
+		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 2, MaxListingsCounted: 5}
+}
+
+// minInt returns the smaller of two ints (kept local for clarity in fixtures).
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func trade(kind ActivityKind, member, cp, item string) ActivityEvent {
@@ -87,6 +99,9 @@ func TestActivityPolicyValidateOrdinals(t *testing.T) {
 		"denominator above bound":     func(p *ActivityPolicy) { p.RepeatDecayDen = MaxPolicyValue + 1 },
 		"negative repeat cap":         func(p *ActivityPolicy) { p.MaxRepeatsCounted = -1 },
 		"repeat cap above bound":      func(p *ActivityPolicy) { p.MaxRepeatsCounted = MaxRepeatsCap + 1 },
+		"listing cap zero":            func(p *ActivityPolicy) { p.MaxListingsCounted = 0 },
+		"listing cap negative":        func(p *ActivityPolicy) { p.MaxListingsCounted = -1 },
+		"listing cap above bound":     func(p *ActivityPolicy) { p.MaxListingsCounted = MaxListingsCap + 1 },
 	}
 	for name, mut := range cases {
 		p := base
@@ -97,10 +112,12 @@ func TestActivityPolicyValidateOrdinals(t *testing.T) {
 			t.Errorf("%s: want PolicyError, got %v", name, err)
 		}
 	}
-	// Zero repeat cap and zero listing weight are allowed.
+	// Zero repeat cap and zero listing weight are allowed. A listing cap of one
+	// is the smallest valid value; the cap itself must be at least one.
 	p := base
 	p.MaxRepeatsCounted = 0
 	p.ListingWeight = 0
+	p.MaxListingsCounted = 1
 	if err := p.Validate(); err != nil {
 		t.Errorf("zero cap and zero listing weight must be valid: %v", err)
 	}
@@ -241,7 +258,8 @@ func TestDistinctItemsOutweighSameItem(t *testing.T) {
 // distinct listings with LW=0, TW=10, UIB=50 scored 500 with no trades.
 func TestListingsDoNotEarnItemBonus(t *testing.T) {
 	p := ActivityPolicy{Version: "reg", ListingWeight: 0, TradeWeight: 10,
-		NewCounterpartyBonus: 1, UniqueItemBonus: 50, RepeatDecayNum: 1, RepeatDecayDen: 2}
+		NewCounterpartyBonus: 1, UniqueItemBonus: 50, RepeatDecayNum: 1, RepeatDecayDen: 2,
+		MaxListingsCounted: 20}
 	var evs []ActivityEvent
 	for i := 0; i < 10; i++ {
 		evs = append(evs, listing("a", string(rune('a'+i))))
@@ -257,8 +275,54 @@ func TestListingsDoNotEarnItemBonus(t *testing.T) {
 				evs[i] = listing("a", string(rune('a'+i)))
 			}
 			l := mustScore(t, p, "a", evs)
-			if l.ItemBonus != 0 || l.UniqueItems != 0 || l.Total != int64(n)*p.ListingWeight {
+			counted := minInt(n, p.MaxListingsCounted)
+			if l.ItemBonus != 0 || l.UniqueItems != 0 || l.Total != int64(counted)*p.ListingWeight {
 				t.Fatalf("policy %+v n=%d: listings scored %+v", p, n, l)
+			}
+		}
+	}
+}
+
+// Listing points are bounded per scoring window: listings beyond
+// MaxListingsCounted score zero and are reported as CappedListings.
+func TestListingsBeyondCapScoreZero(t *testing.T) {
+	p := ActivityPolicy{Version: "cap", ListingWeight: 2, TradeWeight: 10,
+		NewCounterpartyBonus: 1, UniqueItemBonus: 1, RepeatDecayNum: 1, RepeatDecayDen: 2,
+		MaxListingsCounted: 3}
+	var evs []ActivityEvent
+	for i := 0; i < 5; i++ {
+		evs = append(evs, listing("a", string(rune('a'+i))))
+	}
+	b := mustScore(t, p, "a", evs)
+	if b.Listings != 5 || b.CappedListings != 2 || b.ListingPoints != 6 || b.Total != 6 {
+		t.Fatalf("5 listings with cap 3: %+v", b)
+	}
+	if b.UniqueItems != 0 || b.ItemBonus != 0 {
+		t.Fatalf("listings must earn no item bonus even under the cap: %+v", b)
+	}
+	// A trade is unaffected by the listing cap and is worth more than the
+	// capped listing points.
+	evs = append(evs, trade(ActivityPurchase, "a", "b", "z"))
+	b = mustScore(t, p, "a", evs)
+	if b.CappedListings != 2 || b.ListingPoints != 6 || b.TradePoints != 10 || b.Total != 6+10+1+1 {
+		t.Fatalf("listings plus one trade with cap 3: %+v", b)
+	}
+}
+
+// For every valid grid policy and every listing count, listing points are
+// min(n, cap) * ListingWeight and the excess is reported, never silently lost.
+func TestListingCapBoundsPointsAcrossGrid(t *testing.T) {
+	for _, p := range testPolicies() {
+		for n := 0; n <= 25; n++ {
+			evs := make([]ActivityEvent, n)
+			for i := range evs {
+				evs[i] = listing("a", string(rune('a'+i%26)))
+			}
+			b := mustScore(t, p, "a", evs)
+			counted := minInt(n, p.MaxListingsCounted)
+			if b.Listings != int64(n) || b.CappedListings != int64(n-counted) ||
+				b.ListingPoints != int64(counted)*p.ListingWeight || b.Total != b.ListingPoints {
+				t.Fatalf("policy %+v n=%d: %+v", p, n, b)
 			}
 		}
 	}
@@ -350,11 +414,45 @@ func TestScoreOverflowIsReportedNotWrapped(t *testing.T) {
 	// Extreme valid policy with a handful of events stays exact.
 	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
 		NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
-		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 3}
+		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 3, MaxListingsCounted: MaxListingsCap}
 	b := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
 	want := int64(MaxPolicyValue) + int64(MaxPolicyValue) + int64(MaxPolicyValue)
 	if b.Total != want {
 		t.Fatalf("total %d want %d", b.Total, want)
+	}
+}
+
+// ErrOverflow from Score is defence in depth. Under Validate bounds it is not
+// reachable with any event count a test can hold, so the bound is asserted by
+// arithmetic rather than by driving Score to the error. A single event adds at
+// most TradeWeight + NewCounterpartyBonus + UniqueItemBonus (a first trade with a
+// new counterparty and a new item), and a listing adds at most ListingWeight.
+// Reaching MaxInt64 therefore needs more events than this bound.
+func TestOverflowUnreachableWithinValidateBounds(t *testing.T) {
+	perTradeMax := 3 * MaxPolicyValue
+	perListingMax := MaxPolicyValue
+	if perListingMax > perTradeMax {
+		t.Fatal("listing bound must not exceed trade bound")
+	}
+	// Smallest event count whose worst-case total can exceed MaxInt64.
+	minEvents := math.MaxInt64 / perTradeMax
+	// 1.4e9 events is about 92 GiB for the event slice alone (64 bytes each).
+	const minEventsFloor = 1_000_000_000
+	if minEvents < minEventsFloor {
+		t.Fatalf("overflow reachable with %d events: bound no longer holds", minEvents)
+	}
+	// Listing points are capped by MaxListingsCap, so listings alone cannot
+	// approach MaxInt64 either.
+	if int64(MaxListingsCap)*MaxPolicyValue > math.MaxInt64/2 {
+		t.Fatal("capped listing points must stay far below MaxInt64")
+	}
+	// The worst-case total of a real max policy still scores exactly.
+	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
+		NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
+		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 0, MaxListingsCounted: MaxListingsCap}
+	b := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
+	if b.Total != 3*MaxPolicyValue {
+		t.Fatalf("max policy single trade total %d", b.Total)
 	}
 }
 
@@ -402,19 +500,25 @@ func checkBreakdown(t *testing.T, p ActivityPolicy, member string, evs []Activit
 	if b.UniqueItems > b.Trades {
 		t.Fatalf("unique items %d exceed trades %d: listings must not count", b.UniqueItems, b.Trades)
 	}
+	counted := b.Listings - b.CappedListings
+	if counted < 0 || counted > int64(p.MaxListingsCounted) || b.ListingPoints != counted*p.ListingWeight {
+		t.Fatalf("listing accounting broken: counted %d cap %d points %d: %+v",
+			counted, p.MaxListingsCounted, b.ListingPoints, b)
+	}
 }
 
 // FuzzScore checks that for any inputs Score either validates the policy, or
 // returns a breakdown whose identities hold and that never goes negative.
 func FuzzScore(f *testing.F) {
-	f.Add(int64(1), int64(10), int64(5), int64(2), int64(1), int64(2), 2, []byte{0, 0, 1, 0, 1, 0, 2, 1})
-	f.Add(int64(0), int64(1), int64(1), int64(1), int64(1), int64(2), 0, []byte{1, 0, 0, 0})
+	f.Add(int64(1), int64(10), int64(5), int64(2), int64(1), int64(2), 2, 5, []byte{0, 0, 1, 0, 1, 0, 2, 1})
+	f.Add(int64(0), int64(1), int64(1), int64(1), int64(1), int64(2), 0, 1, []byte{1, 0, 0, 0})
 	f.Add(int64(MaxPolicyValue-1), int64(MaxPolicyValue), int64(MaxPolicyValue), int64(MaxPolicyValue),
-		int64(MaxPolicyValue-1), int64(MaxPolicyValue), MaxRepeatsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
-	f.Fuzz(func(t *testing.T, lw, tw, cb, ub, num, den int64, maxRep int, data []byte) {
+		int64(MaxPolicyValue-1), int64(MaxPolicyValue), MaxRepeatsCap, MaxListingsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
+	f.Fuzz(func(t *testing.T, lw, tw, cb, ub, num, den int64, maxRep, maxList int, data []byte) {
 		p := ActivityPolicy{Version: "fuzz", ListingWeight: lw, TradeWeight: tw,
 			NewCounterpartyBonus: cb, UniqueItemBonus: ub,
-			RepeatDecayNum: num, RepeatDecayDen: den, MaxRepeatsCounted: maxRep}
+			RepeatDecayNum: num, RepeatDecayDen: den, MaxRepeatsCounted: maxRep,
+			MaxListingsCounted: maxList}
 		var evs []ActivityEvent
 		for i := 0; i+4 <= len(data) && len(evs) < 256; i += 4 {
 			c := data[i : i+4]
@@ -451,6 +555,10 @@ func FuzzScore(f *testing.F) {
 		}
 		if b.ItemBonus != b.UniqueItems*p.UniqueItemBonus || b.UniqueItems > b.Trades {
 			t.Fatalf("item accounting broken (listings must not count): %+v", b)
+		}
+		counted := b.Listings - b.CappedListings
+		if counted < 0 || counted > int64(p.MaxListingsCounted) || b.ListingPoints != counted*p.ListingWeight {
+			t.Fatalf("listing cap accounting broken: %+v", b)
 		}
 	})
 }

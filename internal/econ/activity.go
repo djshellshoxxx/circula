@@ -26,6 +26,10 @@ const MaxPolicyValue int64 = 1<<31 - 1
 // MaxRepeatsCap bounds MaxRepeatsCounted.
 const MaxRepeatsCap int = 1 << 20
 
+// MaxListingsCap bounds MaxListingsCounted. With it, listing points are at most
+// MaxListingsCap * MaxPolicyValue, far below int64.
+const MaxListingsCap int = 1 << 20
+
 // ErrActivityPolicy is the sentinel for an invalid ActivityPolicy.
 var ErrActivityPolicy = errors.New("econ: invalid activity policy")
 
@@ -77,6 +81,9 @@ type ActivityEvent struct {
 //     Must satisfy 0 < Num < Den.
 //   - MaxRepeatsCounted: repeat trades numbered above this with the same
 //     counterparty add zero trade points (they are still counted as capped).
+//   - MaxListingsCounted: listings beyond this count in one scoring window add
+//     zero points and are reported as CappedListings. Must be in [1, MaxListingsCap].
+//     Zero is invalid, so an owner must state the bound explicitly.
 //   - Version: label recorded in every breakdown. Required.
 type ActivityPolicy struct {
 	Version              string
@@ -87,6 +94,7 @@ type ActivityPolicy struct {
 	RepeatDecayNum       int64
 	RepeatDecayDen       int64
 	MaxRepeatsCounted    int
+	MaxListingsCounted   int
 }
 
 // Validate returns a *PolicyError for the first violated rule, or nil.
@@ -119,6 +127,9 @@ func (p ActivityPolicy) Validate() error {
 	if p.MaxRepeatsCounted < 0 || p.MaxRepeatsCounted > MaxRepeatsCap {
 		return bad("MaxRepeatsCounted", "out of range")
 	}
+	if p.MaxListingsCounted < 1 || p.MaxListingsCounted > MaxListingsCap {
+		return bad("MaxListingsCounted", "must be in [1, cap]")
+	}
 	return nil
 }
 
@@ -127,8 +138,9 @@ func (p ActivityPolicy) Validate() error {
 type ScoreBreakdown struct {
 	PolicyVersion string
 
-	Listings      int64 // accepted listings by the member
-	ListingPoints int64
+	Listings       int64 // accepted listings by the member, counted and capped
+	CappedListings int64 // listings beyond MaxListingsCounted, worth zero
+	ListingPoints  int64 // (Listings - CappedListings) * ListingWeight
 
 	Trades      int64 // accepted purchases and sales (both directions)
 	TradePoints int64 // sum of effective trade points after decay and cap
@@ -185,6 +197,11 @@ func Score(p ActivityPolicy, member string, events []ActivityEvent) (ScoreBreakd
 		}
 		if ev.Kind == ActivityListing {
 			b.Listings++
+			// Listings earn ListingWeight only: never the counterparty or item bonus.
+			if b.Listings-b.CappedListings > int64(p.MaxListingsCounted) {
+				b.CappedListings++
+				continue
+			}
 			if b.ListingPoints, err = addChecked(b.ListingPoints, p.ListingWeight); err != nil {
 				return ScoreBreakdown{}, err
 			}
