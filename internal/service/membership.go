@@ -126,6 +126,10 @@ func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, ne
 		if err != nil {
 			return err
 		}
+		// GOV-021: a temporary administrator cannot suspend or reinstate an administrator.
+		if p.tempAdmin && m.HasRole(domain.RoleAdmin) {
+			return domain.Forbidden("a temporary administrator cannot suspend or reinstate an administrator")
+		}
 		if to == domain.MemberSuspended {
 			if err := p.requireLasting(); err != nil { // A3-02
 				return err

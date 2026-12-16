@@ -67,6 +67,11 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
 			if target, err = tx.GetMember(netID, in.MemberID); err != nil {
 				return domain.NotFound("member")
 			}
+			// GOV-021: a temporary administrator cannot end a lasting administrator's
+			// membership, which would leave the term as the only administrator.
+			if p.tempAdmin && target.HasRole(domain.RoleAdmin) {
+				return domain.Forbidden("a temporary administrator cannot remove an administrator")
+			}
 		}
 		revisionTarget := target
 		if !adminAction && in.ExpectedRevision != "" {

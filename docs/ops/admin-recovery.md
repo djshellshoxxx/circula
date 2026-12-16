@@ -126,8 +126,8 @@ An appointment made by finalisation is **temporary**: the role ends **14 days** 
 after the applied time). The term is never extended or shortened.
 
 - **While the term runs**, the appointee has the ordinary administrator powers, but may **not grant or revoke the
-  administrator role**, to themselves or to anyone else (refused as forbidden, nothing changes). Reviewer roles stay
-  open to them. This stops a temporary appointment from turning into permanent authority. Making an administrator
+  administrator role**, to themselves or to anyone else, and may **not remove, suspend or reinstate an administrator**
+  (refused as forbidden, nothing changes). Reviewer roles stay open to them. This stops a temporary appointment from turning into permanent authority. Making an administrator
   permanent needs an approved process that the owner has not yet specified.
 - **When the term has ended**, the role stops counting as administrator at once, based on the clock: the network is
   again *administrator required*, and a new request can be made (by anyone eligible, including the former appointee).
@@ -142,7 +142,8 @@ after the applied time). The term is never extended or shortened.
   revokes nothing. It never touches a lasting administrator role, including one the same member holds. It takes no
   `-operator` or `-reason`, because the term end is a clock fact, like the expiry job.
 
-Until the command runs, an ended role is still listed in the member directory as held; it confers no authority.
+Until the command runs, an ended role is still listed in the member directory as held, but it confers no authority:
+authorization checks (including dual-control approval of a pending adjustment) stop counting it from the moment the term ends.
 
 ## What is recorded
 

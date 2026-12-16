@@ -177,3 +177,89 @@ func TestGOV021TermRowIsAppendOnly(t *testing.T) {
 		t.Fatal("term row was deleted")
 	}
 }
+
+// A temporary administrator cannot remove or suspend a lasting administrator, nor
+// reinstate one: that would turn a term into permanent authority (independent
+// review of A3: departure and suspension bypassed the term rule).
+func TestGOV021TempAdminCannotDepartOrSuspendAdmin(t *testing.T) {
+	w := newWorld(t, nil)
+	_, cM := w.Member(w.admin, w.net, "cy@example.org")
+	w.appointed(t)
+	w.Clock.Advance(24 * time.Hour)
+	tu.Must(0, w.Svc.AssignRole(w.Ctx, sys, w.net.ID, cM.ID, domain.RoleAdmin))
+	status := func() string {
+		var s string
+		if err := w.Store.DB().QueryRow(`SELECT status FROM members WHERE id = ?`, cM.ID).Scan(&s); err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	if got := w.liveAdmins(cM.ID); got != 1 {
+		t.Fatalf("lasting admin has %d live admin roles, want 1", got)
+	}
+	_, err := w.Svc.DepartMember(w.Ctx, w.a, w.net.ID, service.DepartInput{MemberID: cM.ID,
+		ReasonCode: domain.RemovalRuleBreach, Reason: "probe"})
+	wantCode(t, err, domain.ErrForbidden)
+	wantCode(t, w.Svc.SuspendMember(w.Ctx, w.a, w.net.ID, cM.ID, "probe"), domain.ErrForbidden)
+	if w.liveAdmins(cM.ID) != 1 || status() != string(domain.MemberActive) {
+		t.Fatal("a refused removal or suspension changed the lasting administrator")
+	}
+	// A suspended lasting administrator cannot be reinstated by a temporary one either.
+	if _, err := w.Store.DB().Exec(`UPDATE members SET status='suspended' WHERE id = ?`, cM.ID); err != nil {
+		t.Fatal(err)
+	}
+	wantCode(t, w.Svc.RestoreMember(w.Ctx, w.a, w.net.ID, cM.ID, "probe"), domain.ErrForbidden)
+	if w.liveAdmins(cM.ID) != 1 || status() != string(domain.MemberSuspended) {
+		t.Fatal("a refused reinstatement changed the lasting administrator")
+	}
+	// Ordinary members remain under the temporary administrator's normal powers.
+	if err := w.Svc.SuspendMember(w.Ctx, w.a, w.net.ID, w.bM.ID, "ordinary member"); err != nil {
+		t.Fatalf("temporary administrator refused an ordinary member: %v", err)
+	}
+}
+
+// A proposal made during a term cannot be approved and posted once the term has
+// ended: the proposer no longer counts as an administrator (independent review
+// of A3: dual-control read the proposer's raw roles).
+func TestGOV021ExpiredTermProposalCannotBePosted(t *testing.T) {
+	for _, ended := range []bool{false, true} {
+		name := "running"
+		if ended {
+			name = "ended"
+		}
+		t.Run(name, func(t *testing.T) {
+			// The request outlives the term, so only the term's end can close the approval path.
+			w := newWorldCfg(t, func(p *domain.Policy) { p.DualControlThreshold = 1000 },
+				func(c *service.Config) { c.PendingAdjustmentTTL = 60 * 24 * time.Hour })
+			approver, cM := w.Member(w.admin, w.net, "cy@example.org")
+			w.appointed(t)
+			tu.Must(0, w.Svc.AssignRole(w.Ctx, sys, w.net.ID, cM.ID, domain.RoleAdmin))
+			pa := tu.Must(w.Svc.CreateAdjustmentRequest(w.Ctx, w.a, w.net.ID, service.AdjustInput{
+				MemberID: w.bM.ID, Amount: 5000, Direction: service.AdjustCredit, Reason: "Correction",
+				IdempotencyKey: w.Key()})).Pending
+			if pa == nil {
+				t.Fatal("above-threshold proposal did not require independent approval")
+			}
+			w.Clock.Advance(25 * time.Hour) // a newly granted administrator waits 24h to decide
+			if ended {
+				w.Clock.Advance(domain.AdminRecoveryTermLength)
+			}
+			before := ledgerDigest(t, w)
+			posted, err := w.Svc.ApproveAdjustment(w.Ctx, approver, w.net.ID, pa.ID)
+			if !ended {
+				if err != nil || posted == nil {
+					t.Fatalf("running term proposal refused: %v", err)
+				}
+				return
+			}
+			wantCode(t, err, domain.ErrInvalidState)
+			if posted != nil || ledgerDigest(t, w) != before {
+				t.Fatal("approval of an ended term's proposal changed the ledger")
+			}
+			stored := tu.Must(w.Svc.GetPendingAdjustment(w.Ctx, approver, w.net.ID, pa.ID))
+			if stored.Status != domain.PendingOpen || stored.TxID != "" {
+				t.Fatalf("refused approval changed pending state: %+v", stored)
+			}
+		})
+	}
+}
