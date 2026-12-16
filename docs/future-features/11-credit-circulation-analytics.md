@@ -55,7 +55,7 @@ In addition: check migration rollback, restart recovery, `go test -race ./...`, 
 - chartjs/Chart.js — MIT client charts; bundle locally, no CDN.
 - gonum/gonum — BSD-style numeric functions if advanced statistics later justified.
 
-**No upstream source is copied by this spec.** Before porting: pin a full upstream commit and file path, review its exact per-file license and dependencies, record ownership/attribution, run advisory scanning and build/API tests. A permissive license permits reuse subject to its conditions, but never means that the other project's business logic is safe for Circula. Circula currently has no approved product license; owner/license review must precede third-party copying or redistribution.
+**No upstream source is copied by this spec.** Before porting: pin a full upstream commit and file path, review its exact per-file license and dependencies, record ownership/attribution, run advisory scanning and build/API tests. A permissive license permits reuse subject to its conditions, but never means that the other project's business logic is safe for Circula. Circula is AGPL-3.0-only with a commercial licence (DEC-004, see `LICENSING.md`); owner review of each upstream licence still precedes third-party copying or redistribution.
 
 ## Explicit non-goals
 

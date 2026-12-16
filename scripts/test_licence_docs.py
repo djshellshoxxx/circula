@@ -43,7 +43,30 @@ STALE_PATTERNS = [
     re.compile(r"no licen[cs]e has been chosen", re.I),
     re.compile(r"Decide the licen[cs]e", re.I),
     re.compile(r"Not decided here", re.I),
+    re.compile(r"no approved product licen", re.I),
+    re.compile(r"unlicensed", re.I),
+    re.compile(r"licen[cs]e (is )?(still )?open", re.I),
+    re.compile(r"licen[cs]e undecided", re.I),
+    re.compile(r"no licen[cs]e", re.I),
+    re.compile(r"[Oo]wner gates?\b(?![^\n]*sub-decision)[^\n]*\blicen[cs]e\b"),
 ]
+
+# Wider scan: future-feature specs, wiki, plans and HANDOFF.md. Archived and dated audit
+# records (file names containing a YYYY-MM-DD date, or anything under an archive folder)
+# are historical and are excluded.
+DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def broad_statement_files():
+    files = []
+    for pattern in ("docs/future-features/*.md", "docs/wiki/*.md", "docs/plans/*.md"):
+        for path in sorted(ROOT.glob(pattern)):
+            rel = path.relative_to(ROOT).as_posix()
+            if "archive" in rel or DATED_NAME.search(path.name):
+                continue
+            files.append(rel)
+    files.append("HANDOFF.md")
+    return files
 
 
 class LicenceDocsTest(unittest.TestCase):
@@ -62,6 +85,26 @@ class LicenceDocsTest(unittest.TestCase):
                         problems.append(f"{rel}:{lineno}: {line.strip()}")
                         break
         self.assertEqual(problems, [], "stale licence statements contradict LICENSE:\n" + "\n".join(problems))
+
+    def test_broad_scan_covers_future_features_wiki_plans_and_handoff(self):
+        files = broad_statement_files()
+        self.assertIn("docs/future-features/UPSTREAM_PORTING_RESEARCH.md", files)
+        self.assertIn("docs/wiki/Developer-Guide.md", files)
+        self.assertIn("docs/plans/circula-completion-matrix.md", files)
+        self.assertIn("HANDOFF.md", files)
+        self.assertFalse(any("archive" in f for f in files))
+        self.assertFalse(any(DATED_NAME.search(f) for f in files))
+
+    def test_no_stale_licence_wording_in_broad_scan(self):
+        problems = []
+        for rel in broad_statement_files():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            for lineno, line in enumerate(text.splitlines(), 1):
+                for pat in STALE_PATTERNS:
+                    if pat.search(line):
+                        problems.append(f"{rel}:{lineno}: {line.strip()}")
+                        break
+        self.assertEqual(problems, [], "stale licence wording in living docs:\n" + "\n".join(problems))
 
 
 if __name__ == "__main__":
