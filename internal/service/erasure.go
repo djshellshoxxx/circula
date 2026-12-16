@@ -188,7 +188,7 @@ func (s *Service) anonymise(ctx context.Context, actor domain.Actor, netID, memb
 		// the operator CLI (System actor).
 		// A deferred administrator request never removes the login (A3-05). The
 		// member's own deferred request does: they passed the step-up when asking.
-		eraseLogin := mode.self || (p.actor.System && !(mode.processing && pending.RequestedBy == domain.DeferralRequestedByAdmin))
+		eraseLogin := mode.self || (p.actor.System && (!mode.processing || pending.RequestedBy != domain.DeferralRequestedByAdmin))
 		if eraseLogin {
 			if rep.PersonErased, err = s.erasePersonIfUnused(tx, target); err != nil {
 				return err
