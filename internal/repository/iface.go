@@ -39,6 +39,7 @@ type Tx interface {
 	PendingAdjustmentRepo
 	BreakGlassRepo
 	ErasureRepo
+	ErasureDeferralRepo
 	SetupStateRepo
 	SuspensionRepo
 	InactivityRepo

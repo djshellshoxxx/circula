@@ -116,6 +116,14 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d activity signals", signals)
 		}
 		delete(after.Tables, "activity_signals")
+		// Migration 32 (SEC-018) adds the deferred-erasure tables; the upgrade must leave them empty.
+		var deferrals int
+		tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM erasure_deferrals").Scan(&deferrals))
+		if deferrals != 0 {
+			t.Fatalf("upgrade invented %d erasure deferrals", deferrals)
+		}
+		delete(after.Tables, "erasure_deferrals")
+		delete(after.Tables, "erasure_deferral_outcomes")
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

@@ -139,6 +139,8 @@ subject and no free text, so they name no member.
 | `disputes` | `id`, `network_id`, `tx_id`, `opened_by`, `category`, `status`, `outcome`, `reversal_amount`, `reviewer_id`, `opened_at`, `decided_at`, `policy_version` |
 | `entries` | `id`, `network_id`, `tx_id`, `account_id`, `amount`, `ledger_seq`, `posted_at` |
 | `posting_credit_checks` | `entry_id`, `network_id`, `legacy_unverified`, `checked_at`, `policy_version`, `balance_before`, `is_system`, `limit_override`, `limit_override_until`, `effective_limit` |
+| `erasure_deferral_outcomes` | `deferral_id`, `outcome`, `done_at` |
+| `erasure_deferrals` | `id`, `network_id`, `member_id`, `person_id`, `requested_at`, `reason_code`, `requested_by` |
 | `idempotency_keys` | `network_id`, `actor_id`, `operation`, `key`, `fingerprint`, `result_ref`, `created_at`, `expires_at` |
 | `invitations` | `id`, `network_id`, `created_by`, `created_at`, `expires_at`, `used_at`, `used_by`, `revoked_at` |
 | `listings` | `id`, `network_id`, `member_id`, `type`, `price`, `status`, `created_at`, `updated_at` |
