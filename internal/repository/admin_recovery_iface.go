@@ -35,4 +35,10 @@ type AdminRecoveryRepo interface {
 	// (domain.AdminRecoveryRequest.DueAt) is at or before now, ascending by id
 	// strictly after afterID (keyset).
 	ExpiredOpenAdminRecovery(now time.Time, afterID string, limit int) ([]*domain.AdminRecoveryRequest, error)
+	// InsertAdminRecoveryTerm records the 14-day term of a finalised appointment.
+	InsertAdminRecoveryTerm(t *domain.AdminRecoveryTerm) error
+	// EndedAdminRecoveryTerms lists terms of any network that ended at or before
+	// now whose role assignment is still live (not yet revoked by the expiry),
+	// ascending by term id strictly after afterID (keyset).
+	EndedAdminRecoveryTerms(now time.Time, afterID string, limit int) ([]*domain.AdminRecoveryTerm, error)
 }

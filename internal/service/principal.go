@@ -18,6 +18,10 @@ type principal struct {
 	// bgAdmin: the administrator role comes only from a live break-glass grant
 	// (SEC-013). Such access must not leave lasting changes behind (SA2-04).
 	bgAdmin bool
+	// tempAdmin: the administrator role comes only from a running GOV-021
+	// recovery term (admin_recovery_term.go). Such a member may not grant or
+	// revoke the administrator role.
+	tempAdmin bool
 }
 
 // requireLasting refuses actions whose effect outlives a break-glass session
@@ -92,6 +96,11 @@ func (s *Service) openAny(tx store.Tx, actor domain.Actor, netID string, scope d
 		return nil, domain.NotFound("network")
 	}
 	p.member = m
+	temp, err := s.applyAdminTerms(tx, m) // GOV-021: ended recovery terms stop counting
+	if err != nil {
+		return nil, err
+	}
+	p.tempAdmin = temp
 	hadAdmin := m.HasRole(domain.RoleAdmin)
 	if err := s.applyBreakGlassRoles(tx, m); err != nil { // SEC-013: temporary roles end with their session
 		return nil, err

@@ -85,11 +85,11 @@ func (s *Service) adminOnMember(tx store.Tx, actor domain.Actor, netID, memberID
 }
 
 // lastAdminGuard refuses removal of the only active administrator (FR-069, SEC-010).
-func lastAdminGuard(tx store.Tx, netID string, target *domain.Member) error {
+func lastAdminGuard(tx store.Tx, netID string, target *domain.Member, now time.Time) error {
 	if !target.HasRole(domain.RoleAdmin) || target.Status != domain.MemberActive {
 		return nil
 	}
-	n, err := tx.CountActiveAdmins(netID)
+	n, err := tx.CountActiveAdmins(netID, now)
 	if err != nil {
 		return err
 	}
@@ -160,7 +160,7 @@ func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, ne
 		action := domain.ActMemberRestored
 		if to == domain.MemberSuspended {
 			action = domain.ActMemberSuspended
-			if err := lastAdminGuard(tx, netID, m); err != nil {
+			if err := lastAdminGuard(tx, netID, m, s.now()); err != nil {
 				return err
 			}
 		}
@@ -227,6 +227,9 @@ func (s *Service) changeRole(ctx context.Context, actor domain.Actor, netID, mem
 		if err := p.requireLasting(); err != nil {
 			return err
 		}
+		if role == domain.RoleAdmin && p.tempAdmin { // GOV-021: a term cannot make permanent authority
+			return domain.Forbidden("a temporary administrator cannot grant or revoke the administrator role")
+		}
 		if role != domain.RoleAdmin && role != domain.RoleReviewer {
 			return domain.Invalid("role", "must be admin or reviewer")
 		}
@@ -247,7 +250,7 @@ func (s *Service) changeRole(ctx context.Context, actor domain.Actor, netID, mem
 				return domain.InvalidState("member does not hold %s", role)
 			}
 			if role == domain.RoleAdmin {
-				if err := lastAdminGuard(tx, netID, m); err != nil {
+				if err := lastAdminGuard(tx, netID, m, s.now()); err != nil {
 					return err
 				}
 			}
@@ -349,7 +352,7 @@ func (s *Service) setCreditLimit(tx store.Tx, actor domain.Actor, netID string, 
 		return nil, nil, err
 	}
 	// SEC-011 option B.1: a raise above the threshold needs the operator.
-	if err := checkLimitRaise(tx, p, "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
+	if err := checkLimitRaise(tx, p, s.now(), "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
 		return nil, nil, err
 	}
 	if err := s.applyCreditLimit(tx, p.net, m, ch, in, "An administrator"); err != nil {

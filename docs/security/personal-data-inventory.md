@@ -90,6 +90,8 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `admin_recovery_requests.first_reason` | free text | Documented reason of the first approval | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Kept: an operator record |
 | `admin_recovery_requests.closed_by` | identifier | Operator staff member who applied (second approval) or refused the request; empty when the system closed it | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
 | `admin_recovery_requests.closed_reason` | free text | Documented reason of the second approval or refusal, or the fixed system reason | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
+| `admin_recovery_requests.second_operator` | identifier | Operator staff member who gave the second approval of an administrator recovery request (GOV-021) | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
+| `admin_recovery_requests.second_reason` | free text | Documented reason of the second approval | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -128,7 +130,8 @@ subject and no free text, so they name no member.
 | Table | Columns |
 |---|---|
 | `account_recovery_codes` | `id`, `person_id`, `created_at`, `used_at` |
-| `admin_recovery_requests` | `id`, `network_id`, `requester_member_id`, `status`, `requested_at`, `expires_at`, `first_approved_at`, `closed_at`, `role_assignment_id` |
+| `admin_recovery_requests` | `id`, `network_id`, `requester_member_id`, `status`, `requested_at`, `expires_at`, `first_approved_at`, `second_approved_at`, `objection_ends_at`, `closed_at`, `role_assignment_id` |
+| `admin_recovery_terms` | `id`, `network_id`, `request_id`, `member_id`, `role_assignment_id`, `applied_at`, `term_ends_at` |
 | `accounts` | `id`, `network_id`, `member_id`, `is_system`, `balance`, `limit_override`, `limit_override_until` |
 | `activity_signals` | `id`, `network_id`, `kind`, `member_id`, `other_member_id`, `period_start`, `window_ms`, `observed`, `threshold`, `raised_at`, `resolved_at`, `resolved_by`, `outcome` |
 | `announcements` | `id`, `network_id`, `created_by`, `published_at`, `effective_at`, `deleted_at`, `deleted_by`, `supersedes_id` |

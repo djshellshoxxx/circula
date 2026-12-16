@@ -80,8 +80,8 @@ func TestGOV021AdminRecoveryPage(t *testing.T) {
 		Operator: "Ravi", Reason: "ticket 5 objection period ended"}))
 	view := bob.get(w.base() + "/admin-recovery")
 	checkPage(t, "admin recovery history", view)
-	bob.mustContain(view, "alice@example.org", "Approved twice, the objection period ended, and the member is now an administrator", "First approval",
-		"Second approval by a different operator; administrator appointed", "Platform operator")
+	bob.mustContain(view, "alice@example.org", "Approved twice, the objection period ended, and the member is now a temporary administrator for 14 days", "First approval",
+		"Finalised after the objection period; temporary administrator appointed for 14 days", "Platform operator")
 	for _, secret := range []string{"Olga", "Piet", "ticket 5"} {
 		if strings.Contains(view.Body, secret) {
 			t.Errorf("members' page shows %q", secret)

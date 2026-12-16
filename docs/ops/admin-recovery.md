@@ -119,6 +119,31 @@ ends** (`domain.AdminRecoveryFinalizeWindow`) if no operator finalises it. The j
 requests, audits `admin_recovery.expired` and notifies the members; an approval, objection or finalisation attempt on an
 expired request does the same and is refused. The member may ask again.
 
+## Temporary appointment (14 days)
+
+An appointment made by finalisation is **temporary**: the role ends **14 days** after it is applied
+(`domain.AdminRecoveryTermLength`; the term is recorded once in `admin_recovery_terms`, and its end is exactly 14 days
+after the applied time). The term is never extended or shortened.
+
+- **While the term runs**, the appointee has the ordinary administrator powers, but may **not grant or revoke the
+  administrator role**, to themselves or to anyone else (refused as forbidden, nothing changes). Reviewer roles stay
+  open to them. This stops a temporary appointment from turning into permanent authority. Making an administrator
+  permanent needs an approved process that the owner has not yet specified.
+- **When the term has ended**, the role stops counting as administrator at once, based on the clock: the network is
+  again *administrator required*, and a new request can be made (by anyone eligible, including the former appointee).
+- **Revocation.** The operator runs, on a schedule of their choosing:
+
+  ```
+  circula admin-recovery expire
+  ```
+
+  It revokes the role assignment of every appointment whose term has ended, audits each as `admin_recovery.term_ended`
+  (network and platform scope, actor type system) and tells every current member. It is **idempotent**: a second run
+  revokes nothing. It never touches a lasting administrator role, including one the same member holds. It takes no
+  `-operator` or `-reason`, because the term end is a clock fact, like the expiry job.
+
+Until the command runs, an ended role is still listed in the member directory as held; it confers no authority.
+
 ## What is recorded
 
 | Step | Audit action | Scope | Actor type |
@@ -129,6 +154,7 @@ expired request does the same and is refused. The member may ask again.
 | Objection | `admin_recovery.objected` (objector identity in the audit record only) | platform and network | member |
 | Finalisation | `admin_recovery.applied`, plus `role.granted` for the member | platform and network (`role.granted`: network) | platform_operator |
 | Refusal | `admin_recovery.refused` | platform and network | platform_operator |
+| Term ended, role revoked (`expire`) | `admin_recovery.term_ended` | platform and network | system |
 | Expiry | `admin_recovery.expired` | platform and network | system |
 | Other open request closed | `admin_recovery.superseded` | platform and network | system |
 | Operator lists requests | `admin_recovery.listed` (reason, operator name, counts; subjects: the requesters shown) | platform, and each network shown | platform_operator |
@@ -136,7 +162,8 @@ expired request does the same and is refused. The member may ask again.
 Members see these steps on the *Administrator recovery* page and through `GET /api/v1/admin-recovery/events` without
 operator names, reasons or the objector's identity; the appointed administrator sees the full events in the audit log.
 Table: `admin_recovery_requests` (append-only, one transition per step, enforced by triggers; migration 0029 added the
-objection period by rebuilding the table, and kept every existing row).
+objection period by rebuilding the table, and kept every existing row). Table: `admin_recovery_terms` (migration 0030,
+append-only; one row per applied appointment, with its end time).
 
 ## Residual risk
 

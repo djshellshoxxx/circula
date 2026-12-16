@@ -42,6 +42,7 @@ const (
 	NotifAdminRecoveryApplied         = "network.admin_recovery_applied"
 	NotifAdminRecoveryRefused         = "network.admin_recovery_refused"
 	NotifAdminRecoveryExpired         = "network.admin_recovery_expired"
+	NotifAdminRecoveryTermEnded       = "network.admin_recovery_term_ended"
 )
 
 // adminRecoveryLink is the members' page of the process, inside the network.
@@ -59,11 +60,13 @@ var adminRecoveryNotices = map[string][2]string{
 	NotifAdminRecoveryObjected: {"Administrator recovery stopped by an objection",
 		"A member objected to a request to appoint an administrator during its objection period. The procedure has stopped. Nothing changed."},
 	NotifAdminRecoveryApplied: {"An administrator was appointed",
-		"A request to appoint an administrator passed its 48-hour objection period with no objection, and an operator finished it. That member is now an administrator of this network. Balances and history are unchanged."},
+		"A request to appoint an administrator passed its 48-hour objection period with no objection, and an operator finished it. That member is now a temporary administrator of this network for 14 days, after which the role ends. Balances and history are unchanged."},
 	NotifAdminRecoveryRefused: {"Administrator recovery refused",
 		"A platform operator refused a request to appoint an administrator. Nothing changed."},
 	NotifAdminRecoveryExpired: {"Administrator recovery request expired",
 		"A request to appoint an administrator was not approved within 7 days and has expired. Nothing changed."},
+	NotifAdminRecoveryTermEnded: {"Temporary administrator term ended",
+		"The 14-day term of a member appointed administrator through administrator recovery has ended, and their administrator role has been removed. If the network still has no active administrator, a new request can be made."},
 }
 
 // AdminRecoveryInput is a member's request to be appointed administrator.
@@ -799,11 +802,17 @@ func (s *Service) FinalizeAdminRecovery(ctx context.Context, actor domain.Actor,
 		if !ok { // cannot happen in one serialised write unit; rolls the grant back if it ever does
 			return domain.InvalidState("recovery request is no longer in its objection period")
 		}
+		term := &domain.AdminRecoveryTerm{ID: s.id(), NetworkID: net.ID, RequestID: r.ID, MemberID: m.ID,
+			RoleAssignmentID: roleID, AppliedAt: now, TermEndsAt: now.Add(domain.AdminRecoveryTermLength)}
+		if err := tx.InsertAdminRecoveryTerm(term); err != nil { // GOV-021: 14 days, then the role ends
+			return err
+		}
 		if err := s.auditRecovery(tx, actor, net.ID, domain.ActorOperator, auditEntry{Action: domain.ActAdminRecoveryApplied, TargetType: "admin_recovery",
 			TargetID: r.ID, Reason: reason, Subjects: []string{m.ID},
 			Before: map[string]any{"status": string(domain.AdminRecoveryObjectionPeriod)},
 			After: map[string]any{"status": string(domain.AdminRecoveryApplied), "operator": op, "first_operator": r.FirstOperator,
-				"second_operator": r.SecondOperator, "approval": 2, "member": m.ID, "role": string(domain.RoleAdmin), "role_assignment": roleID}}); err != nil {
+				"second_operator": r.SecondOperator, "approval": 2, "member": m.ID, "role": string(domain.RoleAdmin), "role_assignment": roleID,
+				"term_ends_at": term.TermEndsAt.UTC().Format(time.RFC3339)}}); err != nil {
 			return err
 		}
 		if err := s.emit(tx, net.ID, "", actor.RequestID, auditEntry{Type: domain.ActorOperator, Action: domain.ActRoleGranted,

@@ -22,6 +22,7 @@ func TestGOV021ObjectionMigrationPreservesRequests(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "recovery-objection.db")
 	legacy := tu.Must(store.OpenAtVersion(ctx, path, 28))
 	t.Cleanup(func() { _ = legacy.Close() })
+	addTermTableForFixture(t, legacy)
 	ids := &tu.IDs{}
 	cfg := service.Config{IDs: ids, Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8}}
 	e := &tu.Env{T: t, Ctx: ctx, Store: legacy, Svc: tu.Must(service.New(legacy, cfg))}
@@ -74,6 +75,7 @@ func TestGOV021ObjectionMigrationPreservesRequests(t *testing.T) {
 	if len(before) != 6 {
 		t.Fatalf("seeded %d requests, want 6", len(before))
 	}
+	dropTermTableBeforeUpgrade(t, legacy)
 	if err := legacy.Close(); err != nil {
 		t.Fatal(err)
 	}

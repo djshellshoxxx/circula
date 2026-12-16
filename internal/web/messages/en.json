@@ -501,7 +501,7 @@
     "other": "First approval given; waiting for a second, different operator"
   },
   "admin_recovery.status.applied": {
-    "other": "Approved twice, the objection period ended, and the member is now an administrator"
+    "other": "Approved twice, the objection period ended, and the member is now a temporary administrator for 14 days"
   },
   "admin_recovery.status.refused": {
     "other": "Refused"
@@ -519,7 +519,7 @@
     "other": "First approval"
   },
   "admin_recovery.event.admin_recovery.applied": {
-    "other": "Second approval by a different operator; administrator appointed"
+    "other": "Finalised after the objection period; temporary administrator appointed for 14 days"
   },
   "admin_recovery.event.admin_recovery.refused": {
     "other": "Refused"
@@ -562,6 +562,9 @@
   },
   "admin_recovery.event.admin_recovery.listed": {
     "other": "A platform operator viewed the requests"
+  },
+  "admin_recovery.event.admin_recovery.term_ended": {
+    "other": "The 14-day term ended; the administrator role was removed"
   },
   "auth.title.sign_in": {
     "other": "Sign in"

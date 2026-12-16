@@ -119,3 +119,38 @@ func (r *AdminRecoveryRequest) StatusAt(t time.Time) AdminRecoveryStatus {
 func SameOperator(a, b string) bool {
 	return strings.EqualFold(strings.Join(strings.Fields(a), " "), strings.Join(strings.Fields(b), " "))
 }
+
+// AdminRecoveryTermLength is how long an administrator appointed through
+// recovery keeps the role (owner direction 2026-12-16). The term is fixed at
+// appointment: term end = applied time + this length. While it runs the
+// appointee may not grant or revoke the administrator role; when it ends the
+// role stops counting as administrator and the operator expiry command revokes it.
+const AdminRecoveryTermLength = 14 * 24 * time.Hour
+
+// ActAdminRecoveryTermEnded is audited when the operator expiry command revokes
+// a recovery-granted administrator role whose term has ended.
+const ActAdminRecoveryTermEnded = "admin_recovery.term_ended"
+
+// AdminRecoveryTerm is the append-only record of a temporary appointment: the
+// role assignment a finalised request created and the moment its term ends.
+type AdminRecoveryTerm struct {
+	ID               string
+	NetworkID        string
+	RequestID        string
+	MemberID         string
+	RoleAssignmentID string
+	AppliedAt        time.Time
+	TermEndsAt       time.Time
+}
+
+// Running reports whether the term is in force at t.
+func (t AdminRecoveryTerm) Running(at time.Time) bool {
+	return at.Before(t.TermEndsAt)
+}
+
+// AdminGrant is one live administrator role assignment of a member. TermEndsAt
+// is set only for an appointment made through recovery; nil is a lasting grant.
+type AdminGrant struct {
+	RoleAssignmentID string
+	TermEndsAt       *time.Time
+}

@@ -24,6 +24,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "report-context-upgrade.db")
 	legacy := tu.Must(store.OpenAtVersion(ctx, path, 24))
 	t.Cleanup(func() { _ = legacy.Close() })
+	addTermTableForFixture(t, legacy)
 	ids := &tu.IDs{}
 	cfg := service.Config{IDs: ids, Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8}}
 	e := &tu.Env{T: t, Ctx: ctx, Store: legacy, Svc: tu.Must(service.New(legacy, cfg))}
@@ -74,6 +75,8 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 	// original indexes have been recreated.
 	_, err := legacy.DB().Exec("CREATE INDEX reports_dispute ON networks(name)")
 	tu.Must(0, err)
+	dropTermTableBeforeUpgrade(t, legacy)
+	dropTermTableBeforeUpgrade(t, legacy)
 	tu.Must(0, legacy.Close())
 	failed, err := store.Open(ctx, path)
 	if err == nil {
@@ -84,6 +87,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 		t.Fatalf("failure was outside the intended migration: %v", err)
 	}
 	legacy = tu.Must(store.OpenAtVersion(ctx, path, 24))
+	addTermTableForFixture(t, legacy)
 	if changed := before.Changed(tu.Snapshot(t, legacy.DB())); len(changed) != 0 {
 		t.Fatalf("failed context migration changed durable data: %v", changed)
 	}
@@ -98,6 +102,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 	}
 	_, err = legacy.DB().Exec("DROP INDEX reports_dispute")
 	tu.Must(0, err)
+	dropTermTableBeforeUpgrade(t, legacy)
 	tu.Must(0, legacy.Close())
 	delete(before.Tables, "schema_migrations")
 	delete(before.Tables, "notifications") // every old value is compared below

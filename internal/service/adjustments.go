@@ -173,7 +173,7 @@ func (s *Service) proposeAdjustment(tx store.Tx, p *principal, target *domain.Me
 	if p.member == nil {
 		return "", domain.Forbidden("a member administrator is required to propose an adjustment")
 	}
-	n, err := tx.CountActiveAdmins(p.net.ID)
+	n, err := tx.CountActiveAdmins(p.net.ID, s.now())
 	if err != nil {
 		return "", err
 	}

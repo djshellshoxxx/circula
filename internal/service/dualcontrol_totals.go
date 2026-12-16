@@ -19,11 +19,11 @@ const rollingCapWindow = 24 * time.Hour
 
 // dualControlActive is the D6 activation rule: a threshold is set and a second
 // active administrator exists who could approve.
-func dualControlActive(tx store.Tx, net *domain.Network) (bool, error) {
+func dualControlActive(tx store.Tx, net *domain.Network, now time.Time) (bool, error) {
 	if net.Policy.DualControlThreshold <= 0 {
 		return false, nil
 	}
-	n, err := tx.CountActiveAdmins(net.ID)
+	n, err := tx.CountActiveAdmins(net.ID, now)
 	return n >= 2, err
 }
 
@@ -40,7 +40,7 @@ func (s *Service) overRollingCap(tx store.Tx, p *principal, amount int64) (bool,
 	if p.member == nil {
 		return false, nil
 	}
-	active, err := dualControlActive(tx, p.net)
+	active, err := dualControlActive(tx, p.net, s.now())
 	if err != nil || !active {
 		return false, err
 	}
@@ -79,7 +79,7 @@ func (s *Service) checkAdjustmentReversal(tx store.Tx, p *principal, orig *domai
 	if orig.Kind != domain.KindAdjustment || amount <= 0 || amount > orig.Amount-orig.ReversedTotal {
 		return nil
 	}
-	active, err := dualControlActive(tx, p.net)
+	active, err := dualControlActive(tx, p.net, s.now())
 	if err != nil || !active {
 		return err
 	}
@@ -100,11 +100,11 @@ func (s *Service) checkAdjustmentReversal(tx store.Tx, p *principal, orig *domai
 // credit limit, the network default limit or the sign-up grant by more than
 // the threshold in one step. The operator command named in the error can.
 // Lowering is never capped. System actors (the operator commands) pass.
-func checkLimitRaise(tx store.Tx, p *principal, what, command string, before, after int64) error {
+func checkLimitRaise(tx store.Tx, p *principal, now time.Time, what, command string, before, after int64) error {
 	if p.actor.System || after <= before {
 		return nil
 	}
-	active, err := dualControlActive(tx, p.net)
+	active, err := dualControlActive(tx, p.net, now)
 	if err != nil || !active {
 		return err
 	}
@@ -116,10 +116,10 @@ func checkLimitRaise(tx store.Tx, p *principal, what, command string, before, af
 
 // checkPolicyRaise applies option B.1 to a policy change: the default credit
 // limit and the sign-up grant, against the policy in force.
-func checkPolicyRaise(tx store.Tx, p *principal, nw domain.Policy) error {
+func checkPolicyRaise(tx store.Tx, p *principal, now time.Time, nw domain.Policy) error {
 	old := p.net.Policy
-	if err := checkLimitRaise(tx, p, "the default credit limit", "circula network-limits", old.DefaultCreditLimit, nw.DefaultCreditLimit); err != nil {
+	if err := checkLimitRaise(tx, p, now, "the default credit limit", "circula network-limits", old.DefaultCreditLimit, nw.DefaultCreditLimit); err != nil {
 		return err
 	}
-	return checkLimitRaise(tx, p, "the sign-up grant", "circula network-limits", old.SignupGrant, nw.SignupGrant)
+	return checkLimitRaise(tx, p, now, "the sign-up grant", "circula network-limits", old.SignupGrant, nw.SignupGrant)
 }

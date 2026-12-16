@@ -14,7 +14,7 @@ import (
 
 func init() {
 	extraCommands["admin-recovery"] = cmdAdminRecovery
-	extraUsage = append(extraUsage, "  admin-recovery list|approve|refuse|finalize   dual-approved recovery of a network with no administrator (GOV-021); see docs/ops/admin-recovery.md")
+	extraUsage = append(extraUsage, "  admin-recovery list|approve|refuse|finalize|expire   dual-approved recovery of a network with no administrator (GOV-021); see docs/ops/admin-recovery.md")
 }
 
 const adminRecoveryUsage = `usage:
@@ -22,10 +22,13 @@ const adminRecoveryUsage = `usage:
   circula admin-recovery approve -network SLUG -request ID -operator NAME -reason TEXT
     circula admin-recovery refuse  -network SLUG -request ID -operator NAME -reason TEXT
   circula admin-recovery finalize -network SLUG -request ID -operator NAME -reason TEXT
+  circula admin-recovery expire
 A request is made by a member of the network. The first approval only records it; a second
 approval by a different operator opens a 48-hour objection period. An objection by an active
 member stops the request. After the period, a third operator finalizes it, which applies it,
 and only if no objection was made, the requester is still a member and no administrator is active.
+An appointment lasts 14 days. expire revokes the administrator role of every appointment whose
+term has ended (idempotent, audited, members told); it takes no network or reason.
 No command appoints an administrator otherwise.
 Listing reads member data: it is audited, and the reason is shown to the networks listed.
 `
@@ -67,6 +70,8 @@ func cmdAdminRecovery(ctx context.Context, args []string, stdout, stderr io.Writ
 			fmt.Fprintf(stderr, "circula: %s: -limit must be 1 to %d\n", name, adminRecoveryListMax)
 			return exitUsage
 		}
+	case "expire":
+		// No flags: the term end is a clock fact, recorded like the expiry job.
 	case "approve", "refuse", "finalize":
 		if network == "" || request == "" || operator == "" || reason == "" {
 			fmt.Fprintf(stderr, "circula: %s: -network, -request, -operator and -reason are required\n", name)
@@ -137,6 +142,12 @@ func cmdAdminRecovery(ctx context.Context, args []string, stdout, stderr io.Writ
 			return fail(err)
 		}
 		fmt.Fprintf(stdout, "request %s refused by %s; nothing changed\n", r.ID, r.ClosedBy)
+	case "expire":
+		n, err := svc.ExpireAdminRecoveryTerms(ctx, actor)
+		if err != nil {
+			return fail(err)
+		}
+		fmt.Fprintf(stdout, "revoked %d administrator role(s) whose 14-day recovery term has ended\n", n)
 	case "finalize":
 		r, err := svc.FinalizeAdminRecovery(ctx, actor, in)
 		if err != nil {

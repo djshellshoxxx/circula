@@ -130,3 +130,35 @@ func (t *txImpl) ExpiredOpenAdminRecovery(now time.Time, afterID string, limit i
 			OR (status = 'objection_period' AND objection_ends_at + 604800000 <= ?))
 		ORDER BY id LIMIT ?`, afterID, ms(now), ms(now), limitOf(limit))
 }
+
+// InsertAdminRecoveryTerm records the term of a finalised appointment. The
+// schema refuses anything but an applied recovery's own administrator role.
+func (t *txImpl) InsertAdminRecoveryTerm(a *domain.AdminRecoveryTerm) error {
+	_, err := t.exec(`INSERT INTO admin_recovery_terms(id,network_id,request_id,member_id,role_assignment_id,applied_at,term_ends_at)
+		VALUES (?,?,?,?,?,?,?)`,
+		a.ID, a.NetworkID, a.RequestID, a.MemberID, a.RoleAssignmentID, ms(a.AppliedAt), ms(a.TermEndsAt))
+	return err
+}
+
+func (t *txImpl) EndedAdminRecoveryTerms(now time.Time, afterID string, limit int) ([]*domain.AdminRecoveryTerm, error) {
+	rows, err := t.query(`SELECT term.id, term.network_id, term.request_id, term.member_id, term.role_assignment_id,
+		term.applied_at, term.term_ends_at FROM admin_recovery_terms term
+		JOIN role_assignments r ON r.id = term.role_assignment_id
+		WHERE term.term_ends_at <= ? AND r.revoked_at IS NULL AND term.id > ?
+		ORDER BY term.id LIMIT ?`, ms(now), afterID, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []*domain.AdminRecoveryTerm
+	for rows.Next() {
+		var a domain.AdminRecoveryTerm
+		var applied, ends int64
+		if err := rows.Scan(&a.ID, &a.NetworkID, &a.RequestID, &a.MemberID, &a.RoleAssignmentID, &applied, &ends); err != nil {
+			return nil, err
+		}
+		a.AppliedAt, a.TermEndsAt = fromMS(applied), fromMS(ends)
+		out = append(out, &a)
+	}
+	return out, rows.Err()
+}
