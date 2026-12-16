@@ -164,6 +164,7 @@ func TestNewHandlersKeySurvivesRestart(t *testing.T) {
 }
 
 func TestSetupResetCommand(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	ctx := context.Background()

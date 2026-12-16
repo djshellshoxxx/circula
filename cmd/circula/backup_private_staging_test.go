@@ -83,6 +83,8 @@ func TestSnapshotUsesPrivateStaging(t *testing.T) {
 				keys := snapshotKeys{Sign: []byte("backup signing key")}
 				if encrypted {
 					keys.Encrypt = make([]byte, 32)
+				} else {
+					keys.Purpose = syntheticPlaintextPurpose
 				}
 				injected := errors.New("verification failed")
 				var work string
@@ -194,7 +196,7 @@ func TestPlainSnapshotSweepsOnlyStaleBackupWork(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := snapshot(context.Background(), raw, filepath.Join(dir, "backup.db"), "test", time.Now(), nil, nil); err != nil {
+	if _, err := snapshotWith(context.Background(), raw, filepath.Join(dir, "backup.db"), "test", time.Now(), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(stale); !errors.Is(err, os.ErrNotExist) {

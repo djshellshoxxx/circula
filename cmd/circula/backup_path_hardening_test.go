@@ -17,6 +17,7 @@ import (
 // must still have its integrity, schema and ledger checks run on the snapshot
 // itself, not on a different file named by the truncated URI.
 func TestBackupDirectoryWithURIMetacharacters(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	for _, name := range []string{"bk#x", "bk?x", "bk%41x"} {
 		if runtime.GOOS == "windows" && strings.Contains(name, "?") {
 			continue // not a valid Windows file name

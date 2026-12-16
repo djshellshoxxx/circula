@@ -86,6 +86,7 @@ func TestJobBackupPanicIsContained(t *testing.T) {
 // -dry-run" would run a real migration, and "unlock -login a b" or an unquoted
 // "-reason fraud suspected" would act on a shortened value.
 func TestOperatorCommandsRefuseLeftoverArguments(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "circula.db")
 	cases := [][]string{

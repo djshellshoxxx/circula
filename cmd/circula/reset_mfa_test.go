@@ -14,6 +14,7 @@ import (
 // A3-03: reset-mfa needs -login and -reason, refuses a person without a second
 // factor, removes it otherwise and audits as the operator.
 func TestResetMFACommand(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	for _, args := range [][]string{

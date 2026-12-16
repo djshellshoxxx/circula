@@ -9,6 +9,7 @@ import (
 // ("-reason fraud suspected") would be stored as "fraud". The limit commands
 // refuse leftover words instead, before they open the database.
 func TestLimitCommandsRefuseStrayArguments(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, args := range [][]string{
 		{"credit-limit", "-database", db, "-network", "test-net", "-login", "founder01", "-limit-minor", "500000", "-reason", "fraud", "suspected"},
@@ -24,6 +25,7 @@ func TestLimitCommandsRefuseStrayArguments(t *testing.T) {
 // The same protection holds for every other audited operator command: a
 // leftover word must be refused, not silently dropped from the reason.
 func TestAuditedOperatorCommandsRefuseStrayArguments(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, args := range [][]string{
 		{"break-glass", "open", "-database", db, "-network", "test-net", "-reason", "fraud", "suspected"},
