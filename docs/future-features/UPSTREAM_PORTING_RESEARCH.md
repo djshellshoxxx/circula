@@ -72,7 +72,7 @@ Where a candidate has a non-MIT notice, re-evaluate the actual file set rather t
 2. **PWA and push services must not cache sensitive data.** Workbox is not a substitute for a privacy/cache policy.
 3. **WebSocket transport is not E2EE.** Do not claim private-from-operator messaging by installing coder/websocket, Centrifuge or Gotify.
 4. **Medusa payment/order engines are not Circula trade ledgers.** Only catalog, filtering, storefront or UI patterns are relevant.
-5. **AGPL source is not a drop-in module for an unlicensed Circula.** Loomio, Decidim and SimpleX are design references; copying their source needs a specific GPL-family compatibility and distribution analysis.
+5. **AGPL source is not a drop-in module for Circula.** Circula's open licence is AGPL-3.0-only, but Loomio, Decidim and SimpleX are design references; copying their source needs a specific GPL-family compatibility and distribution analysis, including the commercial dual-licence grant.
 6. **ActivityPub and CloudEvents cannot transfer mutual credit.** Federation initially shares selected offers, not account balances or settlement authority.
 7. **License notices/third-party assets are separate.** Do not silently copy logos, map tiles, fonts, datasets, or screenshots.
 

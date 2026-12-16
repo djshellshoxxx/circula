@@ -79,7 +79,7 @@ external dependency. Owner: **eng** = can be done now; **owner** = repository ow
 
 ## Security hardening still open
 
-See [../security/security-review.md](../security/security-review.md). Owner gates: licence, DEC-005/011/013/014/021/022/023/025,
+See [../security/security-review.md](../security/security-review.md). Owner gates: licence sub-decisions (`LICENSING.md`), DEC-005/011/013/014/021/022/023/025,
 A3-F02 break-glass scope, and an independent security review (SEC-033).
 
 ## Dependency graph
@@ -100,7 +100,7 @@ graph TD
   W7[W7 API contract] --> O3
   W9 --> O3
   O3 --> R[beta tag: owner merge and release]
-  OW[owner gates: licence, DEC-*, SEC-033] --> R
+  OW[owner gates: licence sub-decisions, DEC-*, SEC-033] --> R
 ```
 
 ## Estimate
