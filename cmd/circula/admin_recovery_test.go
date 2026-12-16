@@ -67,6 +67,7 @@ func seedOrphanedNetwork(t *testing.T) (string, string) {
 // GOV-021: the operator lists, approves and refuses through the CLI; one
 // operator alone cannot apply a request, and every step is audited.
 func TestGOV021AdminRecoveryCLI(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db, id := seedOrphanedNetwork(t)
 	code, out, errOut := runCLI("admin-recovery", "list", "-database", db, "-operator", "Olga", "-reason", "ticket 12: review")
 	if code != exitOK || !strings.Contains(out, id) || !strings.Contains(out, "requested") || !strings.Contains(out, "Ana") ||
@@ -160,6 +161,7 @@ func TestGOV021AdminRecoveryCLI(t *testing.T) {
 
 // GOV-021 / SEC-013: listing needs a label and a reason and pages with -after.
 func TestGOV021AdminRecoveryCLIListPaging(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db, id := seedOrphanedNetwork(t)
 	for _, args := range [][]string{
 		{"admin-recovery", "list", "-database", db},
@@ -192,6 +194,7 @@ func TestGOV021AdminRecoveryCLIListPaging(t *testing.T) {
 }
 
 func TestGOV021AdminRecoveryCLIUsage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db, id := seedOrphanedNetwork(t)
 	for _, args := range [][]string{
 		{"admin-recovery"},

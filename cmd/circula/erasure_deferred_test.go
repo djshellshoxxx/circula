@@ -7,6 +7,7 @@ import (
 
 // The erasure subcommand is strict about its arguments and is listed in help.
 func TestErasureProcessDeferredUsage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, args := range [][]string{
 		{"erasure"},
@@ -31,6 +32,7 @@ func TestErasureProcessDeferredUsage(t *testing.T) {
 
 // Erasure cannot be undone, so the command refuses without -confirm and does nothing.
 func TestErasureProcessDeferredNeedsConfirm(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	code, out, errOut := runCLI("erasure", "process-deferred", "-database", db)
 	if code != exitUsage {
