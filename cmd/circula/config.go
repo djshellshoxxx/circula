@@ -47,7 +47,7 @@ var settingDefs = []settingDef{
 	{key: "public-base-url", required: true, help: "absolute http(s) URL users reach, used in links"},
 	{key: "database", required: true, help: "path to the SQLite database file"},
 	{key: "backup-dir", help: "directory for scheduled and pre-migration backups (default: <database dir>/backups)"},
-	{key: "backup-interval", def: "24h", help: "time between scheduled backups; 0 disables them"},
+	{key: "backup-interval", def: "1h", help: "time between scheduled backups; 0 disables them"},
 	{key: "backup-retain-daily", def: "30", help: "newest backups kept"},
 	{key: "backup-retain-monthly", def: "12", help: "months for which the newest backup of each month is also kept; 0 disables"},
 	{key: "migrate-mode", def: "explicit", help: "explicit: refuse to serve an existing database with pending migrations (a new database is created at the current schema); auto: back up and migrate at start-up"},

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/store"
 )
@@ -157,6 +158,25 @@ func TestDefaultsAndDerivedBackupDir(t *testing.T) {
 	}
 	if vals["listen"].source != "default" {
 		t.Errorf("listen source = %q", vals["listen"].source)
+	}
+}
+
+// Owner direction (DECISIONS section 6, Backups): automatic backups every 60
+// minutes, so an unconfigured serve process backs up hourly (OPS-018).
+func TestBackupIntervalDefaultsToOneHour(t *testing.T) {
+	env := baseEnv(t, nil)
+	cfg, vals, err := resolveWith(t, nil, env)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if cfg.BackupInterval != time.Hour {
+		t.Errorf("backup-interval default = %v, want 1h", cfg.BackupInterval)
+	}
+	if vals["backup-interval"].source != "default" {
+		t.Errorf("backup-interval source = %q, want default", vals["backup-interval"].source)
+	}
+	if vals["backup-interval"].value != "1h" {
+		t.Errorf("backup-interval effective value = %q, want 1h", vals["backup-interval"].value)
 	}
 }
 
