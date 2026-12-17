@@ -24,9 +24,10 @@ import (
 // unless an operator explicitly overrides rollback protection.
 
 const (
-	rollbackAnchorVersion = 1
-	rollbackAnchorDomain  = "circula-rollback-anchor-v1\n"
-	rollbackAnchorFile    = "circula-rollback-anchor.json"
+	rollbackAnchorVersion  = 1
+	rollbackAnchorDomain   = "circula-rollback-anchor-v1\n"
+	rollbackAnchorFile     = "circula-rollback-anchor.json"
+	maxRollbackAnchorBytes = 64 * 1024
 )
 
 // RollbackAnchor records the latest authenticated backup checkpoint for
@@ -102,13 +103,42 @@ func validateRollbackAnchor(a *RollbackAnchor) (time.Time, error) {
 }
 
 // LoadRollbackAnchor reads, parses, validates, and authenticates a rollback
-// anchor file. It fails closed on malformed JSON, trailing content, unknown
+// anchor file. It fails closed on symlinks (including dangling symlinks),
+// non-regular files, oversized files, malformed JSON, trailing content, unknown
 // fields, invalid values, tampered HMAC, wrong key, an unsigned anchor when
 // key is non-empty, or a signed anchor when key is empty.
 func LoadRollbackAnchor(path string, key []byte) (*RollbackAnchor, error) {
-	b, err := os.ReadFile(path)
+	fi, err := os.Lstat(path) // #nosec G703 -- path is the operator-configured rollback anchor file; Lstat does not follow symlinks.
 	if err != nil {
 		return nil, fmt.Errorf("read rollback anchor: %w", err)
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return nil, fmt.Errorf("rollback anchor %s must not be a symlink", filepath.Base(path))
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("rollback anchor %s is not a regular file", filepath.Base(path))
+	}
+	if fi.Size() > maxRollbackAnchorBytes {
+		return nil, fmt.Errorf("rollback anchor %s exceeds maximum size (%d bytes)", filepath.Base(path), maxRollbackAnchorBytes)
+	}
+	f, err := os.Open(path) // #nosec G703 -- path was verified as a non-symlink regular file above and identity-checked below.
+	if err != nil {
+		return nil, fmt.Errorf("read rollback anchor: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	openFI, err := f.Stat()
+	if err != nil {
+		return nil, fmt.Errorf("stat rollback anchor: %w", err)
+	}
+	if !openFI.Mode().IsRegular() || !os.SameFile(fi, openFI) {
+		return nil, fmt.Errorf("rollback anchor %s changed during open or is not a regular file", filepath.Base(path))
+	}
+	b, err := io.ReadAll(io.LimitReader(f, maxRollbackAnchorBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("read rollback anchor: %w", err)
+	}
+	if len(b) > maxRollbackAnchorBytes {
+		return nil, fmt.Errorf("rollback anchor %s exceeds maximum size (%d bytes)", filepath.Base(path), maxRollbackAnchorBytes)
 	}
 	var a *RollbackAnchor
 	dec := json.NewDecoder(bytes.NewReader(b))
@@ -215,10 +245,10 @@ func nextRollbackSeq(path string, createdAt time.Time, key []byte) (int64, error
 		return 0, errors.New("backup created_at is required for rollback tracking")
 	}
 	existing, err := LoadRollbackAnchor(path, key)
+	if errors.Is(err, fs.ErrNotExist) {
+		return 1, nil
+	}
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return 1, nil
-		}
 		return 0, err
 	}
 	existingTime, err := existing.CreatedAtTime()
@@ -295,7 +325,7 @@ func AdvanceRollbackAnchor(path string, m *Manifest, key []byte) (*RollbackAncho
 // CheckRestoreRollback verifies the signed rollback anchor at anchorPath and
 // refuses restoring m if it would roll back to an older sequence or earlier
 // timestamp, or if m equivocates at the anchored sequence with a different
-// SHA-256 digest (or schema version).
+// SHA-256 digest, schema version, or timestamp.
 //
 // Setting allowRollback to true permits deliberate rollback to an older backup
 // while still failing closed on any anchor authenticity, integrity, or
@@ -325,9 +355,9 @@ func CheckRestoreRollback(anchorPath string, m *Manifest, key []byte, allowRollb
 
 	// Equivocation at the anchored sequence is always refused: a different
 	// backup claiming the same sequence number is not a legitimate rollback.
-	if m.BackupSeq == anchor.BackupSeq && (m.SHA256 != anchor.BackupSHA256 || m.SchemaVersion != anchor.SchemaVersion) {
-		return fmt.Errorf("backup equivocation detected at sequence %d: manifest sha256 %s (schema v%d) conflicts with anchored sha256 %s (schema v%d); refusing restore",
-			m.BackupSeq, m.SHA256, m.SchemaVersion, anchor.BackupSHA256, anchor.SchemaVersion)
+	if m.BackupSeq == anchor.BackupSeq && (m.SHA256 != anchor.BackupSHA256 || m.SchemaVersion != anchor.SchemaVersion || !m.CreatedAt.UTC().Equal(anchorTime)) {
+		return fmt.Errorf("backup equivocation detected at sequence %d: manifest sha256 %s (schema v%d, created %s) conflicts with anchored sha256 %s (schema v%d, created %s); refusing restore",
+			m.BackupSeq, m.SHA256, m.SchemaVersion, m.CreatedAt.UTC().Format(time.RFC3339Nano), anchor.BackupSHA256, anchor.SchemaVersion, anchor.CreatedAt)
 	}
 
 	if allowRollback {
@@ -344,26 +374,125 @@ func CheckRestoreRollback(anchorPath string, m *Manifest, key []byte, allowRollb
 	return nil
 }
 
+// inspectRollbackAnchorPath checks whether a regular, non-symlink rollback
+// anchor file exists at anchorPath. Missing files report (false, nil);
+// symlinks (including dangling symlinks), non-regular files, and stat errors
+// fail closed.
+func inspectRollbackAnchorPath(anchorPath string) (bool, error) {
+	fi, err := os.Lstat(anchorPath) // #nosec G703 -- anchorPath is the fixed rollback anchor filename inside an operator-configured backup directory; Lstat does not follow symlinks.
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("stat rollback anchor: %w", err)
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return false, fmt.Errorf("rollback anchor %s must not be a symlink", filepath.Base(anchorPath))
+	}
+	if !fi.Mode().IsRegular() {
+		return false, fmt.Errorf("rollback anchor %s is not a regular file", filepath.Base(anchorPath))
+	}
+	return true, nil
+}
+
+// rollbackAnchorPathForBackup returns the rollback anchor path to advance in
+// dir when taking a backup: always active when a signing key is configured,
+// and also active when an anchor entry (or planted symlink/non-regular entry)
+// already exists in dir so an unkeyed run cannot silently bypass it.
+func rollbackAnchorPathForBackup(dir string, signKey []byte) string {
+	if dir == "" {
+		return ""
+	}
+	anchorPath := RollbackAnchorPath(dir)
+	if len(signKey) > 0 {
+		return anchorPath
+	}
+	_, err := os.Lstat(anchorPath) // #nosec G703 -- anchorPath is the fixed rollback anchor filename inside an operator-configured backup directory; Lstat does not follow symlinks.
+	if errors.Is(err, fs.ErrNotExist) {
+		return ""
+	}
+	return anchorPath
+}
+
+// restoreRollbackAnchorPaths returns the deduplicated rollback anchor paths to
+// verify on restore: first the configured backupDir's anchor (defeating
+// sidecar-directory bypasses where an old backup is copied to another
+// directory), and then the sidecar anchor beside backupPath when distinct.
+func restoreRollbackAnchorPaths(backupPath, backupDir string) []string {
+	var paths []string
+	var primaryNorm string
+	if backupDir != "" {
+		p := RollbackAnchorPath(backupDir)
+		paths = append(paths, p)
+		primaryNorm = normalizeAnchorPath(p)
+	}
+	if backupPath != "" {
+		sidecar := RollbackAnchorPath(filepath.Dir(backupPath))
+		if primaryNorm == "" || normalizeAnchorPath(sidecar) != primaryNorm {
+			paths = append(paths, sidecar)
+		}
+	}
+	return paths
+}
+
+func normalizeAnchorPath(p string) string {
+	if abs, err := filepath.Abs(p); err == nil {
+		return filepath.Clean(abs)
+	}
+	return filepath.Clean(p)
+}
+
+func checkRollbackAnchorIfPresent(anchorPath string, m *Manifest, key []byte, allowRollback bool) error {
+	exists, err := inspectRollbackAnchorPath(anchorPath)
+	if err != nil || !exists {
+		return err
+	}
+	return CheckRestoreRollback(anchorPath, m, key, allowRollback)
+}
+
+// rejectNonRegularRollbackAnchors fails closed if any candidate restore anchor
+// path is a symlink (including a dangling symlink) or non-regular file.
+func rejectNonRegularRollbackAnchors(backupPath, backupDir string) error {
+	for _, anchorPath := range restoreRollbackAnchorPaths(backupPath, backupDir) {
+		if _, err := inspectRollbackAnchorPath(anchorPath); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // checkBackupRestoreRollback checks the rollback anchor stored alongside
 // backupPath when one exists. When no rollback anchor file is present in the
 // backup directory, it returns nil to preserve backward compatibility with
-// legacy backup directories. Any other error (including tampered anchor or
-// detected rollback) fails closed.
+// legacy backup directories. Symlinks (including dangling symlinks), tampered
+// anchors, equivocations, and detected rollbacks all fail closed.
 func checkBackupRestoreRollback(backupPath string, m *Manifest, key []byte, allowRollback bool) error {
-	anchorPath := RollbackAnchorPath(filepath.Dir(backupPath))
-	if _, err := os.Stat(anchorPath); err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil
+	return checkBackupRestoreRollbackInDir(backupPath, "", m, key, allowRollback)
+}
+
+// checkBackupRestoreRollbackInDir checks both backupDir's rollback anchor (when
+// backupDir is non-empty) and the sidecar rollback anchor beside backupPath
+// (when in a different directory).
+func checkBackupRestoreRollbackInDir(backupPath, backupDir string, m *Manifest, key []byte, allowRollback bool) error {
+	for _, anchorPath := range restoreRollbackAnchorPaths(backupPath, backupDir) {
+		if err := checkRollbackAnchorIfPresent(anchorPath, m, key, allowRollback); err != nil {
+			return err
 		}
-		return fmt.Errorf("stat rollback anchor: %w", err)
 	}
-	return CheckRestoreRollback(anchorPath, m, key, allowRollback)
+	return nil
 }
 
 // verifyBackupForRestore runs file checksum verification, manifest HMAC
 // authentication, and sidecar rollback-anchor verification (when an anchor
 // exists beside backupPath).
 func verifyBackupForRestore(backupPath string, m *Manifest, key []byte, allowRollback bool) (authenticated bool, err error) {
+	return verifyBackupForRestoreInDir(backupPath, "", m, key, allowRollback)
+}
+
+// verifyBackupForRestoreInDir runs file checksum verification, manifest HMAC
+// authentication, and rollback-anchor verification against both backupDir (when
+// non-empty) and the sidecar directory beside backupPath (when distinct).
+func verifyBackupForRestoreInDir(backupPath, backupDir string, m *Manifest, key []byte, allowRollback bool) (authenticated bool, err error) {
 	if err := verifyBackupFile(backupPath, m); err != nil {
 		return false, err
 	}
@@ -371,7 +500,7 @@ func verifyBackupForRestore(backupPath string, m *Manifest, key []byte, allowRol
 	if err != nil {
 		return false, err
 	}
-	if err := checkBackupRestoreRollback(backupPath, m, key, allowRollback); err != nil {
+	if err := checkBackupRestoreRollbackInDir(backupPath, backupDir, m, key, allowRollback); err != nil {
 		return authenticated, err
 	}
 	return authenticated, nil
