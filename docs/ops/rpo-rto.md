@@ -15,9 +15,9 @@ hosted figure wins for hosted deployments. Self-hosted operators may choose thei
 
 ## What meets the objective
 
-- RPO 1 hour: `backup-interval` of 1h or less, with each backup copied off-host (see backup-restore.md, "Off-host
+- RPO 1 hour: `backup-interval` of 1h or less (the default), with each backup copied off-host (see backup-restore.md, "Off-host
   copies"). The real RPO is the backup interval plus the copy delay.
-- RPO 24 hours: the default daily schedule, copied off-host.
+- RPO 24 hours: `backup-interval` of `24h`, copied off-host.
 - RTO 4 hours: restore the newest backup whose `ledger_verification.status` is `ok` (`circula restore`), run
   `verify-ledger`, start `serve`, check `/readyz`. A drill on an empty database takes seconds; restore time grows with
   database size, so measure it on your own data.

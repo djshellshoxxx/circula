@@ -132,7 +132,7 @@ circula backup /var/backups/circula/before-change.db
 
 The command exits with code `3` when the snapshot's ledger verification failed. The backup itself is still written.
 
-Scheduled: `serve` takes a backup every `backup-interval` (default 24 hours) into `backup-dir` and then applies retention.
+Scheduled: `serve` takes a backup every `backup-interval` (default 1 hour) into `backup-dir` and then applies retention.
 Retention keeps the newest `backup-retain-daily` backups (default 30) and, for each of the newest
 `backup-retain-monthly` months (default 12), the newest backup of that month. Pruned backups are removed with their
 manifests. When backups are pruned, the scheduled job writes an INFO record, `expired backups removed`, with their
