@@ -1,0 +1,1803 @@
+//! CPS-002 portable, deterministic, in-memory mutual-credit ledger kernel.
+//!
+//! Enforces Circula's core ledger invariants without requiring external storage or a clock:
+//! - **LED-1**: every posted transaction has two equal and opposite entries summing to zero,
+//!   and network-wide balance and entry totals sum to zero (verified in exact `i128`).
+//! - **LED-2**: ledger entries are append-only; reversals create new compensating entries
+//!   and never mutate original entries.
+//! - **LED-3**: cached account balances always equal the sum of their ledger entries.
+//! - **LED-4**: both posting legs are atomic; identical retries with the same idempotency key
+//!   replay the original result, while payload mismatches fail with [`LedgerError::IdempotencyKeyReused`].
+//! - **LED-5**: non-system debits cannot worsen an account below `-effective_limit`; over-limit
+//!   accounts may still receive incoming credits to recover; system accounts are exempt from
+//!   credit limits but still subject to `±MAX_BALANCE`.
+
+use alloc::collections::BTreeMap;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use core::fmt;
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::capacity::{available_capacity, check_posting_capacity, effective_limit, CapacityError};
+use crate::money::{MAX_BALANCE, MAX_DECIMALS};
+use crate::state::{next_tx_status, AccountState, StateError, TxCommand, TxKind, TxStatus};
+
+const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
+
+/// Network-level configuration for a [`LedgerKernel`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LedgerConfig {
+    /// Default credit limit magnitude for non-system member accounts (must be `0..=MAX_BALANCE`).
+    pub default_credit_limit: i64,
+    /// Decimal precision for currency minor units (`0..=MAX_DECIMALS`).
+    pub decimals: u8,
+    /// Optional per-transaction maximum amount (when `Some(m)`, must satisfy `1 <= m <= MAX_BALANCE`).
+    pub max_tx_amount: Option<i64>,
+}
+
+impl LedgerConfig {
+    /// Validates configuration bounds.
+    pub fn validate(&self) -> Result<(), LedgerError> {
+        if self.decimals > MAX_DECIMALS {
+            return Err(LedgerError::Validation("decimals out of range"));
+        }
+        if self.default_credit_limit < 0 || self.default_credit_limit > MAX_BALANCE {
+            return Err(LedgerError::Validation("default_credit_limit out of range"));
+        }
+        if let Some(max_tx) = self.max_tx_amount {
+            if max_tx <= 0 || max_tx > MAX_BALANCE {
+                return Err(LedgerError::Validation("max_tx_amount out of range"));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Ledger account belonging to a member or to the network system account.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Account {
+    /// Unique account identifier within this ledger.
+    pub id: String,
+    /// `true` for the network system account (exempt from credit limit, not from `±MAX_BALANCE`).
+    pub is_system: bool,
+    /// Operational state (`Active`, `Frozen`, or `Closed`).
+    pub state: AccountState,
+    /// Cached account balance in integer minor units (LED-3: equals sum of entries).
+    pub balance: i64,
+    /// Optional per-account credit limit override magnitude.
+    pub limit_override: Option<i64>,
+    /// Optional exclusive expiry tick for `limit_override`.
+    pub limit_override_expires_at: Option<i64>,
+}
+
+impl Account {
+    /// Returns the effective credit limit magnitude in force at `now`.
+    pub fn effective_limit(&self, default_limit: i64, now: i64) -> i64 {
+        effective_limit(
+            default_limit,
+            self.limit_override,
+            self.limit_override_expires_at,
+            now,
+        )
+    }
+}
+
+/// Immutable, append-only ledger entry line (LED-2).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Entry {
+    /// Monotonically increasing entry identifier.
+    pub id: u64,
+    /// Transaction identifier that created this entry.
+    pub tx_id: String,
+    /// Account debited (`amount < 0`) or credited (`amount > 0`).
+    pub account_id: String,
+    /// Signed integer minor-unit change.
+    pub amount: i64,
+    /// Monotonic ledger posting sequence number shared by both legs of the transaction.
+    pub ledger_seq: u64,
+    /// Timestamp tick at which the entry was posted.
+    pub posted_at: i64,
+}
+
+/// Mutual-credit ledger transaction record.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Transaction {
+    /// Deterministic transaction identifier.
+    pub id: String,
+    /// Transaction kind (`Trade`, `Reversal`, `Adjustment`, or `Grant`).
+    pub kind: TxKind,
+    /// Current lifecycle status.
+    pub status: TxStatus,
+    /// Account debited when posted.
+    pub payer_account_id: String,
+    /// Account credited when posted.
+    pub payee_account_id: String,
+    /// Positive transfer amount in minor units.
+    pub amount: i64,
+    /// Account or actor identifier that proposed or created the transaction.
+    pub created_by: String,
+    /// Counterparty account identifier that accepted the proposal (for trades).
+    pub accepted_by: Option<String>,
+    /// Original transaction identifier when `kind == TxKind::Reversal`.
+    pub original_tx_id: Option<String>,
+    /// Cumulative amount reversed by completed reversal child transactions.
+    pub reversed_total: i64,
+    /// Proposal or creation timestamp tick.
+    pub proposed_at: i64,
+    /// Optional proposal expiry tick.
+    pub expires_at: Option<i64>,
+    /// Posting completion timestamp tick.
+    pub completed_at: Option<i64>,
+    /// Monotonic ledger sequence assigned on atomic posting.
+    pub ledger_seq: Option<u64>,
+    /// Optional note or reversal reason.
+    pub reason: Option<String>,
+}
+
+/// Request to propose a trade transfer (nothing posts until accepted).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProposeTransferRequest {
+    /// Account identifier of the proposing party (must be either payer or payee).
+    pub proposer_account_id: String,
+    /// Account that will be debited on acceptance.
+    pub payer_account_id: String,
+    /// Account that will be credited on acceptance.
+    pub payee_account_id: String,
+    /// Positive transfer amount in minor units.
+    pub amount: i64,
+    /// Caller-supplied idempotency key (LED-4).
+    pub idempotency_key: String,
+    /// Current evaluation timestamp tick.
+    pub now: i64,
+    /// Optional expiry tick strictly greater than `now`.
+    pub expires_at: Option<i64>,
+    /// Optional trade note.
+    pub note: Option<String>,
+}
+
+/// Request to accept a proposed trade and atomically post both ledger legs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AcceptTransferRequest {
+    /// Identifier of the proposed trade to accept.
+    pub tx_id: String,
+    /// Account identifier of the accepting counterparty (must not be the proposer).
+    pub actor_account_id: String,
+    /// Caller-supplied idempotency key (LED-4).
+    pub idempotency_key: String,
+    /// Current evaluation timestamp tick.
+    pub now: i64,
+}
+
+/// Request to post a full or partial compensating reversal against a completed transaction.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReverseTransferRequest {
+    /// Identifier of the original completed (or disputed) non-reversal transaction.
+    pub original_tx_id: String,
+    /// Explicit positive reversal amount, or `None` to reverse the full remaining reversible amount.
+    pub amount: Option<i64>,
+    /// Mandatory non-empty human-readable reason for the reversal.
+    pub reason: String,
+    /// Identifier of the actor authorizing the reversal.
+    pub actor_id: String,
+    /// Caller-supplied idempotency key (LED-4).
+    pub idempotency_key: String,
+    /// Current evaluation timestamp tick.
+    pub now: i64,
+}
+
+/// Specific ledger integrity violation reported by [`LedgerKernel::verify_ledger`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LedgerFinding {
+    /// Cached balance disagrees with exact sum of entries for an account (LED-3).
+    BalanceMismatch {
+        /// Account identifier.
+        account_id: String,
+        /// Cached balance stored on the account.
+        cached: i64,
+        /// Exact `i128` sum of all entries referencing this account.
+        summed: i128,
+    },
+    /// Cached balance lies outside `[-MAX_BALANCE, MAX_BALANCE]`.
+    BalanceOutOfBounds {
+        /// Account identifier.
+        account_id: String,
+        /// Out-of-bounds cached balance.
+        balance: i64,
+    },
+    /// Entry references an account or transaction that does not exist.
+    OrphanEntry {
+        /// Entry identifier.
+        entry_id: u64,
+        /// Referenced transaction identifier.
+        tx_id: String,
+        /// Referenced account identifier.
+        account_id: String,
+    },
+    /// Posted transaction does not have exactly two entries summing to zero (LED-1).
+    TransactionEntriesInvalid {
+        /// Transaction identifier.
+        tx_id: String,
+        /// Transaction status.
+        status: TxStatus,
+        /// Number of entries found.
+        entry_count: usize,
+        /// Exact sum of entry amounts found.
+        entry_sum: i128,
+    },
+    /// Unposted transaction unexpectedly has entries attached.
+    UnpostedTransactionHasEntries {
+        /// Transaction identifier.
+        tx_id: String,
+        /// Transaction status.
+        status: TxStatus,
+        /// Number of entries found.
+        entry_count: usize,
+    },
+    /// Network-wide sum of cached balances or ledger entries is non-zero (LED-1).
+    NetworkNotZeroSum {
+        /// Exact `i128` sum of all account balances.
+        balance_sum: i128,
+        /// Exact `i128` sum of all ledger entry amounts.
+        entry_sum: i128,
+    },
+    /// Transaction `reversed_total` disagrees with sum of completed reversal children (DOM-020).
+    ReversalMismatch {
+        /// Original transaction identifier.
+        tx_id: String,
+        /// Stored `reversed_total` field.
+        recorded_reversed_total: i64,
+        /// Exact `i128` sum of completed reversal child amounts.
+        summed_reversals: i128,
+        /// Original transaction amount.
+        original_amount: i64,
+    },
+}
+
+/// Complete verification summary returned by [`LedgerKernel::verify_ledger`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LedgerVerificationReport {
+    /// `true` iff `findings` is empty.
+    pub ok: bool,
+    /// All invariant violations detected across the ledger snapshot.
+    pub findings: Vec<LedgerFinding>,
+    /// Current ledger posting sequence number.
+    pub ledger_seq: u64,
+    /// Exact `i128` sum of all account cached balances (must be `0`).
+    pub account_balance_sum: i128,
+    /// Exact `i128` sum of all entry amounts (must be `0`).
+    pub entry_amount_sum: i128,
+}
+
+/// Errors returned by [`LedgerKernel`] operations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LedgerError {
+    /// Input validation failure.
+    Validation(&'static str),
+    /// An account with the given ID already exists.
+    DuplicateAccount(String),
+    /// Referenced account does not exist.
+    AccountNotFound(String),
+    /// Referenced account is not active (`Frozen` or `Closed`).
+    AccountInactive(String),
+    /// Referenced transaction does not exist.
+    TransactionNotFound(String),
+    /// Attempted transfer where payer and payee are the same account.
+    SelfTransfer,
+    /// Transfer amount exceeds `LedgerConfig::max_tx_amount`.
+    AmountExceedsPolicy {
+        /// Requested amount.
+        amount: i64,
+        /// Configured maximum.
+        max_tx_amount: i64,
+    },
+    /// Actor is not authorized to perform this action (e.g., proposer attempting to accept own trade).
+    Forbidden(&'static str),
+    /// Idempotency key was empty.
+    IdempotencyKeyRequired,
+    /// Idempotency key was previously used with a different request payload (LED-4).
+    IdempotencyKeyReused,
+    /// Transaction proposal expired before acceptance.
+    ProposalExpired,
+    /// Payer lacks sufficient credit capacity (LED-5).
+    InsufficientCredit {
+        /// Clamped non-negative available credit.
+        available: i64,
+    },
+    /// Payer or payee balance would exceed `±MAX_BALANCE` (A3-03).
+    BalanceBoundExceeded,
+    /// State machine refused the transition.
+    InvalidState(StateError),
+    /// Reversal requested on an invalid target (e.g., reversing a reversal).
+    ReversalNotAllowed(&'static str),
+    /// Requested reversal amount is `<= 0` or exceeds the remaining reversible amount.
+    InvalidReversalAmount {
+        /// Requested reversal amount.
+        requested: i64,
+        /// Remaining reversible amount on the original transaction.
+        remaining: i64,
+    },
+}
+
+impl From<StateError> for LedgerError {
+    fn from(e: StateError) -> Self {
+        Self::InvalidState(e)
+    }
+}
+
+impl From<CapacityError> for LedgerError {
+    fn from(e: CapacityError) -> Self {
+        match e {
+            CapacityError::NonPositiveAmount => {
+                Self::Validation("amount must be greater than zero")
+            }
+            CapacityError::ArithmeticOverflow => Self::Validation("capacity arithmetic overflow"),
+            CapacityError::PayerBalanceBound | CapacityError::PayeeBalanceBound => {
+                Self::BalanceBoundExceeded
+            }
+            CapacityError::InsufficientCredit { available } => {
+                Self::InsufficientCredit { available }
+            }
+        }
+    }
+}
+
+impl fmt::Display for LedgerError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Validation(msg) => write!(f, "validation failed: {msg}"),
+            Self::DuplicateAccount(id) => write!(f, "account already exists: {id}"),
+            Self::AccountNotFound(id) => write!(f, "account not found: {id}"),
+            Self::AccountInactive(id) => write!(f, "account is not active: {id}"),
+            Self::TransactionNotFound(id) => write!(f, "transaction not found: {id}"),
+            Self::SelfTransfer => write!(f, "cannot transfer to the same account"),
+            Self::AmountExceedsPolicy {
+                amount,
+                max_tx_amount,
+            } => write!(f, "amount {amount} exceeds policy maximum {max_tx_amount}"),
+            Self::Forbidden(msg) => write!(f, "forbidden: {msg}"),
+            Self::IdempotencyKeyRequired => write!(f, "idempotency key required"),
+            Self::IdempotencyKeyReused => {
+                write!(f, "idempotency key reused with a different request")
+            }
+            Self::ProposalExpired => write!(f, "proposal expired"),
+            Self::InsufficientCredit { available } => {
+                write!(f, "insufficient available credit (available: {available})")
+            }
+            Self::BalanceBoundExceeded => write!(f, "balance would exceed ±MAX_BALANCE"),
+            Self::InvalidState(e) => write!(f, "{e}"),
+            Self::ReversalNotAllowed(msg) => write!(f, "reversal not allowed: {msg}"),
+            Self::InvalidReversalAmount {
+                requested,
+                remaining,
+            } => write!(
+                f,
+                "invalid reversal amount {requested} (remaining reversible: {remaining})"
+            ),
+        }
+    }
+}
+
+#[cfg(feature = "std")]
+impl std::error::Error for LedgerError {}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct IdemKey {
+    op: &'static str,
+    actor_id: String,
+    key: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct IdemRecord {
+    fingerprint: [u8; 32],
+    result_tx_id: String,
+}
+
+/// Deterministic, portable in-memory mutual-credit ledger engine (CPS-002).
+#[derive(Debug, Clone)]
+pub struct LedgerKernel {
+    config: LedgerConfig,
+    accounts: BTreeMap<String, Account>,
+    transactions: BTreeMap<String, Transaction>,
+    entries: Vec<Entry>,
+    idempotency: BTreeMap<IdemKey, IdemRecord>,
+    ledger_seq: u64,
+    next_tx_num: u64,
+    next_entry_id: u64,
+}
+
+impl LedgerKernel {
+    /// Creates an empty [`LedgerKernel`] after validating `config`.
+    pub fn new(config: LedgerConfig) -> Result<Self, LedgerError> {
+        config.validate()?;
+        Ok(Self {
+            config,
+            accounts: BTreeMap::new(),
+            transactions: BTreeMap::new(),
+            entries: Vec::new(),
+            idempotency: BTreeMap::new(),
+            ledger_seq: 0,
+            next_tx_num: 0,
+            next_entry_id: 0,
+        })
+    }
+
+    /// Returns the kernel's network configuration.
+    pub const fn config(&self) -> LedgerConfig {
+        self.config
+    }
+
+    /// Returns the latest monotonic ledger posting sequence number.
+    pub const fn ledger_seq(&self) -> u64 {
+        self.ledger_seq
+    }
+
+    /// Creates a new zero-balance account in the ledger.
+    pub fn create_account(
+        &mut self,
+        id: impl Into<String>,
+        is_system: bool,
+        state: AccountState,
+    ) -> Result<&Account, LedgerError> {
+        let id = id.into();
+        if id.is_empty() {
+            return Err(LedgerError::Validation("account id is required"));
+        }
+        if self.accounts.contains_key(&id) {
+            return Err(LedgerError::DuplicateAccount(id));
+        }
+        let account = Account {
+            id: id.clone(),
+            is_system,
+            state,
+            balance: 0,
+            limit_override: None,
+            limit_override_expires_at: None,
+        };
+        self.accounts.insert(id.clone(), account);
+        Ok(&self.accounts[&id])
+    }
+
+    /// Updates an account's operational state (`Active`, `Frozen`, or `Closed`).
+    pub fn set_account_state(
+        &mut self,
+        account_id: &str,
+        state: AccountState,
+    ) -> Result<(), LedgerError> {
+        let acc = self
+            .accounts
+            .get_mut(account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(account_id.to_string()))?;
+        acc.state = state;
+        Ok(())
+    }
+
+    /// Sets or clears a per-account credit limit override and optional expiry tick.
+    pub fn set_limit_override(
+        &mut self,
+        account_id: &str,
+        limit_override: Option<i64>,
+        expires_at: Option<i64>,
+    ) -> Result<(), LedgerError> {
+        if let Some(lim) = limit_override {
+            if !(0..=MAX_BALANCE).contains(&lim) {
+                return Err(LedgerError::Validation("limit_override out of range"));
+            }
+        }
+        let acc = self
+            .accounts
+            .get_mut(account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(account_id.to_string()))?;
+        acc.limit_override = limit_override;
+        acc.limit_override_expires_at = expires_at;
+        Ok(())
+    }
+
+    /// Looks up an account by ID.
+    pub fn account(&self, id: &str) -> Option<&Account> {
+        self.accounts.get(id)
+    }
+
+    /// Iterates over all accounts in deterministic ID order.
+    pub fn accounts(&self) -> impl Iterator<Item = &Account> {
+        self.accounts.values()
+    }
+
+    /// Looks up a transaction by ID.
+    pub fn transaction(&self, id: &str) -> Option<&Transaction> {
+        self.transactions.get(id)
+    }
+
+    /// Iterates over all transactions in deterministic ID order.
+    pub fn transactions(&self) -> impl Iterator<Item = &Transaction> {
+        self.transactions.values()
+    }
+
+    /// Returns the append-only ledger entry slice.
+    pub fn entries(&self) -> &[Entry] {
+        &self.entries
+    }
+
+    /// Computes total active outgoing reservations for `account_id` at `now` (CPS-004).
+    ///
+    /// Includes only open `Proposed` `Trade` transactions where the payer proposed the trade
+    /// (`created_by == payer_account_id`) and the proposal has not expired (`expires_at > now`
+    /// or no expiry set). Unsolicited incoming requests by a payee reserve nothing.
+    pub fn reserved_outgoing(&self, account_id: &str, now: i64) -> i64 {
+        let mut total: i128 = 0;
+        for tx in self.transactions.values() {
+            if tx.kind == TxKind::Trade
+                && tx.status == TxStatus::Proposed
+                && tx.payer_account_id == account_id
+                && tx.created_by == account_id
+                && !is_expired(tx.expires_at, now)
+            {
+                total += i128::from(tx.amount);
+            }
+        }
+        total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
+    }
+
+    /// Computes total open request exposure from `proposer_id` targeting `payer_id` at `now`.
+    fn open_request_sum(&self, proposer_id: &str, payer_id: &str, now: i64) -> i64 {
+        let mut total: i128 = 0;
+        for tx in self.transactions.values() {
+            if tx.kind == TxKind::Trade
+                && tx.status == TxStatus::Proposed
+                && tx.payer_account_id == payer_id
+                && tx.payee_account_id == proposer_id
+                && tx.created_by == proposer_id
+                && !is_expired(tx.expires_at, now)
+            {
+                total += i128::from(tx.amount);
+            }
+        }
+        total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
+    }
+
+    /// Returns signed available credit (`balance + effective_limit - reserved_outgoing`) at `now`.
+    pub fn available_balance(&self, account_id: &str, now: i64) -> Result<i64, LedgerError> {
+        let acc = self
+            .accounts
+            .get(account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(account_id.to_string()))?;
+        let limit = acc.effective_limit(self.config.default_credit_limit, now);
+        let reserved = self.reserved_outgoing(account_id, now);
+        available_capacity(acc.balance, limit, reserved)
+            .ok_or(LedgerError::Validation("available capacity overflow"))
+    }
+
+    /// Proposes a new mutual-credit trade transfer without posting entries.
+    ///
+    /// - Enforces idempotency replay and payload-mismatch conflict detection (LED-4).
+    /// - Rejects self-transfers, non-positive amounts, inactive accounts, and insufficient
+    ///   payer available capacity (accounting for active outgoing reservations and open requests).
+    pub fn propose_transfer(
+        &mut self,
+        req: ProposeTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        validate_idempotency_key(&req.idempotency_key)?;
+        let fp = fingerprint_propose(&req);
+        let idem_key = IdemKey {
+            op: "tx.propose",
+            actor_id: req.proposer_account_id.clone(),
+            key: req.idempotency_key.clone(),
+        };
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+            return Ok(replayed);
+        }
+
+        if req.amount <= 0 {
+            return Err(LedgerError::Validation("amount must be greater than zero"));
+        }
+        if let Some(max_tx) = self.config.max_tx_amount {
+            if req.amount > max_tx {
+                return Err(LedgerError::AmountExceedsPolicy {
+                    amount: req.amount,
+                    max_tx_amount: max_tx,
+                });
+            }
+        }
+        if req.payer_account_id == req.payee_account_id {
+            return Err(LedgerError::SelfTransfer);
+        }
+        if req.proposer_account_id != req.payer_account_id
+            && req.proposer_account_id != req.payee_account_id
+        {
+            return Err(LedgerError::Forbidden(
+                "proposer must be either payer or payee",
+            ));
+        }
+        if let Some(exp) = req.expires_at {
+            if req.now >= exp {
+                return Err(LedgerError::Validation("expires_at must be after now"));
+            }
+        }
+
+        let payer = self
+            .accounts
+            .get(&req.payer_account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(req.payer_account_id.clone()))?;
+        if payer.state != AccountState::Active {
+            return Err(LedgerError::AccountInactive(payer.id.clone()));
+        }
+        let payee = self
+            .accounts
+            .get(&req.payee_account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(req.payee_account_id.clone()))?;
+        if payee.state != AccountState::Active {
+            return Err(LedgerError::AccountInactive(payee.id.clone()));
+        }
+
+        if !payer.is_system {
+            let limit = payer.effective_limit(self.config.default_credit_limit, req.now);
+            let reserved = self.reserved_outgoing(&payer.id, req.now);
+            let avail = available_capacity(payer.balance, limit, reserved)
+                .ok_or(LedgerError::Validation("available capacity overflow"))?;
+            let is_request = req.proposer_account_id == req.payee_account_id;
+            let need = if is_request {
+                let req_sum = self.open_request_sum(&req.proposer_account_id, &payer.id, req.now);
+                req.amount
+                    .checked_add(req_sum)
+                    .ok_or(LedgerError::Validation("request exposure overflow"))?
+            } else {
+                req.amount
+            };
+            if avail < need {
+                return Err(LedgerError::InsufficientCredit {
+                    available: avail.max(0),
+                });
+            }
+        }
+
+        self.next_tx_num += 1;
+        let tx_id = format!("tx-{:06}", self.next_tx_num);
+        let tx = Transaction {
+            id: tx_id.clone(),
+            kind: TxKind::Trade,
+            status: TxStatus::Proposed,
+            payer_account_id: req.payer_account_id,
+            payee_account_id: req.payee_account_id,
+            amount: req.amount,
+            created_by: req.proposer_account_id,
+            accepted_by: None,
+            original_tx_id: None,
+            reversed_total: 0,
+            proposed_at: req.now,
+            expires_at: req.expires_at,
+            completed_at: None,
+            ledger_seq: None,
+            reason: req.note,
+        };
+        self.transactions.insert(tx_id.clone(), tx.clone());
+        self.idempotency.insert(
+            idem_key,
+            IdemRecord {
+                fingerprint: fp,
+                result_tx_id: tx_id,
+            },
+        );
+        Ok(tx)
+    }
+
+    /// Accepts a proposed trade and atomically posts both zero-sum ledger legs (LED-1..LED-5).
+    ///
+    /// On any failure (expired proposal, self-acceptance, inactive account, `±MAX_BALANCE` bound,
+    /// or LED-5 credit limit), no entries are appended, no balances change, and no idempotency
+    /// record is saved.
+    pub fn accept_transfer(
+        &mut self,
+        req: AcceptTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        validate_idempotency_key(&req.idempotency_key)?;
+        let fp = fingerprint_accept(&req);
+        let idem_key = IdemKey {
+            op: "tx.accept",
+            actor_id: req.actor_account_id.clone(),
+            key: req.idempotency_key.clone(),
+        };
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+            return Ok(replayed);
+        }
+
+        let tx_snapshot = self
+            .transactions
+            .get(&req.tx_id)
+            .ok_or_else(|| LedgerError::TransactionNotFound(req.tx_id.clone()))?
+            .clone();
+
+        if tx_snapshot.kind != TxKind::Trade {
+            return Err(LedgerError::Validation("only trades can be accepted"));
+        }
+        if req.actor_account_id != tx_snapshot.payer_account_id
+            && req.actor_account_id != tx_snapshot.payee_account_id
+        {
+            return Err(LedgerError::Forbidden(
+                "actor is not a party to this transaction",
+            ));
+        }
+        if req.actor_account_id == tx_snapshot.created_by {
+            return Err(LedgerError::Forbidden(
+                "proposer cannot accept their own proposal",
+            ));
+        }
+        let next_status = next_tx_status(tx_snapshot.status, TxCommand::Accept)?;
+        if is_expired(tx_snapshot.expires_at, req.now) {
+            return Err(LedgerError::ProposalExpired);
+        }
+
+        let (payer_bal, payer_limit, payer_is_system) = {
+            let payer = self
+                .accounts
+                .get(&tx_snapshot.payer_account_id)
+                .ok_or_else(|| {
+                    LedgerError::AccountNotFound(tx_snapshot.payer_account_id.clone())
+                })?;
+            if payer.state != AccountState::Active {
+                return Err(LedgerError::AccountInactive(payer.id.clone()));
+            }
+            (
+                payer.balance,
+                payer.effective_limit(self.config.default_credit_limit, req.now),
+                payer.is_system,
+            )
+        };
+        let payee_bal = {
+            let payee = self
+                .accounts
+                .get(&tx_snapshot.payee_account_id)
+                .ok_or_else(|| {
+                    LedgerError::AccountNotFound(tx_snapshot.payee_account_id.clone())
+                })?;
+            if payee.state != AccountState::Active {
+                return Err(LedgerError::AccountInactive(payee.id.clone()));
+            }
+            payee.balance
+        };
+
+        // Check payer bound -> payee bound -> non-system payer LED-5 credit limit before mutating.
+        check_posting_capacity(
+            payer_bal,
+            payee_bal,
+            payer_limit,
+            tx_snapshot.amount,
+            payer_is_system,
+        )?;
+
+        // Atomic commit: append both entries, update both cached balances, transition tx status.
+        let seq = self.post_legs(
+            &tx_snapshot.id,
+            &tx_snapshot.payer_account_id,
+            &tx_snapshot.payee_account_id,
+            tx_snapshot.amount,
+            req.now,
+        );
+
+        let updated = {
+            let tx = self
+                .transactions
+                .get_mut(&req.tx_id)
+                .expect("validated transaction must exist");
+            tx.status = next_status;
+            tx.accepted_by = Some(req.actor_account_id);
+            tx.completed_at = Some(req.now);
+            tx.ledger_seq = Some(seq);
+            tx.clone()
+        };
+        self.idempotency.insert(
+            idem_key,
+            IdemRecord {
+                fingerprint: fp,
+                result_tx_id: updated.id.clone(),
+            },
+        );
+        Ok(updated)
+    }
+
+    /// Declines a proposed trade without posting any ledger entries.
+    pub fn decline_transfer(
+        &mut self,
+        tx_id: &str,
+        actor_account_id: &str,
+    ) -> Result<Transaction, LedgerError> {
+        let tx = self
+            .transactions
+            .get_mut(tx_id)
+            .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
+        if actor_account_id != tx.payer_account_id && actor_account_id != tx.payee_account_id {
+            return Err(LedgerError::Forbidden(
+                "actor is not a party to this transaction",
+            ));
+        }
+        if actor_account_id == tx.created_by {
+            return Err(LedgerError::Forbidden(
+                "proposer cannot decline their own proposal",
+            ));
+        }
+        tx.status = next_tx_status(tx.status, TxCommand::Decline)?;
+        Ok(tx.clone())
+    }
+
+    /// Cancels (withdraws) a proposed trade without posting any ledger entries.
+    pub fn cancel_transfer(
+        &mut self,
+        tx_id: &str,
+        actor_account_id: &str,
+    ) -> Result<Transaction, LedgerError> {
+        let tx = self
+            .transactions
+            .get_mut(tx_id)
+            .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
+        if actor_account_id != tx.created_by {
+            return Err(LedgerError::Forbidden(
+                "only the proposer may cancel this proposal",
+            ));
+        }
+        tx.status = next_tx_status(tx.status, TxCommand::Cancel)?;
+        Ok(tx.clone())
+    }
+
+    /// Marks an expired proposed trade as `Expired` once `now >= expires_at`.
+    pub fn expire_transfer(&mut self, tx_id: &str, now: i64) -> Result<Transaction, LedgerError> {
+        let tx = self
+            .transactions
+            .get_mut(tx_id)
+            .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
+        if !is_expired(tx.expires_at, now) {
+            return Err(LedgerError::Validation("proposal has not expired yet"));
+        }
+        tx.status = next_tx_status(tx.status, TxCommand::Expire)?;
+        Ok(tx.clone())
+    }
+
+    /// Posts a full or partial compensating reversal transaction against a completed
+    /// (or disputed) non-reversal transaction (LED-2, DOM-019/020).
+    ///
+    /// - Original transaction's ledger entries are NEVER modified.
+    /// - The original payee is debited and the original payer is credited.
+    /// - Cumulative reversal cannot exceed the original transaction amount.
+    /// - LED-5 credit capacity and `±MAX_BALANCE` bounds are checked on the reversal legs
+    ///   before any state is modified.
+    pub fn reverse_transfer(
+        &mut self,
+        req: ReverseTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        validate_idempotency_key(&req.idempotency_key)?;
+        let fp = fingerprint_reverse(&req);
+        let idem_key = IdemKey {
+            op: "tx.reverse",
+            actor_id: req.actor_id.clone(),
+            key: req.idempotency_key.clone(),
+        };
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+            return Ok(replayed);
+        }
+
+        if req.reason.trim().is_empty() {
+            return Err(LedgerError::Validation("reason is required"));
+        }
+
+        let orig = self
+            .transactions
+            .get(&req.original_tx_id)
+            .ok_or_else(|| LedgerError::TransactionNotFound(req.original_tx_id.clone()))?
+            .clone();
+
+        if orig.kind == TxKind::Reversal {
+            return Err(LedgerError::ReversalNotAllowed(
+                "a reversal cannot be reversed",
+            ));
+        }
+        if orig.status != TxStatus::Completed && orig.status != TxStatus::Disputed {
+            return Err(LedgerError::InvalidState(StateError::InvalidTxTransition {
+                from: orig.status,
+                cmd: TxCommand::ReverseFull,
+            }));
+        }
+
+        let remaining = orig.amount - orig.reversed_total;
+        let amount = req.amount.unwrap_or(remaining);
+        if amount <= 0 || amount > remaining {
+            return Err(LedgerError::InvalidReversalAmount {
+                requested: amount,
+                remaining,
+            });
+        }
+
+        let new_reversed_total = orig.reversed_total + amount;
+        let cmd = if new_reversed_total == orig.amount {
+            TxCommand::ReverseFull
+        } else {
+            TxCommand::ReversePartial
+        };
+        let next_orig_status = next_tx_status(orig.status, cmd)?;
+
+        // Reversal debits original payee and credits original payer.
+        let (debited_bal, debited_limit, debited_is_system) = {
+            let debited = self
+                .accounts
+                .get(&orig.payee_account_id)
+                .ok_or_else(|| LedgerError::AccountNotFound(orig.payee_account_id.clone()))?;
+            (
+                debited.balance,
+                debited.effective_limit(self.config.default_credit_limit, req.now),
+                debited.is_system,
+            )
+        };
+        let credited_bal = self
+            .accounts
+            .get(&orig.payer_account_id)
+            .ok_or_else(|| LedgerError::AccountNotFound(orig.payer_account_id.clone()))?
+            .balance;
+
+        check_posting_capacity(
+            debited_bal,
+            credited_bal,
+            debited_limit,
+            amount,
+            debited_is_system,
+        )?;
+
+        // All checks passed: allocate reversal transaction and atomically post compensating legs.
+        self.next_tx_num += 1;
+        let rev_id = format!("tx-{:06}", self.next_tx_num);
+        let seq = self.post_legs(
+            &rev_id,
+            &orig.payee_account_id,
+            &orig.payer_account_id,
+            amount,
+            req.now,
+        );
+
+        let rev_tx = Transaction {
+            id: rev_id.clone(),
+            kind: TxKind::Reversal,
+            status: TxStatus::Completed,
+            payer_account_id: orig.payee_account_id,
+            payee_account_id: orig.payer_account_id,
+            amount,
+            created_by: req.actor_id,
+            accepted_by: None,
+            original_tx_id: Some(orig.id.clone()),
+            reversed_total: 0,
+            proposed_at: req.now,
+            expires_at: None,
+            completed_at: Some(req.now),
+            ledger_seq: Some(seq),
+            reason: Some(req.reason),
+        };
+        self.transactions.insert(rev_id.clone(), rev_tx.clone());
+
+        let orig_mut = self
+            .transactions
+            .get_mut(&orig.id)
+            .expect("validated original transaction must exist");
+        orig_mut.reversed_total = new_reversed_total;
+        orig_mut.status = next_orig_status;
+
+        self.idempotency.insert(
+            idem_key,
+            IdemRecord {
+                fingerprint: fp,
+                result_tx_id: rev_id,
+            },
+        );
+        Ok(rev_tx)
+    }
+
+    /// Verifies all ledger accounting invariants read-only across the entire ledger state.
+    ///
+    /// Checks:
+    /// 1. Every account's cached balance equals the exact `i128` sum of its entries (LED-3)
+    ///    and stays within `[-MAX_BALANCE, MAX_BALANCE]`.
+    /// 2. No entry references an unknown account or unknown transaction.
+    /// 3. Every posted transaction has exactly 2 entries summing to 0; every unposted
+    ///    transaction has 0 entries (LED-1, DAT-007).
+    /// 4. Network-wide sum of cached account balances and sum of all entry amounts are both
+    ///    exactly 0 using `i128` accumulation (LED-1, DAT-009).
+    /// 5. Every non-reversal transaction's `reversed_total` equals the exact sum of completed
+    ///    reversal children and never exceeds the original transaction amount (DOM-020).
+    pub fn verify_ledger(&self) -> LedgerVerificationReport {
+        let mut findings = Vec::new();
+        let mut account_entry_sums: BTreeMap<&str, i128> = BTreeMap::new();
+        let mut tx_entry_stats: BTreeMap<&str, (usize, i128)> = BTreeMap::new();
+        let mut entry_amount_sum: i128 = 0;
+
+        for e in &self.entries {
+            entry_amount_sum += i128::from(e.amount);
+            if !self.accounts.contains_key(&e.account_id)
+                || !self.transactions.contains_key(&e.tx_id)
+            {
+                findings.push(LedgerFinding::OrphanEntry {
+                    entry_id: e.id,
+                    tx_id: e.tx_id.clone(),
+                    account_id: e.account_id.clone(),
+                });
+            }
+            *account_entry_sums.entry(e.account_id.as_str()).or_insert(0) += i128::from(e.amount);
+            let stat = tx_entry_stats.entry(e.tx_id.as_str()).or_insert((0, 0));
+            stat.0 += 1;
+            stat.1 += i128::from(e.amount);
+        }
+
+        let mut account_balance_sum: i128 = 0;
+        for acc in self.accounts.values() {
+            account_balance_sum += i128::from(acc.balance);
+            if acc.balance < -MAX_BALANCE || acc.balance > MAX_BALANCE {
+                findings.push(LedgerFinding::BalanceOutOfBounds {
+                    account_id: acc.id.clone(),
+                    balance: acc.balance,
+                });
+            }
+            let summed = account_entry_sums
+                .get(acc.id.as_str())
+                .copied()
+                .unwrap_or(0);
+            if i128::from(acc.balance) != summed {
+                findings.push(LedgerFinding::BalanceMismatch {
+                    account_id: acc.id.clone(),
+                    cached: acc.balance,
+                    summed,
+                });
+            }
+        }
+
+        let mut reversal_sums: BTreeMap<&str, i128> = BTreeMap::new();
+        for tx in self.transactions.values() {
+            let (count, sum) = tx_entry_stats
+                .get(tx.id.as_str())
+                .copied()
+                .unwrap_or((0, 0));
+            if tx.status.is_posted() {
+                if count != 2 || sum != 0 || tx.ledger_seq.is_none() || tx.completed_at.is_none() {
+                    findings.push(LedgerFinding::TransactionEntriesInvalid {
+                        tx_id: tx.id.clone(),
+                        status: tx.status,
+                        entry_count: count,
+                        entry_sum: sum,
+                    });
+                }
+            } else if count != 0 {
+                findings.push(LedgerFinding::UnpostedTransactionHasEntries {
+                    tx_id: tx.id.clone(),
+                    status: tx.status,
+                    entry_count: count,
+                });
+            }
+
+            if tx.kind == TxKind::Reversal && tx.status == TxStatus::Completed {
+                if let Some(orig_id) = tx.original_tx_id.as_deref() {
+                    *reversal_sums.entry(orig_id).or_insert(0) += i128::from(tx.amount);
+                }
+            }
+        }
+
+        if account_balance_sum != 0 || entry_amount_sum != 0 {
+            findings.push(LedgerFinding::NetworkNotZeroSum {
+                balance_sum: account_balance_sum,
+                entry_sum: entry_amount_sum,
+            });
+        }
+
+        for tx in self.transactions.values() {
+            if tx.kind != TxKind::Reversal {
+                let summed = reversal_sums.get(tx.id.as_str()).copied().unwrap_or(0);
+                if i128::from(tx.reversed_total) != summed
+                    || tx.reversed_total < 0
+                    || tx.reversed_total > tx.amount
+                {
+                    findings.push(LedgerFinding::ReversalMismatch {
+                        tx_id: tx.id.clone(),
+                        recorded_reversed_total: tx.reversed_total,
+                        summed_reversals: summed,
+                        original_amount: tx.amount,
+                    });
+                }
+            }
+        }
+
+        LedgerVerificationReport {
+            ok: findings.is_empty(),
+            findings,
+            ledger_seq: self.ledger_seq,
+            account_balance_sum,
+            entry_amount_sum,
+        }
+    }
+
+    fn check_idempotency(
+        &self,
+        key: &IdemKey,
+        fp: [u8; 32],
+    ) -> Result<Option<Transaction>, LedgerError> {
+        if let Some(rec) = self.idempotency.get(key) {
+            if rec.fingerprint != fp {
+                return Err(LedgerError::IdempotencyKeyReused);
+            }
+            let tx = self
+                .transactions
+                .get(&rec.result_tx_id)
+                .ok_or_else(|| LedgerError::TransactionNotFound(rec.result_tx_id.clone()))?;
+            return Ok(Some(tx.clone()));
+        }
+        Ok(None)
+    }
+
+    fn post_legs(
+        &mut self,
+        tx_id: &str,
+        payer_id: &str,
+        payee_id: &str,
+        amount: i64,
+        now: i64,
+    ) -> u64 {
+        self.ledger_seq += 1;
+        let seq = self.ledger_seq;
+
+        self.next_entry_id += 1;
+        let debit_id = self.next_entry_id;
+        self.entries.push(Entry {
+            id: debit_id,
+            tx_id: tx_id.to_string(),
+            account_id: payer_id.to_string(),
+            amount: -amount,
+            ledger_seq: seq,
+            posted_at: now,
+        });
+
+        self.next_entry_id += 1;
+        let credit_id = self.next_entry_id;
+        self.entries.push(Entry {
+            id: credit_id,
+            tx_id: tx_id.to_string(),
+            account_id: payee_id.to_string(),
+            amount,
+            ledger_seq: seq,
+            posted_at: now,
+        });
+
+        self.accounts
+            .get_mut(payer_id)
+            .expect("validated payer account must exist")
+            .balance -= amount;
+        self.accounts
+            .get_mut(payee_id)
+            .expect("validated payee account must exist")
+            .balance += amount;
+        seq
+    }
+}
+
+const fn is_expired(expires_at: Option<i64>, now: i64) -> bool {
+    match expires_at {
+        Some(exp) => now >= exp,
+        None => false,
+    }
+}
+
+fn validate_idempotency_key(key: &str) -> Result<(), LedgerError> {
+    if key.is_empty() {
+        return Err(LedgerError::IdempotencyKeyRequired);
+    }
+    if key.len() > MAX_IDEMPOTENCY_KEY_LEN {
+        return Err(LedgerError::Validation("idempotency_key: too long"));
+    }
+    Ok(())
+}
+
+fn hash_str(h: &mut Sha256, s: &str) {
+    h.update((s.len() as u64).to_be_bytes());
+    h.update(s.as_bytes());
+}
+
+fn hash_opt_i64(h: &mut Sha256, v: Option<i64>) {
+    match v {
+        Some(n) => {
+            h.update([1_u8]);
+            h.update(n.to_be_bytes());
+        }
+        None => h.update([0_u8]),
+    }
+}
+
+fn hash_opt_str(h: &mut Sha256, v: Option<&str>) {
+    match v {
+        Some(s) => {
+            h.update([1_u8]);
+            hash_str(h, s);
+        }
+        None => h.update([0_u8]),
+    }
+}
+
+fn fingerprint_propose(req: &ProposeTransferRequest) -> [u8; 32] {
+    let mut h = Sha256::new();
+    hash_str(&mut h, "circula.idem.propose.v1");
+    hash_str(&mut h, &req.proposer_account_id);
+    hash_str(&mut h, &req.payer_account_id);
+    hash_str(&mut h, &req.payee_account_id);
+    h.update(req.amount.to_be_bytes());
+    hash_opt_i64(&mut h, req.expires_at);
+    hash_opt_str(&mut h, req.note.as_deref());
+    h.finalize().into()
+}
+
+fn fingerprint_accept(req: &AcceptTransferRequest) -> [u8; 32] {
+    let mut h = Sha256::new();
+    hash_str(&mut h, "circula.idem.accept.v1");
+    hash_str(&mut h, &req.tx_id);
+    hash_str(&mut h, &req.actor_account_id);
+    h.finalize().into()
+}
+
+fn fingerprint_reverse(req: &ReverseTransferRequest) -> [u8; 32] {
+    let mut h = Sha256::new();
+    hash_str(&mut h, "circula.idem.reverse.v1");
+    hash_str(&mut h, &req.original_tx_id);
+    hash_opt_i64(&mut h, req.amount);
+    hash_str(&mut h, &req.reason);
+    hash_str(&mut h, &req.actor_id);
+    h.finalize().into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn test_kernel() -> LedgerKernel {
+        let mut k = LedgerKernel::new(LedgerConfig {
+            default_credit_limit: 100,
+            decimals: 2,
+            max_tx_amount: None,
+        })
+        .expect("valid config");
+        k.create_account("alice", false, AccountState::Active)
+            .unwrap();
+        k.create_account("bob", false, AccountState::Active)
+            .unwrap();
+        k.create_account("system", true, AccountState::Active)
+            .unwrap();
+        k
+    }
+
+    #[test]
+    fn worked_example_and_over_limit_recovery() {
+        let mut k = test_kernel();
+        // Alice proposes paying Bob 100 (her full limit).
+        let prop = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 100,
+                idempotency_key: "p1".into(),
+                now: 1,
+                expires_at: Some(100),
+                note: Some("worked example".into()),
+            })
+            .unwrap();
+        assert_eq!(prop.status, TxStatus::Proposed);
+        assert_eq!(k.reserved_outgoing("alice", 1), 100);
+        assert_eq!(k.available_balance("alice", 1).unwrap(), 0);
+
+        // Bob accepts: Alice -> -100, Bob -> +100.
+        let done = k
+            .accept_transfer(AcceptTransferRequest {
+                tx_id: prop.id.clone(),
+                actor_account_id: "bob".into(),
+                idempotency_key: "a1".into(),
+                now: 2,
+            })
+            .unwrap();
+        assert_eq!(done.status, TxStatus::Completed);
+        assert_eq!(k.account("alice").unwrap().balance, -100);
+        assert_eq!(k.account("bob").unwrap().balance, 100);
+        assert!(k.verify_ledger().ok);
+
+        // Lower Alice's credit limit to 50: she is now over-limit (-100 < -50).
+        k.set_limit_override("alice", Some(50), None).unwrap();
+        // Further debit from Alice is refused.
+        let err = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 1,
+                idempotency_key: "p2".into(),
+                now: 3,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap_err();
+        assert_eq!(err, LedgerError::InsufficientCredit { available: 0 });
+
+        // Incoming credit from Bob to over-limit Alice succeeds and improves her balance to -99!
+        let rec_prop = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "bob".into(),
+                payer_account_id: "bob".into(),
+                payee_account_id: "alice".into(),
+                amount: 1,
+                idempotency_key: "p3".into(),
+                now: 4,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        k.accept_transfer(AcceptTransferRequest {
+            tx_id: rec_prop.id,
+            actor_account_id: "alice".into(),
+            idempotency_key: "a3".into(),
+            now: 5,
+        })
+        .unwrap();
+        assert_eq!(k.account("alice").unwrap().balance, -99);
+        assert_eq!(k.account("bob").unwrap().balance, 99);
+        assert!(k.verify_ledger().ok);
+    }
+
+    #[test]
+    fn idempotency_replay_and_conflict() {
+        let mut k = test_kernel();
+        let req = ProposeTransferRequest {
+            proposer_account_id: "alice".into(),
+            payer_account_id: "alice".into(),
+            payee_account_id: "bob".into(),
+            amount: 40,
+            idempotency_key: "k-prop".into(),
+            now: 10,
+            expires_at: Some(50),
+            note: None,
+        };
+        let first = k.propose_transfer(req.clone()).unwrap();
+        // Exact retry later (even with later `now`) replays original transaction without duplicating.
+        let mut retry = req.clone();
+        retry.now = 15;
+        let replay = k.propose_transfer(retry).unwrap();
+        assert_eq!(first, replay);
+        assert_eq!(k.transactions().count(), 1);
+
+        // Same key with different payload fails with IdempotencyKeyReused.
+        let mut mutated = req;
+        mutated.amount = 41;
+        assert_eq!(
+            k.propose_transfer(mutated),
+            Err(LedgerError::IdempotencyKeyReused)
+        );
+        assert_eq!(k.transactions().count(), 1);
+    }
+
+    #[test]
+    fn self_transfer_and_self_accept_rejected() {
+        let mut k = test_kernel();
+        let err = k.propose_transfer(ProposeTransferRequest {
+            proposer_account_id: "alice".into(),
+            payer_account_id: "alice".into(),
+            payee_account_id: "alice".into(),
+            amount: 10,
+            idempotency_key: "self-1".into(),
+            now: 1,
+            expires_at: None,
+            note: None,
+        });
+        assert_eq!(err, Err(LedgerError::SelfTransfer));
+
+        let prop = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 10,
+                idempotency_key: "ok-1".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        let err = k.accept_transfer(AcceptTransferRequest {
+            tx_id: prop.id,
+            actor_account_id: "alice".into(),
+            idempotency_key: "acc-self".into(),
+            now: 2,
+        });
+        assert!(matches!(err, Err(LedgerError::Forbidden(_))));
+    }
+
+    #[test]
+    fn partial_and_full_reversals_preserve_original_entries() {
+        let mut k = test_kernel();
+        let prop = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 60,
+                idempotency_key: "p1".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        let orig = k
+            .accept_transfer(AcceptTransferRequest {
+                tx_id: prop.id,
+                actor_account_id: "bob".into(),
+                idempotency_key: "a1".into(),
+                now: 2,
+            })
+            .unwrap();
+        let orig_entries = k.entries().to_vec();
+        assert_eq!(orig_entries.len(), 2);
+
+        // Partial reversal of 25: original remains Completed, reversed_total = 25.
+        let r1 = k
+            .reverse_transfer(ReverseTransferRequest {
+                original_tx_id: orig.id.clone(),
+                amount: Some(25),
+                reason: "partial refund".into(),
+                actor_id: "admin".into(),
+                idempotency_key: "r1".into(),
+                now: 3,
+            })
+            .unwrap();
+        assert_eq!(r1.kind, TxKind::Reversal);
+        assert_eq!(r1.amount, 25);
+        assert_eq!(k.transaction(&orig.id).unwrap().status, TxStatus::Completed);
+        assert_eq!(k.transaction(&orig.id).unwrap().reversed_total, 25);
+        assert_eq!(k.account("alice").unwrap().balance, -35);
+        assert_eq!(k.account("bob").unwrap().balance, 35);
+        // Original entries untouched (LED-2).
+        assert_eq!(&k.entries()[..2], orig_entries.as_slice());
+
+        // Attempting to reverse more than remaining (35) fails cleanly.
+        assert_eq!(
+            k.reverse_transfer(ReverseTransferRequest {
+                original_tx_id: orig.id.clone(),
+                amount: Some(36),
+                reason: "too much".into(),
+                actor_id: "admin".into(),
+                idempotency_key: "r-bad".into(),
+                now: 4,
+            }),
+            Err(LedgerError::InvalidReversalAmount {
+                requested: 36,
+                remaining: 35,
+            })
+        );
+
+        // Full remaining reversal (`amount: None`) transitions original to Reversed.
+        let r2 = k
+            .reverse_transfer(ReverseTransferRequest {
+                original_tx_id: orig.id.clone(),
+                amount: None,
+                reason: "remainder".into(),
+                actor_id: "admin".into(),
+                idempotency_key: "r2".into(),
+                now: 5,
+            })
+            .unwrap();
+        assert_eq!(r2.amount, 35);
+        assert_eq!(k.transaction(&orig.id).unwrap().status, TxStatus::Reversed);
+        assert_eq!(k.transaction(&orig.id).unwrap().reversed_total, 60);
+        assert_eq!(k.account("alice").unwrap().balance, 0);
+        assert_eq!(k.account("bob").unwrap().balance, 0);
+
+        // Cannot reverse a reversal.
+        assert!(matches!(
+            k.reverse_transfer(ReverseTransferRequest {
+                original_tx_id: r2.id,
+                amount: Some(1),
+                reason: "meta".into(),
+                actor_id: "admin".into(),
+                idempotency_key: "r-meta".into(),
+                now: 6,
+            }),
+            Err(LedgerError::ReversalNotAllowed(_))
+        ));
+
+        let rep = k.verify_ledger();
+        assert!(rep.ok, "unexpected findings: {:?}", rep.findings);
+        assert_eq!(rep.account_balance_sum, 0);
+        assert_eq!(rep.entry_amount_sum, 0);
+    }
+
+    #[test]
+    fn system_account_exempt_from_limit_but_not_max_balance() {
+        let mut k = LedgerKernel::new(LedgerConfig {
+            default_credit_limit: 0,
+            decimals: 0,
+            max_tx_amount: None,
+        })
+        .unwrap();
+        k.create_account("sys", true, AccountState::Active).unwrap();
+        k.create_account("m1", false, AccountState::Active).unwrap();
+
+        // System pays MAX_BALANCE to m1 (limit is 0, so system exemption permits it).
+        let p1 = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "sys".into(),
+                payer_account_id: "sys".into(),
+                payee_account_id: "m1".into(),
+                amount: MAX_BALANCE,
+                idempotency_key: "s1".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        k.accept_transfer(AcceptTransferRequest {
+            tx_id: p1.id,
+            actor_account_id: "m1".into(),
+            idempotency_key: "sa1".into(),
+            now: 2,
+        })
+        .unwrap();
+        assert_eq!(k.account("sys").unwrap().balance, -MAX_BALANCE);
+        assert_eq!(k.account("m1").unwrap().balance, MAX_BALANCE);
+
+        // One more unit breaches ±MAX_BALANCE even for system.
+        let p2 = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "sys".into(),
+                payer_account_id: "sys".into(),
+                payee_account_id: "m1".into(),
+                amount: 1,
+                idempotency_key: "s2".into(),
+                now: 3,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        assert_eq!(
+            k.accept_transfer(AcceptTransferRequest {
+                tx_id: p2.id,
+                actor_account_id: "m1".into(),
+                idempotency_key: "sa2".into(),
+                now: 4,
+            }),
+            Err(LedgerError::BalanceBoundExceeded)
+        );
+        assert!(k.verify_ledger().ok);
+    }
+
+    #[test]
+    fn verify_ledger_catches_tampering() {
+        let mut k = test_kernel();
+        let p = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 25,
+                idempotency_key: "p".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        k.accept_transfer(AcceptTransferRequest {
+            tx_id: p.id.clone(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "a".into(),
+            now: 2,
+        })
+        .unwrap();
+        assert!(k.verify_ledger().ok);
+
+        // Corrupt cached balance without changing entries: catches LED-3 + LED-1.
+        k.accounts.get_mut("alice").unwrap().balance -= 1;
+        let rep = k.verify_ledger();
+        assert!(!rep.ok);
+        assert!(rep
+            .findings
+            .iter()
+            .any(|f| matches!(f, LedgerFinding::BalanceMismatch { .. })));
+        assert!(rep
+            .findings
+            .iter()
+            .any(|f| matches!(f, LedgerFinding::NetworkNotZeroSum { .. })));
+
+        // Fix balance and tamper with reversed_total: catches DOM-020 ReversalMismatch.
+        k.accounts.get_mut("alice").unwrap().balance += 1;
+        k.transactions.get_mut(&p.id).unwrap().reversed_total = 1;
+        let rep2 = k.verify_ledger();
+        assert!(!rep2.ok);
+        assert!(rep2
+            .findings
+            .iter()
+            .any(|f| matches!(f, LedgerFinding::ReversalMismatch { .. })));
+    }
+
+    #[test]
+    fn request_direction_does_not_reserve_payer_but_tracks_exposure() {
+        let mut k = test_kernel();
+        // Bob requests 40 from Alice: Alice did not consent, so reserved_outgoing stays 0.
+        let r1 = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "bob".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 40,
+                idempotency_key: "req-1".into(),
+                now: 1,
+                expires_at: Some(50),
+                note: None,
+            })
+            .unwrap();
+        assert_eq!(k.reserved_outgoing("alice", 1), 0);
+        assert_eq!(k.available_balance("alice", 1).unwrap(), 100);
+
+        // A second request of 61 from Bob to Alice exceeds combined exposure (40 + 61 = 101 > 100).
+        assert_eq!(
+            k.propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "bob".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 61,
+                idempotency_key: "req-2".into(),
+                now: 2,
+                expires_at: Some(50),
+                note: None,
+            }),
+            Err(LedgerError::InsufficientCredit { available: 100 })
+        );
+
+        // Alice declines r1; Bob cancels a new proposal; expiry blocks late acceptance.
+        let declined = k.decline_transfer(&r1.id, "alice").unwrap();
+        assert_eq!(declined.status, TxStatus::Declined);
+
+        let p2 = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 20,
+                idempotency_key: "p-cancel".into(),
+                now: 3,
+                expires_at: Some(10),
+                note: None,
+            })
+            .unwrap();
+        assert_eq!(
+            k.cancel_transfer(&p2.id, "alice").unwrap().status,
+            TxStatus::Cancelled
+        );
+
+        let p3 = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 20,
+                idempotency_key: "p-exp".into(),
+                now: 4,
+                expires_at: Some(10),
+                note: None,
+            })
+            .unwrap();
+        assert_eq!(
+            k.accept_transfer(AcceptTransferRequest {
+                tx_id: p3.id.clone(),
+                actor_account_id: "bob".into(),
+                idempotency_key: "a-exp".into(),
+                now: 10,
+            }),
+            Err(LedgerError::ProposalExpired)
+        );
+        assert_eq!(
+            k.expire_transfer(&p3.id, 10).unwrap().status,
+            TxStatus::Expired
+        );
+        assert!(k.verify_ledger().ok);
+    }
+
+    #[derive(Debug, Clone)]
+    enum Op {
+        ProposeAndAccept {
+            payer: usize,
+            payee: usize,
+            amount: i64,
+        },
+        Reverse {
+            tx_index: usize,
+            amount: Option<i64>,
+        },
+        LowerLimit {
+            account: usize,
+            limit: i64,
+        },
+    }
+
+    fn op_strategy() -> impl Strategy<Value = Op> {
+        prop_oneof![
+            4 => (0usize..4, 0usize..4, 1_i64..=150_i64).prop_map(|(payer, payee, amount)| {
+                Op::ProposeAndAccept { payer, payee, amount }
+            }),
+            2 => (0usize..16, prop::option::of(1_i64..=100_i64)).prop_map(|(tx_index, amount)| {
+                Op::Reverse { tx_index, amount }
+            }),
+            1 => (0usize..3, 0_i64..=200_i64).prop_map(|(account, limit)| {
+                Op::LowerLimit { account, limit }
+            }),
+        ]
+    }
+
+    proptest! {
+        #[test]
+        fn prop_zero_sum_and_ledger_invariants_hold_under_random_sequences(
+            ops in prop::collection::vec(op_strategy(), 1..40)
+        ) {
+            let names = ["m0", "m1", "m2", "sys"];
+            let mut k = LedgerKernel::new(LedgerConfig {
+                default_credit_limit: 100,
+                decimals: 2,
+                max_tx_amount: None,
+            }).unwrap();
+            for &name in &names[..3] {
+                k.create_account(name, false, AccountState::Active).unwrap();
+            }
+            k.create_account("sys", true, AccountState::Active).unwrap();
+
+            let mut completed_trades: Vec<String> = Vec::new();
+            let mut seq = 0_u64;
+
+            for op in ops {
+                seq += 1;
+                let now = seq as i64;
+                match op {
+                    Op::ProposeAndAccept { payer, payee, amount } => {
+                        let payer_id = names[payer];
+                        let payee_id = names[payee];
+                        if let Ok(prop) = k.propose_transfer(ProposeTransferRequest {
+                            proposer_account_id: payer_id.into(),
+                            payer_account_id: payer_id.into(),
+                            payee_account_id: payee_id.into(),
+                            amount,
+                            idempotency_key: format!("p-{seq}"),
+                            now,
+                            expires_at: None,
+                            note: None,
+                        }) {
+                            if let Ok(done) = k.accept_transfer(AcceptTransferRequest {
+                                tx_id: prop.id,
+                                actor_account_id: payee_id.into(),
+                                idempotency_key: format!("a-{seq}"),
+                                now: now + 1,
+                            }) {
+                                completed_trades.push(done.id);
+                            }
+                        }
+                    }
+                    Op::Reverse { tx_index, amount } => {
+                        if !completed_trades.is_empty() {
+                            let orig_id = completed_trades[tx_index % completed_trades.len()].clone();
+                            let prev_entries_len = k.entries().len();
+                            let _ = k.reverse_transfer(ReverseTransferRequest {
+                                original_tx_id: orig_id,
+                                amount,
+                                reason: "prop reversal".into(),
+                                actor_id: "admin".into(),
+                                idempotency_key: format!("r-{seq}"),
+                                now,
+                            });
+                            // LED-2: entries are strictly append-only.
+                            prop_assert!(k.entries().len() >= prev_entries_len);
+                        }
+                    }
+                    Op::LowerLimit { account, limit } => {
+                        k.set_limit_override(names[account], Some(limit), None).unwrap();
+                    }
+                }
+
+                let report = k.verify_ledger();
+                prop_assert!(report.ok, "ledger invariant failed: {:?}", report.findings);
+                prop_assert_eq!(report.account_balance_sum, 0);
+                prop_assert_eq!(report.entry_amount_sum, 0);
+            }
+        }
+    }
+}
