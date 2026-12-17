@@ -28,12 +28,12 @@ func TestSEC019_AuditStorageAndViewsContainNoCanarySecrets(t *testing.T) {
 	}
 
 	const (
-		adminPass    = "CanaryVault-4d8e2f1a!"
-		alicePass    = "CanaryPass-9f3a7c1e!"
-		aliceNewPass = "CanaryNewPass-8b2d4e6f!"
-		aliceRecPass = "CanaryRecPass-7e5c3a1b!"
-		wrongPass    = "CanaryWrongPass-1a2b3c4d!"
-		bobPass      = "CanaryBeacon-5c9e1a3d!"
+		adminPass    = "Zq81canaryVault-4d8e2f1a!"
+		alicePass    = "Zq81canaryPass-9f3a7c1e!"
+		aliceNewPass = "Zq81canaryNewPass-8b2d4e6f!"
+		aliceRecPass = "Zq81canaryRecPass-7e5c3a1b!"
+		wrongPass    = "Zq81canaryWrongPass-1a2b3c4d!"
+		bobPass      = "Zq81canaryBeacon-5c9e1a3d!"
 	)
 	addCanary("admin password", adminPass)
 	addCanary("alice initial password", alicePass)
@@ -41,6 +41,7 @@ func TestSEC019_AuditStorageAndViewsContainNoCanarySecrets(t *testing.T) {
 	addCanary("alice recovered password", aliceRecPass)
 	addCanary("wrong password", wrongPass)
 	addCanary("bob password", bobPass)
+	addCanary("argon2id password hash prefix", "$argon2id$")
 
 	// 1. Password registration (including duplicate registration attempt).
 	adminP := tu.Must(e.Svc.RegisterPerson(e.Ctx, service.RegisterInput{Login: "admin@example.org", Password: adminPass}))

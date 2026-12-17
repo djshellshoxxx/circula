@@ -4,8 +4,8 @@ package web
 // named-member monetary amounts across web, API, and service flows.
 
 import (
-	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -22,8 +22,11 @@ import (
 
 func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 	const (
-		canaryEmail  = "canary-alice-991@example.org"
-		canaryAmount = "4321"
+		canaryEmail     = "alice-pii-991@example.org"
+		canaryName      = "Canary Alice"
+		canaryPass      = "Zq81canaryPass-582941!"
+		canaryWrongPass = "Zq81canaryWrong-693812!"
+		canaryAmount    = "7391847"
 	)
 
 	logger, app, stray := captureLogs(t)
@@ -39,8 +42,8 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 	w.net, w.adminM = env.Network(w.admin, "arc022", func(p *domain.Policy) {
 		p.JoinMode = domain.JoinOpen
 		p.Decimals = 0
-		p.DefaultCreditLimit = 100000
-		p.MaxTxAmount = 100000
+		p.DefaultCreditLimit = 10000000
+		p.MaxTxAmount = 10000000
 	})
 	w.bob, w.bobM = env.Member(w.admin, w.net, "bob@example.org")
 	rev, revM := env.Member(w.admin, w.net, "reviewer@example.org")
@@ -50,7 +53,9 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 
 	key := []byte("0123456789abcdef0123456789abcdef")
 	mux := http.NewServeMux()
-	mux.Handle("/api/", api.NewHandlerWithOptions(env.Svc, api.Options{Logger: safeLogger, CSRFKey: key, Now: env.Clock.Now}))
+	apiHandler := api.NewHandlerWithOptions(env.Svc, api.Options{Logger: safeLogger, CSRFKey: key, Now: env.Clock.Now})
+	t.Cleanup(func() { api.CloseHandler(apiHandler) })
+	mux.Handle("/api/", apiHandler)
 	mux.Handle("/", NewHandlerWith(env.Svc, Options{CSRFKey: key, Clock: env.Clock, Logger: safeLogger}))
 
 	// Wrap with a request/access logger using logx.New to mirror production edge wiring.
@@ -68,31 +73,33 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 	regPage := alice.get("/register")
 	fs.Arm("InsertAudit", 1)
 	if p := alice.post("/register", regPage, url.Values{
-		"login": {canaryEmail}, "password": {testPW}, "password2": {testPW},
+		"login": {canaryEmail}, "password": {canaryPass}, "password2": {canaryPass},
 	}); p.Status != 500 {
 		t.Fatalf("expected faulted register 500, got %d", p.Status)
 	}
 	fs.Disarm()
 	if p := alice.post("/register", regPage, url.Values{
-		"login": {canaryEmail}, "password": {testPW}, "password2": {testPW},
+		"login": {canaryEmail}, "password": {canaryPass}, "password2": {canaryPass},
 	}); p.Status != 200 || p.URL != "/login" {
 		t.Fatalf("register: status=%d url=%s", p.Status, p.URL)
 	}
 
 	// 2. Login via web form (wrong password attempt, then valid login).
 	loginPage := alice.get("/login")
-	if p := alice.post("/login", loginPage, url.Values{"login": {canaryEmail}, "password": {"wrong-pass-canary"}}); p.Status != 401 {
+	if p := alice.post("/login", loginPage, url.Values{"login": {canaryEmail}, "password": {canaryWrongPass}}); p.Status != 401 {
 		t.Fatalf("wrong login status=%d", p.Status)
 	}
-	alice.login(canaryEmail)
+	if p := alice.post("/login", loginPage, url.Values{"login": {canaryEmail}, "password": {canaryPass}}); p.Status != 200 || strings.Contains(p.Body, `id="error-summary"`) {
+		t.Fatalf("login failed: %d %s", p.Status, snippet(p.Body))
+	}
 
 	// 3. Join the open network as "Canary Alice".
 	joinForm := alice.get(base + "/join")
-	if p := alice.post(base+"/join", joinForm, url.Values{"display_name": {"Canary Alice"}}); p.Status != 200 {
+	if p := alice.post(base+"/join", joinForm, url.Values{"display_name": {canaryName}}); p.Status != 200 {
 		t.Fatalf("join failed: %d %s", p.Status, snippet(p.Body))
 	}
 
-	// 4. Create listing with distinctive price 4321.
+	// 4. Create listing with distinctive price 7391847.
 	listForm := alice.get(base + "/listings/new")
 	if p := alice.post(base+"/listings/new", listForm, url.Values{
 		"type": {"offer"}, "title": {"Canary Offer"}, "description": {"ARC-022 check"}, "price": {canaryAmount},
@@ -100,7 +107,7 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 		t.Fatalf("create listing failed: %d %s", p.Status, snippet(p.Body))
 	}
 
-	// 5. Propose trade of 4321 from alice to bob (review -> confirm), and accept as bob.
+	// 5. Propose trade of 7391847 from alice to bob (review -> confirm), and accept as bob.
 	propForm := alice.get(base + "/trades/new")
 	revPage := alice.post(base+"/trades/new", propForm, url.Values{
 		"counterparty_id": {w.bobM.ID}, "direction": {"pay"}, "amount": {canaryAmount}, "note": {"arc022 trade"},
@@ -141,6 +148,9 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 		t.Fatalf("create api token: %d %v", st, tokResp)
 	}
 	aliceTok, _ := tokResp["token"].(string)
+	if aliceTok == "" {
+		t.Fatal("expected non-empty api token")
+	}
 	req, _ := http.NewRequest("GET", w.srv.URL+"/api/v1/accounts/me", nil)
 	req.Header.Set("Authorization", "Bearer "+aliceTok)
 	req.Header.Set("X-Network", w.net.Slug)
@@ -153,7 +163,7 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 		t.Fatalf("api accounts/me: %d", resp.StatusCode)
 	}
 
-	// 6. Open dispute on the 4321 trade (review -> confirm).
+	// 6. Open dispute on the 7391847 trade (review -> confirm).
 	dispForm := alice.get(base + "/trades/" + txID + "/dispute")
 	dispRev := alice.post(base+"/trades/"+txID+"/dispute", dispForm, url.Values{
 		"category": {"quality"}, "statement": {"item damaged"},
@@ -181,7 +191,7 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 	}
 	eraseForm := alice.get(base + "/erase-my-data")
 	if p := alice.post(base+"/erase-my-data", eraseForm, url.Values{
-		"confirm": {"yes"}, "reason": {"erasure request"}, "password": {testPW},
+		"confirm": {"yes"}, "reason": {"erasure request"}, "password": {canaryPass},
 	}); p.Status != 200 || p.URL != "/login" {
 		t.Fatalf("erase failed: %d url=%s", p.Status, p.URL)
 	}
@@ -195,25 +205,70 @@ func TestARC022_EndToEndLogsContainNoMemberEmailOrAmount(t *testing.T) {
 		t.Errorf("unexpected stray log output outside configured logger:\n%s", stray.String())
 	}
 
-	// Parse JSON records from app buffer to confirm structured formatting.
+	canaries := []struct {
+		label string
+		value string
+	}{
+		{"member email", canaryEmail},
+		{"member email local part", "alice-pii-991"},
+		{"member display name", canaryName},
+		{"password canary", canaryPass},
+		{"wrong password canary", canaryWrongPass},
+		{"API token plaintext", aliceTok},
+		{"distinctive monetary amount", canaryAmount},
+		{"formatted monetary amount", "7,391,847"},
+	}
+
+	var checkAttr func(line string, path string, v any)
+	checkAttr = func(line string, path string, v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			for k, val := range x {
+				if path == "" && k == "time" {
+					continue
+				}
+				childPath := k
+				if path != "" {
+					childPath = path + "." + k
+				}
+				lowerKey := strings.ToLower(k)
+				for _, c := range canaries {
+					if strings.Contains(lowerKey, strings.ToLower(c.value)) {
+						t.Errorf("ARC-022: %s (%q) leaked into log key %s in line: %s", c.label, c.value, childPath, line)
+					}
+				}
+				checkAttr(line, childPath, val)
+			}
+		case []any:
+			for i, item := range x {
+				checkAttr(line, fmt.Sprintf("%s[%d]", path, i), item)
+			}
+		default:
+			if v == nil {
+				return
+			}
+			s := fmt.Sprint(x)
+			lowerVal := strings.ToLower(s)
+			for _, c := range canaries {
+				if strings.Contains(lowerVal, strings.ToLower(c.value)) {
+					t.Errorf("ARC-022: %s (%q) leaked into log attribute %s=%q in line: %s", c.label, c.value, path, s, line)
+				}
+			}
+		}
+	}
+
+	// Parse JSON records from app buffer and scan all attributes except "time".
 	for _, line := range strings.Split(strings.TrimSpace(app.String()), "\n") {
 		if line == "" {
 			continue
 		}
 		var rec map[string]any
-		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		if err := dec.Decode(&rec); err != nil {
 			t.Errorf("non-JSON log line: %v (%s)", err, line)
+			continue
 		}
+		checkAttr(line, "", rec)
 	}
-
-	// Assert ZERO occurrences of member email or distinctive monetary amount.
-	lowerLogs := strings.ToLower(allLogs)
-	if strings.Contains(lowerLogs, strings.ToLower(canaryEmail)) || strings.Contains(lowerLogs, "canary-alice-991") {
-		t.Errorf("ARC-022: member email leaked into captured logs:\n%s", allLogs)
-	}
-	if strings.Contains(allLogs, canaryAmount) {
-		t.Errorf("ARC-022: named-member monetary amount %q leaked into captured logs:\n%s", canaryAmount, allLogs)
-	}
-	// Also ensure test helper JSON marshaler didn't leak outside.
-	_ = bytes.Buffer{}
 }

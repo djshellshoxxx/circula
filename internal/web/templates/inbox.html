@@ -9,8 +9,7 @@
 </section>
 <section aria-labelledby="notes-h">
   <h2 id="notes-h">{{msg "inbox.notifications_title"}}</h2>
-  <p>{{if .Unread}}<strong>{{msg "inbox.unread_count" .Unread}}</strong>{{else}}{{msg "inbox.no_unread"}}{{end}}
-    {{if eq .Filter "unread"}}<a href="/n/{{$.Slug}}/inbox">{{msg "inbox.show_all"}}</a>{{else}}<a href="/n/{{$.Slug}}/inbox?show=unread">{{msg "inbox.show_unread"}}</a>{{end}}</p>
+  <p>{{if .Unread}}<strong>{{msg "inbox.unread_count" .Unread}}</strong>{{else}}{{msg "inbox.no_unread"}}{{end}}{{if eq .Filter "unread"}}{{if .Items}} <a href="/n/{{$.Slug}}/inbox">{{msg "inbox.show_all"}}</a>{{end}}{{else}} <a href="/n/{{$.Slug}}/inbox?show=unread">{{msg "inbox.show_unread"}}</a>{{end}}</p>
   {{if .Unread}}<form method="post" action="/n/{{$.Slug}}/inbox/read">{{template "csrf" $}}<div class="actions"><button type="submit" class="secondary">{{msg "inbox.mark_all"}}</button></div></form>{{end}}
   {{if .Items}}
   <ul class="rows">
