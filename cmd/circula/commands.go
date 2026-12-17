@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -94,56 +95,101 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	if !noExtraArgs("migrate", rest, stderr) {
 		return exitUsage
 	}
+	logger := newLogger(cfg, stderr)
+	m := newMetrics(time.Now().UTC())
+	return runMigrate(ctx, cfg, dryRun, stdout, stderr, logger, m)
+}
+
+func runMigrate(ctx context.Context, cfg *Config, dryRun bool, stdout, stderr io.Writer, logger *slog.Logger, m *metrics) int {
+	if logger == nil {
+		logger = newLogger(cfg, stderr)
+	}
+	if m == nil {
+		m = newMetrics(time.Now().UTC())
+	}
+	start := time.Now()
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
 	state, err := inspectSchema(ctx, cfg.Database)
 	if err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", 0, "to_version", binarySchemaVersion(),
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: migrate: %v\n", err)
 		return exitFailure
 	}
 	if err := state.CheckNotNewer(); err != nil {
+		m.migrationRan("refused")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", state.Known,
+			"duration_ms", time.Since(start).Milliseconds(), "result", "refused", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: migrate: %v\n", err)
 		return exitFailure
 	}
 	if state.Pending() == 0 {
 		fmt.Fprintf(stdout, "schema is up to date at v%d; nothing to do\n", state.Applied)
+		if !dryRun {
+			logger.Info("migration_start", "from_version", state.Applied, "to_version", state.Applied, "pending", 0)
+			m.migrationRan("noop")
+			logger.Info("migration_complete", "from_version", state.Applied, "to_version", state.Applied,
+				"duration_ms", time.Since(start).Milliseconds(), "result", "noop")
+		}
 		return exitOK
 	}
 	fmt.Fprintf(stdout, "pending migrations: v%d to v%d\n", state.Applied, state.Known)
 	if dryRun {
 		return exitOK
 	}
+	logger.Info("migration_start", "from_version", state.Applied, "to_version", state.Known, "pending", state.Pending())
 	lock, err := acquireLock(lockPath(cfg.Database))
 	if err != nil {
+		m.migrationRan("refused")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", state.Known,
+			"duration_ms", time.Since(start).Milliseconds(), "result", "refused", "error", err.Error())
 		return reportLockError(stderr, err, cfg.Database)
 	}
 	defer func() { _ = lock.Release() }()
 	if state.Exists && state.Applied > 0 {
 		mf, path, err := preMigrationSafeguard(ctx, cfg, state)
 		if err != nil {
+			m.migrationRan("refused")
+			logger.Error("migration_failed", "from_version", state.Applied, "to_version", state.Known,
+				"duration_ms", time.Since(start).Milliseconds(), "result", "refused", "error", err.Error())
 			fmt.Fprintf(stderr, "circula: %v\n", err)
 			return exitFailure
 		}
+		m.backupSucceeded(mf.CreatedAt)
 		fmt.Fprintf(stdout, "pre-migration backup: %s (verified: checksum, integrity ok, schema v%d; ledger: %s)\n",
 			path, mf.SchemaVersion, mf.Ledger.Status)
 	}
 	if _, err := secureDatabase(cfg.Database); err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", state.Known,
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: migrate: %v\n", err)
 		return exitFailure
 	}
 	st, err := openStore(ctx, cfg.Database, cfg)
 	if err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", state.Known,
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: migrate failed (database left at its previous version): %v\n", err)
 		return exitFailure
 	}
 	defer func() { _ = st.Close() }()
 	svc, cleanupSvc, err := newServiceWithCleanup(st, cfg)
 	if err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", binarySchemaVersion(),
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: %v\n", err)
 		return exitFailure
 	}
 	defer cleanupSvc()
 	if err := svc.CheckStorage(ctx); err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", binarySchemaVersion(),
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: %v\n", err)
 		return exitFailure
 	}
@@ -156,13 +202,22 @@ func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	checks, err := verifyAllNetworks(ctx, svc, "migrate-verify", "")
 	if err != nil {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", binarySchemaVersion(),
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", err.Error())
 		fmt.Fprintf(stderr, "circula: verify after migration: %v\n", err)
 		return exitFailure
 	}
 	if !printChecks(stdout, checks) {
+		m.migrationRan("failed")
+		logger.Error("migration_failed", "from_version", state.Applied, "to_version", binarySchemaVersion(),
+			"duration_ms", time.Since(start).Milliseconds(), "result", "failed", "error", "ledger verification failed after migration")
 		fmt.Fprintln(stderr, "circula: ledger verification failed after migration; restore the pre-migration backup (OPS-023)")
 		return exitLedgerFailed
 	}
+	m.migrationRan("applied")
+	logger.Info("migration_complete", "from_version", state.Applied, "to_version", binarySchemaVersion(),
+		"duration_ms", time.Since(start).Milliseconds(), "result", "applied")
 	return exitOK
 }
 

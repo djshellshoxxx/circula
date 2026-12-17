@@ -1381,6 +1381,9 @@
   "directory.empty": {
     "other": "No members match. Try a shorter search, or clear it to see everyone."
   },
+  "directory.clear": {
+    "other": "Show everyone"
+  },
   "directory.pages": {
     "other": "Directory pages"
   },
@@ -1623,7 +1626,10 @@
     "other": "Mark as read: %[1]s"
   },
   "inbox.empty": {
-    "other": "No notifications to show."
+    "other": "No notifications to show. Updates about trades, disputes and network notices will appear here."
+  },
+  "inbox.view_trades": {
+    "other": "View trades"
   },
   "inbox.all_read": {
     "other": "All notifications are marked as read."
@@ -3778,6 +3784,9 @@
   "admin.members.empty": {
     "other": "No members match this filter."
   },
+  "admin.members.clear_filter": {
+    "other": "Show all members"
+  },
   "admin.member_action.choose_reason": {
     "other": "Choose a reason"
   },
@@ -3976,7 +3985,7 @@
     "other": "Inactivity flag (days, 0 for no rule)"
   },
   "admin.policy.inactivity_hint": {
-    "other": "Members with no sign-in and no trade for this long are listed for administrators and told. They are never removed automatically. 0 or 30 to 3650."
+    "other": "Optional. Leave empty or enter 0 for no rule. Members with no sign-in and no trade for this long are listed for administrators and told. They are never removed automatically. 0 or 30 to 3650."
   },
   "admin.policy.join_mode": {
     "other": "How people join"
