@@ -1,0 +1,45 @@
+{
+  "version": "0.1-draft",
+  "status": "recovered-not-approved",
+  "volume": "CPS-001",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_blobs": {
+    "internal/domain/money.go": "c7bed73265fce64bcb47cd27d5e9ea5bb0833329",
+    "internal/domain/errors.go": "903ef95788048429c1a662a730971dbc7890cae3",
+    "docs/specs/00-conventions.md": "a75ece171880671abd86e024a4a78574f18d647d",
+    "docs/specs/03-domain-model.md": "256c55369e704dceec14771c4f0ffddfdabd9b73"
+  },
+  "requirements": ["DOM-005", "LED-7"],
+  "constants": {"min_int64": "-9223372036854775808", "max_int64": "9223372036854775807", "max_balance": "4611686018427387904", "max_decimals": 4},
+  "contracts": {
+    "parse": {"inputs": ["text: Unicode string", "decimals: integer"], "result": "nonnegative int64 decimal string or validation-failed field/detail", "rules": ["Trim Go Unicode White_Space at both ends", "Require ASCII digits on both sides of optional single dot", "Reject excess fractional digits; right-pad fraction with zeros", "Require whole*10^decimals + fraction <= max_int64", "Zero is accepted by parser; trade caller must enforce positivity"]},
+    "format": {"inputs": ["a: signed int64 decimal string", "decimals: integer 0..4"], "result": "signed decimal text with exactly decimals fractional digits", "rules": ["Use absolute magnitude with arbitrary precision", "Pad leading zero where necessary", "Prefix minus for negative input only"]},
+    "checked": {"inputs": ["a: signed int64 decimal string", "b: signed int64 decimal string"], "result": "value: signed int64 decimal string, ok: boolean", "rules": ["Compute mathematical a+b", "If outside int64 return value 0 and ok false; otherwise return exact sum and ok true"]},
+    "bounded": {"inputs": ["a: signed int64 decimal string", "b: signed int64 decimal string"], "result": "value: signed int64 decimal string, ok: boolean", "rules": ["Apply checked addition", "Require absolute result <= max_balance; otherwise return value 0 and ok false", "Helper checks result only, not input balance validity"]}
+  },
+  "parse_rejection_order": ["decimals:out of range", "amount:required", "amount:not a number", "amount:too many decimal places", "amount:too large"],
+  "invariants": ["No floating-point arithmetic", "Accepted parse is exact and nonnegative", "Format preserves every int64 magnitude including MinInt64", "Checked addition never wraps", "Successful bounded result lies in inclusive +/-2^62", "Aggregate sums require separate overflow-safe handling"],
+  "vectors": [
+    {"input":{"op":"parse","text":"25.5","decimals":2},"expected":{"value":"2550"}},
+    {"input":{"op":"parse","text":"\u00a000.0000\u2003","decimals":4},"expected":{"value":"0"}},
+    {"input":{"op":"parse","text":"922337203685477.5807","decimals":4},"expected":{"value":"9223372036854775807"}},
+    {"input":{"op":"parse","text":"922337203685477.5808","decimals":4},"expected":{"code":"validation-failed","field":"amount","detail":"too large"}},
+    {"input":{"op":"parse","text":"","decimals":5},"expected":{"code":"validation-failed","field":"decimals","detail":"out of range"}},
+    {"input":{"op":"parse","text":" \t","decimals":2},"expected":{"code":"validation-failed","field":"amount","detail":"required"}},
+    {"input":{"op":"parse","text":"1.","decimals":2},"expected":{"code":"validation-failed","field":"amount","detail":"not a number"}},
+    {"input":{"op":"parse","text":"1.000","decimals":2},"expected":{"code":"validation-failed","field":"amount","detail":"too many decimal places"}},
+    {"input":{"op":"parse","text":"\u0661","decimals":0},"expected":{"code":"validation-failed","field":"amount","detail":"not a number"}},
+    {"input":{"op":"parse","text":"\u001c1","decimals":0},"expected":{"code":"validation-failed","field":"amount","detail":"not a number"}},
+    {"input":{"op":"parse","text":"-0","decimals":0},"expected":{"code":"validation-failed","field":"amount","detail":"not a number"}},
+    {"input":{"op":"format","a":"-9223372036854775808","decimals":4},"expected":{"value":"-922337203685477.5808"}},
+    {"input":{"op":"format","a":"-1","decimals":2},"expected":{"value":"-0.01"}},
+    {"input":{"op":"format","a":"0","decimals":4},"expected":{"value":"0.0000"}},
+    {"input":{"op":"checked","a":"9223372036854775807","b":"1"},"expected":{"value":"0","ok":false}},
+    {"input":{"op":"checked","a":"-9223372036854775808","b":"-1"},"expected":{"value":"0","ok":false}},
+    {"input":{"op":"checked","a":"-9223372036854775808","b":"9223372036854775807"},"expected":{"value":"-1","ok":true}},
+    {"input":{"op":"bounded","a":"4611686018427387903","b":"1"},"expected":{"value":"4611686018427387904","ok":true}},
+    {"input":{"op":"bounded","a":"4611686018427387904","b":"1"},"expected":{"value":"0","ok":false}},
+    {"input":{"op":"bounded","a":"-4611686018427387904","b":"-1"},"expected":{"value":"0","ok":false}},
+    {"input":{"op":"bounded","a":"9223372036854775807","b":"-9223372036854775807"},"expected":{"value":"0","ok":true}}
+  ]
+}

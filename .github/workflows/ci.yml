@@ -293,3 +293,34 @@ jobs:
           path: e2e/test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  protocol-conformance:
+    name: protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install schema validation Python dependencies in isolated venv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/conformance-venv"
+          "$RUNNER_TEMP/conformance-venv/bin/pip" install --quiet jsonschema==4.26.0 referencing==0.37.0
+          echo "$RUNNER_TEMP/conformance-venv/bin" >> "$GITHUB_PATH"
+      - name: Ensure Rust toolchain targets and components (wasm32, rustfmt, clippy)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          rustup component add rustfmt clippy
+      - name: Rust SDK formatting, clippy, and no_std checks
+        working-directory: sdk/rust
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo check --locked -p circula-core -p circula-econ -p circula-crypto --no-default-features
+      - name: Cross-language protocol conformance and WASM runtime gate
+        run: bash scripts/run-protocol-conformance.sh --with-rust
+

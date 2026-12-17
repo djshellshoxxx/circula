@@ -1,0 +1,12 @@
+{
+  "protocol":"CPS-006","version":"0.1-draft","status":"recovered-candidate",
+  "baseline":"29a2a2714bf426e642245fa445b905baaa4a36a9","source_blob":"71e5c6640a94c1d88ad536ce3935429320ba2e51",
+  "tables":[
+    {"name":"observation","inputs":["seen","cohort_sufficient"],"rows":[{"when":{"seen":false},"result":"frozen_missing"},{"when":{"seen":true,"cohort_sufficient":false},"result":"frozen_small_cohort"},{"when":{"seen":true,"cohort_sufficient":true},"result":"update_memory"}]},
+    {"name":"smoothing","inputs":["has_prev"],"rows":[{"when":{"has_prev":false},"result":"raw"},{"when":{"has_prev":true},"result":"ewma"}]},
+    {"name":"window","inputs":["below_counter_ceiling"],"rows":[{"when":{"below_counter_ceiling":true},"result":"increment"},{"when":{"below_counter_ceiling":false},"result":"retain"}]},
+    {"name":"warmup","inputs":["ready"],"rows":[{"when":{"ready":false},"result":"frozen_warmup"},{"when":{"ready":true},"result":"calculate_movement"}]},
+    {"name":"movement","inputs":["inside_deadband","positive_delta","suppressed"],"rows":[{"when":{"inside_deadband":true},"result":"held_at_target"},{"when":{"inside_deadband":false,"positive_delta":true,"suppressed":true},"result":"increase_blocked"},{"when":{"inside_deadband":false,"positive_delta":false},"result":"moved"},{"when":{"inside_deadband":false,"positive_delta":true,"suppressed":false},"result":"moved"}]},
+    {"name":"final_reason","inputs":["bounded","changed","moved"],"rows":[{"when":{"bounded":true},"result":"bounded"},{"when":{"bounded":false,"changed":false,"moved":true},"result":"held_at_target"},{"when":{"bounded":false,"changed":true},"result":"retain"},{"when":{"bounded":false,"changed":false,"moved":false},"result":"retain"}]}
+  ]
+}

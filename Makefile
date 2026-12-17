@@ -7,7 +7,7 @@ LDFLAGS   := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.d
 BIN       := bin/circula
 export CGO_ENABLED ?= 0
 
-.PHONY: help build test test-race vet fmt-check lint vuln actions-check hygiene traceability traceability-check release-gate restore-drill check e2e e2e-install load contract release-local clean
+.PHONY: help build test test-race vet fmt-check lint vuln actions-check hygiene traceability traceability-check release-gate restore-drill check e2e e2e-install load contract protocol-conformance release-local clean
 
 help:
 	@echo "build          build $(BIN) for the host (CGO_ENABLED=0, -trimpath)"
@@ -22,6 +22,7 @@ help:
 	@echo "traceability-check  fail if docs/TRACEABILITY.md is out of date"
 	@echo "check          everything CI runs except the release build"
 	@echo "contract       validate the JSON API against docs/api/openapi.yaml (also part of test)"
+	@echo "protocol-conformance  run cross-language protocol conformance and Rust/WASM SDK verification"
 	@echo "e2e            build the binary, then axe-core accessibility and keyboard tests in headless Chromium (needs node; see docs/qa/E2E.md)"
 	@echo "load           concurrent-trade load test (CIRCULA_LOAD=1), prints throughput and latency"
 	@echo "release-local  package all OPS-003 targets into bin/dist (VERSION=v1.2.3)"
@@ -71,6 +72,9 @@ check: fmt-check vet test-race lint vuln actions-check hygiene traceability-chec
 
 contract:
 	$(GO) test -count=1 -run TestAPIMatchesOpenAPI -v ./internal/contract
+
+protocol-conformance:
+	bash scripts/run-protocol-conformance.sh --with-rust
 
 # E2E needs Node 20+ and a Chromium (CHROMIUM_PATH, default /opt/pw-browsers). It is not part of `make check`.
 e2e-install:

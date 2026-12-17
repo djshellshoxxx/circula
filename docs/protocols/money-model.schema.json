@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version","status","volume","baseline","source_blobs","requirements","constants","contracts","parse_rejection_order","invariants","vectors"],
+  "additionalProperties": false,
+  "properties": {
+    "version":{"const":"0.1-draft"},"status":{"const":"recovered-not-approved"},"volume":{"const":"CPS-001"},
+    "baseline":{"type":"string","pattern":"^[0-9a-f]{40}$","not":{"pattern":"[\\r\\n]"}},
+    "source_blobs":{"type":"object","minProperties":4,"maxProperties":4,"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{40}$","not":{"pattern":"[\\r\\n]"}}},
+    "requirements":{"const":["DOM-005","LED-7"]},
+    "constants":{"const":{"min_int64":"-9223372036854775808","max_int64":"9223372036854775807","max_balance":"4611686018427387904","max_decimals":4}},
+    "contracts":{"type":"object","required":["parse","format","checked","bounded"],"additionalProperties":false,"properties":{"parse":{"$ref":"#/$defs/contract"},"format":{"$ref":"#/$defs/contract"},"checked":{"$ref":"#/$defs/contract"},"bounded":{"$ref":"#/$defs/contract"}}},
+    "parse_rejection_order":{"const":["decimals:out of range","amount:required","amount:not a number","amount:too many decimal places","amount:too large"]},
+    "invariants":{"$ref":"#/$defs/strings"},
+    "vectors":{"type":"array","minItems":1,"items":{"type":"object","required":["input","expected"],"additionalProperties":false,"properties":{"input":{"type":"object"},"expected":{"type":"object"}},"oneOf":[
+      {"properties":{"input":{"type":"object","required":["op","text","decimals"],"additionalProperties":false,"properties":{"op":{"const":"parse"},"text":{"type":"string"},"decimals":{"type":"integer","minimum":-2147483648,"maximum":2147483647}}},"expected":{"oneOf":[{"$ref":"#/$defs/value"},{"$ref":"#/$defs/error"}]}}},
+      {"properties":{"input":{"type":"object","required":["op","a","decimals"],"additionalProperties":false,"properties":{"op":{"const":"format"},"a":{"$ref":"#/$defs/integer"},"decimals":{"type":"integer","minimum":0,"maximum":4}}},"expected":{"$ref":"#/$defs/value"}}},
+      {"properties":{"input":{"type":"object","required":["op","a","b"],"additionalProperties":false,"properties":{"op":{"enum":["checked","bounded"]},"a":{"$ref":"#/$defs/integer"},"b":{"$ref":"#/$defs/integer"}}},"expected":{"type":"object","required":["value","ok"],"additionalProperties":false,"properties":{"value":{"$ref":"#/$defs/integer"},"ok":{"type":"boolean"}}}}}
+    ]}}
+  },
+  "$defs": {
+    "integer":{"type":"string","pattern":"^(0|-?[1-9][0-9]{0,18})$","not":{"pattern":"[\\r\\n]"}},
+    "strings":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},
+    "contract":{"type":"object","required":["inputs","result","rules"],"additionalProperties":false,"properties":{"inputs":{"$ref":"#/$defs/strings"},"result":{"type":"string","minLength":1},"rules":{"$ref":"#/$defs/strings"}}},
+    "value":{"type":"object","required":["value"],"additionalProperties":false,"properties":{"value":{"type":"string","minLength":1}}},
+    "error":{"type":"object","required":["code","field","detail"],"additionalProperties":false,"properties":{"code":{"const":"validation-failed"},"field":{"enum":["amount","decimals"]},"detail":{"enum":["out of range","required","not a number","too many decimal places","too large"]}}}
+  }
+}
