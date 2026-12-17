@@ -207,7 +207,7 @@
     },
     {
       "id": "CPS-013",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -216,7 +216,7 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": ["audit-hash-vectors.json", "audit-hash-vector.schema.json"]
     },
     {
       "id": "CPS-014",

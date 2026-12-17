@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-013 draft audit hash-chain vector envelope (synthetic events; hash is unkeyed)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "status", "source", "vectors", "ambiguity_pairs", "chains"],
+  "properties": {
+    "protocol": {"const": "CPS-013"},
+    "version": {"const": "0.1-draft"},
+    "status": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["files", "origin_main"],
+      "properties": {
+        "files": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "origin_main": {"type": "string", "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"}
+      }
+    },
+    "vectors": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "note", "event", "expected"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1}, "note": {"type": "string", "minLength": 1},
+        "event": {"$ref": "#/$defs/event"},
+        "expected": {
+          "type": "object", "additionalProperties": false, "required": ["preimage_hex", "hash"],
+          "properties": {"preimage_hex": {"$ref": "#/$defs/hex"}, "hash": {"$ref": "#/$defs/sha256"}}
+        }
+      }}},
+    "ambiguity_pairs": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "a", "b", "note"],
+      "properties": {"id": {"type": "string"}, "a": {"type": "string"}, "b": {"type": "string"}, "note": {"type": "string"}}}},
+    "chains": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "note", "events", "expected_hashes"],
+      "properties": {
+        "id": {"type": "string"}, "note": {"type": "string"},
+        "events": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}},
+        "expected_hashes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sha256"}}
+      }}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"},
+    "hex": {"type": "string", "pattern": "^(?:[0-9a-f]{2})*$(?![\\s\\S])"},
+    "int64text": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$(?![\\s\\S])"},
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["prev_hash", "id", "network_id", "seq", "occurred_at_unix_ms", "actor_type", "actor_id", "action",
+                   "target_type", "target_id", "request_id", "idem_ref", "summary_before", "summary_after", "reason",
+                   "subject_ids"],
+      "properties": {
+        "prev_hash": {"type": "string"}, "id": {"type": "string"}, "network_id": {"type": "string"},
+        "seq": {"$ref": "#/$defs/int64text"}, "occurred_at_unix_ms": {"$ref": "#/$defs/int64text"},
+        "actor_type": {"type": "string"}, "actor_id": {"type": "string"}, "action": {"type": "string"},
+        "target_type": {"type": "string"}, "target_id": {"type": "string"}, "request_id": {"type": "string"},
+        "idem_ref": {"type": "string"}, "summary_before": {"type": "string"}, "summary_after": {"type": "string"},
+        "reason": {"type": "string"}, "subject_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
