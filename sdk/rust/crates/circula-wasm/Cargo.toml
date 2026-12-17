@@ -16,3 +16,4 @@ circula-econ = { workspace = true, features = ["std"] }
 circula-crypto = { workspace = true, features = ["std"] }
 serde = { workspace = true, features = ["std"] }
 serde_json = { workspace = true, features = ["std"] }
+zeroize = { workspace = true }

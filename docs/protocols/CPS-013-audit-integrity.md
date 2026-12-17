@@ -1,6 +1,6 @@
 # CPS-013 — Audit Hash Chain, Integrity Anchoring, Backup Authentication, and External Checkpoints
 
-- **Status:** Authoritative normative specification for implemented audit/backup integrity (Sections 1–5); Proposed versioned interface specification for `circula.checkpoint.v1` (Section 6)
+- **Status:** Authoritative normative specification for implemented audit/backup integrity (Sections 1–5) and `circula.checkpoint.v1` SDK wire interface (Section 6; Go runtime wiring pending; future multi-scope bundle reserved under `circula.checkpoint.bundle.v1`)
 - **Protocol Version:** `1.0.0`
 - **Pinned Source Baseline:** `41bee41549c3e4c70c66cb2b31e860d5ec72e07f` (post-PR #168 `main`, merged in `98fefe5`)
 - **Primary Pinned Blobs:**
@@ -16,7 +16,7 @@
 > [!IMPORTANT]
 > **Authority Classification Boundary**
 > 1. **Implemented Normative Protocol Rules (Sections 1–5):** Canonical `\x1f`-delimited audit hash framing, sorted `subject_ids`, `audit_heads` monotonic head tracking, off-host HMAC audit anchor v2 (`audit-anchor`), best-effort audit mirror (`auditMirror`), backup manifest HMAC-v2 (`circula-backup-v2\n`), SEC-028 synthetic plaintext opt-in, and `CIRCBK1` encrypted backup container (`aes-256-gcm-chunked-v1`).
-> 2. **Proposed Interface Specification (Section 6):** External signed checkpoint interface `circula.checkpoint.v1` (asymmetric Ed25519 witness checkpoints). **Not yet built in Go** as of `41bee41549c3e4c70c66cb2b31e860d5ec72e07f`; aligns with the 2026-12-16 owner direction for signed rollback detection and the Team A Rust SDK verification workstream.
+> 2. **External Signed Checkpoint Interface (Section 6):** Single-scope asymmetric Ed25519 checkpoint wire format `circula.checkpoint.v1\n` (implemented normatively in the Rust SDK `circula-crypto` / `circula-wasm`; **not yet wired in Go** `cmd/circula`), plus a separate reserved tag `circula.checkpoint.bundle.v1\n` for any future multi-scope aggregated witness bundle.
 > 3. **Approved 2026-12-16 Owner Directions Not Yet Built (Section 7):** 2-of-3 recovery authorization, automatic 60-minute backups, monthly recovery drills, signed rollback detection in Go runtime, and 30/90/365-day abuse-signal retention classes.
 
 ---
@@ -289,101 +289,134 @@ Matching `manifestMAC` in `cmd/circula/snapshot.go` (lines 103–128) byte-for-b
 
 ---
 
-## 6. External Signed Checkpoint Interface: `circula.checkpoint.v1` *(PROPOSED — NOT YET IMPLEMENTED IN GO)*
+## 6. External Signed Checkpoint Interface: `circula.checkpoint.v1` *(Normative SDK Wire Format; Not Yet Wired in Go Runtime)*
 
 > [!NOTE]
-> **Status: Proposed Versioned Protocol Interface.** `circula.checkpoint.v1` is specified here as the cross-team interface contract (Team A Rust SDK + future witness/operator tooling) to satisfy the 2026-12-16 owner direction for **signed rollback detection** and eliminate the symmetric-key limitation of `audit-anchor` v2. It is **not yet implemented in `cmd/circula`**.
+> **Status:** The single-scope `circula.checkpoint.v1` wire format, strict Ed25519 verification, M-of-N threshold quorum verification, and monotonic rollback/equivocation rules below are implemented normatively in `sdk/rust/crates/circula-crypto/src/checkpoint.rs` (and exposed in `circula-wasm`), satisfying the 2026-12-16 owner direction for **signed rollback detection** and eliminating the symmetric-key limitation of `audit-anchor` v2. Go runtime (`cmd/circula`) integration remains pending. Any future multi-scope aggregated witness bundle MUST use the separate domain tag `circula.checkpoint.bundle.v1\n` (Section 6.5).
 
 ### 6.1 Objective
 
 Unlike `audit-anchor` v2 (which relies on a symmetric HMAC key shared between writer and verifier), `circula.checkpoint.v1` separates **signing** (external witness or offline hardware/KMS key) from **verification** (any member, auditor, or offline SDK client holding the pinned public key(s)), providing publicly verifiable detection of:
-1. Full-database rollback to an earlier snapshot,
+1. Full-database or per-network rollback to an earlier snapshot (`audit_seq`, `ledger_seq`, or `backup_seq` regression),
 2. Silent audit-tail truncation or history rewrite, and
-3. Split-view equivocation (two conflicting checkpoints at the same `checkpoint_seq` or conflicting `head_hash` at the same `(scope_id, seq)`).
+3. Split-view equivocation (two conflicting `audit_hash` digests attested at the same `(network_id, audit_seq)`).
 
-### 6.2 Canonical Checkpoint Payload
+### 6.2 Canonical Single-Scope Checkpoint Payload (`CheckpointPayload`)
 
 ```json
 {
-  "protocol": "circula.checkpoint.v1",
-  "checkpoint_seq": 12,
-  "issued_at": "2026-12-16T12:00:00.000Z",
-  "db_id": "0123456789abcdef",
-  "prev_checkpoint_hash": "<64-hex SHA-256 of previous canonical checkpoint payload, or empty string for seq 1>",
-  "scopes": [
+  "network_id": "01950000-0000-7000-8000-000000000010",
+  "audit_seq": 42,
+  "audit_hash": "<64-hex>",
+  "ledger_seq": 17,
+  "backup_seq": 12,
+  "created_at_ms": 1765886400000
+}
+```
+
+| Field | Type | Semantics / Invariants |
+|---|---|---|
+| `network_id` | `string` | Network UUIDv7, or `""` for platform-level scope |
+| `audit_seq` | `int64` | Audit chain head sequence number (`>= 0`) |
+| `audit_hash` | `string` | Audit chain head hash (`""` iff `audit_seq == 0`; non-empty 64-char lowercase hex when `audit_seq > 0`) |
+| `ledger_seq` | `int64` | Ledger sequence number (`>= 0`; `0` for platform scope) |
+| `backup_seq` | `int64` | Monotonic backup / checkpoint sequence number (`>= 0`) |
+| `created_at_ms` | `int64` | Wall-clock creation timestamp in Unix milliseconds (informational; sequence numbers govern monotonicity to tolerate minor clock skew) |
+
+**Canonical Binary Signing Preimage (`canonical_checkpoint_bytes`):**
+Matching `sdk/rust/crates/circula-crypto/src/checkpoint.rs` byte-for-byte, avoiding JSON serializer drift across languages:
+1. Raw domain separation prefix (22 raw UTF-8 bytes, **NOT** length-prefixed):
+   `CHECKPOINT_DOMAIN_V1 = "circula.checkpoint.v1\n"`
+2. Concatenated length-prefixed variable fields and fixed 8-byte big-endian signed integers:
+   ```text
+   canonical_checkpoint_bytes(payload) =
+       "circula.checkpoint.v1\n"
+     || U64_BE(len(network_id)) || UTF8(network_id)
+     || I64_BE(audit_seq)
+     || U64_BE(len(audit_hash)) || UTF8(audit_hash)
+     || I64_BE(ledger_seq)
+     || I64_BE(backup_seq)
+     || I64_BE(created_at_ms)
+   ```
+   Where `U64_BE(n)` is the 8-byte big-endian unsigned byte length and `I64_BE(x)` is the 8-byte big-endian two's-complement signed 64-bit integer.
+
+### 6.3 Envelopes, Strict Ed25519 Verification, and M-of-N Threshold Quorums
+
+**Single-Signer Envelope (`SignedCheckpoint`):**
+```json
+{
+  "payload": {
+    "network_id": "01950000-0000-7000-8000-000000000010",
+    "audit_seq": 42,
+    "audit_hash": "<64-hex>",
+    "ledger_seq": 17,
+    "backup_seq": 12,
+    "created_at_ms": 1765886400000
+  },
+  "signer_id": "witness-example-01",
+  "signature_hex": "<128-hex 64-byte Ed25519 signature over canonical_checkpoint_bytes>"
+}
+```
+
+**Multi-Signer Threshold Quorum Envelope (`QuorumCheckpoint`):**
+```json
+{
+  "payload": { "...CheckpointPayload..." },
+  "attestations": [
     {
-      "scope_id": "",
-      "audit_seq": 10,
-      "audit_hash": "<64-hex>",
-      "ledger_seq": 0
+      "signer_id": "witness-example-01",
+      "signature_hex": "<128-hex 64-byte Ed25519 signature>"
     },
     {
-      "scope_id": "01950000-0000-7000-8000-000000000010",
-      "audit_seq": 42,
-      "audit_hash": "<64-hex>",
-      "ledger_seq": 17
+      "signer_id": "witness-example-02",
+      "signature_hex": "<128-hex 64-byte Ed25519 signature>"
     }
   ]
 }
 ```
 
-**Canonical Serialization Rules for Signing (`checkpoint_bytes`):**
-1. `scopes` MUST be sorted strictly ascending by UTF-8 byte order of `scope_id` (so platform scope `""` always sorts first, followed by network UUIDv7 strings); duplicate `scope_id` entries MUST be rejected.
-2. Each scope MUST satisfy `(audit_seq == 0 && audit_hash == "")` OR `(audit_seq > 0 && valid_64_lower_hex(audit_hash))`, and `ledger_seq >= 0` (`ledger_seq == 0` for platform scope `""`).
-3. Canonical signing preimage uses length-prefixed binary framing (avoiding JSON serializer drift across languages):
-   - Domain prefix: `S("circula.checkpoint.v1\n")`
-   - `U64(checkpoint_seq)` (big-endian unsigned 64-bit; `>= 1`)
-   - `S(issued_at)` (RFC 3339 UTC millisecond string)
-   - `S(db_id)` (16-hex DB identity matching `anchorDBID`, or `""` only when all scopes are empty)
-   - `S(prev_checkpoint_hash)` (64-hex SHA-256 of prior checkpoint's `checkpoint_bytes`, or `""` iff `checkpoint_seq == 1`)
-   - `U64(len(scopes))`
-   - For each scope in ascending `scope_id` order: `S(scope_id) || I64(audit_seq) || S(audit_hash) || I64(ledger_seq)`
-   - Where `S(x) = U64(byte_len(x)) || utf8_bytes(x)`.
-4. `checkpoint_hash = lowercase_hex(SHA-256(checkpoint_bytes))`.
+- **Approved Signature Primitive:** Pure `Ed25519` (RFC 8032) over `canonical_checkpoint_bytes(payload)`, encoded as 128-character hexadecimal (`signature_hex`, 64 raw signature bytes).
+- **Strict Canonical Public Key Validation (`Ed25519PublicKey::from_bytes`):** Verifiers MUST reject any 32-byte public key that:
+  1. fails Edwards curve decompression,
+  2. is a weak / small-order torsion point (`is_weak()`), or
+  3. uses a non-canonical RFC 8032 encoding with `y >= 2^255 - 19` (enforced by re-compressing the decoded Edwards point and requiring byte-for-byte equality with the input 32 bytes, preventing `y + p` public-key aliasing).
+- **Strict Signature Verification (`verify_strict`):** Verifiers MUST enforce strict RFC 8032 / ZIP-215-hardened verification rejecting malleable signatures (`S >= L`) and small-order `R` components.
+- **M-of-N Threshold Quorum Policy (`Ed25519QuorumVerifier` / `verify_quorum_checkpoint`):**
+  - Trusted quorum configuration requires non-empty unique `signer_id` values, strictly distinct canonical Ed25519 public keys across all trusted signers (rejecting key aliasing under multiple `signer_id`s), and threshold `1 <= M <= N`.
+  - Verification MUST reject duplicate `signer_id` entries in `attestations`, unknown signers, ANY invalid attestation signature (no silent skipping of forged signatures even when `M` other signatures pass), and fewer than `M` verified unique attestations.
 
-### 6.3 Envelope & Signatures (Single Signer or Threshold Witness Quorum)
+### 6.4 Monotonic Progression, Rollback & Equivocation Verification
 
-```json
-{
-  "payload": { "...canonical checkpoint payload..." },
-  "checkpoint_hash": "<64-hex>",
-  "signatures": [
-    {
-      "key_id": "witness-01-ed25519",
-      "algorithm": "ed25519",
-      "signature": "<base64url-unpadded 64-byte Ed25519 signature over checkpoint_bytes>"
-    }
-  ]
-}
-```
+Given a verified previous checkpoint `C_prev`, candidate checkpoint `C_new` (single-signer `SignedCheckpoint` or M-of-N `QuorumCheckpoint`), and optional read-only database snapshot `DB`:
+1. **Cryptographic Authentication First:** Verify signatures (or M-of-N threshold quorums) on BOTH `C_prev` and `C_new` before trusting any payload fields.
+2. **Payload Invariants:** For both `C_prev.payload` and `C_new.payload`:
+   - Assert `audit_seq >= 0`, `ledger_seq >= 0`, `backup_seq >= 0`.
+   - Assert `(audit_seq == 0) == audit_hash.is_empty()`.
+3. **Monotonicity & Non-Equivocation (`verify_monotonic_progression`):**
+   - Assert `C_new.network_id == C_prev.network_id`.
+   - Assert `C_new.audit_seq >= C_prev.audit_seq`, `C_new.ledger_seq >= C_prev.ledger_seq`, and `C_new.backup_seq >= C_prev.backup_seq`.
+   - If `C_new.audit_seq == C_prev.audit_seq`, assert `C_new.audit_hash == C_prev.audit_hash` using constant-time byte comparison (`ct_eq_slices`); otherwise raise an **equivocation alert**.
+   - `created_at_ms` is informational and does not trigger false rollback alerts on minor wall-clock skew.
+4. **Live Database Cross-Check (when verifying a `DB` snapshot):**
+   - Run full `CheckLedger` / `CheckAudit` for `C_new.network_id` (`LED-1..7` + `audit_heads`).
+   - If `C_new.audit_seq > 0`: confirm `DB` contains `(network_id, audit_seq)` with exact matching `audit_hash`, live audit head `>= C_new.audit_seq`, and live `network.ledger_seq >= C_new.ledger_seq`.
 
-- **Approved Signature Primitive:** `Ed25519` (RFC 8032, pure Ed25519 over `checkpoint_bytes` with strict canonical signature verification rejecting small-order/non-canonical `S`).
-- **Threshold Verification:** A verifier configured with trusted public key set `K` and threshold `M` (`1 <= M <= |K|`, e.g., `2-of-3` witness cosigning) MUST verify at least `M` valid signatures from **distinct** `key_id` values in `K`. Duplicate `key_id` entries in `signatures` MUST be rejected.
+### 6.5 Future Proposed Extension: Multi-Scope Aggregated Witness Bundle (`circula.checkpoint.bundle.v1\n`)
 
-### 6.4 Rollback & Prefix-Consistency Verification Algorithm
-
-Given a trusted previous checkpoint `C_prev` (optional), candidate checkpoint `C_new`, and read-only database snapshot `DB`:
-1. Verify threshold signatures over `checkpoint_bytes(C_new)` and confirm `C_new.checkpoint_hash == hex(SHA-256(checkpoint_bytes(C_new)))`.
-2. If `C_prev` is present:
-   - Assert `C_new.db_id == C_prev.db_id` (unless `C_prev` was empty).
-   - Assert `C_new.checkpoint_seq > C_prev.checkpoint_seq` (if `C_new.checkpoint_seq == C_prev.checkpoint_seq + 1`, assert `C_new.prev_checkpoint_hash == C_prev.checkpoint_hash`; if `C_new.checkpoint_seq == C_prev.checkpoint_seq && C_new.checkpoint_hash != C_prev.checkpoint_hash`, raise **equivocation alert**).
-   - For every scope present in `C_prev`: the scope MUST still exist in `C_new` with `C_new.audit_seq >= C_prev.audit_seq` and `C_new.ledger_seq >= C_prev.ledger_seq`. If `audit_seq` equals, `audit_hash` MUST match; else raise **rollback / equivocation alert**.
-3. Against live `DB`:
-   - Run full `CheckLedger` / `CheckAudit` across all scopes (`LED-1..7` + `audit_heads`).
-   - Verify `anchorDBID(DB) == C_new.db_id`.
-   - For every scope in `C_new` with `audit_seq > 0`: confirm `DB` contains `(scope_id, audit_seq)` with exact matching `audit_hash`, live head `>= C_new.audit_seq`, and live `network.ledger_seq >= C_new.ledger_seq`.
+If a future milestone requires a single witness signature covering an entire multi-tenant SQLite database (`db_id`, `checkpoint_seq`, `prev_checkpoint_hash`, and an ascending-`scope_id`-sorted `scopes[]` array), that bundle format MUST use the distinct raw domain separation tag **`"circula.checkpoint.bundle.v1\n"`** so multi-scope bundles are cryptographically domain-separated from single-scope `"circula.checkpoint.v1\n"` checkpoints and cannot be cross-replayed. Multi-scope witness bundles are **not yet implemented** in either Go or Rust.
 
 ---
 
 ## 7. Status Summary & Open 2026-12-16 Directions
 
-| Mechanism | Status at `41bee41` | Notes / Open Owner Decisions |
+| Mechanism | Status | Notes / Open Owner Decisions |
 |---|---|---|
-| `AuditHash` (`\x1f` SHA-256 chain) | **Implemented** | `DEC-044` (owner confirmation pending on keyed vs unkeyed chain `DEC-015`). |
+| `AuditHash` (`\x1f` SHA-256 chain) | **Implemented (Go & Rust SDK)** | `DEC-044` (owner confirmation pending on keyed vs unkeyed chain `DEC-015`). |
 | `audit_heads` + monotonic triggers | **Implemented** | Enforced by migration `0002_hardening.sql` + `recursive_triggers(1)`. |
 | `audit-anchor` v2 (HMAC-SHA256) | **Implemented** | Symmetric operator key; written beside scheduled backups when enabled. |
 | `auditMirror` JSONL stream | **Implemented** | Best-effort metadata-only mirror; excludes PII summaries/reasons/subjects. |
-| Backup Manifest HMAC-v2 + `CIRCBK1` | **Implemented** | Includes SEC-028 plaintext refusal & synthetic opt-in (verified 2026-12-16). |
-| `circula.checkpoint.v1` (Ed25519) | **Proposed Interface** | Target for Team A Rust SDK + future witness/operator integration. |
+| Backup Manifest HMAC-v2 + `CIRCBK1` | **Implemented (Go; Manifest v2 in Rust SDK)** | Includes SEC-028 plaintext refusal & synthetic opt-in (verified 2026-12-16). |
+| `circula.checkpoint.v1` (single-scope Ed25519 + M-of-N quorum) | **Implemented in Rust SDK (`circula-crypto`, `circula-wasm`); Go runtime pending** | Normative single-scope wire format in Section 6.2–6.4. |
+| `circula.checkpoint.bundle.v1` (multi-scope aggregated bundle) | **Proposed Extension (Not Yet Implemented)** | Distinct domain tag reserved in Section 6.5. |
 | 2-of-3 recovery auth, 60-min backups, monthly drills, signed rollback detection | **Recorded Direction (2026-12-16)** | Not yet built in Go runtime (`docs/DECISIONS.md` Section 6). |
 | SEC-026 abuse-signal 30/90/365d retention | **Recorded Direction (2026-12-16)** | Open semantics #5: data classes taking 30, 90, and 365 days not yet confirmed. |

@@ -103,20 +103,9 @@ pub enum AuditFinding {
 impl fmt::Display for AuditFinding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::SequenceGap {
-                expected_seq: Some(exp),
-                actual_seq,
-            } => write!(
-                f,
-                "audit sequence gap before {actual_seq} (expected {exp})"
-            ),
-            Self::SequenceGap {
-                expected_seq: None,
-                actual_seq,
-            } => write!(
-                f,
-                "audit sequence gap before {actual_seq} (sequence overflow)"
-            ),
+            Self::SequenceGap { actual_seq, .. } => {
+                write!(f, "audit sequence gap before {actual_seq}")
+            }
             Self::BrokenPrevHash { seq } => {
                 write!(f, "audit event {seq} breaks the hash chain")
             }
@@ -230,13 +219,13 @@ pub fn verify_audit_chain(
                 expected_seq,
                 actual_seq: event.seq,
             });
-        }
-        if !ct_eq_slices(event.prev_hash.as_bytes(), prev.as_bytes()) {
+        } else if !ct_eq_slices(event.prev_hash.as_bytes(), prev.as_bytes()) {
             findings.push(AuditFinding::BrokenPrevHash { seq: event.seq });
-        }
-        let computed = audit_hash(event);
-        if !ct_eq_slices(computed.as_bytes(), event.hash.as_bytes()) {
-            findings.push(AuditFinding::ContentHashMismatch { seq: event.seq });
+        } else {
+            let computed = audit_hash(event);
+            if !ct_eq_slices(computed.as_bytes(), event.hash.as_bytes()) {
+                findings.push(AuditFinding::ContentHashMismatch { seq: event.seq });
+            }
         }
         after = event.seq;
         prev = &event.hash;
@@ -524,22 +513,36 @@ mod tests {
     }
 
     #[test]
-    fn verify_audit_chain_reports_both_gap_and_broken_link_when_middle_event_deleted() {
+    fn verify_audit_chain_enforces_go_cps013_per_event_precedence_and_display() {
         let chain = build_valid_chain(3);
         let tail = chain.last().unwrap();
-        let missing_middle = vec![chain[0].clone(), chain[2].clone()];
 
+        // Deleting event 2 causes both a sequence gap AND broken prev_hash on event 3;
+        // matching Go internal/integrity/check.go switch & CPS-013 §3.2, only SequenceGap fires.
+        let missing_middle = vec![chain[0].clone(), chain[2].clone()];
         let rep = verify_audit_chain(&missing_middle, Some((tail.seq, &tail.hash)));
         assert!(!rep.is_valid());
         assert_eq!(
             rep.findings,
-            vec![
-                AuditFinding::SequenceGap {
-                    expected_seq: Some(2),
-                    actual_seq: 3,
-                },
-                AuditFinding::BrokenPrevHash { seq: 3 },
-            ]
+            vec![AuditFinding::SequenceGap {
+                expected_seq: Some(2),
+                actual_seq: 3,
+            }]
+        );
+        assert_eq!(rep.findings[0].to_string(), "audit sequence gap before 3");
+
+        // Contiguous seq with BOTH broken prev_hash AND tampered content reports only BrokenPrevHash.
+        let mut broken_and_tampered = build_valid_chain(2);
+        broken_and_tampered[1].prev_hash = "0".repeat(64);
+        broken_and_tampered[1].reason = "tampered".to_string();
+        let rep2 = verify_audit_chain(
+            &broken_and_tampered,
+            Some((broken_and_tampered[1].seq, &broken_and_tampered[1].hash)),
+        );
+        assert_eq!(rep2.findings, vec![AuditFinding::BrokenPrevHash { seq: 2 }]);
+        assert_eq!(
+            rep2.findings[0].to_string(),
+            "audit event 2 breaks the hash chain"
         );
     }
 

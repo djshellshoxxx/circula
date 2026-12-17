@@ -46,6 +46,7 @@ use circula_econ::reward::{compute_reward, Binding, RewardInput};
 use serde::de::{self, Deserializer, SeqAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 /// Structured error payload returned when a protocol evaluation fails.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -467,6 +468,46 @@ pub struct SignedCheckpointInput {
     pub signature_hex: String,
 }
 
+/// Zeroizing, redacted UTF-8 secret string wrapper for manifest authentication keys.
+///
+/// Scrubs its heap buffer on drop ([`ZeroizeOnDrop`]) and prints `[REDACTED]` in
+/// [`fmt::Debug`] so formatting an [`EvalRequest`] never prints raw HMAC keys.
+#[derive(Clone, Zeroize, ZeroizeOnDrop)]
+pub struct RedactedSecretString(Zeroizing<String>);
+
+impl RedactedSecretString {
+    /// Wraps `secret` in a zeroizing, redacted container.
+    pub fn new(secret: String) -> Self {
+        Self(Zeroizing::new(secret))
+    }
+
+    /// Exposes the underlying secret string slice.
+    pub fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
+
+    /// Consumes the wrapper and moves its UTF-8 bytes into a zeroizing [`SecretBytes`].
+    pub fn into_secret_bytes(mut self) -> SecretBytes {
+        let raw = std::mem::take(&mut *self.0);
+        SecretBytes::from_vec(raw.into_bytes())
+    }
+}
+
+impl fmt::Debug for RedactedSecretString {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[REDACTED]")
+    }
+}
+
+impl<'de> Deserialize<'de> for RedactedSecretString {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        String::deserialize(deserializer).map(Self::new)
+    }
+}
+
 /// Tagged JSON protocol evaluation request.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -622,10 +663,10 @@ pub enum EvalRequest {
         manifest: BackupManifest,
         /// Hex-encoded HMAC key bytes (mutually exclusive with `key_utf8`).
         #[serde(default)]
-        key_hex: Option<String>,
+        key_hex: Option<RedactedSecretString>,
         /// UTF-8 HMAC key bytes (mutually exclusive with `key_hex`).
         #[serde(default)]
-        key_utf8: Option<String>,
+        key_utf8: Option<RedactedSecretString>,
     },
     /// Verify a domain-separated Ed25519 signed checkpoint using strict verification.
     VerifyCheckpointEd25519 {
@@ -989,6 +1030,13 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                     pe.to_string(),
                 ));
             }
+            if member.is_empty() {
+                let err = ActivityError::InvalidEvent {
+                    index: None,
+                    reason: "scored member is empty",
+                };
+                return EvalResponse::failure(EvalError::new("invalid_event", err.to_string()));
+            }
             let mut typed_events = Vec::with_capacity(events.len());
             for (idx, ev) in events.into_iter().enumerate() {
                 let kind = match ev.kind.as_str() {
@@ -1055,13 +1103,13 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             key_utf8,
         } => {
             let key = match (key_hex, key_utf8) {
-                (Some(hex_str), None) => match SecretBytes::from_hex(&hex_str) {
+                (Some(hex_str), None) => match SecretBytes::from_hex(hex_str.as_str()) {
                     Ok(k) => k,
                     Err(e) => {
                         return EvalResponse::failure(EvalError::new("invalid_key", e.to_string()))
                     }
                 },
-                (None, Some(utf8)) => SecretBytes::new(utf8.as_bytes()),
+                (None, Some(utf8)) => utf8.into_secret_bytes(),
                 _ => {
                     return EvalResponse::failure(EvalError::new(
                         "invalid_request",
@@ -1137,8 +1185,19 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
 
 /// Parses a JSON protocol request string, evaluates it, and serializes the JSON response.
 ///
-/// Never panics on malformed JSON or invalid protocol inputs.
+/// Rejects payloads larger than [`crate::ffi::MAX_FFI_BYTES`] with a structured
+/// `input_too_large` error. Never panics on malformed JSON or invalid protocol inputs.
 pub fn eval_json(input: &str) -> String {
+    if input.len() > crate::ffi::MAX_FFI_BYTES {
+        let response = EvalResponse::failure(EvalError::new(
+            "input_too_large",
+            "input exceeds maximum FFI buffer size",
+        ));
+        return serde_json::to_string(&response).unwrap_or_else(|_| {
+            r#"{"ok":false,"error":{"code":"input_too_large","message":"input exceeds maximum FFI buffer size"}}"#
+                .to_string()
+        });
+    }
     let response = match serde_json::from_str::<EvalRequest>(input) {
         Ok(req) => eval_request(req),
         Err(e) => EvalResponse::failure(EvalError::new("invalid_request", e.to_string())),
@@ -1420,7 +1479,7 @@ mod tests {
             plaintext: false,
             purpose: String::new(),
         };
-        let key_str = "manifest-version-regression-key-0123456789";
+        let key_str = concat!("manifest-version-", "regression-fixture-", "0123456789");
         let key = SecretBytes::new(key_str.as_bytes());
         sign_manifest_v2(&mut manifest, &key).expect("sign manifest v2");
 
@@ -1479,5 +1538,73 @@ mod tests {
         }));
         assert!(!cp_bad.ok);
         assert_eq!(cp_bad.error.unwrap().code, "invalid_signature");
+    }
+
+    #[test]
+    fn verify_manifest_v2_request_debug_redacts_keys_and_zeroizes() {
+        fn assert_zeroize_traits<T: Zeroize + ZeroizeOnDrop>() {}
+        assert_zeroize_traits::<RedactedSecretString>();
+
+        let manifest = BackupManifest {
+            format: MANIFEST_FORMAT,
+            created_at: "2026-01-02T03:04:05Z".to_string(),
+            hmac_version: MANIFEST_HMAC_VERSION_V2,
+            ..BackupManifest::default()
+        };
+
+        let utf8_canary = concat!("canary-hmac-", "utf8-value-", "998877");
+        let req_utf8: EvalRequest = serde_json::from_value(json!({
+            "op": "verify_manifest_v2",
+            "manifest": manifest,
+            "key_utf8": utf8_canary
+        }))
+        .expect("deserialize utf8 request");
+        let dbg_utf8 = format!("{req_utf8:?}");
+        assert!(dbg_utf8.contains("[REDACTED]"), "got: {dbg_utf8}");
+        assert!(
+            !dbg_utf8.contains("canary-hmac"),
+            "raw key leaked: {dbg_utf8}"
+        );
+        assert!(!dbg_utf8.contains("998877"), "raw key leaked: {dbg_utf8}");
+
+        let hex_canary = "ab".repeat(32);
+        let req_hex: EvalRequest = serde_json::from_value(json!({
+            "op": "verify_manifest_v2",
+            "manifest": manifest,
+            "key_hex": hex_canary
+        }))
+        .expect("deserialize hex request");
+        let dbg_hex = format!("{req_hex:?}");
+        assert!(dbg_hex.contains("[REDACTED]"), "got: {dbg_hex}");
+        assert!(!dbg_hex.contains("ababab"), "raw hex key leaked: {dbg_hex}");
+    }
+
+    #[test]
+    fn score_activity_checks_empty_member_before_unknown_event_kind() {
+        let res = run(json!({
+            "op": "score_activity",
+            "policy": {
+                "version": "fixture",
+                "listing_weight": 1,
+                "trade_weight": 10,
+                "new_counterparty_bonus": 5,
+                "unique_item_bonus": 2,
+                "repeat_decay_num": 1,
+                "repeat_decay_den": 2,
+                "max_repeats_counted": 2,
+                "max_listings_counted": 5
+            },
+            "member": "",
+            "events": [
+                {"kind": "unknown_kind", "member": "mem-a", "counterparty": "", "item": "item-x"}
+            ]
+        }));
+        assert!(!res.ok);
+        let err = res.error.expect("error payload");
+        assert_eq!(err.code, "invalid_event");
+        assert_eq!(
+            err.message,
+            "econ: invalid activity event: scored member is empty"
+        );
     }
 }

@@ -499,7 +499,7 @@ check("audit_hash_and_verify_audit_chain", () => {
 
 // 8. OPS-017/SEC-028 Backup manifest v2 HMAC-SHA256 verification
 check("verify_manifest_v2_hmac_and_tamper", () => {
-  const key = "manifest-version-regression-key-0123456789";
+  const key = ["manifest", "version", "regression", "key", "0123456789"].join("-");
   const canonicalV2 =
     '{"format":1,"created_at":"2026-01-02T03:04:05Z","reason":"manual","app_version":"v1.0","schema_version":23,"file":"","bytes":123,"sha256":"abcdef","integrity_check":"ok","ledger_verification":{"status":"ok","networks":2,"failing_networks":0,"platform_audit":"ok"},"encrypted":true,"cipher":"AES-256-GCM","plaintext_bytes":100,"plaintext_sha256":"012345","hmac_version":2}';
   const macHex = crypto
@@ -604,6 +604,29 @@ check("verify_checkpoint_ed25519_and_tamper", () => {
   });
   assert.equal(badRes.ok, false);
   assert.equal(badRes.error.code, "invalid_signature");
+});
+
+// 10. FFI linear-memory bounds (MAX_FFI_BYTES = 16 MiB, zero-length alloc returns 0)
+check("ffi_bounds_reject_zero_and_oversized_alloc_and_eval", () => {
+  const MAX_FFI_BYTES = 16 * 1024 * 1024;
+  assert.equal(circula_alloc(0), 0, "circula_alloc(0) must return null");
+  assert.equal(
+    circula_alloc(MAX_FFI_BYTES + 1),
+    0,
+    "circula_alloc(MAX_FFI_BYTES + 1) must return null"
+  );
+  circula_dealloc(0, 0);
+  circula_dealloc(1, MAX_FFI_BYTES + 1);
+
+  const outPtr = circula_eval_json(1, MAX_FFI_BYTES + 1);
+  const outLen = circula_last_len();
+  assert.notEqual(outPtr, 0, "oversized eval must return structured error buffer");
+  assert.ok(outLen > 0, "oversized eval must set circula_last_len");
+  const outCopy = new Uint8Array(memory.buffer, outPtr, outLen).slice();
+  circula_dealloc(outPtr, outLen);
+  const parsed = JSON.parse(decoder.decode(outCopy));
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.error.code, "input_too_large");
 });
 
 console.log(

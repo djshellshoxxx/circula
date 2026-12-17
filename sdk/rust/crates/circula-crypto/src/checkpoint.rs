@@ -355,8 +355,14 @@ pub struct Ed25519PublicKey([u8; 32]);
 
 impl Ed25519PublicKey {
     /// Constructs a validated [`Ed25519PublicKey`] from raw 32-byte compressed Edwards coordinates.
+    ///
+    /// Enforces both canonical RFC 8032 encoding (`y < 2^255 - 19`) and non-weak subgroup checks
+    /// so non-canonical encodings (`y + p`) cannot alias a public key.
     pub fn from_bytes(bytes: [u8; 32]) -> Result<Self, CheckpointError> {
         let vk = VerifyingKey::from_bytes(&bytes).map_err(|_| CheckpointError::InvalidPublicKey)?;
+        if vk.to_edwards().compress().to_bytes() != bytes {
+            return Err(CheckpointError::InvalidPublicKey);
+        }
         if vk.is_weak() {
             return Err(CheckpointError::InvalidPublicKey);
         }
@@ -576,15 +582,16 @@ fn push_len_prefixed(buf: &mut Vec<u8>, bytes: &[u8]) {
 /// `be64(audit_seq)` || `len_be64(audit_hash)` || `audit_hash` ||
 /// `be64(ledger_seq)` || `be64(backup_seq)` || `be64(created_at_ms)`.
 pub fn canonical_checkpoint_bytes(payload: &CheckpointPayload) -> Vec<u8> {
-    let cap = CHECKPOINT_DOMAIN_V1.len()
-        + 8
-        + payload.network_id.len()
-        + 8
-        + 8
-        + payload.audit_hash.len()
-        + 8
-        + 8
-        + 8;
+    let cap = CHECKPOINT_DOMAIN_V1
+        .len()
+        .saturating_add(8)
+        .saturating_add(payload.network_id.len())
+        .saturating_add(8)
+        .saturating_add(8)
+        .saturating_add(payload.audit_hash.len())
+        .saturating_add(8)
+        .saturating_add(8)
+        .saturating_add(8);
     let mut out = Vec::with_capacity(cap);
     out.extend_from_slice(CHECKPOINT_DOMAIN_V1);
     push_len_prefixed(&mut out, payload.network_id.as_bytes());
@@ -1309,6 +1316,62 @@ mod tests {
         assert_eq!(
             q.push_signed(&c_first),
             Err(CheckpointError::PayloadMismatch)
+        );
+    }
+
+    #[test]
+    fn non_canonical_ed25519_public_key_is_rejected_and_cannot_bypass_quorum_uniqueness() {
+        // Construct a real non-weak Ed25519 curve point with canonical y < 19 so that
+        // y + p = y + (2^255 - 19) fits in 255 bits with the exact same sign bit.
+        let mut found: Option<([u8; 32], [u8; 32])> = None;
+        for y in 2u8..19u8 {
+            let mut canon = [0u8; 32];
+            canon[0] = y;
+            if let Ok(vk) = VerifyingKey::from_bytes(&canon) {
+                if !vk.is_weak() && vk.to_edwards().compress().to_bytes() == canon {
+                    // Add p = 2^255 - 19 (little-endian: [0xed, 0xff, ..., 0xff, 0x7f])
+                    // preserving sign bit (0). Since y < 19, 0xed + y <= 0xff with zero carry.
+                    let mut non_canon = [0xffu8; 32];
+                    non_canon[0] = 0xed + y;
+                    non_canon[31] = 0x7f | (canon[31] & 0x80);
+                    found = Some((canon, non_canon));
+                    break;
+                }
+            }
+        }
+        let (canon, non_canon) =
+            found.expect("expected a valid non-weak Ed25519 point with y < 19");
+        assert_ne!(canon, non_canon);
+
+        // Confirm raw ed25519-dalek accepts the non-canonical encoding and decompresses it to
+        // the exact same Edwards point, proving the test exercises our canonical check specifically.
+        let raw_vk = VerifyingKey::from_bytes(&non_canon)
+            .expect("raw VerifyingKey::from_bytes accepts non-canonical y + p");
+        assert!(!raw_vk.is_weak());
+        assert_eq!(raw_vk.to_edwards().compress().to_bytes(), canon);
+
+        // Canonical encoding succeeds; non-canonical encoding MUST be rejected!
+        let valid_pk = Ed25519PublicKey::from_bytes(canon).expect("canonical key must succeed");
+        assert_eq!(
+            Ed25519PublicKey::from_bytes(non_canon),
+            Err(CheckpointError::InvalidPublicKey)
+        );
+        assert_eq!(
+            Ed25519PublicKey::from_hex(&hex::encode(non_canon)),
+            Err(CheckpointError::InvalidPublicKey)
+        );
+
+        // Consequently, the same key cannot be aliased under a second signer_id in a quorum.
+        assert_eq!(
+            Ed25519QuorumVerifier::new(
+                vec![
+                    ("witness-a".to_string(), valid_pk),
+                    ("witness-b".to_string(), valid_pk),
+                ],
+                2,
+            )
+            .unwrap_err(),
+            QuorumError::DuplicateTrustedPublicKey
         );
     }
 }

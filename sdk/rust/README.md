@@ -23,7 +23,8 @@ Portable, deterministic, zero-floating-point Rust implementation of the Circula 
 ## License & Audited Dependency Policy
 
 - **Product license**: `AGPL-3.0-only` (matching the repository root `LICENSE` and `LICENSING.md`).
-- **Audited runtime dependencies**: workspace runtime crates depend exclusively on minimal, audited crates (`serde`, `serde_json`, `sha2`, `hmac`, `hex`, `subtle`, `zeroize`, `ed25519-dalek`) whose entire transitive dependency closure uses only allowlisted licenses (`MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `MPL-2.0`).
+- **Audited runtime dependencies**: workspace runtime crates depend exclusively on minimal, audited crates (`serde`, `serde_json`, `sha2`, `hmac`, `hex`, `subtle`, `zeroize`, `ed25519-dalek`) whose entire runtime dependency closure uses only allowlisted licenses (`MIT`, `Apache-2.0`, `BSD-3-Clause`, matching `docs/legal/license-allowlist.txt`).
+- **Build-time proc-macro dependency note**: the compile-time proc-macro helper `unicode-ident` (pulled transitively by `syn` for `serde_derive` / `zeroize_derive`) carries `(MIT OR Apache-2.0) AND Unicode-3.0`. It runs strictly at build time during macro expansion and contributes zero bytes to compiled runtime libraries or WebAssembly artifacts; noted here for transparent owner/license review (`docs/legal/license-allowlist.txt` is unchanged).
 
 ## Verification & Conformance Commands
 

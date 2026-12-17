@@ -353,7 +353,7 @@ fn go_escape_json_bytes(raw: Vec<u8>) -> Vec<u8> {
     if !raw.iter().any(|&b| matches!(b, b'<' | b'>' | b'&' | 0xE2)) {
         return raw;
     }
-    let mut out = Vec::with_capacity(raw.len() + 16);
+    let mut out = Vec::with_capacity(raw.len().saturating_add(16));
     let mut i = 0;
     while i < raw.len() {
         match raw[i] {
@@ -439,6 +439,7 @@ pub fn parse_manifest_json(json_bytes: &[u8]) -> Result<BackupManifest, Manifest
         return Err(ManifestError::UnsupportedFormat(manifest.format));
     }
     parse_hmac_version(manifest.hmac_version)?;
+    canonicalize_rfc3339_utc(&manifest.created_at)?;
     Ok(manifest)
 }
 
@@ -858,6 +859,22 @@ mod tests {
             parse_manifest_json(&raw),
             Err(ManifestError::UnsupportedFormat(99))
         );
+    }
+
+    #[test]
+    fn parse_manifest_json_rejects_invalid_created_at_without_key() {
+        for bad_ts in ["", "not-a-timestamp", "2026-02-29T00:00:00Z"] {
+            let mut m = fixture();
+            m.hmac_version = MANIFEST_HMAC_VERSION_LEGACY;
+            m.hmac_sha256.clear();
+            m.created_at = bad_ts.to_string();
+            let raw = serde_json::to_vec(&m).unwrap();
+            assert_eq!(
+                parse_manifest_json(&raw),
+                Err(ManifestError::InvalidTimestamp),
+                "parse_manifest_json must reject invalid created_at {bad_ts:?} even without a key"
+            );
+        }
     }
 
     #[test]
