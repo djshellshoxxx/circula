@@ -416,6 +416,17 @@ func preMigrationBackup(ctx context.Context, cfg *Config, logger *slog.Logger, m
 // backupTo writes a snapshot of the database into dir and returns its manifest
 // and path. A nil db means the database is opened for the duration of the call.
 func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) (*Manifest, string, error) {
+	anchorPath := ""
+	if reason != "pre-restore" {
+		anchorPath = rollbackAnchorPathForBackup(dir, cfg.BackupKey)
+	}
+	return backupToWithAnchor(ctx, cfg, dir, reason, db, anchorPath)
+}
+
+// backupToWithAnchor writes a snapshot into dir with an explicit rollback
+// anchor path (empty disables rollback anchor tracking, as for pre-restore
+// snapshots).
+func backupToWithAnchor(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB, anchorPath string) (*Manifest, string, error) {
 	if err := ensurePrivateDir(dir); err != nil {
 		return nil, "", err
 	}
@@ -436,7 +447,12 @@ func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) 
 	ledger := func(ctx context.Context, path string) (LedgerSummary, error) {
 		return verifyFile(ctx, path, cfg)
 	}
-	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey, Purpose: purpose})
+	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{
+		Sign:               cfg.BackupKey,
+		Encrypt:            cfg.BackupEncryptionKey,
+		Purpose:            purpose,
+		RollbackAnchorPath: anchorPath,
+	})
 	return mf, dest, err
 }
 

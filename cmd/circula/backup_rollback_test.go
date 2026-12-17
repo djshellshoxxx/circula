@@ -8,12 +8,17 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/djshellshoxxx/circula/internal/service"
+	"github.com/djshellshoxxx/circula/internal/store"
 )
 
 var (
@@ -229,6 +234,18 @@ func TestRollbackDetectionRefusesEquivocation(t *testing.T) {
 		err := CheckRestoreRollback(anchorPath, equivSchema, rollbackTestKey, allow)
 		if err == nil || !strings.Contains(err.Error(), "equivocation") {
 			t.Fatalf("allowRollback=%v: equivocating schema version not refused: %v", allow, err)
+		}
+	}
+
+	// Equivocation: same BackupSeq (1), same SHA256 and SchemaVersion, different
+	// CreatedAt (both earlier and later must be refused even with allowRollback=true).
+	for _, delta := range []time.Duration{-time.Second, time.Second} {
+		equivTime := rollbackTestManifest(1, t1.Add(delta), 27, strings.Repeat("1", 64))
+		for _, allow := range []bool{false, true} {
+			err := CheckRestoreRollback(anchorPath, equivTime, rollbackTestKey, allow)
+			if err == nil || !strings.Contains(err.Error(), "equivocation") {
+				t.Fatalf("delta=%v allowRollback=%v: equivocating CreatedAt not refused: %v", delta, allow, err)
+			}
 		}
 	}
 
@@ -520,5 +537,425 @@ func TestRollbackUnkeyedTrackingAndSignedDowngradeRefusal(t *testing.T) {
 	}
 	if mNext.BackupSeq != 0 {
 		t.Fatalf("failed AdvanceRollbackAnchor mutated mNext.BackupSeq to %d", mNext.BackupSeq)
+	}
+}
+
+func TestRollbackAnchorRejectsSymlinksNonRegularAndOversized(t *testing.T) {
+	t1 := rollbackTestBaseTime
+	m1 := rollbackTestManifest(1, t1, 27, strings.Repeat("a", 64))
+
+	// Directory at anchor path must fail closed everywhere.
+	t.Run("directory", func(t *testing.T) {
+		dir := t.TempDir()
+		anchorPath := RollbackAnchorPath(dir)
+		if err := os.Mkdir(anchorPath, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadRollbackAnchor(anchorPath, rollbackTestKey); err == nil || !strings.Contains(err.Error(), "regular file") {
+			t.Fatalf("LoadRollbackAnchor(dir) = %v, want non-regular error", err)
+		}
+		if err := checkBackupRestoreRollback(filepath.Join(dir, "b.db"), m1, rollbackTestKey, false); err == nil {
+			t.Fatal("checkBackupRestoreRollback accepted directory anchor")
+		}
+		if err := checkBackupRestoreRollback(filepath.Join(dir, "b.db"), m1, rollbackTestKey, true); err == nil {
+			t.Fatal("checkBackupRestoreRollback(allowRollback=true) accepted directory anchor")
+		}
+	})
+
+	// Oversized regular file (> 64 KiB) must fail closed before JSON decoding.
+	t.Run("oversized", func(t *testing.T) {
+		dir := t.TempDir()
+		anchorPath := RollbackAnchorPath(dir)
+		oversized := bytes.Repeat([]byte(" "), maxRollbackAnchorBytes+1)
+		if err := os.WriteFile(anchorPath, oversized, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadRollbackAnchor(anchorPath, rollbackTestKey); err == nil || !strings.Contains(err.Error(), "maximum size") {
+			t.Fatalf("LoadRollbackAnchor(oversized) = %v, want max size error", err)
+		}
+		if err := CheckRestoreRollback(anchorPath, m1, rollbackTestKey, true); err == nil {
+			t.Fatal("CheckRestoreRollback(allowRollback=true) accepted oversized anchor")
+		}
+	})
+
+	if runtime.GOOS == "windows" {
+		return
+	}
+
+	// Dangling symlink must fail closed (never treated as fs.ErrNotExist bypass).
+	t.Run("dangling_symlink", func(t *testing.T) {
+		dir := t.TempDir()
+		anchorPath := RollbackAnchorPath(dir)
+		if err := os.Symlink(filepath.Join(dir, "does-not-exist.json"), anchorPath); err != nil {
+			t.Fatal(err)
+		}
+		_, err := LoadRollbackAnchor(anchorPath, rollbackTestKey)
+		if err == nil || !strings.Contains(err.Error(), "symlink") || errors.Is(err, fs.ErrNotExist) {
+			t.Fatalf("LoadRollbackAnchor(dangling) = %v, want non-ErrNotExist symlink error", err)
+		}
+		if err := SaveRollbackAnchor(anchorPath, &RollbackAnchor{
+			Version:       rollbackAnchorVersion,
+			BackupSeq:     1,
+			CreatedAt:     t1.Format(time.RFC3339Nano),
+			SchemaVersion: 27,
+			BackupSHA256:  strings.Repeat("a", 64),
+		}, rollbackTestKey); err == nil {
+			t.Fatal("SaveRollbackAnchor accepted dangling symlink")
+		}
+		mAdvance := rollbackTestManifest(0, t1, 27, strings.Repeat("a", 64))
+		if _, err := AdvanceRollbackAnchor(anchorPath, mAdvance, rollbackTestKey); err == nil {
+			t.Fatal("AdvanceRollbackAnchor accepted dangling symlink")
+		}
+		for _, allow := range []bool{false, true} {
+			if err := CheckRestoreRollback(anchorPath, m1, rollbackTestKey, allow); err == nil || !strings.Contains(err.Error(), "symlink") {
+				t.Fatalf("CheckRestoreRollback(dangling, allow=%v) = %v", allow, err)
+			}
+			if err := checkBackupRestoreRollback(filepath.Join(dir, "b.db"), m1, rollbackTestKey, allow); err == nil || !strings.Contains(err.Error(), "symlink") {
+				t.Fatalf("checkBackupRestoreRollback(dangling, allow=%v) = %v", allow, err)
+			}
+		}
+		// Unkeyed backupTo/cmdBackup helper must also see the dangling symlink
+		// and return the anchor path so snapshotWith fails closed.
+		if got := rollbackAnchorPathForBackup(dir, nil); got != anchorPath {
+			t.Fatalf("rollbackAnchorPathForBackup(dangling, nil) = %q, want %q", got, anchorPath)
+		}
+	})
+
+	// Symlink pointing to a valid anchor file must also fail closed.
+	t.Run("valid_target_symlink", func(t *testing.T) {
+		dir := t.TempDir()
+		realAnchor := filepath.Join(t.TempDir(), rollbackAnchorFile)
+		mSeed := rollbackTestManifest(0, t1, 27, strings.Repeat("a", 64))
+		if _, err := AdvanceRollbackAnchor(realAnchor, mSeed, rollbackTestKey); err != nil {
+			t.Fatal(err)
+		}
+		anchorPath := RollbackAnchorPath(dir)
+		if err := os.Symlink(realAnchor, anchorPath); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadRollbackAnchor(anchorPath, rollbackTestKey); err == nil || !strings.Contains(err.Error(), "symlink") {
+			t.Fatalf("LoadRollbackAnchor(symlink) = %v, want symlink error", err)
+		}
+		if err := checkBackupRestoreRollback(filepath.Join(dir, "b.db"), mSeed, rollbackTestKey, true); err == nil || !strings.Contains(err.Error(), "symlink") {
+			t.Fatalf("checkBackupRestoreRollback(symlink) = %v, want symlink error", err)
+		}
+	})
+}
+
+func extractBackupLine(t *testing.T, stdout string) string {
+	t.Helper()
+	for _, line := range strings.Split(stdout, "\n") {
+		if strings.HasPrefix(line, "backup: ") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "backup: "))
+		}
+	}
+	t.Fatalf("backup output lacked 'backup: ' line:\n%s", stdout)
+	return ""
+}
+
+func countPersonLogin(t *testing.T, dbPath, login string) int {
+	t.Helper()
+	raw, err := openRaw(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = raw.Close() }()
+	var n int
+	if err := raw.QueryRow(`SELECT COUNT(*) FROM persons WHERE login = ?`, login).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+func addTestPerson(t *testing.T, dbPath, login string) {
+	t.Helper()
+	ctx := context.Background()
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = st.Close() }()
+	svc, err := service.New(st, service.Config{Argon: qa28Argon})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.RegisterPerson(ctx, service.RegisterInput{Login: login, Password: "correct horse battery"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRollbackCLIEndToEndBackupRestoreSidecarBypassAndDanglingSymlink(t *testing.T) {
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	bkDir := filepath.Join(dir, "backups")
+	if err := os.MkdirAll(bkDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	signKeyFile := writeSecret(t, string(rollbackTestKey), 0o600)
+	encKeyFile := writeKeyFile(t, dir, "enc.key", testKey(t))
+
+	// Step 1: Take signed+encrypted backup 1 via CLI into bkDir.
+	var out, errOut bytes.Buffer
+	code := run([]string{
+		"backup", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, bkDir,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("backup 1 failed: code=%d stderr=%s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), "backup_seq: 1") {
+		t.Fatalf("backup 1 stdout missing backup_seq: 1:\n%s", out.String())
+	}
+	backup1 := extractBackupLine(t, out.String())
+	mf1, err := readManifest(backup1 + ".manifest.json")
+	if err != nil || mf1.BackupSeq != 1 {
+		t.Fatalf("manifest 1 = %+v err=%v", mf1, err)
+	}
+	anchorPath := RollbackAnchorPath(bkDir)
+	anchor1, err := LoadRollbackAnchor(anchorPath, rollbackTestKey)
+	if err != nil || anchor1.BackupSeq != 1 || anchor1.BackupSHA256 != mf1.SHA256 {
+		t.Fatalf("anchor 1 = %+v err=%v", anchor1, err)
+	}
+
+	// Step 2: Mutate DB and take signed+encrypted backup 2 via CLI into bkDir.
+	const secondLogin = "second@example.org"
+	addTestPerson(t, db, secondLogin)
+	if countPersonLogin(t, db, secondLogin) != 1 {
+		t.Fatal("expected second@example.org after mutation")
+	}
+
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"backup", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, bkDir,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("backup 2 failed: code=%d stderr=%s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), "backup_seq: 2") {
+		t.Fatalf("backup 2 stdout missing backup_seq: 2:\n%s", out.String())
+	}
+	backup2 := extractBackupLine(t, out.String())
+	mf2, err := readManifest(backup2 + ".manifest.json")
+	if err != nil || mf2.BackupSeq != 2 {
+		t.Fatalf("manifest 2 = %+v err=%v", mf2, err)
+	}
+	anchor2, err := LoadRollbackAnchor(anchorPath, rollbackTestKey)
+	if err != nil || anchor2.BackupSeq != 2 || anchor2.BackupSHA256 != mf2.SHA256 {
+		t.Fatalf("anchor 2 = %+v err=%v", anchor2, err)
+	}
+
+	// Step 3: Restoring the LATEST backup (backup 2) with -overwrite must
+	// succeed cleanly (pre-restore backup must NOT advance or conflict with the anchor).
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, backup2,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("restore latest backup 2 failed: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+	anchorAfterLatest, err := LoadRollbackAnchor(anchorPath, rollbackTestKey)
+	if err != nil || anchorAfterLatest.BackupSeq != 2 || anchorAfterLatest.BackupSHA256 != mf2.SHA256 {
+		t.Fatalf("anchor mutated after restoring latest backup: %+v err=%v", anchorAfterLatest, err)
+	}
+	if countPersonLogin(t, db, secondLogin) != 1 {
+		t.Fatal("latest restore lost second@example.org")
+	}
+
+	// Step 4: Restoring OLDER backup 1 without -allow-rollback MUST BE REFUSED
+	// before taking a pre-restore backup and without touching the database.
+	beforeRefusalCount := len(listDir(t, bkDir))
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, backup1,
+	}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback") {
+		t.Fatalf("older backup 1 restore without -allow-rollback: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+	if countPersonLogin(t, db, secondLogin) != 1 {
+		t.Fatal("refused rollback modified the live database")
+	}
+	if afterRefusalCount := len(listDir(t, bkDir)); afterRefusalCount != beforeRefusalCount {
+		t.Fatalf("refused rollback created extra backup files: before=%d after=%d", beforeRefusalCount, afterRefusalCount)
+	}
+	// Passing -allow-unsigned while -backup-key-file is configured must NOT bypass rollback protection.
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-allow-unsigned", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, backup1,
+	}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback") {
+		t.Fatalf("-allow-unsigned with key bypassed rollback protection: code=%d stderr=%s", code, errOut.String())
+	}
+
+	// Step 5: Sidecar-directory bypass attempt — copy backup 1 + manifest into
+	// an isolated temp dir with NO anchor file. Restore MUST STILL BE REFUSED
+	// by cfg.BackupDir's anchor.
+	isolatedDir := t.TempDir()
+	copiedBackup1 := filepath.Join(isolatedDir, filepath.Base(backup1))
+	if err := copyFileSync(backup1, copiedBackup1); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFileSync(backup1+".manifest.json", copiedBackup1+".manifest.json"); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, copiedBackup1,
+	}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback") {
+		t.Fatalf("sidecar bypass attempt was not refused by cfg.BackupDir anchor: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+	if countPersonLogin(t, db, secondLogin) != 1 {
+		t.Fatal("refused sidecar bypass modified the live database")
+	}
+
+	// Step 6: Restoring OLDER backup 1 WITH -allow-rollback MUST BE ACCEPTED,
+	// logged in stdout/stderr/restore record, and restore backup 1's state.
+	cleanBackupDir := filepath.Join(dir, "clean-backup-dir")
+	if err := os.MkdirAll(cleanBackupDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-allow-rollback", "-database", db, "-backup-dir", bkDir,
+		"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, backup1,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("restore backup 1 with -allow-rollback failed: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+	if !strings.Contains(errOut.String(), "-allow-rollback") || !strings.Contains(errOut.String(), "WARNING") {
+		t.Errorf("stderr lacks -allow-rollback warning:\n%s", errOut.String())
+	}
+	if !strings.Contains(out.String(), "allow_rollback=true") {
+		t.Errorf("stdout lacks allow_rollback=true:\n%s", out.String())
+	}
+	if countPersonLogin(t, db, secondLogin) != 0 {
+		t.Fatal("-allow-rollback did not restore backup 1 state")
+	}
+	recs, err := filepath.Glob(filepath.Join(bkDir, "restore-*.json"))
+	if err != nil || len(recs) == 0 {
+		t.Fatalf("restore records missing in %s: %v %v", bkDir, recs, err)
+	}
+	foundAllowRollback := false
+	for _, rec := range recs {
+		b, err := os.ReadFile(rec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(b), `"allow_rollback": true`) {
+			foundAllowRollback = true
+		}
+	}
+	if !foundAllowRollback {
+		t.Fatalf("no restore record in %v recorded allow_rollback: true", recs)
+	}
+
+	// Step 7: Dangling symlink at circula-rollback-anchor.json MUST fail closed
+	// on BOTH cmdRestore (even with -allow-rollback) AND cmdBackup.
+	if runtime.GOOS != "windows" {
+		if err := os.Remove(anchorPath); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(filepath.Join(dir, "nonexistent-anchor-target.json"), anchorPath); err != nil {
+			t.Fatal(err)
+		}
+		for _, extra := range [][]string{nil, {"-allow-rollback"}} {
+			args := []string{
+				"restore", "-overwrite", "-database", db, "-backup-dir", bkDir,
+				"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile,
+			}
+			args = append(args, extra...)
+			args = append(args, backup2)
+			out.Reset()
+			errOut.Reset()
+			code = run(args, &out, &errOut)
+			if code != exitFailure || !strings.Contains(errOut.String(), "symlink") {
+				t.Fatalf("dangling symlink restore (extra=%v) not refused: code=%d stderr=%s", extra, code, errOut.String())
+			}
+		}
+		// Dangling symlink in sidecar directory (even when cfg.BackupDir is a clean dir) must fail closed.
+		sidecarAnchor := RollbackAnchorPath(isolatedDir)
+		if err := os.Symlink(filepath.Join(isolatedDir, "missing.json"), sidecarAnchor); err != nil {
+			t.Fatal(err)
+		}
+		out.Reset()
+		errOut.Reset()
+		code = run([]string{
+			"restore", "-overwrite", "-database", db, "-backup-dir", cleanBackupDir,
+			"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, copiedBackup1,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(errOut.String(), "symlink") {
+			t.Fatalf("sidecar dangling symlink restore not refused: code=%d stderr=%s", code, errOut.String())
+		}
+		// cmdBackup into bkDir with dangling symlink must also fail closed.
+		out.Reset()
+		errOut.Reset()
+		code = run([]string{
+			"backup", "-database", db, "-backup-dir", bkDir,
+			"-backup-key-file", signKeyFile, "-backup-encryption-key-file", encKeyFile, bkDir,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(errOut.String(), "symlink") {
+			t.Fatalf("dangling symlink backup not refused: code=%d stderr=%s", code, errOut.String())
+		}
+	}
+}
+
+func TestRollbackScheduledBackupToAdvancesAnchorAndPreRestoreDoesNot(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	bkDir := filepath.Join(dir, "backups")
+	encKey := testKey(t)
+	cfg := encConfig(db, encKey)
+	cfg.BackupDir = bkDir
+	cfg.BackupKey = rollbackTestKey
+
+	mf1, path1, err := backupTo(ctx, cfg, bkDir, "scheduled", nil)
+	if err != nil {
+		t.Fatalf("scheduled backup 1: %v", err)
+	}
+	if mf1.BackupSeq != 1 {
+		t.Fatalf("scheduled backup 1 BackupSeq = %d, want 1", mf1.BackupSeq)
+	}
+	mf2, path2, err := backupTo(ctx, cfg, bkDir, "scheduled", nil)
+	if err != nil {
+		t.Fatalf("scheduled backup 2: %v", err)
+	}
+	if mf2.BackupSeq != 2 {
+		t.Fatalf("scheduled backup 2 BackupSeq = %d, want 2", mf2.BackupSeq)
+	}
+
+	// pre-restore snapshot must NOT advance the anchor.
+	mfPre, _, err := backupTo(ctx, cfg, bkDir, "pre-restore", nil)
+	if err != nil {
+		t.Fatalf("pre-restore backup: %v", err)
+	}
+	if mfPre.BackupSeq != 0 {
+		t.Fatalf("pre-restore backup stamped BackupSeq = %d, want 0", mfPre.BackupSeq)
+	}
+	anchor, err := LoadRollbackAnchor(RollbackAnchorPath(bkDir), rollbackTestKey)
+	if err != nil || anchor.BackupSeq != 2 || anchor.BackupSHA256 != mf2.SHA256 {
+		t.Fatalf("anchor after pre-restore = %+v err=%v, want seq 2", anchor, err)
+	}
+
+	// Latest backup verifies; older backup is refused unless allowRollback=true.
+	if auth, err := verifyBackupForRestoreInDir(path2, bkDir, mf2, rollbackTestKey, false); !auth || err != nil {
+		t.Fatalf("verify latest scheduled backup = (%v, %v)", auth, err)
+	}
+	if _, err := verifyBackupForRestoreInDir(path1, bkDir, mf1, rollbackTestKey, false); err == nil || !strings.Contains(err.Error(), "rollback") {
+		t.Fatalf("older scheduled backup not refused: %v", err)
+	}
+	if auth, err := verifyBackupForRestoreInDir(path1, bkDir, mf1, rollbackTestKey, true); !auth || err != nil {
+		t.Fatalf("older scheduled backup with allowRollback=true = (%v, %v)", auth, err)
 	}
 }

@@ -243,7 +243,9 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	now := time.Now().UTC()
 	dest := rest[0]
+	destIsDir := false
 	if fi, err := os.Stat(dest); err == nil && fi.IsDir() {
+		destIsDir = true
 		dest = filepath.Join(dest, backupFileNameFor(cfg, now))
 	} else if strings.HasSuffix(dest, string(filepath.Separator)) {
 		fmt.Fprintf(stderr, "circula: backup: destination directory %s does not exist\n", dest)
@@ -261,13 +263,27 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		fmt.Fprintf(stderr, "circula: backup refused: %v\n", err)
 		return exitFailure
 	}
-	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey, Purpose: purpose})
+	anchorPath := ""
+	if len(cfg.BackupKey) > 0 {
+		anchorPath = RollbackAnchorPath(filepath.Dir(dest))
+	} else if destIsDir {
+		anchorPath = rollbackAnchorPathForBackup(filepath.Dir(dest), nil)
+	}
+	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{
+		Sign:               cfg.BackupKey,
+		Encrypt:            cfg.BackupEncryptionKey,
+		Purpose:            purpose,
+		RollbackAnchorPath: anchorPath,
+	})
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: backup failed: %v\n", err)
 		return exitFailure
 	}
 	fmt.Fprintf(stdout, "backup: %s\nmanifest: %s.manifest.json\nsha256: %s\nschema: v%d\nledger: %s\nencrypted: %t\nplaintext: %t\n",
 		dest, dest, mf.SHA256, mf.SchemaVersion, mf.Ledger.Status, mf.Encrypted, mf.Plaintext)
+	if mf.BackupSeq > 0 {
+		fmt.Fprintf(stdout, "backup_seq: %d\n", mf.BackupSeq)
+	}
 	printHistoricalLimits(stdout, mf.Ledger.HistoricalLimits)
 	if mf.Plaintext {
 		fmt.Fprintf(stderr, "circula: WARNING: the backup is PLAINTEXT (purpose %s, backup-allow-plaintext-synthetic); it holds password hashes and member data in the clear (OPS-019, SEC-028). Use only for synthetic data.\n", mf.Purpose)
@@ -280,11 +296,12 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 }
 
 func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var overwrite, allowUnsigned, allowLegacyPlaintext bool
+	var overwrite, allowUnsigned, allowLegacyPlaintext, allowRollback bool
 	cfg, rest, code, done := resolveFlags("restore", args, stderr, func(fs *flag.FlagSet) {
 		fs.BoolVar(&allowUnsigned, "allow-unsigned", false, "restore a backup that carries no verifiable manifest signature (no backup-key); only for files you made yourself and kept safe")
 		fs.BoolVar(&overwrite, "overwrite", false, "replace an existing database (a pre-restore backup is taken first)")
 		fs.BoolVar(&allowLegacyPlaintext, "allow-plaintext-legacy-restore", false, "restore a plaintext backup taken before encryption was required while a backup-encryption-key is configured (SEC-028); logged in the restore record")
+		fs.BoolVar(&allowRollback, "allow-rollback", false, "permit restoring an older backup than recorded in the rollback anchor (tampered anchors and equivocating backups are still refused); logged in the restore record")
 	})
 	if done {
 		return code
@@ -314,20 +331,36 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// Old plaintext backups stay restorable for recovery (SEC-028), with a warning.
 		fmt.Fprintln(stderr, "circula: WARNING: restoring a PLAINTEXT backup; plaintext backups are restricted to synthetic development and testing data (OPS-019, SEC-028). Re-take the backup with backup-encryption-key configured.")
 	}
-	if err := verifyBackupFile(src, m); err != nil {
-		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
-		return exitFailure
+	if allowRollback {
+		fmt.Fprintln(stderr, "circula: WARNING: -allow-rollback: rollback protection override enabled; restoring an older backup is permitted (tampered anchors and equivocating backups are still refused). This is logged in the restore record.")
 	}
-	authenticated, err := checkManifestAuth(m, cfg.BackupKey)
-	if err != nil {
-		fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
-		return exitFailure
-	}
-	if !authenticated && !allowUnsigned {
-		fmt.Fprintln(stderr, "circula: restore refused: no backup-key is configured, so this backup cannot be authenticated "+
-			"(a forged or substituted file would be accepted). Configure backup-key-file with the key the backup was signed under, "+
-			"or pass -allow-unsigned if you made and stored this file yourself (SA2-11)")
-		return exitFailure
+	// Verify checksum, manifest HMAC, and rollback anchors BEFORE taking any
+	// pre-restore backup so a pre-restore snapshot cannot alter rollback state
+	// or run before an invalid/rolled-back backup is refused.
+	var authenticated bool
+	if len(cfg.BackupKey) > 0 {
+		authenticated, err = verifyBackupForRestoreInDir(src, cfg.BackupDir, m, cfg.BackupKey, allowRollback)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
+			return exitFailure
+		}
+	} else {
+		if err := verifyBackupFile(src, m); err != nil {
+			fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
+			return exitFailure
+		}
+		if !allowUnsigned {
+			fmt.Fprintln(stderr, "circula: restore refused: no backup-key is configured, so this backup cannot be authenticated "+
+				"(a forged or substituted file would be accepted). Configure backup-key-file with the key the backup was signed under, "+
+				"or pass -allow-unsigned if you made and stored this file yourself (SA2-11)")
+			return exitFailure
+		}
+		// Even when -allow-unsigned waives backup-key authentication, fail
+		// closed if a symlink or non-regular entry is planted at an anchor path.
+		if err := rejectNonRegularRollbackAnchors(src, cfg.BackupDir); err != nil {
+			fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
+			return exitFailure
+		}
 	}
 	if m.SchemaVersion > binarySchemaVersion() {
 		fmt.Fprintf(stderr, "circula: restore refused: backup schema v%d is newer than this binary (v%d)\n", m.SchemaVersion, binarySchemaVersion())
@@ -350,7 +383,7 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 			fmt.Fprintf(stderr, "circula: restore refused: %s exists and would be replaced; re-run with -overwrite once the current data is not needed\n", cfg.Database)
 			return exitFailure
 		}
-		mf, path, err := backupTo(ctx, cfg, cfg.BackupDir, "pre-restore", nil)
+		mf, path, err := backupToWithAnchor(ctx, cfg, cfg.BackupDir, "pre-restore", nil, "")
 		if err != nil {
 			fmt.Fprintf(stderr, "circula: restore refused: pre-restore backup failed, nothing changed: %v\n", err)
 			return exitFailure
@@ -461,13 +494,16 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		m.CreatedAt.Format(time.RFC3339))
 	fmt.Fprintf(stdout, "restored credentials invalidated: sessions=%d api_tokens=%d mfa_challenges=%d break_glass_sessions=%d\n",
 		invalidated.Sessions, invalidated.Tokens, invalidated.MFAChallenges, invalidated.BreakGlassSessions)
+	if allowRollback {
+		fmt.Fprintln(stdout, "rollback override: allow_rollback=true (-allow-rollback)")
+	}
 	if authenticated {
 		fmt.Fprintln(stdout, "backup signature: valid (backup-key)")
 	} else {
 		fmt.Fprintln(stdout, "WARNING: the backup is not authenticated (no backup-key configured): ledger and audit chains verified, but "+
 			"accounts, password hashes and sessions are not covered by any check. Restore only files you trust.")
 	}
-	if err := writeRestoreRecord(cfg.BackupDir, m, restoredAt, true, src, legacyPlaintext); err != nil {
+	if err := writeRestoreRecord(cfg.BackupDir, m, restoredAt, true, src, legacyPlaintext, allowRollback); err != nil {
 		fmt.Fprintf(stderr, "circula: warning: restore record not written: %v\n", err)
 	}
 	if err := recordRestoreAudit(ctx, cfg, m); err != nil {
@@ -533,9 +569,12 @@ type restoreRecord struct {
 	// PlaintextLegacyRestore records a plaintext backup restored under a
 	// configured key with -allow-plaintext-legacy-restore (SEC-028).
 	PlaintextLegacyRestore bool `json:"plaintext_legacy_restore"`
+	// AllowRollback records an explicit rollback override passed via
+	// -allow-rollback (2026-12-16 owner direction).
+	AllowRollback bool `json:"allow_rollback,omitempty"`
 }
 
-func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string, plaintextLegacy bool) error {
+func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string, plaintextLegacy, allowRollback bool) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
@@ -547,6 +586,7 @@ func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src stri
 		LedgerOK:               ok,
 		MayBeMissingAfter:      m.CreatedAt,
 		PlaintextLegacyRestore: plaintextLegacy,
+		AllowRollback:          allowRollback,
 	}
 	name := filepath.Join(dir, "restore-"+at.Format("20060102T150405Z")+".json")
 	return writeJSONFile(name, rec)
