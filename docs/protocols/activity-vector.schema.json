@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-005 draft activity-weighting vector envelope (fixtures are not policy)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "status", "source", "limits", "vectors"],
+  "properties": {
+    "protocol": {"const": "CPS-005"},
+    "version": {"const": "0.1-draft"},
+    "status": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["file", "origin_main"],
+      "properties": {
+        "file": {"const": "internal/econ/activity.go"},
+        "origin_main": {"type": "string", "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"}
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_policy_value", "max_repeats_cap", "max_listings_cap"],
+      "properties": {
+        "max_policy_value": {"const": 2147483647},
+        "max_repeats_cap": {"const": 1048576},
+        "max_listings_cap": {"const": 1048576}
+      }
+    },
+    "vectors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vector"}}
+  },
+  "$defs": {
+    "int": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "listing_weight", "trade_weight", "new_counterparty_bonus", "unique_item_bonus",
+                   "repeat_decay_num", "repeat_decay_den", "max_repeats_counted", "max_listings_counted"],
+      "properties": {
+        "version": {"type": "string"},
+        "listing_weight": {"$ref": "#/$defs/int"},
+        "trade_weight": {"$ref": "#/$defs/int"},
+        "new_counterparty_bonus": {"$ref": "#/$defs/int"},
+        "unique_item_bonus": {"$ref": "#/$defs/int"},
+        "repeat_decay_num": {"$ref": "#/$defs/int"},
+        "repeat_decay_den": {"$ref": "#/$defs/int"},
+        "max_repeats_counted": {"$ref": "#/$defs/int"},
+        "max_listings_counted": {"$ref": "#/$defs/int"}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "member", "counterparty", "item"],
+      "properties": {
+        "kind": {"type": "string"}, "member": {"type": "string"},
+        "counterparty": {"type": "string"}, "item": {"type": "string"}
+      }
+    },
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "breakdown": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_version", "listings", "capped_listings", "listing_points", "trades", "trade_points",
+                   "repeat_trades", "capped_trades", "decayed_points", "unique_counterparties",
+                   "counterparty_bonus", "unique_items", "item_bonus", "self_trades_rejected",
+                   "ignored_events", "total"],
+      "properties": {
+        "policy_version": {"type": "string"},
+        "listings": {"$ref": "#/$defs/count"}, "capped_listings": {"$ref": "#/$defs/count"},
+        "listing_points": {"$ref": "#/$defs/count"}, "trades": {"$ref": "#/$defs/count"},
+        "trade_points": {"$ref": "#/$defs/count"}, "repeat_trades": {"$ref": "#/$defs/count"},
+        "capped_trades": {"$ref": "#/$defs/count"}, "decayed_points": {"$ref": "#/$defs/count"},
+        "unique_counterparties": {"$ref": "#/$defs/count"}, "counterparty_bonus": {"$ref": "#/$defs/count"},
+        "unique_items": {"$ref": "#/$defs/count"}, "item_bonus": {"$ref": "#/$defs/count"},
+        "self_trades_rejected": {"$ref": "#/$defs/count"}, "ignored_events": {"$ref": "#/$defs/count"},
+        "total": {"$ref": "#/$defs/count"}
+      }
+    },
+    "expected": {
+      "type": "object", "additionalProperties": false, "required": ["ok"],
+      "properties": {
+        "ok": {"type": "boolean"},
+        "error": {"enum": ["policy", "invalid_event", "overflow"]},
+        "field": {"enum": ["version", "listing_weight", "trade_weight", "new_counterparty_bonus", "unique_item_bonus",
+                           "repeat_decay_num", "repeat_decay_den", "max_repeats_counted", "max_listings_counted"]},
+        "aggregate_listing_cap_rule_holds": {"type": "boolean"},
+        "breakdown": {"$ref": "#/$defs/breakdown"}
+      },
+      "allOf": [
+        {"if": {"properties": {"ok": {"const": true}}, "required": ["ok"]},
+         "then": {"required": ["aggregate_listing_cap_rule_holds"], "properties": {"error": false, "field": false}},
+         "else": {"required": ["error"], "properties": {"breakdown": false, "aggregate_listing_cap_rule_holds": false}}},
+        {"if": {"properties": {"error": {"const": "policy"}}, "required": ["error"]},
+         "then": {"required": ["field"]},
+         "else": {"properties": {"field": false}}}
+      ]
+    },
+    "vector": {
+      "type": "object", "additionalProperties": false, "required": ["id", "note", "op", "policy", "expected"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "note": {"type": "string", "minLength": 1},
+        "op": {"enum": ["validate", "score"]},
+        "policy": {"$ref": "#/$defs/policy"},
+        "member": {"type": "string"},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+        "expected": {"$ref": "#/$defs/expected"}
+      },
+      "allOf": [
+        {"if": {"properties": {"op": {"const": "score"}}, "required": ["op"]},
+         "then": {"required": ["member", "events"]},
+         "else": {"properties": {"member": false, "events": false, "expected": {"properties": {"breakdown": false}}}}},
+        {"if": {"properties": {"op": {"const": "score"}, "expected": {"properties": {"ok": {"const": true}}, "required": ["ok"]}},
+                "required": ["op", "expected"]},
+         "then": {"properties": {"expected": {"required": ["breakdown"]}}}}
+      ]
+    }
+  }
+}
