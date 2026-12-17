@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -22,14 +23,26 @@ func TestOPS014MetricsRequiredOperationalSeries(t *testing.T) {
 	ops.metrics = newMetrics(started)
 	ops.metrics.backupSucceeded(backupAt)
 
-	// Ensure a non-empty WAL file exists alongside the database so
-	// circula_database_wal_size_bytes reports an observed positive size.
-	walPath := ops.cfg.Database + "-wal"
-	if fi, err := os.Stat(walPath); err != nil || fi.Size() == 0 {
-		if err := os.WriteFile(walPath, make([]byte, 4096), 0o600); err != nil {
-			t.Fatal(err)
-		}
+	// Hold an active read snapshot while performing real SQLite writes so
+	// WAL mode legitimately retains >0 bytes in the -wal file.
+	ctx := context.Background()
+	readTx, err := st.DB().BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		t.Fatal(err)
 	}
+	t.Cleanup(func() { _ = readTx.Rollback() })
+	var migCount int
+	if err := readTx.QueryRowContext(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&migCount); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().ExecContext(ctx, `CREATE TABLE IF NOT EXISTS ops014_wal_probe (id INTEGER PRIMARY KEY, payload TEXT)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().ExecContext(ctx, `INSERT INTO ops014_wal_probe (payload) VALUES ('ops014-wal-frame')`); err != nil {
+		t.Fatal(err)
+	}
+
+	walPath := ops.cfg.Database + "-wal"
 	dbInfo, err := os.Stat(ops.cfg.Database)
 	if err != nil {
 		t.Fatal(err)
@@ -37,6 +50,9 @@ func TestOPS014MetricsRequiredOperationalSeries(t *testing.T) {
 	walInfo, err := os.Stat(walPath)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if walInfo.Size() == 0 {
+		t.Fatalf("expected non-empty WAL file after real SQLite writes, got 0 bytes")
 	}
 
 	h := ops.routes(stubHandler("api"), stubHandler("web"))
@@ -58,6 +74,9 @@ func TestOPS014MetricsRequiredOperationalSeries(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("/metrics missing %q\n%s", want, body)
 		}
+	}
+	if err := readTx.Rollback(); err != nil {
+		t.Fatal(err)
 	}
 
 	// Removing the latest migration row must surface pending > 0.

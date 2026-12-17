@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
@@ -271,7 +270,4 @@ func TestUX027RenderedPagesHaveNoSilentlyDisabledControls(t *testing.T) {
 		adm.login("admin@example.org")
 		checkPage(t, adm, base+"/admin", "This network is read-only", "Frozen since")
 	})
-
-	// Ensure unused import is satisfied if domain package is only referenced via status constants.
-	_ = domain.MemberSuspended
 }
