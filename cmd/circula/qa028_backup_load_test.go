@@ -231,6 +231,7 @@ func qa28RestoredEvents(t *testing.T, path string, nets []string) {
 }
 
 func TestQA028BackupUnderLoadAndRestore(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	in := qa28Seed(t, dir)
@@ -349,6 +350,7 @@ func qa28Corrupt(t *testing.T, ctx context.Context, src, dst string) {
 }
 
 func TestQA028CorruptedBackupRefusedAndPostingsFrozen(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	in := qa28Seed(t, dir)

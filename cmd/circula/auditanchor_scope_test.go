@@ -123,6 +123,7 @@ func TestAuditAnchorV2EmptyScopeSemantics(t *testing.T) {
 }
 
 func TestAuditAnchorV1CanonicalMACAndLimitedCoverage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	networkHash := strings.Repeat("b", 64)
 	db, path := anchorScopeFixture(t, []anchorCheckpoint{{1, strings.Repeat("a", 64)}}, []anchorCheckpoint{{1, networkHash}})

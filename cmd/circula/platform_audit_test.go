@@ -110,6 +110,7 @@ func TestRoutineVerificationIncludesPlatformWithoutFreezingNetworks(t *testing.T
 }
 
 func TestVerifyLedgerCLIReportsPlatformCoverage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, filter := range []string{"", "test-net", "missing-network"} {
 		var output, errOut bytes.Buffer

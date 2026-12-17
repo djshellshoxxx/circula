@@ -20,6 +20,7 @@ import (
 // A3-F09 / OPS-020: authentic old backups must not revive sessions, API tokens,
 // pending MFA bearer challenges or closed temporary administrator grants.
 func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	in := qa28Seed(t, t.TempDir())
 	t.Cleanup(func() { _ = in.st.Close() })
@@ -98,6 +99,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 // An error or silent ignore while sanitising the staging copy must refuse the
 // restore before swap; it must neither mutate the live DB nor report success.
 func TestRestoreCredentialInvalidationFailureKeepsCurrentDatabase(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	for _, action := range []string{"ABORT, 'injected restore write failure'", "IGNORE"} {
 		t.Run(action, func(t *testing.T) {
 			ctx := context.Background()

@@ -257,6 +257,9 @@ func (s *Service) ResolveActivitySignal(ctx context.Context, actor domain.Actor,
 		if err := p.requireLastingDecider(); err != nil {
 			return err
 		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "signal.resolve", in.IdempotencyKey, in, func() (string, error) {
 			if !domain.ValidRecordID(in.SignalID) {
 				return "", domain.NotFound("signal")
@@ -264,6 +267,14 @@ func (s *Service) ResolveActivitySignal(ctx context.Context, actor domain.Actor,
 			sig, err := tx.GetActivitySignal(netID, in.SignalID)
 			if err != nil || sig.MemberID == p.memberID() || sig.OtherMemberID == p.memberID() {
 				return "", domain.NotFound("signal")
+			}
+			if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, func(memberID string) error { // AUD4-F02
+				if memberID == sig.MemberID || memberID == sig.OtherMemberID {
+					return domain.Forbidden("conflict of interest: you were party to this signal")
+				}
+				return nil
+			}); err != nil {
+				return "", err
 			}
 			if in.Outcome != domain.SignalNoAction && in.Outcome != domain.SignalActionTaken {
 				return "", domain.Invalid("outcome", "must be no-action or action-taken")

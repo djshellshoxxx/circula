@@ -31,6 +31,10 @@ var contractSteps = map[string]string{
 // A byte-level digest prevents later edits from silently inheriting a review
 // of a different rebuild, even when they retain the same migration filename.
 var compatibleRebuilds = map[string]struct{ digest, reason string }{
+	"0029_admin_recovery_objection.sql": {
+		digest: "9394bb007178ca9ebcf440f794b057de8874751f39d03c185fdc560c2cb7e20c",
+		reason: "same admin_recovery_requests rows and columns, rebuilt in the migration's own transaction (copy, drop, rename); only the status CHECK widened and the objection fields added, nullable or empty for every prior row; TestGOV021ObjectionMigrationPreservesRequests verifies the rows of a version-28 database are unchanged, the indexes and triggers return, and the objection step is accepted only as the new transition",
+	},
 	"0025_report_dispute_context.sql": {
 		digest: "4279c438c595504ec9b37af03ad9283f8ad23ed1d76d36c4e82159b84e28b29b",
 		reason: "same reports table, all twelve prior columns/values/defaults, reporter FK and three indexes retained; nullable network-bound immutable case reference added without inferring old links; TestReportDisputeContextMigrationPreservesAndRetries verifies preservation, late-DDL rollback, retry and reopen",

@@ -287,7 +287,7 @@ A failure at any step before commit leaves no partial ledger state. A failure af
 - Repository scanning finds no secrets in the default branch (automated check in CI).
 
 ### ARC-024 · Dependencies are minimal and reviewed · P1
-**Requirement.** Third-party runtime dependencies MUST be listed, pinned, and reviewed for license and maintenance status before adoption. The license of the product itself is undecided (DEC-004), so dependency licenses MUST be recorded to make the decision possible.
+**Requirement.** Third-party runtime dependencies MUST be listed, pinned, and reviewed for license and maintenance status before adoption. The product is dual licensed (AGPL-3.0-only open licence and a commercial licence, DEC-004; see `LICENSING.md`), so dependency licenses MUST be recorded because they are not relicensed by this project.
 **Rationale.** Supply-chain risk and licensing are both product risks.
 **Acceptance.**
 - A dependency manifest with license per module exists before the first release candidate.

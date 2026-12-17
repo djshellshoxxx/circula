@@ -113,7 +113,7 @@ func newJobFixture(t *testing.T) *jobFixture {
 		t.Fatal(err)
 	}
 	logs := &syncBuf{}
-	cfg := &Config{Database: db, BackupDir: filepath.Join(dir, "backups"), BackupInterval: 24 * time.Hour,
+	cfg := &Config{Database: db, BackupDir: filepath.Join(dir, "backups"), BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false,
 		BackupRetainDaily: 30, BackupRetainMonthly: 12}
 	logger := slog.New(slog.NewTextHandler(logs, nil))
 	runner := &jobRunner{cfg: cfg, svc: svc, st: st, logger: logger, metrics: newMetrics(clk.Now())}
@@ -458,7 +458,7 @@ func TestJobUntilNextBackupIgnoresFutureFiles(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour}, logger: discardLogger()}
+			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false}, logger: discardLogger()}
 			if got := j.untilNextBackupAt(now); got != tc.wait {
 				t.Errorf("wait = %v, want %v", got, tc.wait)
 			}
@@ -507,7 +507,7 @@ func TestJobUntilNextBackupLogsFutureDatedBackups(t *testing.T) {
 				}
 			}
 			var logs bytes.Buffer
-			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour},
+			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false},
 				logger: newLogger(&Config{LogFormat: "json"}, &logs)}
 			// The production caller passes time.Now(), which is in local time.
 			local := now.In(time.FixedZone("UTC+14", 14*60*60))
@@ -788,6 +788,7 @@ func TestServeStartsAndStopsCleanly(t *testing.T) {
 // with reason pre-migration; a database with no recorded schema has nothing to
 // protect and gets none.
 func TestPreMigrationBackupIsTakenBeforeMigrating(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)

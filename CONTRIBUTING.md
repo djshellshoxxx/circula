@@ -47,4 +47,4 @@ Do not create a tag for a version whose release notes are incomplete.
 
 ## Licence
 
-No licence has been chosen. Do not add a `LICENSE` file or licence headers without an owner decision.
+Contributions are accepted under the project licence, GNU AGPL v3 (see [`LICENSING.md`](LICENSING.md)). Because the project is also offered under a commercial licence, an inbound licensing policy (a CLA or DCO with a relicensing grant) is needed; that policy is pending an owner decision, so do not assume a contributor agreement is in force yet.

@@ -49,6 +49,10 @@ fi
 if ! python3 -m unittest discover -s scripts -p 'test_check_migrations.py'; then
   fail=1
 fi
+# Licence statement: LICENSE is the AGPL-3.0 text and no operator-facing file says the licence is absent or undecided.
+if ! python3 -m unittest discover -s scripts -p 'test_licence_docs.py'; then
+  fail=1
+fi
 # --- GOV-026 ----------------------------------------------------------------------------------------------------
 # Each hosted platform policy exists and carries a version and a date.
 for p in terms privacy operator-access suspension-categories incident-notification; do

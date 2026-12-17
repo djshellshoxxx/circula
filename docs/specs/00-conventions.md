@@ -24,7 +24,7 @@ Summary: built 7, decided 2, open 2.
 | DEC-001 | - | decided, built | Single Go binary; embedded SQLite (pure-Go driver) behind store; PostgreSQL not built |
 | DEC-002 | - | decided, built | Server-rendered HTML and /api/v1 both call service layer |
 | DEC-003 | - | open, partly built | CI builds the five targets via package-release.sh; smoke run on each target not performed |
-| DEC-004 | - | open, not built | Licence undecided; no LICENSE file in repo (see 13 register) |
+| DEC-004 | - | decided 2026-12-16, built (LICENSE, LICENSING.md) | Dual licence: AGPL-3.0-only open licence plus commercial licence; commercial terms unpublished (see 13 register, LICENSING.md) |
 
 ## 1. Normative terms
 **MUST** = absolute requirement. **SHOULD** = recommended; deviation needs a recorded reason. **MAY** = optional. Lowercase "must/should/may" carry no normative weight.
@@ -81,5 +81,5 @@ Default credit limit (default 0 for new members; recommended starting value set 
 - DEC-001: Single self-hostable binary + optional hosted deployment of the same binary. Implementation language **Go**; the module's required Go version follows the `go` directive in [`go.mod`](../../go.mod) (currently `1.26.10`). Use stdlib `net/http`, embedded **SQLite** (WAL, pure-Go driver, no cgo) as default store; storage behind an interface so PostgreSQL MAY be added later.
 - DEC-002: Server-rendered HTML (progressive enhancement, no JS required for core flows) + versioned JSON API `/api/v1`. Both call the same domain service layer.
 - DEC-003: Release targets: windows/amd64, linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, plus SHA-256 checksums.
-- DEC-004: Product license undecided (owner decision); repo ships without LICENSE until decided; recommendation: AGPL-3.0 or MIT.
+- DEC-004: Product licence adopted 2026-12-16: dual licence, GNU AGPL-3.0-only (`LICENSE`) plus a commercial licence (terms not published). Open owner decisions are listed in `LICENSING.md`.
 - Legal/tax/money-services/privacy compliance: unresolved, jurisdiction-specific, for qualified counsel. No spec asserts compliance.
