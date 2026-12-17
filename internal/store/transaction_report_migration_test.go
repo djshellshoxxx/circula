@@ -24,6 +24,7 @@ func TestTransactionReportMigrationPreservesAndRetries(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "transaction-report-upgrade.db")
 	legacy := tu.Must(store.OpenAtVersion(ctx, path, 22))
 	t.Cleanup(func() { _ = legacy.Close() })
+	addTermTableForFixture(t, legacy)
 	ids := &tu.IDs{}
 	cfg := service.Config{IDs: ids, Argon: service.Argon2Params{MemoryKiB: 64, Time: 1, Threads: 1, KeyLen: 16, SaltLen: 8}}
 	e := &tu.Env{T: t, Ctx: ctx, Store: legacy, Svc: tu.Must(service.New(reportMigrationPriorCreditStore(t, legacy), cfg))}
@@ -45,6 +46,7 @@ func TestTransactionReportMigrationPreservesAndRetries(t *testing.T) {
 	tu.Must(0, insertHistoricalReport(legacy.DB(), *memberReport))
 	tu.Must(0, insertHistoricalReport(legacy.DB(), *listingReport))
 	wantReports := []*store.Report{memberReport, listingReport}
+	dropTermTableBeforeUpgrade(t, legacy) // the fixture is complete; the snapshot is the exact legacy schema
 	before := tu.Snapshot(t, legacy.DB())
 	shape := reportSchemaShape(t, legacy.DB())
 	var oldTableSQL string

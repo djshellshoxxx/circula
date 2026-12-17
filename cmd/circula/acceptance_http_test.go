@@ -366,6 +366,7 @@ func tradeForm(counterpartyID, amount, step string) url.Values {
 }
 
 func TestAcceptanceScenarioHTTP(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	t.Setenv("CIRCULA_BACKUP_KEY", scenarioBackupKey)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "circula.db")
@@ -382,6 +383,9 @@ func TestAcceptanceScenarioHTTP(t *testing.T) {
 		"CIRCULA_COOKIE_SECURE":   "false", // plain http on loopback
 		"CIRCULA_SETUP_SECRET":    httpSetupSecret,
 		"CIRCULA_BACKUP_KEY":      scenarioBackupKey,
+		// Synthetic scenario data: no encryption key, so the dev opt-in applies (SEC-028).
+		"CIRCULA_BACKUP_REQUIRE_ENCRYPTION":        "false",
+		"CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC": "true",
 	})
 	r := &httpRun{ctx: context.Background(), cfg: cfg, base: base, memberID: map[string]string{},
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),

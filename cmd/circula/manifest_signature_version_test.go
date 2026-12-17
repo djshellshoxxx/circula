@@ -153,7 +153,7 @@ func TestSnapshotWritesVersionedManifestSignature(t *testing.T) {
 	}
 	defer func() { _ = raw.Close() }()
 	dest := filepath.Join(dir, "signed.db")
-	m, err := snapshot(context.Background(), raw, dest, "manual", time.Now(), nil, manifestVersionKey)
+	m, err := snapshotWith(context.Background(), raw, dest, "manual", time.Now(), nil, snapshotKeys{Sign: manifestVersionKey, Purpose: syntheticPlaintextPurpose})
 	if err != nil {
 		t.Fatal(err)
 	}

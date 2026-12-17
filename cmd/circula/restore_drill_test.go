@@ -12,6 +12,7 @@ import (
 // OPS-021: scripts/restore-drill.sh restores a backup into a scratch directory,
 // verifies the ledger and appends a record to the drill log.
 func TestRestoreDrillScript(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	if _, err := exec.LookPath("sh"); err != nil {
 		t.Skip("no sh")
 	}

@@ -41,8 +41,12 @@ func seedDatabase(t *testing.T, dir string) string {
 	return path
 }
 
+// testConfigFor opts in to plaintext backups of synthetic test data (SEC-028):
+// without a key a backup is otherwise refused. Tests that exercise encryption
+// set a key, which always wins over the opt-in.
 func testConfigFor(db string) *Config {
-	return &Config{Database: db, BackupDir: filepath.Join(filepath.Dir(db), "backups"), BackupRetainDaily: 30, BackupRetainMonthly: 12}
+	return &Config{Database: db, BackupDir: filepath.Join(filepath.Dir(db), "backups"), BackupRetainDaily: 30, BackupRetainMonthly: 12,
+		BackupRequireEncryption: false, BackupAllowPlaintextSynthetic: true}
 }
 
 func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
@@ -56,9 +60,9 @@ func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
 		t.Fatal(err)
 	}
 	dest := filepath.Join(dir, "snap.db")
-	mf, err := snapshot(ctx, raw, dest, "manual", time.Now(), func(ctx context.Context, p string) (LedgerSummary, error) {
+	mf, err := snapshotWith(ctx, raw, dest, "manual", time.Now(), func(ctx context.Context, p string) (LedgerSummary, error) {
 		return verifyFile(ctx, p, cfg)
-	}, nil)
+	}, snapshotKeys{Purpose: syntheticPlaintextPurpose})
 	_ = raw.Close()
 	if err != nil {
 		t.Fatalf("snapshot: %v", err)
@@ -93,6 +97,7 @@ func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
 }
 
 func TestRestoreRefusesOverwriteWithoutFlag(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	ctx := context.Background()
@@ -386,6 +391,7 @@ func TestLockRefusesSecondHolder(t *testing.T) {
 }
 
 func TestMigrateIsNoOpWhenCurrent(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := run([]string{"migrate", "-database", db}, &out, &errOut); code != exitOK {
@@ -403,6 +409,7 @@ func TestMigrateIsNoOpWhenCurrent(t *testing.T) {
 }
 
 func TestVerifyLedgerCleanDatabase(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := run([]string{"verify-ledger", "-database", db}, &out, &errOut); code != exitOK {

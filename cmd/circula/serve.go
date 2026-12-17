@@ -303,7 +303,11 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		logger.Warn("no setup-secret configured: any signed-in person can create a network (FR-002); set setup-secret-file or " + envPrefix + "SETUP_SECRET")
 	}
 	if len(cfg.BackupEncryptionKey) == 0 && cfg.BackupInterval > 0 {
-		logger.Warn("no backup-encryption-key configured: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019)")
+		if _, err := plaintextPurpose(cfg); err != nil {
+			logger.Warn("no backup-encryption-key configured: scheduled and pre-migration backups are refused (OPS-019, SEC-028)")
+		} else {
+			logger.Warn("no backup-encryption-key configured: scheduled backups are written in plaintext for synthetic development and testing only (SEC-028)")
+		}
 	}
 	if msg := proxyWarning(cfg); msg != "" {
 		logger.Warn(msg)
@@ -415,8 +419,9 @@ func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) 
 	if err := ensurePrivateDir(dir); err != nil {
 		return nil, "", err
 	}
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		return nil, "", errors.New("backup-require-encryption is set but no backup-encryption-key is configured")
+	purpose, err := plaintextPurpose(cfg)
+	if err != nil {
+		return nil, "", err
 	}
 	now := time.Now().UTC()
 	dest := filepath.Join(dir, backupFileNameFor(cfg, now))
@@ -431,7 +436,7 @@ func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) 
 	ledger := func(ctx context.Context, path string) (LedgerSummary, error) {
 		return verifyFile(ctx, path, cfg)
 	}
-	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey})
+	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey, Purpose: purpose})
 	return mf, dest, err
 }
 
@@ -532,7 +537,15 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	if _, err := j.svc.ExpirePendingAdjustments(ctx, domain.SystemActor("job-expiry"), 500); err != nil { // SEC-011
 		return err
 	}
-	_, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")) // SEC-013
+	if _, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")); err != nil { // SEC-013
+		return err
+	}
+	if _, err := j.svc.ExpireAdminRecovery(ctx, domain.SystemActor("job-admin-recovery")); err != nil { // GOV-021
+		return err
+	}
+	// GOV-021: revoke ended recovery terms here too, so the stored role state
+	// and its audit do not wait for an operator to run `admin-recovery expire`.
+	_, err := j.svc.ExpireAdminRecoveryTerms(ctx, domain.SystemActor("job-admin-recovery-term"))
 	return err
 }
 
@@ -674,6 +687,9 @@ func (j *jobRunner) backupNow(ctx context.Context) error {
 		if err := j.writeBackupAnchor(ctx, path); err != nil {
 			j.logger.Error("audit anchor beside backup failed", "file", filepath.Base(path), "error", err)
 		}
+	}
+	if mf.Plaintext {
+		j.logger.Warn("scheduled backup written in PLAINTEXT for synthetic data only (SEC-028)", "file", filepath.Base(path), "purpose", mf.Purpose)
 	}
 	j.logger.Info("backup written", "file", filepath.Base(path), "bytes", mf.Bytes, "ledger", mf.Ledger.Status)
 	removed, err := pruneBackups(j.cfg.BackupDir, j.cfg.BackupRetainDaily, j.cfg.BackupRetainMonthly)

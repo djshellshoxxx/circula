@@ -60,6 +60,7 @@ func TestConfigFilePreservesWhitespaceAndScalarValues(t *testing.T) {
 }
 
 func TestConfigPreflightRejectsIncompleteFileValidation(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	for _, tc := range []struct {
 		name string
 		body string
@@ -93,6 +94,7 @@ func TestConfigPreflightRejectsIncompleteFileValidation(t *testing.T) {
 }
 
 func TestAuditAnchorRequiresExactlyOneObject(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	keyFile := writeSecret(t, strings.Repeat("anchor", 8), 0o600)
 	t.Setenv(envName("audit-anchor-key-file"), keyFile)

@@ -47,10 +47,26 @@ compared after them, and a backup that changed is discarded. Backup files and ma
 
 ## Encryption at rest (OPS-019, SEC-028)
 
-Set `backup-encryption-key` and every backup (manual, scheduled, `pre-migration`, `pre-restore`) is written encrypted as
-`circula-<UTC time>.db.enc` with its manifest. Without it, backups are plaintext `.db` files and `serve` and `backup`
-warn. `backup-require-encryption` defaults to `auto`: as soon as an encryption key is configured, plaintext backups are
-refused for restore (SA2-11). Restoring an old plaintext backup then needs `-backup-require-encryption false` explicitly.
+Set `backup-encryption-key` (env or `backup-encryption-key-file`) and every backup (manual, scheduled, `pre-migration`,
+`pre-restore`) is written encrypted as `circula-<UTC time>.db.enc` with its manifest.
+
+**Without a key the server will not start.** The configuration fails to load, so `serve` and every other command that
+reads the configuration refuse, and the error names both options below. This is the default
+(`backup-require-encryption=true`, SEC-028, owner decision 2026-12-16). Plaintext is permitted only for synthetic
+development and testing data, and only when both of these are set:
+
+- `backup-require-encryption=false` (a bare `false` is a configuration error), and
+- `backup-allow-plaintext-synthetic=true`.
+
+A key always wins: with a key configured every backup is encrypted, whatever the opt-in says. A plaintext backup prints a
+warning on stderr and its manifest records `"plaintext": true` and `"purpose": "synthetic-dev-test"`. Do not use plaintext
+for member data.
+
+With a key configured, `restore` refuses a plaintext backup (SA2-11). To recover an old plaintext backup while a key is
+configured, pass `-allow-plaintext-legacy-restore` to `restore` only. The restore prints a warning and its restore record
+in the backup directory is marked `"plaintext_legacy_restore": true`. Without the flag the restore is refused, and the
+error names the flag. Without a key, loading the configuration needs the synthetic opt-in above, and an old plaintext
+backup then restores with a warning.
 
 Generate a key and store it on the host that takes and restores backups, apart from the backup storage:
 
@@ -97,7 +113,9 @@ Overwriting is best effort on copy-on-write file systems and SSDs: keep the host
 Restore decrypts transparently when the key is configured (`CIRCULA_BACKUP_ENCRYPTION_KEY` or
 `backup-encryption-key-file`). `restore` refuses, before changing anything: an encrypted backup with no key, a wrong key,
 a modified or truncated file, a manifest that disagrees with the file about being encrypted, and (with
-`backup-require-encryption`, which is on by default whenever a key is set) any plaintext backup.
+`backup-require-encryption`, which is `true` by default) any plaintext backup while a key is set, unless
+`-allow-plaintext-legacy-restore` is given (see above). A plaintext backup restored under the synthetic opt-in prints a
+warning.
 
 Key rotation. Set the new key, take a new backup, and keep the old key for as long as old backups are kept. Old backups
 open only under the key that wrote them. To re-encrypt an old backup: restore it into a scratch database with the old
@@ -176,7 +194,7 @@ the manifest signature verifies under the configured `backup-key`. If no `backup
 error that names the flag `-allow-unsigned`; pass it only for a file you made yourself and kept in storage nobody else
 can write to (for example a restore drill on your own host, or an old backup from before the key existed). A configured
 key is never bypassed: an unsigned or wrongly signed manifest is refused even with `-allow-unsigned`. Together with
-`backup-require-encryption` (on whenever `backup-encryption-key` is set) this closes the forgery path where an attacker
+`backup-require-encryption` (`true` by default) this closes the forgery path where an attacker
 with write access to the backup directory substitutes a plaintext database and a matching manifest. `serve` logs a
 warning at start when scheduled backups run without `backup-key`.
 

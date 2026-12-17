@@ -46,7 +46,7 @@ func (s *Service) lifecycle(tx store.Tx, n *domain.Network) error {
 		n.Status = domain.NetworkClosing
 		return nil
 	}
-	k, err := tx.CountActiveAdmins(n.ID)
+	k, err := tx.CountActiveAdmins(n.ID, s.now())
 	if err != nil {
 		return err
 	}

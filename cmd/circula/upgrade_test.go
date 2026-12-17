@@ -78,6 +78,7 @@ func seedV1Database(t *testing.T, dir string) string {
 // schema by `circula migrate`, keeps every row, passes SQLite's integrity and
 // foreign-key checks and passes ledger and audit-chain verification.
 func TestUpgradeFromMigration0001(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	path := seedV1Database(t, dir)

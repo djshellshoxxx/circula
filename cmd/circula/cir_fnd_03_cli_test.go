@@ -57,6 +57,7 @@ func seedDatabaseWithMember(t *testing.T, dir string) string {
 // WS-2 CLI: suspended administrators still require a live break-glass session
 // for reset-password, reset-mfa and unlock.
 func TestCIRFND03CLISuspendedAdminRequiresBreakGlass(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	raw, err := openRaw(db)
 	if err != nil {
@@ -84,6 +85,7 @@ func TestCIRFND03CLISuspendedAdminRequiresBreakGlass(t *testing.T) {
 // WS-4 CLI: break-glass grant-admin respects -session when binding to a specific
 // live session, and fails closed when multiple sessions are open without -session.
 func TestCIRFND03CLIGrantAdminExplicitSessionBinding(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabaseWithMember(t, t.TempDir())
 	code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net",
 		"-operator", "Olga", "-second-operator", "Sam Second", "-reason", "ticket 301", "-ttl", "1h")
@@ -133,6 +135,7 @@ func TestCIRFND03CLIGrantAdminExplicitSessionBinding(t *testing.T) {
 // closed when multiple live sessions exist without -session, and record full
 // attribution in both platform and network audit events.
 func TestCIRFND03CLIOperatorSessionAndOperatorFlags(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabaseWithMember(t, t.TempDir())
 	for _, args := range [][]string{
 		{"break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga", "-second-operator", "Sam Second", "-reason", "ticket 401", "-ttl", "1h"},

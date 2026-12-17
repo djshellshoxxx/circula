@@ -31,6 +31,7 @@ func rawCount(t *testing.T, db *sql.DB, q string, args ...any) int {
 // the first; both are in the audit payloads, the listing and the inbox notice
 // every administrator receives on open and on close.
 func TestBreakGlassOpenNeedsDistinctSecondOperator(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	code, _, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
 		"-second-operator", " olga ", "-reason", "ticket 9")
@@ -79,6 +80,7 @@ func TestBreakGlassOpenNeedsDistinctSecondOperator(t *testing.T) {
 // fail closed without a live break-glass session of the network and work
 // inside one, audited as the platform operator at platform and network scope.
 func TestOperatorControlCommandsNeedBreakGlass(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	commands := [][]string{
 		{"dual-control", "-database", db, "-network", "test-net", "-threshold-minor", "1000", "-reason", "ticket 12"},
@@ -143,6 +145,7 @@ func TestOperatorLimitCommandUsage(t *testing.T) {
 // A3-04 (DEC-014 d): reset-mfa and unlock for an administrator need a live
 // session; a person who administers nothing is unchanged.
 func TestOperatorResetMFAAndUnlockForAdministratorsNeedBreakGlass(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	raw, err := openRaw(db)
 	if err != nil {
