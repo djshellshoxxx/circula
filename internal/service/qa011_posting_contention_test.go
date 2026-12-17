@@ -85,11 +85,21 @@ func TestQA011PostingReturnsRetryableAndLeavesNoPartialState(t *testing.T) {
 	if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
 		t.Fatal(err)
 	}
-	start := time.Now()
-	_, accErr := w.Svc.AcceptTransaction(w.Ctx, w.b, w.net.ID, service.TxRef{TxID: trade.ID, IdempotencyKey: acceptKey})
-	_, adjErr := w.Svc.CreateAdjustment(w.Ctx, w.admin, w.net.ID, service.AdjustInput{MemberID: w.aM.ID, Amount: 50,
-		Direction: service.AdjustCredit, Reason: "qa011", IdempotencyKey: adjustKey})
-	elapsed := time.Since(start)
+	// Both postings must give up within the bound while the write lock is held.
+	// The wait uses a timer, not time.Now, so the test stays clock-free (QA-041).
+	var accErr, adjErr error
+	returned := make(chan struct{})
+	go func() {
+		defer close(returned)
+		_, accErr = w.Svc.AcceptTransaction(w.Ctx, w.b, w.net.ID, service.TxRef{TxID: trade.ID, IdempotencyKey: acceptKey})
+		_, adjErr = w.Svc.CreateAdjustment(w.Ctx, w.admin, w.net.ID, service.AdjustInput{MemberID: w.aM.ID, Amount: 50,
+			Direction: service.AdjustCredit, Reason: "qa011", IdempotencyKey: adjustKey})
+	}()
+	select {
+	case <-returned:
+	case <-time.After(5 * time.Second):
+		t.Fatal("two refused postings took over 5s: the busy timeout was not honoured")
+	}
 	if _, err := conn.ExecContext(ctx, "ROLLBACK"); err != nil {
 		t.Fatal(err)
 	}
@@ -99,9 +109,6 @@ func TestQA011PostingReturnsRetryableAndLeavesNoPartialState(t *testing.T) {
 		} else if strings.Contains(err.Error(), "SQLITE") || strings.Contains(err.Error(), "locked") {
 			t.Errorf("%s: driver text leaked into the message: %v", name, err)
 		}
-	}
-	if elapsed > 5*time.Second {
-		t.Errorf("two refused postings took %v: the busy timeout was not honoured", elapsed)
 	}
 	if after := dbChecksum(t, w.Env); after != before {
 		t.Error("a timed-out posting changed the database (partial state)")
