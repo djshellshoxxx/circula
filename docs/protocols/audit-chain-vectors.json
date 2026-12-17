@@ -1,0 +1,722 @@
+{
+  "protocol": "CPS-013",
+  "version": "0.1-draft",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "vectors": [
+    {
+      "id": "legacy-compatibility-vector",
+      "input": {
+        "prev_hash": "previous-hash",
+        "id": "event-legacy",
+        "network_id": "network-legacy",
+        "seq": 17,
+        "occurred_at_unix_ms": 1700000000123,
+        "actor_type": "network_administrator",
+        "actor_id": "member-admin",
+        "action": "transaction.completed",
+        "target_type": "transaction",
+        "target_id": "transaction-legacy",
+        "request_id": "request-legacy",
+        "idem_ref": "idem-legacy",
+        "summary_before": "{\"status\":\"proposed\"}",
+        "summary_after": "{\"amount\":2500,\"status\":\"completed\"}",
+        "reason": "fixed audit fixture",
+        "subject_ids": [
+          "member-z",
+          "member-a"
+        ]
+      },
+      "expected": {
+        "hash": "b38fd6df574433218ca26bb7d39853153800e7a748e0ba914aa64932c141a706"
+      }
+    },
+    {
+      "id": "genesis-network-created",
+      "input": {
+        "prev_hash": "",
+        "id": "aud-001",
+        "network_id": "net-1",
+        "seq": 1,
+        "occurred_at_unix_ms": 1700000001000,
+        "actor_type": "network_administrator",
+        "actor_id": "mem-admin",
+        "action": "network.created",
+        "target_type": "network",
+        "target_id": "net-1",
+        "request_id": "req-001",
+        "idem_ref": "",
+        "summary_before": "",
+        "summary_after": "{\"status\":\"setup\"}",
+        "reason": "initial network setup",
+        "subject_ids": [
+          "mem-admin"
+        ]
+      },
+      "expected": {
+        "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+      }
+    },
+    {
+      "id": "empty-fields-platform-epoch",
+      "input": {
+        "prev_hash": "",
+        "id": "",
+        "network_id": "",
+        "seq": 1,
+        "occurred_at_unix_ms": 0,
+        "actor_type": "person",
+        "actor_id": "",
+        "action": "person.registered",
+        "target_type": "",
+        "target_id": "",
+        "request_id": "",
+        "idem_ref": "",
+        "summary_before": "",
+        "summary_after": "",
+        "reason": "",
+        "subject_ids": []
+      },
+      "expected": {
+        "hash": "4390415a4d790d006c4927cde6efdd4fc12a36848d1066dffa74734356b6b179"
+      }
+    },
+    {
+      "id": "multi-subject-unsorted",
+      "input": {
+        "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+        "id": "aud-002",
+        "network_id": "net-1",
+        "seq": 2,
+        "occurred_at_unix_ms": 1700000002500,
+        "actor_type": "member",
+        "actor_id": "mem-alice",
+        "action": "transaction.completed",
+        "target_type": "transaction",
+        "target_id": "tx-100",
+        "request_id": "req-002",
+        "idem_ref": "9f86d081884c7d65",
+        "summary_before": "{\"status\":\"proposed\"}",
+        "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+        "reason": "mutual credit trade",
+        "subject_ids": [
+          "mem-z",
+          "mem-a",
+          "mem-m",
+          "mem-b"
+        ]
+      },
+      "expected": {
+        "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+      }
+    },
+    {
+      "id": "unicode-normalization-preserved",
+      "input": {
+        "prev_hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3",
+        "id": "aud-003",
+        "network_id": "net-1",
+        "seq": 3,
+        "occurred_at_unix_ms": 1700000003999,
+        "actor_type": "dispute_reviewer",
+        "actor_id": "mem-é",
+        "action": "dispute.resolved",
+        "target_type": "dispute",
+        "target_id": "dsp-1",
+        "request_id": "req-003",
+        "idem_ref": "abcdef0123456789",
+        "summary_before": "{\"status\":\"under_review\"}",
+        "summary_after": "{\"outcome\":\"upheld\",\"note\":\"中文\"}",
+        "reason": "café — é 😀",
+        "subject_ids": [
+          "é",
+          "é",
+          "a",
+          "𐀀"
+        ]
+      },
+      "expected": {
+        "hash": "c384ff654f8ee81d1e095813014e20747eb838db0ef16f08eeb6066d103f1aa5"
+      }
+    },
+    {
+      "id": "negative-timestamp-boundary",
+      "input": {
+        "prev_hash": "",
+        "id": "aud-neg-ts",
+        "network_id": "net-2",
+        "seq": 1,
+        "occurred_at_unix_ms": -1000,
+        "actor_type": "system",
+        "actor_id": "system",
+        "action": "transaction.expired",
+        "target_type": "transaction",
+        "target_id": "tx-old",
+        "request_id": "req-sweep",
+        "idem_ref": "",
+        "summary_before": "{\"status\":\"proposed\"}",
+        "summary_after": "{\"status\":\"expired\"}",
+        "reason": "pre-epoch boundary",
+        "subject_ids": [
+          "mem-alice"
+        ]
+      },
+      "expected": {
+        "hash": "aebdd578da93863372ae51ee4ab8e01b1939e587c9af7281d719078d9440a68c"
+      }
+    },
+    {
+      "id": "summary-json-and-idem",
+      "input": {
+        "prev_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "aud-sum",
+        "network_id": "net-1",
+        "seq": 42,
+        "occurred_at_unix_ms": 1765954595000,
+        "actor_type": "platform_operator",
+        "actor_id": "op-1",
+        "action": "network.platform_suspended",
+        "target_type": "network",
+        "target_id": "net-1",
+        "request_id": "req-op-42",
+        "idem_ref": "0123456789abcdef",
+        "summary_before": "{\"suspended\":false}",
+        "summary_after": "{\"category\":\"security_incident\",\"suspended\":true}",
+        "reason": "synthetic test pause",
+        "subject_ids": [
+          "mem-bob",
+          "mem-alice"
+        ]
+      },
+      "expected": {
+        "hash": "1dfb1c19f3743408f482e3ca32ada824f5aff8aabd025790738a33710b77d26c"
+      }
+    },
+    {
+      "id": "chained-event-4-synthetic-contact",
+      "input": {
+        "prev_hash": "c384ff654f8ee81d1e095813014e20747eb838db0ef16f08eeb6066d103f1aa5",
+        "id": "aud-004",
+        "network_id": "net-1",
+        "seq": 4,
+        "occurred_at_unix_ms": 1700000004500,
+        "actor_type": "network_administrator",
+        "actor_id": "mem-admin",
+        "action": "member.invited",
+        "target_type": "invitation",
+        "target_id": "inv-1",
+        "request_id": "req-004",
+        "idem_ref": "1122334455667788",
+        "summary_before": "",
+        "summary_after": "{\"contact\":\"alice@example.org\"}",
+        "reason": "synthetic contact",
+        "subject_ids": [
+          "mem-alice"
+        ]
+      },
+      "expected": {
+        "hash": "8ee19404d17948753f714879a7e56f94666515ecc049927f002f0f0bcf41147b"
+      }
+    }
+  ],
+  "chains": [
+    {
+      "id": "valid-empty-no-head",
+      "events": [],
+      "head": null,
+      "expected_ok": true,
+      "expected_findings": []
+    },
+    {
+      "id": "valid-genesis-only",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        }
+      ],
+      "head": {
+        "seq": 1,
+        "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+      },
+      "expected_ok": true,
+      "expected_findings": []
+    },
+    {
+      "id": "valid-three-event-chain",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "mutual credit trade",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+        },
+        {
+          "prev_hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3",
+          "id": "aud-003",
+          "network_id": "net-1",
+          "seq": 3,
+          "occurred_at_unix_ms": 1700000003999,
+          "actor_type": "dispute_reviewer",
+          "actor_id": "mem-é",
+          "action": "dispute.resolved",
+          "target_type": "dispute",
+          "target_id": "dsp-1",
+          "request_id": "req-003",
+          "idem_ref": "abcdef0123456789",
+          "summary_before": "{\"status\":\"under_review\"}",
+          "summary_after": "{\"outcome\":\"upheld\",\"note\":\"中文\"}",
+          "reason": "café — é 😀",
+          "subject_ids": [
+            "é",
+            "é",
+            "a",
+            "𐀀"
+          ],
+          "hash": "c384ff654f8ee81d1e095813014e20747eb838db0ef16f08eeb6066d103f1aa5"
+        }
+      ],
+      "head": {
+        "seq": 3,
+        "hash": "c384ff654f8ee81d1e095813014e20747eb838db0ef16f08eeb6066d103f1aa5"
+      },
+      "expected_ok": true,
+      "expected_findings": []
+    },
+    {
+      "id": "negative-tampered-content",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "tampered reason",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+        }
+      ],
+      "head": {
+        "seq": 2,
+        "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "audit event 2 content does not match its hash"
+      ]
+    },
+    {
+      "id": "negative-tampered-hash",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "09abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "mutual credit trade",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+        }
+      ],
+      "head": {
+        "seq": 2,
+        "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "audit event 1 content does not match its hash",
+        "audit event 2 breaks the hash chain"
+      ]
+    },
+    {
+      "id": "negative-sequence-gap",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-003",
+          "network_id": "net-1",
+          "seq": 3,
+          "occurred_at_unix_ms": 1700000003999,
+          "actor_type": "dispute_reviewer",
+          "actor_id": "mem-é",
+          "action": "dispute.resolved",
+          "target_type": "dispute",
+          "target_id": "dsp-1",
+          "request_id": "req-003",
+          "idem_ref": "abcdef0123456789",
+          "summary_before": "{\"status\":\"under_review\"}",
+          "summary_after": "{\"outcome\":\"upheld\",\"note\":\"中文\"}",
+          "reason": "café — é 😀",
+          "subject_ids": [
+            "é",
+            "é",
+            "a",
+            "𐀀"
+          ],
+          "hash": "dcebe2fb7de28aa337dec656da22f3a4d875968ca6587a9acd07b00bf1d11a97"
+        }
+      ],
+      "head": {
+        "seq": 3,
+        "hash": "dcebe2fb7de28aa337dec656da22f3a4d875968ca6587a9acd07b00bf1d11a97"
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "audit sequence gap before 3"
+      ]
+    },
+    {
+      "id": "negative-broken-prev-hash",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "09abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "mutual credit trade",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "bdb8d12645024213006af5e20ea1e3bf86476d0e1e8e01dc1784bd07dfcd5266"
+        }
+      ],
+      "head": {
+        "seq": 2,
+        "hash": "bdb8d12645024213006af5e20ea1e3bf86476d0e1e8e01dc1784bd07dfcd5266"
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "audit event 2 breaks the hash chain"
+      ]
+    },
+    {
+      "id": "negative-missing-head",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "mutual credit trade",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+        }
+      ],
+      "head": null,
+      "expected_ok": false,
+      "expected_findings": [
+        "audit head record missing (chain ends at 2)"
+      ]
+    },
+    {
+      "id": "negative-invalid-head-seq",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        }
+      ],
+      "head": {
+        "seq": 0,
+        "hash": ""
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "recorded audit head has invalid sequence 0"
+      ]
+    },
+    {
+      "id": "negative-truncated-tail-head-mismatch",
+      "events": [
+        {
+          "prev_hash": "",
+          "id": "aud-001",
+          "network_id": "net-1",
+          "seq": 1,
+          "occurred_at_unix_ms": 1700000001000,
+          "actor_type": "network_administrator",
+          "actor_id": "mem-admin",
+          "action": "network.created",
+          "target_type": "network",
+          "target_id": "net-1",
+          "request_id": "req-001",
+          "idem_ref": "",
+          "summary_before": "",
+          "summary_after": "{\"status\":\"setup\"}",
+          "reason": "initial network setup",
+          "subject_ids": [
+            "mem-admin"
+          ],
+          "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+        },
+        {
+          "prev_hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+          "id": "aud-002",
+          "network_id": "net-1",
+          "seq": 2,
+          "occurred_at_unix_ms": 1700000002500,
+          "actor_type": "member",
+          "actor_id": "mem-alice",
+          "action": "transaction.completed",
+          "target_type": "transaction",
+          "target_id": "tx-100",
+          "request_id": "req-002",
+          "idem_ref": "9f86d081884c7d65",
+          "summary_before": "{\"status\":\"proposed\"}",
+          "summary_after": "{\"amount\":100,\"status\":\"completed\"}",
+          "reason": "mutual credit trade",
+          "subject_ids": [
+            "mem-z",
+            "mem-a",
+            "mem-m",
+            "mem-b"
+          ],
+          "hash": "6ccea87b5d3da65b2240e8518534674afe8fb210c6b50fd5c89eed0e802c35a3"
+        }
+      ],
+      "head": {
+        "seq": 3,
+        "hash": "c384ff654f8ee81d1e095813014e20747eb838db0ef16f08eeb6066d103f1aa5"
+      },
+      "expected_ok": false,
+      "expected_findings": [
+        "audit chain ends at event 2 but the recorded head is 3: events were removed or the head was altered"
+      ]
+    }
+  ]
+}

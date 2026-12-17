@@ -4,7 +4,7 @@
   "volumes": [
     {
       "id": "CPS-000",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -13,7 +13,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "interface-contract.json",
+        "interface-contract.schema.json"
+      ]
     },
     {
       "id": "CPS-001",
@@ -33,7 +36,7 @@
     },
     {
       "id": "CPS-002",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -42,7 +45,11 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "mutual-credit-model.json",
+        "mutual-credit-model.schema.json",
+        "mutual-credit-vectors.json"
+      ]
     },
     {
       "id": "CPS-003",
@@ -80,7 +87,7 @@
     },
     {
       "id": "CPS-005",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -89,7 +96,11 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "activity-model.json",
+        "activity-model.schema.json",
+        "activity-vectors.json"
+      ]
     },
     {
       "id": "CPS-006",
@@ -207,7 +218,7 @@
     },
     {
       "id": "CPS-013",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -216,7 +227,11 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "audit-chain-model.json",
+        "audit-chain-model.schema.json",
+        "audit-chain-vectors.json"
+      ]
     },
     {
       "id": "CPS-014",

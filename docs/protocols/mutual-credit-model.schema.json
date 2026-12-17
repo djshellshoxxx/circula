@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-002 mutual credit ledger model and conformance vectors",
+  "oneOf": [
+    { "$ref": "#/$defs/model_document" },
+    { "$ref": "#/$defs/vectors_document" }
+  ],
+  "$defs": {
+    "git_sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "int64_str": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,18})$(?![\\s\\S])"
+    },
+    "safe_int": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "opt_int64_str": {
+      "anyOf": [
+        { "$ref": "#/$defs/int64_str" },
+        { "type": "null" }
+      ]
+    },
+    "opt_safe_int": {
+      "anyOf": [
+        { "$ref": "#/$defs/safe_int" },
+        { "type": "null" }
+      ]
+    },
+    "account_init": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "is_system", "balance", "limit_override", "limit_override_until_ms"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "is_system": { "type": "boolean" },
+        "balance": { "$ref": "#/$defs/int64_str" },
+        "limit_override": { "$ref": "#/$defs/opt_int64_str" },
+        "limit_override_until_ms": { "$ref": "#/$defs/opt_safe_int" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "actor", "now_ms", "idempotency_key", "expected"],
+      "properties": {
+        "op": { "enum": ["post_trade", "reverse"] },
+        "actor": { "type": "string", "minLength": 1 },
+        "now_ms": { "$ref": "#/$defs/safe_int" },
+        "idempotency_key": { "type": "string" },
+        "tx_id": { "type": "string" },
+        "payer": { "type": "string" },
+        "payee": { "type": "string" },
+        "original_tx_id": { "type": "string" },
+        "amount": { "$ref": "#/$defs/int64_str" },
+        "expected": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ok", "replayed", "balances"],
+              "properties": {
+                "ok": { "const": true },
+                "replayed": { "type": "boolean" },
+                "tx_status": { "enum": ["completed", "reversed"] },
+                "original_status": { "enum": ["completed", "reversed"] },
+                "original_reversed_total": { "$ref": "#/$defs/int64_str" },
+                "balances": {
+                  "type": "object",
+                  "additionalProperties": { "$ref": "#/$defs/int64_str" }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ok", "error", "balances"],
+              "properties": {
+                "ok": { "const": false },
+                "error": {
+                  "enum": [
+                    "invalid_amount",
+                    "self_transfer",
+                    "insufficient_credit",
+                    "balance_bound",
+                    "key_required",
+                    "key_reused",
+                    "invalid_state",
+                    "not_found"
+                  ]
+                },
+                "balances": {
+                  "type": "object",
+                  "additionalProperties": { "$ref": "#/$defs/int64_str" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "snapshot_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "is_system", "balance", "limit_override", "limit_override_until_ms"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "is_system": { "type": "boolean" },
+        "balance": { "$ref": "#/$defs/int64_str" },
+        "limit_override": { "$ref": "#/$defs/opt_int64_str" },
+        "limit_override_until_ms": { "$ref": "#/$defs/opt_safe_int" }
+      }
+    },
+    "snapshot_tx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "payer", "payee", "amount", "reversed_total", "original_tx_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["trade", "reversal", "adjustment", "grant"] },
+        "status": { "enum": ["proposed", "completed", "disputed", "reversed", "cancelled", "declined", "expired"] },
+        "payer": { "type": "string", "minLength": 1 },
+        "payee": { "type": "string", "minLength": 1 },
+        "amount": { "$ref": "#/$defs/int64_str" },
+        "reversed_total": { "$ref": "#/$defs/int64_str" },
+        "original_tx_id": { "type": "string" }
+      }
+    },
+    "snapshot_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tx_id", "account_id", "amount", "ledger_seq", "posted_at_ms"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "tx_id": { "type": "string", "minLength": 1 },
+        "account_id": { "type": "string", "minLength": 1 },
+        "amount": { "$ref": "#/$defs/int64_str" },
+        "ledger_seq": { "$ref": "#/$defs/safe_int" },
+        "posted_at_ms": { "$ref": "#/$defs/safe_int" }
+      }
+    },
+    "model_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status",
+        "volume",
+        "baseline",
+        "source_blobs",
+        "requirements",
+        "constants",
+        "contracts",
+        "invariants"
+      ],
+      "properties": {
+        "version": { "const": "0.1-draft" },
+        "status": { "const": "recovered-not-approved" },
+        "volume": { "const": "CPS-002" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "source_blobs": {
+          "type": "object",
+          "minProperties": 8,
+          "maxProperties": 8,
+          "additionalProperties": { "$ref": "#/$defs/git_sha1" }
+        },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "constants": {
+          "const": {
+            "max_balance": "4611686018427387904",
+            "max_policy_amount": "1125899906842624",
+            "min_int64": "-9223372036854775808",
+            "max_int64": "9223372036854775807"
+          }
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["effective_limit", "post_trade", "reverse_tx", "idempotency"],
+          "properties": {
+            "effective_limit": { "type": "object" },
+            "post_trade": { "type": "object" },
+            "reverse_tx": { "type": "object" },
+            "idempotency": { "type": "object" }
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "vectors_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "version", "baseline", "scenarios", "ledger_snapshots"],
+      "properties": {
+        "protocol": { "const": "CPS-002" },
+        "version": { "const": "0.1-draft" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "default_credit_limit", "accounts", "steps"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])" },
+              "default_credit_limit": { "$ref": "#/$defs/int64_str" },
+              "accounts": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/account_init" }
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/step" }
+              }
+            }
+          }
+        },
+        "ledger_snapshots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "default_credit_limit",
+              "accounts",
+              "transactions",
+              "entries",
+              "expected_ok",
+              "expected_findings"
+            ],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])" },
+              "default_credit_limit": { "$ref": "#/$defs/int64_str" },
+              "accounts": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/snapshot_account" }
+              },
+              "transactions": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/snapshot_tx" }
+              },
+              "entries": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/snapshot_entry" }
+              },
+              "expected_ok": { "type": "boolean" },
+              "expected_findings": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
