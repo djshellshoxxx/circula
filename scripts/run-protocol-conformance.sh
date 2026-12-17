@@ -117,11 +117,18 @@ python3 -B docs/protocols/conformance/audit_qualification.py "$TMPDIR/audit_adap
 python3 -B docs/protocols/conformance/activity_qualification.py "$TMPDIR/activity_adapter"
 
 if [ "$WITH_RUST" -eq 1 ]; then
-  echo "[5/5] Checking Rust SDK conformance..."
+  echo "[5/5] Checking Rust SDK conformance and WebAssembly runtime..."
   if [ -f "sdk/rust/Cargo.toml" ]; then
-    cargo test --manifest-path sdk/rust/Cargo.toml
+    (
+      cd "$ROOT/sdk/rust"
+      cargo test --locked --workspace
+      cargo run --locked -p circula-conformance -- --protocols-dir ../../docs/protocols
+      cargo build --locked --release --target wasm32-unknown-unknown -p circula-wasm
+      node crates/circula-wasm/tests/wasm_node_smoke.mjs
+    )
   else
-    echo "sdk/rust/Cargo.toml not present; skipping Rust conformance"
+    echo "sdk/rust/Cargo.toml not present; cannot run --with-rust conformance" >&2
+    exit 1
   fi
 else
   echo "[5/5] Rust SDK conformance skipped (pass --with-rust to enable)"
