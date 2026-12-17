@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/circula-core",
+    "crates/circula-econ",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+rust-version = "1.80"
+repository = "https://github.com/djshellshoxxx/circula"
+
+[workspace.dependencies]
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.10", default-features = false }
+proptest = "1.5"
