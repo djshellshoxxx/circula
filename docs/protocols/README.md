@@ -1,6 +1,6 @@
 # Circula Protocol Specification (CPS)
 Status: draft recovery collection; not normative until reconciled and approved.
-Baseline: 29a2a2714bf426e642245fa445b905baaa4a36a9. Source references are recovery anchors, not evidence of current test execution.
+Baseline: 29a2a2714bf426e642245fa445b905baaa4a36a9; additions of 2026-12-17 (CPS-005 activity weighting, CPS-013 audit hash chain) are pinned to origin/main 41bee41549c3e4c70c66cb2b31e860d5ec72e07f. Source references are recovery anchors, not evidence of current test execution.
 
 Purpose: preserve language-neutral economic and accounting behavior independently of UI, database and deployment. Existing specs and owner decisions remain authoritative. No activation, licensing change or application refactor is authorized by this collection.
 
@@ -11,6 +11,8 @@ Purpose: preserve language-neutral economic and accounting behavior independentl
 - [Governance, integrity and recovery](CPS-011-017-integrity.md)
 - [Simulation and conformance](CPS-018-019-conformance.md)
 - [Initial portable vectors](reward-vectors.json)
+- [Activity weighting vectors](activity-vectors.json) ([schema](activity-vector.schema.json)), draft, no approved weights
+- [Audit hash-chain vectors](audit-hash-vectors.json) ([schema](audit-hash-vector.schema.json)), draft
 - [Source inventory and gaps](TRACEABILITY.md)
 - [Parallel mission](MISSION.md)
 
