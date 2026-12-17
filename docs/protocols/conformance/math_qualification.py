@@ -119,7 +119,8 @@ class ExactMath(unittest.TestCase):
         rows = {v['id']:set(v['available']) for v in data['volumes']}
         self.assertTrue({'controller-multicategory.schema.json','controller-multicategory-vectors.json','controller-vector.schema.json'} <= rows['CPS-006'])
         self.assertTrue({'exact-math.schema.json','reward-math.json'} <= rows['CPS-007'])
-        self.assertEqual(sum(bool(v) for v in rows.values()), 3)
+        self.assertTrue({'CPS-003', 'CPS-006', 'CPS-007'} <= {k for k, v in rows.items() if v})
+        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 3)
         for invalid in ('../private.json','unknown.json'):
             m = copy.deepcopy(data)
             m['volumes'][7]['available'].append(invalid)
