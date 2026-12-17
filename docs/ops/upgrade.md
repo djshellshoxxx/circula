@@ -120,8 +120,13 @@ Review these before you restart; each is a behaviour change, not a schema change
 
 - `restore` refuses a backup it cannot authenticate: configure `backup-key-file`, or pass `-allow-unsigned` for files you
   trust (SA2-11).
-- `backup-require-encryption` is now `auto`: with a `backup-encryption-key`, plaintext backups are refused on restore.
-  Pass `-backup-require-encryption false` to restore an old plaintext backup.
+- **Operator action required: configure `backup-encryption-key` before upgrading, or the server will not start.** The
+  configuration fails to load without a key (SEC-028, owner decision 2026-12-16), so `serve`, `migrate` and the backup
+  commands all refuse. Plaintext is only for synthetic development and testing data and needs both
+  `-backup-require-encryption=false` and `-backup-allow-plaintext-synthetic=true`.
+- `backup-require-encryption` now defaults to `true`. With a key configured, restoring an old plaintext backup needs
+  `restore -allow-plaintext-legacy-restore`, which warns and is recorded in the restore record. Without a key, restoring an
+  old plaintext backup needs the synthetic opt-in above.
 - `serve` warns when scheduled backups run without `backup-key`.
 - New setting `db-synchronous` (`normal` default; `full` for power-loss durability), see
   [configuration.md](configuration.md#durability-db-synchronous).

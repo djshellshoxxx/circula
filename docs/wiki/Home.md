@@ -38,7 +38,7 @@ The matrix estimates about 98 % engineering completion over its 45 listed rows. 
 
 These are decisions or external dependencies. Engineering cannot close them:
 
-- No licence file yet (`LICENSE` is absent). Do not redistribute until one is added.
+- Licence: the product is dual licensed (AGPL-3.0-only and a commercial licence). Commercial terms are not published here; the open owner decisions are listed in `LICENSING.md` at the repository root.
 - Independent security review (SEC-033) and the owner's security and financial-policy choices (DEC-005, DEC-011, DEC-013, DEC-014, DEC-021, DEC-022, DEC-023, DEC-025; break-glass scope A3-F02).
 - Manual screen-reader test (UX-056, QA-035).
 - First tagged release and the beta merge.

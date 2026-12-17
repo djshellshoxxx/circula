@@ -144,6 +144,7 @@ func TestCanaryFormsDetectEncodings(t *testing.T) {
 // the audit anchors. Each secret's use is asserted first, so a clean scan
 // cannot be the result of a path that never ran.
 func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	data := t.TempDir()    // everything scanned lives here
 	secrets := t.TempDir() // secret files live outside the scan tree
@@ -291,6 +292,7 @@ func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
 	r.must(err, "encrypted backup")
 	plainCfg := *cfg
 	plainCfg.BackupEncryptionKey, plainCfg.BackupRequireEncryption = nil, false
+	plainCfg.BackupAllowPlaintextSynthetic = true // synthetic canary data only (SEC-028)
 	plainMF, plainPath, err := backupTo(ctx, &plainCfg, filepath.Join(data, "backups-plain"), "manual", r.st.DB())
 	r.must(err, "plaintext backup")
 	if !encMF.Encrypted || encMF.HMAC == "" || plainMF.Encrypted || plainMF.HMAC == "" {

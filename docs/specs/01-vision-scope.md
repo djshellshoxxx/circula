@@ -195,6 +195,6 @@ The MVP excludes everything listed as deferred in [04-functional-requirements.md
 - **OQ-VIS-2 (product owner).** Thresholds for SM-3, SM-4 and SM-7.
 - **OQ-VIS-3 (counsel, before launch).** Whether the statements in VIS-001 and VIS-002 need jurisdiction-specific wording. This spec makes no legal assertion.
 - **OQ-VIS-4 (product owner).** Whether email delivery of notifications is part of the MVP. Currently treated as a P2 item; the FR list currently includes in-app notification only.
-- **OQ-VIS-5 (project owner).** Licence (DEC-004 in [00-conventions.md](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log)). Not decided here.
+- **OQ-VIS-5 (project owner).** Licence (DEC-004 in [00-conventions.md](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log)). Adopted 2026-12-16 as AGPL-3.0-only plus a commercial licence; the open sub-decisions are listed in `LICENSING.md`.
 
 Open questions in this file are labelled `OQ-VIS-n` and are to be consolidated into [13-assumptions-risks-decisions.md](13-assumptions-risks-decisions.md).

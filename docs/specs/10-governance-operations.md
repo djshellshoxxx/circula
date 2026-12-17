@@ -22,7 +22,7 @@ The product does not decide whether credits have value, whether members will acc
 
 This table records a historical audit snapshot at `925f637` on `claude/circula-build`; it is not re-derived for the current checkpoint and must not be read as current implementation status or a release approval. Current checkpoint status and remaining gates are tracked in [RESUME-2026-10-24](../audit/RESUME-2026-10-24.md). **built**, **partial**, **not built**, and **deferred** below retain the meanings assigned in that historical snapshot. Detailed historical paths and test names are in [TRACEABILITY.md](../TRACEABILITY.md); owner decisions remain in [DECISIONS.md](../DECISIONS.md). No release gate is claimed here.
 
-Summary: built 22, not built 1, partial 4.
+Summary: built 22, not built 0, partial 5.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Summary: built 22, not built 1, partial 4.
 | GOV-018 | P0 | partial | Status refresh 2026-12-03: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). A write-off is an administrator adjustment with a reason and an audit event, and above the dual-control threshold needs a second administrator (SEC-011, `TestDualControlApproveFlow`). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps); no test names a write-off in the change log |
 | GOV-019 | P0 | built | Limit reduction posts nothing; increases refused |
 | GOV-020 | P0 | built | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
-| GOV-021 | P0 | not built | Platform-assisted recovery not built |
+| GOV-021 | P0 | partial | Administrator recovery: a recorded, active member of a network with no active administrator asks in the web (session-only API); two different operator labels approve in the operator CLI, the second applying an ordinary admin role assignment; 7-day expiry; audited and notified to all members; no ledger change. Dual operator approval only: objection period and temporary term pending; operator identity is a typed label (residual risk, docs/ops/admin-recovery.md) |
 | GOV-022 | P0 | built | Member, network and full exports built; reconciliation summary in manifest. Scope amended by the owner on 2026-12-03: moving to another deployment is by instance backup and restore (`TestQA028BackupUnderLoadAndRestore` restores into a clean instance and verifies the ledger); a per-network import of the full export is deferred to before a hosted launch or any public no-lock-in claim (DEC-061) |
 | GOV-023 | P0 | built | Administrator suspension overlay: postings, acceptances and joins refused; reads and exports kept; members notified; audited |
 | GOV-024 | P0 | built | Operator command with mandatory category; administrators notified; audit visible to the network |

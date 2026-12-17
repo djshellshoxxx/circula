@@ -92,9 +92,9 @@ func TestHistoricalLimitVerificationAndSnapshotPropagation(t *testing.T) {
 		t.Fatalf("network coverage did not reach the check projection: %+v", checks)
 	}
 	dest := filepath.Join(t.TempDir(), "coverage.db")
-	manifest := tu.Must(snapshot(e.Ctx, e.Store.DB(), dest, "manual", e.Clock.Now(), func(ctx context.Context, path string) (LedgerSummary, error) {
+	manifest := tu.Must(snapshotWith(e.Ctx, e.Store.DB(), dest, "manual", e.Clock.Now(), func(ctx context.Context, path string) (LedgerSummary, error) {
 		return verifyFile(ctx, path, testConfigFor(path))
-	}, manifestVersionKey))
+	}, snapshotKeys{Sign: manifestVersionKey, Purpose: syntheticPlaintextPurpose}))
 	if manifest.Ledger.Status != "ok" || !reflect.DeepEqual(manifest.Ledger.HistoricalLimits, want) {
 		t.Fatalf("snapshot coverage = %+v", manifest.Ledger)
 	}

@@ -551,7 +551,7 @@ Next:
    (`docs/TRACEABILITY.md`); ARC-002 dual-route test, ARC-004 driver split, ARC-008 operator audit; `read-export.py`
    does not check `reconciliation`; SEC-014 "(optional)" labels on listing forms; run `traceability-check` in CI.
 4. Branch protection: drop `test (macos-15-intel)` and `test (windows-2022)` from required checks if they are set.
-5. Owner gates below are unchanged: licence, DEC-*, SEC-033, manual screen-reader run.
+5. Owner gates below are unchanged: licence sub-decisions (LICENSING.md), DEC-*, SEC-033, manual screen-reader run.
 
 ## 2026-11-11: beta consolidation
 

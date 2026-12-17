@@ -38,6 +38,56 @@ func (t *txImpl) SetPasswordHash(id, hash string) error {
 	return err
 }
 
+func (t *txImpl) SetCredentialRecoveredAt(id string, at time.Time) error {
+	_, err := t.exec(`INSERT INTO person_credential_recovery(person_id,recovered_at) VALUES (?,?)
+		ON CONFLICT(person_id) DO UPDATE SET recovered_at = excluded.recovered_at`, id, ms(at))
+	return err
+}
+
+func (t *txImpl) GetCredentialRecoveredAt(id string) (*time.Time, error) {
+	var v int64
+	err := t.row(`SELECT recovered_at FROM person_credential_recovery WHERE person_id = ?`, id).Scan(&v)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	at := fromMS(v)
+	return &at, nil
+}
+
+// RecordCredentialReset appends a reset to credential_reset_log (AUD4-F02).
+func (t *txImpl) RecordCredentialReset(personID, performedBy, kind string, at time.Time) error {
+	var by any // NULL for operator and recovery-code resets
+	if performedBy != "" {
+		by = performedBy
+	}
+	_, err := t.exec(`INSERT INTO credential_reset_log(person_id,performed_by,kind,reset_at) VALUES (?,?,?,?)`,
+		personID, by, kind, ms(at))
+	return err
+}
+
+// CredentialResetPerformers lists the distinct administrators who reset the
+// credential of personID (AUD4-F02).
+func (t *txImpl) CredentialResetPerformers(personID string) ([]string, error) {
+	rows, err := t.query(`SELECT DISTINCT performed_by FROM credential_reset_log
+		WHERE person_id = ? AND performed_by IS NOT NULL ORDER BY performed_by`, personID)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
 func (t *txImpl) GetThrottle(login string) (int, time.Time, bool, error) {
 	var f int
 	var until int64
