@@ -3,7 +3,6 @@ package protocolcheck
 import (
 	"bytes"
 	"encoding/hex"
-	"fmt"
 	"reflect"
 	"slices"
 	"testing"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
+	"github.com/djshellshoxxx/circula/internal/repository"
 )
 
 type auditEventJSON struct {
@@ -75,6 +75,38 @@ func toDomainAuditEvent(in auditEventJSON) *domain.AuditEvent {
 	}
 }
 
+type memAuditReader struct {
+	netID    string
+	events   []*domain.AuditEvent
+	hasHead  bool
+	headSeq  int64
+	headHash string
+}
+
+func (m *memAuditReader) ListAudit(netID string, f repository.AuditFilter) ([]*domain.AuditEvent, error) {
+	if netID != m.netID {
+		return nil, nil
+	}
+	var out []*domain.AuditEvent
+	for _, ev := range m.events {
+		if ev.Seq <= f.AfterSeq {
+			continue
+		}
+		out = append(out, ev)
+		if f.Limit > 0 && len(out) >= f.Limit {
+			break
+		}
+	}
+	return out, nil
+}
+
+func (m *memAuditReader) AuditHead(netID string) (int64, string, bool, error) {
+	if netID != m.netID || !m.hasHead {
+		return 0, "", false, nil
+	}
+	return m.headSeq, m.headHash, true, nil
+}
+
 func TestAuditHashVectorsConformance(t *testing.T) {
 	var doc auditChainVectorsDoc
 	loadProtocolJSON(t, "audit-chain-vectors.json", &doc)
@@ -135,48 +167,44 @@ func TestAuditChainPropertiesConformance(t *testing.T) {
 
 	for _, ch := range doc.Chains {
 		t.Run(ch.ID, func(t *testing.T) {
-			var findings []string
-			var after int64
-			prev := ""
-
+			netID := ""
+			events := make([]*domain.AuditEvent, 0, len(ch.Events))
 			for _, raw := range ch.Events {
 				ev := toDomainAuditEvent(raw)
-				switch {
-				case ev.Seq != after+1:
-					findings = append(findings, fmt.Sprintf("audit sequence gap before %d", ev.Seq))
-				case ev.PrevHash != prev:
-					findings = append(findings, fmt.Sprintf("audit event %d breaks the hash chain", ev.Seq))
-				case integrity.AuditHash(ev) != ev.Hash:
-					findings = append(findings, fmt.Sprintf("audit event %d content does not match its hash", ev.Seq))
+				if len(events) == 0 {
+					netID = ev.NetworkID
 				}
-				after, prev = ev.Seq, ev.Hash
+				events = append(events, ev)
 			}
 
-			if ch.Head == nil {
-				if after > 0 {
-					findings = append(findings, fmt.Sprintf("audit head record missing (chain ends at %d)", after))
-				}
-			} else {
-				hs, hh := ch.Head.Seq, ch.Head.Hash
-				switch {
-				case hs <= 0:
-					findings = append(findings, fmt.Sprintf("recorded audit head has invalid sequence %d", hs))
-				case hs != after || hh != prev:
-					findings = append(findings, fmt.Sprintf(
-						"audit chain ends at event %d but the recorded head is %d: events were removed or the head was altered", after, hs))
-				}
+			reader := &memAuditReader{
+				netID:  netID,
+				events: events,
+			}
+			if ch.Head != nil {
+				reader.hasHead = true
+				reader.headSeq = ch.Head.Seq
+				reader.headHash = ch.Head.Hash
 			}
 
-			gotOK := len(findings) == 0
+			rep, err := integrity.CheckAudit(reader, netID, integrity.Options{})
+			if err != nil {
+				t.Fatalf("integrity.CheckAudit error: %v", err)
+			}
+			if rep.AuditEvents != int64(len(events)) {
+				t.Errorf("AuditEvents = %d, want %d", rep.AuditEvents, len(events))
+			}
+
+			gotOK := len(rep.Findings) == 0
 			if gotOK != ch.ExpectedOK {
-				t.Errorf("chain ok = %t, want %t (findings=%v)", gotOK, ch.ExpectedOK, findings)
+				t.Errorf("chain ok = %t, want %t (findings=%v)", gotOK, ch.ExpectedOK, rep.Findings)
 			}
 			wantFindings := ch.ExpectedFindings
 			if len(wantFindings) == 0 {
 				wantFindings = nil
 			}
-			if !reflect.DeepEqual(findings, wantFindings) {
-				t.Errorf("findings = %#v, want %#v", findings, wantFindings)
+			if !reflect.DeepEqual(rep.Findings, wantFindings) {
+				t.Errorf("findings = %#v, want %#v", rep.Findings, wantFindings)
 			}
 		})
 	}

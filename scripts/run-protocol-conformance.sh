@@ -21,8 +21,8 @@ for arg in "$@"; do
   esac
 done
 
-TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/circula-cps-conformance.XXXXXX")"
-trap 'rm -rf "$TMPDIR"' EXIT
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/circula-cps-conformance.XXXXXX")"
+trap 'rm -rf "$WORK_DIR"' EXIT
 
 echo "[1/5] Validating interface-contract.json and machine-readable-coverage.json..."
 python3 -B - <<'PY'
@@ -101,20 +101,21 @@ node docs/protocols/conformance/controller_hash_qualification.mjs
 node docs/protocols/conformance/controller_math_qualification.mjs
 node docs/protocols/conformance/controller_composed_qualification.mjs
 
-echo "[4/5] Building and running Go differential adapters..."
+echo "[4/5] Building and running Go differential adapters and live protocolcheck suite..."
 for adapter in money budget controller reward audit activity; do
-  go build -o "$TMPDIR/${adapter}_adapter" "docs/protocols/conformance/${adapter}_adapter.go"
+  go build -o "$WORK_DIR/${adapter}_adapter" "docs/protocols/conformance/${adapter}_adapter.go"
 done
 
-python3 -B docs/protocols/conformance/money_qualification.py "$TMPDIR/money_adapter"
-python3 -B docs/protocols/conformance/mutual_credit_qualification.py "$TMPDIR/money_adapter"
-python3 -B docs/protocols/conformance/budget_qualification.py "$TMPDIR/budget_adapter"
-python3 -B docs/protocols/conformance/budget_trace_qualification.py "$TMPDIR/budget_adapter"
-python3 -B docs/protocols/conformance/controller_differential.py "$TMPDIR/controller_adapter"
-python3 -B docs/protocols/conformance/controller_fixed_go_qualification.py "$TMPDIR/controller_adapter"
-python3 -B docs/protocols/conformance/reward_differential.py "$TMPDIR/reward_adapter"
-python3 -B docs/protocols/conformance/audit_qualification.py "$TMPDIR/audit_adapter"
-python3 -B docs/protocols/conformance/activity_qualification.py "$TMPDIR/activity_adapter"
+python3 -B docs/protocols/conformance/money_qualification.py "$WORK_DIR/money_adapter"
+python3 -B docs/protocols/conformance/mutual_credit_qualification.py "$WORK_DIR/money_adapter"
+python3 -B docs/protocols/conformance/budget_qualification.py "$WORK_DIR/budget_adapter"
+python3 -B docs/protocols/conformance/budget_trace_qualification.py "$WORK_DIR/budget_adapter"
+python3 -B docs/protocols/conformance/controller_differential.py "$WORK_DIR/controller_adapter"
+python3 -B docs/protocols/conformance/controller_fixed_go_qualification.py "$WORK_DIR/controller_adapter"
+python3 -B docs/protocols/conformance/reward_differential.py "$WORK_DIR/reward_adapter"
+python3 -B docs/protocols/conformance/audit_qualification.py "$WORK_DIR/audit_adapter"
+python3 -B docs/protocols/conformance/activity_qualification.py "$WORK_DIR/activity_adapter"
+go test -count=1 ./internal/protocolcheck/...
 
 if [ "$WITH_RUST" -eq 1 ]; then
   echo "[5/5] Checking Rust SDK conformance and WebAssembly runtime..."

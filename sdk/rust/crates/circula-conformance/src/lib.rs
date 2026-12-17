@@ -40,7 +40,7 @@ use circula_core::state::{
     ALL_TX_STATUSES,
 };
 use circula_core::version::{ProtocolVersion, CURRENT_PROTOCOL_VERSION};
-use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
+use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord};
 use circula_econ::activity::{
     score as score_activity, ActivityError, ActivityEvent, ActivityKind, ActivityPolicy,
 };
@@ -1283,15 +1283,6 @@ fn parse_audit_event(suite: &'static str, v: &Value) -> Result<AuditEventRecord,
     })
 }
 
-fn canonical_audit_finding_message(f: &AuditFinding) -> String {
-    match f {
-        AuditFinding::SequenceGap { actual_seq, .. } => {
-            format!("audit sequence gap before {actual_seq}")
-        }
-        other => other.to_string(),
-    }
-}
-
 /// Verifies CPS-013 `audit-chain-vectors.json` (8 fixed event hashes + 10 chain checks).
 pub fn verify_audit_chain_vectors(protocols_dir: &Path) -> Result<usize, ConformanceError> {
     const SUITE: &str = "audit-chain-vectors";
@@ -1370,11 +1361,7 @@ pub fn verify_audit_chain_vectors(protocols_dir: &Path) -> Result<usize, Conform
             .collect::<Result<Vec<_>, _>>()?;
 
         let report = verify_audit_chain(&events, head);
-        let got_findings: Vec<String> = report
-            .findings
-            .iter()
-            .map(canonical_audit_finding_message)
-            .collect();
+        let got_findings: Vec<String> = report.findings.iter().map(ToString::to_string).collect();
         ensure(SUITE, report.is_valid() == want_ok, || {
             format!(
                 "chain {id}: valid got {}, want {want_ok} (findings: {got_findings:?})",

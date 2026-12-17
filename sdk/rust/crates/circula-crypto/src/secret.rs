@@ -70,8 +70,12 @@ impl SecretBytes {
 
     /// Decodes a hexadecimal string into a [`SecretBytes`] container.
     pub fn from_hex(hex_str: &str) -> Result<Self, SecretKeyError> {
-        let decoded = hex::decode(hex_str).map_err(|_| SecretKeyError::InvalidHex)?;
-        Ok(Self::from_vec(decoded))
+        if hex_str.len() % 2 != 0 {
+            return Err(SecretKeyError::InvalidHex);
+        }
+        let mut buf = Zeroizing::new(alloc::vec![0u8; hex_str.len() / 2]);
+        hex::decode_to_slice(hex_str, &mut buf).map_err(|_| SecretKeyError::InvalidHex)?;
+        Ok(Self::from_vec(core::mem::take(&mut *buf)))
     }
 
     /// Explicitly exposes the underlying secret byte slice.
@@ -163,8 +167,21 @@ impl SecretKey32 {
 
     /// Decodes a 64-character hexadecimal string into a [`SecretKey32`].
     pub fn from_hex(hex_str: &str) -> Result<Self, SecretKeyError> {
-        let decoded = Zeroizing::new(hex::decode(hex_str).map_err(|_| SecretKeyError::InvalidHex)?);
-        Self::from_slice(&decoded)
+        let mut buf = Zeroizing::new([0u8; Self::LEN]);
+        match hex::decode_to_slice(hex_str, buf.as_mut_slice()) {
+            Ok(()) => Ok(Self::from_array_mut(&mut buf)),
+            Err(hex::FromHexError::InvalidStringLength) => {
+                if hex_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    Err(SecretKeyError::InvalidLength {
+                        expected: Self::LEN,
+                        actual: hex_str.len() / 2,
+                    })
+                } else {
+                    Err(SecretKeyError::InvalidHex)
+                }
+            }
+            Err(_) => Err(SecretKeyError::InvalidHex),
+        }
     }
 
     /// Explicitly exposes the underlying 32-byte key array.
@@ -311,6 +328,24 @@ mod tests {
         );
         assert_eq!(
             SecretKey32::from_hex("zz".repeat(32).as_str()),
+            Err(SecretKeyError::InvalidHex)
+        );
+        // Partial decode failure (first 31 bytes valid hex, last byte invalid) must fail cleanly
+        let partial_bad = alloc::format!("{}zz", "5a".repeat(31));
+        assert_eq!(
+            SecretKey32::from_hex(&partial_bad),
+            Err(SecretKeyError::InvalidHex)
+        );
+        assert_eq!(
+            SecretKey32::from_hex("zz".repeat(16).as_str()),
+            Err(SecretKeyError::InvalidHex)
+        );
+        assert_eq!(
+            SecretKey32::from_hex("5a5"),
+            Err(SecretKeyError::InvalidHex)
+        );
+        assert_eq!(
+            SecretBytes::from_hex("deadbezz"),
             Err(SecretKeyError::InvalidHex)
         );
     }

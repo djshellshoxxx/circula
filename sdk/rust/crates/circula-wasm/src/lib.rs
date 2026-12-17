@@ -11,5 +11,7 @@
 pub mod eval;
 pub mod ffi;
 
-pub use eval::{eval_json, eval_request, EvalError, EvalRequest, EvalResponse};
-pub use ffi::{circula_alloc, circula_dealloc, circula_eval_json, circula_last_len};
+pub use eval::{
+    eval_json, eval_request, EvalError, EvalRequest, EvalResponse, RedactedSecretString,
+};
+pub use ffi::{circula_alloc, circula_dealloc, circula_eval_json, circula_last_len, MAX_FFI_BYTES};

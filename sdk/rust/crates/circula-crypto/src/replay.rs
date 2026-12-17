@@ -156,13 +156,14 @@ pub fn canonical_idempotency_preimage(
     payload_bytes: &[u8],
 ) -> Result<Vec<u8>, ReplayError> {
     validate_scope(operation, key)?;
-    let cap = IDEMPOTENCY_DOMAIN_V1.len()
-        + 5 * 8
-        + network_id.len()
-        + actor_id.len()
-        + operation.len()
-        + key.len()
-        + payload_bytes.len();
+    let cap = IDEMPOTENCY_DOMAIN_V1
+        .len()
+        .saturating_add(5 * 8)
+        .saturating_add(network_id.len())
+        .saturating_add(actor_id.len())
+        .saturating_add(operation.len())
+        .saturating_add(key.len())
+        .saturating_add(payload_bytes.len());
     let mut out = Vec::with_capacity(cap);
     out.extend_from_slice(IDEMPOTENCY_DOMAIN_V1);
     push_len_prefixed(&mut out, network_id.as_bytes());
