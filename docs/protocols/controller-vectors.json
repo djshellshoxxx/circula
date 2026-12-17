@@ -1,0 +1,219 @@
+{
+  "protocol": "CPS-006",
+  "version": "0.1-draft",
+  "policy": {
+    "version": "1",
+    "tuning": {
+      "step_cap_bp": 500,
+      "deadband_bp": 200,
+      "alpha_num": 2,
+      "alpha_den": 15,
+      "min_windows": 1,
+      "min_cohort": 20
+    },
+    "categories": [
+      {
+        "id": "participation",
+        "target_bp": 7000,
+        "direction": 1,
+        "gain_bp": 2000,
+        "lower_bp": 5000,
+        "upper_bp": 20000,
+        "guardrails": [
+          "budget",
+          "disputes"
+        ]
+      }
+    ]
+  },
+  "prior": {
+    "policy_version": "1",
+    "categories": {
+      "participation": {
+        "weight_bp": 10000,
+        "prev_error_bp": 0,
+        "has_prev": false,
+        "windows": 0
+      }
+    }
+  },
+  "vectors": [
+    {
+      "id": "normal",
+      "snapshot": {
+        "window_end": "2026-12-01",
+        "paused": false,
+        "observed": {
+          "participation": {
+            "value_bp": 4000,
+            "cohort": 50
+          }
+        },
+        "breached": {}
+      },
+      "expected": {
+        "input_hash": "ebc3be7d942f5ca9484a2d699aea74885ef7cb96ecdb1a66d627921be7aec298",
+        "change": {
+          "id": "participation",
+          "prior_bp": 10000,
+          "next_bp": 10500,
+          "delta_bp": 500,
+          "reason": "moved",
+          "smoothed_error_bp": 3000
+        },
+        "next": {
+          "policy_version": "1",
+          "categories": {
+            "participation": {
+              "weight_bp": 10500,
+              "prev_error_bp": 3000,
+              "has_prev": true,
+              "windows": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "missing",
+      "snapshot": {
+        "window_end": "2026-12-01",
+        "paused": false,
+        "observed": {},
+        "breached": {}
+      },
+      "expected": {
+        "input_hash": "9896ffa980dd1639efa0e67062a9d74a62cf1296031541c5f77a1f5c787b3081",
+        "change": {
+          "id": "participation",
+          "prior_bp": 10000,
+          "next_bp": 10000,
+          "delta_bp": 0,
+          "reason": "frozen_missing",
+          "smoothed_error_bp": 0
+        },
+        "next": {
+          "policy_version": "1",
+          "categories": {
+            "participation": {
+              "weight_bp": 10000,
+              "prev_error_bp": 0,
+              "has_prev": false,
+              "windows": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "thin",
+      "snapshot": {
+        "window_end": "2026-12-01",
+        "paused": false,
+        "observed": {
+          "participation": {
+            "value_bp": 4000,
+            "cohort": 19
+          }
+        },
+        "breached": {}
+      },
+      "expected": {
+        "input_hash": "e0922f79c6a3cf7df269001e89dadde8497a0f5557645902463a46a8d6494ca0",
+        "change": {
+          "id": "participation",
+          "prior_bp": 10000,
+          "next_bp": 10000,
+          "delta_bp": 0,
+          "reason": "frozen_small_cohort",
+          "smoothed_error_bp": 0
+        },
+        "next": {
+          "policy_version": "1",
+          "categories": {
+            "participation": {
+              "weight_bp": 10000,
+              "prev_error_bp": 0,
+              "has_prev": false,
+              "windows": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paused",
+      "snapshot": {
+        "window_end": "2026-12-01",
+        "paused": true,
+        "observed": {
+          "participation": {
+            "value_bp": 4000,
+            "cohort": 50
+          }
+        },
+        "breached": {}
+      },
+      "expected": {
+        "input_hash": "72b12f745a5e7f06465ab9759be1caa61e274197e09181ffc9867246cb579316",
+        "change": {
+          "id": "participation",
+          "prior_bp": 10000,
+          "next_bp": 10000,
+          "delta_bp": 0,
+          "reason": "increase_blocked",
+          "smoothed_error_bp": 3000
+        },
+        "next": {
+          "policy_version": "1",
+          "categories": {
+            "participation": {
+              "weight_bp": 10000,
+              "prev_error_bp": 3000,
+              "has_prev": true,
+              "windows": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "breach",
+      "snapshot": {
+        "window_end": "2026-12-01",
+        "paused": false,
+        "observed": {
+          "participation": {
+            "value_bp": 4000,
+            "cohort": 50
+          }
+        },
+        "breached": {
+          "budget": true
+        }
+      },
+      "expected": {
+        "input_hash": "43b39e45ba5fb5328a64f1347eef520372d8898e5fe13c794930195a57553650",
+        "change": {
+          "id": "participation",
+          "prior_bp": 10000,
+          "next_bp": 10000,
+          "delta_bp": 0,
+          "reason": "increase_blocked",
+          "smoothed_error_bp": 3000
+        },
+        "next": {
+          "policy_version": "1",
+          "categories": {
+            "participation": {
+              "weight_bp": 10000,
+              "prev_error_bp": 3000,
+              "has_prev": true,
+              "windows": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}
