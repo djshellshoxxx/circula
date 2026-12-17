@@ -135,17 +135,27 @@ func verifyPassword(ctx context.Context, work *passwordwork.Ticket, pw, encoded 
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }
 
-// equalizeArgonParams computes a bounded padding Argon2id pass when a stored
-// legacy hash has lower work than target, so a wrong password against a legacy
-// hash does not return faster than an unknown login evaluated against target
-// (SEC-005, DEC-006). Returns ok=false when stored already costs at least target.
+// equalizeArgonParams computes the padding Argon2id pass that follows a wrong
+// password against a stored hash, so a legacy hash does not return faster than
+// an unknown login evaluated against target (SEC-005, DEC-006). It reports
+// need=false when no padding is wanted.
+//
+// Wall time is not memory x time: it also depends on the lane count and on how
+// memory is accessed. So the pass is decided by comparing parameters, never by
+// a cost model:
+//   - memory and threads equal to target, stored time lower: pad the difference
+//     in time. Argon2id time grows linearly with passes at fixed memory and lanes;
+//   - memory and threads equal, or threads equal and memory and time both at
+//     least target: stored already takes at least as long, no padding;
+//   - any other difference (a different thread count, or less memory): a full
+//     target-parameter pass. It can only overshoot, never leave the legacy
+//     login faster than the unknown one.
+//
+// KeyLen and SaltLen are not cost parameters: they change only the hashed input
+// and output sizes. The pass uses target's KeyLen and a salt of target's length
+// (at least 8, at most maxPHCBytes).
 func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
 	if target.Threads == 0 || target.Time == 0 || target.MemoryKiB == 0 || target.KeyLen == 0 {
-		return Argon2Params{}, false
-	}
-	storedWork := uint64(stored.MemoryKiB) * uint64(stored.Time)
-	targetWork := uint64(target.MemoryKiB) * uint64(target.Time)
-	if storedWork >= targetWork {
 		return Argon2Params{}, false
 	}
 	saltLen := target.SaltLen
@@ -155,60 +165,35 @@ func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
 	if saltLen > maxPHCBytes {
 		saltLen = maxPHCBytes
 	}
-	if stored.MemoryKiB == target.MemoryKiB && stored.Threads == target.Threads && stored.Time < target.Time {
-		return Argon2Params{
-			MemoryKiB: target.MemoryKiB,
-			Time:      target.Time - stored.Time,
-			Threads:   target.Threads,
-			KeyLen:    target.KeyLen,
-			SaltLen:   saltLen,
-		}, true
-	}
-	deficit := targetWork - storedWork
-	memTarget := uint64(target.MemoryKiB)
-	if deficit >= memTarget {
-		t := deficit / memTarget
-		if rem := deficit % memTarget; rem >= (memTarget+1)/2 && t < uint64(target.Time) {
-			t++
-		}
-		if t < 1 {
-			t = 1
-		}
-		if t > uint64(target.Time) {
-			t = uint64(target.Time)
-		}
-		return Argon2Params{
-			MemoryKiB: target.MemoryKiB,
-			Time:      uint32(t), //nolint:gosec // clamped to target.Time
-			Threads:   target.Threads,
-			KeyLen:    target.KeyLen,
-			SaltLen:   saltLen,
-		}, true
-	}
-	minMem := uint64(8) * uint64(target.Threads)
-	m := deficit
-	if m < minMem {
-		m = minMem
-	}
-	if m > memTarget {
-		m = memTarget
-	}
-	return Argon2Params{
-		MemoryKiB: uint32(m), //nolint:gosec // clamped to target.MemoryKiB
-		Time:      1,
+	pad := Argon2Params{
+		MemoryKiB: target.MemoryKiB,
+		Time:      target.Time,
 		Threads:   target.Threads,
 		KeyLen:    target.KeyLen,
 		SaltLen:   saltLen,
-	}, true
+	}
+	if stored.Threads == target.Threads {
+		switch {
+		case stored.MemoryKiB == target.MemoryKiB && stored.Time >= target.Time:
+			return Argon2Params{}, false
+		case stored.MemoryKiB == target.MemoryKiB:
+			pad.Time = target.Time - stored.Time
+			return pad, true
+		case stored.MemoryKiB > target.MemoryKiB && stored.Time >= target.Time:
+			return Argon2Params{}, false
+		}
+	}
+	return pad, true
 }
 
 // verifyLoginPassword is verifyPassword for sign-in. A stored hash that cannot
 // be evaluated (an erased person's marker, a damaged row) still costs one
 // Argon2id evaluation with the current parameters, exactly like an unknown
 // login, so response time does not single such an account out (SEC-005, BR-05).
-// A wrong password against a lower-cost legacy hash runs bounded padding work
-// inside the same admission ticket so legacy hashes do not reveal account
-// existence during parameter migration (SEC-005, DEC-006).
+// A wrong password against a legacy hash that is not at least as costly as the
+// current parameters runs a padding pass (see equalizeArgonParams) inside the
+// same admission ticket, so legacy hashes do not reveal account existence
+// during parameter migration (SEC-005, DEC-006).
 func (s *Service) verifyLoginPassword(ctx context.Context, work *passwordwork.Ticket, pw, encoded string) (bool, error) {
 	if err := ctx.Err(); err != nil {
 		return false, err
