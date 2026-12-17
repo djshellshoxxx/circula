@@ -72,22 +72,6 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 	}
 	rest = fs.Args()
 
-	if !noExtraArgs("import-network", rest, stderr) {
-		return exitUsage
-	}
-	if strings.TrimSpace(archive) == "" {
-		fmt.Fprintln(stderr, "circula: import-network: -archive is required")
-		return exitUsage
-	}
-	if cfg == nil && !verifyOnly {
-		var err error
-		cfg, _, err = sf.Resolve(os.LookupEnv, false)
-		if err != nil {
-			fmt.Fprintf(stderr, "circula: invalid configuration:\n%v\n", err)
-			return exitUsage
-		}
-	}
-
 	mode := "import"
 	if verifyOnly {
 		mode = "verify-only"
@@ -123,6 +107,20 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			writeResult(importNetworkOutput{OK: false, Mode: mode, Error: msg})
 		}
 		return code
+	}
+
+	if len(rest) > 0 {
+		return failWith(exitUsage, fmt.Sprintf("unexpected arguments: %v (quote values that contain spaces; flags come before other words)", rest))
+	}
+	if strings.TrimSpace(archive) == "" {
+		return failWith(exitUsage, "-archive is required")
+	}
+	if cfg == nil && !verifyOnly {
+		var err error
+		cfg, _, err = sf.Resolve(os.LookupEnv, false)
+		if err != nil {
+			return failWith(exitUsage, fmt.Sprintf("invalid configuration:\n%v", err))
+		}
 	}
 
 	// Always verify the archive completely before touching any lock or DB.

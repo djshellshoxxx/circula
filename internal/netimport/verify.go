@@ -9,9 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"math/big"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -51,6 +51,7 @@ func VerifyArchive(path string, opts VerifyOptions) (*VerifiedArchive, error) {
 		if err != nil {
 			return nil, err
 		}
+		defer src.Close()
 		return verifyPackageSource(src, opts)
 	}
 	if !fi.Mode().IsRegular() {
@@ -93,8 +94,15 @@ func VerifyZipReader(zr *zip.Reader, opts VerifyOptions) (*VerifiedArchive, erro
 type packageSource struct {
 	names     []string
 	read      func(name string) ([]byte, error)
+	closeFn   func()
 	maxBytes  int64
 	totalRead int64
+}
+
+func (s *packageSource) Close() {
+	if s.closeFn != nil {
+		s.closeFn()
+	}
 }
 
 func (s *packageSource) readBounded(name string) ([]byte, error) {
@@ -163,9 +171,9 @@ func openZipSource(zr *zip.Reader, opts VerifyOptions) (*packageSource, error) {
 		if err != nil {
 			return nil, err
 		}
-		if uint64(len(b)) != f.UncompressedSize64 {
+		if n := len(b); n < 0 || uint64(n) != f.UncompressedSize64 { //nolint:gosec // G115: len(b) is non-negative
 			return nil, fail(ErrUnsafeArchive, "size_header_mismatch",
-				"zip member %q decompressed to %d bytes, header declared %d", name, len(b), f.UncompressedSize64)
+				"zip member %q decompressed to %d bytes, header declared %d", name, n, f.UncompressedSize64)
 		}
 		return b, nil
 	}
@@ -175,7 +183,23 @@ func openZipSource(zr *zip.Reader, opts VerifyOptions) (*packageSource, error) {
 func openDirSource(dir string, opts VerifyOptions) (*packageSource, error) {
 	maxBytes := opts.maxBytes()
 	maxFiles := opts.maxFiles()
-	entries, err := os.ReadDir(dir) // #nosec G703 -- dir is an operator-supplied export directory
+	root, err := os.OpenRoot(dir) // #nosec G703 -- dir is an operator-supplied export directory; member opens are confined by os.Root
+	if err != nil {
+		return nil, fail(ErrUnsafeArchive, "dir_read_failed", "cannot open directory %q: %v", dir, err)
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			_ = root.Close()
+		}
+	}()
+
+	dirFile, err := root.Open(".")
+	if err != nil {
+		return nil, fail(ErrUnsafeArchive, "dir_read_failed", "cannot read directory %q: %v", dir, err)
+	}
+	entries, err := dirFile.ReadDir(-1)
+	_ = dirFile.Close()
 	if err != nil {
 		return nil, fail(ErrUnsafeArchive, "dir_read_failed", "cannot read directory %q: %v", dir, err)
 	}
@@ -188,7 +212,7 @@ func openDirSource(dir string, opts VerifyOptions) (*packageSource, error) {
 		if !validMemberName(e.Name()) {
 			return nil, fail(ErrUnsafeArchive, "unsafe_member_name", "unsafe directory member name %q", e.Name())
 		}
-		info, err := e.Info()
+		info, err := root.Lstat(e.Name())
 		if err != nil {
 			return nil, fail(ErrUnsafeArchive, "stat_failed", "cannot inspect %q: %v", e.Name(), err)
 		}
@@ -201,22 +225,38 @@ func openDirSource(dir string, opts VerifyOptions) (*packageSource, error) {
 		allowed[e.Name()] = true
 		names = append(names, e.Name())
 	}
-	src := &packageSource{names: names, maxBytes: maxBytes}
+	src := &packageSource{
+		names:    names,
+		maxBytes: maxBytes,
+		closeFn:  func() { _ = root.Close() },
+	}
 	src.read = func(name string) ([]byte, error) {
 		if !validMemberName(name) || !allowed[name] {
 			return nil, fail(ErrFileIntegrity, "missing_member", "member %q missing from directory", name)
 		}
-		p := filepath.Join(dir, name)
-		f, err := os.Open(p) // #nosec G703 -- name validated flat by validMemberName and allow-listed from ReadDir
+		linfo, err := root.Lstat(name)
 		if err != nil {
-			return nil, fail(ErrFileIntegrity, "open_failed", "cannot open member %q: %v", name, err)
+			if errors.Is(err, os.ErrNotExist) {
+				return nil, fail(ErrFileIntegrity, "missing_member", "member %q missing from directory", name)
+			}
+			return nil, fail(ErrUnsafeArchive, "stat_failed", "cannot stat member %q: %v", name, err)
+		}
+		if !linfo.Mode().IsRegular() {
+			return nil, fail(ErrUnsafeArchive, "non_regular_member", "member %q is not a regular file", name)
+		}
+		f, err := root.Open(name)
+		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return nil, fail(ErrFileIntegrity, "open_failed", "cannot open member %q: %v", name, err)
+			}
+			return nil, fail(ErrUnsafeArchive, "open_failed", "cannot open member %q: %v", name, err)
 		}
 		defer func() { _ = f.Close() }()
 		info, err := f.Stat()
 		if err != nil {
 			return nil, fail(ErrUnsafeArchive, "stat_failed", "cannot stat member %q: %v", name, err)
 		}
-		if !info.Mode().IsRegular() {
+		if !info.Mode().IsRegular() || !os.SameFile(linfo, info) {
 			return nil, fail(ErrUnsafeArchive, "non_regular_member", "member %q is not a regular file", name)
 		}
 		remaining := maxBytes - src.totalRead
@@ -225,6 +265,7 @@ func openDirSource(dir string, opts VerifyOptions) (*packageSource, error) {
 		}
 		return readLimited(f, remaining)
 	}
+	keep = true
 	return src, nil
 }
 
@@ -233,6 +274,9 @@ func openDirSource(dir string, opts VerifyOptions) (*packageSource, error) {
 func readLimited(r io.Reader, limit int64) ([]byte, error) {
 	if limit < 0 {
 		return nil, fail(ErrArchiveTooLarge, "archive_too_large", "archive exceeds uncompressed size limit")
+	}
+	if limit == math.MaxInt64 {
+		limit = math.MaxInt64 - 1
 	}
 	b, err := io.ReadAll(io.LimitReader(r, limit+1))
 	if err != nil {

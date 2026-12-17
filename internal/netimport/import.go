@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -214,31 +215,48 @@ func checkTargetSchema(ctx context.Context, conn *sql.Conn) error {
 	return nil
 }
 
-// networkScopedTables are checked before writing so a target network cannot
-// contain leftover or partial rows under netID (GOV-022 empty-target rule).
-var networkScopedTables = []string{
-	"network_policies",
-	"members",
-	"role_assignments",
-	"accounts",
-	"listings",
-	"transactions",
-	"transaction_status_events",
-	"entries",
-	"disputes",
-	"audit_events",
-	"audit_subjects",
-	"audit_heads",
-	"activity_signals",
-	"posting_credit_checks",
-	"consistency_runs",
-	"invitations",
-	"reports",
-	"notifications",
-	"announcements",
-	"network_terms",
-	"terms_acceptances",
-	"network_suspensions",
+// sqlIdentRE validates SQLite table identifiers discovered from sqlite_master
+// before quoting them in empty-target queries (prevents SQL injection / G202).
+var sqlIdentRE = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
+
+// discoverNetworkScopedTables queries sqlite_master and pragma_table_info
+// inside the active transaction to discover every user table carrying a
+// network_id column (GOV-022 complete empty-target rule).
+func discoverNetworkScopedTables(ctx context.Context, conn *sql.Conn) ([]string, error) {
+	rows, err := conn.QueryContext(ctx, `
+		SELECT m.name
+		FROM sqlite_master AS m
+		WHERE m.type = 'table'
+		  AND m.name NOT LIKE 'sqlite_%'
+		  AND EXISTS (
+		      SELECT 1 FROM pragma_table_info(m.name) AS p WHERE p.name = 'network_id'
+		  )
+		ORDER BY m.name`)
+	if err != nil {
+		return nil, fmt.Errorf("netimport: discover network-scoped tables: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, fmt.Errorf("netimport: scan table name: %w", err)
+		}
+		if !sqlIdentRE.MatchString(name) {
+			return nil, fail(ErrSchemaVersion, "invalid_table_name",
+				"target database contains unsupported table identifier %q", name)
+		}
+		tables = append(tables, name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("netimport: iterate network-scoped tables: %w", err)
+	}
+	if len(tables) == 0 {
+		return nil, fail(ErrSchemaVersion, "no_network_tables",
+			"target database schema has no network_id tables")
+	}
+	return tables, nil
 }
 
 func checkEmptyTarget(ctx context.Context, conn *sql.Conn, v *VerifiedArchive, netID, slug string) error {
@@ -252,15 +270,19 @@ func checkEmptyTarget(ctx context.Context, conn *sql.Conn, v *VerifiedArchive, n
 			"target database already contains network id %q or slug %q", netID, slug)
 	}
 
-	for _, tbl := range networkScopedTables {
-		var found int
-		q := `SELECT EXISTS(SELECT 1 FROM ` + tbl + ` WHERE network_id = ?)` //nolint:gosec // G202: tbl comes from package-constant networkScopedTables
-		if err := conn.QueryRowContext(ctx, q, netID).Scan(&found); err != nil {
+	tables, err := discoverNetworkScopedTables(ctx, conn)
+	if err != nil {
+		return err
+	}
+	for _, tbl := range tables {
+		var count int64
+		q := `SELECT COUNT(*) FROM "` + tbl + `" WHERE network_id = ?` //nolint:gosec // G202: tbl is validated against sqlIdentRE (^[a-z_][a-z0-9_]*$)
+		if err := conn.QueryRowContext(ctx, q, netID).Scan(&count); err != nil {
 			return fmt.Errorf("netimport: check %s: %w", tbl, err)
 		}
-		if found != 0 {
+		if count != 0 {
 			return fail(ErrTargetNotEmpty, "existing_network_rows",
-				"target database already has rows in %s for network %q", tbl, netID)
+				"target database already has %d row(s) in %s for network %q", count, tbl, netID)
 		}
 	}
 
@@ -378,12 +400,29 @@ func policyInForceAt(policies []parsedPolicy, atMS int64) (parsedPolicy, bool) {
 }
 
 type limitAuditEvent struct {
-	occurredAt  int64
-	beforeLimit int64
-	hasBefore   bool
-	afterLimit  int64
-	hasAfter    bool
-	isOverride  bool
+	seq                int64
+	occurredAt         int64
+	beforeLimit        int64
+	hasBefore          bool
+	afterLimit         int64
+	hasAfter           bool
+	isOverride         bool
+	hasOverrideFlag    bool
+	hasExpires         bool
+	limitOverrideUntil *int64
+}
+
+func decodeAuditSummaryMap(raw string) (map[string]any, bool) {
+	if raw == "" {
+		return nil, false
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.UseNumber()
+	var m map[string]any
+	if err := dec.Decode(&m); err != nil || m == nil {
+		return nil, false
+	}
+	return m, true
 }
 
 func parseLimitAuditHistory(events []AuditRecord) map[string][]limitAuditEvent {
@@ -392,28 +431,42 @@ func parseLimitAuditHistory(events []AuditRecord) map[string][]limitAuditEvent {
 		if ev.Action != domain.ActLimitChanged || ev.TargetType != "account" || ev.TargetID == "" {
 			continue
 		}
-		var item limitAuditEvent
-		item.occurredAt = ev.OccurredAt
-		if ev.SummaryBefore != "" {
-			var bm map[string]any
-			if err := json.Unmarshal([]byte(ev.SummaryBefore), &bm); err == nil {
-				if v, ok := jsonInt64(bm["effective_limit"]); ok {
-					item.beforeLimit, item.hasBefore = v, true
-				}
+		item := limitAuditEvent{
+			seq:        ev.Seq,
+			occurredAt: ev.OccurredAt,
+		}
+		if bm, ok := decodeAuditSummaryMap(ev.SummaryBefore); ok {
+			if v, ok := jsonInt64(bm["effective_limit"]); ok {
+				item.beforeLimit, item.hasBefore = v, true
 			}
 		}
-		if ev.SummaryAfter != "" {
-			var am map[string]any
-			if err := json.Unmarshal([]byte(ev.SummaryAfter), &am); err == nil {
-				if v, ok := jsonInt64(am["effective_limit"]); ok {
-					item.afterLimit, item.hasAfter = v, true
-				}
-				if ov, ok := am["override"].(bool); ok {
-					item.isOverride = ov
-				}
+		if am, ok := decodeAuditSummaryMap(ev.SummaryAfter); ok {
+			if v, ok := jsonInt64(am["effective_limit"]); ok {
+				item.afterLimit, item.hasAfter = v, true
+			}
+			if ov, ok := am["override"].(bool); ok {
+				item.isOverride, item.hasOverrideFlag = ov, true
+			}
+			if exp, ok := am["expires"].(bool); ok {
+				item.hasExpires = exp
+			}
+			if until, ok := jsonInt64(am["limit_override_until"]); ok {
+				item.limitOverrideUntil = &until
+			} else if until, ok := jsonInt64(am["expires_at"]); ok {
+				item.limitOverrideUntil = &until
 			}
 		}
 		out[ev.TargetID] = append(out[ev.TargetID], item)
+	}
+	for accID := range out {
+		evs := out[accID]
+		sort.Slice(evs, func(i, j int) bool {
+			if evs[i].occurredAt != evs[j].occurredAt {
+				return evs[i].occurredAt < evs[j].occurredAt
+			}
+			return evs[i].seq < evs[j].seq
+		})
+		out[accID] = evs
 	}
 	return out
 }
@@ -685,7 +738,12 @@ func insertTransactionsAndEntries(
 				return fail(ErrReconciliation, "trade_policy_missing",
 					"completed trade %s completed_at %d precedes every exported policy version", t.ID, *t.CompletedAt)
 			}
-			dl := *t.CompletedAt + int64(pol.policy.DisputeWindowDays)*86400000
+			windowMS := int64(pol.policy.DisputeWindowDays) * 86400000
+			dl, ok := domain.AddChecked(*t.CompletedAt, windowMS)
+			if !ok {
+				return fail(ErrReconciliation, "dispute_deadline_overflow",
+					"completed trade %s dispute deadline overflows int64", t.ID)
+			}
 			disputeDeadline = dl
 			disputePolicyVersion = pol.version
 		}
@@ -827,8 +885,119 @@ func buildCreditWitness(
 		return nextBal.Cmp(&floor) >= 0
 	}
 
-	// Candidate 1: policy default in force at PostedAt with no override.
-	if allows(pol.policy.DefaultCreditLimit) {
+	// Locate the single most recent account.limit_changed event at or before
+	// PostedAt (prevIdx) and the immediately following one strictly after
+	// PostedAt (nextIdx). limitEvents is sorted by (occurredAt, seq).
+	prevIdx := -1
+	nextIdx := -1
+	for i, ev := range limitEvents {
+		if ev.occurredAt <= e.PostedAt {
+			prevIdx = i
+		} else {
+			nextIdx = i
+			break
+		}
+	}
+
+	// resolveEventOverride determines the override established by
+	// limitEvents[idx] evaluated at e.PostedAt, respecting limit_override_until
+	// when present in the audit event or carried on the exported account row
+	// for the final limit_changed event.
+	resolveEventOverride := func(idx int) (hasOv bool, defActive bool, lim int64, until *int64) {
+		ev := limitEvents[idx]
+		if !ev.hasAfter {
+			return false, false, 0, nil
+		}
+		if ev.hasOverrideFlag && !ev.isOverride {
+			// Event explicitly cleared the override; network default applies.
+			return false, false, 0, nil
+		}
+		// 1. Explicit limit_override_until recorded on the audit event.
+		if ev.limitOverrideUntil != nil {
+			if e.PostedAt >= *ev.limitOverrideUntil {
+				return false, false, 0, nil
+			}
+			return true, true, ev.afterLimit, ev.limitOverrideUntil
+		}
+		// 2. Final limit_changed event for this account: account row holds the
+		// exact limit_override_until when it matches.
+		if idx == len(limitEvents)-1 {
+			if ev.hasExpires {
+				if acc.LimitOverride != nil && *acc.LimitOverride == ev.afterLimit && acc.LimitOverrideUntil != nil {
+					if e.PostedAt >= *acc.LimitOverrideUntil {
+						return false, false, 0, nil
+					}
+					return true, true, ev.afterLimit, acc.LimitOverrideUntil
+				}
+				// Audit event declared an expiring override on the final change,
+				// yet no matching expiry timestamp is present on the exported
+				// account. Fail closed rather than treating it as non-expiring.
+				return false, false, 0, nil
+			}
+			return true, true, ev.afterLimit, nil
+		}
+		// 3. Non-expiring override replaced only by a later limit_changed event.
+		if !ev.hasExpires {
+			return true, true, ev.afterLimit, nil
+		}
+		// 4. Earlier expiring override without recorded expiry timestamp.
+		// If PostedAt equals the grant instant, or if the next event's
+		// beforeLimit still equals ev.afterLimit (and differs from the default
+		// in force then), ev had not yet expired at PostedAt.
+		nxt := limitEvents[idx+1]
+		polNxt, okNxt := policyInForceAt(policies, nxt.occurredAt)
+		if e.PostedAt == ev.occurredAt ||
+			(nxt.hasBefore && nxt.beforeLimit == ev.afterLimit && (!okNxt || polNxt.policy.DefaultCreditLimit != ev.afterLimit)) {
+			return true, true, ev.afterLimit, nil
+		}
+		// Expired at some unknown time in (ev.occurredAt, nxt.occurredAt]:
+		// override may still have been active at PostedAt, or already reverted
+		// to DefaultCreditLimit.
+		return true, false, ev.afterLimit, nil
+	}
+
+	// Candidate 1: before falling back to DefaultCreditLimit, check whether an
+	// active stricter (lower) limit_override existed at PostedAt (from the
+	// latest account.limit_changed at or before PostedAt — respecting its
+	// limit_override_until if present/known — or from the exported account row
+	// when no limit_changed audit history exists).
+	activeStricterOverride := false
+	if prevIdx >= 0 {
+		if hasOv, defActive, ovLim, ovUntil := resolveEventOverride(prevIdx); hasOv && defActive && ovLim < pol.policy.DefaultCreditLimit {
+			activeStricterOverride = true
+			if allows(ovLim) {
+				ov := ovLim
+				return creditWitness{
+					entryID:            e.ID,
+					checkedAt:          e.PostedAt,
+					policyVersion:      pol.version,
+					balanceBefore:      balBefore,
+					isSystem:           false,
+					limitOverride:      &ov,
+					limitOverrideUntil: ovUntil,
+					effectiveLimit:     ovLim,
+				}, nil
+			}
+		}
+	} else if len(limitEvents) == 0 && acc.LimitOverride != nil &&
+		(acc.LimitOverrideUntil == nil || e.PostedAt < *acc.LimitOverrideUntil) &&
+		*acc.LimitOverride < pol.policy.DefaultCreditLimit {
+		activeStricterOverride = true
+		if allows(*acc.LimitOverride) {
+			return creditWitness{
+				entryID:            e.ID,
+				checkedAt:          e.PostedAt,
+				policyVersion:      pol.version,
+				balanceBefore:      balBefore,
+				isSystem:           false,
+				limitOverride:      acc.LimitOverride,
+				limitOverrideUntil: acc.LimitOverrideUntil,
+				effectiveLimit:     *acc.LimitOverride,
+			}, nil
+		}
+	}
+
+	if !activeStricterOverride && allows(pol.policy.DefaultCreditLimit) {
 		return creditWitness{
 			entryID:        e.ID,
 			checkedAt:      e.PostedAt,
@@ -839,82 +1008,110 @@ func buildCreditWitness(
 		}, nil
 	}
 
-	// Candidate 2: exported current account override if active at PostedAt.
+	// Candidate 2: exported current account override if it was already in
+	// force at PostedAt (consistent with the final limit_changed event when
+	// audit history is present, and never retroactively applied from a later
+	// override).
 	if acc.LimitOverride != nil {
-		domAcc := domain.Account{LimitOverride: acc.LimitOverride}
-		if acc.LimitOverrideUntil != nil {
-			t := time.UnixMilli(*acc.LimitOverrideUntil).UTC()
-			domAcc.LimitOverrideExpires = &t
+		accOverrideValidAtPost := len(limitEvents) == 0
+		if len(limitEvents) > 0 {
+			lastEv := limitEvents[len(limitEvents)-1]
+			accOverrideValidAtPost = lastEv.occurredAt <= e.PostedAt &&
+				(!lastEv.hasOverrideFlag || lastEv.isOverride) &&
+				lastEv.hasAfter && *acc.LimitOverride == lastEv.afterLimit &&
+				(!lastEv.hasExpires || acc.LimitOverrideUntil != nil)
 		}
-		eff := domAcc.EffectiveLimit(pol.policy.DefaultCreditLimit, time.UnixMilli(e.PostedAt).UTC())
-		if allows(eff) {
+		if accOverrideValidAtPost {
+			domAcc := domain.Account{LimitOverride: acc.LimitOverride}
+			if acc.LimitOverrideUntil != nil {
+				t := time.UnixMilli(*acc.LimitOverrideUntil).UTC()
+				domAcc.LimitOverrideExpires = &t
+			}
+			eff := domAcc.EffectiveLimit(pol.policy.DefaultCreditLimit, time.UnixMilli(e.PostedAt).UTC())
+			if allows(eff) {
+				return creditWitness{
+					entryID:            e.ID,
+					checkedAt:          e.PostedAt,
+					policyVersion:      pol.version,
+					balanceBefore:      balBefore,
+					isSystem:           false,
+					limitOverride:      acc.LimitOverride,
+					limitOverrideUntil: acc.LimitOverrideUntil,
+					effectiveLimit:     eff,
+				}, nil
+			}
+		}
+	}
+
+	// Candidate 3: equal-timestamp policy ties only (p.effectiveAt == e.PostedAt);
+	// never scan superseded policies with p.effectiveAt < e.PostedAt.
+	if !activeStricterOverride {
+		for i := len(policies) - 1; i >= 0; i-- {
+			p := policies[i]
+			if p.effectiveAt == e.PostedAt && allows(p.policy.DefaultCreditLimit) {
+				return creditWitness{
+					entryID:        e.ID,
+					checkedAt:      e.PostedAt,
+					policyVersion:  p.version,
+					balanceBefore:  balBefore,
+					isSystem:       false,
+					effectiveLimit: p.policy.DefaultCreditLimit,
+				}, nil
+			}
+		}
+	}
+
+	// Candidate 4: strictly the single most recent account.limit_changed event
+	// at or before PostedAt, plus any equal-timestamp ties at PostedAt (never
+	// scanning backwards past an intermediate event that lowered or cleared the
+	// override).
+	if prevIdx >= 0 {
+		for i := prevIdx; i >= 0; i-- {
+			if i < prevIdx && limitEvents[i].occurredAt != e.PostedAt {
+				break
+			}
+			hasOv, _, lim, until := resolveEventOverride(i)
+			if !hasOv || !allows(lim) {
+				continue
+			}
+			ov := lim
 			return creditWitness{
 				entryID:            e.ID,
 				checkedAt:          e.PostedAt,
 				policyVersion:      pol.version,
 				balanceBefore:      balBefore,
 				isSystem:           false,
-				limitOverride:      acc.LimitOverride,
-				limitOverrideUntil: acc.LimitOverrideUntil,
-				effectiveLimit:     eff,
+				limitOverride:      &ov,
+				limitOverrideUntil: until,
+				effectiveLimit:     lim,
 			}, nil
 		}
 	}
 
-	// Candidate 3: earlier policy version already effective at PostedAt
-	// (handles equal-timestamp policy reductions after the posting).
-	for i := len(policies) - 1; i >= 0; i-- {
-		p := policies[i]
-		if p.effectiveAt <= e.PostedAt && allows(p.policy.DefaultCreditLimit) {
-			return creditWitness{
-				entryID:        e.ID,
-				checkedAt:      e.PostedAt,
-				policyVersion:  p.version,
-				balanceBefore:  balBefore,
-				isSystem:       false,
-				effectiveLimit: p.policy.DefaultCreditLimit,
-			}, nil
-		}
-	}
-
-	// Candidate 4: latest account.limit_changed audit event at or before PostedAt.
-	for i := len(limitEvents) - 1; i >= 0; i-- {
-		ev := limitEvents[i]
-		if ev.occurredAt <= e.PostedAt && ev.hasAfter && allows(ev.afterLimit) {
-			lim := ev.afterLimit
-			var ov *int64
-			if ev.isOverride || lim != pol.policy.DefaultCreditLimit {
-				ov = &lim
+	// Candidate 5: strictly the immediately following account.limit_changed
+	// event after PostedAt when no prior event exists (never scanning arbitrary
+	// future events).
+	if prevIdx == -1 && nextIdx >= 0 {
+		ev := limitEvents[nextIdx]
+		if ev.hasBefore && allows(ev.beforeLimit) {
+			polNext, okNext := policyInForceAt(policies, ev.occurredAt)
+			fromLaterPolicyDefault := okNext && polNext.version != pol.version && ev.beforeLimit == polNext.policy.DefaultCreditLimit
+			if !fromLaterPolicyDefault {
+				lim := ev.beforeLimit
+				var ov *int64
+				if lim != pol.policy.DefaultCreditLimit {
+					ov = &lim
+				}
+				return creditWitness{
+					entryID:        e.ID,
+					checkedAt:      e.PostedAt,
+					policyVersion:  pol.version,
+					balanceBefore:  balBefore,
+					isSystem:       false,
+					limitOverride:  ov,
+					effectiveLimit: lim,
+				}, nil
 			}
-			return creditWitness{
-				entryID:        e.ID,
-				checkedAt:      e.PostedAt,
-				policyVersion:  pol.version,
-				balanceBefore:  balBefore,
-				isSystem:       false,
-				limitOverride:  ov,
-				effectiveLimit: lim,
-			}, nil
-		}
-	}
-
-	// Candidate 5: before-limit recorded by the first subsequent limit change.
-	for _, ev := range limitEvents {
-		if ev.occurredAt >= e.PostedAt && ev.hasBefore && allows(ev.beforeLimit) {
-			lim := ev.beforeLimit
-			var ov *int64
-			if lim != pol.policy.DefaultCreditLimit {
-				ov = &lim
-			}
-			return creditWitness{
-				entryID:        e.ID,
-				checkedAt:      e.PostedAt,
-				policyVersion:  pol.version,
-				balanceBefore:  balBefore,
-				isSystem:       false,
-				limitOverride:  ov,
-				effectiveLimit: lim,
-			}, nil
 		}
 	}
 
