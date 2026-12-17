@@ -308,3 +308,63 @@ func TestImportNetworkViaResolvedFlagsAndErrorCases(t *testing.T) {
 		t.Fatalf("unexpected text output: %q", stdout.String())
 	}
 }
+
+func TestImportNetworkEarlyErrorsFormatAsJSON(t *testing.T) {
+	zipPath, _, _, _ := buildCLIExportArchive(t)
+	targetDB := openMigratedEmptyDB(t)
+	ctx := context.Background()
+
+	cases := []struct {
+		name     string
+		cfg      *Config
+		args     []string
+		wantMode string
+		wantErr  string
+	}{
+		{
+			name:     "missing_archive_import_mode",
+			cfg:      testConfigFor(targetDB),
+			args:     []string{"-json"},
+			wantMode: "import",
+			wantErr:  "-archive is required",
+		},
+		{
+			name:     "missing_archive_verify_only_mode",
+			cfg:      testConfigFor(targetDB),
+			args:     []string{"-verify-only", "-json"},
+			wantMode: "verify-only",
+			wantErr:  "-archive is required",
+		},
+		{
+			name:     "extra_positional_args",
+			cfg:      testConfigFor(targetDB),
+			args:     []string{"-archive", zipPath, "-json", "stray"},
+			wantMode: "import",
+			wantErr:  "unexpected arguments",
+		},
+		{
+			name:     "invalid_config_with_nil_cfg",
+			cfg:      nil,
+			args:     []string{"-config", filepath.Join(t.TempDir(), "does-not-exist.toml"), "-archive", zipPath, "-json"},
+			wantMode: "import",
+			wantErr:  "invalid configuration",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			code := runImportNetwork(ctx, tc.cfg, tc.args, &stdout, &stderr)
+			if code != exitUsage {
+				t.Fatalf("code=%d, want %d (stdout=%q stderr=%q)", code, exitUsage, stdout.String(), stderr.String())
+			}
+			var out importNetworkOutput
+			if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+				t.Fatalf("expected valid JSON error output on stdout, got %q (err=%v, stderr=%q)", stdout.String(), err, stderr.String())
+			}
+			if out.OK || out.Mode != tc.wantMode || !strings.Contains(out.Error, tc.wantErr) {
+				t.Fatalf("unexpected JSON error output: %+v (want ok=false mode=%q err containing %q)", out, tc.wantMode, tc.wantErr)
+			}
+		})
+	}
+}

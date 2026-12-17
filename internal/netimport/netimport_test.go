@@ -9,10 +9,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -758,4 +761,530 @@ func TestImportRollsBackOnPostVerifyFailure(t *testing.T) {
 	if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
 		t.Fatal("failed post-import verification left partial rows in target database")
 	}
+}
+
+func exportNetworkZip(t *testing.T, e *tu.Env, netID string) []byte {
+	t.Helper()
+	var zb bytes.Buffer
+	zs := service.NewZipSink(&zb)
+	tu.Must(e.Svc.Export(e.Ctx, domain.SystemActor("test-export"), netID, service.ExportFull, service.FormatJSON, zs))
+	if err := zs.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return zb.Bytes()
+}
+
+func memberAccountID(t *testing.T, db *sql.DB, netID, memberID string) string {
+	t.Helper()
+	var id string
+	if err := db.QueryRow(`SELECT id FROM accounts WHERE network_id = ? AND member_id = ?`, netID, memberID).Scan(&id); err != nil {
+		t.Fatalf("lookup account for member %s: %v", memberID, err)
+	}
+	return id
+}
+
+// appendForgedDebitZip injects a balanced, manifest-reconciled forged trade
+// debit into baseZip so VerifyArchive passes and the forged entry reaches
+// ImportArchive's credit-limit witness check.
+func appendForgedDebitZip(t *testing.T, baseZip []byte, payerAccID, payeeAccID string, amount, postedAtMS int64) string {
+	t.Helper()
+	files := extractZipMap(t, baseZip)
+	dec := json.NewDecoder(bytes.NewReader(files["full.json"]))
+	dec.UseNumber()
+	var doc map[string]any
+	if err := dec.Decode(&doc); err != nil {
+		t.Fatal(err)
+	}
+	decimals64, err := doc["decimals"].(json.Number).Int64()
+	if err != nil {
+		t.Fatal(err)
+	}
+	decimals := int(decimals64)
+	curSeq, err := doc["ledger_seq"].(json.Number).Int64()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newSeq := curSeq + 1
+	doc["ledger_seq"] = newSeq
+
+	tables := doc["tables"].(map[string]any)
+	txs := tables["transactions"].([]any)
+	txID := "tx-forged-debit-1"
+	txs = append(txs, map[string]any{
+		"id":                       txID,
+		"kind":                     string(domain.KindTrade),
+		"status":                   string(domain.TxCompleted),
+		"payer_account_id":         payerAccID,
+		"payee_account_id":         payeeAccID,
+		"amount":                   amount,
+		"amount_formatted":         domain.FormatAmount(amount, decimals),
+		"listing_id":               "",
+		"note":                     "forged debit",
+		"reason":                   "",
+		"original_tx_id":           "",
+		"created_by":               "",
+		"accepted_by":              "",
+		"reversed_total":           int64(0),
+		"reversed_total_formatted": domain.FormatAmount(0, decimals),
+		"proposed_at":              postedAtMS,
+		"expires_at":               nil,
+		"completed_at":             postedAtMS,
+		"ledger_seq":               newSeq,
+		"related_tx_id":            "",
+	})
+	tables["transactions"] = txs
+
+	entries := tables["entries"].([]any)
+	entries = append(entries,
+		map[string]any{
+			"id":               "entry-forged-dr-1",
+			"tx_id":            txID,
+			"account_id":       payerAccID,
+			"amount":           -amount,
+			"amount_formatted": domain.FormatAmount(-amount, decimals),
+			"ledger_seq":       newSeq,
+			"posted_at":        postedAtMS,
+		},
+		map[string]any{
+			"id":               "entry-forged-cr-1",
+			"tx_id":            txID,
+			"account_id":       payeeAccID,
+			"amount":           amount,
+			"amount_formatted": domain.FormatAmount(amount, decimals),
+			"ledger_seq":       newSeq,
+			"posted_at":        postedAtMS,
+		},
+	)
+	tables["entries"] = entries
+
+	accounts := tables["accounts"].([]any)
+	balByID := make(map[string]int64, len(accounts))
+	for _, raw := range accounts {
+		a := raw.(map[string]any)
+		id := a["id"].(string)
+		bal, err := a["balance"].(json.Number).Int64()
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch id {
+		case payerAccID:
+			bal -= amount
+		case payeeAccID:
+			bal += amount
+		}
+		a["balance"] = bal
+		a["balance_formatted"] = domain.FormatAmount(bal, decimals)
+		balByID[id] = bal
+	}
+
+	var nonzeroIDs []string
+	for id, bal := range balByID {
+		if bal != 0 {
+			nonzeroIDs = append(nonzeroIDs, id)
+		}
+	}
+	sort.Strings(nonzeroIDs)
+	h := sha256.New()
+	for _, id := range nonzeroIDs {
+		_, _ = fmt.Fprintf(h, "%s,%d\n", id, balByID[id])
+	}
+	acctDigest := hex.EncodeToString(h.Sum(nil))
+
+	fullBytes, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["full.json"] = fullBytes
+
+	zipBytes := rehashManifest(t, files, func(man *netimport.Manifest) {
+		man.LedgerSeq = newSeq
+		man.Reconciliation.Entries = int64(len(entries))
+		man.Reconciliation.Accounts.NonZero = int64(len(nonzeroIDs))
+		man.Reconciliation.Accounts.SHA256 = acctDigest
+	})
+	zipPath := filepath.Join(t.TempDir(), "forged-debit.zip")
+	if err := os.WriteFile(zipPath, zipBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Confirm VerifyArchive succeeds so the test proves ImportArchive's
+	// credit-limit witness reconstruction is what refuses the forged debit.
+	if _, err := netimport.VerifyArchive(zipPath, netimport.VerifyOptions{}); err != nil {
+		t.Fatalf("crafted archive unexpectedly failed VerifyArchive: %v", err)
+	}
+	return zipPath
+}
+
+func TestImportRefusesForgedDebitAfterLimitReduction(t *testing.T) {
+	ctx := context.Background()
+
+	assertRefused := func(t *testing.T, zipPath string) {
+		t.Helper()
+		targetSt, _, clk := openFreshTarget(t)
+		before := tu.Snapshot(t, targetSt.DB())
+		_, err := netimport.ImportArchive(ctx, targetSt.DB(), zipPath, netimport.ImportOptions{
+			NetworkSlug: "forged-refusal",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrReconciliation) || !strings.Contains(err.Error(), "debit_exceeds_credit_limit") {
+			t.Fatalf("want ErrReconciliation(debit_exceeds_credit_limit), got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("refused forged-debit import mutated target database")
+		}
+	}
+
+	t.Run("policy_lowered_default_limit_before_forged_debit", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("pol-founder@example.org")
+		net, _ := e.Network(admin, "policy-lower-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "pol-alice@example.org")
+		_, bobM := e.Member(admin, net, "pol-bob@example.org")
+
+		// Lower DefaultCreditLimit from 5000 to 1000 via policy v2 and advance
+		// past its notice period so policy v2 is strictly in force.
+		e.Clock.Advance(time.Hour)
+		lowered := net.Policy
+		lowered.DefaultCreditLimit = 1000
+		tu.Must(e.Svc.UpdatePolicy(e.Ctx, admin, net.ID, service.PolicyChange{
+			Policy:         lowered,
+			Reason:         "reduce credit exposure",
+			IdempotencyKey: e.Key(),
+		}))
+		e.Clock.Advance(31 * 24 * time.Hour)
+
+		forgedAt := e.Clock.Now().UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 3000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+
+	t.Run("stricter_override_blocks_default_limit_fallback", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("strict-founder@example.org")
+		net, _ := e.Network(admin, "strict-override-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "strict-alice@example.org")
+		_, bobM := e.Member(admin, net, "strict-bob@example.org")
+
+		low := int64(1000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &low,
+			Reason:   "tighten member limit",
+		}))
+		e.Clock.Advance(time.Hour)
+
+		forgedAt := e.Clock.Now().UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 3000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+
+	t.Run("temporary_stricter_override_active_vs_expired", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("tempstrict-founder@example.org")
+		net, _ := e.Network(admin, "temp-strict-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		alice, aliceM := e.Member(admin, net, "tempstrict-alice@example.org")
+		bob, bobM := e.Member(admin, net, "tempstrict-bob@example.org")
+
+		low := int64(1000)
+		until := e.Clock.Now().Add(2 * time.Hour)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID:  aliceM.ID,
+			Limit:     &low,
+			ExpiresAt: &until,
+			Reason:    "temporary risk hold",
+		}))
+
+		// Forged debit BEFORE expiry (T0+1h < T0+2h) must be refused.
+		beforeExpiryMS := e.Clock.Now().Add(time.Hour).UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		forgedZip := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 3000, beforeExpiryMS)
+		assertRefused(t, forgedZip)
+
+		// Legitimate debit AFTER expiry (T0+3h >= T0+2h) must import cleanly.
+		e.Clock.Advance(3 * time.Hour)
+		e.Trade(net.ID, alice, bob, aliceM, bobM, 3000)
+		legitPath := filepath.Join(t.TempDir(), "after-expiry.zip")
+		if err := os.WriteFile(legitPath, exportNetworkZip(t, e, net.ID), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		targetSt, targetSvc, clk := openFreshTarget(t)
+		res, err := netimport.ImportArchive(ctx, targetSt.DB(), legitPath, netimport.ImportOptions{
+			NetworkSlug: "temp-strict-ok",
+			Now:         clk.Now,
+		})
+		if err != nil {
+			t.Fatalf("legitimate post-expiry debit failed import: %v", err)
+		}
+		rep := tu.Must(targetSvc.VerifyLedger(ctx, domain.SystemActor("verify-after-expiry"), res.NetworkID))
+		if !rep.OK || len(rep.Findings) != 0 {
+			t.Fatalf("VerifyLedger failed after post-expiry import: %+v", rep)
+		}
+	})
+
+	t.Run("high_override_lowered_before_forged_debit", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("ovlow-founder@example.org")
+		net, _ := e.Network(admin, "override-lowered-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "ovlow-alice@example.org")
+		_, bobM := e.Member(admin, net, "ovlow-bob@example.org")
+
+		high := int64(25000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &high,
+			Reason:   "temporary project allowance",
+		}))
+		e.Clock.Advance(time.Hour)
+		low := int64(2000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &low,
+			Reason:   "revoke elevated allowance",
+		}))
+		e.Clock.Advance(time.Hour)
+
+		forgedAt := e.Clock.Now().UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 9000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+
+	t.Run("high_override_cleared_and_policy_lowered_before_forged_debit", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("ovclr-founder@example.org")
+		net, _ := e.Network(admin, "override-cleared-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "ovclr-alice@example.org")
+		_, bobM := e.Member(admin, net, "ovclr-bob@example.org")
+
+		high := int64(25000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &high,
+			Reason:   "elevated credit",
+		}))
+		e.Clock.Advance(time.Hour)
+		// Clear override back to default (audit records override=false, effective_limit=5000).
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    nil,
+			Reason:   "clear override",
+		}))
+		e.Clock.Advance(time.Hour)
+		// Lower network default to 1000 so neither ancient 25000 nor cleared 5000 can be fabricated.
+		lowered := net.Policy
+		lowered.DefaultCreditLimit = 1000
+		tu.Must(e.Svc.UpdatePolicy(e.Ctx, admin, net.ID, service.PolicyChange{
+			Policy:         lowered,
+			Reason:         "lower default after clearing override",
+			IdempotencyKey: e.Key(),
+		}))
+		e.Clock.Advance(31 * 24 * time.Hour)
+
+		forgedAt := e.Clock.Now().UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 3000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+
+	t.Run("expired_high_override_cannot_witness_later_forged_debit", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("exphi-founder@example.org")
+		net, _ := e.Network(admin, "expired-high-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "exphi-alice@example.org")
+		_, bobM := e.Member(admin, net, "exphi-bob@example.org")
+
+		high := int64(25000)
+		until := e.Clock.Now().Add(time.Hour)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID:  aliceM.ID,
+			Limit:     &high,
+			ExpiresAt: &until,
+			Reason:    "one-hour allowance",
+		}))
+		e.Clock.Advance(2 * time.Hour)
+
+		forgedAt := e.Clock.Now().UnixMilli()
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 9000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+
+	t.Run("future_override_cannot_witness_earlier_forged_debit", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		admin := e.Person("futov-founder@example.org")
+		net, _ := e.Network(admin, "future-override-net", func(p *domain.Policy) {
+			p.DefaultCreditLimit = 5000
+		})
+		_, aliceM := e.Member(admin, net, "futov-alice@example.org")
+		_, bobM := e.Member(admin, net, "futov-bob@example.org")
+
+		forgedAt := e.Clock.Now().Add(time.Hour).UnixMilli()
+		e.Clock.Advance(2 * time.Hour)
+		high := int64(25000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &high,
+			Reason:   "later raise",
+		}))
+		e.Clock.Advance(time.Hour)
+		low := int64(3000)
+		tu.Must(0, e.Svc.SetCreditLimit(e.Ctx, admin, net.ID, service.SetLimitInput{
+			MemberID: aliceM.ID,
+			Limit:    &low,
+			Reason:   "later reduction recording before=25000",
+		}))
+
+		aliceAcc := memberAccountID(t, e.Store.DB(), net.ID, aliceM.ID)
+		bobAcc := memberAccountID(t, e.Store.DB(), net.ID, bobM.ID)
+		zipPath := appendForgedDebitZip(t, exportNetworkZip(t, e, net.ID), aliceAcc, bobAcc, 9000, forgedAt)
+		assertRefused(t, zipPath)
+	})
+}
+
+func TestImportRefusesOrphanRowsInUnlistedNetworkTables(t *testing.T) {
+	fx := buildRichExportFixture(t)
+	ctx := context.Background()
+
+	t.Run("idempotency_keys_orphan_row", func(t *testing.T) {
+		targetSt, _, clk := openFreshTarget(t)
+		nowMS := clk.Now().UnixMilli()
+		// idempotency_keys has no FK to networks and was absent from the old
+		// hardcoded table list.
+		if _, err := targetSt.DB().Exec(
+			`INSERT INTO idempotency_keys(network_id,actor_id,operation,key,fingerprint,result_ref,created_at,expires_at)
+			 VALUES (?,?,?,?,?,?,?,?)`,
+			fx.net.ID, "orphan-actor", "trade.propose", "orphan-key", "fp", "ref", nowMS, nowMS+60000); err != nil {
+			t.Fatal(err)
+		}
+		before := tu.Snapshot(t, targetSt.DB())
+
+		_, err := netimport.ImportArchive(ctx, targetSt.DB(), fx.zipPath, netimport.ImportOptions{
+			NetworkSlug: "orphan-idem-target",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrTargetNotEmpty) || !strings.Contains(err.Error(), "idempotency_keys") {
+			t.Fatalf("want ErrTargetNotEmpty naming idempotency_keys, got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("refused orphan-row import mutated target database")
+		}
+	})
+
+	t.Run("member_erasures_orphan_row", func(t *testing.T) {
+		targetSt, _, clk := openFreshTarget(t)
+		nowMS := clk.Now().UnixMilli()
+		// Simulate an orphan row left in member_erasures (outside the old
+		// hardcoded list) from a broken cleanup with foreign keys disabled.
+		conn, err := targetSt.DB().Conn(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := conn.ExecContext(ctx, `PRAGMA foreign_keys = OFF`); err != nil {
+			_ = conn.Close()
+			t.Fatal(err)
+		}
+		if _, err := conn.ExecContext(ctx,
+			`INSERT INTO member_erasures(member_id,network_id,person_id,erased_at,person_erased)
+			 VALUES (?,?,?,?,?)`,
+			"orphan-member", fx.net.ID, "orphan-person", nowMS, 0); err != nil {
+			_ = conn.Close()
+			t.Fatal(err)
+		}
+		if _, err := conn.ExecContext(ctx, `PRAGMA foreign_keys = ON`); err != nil {
+			_ = conn.Close()
+			t.Fatal(err)
+		}
+		_ = conn.Close()
+		before := tu.Snapshot(t, targetSt.DB())
+
+		_, err = netimport.ImportArchive(ctx, targetSt.DB(), fx.zipPath, netimport.ImportOptions{
+			NetworkSlug: "orphan-erasure-target",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrTargetNotEmpty) || !strings.Contains(err.Error(), "member_erasures") {
+			t.Fatalf("want ErrTargetNotEmpty naming member_erasures, got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("refused orphan-erasure import mutated target database")
+		}
+	})
+}
+
+func TestVerifyArchiveDirectoryRejectsSymlinkMembersAndMaxInt64Bounds(t *testing.T) {
+	fx := buildRichExportFixture(t)
+
+	t.Run("directory_symlink_member_rejected", func(t *testing.T) {
+		dir := t.TempDir()
+		outside := filepath.Join(t.TempDir(), "secret.json")
+		if err := os.WriteFile(outside, []byte(`{"secret":true}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		files := extractZipMap(t, fx.zipData)
+		if err := os.WriteFile(filepath.Join(dir, "manifest.json"), files["manifest.json"], 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(outside, filepath.Join(dir, "full.json")); err != nil {
+			t.Fatal(err)
+		}
+		_, err := netimport.VerifyArchive(dir, netimport.VerifyOptions{})
+		if !errors.Is(err, netimport.ErrUnsafeArchive) {
+			t.Fatalf("want ErrUnsafeArchive for directory symlink member, got %v", err)
+		}
+	})
+
+	t.Run("max_int64_max_bytes_does_not_overflow_limit_reader", func(t *testing.T) {
+		if _, err := netimport.VerifyZipBytes(fx.zipData, netimport.VerifyOptions{MaxBytes: math.MaxInt64}); err != nil {
+			t.Fatalf("VerifyZipBytes(MaxBytes=MaxInt64) failed: %v", err)
+		}
+	})
+
+	t.Run("dispute_deadline_overflow_refused", func(t *testing.T) {
+		verified, err := netimport.VerifyArchive(fx.zipPath, netimport.VerifyOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		nearMax := int64(math.MaxInt64 - 1000)
+		patched := false
+		for i := range verified.Transactions {
+			if verified.Transactions[i].Kind == string(domain.KindTrade) && verified.Transactions[i].CompletedAt != nil {
+				verified.Transactions[i].CompletedAt = &nearMax
+				patched = true
+				break
+			}
+		}
+		if !patched {
+			t.Fatal("fixture had no completed trade")
+		}
+		targetSt, _, clk := openFreshTarget(t)
+		before := tu.Snapshot(t, targetSt.DB())
+		_, err = netimport.ImportVerified(context.Background(), targetSt.DB(), verified, netimport.ImportOptions{
+			NetworkSlug: "deadline-overflow-net",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrReconciliation) || !strings.Contains(err.Error(), "dispute_deadline_overflow") {
+			t.Fatalf("want ErrReconciliation(dispute_deadline_overflow), got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("failed deadline-overflow import mutated target database")
+		}
+	})
 }
