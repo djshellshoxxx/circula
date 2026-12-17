@@ -111,7 +111,7 @@ class ControllerMathSchema(unittest.TestCase):
         self.assertEqual(entry['status'],'partial-machine-model')
         for name in ('controller-math.json','controller-math.schema.json'):
             self.assertIn(name,entry['available'])
-        self.assertEqual(sum(v['status']=='partial-machine-model' for v in reg['volumes']),3)
+        self.assertEqual(sorted(v['id'] for v in reg['volumes'] if v['status']=='partial-machine-model'),['CPS-001', 'CPS-003', 'CPS-004', 'CPS-006', 'CPS-007'])
         for value in ('../private.json','unknown.json'):
             bad = copy.deepcopy(reg)
             bad['volumes'][6]['available'].append(value)
