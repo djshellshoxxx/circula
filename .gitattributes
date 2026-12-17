@@ -1,3 +1,5 @@
 # Keep reviewed migration bytes identical on every checkout platform.
 # Byte-level preservation-review digests intentionally remain exact.
 /internal/store/migrations/*.sql text eol=lf
+# Keep SHA-256-pinned protocol schemas, vectors, models and conformance fixtures LF across platforms.
+/docs/protocols/** text eol=lf
