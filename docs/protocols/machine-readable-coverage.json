@@ -80,7 +80,7 @@
     },
     {
       "id": "CPS-005",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -89,7 +89,7 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": ["activity-vectors.json", "activity-vector.schema.json"]
     },
     {
       "id": "CPS-006",
