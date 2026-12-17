@@ -1268,7 +1268,7 @@ func parseSignals(raw []json.RawMessage) ([]SignalRecord, error) {
 		if (*r.Kind == domain.SignalVelocity) != (*r.OtherMemberID == "") {
 			return nil, fail(ErrReconciliation, "invalid_signal_pair", "activity_signals[%d] other_member_id inconsistent with kind", i)
 		}
-		if *r.OtherMemberID != "" && !(*r.MemberID < *r.OtherMemberID) {
+		if *r.OtherMemberID != "" && *r.MemberID >= *r.OtherMemberID {
 			return nil, fail(ErrReconciliation, "invalid_signal_order", "activity_signals[%d] reciprocal member ids must be ordered", i)
 		}
 		// Avoid int64 overflow in period_start + window_ms comparison.
