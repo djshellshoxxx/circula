@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -159,7 +158,7 @@ func TestBackupWritesAnchorSidecar(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = st.Close() }()
-	j := &jobRunner{cfg: cfg, st: st, logger: discardLogger(), metrics: newMetrics(time.Now())}
+	j := &jobRunner{cfg: cfg, st: st, logger: discardLogger(), metrics: newMetrics(fixedTestNow)}
 	if err := j.backupNow(context.Background()); err != nil {
 		t.Fatal(err)
 	}

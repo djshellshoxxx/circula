@@ -13,7 +13,7 @@ Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`doc
 ## 2026-12-11 Pacific: PR #156 independent-review follow-ups (low)
 
 - [x] Reinstating a suspended member who holds administrator authority only through a live break-glass grant now needs lasting authority (reviewer finding; `TestCIRFND03BreakGlassCannotReinstateSuspendedBreakGlassGrantee`).
-- [ ] `equalizeArgonParams` (`internal/service/password.go`) counts cost as memory x time and ignores Threads, so a legacy hash with another thread count can keep a wall-time difference from the unknown-login dummy pass. Pad only when every parameter but time equals the target, otherwise run a full target-parameter pass; measure real time, not the model.
+- [x] `equalizeArgonParams` (`internal/service/password.go`) now decides by parameters, not memory x time (2026-12-17; `TestEqualizeArgonParamsPadsOnlyTimeDifference`, `TestEqualizeArgonLegacyHashLoginPadding`, four mutants killed): time-only pad when memory and threads equal the target, no pad when threads equal and the stored hash has at least the target memory and time, otherwise a full target-parameter pass. Open: wall time is still not measured (`TestLoginTimingStatistical` is env-gated), and a legacy hash with other threads now costs stored time plus a full pass, which overshoots; owner: accept the overshoot or skip padding when threads differ and the stored hash is at least as costly.
 - [ ] Invitation double-submit (`internal/service/join.go`): when the first response is lost, the duplicate path returns 409 and the first invitation stays valid with a token nobody holds. Say so in the message or revoke on duplicate (owner UX choice).
 
 ## 2026-12-03 Pacific: PR #151 consolidation, audit and Core features
@@ -41,20 +41,18 @@ Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`doc
 - [ ] Before a hosted launch: technical two-person enforcement for break-glass; the owner adopts the operator access policy.
 - [ ] GOV-022 per-network import before a hosted launch or any public no-lock-in claim.
 - [ ] Test gaps found by the 2026-12-03 status-note refresh (quick wins, tests only unless a test exposes a defect):
-  SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes; QA-016 audit-event
-  count and zero ledger change for every refused approval; QA-022 member notice before a limit reduction takes effect;
-  DOM-025 audit events for setting and clearing the default flag (and the spec's administrator notice after N days,
-  which the code does not implement); SEC-005 unknown-invitation and used-token messages identical (done 2026-12-11); PER-021
-  next-action wording for each named empty state; GOV-018 write-off visible in the change log; PER-002 audit event for
-  a refused reviewer-conflict decision; QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
+  SEC-019 seeded-canary scan of audit storage and views for passwords, tokens and recovery codes (done 2026-12-17 at service level, `sec019_audit_canary_test.go`; the rendered web audit page and API JSON are not scanned); QA-016 zero ledger change
+  and no audit event for every refused approval (done 2026-12-17, `internal/service/audit_refusal_test.go`; DOM-010 says a refusal writes no audit event, so the QA-016 wording "one audit event for the refused attempt" needs correcting); QA-022 member notice before a limit reduction takes effect (done 2026-12-17 for the policy default-limit path, 14-day notice; a per-member limit override takes effect at once with the notice in the same transaction, spec correction or gap open);
+  DOM-025 audit events for setting and clearing the default flag (done 2026-12-17, `internal/service/audit_governance_gaps_test.go`; the spec's administrator notice after N days is still not implemented); SEC-005 unknown-invitation and used-token messages identical (done 2026-12-11); PER-021
+  next-action wording for each named empty state; GOV-018 write-off visible in the change log (done 2026-12-17: it is in the audit trail and ledger history; the member-visible rules change log lists policy versions only); PER-002 refused reviewer-conflict decision (done 2026-12-17: refusal writes no audit event, dispute stays open); QA-020 e2e exact-limit trade then one-unit-over refusal. Second pass:
   DOM-036/DOM-038 audit event of an administrator reversal and of a dispute decision (done 2026-12-11: `internal/service/audit_actor_test.go`); SEC-005 invitation refusals (done 2026-12-11: `internal/service/invitation_uniform_test.go`, and web and API in `sec005_invitation_uniform_test.go`); UX-023 inputmode on listing
   price and setup amounts (done 2026-12-11); ARC-016 postings complete or roll back within the shutdown grace; ARC-022 end-to-end log
-  scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture; OPS-014 backup
+  scan for member e-mail addresses and named-member amounts; FR-095 byte-for-byte export fixture (done 2026-12-17, `fr095_golden_test.go`, golden files in `internal/service/testdata/fr095`); OPS-014 backup
   timestamp, database/WAL size, uptime and schema-version metric series; OPS-010 backup-key rotation; OPS-004
   personal-data scan of the staging refresh data; OPS-024 whole upgrade sequence; OPS-026 `check-release-notes.sh` (done 2026-12-11: `scripts/test-check-release-notes.sh` in CI);
   SEC-004 browser cross-origin refusal (the "GET changes nothing" web route inventory is done 2026-12-11; an API equivalent is open); SEC-014 optional fields marked
-  optional; QA-004 system-account exemption named; QA-011 ledger-posting contention; QA-041 static no-`time.Now`
-  check (ratchet done 2026-12-11; the 41 baseline files still to move to the injected clock, seed reporting open); QA-043 (done 2026-12-11: `cmd/` and script tests scanned, planted-address self-test in CI); UX-027 guard against silently disabled controls.
+  optional; QA-004 system-account exemption named (done 2026-12-17, `qa004_system_exempt_test.go`); QA-011 ledger-posting contention (done 2026-12-17, `qa011_posting_contention_test.go`); QA-041 static no-`time.Now`
+  check (ratchet done 2026-12-11; six `cmd/circula` test files moved to the fixed clock 2026-12-17, the rest of the baseline still to move, seed reporting open); QA-043 (done 2026-12-11: `cmd/` and script tests scanned, planted-address self-test in CI); UX-027 guard against silently disabled controls.
 - [ ] Small product defects found by the refresh: SEC-018 erasure blocked by an open dispute is not recorded as
   deferred. (Fixed in PR #158 on 2026-12-10: UX-026 no-unprompted-focus warning, PER-016 blocker links, and PER-013
   `balance.no_credit_available` wording; OPS-023 pre-commit verification is built and tested via `migrationFindings`

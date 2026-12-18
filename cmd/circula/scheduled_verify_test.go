@@ -8,7 +8,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/store"
@@ -36,7 +35,7 @@ func TestScheduledVerifyIsReadOnlyAndStillFreezesAndThaws(t *testing.T) {
 	writes := 0
 	svc := tu.Must(newService(scheduledVerifyNoWrites{st, &writes}, testConfigFor(db)))
 	var logs bytes.Buffer
-	j := jobRunner{svc: svc, metrics: newMetrics(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil))}
+	j := jobRunner{svc: svc, metrics: newMetrics(fixedTestNow), logger: slog.New(slog.NewTextHandler(&logs, nil))}
 	var networkID string
 	if err := st.DB().QueryRow(`SELECT id FROM networks`).Scan(&networkID); err != nil {
 		t.Fatal(err)
