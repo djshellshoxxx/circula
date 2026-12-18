@@ -9,8 +9,7 @@
 </section>
 <section aria-labelledby="notes-h">
   <h2 id="notes-h">{{msg "inbox.notifications_title"}}</h2>
-  <p>{{if .Unread}}<strong>{{msg "inbox.unread_count" .Unread}}</strong>{{else}}{{msg "inbox.no_unread"}}{{end}}
-    {{if eq .Filter "unread"}}<a href="/n/{{$.Slug}}/inbox">{{msg "inbox.show_all"}}</a>{{else}}<a href="/n/{{$.Slug}}/inbox?show=unread">{{msg "inbox.show_unread"}}</a>{{end}}</p>
+  <p>{{if .Unread}}<strong>{{msg "inbox.unread_count" .Unread}}</strong>{{else}}{{msg "inbox.no_unread"}}{{end}}{{if eq .Filter "unread"}}{{if .Items}} <a href="/n/{{$.Slug}}/inbox">{{msg "inbox.show_all"}}</a>{{end}}{{else}} <a href="/n/{{$.Slug}}/inbox?show=unread">{{msg "inbox.show_unread"}}</a>{{end}}</p>
   {{if .Unread}}<form method="post" action="/n/{{$.Slug}}/inbox/read">{{template "csrf" $}}<div class="actions"><button type="submit" class="secondary">{{msg "inbox.mark_all"}}</button></div></form>{{end}}
   {{if .Items}}
   <ul class="rows">
@@ -20,7 +19,7 @@
     {{if .Unread}}<form method="post" action="/n/{{$.Slug}}/inbox/read">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="link" aria-label="{{msg "inbox.mark_read_named" .Title}}">{{msg "inbox.mark_read"}}</button></form>{{end}}
   </li>{{end}}
   </ul>
-  {{else}}<p>{{msg "inbox.empty"}}</p>{{end}}
+  {{else}}<p>{{msg "inbox.empty"}}{{if eq .Filter "unread"}} <a href="/n/{{$.Slug}}/inbox">{{msg "inbox.show_all"}}</a>{{else if not $.ReadOnly}} <a href="/n/{{$.Slug}}/trades/new">{{msg "dashboard.propose"}}</a>{{else}} <a href="/n/{{$.Slug}}/trades">{{msg "inbox.view_trades"}}</a>{{end}}</p>{{end}}
   {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/inbox?show=%s&after=" $.Slug (qv .Filter))}}
 </section>
 {{end}}

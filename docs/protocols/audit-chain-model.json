@@ -1,0 +1,71 @@
+{
+  "version": "0.1-draft",
+  "status": "recovered-not-approved",
+  "volume": "CPS-013",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "source_blobs": {
+    "internal/integrity/check.go": "a4496a9882ab43847dbc59a4d499f6a7b3dcd2ff",
+    "internal/domain/audit.go": "4a38299574b6f455f1d98277a2417a89132cfe4d",
+    "internal/service/audit.go": "508dcd5b2f6b3d8b351e2842afc63ef1895d87b2",
+    "internal/service/audit_hash_compatibility_test.go": "ea0772663e59e3c9d50a64f751a2cf7f1c82ba81"
+  },
+  "requirements": ["LED-6", "DAT-030", "SA-09"],
+  "hash_algorithm": {
+    "digest": "SHA-256",
+    "encoding": "lowercase-hex",
+    "field_separator": "\u001f",
+    "subject_ids_sort": "utf8-byte-lexicographic",
+    "subject_ids_separator": ",",
+    "mutates_input_subjects": false,
+    "fields_order": [
+      "prev_hash",
+      "id",
+      "network_id",
+      "seq",
+      "occurred_at_unix_ms",
+      "actor_type",
+      "actor_id",
+      "action",
+      "target_type",
+      "target_id",
+      "request_id",
+      "idem_ref",
+      "summary_before",
+      "summary_after",
+      "reason",
+      "subject_ids_joined"
+    ]
+  },
+  "chain_rules": {
+    "genesis_seq": 1,
+    "genesis_prev_hash": "",
+    "seq_step": 1,
+    "head_required_when_nonempty": true,
+    "head_min_seq": 1,
+    "empty_chain_without_head_valid": true
+  },
+  "actor_types": [
+    "member",
+    "network_administrator",
+    "dispute_reviewer",
+    "platform_operator",
+    "system",
+    "person"
+  ],
+  "findings": {
+    "sequence_gap": "audit sequence gap before {seq}",
+    "broken_link": "audit event {seq} breaks the hash chain",
+    "hash_mismatch": "audit event {seq} content does not match its hash",
+    "head_missing": "audit head record missing (chain ends at {seq})",
+    "head_invalid_seq": "recorded audit head has invalid sequence {head_seq}",
+    "head_mismatch": "audit chain ends at event {seq} but the recorded head is {head_seq}: events were removed or the head was altered"
+  },
+  "invariants": [
+    "AuditHash joins 16 fields with ASCII 0x1F without escaping or Unicode normalization",
+    "SubjectIDs are copied and sorted by raw UTF-8 byte order without mutating the caller slice",
+    "Seq starts at 1 and increments by 1 per contiguous chain event",
+    "Genesis event has empty prev_hash; each subsequent event sets prev_hash to prior hash",
+    "Head sequence and hash must match the final chain event when the chain is non-empty",
+    "Per-event check evaluates sequence gap, prev_hash continuity, then AuditHash equality"
+  ]
+}

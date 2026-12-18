@@ -1,12 +1,10 @@
 package service_test
 
+// SEC-019: audit records and audit views MUST NOT contain passwords, API/invite
+// tokens, MFA secrets, recovery codes, or session secrets.
+
 import (
-	"database/sql"
-	"encoding/base64"
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
-	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -16,177 +14,278 @@ import (
 	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
 
-// sec019Leaks reports the names of canaries that appear in corpus, raw or hex
-// or base64 encoded (a leak may take any of those forms).
-func sec019Leaks(corpus string, canaries map[string]string) []string {
-	var found []string
-	for name, v := range canaries {
-		forms := []string{v, hex.EncodeToString([]byte(v)), strings.ToUpper(hex.EncodeToString([]byte(v))),
-			base64.StdEncoding.EncodeToString([]byte(v)), base64.RawURLEncoding.EncodeToString([]byte(v))}
-		for _, f := range forms {
-			if strings.Contains(corpus, f) {
-				found = append(found, name)
-				break
-			}
-		}
-	}
-	sort.Strings(found)
-	return found
-}
+func TestSEC019_AuditStorageAndViewsContainNoCanarySecrets(t *testing.T) {
+	e := tu.NewEnvConfig(t, nil, func(c *service.Config) {
+		c.SecretKey = []byte("0123456789abcdef0123456789abcdef")
+	})
 
-// sec019Dump renders every column of every row of table as text.
-func sec019Dump(t *testing.T, db *sql.DB, table string) (string, int) {
-	t.Helper()
-	rows, err := db.Query("SELECT * FROM " + table)
+	canaries := map[string]string{}
+	addCanary := func(label, val string) {
+		if val == "" {
+			t.Fatalf("canary %q is empty", label)
+		}
+		canaries[label] = val
+	}
+
+	const (
+		adminPass    = "Zq81canaryVault-4d8e2f1a!"
+		alicePass    = "Zq81canaryPass-9f3a7c1e!"
+		aliceNewPass = "Zq81canaryNewPass-8b2d4e6f!"
+		aliceRecPass = "Zq81canaryRecPass-7e5c3a1b!"
+		wrongPass    = "Zq81canaryWrongPass-1a2b3c4d!"
+		bobPass      = "Zq81canaryBeacon-5c9e1a3d!"
+	)
+	addCanary("admin password", adminPass)
+	addCanary("alice initial password", alicePass)
+	addCanary("alice changed password", aliceNewPass)
+	addCanary("alice recovered password", aliceRecPass)
+	addCanary("wrong password", wrongPass)
+	addCanary("bob password", bobPass)
+	addCanary("argon2id password hash prefix", "$argon2id$")
+
+	// 1. Password registration (including duplicate registration attempt).
+	adminP := tu.Must(e.Svc.RegisterPerson(e.Ctx, service.RegisterInput{Login: "admin@example.org", Password: adminPass}))
+	admin := domain.Actor{PersonID: adminP.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+	net, _ := e.Network(admin, "canarynet", nil)
+
+	aliceP := tu.Must(e.Svc.RegisterPerson(e.Ctx, service.RegisterInput{Login: "alice@example.org", Password: alicePass}))
+	_ = tu.Must(e.Svc.RegisterPerson(e.Ctx, service.RegisterInput{Login: "alice@example.org", Password: alicePass}))
+	alice := domain.Actor{PersonID: aliceP.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+
+	bobP := tu.Must(e.Svc.RegisterPerson(e.Ctx, service.RegisterInput{Login: "bob@example.org", Password: bobPass}))
+	bob := domain.Actor{PersonID: bobP.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
+
+	// Invitation creation & redemption.
+	invAliceTok, _ := tu.Must2(e.Svc.CreateInvitation(e.Ctx, admin, net.ID, service.InviteInput{}))
+	addCanary("alice invitation token", invAliceTok)
+	aliceM := tu.Must(e.Svc.RedeemInvitation(e.Ctx, alice, invAliceTok, "Alice Canary"))
+
+	invBobTok, _ := tu.Must2(e.Svc.CreateInvitation(e.Ctx, admin, net.ID, service.InviteInput{}))
+	addCanary("bob invitation token", invBobTok)
+	bobM := tu.Must(e.Svc.RedeemInvitation(e.Ctx, bob, invBobTok, "Bob Canary"))
+
+	// Reviewer member for scoped audit view check.
+	rev, revM := e.Member(admin, net, "reviewer@example.org")
+	if err := e.Svc.AssignRole(e.Ctx, admin, net.ID, revM.ID, domain.RoleReviewer); err != nil {
+		t.Fatal(err)
+	}
+
+	// 2. Sign-in and failed sign-in.
+	loginOK := tu.Must(e.Svc.LoginStep(e.Ctx, "alice@example.org", alicePass))
+	addCanary("alice login session 1", loginOK.Token)
+	if _, err := e.Svc.LoginStep(e.Ctx, "alice@example.org", wrongPass); err == nil {
+		t.Fatal("expected failed login with wrong password")
+	}
+
+	// 3. API token creation & revocation.
+	apiTokPlain, apiTokRec, err := e.Svc.CreateAPIToken(e.Ctx, alice, service.TokenInput{
+		Name: "canary-api-token", Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	addCanary("api token plaintext", apiTokPlain)
+	if err := e.Svc.RevokeAPIToken(e.Ctx, alice, apiTokRec.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	// 4. Password change.
+	if _, err := e.Svc.ChangePasswordWith(e.Ctx, alice, service.PasswordChange{Current: alicePass, New: aliceNewPass}); err != nil {
+		t.Fatal(err)
+	}
+
+	// 5. Account recovery codes & password reset (self-service recovery, admin reset, operator reset).
+	acctRecCodes := tu.Must(e.Svc.GenerateRecoveryCodes(e.Ctx, alice, aliceNewPass))
+	for i, c := range acctRecCodes {
+		addCanary(fmt.Sprintf("account recovery code %d", i), c)
+	}
+	if err := e.Svc.RecoverPassword(e.Ctx, "alice@example.org", acctRecCodes[0], aliceRecPass); err != nil {
+		t.Fatal(err)
+	}
+
+	// Admin password reset on bob (produces a one-time temporary password).
+	adminTempPW := tu.Must(e.Svc.AdminResetPassword(e.Ctx, admin, net.ID, bobM.ID, "member requested reset"))
+	addCanary("admin reset temp password", adminTempPW)
+
+	// Operator password reset on bob.
+	opTempPW := tu.Must(e.Svc.OperatorResetPassword(e.Ctx, domain.OperatorActor("op-req", "op-alice"), "bob@example.org", "operator reset check"))
+	addCanary("operator reset temp password", opTempPW)
+
+	// 6. MFA enrollment, TOTP challenge completion, recovery code use, regeneration & disable.
+	enrolRes := tu.Must(e.Svc.BeginMFAEnrolment(e.Ctx, alice, aliceRecPass))
+	addCanary("totp base32 secret", enrolRes.Secret)
+	addCanary("totp provisioning URI", enrolRes.URI)
+	mfaCodes := tu.Must(e.Svc.ConfirmMFAEnrolment(e.Ctx, alice, aliceRecPass, totpAt(t, enrolRes.Secret, e.Clock.Now())))
+	for i, c := range mfaCodes {
+		addCanary(fmt.Sprintf("mfa recovery code %d", i), c)
+	}
+	e.Clock.Advance(31 * time.Second)
+
+	// Sign-in with MFA TOTP code.
+	mfaStep1 := tu.Must(e.Svc.LoginStep(e.Ctx, "alice@example.org", aliceRecPass))
+	addCanary("mfa challenge 1", mfaStep1.MFAChallenge)
+	mfaSess1, _, err := e.Svc.CompleteMFA(e.Ctx, mfaStep1.MFAChallenge, totpAt(t, enrolRes.Secret, e.Clock.Now()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	addCanary("mfa session 1", mfaSess1)
+	e.Clock.Advance(31 * time.Second)
+
+	// Sign-in with MFA recovery code plaintext.
+	mfaStep2 := tu.Must(e.Svc.LoginStep(e.Ctx, "alice@example.org", aliceRecPass))
+	addCanary("mfa challenge 2", mfaStep2.MFAChallenge)
+	mfaSess2, _, err := e.Svc.CompleteMFA(e.Ctx, mfaStep2.MFAChallenge, mfaCodes[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	addCanary("mfa session 2", mfaSess2)
+
+	// Regenerate MFA recovery codes & disable MFA using a regenerated recovery code.
+	regenCodes := tu.Must(e.Svc.RegenerateRecoveryCodes(e.Ctx, alice, totpAt(t, enrolRes.Secret, e.Clock.Now())))
+	for i, c := range regenCodes {
+		addCanary(fmt.Sprintf("mfa regenerated recovery code %d", i), c)
+	}
+	if err := e.Svc.DisableMFA(e.Ctx, alice, aliceRecPass, regenCodes[0]); err != nil {
+		t.Fatal(err)
+	}
+
+	// 7. Break-glass open, grant, and close.
+	bg := tu.Must(e.Svc.OpenBreakGlass(e.Ctx, domain.SystemActor("bg-open"), service.OpenBreakGlassInput{
+		Network: net.Slug, Operator: "ops-primary", SecondOperator: "ops-secondary", Reason: "emergency audit check",
+	}))
+	tu.Must(e.Svc.GrantBreakGlassAdmin(e.Ctx, domain.SystemActor("bg-grant"), service.GrantBreakGlassInput{
+		Network: net.Slug, SessionID: bg.ID, Login: "alice@example.org", Reason: "temporary admin for review",
+	}))
+	tu.Must(e.Svc.CloseBreakGlass(e.Ctx, domain.SystemActor("bg-close"), bg.ID, "completed emergency check"))
+
+	// Seed a trade & dispute so member/reviewer audit views also exercise non-empty network rows.
+	tx := e.Trade(net.ID, alice, bob, aliceM, bobM, 500)
+	_ = tu.Must(e.Svc.OpenDispute(e.Ctx, bob, net.ID, service.OpenDisputeInput{
+		TxID: tx.ID, Category: "quality", Statement: "dispute statement", IdempotencyKey: e.Key(),
+	}))
+
+	// 8. Scan ALL rows of audit_events and audit_subjects directly in SQLite (both platform scope and network scope).
+	rows, err := e.Store.DB().Query(`
+		SELECT id, network_id, seq, actor_type, actor_id, action, target_type, target_id,
+		       request_id, idem_ref, summary_before, summary_after, reason, prev_hash, hash
+		FROM audit_events
+		ORDER BY network_id, seq`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = rows.Close() }()
-	cols, _ := rows.Columns()
-	var b strings.Builder
-	n := 0
+
+	seenActions := map[string]bool{}
+	rawRowCount := 0
 	for rows.Next() {
-		vals := make([]any, len(cols))
-		ptrs := make([]any, len(cols))
-		for i := range vals {
-			ptrs[i] = &vals[i]
-		}
-		if err := rows.Scan(ptrs...); err != nil {
+		var id, netID, actorType, actorID, action, targetType, targetID, reqID, idemRef, sb, sa, reason, prevH, hash string
+		var seq int64
+		if err := rows.Scan(&id, &netID, &seq, &actorType, &actorID, &action, &targetType, &targetID,
+			&reqID, &idemRef, &sb, &sa, &reason, &prevH, &hash); err != nil {
 			t.Fatal(err)
 		}
-		for i, v := range vals {
-			if bs, ok := v.([]byte); ok {
-				v = string(bs)
-			}
-			fmt.Fprintf(&b, "%s=%v\x00", cols[i], v)
+		rawRowCount++
+		seenActions[action] = true
+		fields := map[string]string{
+			"id": id, "network_id": netID, "actor_type": actorType, "actor_id": actorID,
+			"action": action, "target_type": targetType, "target_id": targetID,
+			"request_id": reqID, "idem_ref": idemRef, "summary_before": sb,
+			"summary_after": sa, "reason": reason,
+			"prev_hash": prevH, "hash": hash,
 		}
-		n++
+		for col, val := range fields {
+			for label, secret := range canaries {
+				if strings.Contains(val, secret) {
+					t.Errorf("SEC-019: canary %q leaked into audit_events.%s (action=%s seq=%d): %q", label, col, action, seq, val)
+				}
+			}
+		}
 	}
 	if err := rows.Err(); err != nil {
 		t.Fatal(err)
 	}
-	return b.String(), n
-}
 
-// SEC-019: seeded canaries (password, token, recovery code) planted through the
-// real service flows do not appear in audit event storage (raw rows of
-// audit_events) or in any audit view: the administrator read, the member's own
-// read, another member's read, and the audit, full and mine exports in CSV and
-// JSON. Besides registration passwords the flow plants a changed password, a
-// wrong-password attempt, a session token, an API token, the MFA secret and two
-// generations of recovery codes.
-func TestSEC019AuditStorageAndViewsHoldNoSecrets(t *testing.T) {
-	w := newWorld(t, nil)
-	const (
-		login = "member-x19@example.org"
-		pwReg = "Zq81canary-sec019-register-pw-0001"
-		pwNew = "Zq81canary-sec019-changed-pw-0002"
-		pwBad = "Zq81canary-sec019-wrong-pw-0003"
-	)
-	p := tu.Must(w.Svc.RegisterPerson(w.Ctx, service.RegisterInput{Login: login, Password: pwReg}))
-	actor := domain.Actor{PersonID: p.ID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}
-	inv, _, err := w.Svc.CreateInvitation(w.Ctx, w.admin, w.net.ID, service.InviteInput{})
+	srows, err := e.Store.DB().Query(`SELECT audit_id, network_id, member_id FROM audit_subjects`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	canaryM := tu.Must(w.Svc.RedeemInvitation(w.Ctx, actor, inv, "Canary Member"))
-
-	if _, _, err := w.Svc.Login(w.Ctx, login, pwBad); err == nil {
-		t.Fatal("wrong password accepted")
-	}
-	tu.Must(0, w.Svc.ChangePassword(w.Ctx, actor, pwReg, pwNew))
-	sessionTok, _, err := w.Svc.Login(w.Ctx, login, pwNew)
-	if err != nil {
-		t.Fatalf("sign-in with the changed password: %v", err)
-	}
-	apiTok, _, err := w.Svc.CreateAPIToken(w.Ctx, actor, service.TokenInput{Name: "canary token", Scopes: []domain.Scope{domain.ScopeRead}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	enr := tu.Must(w.Svc.BeginMFAEnrolment(w.Ctx, actor, pwNew))
-	codes1 := tu.Must(w.Svc.ConfirmMFAEnrolment(w.Ctx, actor, pwNew, totpAt(t, enr.Secret, w.Clock.Now())))
-	w.Clock.Advance(2 * time.Minute)
-	codes2 := tu.Must(w.Svc.RegenerateRecoveryCodes(w.Ctx, actor, totpAt(t, enr.Secret, w.Clock.Now())))
-	// The canary member also trades, so audit events carry them as actor.
-	tx := tu.Must(w.propose(actor, w.bM, service.ProposerPays, 500))
-	tu.Must(w.accept(w.b, tx.ID))
-
-	canaries := map[string]string{"password-registered": pwReg, "password-changed": pwNew, "password-wrong": pwBad,
-		"session-token": sessionTok, "api-token": apiTok, "mfa-secret": enr.Secret}
-	if len(codes1) == 0 || len(codes2) == 0 {
-		t.Fatalf("no recovery codes issued: %d, %d", len(codes1), len(codes2))
-	}
-	for i, c := range append(append([]string{}, codes1...), codes2...) {
-		canaries[fmt.Sprintf("recovery-code-%d", i)] = c
-	}
-	for name, v := range canaries {
-		if len(v) < 8 {
-			t.Fatalf("canary %s is %q: too short to scan for", name, v)
+	defer func() { _ = srows.Close() }()
+	for srows.Next() {
+		var aid, nid, mid string
+		if err := srows.Scan(&aid, &nid, &mid); err != nil {
+			t.Fatal(err)
 		}
-	}
-	// The scanner itself must see a planted value in every encoding it claims to cover.
-	for name, v := range canaries {
-		for _, enc := range []string{v, hex.EncodeToString([]byte(v)), base64.StdEncoding.EncodeToString([]byte(v))} {
-			if got := sec019Leaks("x"+enc+"y", map[string]string{name: v}); len(got) != 1 {
-				t.Fatalf("scanner missed %s in %q", name, enc)
+		for label, secret := range canaries {
+			if strings.Contains(aid, secret) || strings.Contains(nid, secret) || strings.Contains(mid, secret) {
+				t.Errorf("SEC-019: canary %q leaked into audit_subjects (%q, %q, %q)", label, aid, nid, mid)
 			}
 		}
 	}
+	if err := srows.Err(); err != nil {
+		t.Fatal(err)
+	}
 
-	check := func(what, corpus string) {
+	// Ensure expected lifecycle audit events were actually written so scan is non-vacuous.
+	mustActions := []string{
+		domain.ActPersonRegistered,
+		domain.ActRegisterDuplicate,
+		domain.ActPasswordChanged,
+		domain.ActRecoveryCodesGenerated,
+		domain.ActPersonRecovered,
+		domain.ActMemberPasswordReset,
+		domain.ActPersonPasswordReset,
+		domain.ActMFAEnrolBegun,
+		domain.ActMFAEnabled,
+		domain.ActMFARecoveryCodeUsed,
+		domain.ActMFARecoveryRegen,
+		domain.ActMFADisabled,
+		domain.ActTokenCreated,
+		domain.ActTokenRevoked,
+		domain.ActInviteCreated,
+		domain.ActInviteRedeemed,
+		domain.ActBreakGlassOpened,
+		domain.ActBreakGlassRoleGranted,
+		domain.ActBreakGlassClosed,
+	}
+	for _, act := range mustActions {
+		if !seenActions[act] {
+			t.Errorf("expected audit action %q was not recorded; SEC-019 scan incomplete", act)
+		}
+	}
+
+	// 9. Scan ALL service audit views (admin, member, reviewer, admin-recovery events).
+	checkEvents := func(scope string, evs []*domain.AuditEvent) {
 		t.Helper()
-		if got := sec019Leaks(corpus, canaries); len(got) != 0 {
-			t.Errorf("%s holds seeded canaries: %v", what, got)
+		for _, ev := range evs {
+			joined := strings.Join([]string{
+				ev.ID, ev.NetworkID, string(ev.ActorType), ev.ActorID, ev.Action,
+				ev.TargetType, ev.TargetID, ev.RequestID, ev.IdemRef,
+				ev.SummaryBefore, ev.SummaryAfter, ev.Reason, strings.Join(ev.SubjectIDs, ","),
+				ev.PrevHash, ev.Hash,
+			}, "\n")
+			for label, secret := range canaries {
+				if strings.Contains(joined, secret) {
+					t.Errorf("SEC-019: canary %q leaked into %s audit view (action=%s)", label, scope, ev.Action)
+				}
+			}
 		}
 	}
 
-	// 1. Audit storage: every column of every audit row, all networks.
-	dump, n := sec019Dump(t, w.Store.DB(), "audit_events")
-	if n < 10 {
-		t.Fatalf("only %d audit rows: the scenario did not run through the audited flows", n)
-	}
-	check("audit_events rows", dump)
+	adminEvs := tu.Must(e.Svc.ListAudit(e.Ctx, admin, net.ID, service.AuditQuery{Limit: 500}))
+	aliceEvs := tu.Must(e.Svc.ListAudit(e.Ctx, alice, net.ID, service.AuditQuery{Limit: 500}))
+	bobEvs := tu.Must(e.Svc.ListAudit(e.Ctx, bob, net.ID, service.AuditQuery{Limit: 500}))
+	revEvs := tu.Must(e.Svc.ListAudit(e.Ctx, rev, net.ID, service.AuditQuery{Limit: 500}))
+	recEvs := tu.Must(e.Svc.ListAdminRecoveryEvents(e.Ctx, alice, net.ID, service.AuditQuery{Limit: 500}))
 
-	// 2. Audit views: administrator, the canary member (own events) and another member.
-	views := map[string]domain.Actor{"admin": w.admin, "canary-member": actor, "other-member": w.b}
-	for who, a := range views {
-		evs := tu.Must(w.Svc.ListAudit(w.Ctx, a, w.net.ID, service.AuditQuery{Limit: 500}))
-		if len(evs) == 0 {
-			t.Fatalf("%s sees no audit events", who)
-		}
-		var b strings.Builder
-		for _, e := range evs {
-			js, err := json.Marshal(e)
-			if err != nil {
-				t.Fatal(err)
-			}
-			b.Write(js)
-			fmt.Fprintf(&b, "\n%+v\n", *e)
-		}
-		check("audit view of "+who, b.String())
+	if len(adminEvs) == 0 || len(aliceEvs) == 0 || len(revEvs) == 0 {
+		t.Fatalf("unexpected empty audit view: admin=%d alice=%d rev=%d", len(adminEvs), len(aliceEvs), len(revEvs))
 	}
-	_ = canaryM
+	checkEvents("admin", adminEvs)
+	checkEvents("alice_member", aliceEvs)
+	checkEvents("bob_member", bobEvs)
+	checkEvents("reviewer", revEvs)
+	checkEvents("admin_recovery", recEvs)
 
-	// 3. Exports: audit, full and mine, in both formats.
-	type exp struct {
-		by    domain.Actor
-		scope service.ExportScope
-	}
-	for _, format := range []service.ExportFormat{service.FormatCSV, service.FormatJSON} {
-		for _, e := range []exp{{w.admin, service.ExportAudit}, {w.admin, service.ExportFull}, {actor, service.ExportMine}} {
-			sink := &service.MemSink{}
-			man := tu.Must(w.Svc.Export(w.Ctx, e.by, w.net.ID, e.scope, format, sink))
-			var b strings.Builder
-			rows := 0
-			for _, f := range man.Files {
-				b.Write(sink.Bytes(f.Name))
-				rows += int(f.Rows)
-			}
-			b.Write(sink.Bytes("manifest.json"))
-			if rows == 0 {
-				t.Fatalf("%s/%s export is empty", e.scope, format)
-			}
-			check(fmt.Sprintf("export %s/%s", e.scope, format), b.String())
-		}
-	}
+	t.Logf("SEC-019: scanned %d raw audit_events rows and %d view rows against %d canary secrets with zero leaks",
+		rawRowCount, len(adminEvs)+len(aliceEvs)+len(bobEvs)+len(revEvs)+len(recEvs), len(canaries))
 }

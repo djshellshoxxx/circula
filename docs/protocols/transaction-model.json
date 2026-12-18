@@ -1,0 +1,93 @@
+{
+  "version": "0.1-draft",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "status": "recovered-not-approved",
+  "states": [
+    "none",
+    "proposed",
+    "completed",
+    "declined",
+    "cancelled",
+    "expired",
+    "disputed",
+    "reversed"
+  ],
+  "initial": "none",
+  "terminal": [
+    "declined",
+    "cancelled",
+    "expired",
+    "reversed"
+  ],
+  "transitions": [
+    {
+      "from": "none",
+      "event": "propose",
+      "to": "proposed",
+      "effect": "reserve"
+    },
+    {
+      "from": "proposed",
+      "event": "accept",
+      "to": "completed",
+      "effect": "atomic_post"
+    },
+    {
+      "from": "proposed",
+      "event": "decline",
+      "to": "declined",
+      "effect": "release"
+    },
+    {
+      "from": "proposed",
+      "event": "withdraw",
+      "to": "cancelled",
+      "effect": "release"
+    },
+    {
+      "from": "proposed",
+      "event": "admin_or_departure_cancel",
+      "to": "cancelled",
+      "effect": "release"
+    },
+    {
+      "from": "proposed",
+      "event": "expire",
+      "to": "expired",
+      "effect": "release"
+    },
+    {
+      "from": "completed",
+      "event": "open_dispute",
+      "to": "disputed",
+      "effect": "none"
+    },
+    {
+      "from": "completed",
+      "event": "full_reversal",
+      "to": "reversed",
+      "effect": "compensate"
+    },
+    {
+      "from": "disputed",
+      "event": "resolve_without_full_reversal",
+      "to": "completed",
+      "effect": "conditional_compensate"
+    },
+    {
+      "from": "disputed",
+      "event": "full_upheld_reversal",
+      "to": "reversed",
+      "effect": "compensate"
+    }
+  ],
+  "invariants": [
+    "LED-1",
+    "LED-2",
+    "LED-3",
+    "LED-4",
+    "LED-5",
+    "LED-6",
+    "LED-7"
+  ]
+}

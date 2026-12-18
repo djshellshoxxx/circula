@@ -1,0 +1,1610 @@
+//! Pure, deterministic JSON-in / JSON-out protocol evaluators for Circula.
+//!
+//! Covers CPS-001 (money), CPS-003 (state machines), CPS-004 (capacity),
+//! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
+//! canonical replay hash), CPS-007 (exact reward math), CPS-013 (audit hash and
+//! chain verification), OPS-017/SEC-028 (v2 HMAC-SHA256 backup manifests), and
+//! strict Ed25519 signed checkpoints.
+//!
+//! Zero `unsafe` code is permitted in this module (`#![forbid(unsafe_code)]`).
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use circula_core::capacity::{
+    evaluate_capacity_profile, CapacityProfileInput, PostingOutcome, ProposalDirection,
+};
+use circula_core::money::{
+    add_bounded, format_amount, parse_amount, sum_saturating, MoneyError, MAX_DECIMALS,
+};
+use circula_core::state::{
+    account_state_for, check_member_transition, next_dispute_status, next_tx_status, AccountState,
+    DisputeCommand, DisputeStatus, MemberStatus, TxCommand, TxStatus,
+};
+use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
+use circula_crypto::checkpoint::{
+    CheckpointError, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
+    Ed25519PublicKey, SignedCheckpoint,
+};
+use circula_crypto::manifest::{
+    verify_manifest_auth, BackupManifest, ManifestAuthStatus, ManifestError, ManifestHmacVersion,
+    MANIFEST_FORMAT, MANIFEST_HMAC_VERSION_V2,
+};
+use circula_crypto::secret::SecretBytes;
+use circula_econ::activity::{
+    score as score_activity_fn, ActivityError, ActivityEvent, ActivityKind, ActivityPolicy,
+    ScoreBreakdown,
+};
+use circula_econ::controller::{
+    step as controller_step_fn, CategoryPolicy, CategoryState, ControllerError, Decision,
+    Direction, Observation, Policy, Snapshot, State, Tuning,
+};
+use circula_econ::reward::{compute_reward, Binding, RewardInput};
+use serde::de::{self, Deserializer, SeqAccess, Visitor};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+/// Structured error payload returned when a protocol evaluation fails.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvalError {
+    /// Stable machine-readable error code.
+    pub code: String,
+    /// Human-readable error message.
+    pub message: String,
+    /// Optional offending field name (e.g., for money or activity policy validation).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
+    /// Optional structured failure detail matching CPS conformance vectors.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+impl EvalError {
+    fn new(code: impl Into<String>, message: impl Into<String>) -> Self {
+        Self {
+            code: code.into(),
+            message: message.into(),
+            field: None,
+            detail: None,
+        }
+    }
+
+    fn with_field_detail(
+        code: impl Into<String>,
+        field: impl Into<String>,
+        detail: impl Into<String>,
+        message: impl Into<String>,
+    ) -> Self {
+        Self {
+            code: code.into(),
+            message: message.into(),
+            field: Some(field.into()),
+            detail: Some(detail.into()),
+        }
+    }
+}
+
+/// Top-level JSON envelope returned by [`eval_request`] and [`eval_json`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvalResponse {
+    /// `true` when evaluation succeeded, `false` when an error occurred.
+    pub ok: bool,
+    /// Operation-specific structured JSON output when `ok == true`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub result: Option<Value>,
+    /// Structured error details when `ok == false`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<EvalError>,
+}
+
+impl EvalResponse {
+    fn success(value: impl Serialize) -> Self {
+        match serde_json::to_value(value) {
+            Ok(v) => Self {
+                ok: true,
+                result: Some(v),
+                error: None,
+            },
+            Err(e) => Self::failure(EvalError::new("serialization_error", e.to_string())),
+        }
+    }
+
+    fn failure(error: EvalError) -> Self {
+        Self {
+            ok: false,
+            result: None,
+            error: Some(error),
+        }
+    }
+}
+
+fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct I64FlexibleVisitor;
+
+    impl Visitor<'_> for I64FlexibleVisitor {
+        type Value = i64;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a signed 64-bit integer or canonical decimal string")
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(v)
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            i64::try_from(v).map_err(|_| E::custom("integer exceeds i64::MAX"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            v.parse::<i64>()
+                .map_err(|_| E::custom("invalid i64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_any(I64FlexibleVisitor)
+}
+
+fn de_opt_i64_flexible<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptI64Visitor;
+
+    impl<'de> Visitor<'de> for OptI64Visitor {
+        type Value = Option<i64>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("null, a signed 64-bit integer, or a decimal string")
+        }
+
+        fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_some<D2: Deserializer<'de>>(self, d: D2) -> Result<Self::Value, D2::Error> {
+            de_i64_flexible(d).map(Some)
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(Some(v))
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            i64::try_from(v)
+                .map(Some)
+                .map_err(|_| E::custom("integer exceeds i64::MAX"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            v.parse::<i64>()
+                .map(Some)
+                .map_err(|_| E::custom("invalid i64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_option(OptI64Visitor)
+}
+
+fn de_vec_i64_flexible<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    struct Item(#[serde(deserialize_with = "de_i64_flexible")] i64);
+
+    struct VecVisitor;
+
+    impl<'de> Visitor<'de> for VecVisitor {
+        type Value = Vec<i64>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("an array of signed 64-bit integers or decimal strings")
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+            let mut out = Vec::new();
+            while let Some(Item(v)) = seq.next_element()? {
+                out.push(v);
+            }
+            Ok(out)
+        }
+    }
+
+    deserializer.deserialize_seq(VecVisitor)
+}
+
+fn de_u64_flexible<'de, D>(deserializer: D) -> Result<u64, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct U64FlexibleVisitor;
+
+    impl Visitor<'_> for U64FlexibleVisitor {
+        type Value = u64;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("an unsigned 64-bit integer or canonical decimal string")
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            Ok(v)
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            u64::try_from(v).map_err(|_| E::custom("negative integer not allowed for u64"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            v.parse::<u64>()
+                .map_err(|_| E::custom("invalid u64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_any(U64FlexibleVisitor)
+}
+
+/// Wire input for one category inside [`ControllerPolicyInput`].
+#[derive(Debug, Clone, Deserialize)]
+pub struct ControllerCategoryInput {
+    /// Category identifier.
+    pub id: String,
+    /// Target metric value in basis points.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub target_bp: i64,
+    /// Direction (`1` or `-1`).
+    pub direction: i8,
+    /// Proportional gain in basis points.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub gain_bp: i64,
+    /// Inclusive lower weight bound in basis points.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub lower_bp: i64,
+    /// Inclusive upper weight bound in basis points.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub upper_bp: i64,
+    /// Guardrail signal names.
+    #[serde(default)]
+    pub guardrails: Vec<String>,
+}
+
+/// Wire input for [`circula_econ::controller::Policy`] supporting string `u64` versions.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ControllerPolicyInput {
+    /// Policy version (`u64` or decimal string up to `u64::MAX`).
+    #[serde(deserialize_with = "de_u64_flexible")]
+    pub version: u64,
+    /// Global controller tuning parameters.
+    pub tuning: Tuning,
+    /// Categories sorted in ascending UTF-8 byte order.
+    pub categories: Vec<ControllerCategoryInput>,
+}
+
+/// Wire input for [`circula_econ::controller::State`] supporting string `u64` versions.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ControllerStateInput {
+    /// Policy version (`u64` or decimal string up to `u64::MAX`).
+    #[serde(deserialize_with = "de_u64_flexible")]
+    pub policy_version: u64,
+    /// Per-category controller memory.
+    pub categories: BTreeMap<String, CategoryState>,
+}
+
+/// Wire input for [`circula_econ::controller::Snapshot`].
+#[derive(Debug, Clone, Deserialize)]
+pub struct ControllerSnapshotInput {
+    /// Window end label.
+    pub window_end: String,
+    /// Per-category window observations.
+    #[serde(default)]
+    pub observed: BTreeMap<String, Observation>,
+    /// Guardrail signal breach flags.
+    #[serde(default)]
+    pub breached: BTreeMap<String, bool>,
+    /// Emergency pause flag.
+    #[serde(default)]
+    pub paused: bool,
+}
+
+/// Wire input for one activity event (preserving raw `kind` string for protocol error mapping).
+#[derive(Debug, Clone, Deserialize)]
+pub struct ActivityEventInput {
+    /// Event kind (`"listing"`, `"purchase"`, or `"sale"`).
+    pub kind: String,
+    /// Acting member identifier.
+    pub member: String,
+    /// Counterparty identifier.
+    #[serde(default)]
+    pub counterparty: String,
+    /// Listed or traded item identifier.
+    pub item: String,
+}
+
+/// Wire input for an audit event supporting both `occurred_at_ms` and `occurred_at_unix_ms`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct AuditEventInput {
+    /// Hash of the preceding event (`""` for genesis).
+    #[serde(default)]
+    pub prev_hash: String,
+    /// Event identifier.
+    #[serde(default)]
+    pub id: String,
+    /// Network identifier (`""` for platform scope).
+    #[serde(default)]
+    pub network_id: String,
+    /// 1-based monotonic sequence number.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub seq: i64,
+    /// Event timestamp in Unix milliseconds.
+    #[serde(alias = "occurred_at_unix_ms", deserialize_with = "de_i64_flexible")]
+    pub occurred_at_ms: i64,
+    /// Actor category.
+    #[serde(default)]
+    pub actor_type: String,
+    /// Actor identifier.
+    #[serde(default)]
+    pub actor_id: String,
+    /// Audit action verb.
+    #[serde(default)]
+    pub action: String,
+    /// Target entity type.
+    #[serde(default)]
+    pub target_type: String,
+    /// Target entity identifier.
+    #[serde(default)]
+    pub target_id: String,
+    /// Request correlation identifier.
+    #[serde(default)]
+    pub request_id: String,
+    /// Non-reversible idempotency reference.
+    #[serde(default)]
+    pub idem_ref: String,
+    /// JSON summary before change.
+    #[serde(default)]
+    pub summary_before: String,
+    /// JSON summary after change.
+    #[serde(default)]
+    pub summary_after: String,
+    /// Recorded reason.
+    #[serde(default)]
+    pub reason: String,
+    /// Member IDs concerned by the event.
+    #[serde(default)]
+    pub subject_ids: Vec<String>,
+    /// Persisted chain hash (ignored by `audit_hash`, verified by `verify_audit_chain`).
+    #[serde(default)]
+    pub hash: String,
+}
+
+impl From<AuditEventInput> for AuditEventRecord {
+    fn from(v: AuditEventInput) -> Self {
+        Self {
+            prev_hash: v.prev_hash,
+            id: v.id,
+            network_id: v.network_id,
+            seq: v.seq,
+            occurred_at_ms: v.occurred_at_ms,
+            actor_type: v.actor_type,
+            actor_id: v.actor_id,
+            action: v.action,
+            target_type: v.target_type,
+            target_id: v.target_id,
+            request_id: v.request_id,
+            idem_ref: v.idem_ref,
+            summary_before: v.summary_before,
+            summary_after: v.summary_after,
+            reason: v.reason,
+            subject_ids: v.subject_ids,
+            hash: v.hash,
+        }
+    }
+}
+
+/// Wire input for an expected audit chain head anchor.
+#[derive(Debug, Clone, Deserialize)]
+pub struct AuditHeadInput {
+    /// Expected head sequence number.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub seq: i64,
+    /// Expected head hash.
+    pub hash: String,
+}
+
+/// Wire input for [`CheckpointPayload`] supporting flexible 64-bit integer encodings.
+#[derive(Debug, Clone, Deserialize)]
+pub struct CheckpointPayloadInput {
+    /// Network identifier (`""` for platform scope).
+    #[serde(default)]
+    pub network_id: String,
+    /// Audit chain head sequence number.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub audit_seq: i64,
+    /// Audit chain head hash.
+    #[serde(default)]
+    pub audit_hash: String,
+    /// Ledger sequence number.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub ledger_seq: i64,
+    /// Monotonic backup/checkpoint sequence number.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub backup_seq: i64,
+    /// Creation timestamp in Unix milliseconds.
+    #[serde(deserialize_with = "de_i64_flexible")]
+    pub created_at_ms: i64,
+}
+
+impl From<CheckpointPayloadInput> for CheckpointPayload {
+    fn from(v: CheckpointPayloadInput) -> Self {
+        Self {
+            network_id: v.network_id,
+            audit_seq: v.audit_seq,
+            audit_hash: v.audit_hash,
+            ledger_seq: v.ledger_seq,
+            backup_seq: v.backup_seq,
+            created_at_ms: v.created_at_ms,
+        }
+    }
+}
+
+/// Wire input for [`SignedCheckpoint`].
+#[derive(Debug, Clone, Deserialize)]
+pub struct SignedCheckpointInput {
+    /// Attested checkpoint payload.
+    pub payload: CheckpointPayloadInput,
+    /// Signer identifier.
+    pub signer_id: String,
+    /// 128-character hex-encoded Ed25519 signature.
+    pub signature_hex: String,
+}
+
+/// Zeroizing, redacted UTF-8 secret string wrapper for manifest authentication keys.
+///
+/// Scrubs its heap buffer on drop ([`ZeroizeOnDrop`]) and prints `[REDACTED]` in
+/// [`fmt::Debug`] so formatting an [`EvalRequest`] never prints raw HMAC keys.
+#[derive(Clone, Zeroize, ZeroizeOnDrop)]
+pub struct RedactedSecretString(Zeroizing<String>);
+
+impl RedactedSecretString {
+    /// Wraps `secret` in a zeroizing, redacted container.
+    pub fn new(secret: String) -> Self {
+        Self(Zeroizing::new(secret))
+    }
+
+    /// Exposes the underlying secret string slice.
+    pub fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
+
+    /// Consumes the wrapper and moves its UTF-8 bytes into a zeroizing [`SecretBytes`].
+    pub fn into_secret_bytes(mut self) -> SecretBytes {
+        let raw = std::mem::take(&mut *self.0);
+        SecretBytes::from_vec(raw.into_bytes())
+    }
+}
+
+impl fmt::Debug for RedactedSecretString {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[REDACTED]")
+    }
+}
+
+impl<'de> Deserialize<'de> for RedactedSecretString {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        String::deserialize(deserializer).map(Self::new)
+    }
+}
+
+/// Tagged JSON protocol evaluation request.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+pub enum EvalRequest {
+    /// CPS-001: parse a decimal amount string into signed 64-bit integer minor units.
+    ParseAmount {
+        /// Decimal amount text.
+        text: String,
+        /// Currency decimal precision (`0..=4`).
+        #[serde(deserialize_with = "de_i64_flexible")]
+        decimals: i64,
+    },
+    /// CPS-001: format signed 64-bit integer minor units into a decimal string.
+    FormatAmount {
+        /// Signed integer minor units (`i64` or decimal string).
+        #[serde(alias = "a", alias = "value", deserialize_with = "de_i64_flexible")]
+        amount: i64,
+        /// Currency decimal precision (`0..=4`).
+        #[serde(deserialize_with = "de_i64_flexible")]
+        decimals: i64,
+    },
+    /// CPS-001: checked addition bounded to `[-MAX_BALANCE, MAX_BALANCE]`.
+    AddBounded {
+        /// Current balance (`i64` or decimal string).
+        #[serde(alias = "a", deserialize_with = "de_i64_flexible")]
+        balance: i64,
+        /// Signed delta (`i64` or decimal string).
+        #[serde(alias = "b", deserialize_with = "de_i64_flexible")]
+        delta: i64,
+    },
+    /// CPS-001: exact `i128` sum clamped to `[i64::MIN, i64::MAX]` at completion.
+    SumSaturating {
+        /// Signed 64-bit values (integers or decimal strings).
+        #[serde(deserialize_with = "de_vec_i64_flexible")]
+        values: Vec<i64>,
+    },
+    /// CPS-003: apply a transaction command to a transaction status.
+    NextTxStatus {
+        /// Current transaction status.
+        from: TxStatus,
+        /// Command to apply.
+        #[serde(alias = "cmd")]
+        command: TxCommand,
+    },
+    /// CPS-003: apply a dispute command to a dispute status.
+    NextDisputeStatus {
+        /// Current dispute status.
+        from: DisputeStatus,
+        /// Command to apply.
+        #[serde(alias = "cmd")]
+        command: DisputeCommand,
+    },
+    /// CPS-003: validate a DOM-003 membership status transition.
+    CheckMemberTransition {
+        /// Current membership status.
+        from: MemberStatus,
+        /// Target membership status.
+        to: MemberStatus,
+    },
+    /// CPS-004: evaluate the portable capacity profile.
+    EvaluateCapacity {
+        /// Payer current balance.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        balance: i64,
+        /// Payee current balance.
+        #[serde(default, deserialize_with = "de_i64_flexible")]
+        payee_balance: i64,
+        /// Network default credit limit magnitude.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        default_limit: i64,
+        /// Optional credit limit override.
+        #[serde(default, alias = "override", deserialize_with = "de_opt_i64_flexible")]
+        limit_override: Option<i64>,
+        /// Optional override expiry tick.
+        #[serde(default, deserialize_with = "de_opt_i64_flexible")]
+        expiry: Option<i64>,
+        /// Current evaluation tick.
+        #[serde(default, deserialize_with = "de_i64_flexible")]
+        now: i64,
+        /// Sum of active outgoing reservations on payer.
+        #[serde(default, deserialize_with = "de_i64_flexible")]
+        reserved: i64,
+        /// Transfer amount (must be positive).
+        #[serde(deserialize_with = "de_i64_flexible")]
+        amount: i64,
+        /// Sum of open requests from the same proposer to this payer.
+        #[serde(default, deserialize_with = "de_i64_flexible")]
+        request_sum: i64,
+        /// Proposal direction (`"pay"` or `"request"`).
+        direction: ProposalDirection,
+        /// Whether the payer is the network system account.
+        #[serde(default)]
+        system: bool,
+    },
+    /// CPS-006: evaluate one closed adaptive-controller window and compute `econ.input.v2` hash.
+    ControllerStep {
+        /// Versioned controller policy.
+        policy: ControllerPolicyInput,
+        /// Prior persisted controller state.
+        prior: ControllerStateInput,
+        /// Closed window observation snapshot.
+        snapshot: ControllerSnapshotInput,
+    },
+    /// CPS-007: compute exact floor reward and binding cap precedence.
+    CalculateReward {
+        /// Non-negative base amount.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        base: i64,
+        /// Category weight multiplier in basis points.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        weight_bp: i64,
+        /// Privacy multiplier in basis points.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        privacy_bp: i64,
+        /// Quality multiplier in basis points.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        quality_bp: i64,
+        /// Remaining member allowance.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        member_remaining: i64,
+        /// Remaining category allowance.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        category_remaining: i64,
+        /// Remaining period budget allowance.
+        #[serde(deserialize_with = "de_i64_flexible")]
+        budget_remaining: i64,
+    },
+    /// CPS-005: score member activity under an explicit activity policy.
+    ScoreActivity {
+        /// Owner-supplied activity weighting policy.
+        policy: ActivityPolicy,
+        /// Member identifier to score.
+        member: String,
+        /// Time-ordered activity events.
+        events: Vec<ActivityEventInput>,
+    },
+    /// CPS-013: compute the canonical SHA-256 hash of a single audit event.
+    AuditHash {
+        /// Audit event record.
+        event: AuditEventInput,
+    },
+    /// CPS-013: verify an ordered audit event chain against an optional recorded head.
+    VerifyAuditChain {
+        /// Ordered audit events.
+        events: Vec<AuditEventInput>,
+        /// Optional recorded audit head anchor.
+        #[serde(default)]
+        head: Option<AuditHeadInput>,
+    },
+    /// OPS-017 / SEC-028: verify a v2 canonical JSON HMAC-SHA256 backup manifest.
+    VerifyManifestV2 {
+        /// Parsed backup manifest object.
+        manifest: BackupManifest,
+        /// Hex-encoded HMAC key bytes (mutually exclusive with `key_utf8`).
+        #[serde(default)]
+        key_hex: Option<RedactedSecretString>,
+        /// UTF-8 HMAC key bytes (mutually exclusive with `key_hex`).
+        #[serde(default)]
+        key_utf8: Option<RedactedSecretString>,
+    },
+    /// Verify a domain-separated Ed25519 signed checkpoint using strict verification.
+    VerifyCheckpointEd25519 {
+        /// 64-character hex-encoded Ed25519 verifying key.
+        public_key_hex: String,
+        /// Optional expected signer ID (when present, must match `checkpoint.signer_id`).
+        #[serde(default)]
+        expected_signer_id: Option<String>,
+        /// Signed checkpoint envelope.
+        checkpoint: SignedCheckpointInput,
+    },
+}
+
+#[derive(Serialize)]
+struct ParseAmountOutput {
+    value: String,
+}
+
+#[derive(Serialize)]
+struct FormatAmountOutput {
+    formatted: String,
+}
+
+#[derive(Serialize)]
+struct AddBoundedOutput {
+    ok: bool,
+    value: String,
+}
+
+#[derive(Serialize)]
+struct SumSaturatingOutput {
+    value: String,
+}
+
+#[derive(Serialize)]
+struct NextTxStatusOutput {
+    status: TxStatus,
+    is_terminal: bool,
+    is_posted: bool,
+}
+
+#[derive(Serialize)]
+struct NextDisputeStatusOutput {
+    status: DisputeStatus,
+    is_terminal: bool,
+}
+
+#[derive(Serialize)]
+struct MemberTransitionOutput {
+    allowed: bool,
+    to: MemberStatus,
+    account_state: AccountState,
+}
+
+#[derive(Serialize)]
+struct CapacityOutput {
+    limit: String,
+    available: String,
+    need: String,
+    proposal: bool,
+    posting: PostingOutcome,
+}
+
+#[derive(Serialize)]
+struct ControllerStateOutput {
+    policy_version: String,
+    categories: BTreeMap<String, CategoryState>,
+}
+
+#[derive(Serialize)]
+struct ControllerStepOutput {
+    policy_version: String,
+    window_end: String,
+    input_hash: String,
+    decisions: Vec<Decision>,
+    next: ControllerStateOutput,
+}
+
+#[derive(Serialize)]
+struct RewardOutput {
+    amount: String,
+    uncapped: String,
+    binding: Binding,
+    denied: bool,
+}
+
+#[derive(Serialize)]
+struct ActivityOutput {
+    breakdown: ScoreBreakdown,
+}
+
+#[derive(Serialize)]
+struct AuditHashOutput {
+    hash: String,
+}
+
+#[derive(Serialize)]
+struct AuditChainOutput {
+    valid: bool,
+    events_checked: u64,
+    last_seq: i64,
+    last_hash: String,
+    findings: Vec<AuditFinding>,
+    finding_messages: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct ManifestVerifyOutput {
+    valid: bool,
+    hmac_version: i32,
+}
+
+#[derive(Serialize)]
+struct CheckpointVerifyOutput {
+    valid: bool,
+    signer_id: String,
+    public_key_hex: String,
+}
+
+fn money_error_to_eval(err: MoneyError) -> EvalError {
+    EvalError::with_field_detail(err.code(), err.field(), err.detail(), err.to_string())
+}
+
+fn controller_error_to_eval(err: ControllerError) -> EvalError {
+    let code = match err {
+        ControllerError::InvalidPolicy => "invalid_policy",
+        ControllerError::StalePolicy => "stale_policy",
+        ControllerError::InvalidState => "invalid_state",
+        ControllerError::InvalidSnapshot => "invalid_snapshot",
+        ControllerError::Overflow => "overflow",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+fn manifest_error_to_eval(err: ManifestError) -> EvalError {
+    let code = match err {
+        ManifestError::InvalidJson(_) => "invalid_json",
+        ManifestError::UnsupportedFormat(_) => "unsupported_format",
+        ManifestError::UnsupportedHmacVersion(_) => "unsupported_hmac_version",
+        ManifestError::InvalidTimestamp => "invalid_timestamp",
+        ManifestError::EmptyKey => "empty_key",
+        ManifestError::MissingSignature => "missing_signature",
+        ManifestError::InvalidSignature => "invalid_signature",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+fn checkpoint_error_to_eval(err: CheckpointError) -> EvalError {
+    let code = match err {
+        CheckpointError::EmptySignerId => "empty_signer_id",
+        CheckpointError::InvalidPublicKey => "invalid_public_key",
+        CheckpointError::InvalidSignatureEncoding => "invalid_signature_encoding",
+        CheckpointError::SignerIdMismatch { .. } => "signer_id_mismatch",
+        CheckpointError::UnknownSigner(_) => "unknown_signer",
+        CheckpointError::InvalidSignature => "invalid_signature",
+        CheckpointError::PayloadMismatch => "payload_mismatch",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+/// Evaluates a parsed [`EvalRequest`] deterministically and returns an [`EvalResponse`].
+pub fn eval_request(req: EvalRequest) -> EvalResponse {
+    match req {
+        EvalRequest::ParseAmount { text, decimals } => {
+            let Ok(dec_u8) = u8::try_from(decimals) else {
+                return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));
+            };
+            match parse_amount(&text, dec_u8) {
+                Ok(v) => EvalResponse::success(ParseAmountOutput {
+                    value: v.to_string(),
+                }),
+                Err(e) => EvalResponse::failure(money_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::FormatAmount { amount, decimals } => {
+            if decimals < 0 || decimals > i64::from(MAX_DECIMALS) {
+                return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));
+            }
+            let formatted = format_amount(amount, decimals as u8);
+            EvalResponse::success(FormatAmountOutput { formatted })
+        }
+
+        EvalRequest::AddBounded { balance, delta } => match add_bounded(balance, delta) {
+            Some(v) => EvalResponse::success(AddBoundedOutput {
+                ok: true,
+                value: v.to_string(),
+            }),
+            None => EvalResponse::success(AddBoundedOutput {
+                ok: false,
+                value: "0".to_string(),
+            }),
+        },
+
+        EvalRequest::SumSaturating { values } => {
+            let total = sum_saturating(&values);
+            EvalResponse::success(SumSaturatingOutput {
+                value: total.to_string(),
+            })
+        }
+
+        EvalRequest::NextTxStatus { from, command } => match next_tx_status(from, command) {
+            Ok(status) => EvalResponse::success(NextTxStatusOutput {
+                status,
+                is_terminal: status.is_terminal(),
+                is_posted: status.is_posted(),
+            }),
+            Err(e) => EvalResponse::failure(EvalError::new(e.code(), e.to_string())),
+        },
+
+        EvalRequest::NextDisputeStatus { from, command } => {
+            match next_dispute_status(from, command) {
+                Ok(status) => EvalResponse::success(NextDisputeStatusOutput {
+                    status,
+                    is_terminal: status.is_terminal(),
+                }),
+                Err(e) => EvalResponse::failure(EvalError::new(e.code(), e.to_string())),
+            }
+        }
+
+        EvalRequest::CheckMemberTransition { from, to } => {
+            match check_member_transition(from, to) {
+                Ok(()) => EvalResponse::success(MemberTransitionOutput {
+                    allowed: true,
+                    to,
+                    account_state: account_state_for(to),
+                }),
+                Err(e) => EvalResponse::failure(EvalError::new(e.code(), e.to_string())),
+            }
+        }
+
+        EvalRequest::EvaluateCapacity {
+            balance,
+            payee_balance,
+            default_limit,
+            limit_override,
+            expiry,
+            now,
+            reserved,
+            amount,
+            request_sum,
+            direction,
+            system,
+        } => {
+            let input = CapacityProfileInput {
+                balance,
+                payee_balance,
+                default_limit,
+                limit_override,
+                expiry,
+                now,
+                reserved,
+                amount,
+                request_sum,
+                direction,
+                system,
+            };
+            match evaluate_capacity_profile(&input) {
+                Ok(out) => EvalResponse::success(CapacityOutput {
+                    limit: out.limit.to_string(),
+                    available: out.available.to_string(),
+                    need: out.need.to_string(),
+                    proposal: out.proposal,
+                    posting: out.posting,
+                }),
+                Err(e) => EvalResponse::failure(EvalError::new("capacity_error", e.to_string())),
+            }
+        }
+
+        EvalRequest::ControllerStep {
+            policy,
+            prior,
+            snapshot,
+        } => {
+            let mut categories = Vec::with_capacity(policy.categories.len());
+            for c in policy.categories {
+                let Some(dir) = Direction::from_i8(c.direction) else {
+                    return EvalResponse::failure(controller_error_to_eval(
+                        ControllerError::InvalidPolicy,
+                    ));
+                };
+                categories.push(CategoryPolicy {
+                    id: c.id,
+                    target_bp: c.target_bp,
+                    direction: dir,
+                    gain_bp: c.gain_bp,
+                    lower_bp: c.lower_bp,
+                    upper_bp: c.upper_bp,
+                    guardrails: c.guardrails,
+                });
+            }
+            let policy = Policy {
+                version: policy.version,
+                tuning: policy.tuning,
+                categories,
+            };
+            let prior = State {
+                policy_version: prior.policy_version,
+                categories: prior.categories,
+            };
+            let snapshot = Snapshot {
+                window_end: snapshot.window_end,
+                observed: snapshot.observed,
+                breached: snapshot.breached,
+                paused: snapshot.paused,
+            };
+            match controller_step_fn(&policy, &prior, &snapshot) {
+                Ok(res) => EvalResponse::success(ControllerStepOutput {
+                    policy_version: res.policy_version.to_string(),
+                    window_end: res.window_end,
+                    input_hash: res.input_hash,
+                    decisions: res.decisions,
+                    next: ControllerStateOutput {
+                        policy_version: res.next.policy_version.to_string(),
+                        categories: res.next.categories,
+                    },
+                }),
+                Err(e) => EvalResponse::failure(controller_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::CalculateReward {
+            base,
+            weight_bp,
+            privacy_bp,
+            quality_bp,
+            member_remaining,
+            category_remaining,
+            budget_remaining,
+        } => {
+            let input = RewardInput {
+                base,
+                weight_bp,
+                privacy_bp,
+                quality_bp,
+                member_remaining,
+                category_remaining,
+                budget_remaining,
+            };
+            match compute_reward(input) {
+                Ok(res) => EvalResponse::success(RewardOutput {
+                    amount: res.amount.to_string(),
+                    uncapped: res.uncapped.to_string(),
+                    binding: res.binding,
+                    denied: res.denied(),
+                }),
+                Err(e) => EvalResponse::failure(EvalError::new(e.as_str(), e.to_string())),
+            }
+        }
+
+        EvalRequest::ScoreActivity {
+            policy,
+            member,
+            events,
+        } => {
+            if let Err(pe) = policy.validate() {
+                return EvalResponse::failure(EvalError::with_field_detail(
+                    "policy",
+                    pe.field,
+                    pe.reason,
+                    pe.to_string(),
+                ));
+            }
+            if member.is_empty() {
+                let err = ActivityError::InvalidEvent {
+                    index: None,
+                    reason: "scored member is empty",
+                };
+                return EvalResponse::failure(EvalError::new("invalid_event", err.to_string()));
+            }
+            let mut typed_events = Vec::with_capacity(events.len());
+            for (idx, ev) in events.into_iter().enumerate() {
+                let kind = match ev.kind.as_str() {
+                    "listing" => ActivityKind::Listing,
+                    "purchase" => ActivityKind::Purchase,
+                    "sale" => ActivityKind::Sale,
+                    other => {
+                        return EvalResponse::failure(EvalError::new(
+                            "invalid_event",
+                            format!(
+                                "econ: invalid activity event: event {idx}: unknown kind {other:?}"
+                            ),
+                        ));
+                    }
+                };
+                typed_events.push(ActivityEvent {
+                    kind,
+                    member: ev.member,
+                    counterparty: ev.counterparty,
+                    item: ev.item,
+                });
+            }
+            match score_activity_fn(&policy, &member, &typed_events) {
+                Ok(breakdown) => EvalResponse::success(ActivityOutput { breakdown }),
+                Err(ActivityError::InvalidPolicy(pe)) => EvalResponse::failure(
+                    EvalError::with_field_detail("policy", pe.field, pe.reason, pe.to_string()),
+                ),
+                Err(err @ ActivityError::InvalidEvent { .. }) => {
+                    EvalResponse::failure(EvalError::new("invalid_event", err.to_string()))
+                }
+                Err(err @ ActivityError::Overflow) => {
+                    EvalResponse::failure(EvalError::new("overflow", err.to_string()))
+                }
+            }
+        }
+
+        EvalRequest::AuditHash { event } => {
+            let record = AuditEventRecord::from(event);
+            EvalResponse::success(AuditHashOutput {
+                hash: audit_hash(&record),
+            })
+        }
+
+        EvalRequest::VerifyAuditChain { events, head } => {
+            let records: Vec<AuditEventRecord> =
+                events.into_iter().map(AuditEventRecord::from).collect();
+            let head_ref = head.as_ref().map(|h| (h.seq, h.hash.as_str()));
+            let report = verify_audit_chain(&records, head_ref);
+            let finding_messages: Vec<String> =
+                report.findings.iter().map(ToString::to_string).collect();
+            EvalResponse::success(AuditChainOutput {
+                valid: report.is_valid(),
+                events_checked: report.events_checked,
+                last_seq: report.last_seq,
+                last_hash: report.last_hash,
+                findings: report.findings,
+                finding_messages,
+            })
+        }
+
+        EvalRequest::VerifyManifestV2 {
+            manifest,
+            key_hex,
+            key_utf8,
+        } => {
+            let key = match (key_hex, key_utf8) {
+                (Some(hex_str), None) => match SecretBytes::from_hex(hex_str.as_str()) {
+                    Ok(k) => k,
+                    Err(e) => {
+                        return EvalResponse::failure(EvalError::new("invalid_key", e.to_string()))
+                    }
+                },
+                (None, Some(utf8)) => utf8.into_secret_bytes(),
+                _ => {
+                    return EvalResponse::failure(EvalError::new(
+                        "invalid_request",
+                        "exactly one of key_hex or key_utf8 must be supplied",
+                    ));
+                }
+            };
+            if manifest.format != MANIFEST_FORMAT {
+                return EvalResponse::failure(manifest_error_to_eval(
+                    ManifestError::UnsupportedFormat(manifest.format),
+                ));
+            }
+            if manifest.hmac_version != MANIFEST_HMAC_VERSION_V2 {
+                return EvalResponse::failure(manifest_error_to_eval(
+                    ManifestError::UnsupportedHmacVersion(manifest.hmac_version),
+                ));
+            }
+            match verify_manifest_auth(&manifest, Some(&key)) {
+                Ok(ManifestAuthStatus::Authenticated {
+                    version: ManifestHmacVersion::V2,
+                }) => EvalResponse::success(ManifestVerifyOutput {
+                    valid: true,
+                    hmac_version: MANIFEST_HMAC_VERSION_V2,
+                }),
+                Ok(_) => EvalResponse::failure(manifest_error_to_eval(
+                    ManifestError::UnsupportedHmacVersion(manifest.hmac_version),
+                )),
+                Err(e) => EvalResponse::failure(manifest_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::VerifyCheckpointEd25519 {
+            public_key_hex,
+            expected_signer_id,
+            checkpoint,
+        } => {
+            let pk = match Ed25519PublicKey::from_hex(&public_key_hex) {
+                Ok(pk) => pk,
+                Err(e) => return EvalResponse::failure(checkpoint_error_to_eval(e)),
+            };
+            let signed = SignedCheckpoint {
+                payload: CheckpointPayload::from(checkpoint.payload),
+                signer_id: checkpoint.signer_id,
+                signature_hex: checkpoint.signature_hex,
+            };
+            let verifier = match expected_signer_id {
+                Some(expected_id) => {
+                    match Ed25519CheckpointVerifier::with_signer_id(pk, expected_id) {
+                        Ok(v) => v,
+                        Err(e) => return EvalResponse::failure(checkpoint_error_to_eval(e)),
+                    }
+                }
+                None => {
+                    if signed.signer_id.is_empty() {
+                        return EvalResponse::failure(checkpoint_error_to_eval(
+                            CheckpointError::EmptySignerId,
+                        ));
+                    }
+                    Ed25519CheckpointVerifier::any_signer_id(pk)
+                }
+            };
+            match verifier.verify_checkpoint(&signed) {
+                Ok(()) => EvalResponse::success(CheckpointVerifyOutput {
+                    valid: true,
+                    signer_id: signed.signer_id,
+                    public_key_hex: pk.to_hex(),
+                }),
+                Err(e) => EvalResponse::failure(checkpoint_error_to_eval(e)),
+            }
+        }
+    }
+}
+
+/// Parses a JSON protocol request string, evaluates it, and serializes the JSON response.
+///
+/// Rejects payloads larger than [`crate::ffi::MAX_FFI_BYTES`] with a structured
+/// `input_too_large` error. Never panics on malformed JSON or invalid protocol inputs.
+pub fn eval_json(input: &str) -> String {
+    if input.len() > crate::ffi::MAX_FFI_BYTES {
+        let response = EvalResponse::failure(EvalError::new(
+            "input_too_large",
+            "input exceeds maximum FFI buffer size",
+        ));
+        return serde_json::to_string(&response).unwrap_or_else(|_| {
+            r#"{"ok":false,"error":{"code":"input_too_large","message":"input exceeds maximum FFI buffer size"}}"#
+                .to_string()
+        });
+    }
+    let response = match serde_json::from_str::<EvalRequest>(input) {
+        Ok(req) => eval_request(req),
+        Err(e) => EvalResponse::failure(EvalError::new("invalid_request", e.to_string())),
+    };
+    serde_json::to_string(&response).unwrap_or_else(|_| {
+        r#"{"ok":false,"error":{"code":"serialization_error","message":"failed to encode response"}}"#
+            .to_string()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use circula_crypto::checkpoint::{CheckpointSigner, Ed25519CheckpointSigner};
+    use circula_crypto::manifest::{sign_manifest_v2, LedgerSummary};
+    use circula_crypto::secret::SecretKey32;
+    use serde_json::json;
+
+    fn run(req: Value) -> EvalResponse {
+        let out = eval_json(&req.to_string());
+        serde_json::from_str(&out).expect("valid EvalResponse JSON")
+    }
+
+    #[test]
+    fn money_operations_match_protocol() {
+        let r = run(json!({"op": "parse_amount", "text": "25.5", "decimals": 2}));
+        assert!(r.ok);
+        assert_eq!(r.result.unwrap()["value"], "2550");
+
+        let r_err =
+            run(json!({"op": "parse_amount", "text": "922337203685477.5808", "decimals": 4}));
+        assert!(!r_err.ok);
+        let err = r_err.error.unwrap();
+        assert_eq!(err.code, "validation-failed");
+        assert_eq!(err.field.as_deref(), Some("amount"));
+        assert_eq!(err.detail.as_deref(), Some("too large"));
+
+        let r_fmt =
+            run(json!({"op": "format_amount", "amount": "-9223372036854775808", "decimals": 4}));
+        assert!(r_fmt.ok);
+        assert_eq!(r_fmt.result.unwrap()["formatted"], "-922337203685477.5808");
+
+        let r_bnd =
+            run(json!({"op": "add_bounded", "balance": "4611686018427387904", "delta": "1"}));
+        assert!(r_bnd.ok);
+        let bnd = r_bnd.result.unwrap();
+        assert_eq!(bnd["ok"], false);
+        assert_eq!(bnd["value"], "0");
+
+        let r_sum = run(json!({
+            "op": "sum_saturating",
+            "values": ["4611686018427387904", "4611686018427387904", "-4611686018427387904", "-4611686018427387904"]
+        }));
+        assert!(r_sum.ok);
+        assert_eq!(r_sum.result.unwrap()["value"], "0");
+    }
+
+    #[test]
+    fn state_and_capacity_operations_match_protocol() {
+        let tx = run(json!({"op": "next_tx_status", "from": "proposed", "command": "accept"}));
+        assert!(tx.ok);
+        assert_eq!(tx.result.unwrap()["status"], "completed");
+
+        let bad_tx = run(json!({"op": "next_tx_status", "from": "reversed", "command": "accept"}));
+        assert!(!bad_tx.ok);
+        assert_eq!(bad_tx.error.unwrap().code, "invalid-transaction-state");
+
+        let disp =
+            run(json!({"op": "next_dispute_status", "from": "open", "command": "start_review"}));
+        assert!(disp.ok);
+        assert_eq!(disp.result.unwrap()["status"], "under_review");
+
+        let mem = run(json!({"op": "check_member_transition", "from": "pending", "to": "active"}));
+        assert!(mem.ok);
+        let mres = mem.result.unwrap();
+        assert_eq!(mres["allowed"], true);
+        assert_eq!(mres["account_state"], "active");
+
+        let cap = run(json!({
+            "op": "evaluate_capacity",
+            "balance": "0",
+            "payee_balance": "0",
+            "default_limit": "100",
+            "limit_override": "200",
+            "expiry": "0",
+            "now": "0",
+            "reserved": "0",
+            "amount": "150",
+            "request_sum": "0",
+            "direction": "pay",
+            "system": false
+        }));
+        assert!(cap.ok);
+        let cres = cap.result.unwrap();
+        assert_eq!(cres["limit"], "100");
+        assert_eq!(cres["proposal"], false);
+        assert_eq!(cres["posting"], "credit");
+    }
+
+    #[test]
+    fn controller_reward_and_activity_operations_match_protocol() {
+        let ctrl = run(json!({
+            "op": "controller_step",
+            "policy": {
+                "version": "1",
+                "tuning": {
+                    "step_cap_bp": 500,
+                    "deadband_bp": 200,
+                    "alpha_num": 2,
+                    "alpha_den": 15,
+                    "min_windows": 1,
+                    "min_cohort": 20
+                },
+                "categories": [{
+                    "id": "participation",
+                    "target_bp": 7000,
+                    "direction": 1,
+                    "gain_bp": 2000,
+                    "lower_bp": 5000,
+                    "upper_bp": 20000,
+                    "guardrails": ["budget", "disputes"]
+                }]
+            },
+            "prior": {
+                "policy_version": "1",
+                "categories": {
+                    "participation": {
+                        "weight_bp": 10000,
+                        "prev_error_bp": 0,
+                        "has_prev": false,
+                        "windows": 0
+                    }
+                }
+            },
+            "snapshot": {
+                "window_end": "2026-12-01",
+                "paused": false,
+                "observed": {
+                    "participation": { "value_bp": 4000, "cohort": 50 }
+                },
+                "breached": {}
+            }
+        }));
+        assert!(ctrl.ok, "controller failed: {:?}", ctrl.error);
+        let cres = ctrl.result.unwrap();
+        assert_eq!(
+            cres["input_hash"],
+            "ebc3be7d942f5ca9484a2d699aea74885ef7cb96ecdb1a66d627921be7aec298"
+        );
+        assert_eq!(cres["decisions"][0]["next_bp"], 10500);
+        assert_eq!(cres["decisions"][0]["reason"], "moved");
+
+        let rew = run(json!({
+            "op": "calculate_reward",
+            "base": "1000",
+            "weight_bp": 11000,
+            "privacy_bp": 12500,
+            "quality_bp": 8000,
+            "member_remaining": "5000",
+            "category_remaining": "5000",
+            "budget_remaining": "700"
+        }));
+        assert!(rew.ok);
+        let rres = rew.result.unwrap();
+        assert_eq!(rres["uncapped"], "1100");
+        assert_eq!(rres["amount"], "700");
+        assert_eq!(rres["binding"], "budget");
+
+        let act = run(json!({
+            "op": "score_activity",
+            "policy": {
+                "version": "fixture",
+                "listing_weight": 1,
+                "trade_weight": 10,
+                "new_counterparty_bonus": 5,
+                "unique_item_bonus": 2,
+                "repeat_decay_num": 1,
+                "repeat_decay_den": 2,
+                "max_repeats_counted": 2,
+                "max_listings_counted": 5
+            },
+            "member": "mem-a",
+            "events": [
+                {"kind": "listing", "member": "mem-a", "counterparty": "", "item": "item-x"},
+                {"kind": "purchase", "member": "mem-a", "counterparty": "mem-b", "item": "item-y"},
+                {"kind": "sale", "member": "mem-a", "counterparty": "mem-b", "item": "item-y"},
+                {"kind": "purchase", "member": "mem-a", "counterparty": "mem-c", "item": "item-z"},
+                {"kind": "sale", "member": "mem-a", "counterparty": "mem-a", "item": "item-x"},
+                {"kind": "sale", "member": "mem-b", "counterparty": "mem-a", "item": "item-q"}
+            ]
+        }));
+        assert!(act.ok);
+        assert_eq!(act.result.unwrap()["breakdown"]["total"], 40);
+    }
+
+    #[test]
+    fn audit_manifest_v2_and_ed25519_checkpoint_operations() {
+        let h = run(json!({
+            "op": "audit_hash",
+            "event": {
+                "prev_hash": "previous-hash",
+                "id": "event-legacy",
+                "network_id": "network-legacy",
+                "seq": 17,
+                "occurred_at_unix_ms": 1700000000123_i64,
+                "actor_type": "network_administrator",
+                "actor_id": "member-admin",
+                "action": "transaction.completed",
+                "target_type": "transaction",
+                "target_id": "transaction-legacy",
+                "request_id": "request-legacy",
+                "idem_ref": "idem-legacy",
+                "summary_before": "{\"status\":\"proposed\"}",
+                "summary_after": "{\"amount\":2500,\"status\":\"completed\"}",
+                "reason": "fixed audit fixture",
+                "subject_ids": ["member-z", "member-a"]
+            }
+        }));
+        assert!(h.ok);
+        assert_eq!(
+            h.result.unwrap()["hash"],
+            "b38fd6df574433218ca26bb7d39853153800e7a748e0ba914aa64932c141a706"
+        );
+
+        let chain_ok = run(json!({
+            "op": "verify_audit_chain",
+            "events": [{
+                "prev_hash": "",
+                "id": "aud-001",
+                "network_id": "net-1",
+                "seq": 1,
+                "occurred_at_unix_ms": 1700000001000_i64,
+                "actor_type": "network_administrator",
+                "actor_id": "mem-admin",
+                "action": "network.created",
+                "target_type": "network",
+                "target_id": "net-1",
+                "request_id": "req-001",
+                "idem_ref": "",
+                "summary_before": "",
+                "summary_after": "{\"status\":\"setup\"}",
+                "reason": "initial network setup",
+                "subject_ids": ["mem-admin"],
+                "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+            }],
+            "head": {
+                "seq": 1,
+                "hash": "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+            }
+        }));
+        assert!(chain_ok.ok);
+        assert_eq!(chain_ok.result.unwrap()["valid"], true);
+
+        // Manifest v2 sign & verify roundtrip + tamper detection.
+        let mut manifest = BackupManifest {
+            format: MANIFEST_FORMAT,
+            created_at: "2026-01-02T03:04:05Z".to_string(),
+            reason: "manual".to_string(),
+            app_version: "v1.0".to_string(),
+            schema_version: 23,
+            file: "snapshot.db".to_string(),
+            bytes: 123,
+            sha256: "abcdef".to_string(),
+            integrity_check: "ok".to_string(),
+            ledger_verification: LedgerSummary {
+                status: "ok".to_string(),
+                networks: 2,
+                failing_networks: 0,
+                reason: String::new(),
+                platform_audit: "ok".to_string(),
+                historical_limit_coverage: None,
+            },
+            encrypted: true,
+            cipher: "AES-256-GCM".to_string(),
+            plaintext_bytes: 100,
+            plaintext_sha256: "012345".to_string(),
+            hmac_version: MANIFEST_HMAC_VERSION_V2,
+            hmac_sha256: String::new(),
+            plaintext: false,
+            purpose: String::new(),
+        };
+        let key_str = concat!("manifest-version-", "regression-fixture-", "0123456789");
+        let key = SecretBytes::new(key_str.as_bytes());
+        sign_manifest_v2(&mut manifest, &key).expect("sign manifest v2");
+
+        let m_ok = run(json!({
+            "op": "verify_manifest_v2",
+            "manifest": manifest,
+            "key_utf8": key_str
+        }));
+        assert!(m_ok.ok, "manifest verify failed: {:?}", m_ok.error);
+        assert_eq!(m_ok.result.unwrap()["valid"], true);
+
+        let mut tampered_manifest = manifest.clone();
+        tampered_manifest.bytes += 1;
+        let m_bad = run(json!({
+            "op": "verify_manifest_v2",
+            "manifest": tampered_manifest,
+            "key_utf8": key_str
+        }));
+        assert!(!m_bad.ok);
+        assert_eq!(m_bad.error.unwrap().code, "invalid_signature");
+
+        // Ed25519 strict checkpoint verification + tamper detection.
+        let signer = Ed25519CheckpointSigner::from_seed_with_id(
+            SecretKey32::from_bytes([0x42; 32]),
+            "operator-alpha",
+        )
+        .expect("signer");
+        let payload = CheckpointPayload {
+            network_id: "net-1".to_string(),
+            audit_seq: 42,
+            audit_hash: "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e"
+                .to_string(),
+            ledger_seq: 100,
+            backup_seq: 7,
+            created_at_ms: 1_765_954_595_000,
+        };
+        let signed = signer.sign_checkpoint(&payload).expect("sign checkpoint");
+        let pk_hex = signer.public_key().to_hex();
+
+        let cp_ok = run(json!({
+            "op": "verify_checkpoint_ed25519",
+            "public_key_hex": pk_hex,
+            "expected_signer_id": "operator-alpha",
+            "checkpoint": signed
+        }));
+        assert!(cp_ok.ok, "checkpoint verify failed: {:?}", cp_ok.error);
+        assert_eq!(cp_ok.result.unwrap()["valid"], true);
+
+        let mut bad_cp = signed.clone();
+        bad_cp.payload.audit_seq += 1;
+        let cp_bad = run(json!({
+            "op": "verify_checkpoint_ed25519",
+            "public_key_hex": pk_hex,
+            "expected_signer_id": "operator-alpha",
+            "checkpoint": bad_cp
+        }));
+        assert!(!cp_bad.ok);
+        assert_eq!(cp_bad.error.unwrap().code, "invalid_signature");
+    }
+
+    #[test]
+    fn verify_manifest_v2_request_debug_redacts_keys_and_zeroizes() {
+        fn assert_zeroize_traits<T: Zeroize + ZeroizeOnDrop>() {}
+        assert_zeroize_traits::<RedactedSecretString>();
+
+        let manifest = BackupManifest {
+            format: MANIFEST_FORMAT,
+            created_at: "2026-01-02T03:04:05Z".to_string(),
+            hmac_version: MANIFEST_HMAC_VERSION_V2,
+            ..BackupManifest::default()
+        };
+
+        let utf8_canary = concat!("canary-hmac-", "utf8-value-", "998877");
+        let req_utf8: EvalRequest = serde_json::from_value(json!({
+            "op": "verify_manifest_v2",
+            "manifest": manifest,
+            "key_utf8": utf8_canary
+        }))
+        .expect("deserialize utf8 request");
+        let dbg_utf8 = format!("{req_utf8:?}");
+        assert!(dbg_utf8.contains("[REDACTED]"), "got: {dbg_utf8}");
+        assert!(
+            !dbg_utf8.contains("canary-hmac"),
+            "raw key leaked: {dbg_utf8}"
+        );
+        assert!(!dbg_utf8.contains("998877"), "raw key leaked: {dbg_utf8}");
+
+        let hex_canary = "ab".repeat(32);
+        let req_hex: EvalRequest = serde_json::from_value(json!({
+            "op": "verify_manifest_v2",
+            "manifest": manifest,
+            "key_hex": hex_canary
+        }))
+        .expect("deserialize hex request");
+        let dbg_hex = format!("{req_hex:?}");
+        assert!(dbg_hex.contains("[REDACTED]"), "got: {dbg_hex}");
+        assert!(!dbg_hex.contains("ababab"), "raw hex key leaked: {dbg_hex}");
+    }
+
+    #[test]
+    fn score_activity_checks_empty_member_before_unknown_event_kind() {
+        let res = run(json!({
+            "op": "score_activity",
+            "policy": {
+                "version": "fixture",
+                "listing_weight": 1,
+                "trade_weight": 10,
+                "new_counterparty_bonus": 5,
+                "unique_item_bonus": 2,
+                "repeat_decay_num": 1,
+                "repeat_decay_den": 2,
+                "max_repeats_counted": 2,
+                "max_listings_counted": 5
+            },
+            "member": "",
+            "events": [
+                {"kind": "unknown_kind", "member": "mem-a", "counterparty": "", "item": "item-x"}
+            ]
+        }));
+        assert!(!res.ok);
+        let err = res.error.expect("error payload");
+        assert_eq!(err.code, "invalid_event");
+        assert_eq!(
+            err.message,
+            "econ: invalid activity event: scored member is empty"
+        );
+    }
+}

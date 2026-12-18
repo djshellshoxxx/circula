@@ -1,0 +1,716 @@
+{
+  "protocol": "CPS-002",
+  "version": "0.1-draft",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "scenarios": [
+    {
+      "id": "default-limit-and-over-limit-recovery",
+      "default_credit_limit": "100",
+      "accounts": [
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-bob",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 1000,
+          "idempotency_key": "k-1",
+          "tx_id": "tx-1",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "100",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-100", "acc-bob": "100" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 1001,
+          "idempotency_key": "k-2",
+          "tx_id": "tx-2",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "1",
+          "expected": {
+            "ok": false,
+            "error": "insufficient_credit",
+            "balances": { "acc-alice": "-100", "acc-bob": "100" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-bob",
+          "now_ms": 1002,
+          "idempotency_key": "k-3",
+          "tx_id": "tx-3",
+          "payer": "acc-bob",
+          "payee": "acc-alice",
+          "amount": "1",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-99", "acc-bob": "99" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "expired-override-over-limit-incoming-credit-recovery",
+      "default_credit_limit": "100",
+      "accounts": [
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "-150",
+          "limit_override": "200",
+          "limit_override_until_ms": 1000
+        },
+        {
+          "id": "acc-bob",
+          "is_system": false,
+          "balance": "150",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 999,
+          "idempotency_key": "k-1",
+          "tx_id": "tx-1",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "50",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-200", "acc-bob": "200" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 1000,
+          "idempotency_key": "k-2",
+          "tx_id": "tx-2",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "1",
+          "expected": {
+            "ok": false,
+            "error": "insufficient_credit",
+            "balances": { "acc-alice": "-200", "acc-bob": "200" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-bob",
+          "now_ms": 1000,
+          "idempotency_key": "k-3",
+          "tx_id": "tx-3",
+          "payer": "acc-bob",
+          "payee": "acc-alice",
+          "amount": "60",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-140", "acc-bob": "140" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-bob",
+          "now_ms": 1001,
+          "idempotency_key": "k-4",
+          "tx_id": "tx-4",
+          "payer": "acc-bob",
+          "payee": "acc-alice",
+          "amount": "45",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-95", "acc-bob": "95" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 1002,
+          "idempotency_key": "k-5",
+          "tx_id": "tx-5",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "5",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-100", "acc-bob": "100" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-and-full-reversals",
+      "default_credit_limit": "100",
+      "accounts": [
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-bob",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 2000,
+          "idempotency_key": "k-1",
+          "tx_id": "tx-1",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "100",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-100", "acc-bob": "100" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 2001,
+          "idempotency_key": "r-1",
+          "tx_id": "rev-1",
+          "original_tx_id": "tx-1",
+          "amount": "40",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "original_status": "completed",
+            "original_reversed_total": "40",
+            "balances": { "acc-alice": "-60", "acc-bob": "60" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 2002,
+          "idempotency_key": "r-bad",
+          "tx_id": "rev-bad",
+          "original_tx_id": "tx-1",
+          "amount": "61",
+          "expected": {
+            "ok": false,
+            "error": "invalid_amount",
+            "balances": { "acc-alice": "-60", "acc-bob": "60" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 2003,
+          "idempotency_key": "r-2",
+          "tx_id": "rev-2",
+          "original_tx_id": "tx-1",
+          "amount": "60",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "original_status": "reversed",
+            "original_reversed_total": "100",
+            "balances": { "acc-alice": "0", "acc-bob": "0" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 2004,
+          "idempotency_key": "r-3",
+          "tx_id": "rev-3",
+          "original_tx_id": "tx-1",
+          "amount": "1",
+          "expected": {
+            "ok": false,
+            "error": "invalid_state",
+            "balances": { "acc-alice": "0", "acc-bob": "0" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 2005,
+          "idempotency_key": "r-4",
+          "tx_id": "rev-4",
+          "original_tx_id": "rev-1",
+          "amount": "10",
+          "expected": {
+            "ok": false,
+            "error": "invalid_state",
+            "balances": { "acc-alice": "0", "acc-bob": "0" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reversal-blocked-by-led5-capacity",
+      "default_credit_limit": "50",
+      "accounts": [
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": "100",
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-bob",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-carol",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 3000,
+          "idempotency_key": "k-1",
+          "tx_id": "tx-1",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "80",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-80", "acc-bob": "80", "acc-carol": "0" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-bob",
+          "now_ms": 3001,
+          "idempotency_key": "k-2",
+          "tx_id": "tx-2",
+          "payer": "acc-bob",
+          "payee": "acc-carol",
+          "amount": "120",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-80", "acc-bob": "-40", "acc-carol": "120" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 3002,
+          "idempotency_key": "r-1",
+          "tx_id": "rev-1",
+          "original_tx_id": "tx-1",
+          "amount": "20",
+          "expected": {
+            "ok": false,
+            "error": "insufficient_credit",
+            "balances": { "acc-alice": "-80", "acc-bob": "-40", "acc-carol": "120" }
+          }
+        },
+        {
+          "op": "reverse",
+          "actor": "mem-admin",
+          "now_ms": 3003,
+          "idempotency_key": "r-2",
+          "tx_id": "rev-2",
+          "original_tx_id": "tx-1",
+          "amount": "10",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "original_status": "completed",
+            "original_reversed_total": "10",
+            "balances": { "acc-alice": "-70", "acc-bob": "-50", "acc-carol": "120" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "idempotency-replay-and-conflict",
+      "default_credit_limit": "50",
+      "accounts": [
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-bob",
+          "is_system": false,
+          "balance": "0",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4000,
+          "idempotency_key": "",
+          "tx_id": "tx-0",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "25",
+          "expected": {
+            "ok": false,
+            "error": "key_required",
+            "balances": { "acc-alice": "0", "acc-bob": "0" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4001,
+          "idempotency_key": "idem-a",
+          "tx_id": "tx-1",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "25",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-25", "acc-bob": "25" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4002,
+          "idempotency_key": "idem-a",
+          "tx_id": "tx-2",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "25",
+          "expected": {
+            "ok": true,
+            "replayed": true,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-25", "acc-bob": "25" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4003,
+          "idempotency_key": "idem-a",
+          "tx_id": "tx-3",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "26",
+          "expected": {
+            "ok": false,
+            "error": "key_reused",
+            "balances": { "acc-alice": "-25", "acc-bob": "25" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4004,
+          "idempotency_key": "idem-fail",
+          "tx_id": "tx-4",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "100",
+          "expected": {
+            "ok": false,
+            "error": "insufficient_credit",
+            "balances": { "acc-alice": "-25", "acc-bob": "25" }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 4005,
+          "idempotency_key": "idem-fail",
+          "tx_id": "tx-5",
+          "payer": "acc-alice",
+          "payee": "acc-bob",
+          "amount": "25",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": { "acc-alice": "-50", "acc-bob": "50" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-account-exempt-and-max-balance-bounds",
+      "default_credit_limit": "10",
+      "accounts": [
+        {
+          "id": "acc-sys",
+          "is_system": true,
+          "balance": "-4611686018427387900",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        },
+        {
+          "id": "acc-alice",
+          "is_system": false,
+          "balance": "4611686018427387900",
+          "limit_override": null,
+          "limit_override_until_ms": null
+        }
+      ],
+      "steps": [
+        {
+          "op": "post_trade",
+          "actor": "system",
+          "now_ms": 5000,
+          "idempotency_key": "sys-1",
+          "tx_id": "tx-1",
+          "payer": "acc-sys",
+          "payee": "acc-alice",
+          "amount": "4",
+          "expected": {
+            "ok": true,
+            "replayed": false,
+            "tx_status": "completed",
+            "balances": {
+              "acc-sys": "-4611686018427387904",
+              "acc-alice": "4611686018427387904"
+            }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "system",
+          "now_ms": 5001,
+          "idempotency_key": "sys-2",
+          "tx_id": "tx-2",
+          "payer": "acc-sys",
+          "payee": "acc-alice",
+          "amount": "1",
+          "expected": {
+            "ok": false,
+            "error": "balance_bound",
+            "balances": {
+              "acc-sys": "-4611686018427387904",
+              "acc-alice": "4611686018427387904"
+            }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 5002,
+          "idempotency_key": "self-1",
+          "tx_id": "tx-3",
+          "payer": "acc-alice",
+          "payee": "acc-alice",
+          "amount": "1",
+          "expected": {
+            "ok": false,
+            "error": "self_transfer",
+            "balances": {
+              "acc-sys": "-4611686018427387904",
+              "acc-alice": "4611686018427387904"
+            }
+          }
+        },
+        {
+          "op": "post_trade",
+          "actor": "mem-alice",
+          "now_ms": 5003,
+          "idempotency_key": "zero-1",
+          "tx_id": "tx-4",
+          "payer": "acc-alice",
+          "payee": "acc-sys",
+          "amount": "0",
+          "expected": {
+            "ok": false,
+            "error": "invalid_amount",
+            "balances": {
+              "acc-sys": "-4611686018427387904",
+              "acc-alice": "4611686018427387904"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "ledger_snapshots": [
+    {
+      "id": "valid-balanced-snapshot",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-60", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "60", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "100", "reversed_total": "40", "original_tx_id": "" },
+        { "id": "rev-1", "kind": "reversal", "status": "completed", "payer": "acc-bob", "payee": "acc-alice", "amount": "40", "reversed_total": "0", "original_tx_id": "tx-1" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-2", "tx_id": "tx-1", "account_id": "acc-bob", "amount": "100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-3", "tx_id": "rev-1", "account_id": "acc-bob", "amount": "-40", "ledger_seq": 2, "posted_at_ms": 2000 },
+        { "id": "e-4", "tx_id": "rev-1", "account_id": "acc-alice", "amount": "40", "ledger_seq": 2, "posted_at_ms": 2000 }
+      ],
+      "expected_ok": true,
+      "expected_findings": []
+    },
+    {
+      "id": "tampered-cached-balance-led3",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-99", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "99", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "100", "reversed_total": "0", "original_tx_id": "" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-2", "tx_id": "tx-1", "account_id": "acc-bob", "amount": "100", "ledger_seq": 1, "posted_at_ms": 1000 }
+      ],
+      "expected_ok": false,
+      "expected_findings": [
+        "account acc-alice cached balance -99 != sum of entries -100",
+        "account acc-bob cached balance 99 != sum of entries 100"
+      ]
+    },
+    {
+      "id": "tampered-nonzero-network-totals-led1",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-100", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "110", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "100", "reversed_total": "0", "original_tx_id": "" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-2", "tx_id": "tx-1", "account_id": "acc-bob", "amount": "110", "ledger_seq": 1, "posted_at_ms": 1000 }
+      ],
+      "expected_ok": false,
+      "expected_findings": [
+        "transaction tx-1 entry sum 10 != 0",
+        "network totals not zero: balances 10, entries 10"
+      ]
+    },
+    {
+      "id": "tampered-reversal-total-led2",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-60", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "60", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "100", "reversed_total": "50", "original_tx_id": "" },
+        { "id": "rev-1", "kind": "reversal", "status": "completed", "payer": "acc-bob", "payee": "acc-alice", "amount": "40", "reversed_total": "0", "original_tx_id": "tx-1" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-2", "tx_id": "tx-1", "account_id": "acc-bob", "amount": "100", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-3", "tx_id": "rev-1", "account_id": "acc-bob", "amount": "-40", "ledger_seq": 2, "posted_at_ms": 2000 },
+        { "id": "e-4", "tx_id": "rev-1", "account_id": "acc-alice", "amount": "40", "ledger_seq": 2, "posted_at_ms": 2000 }
+      ],
+      "expected_ok": false,
+      "expected_findings": [
+        "transaction tx-1 reversed_total 50 != sum of completed reversals 40"
+      ]
+    },
+    {
+      "id": "tampered-over-limit-historical-debit-led5",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-101", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "101", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "101", "reversed_total": "0", "original_tx_id": "" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-101", "ledger_seq": 1, "posted_at_ms": 1000 },
+        { "id": "e-2", "tx_id": "tx-1", "account_id": "acc-bob", "amount": "101", "ledger_seq": 1, "posted_at_ms": 1000 }
+      ],
+      "expected_ok": false,
+      "expected_findings": [
+        "entry e-1 historical credit check: debit leaves account acc-alice at -101 below its then-effective limit 100"
+      ]
+    },
+    {
+      "id": "tampered-posted-tx-missing-entry-led1",
+      "default_credit_limit": "100",
+      "accounts": [
+        { "id": "acc-alice", "is_system": false, "balance": "-100", "limit_override": null, "limit_override_until_ms": null },
+        { "id": "acc-bob", "is_system": false, "balance": "0", "limit_override": null, "limit_override_until_ms": null }
+      ],
+      "transactions": [
+        { "id": "tx-1", "kind": "trade", "status": "completed", "payer": "acc-alice", "payee": "acc-bob", "amount": "100", "reversed_total": "0", "original_tx_id": "" }
+      ],
+      "entries": [
+        { "id": "e-1", "tx_id": "tx-1", "account_id": "acc-alice", "amount": "-100", "ledger_seq": 1, "posted_at_ms": 1000 }
+      ],
+      "expected_ok": false,
+      "expected_findings": [
+        "transaction tx-1 has 1 entries (expected 2)",
+        "transaction tx-1 entry sum -100 != 0",
+        "network totals not zero: balances -100, entries -100"
+      ]
+    }
+  ]
+}
