@@ -3,7 +3,7 @@ module github.com/djshellshoxxx/circula
 go 1.26.12
 
 require (
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/google/uuid v1.6.0
 	golang.org/x/crypto v0.60.0
 	golang.org/x/text v0.44.0
