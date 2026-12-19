@@ -314,7 +314,7 @@ fn verify_multikey_single_checkpoint(
     let mut keyring = MultiKeyCheckpointVerifier::new();
     for (explicit_id, pk) in entries {
         let id = explicit_id.clone().unwrap_or_else(|| pk.to_hex());
-        if let Err(err) = keyring.insert(id, *pk) {
+        if let Err(err) = keyring.try_insert(id, *pk) {
             return VerifyReport::fail_one(KIND_CHECKPOINT, json!({}), err.to_string());
         }
     }

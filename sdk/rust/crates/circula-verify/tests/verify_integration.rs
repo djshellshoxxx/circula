@@ -411,6 +411,30 @@ fn checkpoint_single_and_quorum_rollback_and_equivocation() {
     assert!(verify_checkpoint_bytes(&c_named_json, &named_arg, 1, None).ok);
     let wrong_name_arg = vec![format!("op-east={}", named.public_key().to_hex())];
     assert!(!verify_checkpoint_bytes(&c_named_json, &wrong_name_arg, 1, None).ok);
+
+    // Duplicate signer_id with distinct keys in multi-key single checkpoint verification fails closed
+    let dup_id_args = vec![
+        format!("op-shared={}", s1.public_key().to_hex()),
+        format!("op-shared={}", s2.public_key().to_hex()),
+    ];
+    let c_shared = Ed25519CheckpointSigner::from_seed_with_id(
+        SecretKey32::from_bytes([0x11; 32]),
+        "op-shared",
+    )
+    .expect("shared signer")
+    .sign_checkpoint(&p1)
+    .expect("sign shared");
+    let c_shared_json = serde_json::to_vec(&c_shared).expect("json");
+    let dup_id_res = verify_checkpoint_bytes(&c_shared_json, &dup_id_args, 1, None);
+    assert!(!dup_id_res.ok);
+    assert!(
+        dup_id_res
+            .findings
+            .iter()
+            .any(|f| f.contains("duplicate trusted checkpoint signer_id")),
+        "unexpected findings: {:?}",
+        dup_id_res.findings
+    );
 }
 
 #[test]

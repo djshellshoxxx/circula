@@ -79,8 +79,8 @@ impl fmt::Display for HttpMethod {
 
 /// Transport-agnostic HTTP request built by [`RequestBuilder`].
 ///
-/// [`fmt::Debug`] always redacts `Authorization`, `Cookie`, and `X-CSRF-Token` values
-/// so credentials are never leaked in logs (`SEC-020`).
+/// [`fmt::Debug`] always redacts `Authorization`, `Proxy-Authorization`, `Cookie`,
+/// `X-Api-Key`, and `X-CSRF-Token` values so credentials are never leaked in logs (`SEC-020`).
 #[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
     /// HTTP method.
@@ -107,7 +107,9 @@ impl fmt::Debug for HttpRequest {
             .iter()
             .map(|(k, v)| {
                 let is_sensitive = k.eq_ignore_ascii_case("authorization")
+                    || k.eq_ignore_ascii_case("proxy-authorization")
                     || k.eq_ignore_ascii_case("cookie")
+                    || k.eq_ignore_ascii_case("x-api-key")
                     || k.eq_ignore_ascii_case("x-csrf-token");
                 (
                     k.as_str(),
@@ -263,10 +265,16 @@ impl RequestBuilder {
         Ok(self)
     }
 
-    /// Appends a validated HTTP header, rejecting CR/LF injection and invalid token names.
+    /// Appends a validated HTTP header, rejecting CR/LF injection, invalid token names,
+    /// and hop-by-hop/framing headers (`Transfer-Encoding`, `Content-Length`, `Host`, `Connection`).
     pub fn header(mut self, name: &str, value: &str) -> Result<Self, ClientError> {
         validate_header_name(name)?;
         validate_header_value(value)?;
+        if is_forbidden_request_header(name) {
+            return Err(ClientError::InvalidRequest(format!(
+                "forbidden hop-by-hop/framing header '{name}'"
+            )));
+        }
         self.set_header_unchecked(name, value);
         Ok(self)
     }
@@ -538,4 +546,11 @@ pub(crate) fn find_header_ci<'a>(headers: &'a [(String, String)], name: &str) ->
         .iter()
         .find(|(k, _)| k.eq_ignore_ascii_case(name))
         .map(|(_, v)| v.as_str())
+}
+
+fn is_forbidden_request_header(name: &str) -> bool {
+    name.eq_ignore_ascii_case("transfer-encoding")
+        || name.eq_ignore_ascii_case("content-length")
+        || name.eq_ignore_ascii_case("host")
+        || name.eq_ignore_ascii_case("connection")
 }

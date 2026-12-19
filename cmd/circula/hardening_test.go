@@ -431,10 +431,26 @@ func TestSignedBackupManifest(t *testing.T) {
 	if code != exitFailure || !strings.Contains(errOut.String(), "signature") {
 		t.Fatalf("forged manifest with key set: code %d, %s", code, errOut.String())
 	}
-	// Same file, no key configured: restore proceeds but says plainly it is unauthenticated.
+	// Same file beside the signed rollback anchor with no key configured: fails closed.
 	out.Reset()
 	errOut.Reset()
 	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback anchor") {
+		t.Fatalf("unkeyed restore beside signed anchor: code %d\n%s\n%s", code, out.String(), errOut.String())
+	}
+	// Same file without any rollback anchor and no key configured: restore proceeds
+	// but says plainly it is unauthenticated.
+	isolated := t.TempDir()
+	isoPath := filepath.Join(isolated, filepath.Base(path))
+	if err := copyFileSync(path, isoPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFileSync(path+".manifest.json", isoPath+".manifest.json"); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", isoPath}, &out, &errOut)
 	if code != exitOK || !strings.Contains(out.String(), "not authenticated") {
 		t.Fatalf("unkeyed restore: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}

@@ -1,5 +1,36 @@
 # Circula handoff
 
+## 2026-12-19 UTC: M2/M3 Rust SDK, WASM GitHub Pages verifier, app tests, audit remediation, fuzz/stress & QA/QC
+
+Parallel Team A (protocol/Rust SDK/WASM/Pages) and Team B (Go app/CI/core tests) work integrated cleanly onto `main`, audited by two independent read-only auditors, remediated, fuzz/stress-tested, and deployed to GitHub Pages (`https://djshellshoxxx.github.io/circula/`).
+
+- **Checkpoint commit `aa89ca0`** (GitHub Pages run `50449365995` passed):
+  - **Team A (`sdk/rust/`, `site/`, `.github/workflows/pages.yml`)**:
+    - Added CPS-013 `audit-anchor` v2/v1 (`circula-crypto/src/anchor.rs`) and `CIRCBK1` chunked AES-256-GCM / HKDF-SHA256 container (`circula-crypto/src/backup.rs`).
+    - Added Milestone M2 offline verifier library and zero-dependency CLI (`sdk/rust/crates/circula-verify/`: `verify-manifest`, `verify-backup`, `verify-anchor`, `verify-checkpoint`, `verify-audit-chain`).
+    - Added Milestone M3 transport-agnostic typed `/api/v1` SDK (`sdk/rust/crates/circula-client/`: strict minor-unit wire strings, 35 canonical RFC 9457 error codes, `Idempotency-Key`, strong `If-Match` ETags, cursor pagination, `BearerToken` zeroization, RFC 6901 pointer escaping, bounded loopback HTTP/1.1 transport).
+    - Extended `circula-wasm` (`verify_anchor_v2`, `inspect_circbk1_header`) with Node WASM smoke checks (15/15 passing).
+    - Built zero-CDN, strict-CSP static site (`site/`) with interactive in-browser `circula-wasm` verifier panels and SHA-pinned `.github/workflows/pages.yml` deployment workflow.
+  - **Team B (Go app, CI, spec coverage)**:
+    - Applied PR #178 cross-platform CI fixes (`.gitattributes` LF pin for `/docs/protocols/**`, Windows unprivileged symlink skip guards, `macos-15-intel` 90m/75m race headroom, 2026-12-17 handoff).
+    - Migrated 15 `cmd/circula/*_test.go` files off direct `time.Now()` (QA-041 baseline shrunk 41 -> 26 files).
+    - Added 8 deterministic tests: `VIS-001` copy guard, `SEC-018` erasure deferral lifecycle, `QA-004` system-account exemption, `QA-011` ledger-posting contention, `FR-095` export determinism, `OPS-010` backup-key rotation, `OPS-014` metrics series, and `PER-013` dashboard balance oracle.
+- **Audit remediation (0 Critical, 11 Important addressed + Minor hardening)**:
+  - **Rust/WASM/Site**: bounded regular-file/symlink-rejecting reader in `circula-verify`, duplicate `signer_id` rejection in `MultiKeyCheckpointVerifier::try_insert`, hop-by-hop framing header blocking (`Transfer-Encoding`, `Content-Length`, `Host`, `Connection`) and header redaction in `circula-client`, `Zeroizing<Vec<u8>>` plaintext buffers in `circula-crypto::backup::decrypt_backup`, `InspectCircbk1Header` hex length cap + checkpoint payload invariant checks + `alloc_zeroed`/zeroize-on-free in `circula-wasm`, raw JSON string anchor input + strict decimals + linear-memory scrubbing + `form-action 'none'` CSP + 7-crate table in `site/`.
+  - **Go/App/Docs**: shared `readBoundedRegularFile` (`O_NOFOLLOW|O_NONBLOCK` + `os.SameFile`) in `cmdAuditAnchor` and `readManifest`, `anchorMAC` error propagation, unkeyed explicit-file backup and `-allow-unsigned` restore rollback-anchor checks in `cmd/circula/commands.go` (plus updated regression tests), `recordErasureDeferral` transactional re-checks against concurrent erasure/status/resolved disputes, production Go parity test `cmd/circula/crypto_parity_real_test.go`, `maxChunk` enforcement and `clear()` in `backupcrypt.go`, `vis001_copy_guard_test.go` covering `site/`, `CONTRIBUTING.md` action allowlist, and refreshed `docs/TODO.md`.
+- **Verification**:
+  - Go static & contract: `make fmt-check vet hygiene actions-check`, `make contract` (95 ops, 191 status pairs), `make traceability-check` all pass.
+  - Go full suite: `go test -count=1 ./...` passed (24/24 test-bearing packages).
+  - Go light fuzz: 33/33 `Fuzz*` targets across `domain`, `econ`, `pwlist`, `httpx`, `web/messages`, `api`, `web`, `netimport`, `service`, and `cmd/circula` passed.
+  - Go load & contention stress: `TestLoadConcurrentTrades` (4,000/4,000 trades, 103.5 trades/s, 0 errors, `ledger_ok=true`, sum=0) and `-race` `TestParallel|TestHotspot|TestQA011` passed.
+  - Cross-language conformance: `bash scripts/run-protocol-conformance.sh --with-rust` passed (10 suites, 337 vectors, all 7 Rust crates, 15/15 WASM runtime checks, 793,932 B release `.wasm`).
+  - Rust quality & stress: `cargo fmt --all -- --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo check --no-default-features`, `PROPTEST_CASES=500 cargo test --locked --workspace` (159/159), and `cargo test --locked --release --workspace` all passed.
+  - Static site smoke test: `node --check` clean and HTTP 200 on all 6 assets including `circula_wasm.wasm`.
+- **Remaining owner-gated / open items**:
+  - Owner policy/release decisions in `docs/DECISIONS.md` §5–6 and `LICENSING.md` (economic activation / unadopted PR #163, held PR #177, manual screen-reader pass `UX-056`/`QA-035`, `SEC-033` independent external security audit, `Unicode-3.0` build-only proc-macro note for `unicode-ident`, `argon2calibrate` target-host run, counsel items).
+  - Open PRs for owner triage/closure: `#83`, `#85`, `#107`, `#163`, `#167`, `#169`–`#174`, `#177`, `#178` (applied on `main`), `#179`.
+  - Optional future engineering once owner approves: CI license check covering `sdk/rust/Cargo.lock`, remaining 26 `QA-041` baseline files, `M4` governed runtime adoption, and Easy roadmap items (`PR #179`).
+
 ## 2026-12-17 UTC: parallel application, protocol and Rust SDK mission (PRs #168, #176, #175)
 
 Three independently reviewed and hosted-CI-qualified pull requests merged cleanly into `main`:

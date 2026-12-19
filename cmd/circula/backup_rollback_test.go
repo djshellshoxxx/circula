@@ -965,3 +965,93 @@ func TestRollbackScheduledBackupToAdvancesAnchorAndPreRestoreDoesNot(t *testing.
 		t.Fatalf("older scheduled backup with allowRollback=true = (%v, %v)", auth, err)
 	}
 }
+
+func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+	bkDir := filepath.Join(dir, "backups")
+	if err := os.MkdirAll(bkDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	encKeyFile := writeSecret(t, base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x5a}, 32)), 0o600)
+	anchorPath := RollbackAnchorPath(bkDir)
+
+	// Seed an unsigned rollback anchor in bkDir so an unkeyed explicit-file
+	// backup must detect and advance it, and an unkeyed -allow-unsigned restore
+	// must enforce it.
+	raw, err := openRaw(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = raw.Close() }()
+	cfg := testConfigFor(db)
+	encKey := []byte(base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x5a}, 32)))
+	ledger := func(ctx context.Context, p string) (LedgerSummary, error) {
+		return verifyFile(ctx, p, cfg)
+	}
+
+	at1 := rollbackTestBaseTime
+	oldBackup := filepath.Join(bkDir, "old.db.enc")
+	mf1, err := snapshotWith(context.Background(), raw, oldBackup, "manual", at1, ledger, snapshotKeys{
+		Encrypt:            encKey,
+		RollbackAnchorPath: anchorPath,
+	})
+	if err != nil {
+		t.Fatalf("snapshot 1: %v", err)
+	}
+	if mf1.BackupSeq != 1 {
+		t.Fatalf("snapshot 1 BackupSeq = %d, want 1", mf1.BackupSeq)
+	}
+
+	// Explicit destination file (not a directory) without backup-key must still
+	// detect and advance the existing unsigned rollback anchor in its directory.
+	explicitDest := filepath.Join(bkDir, "explicit-manual.db.enc")
+	var out, errOut bytes.Buffer
+	code := run([]string{
+		"backup", "-database", db, "-backup-encryption-key-file", encKeyFile, explicitDest,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("explicit-file unkeyed backup failed: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+	mf2, err := readManifest(explicitDest + ".manifest.json")
+	if err != nil {
+		t.Fatalf("readManifest explicit: %v", err)
+	}
+	if mf2.BackupSeq != 2 {
+		t.Fatalf("explicit-file backup BackupSeq = %d, want 2 (anchor must be resolved for explicit files)", mf2.BackupSeq)
+	}
+	anchor2, err := LoadRollbackAnchor(anchorPath, nil)
+	if err != nil || anchor2.BackupSeq != 2 || anchor2.BackupSHA256 != mf2.SHA256 {
+		t.Fatalf("unsigned anchor after explicit-file backup = %+v err=%v, want seq 2", anchor2, err)
+	}
+
+	// Restoring the older backup with -allow-unsigned (no backup-key) MUST be
+	// refused when an unsigned rollback anchor records a newer sequence.
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-allow-unsigned", "-database", db, "-backup-dir", bkDir,
+		"-backup-encryption-key-file", encKeyFile, oldBackup,
+	}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback") {
+		t.Fatalf("unsigned older restore without -allow-rollback not refused: code=%d stderr=%s", code, errOut.String())
+	}
+
+	// With -allow-rollback, the unsigned older restore succeeds.
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"restore", "-overwrite", "-allow-unsigned", "-allow-rollback", "-database", db, "-backup-dir", bkDir,
+		"-backup-encryption-key-file", encKeyFile, oldBackup,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("unsigned older restore with -allow-rollback failed: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+	}
+
+	// Equivocating backup at the anchored sequence must be refused even with -allow-rollback.
+	equivManifest := *mf2
+	equivManifest.SHA256 = strings.Repeat("e", 64)
+	if err := CheckRestoreRollback(anchorPath, &equivManifest, nil, true); err == nil || !strings.Contains(err.Error(), "equivocation") {
+		t.Fatalf("equivocating unsigned backup was not refused: %v", err)
+	}
+}

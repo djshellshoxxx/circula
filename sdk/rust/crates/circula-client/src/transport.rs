@@ -173,6 +173,11 @@ impl Http1Transport {
         for (name, value) in &req.headers {
             validate_header_name(name)?;
             validate_header_value(value)?;
+            if name.eq_ignore_ascii_case("transfer-encoding") {
+                return Err(ClientError::InvalidRequest(
+                    "forbidden hop-by-hop/framing header 'Transfer-Encoding'".to_owned(),
+                ));
+            }
             if name.eq_ignore_ascii_case("host")
                 || name.eq_ignore_ascii_case("connection")
                 || name.eq_ignore_ascii_case("content-length")

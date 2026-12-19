@@ -29,8 +29,8 @@ use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus, AnchorError};
 use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
 use circula_crypto::backup::{parse_backup_header, BackupError, KDF_ARGON2, KDF_HKDF};
 use circula_crypto::checkpoint::{
-    CheckpointError, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
-    Ed25519PublicKey, SignedCheckpoint,
+    validate_payload_invariants, CheckpointError, CheckpointPayload, CheckpointVerifier,
+    Ed25519CheckpointVerifier, Ed25519PublicKey, SignedCheckpoint,
 };
 use circula_crypto::manifest::{
     verify_manifest_auth, BackupManifest, ManifestAuthStatus, ManifestError, ManifestHmacVersion,
@@ -50,6 +50,9 @@ use serde::de::{self, Deserializer, SeqAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+/// Maximum permitted hex string length for `inspect_circbk1_header` (16 KiB chars).
+const MAX_CIRCBK1_HEADER_HEX_CHARS: usize = 16 * 1024;
 
 /// Structured error payload returned when a protocol evaluation fails.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -892,6 +895,7 @@ fn checkpoint_error_to_eval(err: CheckpointError) -> EvalError {
         CheckpointError::UnknownSigner(_) => "unknown_signer",
         CheckpointError::InvalidSignature => "invalid_signature",
         CheckpointError::PayloadMismatch => "payload_mismatch",
+        CheckpointError::DuplicateTrustedSigner(_) => "duplicate_trusted_signer",
     };
     EvalError::new(code, err.to_string())
 }
@@ -1272,11 +1276,19 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                 }
             };
             match verifier.verify_checkpoint(&signed) {
-                Ok(()) => EvalResponse::success(CheckpointVerifyOutput {
-                    valid: true,
-                    signer_id: signed.signer_id,
-                    public_key_hex: pk.to_hex(),
-                }),
+                Ok(()) => {
+                    if let Err(e) = validate_payload_invariants(&signed.payload) {
+                        return EvalResponse::failure(EvalError::new(
+                            "invalid_payload",
+                            e.to_string(),
+                        ));
+                    }
+                    EvalResponse::success(CheckpointVerifyOutput {
+                        valid: true,
+                        signer_id: signed.signer_id,
+                        public_key_hex: pk.to_hex(),
+                    })
+                }
                 Err(e) => EvalResponse::failure(checkpoint_error_to_eval(e)),
             }
         }
@@ -1319,6 +1331,12 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
         }
 
         EvalRequest::InspectCircbk1Header { header_hex } => {
+            if header_hex.len() > MAX_CIRCBK1_HEADER_HEX_CHARS {
+                return EvalResponse::failure(EvalError::new(
+                    "input_too_large",
+                    "CIRCBK1 header_hex exceeds maximum length of 16384 characters",
+                ));
+            }
             let bytes = match decode_hex_bytes(&header_hex) {
                 Ok(b) => b,
                 Err(msg) => return EvalResponse::failure(EvalError::new("invalid_hex", msg)),
@@ -1918,5 +1936,80 @@ mod tests {
         }));
         assert!(!bad_char.ok);
         assert_eq!(bad_char.error.unwrap().code, "invalid_hex");
+
+        // Oversized header_hex (> 16 KiB chars) is rejected before decoding.
+        let oversized = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": "aa".repeat(MAX_CIRCBK1_HEADER_HEX_CHARS / 2 + 1)
+        }));
+        assert!(!oversized.ok);
+        assert_eq!(oversized.error.unwrap().code, "input_too_large");
+    }
+
+    #[test]
+    fn verify_checkpoint_ed25519_rejects_invalid_payload_invariants() {
+        let signer = Ed25519CheckpointSigner::from_seed_with_id(
+            SecretKey32::from_bytes([0x42; 32]),
+            "operator-alpha",
+        )
+        .expect("signer");
+        let pk_hex = signer.public_key().to_hex();
+
+        let bad_payloads = [
+            CheckpointPayload {
+                network_id: "net-1".to_string(),
+                audit_seq: -1,
+                audit_hash: String::new(),
+                ledger_seq: 1,
+                backup_seq: 1,
+                created_at_ms: 1_765_954_595_000,
+            },
+            CheckpointPayload {
+                network_id: "net-1".to_string(),
+                audit_seq: 0,
+                audit_hash: "aa".repeat(32),
+                ledger_seq: 1,
+                backup_seq: 1,
+                created_at_ms: 1_765_954_595_000,
+            },
+            CheckpointPayload {
+                network_id: "net-1".to_string(),
+                audit_seq: 1,
+                audit_hash: String::new(),
+                ledger_seq: 1,
+                backup_seq: 1,
+                created_at_ms: 1_765_954_595_000,
+            },
+            CheckpointPayload {
+                network_id: "net-1".to_string(),
+                audit_seq: 0,
+                audit_hash: String::new(),
+                ledger_seq: -5,
+                backup_seq: 1,
+                created_at_ms: 1_765_954_595_000,
+            },
+            CheckpointPayload {
+                network_id: "net-1".to_string(),
+                audit_seq: 0,
+                audit_hash: String::new(),
+                ledger_seq: 0,
+                backup_seq: -1,
+                created_at_ms: 1_765_954_595_000,
+            },
+        ];
+
+        for bad_payload in bad_payloads {
+            let signed = signer
+                .sign_checkpoint(&bad_payload)
+                .expect("sign bad payload");
+            let res = run(json!({
+                "op": "verify_checkpoint_ed25519",
+                "public_key_hex": pk_hex,
+                "expected_signer_id": "operator-alpha",
+                "checkpoint": signed
+            }));
+            assert!(!res.ok, "expected failure for payload {bad_payload:?}");
+            assert_eq!(res.error.unwrap().code, "invalid_payload");
+        }
     }
 }

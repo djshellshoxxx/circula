@@ -470,7 +470,7 @@ fn process_backup_chunks(
             Ok(bytes) => Zeroizing::new(bytes),
             Err(_) => {
                 let alt_aad = chunk_aad(&header.raw, idx, !is_final);
-                if cipher
+                let alt_ok = cipher
                     .decrypt(
                         nonce,
                         Payload {
@@ -478,8 +478,9 @@ fn process_backup_chunks(
                             aad: &alt_aad,
                         },
                     )
-                    .is_ok()
-                {
+                    .map(Zeroizing::new)
+                    .is_ok();
+                if alt_ok {
                     if is_final {
                         return Err(BackupError::Truncated);
                     }
@@ -507,11 +508,11 @@ fn process_backup_chunks(
 
 /// Authenticates and decrypts a complete `CIRCBK1` container into plaintext.
 pub fn decrypt_backup(container: &[u8], secret: &[u8]) -> Result<Vec<u8>, BackupError> {
-    let mut plaintext = Vec::new();
+    let mut plaintext = Zeroizing::new(Vec::new());
     process_backup_chunks(container, secret, |chunk| {
         plaintext.extend_from_slice(chunk);
     })?;
-    Ok(plaintext)
+    Ok(plaintext.to_vec())
 }
 
 /// Authenticates every chunk tag and framing byte of a `CIRCBK1` container

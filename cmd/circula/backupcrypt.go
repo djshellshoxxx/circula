@@ -80,6 +80,7 @@ func deriveBackupKeyContext(ctx context.Context, secret []byte, kdf byte, salt [
 		return nil, err
 	}
 	kind, ikm := parseBackupSecret(secret)
+	defer clear(ikm)
 	if kind != kdf {
 		return nil, errBackupWrongKey
 	}
@@ -149,8 +150,11 @@ var errBlankBackupSecret = errors.New("backup-encryption-key is blank (only whit
 func newEncryptWriter(w io.Writer, secret []byte, chunk int) (io.WriteCloser, error) {
 	if chunk <= 0 {
 		chunk = defaultChunk
+	} else if chunk > maxChunk {
+		return nil, fmt.Errorf("backup chunk size %d exceeds maximum (%d)", chunk, maxChunk)
 	}
 	kdf, ikm := parseBackupSecret(secret)
+	defer clear(ikm)
 	if len(ikm) == 0 {
 		return nil, errBlankBackupSecret
 	}
@@ -170,6 +174,7 @@ func newEncryptWriter(w io.Writer, secret []byte, chunk int) (io.WriteCloser, er
 	if err != nil {
 		return nil, err
 	}
+	defer clear(key)
 	aead, err := newGCM(key)
 	if err != nil {
 		return nil, err
@@ -281,6 +286,7 @@ func newDecryptReader(r io.Reader, secret []byte) (io.Reader, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer clear(key)
 	aead, err := newGCM(key)
 	if err != nil {
 		return nil, err

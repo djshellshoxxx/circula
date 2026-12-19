@@ -146,6 +146,8 @@ export async function evalCircula(requestObj) {
     new Uint8Array(wasm.memory.buffer, inPtr, inputBytes.length).set(inputBytes);
     outPtr = wasm.circula_eval_json(inPtr, inputBytes.length);
   } finally {
+    inputBytes.fill(0);
+    new Uint8Array(wasm.memory.buffer, inPtr, inputBytes.length).fill(0);
     wasm.circula_dealloc(inPtr, inputBytes.length);
   }
 
@@ -159,6 +161,7 @@ export async function evalCircula(requestObj) {
   try {
     outCopy = new Uint8Array(wasm.memory.buffer, outPtr, outLen).slice();
   } finally {
+    new Uint8Array(wasm.memory.buffer, outPtr, outLen).fill(0);
     wasm.circula_dealloc(outPtr, outLen);
   }
 

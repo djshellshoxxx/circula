@@ -549,6 +549,8 @@ pub enum ClientError {
     InvalidResponse(String),
     /// Failed to serialize a request body.
     Serialization(String),
+    /// Caller supplied an invalid request configuration (such as a forbidden hop-by-hop header).
+    InvalidRequest(String),
     /// Caller supplied an invalid CPS-017 wire value, path segment, or header.
     WireFormat(WireFormatError),
 }
@@ -611,6 +613,7 @@ impl fmt::Display for ClientError {
             Self::TlsUnsupported(msg) => write!(f, "TLS not supported: {msg}"),
             Self::InvalidResponse(msg) => write!(f, "invalid server response: {msg}"),
             Self::Serialization(msg) => write!(f, "request serialization error: {msg}"),
+            Self::InvalidRequest(msg) => write!(f, "invalid request: {msg}"),
             Self::WireFormat(err) => fmt::Display::fmt(err, f),
         }
     }

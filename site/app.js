@@ -446,23 +446,43 @@ function wireSampleButtons() {
   }
 }
 
+function parseDecimalsField(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error("Decimals must not be empty (expected integer 0–4).");
+  }
+  const value = Number(trimmed);
+  if (!Number.isInteger(value) || value < 0 || value > 4) {
+    throw new Error("Decimals must be an integer between 0 and 4.");
+  }
+  return value;
+}
+
 function wireForms() {
   // 1a. parse_amount
   document.getElementById("form-parse-amount")?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const out = document.getElementById("out-parse-amount");
-    const text = document.getElementById("parse-text").value;
-    const decimals = Number(document.getElementById("parse-decimals").value);
-    await runOp(out, { op: "parse_amount", text, decimals }, "Parsed");
+    try {
+      const text = document.getElementById("parse-text").value;
+      const decimals = parseDecimalsField(document.getElementById("parse-decimals").value);
+      await runOp(out, { op: "parse_amount", text, decimals }, "Parsed");
+    } catch (err) {
+      renderClientError(out, err.message);
+    }
   });
 
   // 1b. format_amount
   document.getElementById("form-format-amount")?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const out = document.getElementById("out-format-amount");
-    const amount = document.getElementById("format-amount").value.trim();
-    const decimals = Number(document.getElementById("format-decimals").value);
-    await runOp(out, { op: "format_amount", amount, decimals }, "Formatted");
+    try {
+      const amount = document.getElementById("format-amount").value.trim();
+      const decimals = parseDecimalsField(document.getElementById("format-decimals").value);
+      await runOp(out, { op: "format_amount", amount, decimals }, "Formatted");
+    } catch (err) {
+      renderClientError(out, err.message);
+    }
   });
 
   // 2a. audit_hash
@@ -577,10 +597,10 @@ function wireForms() {
     ev.preventDefault();
     const out = document.getElementById("out-anchor-v2");
     try {
-      const anchor = parseJsonField(
-        document.getElementById("anchor-json").value,
-        "audit anchor JSON"
-      );
+      const anchor = document.getElementById("anchor-json").value.trim();
+      if (!anchor) {
+        throw new Error("audit anchor JSON must not be empty.");
+      }
       const keyHex = document.getElementById("anchor-key-hex").value.trim();
       const req = { op: "verify_anchor_v2", anchor };
       if (keyHex) {

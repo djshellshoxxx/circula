@@ -2,10 +2,15 @@
 //! `circula-verify`.
 
 use std::env;
-use std::fs;
-use std::path::PathBuf;
+use std::fs::{self, File};
+use std::io::Read;
+use std::path::{Path, PathBuf};
 
 use circula_crypto::secret::SecretBytes;
+
+const MAX_KEY_FILE_BYTES: u64 = 64 * 1024;
+const MAX_JSON_FILE_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_BACKUP_FILE_BYTES: u64 = 512 * 1024 * 1024;
 
 use crate::report::VerifyReport;
 use crate::{
@@ -339,14 +344,76 @@ fn trim_trailing_newlines(mut bytes: Vec<u8>) -> Vec<u8> {
     bytes
 }
 
+fn read_bounded_regular_file(
+    path: &Path,
+    max_bytes: u64,
+    label: &str,
+    zeroize_on_err: bool,
+) -> Result<Vec<u8>, String> {
+    let link_meta = fs::symlink_metadata(path)
+        .map_err(|e| format!("failed to stat {label} '{}': {e}", path.display()))?;
+    if link_meta.file_type().is_symlink() {
+        return Err(format!(
+            "refusing to read {label} '{}': symlinks are not permitted",
+            path.display()
+        ));
+    }
+    if !link_meta.is_file() {
+        return Err(format!(
+            "refusing to read {label} '{}': not a regular file",
+            path.display()
+        ));
+    }
+
+    let file = File::open(path)
+        .map_err(|e| format!("failed to read {label} '{}': {e}", path.display()))?;
+    let meta = file
+        .metadata()
+        .map_err(|e| format!("failed to inspect {label} '{}': {e}", path.display()))?;
+    if !meta.is_file() {
+        return Err(format!(
+            "refusing to read {label} '{}': not a regular file",
+            path.display()
+        ));
+    }
+    if meta.len() > max_bytes {
+        return Err(format!(
+            "{label} '{}' exceeds maximum size of {max_bytes} bytes",
+            path.display()
+        ));
+    }
+
+    let mut buf = Vec::new();
+    let read_res = file.take(max_bytes.saturating_add(1)).read_to_end(&mut buf);
+    if let Err(e) = read_res {
+        if zeroize_on_err {
+            drop(SecretBytes::from_vec(buf));
+        }
+        return Err(format!("failed to read {label} '{}': {e}", path.display()));
+    }
+    if buf.len() as u64 > max_bytes {
+        if zeroize_on_err {
+            drop(SecretBytes::from_vec(buf));
+        }
+        return Err(format!(
+            "{label} '{}' exceeds maximum size of {max_bytes} bytes",
+            path.display()
+        ));
+    }
+    Ok(buf)
+}
+
 /// Loads secret bytes from a file path or environment variable, stripping
 /// trailing `\r`/`\n` line endings and wrapping in a zeroizing [`SecretBytes`].
 ///
-/// Secret contents are never included in returned error messages.
+/// Key files must be regular files (no symlinks, FIFOs, devices, or directories)
+/// no larger than 64 KiB. Secret contents are never included in returned error
+/// messages.
 pub fn load_secret(source: &KeySource) -> Result<SecretBytes, String> {
     let raw = match source {
-        KeySource::File(path) => fs::read(path)
-            .map_err(|e| format!("failed to read key file '{}': {e}", path.display()))?,
+        KeySource::File(path) => {
+            read_bounded_regular_file(path, MAX_KEY_FILE_BYTES, "key file", true)?
+        }
         KeySource::Env(var) => env::var(var)
             .map(String::into_bytes)
             .map_err(|_| format!("environment variable '{var}' is not set or not valid UTF-8"))?,
@@ -355,8 +422,8 @@ pub fn load_secret(source: &KeySource) -> Result<SecretBytes, String> {
     Ok(SecretBytes::from_vec(trimmed))
 }
 
-fn read_input_file(path: &PathBuf, label: &str) -> Result<Vec<u8>, String> {
-    fs::read(path).map_err(|e| format!("failed to read {label} '{}': {e}", path.display()))
+fn read_input_file(path: &Path, label: &str, max_bytes: u64) -> Result<Vec<u8>, String> {
+    read_bounded_regular_file(path, max_bytes, label, false)
 }
 
 /// Executes a parsed [`Command`].
@@ -371,7 +438,7 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             key,
             expect_sha256,
         } => {
-            let bytes = read_input_file(&file, "manifest file")?;
+            let bytes = read_input_file(&file, "manifest file", MAX_JSON_FILE_BYTES)?;
             let secret = match key {
                 Some(ref src) => Some(load_secret(src)?),
                 None => None,
@@ -384,13 +451,13 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             Ok(Some(report))
         }
         Command::VerifyBackup { file, key } => {
-            let bytes = read_input_file(&file, "backup file")?;
+            let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
             let secret = load_secret(&key)?;
             let report = verify_backup_bytes(&bytes, secret.expose_secret());
             Ok(Some(report))
         }
         Command::VerifyAnchor { file, key } => {
-            let bytes = read_input_file(&file, "anchor file")?;
+            let bytes = read_input_file(&file, "anchor file", MAX_JSON_FILE_BYTES)?;
             let secret = match key {
                 Some(ref src) => Some(load_secret(src)?),
                 None => None,
@@ -405,9 +472,13 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             threshold,
             prev,
         } => {
-            let bytes = read_input_file(&file, "checkpoint file")?;
+            let bytes = read_input_file(&file, "checkpoint file", MAX_JSON_FILE_BYTES)?;
             let prev_bytes = match prev {
-                Some(ref p) => Some(read_input_file(p, "previous checkpoint file")?),
+                Some(ref p) => Some(read_input_file(
+                    p,
+                    "previous checkpoint file",
+                    MAX_JSON_FILE_BYTES,
+                )?),
                 None => None,
             };
             let report =
@@ -419,9 +490,88 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             head_seq,
             head_hash,
         } => {
-            let bytes = read_input_file(&file, "audit chain file")?;
+            let bytes = read_input_file(&file, "audit chain file", MAX_JSON_FILE_BYTES)?;
             let report = verify_audit_chain_bytes(&bytes, head_seq, head_hash.as_deref());
             Ok(Some(report))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
+    fn make_temp_dir(prefix: &str) -> PathBuf {
+        let id = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
+        let dir = env::temp_dir().join(format!(
+            "circula-verify-cli-{prefix}-{}-{id}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).expect("create temp dir");
+        dir
+    }
+
+    #[test]
+    fn bounded_reader_accepts_regular_file_and_rejects_oversized_and_directory() {
+        let dir = make_temp_dir("bounds");
+
+        // Regular file within cap succeeds.
+        let ok_path = dir.join("small.txt");
+        let mut f = File::create(&ok_path).expect("create small file");
+        f.write_all(b"secret-value\r\n").expect("write small file");
+        drop(f);
+
+        let loaded = load_secret(&KeySource::File(ok_path.clone())).expect("load valid key");
+        assert_eq!(loaded.expose_secret(), b"secret-value");
+
+        // Oversized file fails cleanly for read_bounded_regular_file and load_secret.
+        let big_key_path = dir.join("big.key");
+        let big_bytes = vec![b'k'; (MAX_KEY_FILE_BYTES as usize) + 1];
+        fs::write(&big_key_path, &big_bytes).expect("write oversized key");
+        let key_err = load_secret(&KeySource::File(big_key_path)).expect_err("must reject big key");
+        assert!(key_err.contains("exceeds maximum size"), "got: {key_err}");
+
+        let exact_cap = read_bounded_regular_file(&ok_path, 14, "test file", false)
+            .expect("exact cap should pass");
+        assert_eq!(exact_cap.len(), 14);
+        let over_cap = read_bounded_regular_file(&ok_path, 13, "test file", false)
+            .expect_err("one byte over cap must fail");
+        assert!(over_cap.contains("exceeds maximum size"), "got: {over_cap}");
+
+        // Directories are rejected as non-regular files.
+        let dir_err =
+            read_bounded_regular_file(&dir, MAX_JSON_FILE_BYTES, "dir", false).expect_err("dir");
+        assert!(dir_err.contains("not a regular file"), "got: {dir_err}");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bounded_reader_rejects_symlinks_and_non_regular_devices() {
+        let dir = make_temp_dir("unix");
+        let target = dir.join("target.txt");
+        fs::write(&target, b"hello").expect("write target");
+
+        let link = dir.join("link.txt");
+        std::os::unix::fs::symlink(&target, &link).expect("create symlink");
+        let sym_err = load_secret(&KeySource::File(link)).expect_err("symlink must be rejected");
+        assert!(
+            sym_err.contains("symlinks are not permitted"),
+            "got: {sym_err}"
+        );
+
+        let dev_null = Path::new("/dev/null");
+        if dev_null.exists() {
+            let dev_err = read_bounded_regular_file(dev_null, MAX_KEY_FILE_BYTES, "device", true)
+                .expect_err("/dev/null must be rejected");
+            assert!(dev_err.contains("not a regular file"), "got: {dev_err}");
+        }
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

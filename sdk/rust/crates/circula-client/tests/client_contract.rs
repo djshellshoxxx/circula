@@ -640,12 +640,39 @@ fn header_path_query_and_token_safety() {
         .expect("cookie")
         .header("X-CSRF-Token", "csrf_secret")
         .expect("csrf")
+        .header("Proxy-Authorization", "Basic proxy_secret")
+        .expect("proxy-auth")
+        .header("X-Api-Key", "api_key_secret")
+        .expect("x-api-key")
         .build()
         .expect("build");
     let dbg_req = format!("{req:?}");
     assert!(!dbg_req.contains("cir_super_secret_token"));
     assert!(!dbg_req.contains("sess_secret"));
     assert!(!dbg_req.contains("csrf_secret"));
+    assert!(!dbg_req.contains("proxy_secret"));
+    assert!(!dbg_req.contains("api_key_secret"));
+
+    // Hop-by-hop and framing headers are rejected case-insensitively.
+    for forbidden in [
+        "transfer-encoding",
+        "Transfer-Encoding",
+        "content-length",
+        "CONTENT-LENGTH",
+        "host",
+        "Host",
+        "connection",
+        "Connection",
+    ] {
+        let err = RequestBuilder::api_v1(HttpMethod::Post, "/listings")
+            .expect("builder")
+            .header(forbidden, "chunked")
+            .expect_err("forbidden header must be rejected");
+        assert!(
+            matches!(err, ClientError::InvalidRequest(_)),
+            "expected ClientError::InvalidRequest for {forbidden}, got: {err:?}"
+        );
+    }
 }
 
 #[test]
@@ -717,6 +744,21 @@ fn http1_transport_refuses_https_and_bad_urls() {
 
     let ipv6 = Http1Transport::new("http://[::1]:8080/sub/").expect("ipv6 ok");
     assert_eq!(ipv6.host_header(), "[::1]:8080");
+
+    // Defensively reject Transfer-Encoding even on manually constructed HttpRequest.
+    let smuggled = HttpRequest {
+        method: HttpMethod::Post,
+        target: "/api/v1/listings".to_owned(),
+        headers: vec![("Transfer-Encoding".to_owned(), "chunked".to_owned())],
+        body: Some(b"{}".to_vec()),
+    };
+    let err = ipv6
+        .send(&smuggled)
+        .expect_err("Transfer-Encoding must be rejected before connect");
+    assert!(
+        matches!(err, ClientError::InvalidRequest(_)),
+        "expected ClientError::InvalidRequest, got: {err:?}"
+    );
 }
 
 #[test]

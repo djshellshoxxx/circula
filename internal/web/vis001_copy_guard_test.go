@@ -47,6 +47,8 @@ func TestVIS001CopyGuard(t *testing.T) {
 	targets = append(targets,
 		filepath.Join("messages", "en.json"),
 		filepath.Join("..", "..", "README.md"),
+		filepath.Join("..", "..", "site", "index.html"),
+		filepath.Join("..", "..", "site", "app.js"),
 	)
 
 	var violations []string

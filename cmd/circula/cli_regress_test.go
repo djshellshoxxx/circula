@@ -126,8 +126,17 @@ func TestBackupCommandSignsManifestWithKey(t *testing.T) {
 	if ok, _ := checkManifestAuth(&edited, []byte(key)); ok {
 		t.Error("edited manifest still authenticates")
 	}
-	// Without the key the manifest is unsigned.
-	unkeyed := filepath.Join(dir, "unkeyed.db")
+	// Without the key, writing into the directory that already holds a signed
+	// rollback anchor fails closed; in a fresh directory the manifest is unsigned.
+	unkeyedInKeyedDir := filepath.Join(dir, "unkeyed-blocked.db")
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"backup", "-database", db, unkeyedInKeyedDir}, &out, &errOut); code != exitFailure || !strings.Contains(errOut.String(), "rollback anchor") {
+		t.Fatalf("unkeyed backup into keyed dir: code %d, %s", code, errOut.String())
+	}
+	unkeyed := filepath.Join(t.TempDir(), "unkeyed.db")
+	out.Reset()
+	errOut.Reset()
 	if code := run([]string{"backup", "-database", db, unkeyed}, &out, &errOut); code != exitOK {
 		t.Fatalf("unkeyed backup: %d %s", code, errOut.String())
 	}

@@ -146,7 +146,7 @@ func TestAuditAnchorV1CanonicalMACAndLimitedCoverage(t *testing.T) {
 	emptyLegacy := a
 	emptyLegacy.Networks = append([]anchorNetwork(nil), a.Networks...)
 	emptyLegacy.Networks[0].Seq, emptyLegacy.Networks[0].Hash = 0, ""
-	emptyLegacy.MAC = anchorMAC(emptyLegacy, key)
+	emptyLegacy.MAC = tu.Must(anchorMAC(emptyLegacy, key))
 	if findings := tu.Must(verifyAnchor(ctx, db, &emptyLegacy, key)); len(findings) == 0 {
 		t.Fatal("legacy v1 unexpectedly acquired zero-checkpoint semantics")
 	}

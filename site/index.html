@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <meta name="description" content="Circula — self-hosted mutual-credit ledger, portable Rust protocol SDK, CPS specifications, and zero-dependency in-browser WebAssembly verifier.">
   <meta name="color-scheme" content="dark light">
   <title>Circula — Protocol Specifications &amp; In-Browser WASM Verifier</title>
@@ -523,6 +523,16 @@
               <th scope="row"><code>circula-wasm</code></th>
               <td>Browser / Node target</td>
               <td>JSON evaluator isolated behind <code>#![forbid(unsafe_code)]</code>; 4-function linear-memory bridge with panic guard and 16 MiB cap.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-verify</code></th>
+              <td>Offline verifier CLI</td>
+              <td>Zero-dependency library and CLI verifying manifests, encrypted <code>CIRCBK1</code> backups, audit anchors, checkpoints, and audit chains with bounded regular-file reads.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-client</code></th>
+              <td>API client SDK</td>
+              <td>Transport-agnostic typed <code>/api/v1</code> client enforcing CPS-017 wire rules, RFC 9457 Problem Details, header redaction, and request framing safety.</td>
             </tr>
             <tr>
               <th scope="row"><code>circula-conformance</code></th>
