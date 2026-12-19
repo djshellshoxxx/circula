@@ -213,7 +213,7 @@ func TestServeWiresSettingsIntoAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(policyTestNow)}
 	srv := httptest.NewServer(ops.routes(apiH, webH))
 	defer srv.Close()
 
@@ -508,7 +508,7 @@ func TestOperatorCommandsTakeTheLock(t *testing.T) {
 	}
 }
 
-func testNow() time.Time { return time.Now() }
+func testNow() time.Time { return policyTestNow }
 
 // SA2-11: without a backup-key a restore is refused unless -allow-unsigned is
 // given; the audit's forged plaintext backup is therefore not accepted by default.

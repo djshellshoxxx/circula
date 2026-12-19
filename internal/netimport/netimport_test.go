@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -1243,6 +1244,9 @@ func TestVerifyArchiveDirectoryRejectsSymlinkMembersAndMaxInt64Bounds(t *testing
 			t.Fatal(err)
 		}
 		if err := os.Symlink(outside, filepath.Join(dir, "full.json")); err != nil {
+			if runtime.GOOS == "windows" {
+				t.Skipf("symlink creation unavailable on Windows: %v", err)
+			}
 			t.Fatal(err)
 		}
 		_, err := netimport.VerifyArchive(dir, netimport.VerifyOptions{})

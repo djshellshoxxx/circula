@@ -1,0 +1,737 @@
+//! Portable `CIRCBK1` encrypted backup container (CPS-013, OPS-019, SEC-028).
+//!
+//! Wire format matches Go `cmd/circula/backupcrypt.go` byte-for-byte:
+//! - `header  = magic "CIRCBK1" (7) | kdf (1) | chunk_size (4, BE) | salt (16) | nonce_prefix (8)`
+//! - `chunk i = AES-256-GCM(key, nonce = prefix | i (4, BE), aad = header | i (8, BE) | final (1))`
+
+use crate::secret::{SecretBytes, SecretKey32};
+use aes_gcm::aead::{Aead, KeyInit, Payload};
+use aes_gcm::{Aes256Gcm, Nonce};
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use core::fmt;
+use hkdf::Hkdf;
+use sha2::Sha256;
+use zeroize::Zeroizing;
+
+/// Container magic prefix (`"CIRCBK1"`).
+pub const BACKUP_MAGIC: &[u8; 7] = b"CIRCBK1";
+
+/// Exact length in bytes of a `CIRCBK1` container header (`7 + 1 + 4 + 16 + 8`).
+pub const BACKUP_HEADER_LEN: usize = 36;
+
+/// Per-file KDF salt length in bytes.
+pub const SALT_LEN: usize = 16;
+
+/// Per-file AES-GCM nonce prefix length in bytes.
+pub const NONCE_PREFIX_LEN: usize = 8;
+
+/// AES-256-GCM authentication tag length in bytes.
+pub const GCM_TAG_LEN: usize = 16;
+
+/// Default plaintext chunk size in bytes (64 KiB).
+pub const DEFAULT_CHUNK_SIZE: u32 = 65_536;
+
+/// Maximum permitted plaintext chunk size in bytes (16 MiB).
+pub const MAX_CHUNK_SIZE: u32 = 16 * 1024 * 1024;
+
+/// KDF identifier for 32-byte base64-encoded random keys using HKDF-SHA256.
+pub const KDF_HKDF: u8 = 1;
+
+/// KDF identifier for passphrases using Argon2id (`t=3, m=65536 KiB, p=4`).
+pub const KDF_ARGON2: u8 = 2;
+
+/// HKDF-SHA256 domain separation info string matching Go `deriveBackupKeyContext`.
+pub const HKDF_INFO: &[u8] = b"circula backup encryption v1";
+
+/// Parsed `CIRCBK1` container header.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BackupHeader {
+    /// Key derivation algorithm ([`KDF_HKDF`] or [`KDF_ARGON2`]).
+    pub kdf: u8,
+    /// Plaintext chunk size in bytes (`1..=MAX_CHUNK_SIZE`).
+    pub chunk_size: u32,
+    /// Per-file KDF salt.
+    pub salt: [u8; SALT_LEN],
+    /// Per-file 8-byte nonce prefix combined with big-endian chunk index.
+    pub nonce_prefix: [u8; NONCE_PREFIX_LEN],
+    /// Exact 36 raw header bytes bound into every chunk's AAD.
+    pub raw: [u8; BACKUP_HEADER_LEN],
+}
+
+/// Errors returned when parsing, deriving keys for, encrypting, decrypting, or
+/// verifying a `CIRCBK1` encrypted backup container.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BackupError {
+    /// Input does not begin with [`BACKUP_MAGIC`].
+    NotEncrypted,
+    /// Container header failed validation.
+    InvalidHeader(String),
+    /// Configured secret was empty after trimming surrounding whitespace.
+    BlankSecret,
+    /// Secret kind mismatch, wrong key, or chunk authentication failure.
+    WrongKey,
+    /// Container ended before a valid header or final chunk.
+    Truncated,
+    /// Container contained additional bytes after a valid final chunk.
+    TrailingData,
+    /// Chunk counter reached `u32::MAX`.
+    ChunkOverflow,
+    /// Header requested an unsupported or disabled KDF identifier.
+    UnsupportedKdf(u8),
+    /// Underlying cryptographic operation failed.
+    CryptoError,
+}
+
+impl fmt::Display for BackupError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NotEncrypted => f.write_str(
+                "file is not an encrypted circula backup (missing CIRCBK1 header)",
+            ),
+            Self::InvalidHeader(msg) => write!(f, "encrypted backup header is corrupt: {msg}"),
+            Self::BlankSecret => f.write_str(
+                "backup-encryption-key is blank (only whitespace); configure a real key or passphrase",
+            ),
+            Self::WrongKey => f.write_str(
+                "decryption failed: wrong backup-encryption-key, or the backup was altered",
+            ),
+            Self::Truncated => {
+                f.write_str("encrypted backup is truncated (a final chunk is missing)")
+            }
+            Self::TrailingData => f.write_str(
+                "encrypted backup has data after its final chunk (chunks appended or reordered)",
+            ),
+            Self::ChunkOverflow => f.write_str("backup too large for the chunk counter"),
+            Self::UnsupportedKdf(kdf) => write!(f, "unsupported backup key derivation {kdf}"),
+            Self::CryptoError => f.write_str("backup cryptographic operation failed"),
+        }
+    }
+}
+
+impl core::error::Error for BackupError {}
+
+/// Classified backup encryption secret returned by [`parse_backup_secret`].
+#[derive(Debug, PartialEq, Eq)]
+pub enum BackupSecretKind {
+    /// 32 random bytes decoded from base64 (used with [`KDF_HKDF`]).
+    HkdfKey(SecretBytes),
+    /// Raw UTF-8/byte passphrase after trimming whitespace (used with [`KDF_ARGON2`]).
+    Passphrase(SecretBytes),
+}
+
+fn trim_ascii_whitespace(mut bytes: &[u8]) -> &[u8] {
+    while let Some(&first) = bytes.first() {
+        if matches!(first, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c) {
+            bytes = &bytes[1..];
+        } else {
+            break;
+        }
+    }
+    while let Some(&last) = bytes.last() {
+        if matches!(last, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c) {
+            bytes = &bytes[..bytes.len() - 1];
+        } else {
+            break;
+        }
+    }
+    bytes
+}
+
+fn decode_b64_val(b: u8, url_safe: bool) -> Option<u8> {
+    match b {
+        b'A'..=b'Z' => Some(b - b'A'),
+        b'a'..=b'z' => Some(b - b'a' + 26),
+        b'0'..=b'9' => Some(b - b'0' + 52),
+        b'+' if !url_safe => Some(62),
+        b'/' if !url_safe => Some(63),
+        b'-' if url_safe => Some(62),
+        b'_' if url_safe => Some(63),
+        _ => None,
+    }
+}
+
+/// Decodes a 32-byte key in any of Go's four base64 encodings (`Std`, `RawStd`,
+/// `URL`, `RawURL`), ignoring embedded `\r` and `\n` characters like Go
+/// `encoding/base64`.
+fn decode_base64_key32(trimmed: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
+    let mut cleaned = Zeroizing::new(Vec::with_capacity(trimmed.len().min(48)));
+    for &b in trimmed {
+        if b == b'\r' || b == b'\n' {
+            continue;
+        }
+        cleaned.push(b);
+        if cleaned.len() > 44 {
+            return None;
+        }
+    }
+    let data = match cleaned.as_slice() {
+        [body @ .., b'='] if body.len() == 43 => body,
+        body if body.len() == 43 => body,
+        _ => return None,
+    };
+    for url_safe in [false, true] {
+        if let Some(decoded) = decode_43_chars(data, url_safe) {
+            return Some(decoded);
+        }
+    }
+    None
+}
+
+fn decode_43_chars(data: &[u8], url_safe: bool) -> Option<Zeroizing<[u8; 32]>> {
+    if data.len() != 43 {
+        return None;
+    }
+    let mut out = Zeroizing::new([0u8; 32]);
+    let mut o = 0usize;
+    let mut i = 0usize;
+    while i < 40 {
+        let c0 = u32::from(decode_b64_val(data[i], url_safe)?);
+        let c1 = u32::from(decode_b64_val(data[i + 1], url_safe)?);
+        let c2 = u32::from(decode_b64_val(data[i + 2], url_safe)?);
+        let c3 = u32::from(decode_b64_val(data[i + 3], url_safe)?);
+        let v = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+        out[o] = (v >> 16) as u8;
+        out[o + 1] = (v >> 8) as u8;
+        out[o + 2] = v as u8;
+        o += 3;
+        i += 4;
+    }
+    let c0 = u32::from(decode_b64_val(data[40], url_safe)?);
+    let c1 = u32::from(decode_b64_val(data[41], url_safe)?);
+    let c2 = u32::from(decode_b64_val(data[42], url_safe)?);
+    let v = (c0 << 18) | (c1 << 12) | (c2 << 6);
+    out[30] = (v >> 16) as u8;
+    out[31] = (v >> 8) as u8;
+    Some(out)
+}
+
+/// Parses and validates a 36-byte `CIRCBK1` container header.
+pub fn parse_backup_header(bytes: &[u8]) -> Result<BackupHeader, BackupError> {
+    if bytes.len() < BACKUP_HEADER_LEN {
+        if bytes.starts_with(BACKUP_MAGIC) {
+            return Err(BackupError::Truncated);
+        }
+        return Err(BackupError::NotEncrypted);
+    }
+    if &bytes[..BACKUP_MAGIC.len()] != BACKUP_MAGIC {
+        return Err(BackupError::NotEncrypted);
+    }
+    let kdf = bytes[BACKUP_MAGIC.len()];
+    if kdf != KDF_HKDF && kdf != KDF_ARGON2 {
+        return Err(BackupError::UnsupportedKdf(kdf));
+    }
+    let chunk_size = u32::from_be_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
+    if chunk_size == 0 || chunk_size > MAX_CHUNK_SIZE {
+        return Err(BackupError::InvalidHeader(
+            "chunk size out of range".to_string(),
+        ));
+    }
+    let mut salt = [0u8; SALT_LEN];
+    salt.copy_from_slice(&bytes[12..12 + SALT_LEN]);
+    let mut nonce_prefix = [0u8; NONCE_PREFIX_LEN];
+    nonce_prefix.copy_from_slice(&bytes[12 + SALT_LEN..BACKUP_HEADER_LEN]);
+    let mut raw = [0u8; BACKUP_HEADER_LEN];
+    raw.copy_from_slice(&bytes[..BACKUP_HEADER_LEN]);
+    Ok(BackupHeader {
+        kdf,
+        chunk_size,
+        salt,
+        nonce_prefix,
+        raw,
+    })
+}
+
+/// Classifies `secret` after trimming surrounding whitespace into either a
+/// 32-byte base64 HKDF key or a passphrase, matching Go `parseBackupSecret`.
+pub fn parse_backup_secret(secret: &[u8]) -> Result<BackupSecretKind, BackupError> {
+    let trimmed = match core::str::from_utf8(secret) {
+        Ok(s) => s.trim().as_bytes(),
+        Err(_) => trim_ascii_whitespace(secret),
+    };
+    if trimmed.is_empty() {
+        return Err(BackupError::BlankSecret);
+    }
+    if let Some(decoded) = decode_base64_key32(trimmed) {
+        return Ok(BackupSecretKind::HkdfKey(SecretBytes::new(
+            decoded.as_slice(),
+        )));
+    }
+    Ok(BackupSecretKind::Passphrase(SecretBytes::new(trimmed)))
+}
+
+/// Derives the per-file AES-256 key from a 32-byte random key and 16-byte salt
+/// using HKDF-SHA256 with [`HKDF_INFO`].
+pub fn derive_backup_key_hkdf(
+    ikm: &[u8; 32],
+    salt: &[u8; SALT_LEN],
+) -> Result<SecretKey32, BackupError> {
+    let hk = Hkdf::<Sha256>::new(Some(salt), ikm);
+    let mut okm = Zeroizing::new([0u8; SecretKey32::LEN]);
+    hk.expand(HKDF_INFO, okm.as_mut_slice())
+        .map_err(|_| BackupError::CryptoError)?;
+    Ok(SecretKey32::from_array_mut(&mut okm))
+}
+
+#[cfg(feature = "argon2")]
+fn derive_backup_key_argon2(
+    passphrase: &[u8],
+    salt: &[u8; SALT_LEN],
+) -> Result<SecretKey32, BackupError> {
+    let params = argon2::Params::new(65_536, 3, 4, Some(SecretKey32::LEN))
+        .map_err(|_| BackupError::CryptoError)?;
+    let hasher = argon2::Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
+    let mut okm = Zeroizing::new([0u8; SecretKey32::LEN]);
+    hasher
+        .hash_password_into(passphrase, salt, okm.as_mut_slice())
+        .map_err(|_| BackupError::CryptoError)?;
+    Ok(SecretKey32::from_array_mut(&mut okm))
+}
+
+/// Derives the AES-256 key for `header` from `secret`, rejecting secret-kind
+/// mismatches with [`BackupError::WrongKey`].
+///
+/// Passphrase derivation ([`KDF_ARGON2`]) requires the optional `argon2`
+/// crate feature; otherwise [`BackupError::UnsupportedKdf`] is returned.
+pub fn derive_backup_key(secret: &[u8], header: &BackupHeader) -> Result<SecretKey32, BackupError> {
+    let kind = parse_backup_secret(secret)?;
+    match (kind, header.kdf) {
+        (BackupSecretKind::HkdfKey(ikm), KDF_HKDF) => {
+            let mut arr = Zeroizing::new([0u8; SecretKey32::LEN]);
+            if ikm.len() != SecretKey32::LEN {
+                return Err(BackupError::WrongKey);
+            }
+            arr.copy_from_slice(ikm.expose_secret());
+            derive_backup_key_hkdf(&arr, &header.salt)
+        }
+        (BackupSecretKind::Passphrase(pw), KDF_ARGON2) => {
+            #[cfg(feature = "argon2")]
+            {
+                derive_backup_key_argon2(pw.expose_secret(), &header.salt)
+            }
+            #[cfg(not(feature = "argon2"))]
+            {
+                let _ = pw;
+                Err(BackupError::UnsupportedKdf(KDF_ARGON2))
+            }
+        }
+        (_, KDF_HKDF) | (_, KDF_ARGON2) => Err(BackupError::WrongKey),
+        (_, other) => Err(BackupError::UnsupportedKdf(other)),
+    }
+}
+
+/// Builds the 12-byte AES-GCM nonce `prefix || idx_be32`.
+pub fn chunk_nonce(prefix: &[u8; NONCE_PREFIX_LEN], idx: u32) -> [u8; 12] {
+    let mut nonce = [0u8; 12];
+    nonce[..NONCE_PREFIX_LEN].copy_from_slice(prefix);
+    nonce[NONCE_PREFIX_LEN..].copy_from_slice(&idx.to_be_bytes());
+    nonce
+}
+
+/// Builds the 45-byte AES-GCM AAD `header || idx_be64 || final_byte`.
+pub fn chunk_aad(header: &[u8; BACKUP_HEADER_LEN], idx: u32, is_final: bool) -> [u8; 45] {
+    let mut aad = [0u8; 45];
+    aad[..BACKUP_HEADER_LEN].copy_from_slice(header);
+    aad[BACKUP_HEADER_LEN..BACKUP_HEADER_LEN + 8].copy_from_slice(&(idx as u64).to_be_bytes());
+    aad[44] = u8::from(is_final);
+    aad
+}
+
+fn build_header(
+    kdf: u8,
+    chunk_size: u32,
+    salt: [u8; SALT_LEN],
+    nonce_prefix: [u8; NONCE_PREFIX_LEN],
+) -> BackupHeader {
+    let mut raw = [0u8; BACKUP_HEADER_LEN];
+    raw[..BACKUP_MAGIC.len()].copy_from_slice(BACKUP_MAGIC);
+    raw[BACKUP_MAGIC.len()] = kdf;
+    raw[8..12].copy_from_slice(&chunk_size.to_be_bytes());
+    raw[12..12 + SALT_LEN].copy_from_slice(&salt);
+    raw[12 + SALT_LEN..BACKUP_HEADER_LEN].copy_from_slice(&nonce_prefix);
+    BackupHeader {
+        kdf,
+        chunk_size,
+        salt,
+        nonce_prefix,
+        raw,
+    }
+}
+
+/// Encrypts `plaintext` into a `CIRCBK1` container using the caller-supplied
+/// random `salt` and `nonce_prefix`.
+///
+/// Passing `chunk_size == 0` selects [`DEFAULT_CHUNK_SIZE`]. Values exceeding
+/// [`MAX_CHUNK_SIZE`] are rejected with [`BackupError::InvalidHeader`].
+pub fn encrypt_backup(
+    plaintext: &[u8],
+    secret: &[u8],
+    chunk_size: u32,
+    salt: [u8; SALT_LEN],
+    nonce_prefix: [u8; NONCE_PREFIX_LEN],
+) -> Result<Vec<u8>, BackupError> {
+    let effective_chunk = if chunk_size == 0 {
+        DEFAULT_CHUNK_SIZE
+    } else {
+        chunk_size
+    };
+    if effective_chunk > MAX_CHUNK_SIZE {
+        return Err(BackupError::InvalidHeader(
+            "chunk size out of range".to_string(),
+        ));
+    }
+    let kind = parse_backup_secret(secret)?;
+    let kdf = match &kind {
+        BackupSecretKind::HkdfKey(_) => KDF_HKDF,
+        BackupSecretKind::Passphrase(_) => KDF_ARGON2,
+    };
+    let header = build_header(kdf, effective_chunk, salt, nonce_prefix);
+    let key = derive_backup_key(secret, &header)?;
+    let cipher =
+        Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+
+    let chunk_size_usize = effective_chunk as usize;
+    let total_chunks = if plaintext.is_empty() {
+        1usize
+    } else {
+        ((plaintext.len() - 1) / chunk_size_usize) + 1
+    };
+    // Matches Go's guard rejecting chunk index u32::MAX.
+    if total_chunks > u32::MAX as usize {
+        return Err(BackupError::ChunkOverflow);
+    }
+
+    let mut out = Vec::with_capacity(
+        BACKUP_HEADER_LEN
+            .saturating_add(plaintext.len())
+            .saturating_add(total_chunks.saturating_mul(GCM_TAG_LEN)),
+    );
+    out.extend_from_slice(&header.raw);
+    for idx in 0..total_chunks {
+        let start = idx * chunk_size_usize;
+        let end = plaintext.len().min(start + chunk_size_usize);
+        let is_final = idx + 1 == total_chunks;
+        let idx_u32 = idx as u32;
+        let nonce_bytes = chunk_nonce(&header.nonce_prefix, idx_u32);
+        let nonce = Nonce::from_slice(&nonce_bytes);
+        let aad = chunk_aad(&header.raw, idx_u32, is_final);
+        let ct = cipher
+            .encrypt(
+                nonce,
+                Payload {
+                    msg: &plaintext[start..end],
+                    aad: &aad,
+                },
+            )
+            .map_err(|_| BackupError::CryptoError)?;
+        out.extend_from_slice(&ct);
+    }
+    Ok(out)
+}
+
+fn process_backup_chunks(
+    container: &[u8],
+    secret: &[u8],
+    mut on_chunk: impl FnMut(&[u8]),
+) -> Result<(BackupHeader, u64, u64), BackupError> {
+    let header = parse_backup_header(container)?;
+    let key = derive_backup_key(secret, &header)?;
+    let cipher =
+        Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+
+    let body = &container[BACKUP_HEADER_LEN..];
+    if body.is_empty() {
+        return Err(BackupError::Truncated);
+    }
+    let max_ct = (header.chunk_size as usize)
+        .checked_add(GCM_TAG_LEN)
+        .ok_or_else(|| BackupError::InvalidHeader("chunk size overflow".to_string()))?;
+
+    let mut offset = 0usize;
+    let mut idx: u32 = 0;
+    let mut chunk_count: u64 = 0;
+    let mut plaintext_len: u64 = 0;
+
+    loop {
+        if idx == u32::MAX {
+            return Err(BackupError::ChunkOverflow);
+        }
+        let rem = body.len() - offset;
+        let take = rem.min(max_ct);
+        let ct = &body[offset..offset + take];
+        let is_final = offset + take == body.len();
+        if ct.len() < GCM_TAG_LEN {
+            return Err(BackupError::Truncated);
+        }
+        let nonce_bytes = chunk_nonce(&header.nonce_prefix, idx);
+        let nonce = Nonce::from_slice(&nonce_bytes);
+        let aad = chunk_aad(&header.raw, idx, is_final);
+        let pt = match cipher.decrypt(nonce, Payload { msg: ct, aad: &aad }) {
+            Ok(bytes) => Zeroizing::new(bytes),
+            Err(_) => {
+                let alt_aad = chunk_aad(&header.raw, idx, !is_final);
+                if cipher
+                    .decrypt(
+                        nonce,
+                        Payload {
+                            msg: ct,
+                            aad: &alt_aad,
+                        },
+                    )
+                    .is_ok()
+                {
+                    if is_final {
+                        return Err(BackupError::Truncated);
+                    }
+                    return Err(BackupError::TrailingData);
+                }
+                return Err(BackupError::WrongKey);
+            }
+        };
+        plaintext_len = plaintext_len
+            .checked_add(pt.len() as u64)
+            .ok_or(BackupError::ChunkOverflow)?;
+        chunk_count = chunk_count
+            .checked_add(1)
+            .ok_or(BackupError::ChunkOverflow)?;
+        on_chunk(&pt);
+        offset += take;
+        idx += 1;
+        if is_final {
+            break;
+        }
+    }
+
+    Ok((header, chunk_count, plaintext_len))
+}
+
+/// Authenticates and decrypts a complete `CIRCBK1` container into plaintext.
+pub fn decrypt_backup(container: &[u8], secret: &[u8]) -> Result<Vec<u8>, BackupError> {
+    let mut plaintext = Vec::new();
+    process_backup_chunks(container, secret, |chunk| {
+        plaintext.extend_from_slice(chunk);
+    })?;
+    Ok(plaintext)
+}
+
+/// Authenticates every chunk tag and framing byte of a `CIRCBK1` container
+/// without retaining plaintext in memory.
+///
+/// Returns `(header, chunk_count, plaintext_len)`.
+pub fn verify_backup(
+    container: &[u8],
+    secret: &[u8],
+) -> Result<(BackupHeader, u64, u64), BackupError> {
+    process_backup_chunks(container, secret, |_| {})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::vec;
+
+    const SECRET_B64: &str = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=";
+    const SALT: [u8; SALT_LEN] = [
+        0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e,
+        0x1f,
+    ];
+    const PREFIX: [u8; NONCE_PREFIX_LEN] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08];
+    const CT_EMPTY_HEX: &str =
+        "43495243424b310100000008101112131415161718191a1b1c1d1e1f0102030405060708ce74a5e910a9108e14192409c36ca975";
+    const CT_EXACT_HEX: &str =
+        "43495243424b310100000008101112131415161718191a1b1c1d1e1f0102030405060708c77a07be6a1a2de7ad8442827cf34f5534afb2f42d80ffd5";
+    const CT_MULTI_HEX: &str =
+        "43495243424b310100000008101112131415161718191a1b1c1d1e1f01020304050607089e2d58e6300c79b61c33c8fd6f311c370fe2485df11fbc994ed0a140234c2348e7f6a10b2945d68c4a13b0c967bfd763483de4cac5fc15e37b45cfaab5b8b41ce396db05e027a3beab03316a31a3cae8a565b211f2a9d8a7157a81";
+
+    #[test]
+    fn layout_and_hkdf_match_go_vectors() {
+        assert_eq!(BACKUP_HEADER_LEN, 36);
+        assert_eq!(
+            chunk_nonce(&PREFIX, 0x0a0b0c0d),
+            [1, 2, 3, 4, 5, 6, 7, 8, 0x0a, 0x0b, 0x0c, 0x0d]
+        );
+        let hdr = [0xAA; BACKUP_HEADER_LEN];
+        let aad0 = chunk_aad(&hdr, 5, false);
+        let aad1 = chunk_aad(&hdr, 5, true);
+        assert_eq!(&aad0[..BACKUP_HEADER_LEN], &hdr);
+        assert_eq!(&aad0[BACKUP_HEADER_LEN..44], &5u64.to_be_bytes());
+        assert_eq!(aad0[44], 0);
+        assert_eq!(aad1[44], 1);
+
+        let mut ikm = [0u8; 32];
+        for (i, b) in ikm.iter_mut().enumerate() {
+            *b = (i + 1) as u8;
+        }
+        let key = derive_backup_key_hkdf(&ikm, &SALT).expect("hkdf");
+        assert_eq!(
+            hex::encode(key.expose_secret()),
+            "1d1841085ef88fb007d605931677d8346ddced6732d6032355c96c8948a10f7a"
+        );
+    }
+
+    #[test]
+    fn base64_secret_variants_and_blank_secret() {
+        let mut expected = [0u8; 32];
+        for (i, b) in expected.iter_mut().enumerate() {
+            *b = (i + 1) as u8;
+        }
+        let variants = [
+            "  AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\n",
+            "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+            "AQIDBAUGBwgJCgsMDQ4P\r\nEBESExQVFhcYGRobHB0eHyA=",
+        ];
+        for v in variants {
+            match parse_backup_secret(v.as_bytes()).expect("parse") {
+                BackupSecretKind::HkdfKey(k) => assert_eq!(k.expose_secret(), &expected),
+                BackupSecretKind::Passphrase(_) => panic!("expected HKDF key for {v}"),
+            }
+        }
+        // URL-safe variant containing '-' and '_'
+        let url_key = b"_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-8=";
+        assert!(matches!(
+            parse_backup_secret(url_key),
+            Ok(BackupSecretKind::HkdfKey(_))
+        ));
+        let raw_url_key = b"_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-8";
+        assert!(matches!(
+            parse_backup_secret(raw_url_key),
+            Ok(BackupSecretKind::HkdfKey(_))
+        ));
+
+        assert_eq!(
+            parse_backup_secret(b"   \t\r\n "),
+            Err(BackupError::BlankSecret)
+        );
+        assert!(matches!(
+            parse_backup_secret(b"a long passphrase, not base64"),
+            Ok(BackupSecretKind::Passphrase(_))
+        ));
+    }
+
+    #[test]
+    fn encrypt_decrypt_verify_match_go_vectors() {
+        let cases: [(&[u8], &str, u64); 3] = [
+            (b"", CT_EMPTY_HEX, 1),
+            (b"12345678", CT_EXACT_HEX, 1),
+            (b"hello circula backup world!", CT_MULTI_HEX, 4),
+        ];
+        for (pt, want_hex, want_chunks) in cases {
+            let ct = encrypt_backup(pt, SECRET_B64.as_bytes(), 8, SALT, PREFIX).expect("encrypt");
+            assert_eq!(hex::encode(&ct), want_hex);
+
+            let decrypted = decrypt_backup(&ct, SECRET_B64.as_bytes()).expect("decrypt");
+            assert_eq!(decrypted, pt);
+
+            let (hdr, chunks, len) = verify_backup(&ct, SECRET_B64.as_bytes()).expect("verify");
+            assert_eq!(hdr.kdf, KDF_HKDF);
+            assert_eq!(hdr.chunk_size, 8);
+            assert_eq!(hdr.salt, SALT);
+            assert_eq!(hdr.nonce_prefix, PREFIX);
+            assert_eq!(chunks, want_chunks);
+            assert_eq!(len, pt.len() as u64);
+        }
+    }
+
+    #[test]
+    fn tamper_truncation_trailing_and_wrong_key_detected() {
+        let ct = encrypt_backup(
+            b"hello circula backup world!",
+            SECRET_B64.as_bytes(),
+            8,
+            SALT,
+            PREFIX,
+        )
+        .expect("encrypt");
+
+        // Bit flip in header and ciphertext
+        let mut bad_hdr = ct.clone();
+        bad_hdr[12] ^= 1;
+        assert_eq!(
+            decrypt_backup(&bad_hdr, SECRET_B64.as_bytes()),
+            Err(BackupError::WrongKey)
+        );
+        let mut bad_ct = ct.clone();
+        let last = bad_ct.len() - 1;
+        bad_ct[last] ^= 1;
+        assert_eq!(
+            verify_backup(&bad_ct, SECRET_B64.as_bytes()),
+            Err(BackupError::WrongKey)
+        );
+
+        // Truncated at chunk boundary (drop final chunk: 3 bytes + 16-byte tag)
+        let truncated_chunk = &ct[..ct.len() - (3 + GCM_TAG_LEN)];
+        assert_eq!(
+            decrypt_backup(truncated_chunk, SECRET_B64.as_bytes()),
+            Err(BackupError::Truncated)
+        );
+
+        // Trailing byte after an exact-chunk-size final chunk
+        let exact = hex::decode(CT_EXACT_HEX).expect("decode");
+        let mut trailing = exact.clone();
+        trailing.push(0x99);
+        assert_eq!(
+            decrypt_backup(&trailing, SECRET_B64.as_bytes()),
+            Err(BackupError::TrailingData)
+        );
+
+        // Secret-kind mismatch (passphrase against HKDF container)
+        assert_eq!(
+            decrypt_backup(&ct, b"not-a-base64-key-passphrase"),
+            Err(BackupError::WrongKey)
+        );
+
+        // Different valid 32-byte key
+        let wrong_b64 = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+        assert_eq!(
+            decrypt_backup(&ct, wrong_b64.as_bytes()),
+            Err(BackupError::WrongKey)
+        );
+
+        // Missing magic, truncated header, invalid chunk size, unknown kdf
+        assert_eq!(
+            parse_backup_header(b"NOTABACKUP"),
+            Err(BackupError::NotEncrypted)
+        );
+        assert_eq!(
+            parse_backup_header(b"CIRCBK1abc"),
+            Err(BackupError::Truncated)
+        );
+        let mut bad_kdf = vec![0u8; BACKUP_HEADER_LEN];
+        bad_kdf[..7].copy_from_slice(BACKUP_MAGIC);
+        bad_kdf[7] = 9;
+        assert_eq!(
+            parse_backup_header(&bad_kdf),
+            Err(BackupError::UnsupportedKdf(9))
+        );
+        let mut zero_chunk = vec![0u8; BACKUP_HEADER_LEN];
+        zero_chunk[..7].copy_from_slice(BACKUP_MAGIC);
+        zero_chunk[7] = KDF_HKDF;
+        assert!(matches!(
+            parse_backup_header(&zero_chunk),
+            Err(BackupError::InvalidHeader(_))
+        ));
+    }
+
+    #[test]
+    fn default_chunk_size_and_argon2_feature_gate() {
+        let ct = encrypt_backup(b"small", SECRET_B64.as_bytes(), 0, SALT, PREFIX).expect("encrypt");
+        let hdr = parse_backup_header(&ct).expect("header");
+        assert_eq!(hdr.chunk_size, DEFAULT_CHUNK_SIZE);
+
+        let mut argon_hdr = hdr;
+        argon_hdr.kdf = KDF_ARGON2;
+        #[cfg(not(feature = "argon2"))]
+        assert_eq!(
+            derive_backup_key(b"a long passphrase, not base64", &argon_hdr),
+            Err(BackupError::UnsupportedKdf(KDF_ARGON2))
+        );
+        #[cfg(feature = "argon2")]
+        {
+            let k1 =
+                derive_backup_key(b"a long passphrase, not base64", &argon_hdr).expect("argon2 k1");
+            let k2 =
+                derive_backup_key(b"a long passphrase, not base64", &argon_hdr).expect("argon2 k2");
+            assert_eq!(k1, k2);
+        }
+    }
+}

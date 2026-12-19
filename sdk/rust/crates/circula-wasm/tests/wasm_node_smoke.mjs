@@ -606,7 +606,120 @@ check("verify_checkpoint_ed25519_and_tamper", () => {
   assert.equal(badRes.error.code, "invalid_signature");
 });
 
-// 10. FFI linear-memory bounds (MAX_FFI_BYTES = 16 MiB, zero-length alloc returns 0)
+// 10. CPS-013 Audit anchor v2 verification (object, string, MAC, and tamper)
+check("verify_anchor_v2_and_mac_tamper", () => {
+  const anchorKey = Buffer.from("audit-anchor-parity-test-key-v2", "utf8");
+  const anchorKeyHex = anchorKey.toString("hex");
+  const anchor = {
+    version: 2,
+    created_at: "2026-12-19T05:00:00Z",
+    db_id: "7e30d24087e4cf26",
+    networks: [
+      {
+        network_id: "net-1",
+        slug: "alpha",
+        seq: 7,
+        hash: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      },
+    ],
+    platform: {
+      seq: 3,
+      hash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  };
+  const mac = crypto
+    .createHmac("sha256", anchorKey)
+    .update(Buffer.from(JSON.stringify(anchor), "utf8"))
+    .digest("hex");
+  const signedAnchor = { ...anchor, mac };
+
+  const okObj = evalJson({
+    op: "verify_anchor_v2",
+    anchor: signedAnchor,
+    key_hex: anchorKeyHex,
+  });
+  assert.deepEqual(okObj, {
+    ok: true,
+    result: {
+      version: 2,
+      db_id: "7e30d24087e4cf26",
+      network_count: 1,
+      platform_seq: 3,
+      auth_status: "Verified",
+    },
+  });
+
+  const okStr = evalJson({
+    op: "verify_anchor_v2",
+    anchor: JSON.stringify(anchor),
+  });
+  assert.deepEqual(okStr, {
+    ok: true,
+    result: {
+      version: 2,
+      db_id: "7e30d24087e4cf26",
+      network_count: 1,
+      platform_seq: 3,
+      auth_status: "Unauthenticated",
+    },
+  });
+
+  const tampered = evalJson({
+    op: "verify_anchor_v2",
+    anchor: { ...signedAnchor, db_id: "0000000000000000" },
+    key_hex: anchorKeyHex,
+  });
+  assert.equal(tampered.ok, false);
+  assert.equal(tampered.error.code, "mac_mismatch");
+});
+
+// 11. CPS-013 / OPS-019 CIRCBK1 backup container header inspection
+check("inspect_circbk1_header_hkdf_argon2_and_invalid", () => {
+  const hkdfHeaderHex =
+    "43495243424b31010001000000112233445566778899aabbccddeeff0102030405060708";
+  const hkdfRes = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: hkdfHeaderHex,
+  });
+  assert.deepEqual(hkdfRes, {
+    ok: true,
+    result: {
+      magic: "CIRCBK1",
+      kdf: 1,
+      kdf_name: "hkdf-sha256",
+      chunk_size: 65536,
+      salt_hex: "00112233445566778899aabbccddeeff",
+      nonce_prefix_hex: "0102030405060708",
+    },
+  });
+
+  const argonHeaderHex =
+    "43495243424b310200004000ffeeddccbbaa99887766554433221100a1a2a3a4a5a6a7a8";
+  const argonRes = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: argonHeaderHex,
+  });
+  assert.deepEqual(argonRes, {
+    ok: true,
+    result: {
+      magic: "CIRCBK1",
+      kdf: 2,
+      kdf_name: "argon2id",
+      chunk_size: 16384,
+      salt_hex: "ffeeddccbbaa99887766554433221100",
+      nonce_prefix_hex: "a1a2a3a4a5a6a7a8",
+    },
+  });
+
+  const badMagic = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: "00".repeat(36),
+  });
+  assert.equal(badMagic.ok, false);
+  assert.equal(badMagic.error.code, "not_encrypted");
+});
+
+// 12. FFI linear-memory bounds (MAX_FFI_BYTES = 16 MiB, zero-length alloc returns 0)
 check("ffi_bounds_reject_zero_and_oversized_alloc_and_eval", () => {
   const MAX_FFI_BYTES = 16 * 1024 * 1024;
   assert.equal(circula_alloc(0), 0, "circula_alloc(0) must return null");

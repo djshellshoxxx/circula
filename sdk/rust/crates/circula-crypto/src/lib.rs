@@ -12,8 +12,14 @@
 //!
 //! # Modules
 //! - [`secret`]: Zeroizing secret wrappers and constant-time comparison helpers.
+//! - [`anchor`]: Off-host CPS-013 `audit-anchor` v2 (and v1 verify-only) canonical
+//!   JSON validation and HMAC-SHA256 verification, byte-identical to Go
+//!   `cmd/circula/auditanchor.go`.
 //! - [`audit`]: Hash-chained audit hashing and chain verification (CPS-013),
 //!   byte-identical to Go `internal/integrity/check.go`.
+//! - [`backup`]: Portable `CIRCBK1` chunked AES-256-GCM encrypted backup
+//!   container (CPS-013 / OPS-019 / SEC-028), byte-identical to Go
+//!   `cmd/circula/backupcrypt.go`.
 //! - [`manifest`]: Constant-time v2/v1 HMAC-SHA256 backup manifest generation
 //!   and authentication (OPS-017 / SEC-028 / CRYPTO-02), byte-identical to Go
 //!   `cmd/circula/snapshot.go`.
@@ -31,7 +37,9 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
+pub mod anchor;
 pub mod audit;
+pub mod backup;
 pub mod checkpoint;
 pub mod manifest;
 pub mod replay;

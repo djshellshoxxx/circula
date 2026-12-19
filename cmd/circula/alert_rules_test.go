@@ -106,13 +106,13 @@ func parseRules(t *testing.T, path string) []alertRule {
 // labelled family has at least one sample.
 func exportedSeries(t *testing.T) map[string]bool {
 	t.Helper()
-	m := newMetrics(time.Now())
+	m := newMetrics(policyTestNow)
 	m.observe("/healthz", 503, time.Millisecond)
 	m.jobRan("backup", "failed")
 	m.migrationRan("failed")
-	m.ledgerResult(false, 1, time.Now())
+	m.ledgerResult(false, 1, policyTestNow)
 	var buf bytes.Buffer
-	m.write(&buf, dynamicMetrics{version: "test", now: time.Now()})
+	m.write(&buf, dynamicMetrics{version: "test", now: policyTestNow})
 	names := map[string]bool{}
 	for _, line := range strings.Split(buf.String(), "\n") {
 		if f := strings.Fields(line); len(f) == 4 && f[0] == "#" && f[1] == "TYPE" {

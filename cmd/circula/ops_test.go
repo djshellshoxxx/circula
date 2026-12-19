@@ -31,7 +31,7 @@ func testOps(t *testing.T) (*opsServer, *store.SQLite) {
 		RequestTimeout: 5 * time.Second,
 		MetricsAllow:   []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8"), netip.MustParsePrefix("::1/128")},
 	}
-	ops := &opsServer{cfg: cfg, db: st.DB(), logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: cfg, db: st.DB(), logger: slog.New(slog.NewTextHandler(io.Discard, nil)), metrics: newMetrics(policyTestNow)}
 	ops.ready.Store(true)
 	return ops, st
 }
@@ -118,7 +118,7 @@ func TestMetricsExposeRequiredSeriesWithRouteTemplates(t *testing.T) {
 	h := ops.routes(stubHandler("api"), stubHandler("web"))
 	do(t, h, http.MethodGet, "/api/v1/networks/SECRET-NET-ID/members", "203.0.113.1:1", nil)
 	do(t, h, http.MethodGet, "/api/v1/networks/SECRET-NET-ID/members", "203.0.113.1:1", nil)
-	ops.metrics.ledgerResult(false, 2, time.Now())
+	ops.metrics.ledgerResult(false, 2, policyTestNow)
 	ops.metrics.jobRan("expiry", "ok")
 	rec := do(t, h, http.MethodGet, "/metrics", "127.0.0.1:1", nil)
 	body := rec.Body.String()

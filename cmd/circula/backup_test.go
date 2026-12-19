@@ -60,7 +60,7 @@ func TestSnapshotWritesVerifiedManifestAndRestores(t *testing.T) {
 		t.Fatal(err)
 	}
 	dest := filepath.Join(dir, "snap.db")
-	mf, err := snapshotWith(ctx, raw, dest, "manual", time.Now(), func(ctx context.Context, p string) (LedgerSummary, error) {
+	mf, err := snapshotWith(ctx, raw, dest, "manual", policyTestNow, func(ctx context.Context, p string) (LedgerSummary, error) {
 		return verifyFile(ctx, p, cfg)
 	}, snapshotKeys{Purpose: syntheticPlaintextPurpose})
 	_ = raw.Close()

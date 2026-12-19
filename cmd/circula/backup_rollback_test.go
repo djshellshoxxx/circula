@@ -587,6 +587,9 @@ func TestRollbackAnchorRejectsSymlinksNonRegularAndOversized(t *testing.T) {
 		dir := t.TempDir()
 		anchorPath := RollbackAnchorPath(dir)
 		if err := os.Symlink(filepath.Join(dir, "does-not-exist.json"), anchorPath); err != nil {
+			if runtime.GOOS == "windows" {
+				t.Skipf("symlink creation unavailable on Windows: %v", err)
+			}
 			t.Fatal(err)
 		}
 		_, err := LoadRollbackAnchor(anchorPath, rollbackTestKey)
@@ -631,6 +634,9 @@ func TestRollbackAnchorRejectsSymlinksNonRegularAndOversized(t *testing.T) {
 		}
 		anchorPath := RollbackAnchorPath(dir)
 		if err := os.Symlink(realAnchor, anchorPath); err != nil {
+			if runtime.GOOS == "windows" {
+				t.Skipf("symlink creation unavailable on Windows: %v", err)
+			}
 			t.Fatal(err)
 		}
 		if _, err := LoadRollbackAnchor(anchorPath, rollbackTestKey); err == nil || !strings.Contains(err.Error(), "symlink") {

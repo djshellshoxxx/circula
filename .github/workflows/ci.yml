@@ -135,10 +135,9 @@ jobs:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:cross-platform')
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The expanded SQLite-heavy macOS suite exhausted its 25m package budget
-    # while a newly started fixture was executing SQLite. Keep every test and race
-    # instrumentation, with bounded package and job budgets for the native runner.
-    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 30 }}
+    # The expanded SQLite-heavy macOS suite needs bounded headroom after PR #168 and
+    # Team B additions. Keep every test and race instrumentation with bounded budgets.
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 90 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -155,7 +154,7 @@ jobs:
         if: runner.os == 'macOS'
         # Keep the complete race suite and every regression. The longer Go per-package
         # timeout and limited concurrent packages accommodate SQLite on this runner.
-        run: go test -race -count=1 -p 2 -timeout=45m ./...
+        run: go test -race -count=1 -p 2 -timeout=75m ./...
       - name: test
         if: runner.os == 'Windows'
         # The race detector needs cgo, which the Windows runner does not provide by default.

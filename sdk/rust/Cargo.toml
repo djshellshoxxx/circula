@@ -6,6 +6,8 @@ members = [
     "crates/circula-crypto",
     "crates/circula-wasm",
     "crates/circula-conformance",
+    "crates/circula-verify",
+    "crates/circula-client",
 ]
 
 [workspace.package]

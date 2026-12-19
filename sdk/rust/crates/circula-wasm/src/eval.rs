@@ -3,8 +3,9 @@
 //! Covers CPS-001 (money), CPS-003 (state machines), CPS-004 (capacity),
 //! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
 //! canonical replay hash), CPS-007 (exact reward math), CPS-013 (audit hash and
-//! chain verification), OPS-017/SEC-028 (v2 HMAC-SHA256 backup manifests), and
-//! strict Ed25519 signed checkpoints.
+//! chain verification, audit-anchor v2), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
+//! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
+//! Ed25519 signed checkpoints.
 //!
 //! Zero `unsafe` code is permitted in this module (`#![forbid(unsafe_code)]`).
 
@@ -24,7 +25,9 @@ use circula_core::state::{
     account_state_for, check_member_transition, next_dispute_status, next_tx_status, AccountState,
     DisputeCommand, DisputeStatus, MemberStatus, TxCommand, TxStatus,
 };
+use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus, AnchorError};
 use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
+use circula_crypto::backup::{parse_backup_header, BackupError, KDF_ARGON2, KDF_HKDF};
 use circula_crypto::checkpoint::{
     CheckpointError, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
     Ed25519PublicKey, SignedCheckpoint,
@@ -678,6 +681,19 @@ pub enum EvalRequest {
         /// Signed checkpoint envelope.
         checkpoint: SignedCheckpointInput,
     },
+    /// CPS-013: validate an off-host audit-anchor v2 (or legacy v1) document and optional HMAC.
+    VerifyAnchorV2 {
+        /// Audit anchor JSON object or raw JSON string.
+        anchor: Value,
+        /// Optional hex-encoded HMAC-SHA256 key (redacted in `Debug` and zeroized on drop).
+        #[serde(default)]
+        key_hex: Option<RedactedSecretString>,
+    },
+    /// CPS-013 / OPS-019: inspect a hex-encoded `CIRCBK1` encrypted backup container header.
+    InspectCircbk1Header {
+        /// Hex-encoded header bytes (at least 36 bytes / 72 hex characters).
+        header_hex: String,
+    },
 }
 
 #[derive(Serialize)]
@@ -786,6 +802,59 @@ struct CheckpointVerifyOutput {
     public_key_hex: String,
 }
 
+#[derive(Serialize)]
+struct AnchorVerifyOutput {
+    version: u32,
+    db_id: String,
+    network_count: usize,
+    platform_seq: Option<i64>,
+    auth_status: AnchorAuthStatus,
+}
+
+#[derive(Serialize)]
+struct Circbk1HeaderOutput {
+    magic: &'static str,
+    kdf: u8,
+    kdf_name: &'static str,
+    chunk_size: u32,
+    salt_hex: String,
+    nonce_prefix_hex: String,
+}
+
+fn decode_hex_bytes(input: &str) -> Result<Vec<u8>, &'static str> {
+    let bytes = input.as_bytes();
+    if bytes.len() % 2 != 0 {
+        return Err("hex string must have an even length");
+    }
+    let mut out = Vec::with_capacity(bytes.len() / 2);
+    let nibble = |b: u8| -> Option<u8> {
+        match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        }
+    };
+    let mut i = 0;
+    while i < bytes.len() {
+        let hi = nibble(bytes[i]).ok_or("invalid hexadecimal character")?;
+        let lo = nibble(bytes[i + 1]).ok_or("invalid hexadecimal character")?;
+        out.push((hi << 4) | lo);
+        i += 2;
+    }
+    Ok(out)
+}
+
+fn encode_hex_lower(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
 fn money_error_to_eval(err: MoneyError) -> EvalError {
     EvalError::with_field_detail(err.code(), err.field(), err.detail(), err.to_string())
 }
@@ -823,6 +892,37 @@ fn checkpoint_error_to_eval(err: CheckpointError) -> EvalError {
         CheckpointError::UnknownSigner(_) => "unknown_signer",
         CheckpointError::InvalidSignature => "invalid_signature",
         CheckpointError::PayloadMismatch => "payload_mismatch",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+fn anchor_error_to_eval(err: AnchorError) -> EvalError {
+    let code = match err {
+        AnchorError::InvalidJson(_) => "invalid_json",
+        AnchorError::UnsupportedVersion(_) => "unsupported_version",
+        AnchorError::V1HasPlatform => "v1_has_platform",
+        AnchorError::V2MissingPlatform => "v2_missing_platform",
+        AnchorError::InvalidPlatformCheckpoint => "invalid_platform_checkpoint",
+        AnchorError::InvalidNetworkCheckpoint => "invalid_network_checkpoint",
+        AnchorError::DuplicateNetwork(_) => "duplicate_network",
+        AnchorError::V2MissingDbId => "v2_missing_db_id",
+        AnchorError::EmptyKey => "empty_key",
+        AnchorError::MacMismatch => "mac_mismatch",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+fn backup_error_to_eval(err: BackupError) -> EvalError {
+    let code = match err {
+        BackupError::NotEncrypted => "not_encrypted",
+        BackupError::InvalidHeader(_) => "invalid_header",
+        BackupError::BlankSecret => "blank_secret",
+        BackupError::WrongKey => "wrong_key",
+        BackupError::Truncated => "truncated",
+        BackupError::TrailingData => "trailing_data",
+        BackupError::ChunkOverflow => "chunk_overflow",
+        BackupError::UnsupportedKdf(_) => "unsupported_kdf",
+        BackupError::CryptoError => "crypto_error",
     };
     EvalError::new(code, err.to_string())
 }
@@ -1178,6 +1278,72 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                     public_key_hex: pk.to_hex(),
                 }),
                 Err(e) => EvalResponse::failure(checkpoint_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::VerifyAnchorV2 { anchor, key_hex } => {
+            let json_bytes = match anchor {
+                Value::String(s) => s.into_bytes(),
+                other => match serde_json::to_vec(&other) {
+                    Ok(b) => b,
+                    Err(e) => {
+                        return EvalResponse::failure(EvalError::new("invalid_json", e.to_string()))
+                    }
+                },
+            };
+            let key_opt = match key_hex {
+                Some(hex_str) => match SecretBytes::from_hex(hex_str.as_str()) {
+                    Ok(k) => Some(k),
+                    Err(e) => {
+                        return EvalResponse::failure(EvalError::new("invalid_key", e.to_string()))
+                    }
+                },
+                None => None,
+            };
+            let res = verify_anchor_json(
+                &json_bytes,
+                key_opt.as_ref().map(SecretBytes::expose_secret),
+            );
+            // Explicitly drop and zeroize decoded key bytes before returning.
+            drop(key_opt);
+            match res {
+                Ok((parsed, auth_status)) => EvalResponse::success(AnchorVerifyOutput {
+                    version: parsed.version,
+                    db_id: parsed.db_id,
+                    network_count: parsed.networks.len(),
+                    platform_seq: parsed.platform.as_ref().map(|p| p.seq),
+                    auth_status,
+                }),
+                Err(e) => EvalResponse::failure(anchor_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::InspectCircbk1Header { header_hex } => {
+            let bytes = match decode_hex_bytes(&header_hex) {
+                Ok(b) => b,
+                Err(msg) => return EvalResponse::failure(EvalError::new("invalid_hex", msg)),
+            };
+            match parse_backup_header(&bytes) {
+                Ok(header) => {
+                    let kdf_name = match header.kdf {
+                        KDF_HKDF => "hkdf-sha256",
+                        KDF_ARGON2 => "argon2id",
+                        other => {
+                            return EvalResponse::failure(backup_error_to_eval(
+                                BackupError::UnsupportedKdf(other),
+                            ));
+                        }
+                    };
+                    EvalResponse::success(Circbk1HeaderOutput {
+                        magic: "CIRCBK1",
+                        kdf: header.kdf,
+                        kdf_name,
+                        chunk_size: header.chunk_size,
+                        salt_hex: encode_hex_lower(&header.salt),
+                        nonce_prefix_hex: encode_hex_lower(&header.nonce_prefix),
+                    })
+                }
+                Err(e) => EvalResponse::failure(backup_error_to_eval(e)),
             }
         }
     }
@@ -1606,5 +1772,151 @@ mod tests {
             err.message,
             "econ: invalid activity event: scored member is empty"
         );
+    }
+
+    #[test]
+    fn verify_anchor_v2_object_string_mac_tamper_and_redaction() {
+        use circula_crypto::anchor::{
+            anchor_db_id, compute_anchor_mac, AnchorCheckpoint, AnchorNetwork, AuditAnchor,
+            ANCHOR_VERSION_V2,
+        };
+
+        let key_bytes = b"audit-anchor-parity-test-key-v2";
+        let key_hex = encode_hex_lower(key_bytes);
+
+        let mut anchor = AuditAnchor {
+            version: ANCHOR_VERSION_V2,
+            created_at: "2026-12-19T05:00:00Z".to_string(),
+            db_id: anchor_db_id("ev-0001"),
+            networks: vec![AnchorNetwork {
+                network_id: "net-1".to_string(),
+                slug: "alpha".to_string(),
+                seq: 7,
+                hash: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                    .to_string(),
+            }],
+            platform: Some(AnchorCheckpoint {
+                seq: 3,
+                hash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    .to_string(),
+            }),
+            mac: None,
+        };
+        let mac = compute_anchor_mac(&anchor, key_bytes).expect("compute mac");
+        anchor.mac = Some(mac);
+
+        // Object input with valid key_hex verifies.
+        let ok_obj = run(json!({
+            "op": "verify_anchor_v2",
+            "anchor": anchor,
+            "key_hex": key_hex
+        }));
+        assert!(ok_obj.ok, "verify_anchor_v2 failed: {:?}", ok_obj.error);
+        let obj_res = ok_obj.result.unwrap();
+        assert_eq!(obj_res["version"], 2);
+        assert_eq!(obj_res["db_id"], "7e30d24087e4cf26");
+        assert_eq!(obj_res["network_count"], 1);
+        assert_eq!(obj_res["platform_seq"], 3);
+        assert_eq!(obj_res["auth_status"], "Verified");
+
+        // String input without key_hex reports KeyMissingForMac when MAC is present.
+        let anchor_str = serde_json::to_string(&anchor).expect("serialize anchor");
+        let no_key = run(json!({
+            "op": "verify_anchor_v2",
+            "anchor": anchor_str
+        }));
+        assert!(no_key.ok);
+        assert_eq!(no_key.result.unwrap()["auth_status"], "KeyMissingForMac");
+
+        // Tampered anchor fails with mac_mismatch.
+        let mut tampered = anchor.clone();
+        tampered.db_id = "0000000000000000".to_string();
+        let bad = run(json!({
+            "op": "verify_anchor_v2",
+            "anchor": tampered,
+            "key_hex": key_hex
+        }));
+        assert!(!bad.ok);
+        assert_eq!(bad.error.unwrap().code, "mac_mismatch");
+
+        // Empty key_hex fails closed rather than downgrading to unauthenticated.
+        let empty_key = run(json!({
+            "op": "verify_anchor_v2",
+            "anchor": anchor,
+            "key_hex": ""
+        }));
+        assert!(!empty_key.ok);
+        assert_eq!(empty_key.error.unwrap().code, "empty_key");
+
+        // Debug representation of EvalRequest redacts key_hex.
+        let hex_canary = "cd".repeat(32);
+        let req: EvalRequest = serde_json::from_value(json!({
+            "op": "verify_anchor_v2",
+            "anchor": anchor,
+            "key_hex": hex_canary
+        }))
+        .expect("deserialize VerifyAnchorV2");
+        let dbg = format!("{req:?}");
+        assert!(dbg.contains("[REDACTED]"), "got: {dbg}");
+        assert!(!dbg.contains("cdcdcd"), "raw anchor key leaked: {dbg}");
+    }
+
+    #[test]
+    fn inspect_circbk1_header_parses_hkdf_argon2_and_rejects_invalid() {
+        let hkdf_hex = "43495243424b31010001000000112233445566778899aabbccddeeff0102030405060708";
+        let hkdf = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": hkdf_hex
+        }));
+        assert!(hkdf.ok, "hkdf header failed: {:?}", hkdf.error);
+        let hres = hkdf.result.unwrap();
+        assert_eq!(hres["magic"], "CIRCBK1");
+        assert_eq!(hres["kdf"], 1);
+        assert_eq!(hres["kdf_name"], "hkdf-sha256");
+        assert_eq!(hres["chunk_size"], 65536);
+        assert_eq!(hres["salt_hex"], "00112233445566778899aabbccddeeff");
+        assert_eq!(hres["nonce_prefix_hex"], "0102030405060708");
+
+        let argon_hex = "43495243424b310200004000ffeeddccbbaa99887766554433221100a1a2a3a4a5a6a7a8";
+        let argon = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": argon_hex
+        }));
+        assert!(argon.ok, "argon2 header failed: {:?}", argon.error);
+        let ares = argon.result.unwrap();
+        assert_eq!(ares["magic"], "CIRCBK1");
+        assert_eq!(ares["kdf"], 2);
+        assert_eq!(ares["kdf_name"], "argon2id");
+        assert_eq!(ares["chunk_size"], 16384);
+        assert_eq!(ares["salt_hex"], "ffeeddccbbaa99887766554433221100");
+        assert_eq!(ares["nonce_prefix_hex"], "a1a2a3a4a5a6a7a8");
+
+        let bad_magic = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": "00".repeat(36)
+        }));
+        assert!(!bad_magic.ok);
+        assert_eq!(bad_magic.error.unwrap().code, "not_encrypted");
+
+        let truncated = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": "43495243424b310100010000"
+        }));
+        assert!(!truncated.ok);
+        assert_eq!(truncated.error.unwrap().code, "truncated");
+
+        let odd_hex = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": "abc"
+        }));
+        assert!(!odd_hex.ok);
+        assert_eq!(odd_hex.error.unwrap().code, "invalid_hex");
+
+        let bad_char = run(json!({
+            "op": "inspect_circbk1_header",
+            "header_hex": "zz"
+        }));
+        assert!(!bad_char.ok);
+        assert_eq!(bad_char.error.unwrap().code, "invalid_hex");
     }
 }
