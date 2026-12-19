@@ -14,7 +14,7 @@ commercial licence, DEC-004, owner session brief 2026-12-16); this manifest reco
 | `golang.org/x/crypto` | v0.60.0 | BSD-3-Clause |
 | `golang.org/x/sys` | v0.50.0 | BSD-3-Clause |
 | `golang.org/x/text` | v0.44.0 | BSD-3-Clause |
-| `modernc.org/libc` | v1.80.1 | BSD-3-Clause |
+| `modernc.org/libc` | v1.83.2 | BSD-3-Clause |
 | `modernc.org/mathutil` | v1.7.1 | BSD-3-Clause |
-| `modernc.org/memory` | v1.12.1 | BSD-3-Clause |
+| `modernc.org/memory` | v1.13.2 | BSD-3-Clause |
 | `modernc.org/sqlite` | v1.64.0 | BSD-3-Clause |
