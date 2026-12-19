@@ -1,0 +1,93 @@
+diff --git a/cmd/circula/crypto_parity_real_test.go b/cmd/circula/crypto_parity_real_test.go
+index 59fb375ba1c8d84b5346449ae55b851cd6026beb..0a442b156d4960091e8c295f5a229dd8fab30e4a 100644
+--- a/cmd/circula/crypto_parity_real_test.go
++++ b/cmd/circula/crypto_parity_real_test.go
+@@ -4,6 +4,7 @@ import (
+ 	"bytes"
+ 	"context"
+ 	"database/sql"
++	"encoding/base64"
+ 	"encoding/hex"
+ 	"io"
+ 	"strings"
+@@ -14,9 +15,8 @@ import (
+ // the exact canonical vectors shared with internal/protocolcheck/crypto_parity_test.go
+ // and sdk/rust/crates/circula-crypto/src/{anchor,backup}.rs (CPS-013).
+ const (
+-	realParityBackupSecretB64 = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
+-	realParityNetHash         = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+-	realParityPlatHash        = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
++	realParityNetHash  = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
++	realParityPlatHash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ )
+ 
+ func TestAuditAnchorProductionParity(t *testing.T) {
+@@ -115,7 +115,12 @@ func TestAuditAnchorProductionParity(t *testing.T) {
+ }
+ 
+ func TestBackupCryptoProductionParity(t *testing.T) {
+-	secret := []byte(realParityBackupSecretB64)
++	// Match the public sequential HKDF input in the Rust backup vectors.
++	var ikm [32]byte
++	for i := range ikm {
++		ikm[i] = byte(i + 1)
++	}
++	secret := []byte(base64.StdEncoding.EncodeToString(ikm[:]))
+ 	salt := []byte{0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}
+ 
+ 	derived, err := deriveBackupKey(secret, kdfHKDF, salt)
+diff --git a/internal/protocolcheck/crypto_parity_test.go b/internal/protocolcheck/crypto_parity_test.go
+index 0cb0677909210f6fcfa22429055414c159b48c93..fdb6bcd79ad6c49aa0321da9605e22a8a457d5b7 100644
+--- a/internal/protocolcheck/crypto_parity_test.go
++++ b/internal/protocolcheck/crypto_parity_test.go
+@@ -6,7 +6,6 @@ import (
+ 	"crypto/hkdf"
+ 	"crypto/hmac"
+ 	"crypto/sha256"
+-	"encoding/base64"
+ 	"encoding/binary"
+ 	"encoding/hex"
+ 	"encoding/json"
+@@ -20,7 +19,6 @@ const (
+ 	parityBackupHeaderLen = 36
+ 	parityBackupKdfHKDF   = byte(1)
+ 	parityBackupHKDFInfo  = "circula backup encryption v1"
+-	parityBackupSecretB64 = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
+ 	parityNetHash         = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ 	parityPlatHash        = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ )
+@@ -139,12 +137,18 @@ func TestAuditAnchorCanonicalParity(t *testing.T) {
+ 	}
+ }
+ 
++// parityBackupIKM matches the public sequential HKDF input in the Rust backup vectors.
++func parityBackupIKM() []byte {
++	ikm := make([]byte, 32)
++	for i := range ikm {
++		ikm[i] = byte(i + 1)
++	}
++	return ikm
++}
++
+ func encryptParityCIRCBK1(t *testing.T, pt []byte, chunk int, salt, prefix []byte) []byte {
+ 	t.Helper()
+-	ikm, err := base64.StdEncoding.DecodeString(parityBackupSecretB64)
+-	if err != nil || len(ikm) != 32 {
+-		t.Fatalf("decode secret: %v len=%d", err, len(ikm))
+-	}
++	ikm := parityBackupIKM()
+ 	header := make([]byte, parityBackupHeaderLen)
+ 	copy(header, parityBackupMagic)
+ 	header[7] = parityBackupKdfHKDF
+@@ -198,10 +202,7 @@ func TestBackupContainerCIRCBK1Parity(t *testing.T) {
+ 	salt := []byte{0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}
+ 	prefix := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08}
+ 
+-	ikm, err := base64.StdEncoding.DecodeString(parityBackupSecretB64)
+-	if err != nil {
+-		t.Fatalf("decode secret: %v", err)
+-	}
++	ikm := parityBackupIKM()
+ 	derived, err := hkdf.Key(sha256.New, ikm, salt, parityBackupHKDFInfo, 32)
+ 	if err != nil {
+ 		t.Fatalf("hkdf: %v", err)

@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
-  "status": "active",
+  "status": "released_parity_fixture_and_linux_combination_qualified_native_pending",
   "owner": "circula-parity-fixture-review-20261219",
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
@@ -17,8 +17,13 @@
   "worktree": "circula-parity-20261219/checkout",
   "scope": "Independent two-test fixture repair for exact main CI failure. Own isolated fixture checkout and coordination evidence only, no product or other worker ownership.",
   "acceptance": "Preserve every protocol vector and tested crypto behavior; derive public sequential test input from Rust pattern; prove pinned unchanged scanner handles baseline and repaired source; execute focused Go parity tests and independently review.",
-  "workers_finished": false,
-  "handoff": "Pending verified preparation."
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-parity-fixture/README.md",
+  "candidate_commit": "23174a40ee6ca141cd922135203301446e55193f",
+  "candidate_tree": "4a8f3ed799fc103e9750d0ee87dfd6ef5606e399",
+  "combined_commit": "bf010025f2ddaaa59f1a4471f468dab8c3fce8dc",
+  "combined_tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
+  "next": "Recorded integration owner reconciles ownership, qualifies exact combined candidate on native Windows and remaining enforced gates. Preserve #174 distinct tests, #167 unique protocol content; #178 redundant closure only through owner coordination."
 },
 {
   "task_id": "CORE-main-windows-rollback-fixture-20261219",
