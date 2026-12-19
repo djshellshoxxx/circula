@@ -1,0 +1,27 @@
+diff --git a/cmd/circula/backup_rollback_test.go b/cmd/circula/backup_rollback_test.go
+index d0a2d2836c6c1873da719ccdcdd14b8fb7222468..1c8b5587709c7adfe7c29afeb7c090d8ff1d7fcc 100644
+--- a/cmd/circula/backup_rollback_test.go
++++ b/cmd/circula/backup_rollback_test.go
+@@ -983,7 +983,6 @@ func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	defer func() { _ = raw.Close() }()
+ 	cfg := testConfigFor(db)
+ 	encKey := []byte(base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x5a}, 32)))
+ 	ledger := func(ctx context.Context, p string) (LedgerSummary, error) {
+@@ -996,9 +995,14 @@ func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
+ 		Encrypt:            encKey,
+ 		RollbackAnchorPath: anchorPath,
+ 	})
++	// The restore below replaces the live database file, which must be closed on Windows.
++	closeErr := raw.Close()
+ 	if err != nil {
+ 		t.Fatalf("snapshot 1: %v", err)
+ 	}
++	if closeErr != nil {
++		t.Fatalf("close database after snapshot 1: %v", closeErr)
++	}
+ 	if mf1.BackupSeq != 1 {
+ 		t.Fatalf("snapshot 1 BackupSeq = %d, want 1", mf1.BackupSeq)
+ 	}

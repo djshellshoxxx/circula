@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-main-windows-rollback-fixture-20261219",
-  "status": "active",
+  "status": "released_fixture_repair_linux_qualified_windows_pending",
   "owner": "circula-windows-rollback-review-20261219",
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
@@ -17,8 +17,11 @@
   "worktree": "circula-ci-20261219.H7vhsg/checkout",
   "scope": "Independent Windows rollback fixture diagnosis and isolated one-test correction aid only. No ownership of PR 178 or product refs.",
   "acceptance": "Keep all rollback, successful restore, and equivocation assertions. Close the fixture-owned SQLite pool after snapshot creation and before CLI restore, subject to exact-source review and executable checks available. Native Windows and formal gates remain with the recorded owner.",
-  "handoff": "Pending exact-source diagnosis and preparation.",
-  "workers_finished": false
+  "handoff": "reconciliation/2026-12-19-main-ci/README.md",
+  "workers_finished": true,
+  "candidate_commit": "4c56c5a83293bba321395b1256a6ed0cdc248b14",
+  "candidate_tree": "cb08b6159524fd03ed37cf423c2419de37230699",
+  "next": "Recorded owner applies exact patch once after preimage reconciliation, qualifies native Windows and addresses separate Gitleaks blocker. PR178 closure candidate with preserved source; PR167 unique/partial. Global integration remains assigned."
 },
 {
   "id": "CORE-CPS-capacity-independent-20261215",
