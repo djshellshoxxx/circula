@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
+  "status": "active",
+  "owner": "circula-parity-fixture-review-20261219",
+  "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
+  "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+  "branch": "automation/circula-coordinator",
+  "worktree": "circula-parity-20261219/checkout",
+  "scope": "Independent two-test fixture repair for exact main CI failure. Own isolated fixture checkout and coordination evidence only, no product or other worker ownership.",
+  "acceptance": "Preserve every protocol vector and tested crypto behavior; derive public sequential test input from Rust pattern; prove pinned unchanged scanner handles baseline and repaired source; execute focused Go parity tests and independently review.",
+  "workers_finished": false,
+  "handoff": "Pending verified preparation."
+},
+{
   "task_id": "CORE-main-windows-rollback-fixture-20261219",
   "status": "released_fixture_repair_linux_qualified_windows_pending",
   "owner": "circula-windows-rollback-review-20261219",
