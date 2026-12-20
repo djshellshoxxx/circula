@@ -10,15 +10,20 @@
 {
   "task_id": "CORE-dependency169-supersession-20261219",
   "owner": "circula-dependency-consolidation-root-20261219-2044",
-  "status": "active_preservation_verified_closure_pending",
+  "status": "released_169_superseded_by_open170_closed",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "branch": "automation/circula-coordinator",
   "source_pr": 169,
   "successor_pr": 170,
   "scope": "One nonconflicting read-only dependency-content review and possible status-only redundant closure of PR169 into preserving PR170. No source/head/base/CI changes or integration ownership. Preserve all refs and substantive holds.",
   "acceptance": "Verify every169 intended manifest/checksum/catalog change preserved or strictly superseded in exact170; refresh heads/comments/reviews/dependencies/CI; independent review; close only if no unique requirement or owner hold. Qualifies source redundancy only, not successor/current-main combination.",
-  "workers_finished": false,
-  "handoff": "reconciliation/2026-12-19-dependency-consolidation/README.md"
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-dependency-consolidation/README.md",
+  "reviewer_finished": true,
+  "closed_pr": 169,
+  "preserving_successor_head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+  "main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "next": "Continue preserving170 with x/text.45; source owner refreshes current main and qualifies intended dependency combination.171/173 lack current protocol check in recorded lists; native skips are not passes. Reopen/reconcile169 if successor drops preserved intent. Global integration/xSync/holds unchanged."
 },
 {
   "task_id": "CORE-GOV018-audit-projection-preservation-20261219",
