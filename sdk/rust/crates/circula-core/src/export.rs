@@ -48,9 +48,22 @@ pub enum Principal {
     Member(MemberStatus),
 }
 
+/// Stable identifiers resolved by the trusted adapter, never by a requester.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Identity<'a> {
+    /// Selected network.
+    pub network_id: &'a str,
+    /// Authenticated person ID or an internal operator identifier.
+    pub actor_id: &'a str,
+    /// Member ID in this network. Absent for system exports.
+    pub member_id: Option<&'a str>,
+}
+
 /// Current service authority. In particular, an unknown erasure or conflict
 /// result must never be interpreted as a negative lookup.
-pub struct Authority {
+pub struct Authority<'a> {
+    /// Identity used for all lookups, including quota and report conflicts.
+    pub identity: Identity<'a>,
     /// Verified identity and current membership.
     pub actor: Principal,
     /// Read scope is granted.
@@ -63,7 +76,10 @@ pub struct Authority {
     pub mfa_missing: bool,
     /// Erasure completed for the member.
     pub erased: bool,
-    /// A retained report names this member as its subject.
+    /// True if any retained report targets this member or has an unresolved
+    /// subject. For audit/full, set false only after verifying independence
+    /// from every report, including handled reports, at this stage. A query
+    /// failure must abort the export.
     pub report_conflict: bool,
 }
 
@@ -109,24 +125,32 @@ pub enum Projection {
 /// event for this scope in the quota-check transaction. If writing or committing
 /// the audit fails, drop the admission without opening a data snapshot.
 #[must_use]
-pub struct Admission {
+pub struct Admission<'a> {
+    identity: Identity<'a>,
     scope: ExportScope,
     system: bool,
 }
 
-impl Admission {
+impl<'a> Admission<'a> {
     /// Reauthorize in the read snapshot immediately before writing any file.
     /// The already committed admission audit remains even on refusal.
-    pub fn authorize_snapshot(self, current: &Authority) -> Result<Projection, ExportError> {
+    pub fn authorize_snapshot(self, current: &Authority) -> Result<Snapshot<'a>, ExportError> {
         if self.system != (current.actor == Principal::System) {
             return Err(ExportError::Forbidden);
         }
         self.scope.authorize_download(current)?;
-        Ok(match self.scope {
+        if self.identity != current.identity {
+            return Err(ExportError::Forbidden);
+        }
+        let projection = match self.scope {
             ExportScope::Mine => Projection::Mine,
             ExportScope::Full if self.system => Projection::OperatorFull,
             ExportScope::Full => Projection::ExcludeViewerSignals,
             _ => Projection::Network,
+        };
+        Ok(Snapshot {
+            projection,
+            identity: self.identity,
         })
     }
 
@@ -151,7 +175,11 @@ impl ExportScope {
         match facts.actor {
             Anonymous => Err(Unauthenticated),
             Nonmember => Err(NotFound),
-            System if self == Self::Mine => Err(Forbidden),
+            _ if facts.identity.actor_id.is_empty() || facts.identity.network_id.is_empty() => {
+                Err(Forbidden)
+            }
+            Member(_) if facts.identity.member_id.unwrap_or_default().is_empty() => Err(Forbidden),
+            System if facts.identity.member_id.is_some() || self == Self::Mine => Err(Forbidden),
             System => Ok(()),
             Member(status) if self == Self::Mine => {
                 if status == MemberStatus::Pending || facts.erased {
@@ -172,18 +200,19 @@ impl ExportScope {
     /// Check access and rolling quota before committing an export audit event.
     /// Zero disables the hourly limit. Compute the prior count under the same
     /// write lock used for the audit event.
-    pub fn admit(
+    pub fn admit<'a>(
         self,
-        facts: &Authority,
+        facts: &Authority<'a>,
         hour_limit: u32,
         prior_exports: u32,
-    ) -> Result<Admission, ExportError> {
+    ) -> Result<Admission<'a>, ExportError> {
         self.authorize_download(facts)?;
         let system = facts.actor == Principal::System;
         if !system && hour_limit > 0 && prior_exports >= hour_limit {
             return Err(ExportError::RateLimited);
         }
         Ok(Admission {
+            identity: facts.identity,
             scope: self,
             system,
         })
@@ -219,16 +248,32 @@ impl ExportScope {
     }
 }
 
-impl Projection {
-    /// SEC-026 filter for rows already restricted to the selected network.
-    /// Pass the verified administrator's member ID for a member export and
-    /// no viewer for the internal operator. Missing member identity fails closed.
-    pub fn includes_signal(self, viewer: Option<&str>, member: &str, other: Option<&str>) -> bool {
-        match (self, viewer) {
-            (Self::OperatorFull, None) => true,
-            (Self::ExcludeViewerSignals, Some(id)) => {
-                !id.is_empty() && id != member && Some(id) != other
-            }
+/// Authorized rows for this read snapshot only. Restrict every table to the
+/// bound network and use the bound member for the mine projection.
+pub struct Snapshot<'a> {
+    projection: Projection,
+    identity: Identity<'a>,
+}
+
+impl<'a> Snapshot<'a> {
+    /// Table-specific filtering requirements.
+    pub const fn projection(&self) -> Projection {
+        self.projection
+    }
+
+    /// The verified identity shared by admission and the read snapshot.
+    pub const fn identity(&self) -> Identity<'a> {
+        self.identity
+    }
+
+    /// SEC-026 signal filter using the verified viewer in both member roles.
+    pub fn includes_signal(&self, network_id: &str, member: &str, other: Option<&str>) -> bool {
+        if self.identity.network_id != network_id {
+            return false;
+        }
+        match (self.projection, self.identity.member_id) {
+            (Projection::OperatorFull, None) => true,
+            (Projection::ExcludeViewerSignals, Some(id)) => id != member && Some(id) != other,
             _ => false,
         }
     }

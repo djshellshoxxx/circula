@@ -1,4 +1,4 @@
-use circula_core::export::{Authority, ExportFormat, ExportScope, Principal, Projection};
+use circula_core::export::{Authority, ExportFormat, ExportScope, Identity, Principal, Projection};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -14,9 +14,14 @@ struct Facts {
     report_conflict: bool,
 }
 
-fn authority(value: &Value) -> Authority {
+fn authority(value: &Value) -> Authority<'static> {
     let f: Facts = serde_json::from_value(value.clone()).unwrap();
     Authority {
+        identity: Identity {
+            network_id: "network",
+            actor_id: "person",
+            member_id: (f.actor != "system").then_some("viewer"),
+        },
         actor: match f.actor.as_str() {
             "system" => Principal::System,
             "anonymous" => Principal::Anonymous,
@@ -58,7 +63,7 @@ fn evaluate(input: &Value, audited: &mut bool) -> Result<&'static str, &'static 
     let projection = admission
         .authorize_snapshot(snapshot.as_ref().unwrap_or(&actor))
         .map_err(|e| e.code())?;
-    Ok(match projection {
+    Ok(match projection.projection() {
         Projection::Mine => "mine",
         Projection::Network => "network",
         Projection::ExcludeViewerSignals => "exclude-viewer-signals",
@@ -125,15 +130,50 @@ fn only_full_exports_include_signals() {
 
 #[test]
 fn full_signal_rows_exclude_both_named_members() {
-    use Projection::*;
-    let includes =
-        |projection: Projection, viewer| projection.includes_signal(viewer, "a", Some("b"));
-    assert!(includes(OperatorFull, None));
-    assert!(!includes(OperatorFull, Some("a")));
-    assert!(includes(ExcludeViewerSignals, Some("c")));
-    for viewer in [None, Some(""), Some("a"), Some("b")] {
-        assert!(!includes(ExcludeViewerSignals, viewer));
+    let mut facts = authority(&json!({"actor":"active","read":true,"admin":true,
+        "network_visible":true,"mfa_missing":false,"erased":false,"report_conflict":false}));
+    let snapshot = |scope: ExportScope, facts: &Authority<'static>| {
+        scope
+            .admit(facts, 0, 0)
+            .unwrap()
+            .authorize_snapshot(facts)
+            .unwrap()
+    };
+    let full = snapshot(ExportScope::Full, &facts);
+    assert!(full.includes_signal("network", "a", Some("b")));
+    assert!(!full.includes_signal("other", "a", None));
+    assert!(!full.includes_signal("network", "viewer", None));
+    assert!(!full.includes_signal("network", "a", Some("viewer")));
+    for scope in [ExportScope::Mine, ExportScope::Ledger] {
+        assert!(!snapshot(scope, &facts).includes_signal("network", "a", None));
     }
-    assert!(!includes(Mine, Some("c")));
-    assert!(!includes(Network, Some("c")));
+    let identity = facts.identity;
+    for changed in [
+        Identity {
+            network_id: "other",
+            ..identity
+        },
+        Identity {
+            actor_id: "other",
+            ..identity
+        },
+        Identity {
+            member_id: Some("other"),
+            ..identity
+        },
+    ] {
+        let admission = ExportScope::Full.admit(&facts, 0, 0).unwrap();
+        facts.identity = changed;
+        assert!(matches!(
+            admission.authorize_snapshot(&facts),
+            Err(circula_core::export::ExportError::Forbidden)
+        ));
+        facts.identity = identity;
+    }
+    facts.identity.member_id = None;
+    assert!(ExportScope::Full.admit(&facts, 0, 0).is_err());
+    facts.actor = Principal::System;
+    let system = snapshot(ExportScope::Full, &facts);
+    assert!(system.includes_signal("network", "viewer", None));
+    assert!(!system.includes_signal("other", "a", None));
 }
