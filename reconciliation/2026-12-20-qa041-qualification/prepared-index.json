@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "read-tree",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "apply",
+      "--cached",
+      "--check",
+      "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/prepared.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "apply",
+      "--cached",
+      "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/prepared.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "write-tree"
+    ],
+    "exit": 0,
+    "stdout": "0eba120aa9e649d89621833178f03c82e54b7713\n",
+    "stderr": ""
+  }
+]

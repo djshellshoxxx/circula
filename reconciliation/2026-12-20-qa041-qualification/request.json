@@ -1,0 +1,10 @@
+{
+  "task_id": "CORE-QA041-seed-reporting-20261220",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "prepared_commit": "fdfa9721880cfe3724635756fa102bb85c978ce0",
+  "prepared_tree": "0eba120aa9e649d89621833178f03c82e54b7713",
+  "input_head": "fdfa972",
+  "patch_sha256": "c8a96e57419c6df40883c243c6f3da6a68317a71c6b577b0e23508ef055a2d9f",
+  "hosted_controller_sha256": "ea73c87914313a57011a9e253f1d9112cbca495c808a1683d43417199290c29a",
+  "purpose": "One isolated native Linux qualification and single TRACE generation on the exact prepared QA041 source; no standard CI/E2E/deployment/activation or product-ref mutation."
+}

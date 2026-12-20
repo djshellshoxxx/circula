@@ -10,11 +10,11 @@
 {
   "task_id": "CORE-QA041-seed-reporting-20261220",
   "owner": "circula-qa041-qualification-root-20261220",
-  "status": "active_qualification_continuation",
+  "status": "active_isolated_hosted_qualification",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-qa041-seeds-20261220/checkout",
-  "scope": "One unheld idle QA041 Go test-seed reporting implementation. Own new lightweight internal/testutil/testrand subpackage, new seed_reporting_test.go guard, and existing math/rand test callsites only; no production code, crypto RNG, source183 paths, policy, activation or integration takeover. Shared TRACE generated once only in isolated candidate; source owner regenerates intended final combination.",
+  "scope": "One unheld idle QA041 Go test-seed reporting implementation. Own new lightweight internal/testutil/testrand subpackage, new seed_reporting_test.go guard, and existing math/rand test callsites only; no production code, crypto RNG, source183 paths, policy, activation or integration takeover. Shared TRACE generated once only in isolated candidate; source owner regenerates intended final combination. Own QA041 documentation and TRACE, .github/workflows/circula-qa041.yml and reconciliation/2026-12-20-qa041-qualification request/controller/patch/evidence only. Dedicated request-triggered isolated Linux qualification; no mainCI/E2E/deployment/product refs/global integration takeover.",
   "acceptance": "Every Go test math/rand or math/rand/v2 generator passes through seed-logging helper with exact existingseed/algorithm/stream values; ASTimport guard refuses bypass incl aliases/dotimports, focused helper/detector/control tests and compile-only changedpackages; independent review and bounded currentGo/runtime/module/Git-stamping qualification. Preserve broader QA041 limits and previousprofiles.",
   "workers_finished": false,
   "handoff": "reconciliation/2026-12-20-qa041-qualification/README.md",
@@ -23,8 +23,12 @@
   "candidate_tree": "3d85e41ad9c6015a95d5bd2ccd75275da97cbf24",
   "patch_sha256": "1c688cfcbfa06058a5ce15610e396dec356c53ef881fed77f4a2eafc8e6cbbd5",
   "result": "18-file source aid: lightweight seed-report helper+ASTguard+15testcallsite files/16constructors. Independent source review fixedbigTxreporterflow andverifiedexactseed-families-streams/types/SDKgoldens. Four nativeGit applycommands0 reproduceexacttree. ZEROgofmt/Go/testchildren:host3318091776<3758096384 admissionfloor;later3741569024stillbelow. NOTformatted/compiled/tested/adopted/QA041complete.",
-  "next": "Continue preserved d928 source with fresh native admission/binding, format and focused normal/race qualification; no integration takeover.",
-  "previous_handoff": "reconciliation/2026-12-20-qa041-seeds/README.md"
+  "next": "One isolated hosted request: verify exact prepared source; generateTRACEonce; compile and selected native regressions/vet/hygiene/cleanstamp. Inspect artifact and exactsourcehashes; publish one coherent aid and release. Preserve global owner/other holds.",
+  "previous_handoff": "reconciliation/2026-12-20-qa041-seeds/README.md",
+  "prelaunch_review_finished": true,
+  "prepared_commit": "fdfa9721880cfe3724635756fa102bb85c978ce0",
+  "prepared_tree": "0eba120aa9e649d89621833178f03c82e54b7713",
+  "local_result": "19 Go files formatted; helper normal/race each12tests+21subtests/0skip. Parallelfixture reporter fixed. TRACE prep refused0children; originalfloorsunchanged."
 },
 {
   "task_id": "CORE-CPS016-migration-review-20261220",

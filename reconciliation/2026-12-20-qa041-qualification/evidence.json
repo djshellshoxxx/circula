@@ -1,0 +1,1244 @@
+{
+  "format": {
+    "result": {
+      "status": "admission_blocked",
+      "children": 0
+    },
+    "admission": {
+      "output_free": 3473891328,
+      "host_available": 3750428672
+    }
+  },
+  "format-capacity-admitted": {
+    "result": {
+      "status": "admission_blocked",
+      "children": 0
+    },
+    "admission": {
+      "output_free": 3473883136,
+      "host_available": 3742994432
+    }
+  },
+  "format-stable-capacity": {
+    "result": {
+      "status": "pass",
+      "failure": null,
+      "commands": 1,
+      "minimum": {
+        "output_free": 3473412096,
+        "host_available": 3741315072
+      },
+      "seconds": 0.6423558800015599
+    },
+    "admission": {
+      "observations": [
+        {
+          "output_free": 3473874944,
+          "host_available": 3746656256
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746656256
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746521088
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746541568
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746541568
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746541568
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746541568
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3746541568
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3750047744
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3750047744
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3750047744
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3750047744
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3752783872
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3752783872
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3752783872
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3752783872
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3752783872
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3755466752
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3755466752
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3755466752
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3755466752
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3755466752
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3757879296
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3757879296
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3757879296
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3757879296
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3757879296
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3759693824
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3759693824
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3759693824
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3759693824
+        },
+        {
+          "output_free": 3473874944,
+          "host_available": 3759693824
+        }
+      ],
+      "initial": {
+        "output_free": 3473874944,
+        "host_available": 3759693824
+      }
+    },
+    "receipts": [
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/gofmt",
+          "-w",
+          "internal/api/export_memory_test.go",
+          "internal/api/export_parallel_test.go",
+          "internal/domain/domain_test.go",
+          "internal/econ/activity_test.go",
+          "internal/econ/controller_test.go",
+          "internal/econ/reward_test.go",
+          "internal/pwlist/pwlist_test.go",
+          "internal/service/export_reconcile_test.go",
+          "internal/service/ledger_prop_test.go",
+          "internal/service/ledger_property_test.go",
+          "internal/service/loadtest_test.go",
+          "internal/service/property_test.go",
+          "internal/service/qa001_sequences_test.go",
+          "internal/service/qa007_oversubscription_test.go",
+          "internal/service/stress_hotspot_test.go",
+          "internal/service/stress_test.go",
+          "internal/testutil/testrand/import_guard_test.go",
+          "internal/testutil/testrand/testrand.go",
+          "internal/testutil/testrand/testrand_test.go"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 0.4012539300019853,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "manifest.json": {
+      "bytes": 452268,
+      "sha256": "abd26d6514a3ed7eaca08d54d1dd17f8571aa770ec0ed48473ff6c3d0c5b555d"
+    },
+    "formatted-manifest.json": {
+      "bytes": 428873,
+      "sha256": "9eca6083fe9539ca0604ab71984a5e9cd289b016a64fc4ec49cf7b963ca9a09c"
+    }
+  },
+  "helper-stable-capacity": {
+    "result": {
+      "status": "pass",
+      "failure": null,
+      "commands": 5,
+      "minimum": {
+        "output_free": 3280592896,
+        "host_available": 3297148928
+      },
+      "seconds": 26.419320950997644
+    },
+    "admission": {
+      "observations": [
+        {
+          "output_free": 3472973824,
+          "host_available": 3738218496
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3738218496
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3738218496
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3738218496
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3739389952
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3739021312
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3739021312
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3739021312
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3739021312
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3740577792
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3743592448
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3743592448
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3743592448
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3743592448
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3744595968
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3747364864
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3747364864
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3747364864
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3747364864
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3747364864
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3749838848
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3749838848
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3749838848
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3749838848
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3749838848
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3751948288
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3751948288
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3751948288
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3751948288
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3751948288
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3753799680
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3753799680
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3753799680
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3753799680
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3753799680
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3755421696
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3755421696
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3755421696
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3755421696
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3755421696
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3756908544
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3756908544
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3756908544
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3756908544
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3756908544
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3758149632
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3758149632
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3758149632
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3758149632
+        },
+        {
+          "output_free": 3472973824,
+          "host_available": 3758149632
+        }
+      ],
+      "initial": {
+        "output_free": 3472973824,
+        "host_available": 3758149632
+      }
+    },
+    "receipts": [
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+          "version"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 0.4009422109957086,
+        "stdout": {
+          "bytes": 33,
+          "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+          "env",
+          "-json",
+          "GOMOD",
+          "GOWORK",
+          "GOROOT",
+          "GOCACHE",
+          "GOMODCACHE",
+          "GOFLAGS",
+          "GOTOOLCHAIN",
+          "CGO_ENABLED"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 0.40144842799782054,
+        "stdout": {
+          "bytes": 417,
+          "sha256": "321e2e668d81bd4a42ac28b723c6ffd9b5179e0c18942396411fbe0c67a91e43"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+          "list",
+          "-deps",
+          "-f",
+          "{{if not .Standard}}{{.ImportPath}}{{end}}",
+          "./internal/testutil/testrand"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 0.8034220609988552,
+        "stdout": {
+          "bytes": 60,
+          "sha256": "533177259cfb7ffd9a8921902cc6dfb0c61a817271abeb5df4ae00d452ee84f3"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+          "test",
+          "-count=1",
+          "-v",
+          "./internal/testutil/testrand"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 9.641773884999566,
+        "stdout": {
+          "bytes": 4037,
+          "sha256": "f3e0bdd8ebc36826e7e470fbfe5f84473afe7283ad6727794c956c35e13ef09a"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-v",
+          "./internal/testutil/testrand"
+        ],
+        "exit": 0,
+        "reason": null,
+        "monitor_error": null,
+        "seconds": 13.853976717997284,
+        "stdout": {
+          "bytes": 4037,
+          "sha256": "d7a2e628c353c9317b25cd04a7e8e3b38d154d6960567fda5eedf007c5e3c73d"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "manifest.json": {
+      "bytes": 452268,
+      "sha256": "25a2deeb8cfc02dcd9d87c736ba352bd729cdcb7aa23487747e53fdea0deca8a"
+    }
+  },
+  "trace-stable-capacity": {
+    "result": {
+      "status": "admission_blocked",
+      "children": 0
+    },
+    "admission": {
+      "observations": [
+        {
+          "output_free": 3348762624,
+          "host_available": 2715611136
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2715611136
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2694885376
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2687528960
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2661163008
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2652336128
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2643066880
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2626441216
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2622152704
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2620002304
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2607513600
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2601697280
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2595287040
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2489368576
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2456010752
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2455334912
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2457456640
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2464194560
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2464514048
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2464284672
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2464055296
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2468536320
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2475962368
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2454401024
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2454720512
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2453602304
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2466795520
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2467209216
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2470502400
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2470502400
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2479005696
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2483171328
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2503098368
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2502778880
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2527346688
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2527346688
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2547183616
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2546954240
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2546954240
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2546466816
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2554241024
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2559406080
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2564075520
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2563817472
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2566512640
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2566512640
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2577473536
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2589315072
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2594357248
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2634375168
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2634276864
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2652401664
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2664841216
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2680061952
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2680061952
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2679832576
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2680455168
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2680225792
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2691694592
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2703040512
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2703073280
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2697711616
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2700107776
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2700992512
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2700763136
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2700533760
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2707603456
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2709090304
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2860388352
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 2995724288
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3039354880
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3041239040
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3040772096
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054952448
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054850048
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3049566208
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048607744
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3057561600
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3057655808
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045478400
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045249024
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048996864
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048329216
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3052171264
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3047759872
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3047792640
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3059478528
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3059281920
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053502464
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3059453952
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053158400
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3056431104
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3046383616
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3037106176
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3034509312
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033739264
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3025928192
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3025698816
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3025698816
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3025240064
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3025010688
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3028381696
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3028152320
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3027464192
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3027234816
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3028410368
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3031310336
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3031310336
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3031310336
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3031314432
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3031314432
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033944064
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033747456
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033808896
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033686016
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3033980928
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3036897280
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3036897280
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3036897280
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3036639232
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3036389376
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3040120832
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3039731712
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3043172352
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3043172352
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3043172352
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045916672
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045851136
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045593088
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045593088
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3045593088
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048476672
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048529920
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054452736
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053895680
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053633536
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053613056
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3055251456
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054600192
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054370816
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3054141440
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053903872
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3053674496
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3047600128
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3047075840
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3046719488
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3047673856
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3050156032
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3049984000
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3049279488
+        },
+        {
+          "output_free": 3348762624,
+          "host_available": 3048820736
+        }
+      ],
+      "stable": false
+    }
+  },
+  "limits": {
+    "admit_output": 1073741824,
+    "admit_host": 3758096384,
+    "abort_output": 536870912,
+    "abort_host": 2147483648,
+    "poll_seconds": 0.2,
+    "child_seconds": 240,
+    "root_seconds": 600,
+    "GOMEMLIMIT": "700MiB",
+    "qualifier": "Cooperative limits, not reservations or hard memory/output caps. Current local controller evolved after completed helper profile; no archived exact helper-controller/runtime-controller-hash guard claim."
+  },
+  "local_qualification": {
+    "commit": "442e264",
+    "normal": {
+      "top_level_pass": 12,
+      "subtest_pass": 21,
+      "skip": 0
+    },
+    "race": {
+      "top_level_pass": 12,
+      "subtest_pass": 21,
+      "skip": 0
+    },
+    "source_tool_guards": "2643 tracked-source hashes and 6 SDK tool hashes; all12RAW independently reviewed. No existing-package compile or CLI stamp yet."
+  },
+  "main": {
+    "sha": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "run": 50606523417,
+    "all_ten_jobs": "API success",
+    "linux_job": 156154514555,
+    "mac_job": 156154514567,
+    "linux_artifact": 17360317313,
+    "artifact_sha256": "b4ce0bfc585168e4eb53ec63e81942b188b60681886e55b2476664dcd70566c1",
+    "terminal_results": 4799,
+    "test_pass": 4767,
+    "package_pass": 23,
+    "test_skip": 8,
+    "no_test_package": 1,
+    "artifact_exit": 0,
+    "artifact_clean": true,
+    "mac_packages_pass": 23,
+    "mac_no_test_package": 1,
+    "bounds": "Complete two native logs independently reviewed; artifact independently reviewing. Other8logs not requalified; native evidence applies only to baseline main.",
+    "156154514555": {
+      "bytes": 25409,
+      "lf_lines": 309,
+      "sha256": "400cda00e70719cf48be7d775585a87f496b50c3252e3175bff1c2dd900e77e1",
+      "mode": "0600"
+    },
+    "156154514567": {
+      "bytes": 26748,
+      "lf_lines": 331,
+      "sha256": "5b9f251efdc277fc929cc1d0ee16e6fa65da89134a0f47a3416f0855b9368fac",
+      "mode": "0600"
+    }
+  }
+}
