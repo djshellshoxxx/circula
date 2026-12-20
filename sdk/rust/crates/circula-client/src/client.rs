@@ -426,6 +426,8 @@ pub mod filters;
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
 
+/// Administrator adjustments, dual control and reversal operations.
+pub mod adjustments;
 /// Reports, activity signals, inbox and announcements.
 pub mod community;
 /// Explicitly scoped API-065 exports.
@@ -436,5 +438,3 @@ pub mod governance;
 pub mod identity;
 /// Audit, ledger checks, member roles and network lifecycle operations.
 pub mod operations;
-/// Administrator adjustments, dual control and reversal operations.
-pub mod adjustments;

@@ -91,7 +91,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let case = alice
         .open_dispute(
             &OpenDisputeRequest {
-                transaction_id: id,
+                transaction_id: id.clone(),
                 category: DisputeCategory::Quality,
                 statement: "Brakes still rubbing".into(),
             },
@@ -176,10 +176,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     alice.list_challenges(None, None, None)?;
     alice.list_admin_recovery_events(None, None)?;
     alice.list_admin_recovery_requests(None, None)?;
+    let second = client()?;
     let policy = admin.get_policy()?;
     let tag = policy.etag.ok_or("missing policy revision")?;
     let patch = PolicyPatch {
         limit_warning_percent: Some(75),
+        dual_control_threshold_minor: Some(MinorWireAmount::new(1000)?),
         ..Default::default()
     };
     let changed = admin.patch_policy(&patch, "Earlier credit warning", &tag, None)?;
@@ -189,6 +191,64 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     assert!(!alice.list_policy_log(None, None)?.data.items.is_empty());
 
+    use circula_client::{
+        AdjustmentDirection, AdjustmentRequest, AdjustmentResult, AdjustmentStatus, ReversalRequest,
+    };
+    let partial = ReversalRequest {
+        amount_minor: Some(MinorWireAmount::new(50)?),
+        reason: "Partial refund agreed".into(),
+    };
+    let key = IdempotencyKey::new("refund")?;
+    let refund = admin.reverse_transaction(&id, &partial, &key)?.data;
+    assert_eq!(
+        admin.reverse_transaction(&id, &partial, &key)?.data.id,
+        refund.id
+    );
+    assert_eq!(alice.get_balance()?.data.balance_minor.value(), -1200);
+    let alice_id = alice.get_me()?.data.memberships.remove(0).member_id;
+    let correction = AdjustmentRequest {
+        member_id: alice_id,
+        direction: AdjustmentDirection::Credit,
+        amount_minor: MinorWireAmount::new(1200)?,
+        reason: "Independent credit review".into(),
+        related_transaction_id: Some(id),
+    };
+    for action in ["cancel", "reject", "approve"] {
+        let key = IdempotencyKey::new(format!("correction-{action}"))?;
+        let AdjustmentResult::Request(pending) = admin.create_adjustment(&correction, &key)?.data
+        else {
+            return Err("expected dual control".into());
+        };
+        let request = &pending.id;
+        assert_eq!(
+            second.get_pending_adjustment(request)?.data.status,
+            AdjustmentStatus::Pending
+        );
+        assert!(second
+            .list_pending_adjustments(Some(AdjustmentStatus::Pending), None, None)?
+            .data
+            .items
+            .iter()
+            .any(|a| &a.id == request));
+        assert_eq!(alice.get_balance()?.data.balance_minor.value(), -1200);
+        match action {
+            "cancel" => assert_eq!(
+                admin.cancel_adjustment(request)?.data.status,
+                AdjustmentStatus::Cancelled
+            ),
+            "reject" => assert_eq!(
+                second.reject_adjustment(request)?.data.status,
+                AdjustmentStatus::Rejected
+            ),
+            _ => {
+                assert!(
+                    matches!(admin.approve_adjustment(request), Err(ClientError::Problem(p)) if p.status==403)
+                );
+                second.approve_adjustment(request)?;
+            }
+        }
+    }
+    assert_eq!(alice.get_balance()?.data.balance_minor.value(), 0);
     let invite = admin
         .create_invitation(0, &IdempotencyKey::new("invite-guest")?)?
         .data;
@@ -222,14 +282,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!(
         matches!(admin.put_credit_limit(id,&clear,&tag),Err(ClientError::Problem(p)) if p.status==412)
     );
-    let restored = admin.put_credit_limit(
-        id,
-        &clear,
-        &updated.etag.ok_or("missing new credit revision")?,
-    )?;
+    // Even with a fresh revision, restoring the entire default exceeds the
+    // active dual-control threshold and needs the operator workflow.
+    let credit_tag = updated.etag.ok_or("missing new credit revision")?;
+    assert!(
+        matches!(admin.put_credit_limit(id,&clear,&credit_tag),Err(ClientError::Problem(p)) if p.status==403 && p.code.as_str()=="approval-required")
+    );
     assert_eq!(
-        restored.data.credit_limit_minor,
-        policy.data.policy.default_credit_limit_minor
+        admin.get_admin_account(id)?.data.credit_limit_minor,
+        MinorWireAmount::ZERO
+    );
+    let modest = CreditLimitRequest {
+        credit_limit_minor: Some(MinorWireAmount::new(500)?),
+        reason: "Small initial allowance".into(),
+        expires_at: None,
+    };
+    assert_eq!(
+        admin
+            .put_credit_limit(id, &modest, &credit_tag)?
+            .data
+            .credit_limit_minor
+            .value(),
+        500
     );
 
     let member_tag = admin

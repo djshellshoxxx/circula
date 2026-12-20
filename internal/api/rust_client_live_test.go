@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/testutil"
@@ -19,6 +20,10 @@ func TestRustClientLive(t *testing.T) {
 		t.Skip("run via scripts/run-protocol-conformance.sh with Rust installed")
 	}
 	w := newWorld(t)
+	second, member := w.env.Member(w.admin, w.net, "independent")
+	testutil.Must(0, w.env.Svc.AssignRole(w.env.Ctx, domain.SystemActor("fixture"), w.net.ID, member.ID, domain.RoleAdmin))
+	w.env.Clock.Advance(25 * time.Hour)
+	secondToken := w.token(second, domain.ScopeRead, domain.ScopeWrite)
 	guestToken := w.token(w.env.Person("guest"), domain.ScopeRead, domain.ScopeWrite)
 	// Queue pending requests in a second network without changing acme's policy.
 	approver := w.env.Person("approver")
@@ -33,7 +38,7 @@ func TestRustClientLive(t *testing.T) {
 	cmd := exec.CommandContext(t.Context(), "cargo", "run", "--locked", "--quiet", "-p", "circula-client", "--example", "live_contract")
 	cmd.Dir = "../../sdk/rust"
 	// Ephemeral credentials travel via stdin, never arguments or environment.
-	cmd.Stdin = strings.NewReader(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s\n", server.URL, w.aliceT, w.bobT, w.adminT, guestToken, approvalsToken))
+	cmd.Stdin = strings.NewReader(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s\n%s\n", server.URL, w.aliceT, w.bobT, w.adminT, guestToken, secondToken, approvalsToken))
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("live Rust client: %v\n%s", err, output)
 	}
