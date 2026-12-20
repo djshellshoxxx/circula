@@ -143,12 +143,13 @@ func TestOPS004StagingRefreshPersonalDataScan(t *testing.T) {
 }
 
 func TestOPS004PersonalDataScannerSelfTest(t *testing.T) {
+	// Construct positive controls at runtime so QA-043 can scan the entire source tree.
 	planted := []struct {
 		text string
 		want string
 	}{
-		{"contact alice.smith@realcorp.io", "non-RFC2606 email"},
-		{"call 555-867-5309 tomorrow", "phone-like pattern"},
+		{fmt.Sprintf("contact %s@%s", "scanner", "unreserved.tld"), "non-RFC2606 email"},
+		{fmt.Sprintf("call %03d-555-%04d tomorrow", 202, 100), "phone-like pattern"},
 		{"ssn 123-45-6789 stored", "SSN-like pattern"},
 	}
 	for _, tc := range planted {
