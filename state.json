@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-dependency169-supersession-20261219",
+  "owner": "circula-dependency-consolidation-root-20261219-2044",
+  "status": "active_source_preservation_review",
+  "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "branch": "automation/circula-coordinator",
+  "source_pr": 169,
+  "successor_pr": 170,
+  "scope": "One nonconflicting read-only dependency-content review and possible status-only redundant closure of PR169 into preserving PR170. No source/head/base/CI changes or integration ownership. Preserve all refs and substantive holds.",
+  "acceptance": "Verify every169 intended manifest/checksum/catalog change preserved or strictly superseded in exact170; refresh heads/comments/reviews/dependencies/CI; independent review; close only if no unique requirement or owner hold. Qualifies source redundancy only, not successor/current-main combination.",
+  "workers_finished": false,
+  "handoff": "reconciliation/2026-12-19-dependency-consolidation/README.md"
+},
+{
   "task_id": "CORE-GOV018-audit-projection-preservation-20261219",
   "status": "released_complete_seven_file_aid_qualified",
   "owner": "circula-gov018-preservation-root-20261219-1937",
