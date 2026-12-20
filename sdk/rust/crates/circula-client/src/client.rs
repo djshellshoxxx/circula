@@ -399,3 +399,6 @@ pub mod disputes;
 
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
+
+/// Member challenges and administrator recovery.
+pub mod governance;

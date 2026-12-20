@@ -30,6 +30,10 @@ pub use client::disputes::{
     OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
     ResolveDisputeRequest, ResponseWaiver,
 };
+pub use client::governance::{
+    AdminRecoveryRequest, AdminRecoveryStatus, ChallengeDecision, ChallengeKind, ChallengeOutcome,
+    ChallengeStatus, ChallengeView, OpenChallengeRequest,
+};
 pub use client::{CirculaClient, DEFAULT_USER_AGENT};
 pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,
