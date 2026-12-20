@@ -108,7 +108,17 @@ fn invalid_filters_and_blank_reasons_do_not_send() {
         )
         .is_err());
     assert!(client
-        .cancel_transaction_with_reason("id", " ", &IdempotencyKey::new("key").unwrap(), None)
+        .list_audit_events_filtered(
+            AuditFilter {
+                from: Some(" "),
+                ..Default::default()
+            },
+            None,
+            None
+        )
+        .is_err());
+    assert!(client
+        .cancel_transaction_with_reason("id", " ", &IdempotencyKey::new("key").unwrap())
         .is_err());
 }
 
@@ -118,7 +128,7 @@ fn cancellation_includes_reason_and_guards() {
         assert_eq!(req.method, HttpMethod::Post);
         assert_eq!(req.target, "/api/v1/transactions/t/cancel");
         assert_eq!(req.header("Idempotency-Key"), Some("key"));
-        assert_eq!(req.header("If-Match"), Some(r#""v1""#));
+        assert!(req.header("If-Match").is_none());
         assert_eq!(
             req.body.as_deref(),
             Some(br#"{"reason":"duplicate"}"#.as_slice())
@@ -129,12 +139,7 @@ fn cancellation_includes_reason_and_guards() {
         )
     }));
     let result = client
-        .cancel_transaction_with_reason(
-            "t",
-            "duplicate",
-            &IdempotencyKey::new("key").unwrap(),
-            Some(&StrongEtag::new(r#""v1""#).unwrap()),
-        )
+        .cancel_transaction_with_reason("t", "duplicate", &IdempotencyKey::new("key").unwrap())
         .unwrap();
     assert_eq!(result.data.status, TxStatus::Cancelled);
 }

@@ -197,3 +197,32 @@ fn issued_token_has_no_implicit_scope_or_replay_and_invalid_reply_is_redacted() 
     input.scopes.clear();
     assert!(c.create_token(&input).is_err());
 }
+
+#[test]
+fn token_network_and_grants_must_match_explicit_request() {
+    let mut input = requested_token();
+    for invalid in ["", " "] {
+        input.network_id = Some(invalid.into());
+        assert!(client(|_| panic!("sent blank restriction"))
+            .create_token(&input)
+            .is_err());
+    }
+    let broad = client(|_| {
+        response(
+            201,
+            json!({"id":"id","name":"reader","scopes":["read"],"network_id":null,"created_at":"t","token":"cir_private"}),
+        )
+    });
+    let extra = client(|_| {
+        response(
+            201,
+            json!({"id":"id","name":"reader","scopes":["read","write"],"network_id":"n","created_at":"t","token":"cir_private"}),
+        )
+    });
+    for c in [broad, extra] {
+        assert!(matches!(
+            c.create_token(&requested_token()),
+            Err(ClientError::InvalidResponse(_))
+        ));
+    }
+}

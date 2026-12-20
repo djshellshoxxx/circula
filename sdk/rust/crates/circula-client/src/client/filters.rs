@@ -128,6 +128,9 @@ impl<T: Transport> CirculaClient<T> {
             ("to", filter.to),
         ] {
             if let Some(value) = value {
+                if value.trim().is_empty() {
+                    return Err(ClientError::InvalidRequest("empty audit filter".into()));
+                }
                 req = req.query_param(name, value)?;
             }
         }
@@ -140,7 +143,6 @@ impl<T: Transport> CirculaClient<T> {
         id: &str,
         reason: &str,
         key: &IdempotencyKey,
-        etag: Option<&StrongEtag>,
     ) -> Result<ApiResult<TransactionView>, ClientError> {
         if reason.trim().is_empty() {
             return Err(ClientError::InvalidRequest(
@@ -148,13 +150,10 @@ impl<T: Transport> CirculaClient<T> {
             ));
         }
         let path = format!("/transactions/{}/cancel", validate_path_segment(id)?);
-        let mut req = self
+        let req = self
             .scoped_builder(HttpMethod::Post, &path)?
             .require_idempotency_key()
             .idempotency_key(key);
-        if let Some(etag) = etag {
-            req = req.if_match(etag);
-        }
         self.execute(req.json_body(&serde_json::json!({"reason":reason}))?)
     }
 

@@ -207,3 +207,13 @@ fn invalid_commands_never_reach_transport() {
     assert!(c.list_pending_adjustments(None, None, Some(101)).is_err());
     assert!(c.transport().requests.borrow().is_empty());
 }
+
+#[test]
+fn reason_limit_applies_after_whitespace_trimming() {
+    let c = client(201, posted("adjustment"));
+    let req = AdjustmentRequest {
+        reason: format!("  {}  ", "é".repeat(500)),
+        ..adjustment()
+    };
+    c.create_adjustment(&req, &key()).unwrap();
+}

@@ -128,7 +128,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Accepts a proposed transaction via `POST /api/v1/transactions/{id}/accept` (`API-051`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn accept_transaction(
         &self,
         id: &str,
@@ -140,7 +141,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Declines a proposed transaction via `POST /api/v1/transactions/{id}/decline` (`API-052`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn decline_transaction(
         &self,
         id: &str,
@@ -152,7 +154,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Cancels a proposed transaction via `POST /api/v1/transactions/{id}/cancel` (`API-053`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn cancel_transaction(
         &self,
         id: &str,

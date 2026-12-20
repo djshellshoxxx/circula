@@ -146,7 +146,8 @@ pub struct CreateTokenRequest {
     pub name: String,
     /// At least one scope. No default permissions are added.
     pub scopes: Vec<TokenScope>,
-    /// Optional restriction to a network identifier.
+    /// Restrict this token to one network ID. `None` requests all networks,
+    /// independently of the client's configured network. Empty IDs are invalid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub network_id: Option<String>,
     /// RFC 3339 expiry. Defaults to the server's maximum of 365 days.
@@ -294,6 +295,9 @@ impl<T: Transport> CirculaClient<T> {
         &self,
         req: &CreateTokenRequest,
     ) -> Result<ApiResult<TokenCreated>, ClientError> {
+        if let Some(network) = &req.network_id {
+            validate_path_segment(network)?;
+        }
         if req.scopes.is_empty() {
             return Err(ClientError::InvalidRequest(
                 "at least one token scope is required".into(),
@@ -316,8 +320,17 @@ impl<T: Transport> CirculaClient<T> {
                 "expected HTTP 201 for token creation".into(),
             ));
         }
-        let data = serde_json::from_slice(&bytes)
+        let data: TokenCreated = serde_json::from_slice(&bytes)
             .map_err(|_| ClientError::InvalidResponse("invalid token creation response".into()))?;
+        let scopes = &data.metadata.scopes;
+        if data.metadata.network_id != req.network_id
+            || !scopes.iter().all(|s| req.scopes.contains(s))
+            || !req.scopes.iter().all(|s| scopes.contains(s))
+        {
+            return Err(ClientError::InvalidResponse(
+                "issued token scope differs from request, inspect and revoke the credential".into(),
+            ));
+        }
         Ok(ApiResult {
             data,
             etag: None,

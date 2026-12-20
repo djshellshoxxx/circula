@@ -134,7 +134,7 @@ fn read_adjustment_amount<'de, D: serde::Deserializer<'de>>(
 }
 
 fn check_reason(reason: &str) -> Result<(), ClientError> {
-    if reason.trim().is_empty() || reason.chars().count() > 500 {
+    if reason.trim().is_empty() || reason.trim().chars().count() > 500 {
         return Err(ClientError::InvalidRequest(
             "reason must be nonblank and at most 500 characters".into(),
         ));
