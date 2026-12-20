@@ -8,6 +8,18 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-QA041-seed-reporting-20261220",
+  "owner": "circula-qa041-seed-root-20261220",
+  "status": "claimed_isolated_implementation",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-qa041-seeds-20261220/checkout",
+  "scope": "One unheld idle QA041 Go test-seed reporting implementation. Own new lightweight internal/testutil/testrand subpackage, new seed_reporting_test.go guard, and existing math/rand test callsites only; no production code, crypto RNG, source183 paths, policy, activation or integration takeover. Shared TRACE generated once only in isolated candidate; source owner regenerates intended final combination.",
+  "acceptance": "Every Go test math/rand or math/rand/v2 generator passes through seed-logging helper with exact existingseed/algorithm/stream values; ASTimport guard refuses bypass incl aliases/dotimports, focused helper/detector/control tests and compile-only changedpackages; independent review and bounded currentGo/runtime/module/Git-stamping qualification. Preserve broader QA041 limits and previousprofiles.",
+  "workers_finished": false,
+  "handoff": "reconciliation/2026-12-20-qa041-seeds/README.md"
+},
+{
   "task_id": "CORE-CPS016-migration-review-20261220",
   "owner": "circula-cps016-review-root-20261220",
   "status": "released_bounded_cps016_source_hosted_review",
