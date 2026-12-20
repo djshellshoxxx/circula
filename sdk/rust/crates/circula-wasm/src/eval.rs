@@ -2,7 +2,8 @@
 //!
 //! Covers CPS-001 (money), CPS-003 (state machines), CPS-004 (capacity),
 //! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
-//! canonical replay hash), CPS-007 (exact reward math), CPS-013 (audit hash and
+//! canonical replay hash), CPS-007 (exact reward math), CPS-011/012 (trusted
+//! dual-control and dispute preflight), CPS-013 (audit hash and
 //! chain verification, audit-anchor v2), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
 //! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
 //! Ed25519 signed checkpoints.
@@ -11,6 +12,8 @@
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
+
+pub mod preflight;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -518,6 +521,10 @@ impl<'de> Deserialize<'de> for RedactedSecretString {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum EvalRequest {
+    /// CPS-011 financial gate on trusted facts, without ledger writes.
+    DualControlPreflight(preflight::DualControlInput),
+    /// CPS-012 fresh dispute decision on trusted facts, without ledger writes.
+    DisputePreflight(preflight::DisputeInput),
     /// CPS-001: parse a decimal amount string into signed 64-bit integer minor units.
     ParseAmount {
         /// Decimal amount text.
@@ -934,6 +941,8 @@ fn backup_error_to_eval(err: BackupError) -> EvalError {
 /// Evaluates a parsed [`EvalRequest`] deterministically and returns an [`EvalResponse`].
 pub fn eval_request(req: EvalRequest) -> EvalResponse {
     match req {
+        EvalRequest::DualControlPreflight(input)=>input.evaluate(),
+        EvalRequest::DisputePreflight(input)=>input.evaluate(),
         EvalRequest::ParseAmount { text, decimals } => {
             let Ok(dec_u8) = u8::try_from(decimals) else {
                 return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));

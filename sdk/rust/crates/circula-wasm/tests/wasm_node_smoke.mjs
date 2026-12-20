@@ -742,6 +742,107 @@ check("ffi_bounds_reject_zero_and_oversized_alloc_and_eval", () => {
   assert.equal(parsed.error.code, "input_too_large");
 });
 
+// Expand fixture defaults into explicit, trusted facts at the test boundary.
+function vectors(file) {
+  const dir = path.resolve(here, "../../../../../docs/protocols");
+  return JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+}
+
+check("dual_control_preflight", () => {
+  const { cases } = vectors("dual-control-vectors.json");
+  assert.equal(cases.length, 34);
+  for (const { id, input, expected } of cases) {
+    const result = evalJson({
+      op: "dual_control_preflight",
+      operator: false,
+      ...input,
+      history: input.history.map((row) => ({
+        same_admin: true, same_network: true, ...row,
+      })),
+    });
+    if (expected === "pass" || expected === "pending") {
+      assert.deepEqual(result, { ok: true, result: { route: expected } }, id);
+    } else {
+      assert.equal(result.ok, false, id);
+      assert.equal(result.error.code, expected, id);
+    }
+  }
+});
+
+check("dispute_preflight", () => {
+  const { vectors: cases } = vectors("dispute-vectors.json");
+  assert.equal(cases.length, 46);
+  for (const { id, input, expected } of cases) {
+    const { command, outcome } = input;
+    const decision = command === "resolve" ? {
+      command, outcome, status: "under_review",
+      responded: input.responded ?? false,
+      response_due_ms: input.response_due_ms ?? 0,
+      waive_reason: input.waive_reason,
+    } : {
+      command, outcome, requested: true,
+      network_active: !input.network_inactive,
+      competing_dispute: input.competing_dispute ?? false,
+    };
+    const result = evalJson({
+      op: "dispute_preflight",
+      roles: input.roles,
+      active: !input.inactive,
+      mfa_satisfied: !input.mfa_missing,
+      recovery_age_ms: input.recovery_age_ms ?? null,
+      participation: input.conflicts ?? [],
+      resetter_participation: input.resetter_conflicts ?? [],
+      rationale: input.rationale ?? "local test",
+      amount: input.amount,
+      remaining: input.remaining,
+      decision,
+    });
+    if (expected.result === "allowed") {
+      assert.deepEqual(result, {
+        ok: true, result: { reversal: expected.reversal, waived: expected.waived },
+      }, id);
+    } else {
+      assert.equal(result.ok, false, id);
+      assert.equal(result.error.code, expected.result, id);
+    }
+  }
+});
+
+check("preflight_rejects_ambiguous_or_incomplete_facts", () => {
+  const direct = {
+    op: "dual_control_preflight", command: "direct", operator: false,
+    amount: "1", threshold: "10", active_admins: 2, history: [],
+  };
+  for (const override of [
+    { amount: "01" }, { amount: 1 }, { amount: "+1" }, { amount: "1.0" },
+    { threshold: "9223372036854775808" }, { operator: true }, { admin: true },
+    { history: undefined }, { active_admins: 0 },
+    { history: [{ kind: "credit", amount: "1", age_ms: 0 }] },
+  ]) {
+    assert.equal(evalJson({ ...direct, ...override }).ok, false);
+  }
+  const dispute = {
+    op: "dispute_preflight", roles: ["reviewer"], active: true,
+    mfa_satisfied: true, recovery_age_ms: null, participation: [],
+    resetter_participation: [], rationale: "private text", remaining: "1",
+    amount: "0", decision: {
+      command: "resolve", status: "open", outcome: "dismissed",
+      responded: false, response_due_ms: 1, waive_reason: "private waiver",
+    },
+  };
+  for (const override of [
+    { mfa_satisfied: undefined }, { recovery_age_ms: undefined },
+    { roles: ["reviewer", "reviewer"] }, { resetter_participation: undefined },
+    { recovery_age_ms: 2 ** 53 }, { amount: "00" },
+    { decision: { ...dispute.decision, requested: true } },
+    { decision: { ...dispute.decision, status: "withdrawn" } },
+  ]) {
+    const rejected = evalJson({ ...dispute, ...override });
+    assert.equal(rejected.ok, false);
+    assert.ok(!JSON.stringify(rejected).includes("private"));
+  }
+});
+
 console.log(
   JSON.stringify({
     status: "ok",
