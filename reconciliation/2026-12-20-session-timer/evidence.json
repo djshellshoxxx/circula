@@ -1,0 +1,264 @@
+{
+  "run": 50620933003,
+  "job": 156198183109,
+  "artifact": {
+    "id": 17364525240,
+    "bytes": 13692,
+    "sha256": "7d7ac0b44fac3a9ae35b2138101504b87deec1dcfe1be79ffb2e556c88621080",
+    "members": 27,
+    "CRC": "valid"
+  },
+  "candidate": {
+    "commit": "2dd107e6a5f89368504531192c11e9e309900ef8",
+    "tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
+    "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "patch_sha256": "eb33fa7c72d14dbd69a5b6eeefb6b64dca79beca28ae98d2a2881b57cbdb274d",
+    "controller_sha256": "c81a5c5b7dfc780576f0ff857116b2d4fa613f92432aa667d571717ab81d91e3"
+  },
+  "result": {
+    "status": "pass",
+    "tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
+    "commands": 11,
+    "controller_sha256": "c81a5c5b7dfc780576f0ff857116b2d4fa613f92432aa667d571717ab81d91e3"
+  },
+  "receipts": [
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e83c29ed6ad336c119ec49910a0f4500b9d672a99e1a3acd1ed0743f9b57d8a7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "apply",
+        "--index",
+        "--check",
+        "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-20-session-timer/repair.patch"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "apply",
+        "--index",
+        "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-20-session-timer/repair.patch"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "ccbc6644b8cfcdc89ff30ddc8f2e074f52c6e390fe287dd2118199d718b6e6a1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "node",
+        "--version"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "17e666b140e321b57eec7d7066da9f774ad2457620dc275d6386b5224ab416ac",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "node",
+        "--max-old-space-size=64",
+        "--test",
+        "--test-name-pattern=^long session warning",
+        "scripts/test_app_messages.cjs"
+      ],
+      "exit": 1,
+      "expected": 1,
+      "timeout": false,
+      "stdout_sha256": "6f5c6e7ed3e3d1af675980762e8041210e91827af49da13c4b5d2b1842be9d54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "node",
+        "--max-old-space-size=64",
+        "--test",
+        "scripts/test_app_messages.cjs"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "23aae9574523b6977c3c8c36d9847546d6f79c64275714063df6e77dcbef9ccb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "node",
+        "--max-old-space-size=64",
+        "--check",
+        "internal/web/static/app.js"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "diff",
+        "--check",
+        "--cached"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "timeout": false,
+      "stdout_sha256": "ccbc6644b8cfcdc89ff30ddc8f2e074f52c6e390fe287dd2118199d718b6e6a1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "node_version": "v22.23.5",
+  "RED": {
+    "tests": 3,
+    "fail": 3,
+    "expected_exit": 1
+  },
+  "GREEN": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0
+  },
+  "log": {
+    "bytes": 49959,
+    "sha256": "08af5144870af5ed99342168079117f92ae3f1b0f34c24257fbf6693a114cd98"
+  },
+  "review": "Independent source/prelaunch/11receipt22RAW/ZIP/source2/candidate ancestry-tree-patch review complete. No reruns. Synthetic Node VM only, no browser/Go/embed/fullcandidate/platform/formal qualification.",
+  "composition": {
+    "orders": [
+      [
+        {
+          "args": [
+            "read-tree",
+            "182e85be48125684be6547b01c29f5e36cbe0f7f"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "apply",
+            "--cached",
+            "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/complete-qa041.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "apply",
+            "--cached",
+            "/workspace/scratch/7b1543290b2c/circula-session-timer-20261220/repair.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "write-tree"
+          ],
+          "exit": 0,
+          "stdout": "9a36ff7b9f08309bb9da824c62b5fbcd05a09452\n",
+          "stderr": ""
+        }
+      ],
+      [
+        {
+          "args": [
+            "read-tree",
+            "182e85be48125684be6547b01c29f5e36cbe0f7f"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "apply",
+            "--cached",
+            "/workspace/scratch/7b1543290b2c/circula-session-timer-20261220/repair.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "apply",
+            "--cached",
+            "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/complete-qa041.patch"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "write-tree"
+          ],
+          "exit": 0,
+          "stdout": "9a36ff7b9f08309bb9da824c62b5fbcd05a09452\n",
+          "stderr": ""
+        }
+      ]
+    ],
+    "compatibility_only": true
+  }
+}
