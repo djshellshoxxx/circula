@@ -39,6 +39,18 @@ The [conformance profile](../protocols/conformance-profile.json) identifies the 
 
 The Rust workspace has seven crates. The client has typed methods covering 95 of 95 distinct OpenAPI method and path pairs. At `0126583`, a temporary instrumented copy of the Rust request builder counted the paths emitted by the client tests and the live Go handler example. Matching HTTP methods and templated paths gave 85 in mock tests and 55 live (57.9%), with 95 in the union. Health is outside that denominator. This measures operation reach, not every input, authentication mode or response. The ongoing CI gate runs the tests without request tracing. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
 
+The local workspace gate at `e36bd3a` passed all 218 Rust tests. This measures pass rates within the selected suites. A subsequent change renamed the scope fixtures and refreshed the registry pins.
+
+| Crate | Tests passed | Pass rate |
+|---|---|---|
+| core | 44/44 | 100% |
+| econ | 27/27 | 100% |
+| crypto | 59/59 | 100% |
+| verify | 10/10 | 100% |
+| client | 49/49 | 100% |
+| wasm | 15/15 | 100% |
+| conformance | 14/14 | 100% |
+
 The generated application matrix contains 65 FR rows. Counting only status beginning with “built” and a test citation yields 64/65 (98.5%) with recorded implementation evidence. This excludes requirements outside FR, including authentication and recovery security gates. It does not measure test passes or end-to-end readiness.
 
 | FR range | Feature | Recorded built with test citation |

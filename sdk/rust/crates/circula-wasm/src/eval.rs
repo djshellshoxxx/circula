@@ -941,8 +941,8 @@ fn backup_error_to_eval(err: BackupError) -> EvalError {
 /// Evaluates a parsed [`EvalRequest`] deterministically and returns an [`EvalResponse`].
 pub fn eval_request(req: EvalRequest) -> EvalResponse {
     match req {
-        EvalRequest::DualControlPreflight(input)=>input.evaluate(),
-        EvalRequest::DisputePreflight(input)=>input.evaluate(),
+        EvalRequest::DualControlPreflight(input) => input.evaluate(),
+        EvalRequest::DisputePreflight(input) => input.evaluate(),
         EvalRequest::ParseAmount { text, decimals } => {
             let Ok(dec_u8) = u8::try_from(decimals) else {
                 return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));
