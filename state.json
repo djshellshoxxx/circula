@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-dependency-combination-qualification-20261220",
+  "owner": "circula-dependency-combination-root-20261220",
+  "status": "active_isolated_resolution_preparation",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220",
+  "scope": "Continue released source dependency review into one isolated derived resolution aid for unchanged170/172/173. Own prepared2file mod/sum resolution and generatedcatalogue only in isolated candidate, plus own new request workflow/reconciliation; native Go graph/tidy/module/licence/CLI qualification. No source-PR/productrefs/adoption/integration takeover, mainCI/E2E/held activation. Originalrefs/history preserved; no surrogate native merge history.",
+  "acceptance": "Exact six versionbumps and suppliedsum intent preserved; actualGo1.26.12/GOMOD/Gitstamp/modules/tidy/licences/finalsource checks and cleanCLI build with independent prelaunch/final review. Selected graph/build only, fullcandidate/platform/formal gates separate.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-dependency-combination/README.md"
+},
+{
   "task_id": "CORE-dependency-graph-composition-review-20261220",
   "owner": "circula-dependency-graph-review-root-20261220",
   "status": "released_source_composition_review_complete",
