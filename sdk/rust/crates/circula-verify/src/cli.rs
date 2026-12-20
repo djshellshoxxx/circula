@@ -390,7 +390,7 @@ fn read_bounded_regular_file(
     path: &Path,
     max_bytes: u64,
     label: &str,
-    zeroize_on_err: bool,
+    is_secret: bool,
 ) -> Result<Vec<u8>, String> {
     let link_meta = fs::symlink_metadata(path)
         .map_err(|e| format!("failed to stat {label} '{}': {e}", path.display()))?;
@@ -425,16 +425,26 @@ fn read_bounded_regular_file(
         ));
     }
 
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if link_meta.dev() != meta.dev() || link_meta.ino() != meta.ino() {
+            return Err(format!("{label} changed while opening"));
+        }
+        if is_secret && meta.mode() & 0o077 != 0 {
+            return Err("key file permits group or other access. Set mode 0600".to_string());
+        }
+    }
     let mut buf = Vec::new();
     let read_res = file.take(max_bytes.saturating_add(1)).read_to_end(&mut buf);
     if let Err(e) = read_res {
-        if zeroize_on_err {
+        if is_secret {
             drop(SecretBytes::from_vec(buf));
         }
         return Err(format!("failed to read {label} '{}': {e}", path.display()));
     }
     if buf.len() as u64 > max_bytes {
-        if zeroize_on_err {
+        if is_secret {
             drop(SecretBytes::from_vec(buf));
         }
         return Err(format!(
@@ -449,7 +459,8 @@ fn read_bounded_regular_file(
 /// trailing `\r`/`\n` line endings and wrapping in a zeroizing [`SecretBytes`].
 ///
 /// Key files must be regular files (no symlinks, FIFOs, devices, or directories)
-/// no larger than 64 KiB. Secret contents are never included in returned error
+/// no larger than 64 KiB. On Unix, group and other permissions must be zero.
+/// Secret contents are never included in returned error
 /// messages.
 pub fn load_secret(source: &KeySource) -> Result<SecretBytes, String> {
     let raw = match source {
@@ -585,15 +596,25 @@ mod tests {
         dir
     }
 
+    fn write_test_key(path: &Path, bytes: &[u8]) {
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut f = options.open(path).expect("create test key");
+        f.write_all(bytes).expect("write test key");
+    }
+
     #[test]
     fn bounded_reader_accepts_regular_file_and_rejects_oversized_and_directory() {
         let dir = make_temp_dir("bounds");
 
         // Regular file within cap succeeds.
         let ok_path = dir.join("small.txt");
-        let mut f = File::create(&ok_path).expect("create small file");
-        f.write_all(b"secret-value\r\n").expect("write small file");
-        drop(f);
+        write_test_key(&ok_path, b"secret-value\r\n");
 
         let loaded = load_secret(&KeySource::File(ok_path.clone())).expect("load valid key");
         assert_eq!(loaded.expose_secret(), b"secret-value");
@@ -601,7 +622,7 @@ mod tests {
         // Oversized file fails cleanly for read_bounded_regular_file and load_secret.
         let big_key_path = dir.join("big.key");
         let big_bytes = vec![b'k'; (MAX_KEY_FILE_BYTES as usize) + 1];
-        fs::write(&big_key_path, &big_bytes).expect("write oversized key");
+        write_test_key(&big_key_path, &big_bytes);
         let key_err = load_secret(&KeySource::File(big_key_path)).expect_err("must reject big key");
         assert!(key_err.contains("exceeds maximum size"), "got: {key_err}");
 
@@ -625,7 +646,16 @@ mod tests {
     fn bounded_reader_rejects_symlinks_and_non_regular_devices() {
         let dir = make_temp_dir("unix");
         let target = dir.join("target.txt");
-        fs::write(&target, b"hello").expect("write target");
+        write_test_key(&target, b"hello");
+        use std::os::unix::fs::PermissionsExt;
+        for mode in [0o640, 0o602] {
+            fs::set_permissions(&target, fs::Permissions::from_mode(mode)).expect("set mode");
+            let err = load_secret(&KeySource::File(target.clone())).expect_err("refuse shared key");
+            assert!(err.contains("0600"));
+            assert!(!err.contains("hello"));
+            assert!(read_input_file(&target, "public input", 100).is_ok());
+        }
+        fs::set_permissions(&target, fs::Permissions::from_mode(0o600)).expect("set mode");
 
         let link = dir.join("link.txt");
         std::os::unix::fs::symlink(&target, &link).expect("create symlink");
