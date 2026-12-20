@@ -272,13 +272,13 @@ Suppose member A has `Balance = -150`, and an administrator lowers A's credit li
 ### 6.1 Pre-Posting Guards on Trade Acceptance (`AcceptTransaction`)
 
 Inside a single serialized write unit (`Store.Update`, `BEGIN IMMEDIATE`):
-1. Resolve live `principal` (network, active membership, `ScopeWrite`) and verify network terms acceptance (`GOV-009`).
+1. Resolve live `principal` (network, `ScopeWrite`, membership), reject frozen networks (`network-frozen` / 423), require active membership and verify network terms acceptance (`GOV-009`).
 2. Enter durable `idempotent(netID, actor, "tx.accept", key, payload)` (Section 7).
 3. Load transaction `t` where caller is a party (foreign or non-party returns indistinguishable `not-found`, `API-017`).
 4. Verify `t.Kind == "trade"`; else `invalid-transaction-state`.
 5. Verify `t.CreatedBy != caller.MemberID`; else `forbidden` (proposer cannot accept own proposal).
 6. Verify `NextTxStatus(t.Status, "accept")` succeeds (`t.Status == "proposed"`); else `invalid-transaction-state`.
-7. Verify network is `active`, not suspended, not `AdminRequired`, and not frozen (`CodeNetworkFrozen` / 423).
+7. Verify network is `active`, not suspended and not `AdminRequired`. The earlier freeze check applies even on durable replay.
 8. Verify `t.ExpiresAt == nil OR now < *t.ExpiresAt` (strict `<`; at `now == ExpiresAt`, proposal is expired); else `invalid-transaction-state` (`"proposal expired"`).
 9. Re-fetch **both** `PayerMemberID` and `PayeeMemberID` live from storage:
    - Both MUST have `Status == "active"`; else `counterparty-not-active`.
@@ -345,6 +345,17 @@ Circula implements **two complementary idempotency layers** that independent cli
 - Concurrent in-flight duplicate returns `409 idempotency-request-in-progress` with `Retry-After: 1`.
 - Completed `2xx` replay re-authorizes the caller (`authorizeReplay`), returns identical HTTP status, body, and `Content-Type`/`Location`/`ETag` headers, plus `Idempotent-Replayed: true`.
 - **Restart & uncertain-commit semantics:** Because the HTTP replay cache is in-memory, a retry after server restart bypasses the HTTP cache and hits the durable service layer (7-day TTL), which returns the original entity cleanly without duplicating postings (without the `Idempotent-Replayed: true` header; deviation D-04). Clients facing an uncertain network timeout MUST retry with the **exact same `Idempotency-Key` and body**, never generate a fresh key before reconciling via `GET /transactions`.
+
+---
+
+## 7.3 Service acceptance conformance traces
+
+[Acceptance vectors](acceptance-vectors.json) and their [schema](acceptance-vector.schema.json) exercise §§6–7.1 at `3cd1b8867f91a1ccd04c6de137f24cd919dac09b` against the rules in `internal/service/{principal,transactions,idempotency,posting}.go`. The [Python evaluator](conformance/test_acceptance.py) models the observable outcome and commit order. These are service calls without an HTTP cache.
+
+- Reset each scenario to one active network, three distinct active members A, B and C, write scope, accepted terms, zero balances and default limit 120 minor units. At time zero create two trade proposals T then U with distinct proposal keys. Each transfers 60 minor units from A to B, with the given proposer and expiry. All names are symbolic references to valid IDs. Set A's effective limit to `limit` after both proposals. Only the trade acceptance commands below contribute to the expected posting list.
+- Execute steps in order, including ties at the same millisecond. The first writer commits or rolls back before the next reads. Each command uses the scenario network and operation `tx.accept`. For these requests the fingerprint input is exactly UTF-8 `{"TxID":"<actual ID>"}`, substituting the valid record ID. The `missing` ID has no transaction. The default durable TTL is 604800000 ms and replay does not refresh it.
+- Optional guards apply to that call only. `frozen` blocks writes at principal resolution. `inactive-actor` fails active membership. `suspended` pauses network trading. `inactive-counterparty` marks the other member inactive. `payer-blocked` enables the default flag restriction and flags A. `audit-failure` injects an error appending the completion audit event.
+- `posted` commits one complete §6.2 unit. `replayed` loads the same transaction without another posting. `rolled-back` denotes the injected fault with zero committed effects. Other outcomes are exact domain error codes. Failure leaves the acceptance key reusable if previously free. `posted` at scenario level lists committed transaction IDs in sequence order. For n committed IDs, expect 2n entries, A and B balances −60n and +60n, and one debit witness, completion event and completion audit event per ID. No other trade may be completed.
 
 ---
 

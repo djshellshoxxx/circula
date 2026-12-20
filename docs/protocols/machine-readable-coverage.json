@@ -48,7 +48,9 @@
       "available": [
         "mutual-credit-model.json",
         "mutual-credit-model.schema.json",
-        "mutual-credit-vectors.json"
+        "mutual-credit-vectors.json",
+        "acceptance-vector.schema.json",
+        "acceptance-vectors.json"
       ]
     },
     {
