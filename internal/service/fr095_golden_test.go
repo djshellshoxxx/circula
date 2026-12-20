@@ -2,8 +2,13 @@ package service_test
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"sort"
 	"testing"
 	"time"
@@ -101,6 +106,95 @@ func TestFR095ExportMatchesGoldenBytes(t *testing.T) {
 					t.Errorf("%s differs from the golden file at byte %d (got %d bytes, golden %d)", name, off, len(got[name]), len(golden))
 				}
 			}
+		})
+	}
+}
+
+// FR-090/095: one real payment, viewed by the payer. Only opaque IDs come
+// from setup. The expected rows use no export projection or money formatter.
+func TestFR095MemberExportGolden(t *testing.T) {
+	f := tu.NewFixture(t)
+	proposedAt := f.Clock.Now().UnixMilli()
+	tx := tu.Must(f.Svc.ProposeTransaction(f.Ctx, f.Alice, f.Net.ID, service.ProposeInput{
+		CounterpartyID: f.BobM.ID, Direction: service.ProposerPays, Amount: 1205,
+		Note: `=tea, "leaf"`, IdempotencyKey: f.Key(),
+	}))
+	f.Clock.Advance(time.Second)
+	postedAt := f.Clock.Now().UnixMilli()
+	tu.Must(f.Svc.AcceptTransaction(f.Ctx, f.Bob, f.Net.ID, service.TxRef{TxID: tx.ID, IdempotencyKey: f.Key()}))
+	history := tu.Must(f.Svc.GetTransaction(f.Ctx, f.Alice, f.Net.ID, tx.ID))
+	var debitID string
+	for _, entry := range history.Entries {
+		if entry.AccountID == tx.PayerAccountID {
+			debitID = entry.ID
+		}
+	}
+	if debitID == "" {
+		t.Fatal("fixture lacks a payer entry")
+	}
+	f.Clock.Advance(time.Second)
+	generated := f.Clock.Now().Format(time.RFC3339Nano)
+
+	// LF terminators, a literal signed debit, and CSV-only spreadsheet
+	// protection with embedded comma and quote escaping (SEC-017).
+	transactions := fmt.Sprintf(`id,kind,status,my_role,amount,amount_formatted,payer_name,payee_name,note,reason,original_tx_id,proposed_at,completed_at,ledger_seq
+%s,trade,completed,payer,1205,12.05,alice,bob,"'=tea, ""leaf""",,,%d,%d,1
+`, tx.ID, proposedAt, postedAt)
+	entries := fmt.Sprintf(`id,tx_id,amount,amount_formatted,ledger_seq,posted_at
+%s,%s,-1205,-12.05,1,%d
+`, debitID, tx.ID, postedAt)
+	document := fmt.Sprintf(`{
+      "schema_version":1,"network_id":%q,"scope":"mine","decimals":2,"ledger_seq":1,"generated_at":%q,
+      "tables":{
+        "transactions":[{"id":%q,"kind":"trade","status":"completed","my_role":"payer",
+          "amount":1205,"amount_formatted":"12.05","payer_name":"alice","payee_name":"bob",
+          "note":"=tea, \"leaf\"","reason":"","original_tx_id":"","proposed_at":%d,"completed_at":%d,"ledger_seq":1}],
+        "entries":[{"id":%q,"tx_id":%q,"amount":-1205,"amount_formatted":"-12.05","ledger_seq":1,"posted_at":%d}]
+      }
+    }`, f.Net.ID, generated, tx.ID, proposedAt, postedAt, debitID, tx.ID, postedAt)
+
+	compareJSON := func(name string, got []byte, want string) {
+		t.Helper()
+		var actual, expected any
+		noErr(t, json.Unmarshal(got, &actual))
+		noErr(t, json.Unmarshal([]byte(want), &expected))
+		if !reflect.DeepEqual(actual, expected) {
+			t.Fatalf("%s differs from expected fixture: %s", name, got)
+		}
+	}
+	file := func(name string, rows int, data []byte) string {
+		return fmt.Sprintf(`{"name":%q,"rows":%d,"bytes":%d,"sha256":"%x"}`, name, rows, len(data), sha256.Sum256(data))
+	}
+	for _, format := range []service.ExportFormat{service.FormatCSV, service.FormatJSON} {
+		t.Run(string(format), func(t *testing.T) {
+			sink := &service.MemSink{}
+			tu.Must(f.Svc.Export(f.Ctx, f.Alice, f.Net.ID, service.ExportMine, format, sink))
+			var files string
+			if format == service.FormatCSV {
+				if !slices.Equal(sink.Names(), []string{"entries.csv", "manifest.json", "transactions.csv"}) {
+					t.Fatal("unexpected CSV file set")
+				}
+				for name, want := range map[string]string{"transactions.csv": transactions, "entries.csv": entries} {
+					if got := string(sink.Bytes(name)); got != want {
+						t.Fatalf("%s: got %q, want %q", name, got, want)
+					}
+				}
+				files = file("transactions.csv", 1, []byte(transactions)) + "," + file("entries.csv", 1, []byte(entries))
+			} else {
+				if !slices.Equal(sink.Names(), []string{"manifest.json", "mine.json"}) {
+					t.Fatal("unexpected JSON file set")
+				}
+				data := sink.Bytes("mine.json")
+				compareJSON("mine.json", data, document)
+				// JSON key order is immaterial, but the manifest must bind
+				// the exact bytes of the semantically checked document.
+				files = file("mine.json", 2, data)
+			}
+			compareJSON("manifest.json", sink.Bytes("manifest.json"), fmt.Sprintf(`{
+              "schema_version":1,"network_id":%q,"scope":"mine","format":%q,"decimals":2,
+              "ledger_seq":1,"generated_at":%q,"files":[%s],
+              "reconciliation":{"entries":1,"entry_sum":-1205,"balance_total":-1205}
+            }`, f.Net.ID, format, generated, files))
 		})
 	}
 }
