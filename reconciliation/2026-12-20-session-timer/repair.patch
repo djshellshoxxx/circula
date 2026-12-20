@@ -1,0 +1,60 @@
+diff --git a/internal/web/static/app.js b/internal/web/static/app.js
+index 7df6980..735988d 100644
+--- a/internal/web/static/app.js
++++ b/internal/web/static/app.js
+@@ -121,7 +121,9 @@
+   function schedule() {
+     clearTimeout(warnTimer);
+     var ms = expires - Date.now() - lead;
+-    if (ms <= 0) { show(); } else { warnTimer = setTimeout(show, Math.min(ms, 2147483647)); }
++    // A capped timer may fire days before a long-lived session is due. Check
++    // the deadline again rather than displaying the warning at the cap.
++    if (ms <= 0) { show(); } else { warnTimer = setTimeout(schedule, Math.min(ms, 2147483647)); }
+   }
+   function token() {
+     var i = document.querySelector('input[name=csrf]');
+diff --git a/scripts/test_app_messages.cjs b/scripts/test_app_messages.cjs
+index 9519b3b..2d3b53c 100644
+--- a/scripts/test_app_messages.cjs
++++ b/scripts/test_app_messages.cjs
+@@ -100,6 +100,40 @@ function clock(time) {
+   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+ }
+ 
++for (const days of [30, 90]) {
++  test(`long session warning waits through capped timers (${days} days)`, () => {
++    const remaining = days * 24 * 60 * 60 * 1000;
++    const cap = 2147483647;
++    const app = run({ session: true, remaining });
++    let untilWarning = remaining - 120000;
++    while (untilWarning > cap) {
++      app.fireTimer(cap);
++      untilWarning -= cap;
++      assert.equal(app.elements['session-warning'].hidden, true);
++      assert.equal(app.elements['session-msg'].textContent, '');
++      assert.equal(app.requests.length, 0);
++    }
++    app.fireTimer(untilWarning);
++    assert.equal(app.elements['session-warning'].hidden, false);
++    assert.equal(app.elements['session-extend'].hidden, false);
++    app.fireTimer(120000);
++    assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++    assertDraftRetained(app);
++  });
++}
++
++test('long session warning handles a whole-second deadline just beyond the timer cap', () => {
++  const app = run({ session: true, remaining: 2147483647 + 120000 + 353 });
++  // Server timestamps have whole-second precision, as in run()'s data-expires.
++  app.fireTimer(2147483647);
++  assert.equal(app.elements['session-warning'].hidden, true);
++  app.fireTimer(353);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  app.fireTimer(120000);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assertDraftRetained(app);
++});
++
+ function assertDraftRetained(app) {
+   assert.equal(app.draft.value, 'Unsent form values <stay> $&');
+   assert.equal(app.location.pathname, '/n/one/trades/new');

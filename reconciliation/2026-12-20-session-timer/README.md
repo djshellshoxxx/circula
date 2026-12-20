@@ -1,0 +1,7 @@
+# Long-session warning timer repair — qualification pending
+
+Scope: presentation-only UX030 timer repair on main182e85. The default idle lifetime is30days/max90days; allowed up to366days. A signed32bit timer cap previously called show() after24.85days regardless of actual deadline, then could overflow the remaining expiry timer. Re-evaluate schedule() at every capped callback; no server session/auth/default policy changes.
+
+The two-file proposal preserves all existing tests and adds30day/90day/chunk-boundary synthetic VM regressions, draft retention and no background request checks. Independent source/controller review completed; timeout evidence-capture finding fixed before execution. Exact source/patch/tree in source.json and candidate.json. Hosted workflow runs ONLY this prefix source.json request on coordinator, with read-only permissions. It runs the3newtests against baselineJS expecting3failures, then the full candidateNode suite and syntax check. NoGo/SQLite/browser/globalE2E/activation/deployment or product refs. Native evidence pending; no runtime pass claim.
+
+Global integration ownership and all source/held modules preserved. This coordinator branch must never merge main. QA041 complete aid remains separate and unchanged; source owner composes intended product combination once before full CI/native/formal qualification. This task is one isolated idle scope; previous timer scopes released.
