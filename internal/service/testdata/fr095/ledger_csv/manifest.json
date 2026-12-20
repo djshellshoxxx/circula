@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "network_id": "018f0000-0000-7000-8000-000000000003",
+  "scope": "ledger",
+  "format": "csv",
+  "decimals": 2,
+  "ledger_seq": 3,
+  "generated_at": "2026-03-01T15:31:00Z",
+  "files": [
+    {
+      "name": "accounts.csv",
+      "rows": 4,
+      "bytes": 434,
+      "sha256": "755083ed17c78d1b2dbcedea67fb39dd5bb50d0d353b38bb9e733c0eae855841"
+    },
+    {
+      "name": "transactions.csv",
+      "rows": 3,
+      "bytes": 997,
+      "sha256": "e3712192bd78d7c5c3eb7cefa2de630761f35dd7f4fcaa7bfd3aa76913c39e7e"
+    },
+    {
+      "name": "transaction_status_events.csv",
+      "rows": 6,
+      "bytes": 906,
+      "sha256": "d5fd0b0acc039179d83ae158a1e29f734242827310e9d4fac7bbb66f2416d378"
+    },
+    {
+      "name": "entries.csv",
+      "rows": 6,
+      "bytes": 891,
+      "sha256": "4a3a992048a998ac55dc2ebb793371b8f05325d87a661ffb3105959c85c87bb6"
+    }
+  ],
+  "reconciliation": {
+    "entries": 6,
+    "entry_sum": 0,
+    "balance_total": 0,
+    "accounts": {
+      "nonzero": 4,
+      "sha256": "ce81e39acce0238cbf7d276a02e9f843660bc83e319049abbb8f78f9662df4b5"
+    }
+  }
+}
