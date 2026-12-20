@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-main58-hygiene-fixture-20261219",
-  "status": "claimed_isolated_fixture_repair",
+  "status": "released_fixture_repair_locally_qualified",
   "owner": "circula-main58-hygiene-root-20261219",
   "automation_id": "Automation_40d6d2a73e348191aac24b8220fdf4e6",
   "baseline": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
@@ -17,9 +17,14 @@
   "worktree": "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/checkout",
   "scope": "One isolated repair of new OPS004 negative fixture literals causing current-main QA043 hygiene failure. Own cmd/circula/ops004_staging_refresh_pii_test.go in private checkout and reconciliation/2026-12-19-main58-hygiene only. No production/source-ref/global integration/CPS ownership or held activation. Preserve scanner, workflows, test assertions and negative recognition.",
   "acceptance": "Confirm exact hosted QA043 cause; unchanged hygiene gate fails baseline and passes repaired source, existing planted scanner self-test and staging scan pass in normal/race modes; verify source/runtime/GOMOD/Git binding and independent source/log review; preserve complete exact aid and RAW. No full-gate transfer.",
-  "workers_finished": false,
+  "workers_finished": true,
   "handoff": "reconciliation/2026-12-19-main58-hygiene/README.md",
-  "next": "Prepare bounded isolated fixture repair; recorded owner adopts only after current preimages/source ownership reconciliation."
+  "next": "Recorded owner reconciles current58preimages and adopts one-file aid once; qualify actual intended candidate/fullstatic/platform/formal/protections before serialized integration and separate main checks. New main58 changes old seven-file audit-aid docs: do not apply wholesale. Preserve RAW/source/cache; no status reruns or global takeover.",
+  "reviewer_finished": true,
+  "candidate_commit": "e13ad8f30d89b55060a438695a4d25f3a543c6ce",
+  "candidate_tree": "8a0323936f837ec6bfea36034cd4141cd6c1c7b7",
+  "patch_sha256": "67ebe83aeb208e4e01182d10e720efafac472b148a8b5d63f3c9657c2c9e499c",
+  "result": "One fixture repair preserves all3negative runtime strings and assertions. Actual Go1.26.12 normal/race2tests each, hygiene+4controls+format+cmdvet+clean exact stampedCLI build.9commands0/18RAW+2636guards independently reviewed; no full hosted/static/platform/formal transfer."
 },
 {
   "task_id": "CORE-dependency169-supersession-20261219",

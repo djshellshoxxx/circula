@@ -1,0 +1,39 @@
+# Current-main OPS-004 fixture hygiene repair
+
+December 19, 2026 Pacific. Main advanced externally from `81ffa5719d4e11e0767011a2fa6d9fcdab21e898` to `58b6b7eb03266fae5a50a31c4d9204a86ff899b8`, tree `78617656c635e2cf2af43ea318435554b780365d`. This isolated task owns one test-file aid and reconciliation evidence, not product integration. The coordinator must never merge into main.
+
+## Failure and repair
+
+[Actual-main run 50583730296, static job 156082297110](https://github.com/djshellshoxxx/circula/actions/runs/50583730296/job/156082297110) fails at the repository hygiene step. Two intentional negative inputs in the newly added OPS-004 scanner self-test appear as literal email/phone patterns. The unchanged QA-043 scanner correctly reports both. Later static, licence, secret-scan, lint and vulnerability steps were skipped, not passed.
+
+The [one-file repair](repair.patch) constructs all three negative examples with the existing `fmt.Sprintf` import. Their evaluated byte strings, categories, scanner implementation, safe fixtures and all assertions are preserved. No scanner rule, exemption, workflow, production behavior or requirement changed. Independent source review accepted this scope. The existing test now coexists with the repository scan without a waiver.
+
+Local commit `e13ad8f30d89b55060a438695a4d25f3a543c6ce`, sole parent exact main58, tree `8a0323936f837ec6bfea36034cd4141cd6c1c7b7`. Patch: 1,124 bytes, SHA-256 `67ebe83aeb208e4e01182d10e720efafac472b148a8b5d63f3c9657c2c9e499c`. Native isolated-index application on exact main reproduced the tree, with the source checkout still clean. The commit is local, not a published product head. [Postimage](ops004_staging_refresh_pii_test.go) and [application verification](patch-verification.json) preserve the exact aid.
+
+## Executed qualification
+
+Actual Go 1.26.12 linux/amd64 and Python 3.12.16; only Python standard library required, no installation. Existing SDK binary hash was verified, modules verified, GOMOD and explicit Git directory/worktree/index binding confirmed, VCS stamping enabled. No E2E or held setup ran.
+
+Baseline: version, binding and module verification exited zero; the actual full hygiene command exited the expected one and reported exactly the two hosted QA-043 categories. [Baseline receipts](baseline-receipts.json).
+
+Candidate: all nine commands exited zero: binding; full hygiene (including eight migration/licence Python unit checks); four existing planted hygiene controls; formatting; both `TestOPS004StagingRefreshPersonalDataScan` and `TestOPS004PersonalDataScannerSelfTest` in normal mode and again with race detection; command-package vet; separate CLI build; build metadata. Each mode explicitly reports two test passes, with no subtest-count claim. The build records exact e13ad8f and `vcs.modified=false`, CGO enabled. [Candidate receipts](qualification-receipts.json), [result](qualification-result.json), [controller](controller.py).
+
+Independent review recomputed all 18 candidate RAW hashes/byte counts and all 2,636 source/tool manifest hashes (2,630 tracked sources and six SDK tools), inspected both complete test logs and all other command outputs, and verified the exact diff, parent/tree and clean stamp. Baseline eight RAW files and manifest were also checked. Complete hosted decoded log was reviewed; retained UTF-8 bytes are 22,000 (character count differs), SHA-256 `4c18b8cd424a21c539b8193b6f2067fe7945f4ebe39a59a4a9686f14ce52c2dc`. Full RAW and manifests remain private local; published hashes are commitments, not durable RAW reparse. Source review is not formal GitHub approval.
+
+Before launch, independent review caught a controller environment problem: the planted-control script creates a scratch Git repository and must not inherit the source Git overrides. Its command now receives an environment with repository/index overrides removed, while source guards and Go remain explicitly bound. This was corrected before candidate execution; no failed candidate run or source metadata damage occurred. Baseline ran before this unused-control-path correction. The published controller is the final candidate version, not a claim of byte-identical baseline controller execution.
+
+Candidate runtime 30.018 seconds; observed minimum output free 3,893,587,968 bytes and host available 7,296,249,856 bytes. Admission floors 1 GiB output and 3.5 GiB host; sampled abort floors 512 MiB and 2 GiB at 0.2 seconds; 240-second child and 600-second root polling deadlines; two Go workers, 700 MiB soft Go memory target, race halt-on-error. These are cooperative observed bounds, not reservations or hard memory/output caps; source scans/syscalls are not externally wall bounded. No broad host/old dirty-checkout invariance audit. Ordinary test-owned temporary database cleanup occurred. No prior artifacts were removed; Go reused and may populate the selected build cache. Source guards stayed unchanged.
+
+## Adoption and remaining gates
+
+Latest inspected hosted status on unchanged main58: eight jobs report success, static job failure, macOS still active. These are API status observations for the separate full run, not an independent review of all those logs or a green overall result. No job was launched, retried or cancelled in this scope.
+
+Recorded source/integration owner reconciles current preimages and applies this one-file aid once to the intended candidate. No product ref, PR, CI trigger, merge, activation or deployment was changed here. This local profile does not qualify the full changed main tree, hosted static job, Windows/macOS, Rust SDK, browser, formal reviews or protections. Re-run the appropriate actual candidate gates through its owner, then actual-main checks after any qualified serialized merge. Do not relabel the historical failed job.
+
+The prior [seven-file audit aid](https://github.com/djshellshoxxx/circula/blob/ae15f61740fed8bf4ac62aeaf58d473b67c76603/reconciliation/2026-12-19-gov018-preservation/README.md) was based on main81. New main58 changes its documentation preimages and authoritative DOM-025/QA-041 descriptions. Preserve its historical tests/evidence, but do not apply that complete patch wholesale or overwrite newer documents. Its tests still require source-owner reconciliation with #174, which already defines the historical names; no policy decision or duplicate definition is resolved by this fixture repair.
+
+Full census: 210 heads, pages 100 + 100 + 10 + 0; no names added/removed, main and expected coordinator movement only versus prior inventory. Twelve open PRs at entry, unchanged heads/bases; [inventory](inventory.json). This metadata does not resolve 29 inherited historical dispositions. #169 and #178 are already closed with source refs retained; #180 is already merged. #167/#174 retain unique source ownership, #177 held, #163 adoption unapproved, #83/#85/#107 provenance unresolved. Dependency PRs still need actual combination/workflow qualification; this scope does not merge or close them.
+
+Global owner remains `codex-autonomous-01a2318d-20261201`, active with `workers_finished=false`; issue #157 still has two comments and no release, unpublished xSync remains unreconciled. Prior protection 403 remains unknown, not retried. Quiet CI never proves worker termination. All substantive privacy, SEC-026, GOV-021/reviewer-recovery, practical-mail and separately owned future-module holds remain. This owned task's release transfers no integration authority. Core remains unfinished.
+
+Preserve `/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219`, including checkout, baseline/qualified RAW, manifests, receipts, binary, patch, isolated index, controller and private hosted log; also preserve all prior SDK/cache/source/RAW roots. Reuse this closed local profile only within its bounds, without status reruns.

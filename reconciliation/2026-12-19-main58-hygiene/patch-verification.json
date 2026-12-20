@@ -1,0 +1,44 @@
+[
+  {
+    "args": [
+      "git",
+      "read-tree",
+      "58b6b7eb03266fae5a50a31c4d9204a86ff899b8"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "apply",
+      "--cached",
+      "--check",
+      "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/repair.patch"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "apply",
+      "--cached",
+      "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/repair.patch"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "write-tree"
+    ],
+    "exit_code": 0,
+    "stdout": "8a0323936f837ec6bfea36034cd4141cd6c1c7b7\n",
+    "stderr": ""
+  }
+]

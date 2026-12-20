@@ -1,0 +1,198 @@
+[
+  {
+    "label": "binding",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "env",
+      "GOMOD",
+      "GOROOT",
+      "GOCACHE",
+      "GOMODCACHE",
+      "GOFLAGS"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.200794477997988,
+    "aborted": null,
+    "stdout": {
+      "bytes": 298,
+      "sha256": "b731d317b34bf808a38a8c9a06aab5fd9a9c377247a85f4f51ddf5534d1f4780"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "hygiene",
+    "args": [
+      "bash",
+      "scripts/check-hygiene.sh"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.6013102180004353,
+    "aborted": null,
+    "stdout": {
+      "bytes": 19,
+      "sha256": "625b3efa4086e18763a5554b58e33251fa1d72398c79d55a3d21aa9a6beb3612"
+    },
+    "stderr": {
+      "bytes": 204,
+      "sha256": "2d9fb13b2716b2d4fd9fde1ee82ce186d8abd11c943c33e467f655ee84f9f4a0"
+    }
+  },
+  {
+    "label": "hygiene-controls",
+    "args": [
+      "bash",
+      "scripts/test-check-hygiene.sh"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.2007039399977657,
+    "aborted": null,
+    "stdout": {
+      "bytes": 131,
+      "sha256": "a082f4552961cefa4044f9ab2069e62aa652282d6ecdb66d94f99cdaa80a38bc"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "format",
+    "args": [
+      "bash",
+      "-c",
+      "test -z \"$(gofmt -l cmd/circula/ops004_staging_refresh_pii_test.go)\""
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.20069403300294653,
+    "aborted": null,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "normal",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout=120s",
+      "-v",
+      "-run",
+      "^TestOPS004(StagingRefreshPersonalDataScan|PersonalDataScannerSelfTest)$",
+      "./cmd/circula"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 8.029880384994613,
+    "aborted": null,
+    "stdout": {
+      "bytes": 276,
+      "sha256": "b2deddfc6e644906c11b49e0b38d4ad8b1c32e13ba18c819c612dd76f8912a9b"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "race",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-timeout=120s",
+      "-v",
+      "-run",
+      "^TestOPS004(StagingRefreshPersonalDataScan|PersonalDataScannerSelfTest)$",
+      "./cmd/circula"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 14.05911145400023,
+    "aborted": null,
+    "stdout": {
+      "bytes": 276,
+      "sha256": "8ac521d66392c8985cafbbf73dfb006201a85ae2dddde25b3433f25dba4d785e"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "vet",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "vet",
+      "./cmd/circula"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 1.0071122759982245,
+    "aborted": null,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "build",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "build",
+      "-o",
+      "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/qualified/out/circula",
+      "./cmd/circula"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 2.213419204999809,
+    "aborted": null,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "buildinfo",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/qualified/out/circula"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.20065735800017137,
+    "aborted": null,
+    "stdout": {
+      "bytes": 1412,
+      "sha256": "241e99864eca68b9b1bbb7bee62013a3befa09db2df0815b0acb43ff245e4b13"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]

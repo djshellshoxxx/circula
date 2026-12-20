@@ -1,0 +1,158 @@
+{
+  "baseline": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+  "candidate": "e13ad8f30d89b55060a438695a4d25f3a543c6ce",
+  "tree": "8a0323936f837ec6bfea36034cd4141cd6c1c7b7",
+  "candidate_parent": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+  "prs": [
+    {
+      "number": 179,
+      "head": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
+      "base": "main",
+      "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d",
+      "draft": true
+    },
+    {
+      "number": 177,
+      "head": "145e6cec868723775290d796204ab621c32efd3d",
+      "base": "main",
+      "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f",
+      "draft": true
+    },
+    {
+      "number": 174,
+      "head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+      "base": "main",
+      "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d",
+      "draft": true
+    },
+    {
+      "number": 173,
+      "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "draft": false
+    },
+    {
+      "number": 172,
+      "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "draft": false
+    },
+    {
+      "number": 171,
+      "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "draft": false
+    },
+    {
+      "number": 170,
+      "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+      "draft": false
+    },
+    {
+      "number": 167,
+      "head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
+      "base": "main",
+      "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f",
+      "draft": true
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "main",
+      "base_sha": "0040d0334a0ce9e7868c4c3214ada044534936cb",
+      "draft": true
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "claude/gov-021-admin-recovery",
+      "base_sha": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "draft": true
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "main",
+      "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "draft": true
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "main",
+      "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a",
+      "draft": true
+    }
+  ],
+  "ci_run": 50583730296,
+  "failed_job": 156082297110,
+  "failed_step": "Repository hygiene (fixture PII scan QA-043, migration static check QA-037)",
+  "source_file_blob": "19dc9052ad24bbd8b600adba8a54d0c61c5ad5c3",
+  "baseline_blob": "6d47559f03d6d13ac77bd0c241a93b00d08fcf1f",
+  "private_evidence": {
+    "hosted-static-private.log": {
+      "bytes": 22000,
+      "sha256": "4c18b8cd424a21c539b8193b6f2067fe7945f4ebe39a59a4a9686f14ce52c2dc"
+    },
+    "baseline/manifest-private.json": {
+      "bytes": 517119,
+      "sha256": "6c5175b1f16d9a402fe55d9a14bba855d115a03eaa29216459d868265e92dafc"
+    },
+    "qualified/manifest-private.json": {
+      "bytes": 517119,
+      "sha256": "2268951cca047e61c0180ec63ca89ca21f3e50c82981eaf28c4ae48df3a0c53e"
+    }
+  },
+  "public_files": {
+    "README.md": {
+      "bytes": 7820,
+      "sha256": "fa45f753ccdb039ace8cc59d78f76752343315012b3f801f1b9ae38990274b31"
+    },
+    "baseline-receipts.json": {
+      "bytes": 2050,
+      "sha256": "c3acf34240fe3b5bda57cf985ec1abffad8eebabae58164e5749d44070d9ec7c"
+    },
+    "baseline-result.json": {
+      "bytes": 332,
+      "sha256": "c34a33d2d6e8f66aedd2b3fd34fd0c3bf4d311ae8dc928faeb829fbb03a11aa7"
+    },
+    "ci-status.json": {
+      "bytes": 30917,
+      "sha256": "4fe4a7e1860da7101118bdedc6d34a2156da244d08e080896b4bc201d25f3847"
+    },
+    "controller.py": {
+      "bytes": 6883,
+      "sha256": "6f4c48793bacacaa2e860abbb6453f240550c473531d6942ad8094a76f6daab8"
+    },
+    "inventory.json": {
+      "bytes": 26379,
+      "sha256": "278c9659b3ada350ccef473f3ba929cdf05b7dde9a9b533c7500fe9f7f3a3984"
+    },
+    "ops004_staging_refresh_pii_test.go": {
+      "bytes": 5366,
+      "sha256": "28ffa2cb944d1161da97292d5ce50dc7dda4c9754ffd06af25f06606b0948cce"
+    },
+    "patch-verification.json": {
+      "bytes": 777,
+      "sha256": "01b7155e7b30f2c11ebb787504e0a6c877112f5ef074f7b3165b3489082e2d51"
+    },
+    "qualification-receipts.json": {
+      "bytes": 5104,
+      "sha256": "748f2207fb9b10fdc6b8c70b95f29f88e482d5e69b14cbc1c43c8291f6cef7a6"
+    },
+    "qualification-result.json": {
+      "bytes": 332,
+      "sha256": "4545b7ff70bfbe2fb77206f418b41fedafc945590a5cdb78b20d4c8772608bb7"
+    },
+    "repair.patch": {
+      "bytes": 1124,
+      "sha256": "67ebe83aeb208e4e01182d10e720efafac472b148a8b5d63f3c9657c2c9e499c"
+    }
+  },
+  "bounds": "Selected local fixture path only; no full CI/platform/formal/owner transfer."
+}
