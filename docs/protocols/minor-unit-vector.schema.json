@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-017 section 2.1 minor-unit codec cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "cases"],
+  "properties": {
+    "protocol": {"const": "CPS-017"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "fd3440271db47d93d50c4647bfc5641190751481"},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "json", "signed", "nonnegative", "positive"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+          "json": {"type": "string", "minLength": 1},
+          "signed": {"type": "boolean"},
+          "nonnegative": {"type": "boolean"},
+          "positive": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}
