@@ -367,6 +367,26 @@ impl<T: Transport> CirculaClient<T> {
         Ok(builder)
     }
 
+    fn execute_empty(&self, builder: RequestBuilder) -> Result<ApiResult<()>, ClientError> {
+        let response = self.transport.send(&builder.build()?)?;
+        if !(200..300).contains(&response.status) {
+            return parse_api_response(response);
+        }
+        if response.status != 204 || !response.body.is_empty() {
+            return Err(ClientError::InvalidResponse(
+                "expected empty HTTP 204".into(),
+            ));
+        }
+        Ok(ApiResult {
+            data: (),
+            etag: response
+                .etag()
+                .and_then(|raw| StrongEtag::new(raw.trim()).ok()),
+            request_id: response.request_id().map(str::to_owned),
+            idempotent_replayed: response.idempotent_replayed(),
+        })
+    }
+
     fn execute<R: DeserializeOwned>(
         &self,
         builder: RequestBuilder,
