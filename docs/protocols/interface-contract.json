@@ -302,14 +302,16 @@
       "status": "recovered-partial",
       "version": "0.1-draft",
       "models": [],
-      "schemas": ["atomicity-vector.schema.json"],
-      "vectors": ["atomicity-vectors.json"],
+      "schemas": ["atomicity-vector.schema.json", "settlement-compatibility-vector.schema.json"],
+      "vectors": ["atomicity-vectors.json", "settlement-compatibility-vectors.json"],
       "adapters": [],
       "conformance": ["conformance/test_atomicity.py"],
       "pinned_sha256": {
         "atomicity-vector.schema.json": "cba5b97a7c83f200ae49076e40a9841fb8b6942ff2370f6e445b1716b7f620e7",
         "atomicity-vectors.json": "ca8122b2bed2903a78266badd9765dc95d0b08ac9970e08da2b087849ad2d4f9",
-        "conformance/test_atomicity.py": "40c5b8aacfbbc7ef90a5f74ed3a830d63c1d20c17ba1ae3ca356ff255e4d6135"
+        "settlement-compatibility-vector.schema.json": "0a73527b7c4743603ab56a2e98cfbb1063936ddcfd9964ab6c1228c0c2ffa400",
+        "settlement-compatibility-vectors.json": "f6325daeba813f7c0b3b404a5427e8cd4213d9da8536311ecca0d1083f8b4820",
+        "conformance/test_atomicity.py": "13e8ab8f4fb2282879c24f23e91db63f580611991809ac29b3c4708d37b01d26"
       }
     },
     {
@@ -339,9 +341,9 @@
       "adapters": [],
       "conformance": ["conformance/test_profile.py"],
       "pinned_sha256": {
-        "conformance-profile.json": "085fe42c440f137e2d27576e08a4e85eca4779833565c673bd58620568e7ef26",
+        "conformance-profile.json": "51574e4749adbb8436ee5254acec93dd823b8f414c679740bcebd9ebbbd79e21",
         "conformance-profile.schema.json": "710538f5c84b2bf9d94edb1f0c7d60cd83e6db9c785d38d4268353e35290d700",
-        "conformance/test_profile.py": "ceba82d3123d6c255c3ff473661db89b30f1a0abaf2b91baa3ac6f5bd0c9a0ee"
+        "conformance/test_profile.py": "1794b9e69f68cc70bab7bfb97cb3201e791e4d554dae8b7a30b99d698f046678"
       }
     }
   ]
