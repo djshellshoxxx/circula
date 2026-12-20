@@ -11,17 +11,21 @@ use circula_client::{
 };
 use circula_core::{DisputeStatus, MemberStatus, TxStatus};
 
+#[path = "live_contract/community.rs"]
+mod community;
+#[path = "live_contract/lifecycle.rs"]
+mod lifecycle;
+#[path = "live_contract/session.rs"]
+mod session;
+#[path = "live_contract/trades.rs"]
+mod trades;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut lines = io::stdin().lock().lines();
     let endpoint = lines.next().ok_or("missing endpoint")??;
-    let address: SocketAddr = endpoint
-        .strip_prefix("http://")
-        .ok_or("expected HTTP")?
-        .parse()?;
-    assert!(address.ip().is_loopback());
     let mut client = || -> Result<_, Box<dyn std::error::Error>> {
         let token = BearerToken::new(lines.next().ok_or("missing fixture token")??)?;
-        Ok(CirculaClient::new(Http1Transport::new(&endpoint)?)
+        Ok(CirculaClient::new(loopback(&endpoint)?)
             .with_network(NetworkId::new("acme")?)
             .with_bearer_token(token))
     };
@@ -88,6 +92,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .count(),
         1
     );
+    trades::exercise(&alice, &bob, &id)?;
     let case = alice
         .open_dispute(
             &OpenDisputeRequest {
@@ -173,6 +178,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         1
     );
     assert_eq!(alice.unread_count()?.data.unread + 1, unread);
+    alice.mark_all_notifications_read()?;
+    assert_eq!(alice.unread_count()?.data.unread, 0);
+    assert_eq!(
+        alice
+            .set_time_zone("Europe/Amsterdam")?
+            .data
+            .time_zone
+            .as_deref(),
+        Some("Europe/Amsterdam")
+    );
     alice.list_challenges(None, None, None)?;
     alice.list_admin_recovery_events(None, None)?;
     alice.list_admin_recovery_requests(None, None)?;
@@ -326,6 +341,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &IdempotencyKey::new("resume-guest")?,
     )?;
     assert_eq!(active.data.status, MemberStatus::Active);
+    community::exercise(&alice, &bob, &admin, &second)?;
     let terms = admin.publish_terms(
         "Network terms for this local test",
         &IdempotencyKey::new("publish-terms")?,
@@ -378,5 +394,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &IdempotencyKey::new("remove-member")?,
     )?;
     assert_eq!(removed.data.status, MemberStatus::Departed);
+    lifecycle::exercise(&admin, &second, &guest)?;
+    let closed_endpoint = lines.next().ok_or("missing closure endpoint")??;
+    let closed_token = BearerToken::new(lines.next().ok_or("missing closure token")??)?;
+    let closed = CirculaClient::new(loopback(&closed_endpoint)?)
+        .with_network(NetworkId::new("acme")?)
+        .with_bearer_token(closed_token);
+    lifecycle::exercise_finalized(&closed)?;
+    session::exercise(lines)?;
     Ok(())
+}
+
+fn loopback(endpoint: &str) -> Result<Http1Transport, Box<dyn std::error::Error>> {
+    let address: SocketAddr = endpoint
+        .strip_prefix("http://")
+        .ok_or("expected HTTP")?
+        .parse()?;
+    assert!(address.ip().is_loopback());
+    Ok(Http1Transport::new(endpoint)?)
 }

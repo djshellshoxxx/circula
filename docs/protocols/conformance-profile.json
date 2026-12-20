@@ -155,12 +155,12 @@
     {
       "id": "atomicity",
       "volume": "CPS-016",
-      "boundary": "Python validates the schedule. Go exercises SQLite write and commit faults and clean reopen. No Rust persistence adapter.",
-      "vectors": ["atomicity-vectors.json"],
+      "boundary": "Go SQLite exercises write and commit faults, migration from schema 23 and durable retry after reopen. Rust replays the ledger projection from genesis. WASM checks portable arithmetic and state transitions only.",
+      "vectors": ["atomicity-vectors.json", "settlement-compatibility-vectors.json"],
       "python": ["conformance/test_atomicity.py"],
       "node": [],
-      "go": ["internal/service/cps_atomicity_test.go#TestCPSSettlementAtomicity"],
-      "rust": []
+      "go": ["internal/service/cps_atomicity_test.go#TestCPSSettlementAtomicity", "internal/service/cps_settlement_migration_test.go#TestCPSSettlementMigrationCompatibility"],
+      "rust": ["sdk/rust/crates/circula-core/tests/settlement_compatibility.rs#settlement_compatibility"]
     }
   ]
 }

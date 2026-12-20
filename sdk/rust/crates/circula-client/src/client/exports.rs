@@ -2,12 +2,12 @@
 //! Keep the authenticated server as the sole authority on download access.
 use super::CirculaClient;
 use crate::{
-    parse_api_response, validate_path_segment, ApiResult, ClientError, HttpMethod, IdempotencyKey,
-    Transport,
+    parse_api_response, validate_path_segment, ApiResult, ClientError, HttpMethod, HttpResponse,
+    IdempotencyKey, Transport,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use zeroize::Zeroizing;
+use zeroize::{Zeroize, Zeroizing};
 
 pub use circula_core::export::{ExportFormat, ExportScope};
 
@@ -62,7 +62,7 @@ impl<T: Transport> CirculaClient<T> {
             .scoped_builder(HttpMethod::Post, "/exports")?
             .idempotency_key(key)
             .json_body(&Request { scope, format })?;
-        let result = self.execute::<ExportJob>(request)?;
+        let result = self.decode_export(request, 201)?;
         if result.data.scope != scope || result.data.format != format {
             return Err(ClientError::InvalidResponse(
                 "unexpected export scope or format".into(),
@@ -74,29 +74,53 @@ impl<T: Transport> CirculaClient<T> {
     /// Read metadata for one caller-owned job.
     pub fn get_export(&self, id: &str) -> Result<ApiResult<ExportJob>, ClientError> {
         let path = format!("/exports/{}", validate_path_segment(id)?);
-        let result = self.execute::<ExportJob>(self.scoped_builder(HttpMethod::Get, &path)?)?;
+        let result = self.decode_export(self.scoped_builder(HttpMethod::Get, &path)?, 200)?;
         if result.data.id != id {
             return Err(ClientError::InvalidResponse("unexpected export ID".into()));
         }
         Ok(result)
     }
 
-    /// Fetch a complete export within an explicit byte budget. Configure the
-    /// transport's response limit too, since it buffers the response before validation.
+    fn decode_export(
+        &self,
+        request: crate::RequestBuilder,
+        expected_status: u16,
+    ) -> Result<ApiResult<ExportJob>, ClientError> {
+        let mut response = self.transport.send(&request.build()?)?;
+        if (200..300).contains(&response.status)
+            && (response.status != expected_status
+                || !single_header(&response, "Content-Type")?.is_some_and(|value| {
+                    media_type(value).eq_ignore_ascii_case("application/json")
+                }))
+        {
+            response.body.zeroize();
+            return Err(ClientError::InvalidResponse(
+                "unexpected export metadata response".into(),
+            ));
+        }
+        let result = parse_export_response::<ExportJob>(response)?;
+        validate_path_segment(&result.data.id)
+            .map_err(|_| ClientError::InvalidResponse("invalid export job ID".into()))?;
+        Ok(result)
+    }
+
+    /// Fetch a complete export within an explicit byte budget.
+    ///
+    /// The built-in transport enforces the advertised archive size during
+    /// receipt. Custom transports can enforce the same limit by implementing
+    /// [`Transport::send_with_success_limit`].
     pub fn download_export(
         &self,
         job: &ExportJob,
         max_bytes: usize,
     ) -> Result<ExportArchive, ClientError> {
-        if job.status != "complete"
-            || job.error.is_some()
-            || job.bytes == 0
-            || job.bytes > max_bytes as u64
-        {
-            return Err(ClientError::InvalidRequest(
-                "export unavailable or exceeds byte budget".into(),
-            ));
-        }
+        let size = usize::try_from(job.bytes)
+            .ok()
+            .filter(|size| (1..=max_bytes).contains(size))
+            .filter(|_| job.status == "complete" && job.error.is_none())
+            .ok_or_else(|| {
+                ClientError::InvalidRequest("export unavailable or exceeds byte budget".into())
+            })?;
         let digest = job
             .sha256
             .as_deref()
@@ -113,20 +137,24 @@ impl<T: Transport> CirculaClient<T> {
             .scoped_builder(HttpMethod::Get, &path)?
             .header("Accept", "application/zip, application/problem+json")?
             .build()?;
-        let mut response = self.transport.send(&req)?;
+        let mut response = self.transport.send_with_success_limit(&req, size)?;
         if !(200..300).contains(&response.status) {
-            parse_api_response::<()>(response)?;
+            parse_export_response::<()>(response)?;
             return Err(ClientError::InvalidResponse(
                 "unexpected export status".into(),
             ));
         }
         let bytes = Zeroizing::new(std::mem::take(&mut response.body));
+        let content_length = single_header(&response, "Content-Length")?;
         if response.status != 200
-            || bytes.len() as u64 != job.bytes
-            || !response
-                .header("Content-Type")
-                .is_some_and(|v| v.eq_ignore_ascii_case("application/zip"))
-            || response.header("X-Content-SHA256") != Some(digest)
+            || bytes.len() != size
+            || !single_header(&response, "Content-Type")?
+                .is_some_and(|value| value.eq_ignore_ascii_case("application/zip"))
+            || single_header(&response, "X-Content-SHA256")? != Some(digest)
+            || content_length.is_some_and(|value| {
+                !value.bytes().all(|byte| byte.is_ascii_digit())
+                    || value.parse::<usize>().ok() != Some(size)
+            })
             || format!("{:x}", Sha256::digest(bytes.as_slice())) != digest
         {
             return Err(ClientError::InvalidResponse(
@@ -135,4 +163,39 @@ impl<T: Transport> CirculaClient<T> {
         }
         Ok(ExportArchive(bytes))
     }
+}
+
+fn single_header<'a>(
+    response: &'a HttpResponse,
+    name: &str,
+) -> Result<Option<&'a str>, ClientError> {
+    let mut values = response
+        .headers
+        .iter()
+        .filter(|(key, _)| key.eq_ignore_ascii_case(name))
+        .map(|(_, value)| value.trim_matches([' ', '\t']));
+    let value = values.next();
+    if values.next().is_some() {
+        return Err(ClientError::InvalidResponse(format!(
+            "duplicate export response header {name}"
+        )));
+    }
+    Ok(value)
+}
+
+fn media_type(value: &str) -> &str {
+    value
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim_matches([' ', '\t'])
+}
+
+fn parse_export_response<T: serde::de::DeserializeOwned>(
+    mut response: HttpResponse,
+) -> Result<ApiResult<T>, ClientError> {
+    if !(200..300).contains(&response.status) && !response.is_problem_json() {
+        response.body.zeroize();
+    }
+    parse_api_response(response)
 }
