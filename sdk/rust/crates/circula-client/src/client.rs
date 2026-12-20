@@ -419,3 +419,6 @@ pub mod disputes;
 
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
+
+/// Reports, activity signals, inbox and announcements.
+pub mod community;

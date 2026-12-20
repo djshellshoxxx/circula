@@ -25,6 +25,11 @@ pub use client::admin::{
     InvitationToken, MemberAction, MemberFilter, PolicyLogEntry, PolicyPatch, PolicyResponse,
     RemovalReason, RemoveMemberRequest, Terms, TermsState,
 };
+pub use client::community::{
+    ActivitySignal, AdminReport, Announcement, CreateAnnouncementRequest, FileReportRequest,
+    MarkedCount, Notification, ReportCategory, ReportReceipt, ReportStatus, ReportTarget,
+    SignalKind, SignalOutcome, SignalStatus, UnreadCount,
+};
 pub use client::disputes::{
     DisputeCategory, DisputeDetail, DisputeEvent, DisputeReport, DisputeResponse, DisputeView,
     OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
