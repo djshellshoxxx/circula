@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/httpx"
@@ -28,7 +27,7 @@ func TestA3_06_ErasureDropsReplayCacheAndExports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := NewHandlerWithOptions(env.Svc, Options{}).(*server)
+	h := NewHandlerWithOptions(env.Svc, Options{Now: env.Clock.Now}).(*server)
 
 	body := `{"counterparty_member_id":"` + bobM.ID + `","direction":"pay","amount_minor":"1234","description":"secret memo"}`
 	r := httptest.NewRequest("POST", "/api/v1/transactions", strings.NewReader(body))
@@ -45,9 +44,9 @@ func TestA3_06_ErasureDropsReplayCacheAndExports(t *testing.T) {
 		t.Fatal("test premise: no replay record cached")
 	}
 	// An export artefact of the same person.
-	storeExport(t, h.jobs, &exportEntry{net: net.ID, person: alice.PersonID, at: time.Now(), dto: exportDTO{ID: "exp1", Scope: "mine"}}, []byte("data"))
+	storeExport(t, h.jobs, &exportEntry{net: net.ID, person: alice.PersonID, at: env.Clock.Now(), dto: exportDTO{ID: "exp1", Scope: "mine"}}, []byte("data"))
 	// Somebody else's member export can contain this person's data too.
-	storeExport(t, h.jobs, &exportEntry{net: net.ID, person: admin.PersonID, at: time.Now(), dto: exportDTO{ID: "exp2", Scope: "mine"}}, []byte("other"))
+	storeExport(t, h.jobs, &exportEntry{net: net.ID, person: admin.PersonID, at: env.Clock.Now(), dto: exportDTO{ID: "exp2", Scope: "mine"}}, []byte("other"))
 
 	txs, err := env.Svc.ListTransactions(ctx, alice, net.ID, nil, service.Page{})
 	if err != nil || len(txs) == 0 {

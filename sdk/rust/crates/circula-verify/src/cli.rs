@@ -14,8 +14,9 @@ const MAX_BACKUP_FILE_BYTES: u64 = 512 * 1024 * 1024;
 
 use crate::report::VerifyReport;
 use crate::{
-    verify_anchor_bytes, verify_audit_chain_bytes, verify_backup_bytes, verify_checkpoint_bytes,
-    verify_manifest_bytes, verify_signed_backup_bytes,
+    verify_anchor_bytes, verify_anchored_backup_reader, verify_audit_chain_bytes,
+    verify_backup_reader, verify_checkpoint_bytes, verify_manifest_bytes,
+    verify_signed_backup_reader,
 };
 
 /// Source of optional or required secret key material.
@@ -386,12 +387,12 @@ fn trim_trailing_newlines(mut bytes: Vec<u8>) -> Vec<u8> {
     bytes
 }
 
-fn read_bounded_regular_file(
+fn open_bounded_regular_file(
     path: &Path,
     max_bytes: u64,
     label: &str,
     is_secret: bool,
-) -> Result<Vec<u8>, String> {
+) -> Result<(File, u64), String> {
     let link_meta = fs::symlink_metadata(path)
         .map_err(|e| format!("failed to stat {label} '{}': {e}", path.display()))?;
     if link_meta.file_type().is_symlink() {
@@ -435,6 +436,19 @@ fn read_bounded_regular_file(
             return Err("key file permits group or other access. Set mode 0600".to_string());
         }
     }
+    #[cfg(not(unix))]
+    let _ = is_secret;
+
+    Ok((file, meta.len()))
+}
+
+fn read_bounded_regular_file(
+    path: &Path,
+    max_bytes: u64,
+    label: &str,
+    is_secret: bool,
+) -> Result<Vec<u8>, String> {
+    let (file, _) = open_bounded_regular_file(path, max_bytes, label, is_secret)?;
     let mut buf = Vec::new();
     let read_res = file.take(max_bytes.saturating_add(1)).read_to_end(&mut buf);
     if let Err(e) = read_res {
@@ -511,30 +525,37 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             rollback_anchor,
         } => {
             let metadata = read_input_file(&manifest, "manifest file", 1 << 20)?;
-            let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
             let signing = load_secret(&manifest_key)?;
             let encryption = load_secret(&key)?;
-            if let Some(path) = rollback_anchor {
-                let anchor = read_input_file(&path, "rollback anchor", 64 * 1024)?;
-                return Ok(Some(crate::verify_anchored_backup_bytes(
+            let anchor = match rollback_anchor {
+                Some(path) => Some(read_input_file(&path, "rollback anchor", 64 * 1024)?),
+                None => None,
+            };
+            let (backup_file, _) =
+                open_bounded_regular_file(&file, MAX_BACKUP_FILE_BYTES, "backup file", false)?;
+            let reader = backup_file.take(MAX_BACKUP_FILE_BYTES.saturating_add(1));
+            if let Some(anchor) = anchor {
+                return Ok(Some(verify_anchored_backup_reader(
                     &metadata,
-                    &bytes,
+                    reader,
                     signing.expose_secret(),
                     encryption.expose_secret(),
                     &anchor,
                 )));
             }
-            Ok(Some(verify_signed_backup_bytes(
+            Ok(Some(verify_signed_backup_reader(
                 &metadata,
-                &bytes,
+                reader,
                 signing.expose_secret(),
                 encryption.expose_secret(),
             )))
         }
         Command::VerifyBackup { file, key } => {
-            let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
             let secret = load_secret(&key)?;
-            let report = verify_backup_bytes(&bytes, secret.expose_secret());
+            let (backup_file, _) =
+                open_bounded_regular_file(&file, MAX_BACKUP_FILE_BYTES, "backup file", false)?;
+            let reader = backup_file.take(MAX_BACKUP_FILE_BYTES.saturating_add(1));
+            let report = verify_backup_reader(reader, secret.expose_secret());
             Ok(Some(report))
         }
         Command::VerifyAnchor { file, key } => {

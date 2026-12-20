@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 
 use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus};
 use circula_crypto::audit::{verify_audit_chain, AuditEventRecord};
-use circula_crypto::backup::{verify_backup, verify_backup_digest};
+use circula_crypto::backup::{verify_backup, verify_backup_digest, verify_backup_digest_reader};
 use circula_crypto::checkpoint::{
     verify_monotonic_progression, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
     Ed25519PublicKey, Ed25519QuorumVerifier, MultiKeyCheckpointVerifier, QuorumCheckpoint,
@@ -163,6 +163,25 @@ pub fn verify_backup_bytes(container: &[u8], secret: &[u8]) -> VerifyReport {
     }
 }
 
+/// Streaming equivalent of [`verify_backup_bytes`] that authenticates every
+/// chunk tag and framing byte using O(`chunk_size`) memory.
+///
+/// The `secret` bytes are never included in the returned [`VerifyReport`].
+pub fn verify_backup_reader<R: std::io::Read>(reader: R, secret: &[u8]) -> VerifyReport {
+    match circula_crypto::backup::verify_backup_reader(reader, secret) {
+        Ok((header, chunk_count, plaintext_len)) => VerifyReport::pass(
+            KIND_BACKUP,
+            json!({
+                "kdf": header.kdf,
+                "chunk_size": header.chunk_size,
+                "chunk_count": chunk_count,
+                "plaintext_len": plaintext_len,
+            }),
+        ),
+        Err(err) => VerifyReport::fail_one(KIND_BACKUP, json!({}), err.to_string()),
+    }
+}
+
 /// Verify a signed encrypted snapshot pair against Go snapshot.go. Authenticate
 /// the manifest and check ciphertext before decrypting, then verify every AEAD
 /// tag and both plaintext commitments. File names remain renameable.
@@ -201,6 +220,80 @@ pub fn verify_anchored_backup_bytes(
     )
 }
 
+/// Streaming equivalent of [`verify_signed_backup_bytes`]. Authenticates the
+/// manifest before reading from `reader`, then computes ciphertext SHA-256 +
+/// length, AEAD decryption, and plaintext SHA-256 + length in a single pass.
+pub fn verify_signed_backup_reader<R: std::io::Read>(
+    manifest_json: &[u8],
+    reader: R,
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+) -> VerifyReport {
+    verify_backup_pair_reader(manifest_json, reader, signing_key, encryption_secret, None)
+}
+
+/// Streaming equivalent of [`verify_anchored_backup_bytes`]. Authenticates the
+/// manifest and rollback anchor before reading from `reader`, then verifies
+/// ciphertext and plaintext commitments and all AEAD chunk tags in one pass.
+pub fn verify_anchored_backup_reader<R: std::io::Read>(
+    manifest_json: &[u8],
+    reader: R,
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+    rollback_anchor: &[u8],
+) -> VerifyReport {
+    verify_backup_pair_reader(
+        manifest_json,
+        reader,
+        signing_key,
+        encryption_secret,
+        Some(rollback_anchor),
+    )
+}
+
+fn authenticate_backup_manifest(
+    manifest_json: &[u8],
+    signing_key: &[u8],
+    rollback_anchor: Option<&[u8]>,
+) -> Result<
+    (
+        circula_crypto::manifest::BackupManifest,
+        ManifestHmacVersion,
+    ),
+    String,
+> {
+    if manifest_json.len() > 1 << 20 {
+        return Err("manifest exceeds 1 MiB".to_string());
+    }
+    let Ok(manifest) = parse_manifest_json(manifest_json) else {
+        return Err("invalid backup manifest".to_string());
+    };
+    let key = SecretBytes::new(signing_key);
+    let version = if let Some(anchor) = rollback_anchor {
+        if let Err(err) =
+            circula_crypto::rollback::verify_anchored_manifest(&manifest, anchor, &key)
+        {
+            return Err(err.to_string());
+        }
+        ManifestHmacVersion::V2
+    } else {
+        let Ok(ManifestAuthStatus::Authenticated { version }) =
+            verify_manifest_auth(&manifest, Some(&key))
+        else {
+            return Err("backup manifest authentication failed".to_string());
+        };
+        version
+    };
+    if !manifest.encrypted
+        || manifest.plaintext
+        || !manifest.purpose.is_empty()
+        || manifest.cipher != "aes-256-gcm-chunked-v1"
+    {
+        return Err("expected encrypted CIRCBK1 manifest".to_string());
+    }
+    Ok((manifest, version))
+}
+
 fn verify_backup_pair(
     manifest_json: &[u8],
     container: &[u8],
@@ -210,35 +303,11 @@ fn verify_backup_pair(
 ) -> VerifyReport {
     const KIND: &str = "signed-backup";
     let fail = |finding: &str| VerifyReport::fail_one(KIND, json!({}), finding);
-    if manifest_json.len() > 1 << 20 {
-        return fail("manifest exceeds 1 MiB");
-    }
-    let Ok(manifest) = parse_manifest_json(manifest_json) else {
-        return fail("invalid backup manifest");
-    };
-    let key = SecretBytes::new(signing_key);
-    let version = if let Some(anchor) = rollback_anchor {
-        if let Err(err) =
-            circula_crypto::rollback::verify_anchored_manifest(&manifest, anchor, &key)
-        {
-            return fail(&err.to_string());
-        }
-        ManifestHmacVersion::V2
-    } else {
-        let Ok(ManifestAuthStatus::Authenticated { version }) =
-            verify_manifest_auth(&manifest, Some(&key))
-        else {
-            return fail("backup manifest authentication failed");
+    let (manifest, version) =
+        match authenticate_backup_manifest(manifest_json, signing_key, rollback_anchor) {
+            Ok(pair) => pair,
+            Err(msg) => return fail(&msg),
         };
-        version
-    };
-    if !manifest.encrypted
-        || manifest.plaintext
-        || !manifest.purpose.is_empty()
-        || manifest.cipher != "aes-256-gcm-chunked-v1"
-    {
-        return fail("expected encrypted CIRCBK1 manifest");
-    }
     if usize::try_from(manifest.bytes) != Ok(container.len())
         || !ct_eq_slices(
             hex::encode(Sha256::digest(container)).as_bytes(),
@@ -267,6 +336,57 @@ fn verify_backup_pair(
             "rollback_checked": rollback_anchor.is_some(),
             "bytes": container.len(),
             "plaintext_bytes": len,
+        }),
+    )
+}
+
+fn verify_backup_pair_reader<R: std::io::Read>(
+    manifest_json: &[u8],
+    reader: R,
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+    rollback_anchor: Option<&[u8]>,
+) -> VerifyReport {
+    const KIND: &str = "signed-backup";
+    let fail = |finding: &str| VerifyReport::fail_one(KIND, json!({}), finding);
+    let (manifest, version) =
+        match authenticate_backup_manifest(manifest_json, signing_key, rollback_anchor) {
+            Ok(pair) => pair,
+            Err(msg) => return fail(&msg),
+        };
+    let Ok(expected_ct_len) = u64::try_from(manifest.bytes) else {
+        return fail("ciphertext length or SHA-256 mismatch");
+    };
+    let bounded = reader.take(expected_ct_len.saturating_add(1));
+    let (_, _, pt_len, pt_digest, ct_len, ct_digest) =
+        match verify_backup_digest_reader(bounded, encryption_secret) {
+            Ok(results) => results,
+            Err(err) => return fail(&err.to_string()),
+        };
+    if ct_len != expected_ct_len
+        || !ct_eq_slices(
+            hex::encode(ct_digest).as_bytes(),
+            manifest.sha256.as_bytes(),
+        )
+    {
+        return fail("ciphertext length or SHA-256 mismatch");
+    }
+    if u64::try_from(manifest.plaintext_bytes) != Ok(pt_len)
+        || !ct_eq_slices(
+            hex::encode(pt_digest).as_bytes(),
+            manifest.plaintext_sha256.as_bytes(),
+        )
+    {
+        return fail("plaintext length or SHA-256 mismatch");
+    }
+    VerifyReport::pass(
+        KIND,
+        json!({
+            "hmac_version": if version == ManifestHmacVersion::V2 { "v2" } else { "v1" },
+            "backup_seq": manifest.backup_seq,
+            "rollback_checked": rollback_anchor.is_some(),
+            "bytes": ct_len,
+            "plaintext_bytes": pt_len,
         }),
     )
 }

@@ -88,7 +88,7 @@ func TestSnapshotUsesPrivateStaging(t *testing.T) {
 				}
 				injected := errors.New("verification failed")
 				var work string
-				mf, err := snapshotWith(context.Background(), raw, dest, "test", time.Now(), func(ctx context.Context, path string) (LedgerSummary, error) {
+				mf, err := snapshotWith(context.Background(), raw, dest, "test", time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC), func(ctx context.Context, path string) (LedgerSummary, error) {
 					work = filepath.Dir(path)
 					if work == dir || filepath.Dir(work) != dir || !strings.HasPrefix(filepath.Base(work), tempDirPrefix) {
 						t.Errorf("verification file outside private staging directory: %s", path)
@@ -190,13 +190,13 @@ func TestPlainSnapshotSweepsOnlyStaleBackupWork(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	old := time.Now().Add(-2 * time.Hour)
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, path := range []string{stale, unrelated} {
 		if err := os.Chtimes(path, old, old); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := snapshotWith(context.Background(), raw, filepath.Join(dir, "backup.db"), "test", time.Now(), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
+	if _, err := snapshotWith(context.Background(), raw, filepath.Join(dir, "backup.db"), "test", time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(stale); !errors.Is(err, os.ErrNotExist) {

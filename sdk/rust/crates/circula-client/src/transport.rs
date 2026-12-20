@@ -9,7 +9,9 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
 use crate::error::{ClientError, WireFormatError};
-use crate::request::{validate_header_name, validate_header_value, HttpRequest, HttpResponse};
+use crate::request::{
+    is_tchar, validate_header_name, validate_header_value, HttpRequest, HttpResponse,
+};
 
 /// Default TCP connection timeout for [`Http1Transport`].
 pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -170,6 +172,7 @@ impl Http1Transport {
         out.extend_from_slice(self.host_header().as_bytes());
         out.extend_from_slice(b"\r\n");
 
+        let mut has_content_type = false;
         for (name, value) in &req.headers {
             validate_header_name(name)?;
             validate_header_value(value)?;
@@ -177,6 +180,16 @@ impl Http1Transport {
                 return Err(ClientError::InvalidRequest(
                     "forbidden hop-by-hop/framing header 'Transfer-Encoding'".to_owned(),
                 ));
+            }
+            if name.eq_ignore_ascii_case("content-type") {
+                if has_content_type {
+                    return Err(ClientError::InvalidRequest(
+                        "duplicate Content-Type header".to_owned(),
+                    ));
+                }
+                check_content_type_syntax(value)
+                    .map_err(|msg| ClientError::InvalidRequest(msg.to_owned()))?;
+                has_content_type = true;
             }
             if name.eq_ignore_ascii_case("host")
                 || name.eq_ignore_ascii_case("connection")
@@ -188,6 +201,12 @@ impl Http1Transport {
             out.extend_from_slice(b": ");
             out.extend_from_slice(value.as_bytes());
             out.extend_from_slice(b"\r\n");
+        }
+
+        if req.body.as_ref().is_some_and(|b| !b.is_empty()) && !has_content_type {
+            return Err(ClientError::InvalidRequest(
+                "non-empty request body requires a Content-Type header".to_owned(),
+            ));
         }
 
         if let Some(body) = &req.body {
@@ -321,6 +340,7 @@ fn read_http_response<R: BufRead>(
 
     let mut headers: Vec<(String, String)> = Vec::new();
     let mut content_length: Option<usize> = None;
+    let mut has_content_type = false;
     let mut is_chunked = false;
 
     loop {
@@ -371,6 +391,14 @@ fn read_http_response<R: BufRead>(
                 }
             }
             content_length = Some(parsed);
+        } else if name_raw.eq_ignore_ascii_case("content-type") {
+            if has_content_type {
+                return Err(ClientError::InvalidResponse(
+                    "duplicate Content-Type headers".to_owned(),
+                ));
+            }
+            validate_content_type(val)?;
+            has_content_type = true;
         } else if name_raw.eq_ignore_ascii_case("transfer-encoding") {
             let te_lower = val.to_ascii_lowercase();
             if te_lower.trim() == "chunked" {
@@ -568,8 +596,163 @@ fn read_line_bounded<R: BufRead>(reader: &mut R, max_bytes: usize) -> Result<Str
 }
 
 fn strip_crlf(line: &str) -> Result<&str, ClientError> {
-    let without_lf = line.strip_suffix('\n').ok_or_else(|| {
-        ClientError::InvalidResponse("HTTP header line missing newline".to_owned())
+    let stripped = line.strip_suffix("\r\n").ok_or_else(|| {
+        ClientError::InvalidResponse("HTTP header line must end with CRLF".to_owned())
     })?;
-    Ok(without_lf.strip_suffix('\r').unwrap_or(without_lf))
+    if stripped.contains('\r') || stripped.contains('\n') {
+        return Err(ClientError::InvalidResponse(
+            "HTTP header line contains embedded CR or LF".to_owned(),
+        ));
+    }
+    Ok(stripped)
+}
+
+fn check_content_type_syntax(val: &str) -> Result<(), &'static str> {
+    if val.is_empty() {
+        return Err("Content-Type header must not be empty");
+    }
+    validate_header_value(val).map_err(|_| "Content-Type header contains invalid characters")?;
+    let media_type = val
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim_matches(|c| c == ' ' || c == '\t');
+    let (kind, subtype) = media_type
+        .split_once('/')
+        .ok_or("Content-Type header must have type/subtype form")?;
+    if kind.is_empty()
+        || subtype.is_empty()
+        || !kind.bytes().all(is_tchar)
+        || !subtype.bytes().all(is_tchar)
+    {
+        return Err("Content-Type media type contains invalid token characters");
+    }
+    Ok(())
+}
+
+fn validate_content_type(val: &str) -> Result<(), ClientError> {
+    check_content_type_syntax(val).map_err(|msg| ClientError::InvalidResponse(msg.to_owned()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::request::HttpMethod;
+    use std::io::Cursor;
+
+    fn read_raw(raw: &[u8]) -> Result<HttpResponse, ClientError> {
+        let mut reader = BufReader::new(Cursor::new(raw));
+        read_http_response(&mut reader, DEFAULT_MAX_RESPONSE_BYTES)
+    }
+
+    #[test]
+    fn strip_crlf_rejects_bare_lf_and_embedded_cr() {
+        assert!(read_raw(b"HTTP/1.1 200 OK\nContent-Length: 0\r\n\r\n").is_err());
+        assert!(read_raw(b"HTTP/1.1 200 OK\r\nX-Test: ok\n\r\n").is_err());
+        assert!(read_raw(b"HTTP/1.1 200 OK\r\nX-Test: bad\rvalue\r\n\r\n").is_err());
+        assert!(read_raw(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\na\r\n0\r\n\r\n"
+        )
+        .is_err());
+        assert!(read_raw(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nX-Tr: v\n\r\n"
+        )
+        .is_err());
+        assert!(read_raw(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\n").is_err());
+
+        let ok = read_raw(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi").expect("valid");
+        assert_eq!(ok.status, 200);
+        assert_eq!(ok.body, b"hi");
+    }
+
+    #[test]
+    fn response_content_type_validated_and_deduplicated() {
+        let json_ok = read_raw(
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 2\r\n\r\n{}",
+        )
+        .expect("json content-type");
+        assert_eq!(json_ok.status, 200);
+
+        let problem_ok = read_raw(
+            b"HTTP/1.1 400 Bad Request\r\nContent-Type: application/problem+json\r\nContent-Length: 2\r\n\r\n{}",
+        )
+        .expect("problem+json content-type");
+        assert_eq!(problem_ok.status, 400);
+
+        for bad in [
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: \r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: invalid\r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/\r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: /json\r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/json/extra\r\nContent-Length: 0\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nContent-Type: application /json\r\nContent-Length: 0\r\n\r\n".as_slice(),
+        ] {
+            assert!(
+                matches!(read_raw(bad), Err(ClientError::InvalidResponse(_))),
+                "expected InvalidResponse for {:?}",
+                String::from_utf8_lossy(bad)
+            );
+        }
+    }
+
+    #[test]
+    fn request_content_type_required_for_non_empty_body_and_validated() {
+        let transport = Http1Transport::new("http://127.0.0.1:8080").expect("transport");
+
+        let missing = HttpRequest {
+            method: HttpMethod::Post,
+            target: "/api/v1/items".to_owned(),
+            headers: vec![],
+            body: Some(b"{}".to_vec()),
+        };
+        assert!(matches!(
+            transport.build_wire_request(&missing),
+            Err(ClientError::InvalidRequest(_))
+        ));
+
+        let dup = HttpRequest {
+            method: HttpMethod::Post,
+            target: "/api/v1/items".to_owned(),
+            headers: vec![
+                ("Content-Type".to_owned(), "application/json".to_owned()),
+                ("content-type".to_owned(), "application/json".to_owned()),
+            ],
+            body: Some(b"{}".to_vec()),
+        };
+        assert!(matches!(
+            transport.build_wire_request(&dup),
+            Err(ClientError::InvalidRequest(_))
+        ));
+
+        let bad_ct = HttpRequest {
+            method: HttpMethod::Get,
+            target: "/api/v1/items".to_owned(),
+            headers: vec![("Content-Type".to_owned(), "not-a-media-type".to_owned())],
+            body: None,
+        };
+        assert!(matches!(
+            transport.build_wire_request(&bad_ct),
+            Err(ClientError::InvalidRequest(_))
+        ));
+
+        let empty_body_ok = HttpRequest {
+            method: HttpMethod::Post,
+            target: "/api/v1/items".to_owned(),
+            headers: vec![],
+            body: Some(Vec::new()),
+        };
+        assert!(transport.build_wire_request(&empty_body_ok).is_ok());
+
+        let valid = HttpRequest {
+            method: HttpMethod::Post,
+            target: "/api/v1/items".to_owned(),
+            headers: vec![(
+                "Content-Type".to_owned(),
+                "application/json; charset=utf-8".to_owned(),
+            )],
+            body: Some(b"{}".to_vec()),
+        };
+        assert!(transport.build_wire_request(&valid).is_ok());
+    }
 }

@@ -918,4 +918,27 @@ mod tests {
             })
         );
     }
+
+    #[test]
+    fn canonical_manifest_v2_escapes_bs_and_ff_like_go() {
+        let mut m = fixture();
+        m.hmac_version = MANIFEST_HMAC_VERSION_V2;
+        m.reason = "r\x08s\x0ct\\bu\\f".to_string();
+        let canon = canonical_manifest_v2_payload(&m).expect("canonical");
+        let canon_str = core::str::from_utf8(&canon).expect("utf8");
+        assert!(
+            canon_str.contains(r#""reason":"r\u0008s\u000ct\\bu\\f""#),
+            "got: {canon_str}"
+        );
+
+        m.reason = "x\x08y\x0cz".to_string();
+        let ctrl = canonical_manifest_v2_payload(&m).expect("canonical ctrl");
+        let ctrl_str = core::str::from_utf8(&ctrl).expect("utf8");
+        assert!(
+            ctrl_str.contains(r#""reason":"x\u0008y\u000cz""#),
+            "got: {ctrl_str}"
+        );
+        assert!(!ctrl_str.contains(r#"\b"#));
+        assert!(!ctrl_str.contains(r#"\f"#));
+    }
 }

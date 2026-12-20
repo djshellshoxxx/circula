@@ -678,3 +678,252 @@ fn cli_parser_supports_all_subcommands_and_rejects_bad_args() {
     .is_err());
     assert!(parse_args(["verify-audit-chain", "--file", "e.json", "--head-seq", "1"]).is_err());
 }
+
+#[test]
+fn streaming_backup_signed_anchored_and_cli_roundtrip() {
+    use circula_verify::cli::{run_command, KeySource};
+    use circula_verify::{
+        verify_anchored_backup_reader, verify_backup_reader, verify_signed_backup_reader,
+    };
+    use sha2::{Digest, Sha256};
+    use std::io::{Cursor, Read, Write};
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    struct FailOnRead(AtomicBool);
+    impl Read for &FailOnRead {
+        fn read(&mut self, _buf: &mut [u8]) -> std::io::Result<usize> {
+            self.0.store(true, Ordering::SeqCst);
+            Err(std::io::Error::other("reader must not be touched"))
+        }
+    }
+
+    let encryption = b64_std_encode(&[0x42; 32]);
+    let wrong_encryption = b64_std_encode(&[0x77; 32]);
+    let signing = SecretBytes::new(b"stream-manifest-signing-key");
+    let plaintext = b"streaming multichunk backup payload for verification!";
+    let container = encrypt_backup(plaintext, encryption.as_bytes(), 8, [4; 16], [5; 8]).unwrap();
+
+    // Streaming verify_backup_reader
+    let ok = verify_backup_reader(Cursor::new(&container), encryption.as_bytes());
+    assert!(ok.ok, "{:?}", ok.findings);
+    assert_eq!(ok.details["kdf"], KDF_HKDF);
+    assert_eq!(ok.details["chunk_size"], 8);
+    assert_eq!(ok.details["plaintext_len"], plaintext.len() as u64);
+
+    let mut tampered = container.clone();
+    *tampered.last_mut().unwrap() ^= 1;
+    assert!(!verify_backup_reader(Cursor::new(&tampered), encryption.as_bytes()).ok);
+    assert!(
+        !verify_backup_reader(
+            Cursor::new(&container[..container.len() - 4]),
+            encryption.as_bytes()
+        )
+        .ok
+    );
+    assert!(!verify_backup_reader(Cursor::new(&container), wrong_encryption.as_bytes()).ok);
+
+    // Build signed manifest
+    let mut m = sample_manifest();
+    m.backup_seq = 12;
+    m.cipher = "aes-256-gcm-chunked-v1".into();
+    m.bytes = container.len() as i64;
+    m.sha256 = hex::encode(Sha256::digest(&container));
+    m.plaintext_bytes = plaintext.len() as i64;
+    m.plaintext_sha256 = hex::encode(Sha256::digest(plaintext));
+    sign_manifest_v2(&mut m, &signing).unwrap();
+    let manifest_json = serde_json::to_vec(&m).unwrap();
+
+    // Manifest auth failure must fail BEFORE reading backup stream
+    let probe = FailOnRead(AtomicBool::new(false));
+    let bad_auth = verify_signed_backup_reader(
+        &manifest_json,
+        &probe,
+        b"wrong-signing-key",
+        encryption.as_bytes(),
+    );
+    assert!(!bad_auth.ok);
+    assert!(!probe.0.load(Ordering::SeqCst));
+
+    // Valid streaming signed backup
+    let signed_ok = verify_signed_backup_reader(
+        &manifest_json,
+        Cursor::new(&container),
+        signing.expose_secret(),
+        encryption.as_bytes(),
+    );
+    assert!(signed_ok.ok, "{:?}", signed_ok.findings);
+    assert_eq!(signed_ok.details["backup_seq"], 12);
+    assert_eq!(signed_ok.details["bytes"], container.len() as u64);
+    assert_eq!(signed_ok.details["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(signed_ok.details["rollback_checked"], false);
+
+    // Tampered, truncated, trailing, and wrong-key rejections
+    let mut trailing = container.clone();
+    trailing.push(0xAA);
+    assert!(
+        !verify_signed_backup_reader(
+            &manifest_json,
+            Cursor::new(&tampered),
+            signing.expose_secret(),
+            encryption.as_bytes()
+        )
+        .ok
+    );
+    assert!(
+        !verify_signed_backup_reader(
+            &manifest_json,
+            Cursor::new(&container[..container.len() - 10]),
+            signing.expose_secret(),
+            encryption.as_bytes()
+        )
+        .ok
+    );
+    assert!(
+        !verify_signed_backup_reader(
+            &manifest_json,
+            Cursor::new(&trailing),
+            signing.expose_secret(),
+            encryption.as_bytes()
+        )
+        .ok
+    );
+    assert!(
+        !verify_signed_backup_reader(
+            &manifest_json,
+            Cursor::new(&container),
+            signing.expose_secret(),
+            wrong_encryption.as_bytes()
+        )
+        .ok
+    );
+
+    // Valid streaming anchored backup using signed rollback anchor v1
+    let anchor_bytes = {
+        fn hmac_sha256(key: &[u8], a: &[u8], b: &[u8]) -> [u8; 32] {
+            let mut k = [0u8; 64];
+            if key.len() > 64 {
+                k[..32].copy_from_slice(&Sha256::digest(key));
+            } else {
+                k[..key.len()].copy_from_slice(key);
+            }
+            let ipad: [u8; 64] = std::array::from_fn(|i| k[i] ^ 0x36);
+            let opad: [u8; 64] = std::array::from_fn(|i| k[i] ^ 0x5c);
+            let mut inner = Sha256::new();
+            inner.update(ipad);
+            inner.update(a);
+            inner.update(b);
+            let inner_hash = inner.finalize();
+            let mut outer = Sha256::new();
+            outer.update(opad);
+            outer.update(inner_hash);
+            outer.finalize().into()
+        }
+        #[derive(serde::Serialize)]
+        struct AnchorOut<'a> {
+            version: i32,
+            backup_seq: i64,
+            created_at: &'a str,
+            schema_version: i32,
+            backup_sha256: &'a str,
+        }
+        let body = serde_json::to_vec(&AnchorOut {
+            version: 1,
+            backup_seq: m.backup_seq,
+            created_at: &m.created_at,
+            schema_version: m.schema_version,
+            backup_sha256: &m.sha256,
+        })
+        .unwrap();
+        let tag = hex::encode(hmac_sha256(
+            signing.expose_secret(),
+            b"circula-rollback-anchor-v1\n",
+            &body,
+        ));
+        let mut val: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        val["hmac_sha256"] = serde_json::Value::String(tag);
+        serde_json::to_vec(&val).unwrap()
+    };
+
+    let anchored_ok = verify_anchored_backup_reader(
+        &manifest_json,
+        Cursor::new(&container),
+        signing.expose_secret(),
+        encryption.as_bytes(),
+        &anchor_bytes,
+    );
+    assert!(anchored_ok.ok, "{:?}", anchored_ok.findings);
+    assert_eq!(anchored_ok.details["rollback_checked"], true);
+
+    // Anchor mismatch must fail before reading stream
+    let probe2 = FailOnRead(AtomicBool::new(false));
+    let mut rolled_back = m.clone();
+    rolled_back.backup_seq -= 1;
+    sign_manifest_v2(&mut rolled_back, &signing).unwrap();
+    let rb_json = serde_json::to_vec(&rolled_back).unwrap();
+    let anchored_rb = verify_anchored_backup_reader(
+        &rb_json,
+        &probe2,
+        signing.expose_secret(),
+        encryption.as_bytes(),
+        &anchor_bytes,
+    );
+    assert!(!anchored_rb.ok);
+    assert!(!probe2.0.load(Ordering::SeqCst));
+
+    // CLI streaming verify-backup & verify-signed-backup on real temp files
+    let dir =
+        std::env::temp_dir().join(format!("circula-verify-stream-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let write_file = |name: &str, bytes: &[u8], secret: bool| {
+        let p = dir.join(name);
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        if secret {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        #[cfg(not(unix))]
+        let _ = secret;
+        let mut f = opts.open(&p).unwrap();
+        f.write_all(bytes).unwrap();
+        p
+    };
+    let backup_path = write_file("backup.enc", &container, false);
+    let enc_key_path = write_file("enc.key", encryption.as_bytes(), true);
+    let man_path = write_file("manifest.json", &manifest_json, false);
+    let man_key_path = write_file("man.key", signing.expose_secret(), true);
+    let anchor_path = write_file("anchor.json", &anchor_bytes, false);
+
+    let cli_backup = run_command(Command::VerifyBackup {
+        file: backup_path.clone(),
+        key: KeySource::File(enc_key_path.clone()),
+    })
+    .unwrap()
+    .unwrap();
+    assert!(cli_backup.ok, "{:?}", cli_backup.findings);
+
+    let cli_signed = run_command(Command::VerifySignedBackup {
+        file: backup_path.clone(),
+        key: KeySource::File(enc_key_path.clone()),
+        manifest: man_path.clone(),
+        manifest_key: KeySource::File(man_key_path.clone()),
+        rollback_anchor: Some(anchor_path),
+    })
+    .unwrap()
+    .unwrap();
+    assert!(cli_signed.ok, "{:?}", cli_signed.findings);
+    assert_eq!(cli_signed.details["rollback_checked"], true);
+
+    let bad_path = write_file("tampered.enc", &tampered, false);
+    let cli_bad = run_command(Command::VerifyBackup {
+        file: bad_path,
+        key: KeySource::File(enc_key_path),
+    })
+    .unwrap()
+    .unwrap();
+    assert!(!cli_bad.ok);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

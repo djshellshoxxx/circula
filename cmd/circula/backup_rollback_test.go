@@ -1058,3 +1058,81 @@ func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
 		t.Fatalf("equivocating unsigned backup was not refused: %v", err)
 	}
 }
+
+func TestAdvanceRollbackAnchorConcurrent(t *testing.T) {
+	dir := t.TempDir()
+	anchorPath := RollbackAnchorPath(dir)
+	key := []byte("concurrent-anchor-lock-key-32bytes")
+	const workers = 8
+	errs := make(chan error, workers)
+	base := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for i := 0; i < workers; i++ {
+		i := i
+		go func() {
+			m := &Manifest{
+				CreatedAt:     base.Add(time.Duration(i) * time.Second),
+				SchemaVersion: store.SchemaVersion(),
+				SHA256:        strings.Repeat(string(rune('a'+i)), 64),
+			}
+			// Advance sequentially in timestamp order if needed; wait until serialized.
+			_, err := AdvanceRollbackAnchor(anchorPath, m, key)
+			errs <- err
+		}()
+	}
+	var succeeded int
+	for i := 0; i < workers; i++ {
+		err := <-errs
+		if err == nil {
+			succeeded++
+		} else if !strings.Contains(err.Error(), "earlier than existing") {
+			t.Errorf("unexpected concurrent anchor error: %v", err)
+		}
+	}
+	if succeeded == 0 {
+		t.Fatal("expected at least one concurrent AdvanceRollbackAnchor call to succeed")
+	}
+	final, err := LoadRollbackAnchor(anchorPath, key)
+	if err != nil {
+		t.Fatalf("anchor corrupted after concurrent advances: %v", err)
+	}
+	if final.BackupSeq != int64(succeeded) {
+		t.Fatalf("final BackupSeq = %d, want %d (number of accepted advances)", final.BackupSeq, succeeded)
+	}
+}
+
+func TestWriteRestoreRecordNanosecondAndPrivateDir(t *testing.T) {
+	dir := t.TempDir()
+	recDir := filepath.Join(dir, "restore-recs")
+	m := &Manifest{
+		CreatedAt: time.Date(2026, 3, 1, 11, 0, 0, 0, time.UTC),
+		SHA256:    strings.Repeat("a", 64),
+	}
+	t1 := time.Date(2026, 3, 1, 12, 0, 0, 100, time.UTC)
+	t2 := time.Date(2026, 3, 1, 12, 0, 0, 200, time.UTC)
+	if err := writeRestoreRecord(recDir, m, t1, true, "a.db", false, false); err != nil {
+		t.Fatalf("write first restore record: %v", err)
+	}
+	if err := writeRestoreRecord(recDir, m, t2, true, "b.db", false, false); err != nil {
+		t.Fatalf("write second restore record: %v", err)
+	}
+	recs, err := filepath.Glob(filepath.Join(recDir, "restore-*.json"))
+	if err != nil || len(recs) != 2 {
+		t.Fatalf("expected 2 distinct nanosecond restore records, got %v (err=%v)", recs, err)
+	}
+	if runtime.GOOS != "windows" {
+		fi, err := os.Stat(recDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fi.Mode().Perm()&0o077 != 0 {
+			t.Fatalf("restore record dir permissions %o are not private", fi.Mode().Perm())
+		}
+		linkDir := filepath.Join(dir, "link-recs")
+		if err := os.Symlink(recDir, linkDir); err != nil {
+			t.Fatal(err)
+		}
+		if err := writeRestoreRecord(linkDir, m, t2.Add(time.Nanosecond), true, "c.db", false, false); err == nil {
+			t.Fatal("writeRestoreRecord accepted a symlinked directory")
+		}
+	}
+}

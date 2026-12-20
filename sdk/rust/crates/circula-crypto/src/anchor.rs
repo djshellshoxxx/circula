@@ -493,4 +493,28 @@ mod tests {
             Err(AnchorError::InvalidJson(_))
         ));
     }
+
+    #[test]
+    fn anchor_mac_matches_go_escape_for_bs_and_ff() {
+        let mut a = sample_v2();
+        a.networks[0].slug = "a\x08b\x0cc\\bd\\f".to_string();
+        let key = b"anchor-go-parity-key";
+        let got = compute_anchor_mac(&a, key).expect("mac");
+
+        let mut want_json = alloc::format!(
+            r#"{{"version":2,"created_at":"{}","db_id":"{}","networks":[{{"network_id":"{}","slug":"a\u0008b\u000cc\\bd\\f","seq":{},"hash":"{}"}}],"platform":{{"seq":{},"hash":"{}"}}}}"#,
+            a.created_at,
+            a.db_id,
+            a.networks[0].network_id,
+            a.networks[0].seq,
+            a.networks[0].hash,
+            a.platform.as_ref().unwrap().seq,
+            a.platform.as_ref().unwrap().hash,
+        );
+        let mut mac = HmacSha256::new_from_slice(key).expect("hmac");
+        mac.update(want_json.as_bytes());
+        let want = hex::encode(mac.finalize().into_bytes());
+        want_json.clear();
+        assert_eq!(got, want);
+    }
 }

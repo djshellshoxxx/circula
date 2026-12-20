@@ -177,12 +177,47 @@ func LoadRollbackAnchor(path string, key []byte) (*RollbackAnchor, error) {
 	return a, nil
 }
 
+func lockRollbackAnchor(anchorPath string) (*dbLock, error) {
+	if err := ensurePrivateDir(filepath.Dir(anchorPath)); err != nil {
+		return nil, fmt.Errorf("prepare rollback anchor directory: %w", err)
+	}
+	lockFile := anchorPath + ".lock"
+	timer := time.NewTimer(5 * time.Second)
+	defer timer.Stop()
+	for {
+		lock, err := acquireLock(lockFile)
+		if err == nil {
+			return lock, nil
+		}
+		if !errors.Is(err, ErrLocked) {
+			return nil, fmt.Errorf("lock rollback anchor: %w", err)
+		}
+		select {
+		case <-timer.C:
+			return nil, fmt.Errorf("lock rollback anchor: timed out waiting for %s", filepath.Base(lockFile))
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+}
+
 // SaveRollbackAnchor atomically persists anchor to path with 0600 permissions
 // and optional HMAC-SHA256 authentication under key. If an anchor already
 // exists at path, it must verify cleanly and SaveRollbackAnchor refuses any
 // attempt to save a lower BackupSeq, an earlier CreatedAt, or an equivocating
 // record at the same BackupSeq.
 func SaveRollbackAnchor(path string, anchor *RollbackAnchor, key []byte) error {
+	if anchor == nil {
+		return errors.New("rollback anchor is nil")
+	}
+	lock, err := lockRollbackAnchor(path)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = lock.Release() }()
+	return saveRollbackAnchorLocked(path, anchor, key)
+}
+
+func saveRollbackAnchorLocked(path string, anchor *RollbackAnchor, key []byte) error {
 	if anchor == nil {
 		return errors.New("rollback anchor is nil")
 	}
@@ -281,6 +316,12 @@ func AdvanceRollbackAnchor(path string, m *Manifest, key []byte) (*RollbackAncho
 		return nil, fmt.Errorf("manifest schema_version %d must not be negative", m.SchemaVersion)
 	}
 
+	lock, err := lockRollbackAnchor(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = lock.Release() }()
+
 	existing, err := LoadRollbackAnchor(path, key)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, fmt.Errorf("verify existing rollback anchor: %w", err)
@@ -313,7 +354,7 @@ func AdvanceRollbackAnchor(path string, m *Manifest, key []byte) (*RollbackAncho
 		SchemaVersion: m.SchemaVersion,
 		BackupSHA256:  m.SHA256,
 	}
-	if err := SaveRollbackAnchor(path, anchor, key); err != nil {
+	if err := saveRollbackAnchorLocked(path, anchor, key); err != nil {
 		return nil, err
 	}
 	if origSeq == 0 {

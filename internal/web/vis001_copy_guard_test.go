@@ -22,11 +22,11 @@ var vis001Prohibited = []struct {
 
 func scanVIS001Violations(path, content string) []string {
 	var hits []string
-	for lineNo, line := range strings.Split(content, "\n") {
-		for _, rule := range vis001Prohibited {
-			if m := rule.re.FindString(line); m != "" {
-				hits = append(hits, path+":"+itoa(lineNo+1)+": prohibited "+rule.name+" wording "+`"`+m+`"`)
-			}
+	for _, rule := range vis001Prohibited {
+		for _, loc := range rule.re.FindAllStringIndex(content, -1) {
+			lineNo := strings.Count(content[:loc[0]], "\n") + 1
+			matched := strings.Join(strings.Fields(content[loc[0]:loc[1]]), " ")
+			hits = append(hits, path+":"+itoa(lineNo)+": prohibited "+rule.name+" wording "+`"`+matched+`"`)
 		}
 	}
 	return hits
@@ -76,6 +76,8 @@ func TestVIS001CopyGuardSelfTest(t *testing.T) {
 		{"You can cash out your balance weekly.", "cash out"},
 		{"No cash-out fees apply.", "cash out"},
 		{"Credits carry a guaranteed value in dollars.", "guaranteed value"},
+		{"Credits carry a guaranteed\nvalue in dollars.", "guaranteed value"},
+		{"Members may cash\n  out balances anytime.", "cash out"},
 		{"Treat your balance as an investment.", "investment"},
 		{"Long-term investments grow over time.", "investment"},
 	}

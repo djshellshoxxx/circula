@@ -1,5 +1,22 @@
 # Circula handoff
 
+## 2026-12-20 UTC: CI license/pinning, QA-041 zero baseline, audit polish, streaming verify & strict transport
+
+Continued from `main@81ffa57` (PR #180 over `3cd1b88`) with all owner gates respected (unadopted PR #163 `internal/econ` untouched and unwired, held PR #177 untouched, `cmd/circula` `CGO_ENABLED=0`, `AGPL-3.0-only`).
+
+- **CI / Licensing / QA-041 / Audit fixes**:
+  - Added stdlib-only SPDX license allowlist checker for `sdk/rust/Cargo.lock` (`scripts/rust-licenses.py`, `scripts/test_rust_licenses.py`, wired into `.github/workflows/ci.yml` `lint` and `protocol-conformance` jobs), matching `docs/legal/license-allowlist.txt` with an audited, resolve-graph-verified build-only proc-macro exception for `unicode-ident`.
+  - Pinned Python schema-validation dependencies with SHA-256 hashes (`scripts/conformance-requirements.txt`) using `pip install --require-hashes` in `.github/workflows/ci.yml`.
+  - Pinned `/scripts/*.sh text eol=lf` in `.gitattributes`.
+  - Migrated all remaining 26 files in `internal/testutil/testdata/time_now_baseline.txt` off direct `time.Now` calls (`testutil.Stopwatch` for elapsed-time checks, fixed UTC clocks, `context.WithTimeout` / `time.NewTimer` polling, `newServiceWithClock`, `backupToWithAnchorAt`, `jobRunner.now`). Baseline is now empty (**0 files**).
+  - Fixed `go_escape_json_bytes` (`sdk/rust/crates/circula-crypto/src/go_json.rs`) `\b`/`\f` parity with Go `encoding/json.Marshal` (preserving literal `\\b`/`\\f`), with parity tests in `anchor.rs` and `manifest.rs`.
+  - Added directory-scoped lock (`lockRollbackAnchor`, `saveRollbackAnchorLocked`) around `SaveRollbackAnchor` and `AdvanceRollbackAnchor` (`cmd/circula/backup_rollback.go`, `TestAdvanceRollbackAnchorConcurrent`).
+  - Updated `writeRestoreRecord` (`cmd/circula/commands.go`) to use `ensurePrivateDir` (hardened with `os.Lstat` symlink rejection in `cmd/circula/util.go`) and nanosecond UTC filenames (`TestWriteRestoreRecordNanosecondAndPrivateDir`).
+- **Protocol / SDK / App polish**:
+  - Added `#[cfg(feature = "std")]` streaming backup verification (`verify_backup_reader`, `verify_backup_digest_reader`) in `circula-crypto/src/backup.rs` and streaming single/signed/anchored verification in `circula-verify` (`src/lib.rs`, `src/cli.rs` using `open_bounded_regular_file`), with integration tests.
+  - Hardened `circula-client/src/transport.rs` with strict CRLF line endings (rejecting bare `\n` and embedded `\r`) and RFC 9110 `Content-Type` validation/deduplication on requests and responses.
+  - Closed minor test gaps: `OPS-004` synthetic staging refresh DB/export PII scan (`cmd/circula/ops004_staging_refresh_pii_test.go`), `OPS-010` HMAC `backup-key` rotation (`TestOPS010BackupHMACKeyRotation`), `VIS-001` full-content multi-line scan (`internal/web/vis001_copy_guard_test.go`), reconciled `DOM-025`/`DOM-029` to the implemented member percentage-threshold weekly limit warning, and refreshed stale `Status refresh 2026-12-03` notes across `docs/specs/*.md` before regenerating `docs/TRACEABILITY.md`.
+
 ## 2026-12-19 UTC: M2/M3 Rust SDK, WASM GitHub Pages verifier, app tests, audit remediation, fuzz/stress & QA/QC
 
 Parallel Team A (protocol/Rust SDK/WASM/Pages) and Team B (Go app/CI/core tests) work integrated cleanly onto `main`, audited by two independent read-only auditors, remediated, fuzz/stress-tested, and deployed to GitHub Pages (`https://djshellshoxxx.github.io/circula/`).

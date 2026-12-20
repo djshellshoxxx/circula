@@ -16,6 +16,7 @@ import (
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
+	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
 
 // QA-024 and QA-028 (OPS-017, OPS-020): a backup taken while trades post
@@ -276,9 +277,9 @@ func TestQA028BackupUnderLoadAndRestore(t *testing.T) {
 
 	// QA-028: restore into a clean instance.
 	clean := filepath.Join(t.TempDir(), "clean.db")
-	began := time.Now()
+	sw := tu.StartStopwatch()
 	qa28Run(t, "restore into a clean instance", exitOK, "restore", "-allow-unsigned", "-database", clean, backup)
-	t.Logf("QA-028 restore duration (clean instance, %d trades, %d bytes): %s", len(all), m.Bytes, time.Since(began))
+	t.Logf("QA-028 restore duration (clean instance, %d trades, %d bytes): %s", len(all), m.Bytes, sw.Elapsed())
 	if res, err := integrityCheck(ctx, clean); err != nil || res != "ok" {
 		t.Fatalf("restored integrity: %q %v", res, err)
 	}

@@ -573,7 +573,7 @@ type restoreRecord struct {
 }
 
 func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string, plaintextLegacy, allowRollback bool) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	if err := ensurePrivateDir(dir); err != nil {
 		return err
 	}
 	rec := restoreRecord{
@@ -586,7 +586,7 @@ func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src stri
 		PlaintextLegacyRestore: plaintextLegacy,
 		AllowRollback:          allowRollback,
 	}
-	name := filepath.Join(dir, "restore-"+at.Format("20060102T150405Z")+".json")
+	name := filepath.Join(dir, "restore-"+at.UTC().Format("20060102T150405.000000000Z")+".json")
 	return writeJSONFile(name, rec)
 }
 

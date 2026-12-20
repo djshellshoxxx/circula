@@ -29,7 +29,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 	token, tokenRow := tu.Must2(in.svc.CreateAPIToken(ctx, actor, service.TokenInput{Name: "restore fixture", Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}}))
 	bg := tu.Must(in.svc.OpenBreakGlass(ctx, domain.SystemActor("test"), service.OpenBreakGlassInput{Network: in.nets[0], Operator: "test operator", SecondOperator: "Sam Second", Reason: "restore fixture"}))
 	tu.Must(in.svc.GrantBreakGlassAdmin(ctx, domain.SystemActor("test"), service.GrantBreakGlassInput{Network: in.nets[0], Login: "n0m0@example.org", Reason: "restore fixture"}))
-	now := time.Now().UTC()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	if err := in.st.Update(ctx, func(tx store.Tx) error {
 		return tx.InsertMFAChallenge(&domain.MFAChallenge{IDHash: "synthetic-restore-challenge", PersonID: actor.PersonID, CreatedAt: now, ExpiresAt: now.Add(time.Hour)})
 	}); err != nil {
@@ -66,7 +66,7 @@ func TestRestoreInvalidatesOldBearerCredentials(t *testing.T) {
 		t.Fatalf("restored operator authority usable: %v", err)
 	}
 	if err := st.View(ctx, func(tx store.Tx) error {
-		roles, err := tx.LiveBreakGlassRoles(in.nets[0], in.parties[0][0].m.ID, time.Now())
+		roles, err := tx.LiveBreakGlassRoles(in.nets[0], in.parties[0][0].m.ID, now)
 		if err == nil && len(roles) != 0 {
 			t.Errorf("restored temporary grants usable: %v", roles)
 		}

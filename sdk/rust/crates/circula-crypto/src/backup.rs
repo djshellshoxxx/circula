@@ -538,6 +538,167 @@ pub fn verify_backup_digest(
     Ok((length, digest.finalize().into()))
 }
 
+#[cfg(feature = "std")]
+fn read_full<R: std::io::Read>(reader: &mut R, buf: &mut [u8]) -> Result<usize, BackupError> {
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        match reader.read(&mut buf[filled..]) {
+            Ok(0) => break,
+            Ok(n) => filled += n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => return Err(BackupError::CryptoError),
+        }
+    }
+    Ok(filled)
+}
+
+#[cfg(feature = "std")]
+fn process_backup_reader<R: std::io::Read>(
+    mut reader: R,
+    secret: &[u8],
+    mut on_ct: impl FnMut(&[u8]),
+    mut on_pt: impl FnMut(&[u8]),
+) -> Result<(BackupHeader, u64, u64, u64), BackupError> {
+    let mut header_buf = [0u8; BACKUP_HEADER_LEN];
+    let header_len = read_full(&mut reader, &mut header_buf)?;
+    let header = parse_backup_header(&header_buf[..header_len])?;
+    let key = derive_backup_key(secret, &header)?;
+    let cipher =
+        Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+
+    let max_ct = (header.chunk_size as usize)
+        .checked_add(GCM_TAG_LEN)
+        .ok_or_else(|| BackupError::InvalidHeader("chunk size overflow".to_string()))?;
+
+    on_ct(&header.raw);
+    let mut ciphertext_len: u64 = BACKUP_HEADER_LEN as u64;
+    let mut ct_buf = alloc::vec![0u8; max_ct];
+    let mut pending: Option<u8> = None;
+    let mut idx: u32 = 0;
+    let mut chunk_count: u64 = 0;
+    let mut plaintext_len: u64 = 0;
+
+    loop {
+        if idx == u32::MAX {
+            return Err(BackupError::ChunkOverflow);
+        }
+        let start = if let Some(b) = pending.take() {
+            ct_buf[0] = b;
+            1
+        } else {
+            0
+        };
+        let n = start + read_full(&mut reader, &mut ct_buf[start..max_ct])?;
+        if n == 0 {
+            return Err(BackupError::Truncated);
+        }
+        let is_final = if n < max_ct {
+            true
+        } else {
+            let mut next = [0u8; 1];
+            let peek = read_full(&mut reader, &mut next)?;
+            if peek == 0 {
+                true
+            } else {
+                pending = Some(next[0]);
+                false
+            }
+        };
+        let ct = &ct_buf[..n];
+        if ct.len() < GCM_TAG_LEN {
+            return Err(BackupError::Truncated);
+        }
+        let nonce_bytes = chunk_nonce(&header.nonce_prefix, idx);
+        let nonce = Nonce::from_slice(&nonce_bytes);
+        let aad = chunk_aad(&header.raw, idx, is_final);
+        let pt = match cipher.decrypt(nonce, Payload { msg: ct, aad: &aad }) {
+            Ok(bytes) => Zeroizing::new(bytes),
+            Err(_) => {
+                let alt_aad = chunk_aad(&header.raw, idx, !is_final);
+                let alt_ok = cipher
+                    .decrypt(
+                        nonce,
+                        Payload {
+                            msg: ct,
+                            aad: &alt_aad,
+                        },
+                    )
+                    .map(Zeroizing::new)
+                    .is_ok();
+                if alt_ok {
+                    if is_final {
+                        return Err(BackupError::Truncated);
+                    }
+                    return Err(BackupError::TrailingData);
+                }
+                return Err(BackupError::WrongKey);
+            }
+        };
+        ciphertext_len = ciphertext_len
+            .checked_add(ct.len() as u64)
+            .ok_or(BackupError::ChunkOverflow)?;
+        plaintext_len = plaintext_len
+            .checked_add(pt.len() as u64)
+            .ok_or(BackupError::ChunkOverflow)?;
+        chunk_count = chunk_count
+            .checked_add(1)
+            .ok_or(BackupError::ChunkOverflow)?;
+        on_ct(ct);
+        on_pt(&pt);
+        idx += 1;
+        if is_final {
+            break;
+        }
+    }
+
+    Ok((header, chunk_count, plaintext_len, ciphertext_len))
+}
+
+/// Streaming equivalent of [`verify_backup`] that authenticates every chunk
+/// tag and framing byte using O(`chunk_size`) memory and zeroizing plaintext
+/// buffers.
+///
+/// Returns `(header, chunk_count, plaintext_len)`.
+#[cfg(feature = "std")]
+pub fn verify_backup_reader<R: std::io::Read>(
+    reader: R,
+    secret: &[u8],
+) -> Result<(BackupHeader, u64, u64), BackupError> {
+    let (header, chunk_count, plaintext_len, _) =
+        process_backup_reader(reader, secret, |_| {}, |_| {})?;
+    Ok((header, chunk_count, plaintext_len))
+}
+
+/// Streaming single-pass verification returning both plaintext and ciphertext
+/// lengths and SHA-256 digests using O(`chunk_size`) memory and zeroizing
+/// plaintext buffers. No plaintext or intermediate digest is returned on
+/// authentication or framing failure.
+///
+/// Returns `(header, chunk_count, plaintext_len, plaintext_sha256, ciphertext_len, ciphertext_sha256)`.
+#[cfg(feature = "std")]
+#[allow(clippy::type_complexity)] // Keep the flat tuple return signature expected by callers.
+pub fn verify_backup_digest_reader<R: std::io::Read>(
+    reader: R,
+    secret: &[u8],
+) -> Result<(BackupHeader, u64, u64, [u8; 32], u64, [u8; 32]), BackupError> {
+    let mut pt_digest = Sha256::new();
+    let mut ct_digest = Sha256::new();
+    let (header, chunk_count, plaintext_len, ciphertext_len) = process_backup_reader(
+        reader,
+        secret,
+        |ct| ct_digest.update(ct),
+        |pt| pt_digest.update(pt),
+    )?;
+    Ok((
+        header,
+        chunk_count,
+        plaintext_len,
+        pt_digest.finalize().into(),
+        ciphertext_len,
+        ct_digest.finalize().into(),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -746,5 +907,134 @@ mod tests {
                 derive_backup_key(b"a long passphrase, not base64", &argon_hdr).expect("argon2 k2");
             assert_eq!(k1, k2);
         }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn streaming_matches_in_memory_and_handles_short_reads() {
+        struct ShortReader<'a> {
+            data: &'a [u8],
+            pos: usize,
+            step: usize,
+            interrupted: bool,
+        }
+        impl std::io::Read for ShortReader<'_> {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if !self.interrupted {
+                    self.interrupted = true;
+                    return Err(std::io::Error::from(std::io::ErrorKind::Interrupted));
+                }
+                if self.pos >= self.data.len() {
+                    return Ok(0);
+                }
+                let take = buf.len().min(self.step).min(self.data.len() - self.pos);
+                buf[..take].copy_from_slice(&self.data[self.pos..self.pos + take]);
+                self.pos += take;
+                Ok(take)
+            }
+        }
+        struct FailingReader;
+        impl std::io::Read for FailingReader {
+            fn read(&mut self, _buf: &mut [u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::other("disk error"))
+            }
+        }
+
+        let cases: [(&[u8], &str); 3] = [
+            (b"", CT_EMPTY_HEX),
+            (b"12345678", CT_EXACT_HEX),
+            (b"hello circula backup world!", CT_MULTI_HEX),
+        ];
+        for (pt, ct_hex) in cases {
+            let ct = hex::decode(ct_hex).expect("decode");
+            let mem_hdr = verify_backup(&ct, SECRET_B64.as_bytes()).expect("mem verify");
+            let (mem_pt_len, mem_pt_sha) =
+                verify_backup_digest(&ct, SECRET_B64.as_bytes()).expect("mem digest");
+            let want_ct_sha: [u8; 32] = Sha256::digest(&ct).into();
+
+            for step in [1usize, 3, ct.len()] {
+                let r1 = ShortReader {
+                    data: &ct,
+                    pos: 0,
+                    step,
+                    interrupted: false,
+                };
+                assert_eq!(
+                    verify_backup_reader(r1, SECRET_B64.as_bytes()).expect("stream verify"),
+                    mem_hdr
+                );
+
+                let r2 = ShortReader {
+                    data: &ct,
+                    pos: 0,
+                    step,
+                    interrupted: false,
+                };
+                let (hdr, chunks, pt_len, pt_sha, ct_len, ct_sha) =
+                    verify_backup_digest_reader(r2, SECRET_B64.as_bytes()).expect("stream digest");
+                assert_eq!((hdr, chunks, pt_len), mem_hdr);
+                assert_eq!(pt_len, mem_pt_len);
+                assert_eq!(pt_sha, mem_pt_sha);
+                assert_eq!(pt_len, pt.len() as u64);
+                assert_eq!(ct_len, ct.len() as u64);
+                assert_eq!(ct_sha, want_ct_sha);
+            }
+        }
+
+        // Error cases match in-memory results
+        let multi = hex::decode(CT_MULTI_HEX).expect("decode");
+        let exact = hex::decode(CT_EXACT_HEX).expect("decode");
+        let mut tampered = multi.clone();
+        *tampered.last_mut().expect("non-empty") ^= 1;
+        let mut trailing = exact.clone();
+        trailing.push(0x99);
+        let dropped_final = multi[..multi.len() - (3 + GCM_TAG_LEN)].to_vec();
+        let truncated_body = multi[..BACKUP_HEADER_LEN].to_vec();
+        let truncated_hdr = multi[..12].to_vec();
+        let truncated_tag = multi[..BACKUP_HEADER_LEN + 4].to_vec();
+        let wrong_b64 = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+
+        let err_cases: [(&[u8], &[u8], BackupError); 7] = [
+            (
+                &truncated_hdr,
+                SECRET_B64.as_bytes(),
+                BackupError::Truncated,
+            ),
+            (
+                &truncated_body,
+                SECRET_B64.as_bytes(),
+                BackupError::Truncated,
+            ),
+            (
+                &truncated_tag,
+                SECRET_B64.as_bytes(),
+                BackupError::Truncated,
+            ),
+            (
+                &dropped_final,
+                SECRET_B64.as_bytes(),
+                BackupError::Truncated,
+            ),
+            (&trailing, SECRET_B64.as_bytes(), BackupError::TrailingData),
+            (&tampered, SECRET_B64.as_bytes(), BackupError::WrongKey),
+            (&multi, wrong_b64.as_bytes(), BackupError::WrongKey),
+        ];
+        for (data, secret, want) in err_cases {
+            assert_eq!(verify_backup(data, secret), Err(want.clone()));
+            assert_eq!(
+                verify_backup_reader(std::io::Cursor::new(data), secret),
+                Err(want.clone())
+            );
+            assert_eq!(
+                verify_backup_digest_reader(std::io::Cursor::new(data), secret),
+                Err(want)
+            );
+        }
+
+        // Underlying IO error maps to CryptoError
+        assert_eq!(
+            verify_backup_reader(FailingReader, SECRET_B64.as_bytes()),
+            Err(BackupError::CryptoError)
+        );
     }
 }

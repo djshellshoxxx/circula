@@ -439,34 +439,34 @@ pub fn parse_api_response<T: DeserializeOwned>(
     })
 }
 
+pub(crate) fn is_tchar(b: u8) -> bool {
+    b.is_ascii_alphanumeric()
+        || matches!(
+            b,
+            b'!' | b'#'
+                | b'$'
+                | b'%'
+                | b'&'
+                | b'\''
+                | b'*'
+                | b'+'
+                | b'-'
+                | b'.'
+                | b'^'
+                | b'_'
+                | b'`'
+                | b'|'
+                | b'~'
+        )
+}
+
 pub(crate) fn validate_header_name(name: &str) -> Result<(), WireFormatError> {
     if name.is_empty() {
         return Err(WireFormatError::InvalidHeaderValue(
             "header name must not be empty",
         ));
     }
-    // RFC 9110 tchar token grammar.
-    let valid = name.bytes().all(|b| {
-        b.is_ascii_alphanumeric()
-            || matches!(
-                b,
-                b'!' | b'#'
-                    | b'$'
-                    | b'%'
-                    | b'&'
-                    | b'\''
-                    | b'*'
-                    | b'+'
-                    | b'-'
-                    | b'.'
-                    | b'^'
-                    | b'_'
-                    | b'`'
-                    | b'|'
-                    | b'~'
-            )
-    });
-    if !valid {
+    if !name.bytes().all(is_tchar) {
         return Err(WireFormatError::InvalidHeaderValue(
             "header name contains invalid token characters",
         ));

@@ -24,7 +24,7 @@ import (
 func TestEventOrderIgnoresClockAndIDs(t *testing.T) {
 	s := openStore(t)
 	net, trade, _, _ := seed(t, s)
-	now := time.Now()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	ids := []string{"z-first", "a-second", "m-third"}
 	err := s.Update(context.Background(), func(tx store.Tx) error {
 		if err := tx.InsertDispute(&domain.Dispute{ID: "d", NetworkID: net, TxID: trade,
