@@ -2,7 +2,6 @@ package api
 
 import (
 	"errors"
-	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -134,15 +133,13 @@ func (s *server) memberAction(action string) handlerFunc { // API-059
 		if err != nil {
 			return err
 		}
-		if err := c.requireIfMatch(memberETag(current)); err != nil {
+		wildcard, err := c.requireIfMatch(memberETag(current))
+		if err != nil {
 			return err
 		}
 		expected := service.MemberRevision(current)
-		for _, tag := range strings.Split(c.r.Header.Get("If-Match"), ",") {
-			if strings.TrimSpace(tag) == "*" {
-				expected = ""
-				break
-			}
+		if wildcard {
+			expected = ""
 		}
 		update := service.MembershipUpdate{MemberID: id, Reason: in.Reason, ExpectedRevision: expected}
 		var m *domain.Member
