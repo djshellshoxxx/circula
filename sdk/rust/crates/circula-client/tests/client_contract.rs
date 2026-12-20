@@ -1118,3 +1118,28 @@ fn dispute_actions_use_the_correct_key_and_wire_amounts() {
         serde_json::json!({"outcome":"confirmed","reason":"confirmed"})
     );
 }
+
+#[test]
+fn diagnostics_omit_private_request_and_response_data() {
+    let builder = RequestBuilder::api_v1(HttpMethod::Post, "/disputes/private-id/response")
+        .unwrap()
+        .bearer_token(&BearerToken::new("private-token").unwrap())
+        .query_param("cursor", "private-cursor")
+        .unwrap()
+        .json_body(&serde_json::json!({"response":"private-case"}))
+        .unwrap();
+    let response = json_resp(502, "private-case", &[("Set-Cookie", "private-cookie")]);
+    for dbg in [
+        format!("{builder:?}"),
+        format!("{:?}", builder.build().unwrap()),
+        format!("{response:?}"),
+    ] {
+        assert!(!dbg.contains("private-"));
+        assert!(!dbg.contains("112, 114, 105, 118")); // Raw bytes of "priv".
+    }
+    let err = parse_api_response::<()>(response).unwrap_err();
+    for msg in [err.to_string(), format!("{err:?}")] {
+        assert!(msg.contains("502"));
+        assert!(!msg.contains("private-case"));
+    }
+}

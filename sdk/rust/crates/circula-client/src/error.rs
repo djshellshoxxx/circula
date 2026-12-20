@@ -528,7 +528,7 @@ impl fmt::Display for WireFormatError {
 impl std::error::Error for WireFormatError {}
 
 /// Top-level error returned by [`crate::CirculaClient`] and HTTP request/response helpers.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum ClientError {
     /// Server returned a structured RFC 9457 `application/problem+json` response.
     Problem(Box<ProblemDetails>),
@@ -591,21 +591,23 @@ impl From<WireFormatError> for ClientError {
     }
 }
 
+impl fmt::Debug for ClientError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Avoid exposing the raw fallback body in logs and panic diagnostics.
+        fmt::Display::fmt(self, f)
+    }
+}
+
 impl fmt::Display for ClientError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Problem(problem) => fmt::Display::fmt(problem, f),
             Self::UnexpectedStatus {
-                status,
-                body_preview,
-                request_id,
+                status, request_id, ..
             } => {
                 write!(f, "unexpected HTTP status {status}")?;
                 if let Some(rid) = request_id {
                     write!(f, " [request_id={rid}]")?;
-                }
-                if !body_preview.is_empty() {
-                    write!(f, ": {body_preview}")?;
                 }
                 Ok(())
             }
