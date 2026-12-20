@@ -11,7 +11,7 @@ Source baseline `3cd1b8867f91a1ccd04c6de137f24cd919dac09b` on main, 2026-12-20 U
 
 ## Protocol evidence
 
-L1 means prose, L2 means registered machine artifacts, L3 means an executable rule, L4 means an independent implementation of the represented rule. Each row describes partial coverage. No complete volume has been independently qualified at all four levels. The L2 registry now lists artifacts for 10 of 20 volumes (50% presence, 0% fully qualified). No approved per-volume rule denominator exists.
+L1 means prose, L2 means registered machine artifacts, L3 means an executable rule, L4 means an independent implementation of the represented rule. Each row describes partial coverage. No complete volume has been independently qualified at all four levels. The L2 registry now lists artifacts for 11 of 20 volumes (55% presence, 0% fully qualified). No approved per-volume rule denominator exists.
 
 | CPS | L1 | L2 | L3 and L4 evidence to run | Remaining boundary |
 |---|---|---|---|---|
@@ -22,7 +22,8 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 | 004 | Capacity recovery | Arithmetic model | Python, extracted SQL, Rust projection and Go boundaries | Full storage reachability |
 | 005–007 | Mixed approved direction and draft economics | Activity, controller, reward and budget | Pure Go, Python and Rust arithmetic | No production activation |
 | 008–010 | Draft | Pending | No cross-language qualification | Sponsorship, participation and incentive policy |
-| 011–012 | Draft | Pending | Go governance and dispute tests, Rust transition subset | Recovery and reviewer semantics |
+| 011 | Draft | Pending | Go governance | Recovery semantics |
+| 012 | Decision guards | Dispute decision schema and cases | Python and Rust preflight, Go service tests | High-impact and elected reviewer semantics |
 | 013 | Normative audit, proposed checkpoints | Audit chain | Go, Python and Rust audit vectors | Operational rollback and recovery qualification |
 | 014–016 | Security and storage boundaries | Pending | Go authorization and restore tests, Rust backup primitives | Export, identity and durable recovery contracts |
 | 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust | Remaining API operations and version migration |
