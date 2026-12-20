@@ -47,11 +47,25 @@ module_ids = [m["id"] for m in ic["modules"]]
 if len(module_ids) != len(set(module_ids)):
     raise AssertionError("duplicate module id in interface-contract.json")
 
+cov = strict_json((proto / "machine-readable-coverage.json").read_bytes())
+cov_schema = strict_json((proto / "machine-readable-coverage.schema.json").read_bytes())
+Draft202012Validator.check_schema(cov_schema)
+Draft202012Validator(cov_schema).validate(cov)
+available = {vol["id"]: set(vol["available"]) for vol in cov["volumes"]}
+
 for mod in ic["modules"]:
-    for group in ("models", "schemas", "vectors", "adapters", "conformance"):
-        for rel in mod[group]:
-            if not (proto / rel).is_file():
-                raise AssertionError(f"missing {group} file referenced by {mod['id']}: {rel}")
+    # A valid digest on a different file must never substitute for a declared asset.
+    assets = set(mod["models"] + mod["schemas"] + mod["vectors"])
+    references = assets.union(mod["adapters"], mod["conformance"])
+    pins = set(mod["pinned_sha256"])
+    if references != pins:
+        raise AssertionError(
+            f"{mod['id']}: unpinned references {sorted(references - pins)}, "
+            f"unreferenced pins {sorted(pins - references)}"
+        )
+    missing = assets - available[mod["cps_volume"]]
+    if missing:
+        raise AssertionError(f"{mod['id']}: absent from {mod['cps_volume']} coverage: {sorted(missing)}")
     for rel, expected_sha in mod["pinned_sha256"].items():
         target = proto / rel
         if not target.is_file():
@@ -60,10 +74,6 @@ for mod in ic["modules"]:
         if actual_sha != expected_sha:
             raise AssertionError(f"SHA-256 mismatch for {rel}: got {actual_sha}, expected {expected_sha}")
 
-cov = strict_json((proto / "machine-readable-coverage.json").read_bytes())
-cov_schema = strict_json((proto / "machine-readable-coverage.schema.json").read_bytes())
-Draft202012Validator.check_schema(cov_schema)
-Draft202012Validator(cov_schema).validate(cov)
 for vol in cov["volumes"]:
     for rel in vol["available"]:
         if not (proto / rel).is_file():
