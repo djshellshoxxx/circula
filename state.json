@@ -40,7 +40,27 @@
   "native_job": 156012525377,
   "native_candidate": "788f40086d2334a7da80f244cc9817dc0687100a",
   "qualified_tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
-  "next": "PR180 at07e89270 already semantically contains all three fixture repairs. Preserve equivalents, avoid duplicate patch application. Its owner qualifies its 116-file tree and formal gates, reconciles global integration ownership, then serialized merge and actual-main checks. Native proof closed only exact ba38 Windows tree; source-preservation mapping available for old PR167."
+  "next": "Recorded owner continues PR180 at7e09ab30 or newer, preserving equivalent fixture fixes without duplicate patches; refresh exact tree, ownership, native/platform/CI and formal gates. Closed ba38 native Windows proof retains exact bounds.",
+  "current_candidate": {
+    "pr": 180,
+    "head": "7e09ab30ee756045ea9d25778eadcf82a50bcda0",
+    "changed_files": 167,
+    "repair_blobs": [
+      {
+        "path": "cmd/circula/backup_rollback_test.go",
+        "sha": "29b67af39e615f5fb8d43000b4e77af6da5bd13b"
+      },
+      {
+        "path": "cmd/circula/crypto_parity_real_test.go",
+        "sha": "3a8255c0b9b60549331c21a0379315aa3120c3b7"
+      },
+      {
+        "path": "internal/protocolcheck/crypto_parity_test.go",
+        "sha": "10f300b3e975e2d3dcfc5437f1e6e2afa62c64b1"
+      }
+    ],
+    "checks": "New head active; previous head native/Linux jobs cancelled on supersession. No pass transfer."
+  }
 },
 {
   "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
