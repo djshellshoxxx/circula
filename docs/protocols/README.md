@@ -41,6 +41,7 @@ CPS numbers are document identifiers, not replacement requirement IDs. Every nor
 - [Reservation & capacity recovery](CPS-004-reservation-recovery.md) *(draft recovery with executed SQL/capacity checkpoints)*
 - [Adaptive incentives and rewards](CPS-005-010-economics.md) *(draft recovery — pure/unwired, PR #163 not adopted)*
 - [Canonical controller replay](CPS-006-canonical-replay.md) *(draft recovery — `econ.input.v2`, pure/unwired)*
+- [Dispute decisions and reviewer independence](CPS-012-dispute-decisions.md) (recovered partial contract)
 - [Governance, integrity and recovery summary](CPS-011-017-integrity.md) *(draft recovery; audit/wire expanded in [CPS-013](CPS-013-audit-integrity.md) and [CPS-017](CPS-017-interoperability-versioning.md))*
 - [Simulation and conformance](CPS-018-019-conformance.md) *(draft recovery)*
 - [Parallel mission](MISSION.md)

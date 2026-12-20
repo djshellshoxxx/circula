@@ -207,7 +207,7 @@
     },
     {
       "id": "CPS-012",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -216,7 +216,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "dispute-vector.schema.json",
+        "dispute-vectors.json"
+      ]
     },
     {
       "id": "CPS-013",

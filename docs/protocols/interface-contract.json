@@ -199,6 +199,22 @@
       }
     },
     {
+      "id": "dispute-decision",
+      "cps_volume": "CPS-012",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["dispute-vector.schema.json"],
+      "vectors": ["dispute-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_dispute.py"],
+      "pinned_sha256": {
+        "dispute-vector.schema.json": "1fb8ab02510d23c116a797e74372c70934b2c2e54e9bba532059f37800feb5d3",
+        "dispute-vectors.json": "31bd7ed5293fc1ce843a3add24f6200442e418c2fea36b508f234dd6f6ce1020",
+        "conformance/test_dispute.py": "a8400fcc15948ceda8e2949c323bd747953dd93f13940d49c5b35f0dcf25483f"
+      }
+    },
+    {
       "id": "audit-chain",
       "cps_volume": "CPS-013",
       "status": "recovered-not-approved",
