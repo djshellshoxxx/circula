@@ -3,3 +3,6 @@
 /internal/store/migrations/*.sql text eol=lf
 # Keep SHA-256-pinned protocol schemas, vectors, models and conformance fixtures LF across platforms.
 /docs/protocols/** text eol=lf
+
+# Export fixtures are compared byte for byte on all platforms.
+/internal/service/testdata/fr095/** text eol=lf
