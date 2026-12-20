@@ -31,7 +31,7 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 
 ## Implementation measures
 
-The Rust workspace has seven crates. The client has 30 typed API methods for 29 of 95 distinct OpenAPI operations (30.5%). Health is outside that denominator. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
+The Rust workspace has seven crates. The client has typed methods for 45 of 95 distinct OpenAPI operations (47.4%). Health is outside that denominator. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
 
 The generated application matrix contains 65 FR rows. Counting only status beginning with “built” and a test citation yields 64/65 (98.5%) with recorded implementation evidence. This excludes requirements outside FR, including authentication and recovery security gates. It does not measure test passes or end-to-end readiness.
 

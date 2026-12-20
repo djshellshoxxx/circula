@@ -43,11 +43,12 @@ func TestRustSignedBackupLive(t *testing.T) {
 	signerFile := writeSecret(t, string(keys.Sign), 0o600)
 	manifest := dest + ".manifest.json"
 	// Pass only file names to the process. Never log CLI output or key bytes.
-	verify := func(name, decryptionKey, sidecar, signer, finding string) {
+	verify := func(name, decryptionKey, sidecar, signer, finding string, anchorArgs ...string) {
 		t.Helper()
 		t.Run(name, func(t *testing.T) {
 			cmd := exec.CommandContext(t.Context(), "cargo", "run", "--locked", "--quiet", "-p", "circula-verify", "--",
 				"verify-backup", "--file", dest, "--key-file", decryptionKey, "--manifest", sidecar, "--manifest-key-file", signer)
+			cmd.Args = append(cmd.Args, anchorArgs...)
 			cmd.Dir = "../../sdk/rust"
 			out, err := cmd.Output()
 			if cmd.ProcessState == nil || (err != nil && cmd.ProcessState.ExitCode() != 1) {
@@ -61,10 +62,11 @@ func TestRustSignedBackupLive(t *testing.T) {
 				OK       bool
 				Findings []string
 				Details  struct {
-					Version        string `json:"hmac_version"`
-					Seq            int64  `json:"backup_seq"`
-					Bytes          int64
-					PlaintextBytes int64 `json:"plaintext_bytes"`
+					RollbackChecked bool   `json:"rollback_checked"`
+					Version         string `json:"hmac_version"`
+					Seq             int64  `json:"backup_seq"`
+					Bytes           int64
+					PlaintextBytes  int64 `json:"plaintext_bytes"`
 				}
 			}
 			if json.Unmarshal(out, &report) != nil || report.Kind != "signed-backup" {
@@ -78,12 +80,20 @@ func TestRustSignedBackupLive(t *testing.T) {
 			}
 			d := report.Details
 			if err != nil || !report.OK || len(report.Findings) != 0 || d.Version != "v2" ||
-				d.Seq != m.BackupSeq || d.Bytes != m.Bytes || d.PlaintextBytes != m.PlaintextBytes {
+				d.RollbackChecked != (len(anchorArgs) > 0) || d.Seq != m.BackupSeq || d.Bytes != m.Bytes || d.PlaintextBytes != m.PlaintextBytes {
 				t.Fatal("Rust did not authenticate the Go snapshot with matching metadata")
 			}
 		})
 	}
 	verify("valid", keyFile, manifest, signerFile, "")
+	verify("anchored", keyFile, manifest, signerFile, "", "--rollback-anchor", keys.RollbackAnchorPath)
+	newer := *m
+	newer.BackupSeq++
+	newer.HMAC = manifestMAC(&newer, keys.Sign)
+	if _, err := AdvanceRollbackAnchor(keys.RollbackAnchorPath, &newer, keys.Sign); err != nil {
+		t.Fatal(err)
+	}
+	verify("stale-snapshot", keyFile, manifest, signerFile, "backup sequence or timestamp regressed", "--rollback-anchor", keys.RollbackAnchorPath)
 	verify("wrong-decryption-key", writeSecret(t, wrongKey, 0o600), manifest, signerFile,
 		"decryption failed: wrong backup-encryption-key, or the backup was altered")
 	verify("wrong-signer", keyFile, manifest, writeSecret(t, string(rollbackOtherKey), 0o600), "backup manifest authentication failed")
