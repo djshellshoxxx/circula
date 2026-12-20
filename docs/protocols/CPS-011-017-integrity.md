@@ -2,7 +2,7 @@
 Version 0.1-draft; boundary recovery, not a complete normative contract.
 
 Governance: resolve current network membership, roles and policy inside authorized command; do not trust caller-supplied roles. Preserve dual-control, reviewer conflicts, notice periods and break-glass restrictions. Reconcile newer owner decisions before formalizing thresholds or activation.
-Disputes: trade deadline fixed at completion under then-effective policy; preserve original financial history and compensating reversals. Appeals and reviewer independence require complete transition and authorization matrix.
+Disputes: trade deadline fixed at completion under then-effective policy; preserve original financial history and compensating reversals. See [CPS-012](CPS-012-dispute-decisions.md) for decision guards and reviewer independence.
 Integrity: append-only entries, hash-chained audit, reconciliation and freeze of affected network on failed verification. Exact audit canonical encoding, anchor trust and verification failure semantics remain to recover.
 Privacy: network isolation and least exposure; unauthorized foreign object and nonexistent object indistinguishable where required. Do not weaken export, erasure or signal visibility controls. No new cryptography proposed.
 Identity: adapters authenticate; service resolves live authority and scope. External identity mapping must preserve revocation, MFA and role constraints. No direct database write integration.

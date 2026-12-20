@@ -22,23 +22,11 @@ func (s *server) getListing(c *reqCtx) error {
 	}
 	etag := listingETag(l)
 	c.w.Header().Set("ETag", etag)
-	if inm := c.r.Header.Get("If-None-Match"); inm != "" && ifNoneMatch(inm, etag) {
+	if match, _ := matchETags(strings.Join(c.r.Header.Values("If-None-Match"), ","), etag, true); match {
 		c.w.WriteHeader(304)
 		return nil
 	}
 	return ok(c, 200, toListing(l))
-}
-
-// ifNoneMatch reports whether an If-None-Match header matches etag under weak comparison
-// (RFC 9110 section 13.1.2): "*" matches anything and a W/ prefix is ignored.
-func ifNoneMatch(header, etag string) bool {
-	for _, p := range strings.Split(header, ",") {
-		p = strings.TrimPrefix(strings.TrimSpace(p), "W/")
-		if p == "*" || p == etag {
-			return true
-		}
-	}
-	return false
 }
 
 type announcementDTO struct {

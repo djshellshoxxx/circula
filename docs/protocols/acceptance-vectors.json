@@ -1,0 +1,86 @@
+{
+  "protocol": "CPS-002",
+  "version": "0.1-draft",
+  "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+  "scenarios": [
+    {
+      "id": "consent-and-replay",
+      "proposer": "A",
+      "limit": "120",
+      "expires_ms": 100,
+      "steps": [
+        {"now_ms": 1, "actor": "C", "tx": "T", "key": "k", "expected": "not-found"},
+        {"now_ms": 2, "actor": "B", "tx": "missing", "key": "k", "expected": "not-found"},
+        {"now_ms": 3, "actor": "A", "tx": "T", "key": "k", "expected": "forbidden"},
+        {"now_ms": 4, "actor": "B", "tx": "T", "key": "", "expected": "idempotency-key-required"},
+        {"now_ms": 5, "actor": "B", "tx": "T", "key": "k", "expected": "posted"},
+        {"now_ms": 5, "actor": "B", "tx": "T", "key": "k", "expected": "replayed"},
+        {"now_ms": 6, "actor": "B", "tx": "U", "key": "k", "expected": "idempotency-key-reused"},
+        {"now_ms": 7, "actor": "A", "tx": "T", "key": "k", "expected": "forbidden"},
+        {"now_ms": 8, "actor": "C", "tx": "T", "key": "k", "expected": "not-found"},
+        {"now_ms": 9, "actor": "B", "tx": "T", "key": "other", "expected": "invalid-transaction-state"},
+        {"now_ms": 99, "actor": "B", "tx": "U", "key": "other", "expected": "posted"},
+        {"now_ms": 100, "actor": "B", "tx": "U", "key": "other", "expected": "replayed"}
+      ],
+      "posted": ["T", "U"]
+    },
+    {
+      "id": "serialized-requests",
+      "proposer": "B",
+      "limit": "100",
+      "expires_ms": 100,
+      "steps": [
+        {"now_ms": 1, "actor": "B", "tx": "U", "key": "u", "expected": "forbidden"},
+        {"now_ms": 2, "actor": "A", "tx": "U", "key": "u", "expected": "posted"},
+        {"now_ms": 2, "actor": "A", "tx": "T", "key": "t", "expected": "insufficient-available-credit"},
+        {"now_ms": 2, "actor": "A", "tx": "U", "key": "t", "expected": "invalid-transaction-state"},
+        {"now_ms": 2, "actor": "A", "tx": "U", "key": "u", "expected": "replayed"}
+      ],
+      "posted": ["U"]
+    },
+    {
+      "id": "proposal-expiry",
+      "proposer": "B",
+      "limit": "120",
+      "expires_ms": 100,
+      "steps": [
+        {"now_ms": 99, "actor": "A", "tx": "T", "key": "a", "expected": "posted"},
+        {"now_ms": 100, "actor": "A", "tx": "U", "key": "b", "expected": "invalid-transaction-state"},
+        {"now_ms": 101, "actor": "A", "tx": "U", "key": "b", "expected": "invalid-transaction-state"}
+      ],
+      "posted": ["T"]
+    },
+    {
+      "id": "live-guards",
+      "proposer": "A",
+      "limit": "120",
+      "expires_ms": 100,
+      "steps": [
+        {"now_ms": 1, "actor": "B", "tx": "T", "key": "k", "guard": "suspended", "expected": "invalid-transaction-state"},
+        {"now_ms": 2, "actor": "B", "tx": "T", "key": "k", "guard": "inactive-counterparty", "expected": "counterparty-not-active"},
+        {"now_ms": 3, "actor": "B", "tx": "T", "key": "k", "guard": "payer-blocked", "expected": "forbidden"},
+        {"now_ms": 4, "actor": "B", "tx": "T", "key": "k", "guard": "audit-failure", "expected": "rolled-back"},
+        {"now_ms": 5, "actor": "B", "tx": "T", "key": "k", "expected": "posted"},
+        {"now_ms": 6, "actor": "B", "tx": "T", "key": "k", "guard": "frozen", "expected": "network-frozen"},
+        {"now_ms": 7, "actor": "B", "tx": "T", "key": "k", "guard": "inactive-actor", "expected": "forbidden"},
+        {"now_ms": 8, "actor": "B", "tx": "T", "key": "k", "guard": "suspended", "expected": "replayed"}
+      ],
+      "posted": ["T"]
+    },
+    {
+      "id": "durable-expiry",
+      "proposer": "B",
+      "limit": "120",
+      "expires_ms": 864000000,
+      "steps": [
+        {"now_ms": 10, "actor": "A", "tx": "T", "key": "k", "expected": "posted"},
+        {"now_ms": 604800009, "actor": "A", "tx": "T", "key": "k", "expected": "replayed"},
+        {"now_ms": 604800009, "actor": "A", "tx": "U", "key": "k", "expected": "idempotency-key-reused"},
+        {"now_ms": 604800010, "actor": "A", "tx": "T", "key": "k", "expected": "invalid-transaction-state"},
+        {"now_ms": 604800010, "actor": "A", "tx": "U", "key": "k", "expected": "posted"},
+        {"now_ms": 604800011, "actor": "A", "tx": "U", "key": "k", "expected": "replayed"}
+      ],
+      "posted": ["T", "U"]
+    }
+  ]
+}

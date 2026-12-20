@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-002 trade acceptance traces (sections 6 and 7.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "scenarios"],
+  "properties": {
+    "protocol": {"const": "CPS-002"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b"},
+    "scenarios": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scenario"}}
+  },
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "proposer", "limit", "expires_ms", "steps", "posted"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+        "proposer": {"enum": ["A", "B"]},
+        "limit": {"enum": ["100", "120"]},
+        "expires_ms": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+        "posted": {"type": "array", "uniqueItems": true, "items": {"enum": ["T", "U"]}}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["now_ms", "actor", "tx", "key", "expected"],
+      "properties": {
+        "now_ms": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "actor": {"enum": ["A", "B", "C"]},
+        "tx": {"enum": ["T", "U", "missing"]},
+        "key": {"type": "string"},
+        "guard": {"enum": ["inactive-actor", "inactive-counterparty", "payer-blocked", "suspended", "frozen", "audit-failure"]},
+        "expected": {
+          "enum": [
+            "posted", "replayed", "rolled-back", "not-found", "forbidden", "network-frozen",
+            "idempotency-key-required", "idempotency-key-reused", "invalid-transaction-state",
+            "counterparty-not-active", "insufficient-available-credit", "validation-failed"
+          ]
+        }
+      }
+    }
+  }
+}

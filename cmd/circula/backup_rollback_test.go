@@ -983,7 +983,6 @@ func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = raw.Close() }()
 	cfg := testConfigFor(db)
 	encKey := []byte(base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x5a}, 32)))
 	ledger := func(ctx context.Context, p string) (LedgerSummary, error) {
@@ -996,6 +995,10 @@ func TestRollbackExplicitDestFileAndUnsignedRestore(t *testing.T) {
 		Encrypt:            encKey,
 		RollbackAnchorPath: anchorPath,
 	})
+	// Windows cannot replace the destination while SQLite still holds it open.
+	if closeErr := raw.Close(); closeErr != nil {
+		t.Errorf("close snapshot source: %v", closeErr)
+	}
 	if err != nil {
 		t.Fatalf("snapshot 1: %v", err)
 	}
