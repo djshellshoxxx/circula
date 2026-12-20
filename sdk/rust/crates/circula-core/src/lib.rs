@@ -13,6 +13,7 @@ extern crate alloc;
 extern crate std;
 
 pub mod capacity;
+pub mod dispute;
 pub mod ledger;
 pub mod money;
 pub mod state;

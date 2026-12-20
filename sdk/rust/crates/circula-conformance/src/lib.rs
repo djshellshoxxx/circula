@@ -50,9 +50,11 @@ use circula_econ::controller::{
     Observation, Policy, Reason, Snapshot, State, Tuning,
 };
 use circula_econ::reward::{compute_reward, Binding, RewardError, RewardInput};
+mod strict;
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::io::Read;
 
 /// Failure returned when any protocol vector, pinned digest, or invariant mismatches.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -103,10 +105,19 @@ pub struct ConformanceReport {
 }
 
 fn read_json_file(suite: &'static str, path: &Path) -> Result<Value, ConformanceError> {
-    let raw = fs::read_to_string(path).map_err(|e| {
-        ConformanceError::new(suite, format!("failed to read {}: {e}", path.display()))
+    let mut raw = String::new();
+    fs::File::open(path)
+        .and_then(|file| {
+            file.take(strict::MAX_BYTES as u64 + 1)
+                .read_to_string(&mut raw)
+        })
+        .map_err(|e| {
+            ConformanceError::new(suite, format!("failed to read {}: {e}", path.display()))
+        })?;
+    ensure(suite, raw.len() <= strict::MAX_BYTES, || {
+        format!("{} exceeds 1 MiB", path.display())
     })?;
-    serde_json::from_str(&raw).map_err(|e| {
+    strict::parse(raw).map_err(|e| {
         ConformanceError::new(suite, format!("failed to parse {}: {e}", path.display()))
     })
 }
@@ -115,8 +126,13 @@ fn parse_i64_str(suite: &'static str, v: &Value, ctx: &str) -> Result<i64, Confo
     let s = v
         .as_str()
         .ok_or_else(|| ConformanceError::new(suite, format!("{ctx}: expected decimal string")))?;
-    s.parse::<i64>()
-        .map_err(|e| ConformanceError::new(suite, format!("{ctx}: invalid i64 {s:?}: {e}")))
+    let parsed = s
+        .parse::<i64>()
+        .map_err(|e| ConformanceError::new(suite, format!("{ctx}: invalid i64 {s:?}: {e}")))?;
+    ensure(suite, parsed.to_string() == s, || {
+        format!("{ctx}: noncanonical i64")
+    })?;
+    Ok(parsed)
 }
 
 fn parse_opt_i64_str(
@@ -132,9 +148,8 @@ fn parse_opt_i64_str(
 }
 
 fn parse_i64_flex(suite: &'static str, v: &Value, ctx: &str) -> Result<i64, ConformanceError> {
-    if let Some(s) = v.as_str() {
-        s.parse::<i64>()
-            .map_err(|e| ConformanceError::new(suite, format!("{ctx}: invalid i64 {s:?}: {e}")))
+    if v.is_string() {
+        parse_i64_str(suite, v, ctx)
     } else {
         v.as_i64()
             .ok_or_else(|| ConformanceError::new(suite, format!("{ctx}: expected i64")))
@@ -143,6 +158,11 @@ fn parse_i64_flex(suite: &'static str, v: &Value, ctx: &str) -> Result<i64, Conf
 
 fn parse_u64_flex(suite: &'static str, v: &Value, ctx: &str) -> Result<u64, ConformanceError> {
     if let Some(s) = v.as_str() {
+        ensure(
+            suite,
+            !s.starts_with('+') && (s.len() == 1 || !s.starts_with('0')),
+            || format!("{ctx}: noncanonical u64"),
+        )?;
         s.parse::<u64>()
             .map_err(|e| ConformanceError::new(suite, format!("{ctx}: invalid u64 {s:?}: {e}")))
     } else {
@@ -188,6 +208,9 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
         "interface-contract.json has no modules".to_string()
     })?;
 
+    let root = protocols_dir
+        .canonicalize()
+        .map_err(|e| ConformanceError::new(SUITE, e.to_string()))?;
     let mut seen_ids = BTreeSet::new();
     let mut verified_pins = 0usize;
 
@@ -199,10 +222,12 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
             format!("duplicate module id {mod_id:?}")
         })?;
 
+        let mut referenced = BTreeSet::new();
         for group in ["models", "schemas", "vectors", "adapters", "conformance"] {
             let files = module[group].as_array().ok_or_else(|| {
                 ConformanceError::new(SUITE, format!("module {mod_id}: missing {group} array"))
             })?;
+            let mut group_paths = BTreeSet::new();
             for entry in files {
                 let rel = entry.as_str().ok_or_else(|| {
                     ConformanceError::new(
@@ -210,19 +235,41 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
                         format!("module {mod_id}: non-string path in {group}"),
                     )
                 })?;
-                let target = protocols_dir.join(rel);
-                ensure(SUITE, target.is_file(), || {
-                    format!("module {mod_id}: missing {group} file {rel}")
+                ensure(
+                    SUITE,
+                    !rel.contains("..")
+                        && rel.split('/').all(|part| {
+                            !part.is_empty()
+                                && part != "."
+                                && part
+                                    .bytes()
+                                    .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+                        }),
+                    || format!("module {mod_id}: invalid path {rel}"),
+                )?;
+                ensure(SUITE, group_paths.insert(rel), || {
+                    format!("module {mod_id}: duplicate {group} path {rel}")
                 })?;
+                referenced.insert(rel);
+                let target = root.join(rel);
+                ensure(
+                    SUITE,
+                    target.is_file() && target.canonicalize().is_ok_and(|p| p.starts_with(&root)),
+                    || format!("module {mod_id}: missing {group} file {rel}"),
+                )?;
             }
         }
 
         let pinned = module["pinned_sha256"].as_object().ok_or_else(|| {
             ConformanceError::new(SUITE, format!("module {mod_id}: missing pinned_sha256"))
         })?;
-        ensure(SUITE, !pinned.is_empty(), || {
-            format!("module {mod_id}: pinned_sha256 map must not be empty")
-        })?;
+        ensure(
+            SUITE,
+            !pinned.is_empty()
+                && pinned.len() == referenced.len()
+                && referenced.iter().all(|path| pinned.contains_key(*path)),
+            || format!("module {mod_id}: pinned_sha256 must exactly cover referenced files"),
+        )?;
         for (rel, expected_val) in pinned {
             let expected_sha = expected_val.as_str().ok_or_else(|| {
                 ConformanceError::new(
@@ -231,13 +278,16 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
                 )
             })?;
             let target = protocols_dir.join(rel);
-            let bytes = fs::read(&target).map_err(|e| {
-                ConformanceError::new(
-                    SUITE,
-                    format!("module {mod_id}: failed to read pinned file {rel}: {e}"),
-                )
-            })?;
-            let actual_sha = hex::encode(Sha256::digest(&bytes));
+            let mut hash = Sha256::new();
+            fs::File::open(&target)
+                .and_then(|mut file| std::io::copy(&mut file, &mut hash))
+                .map_err(|e| {
+                    ConformanceError::new(
+                        SUITE,
+                        format!("module {mod_id}: failed to read pinned file {rel}: {e}"),
+                    )
+                })?;
+            let actual_sha = hex::encode(hash.finalize());
             ensure(SUITE, actual_sha == expected_sha, || {
                 format!(
                     "SHA-256 mismatch for {rel} (module {mod_id}): got {actual_sha}, expected {expected_sha}"

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/hex"
 	"io"
 	"strings"
@@ -14,9 +15,8 @@ import (
 // the exact canonical vectors shared with internal/protocolcheck/crypto_parity_test.go
 // and sdk/rust/crates/circula-crypto/src/{anchor,backup}.rs (CPS-013).
 const (
-	realParityBackupSecretB64 = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
-	realParityNetHash         = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-	realParityPlatHash        = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	realParityNetHash  = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	realParityPlatHash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 )
 
 func TestAuditAnchorProductionParity(t *testing.T) {
@@ -115,7 +115,12 @@ func TestAuditAnchorProductionParity(t *testing.T) {
 }
 
 func TestBackupCryptoProductionParity(t *testing.T) {
-	secret := []byte(realParityBackupSecretB64)
+	// Encode the synthetic CPS-013 sequence 1..32 for the production API.
+	ikm := make([]byte, 32)
+	for i := range ikm {
+		ikm[i] = byte(i + 1)
+	}
+	secret := base64.StdEncoding.AppendEncode(nil, ikm)
 	salt := []byte{0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}
 
 	derived, err := deriveBackupKey(secret, kdfHKDF, salt)

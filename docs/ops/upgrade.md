@@ -45,12 +45,15 @@ previous binary.
    its own transaction, so a failed migration leaves the database at its previous version. The command exits with code `3`
    if the ledger check fails after migration. In that case, restore the `pre-migration` backup with the previous binary.
 
-4. Start the service. In `explicit` mode (the default), `serve` refuses to start if migrations are still pending.
+4. Run the ledger check while the service is stopped. Both commands require exclusive access to the database.
+   If verification fails, keep maintenance on and investigate before starting the service. In `explicit` mode
+   (the default), `serve` refuses to start if migrations are still pending.
 
    ```sh
-   circula serve
-   curl -s http://127.0.0.1:8080/readyz
    circula verify-ledger
+   circula serve
+   # From another terminal, check readiness before leaving maintenance mode.
+   curl -fsS http://127.0.0.1:8080/readyz
    ```
 
 5. Leave maintenance mode: `circula maintenance off` (a freshly started `serve` also honours the file switch, so turn
@@ -70,7 +73,7 @@ request. `/healthz`, `/readyz` and `/metrics` keep working, so monitors and load
 
 Two switches, either turns it on:
 
-- `circula maintenance on|off|status [-retry-after SECONDS]`: creates or removes `<database>.maintenance` (mode 0600,
+- `circula maintenance [-retry-after SECONDS] on|off|status`: creates or removes `<database>.maintenance` (mode 0600,
   holding the Retry-After seconds, default 300). A running `serve` notices within about a second, no restart. The command
   works with `serve` stopped or running.
 - The `maintenance` setting (`-maintenance`, `CIRCULA_MAINTENANCE`, file key) starts the instance in maintenance mode.

@@ -15,7 +15,7 @@ fn protocols_dir() -> PathBuf {
 #[test]
 fn suite_interface_contract_pinned_sha256() {
     let pins = verify_interface_contract(&protocols_dir()).expect("interface contract");
-    assert_eq!(pins, 64, "expected all 64 SHA-256 digests verified");
+    assert_eq!(pins, 70, "expected all 70 SHA-256 digests verified");
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn suite_all_protocol_conformance_summary() {
     let report = run_all_suites(&protocols_dir()).expect("full protocol conformance");
     assert_eq!(report.status, "ok");
     assert_eq!(report.suites, 11);
-    assert_eq!(report.vectors_passed, 388);
+    assert_eq!(report.vectors_passed, 394);
 }
 
 #[test]
@@ -111,4 +111,28 @@ fn negative_control_detects_tampered_pinned_sha256() {
     assert!(err.message.contains("contract_version mismatch"));
 
     let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn reject_unpinned_extra_and_mismatched_artifacts() {
+    let tmp = std::env::temp_dir().join(format!("circula-pin-test-{}", std::process::id()));
+    fs::create_dir_all(&tmp).unwrap();
+    fs::write(tmp.join("model.json"), b"{}").unwrap();
+    let mut module = serde_json::json!({
+        "id":"test", "models":["model.json"], "vectors":[], "schemas":[],
+        "adapters":[], "conformance":[], "pinned_sha256":{"model.json":"00"}
+    });
+    let check = |m: &serde_json::Value| {
+        let contract = serde_json::json!({"contract_version":"1.0.0","modules":[m]});
+        fs::write(tmp.join("interface-contract.json"), contract.to_string()).unwrap();
+        verify_interface_contract(&tmp).unwrap_err().message
+    };
+    assert!(check(&module).contains("SHA-256 mismatch"));
+    module["pinned_sha256"] = serde_json::json!({"other":"00"});
+    assert!(check(&module).contains("exactly cover"));
+    module["models"] = serde_json::json!(["model.json", "model.json"]);
+    assert!(check(&module).contains("duplicate models"));
+    module["models"][0] = "../escape".into();
+    assert!(check(&module).contains("invalid path"));
+    fs::remove_dir_all(tmp).unwrap();
 }
