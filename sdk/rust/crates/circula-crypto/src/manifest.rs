@@ -131,6 +131,9 @@ pub struct BackupManifest {
     /// Restricted purpose for plaintext backups (for example [`SYNTHETIC_PLAINTEXT_PURPOSE`]).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub purpose: String,
+    /// Monotonic rollback sequence covered by v2 when nonzero (Go BackupSeq).
+    #[serde(default, skip_serializing_if = "is_zero_i64")]
+    pub backup_seq: i64,
 }
 
 /// Authenticated HMAC version verified on a backup manifest.
@@ -393,6 +396,15 @@ fn compute_manifest_mac_raw(
     Ok((version, out))
 }
 
+fn check_backup_seq(manifest: &BackupManifest) -> Result<(), ManifestError> {
+    if manifest.backup_seq < 0 {
+        return Err(ManifestError::InvalidJson(
+            "negative backup_seq".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 /// Parses and validates a JSON backup manifest matching Go `readManifest`.
 pub fn parse_manifest_json(json_bytes: &[u8]) -> Result<BackupManifest, ManifestError> {
     let manifest: BackupManifest = serde_json::from_slice(json_bytes)
@@ -401,6 +413,7 @@ pub fn parse_manifest_json(json_bytes: &[u8]) -> Result<BackupManifest, Manifest
         return Err(ManifestError::UnsupportedFormat(manifest.format));
     }
     parse_hmac_version(manifest.hmac_version)?;
+    check_backup_seq(&manifest)?;
     canonicalize_rfc3339_utc(&manifest.created_at)?;
     Ok(manifest)
 }
@@ -408,6 +421,7 @@ pub fn parse_manifest_json(json_bytes: &[u8]) -> Result<BackupManifest, Manifest
 /// Serializes the canonical v2 JSON payload (without the domain prefix) matching
 /// Go's `manifestMAC` v2 `json.Marshal(payload)` byte-for-byte.
 pub fn canonical_manifest_v2_payload(manifest: &BackupManifest) -> Result<Vec<u8>, ManifestError> {
+    check_backup_seq(manifest)?;
     let (created_nano_utc, _) = canonicalize_rfc3339_utc(&manifest.created_at)?;
     let mut payload = manifest.clone();
     payload.hmac_sha256.clear();
@@ -452,6 +466,7 @@ pub fn verify_manifest_auth(
     key: Option<&SecretBytes>,
 ) -> Result<ManifestAuthStatus, ManifestError> {
     let version = parse_hmac_version(manifest.hmac_version)?;
+    check_backup_seq(manifest)?;
     let Some(key) = key else {
         return Ok(ManifestAuthStatus::Unauthenticated);
     };
@@ -507,6 +522,7 @@ mod tests {
             hmac_sha256: String::new(),
             plaintext: false,
             purpose: String::new(),
+            backup_seq: 0,
         }
     }
 

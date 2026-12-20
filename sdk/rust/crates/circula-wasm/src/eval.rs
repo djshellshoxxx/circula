@@ -1662,6 +1662,7 @@ mod tests {
             hmac_sha256: String::new(),
             plaintext: false,
             purpose: String::new(),
+            backup_seq: 0,
         };
         let key_str = concat!("manifest-version-", "regression-fixture-", "0123456789");
         let key = SecretBytes::new(key_str.as_bytes());

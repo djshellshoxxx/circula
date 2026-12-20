@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 
 use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus};
 use circula_crypto::audit::{verify_audit_chain, AuditEventRecord};
-use circula_crypto::backup::verify_backup;
+use circula_crypto::backup::{verify_backup, verify_backup_digest};
 use circula_crypto::checkpoint::{
     verify_monotonic_progression, CheckpointPayload, CheckpointVerifier, Ed25519CheckpointVerifier,
     Ed25519PublicKey, Ed25519QuorumVerifier, MultiKeyCheckpointVerifier, QuorumCheckpoint,
@@ -32,6 +32,7 @@ use circula_crypto::manifest::{
 };
 use circula_crypto::secret::{ct_eq_slices, SecretBytes};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 
 pub use report::VerifyReport;
 
@@ -160,6 +161,72 @@ pub fn verify_backup_bytes(container: &[u8], secret: &[u8]) -> VerifyReport {
         ),
         Err(err) => VerifyReport::fail_one(KIND_BACKUP, json!({}), err.to_string()),
     }
+}
+
+/// Verify a signed encrypted snapshot pair against Go snapshot.go. Authenticate
+/// the manifest and check ciphertext before decrypting, then verify every AEAD
+/// tag and both plaintext commitments. File names remain renameable.
+/// A pass does not establish freshness or validate SQLite or ledger contents.
+/// Compare the authenticated v2 sequence against an independent rollback anchor.
+pub fn verify_signed_backup_bytes(
+    manifest_json: &[u8],
+    container: &[u8],
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+) -> VerifyReport {
+    const KIND: &str = "signed-backup";
+    let fail = |finding: &str| VerifyReport::fail_one(KIND, json!({}), finding);
+    if manifest_json.len() > 1 << 20 {
+        return fail("manifest exceeds 1 MiB");
+    }
+    let Ok(manifest) = parse_manifest_json(manifest_json) else {
+        return fail("invalid backup manifest");
+    };
+    let key = SecretBytes::new(signing_key);
+    let Ok(ManifestAuthStatus::Authenticated { version }) =
+        verify_manifest_auth(&manifest, Some(&key))
+    else {
+        return fail("backup manifest authentication failed");
+    };
+    if version == ManifestHmacVersion::LegacyV1 && manifest.backup_seq != 0 {
+        return fail("legacy manifest cannot authenticate backup_seq");
+    }
+    if !manifest.encrypted
+        || manifest.plaintext
+        || !manifest.purpose.is_empty()
+        || manifest.cipher != "aes-256-gcm-chunked-v1"
+    {
+        return fail("expected encrypted CIRCBK1 manifest");
+    }
+    if usize::try_from(manifest.bytes) != Ok(container.len())
+        || !ct_eq_slices(
+            hex::encode(Sha256::digest(container)).as_bytes(),
+            manifest.sha256.as_bytes(),
+        )
+    {
+        return fail("ciphertext length or SHA-256 mismatch");
+    }
+    let (len, digest) = match verify_backup_digest(container, encryption_secret) {
+        Ok(results) => results,
+        Err(err) => return fail(&err.to_string()),
+    };
+    if u64::try_from(manifest.plaintext_bytes) != Ok(len)
+        || !ct_eq_slices(
+            hex::encode(digest).as_bytes(),
+            manifest.plaintext_sha256.as_bytes(),
+        )
+    {
+        return fail("plaintext length or SHA-256 mismatch");
+    }
+    VerifyReport::pass(
+        KIND,
+        json!({
+            "hmac_version": if version == ManifestHmacVersion::V2 { "v2" } else { "v1" },
+            "backup_seq": manifest.backup_seq,
+            "bytes": container.len(),
+            "plaintext_bytes": len,
+        }),
+    )
 }
 
 /// Verifies an off-host audit-chain anchor JSON file (v1 or v2) and its
