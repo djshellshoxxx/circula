@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-010 SEC-026 activity signal vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "cases"],
+  "properties": {
+    "protocol": {"const": "CPS-010"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "07e89270a834386acccdd4c9766603370d94c1c0"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "ms": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+    "network": {"enum": ["N", "X"]},
+    "party": {"enum": ["A", "B", "C"]},
+    "kind": {"enum": ["velocity", "reciprocal"]},
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "input", "expected"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+        "input": {"$ref": "#/$defs/input"},
+        "expected": {"$ref": "#/$defs/result"}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "enabled", "now_ms", "window_ms", "threshold", "member", "other", "history", "prior"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "enabled": {"type": "boolean"},
+        "now_ms": {"$ref": "#/$defs/ms"},
+        "window_ms": {"type": "integer"},
+        "threshold": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "member": {"enum": ["A", "B"]},
+        "other": {"enum": ["", "A", "B"]},
+        "history": {"type": "array", "items": {"$ref": "#/$defs/row"}},
+        "prior": {"type": "array", "items": {"$ref": "#/$defs/key"}, "uniqueItems": true}
+      },
+      "if": {"properties": {"kind": {"const": "velocity"}}},
+      "then": {"properties": {
+        "other": {"const": ""},
+        "window_ms": {"minimum": 60000, "maximum": 604800000, "multipleOf": 60000}
+      }},
+      "else": {
+        "properties": {"window_ms": {"minimum": 86400000, "maximum": 31536000000, "multipleOf": 86400000}},
+        "if": {"properties": {"member": {"const": "A"}}},
+        "then": {"properties": {"other": {"const": "B"}}},
+        "else": {"properties": {"other": {"const": "A"}}}
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "network", "creator", "payer", "payee", "age_ms", "completed"],
+      "properties": {
+        "kind": {"enum": ["trade", "adjustment", "reversal"]},
+        "network": {"$ref": "#/$defs/network"},
+        "creator": {"$ref": "#/$defs/party"},
+        "payer": {"$ref": "#/$defs/party"},
+        "payee": {"$ref": "#/$defs/party"},
+        "age_ms": {"$ref": "#/$defs/ms"},
+        "completed": {"type": "boolean"}
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "kind", "member", "other", "period_start_ms"],
+      "properties": {
+        "network": {"$ref": "#/$defs/network"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "member": {"$ref": "#/$defs/party"},
+        "other": {"enum": ["", "B", "C"]},
+        "period_start_ms": {"$ref": "#/$defs/ms"}
+      },
+      "if": {"properties": {"kind": {"const": "velocity"}}},
+      "then": {"properties": {"other": {"const": ""}}},
+      "else": {
+        "properties": {"member": {"enum": ["A", "B"]}, "other": {"enum": ["B", "C"]}},
+        "if": {"properties": {"member": {"const": "B"}}},
+        "then": {"properties": {"other": {"const": "C"}}}
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed", "period_start_ms", "member", "other", "raised"],
+      "properties": {
+        "observed": {"type": "integer", "minimum": 0},
+        "period_start_ms": {"$ref": "#/$defs/ms"},
+        "member": {"enum": ["A", "B"]},
+        "other": {"enum": ["", "B"]},
+        "raised": {"type": "boolean"}
+      }
+    }
+  }
+}
