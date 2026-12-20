@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE27-composed-runtime-qualification-20261220",
+  "owner": "circula-core27-runtime-root-20261220",
+  "status": "active_preparation",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220",
+  "scope": "One isolated composition of released dependency3 plus seed/timer24 own aids preserving both local histories. Own27-path aid/sharedTRACE once, own request-only workflow/reconciliation. New actual combined Linux full normal Go suite, selected dependency/auth/store/contract/helper race and Node message runtime; no sourcePR/productrefs/adoption/globalintegration/owned183 takeover/E2E/held activation. Reuse prior unchanged graph/licence/source evidence only within original bounds.",
+  "acceptance": "Exact both-order tree/parent/preimage source proof, Go1.26.12/GOMOD/Gitstamping/modules/runtime JSON terminal evidence with skips/failures explicit, focused named race passes, Node fullmessages/TRACE/stampedCLI/finalsource and independent review. Not fullrace/nativeallplatform/browserauthenticated/security/formal/protection acceptance.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-core27-runtime/README.md"
+},
+{
   "task_id": "CORE-dependency-combination-qualification-20261220",
   "owner": "circula-dependency-combination-root-20261220",
   "status": "released_selected_graph_catalogue_build_qualification_complete",
