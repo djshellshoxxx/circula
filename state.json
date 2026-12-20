@@ -14,10 +14,10 @@
   "branch": "automation/circula-coordinator",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "source_pr": 180,
-  "scope": "Independent actual-main qualification and source-preservation reconciliation after external PR180 merge. No integration ownership, product changes, reruns, deployment or held activation.",
+  "scope": "Independent actual-main qualification and source-preservation reconciliation after external PR180 merge. No integration ownership, product changes, reruns, deployment or held activation. Includes an isolated documentation correction aid for proven stale DOM-025, FR-095, QA-011 and QA-041 queue/spec claims, with generated traceability from authoritative sources. No policy changes or product-ref publication.",
   "acceptance": "Verify exact merge tree/parents, source head results and separate actual-main required Go/native/protocol jobs. Review PR174 unique source preservation and remove completed implementation claims from owned handoff queue. Preserve incomplete gates, owners and holds.",
   "workers_finished": false,
-  "handoff": "Actual-main Linux/macOS jobs pending."
+  "handoff": "Main race jobs pending; documentation correction preparation based on independently proven source preservation."
 },
 {
   "task_id": "CORE-PR180-export-preflight-review-20261219",
