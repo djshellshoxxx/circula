@@ -1,0 +1,131 @@
+{
+  "commit": "03a52ff98b84f95fbd5a45670abcc4fe51e5a424",
+  "parent": "aed6037b5138cdead499a35e02d8f2b7cb381ec6",
+  "prepared_parents": [
+    "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+    "d2e9ed014c30ea756279346f6e14bb26a1e28233"
+  ],
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "tree": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e",
+  "runner_commit": "d0c1fe07c5598583c856c56f06154bb3603194ef",
+  "paths": [
+    "docs/TODO.md",
+    "docs/TRACEABILITY.md",
+    "docs/legal/DEPENDENCIES.md",
+    "docs/specs/12-quality-test-plan.md",
+    "go.mod",
+    "go.sum",
+    "internal/api/export_memory_test.go",
+    "internal/api/export_parallel_test.go",
+    "internal/domain/domain_test.go",
+    "internal/econ/activity_test.go",
+    "internal/econ/controller_test.go",
+    "internal/econ/reward_test.go",
+    "internal/pwlist/pwlist_test.go",
+    "internal/service/export_reconcile_test.go",
+    "internal/service/ledger_prop_test.go",
+    "internal/service/ledger_property_test.go",
+    "internal/service/loadtest_test.go",
+    "internal/service/property_test.go",
+    "internal/service/qa001_sequences_test.go",
+    "internal/service/qa007_oversubscription_test.go",
+    "internal/service/stress_hotspot_test.go",
+    "internal/service/stress_test.go",
+    "internal/testutil/testrand/import_guard_test.go",
+    "internal/testutil/testrand/testrand.go",
+    "internal/testutil/testrand/testrand_test.go",
+    "internal/web/static/app.js",
+    "scripts/test_app_messages.cjs"
+  ],
+  "patch_bytes": 62713,
+  "patch_sha256": "b6cd5a00727b02a4918fb4ce345f07fd6e40d197a8e5d55aede98512d7534264",
+  "all_source_paths": 2643,
+  "index_proof": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "182e85be48125684be6547b01c29f5e36cbe0f7f"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220/complete-core27.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220/complete-core27.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e\n",
+      "stderr": ""
+    }
+  ],
+  "native_direct_main_tree": {
+    "command": [
+      "git",
+      "merge-tree",
+      "--write-tree",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f",
+      "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+    ],
+    "exit": 0,
+    "stdout": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e\n",
+    "stderr": ""
+  },
+  "preserved_ancestor_proof": [
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "182e85be48125684be6547b01c29f5e36cbe0f7f",
+        "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+        "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "d2e9ed014c30ea756279346f6e14bb26a1e28233",
+        "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+      ],
+      "exit": 0
+    }
+  ]
+}

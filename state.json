@@ -10,16 +10,23 @@
 {
   "task_id": "CORE27-composed-runtime-qualification-20261220",
   "owner": "circula-core27-runtime-root-20261220",
-  "status": "active_hosted_runtime_qualification",
+  "status": "released_combined_normal_and_selected_race_node_runtime_complete",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220",
   "scope": "One isolated composition of released dependency3 plus seed/timer24 own aids preserving both local histories. Own27-path aid/sharedTRACE once, own request-only workflow/reconciliation. New actual combined Linux full normal Go suite, selected dependency/auth/store/contract/helper race and Node message runtime; no sourcePR/productrefs/adoption/globalintegration/owned183 takeover/E2E/held activation. Reuse prior unchanged graph/licence/source evidence only within original bounds.",
   "acceptance": "Exact both-order tree/parent/preimage source proof, Go1.26.12/GOMOD/Gitstamping/modules/runtime JSON terminal evidence with skips/failures explicit, focused named race passes, Node fullmessages/TRACE/stampedCLI/finalsource and independent review. Not fullrace/nativeallplatform/browserauthenticated/security/formal/protection acceptance.",
-  "workers_finished": false,
-  "reviewer_finished": false,
+  "workers_finished": true,
+  "reviewer_finished": true,
   "handoff": "reconciliation/2026-12-20-core27-runtime/README.md",
-  "prelaunch_review_finished": true
+  "prelaunch_review_finished": true,
+  "hosted_job_finished": true,
+  "request_status": "closed",
+  "candidate": "03a52ff98b84f95fbd5a45670abcc4fe51e5a424",
+  "tree": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e",
+  "run": 50658545221,
+  "result": "Complete27aid replaces separate3+24 for adoption. Nativeboth-order/direct-main tree/history27proof; hostedGo1.26.12fullordinary25packages:24pass1no-test,5000test/subpasses1758top3242sub8testskips/5033terminalevents. Selectedauth/store/contract-helperraces26/6/112pass0skip;Node21pass.33commands66RAW/2643sources/79ZIPmembers/cleanstamp/TRACEonce independentlyaccepted. No fullrace/allplatform/security/optionalRust-timing-load/formal/protection/adoption acceptance.",
+  "next": "Recordedsource/integrationowner reconciles currentmain/owned183 and originaldependencyhistories into intendedEXISTINGcandidate. Applycomplete27once, neverstack3/24/prepared/alternateTRACE. Qualifyactualpublishedcombination/fullrequiredgates; serializedguardedmerge thenseparatemainchecks. Preserveclosedrequests/allRAW/holds; thisrelease grantsnoglobalintegrationauthority."
 },
 {
   "task_id": "CORE-dependency-combination-qualification-20261220",

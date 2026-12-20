@@ -1,0 +1,656 @@
+{
+  "run": 50658545221,
+  "job": 156315949486,
+  "artifact": 17379592009,
+  "zip": {
+    "bytes": 15153885,
+    "sha256": "59735958c5a9423b1b911d718a0cb94d5582396444d2cd3afebfe984b876337e",
+    "members": 79,
+    "crc": "valid"
+  },
+  "control_log": {
+    "bytes": 103719,
+    "sha256": "540b492abc4fe7f7a8bb19a91e9646bba87deddfb25c42cad83484f5086758b0",
+    "large_streams": "Console summarized streams over64KiB; artifact RAW complete, not truncated."
+  },
+  "result": {
+    "status": "pass",
+    "source": "d0c1fe07c5598583c856c56f06154bb3603194ef",
+    "tree": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e",
+    "commands": 33,
+    "minimum": {
+      "disk": 88425283584,
+      "memory": 14629380096
+    },
+    "seconds": 385.876365823,
+    "normal": {
+      "package_pass": 24,
+      "package_skip_or_no_test": 1,
+      "test_subtest_pass": 5000,
+      "test_subtest_skip": 8,
+      "terminal_events": 5033,
+      "required": [
+        "TestAPIMatchesOpenAPI",
+        "TestEqualizeArgonParamsMatrix",
+        "TestCommittedPostingsSurviveReopenAndVerify",
+        "TestQA041NoDirectRandomImportsInTests"
+      ],
+      "packages": {
+        "github.com/djshellshoxxx/circula/internal/api": "pass",
+        "github.com/djshellshoxxx/circula/internal/contract": "pass",
+        "github.com/djshellshoxxx/circula/internal/domain": "pass",
+        "github.com/djshellshoxxx/circula/internal/econ": "pass",
+        "github.com/djshellshoxxx/circula/internal/econ/sim": "pass",
+        "github.com/djshellshoxxx/circula/internal/histbal": "pass",
+        "github.com/djshellshoxxx/circula/internal/httpx": "pass",
+        "github.com/djshellshoxxx/circula/internal/integrity": "pass",
+        "github.com/djshellshoxxx/circula/internal/logx": "pass",
+        "github.com/djshellshoxxx/circula/internal/netimport": "pass",
+        "github.com/djshellshoxxx/circula/internal/passwordwork": "pass",
+        "github.com/djshellshoxxx/circula/internal/protocolcheck": "pass",
+        "github.com/djshellshoxxx/circula/internal/pwlist": "pass",
+        "github.com/djshellshoxxx/circula/internal/repository": "pass",
+        "github.com/djshellshoxxx/circula/cmd/circula": "pass",
+        "github.com/djshellshoxxx/circula/internal/store": "pass",
+        "github.com/djshellshoxxx/circula/internal/storetest": "skip",
+        "github.com/djshellshoxxx/circula/internal/testutil": "pass",
+        "github.com/djshellshoxxx/circula/internal/testutil/testrand": "pass",
+        "github.com/djshellshoxxx/circula/internal/service": "pass",
+        "github.com/djshellshoxxx/circula/internal/web/messages": "pass",
+        "github.com/djshellshoxxx/circula/scripts/argon2calibrate": "pass",
+        "github.com/djshellshoxxx/circula/scripts/sbom": "pass",
+        "github.com/djshellshoxxx/circula/scripts/traceability": "pass",
+        "github.com/djshellshoxxx/circula/internal/web": "pass"
+      }
+    },
+    "race_auth": {
+      "package_pass": 1,
+      "package_skip_or_no_test": 0,
+      "test_subtest_pass": 26,
+      "test_subtest_skip": 0,
+      "terminal_events": 27,
+      "required": [
+        "TestEqualizeArgonParamsMatrix",
+        "TestEqualizeVerifyLoginPasswordDifferentThreadsRunsFullTargetPass"
+      ],
+      "packages": {
+        "github.com/djshellshoxxx/circula/internal/service": "pass"
+      }
+    },
+    "race_store": {
+      "package_pass": 1,
+      "package_skip_or_no_test": 0,
+      "test_subtest_pass": 6,
+      "test_subtest_skip": 0,
+      "terminal_events": 7,
+      "required": [
+        "TestCommittedPostingsSurviveReopenAndVerify",
+        "TestPostingFailingMidwayLeavesNoPartialRows",
+        "TestConcurrentWritersNeverSilentlyLoseWrites",
+        "TestCommitAcknowledgmentFailurePreservesPostingAndReplay"
+      ],
+      "packages": {
+        "github.com/djshellshoxxx/circula/internal/store": "pass"
+      }
+    },
+    "race_contract_helper": {
+      "package_pass": 2,
+      "package_skip_or_no_test": 0,
+      "test_subtest_pass": 112,
+      "test_subtest_skip": 0,
+      "terminal_events": 114,
+      "required": [
+        "TestAPIMatchesOpenAPI",
+        "TestQA041NoDirectRandomImportsInTests"
+      ],
+      "packages": {
+        "github.com/djshellshoxxx/circula/internal/testutil/testrand": "pass",
+        "github.com/djshellshoxxx/circula/internal/contract": "pass"
+      }
+    },
+    "node_tests_pass": 21
+  },
+  "summaries_recomputed": {
+    "normal": {
+      "top_level_pass": 1758,
+      "subtest_pass": 3242,
+      "test_subtest_pass": 5000,
+      "skips": [
+        {
+          "package": "github.com/djshellshoxxx/circula/cmd/circula",
+          "test": "TestBackupStagingRefusesForeignOwnedParent"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/internal/api",
+          "test": "TestRustClientLive"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/cmd/circula",
+          "test": "TestBackupWorkLeaseChild"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/cmd/circula",
+          "test": "TestRestoreSwapCrashChild"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/internal/service",
+          "test": "TestLoginTimingStatistical"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/cmd/circula",
+          "test": "TestRustSignedBackupLive"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/internal/service",
+          "test": "TestLoadConcurrentTrades"
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/internal/storetest",
+          "test": null
+        },
+        {
+          "package": "github.com/djshellshoxxx/circula/internal/service",
+          "test": "TestQA010CrashChild"
+        }
+      ],
+      "package_pass": 24,
+      "terminal_events": 5033,
+      "json_events": 21328
+    },
+    "race-auth": {
+      "top_level_pass": 2,
+      "subtest_pass": 24,
+      "test_subtest_pass": 26,
+      "skips": [],
+      "package_pass": 1,
+      "terminal_events": 27,
+      "json_events": 108
+    },
+    "race-store": {
+      "top_level_pass": 4,
+      "subtest_pass": 2,
+      "test_subtest_pass": 6,
+      "skips": [],
+      "package_pass": 1,
+      "terminal_events": 7,
+      "json_events": 29
+    },
+    "race-contract-helper": {
+      "top_level_pass": 24,
+      "subtest_pass": 88,
+      "test_subtest_pass": 112,
+      "skips": [],
+      "package_pass": 2,
+      "terminal_events": 114,
+      "json_events": 466
+    }
+  },
+  "candidate": {
+    "commit": "03a52ff98b84f95fbd5a45670abcc4fe51e5a424",
+    "parent": "aed6037b5138cdead499a35e02d8f2b7cb381ec6",
+    "prepared_parents": [
+      "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+      "d2e9ed014c30ea756279346f6e14bb26a1e28233"
+    ],
+    "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "tree": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e",
+    "runner_commit": "d0c1fe07c5598583c856c56f06154bb3603194ef",
+    "paths": [
+      "docs/TODO.md",
+      "docs/TRACEABILITY.md",
+      "docs/legal/DEPENDENCIES.md",
+      "docs/specs/12-quality-test-plan.md",
+      "go.mod",
+      "go.sum",
+      "internal/api/export_memory_test.go",
+      "internal/api/export_parallel_test.go",
+      "internal/domain/domain_test.go",
+      "internal/econ/activity_test.go",
+      "internal/econ/controller_test.go",
+      "internal/econ/reward_test.go",
+      "internal/pwlist/pwlist_test.go",
+      "internal/service/export_reconcile_test.go",
+      "internal/service/ledger_prop_test.go",
+      "internal/service/ledger_property_test.go",
+      "internal/service/loadtest_test.go",
+      "internal/service/property_test.go",
+      "internal/service/qa001_sequences_test.go",
+      "internal/service/qa007_oversubscription_test.go",
+      "internal/service/stress_hotspot_test.go",
+      "internal/service/stress_test.go",
+      "internal/testutil/testrand/import_guard_test.go",
+      "internal/testutil/testrand/testrand.go",
+      "internal/testutil/testrand/testrand_test.go",
+      "internal/web/static/app.js",
+      "scripts/test_app_messages.cjs"
+    ],
+    "patch_bytes": 62713,
+    "patch_sha256": "b6cd5a00727b02a4918fb4ce345f07fd6e40d197a8e5d55aede98512d7534264",
+    "all_source_paths": 2643,
+    "index_proof": [
+      {
+        "command": [
+          "git",
+          "read-tree",
+          "182e85be48125684be6547b01c29f5e36cbe0f7f"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "--check",
+          "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220/complete-core27.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220/complete-core27.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "stdout": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e\n",
+        "stderr": ""
+      }
+    ],
+    "native_direct_main_tree": {
+      "command": [
+        "git",
+        "merge-tree",
+        "--write-tree",
+        "182e85be48125684be6547b01c29f5e36cbe0f7f",
+        "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+      ],
+      "exit": 0,
+      "stdout": "6680a7e0a13e6af4fa61d119d1ada81fc5162b0e\n",
+      "stderr": ""
+    },
+    "preserved_ancestor_proof": [
+      {
+        "command": [
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          "182e85be48125684be6547b01c29f5e36cbe0f7f",
+          "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+          "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          "d2e9ed014c30ea756279346f6e14bb26a1e28233",
+          "03a52ff98b84f95fbd5a45670abcc4fe51e5a424"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  "tools": {
+    "sdk": {
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/go": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/compile": "b4a8564fd701e5974dc7d9caf27f6aa2f22102c0f256c2eab7869f409983b50e",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/link": "70ef3588237a483723d7956a71cb0cb33054b85373c5717e2fd01e418194d89d",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/asm": "cb4db46653709a50471bae36a138072474946b3bfe368d9c234d34bfd4d44328",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/cgo": "5b340d71cef954147e6ed93d8604217a6c1f22de0194724f60219d6e07713a11"
+    },
+    "node": "v22.23.5",
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "controller_sha256": "d32c2ff835a24d75669e35f6e1992e809488abb19614808736f0c9f577e778e2"
+  },
+  "root_artifact_commitments": {
+    "30.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "21.stdout": {
+      "bytes": 1270,
+      "sha256": "77e12e57d94022892368cd77d128c7c9ae3c8245f573b7c8f3c6371af4d0c62f"
+    },
+    "15.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "26.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "29.stdout": {
+      "bytes": 1374,
+      "sha256": "8c946198ab6d6e17d2c22cffb12ba086291e675cb342b4d779f6e2b946e419de"
+    },
+    "18.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "12.stdout": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "launch.json": {
+      "bytes": 86,
+      "sha256": "e73a0ce3cb00d4767ffc194f95055154cae1e139b809b300b00cf620aa843421"
+    },
+    "14.stdout": {
+      "bytes": 21,
+      "sha256": "31783db827c61dbc5a6a20c2c2a814b65029688ba7cfc4bdf50af99ed878a61d"
+    },
+    "22.stdout": {
+      "bytes": 4626242,
+      "sha256": "34e2bcb00134c677f91176da41f5500947c148949590f4b9404731be06b8bc26"
+    },
+    "14.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "10.stdout": {
+      "bytes": 9,
+      "sha256": "17e666b140e321b57eec7d7066da9f774ad2457620dc275d6386b5224ab416ac"
+    },
+    "race-contract-helper-summary.json": {
+      "bytes": 391,
+      "sha256": "afe36700dd244ef587ab5d753bc7dc3f66edabacb49008bd8dae5c9af1194ec2"
+    },
+    "receipts.json": {
+      "bytes": 15470,
+      "sha256": "8cee712f605b2489e5c40bfeb8f9c85891d782939fca5fdabb1dabece834b7e5"
+    },
+    "tools.json": {
+      "bytes": 984,
+      "sha256": "1902ae5ba9ab0aec5efb5524fdb602662514377245b4ec44bce2cadb55214048"
+    },
+    "09.stdout": {
+      "bytes": 36,
+      "sha256": "3f0836015e7ea905c44898375136bb5fc74a11c79c3fbbc37ae793682c3721bd"
+    },
+    "15.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "23.stdout": {
+      "bytes": 27640,
+      "sha256": "96c34cba529eeb02747024bb0a1582b4a3405c2f76fa7277e763153782244177"
+    },
+    "13.stderr": {
+      "bytes": 154,
+      "sha256": "765e6d8ece1b05e670e91c8843439fe7322362ffcd2688a1411e63cf560a0d74"
+    },
+    "race-store-summary.json": {
+      "bytes": 453,
+      "sha256": "bb47b9b552f79af21a82ee4d66adb4b41d9d419adb189794e6e3aab4700ee8b0"
+    },
+    "01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "17.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "05.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "10.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "31.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "00.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "12.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "05.stdout": {
+      "bytes": 310,
+      "sha256": "54ca7d6616f810abae88fb367f81124b1f5e72f5fa0c185a422288762093cb71"
+    },
+    "20.stderr": {
+      "bytes": 49,
+      "sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+    },
+    "32.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "08.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "22.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "18.stdout": {
+      "bytes": 41,
+      "sha256": "2488de04cfb31497cb406f3a91a5f521b104e4dbdfb984521fbc2f58f770da7c"
+    },
+    "19.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "06.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "04.stdout": {
+      "bytes": 41,
+      "sha256": "1b890e1a1a1b8a97368b4b6411b045f485329a316be633700ee9f49c481ae570"
+    },
+    "09.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "25.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "21.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "28.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "16.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "19.stdout": {
+      "bytes": 41,
+      "sha256": "7fec0e9ec442519190ebff5362531b8b91c7cb85b1050703a5b3417c3257bd62"
+    },
+    "00.stdout": {
+      "bytes": 41,
+      "sha256": "e83c29ed6ad336c119ec49910a0f4500b9d672a99e1a3acd1ed0743f9b57d8a7"
+    },
+    "source-manifest.json": {
+      "bytes": 428873,
+      "sha256": "346278d899528b726674413c4bb676956b8040834c544be88066f4e8947fb089"
+    },
+    "17.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "27.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "02.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "26.stdout": {
+      "bytes": 4836,
+      "sha256": "b41e22e5cbdd2f703c8322587ab49bd036e5a576cd4d1235b47ac1cb72a00222"
+    },
+    "23.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "31.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "30.stdout": {
+      "bytes": 41,
+      "sha256": "7fec0e9ec442519190ebff5362531b8b91c7cb85b1050703a5b3417c3257bd62"
+    },
+    "24.stdout": {
+      "bytes": 6387,
+      "sha256": "db98db1f8c3cdee8c3137d32e483f0ce76d2b655e2ec266b61ee2f7eb43d41dc"
+    },
+    "circula": {
+      "bytes": 27487985,
+      "sha256": "99bac12f370fd8dcefd8a5fdd06e4f72af8d19b0275b9dabcc5f28917c522acf"
+    },
+    "01.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "07.stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "06.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "25.stdout": {
+      "bytes": 99900,
+      "sha256": "7451d47a9664b824c5cb2560f392ef998469e4facc4b6b87e2cb9f44ceb07120"
+    },
+    "29.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "02.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "24.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "13.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "32.stdout": {
+      "bytes": 132890,
+      "sha256": "f9e0b5e61512f18854bcbcb74f0d0009bfe255353a186b2e35065c7b5389ca7b"
+    },
+    "result.json": {
+      "bytes": 3689,
+      "sha256": "347ab7e7848b053080cae165788cea092edb3ad12e44c81ee068285063deadb3"
+    },
+    "16.stdout": {
+      "bytes": 119,
+      "sha256": "3ce7aa3c459bc43a6abba8a89fa3d02355aafb14e6e18f2a253e135ebc483fc2"
+    },
+    "27.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "04.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "11.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "07.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "normal-summary.json": {
+      "bytes": 1986,
+      "sha256": "bf4bc77928f126b47f37859d9c75a9e8a8b2955ea404a4016b7abfa1b6b03d75"
+    },
+    "TRACEABILITY.md": {
+      "bytes": 329764,
+      "sha256": "e71c5974ed0a003ed09f03f76d6eb54d124e32f0dfdcc2e4fba8ad730fb6cec3"
+    },
+    "race-auth-summary.json": {
+      "bytes": 349,
+      "sha256": "81c83ef53468e4a957bb8c76498de2d1e6aa455dfdf272a81b414fab7cf5ec98"
+    },
+    "03.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "03.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "28.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "08.stdout": {
+      "bytes": 48,
+      "sha256": "7c67931ea650002e95c1b560597c8599b2100de9e96bcafb27b96e9e06cbd00a"
+    },
+    "20.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "admission.json": {
+      "bytes": 51,
+      "sha256": "1154262891566283f2c5ed81f624cbe8fd1d485407147e0fca7347b2520f3d82"
+    },
+    "source.json": {
+      "bytes": 2141,
+      "sha256": "34ad6753de5cf413a41694f74df32aaa0d796a70f182c9ebb9752b1a9c156b86"
+    },
+    "11.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "full_final_manifest": {
+    "paths": 2643,
+    "bytes": 576881,
+    "sha256": "3d5bd1bfbbe2287b5725675f79ced04b8cc2ceac5109a76155da9383bb04a815"
+  },
+  "scope": "Actual complete ordinary Linux Go command plus selected race groups and Node21 on exact27 source; skips explicit. Not fullrace/platform/formal/security/protocolSDK/browserauthenticated/device/adoption/merge qualification."
+}
