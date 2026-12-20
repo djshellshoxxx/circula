@@ -27,7 +27,7 @@
 
 ## Team A Rust SDK Workstream
 
-The **Team A Protocol & Rust SDK** workstream (`sdk/rust/`, governed by [`INTERFACE-CONTRACT.md`](INTERFACE-CONTRACT.md)) builds pure, `#![forbid(unsafe_code)]`, `AGPL-3.0-only` Rust crates implementing the normative contracts above (`circula-core`, `circula-econ`, `circula-audit`, `circula-checkpoint`, and offline verification / `/api/v1` client tooling) with cross-language differential conformance against Team B's Go baseline (`CGO_ENABLED=0` preserved).
+The **Team A Protocol & Rust SDK** workstream (`sdk/rust/`, governed by [`INTERFACE-CONTRACT.md`](INTERFACE-CONTRACT.md)) builds pure, `#![forbid(unsafe_code)]`, `AGPL-3.0-only` Rust crates implementing the normative contracts above (see the [seven-crate SDK inventory](../../sdk/rust/README.md) including `circula-crypto` for audit and checkpoint support) with cross-language differential conformance against Team B's Go baseline (`CGO_ENABLED=0` preserved).
 
 ---
 

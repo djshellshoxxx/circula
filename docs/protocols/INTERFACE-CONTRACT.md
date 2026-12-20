@@ -41,8 +41,8 @@ flowchart TD
   subgraph TeamA["Team A: Pure Rust SDK & Verifiers (sdk/rust/)"]
     RCORE["circula-core (money, state machines, capacity, errors)"]
     RECON["circula-econ (pure controller, reward, budget, activity)"]
-    RAUDIT["circula-audit (AuditHash, audit-anchor, backup HMAC-v2, CIRCBK1)"]
-    RCHK["circula-checkpoint (circula.checkpoint.v1 Ed25519)"]
+    RAUDIT["circula-crypto (AuditHash, audit-anchor, backup HMAC-v2, CIRCBK1)"]
+    RCHK["circula-crypto::checkpoint (circula.checkpoint.v1 Ed25519)"]
     RCLI["circula-verify / client SDK (offline verifier & /api/v1 client)"]
   end
 
@@ -182,8 +182,8 @@ flowchart TD
 
 | Milestone | Scope | Team A Deliverable | Team B Deliverable / Dependency | Exit Gate |
 |---|---|---|---|---|
-| **M0 — Spec Freeze & Boundary Contract** *(current)* | Pin post-PR #168 baseline `41bee41`, publish normative `CPS-002`, `CPS-013`, `CPS-017`, `INTERFACE-CONTRACT`, `THREAT-MODEL-CRYPTO`, `LEDGER-RESEARCH`, updated `TRACEABILITY.md` | Complete normative specs & diagrams; zero Go/JSON regressions | Maintain `main` stability & `docs/DECISIONS.md` | `diagram_qualification.py` passes; zero spec-vs-code untracked conflicts |
-| **M1 — Pure Rust Core & Differential Parity** | Implement `circula-core`, `circula-econ`, `circula-audit` in `sdk/rust/` (zero `unsafe`, audited RustCrypto crates, `zeroize`, `subtle`) | Rust workspace + JSON differential test runner matching Go vectors (`money`, `capacity`, `statemachine`, `controller`, `reward`, `budget`, `activity`, `AuditHash`, `manifestMAC`, `CIRCBK1`) | Existing Go baseline as differential oracle (no Go refactor required) | 100% pass across Go + Python + Rust conformance suites |
-| **M2 — Offline Verifier & Signed Checkpoint (`circula.checkpoint.v1`)** | Standalone Rust CLI verifying SQLite snapshots, backup `CIRCBK1` + HMAC-v2 manifests, `audit-anchor` v2, and Ed25519 `circula.checkpoint.v1` witness checkpoints | `circula-checkpoint` crate + `circula-verify` CLI + positive/negative rollback/equivocation test vectors | Optional read-only integration or sidecar invocation after owner review | Independent verification of real Team B backup/snapshot fixtures; rollback/tamper negative tests pass |
+| **M0 — Spec Freeze & Boundary Contract** | Pin post-PR #168 baseline `41bee41`, publish normative `CPS-002`, `CPS-013`, `CPS-017`, `INTERFACE-CONTRACT`, `THREAT-MODEL-CRYPTO`, `LEDGER-RESEARCH`, updated `TRACEABILITY.md` | Complete normative specs & diagrams; zero Go/JSON regressions | Maintain `main` stability & `docs/DECISIONS.md` | `diagram_qualification.py` passes; zero spec-vs-code untracked conflicts |
+| **M1 — Pure Rust Core & Differential Parity** | Implement `circula-core`, `circula-econ`, `circula-crypto` in `sdk/rust/` (zero `unsafe`, audited RustCrypto crates, `zeroize`, `subtle`) | Rust workspace + JSON differential test runner matching Go vectors (`money`, `capacity`, `statemachine`, `controller`, `reward`, `budget`, `activity`, `AuditHash`, `manifestMAC`, `CIRCBK1`) | Existing Go baseline as differential oracle (no Go refactor required) | 100% pass across Go + Python + Rust conformance suites |
+| **M2 — Offline Verifier & Signed Checkpoint (`circula.checkpoint.v1`)** | Standalone Rust CLI verifying SQLite snapshots, backup `CIRCBK1` + HMAC-v2 manifests, `audit-anchor` v2, and Ed25519 `circula.checkpoint.v1` witness checkpoints | `circula-crypto::checkpoint` module + `circula-verify` CLI + positive/negative rollback/equivocation test vectors | Optional read-only integration or sidecar invocation after owner review | Independent verification of real Team B backup/snapshot fixtures; rollback/tamper negative tests pass |
 | **M3 — Typed `/api/v1` Client SDK** | Ergonomic, type-safe Rust `/api/v1` client enforcing `CPS-017` checklist (strict `i64` money, idempotency, ETag, cursor pagination, RFC 9457 error typing) | `circula-client` crate + contract integration tests against live Go `circula serve` | Stable `/api/v1` contract + OpenAPI 3.1 parity | End-to-end contract suite passing against Team B server |
 | **M4 — Governed Runtime Adoption *(Owner-Gated)*** | Optional wiring of `circula.checkpoint.v1` into `cmd/circula` backup/restore workflows or adoption of resolved 2026-12-16 owner directions (membership probation, 2-of-3 operator auth, 60m backups, signed rollback detection) | Protocol v1.1 / v2.0 spec amendments + updated conformance vectors | Go service/CLI implementation after explicit owner approval of open semantics | Owner sign-off, independent security audit (`SEC-033`), full release gate |

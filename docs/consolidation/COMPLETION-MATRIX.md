@@ -26,12 +26,12 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 | 012 | Decision guards | Dispute decision schema and cases | Python and Rust preflight, Go service tests | High-impact and elected reviewer semantics |
 | 013 | Normative audit, proposed checkpoints | Audit chain | Go, Python and Rust audit vectors | Operational rollback and recovery qualification |
 | 014–016 | Security and storage boundaries | Pending | Go authorization and restore tests, Rust backup primitives | Export, identity and durable recovery contracts |
-| 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust | Remaining API operations and version migration |
+| 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust | Remaining live paths and version migration |
 | 018–019 | Draft | Pending | Conformance harness implemented | Independent qualification and deferred simulation |
 
 ## Implementation measures
 
-The Rust workspace has seven crates. The client has typed methods for 45 of 95 distinct OpenAPI operations (47.4%). Health is outside that denominator. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
+The Rust workspace has seven crates. The client has typed methods covering 95 of 95 distinct OpenAPI method and path pairs. At `0126583`, a temporary instrumented copy of the Rust request builder counted the paths emitted by the client tests and the live Go handler example. Matching HTTP methods and templated paths gave 85 in mock tests and 55 live (57.9%), with 95 in the union. Health is outside that denominator. This measures operation reach, not every input, authentication mode or response. The ongoing CI gate runs the tests without request tracing. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
 
 The generated application matrix contains 65 FR rows. Counting only status beginning with “built” and a test citation yields 64/65 (98.5%) with recorded implementation evidence. This excludes requirements outside FR, including authentication and recovery security gates. It does not measure test passes or end-to-end readiness.
 
@@ -59,4 +59,4 @@ No open standalone issues were returned. The 14 open PR heads were reviewed by s
 | #163 67900e8a, #179 4fa5f908 | Expansion and future roadmap drafts remain separate. |
 | #169 92d8271d, #170 c36d2744, #171 f2c2c061, #172 e508d11a, #173 437350b9 | Independent dependency updates. Keep locked versions for this comparison. |
 
-Next dependencies are the remaining typed operations, durable settlement and rollback evidence, and machine models for unregistered volumes. Owner decisions in section 6 still govern independent recovery approval, objectors, temporary appointment powers, high-impact dispute thresholds and signal retention classes. Keep commercial terms unpublished and retain AGPL-3.0-only defaults.
+Next dependencies are broader live interoperability, durable settlement and rollback evidence, and machine models for unregistered volumes. Owner decisions in section 6 still govern independent recovery approval, objectors, temporary appointment powers, high-impact dispute thresholds and signal retention classes. Keep commercial terms unpublished and retain AGPL-3.0-only defaults.
