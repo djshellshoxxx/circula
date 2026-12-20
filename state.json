@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-PR180-actual-main-verification-20261219",
-  "status": "active_actual_main_race_waiting_incremental_pr167_preservation",
+  "status": "active_actual_main_linux_pass_macos_pending_preservation_complete",
   "owner": "circula-main180-verification-root-20261219",
   "branch": "automation/circula-coordinator",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
@@ -21,7 +21,9 @@
   "documentation_candidate": "055f4bad2e0cc29ef7f8ba407505d4b122a93031",
   "documentation_tree": "0c717726069aabb629d2accbde93bd5c35f59524",
   "redundant_closed_pr": 178,
-  "preserving_main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898"
+  "preserving_main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "linux_job": 156035814927,
+  "linux_artifact": 17344407974
 },
 {
   "task_id": "CORE-PR180-export-preflight-review-20261219",

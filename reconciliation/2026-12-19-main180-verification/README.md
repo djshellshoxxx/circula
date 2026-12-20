@@ -8,7 +8,8 @@ December 19, 2026 Pacific. The repository owner merged PR #180 at **81ffa5719d4e
 
 - [Windows job 156035814869](https://github.com/djshellshoxxx/circula/actions/runs/50568849873/job/156035814869) completed successfully. Its exact checkout and Go 1.26.12 windows/amd64 are recorded in the log. The full command `go test -count=1 -timeout=20m ./...` passed 23 packages, plus one package without tests. This is ordinary Windows testing, with runtime skips unenumerated by its nonverbose output.
 - [Protocol job 156035814952](https://github.com/djshellshoxxx/circula/actions/runs/50568849873/job/156035814952) completed successfully at the same main SHA. Actual Go 1.26.12 linux/amd64, 11 Rust suites / 412 conformance vectors, 18 Node/WASM runtime checks and the final successful runner result were read from the complete log. The report describes 17 partial protocol volumes. This preserves the represented-rule bounds.
-- Linux and macOS actual-main race jobs remain active at this checkpoint. They are not recorded as passes. Static/security, browser, API, build and reproducibility jobs have succeeded.
+- [Linux race job 156035814927](https://github.com/djshellshoxxx/circula/actions/runs/50568849873/job/156035814927) passed with actual Go 1.26.12 linux/amd64. The complete log, recorder source and downloaded official artifact were independently reviewed. The exact clean main checkout recorded exit zero for `go test -json -count=1 -race -timeout 60m ./...`. Its 4,792 terminal events comprise 23 package passes, one package without tests, 4,760 test/subtest passes and eight test skips. These are event counts, not distinct test cases or 4,792 passes. [Hashes, skips and bounds](linux-verification.json).
+- The macOS actual-main race job remains active at this checkpoint. It is not recorded as a pass. Static/security, browser, API, build and reproducibility jobs have succeeded.
 - The existing Pages workflow also reported a deployment for this main SHA outside this scope. No deployment was initiated here.
 
 Both complete decoded Windows and protocol logs were independently reviewed and retained with mode 0600 in `/workspace/scratch/95ea9c3691cf/circula-main180-20261219`. Their SHA-256 values are `90a1923b6585ac7266b9eea322c2e3568883365ab7374c1c5b412c00c4991228` (Windows, 22794 UTF-8 bytes) and `aed3364ac8736c5edda58b3da129095f73b52abbc36b006956a19ad7340600bf` (protocol, 128311 bytes). No reruns or new CI jobs were triggered.
@@ -23,9 +24,17 @@ Independent comparison of PR #174 head `4ea52a2c4725e0053dac29c9a3858277a6d8da61
 - The FR-095 ledger golden test and all seven fixture asset blobs are preserved, with additional member coverage. Ledger JSON/CSV and member CSV use byte comparisons; member JSON uses semantic comparison.
 - The single held-lock QA-011 posting/refusal/retry test is preserved verbatim. The seeded sustained hot-account retry scenario remains unique.
 - QA-004 system exemption is covered by the current named tests, including absolute balance boundaries. Six old direct-clock migrations are superseded by the existing fixture clocks and the smaller baseline.
-- Remaining original assertions include finer write-off privacy fields, some full-state refusal snapshots and member-specific limit audit details. Positive approval and independent-decision audit controls largely have current equivalents. Preserve these distinctions when reconciling the old draft; no blanket redundant closure is justified.
+- Remaining original assertions include finer write-off privacy fields, some full-state refusal snapshots and member-specific limit audit details. Source tracing confirms the existing ordinary-member audit projection clears administrator identity and reason while retaining the allowed amount: that residual is an explicit regression-test gap, not a demonstrated privacy implementation defect. Positive approval and independent-decision audit controls largely have current equivalents. Preserve these distinctions when reconciling the old draft; no blanket redundant closure is justified.
 
 [Preserving tests](https://github.com/djshellshoxxx/circula/tree/81ffa5719d4e11e0767011a2fa6d9fcdab21e898/internal/service) · [Original draft](https://github.com/djshellshoxxx/circula/pull/174)
+
+## Redundant PR consolidation
+
+[PR #178](https://github.com/djshellshoxxx/circula/pull/178) was closed unmerged, with its head and branch retained. An independent complete five-file comparison proved all intended work preserved on main; no remaining open PR depends on its branch. Exact-head CI is complete and formal review/inline-comment lists contain no outstanding source requests. A narrow status-only claim was recorded before closure; it does not assume product integration ownership. A second independent read verified the closed state, unchanged head, retained branch, preserving main and accurate evidence. [Full preservation proof](pr178-preservation.md).
+
+## PR #167 incremental preservation
+
+A fresh complete Git-tree comparison after the main merge finds 69 of its 90 changed paths identical, five absent and sixteen differing. The old reference filenames have current embedded evaluators; the additional coverage-schema difference reflects contract evolution. Unique fixed assertions, historical receipts and a decimal-string-int64 versus numeric-safe-integer portable-domain question remain. Keep the draft and source ownership intact. This is source preservation, without new runtime or cryptographic analysis. [Detailed comparison](pr167-preservation.md).
 
 ## Documentation correction aid
 
@@ -41,4 +50,4 @@ Only the recorded source/integration owner should apply the aid after reconcilin
 
 Global integration remains assigned to `codex-autonomous-01a2318d-20261201` with `workers_finished=false`; #157 has no release and unpublished xSync work remains unreconciled. This owner's external merge does not release other work or transfer integration authority. The canonical coordinator remains separate from main. Keep source refs and all substantive policy/future activation holds.
 
-Entry census covers 210 heads in pages 100 + 100 + 10 + 0. PR count decreased from 15 to 14 through the external merge. The inherited 29 historical dispositions retain their uncertainty. This scope made zero product ref changes, PR mutations, closures, merges, deployments or job triggers. The documentation aid remains prepared, while actual-main race verification continues.
+Entry census covers 210 heads in pages 100 + 100 + 10 + 0. The prior handoff listed 15 PRs. At this run's live entry, 14 remained after the owner's external merge; the redundant closure of PR #178 reduced that to 13. The inherited 29 historical dispositions retain their uncertainty. This scope closed one redundant PR and added its preservation evidence to its description. It made zero product ref changes, merges, deployments or job triggers. The documentation aid remains prepared, while macOS actual-main race verification continues.

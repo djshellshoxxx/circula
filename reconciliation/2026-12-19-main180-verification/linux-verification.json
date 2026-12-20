@@ -1,0 +1,53 @@
+{
+  "run": 50568849873,
+  "job": 156035814927,
+  "head": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "runtime": "go1.26.12 linux/amd64",
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-race",
+    "-timeout",
+    "60m",
+    "./..."
+  ],
+  "exit_code": 0,
+  "dirty": false,
+  "terminal_records": 4792,
+  "package_events": {
+    "pass": 23,
+    "skip": 1,
+    "fail": 0
+  },
+  "test_subtest_events": {
+    "pass": 4760,
+    "skip": 8,
+    "fail": 0
+  },
+  "log": {
+    "bytes": 25324,
+    "sha256": "c56e4a11df8e42ae88547fc495a3710e5d4eeab915797751974cfea78e85a592"
+  },
+  "artifact": {
+    "id": 17344407974,
+    "zip_bytes": 192539,
+    "zip_sha256": "64f7264f1dacbe6dfdde6896098c279940d048379e2e182c3abc0f6fad383950",
+    "json_bytes": 1034008,
+    "json_sha256": "6dc945f4511792b6d438d0260e4551b3879953b4f9e26de2a19489347c20881e",
+    "source_digest": "6029f34a25212e0282ca72bb6cb1c8ec689c8f5150053e45984c9169cdc6eee9"
+  },
+  "skipped_tests": [
+    "TestBackupStagingRefusesForeignOwnedParent",
+    "TestBackupWorkLeaseChild",
+    "TestRestoreSwapCrashChild",
+    "TestRustSignedBackupLive",
+    "TestRustClientLive",
+    "TestLoadConcurrentTrades",
+    "TestLoginTimingStatistical",
+    "TestQA010CrashChild"
+  ],
+  "skipped_package": "github.com/djshellshoxxx/circula/internal/storetest",
+  "bounds": "Package, test and subtest terminal records are not distinct cases. Eight opt-in/helper/prerequisite test skips remain skips; the no-test package is separate. Compact recorder output does not retain complete native Go diagnostics or individual skip reasons. Independent complete log/artifact review passed. Raw log/artifact remain private."
+}
