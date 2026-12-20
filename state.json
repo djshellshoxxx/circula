@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-dependency-graph-composition-review-20261220",
+  "owner": "circula-dependency-graph-review-root-20261220",
+  "status": "active_source_composition_review",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-dependency-graph-review-20261220",
+  "scope": "One source-only native merge/content review of unchanged dependency PR170/172/173 on exact main. Own reconciliation only; no dependency source edits/adoption/productrefs/PR mutations/CI/integration takeover, policy or activation. Preserve refs and existing source owners.",
+  "acceptance": "Pin full manifests/checksums/licencecatalogue and current-source merge-tree calculations, identify exact conflict/combination graph deltas and owner closure gates; independently review. Source-only is not resolved Go graph/compilation/licence acceptance.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-dependency-graph/README.md"
+},
+{
   "task_id": "CORE-QA041-UX030-composed-delivery-20261220",
   "owner": "circula-composed-delivery-root-20261220",
   "status": "released_selected_composition_and_go_delivery_complete",
