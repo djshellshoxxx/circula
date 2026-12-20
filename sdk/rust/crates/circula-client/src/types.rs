@@ -926,3 +926,150 @@ pub struct AuditEventView {
     /// Hex-encoded hash-chain digest.
     pub hash: String,
 }
+
+/// Credential-scoped profile from `GET /me`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ProfileView {
+    /// Authenticated person.
+    pub person_id: String,
+    /// IANA time zone, or UTC if unset.
+    pub time_zone: Option<String>,
+    /// Only memberships in scope of this credential.
+    pub memberships: Vec<MembershipView>,
+}
+
+/// Caller membership, including the caller's roles.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MembershipView {
+    /// Parent network.
+    pub network_id: String,
+    /// Network-local member identifier.
+    pub member_id: String,
+    /// Name shown to members.
+    pub display_name: String,
+    /// Current membership status.
+    pub status: circula_core::MemberStatus,
+    /// Network-local roles.
+    pub roles: Vec<MemberRole>,
+}
+
+/// Elevated roles in one network.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MemberRole {
+    /// Network administrator.
+    Admin,
+    /// Dispute reviewer.
+    Reviewer,
+}
+
+/// Public directory projection. No account balances or private profile fields.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MemberView {
+    /// Network-local identifier.
+    pub id: String,
+    /// Name shown to members.
+    pub display_name: String,
+    /// Current membership status.
+    pub status: circula_core::MemberStatus,
+}
+
+/// Historical snapshot from `GET /accounts/me?at=...`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct HistoricalBalance {
+    /// RFC 3339 snapshot instant.
+    pub as_of: String,
+    /// Signed posted balance in minor units.
+    pub balance_minor: SignedMinorWireAmount,
+    /// Balance direction.
+    pub direction: BalanceDirection,
+    /// Network currency precision.
+    pub decimals: u8,
+    /// Ledger sequence at the requested instant.
+    pub ledger_seq: i64,
+    /// Distinguishes a net zero balance from no activity.
+    pub has_postings_by_as_of: bool,
+}
+
+/// One caller-visible posting from `GET /accounts/me/entries`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct AccountEntry {
+    /// Transaction that caused this posting.
+    pub transaction_id: String,
+    /// Kind of transaction.
+    pub kind: TxKind,
+    /// Transaction status.
+    pub status: TxStatus,
+    /// Posting sequence.
+    pub ledger_seq: i64,
+    /// Change in the caller's balance.
+    pub amount_minor: SignedMinorWireAmount,
+    /// Other member, if present.
+    pub counterparty_member_id: Option<String>,
+    /// Other member's display name, if present.
+    pub counterparty_display_name: Option<String>,
+    /// Posting instant, if available.
+    pub posted_at: Option<String>,
+}
+
+/// Transaction detail with its event link.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct TransactionDetail {
+    /// Current transaction.
+    #[serde(flatten)]
+    pub transaction: TransactionView,
+    /// Informational link. The client builds its own local events path.
+    pub events_url: String,
+}
+
+/// One transition from the transaction history.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct TransactionEvent {
+    /// Previous status. The first event has the empty wire string.
+    #[serde(deserialize_with = "prior_status")]
+    pub from: Option<TxStatus>,
+    /// New status.
+    pub to: TxStatus,
+    /// Actor category.
+    pub actor_type: TransactionActor,
+    /// Empty for system events.
+    pub actor_id: String,
+    /// RFC 3339 transition time.
+    pub occurred_at: String,
+}
+
+fn prior_status<'de, D: Deserializer<'de>>(d: D) -> Result<Option<TxStatus>, D::Error> {
+    let status = String::deserialize(d)?;
+    if status.is_empty() {
+        return Ok(None);
+    }
+    TxStatus::deserialize(de::value::StringDeserializer::new(status)).map(Some)
+}
+
+/// Transaction status event actor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TransactionActor {
+    /// Member action.
+    Member,
+    /// Automatic action.
+    System,
+}
+
+/// Listing merge patch. Omitted fields retain their existing values.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize)]
+pub struct PatchListingRequest {
+    /// Replacement title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Replacement description.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// `None` leaves the price unchanged, `Some(None)` clears it,
+    /// and `Some(Some(amount))` sets a positive price.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_minor: Option<Option<MinorWireAmount>>,
+    /// Replacement lifecycle status.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<ListingStatus>,
+}

@@ -34,11 +34,13 @@ pub use transport::{
     DEFAULT_MAX_RESPONSE_BYTES,
 };
 pub use types::{
-    AuditEventView, BalanceDirection, BalanceResponse, BearerToken, ClosureExportView, ClosureView,
-    CreateListingRequest, CreateTransactionRequest, HealthResponse, IdempotencyKey, JoinMode,
-    ListingKind, ListingStatus, ListingView, MinorWireAmount, NetworkId, NetworkPolicyView,
-    NetworkStatus, Page, PageCursor, SignedMinorWireAmount, StrongEtag, SuspensionView,
-    TradeDirection, TransactionAcceptResponse, TransactionView, MAX_IDEMPOTENCY_KEY_LEN,
+    AccountEntry, AuditEventView, BalanceDirection, BalanceResponse, BearerToken,
+    ClosureExportView, ClosureView, CreateListingRequest, CreateTransactionRequest, HealthResponse,
+    HistoricalBalance, IdempotencyKey, JoinMode, ListingKind, ListingStatus, ListingView,
+    MemberRole, MemberView, MembershipView, MinorWireAmount, NetworkId, NetworkPolicyView,
+    NetworkStatus, Page, PageCursor, PatchListingRequest, ProfileView, SignedMinorWireAmount,
+    StrongEtag, SuspensionView, TradeDirection, TransactionAcceptResponse, TransactionActor,
+    TransactionDetail, TransactionEvent, TransactionView, MAX_IDEMPOTENCY_KEY_LEN,
     MAX_NETWORK_ID_LEN, MAX_PAGE_CURSOR_LEN, MAX_UNSIGNED_MINOR_LEN,
 };
 pub use vocab::{
