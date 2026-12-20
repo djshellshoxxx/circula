@@ -128,6 +128,54 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let admin = client()?;
     let guest = client()?;
     assert!(matches!(alice.get_policy(), Err(ClientError::Problem(p)) if p.status == 403));
+    let check = admin
+        .run_consistency_check(&IdempotencyKey::new("verify-ledger")?)?
+        .data;
+    assert!(check.ok && admin.get_consistency_check(&check.id)?.data.ok);
+    assert!(!admin
+        .list_admin_audit_events(&Default::default(), None, Some(1))?
+        .data
+        .items
+        .is_empty());
+    admin.preview_closure()?;
+    let item = admin
+        .create_announcement(
+            &circula_client::CreateAnnouncementRequest {
+                title: "New opening hours".into(),
+                body: "The office opens on Saturdays.".into(),
+                effective_at: None,
+                supersedes_id: None,
+            },
+            &IdempotencyKey::new("hours")?,
+        )?
+        .data;
+    assert!(admin
+        .list_admin_announcements(None, None)?
+        .data
+        .items
+        .iter()
+        .any(|a| a.id == item.id));
+    assert!(alice
+        .list_announcements(None, None)?
+        .data
+        .items
+        .iter()
+        .any(|a| a.id == item.id));
+    admin.delete_announcement(&item.id)?;
+    let inbox = alice.list_notifications(true, None, None)?.data;
+    let notification = inbox.items.first().ok_or("missing trade notification")?;
+    let unread = alice.unread_count()?.data.unread;
+    assert_eq!(
+        alice
+            .mark_notifications_read(&[&notification.id])?
+            .data
+            .marked,
+        1
+    );
+    assert_eq!(alice.unread_count()?.data.unread + 1, unread);
+    alice.list_challenges(None, None, None)?;
+    alice.list_admin_recovery_events(None, None)?;
+    alice.list_admin_recovery_requests(None, None)?;
     let policy = admin.get_policy()?;
     let tag = policy.etag.ok_or("missing policy revision")?;
     let patch = PolicyPatch {
