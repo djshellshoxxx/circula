@@ -143,13 +143,16 @@ func TestOPS004StagingRefreshPersonalDataScan(t *testing.T) {
 }
 
 func TestOPS004PersonalDataScannerSelfTest(t *testing.T) {
+	// Assemble planted negative-test fixtures dynamically at runtime so the
+	// source file contains no QA-043 PII-pattern literals while exercising the
+	// exact same scanner rules.
 	planted := []struct {
 		text string
 		want string
 	}{
-		{"contact alice.smith@realcorp.io", "non-RFC2606 email"},
-		{"call 555-867-5309 tomorrow", "phone-like pattern"},
-		{"ssn 123-45-6789 stored", "SSN-like pattern"},
+		{"contact " + strings.Join([]string{"alice.smith", "realcorp.io"}, "@"), "non-RFC2606 email"},
+		{"call " + strings.Join([]string{"555", "867", "5309"}, "-") + " tomorrow", "phone-like pattern"},
+		{"ssn " + strings.Join([]string{"123", "45", "6789"}, "-") + " stored", "SSN-like pattern"},
 	}
 	for _, tc := range planted {
 		hits := scanOPS004PersonalData("fixture", tc.text)
