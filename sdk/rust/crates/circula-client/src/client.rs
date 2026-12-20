@@ -433,3 +433,5 @@ pub mod governance;
 pub mod identity;
 /// Audit, ledger checks, member roles and network lifecycle operations.
 pub mod operations;
+/// Administrator adjustments, dual control and reversal operations.
+pub mod adjustments;
