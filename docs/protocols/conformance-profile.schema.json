@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-019 conformance entry points",
+  "type": "object", "additionalProperties": false,
+  "required": ["protocol", "version", "modules"],
+  "properties": {
+    "protocol": {"const": "CPS-019"},
+    "version": {"const": "0.1-draft"},
+    "modules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/module"}}
+  },
+  "$defs": {
+    "files": {"type": "array", "uniqueItems": true},
+    "module": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "volume", "boundary", "vectors", "python", "node", "go", "rust"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+        "volume": {"type": "string", "pattern": "^CPS-0[01][0-9]$"},
+        "boundary": {"type": "string", "minLength": 1},
+        "vectors": {"$ref": "#/$defs/files", "items": {"type": "string", "pattern": "^[a-z0-9-]+[.]json$"}},
+        "python": {"$ref": "#/$defs/files", "minItems": 1, "items": {"type": "string", "pattern": "^conformance/[a-z0-9_]+[.]py$"}},
+        "node": {"$ref": "#/$defs/files", "items": {"type": "string", "pattern": "^conformance/[a-z0-9_]+[.]mjs$"}},
+        "go": {"$ref": "#/$defs/files", "items": {"type": "string", "pattern": "^internal/(service|api|protocolcheck)/[a-z0-9_]+_test[.]go#Test[A-Za-z0-9_]+$"}},
+        "rust": {"$ref": "#/$defs/files", "items": {"type": "string", "pattern": "^sdk/rust/crates/circula-[a-z-]+/tests/[a-z0-9_]+[.]rs#[a-z0-9_]+$"}}
+      },
+      "anyOf": [
+        {"properties": {"go": {"minItems": 1}}},
+        {"properties": {"rust": {"minItems": 1}}}
+      ]
+    }
+  }
+}
