@@ -337,7 +337,7 @@ impl<'de> Deserialize<'de> for IdempotencyKey {
 /// Validated strong quoted HTTP `ETag` (`"..."`) for `If-Match` optimistic concurrency (CPS-017 §2.3).
 ///
 /// Rejects weak or unquoted tags, quotes, backslashes, whitespace and controls.
-/// Commas are excluded because the Go adapter splits If-Match lists on them.
+/// Commas are excluded because older Go adapters split If-Match lists on them.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
 pub struct StrongEtag(String);
 
