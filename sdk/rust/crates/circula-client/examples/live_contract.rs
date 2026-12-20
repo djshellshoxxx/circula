@@ -109,6 +109,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         DisputeStatus::Withdrawn
     );
 
+    use circula_client::{ExportFormat, ExportScope};
+    let job = alice
+        .create_export(
+            ExportScope::Mine,
+            ExportFormat::Json,
+            &IdempotencyKey::new("my-export")?,
+        )?
+        .data;
+    assert!(matches!(bob.get_export(&job.id), Err(ClientError::Problem(p)) if p.status == 404));
+    let ready = alice.get_export(&job.id)?.data;
+    let archive = alice.download_export(&ready, 1 << 20)?;
+    assert!(archive.as_bytes().starts_with(b"PK"));
+    assert!(
+        matches!(bob.download_export(&ready, 1 << 20), Err(ClientError::Problem(p)) if p.status == 404)
+    );
+
     let admin = client()?;
     let guest = client()?;
     assert!(matches!(alice.get_policy(), Err(ClientError::Problem(p)) if p.status == 403));

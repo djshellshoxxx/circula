@@ -1251,3 +1251,36 @@ fn policy_patch_distinguishes_explicit_zero_and_false_from_default_omission() {
         serde_json::json!({"signup_grant_minor":"0","activity_signals_enabled":false})
     );
 }
+
+#[test]
+fn export_checks_scope_budget_and_digest_before_releasing_bytes() {
+    use circula_client::{ExportFormat, ExportJob, ExportScope};
+    let meta = r#"{"id":"job","scope":"mine","format":"json","status":"complete","created_at":"now","expires_at":"later","bytes":3,"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","artefact_url":"https://example.org/ignore"}"#;
+    let job: ExportJob = serde_json::from_str(meta).unwrap();
+    let zip = |bytes: &[u8]| HttpResponse {
+        status: 200,
+        headers: vec![
+            ("Content-Type".into(), "application/zip".into()),
+            ("X-Content-SHA256".into(), job.sha256.clone().unwrap()),
+        ],
+        body: bytes.to_vec(),
+    };
+    let c = CirculaClient::new(MockTransport::with_responses(vec![
+        json_resp(201, meta, &[]),
+        zip(b"bad"),
+        zip(b"abc"),
+    ]));
+    assert!(c
+        .create_export(
+            ExportScope::Audit,
+            ExportFormat::Json,
+            &IdempotencyKey::new("audit").unwrap()
+        )
+        .is_err());
+    assert!(c.download_export(&job, 2).is_err());
+    assert!(c.download_export(&job, 3).is_err());
+    assert_eq!(c.download_export(&job, 3).unwrap().as_bytes(), b"abc");
+    let requests = c.transport().take_requests();
+    assert_eq!(requests.len(), 3);
+    assert_eq!(requests[2].target, "/api/v1/exports/job/artefact");
+}

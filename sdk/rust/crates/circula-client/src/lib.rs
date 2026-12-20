@@ -30,6 +30,7 @@ pub use client::disputes::{
     OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
     ResolveDisputeRequest, ResponseWaiver,
 };
+pub use client::exports::{ExportArchive, ExportFormat, ExportJob, ExportScope};
 pub use client::{CirculaClient, DEFAULT_USER_AGENT};
 pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,

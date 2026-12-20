@@ -419,3 +419,6 @@ pub mod disputes;
 
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
+
+/// Explicitly scoped API-065 exports.
+pub mod exports;
