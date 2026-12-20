@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-19 America/Los_Angeles",
+  "main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "tree": "3ebd7ad9f50d1cc3f41613931e4846b46fe3e4e3",
+  "parents": [
+    "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+    "d7eb3de54b0c32775c912ffabd7638cb4ff603d6"
+  ],
+  "merge_actor": "djshellshoxxx",
+  "own_merge": false,
+  "actual_main_run": 50568849873,
+  "actual_main_conclusion": "success",
+  "actual_main_jobs": [
+    {
+      "id": 156035814602,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814855,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814869,
+      "name": "test (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814876,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814916,
+      "name": "test (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814927,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035814952,
+      "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035815055,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035815091,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 156035815122,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "source_head_product_jobs": 10,
+  "windows": {
+    "job": 156035814869,
+    "runtime": "go1.26.12 windows/amd64",
+    "package_successes": 23,
+    "no_test_package": 1,
+    "log_sha256": "90a1923b6585ac7266b9eea322c2e3568883365ab7374c1c5b412c00c4991228",
+    "bytes": 22794,
+    "bounds": "Ordinary nonverbose suite, runtime test skips not enumerated."
+  },
+  "protocol": {
+    "job": 156035814952,
+    "runtime": "go1.26.12 linux/amd64",
+    "rust_suites": 11,
+    "vectors": 412,
+    "node_wasm_checks": 18,
+    "partial_volumes": 17,
+    "log_sha256": "aed3364ac8736c5edda58b3da129095f73b52abbc36b006956a19ad7340600bf",
+    "bytes": 128311,
+    "bounds": "Exact Python/Rust/Node version strings absent from log; represented profiles do not imply full protocol qualification."
+  },
+  "docs_aid": {
+    "commit": "055f4bad2e0cc29ef7f8ba407505d4b122a93031",
+    "parent": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+    "tree": "0c717726069aabb629d2accbde93bd5c35f59524",
+    "patch_sha256": "d99cbb326b078fb60c1d737cc01bfc59e91a5598766735df8fab9e03a7741581",
+    "checks": [
+      "go mod verify",
+      "make traceability",
+      "make traceability-check",
+      "git diff --check",
+      "isolated-index exact patch tree"
+    ],
+    "runtime": "go1.26.12 linux/amd64",
+    "GOMOD": "checkout/go.mod explicitly asserted",
+    "Git_binding": "GIT_DIR and GIT_WORK_TREE explicitly bound; buildvcs=true",
+    "state": "isolated clean commit and coordinator patch; no product ref",
+    "preimages": {
+      "docs/TODO.md": "fdae615ecee89ac77f5e12554c8801eeb465fe6c",
+      "docs/TRACEABILITY.md": "2a492c9ffe288e8fcee21ecd711cfb80f2937736",
+      "docs/specs/03-domain-model.md": "256c55369e704dceec14771c4f0ffddfdabd9b73",
+      "docs/specs/12-quality-test-plan.md": "e98cb45954a65a59eb589e0c8460e44fbff856d1"
+    },
+    "postimages": {
+      "docs/TODO.md": "79634d770331c13bbb583d9d21e3151b66e08cae",
+      "docs/TRACEABILITY.md": "62f9fb11b539f4824b34b361e89422e7d4a17de0",
+      "docs/specs/03-domain-model.md": "7f562e82d581391c82e1c53b8e300f2d69b34676",
+      "docs/specs/12-quality-test-plan.md": "0403260014bfeb0fcd3bb803c18c7c8e20b70136"
+    }
+  },
+  "metrics": {
+    "entry_open_prs": 14,
+    "final_open_prs": 13,
+    "own_pr_closures": [
+      178
+    ],
+    "new_product_branches": 0,
+    "own_product_ref_changes": 0,
+    "own_job_triggers": 0,
+    "own_deployments": 0,
+    "heads": 210,
+    "census_pages": [
+      100,
+      100,
+      10,
+      0
+    ],
+    "active_runs": 0,
+    "queued_runs": 0
+  },
+  "independent_reviews": "Exact docs source/patch, PR174 preservation, all four native job logs, Linux artifact, PR178 preservation/postclosure, PR167 source preservation completed. Not formal GitHub approval.",
+  "holds": "Global integration owner active/workers_finished=false; xSync unresolved; issue157 no release. Protection403 unknown. All substantive policy/privacy/future holds preserved.",
+  "private_evidence_root": "/workspace/scratch/95ea9c3691cf/circula-main180-20261219"
+}

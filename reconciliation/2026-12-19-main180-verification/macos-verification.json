@@ -1,0 +1,27 @@
+{
+  "run": 50568849873,
+  "job": 156035814916,
+  "head": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "runtime": "go1.26.12 darwin/amd64",
+  "CGO_ENABLED": 1,
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "-p",
+    "2",
+    "-timeout=75m",
+    "./..."
+  ],
+  "job_conclusion": "success",
+  "package_success_summaries": 23,
+  "no_test_packages": 1,
+  "log": {
+    "path": "/workspace/scratch/95ea9c3691cf/circula-main180-20261219/macos-private.log",
+    "bytes": 26788,
+    "sha256": "340bf89e6ad48c308f66327b2562092979e963d308a8768322118228ed0b9eaf",
+    "mode": "0o600"
+  },
+  "bounds": "Complete native log independently reviewed. Nonverbose output cannot enumerate runtime test skips. OS-alternate generic step skipped; actual macOS race step succeeded. No rerun or assertion changes."
+}

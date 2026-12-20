@@ -85,7 +85,7 @@
     },
     {
       "name": "automation/circula-coordinator",
-      "sha": "7f3b0947bba64fb79edee1431f86593037e3e6cc"
+      "sha": "16979676320e6468301ea3fb78805f2d7f0e70b4"
     },
     {
       "name": "chatgpt/circula-consolidation-review-20261111",
@@ -850,6 +850,7 @@
   ],
   "entry_pr_count": 14,
   "final_pr_count": 13,
+  "prior_handoff_pr_count": 15,
   "external_merged_pr": 180,
   "own_redundant_closed_pr": 178,
   "added": [],
@@ -857,5 +858,5 @@
   "changed_vs_entry": [
     "automation/circula-coordinator"
   ],
-  "coverage": "Full branch-ref metadata; historical semantic dispositions are not freshly re-proven. Coordinator SHA is the inventory observation before final release."
+  "coverage": "Full branch-ref metadata. The 29 inherited historical semantic dispositions are not freshly re-proven. Coordinator SHA is the inventory observation before final release."
 }

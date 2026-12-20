@@ -9,21 +9,25 @@
   "tasks": [
 {
   "task_id": "CORE-PR180-actual-main-verification-20261219",
-  "status": "active_actual_main_linux_pass_macos_pending_preservation_complete",
+  "status": "released_actual_main_ci_pass_docs_aid_preserved_pr178_closed",
   "owner": "circula-main180-verification-root-20261219",
   "branch": "automation/circula-coordinator",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "source_pr": 180,
   "scope": "Independent actual-main qualification and source-preservation reconciliation after external PR180 merge. No integration ownership, product changes, reruns, deployment or held activation. Includes an isolated documentation correction aid for proven stale DOM-025, FR-095, QA-011 and QA-041 queue/spec claims, with generated traceability from authoritative sources. No policy changes or product-ref publication. Includes status-only redundant closure of PR178 after full five-path preservation, no dependent PR bases, terminal exact-head CI and no task owner or human hold. This does not assume product integration ownership. Read-only incremental PR167 preservation comparison against newly merged main, retaining existing source ownership and contract evolution; no source mutation or closure.",
   "acceptance": "Verify exact merge tree/parents, source head results and separate actual-main required Go/native/protocol jobs. Review PR174 unique source preservation and remove completed implementation claims from owned handoff queue. Preserve incomplete gates, owners and holds. Refresh PR178 head and dependencies immediately before closure; record preserving main and leave source ref intact.",
-  "workers_finished": false,
+  "workers_finished": true,
   "handoff": "reconciliation/2026-12-19-main180-verification/README.md",
   "documentation_candidate": "055f4bad2e0cc29ef7f8ba407505d4b122a93031",
   "documentation_tree": "0c717726069aabb629d2accbde93bd5c35f59524",
   "redundant_closed_pr": 178,
   "preserving_main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "linux_job": 156035814927,
-  "linux_artifact": 17344407974
+  "linux_artifact": 17344407974,
+  "reviewers_finished": true,
+  "actual_main_run": 50568849873,
+  "actual_main_result": "All10 configured product jobs success; native/log/artifact bounds in handoff. Formal/protection unknown.",
+  "next": "Recorded source owner reconciles selective four-document aid and current preimages; preserves remaining PR174 and PR167 assertions in current contracts. Global ownership/xSync and all substantive holds unchanged; reuse exact completed profiles without status reruns."
 },
 {
   "task_id": "CORE-PR180-export-preflight-review-20261219",
