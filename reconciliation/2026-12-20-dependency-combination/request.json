@@ -1,0 +1,21 @@
+{
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "prepared_tree": "6cf9308ef557119ff44c1406c549a3c01c4f6717",
+  "prepared_commit": "64685978bbe2cfa4f07748087ec3b96026a41034",
+  "patch_sha256": "ca1a4717eaefd5e292224a1050ffd812531a71f8ac915e84614cf26063faad82",
+  "patch_bytes": 8354,
+  "source_heads": {
+    "170": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "172": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "173": "437350b9be3064133d5b5d438b590e2f5b67de4a"
+  },
+  "controller_sha256": "755bfae0bde5b4b7e9c41cf1e9b55b5976d3104c90cb06e458a6720ca5a008ad",
+  "required_versions": {
+    "golang.org/x/crypto": "v0.61.0",
+    "golang.org/x/sys": "v0.51.0",
+    "golang.org/x/text": "v0.45.0",
+    "modernc.org/libc": "v1.83.2",
+    "modernc.org/memory": "v1.13.2",
+    "github.com/getkin/kin-openapi": "v0.154.0"
+  }
+}

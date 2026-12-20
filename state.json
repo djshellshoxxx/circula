@@ -10,7 +10,7 @@
 {
   "task_id": "CORE-dependency-combination-qualification-20261220",
   "owner": "circula-dependency-combination-root-20261220",
-  "status": "active_isolated_resolution_preparation",
+  "status": "active_hosted_graph_qualification",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220",
@@ -18,7 +18,8 @@
   "acceptance": "Exact six versionbumps and suppliedsum intent preserved; actualGo1.26.12/GOMOD/Gitstamp/modules/tidy/licences/finalsource checks and cleanCLI build with independent prelaunch/final review. Selected graph/build only, fullcandidate/platform/formal gates separate.",
   "workers_finished": false,
   "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-20-dependency-combination/README.md"
+  "handoff": "reconciliation/2026-12-20-dependency-combination/README.md",
+  "prelaunch_review_finished": true
 },
 {
   "task_id": "CORE-dependency-graph-composition-review-20261220",
