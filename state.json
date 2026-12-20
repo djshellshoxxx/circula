@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-native-windows-combined-fixtures-20261219",
-  "status": "active_native_windows_corrected_diagnostic_requested",
+  "status": "active_native_windows_stat_refresh_requested",
   "owner": "circula-native-windows-root-20261219",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
   "branch": "automation/circula-coordinator",
@@ -18,7 +18,7 @@
   "handoff": "reconciliation/2026-12-19-windows-combination/request.json",
   "workers_finished": false,
   "workflow": ".github/workflows/circula-native-fixtures.yml",
-  "review": "Independent review of final corrected actual YAML, literal insertion/quote check passed. All source and tree guards retained.",
+  "review": "Independent reviewed narrow correction --index on checkout-index updates stat metadata; strict diff --exit-code plus fresh status kept before hashes/tree. No assertion weakening.",
   "prior_run": 50560611199,
   "prior_outcome": "Preparation failed at clean-baseline guard; tests skipped. Dirty paths not logged. Native product result unknown.",
   "prior_runs": [
@@ -29,6 +29,10 @@
     {
       "run": 50560921318,
       "outcome": "Generated config diagnostic quote corrupted by JS replacement semantics, PowerShell parse failed before commands, tests skipped"
+    },
+    {
+      "run": 50561129844,
+      "outcome": "776 status paths, subsequent content and index diffs empty, stale captured dirty status abort; tests skipped"
     }
   ]
 },

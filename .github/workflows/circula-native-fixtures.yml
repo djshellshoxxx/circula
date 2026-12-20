@@ -46,11 +46,13 @@ jobs:
           if ((git -C ../receipt rev-parse HEAD) -ne '${{ github.sha }}') { throw 'Receipt mismatch' }
           git -C ../receipt config core.autocrlf false
           git -C ../receipt config core.eol lf
-          git -C ../receipt checkout-index --all --force
+          git -C ../receipt checkout-index --all --force --index
           git config core.autocrlf false
           git config core.eol lf
-          git checkout-index --all --force
+          git checkout-index --all --force --index
           git config --show-origin --get-regexp '^core\.(autocrlf|eol|filemode|symlinks)$'
+          git diff --exit-code
+          git diff --cached --exit-code
           $dirty = @(git status --porcelain)
           Write-Output ("Baseline status count: " + $dirty.Count)
           $dirty | Write-Output
