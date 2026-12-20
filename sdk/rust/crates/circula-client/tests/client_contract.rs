@@ -569,6 +569,8 @@ fn header_path_query_and_token_safety() {
     assert!(StrongEtag::new(r#"W/"abc123""#).is_err());
     assert!(StrongEtag::new("abc123").is_err());
     assert!(StrongEtag::new(r#""a"b""#).is_err());
+    assert!(StrongEtag::new(r#""a,*,b""#).is_err());
+    assert!(StrongEtag::new(r#""a b""#).is_err());
     assert!(StrongEtag::new("\"a\r\nb\"").is_err());
 
     // PageCursor bounds.
@@ -925,5 +927,194 @@ fn listing_patch_preserves_null_and_preconditions() {
     assert_eq!(
         reqs[1].body.as_deref(),
         Some(&br#"{"price_minor":null,"status":"paused"}"#[..])
+    );
+}
+
+const CASE_JSON: &str = r#"{"id":"d","transaction_id":"t","opened_by":"m","category":"wrong_amount","statement":"charged twice","status":"open","outcome":null,"reversal_amount_minor":"0","reviewer_id":null,"reason":"","opened_at":"2026-01-01T12:00:00Z","decided_at":null}"#;
+
+#[test]
+fn dispute_queries_are_scoped_and_reports_require_an_explicit_read() {
+    use circula_core::DisputeStatus;
+    let mut detail: serde_json::Value = serde_json::from_str(CASE_JSON).unwrap();
+    let transaction: serde_json::Value = serde_json::from_str(SAMPLE_TX_JSON).unwrap();
+    let extra = serde_json::json!({"transaction":transaction,"payer_display_name":"M","payee_display_name":"P","events":[{"action":"opened","actor_id":"m","occurred_at":"2026-01-01T12:00:00Z"}],"response":null,"re_review":null,"response_deadline":"2026-01-08T12:00:00Z","decision_target":"2026-01-22T12:00:00Z","response_overdue":false,"decision_overdue":false,"transaction_reports_url":"/api/v1/disputes/d/reports"});
+    detail
+        .as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().unwrap().clone());
+    let client = build_client(vec![
+        json_resp(
+            200,
+            &format!(r#"{{"data":[{CASE_JSON}],"next_cursor":null}}"#),
+            &[],
+        ),
+        json_resp(200, &detail.to_string(), &[]),
+        json_resp(
+            200,
+            r#"{"data":[{"id":"r","category":"scam","status":"open"}],"next_cursor":null}"#,
+            &[],
+        ),
+    ]);
+    let cases = client
+        .list_disputes(
+            &[DisputeStatus::Open, DisputeStatus::UnderReview],
+            Some("t"),
+            None,
+            Some(5),
+        )
+        .unwrap();
+    assert_eq!(cases.data.items[0].id, "d");
+    let case = client.get_dispute("d").unwrap();
+    assert_eq!(case.data.events[0].action, "opened");
+    assert_eq!(case.data.dispute.status, DisputeStatus::Open);
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(
+        reqs[0].target,
+        "/api/v1/disputes?status=open%2Cunder_review&transaction_id=t&limit=5"
+    );
+    assert_eq!(reqs[1].target, "/api/v1/disputes/d");
+    assert!(client.list_dispute_reports("d/../e", None, None).is_err());
+    assert_eq!(
+        client
+            .list_dispute_reports("d", None, None)
+            .unwrap()
+            .data
+            .items[0]
+            .category,
+        "scam"
+    );
+    assert_eq!(
+        client.transport().take_requests()[0].target,
+        "/api/v1/disputes/d/reports"
+    );
+}
+
+#[test]
+fn dispute_actions_use_the_correct_key_and_wire_amounts() {
+    use circula_client::{
+        DisputeCategory, OpenDisputeRequest, ReReviewDecision, ReReviewOutcome,
+        ResolveDisputeRequest, ResponseWaiver,
+    };
+    use circula_core::{DisputeOutcome, DisputeStatus};
+    let pending = CASE_JSON
+        .replace(r#""open""#, r#""posting_pending""#)
+        .replace(r#""outcome":null"#, r#""outcome":"partially_upheld""#)
+        .replace(r#""0""#, r#""100""#);
+    let rr = r#"{"id":"a","requested_by":"m","reason":"new information","requested_at":"2026-01-22T12:00:00Z","status":"requested","reviewer_id":null,"outcome":null,"reversal_amount_minor":"0","decision_reason":"","decided_at":null}"#;
+    let client = build_client(vec![
+        json_resp(201, CASE_JSON, &[]),
+        json_resp(
+            201,
+            r#"{"id":"r","responder_member_id":"p","response":"correct","submitted_at":"2026-01-02T10:00:00Z"}"#,
+            &[],
+        ),
+        json_resp(
+            200,
+            &CASE_JSON.replace(r#""open""#, r#""under_review""#),
+            &[],
+        ),
+        json_resp(200, &pending, &[("Idempotent-Replayed", "true")]),
+        json_resp(200, &pending.replace("posting_pending", "resolved"), &[]),
+        json_resp(201, rr, &[]),
+        json_resp(
+            200,
+            &rr.replace("requested\"", "decided\"")
+                .replace(r#""outcome":null"#, r#""outcome":"confirmed""#),
+            &[],
+        ),
+        json_resp(200, &CASE_JSON.replace(r#""open""#, r#""withdrawn""#), &[]),
+    ]);
+    let key = |k: &str| IdempotencyKey::new(k).unwrap();
+    client
+        .open_dispute(
+            &OpenDisputeRequest {
+                transaction_id: "t".into(),
+                category: DisputeCategory::WrongAmount,
+                statement: "charged twice".into(),
+            },
+            &key("open"),
+        )
+        .unwrap();
+    client
+        .respond_dispute("d", "correct", &key("response"))
+        .unwrap();
+    client.review_dispute("d").unwrap();
+    let mut res = ResolveDisputeRequest {
+        outcome: DisputeOutcome::PartiallyUpheld,
+        reason: "duplicate".into(),
+        amount_minor: None,
+        waiver: None,
+    };
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = Some(MinorWireAmount::ZERO);
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = Some(MinorWireAmount::new(100).unwrap());
+    let result = client.resolve_dispute("d", &res, &key("resolve")).unwrap();
+    assert!(result.idempotent_replayed);
+    assert_eq!(result.data.status, DisputeStatus::PostingPending);
+    assert_eq!(result.data.reversal_amount_minor.value(), 100);
+    res.outcome = DisputeOutcome::Dismissed;
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = None;
+    res.waiver = Some(ResponseWaiver::new("time sensitive".into()));
+    assert_eq!(
+        serde_json::to_value(&res).unwrap(),
+        serde_json::json!({"reason":"duplicate","outcome":"dismissed","waive_response":true,"waive_reason":"time sensitive"})
+    );
+    client.retry_dispute_posting("d").unwrap();
+    client
+        .request_re_review("d", "new information", &key("appeal"))
+        .unwrap();
+    let mut decision = ReReviewDecision {
+        outcome: ReReviewOutcome::Confirmed,
+        reason: "confirmed".into(),
+        amount_minor: Some(MinorWireAmount::new(1).unwrap()),
+    };
+    assert!(client
+        .decide_re_review("d", &decision, &key("invalid"))
+        .is_err());
+    decision.amount_minor = None;
+    assert_eq!(
+        client
+            .decide_re_review("d", &decision, &key("decision"))
+            .unwrap()
+            .data
+            .outcome,
+        Some(ReReviewOutcome::Confirmed)
+    );
+    client.withdraw_dispute("other").unwrap();
+    let reqs = client.transport().take_requests();
+    let expected = [
+        ("", Some("open")),
+        ("/d/response", Some("response")),
+        ("/d/review", None),
+        ("/d/resolve", Some("resolve")),
+        ("/d/retry-posting", None),
+        ("/d/re-review", Some("appeal")),
+        ("/d/re-review/decision", Some("decision")),
+        ("/other/withdraw", None),
+    ];
+    assert_eq!(reqs.len(), expected.len());
+    for (req, (path, idem)) in reqs.iter().zip(expected) {
+        assert_eq!(req.method, HttpMethod::Post);
+        assert_eq!(req.target, format!("/api/v1/disputes{path}"));
+        assert_eq!(req.header("Idempotency-Key"), idem);
+        assert_eq!(req.header("X-Network"), Some("local-circle"));
+        assert_eq!(req.body.is_some(), idem.is_some());
+    }
+    let body = |i: usize| {
+        serde_json::from_slice::<serde_json::Value>(reqs[i].body.as_deref().unwrap()).unwrap()
+    };
+    assert_eq!(body(0)["category"], "wrong_amount");
+    assert_eq!(body(1)["response"], "correct");
+    assert_eq!(
+        body(3),
+        serde_json::json!({"outcome":"partially_upheld","reason":"duplicate","amount_minor":"100"})
+    );
+    assert_eq!(body(5)["reason"], "new information");
+    assert_eq!(
+        body(6),
+        serde_json::json!({"outcome":"confirmed","reason":"confirmed"})
     );
 }

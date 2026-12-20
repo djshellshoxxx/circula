@@ -20,6 +20,11 @@ pub mod transport;
 pub mod types;
 pub mod vocab;
 
+pub use client::disputes::{
+    DisputeCategory, DisputeDetail, DisputeEvent, DisputeReport, DisputeResponse, DisputeView,
+    OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
+    ResolveDisputeRequest, ResponseWaiver,
+};
 pub use client::{CirculaClient, DEFAULT_USER_AGENT};
 pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,
