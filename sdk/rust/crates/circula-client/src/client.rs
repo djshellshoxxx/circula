@@ -419,3 +419,6 @@ pub mod disputes;
 
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
+
+/// Audit, ledger checks, member roles and network lifecycle operations.
+pub mod operations;
