@@ -215,6 +215,22 @@
         "conformance/audit_adapter.go": "0fb73dbaacfd22927f1c7cc06889d17f9e3cd13ff0dc9434810cae5215f2507e",
         "conformance/audit_qualification.py": "383392dab1dfbf6392aee2f193e55eda8d231019cc2a841e8b118ac44a609b95"
       }
+    },
+    {
+      "id": "minor-units",
+      "cps_volume": "CPS-017",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["minor-unit-vector.schema.json"],
+      "vectors": ["minor-unit-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_minor_units.py"],
+      "pinned_sha256": {
+        "minor-unit-vector.schema.json": "316bbc48837981163a07cd0c8720852f5b09ebe1218d90b2744a7e51fb843e3d",
+        "minor-unit-vectors.json": "233814debf718eb6703ac87e955abdf729c595bb7023496580b6c89970e46e56",
+        "conformance/test_minor_units.py": "b0534c6694239efe1b10dc07147b605fe5329d8c081ece89ed5d032e04dbe902"
+      }
     }
   ]
 }
