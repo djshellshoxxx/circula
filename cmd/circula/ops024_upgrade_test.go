@@ -10,7 +10,7 @@ import (
 )
 
 // OPS-024: carry the maintenance switch across a real migration and server
-// startup. Only restore writes after the live ledger has passed verification.
+// startup. Verify the migrated ledger before serve takes the database lock.
 func TestOPS024UpgradeInMaintenance(t *testing.T) {
 	allowSyntheticPlaintext(t)
 	db := seedV1Database(t, t.TempDir())
@@ -21,6 +21,12 @@ func TestOPS024UpgradeInMaintenance(t *testing.T) {
 		if !strings.Contains(report, want) {
 			t.Fatalf("upgrade report missing %q", want)
 		}
+	}
+
+	verified := httpCLI(t, "verify-ledger", "-database", db)
+	t.Log(verified)
+	if !strings.Contains(verified, "network old-net: ok") {
+		t.Fatal("upgraded network not verified")
 	}
 
 	addr := freeAddr(t)
@@ -83,11 +89,6 @@ func TestOPS024UpgradeInMaintenance(t *testing.T) {
 	}
 	await("GET", "/readyz", 200, "")
 	await("POST", "/login", 503, "Back soon")
-	verified := httpCLI(t, "verify-ledger", "-database", db)
-	t.Log(verified)
-	if !strings.Contains(verified, "network old-net: ok") {
-		t.Fatal("upgraded network not verified")
-	}
 	t.Log(httpCLI(t, "maintenance", "-database", db, "off"))
 	await("GET", "/metrics", 200, "circula_maintenance_mode 0")
 }
