@@ -15,6 +15,8 @@ use circula_core::{DisputeStatus, MemberStatus, TxStatus};
 mod community;
 #[path = "live_contract/lifecycle.rs"]
 mod lifecycle;
+#[path = "live_contract/session.rs"]
+mod session;
 #[path = "live_contract/trades.rs"]
 mod trades;
 
@@ -399,6 +401,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_network(NetworkId::new("acme")?)
         .with_bearer_token(closed_token);
     lifecycle::exercise_finalized(&closed)?;
+    session::exercise(lines)?;
     Ok(())
 }
 

@@ -89,7 +89,7 @@ fn suite_all_protocol_conformance_summary() {
     let report = run_all_suites(&protocols_dir()).expect("full protocol conformance");
     assert_eq!(report.status, "ok");
     assert_eq!(report.suites, 11);
-    assert_eq!(report.vectors_passed, 412);
+    assert_eq!(report.vectors_passed, 324 + 90);
 }
 
 #[test]

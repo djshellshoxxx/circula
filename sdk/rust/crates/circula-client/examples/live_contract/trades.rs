@@ -85,10 +85,15 @@ pub(super) fn exercise(
         assert_eq!(filtered.items.len(), 1);
         assert_eq!(filtered.items[0].id, *id);
         let events = alice.list_audit_events(None, None)?.data;
+        let expected = if terminal == TxStatus::Declined {
+            "transaction.declined"
+        } else {
+            "transaction.cancelled"
+        };
         let event = events
             .items
             .iter()
-            .find(|e| e.target_id == *id)
+            .find(|e| e.target_id == *id && e.action == expected)
             .ok_or("missing proposal audit")?;
         let matching = alice
             .list_audit_events_filtered(
