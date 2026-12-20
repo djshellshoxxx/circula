@@ -7,6 +7,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::error::{ClientError, WireFormatError};
 use crate::request::{
@@ -28,6 +29,9 @@ const MAX_RESPONSE_HEADER_BYTES: usize = 64 * 1024;
 /// Maximum number of HTTP response headers accepted.
 const MAX_RESPONSE_HEADERS: usize = 256;
 
+/// Maximum number of informational responses preceding the final response.
+const MAX_INFORMATIONAL_RESPONSES: usize = 8;
+
 /// Maximum length of a single chunk-size line in chunked transfer decoding.
 const MAX_CHUNK_LINE_BYTES: usize = 128;
 
@@ -38,6 +42,24 @@ const MAX_CHUNK_LINE_BYTES: usize = 128;
 pub trait Transport {
     /// Executes `req` and returns the raw HTTP response.
     fn send(&self, req: &HttpRequest) -> Result<HttpResponse, ClientError>;
+
+    /// Executes a request with a byte cap on successful responses. Override this
+    /// method to enforce the cap during receipt. The default checks after
+    /// buffering. Existing transport limits still apply, including to errors.
+    fn send_with_success_limit(
+        &self,
+        req: &HttpRequest,
+        max_bytes: usize,
+    ) -> Result<HttpResponse, ClientError> {
+        let mut response = self.send(req)?;
+        if (200..300).contains(&response.status) && response.body.len() > max_bytes {
+            response.body.zeroize();
+            return Err(ClientError::InvalidResponse(
+                "response body exceeds request byte limit".into(),
+            ));
+        }
+        Ok(response)
+    }
 }
 
 /// Minimal plain-HTTP/1.1 transport built solely on [`std::net::TcpStream`].
@@ -224,7 +246,15 @@ impl Http1Transport {
 
 impl Transport for Http1Transport {
     fn send(&self, req: &HttpRequest) -> Result<HttpResponse, ClientError> {
-        let wire_req = self.build_wire_request(req)?;
+        self.send_with_success_limit(req, self.max_response_bytes)
+    }
+
+    fn send_with_success_limit(
+        &self,
+        req: &HttpRequest,
+        max_bytes: usize,
+    ) -> Result<HttpResponse, ClientError> {
+        let wire_req = Zeroizing::new(self.build_wire_request(req)?);
         let addr_str = self.socket_addr_string();
         let mut addrs = addr_str
             .to_socket_addrs()
@@ -262,7 +292,11 @@ impl Transport for Http1Transport {
             .map_err(|e| ClientError::Transport(format!("flush failed: {e}")))?;
 
         let mut reader = BufReader::new(stream);
-        read_http_response(&mut reader, self.max_response_bytes)
+        read_http_response(
+            &mut reader,
+            self.max_response_bytes,
+            max_bytes.min(self.max_response_bytes),
+        )
     }
 }
 
@@ -332,11 +366,38 @@ fn normalize_base_path(path_raw: &str) -> Result<String, WireFormatError> {
 fn read_http_response<R: BufRead>(
     reader: &mut R,
     max_body_bytes: usize,
+    max_success_bytes: usize,
 ) -> Result<HttpResponse, ClientError> {
-    let mut header_bytes = 0usize;
+    for _ in 0..=MAX_INFORMATIONAL_RESPONSES {
+        let response = read_response_message(reader, max_body_bytes, max_success_bytes)?;
+        match response.status {
+            101 => {
+                return Err(ClientError::InvalidResponse(
+                    "HTTP protocol switching is unsupported".into(),
+                ));
+            }
+            100..=199 => continue,
+            _ => return Ok(response),
+        }
+    }
+    Err(ClientError::InvalidResponse(
+        "too many informational HTTP responses".into(),
+    ))
+}
+
+fn read_response_message<R: BufRead>(
+    reader: &mut R,
+    max_body_bytes: usize,
+    max_success_bytes: usize,
+) -> Result<HttpResponse, ClientError> {
     let status_line = read_line_bounded(reader, MAX_RESPONSE_HEADER_BYTES)?;
-    header_bytes += status_line.len();
+    let mut header_bytes = status_line.len();
     let status = parse_status_line(&status_line)?;
+    let max_body_bytes = if (200..300).contains(&status) {
+        max_success_bytes
+    } else {
+        max_body_bytes
+    };
 
     let mut headers: Vec<(String, String)> = Vec::new();
     let mut content_length: Option<usize> = None;
@@ -360,20 +421,7 @@ fn read_http_response<R: BufRead>(
                 "too many HTTP response headers".to_owned(),
             ));
         }
-        if trimmed.starts_with(' ') || trimmed.starts_with('\t') {
-            return Err(ClientError::InvalidResponse(
-                "obsolete HTTP header line folding is rejected".to_owned(),
-            ));
-        }
-        let (name_raw, val_raw) = trimmed.split_once(':').ok_or_else(|| {
-            ClientError::InvalidResponse("malformed HTTP response header line".to_owned())
-        })?;
-        if name_raw.is_empty() || name_raw.bytes().any(|b| b <= 0x20 || b == 0x7F) {
-            return Err(ClientError::InvalidResponse(
-                "invalid HTTP response header name".to_owned(),
-            ));
-        }
-        let val = val_raw.trim_matches(|c| c == ' ' || c == '\t');
+        let (name_raw, val) = parse_header_field(trimmed)?;
         if name_raw.eq_ignore_ascii_case("content-length") {
             if !val.bytes().all(|b| b.is_ascii_digit()) || val.is_empty() {
                 return Err(ClientError::InvalidResponse(
@@ -383,12 +431,10 @@ fn read_http_response<R: BufRead>(
             let parsed = val.parse::<usize>().map_err(|_| {
                 ClientError::InvalidResponse("Content-Length overflows usize".to_owned())
             })?;
-            if let Some(prev) = content_length {
-                if prev != parsed {
-                    return Err(ClientError::InvalidResponse(
-                        "conflicting duplicate Content-Length headers".to_owned(),
-                    ));
-                }
+            if content_length.is_some() {
+                return Err(ClientError::InvalidResponse(
+                    "duplicate Content-Length headers".into(),
+                ));
             }
             content_length = Some(parsed);
         } else if name_raw.eq_ignore_ascii_case("content-type") {
@@ -400,14 +446,12 @@ fn read_http_response<R: BufRead>(
             validate_content_type(val)?;
             has_content_type = true;
         } else if name_raw.eq_ignore_ascii_case("transfer-encoding") {
-            let te_lower = val.to_ascii_lowercase();
-            if te_lower.trim() == "chunked" {
-                is_chunked = true;
-            } else {
-                return Err(ClientError::InvalidResponse(format!(
-                    "unsupported Transfer-Encoding: {val}"
-                )));
+            if is_chunked || !val.eq_ignore_ascii_case("chunked") {
+                return Err(ClientError::InvalidResponse(
+                    "duplicate or unsupported Transfer-Encoding".into(),
+                ));
             }
+            is_chunked = true;
         }
         headers.push((name_raw.to_owned(), val.to_owned()));
     }
@@ -418,7 +462,13 @@ fn read_http_response<R: BufRead>(
         ));
     }
 
-    let body = if (100..=199).contains(&status) || status == 204 || status == 304 {
+    if ((100..200).contains(&status) || status == 204) && (is_chunked || content_length.is_some()) {
+        return Err(ClientError::InvalidResponse(
+            "body framing is forbidden for this HTTP status".into(),
+        ));
+    }
+
+    let body = if (100..200).contains(&status) || status == 204 || status == 304 {
         Vec::new()
     } else if is_chunked {
         read_chunked_body(reader, max_body_bytes)?
@@ -428,11 +478,11 @@ fn read_http_response<R: BufRead>(
                 "response body ({len} bytes) exceeds cap ({max_body_bytes} bytes)"
             )));
         }
-        let mut buf = vec![0u8; len];
+        let mut buf = Zeroizing::new(vec![0u8; len]);
         reader
             .read_exact(&mut buf)
             .map_err(|e| ClientError::Transport(format!("truncated HTTP response body: {e}")))?;
-        buf
+        std::mem::take(&mut *buf)
     } else {
         read_eof_bounded(reader, max_body_bytes)?
     };
@@ -442,6 +492,17 @@ fn read_http_response<R: BufRead>(
         headers,
         body,
     })
+}
+
+fn parse_header_field(line: &str) -> Result<(&str, &str), ClientError> {
+    let (name, value) = line
+        .split_once(':')
+        .ok_or_else(|| ClientError::InvalidResponse("malformed HTTP header field".into()))?;
+    validate_header_name(name)
+        .map_err(|_| ClientError::InvalidResponse("invalid HTTP header name".into()))?;
+    validate_header_value(value)
+        .map_err(|_| ClientError::InvalidResponse("invalid HTTP header value".into()))?;
+    Ok((name, trim_ows(value)))
 }
 
 fn parse_status_line(line: &str) -> Result<u16, ClientError> {
@@ -458,6 +519,11 @@ fn parse_status_line(line: &str) -> Result<u16, ClientError> {
     let code_s = parts
         .next()
         .ok_or_else(|| ClientError::InvalidResponse("missing HTTP status code".to_owned()))?;
+    let reason = parts.next().ok_or_else(|| {
+        ClientError::InvalidResponse("missing HTTP status reason separator".into())
+    })?;
+    validate_header_value(reason)
+        .map_err(|_| ClientError::InvalidResponse("invalid HTTP status reason".into()))?;
     if code_s.len() != 3 || !code_s.bytes().all(|b| b.is_ascii_digit()) {
         return Err(ClientError::InvalidResponse(
             "invalid HTTP status code".to_owned(),
@@ -478,12 +544,18 @@ fn read_chunked_body<R: BufRead>(
     reader: &mut R,
     max_body_bytes: usize,
 ) -> Result<Vec<u8>, ClientError> {
-    let mut out = Vec::new();
+    let mut out = Zeroizing::new(Vec::new());
     loop {
         let size_line = read_line_bounded(reader, MAX_CHUNK_LINE_BYTES)?;
         let trimmed = strip_crlf(&size_line)?;
-        let size_token = trimmed.split(';').next().unwrap_or("").trim();
-        if size_token.is_empty() || !size_token.bytes().all(|b| b.is_ascii_hexdigit()) {
+        let (size_token, extensions) =
+            trimmed.split_at(trimmed.bytes().take_while(u8::is_ascii_hexdigit).count());
+        if !extensions.is_empty() && !valid_parameters(extensions, false) {
+            return Err(ClientError::InvalidResponse(
+                "invalid chunk extension".into(),
+            ));
+        }
+        if size_token.is_empty() {
             return Err(ClientError::InvalidResponse(
                 "invalid chunk size in chunked body".to_owned(),
             ));
@@ -491,20 +563,7 @@ fn read_chunked_body<R: BufRead>(
         let chunk_size = usize::from_str_radix(size_token, 16)
             .map_err(|_| ClientError::InvalidResponse("chunk size overflows usize".to_owned()))?;
         if chunk_size == 0 {
-            // Consume optional trailer lines until the terminating empty line.
-            let mut trailer_bytes = 0usize;
-            loop {
-                let trailer = read_line_bounded(reader, MAX_RESPONSE_HEADER_BYTES)?;
-                trailer_bytes = trailer_bytes.saturating_add(trailer.len());
-                if trailer_bytes > MAX_RESPONSE_HEADER_BYTES {
-                    return Err(ClientError::InvalidResponse(
-                        "chunked trailers exceed 64 KiB cap".to_owned(),
-                    ));
-                }
-                if strip_crlf(&trailer)?.is_empty() {
-                    break;
-                }
-            }
+            read_chunk_trailers(reader)?;
             break;
         }
         let new_len = out
@@ -531,18 +590,47 @@ fn read_chunked_body<R: BufRead>(
             ));
         }
     }
-    Ok(out)
+    Ok(std::mem::take(&mut *out))
+}
+
+fn read_chunk_trailers<R: BufRead>(reader: &mut R) -> Result<(), ClientError> {
+    let mut remaining = MAX_RESPONSE_HEADER_BYTES;
+    for _ in 0..=MAX_RESPONSE_HEADERS {
+        let line = read_line_bounded(reader, remaining)?;
+        remaining -= line.len();
+        let field = strip_crlf(&line)?;
+        if field.is_empty() {
+            return Ok(());
+        }
+        let (name, _) = parse_header_field(field)?;
+        if [
+            "Content-Length",
+            "Transfer-Encoding",
+            "Content-Type",
+            "Trailer",
+        ]
+        .iter()
+        .any(|forbidden| name.eq_ignore_ascii_case(forbidden))
+        {
+            return Err(ClientError::InvalidResponse(
+                "forbidden HTTP trailer field".into(),
+            ));
+        }
+    }
+    Err(ClientError::InvalidResponse(
+        "too many HTTP trailers".into(),
+    ))
 }
 
 fn read_eof_bounded<R: Read>(
     reader: &mut R,
     max_body_bytes: usize,
 ) -> Result<Vec<u8>, ClientError> {
-    let mut out = Vec::new();
-    let mut chunk = [0u8; 8192];
+    let mut out = Zeroizing::new(Vec::new());
+    let mut chunk = Zeroizing::new([0u8; 8192]);
     loop {
         let n = reader
-            .read(&mut chunk)
+            .read(chunk.as_mut_slice())
             .map_err(|e| ClientError::Transport(format!("read failed: {e}")))?;
         if n == 0 {
             break;
@@ -557,7 +645,7 @@ fn read_eof_bounded<R: Read>(
         }
         out.extend_from_slice(&chunk[..n]);
     }
-    Ok(out)
+    Ok(std::mem::take(&mut *out))
 }
 
 fn read_line_bounded<R: BufRead>(reader: &mut R, max_bytes: usize) -> Result<String, ClientError> {
@@ -612,11 +700,12 @@ fn check_content_type_syntax(val: &str) -> Result<(), &'static str> {
         return Err("Content-Type header must not be empty");
     }
     validate_header_value(val).map_err(|_| "Content-Type header contains invalid characters")?;
-    let media_type = val
-        .split(';')
-        .next()
-        .unwrap_or("")
-        .trim_matches(|c| c == ' ' || c == '\t');
+    let val = trim_ows(val);
+    let (media_type, params) = val.split_at(val.find(';').unwrap_or(val.len()));
+    if !valid_parameters(params, true) {
+        return Err("Content-Type contains an invalid parameter");
+    }
+    let media_type = trim_ows(media_type);
     let (kind, subtype) = media_type
         .split_once('/')
         .ok_or("Content-Type header must have type/subtype form")?;
@@ -628,6 +717,68 @@ fn check_content_type_syntax(val: &str) -> Result<(), &'static str> {
         return Err("Content-Type media type contains invalid token characters");
     }
     Ok(())
+}
+
+fn trim_ows(value: &str) -> &str {
+    value.trim_matches([' ', '\t'])
+}
+
+fn take_token(input: &str) -> (&str, &str) {
+    input.split_at(input.bytes().take_while(|byte| is_tchar(*byte)).count())
+}
+
+fn take_quoted_value(input: &str) -> Option<&str> {
+    let mut escaped = false;
+    for (offset, byte) in input.strip_prefix('"')?.bytes().enumerate() {
+        if byte.is_ascii_control() && byte != b'\t' {
+            return None;
+        }
+        if escaped {
+            escaped = false;
+        } else if byte == b'\\' {
+            escaped = true;
+        } else if byte == b'"' {
+            return Some(&input[offset + 2..]);
+        }
+    }
+    None
+}
+
+// HTTP media parameters always have a value. Chunk extensions also permit bare names.
+fn valid_parameters(mut input: &str, value_required: bool) -> bool {
+    while !input.is_empty() {
+        let Some(parameter) = trim_ows(input).strip_prefix(';') else {
+            return false;
+        };
+        let (name, rest) = take_token(trim_ows(parameter));
+        if name.is_empty() {
+            return false;
+        }
+        input = rest;
+        let assignment = if value_required { rest } else { trim_ows(rest) };
+        if let Some(value) = assignment.strip_prefix('=') {
+            let value = if value_required {
+                value
+            } else {
+                trim_ows(value)
+            };
+            if value.starts_with('"') {
+                let Some(rest) = take_quoted_value(value) else {
+                    return false;
+                };
+                input = rest;
+            } else {
+                let (token, rest) = take_token(value);
+                if token.is_empty() {
+                    return false;
+                }
+                input = rest;
+            }
+        } else if value_required {
+            return false;
+        }
+    }
+    true
 }
 
 fn validate_content_type(val: &str) -> Result<(), ClientError> {
@@ -642,7 +793,11 @@ mod tests {
 
     fn read_raw(raw: &[u8]) -> Result<HttpResponse, ClientError> {
         let mut reader = BufReader::new(Cursor::new(raw));
-        read_http_response(&mut reader, DEFAULT_MAX_RESPONSE_BYTES)
+        read_http_response(
+            &mut reader,
+            DEFAULT_MAX_RESPONSE_BYTES,
+            DEFAULT_MAX_RESPONSE_BYTES,
+        )
     }
 
     #[test]
@@ -694,6 +849,93 @@ mod tests {
                 String::from_utf8_lossy(bad)
             );
         }
+    }
+
+    #[test]
+    fn informational_responses_preserve_final_message() {
+        let response = read_raw(
+            b"HTTP/1.1 103 Early Hints\r\nLink: </preview>\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi",
+        )
+        .unwrap();
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, b"hi");
+        assert!(response.header("Link").is_none());
+
+        let mut excess = b"HTTP/1.1 100 Continue\r\n\r\n".repeat(MAX_INFORMATIONAL_RESPONSES + 1);
+        excess.extend_from_slice(b"HTTP/1.1 204 No Content\r\n\r\n");
+        assert!(matches!(
+            read_raw(&excess),
+            Err(ClientError::InvalidResponse(_))
+        ));
+        assert!(matches!(
+            read_raw(b"HTTP/1.1 101 Switching Protocols\r\n\r\n"),
+            Err(ClientError::InvalidResponse(_))
+        ));
+    }
+
+    #[test]
+    fn response_fields_and_body_framing_are_strict() {
+        for bad in [
+            b"HTTP/1.1 200 OK\r\nInvalid(Name: value\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nX-Example: data\x00\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\ncontent-length: 0\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\ntransfer-encoding: chunked\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 0\r\n\r\n",
+            b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nInvalid-Trailer\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nContent-Length: 1\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0;bad=\r\n\r\n",
+        ] {
+            assert!(matches!(
+                read_raw(bad),
+                Err(ClientError::InvalidResponse(_))
+            ));
+        }
+
+        let response = read_raw(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2;name=\"a;b\"\r\nhi\r\n0\r\nX-Trace: ok\r\n\r\n",
+        )
+        .unwrap();
+        assert_eq!(response.body, b"hi");
+        assert!(response.header("X-Trace").is_none());
+        let response = read_raw(b"HTTP/1.1 304 Not Modified\r\nContent-Length: 2\r\n\r\n").unwrap();
+        assert!(response.body.is_empty());
+    }
+
+    #[test]
+    fn media_parameters_validate_tokens_and_quoted_values() {
+        assert!(
+            check_content_type_syntax(r#"application/json; charset=utf-8; example="a;b\"c""#)
+                .is_ok()
+        );
+        for bad in [
+            "application/json; charset",
+            "application/json; charset=",
+            "application/json; charset = utf-8",
+            "application/json; charset=utf-8, text/plain",
+            "application/json; charset=\"unterminated",
+        ] {
+            assert!(check_content_type_syntax(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn success_limit_bounds_every_body_framing_and_preserves_error_bodies() {
+        for raw in [
+            b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n".as_slice(),
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\n",
+            b"HTTP/1.1 200 OK\r\n\r\nbody",
+        ] {
+            // Fixed-length and chunked headers alone exceed the budget.
+            let mut reader = Cursor::new(raw);
+            assert!(matches!(
+                read_http_response(&mut reader, 32, 3),
+                Err(ClientError::InvalidResponse(_))
+            ));
+        }
+        let mut reader = Cursor::new(b"HTTP/1.1 404 Not Found\r\nContent-Length: 4\r\n\r\nbody");
+        let response = read_http_response(&mut reader, 32, 3).unwrap();
+        assert_eq!(response.body, b"body");
     }
 
     #[test]
