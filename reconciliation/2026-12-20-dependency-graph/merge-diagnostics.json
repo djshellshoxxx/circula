@@ -1,0 +1,65 @@
+[
+  {
+    "pr": "pr170",
+    "path": "go.mod",
+    "exit": 0,
+    "bytes": 863,
+    "sha256": "77dad5edca2d633cfb049657a429329c412d5631aa2eb410868d6ab689834ea2"
+  },
+  {
+    "pr": "pr170",
+    "path": "go.sum",
+    "exit": 0,
+    "bytes": 6613,
+    "sha256": "66e53d739723673f81bfb8b745e30d8c41bcddda187e4ce60bca742b94c6e5a0"
+  },
+  {
+    "pr": "pr170",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "exit": 0,
+    "bytes": 1208,
+    "sha256": "32a6242cdc5b7d9d49aca7ca10b38b9d6447fdca75134e7e7e22d7a1fbf49801"
+  },
+  {
+    "pr": "pr172",
+    "path": "go.mod",
+    "exit": 0,
+    "bytes": 863,
+    "sha256": "3db8889549081d99810d0d5d7fb20b01ea40574610895a8bf7b997c8a8765abe"
+  },
+  {
+    "pr": "pr172",
+    "path": "go.sum",
+    "exit": 0,
+    "bytes": 6553,
+    "sha256": "df9e6687b559b59e5399f73bbdd0754f0cfe7666c48c40e38fd66eb5d33c0fcc"
+  },
+  {
+    "pr": "pr172",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "exit": 0,
+    "bytes": 1208,
+    "sha256": "1e0a2d5fde7e42337768a34d08f39a4f406ebae64269e5896f1137e269d36add"
+  },
+  {
+    "pr": "pr173",
+    "path": "go.mod",
+    "exit": 0,
+    "bytes": 863,
+    "sha256": "4abed5965a47219142676525226c65d0c249721e7a297138938ea7e41f9bcc77"
+  },
+  {
+    "pr": "pr173",
+    "path": "go.sum",
+    "exit": 0,
+    "bytes": 6271,
+    "sha256": "ce07632946cc94db3faddb97b5d50a48f699f1ac5f899dc34e4be66cdb139a8a"
+  },
+  {
+    "pr": "pr173",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "exit": 0,
+    "bytes": 1208,
+    "sha256": "3a1c1ffec68a122d429780e0d2053b59bbb42320169c2e728a4b23d475e06d06"
+  }
+]

@@ -10,15 +10,17 @@
 {
   "task_id": "CORE-dependency-graph-composition-review-20261220",
   "owner": "circula-dependency-graph-review-root-20261220",
-  "status": "active_source_composition_review",
+  "status": "released_source_composition_review_complete",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-dependency-graph-review-20261220",
   "scope": "One source-only native merge/content review of unchanged dependency PR170/172/173 on exact main. Own reconciliation only; no dependency source edits/adoption/productrefs/PR mutations/CI/integration takeover, policy or activation. Preserve refs and existing source owners.",
   "acceptance": "Pin full manifests/checksums/licencecatalogue and current-source merge-tree calculations, identify exact conflict/combination graph deltas and owner closure gates; independently review. Source-only is not resolved Go graph/compilation/licence acceptance.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-20-dependency-graph/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-20-dependency-graph/README.md",
+  "result": "15fullAPI/nativeblob sourcebindings;9individualsnapshotmergesclean,6ordersconflict in manifest/sum/catalogue. Sixdistinctversionbumps;suppliedsumintent78base/48retained+26added/30removed=74rows. Preserve main adoptedlicenceintro; no Go graph/newversionlicence/nativecommitmergetree/runtime qualification. One nativefetch128 notourref preserved/no retry.",
+  "next": "Recorded source/integration owner composes six bumps/checksums once in appropriateexistingcandidate, resolves adjacenthunks, runs Go graph/tidy/verify and licencegenerator on exactactualcombination/fullrequiredCI/native/formal/protections. No sourceowner/globalauthority transfer; preserveallholds/priorcomplete24aid/RAW/refs."
 },
 {
   "task_id": "CORE-QA041-UX030-composed-delivery-20261220",

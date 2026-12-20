@@ -1,0 +1,122 @@
+[
+  {
+    "label": "main",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "path": "go.mod",
+    "sha": "c0093b5ada9d577969c76ff938465002108ce6e5",
+    "bytes": 863,
+    "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e"
+  },
+  {
+    "label": "main",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "path": "go.sum",
+    "sha": "a04870f49dcca399319150954019d3839ab90b18",
+    "bytes": 6613,
+    "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab"
+  },
+  {
+    "label": "main",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "sha": "6b760c2d32716ec2fc818e23aef09fbf33d9a6b8",
+    "bytes": 1208,
+    "sha256": "3a1c1ffec68a122d429780e0d2053b59bbb42320169c2e728a4b23d475e06d06"
+  },
+  {
+    "label": "base",
+    "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "path": "go.mod",
+    "sha": "c0093b5ada9d577969c76ff938465002108ce6e5",
+    "bytes": 863,
+    "sha256": "adc664038a95de291602acea46a5da5e898a272b3dd5afdc55d06f3567f3579e"
+  },
+  {
+    "label": "base",
+    "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "path": "go.sum",
+    "sha": "a04870f49dcca399319150954019d3839ab90b18",
+    "bytes": 6613,
+    "sha256": "9ef219f848917ba107b34577076b0adcb7a5208fc82a4e84c5c0cb8be53ad2ab"
+  },
+  {
+    "label": "base",
+    "ref": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "sha": "9e642efac645a3ebe58a39a05ef5868a82b5cbe3",
+    "bytes": 1129,
+    "sha256": "6c2769e3520561c2739be22a71e474a9f4c3e4e8eb477fff739649a0414d958d"
+  },
+  {
+    "label": "pr170",
+    "ref": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "path": "go.mod",
+    "sha": "3e37c01b6d3685bde59dde34c381254b4b95278f",
+    "bytes": 863,
+    "sha256": "77dad5edca2d633cfb049657a429329c412d5631aa2eb410868d6ab689834ea2"
+  },
+  {
+    "label": "pr170",
+    "ref": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "path": "go.sum",
+    "sha": "3f68772d1f2828c9dca2d69caf1b4f3babc3a982",
+    "bytes": 6613,
+    "sha256": "66e53d739723673f81bfb8b745e30d8c41bcddda187e4ce60bca742b94c6e5a0"
+  },
+  {
+    "label": "pr170",
+    "ref": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "sha": "8c915984520565c948b58ec9edff34f807df2617",
+    "bytes": 1129,
+    "sha256": "579187ca716db491f8223d3aaf573d878a7fa492e4025808535b7de9a507be8f"
+  },
+  {
+    "label": "pr172",
+    "ref": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "path": "go.mod",
+    "sha": "0f5f3e3309ceb7383d5aa26077ed4f48ca5f30e9",
+    "bytes": 863,
+    "sha256": "3db8889549081d99810d0d5d7fb20b01ea40574610895a8bf7b997c8a8765abe"
+  },
+  {
+    "label": "pr172",
+    "ref": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "path": "go.sum",
+    "sha": "9a2cd041131be3faa653e12444d7c0cac84b1714",
+    "bytes": 6553,
+    "sha256": "df9e6687b559b59e5399f73bbdd0754f0cfe7666c48c40e38fd66eb5d33c0fcc"
+  },
+  {
+    "label": "pr172",
+    "ref": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "sha": "e02cd43b3fc59d07262539ae2c50a9758cb48bb0",
+    "bytes": 1129,
+    "sha256": "0973f18d6bb59643afcf14858454cf7f684410e134af0cd5eb319ebcf8c96f8a"
+  },
+  {
+    "label": "pr173",
+    "ref": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+    "path": "go.mod",
+    "sha": "c1a3da62d4f9f3ee084e1af26d2c8364a9eba1f2",
+    "bytes": 863,
+    "sha256": "4abed5965a47219142676525226c65d0c249721e7a297138938ea7e41f9bcc77"
+  },
+  {
+    "label": "pr173",
+    "ref": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+    "path": "go.sum",
+    "sha": "2417474cf3c015d45fb62f17c071b8e4e6042cae",
+    "bytes": 6271,
+    "sha256": "ce07632946cc94db3faddb97b5d50a48f699f1ac5f899dc34e4be66cdb139a8a"
+  },
+  {
+    "label": "pr173",
+    "ref": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "sha": "9e642efac645a3ebe58a39a05ef5868a82b5cbe3",
+    "bytes": 1129,
+    "sha256": "6c2769e3520561c2739be22a71e474a9f4c3e4e8eb477fff739649a0414d958d"
+  }
+]

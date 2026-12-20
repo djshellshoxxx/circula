@@ -1,0 +1,171 @@
+{
+  "reviewer": "independent dependency source review",
+  "verdict": "PASS_WITH_SCOPE_LIMITS: source composition findings and evidence are internally consistent; no integration or dependency adoption approval",
+  "reviewed_artifacts": [
+    "README.md",
+    "comparison.json",
+    "composition.json",
+    "merge-diagnostics.json",
+    "source-manifest.json",
+    "metadata.json"
+  ],
+  "source_scope": {
+    "labels": [
+      "main",
+      "base",
+      "pr170",
+      "pr172",
+      "pr173"
+    ],
+    "paths": [
+      "go.mod",
+      "go.sum",
+      "docs/legal/DEPENDENCIES.md"
+    ],
+    "complete_file_count": 15,
+    "main": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "base": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+    "pr170": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "pr172": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "pr173": "437350b9be3064133d5b5d438b590e2f5b67de4a"
+  },
+  "independent_checks": {
+    "all15_local_byte_lengths_sha256_and_git_blob_sha1_match_source_manifest": true,
+    "all15_full_contents_read_and_base_relative_diffs_reviewed": true,
+    "main_go_mod_and_go_sum_byte_equal_base": true,
+    "comparison_exact_go_mod_deltas_match_sources": true,
+    "comparison_exact_added_removed_checksum_lines_match_sources": true,
+    "comparison_all74_intended_checksum_lines_match_independent_delta_composition": true,
+    "same_module_version_checksum_changes": 0,
+    "cross_pr_conflicting_edited_checksum_keys": 0,
+    "individual_snapshot_merge_file_exits_reproduced": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "all18_ordered_file_compositions_reproduced_conflicted": true,
+    "merge_reproduction_method": "native git merge-file -p with memory-only file descriptors; stopped each sequence at first conflict; no source edits",
+    "python_dependencies": "standard library only; no installation required"
+  },
+  "intended_go_mod_version_changes": {
+    "pr170": {
+      "golang.org/x/crypto": {
+        "before": "v0.60.0",
+        "after": "v0.61.0"
+      },
+      "golang.org/x/text": {
+        "before": "v0.44.0",
+        "after": "v0.45.0"
+      },
+      "golang.org/x/sys": {
+        "before": "v0.50.0",
+        "after": "v0.51.0"
+      }
+    },
+    "pr172": {
+      "modernc.org/libc": {
+        "before": "v1.80.1",
+        "after": "v1.83.2"
+      },
+      "modernc.org/memory": {
+        "before": "v1.12.1",
+        "after": "v1.13.2"
+      }
+    },
+    "pr173": {
+      "github.com/getkin/kin-openapi": {
+        "before": "v0.153.0",
+        "after": "v0.154.0"
+      }
+    }
+  },
+  "checksum_retention": {
+    "base_and_main_lines": 78,
+    "untouched_preserved_lines": 48,
+    "new_lines": 26,
+    "removed_old_lines": 30,
+    "combined_text_lines": 74,
+    "per_pr_added_removed": {
+      "pr170": [
+        10,
+        10
+      ],
+      "pr172": [
+        10,
+        10
+      ],
+      "pr173": [
+        6,
+        10
+      ]
+    },
+    "requirement": "Retain both archive and /go.mod rows for untouched and added keys; apply all supplied base-relative removals once. This is supplied-text intent, not an approved or resolved Go lockfile."
+  },
+  "catalogue_preservation": {
+    "current_main_intro_must_survive": true,
+    "reason": "Main records adopted AGPL-3.0-only/commercial dual licensing; base and all three PR snapshots retain obsolete undecided-product-licence prose.",
+    "intended_existing_row_updates": [
+      "golang.org/x/crypto v0.61.0",
+      "golang.org/x/sys v0.51.0",
+      "golang.org/x/text v0.45.0",
+      "modernc.org/libc v1.83.2",
+      "modernc.org/memory v1.13.2"
+    ],
+    "kin_openapi": "PR173 catalogue equals base. Its missing kin-openapi row alone does not prove staleness because the catalogue declares binary-linked-module scope; actual combined linked-module discovery was not executed.",
+    "next_authorized_integration_work": "Regenerate once using the maintained script after resolving the actual combined Go graph; preserve main intro and inspect new-version licence files then."
+  },
+  "diagnostic_text_fingerprints_not_approved_candidates": {
+    "go.mod": {
+      "bytes": 863,
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "sorted_go.sum": {
+      "bytes": 6211,
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    },
+    "catalogue_main_intro_plus_five_row_updates": {
+      "bytes": 1208,
+      "sha256": "8d60ee52ebffe46f5d7a826d289694825a4a5017adb5f76aee78e88d24a79f19"
+    }
+  },
+  "findings": [
+    {
+      "status": "documented",
+      "finding": "Adjacent textual hunks conflict despite disjoint intended keys; no ordering tested automatically composes all three complete snapshots. Deliberate resolution is required under integration authority."
+    },
+    {
+      "status": "documented",
+      "finding": "Whole-file catalogue replacement from any PR would discard newer main licensing prose."
+    },
+    {
+      "status": "corrected",
+      "finding": "comparison.json changed the unsupported by-design description of the absent kin-openapi row to a declared-scope inference."
+    },
+    {
+      "status": "no_unresolved_source_review_defect",
+      "finding": "README and comparison distinguish supplied-file composition, unavailable native transport anchor, Go graph resolution, licence verification and full qualification."
+    }
+  ],
+  "bounds": [
+    "No Go invocation, downloads, module graph resolution, tidy, module verification, build, runtime tests or vulnerability assessment.",
+    "No new module-version licence files inspected; existing catalogue SPDX rows remain supplied source claims, not independently checked licence compatibility.",
+    "No exact commit merge-tree claim. Native fetch rejection of requested PR173 SHA means the local transport anchor was unavailable; it does not prove absence from GitHub.",
+    "Local byte/hash/blob binding was independently verified; connector retrieval provenance was supplied by root and no independent remote reread was performed.",
+    "Metadata comments/reviews read for wording consistency; global inventory, prior preservation proofs, protection state and owner/worker coordination claims were not independently requalified here.",
+    "No product refs, PRs, comments, coordination state, activation or deployment mutated; only this independent-review.json was written by this reviewer."
+  ],
+  "artifact_hashes_at_review": {
+    "README.md": "8009cce60b8e301030e464fa26b659f1c8cfeefe82728a03dc4ac90d268c0229",
+    "comparison.json": "0fd9d9a81cbb68b9f17f5ff04ff1d121c1e092d1d9c4df57cdde46628964a0ff",
+    "composition.json": "dece320eccd95964f991c9c710e1eb78a31a6890a2e1a5039d40d7736ab022a8",
+    "merge-diagnostics.json": "b50fb15db3d5a0781bbd2e4b1ebecf2e905c09fcf91acfffa0ff028e583e269c",
+    "source-manifest.json": "cc7bd09384fe29601cc7fdfc8f7280053cda41776f163de97c13a4e1793e53d1",
+    "metadata.json": "3e2bd61298e4dfce34f6a8cd1781b552f737226cf13a594b7e9c9a9beb049b1b"
+  }
+}
