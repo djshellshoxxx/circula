@@ -119,6 +119,110 @@ pub(super) fn exercise(
 
     exercise_challenge(alice, bob, admin, second, &alice_id, &second_id)?;
     exercise_signal(alice, bob, admin, &alice_id, &bob_id)?;
+    exercise_posting_retry(alice, bob, admin, second, &alice_id, &bob_id)?;
+    Ok(())
+}
+
+fn exercise_posting_retry(
+    alice: &Client,
+    bob: &Client,
+    admin: &Client,
+    second: &Client,
+    alice_id: &str,
+    bob_id: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let settle = |payer: &Client,
+                  payee: &Client,
+                  payee_id: &str,
+                  amount_minor: MinorWireAmount,
+                  trade: &str|
+     -> Result<_, Box<dyn std::error::Error>> {
+        let proposal = payer.propose_transaction(
+            &CreateTransactionRequest {
+                counterparty_member_id: payee_id.into(),
+                amount_minor,
+                direction: TradeDirection::Pay,
+                listing_id: None,
+                description: None,
+            },
+            &IdempotencyKey::new(format!("community-retry-{trade}-propose"))?,
+        )?;
+        let id = proposal.data.id;
+        let accepted = payee.accept_transaction(
+            &id,
+            &IdempotencyKey::new(format!("community-retry-{trade}-accept"))?,
+            None,
+        )?;
+        assert_eq!(accepted.data.transaction.status, TxStatus::Completed);
+        Ok(id)
+    };
+    let alice_before = alice.get_balance()?.data.balance_minor;
+    let bob_before = bob.get_balance()?.data.balance_minor;
+    let amount = MinorWireAmount::new(25)?;
+    let tx_id = settle(alice, bob, bob_id, amount, "disputed")?;
+    let bob_capacity = MinorWireAmount::new(bob.get_balance()?.data.available_minor.value())?;
+    settle(bob, alice, alice_id, bob_capacity, "spend")?;
+    let at_limit = bob.get_balance()?.data;
+    assert_eq!(at_limit.available_minor.value(), 0);
+
+    let case = alice
+        .open_dispute(
+            &OpenDisputeRequest {
+                transaction_id: tx_id.clone(),
+                category: DisputeCategory::NotDelivered,
+                statement: "The agreed part never arrived.".into(),
+            },
+            &IdempotencyKey::new("community-retry-dispute")?,
+        )?
+        .data;
+    bob.respond_dispute(
+        &case.id,
+        "I was unable to deliver the part.",
+        &IdempotencyKey::new("community-retry-response")?,
+    )?;
+    let pending = admin
+        .resolve_dispute(
+            &case.id,
+            &ResolveDisputeRequest {
+                outcome: DisputeOutcome::Upheld,
+                reason: "Both parties confirmed non-delivery.".into(),
+                amount_minor: None,
+                waiver: None,
+            },
+            &IdempotencyKey::new("community-retry-resolve")?,
+        )?
+        .data;
+    assert_eq!(pending.status, DisputeStatus::PostingPending);
+    assert_eq!(pending.outcome, Some(DisputeOutcome::Upheld));
+    assert_eq!(pending.reversal_amount_minor, amount);
+    assert!(matches!(
+        admin.retry_dispute_posting(&case.id),
+        Err(ClientError::Problem(p)) if p.status == 422 && p.code.as_str() == "insufficient-available-credit"
+    ));
+    assert_eq!(bob.get_balance()?.data, at_limit);
+    let held = alice.get_dispute(&case.id)?.data;
+    assert_eq!(held.dispute.status, DisputeStatus::PostingPending);
+    assert_eq!(held.transaction.status, TxStatus::Disputed);
+    assert_eq!(held.transaction.reversed_total_minor, MinorWireAmount::ZERO);
+
+    // A separate settled trade restores the account capacity needed to post.
+    settle(alice, bob, bob_id, bob_capacity, "restore")?;
+    let before_retry = bob.get_balance()?.data.ledger_seq;
+    let posted = admin.retry_dispute_posting(&case.id)?.data;
+    assert_eq!(posted.status, DisputeStatus::Resolved);
+    assert_eq!(posted.reversal_amount_minor, amount);
+    let reversed = alice.get_transaction(&tx_id)?.data.transaction;
+    assert_eq!(reversed.status, TxStatus::Reversed);
+    assert_eq!(reversed.reversed_total_minor, amount);
+    let after_retry = bob.get_balance()?.data;
+    assert_eq!(after_retry.ledger_seq, before_retry + 1);
+    assert_eq!(after_retry.balance_minor, bob_before);
+    assert_eq!(alice.get_balance()?.data.balance_minor, alice_before);
+    assert!(matches!(
+        second.retry_dispute_posting(&case.id),
+        Err(ClientError::Problem(p)) if p.status == 409
+    ));
+    assert_eq!(bob.get_balance()?.data, after_retry);
     Ok(())
 }
 
