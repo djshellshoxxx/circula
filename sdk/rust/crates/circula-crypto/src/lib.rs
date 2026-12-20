@@ -41,6 +41,8 @@ pub mod anchor;
 pub mod audit;
 pub mod backup;
 pub mod checkpoint;
+mod go_json;
 pub mod manifest;
 pub mod replay;
+pub mod rollback;
 pub mod secret;

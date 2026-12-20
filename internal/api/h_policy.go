@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"strconv"
-	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -193,7 +192,8 @@ func (s *server) patchPolicy(c *reqCtx) error { // API-058
 		return err
 	}
 	cur := policyETag(n, pending)
-	if err := c.requireIfMatch(cur); err != nil {
+	wildcard, err := c.requireIfMatch(cur)
+	if err != nil {
 		return err
 	}
 	expected := &service.PolicyRevision{Version: n.PolicyVersion}
@@ -202,11 +202,8 @@ func (s *server) patchPolicy(c *reqCtx) error { // API-058
 	}
 	// Wildcard If-Match checks existence only. Explicit ETags also bind the
 	// service write transaction, including changes made outside this adapter.
-	for _, tag := range strings.Split(c.r.Header.Get("If-Match"), ",") {
-		if strings.TrimSpace(tag) == "*" {
-			expected = nil
-			break
-		}
+	if wildcard {
+		expected = nil
 	}
 	base, _ := json.Marshal(toPolicy(n.Policy))
 	merged := map[string]json.RawMessage{}

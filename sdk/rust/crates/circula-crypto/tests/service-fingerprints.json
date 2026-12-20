@@ -1,0 +1,44 @@
+[
+  {
+    "payload": {
+      "CounterpartyID": "member-b",
+      "Direction": "pay",
+      "Amount": 60,
+      "ListingID": "",
+      "Note": ""
+    },
+    "sha256": "3906c6de664ff7276f5b225100b41d310da24d897e4c8ffdbf23aa5d12faeb19"
+  },
+  {
+    "payload": {
+      "CounterpartyID": "member-a",
+      "Direction": "request",
+      "Amount": 1125899906842624,
+      "ListingID": "listing-1",
+      "Note": "A < B & B > C\u2028\u2728\u2029\"quote\"\n"
+    },
+    "sha256": "19bcc5bd06d16a5b9a399f610901d1e154451c523d3cca76102a52cda955dd61"
+  },
+  {
+    "payload": {
+      "TxID": "tx-000001"
+    },
+    "sha256": "fff8de89b431d8696d4cae93ddc46280addb148363d5294456b6cbf2fd7aad47"
+  },
+  {
+    "payload": {
+      "TxID": "tx-000001",
+      "Amount": 0,
+      "Reason": "rollback <all> & caf\u00e9"
+    },
+    "sha256": "7bf3ac7bf55b5086a3a6772729d40dbdc7d7e8c994f723177e77b9aafc394e7f"
+  },
+  {
+    "payload": {
+      "TxID": "tx-000001",
+      "Amount": 15,
+      "Reason": "partial\trefund"
+    },
+    "sha256": "8893e0990d3e01c36f5a416fec97598952d304a135252eab345eac9f60a15f16"
+  }
+]

@@ -89,6 +89,11 @@ func TestQA016_RefusedApprovalsWriteNoLedgerOrSpuriousAudit(t *testing.T) {
 		// Also create a pending adjustment targeting admin2 (who is an independent admin).
 		paTargetAdmin2 := tu.Must(d.request(d.admin, d.admin2M, 5000, service.AdjustCredit)).Pending
 
+		outsider := d.Person("outsider@example.org")
+		other, _ := d.Network(outsider, "other", nil)
+		rejected := d.pending(5000)
+		tu.Must(d.Svc.RejectAdjustment(d.Ctx, d.admin2, d.net.ID, rejected.ID))
+
 		entriesBefore := ledgerEntryCount(t, d.world)
 		auditBefore := auditEventCount(t, d.world)
 		balBefore := d.balance(d.a).Balance
@@ -109,6 +114,25 @@ func TestQA016_RefusedApprovalsWriteNoLedgerOrSpuriousAudit(t *testing.T) {
 		// Puppet admin appointed by proposer cannot approve (A3-01).
 		_, err = d.Svc.ApproveAdjustment(d.Ctx, puppet, d.net.ID, pa.ID)
 		wantCode(t, err, domain.ErrForbidden)
+
+		// Cross-network administrators cannot see or approve the request.
+		for _, netID := range []string{d.net.ID, other.ID} {
+			_, err = d.Svc.ApproveAdjustment(d.Ctx, outsider, netID, pa.ID)
+			wantCode(t, err, domain.ErrNotFound)
+		}
+		_, err = d.Svc.ApproveAdjustment(d.Ctx, d.admin2, d.net.ID, rejected.ID)
+		wantCode(t, err, domain.ErrInvalidState)
+		_, err = d.Svc.CancelAdjustment(d.Ctx, d.admin2, d.net.ID, pa.ID)
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = d.Svc.RejectAdjustment(d.Ctx, d.admin, d.net.ID, pa.ID)
+		wantCode(t, err, domain.ErrForbidden)
+		_, err = d.Svc.RejectAdjustment(d.Ctx, d.admin2, d.net.ID, paTargetAdmin2.ID)
+		wantCode(t, err, domain.ErrForbidden)
+		for _, id := range []string{pa.ID, paTargetAdmin2.ID} {
+			if got := tu.Must(d.Svc.GetPendingAdjustment(d.Ctx, d.admin, d.net.ID, id)); got.Status != domain.PendingOpen {
+				t.Errorf("adjustment %s changed to %s on refusal", id, got.Status)
+			}
+		}
 
 		if got := ledgerEntryCount(t, d.world); got != entriesBefore {
 			t.Errorf("entries changed from %d to %d", entriesBefore, got)

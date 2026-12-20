@@ -1490,10 +1490,12 @@
     "other": "Price (optional)"
   },
   "listing.price_hint_new": {
-    "other": "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Leave empty if open to offers.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Leave empty if open to offers."
   },
   "listing.price_hint_edit": {
-    "other": "Amount in credits, up to the network's decimal places. Empty removes the price."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Empty removes the price.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Empty removes the price."
   },
   "listing.publish": {
     "other": "Publish listing"
@@ -3812,7 +3814,8 @@
     "other": "%[1]s: done for %[2]s."
   },
   "admin.member_action.amount_hint": {
-    "other": "Amount in credits. Leave empty to use the network default."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Leave empty to use the network default.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Leave empty to use the network default."
   },
   "admin.member_action.removal_hint": {
     "other": "Required. A member can be removed only for one of these reasons. The member's notice names it, and they can challenge the removal."
@@ -3848,7 +3851,10 @@
     "other": "Invitation created. Copy this link now: it is shown only once."
   },
   "admin.invitations.already_created": {
-    "other": "This invitation was already created. Its link was shown once and cannot be shown again."
+    "other": "This invitation was already created. Its link cannot be shown again. Check the list below."
+  },
+  "admin.invitations.retry_active": {
+    "other": "The original link is still valid. If you lost it, revoke this invitation before creating a new one."
   },
   "admin.invitations.days_label": {
     "other": "Valid for (days)"
@@ -3952,10 +3958,12 @@
     "other": "Sign-up grant"
   },
   "admin.policy.amount_hint": {
-    "other": "Amount in %[1]s."
+    "one": "Amount in %[2]s, up to %[1]d decimal place.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places."
   },
   "admin.policy.grant_hint": {
-    "other": "Amount in %[1]s; 0 for none."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Use 0 for none.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Use 0 for none."
   },
   "admin.policy.proposal_expiry_days": {
     "other": "Proposal expiry (days)"

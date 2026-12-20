@@ -11,7 +11,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::fmt;
 use hkdf::Hkdf;
-use sha2::Sha256;
+use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 /// Container magic prefix (`"CIRCBK1"`).
@@ -524,6 +524,18 @@ pub fn verify_backup(
     secret: &[u8],
 ) -> Result<(BackupHeader, u64, u64), BackupError> {
     process_backup_chunks(container, secret, |_| {})
+}
+
+/// Authenticate every chunk and return the exact plaintext length and SHA-256.
+/// Uses the same zeroizing per-chunk buffers as [`verify_backup`]. No plaintext
+/// or intermediate digest is returned on authentication or framing failure.
+pub fn verify_backup_digest(
+    container: &[u8],
+    secret: &[u8],
+) -> Result<(u64, [u8; 32]), BackupError> {
+    let mut digest = Sha256::new();
+    let (_, _, length) = process_backup_chunks(container, secret, |chunk| digest.update(chunk))?;
+    Ok((length, digest.finalize().into()))
 }
 
 #[cfg(test)]

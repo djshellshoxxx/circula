@@ -79,8 +79,8 @@ impl fmt::Display for HttpMethod {
 
 /// Transport-agnostic HTTP request built by [`RequestBuilder`].
 ///
-/// [`fmt::Debug`] always redacts `Authorization`, `Proxy-Authorization`, `Cookie`,
-/// `X-Api-Key`, and `X-CSRF-Token` values so credentials are never leaked in logs (`SEC-020`).
+/// [`fmt::Debug`] omits the request target, headers and body to protect credentials
+/// and private case data (`SEC-020`).
 #[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
     /// HTTP method.
@@ -102,36 +102,16 @@ impl HttpRequest {
 
 impl fmt::Debug for HttpRequest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let redacted_headers: Vec<(&str, &str)> = self
-            .headers
-            .iter()
-            .map(|(k, v)| {
-                let is_sensitive = k.eq_ignore_ascii_case("authorization")
-                    || k.eq_ignore_ascii_case("proxy-authorization")
-                    || k.eq_ignore_ascii_case("cookie")
-                    || k.eq_ignore_ascii_case("x-api-key")
-                    || k.eq_ignore_ascii_case("x-csrf-token");
-                (
-                    k.as_str(),
-                    if is_sensitive {
-                        "[REDACTED]"
-                    } else {
-                        v.as_str()
-                    },
-                )
-            })
-            .collect();
         f.debug_struct("HttpRequest")
             .field("method", &self.method)
-            .field("target", &self.target)
-            .field("headers", &redacted_headers)
+            .field("header_count", &self.headers.len())
             .field("body_len", &self.body.as_ref().map(Vec::len))
             .finish()
     }
 }
 
 /// Transport-agnostic HTTP response returned by [`crate::Transport::send`].
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HttpResponse {
     /// HTTP status code (e.g. `200`, `201`, `409`).
     pub status: u16,
@@ -139,6 +119,16 @@ pub struct HttpResponse {
     pub headers: Vec<(String, String)>,
     /// Raw response body bytes.
     pub body: Vec<u8>,
+}
+
+impl fmt::Debug for HttpResponse {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("HttpResponse")
+            .field("status", &self.status)
+            .field("header_count", &self.headers.len())
+            .field("body_len", &self.body.len())
+            .finish()
+    }
 }
 
 impl HttpResponse {
@@ -187,7 +177,7 @@ pub struct ApiResult<T> {
 }
 
 /// Builder enforcing CPS-017 path, header, query, body, and idempotency invariants.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct RequestBuilder {
     method: HttpMethod,
     path: String,
@@ -195,6 +185,16 @@ pub struct RequestBuilder {
     headers: Vec<(String, String)>,
     body: Option<Vec<u8>>,
     require_idempotency_key: bool,
+}
+
+impl fmt::Debug for RequestBuilder {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RequestBuilder")
+            .field("method", &self.method)
+            .field("header_count", &self.headers.len())
+            .field("body_len", &self.body.as_ref().map(Vec::len))
+            .finish()
+    }
 }
 
 impl RequestBuilder {

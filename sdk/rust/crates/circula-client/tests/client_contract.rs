@@ -569,6 +569,8 @@ fn header_path_query_and_token_safety() {
     assert!(StrongEtag::new(r#"W/"abc123""#).is_err());
     assert!(StrongEtag::new("abc123").is_err());
     assert!(StrongEtag::new(r#""a"b""#).is_err());
+    assert!(StrongEtag::new(r#""a,*,b""#).is_err());
+    assert!(StrongEtag::new(r#""a b""#).is_err());
     assert!(StrongEtag::new("\"a\r\nb\"").is_err());
 
     // PageCursor bounds.
@@ -784,4 +786,501 @@ fn audit_event_view_and_page_envelope_deserialize() {
     assert_eq!(page.items[0].seq, 7);
     assert_eq!(page.items[0].action, "trade.proposed");
     assert!(page.next_cursor.is_none());
+}
+
+#[test]
+fn profile_and_network_scopes_stay_separate() {
+    let member = r#"{"id":"m","display_name":"Sam","status":"active"}"#;
+    let page = format!(r#"{{"data":[{member}],"next_cursor":null}}"#);
+    let client = build_client(vec![
+        json_resp(
+            200,
+            r#"{"person_id":"p","time_zone":null,"memberships":[{"network_id":"n","member_id":"m","roles":["reviewer"],"status":"active","display_name":"Sam"}]}"#,
+            &[],
+        ),
+        json_resp(200, &page, &[]),
+        json_resp(200, member, &[]),
+        json_resp(200, r#"{"data":[],"next_cursor":null}"#, &[]),
+    ]);
+    assert_eq!(
+        client.get_me().unwrap().data.memberships[0].roles,
+        [circula_client::MemberRole::Reviewer]
+    );
+    let members = client.list_members(None, Some(2)).unwrap().data;
+    assert_eq!(client.get_member("m").unwrap().data, members.items[0]);
+    assert!(client.get_member("../me").is_err());
+    client.list_audit_events(None, None).unwrap();
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs[0].target, "/api/v1/me");
+    assert!(reqs[0].header("x-network").is_none());
+    assert!(reqs[0].header("authorization").is_some());
+    assert_eq!(reqs[1].target, "/api/v1/members?limit=2");
+    assert_eq!(reqs[2].target, "/api/v1/members/m");
+    assert_eq!(reqs[3].target, "/api/v1/audit-events");
+    assert!(reqs[1..]
+        .iter()
+        .all(|r| r.header("x-network") == Some("local-circle")));
+}
+
+#[test]
+fn signed_account_history_and_transaction_events() {
+    let detail = SAMPLE_TX_JSON.replace(
+        "\"kind\":",
+        r#""events_url":"/api/v1/transactions/t/events","kind":"#,
+    );
+    let client = build_client(vec![
+        json_resp(
+            200,
+            r#"{"as_of":"2026-02-03T01:02:03Z","balance_minor":"-42","direction":"in_debt","decimals":2,"ledger_seq":23,"has_postings_by_as_of":true}"#,
+            &[],
+        ),
+        json_resp(
+            200,
+            r#"{"data":[{"transaction_id":"t","kind":"trade","status":"completed","ledger_seq":23,"amount_minor":"-42","counterparty_member_id":"m","counterparty_display_name":"Sam","posted_at":"2026-02-03T01:02:03Z"}],"next_cursor":null}"#,
+            &[],
+        ),
+        json_resp(200, &detail, &[]),
+        json_resp(
+            200,
+            r#"{"data":[{"from":"","to":"proposed","actor_type":"member","actor_id":"m","occurred_at":"2026-02-03T01:02:03Z"},{"from":"proposed","to":"expired","actor_type":"system","actor_id":"","occurred_at":"2026-02-10T01:02:03Z"}],"next_cursor":null}"#,
+            &[],
+        ),
+    ]);
+    assert_eq!(
+        client
+            .get_balance_at("2026-02-03T02:02:03+01:00")
+            .unwrap()
+            .data
+            .balance_minor
+            .value(),
+        -42
+    );
+    assert_eq!(
+        client.list_account_entries(None, None).unwrap().data.items[0]
+            .amount_minor
+            .value(),
+        -42
+    );
+    assert_eq!(
+        client.get_transaction("t").unwrap().data.transaction.status,
+        TxStatus::Proposed
+    );
+    let events = client
+        .list_transaction_events("t", None, Some(2))
+        .unwrap()
+        .data
+        .items;
+    assert_eq!(events[0].from, None);
+    assert_eq!(events[1].from, Some(TxStatus::Proposed));
+    assert!(client.list_transaction_events("t/x", None, None).is_err());
+    let reqs = client.transport().take_requests();
+    assert_eq!(
+        reqs[0].target,
+        "/api/v1/accounts/me?at=2026-02-03T02%3A02%3A03%2B01%3A00"
+    );
+    assert_eq!(reqs[1].target, "/api/v1/accounts/me/entries");
+    assert_eq!(reqs[2].target, "/api/v1/transactions/t");
+    assert_eq!(reqs[3].target, "/api/v1/transactions/t/events?limit=2");
+}
+
+#[test]
+fn listing_patch_preserves_null_and_preconditions() {
+    use circula_client::{ListingStatus, PatchListingRequest};
+    let client = build_client(vec![
+        json_resp(200, SAMPLE_LISTING_JSON, &[("ETag", r#""r1""#)]),
+        json_resp(
+            200,
+            &SAMPLE_LISTING_JSON.replace(r#""750""#, "null"),
+            &[("ETag", r#""r2""#)],
+        ),
+    ]);
+    let tag = client.get_listing("L").unwrap().etag.unwrap();
+    let mut patch = PatchListingRequest {
+        status: Some(ListingStatus::Paused),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_string(&patch).unwrap(),
+        r#"{"status":"paused"}"#
+    );
+    patch.price_minor = Some(Some(MinorWireAmount::new(1).unwrap()));
+    assert_eq!(serde_json::to_value(&patch).unwrap()["price_minor"], "1");
+    patch.price_minor = Some(Some(MinorWireAmount::ZERO));
+    assert!(client.patch_listing("L", &patch, &tag).is_err());
+    patch.price_minor = Some(None);
+    assert!(client
+        .patch_listing("L", &patch, &tag)
+        .unwrap()
+        .data
+        .price_minor
+        .is_none());
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(reqs[0].target, "/api/v1/listings/L");
+    assert_eq!(reqs[1].target, reqs[0].target);
+    assert_eq!(reqs[1].method, HttpMethod::Patch);
+    assert_eq!(reqs[1].header("If-Match"), Some(r#""r1""#));
+    assert_eq!(
+        reqs[1].header("content-type"),
+        Some("application/merge-patch+json; charset=utf-8")
+    );
+    assert_eq!(
+        reqs[1].body.as_deref(),
+        Some(&br#"{"price_minor":null,"status":"paused"}"#[..])
+    );
+}
+
+const CASE_JSON: &str = r#"{"id":"d","transaction_id":"t","opened_by":"m","category":"wrong_amount","statement":"charged twice","status":"open","outcome":null,"reversal_amount_minor":"0","reviewer_id":null,"reason":"","opened_at":"2026-01-01T12:00:00Z","decided_at":null}"#;
+
+#[test]
+fn dispute_queries_are_scoped_and_reports_require_an_explicit_read() {
+    use circula_core::DisputeStatus;
+    let mut detail: serde_json::Value = serde_json::from_str(CASE_JSON).unwrap();
+    let transaction: serde_json::Value = serde_json::from_str(SAMPLE_TX_JSON).unwrap();
+    let extra = serde_json::json!({"transaction":transaction,"payer_display_name":"M","payee_display_name":"P","events":[{"action":"opened","actor_id":"m","occurred_at":"2026-01-01T12:00:00Z"}],"response":null,"re_review":null,"response_deadline":"2026-01-08T12:00:00Z","decision_target":"2026-01-22T12:00:00Z","response_overdue":false,"decision_overdue":false,"transaction_reports_url":"/api/v1/disputes/d/reports"});
+    detail
+        .as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().unwrap().clone());
+    let client = build_client(vec![
+        json_resp(
+            200,
+            &format!(r#"{{"data":[{CASE_JSON}],"next_cursor":null}}"#),
+            &[],
+        ),
+        json_resp(200, &detail.to_string(), &[]),
+        json_resp(
+            200,
+            r#"{"data":[{"id":"r","category":"scam","status":"open"}],"next_cursor":null}"#,
+            &[],
+        ),
+    ]);
+    let cases = client
+        .list_disputes(
+            &[DisputeStatus::Open, DisputeStatus::UnderReview],
+            Some("t"),
+            None,
+            Some(5),
+        )
+        .unwrap();
+    assert_eq!(cases.data.items[0].id, "d");
+    let case = client.get_dispute("d").unwrap();
+    assert_eq!(case.data.events[0].action, "opened");
+    assert_eq!(case.data.dispute.status, DisputeStatus::Open);
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(
+        reqs[0].target,
+        "/api/v1/disputes?status=open%2Cunder_review&transaction_id=t&limit=5"
+    );
+    assert_eq!(reqs[1].target, "/api/v1/disputes/d");
+    assert!(client.list_dispute_reports("d/../e", None, None).is_err());
+    assert_eq!(
+        client
+            .list_dispute_reports("d", None, None)
+            .unwrap()
+            .data
+            .items[0]
+            .category,
+        "scam"
+    );
+    assert_eq!(
+        client.transport().take_requests()[0].target,
+        "/api/v1/disputes/d/reports"
+    );
+}
+
+#[test]
+fn dispute_actions_use_the_correct_key_and_wire_amounts() {
+    use circula_client::{
+        DisputeCategory, OpenDisputeRequest, ReReviewDecision, ReReviewOutcome,
+        ResolveDisputeRequest, ResponseWaiver,
+    };
+    use circula_core::{DisputeOutcome, DisputeStatus};
+    let pending = CASE_JSON
+        .replace(r#""open""#, r#""posting_pending""#)
+        .replace(r#""outcome":null"#, r#""outcome":"partially_upheld""#)
+        .replace(r#""0""#, r#""100""#);
+    let rr = r#"{"id":"a","requested_by":"m","reason":"new information","requested_at":"2026-01-22T12:00:00Z","status":"requested","reviewer_id":null,"outcome":null,"reversal_amount_minor":"0","decision_reason":"","decided_at":null}"#;
+    let client = build_client(vec![
+        json_resp(201, CASE_JSON, &[]),
+        json_resp(
+            201,
+            r#"{"id":"r","responder_member_id":"p","response":"correct","submitted_at":"2026-01-02T10:00:00Z"}"#,
+            &[],
+        ),
+        json_resp(
+            200,
+            &CASE_JSON.replace(r#""open""#, r#""under_review""#),
+            &[],
+        ),
+        json_resp(200, &pending, &[("Idempotent-Replayed", "true")]),
+        json_resp(200, &pending.replace("posting_pending", "resolved"), &[]),
+        json_resp(201, rr, &[]),
+        json_resp(
+            200,
+            &rr.replace("requested\"", "decided\"")
+                .replace(r#""outcome":null"#, r#""outcome":"confirmed""#),
+            &[],
+        ),
+        json_resp(200, &CASE_JSON.replace(r#""open""#, r#""withdrawn""#), &[]),
+    ]);
+    let key = |k: &str| IdempotencyKey::new(k).unwrap();
+    client
+        .open_dispute(
+            &OpenDisputeRequest {
+                transaction_id: "t".into(),
+                category: DisputeCategory::WrongAmount,
+                statement: "charged twice".into(),
+            },
+            &key("open"),
+        )
+        .unwrap();
+    client
+        .respond_dispute("d", "correct", &key("response"))
+        .unwrap();
+    client.review_dispute("d").unwrap();
+    let mut res = ResolveDisputeRequest {
+        outcome: DisputeOutcome::PartiallyUpheld,
+        reason: "duplicate".into(),
+        amount_minor: None,
+        waiver: None,
+    };
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = Some(MinorWireAmount::ZERO);
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = Some(MinorWireAmount::new(100).unwrap());
+    let result = client.resolve_dispute("d", &res, &key("resolve")).unwrap();
+    assert!(result.idempotent_replayed);
+    assert_eq!(result.data.status, DisputeStatus::PostingPending);
+    assert_eq!(result.data.reversal_amount_minor.value(), 100);
+    res.outcome = DisputeOutcome::Dismissed;
+    assert!(client.resolve_dispute("d", &res, &key("invalid")).is_err());
+    res.amount_minor = None;
+    res.waiver = Some(ResponseWaiver::new("time sensitive".into()));
+    assert_eq!(
+        serde_json::to_value(&res).unwrap(),
+        serde_json::json!({"reason":"duplicate","outcome":"dismissed","waive_response":true,"waive_reason":"time sensitive"})
+    );
+    client.retry_dispute_posting("d").unwrap();
+    client
+        .request_re_review("d", "new information", &key("appeal"))
+        .unwrap();
+    let mut decision = ReReviewDecision {
+        outcome: ReReviewOutcome::Confirmed,
+        reason: "confirmed".into(),
+        amount_minor: Some(MinorWireAmount::new(1).unwrap()),
+    };
+    assert!(client
+        .decide_re_review("d", &decision, &key("invalid"))
+        .is_err());
+    decision.amount_minor = None;
+    assert_eq!(
+        client
+            .decide_re_review("d", &decision, &key("decision"))
+            .unwrap()
+            .data
+            .outcome,
+        Some(ReReviewOutcome::Confirmed)
+    );
+    client.withdraw_dispute("other").unwrap();
+    let reqs = client.transport().take_requests();
+    let expected = [
+        ("", Some("open")),
+        ("/d/response", Some("response")),
+        ("/d/review", None),
+        ("/d/resolve", Some("resolve")),
+        ("/d/retry-posting", None),
+        ("/d/re-review", Some("appeal")),
+        ("/d/re-review/decision", Some("decision")),
+        ("/other/withdraw", None),
+    ];
+    assert_eq!(reqs.len(), expected.len());
+    for (req, (path, idem)) in reqs.iter().zip(expected) {
+        assert_eq!(req.method, HttpMethod::Post);
+        assert_eq!(req.target, format!("/api/v1/disputes{path}"));
+        assert_eq!(req.header("Idempotency-Key"), idem);
+        assert_eq!(req.header("X-Network"), Some("local-circle"));
+        assert_eq!(req.body.is_some(), idem.is_some());
+    }
+    let body = |i: usize| {
+        serde_json::from_slice::<serde_json::Value>(reqs[i].body.as_deref().unwrap()).unwrap()
+    };
+    assert_eq!(body(0)["category"], "wrong_amount");
+    assert_eq!(body(1)["response"], "correct");
+    assert_eq!(
+        body(3),
+        serde_json::json!({"outcome":"partially_upheld","reason":"duplicate","amount_minor":"100"})
+    );
+    assert_eq!(body(5)["reason"], "new information");
+    assert_eq!(
+        body(6),
+        serde_json::json!({"outcome":"confirmed","reason":"confirmed"})
+    );
+}
+
+#[test]
+fn diagnostics_omit_private_request_and_response_data() {
+    let builder = RequestBuilder::api_v1(HttpMethod::Post, "/disputes/private-id/response")
+        .unwrap()
+        .bearer_token(&BearerToken::new("private-token").unwrap())
+        .query_param("cursor", "private-cursor")
+        .unwrap()
+        .json_body(&serde_json::json!({"response":"private-case"}))
+        .unwrap();
+    let response = json_resp(502, "private-case", &[("Set-Cookie", "private-cookie")]);
+    for dbg in [
+        format!("{builder:?}"),
+        format!("{:?}", builder.build().unwrap()),
+        format!("{response:?}"),
+    ] {
+        assert!(!dbg.contains("private-"));
+        assert!(!dbg.contains("112, 114, 105, 118")); // Raw bytes of "priv".
+    }
+    let err = parse_api_response::<()>(response).unwrap_err();
+    for msg in [err.to_string(), format!("{err:?}")] {
+        assert!(msg.contains("502"));
+        assert!(!msg.contains("private-case"));
+    }
+}
+
+#[test]
+fn invitation_redemption_is_person_scoped_and_omits_unaccepted_terms() {
+    use circula_client::InvitationToken;
+    fn assert_scrub<T: Zeroize + ZeroizeOnDrop>() {}
+    assert_scrub::<InvitationToken>();
+    let client = build_client(vec![
+        json_resp(
+            201,
+            r#"{"id":"i","token":"inv_private","expires_at":"2026-01-08T12:00:00Z","created_at":"2026-01-01T12:00:00Z"}"#,
+            &[],
+        ),
+        json_resp(
+            201,
+            r#"{"network_id":"n","member_id":"m","display_name":"Guest","status":"active","roles":[]}"#,
+            &[],
+        ),
+    ]);
+    let key = IdempotencyKey::new("issue-invitation").unwrap();
+    assert!(client.create_invitation(59, &key).is_err());
+    assert!(client.create_invitation(7_776_001, &key).is_err());
+    assert!(InvitationToken::new("../unsafe".into()).is_err());
+    let invite = client.create_invitation(60, &key).unwrap().data;
+    client
+        .accept_invitation(
+            &invite.token,
+            "Guest",
+            None,
+            &IdempotencyKey::new("accept-invitation").unwrap(),
+        )
+        .unwrap();
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(reqs[0].header("X-Network"), Some("local-circle"));
+    assert!(reqs[1].header("X-Network").is_none());
+    assert!(reqs[1].header("Authorization").is_some());
+    assert_eq!(reqs[1].header("Idempotency-Key"), Some("accept-invitation"));
+    assert_eq!(reqs[1].target, "/api/v1/invitations/inv_private/accept");
+    assert!(!format!("{:?}", reqs[1]).contains("inv_private"));
+    assert_eq!(
+        reqs[1].body.as_deref(),
+        Some(&br#"{"display_name":"Guest"}"#[..])
+    );
+}
+
+#[test]
+fn membership_changes_bind_the_exact_revision_and_audited_reason() {
+    use circula_client::{MemberAction, RemovalReason, RemoveMemberRequest};
+    let member = r#"{"id":"m","status":"active","display_name":"Sam","roles":[],"join_method":"invite","default_flag":false,"joined_at":"2026-01-01T12:00:00Z"}"#;
+    let client = build_client(vec![json_resp(200, member, &[]); 5]);
+    let tag = StrongEtag::new(r#""member-v1""#).unwrap();
+    let operations = [
+        ("approve", MemberAction::Approve),
+        ("deny", MemberAction::Deny),
+        ("suspend", MemberAction::Suspend),
+        ("reinstate", MemberAction::Reinstate),
+    ];
+    for (name, action) in operations {
+        client
+            .update_member(
+                "m",
+                action,
+                "reviewed",
+                &tag,
+                &IdempotencyKey::new(name).unwrap(),
+            )
+            .unwrap();
+    }
+    let rm = RemoveMemberRequest {
+        reason_code: RemovalReason::RuleBreach,
+        reason: Some("reviewed".into()),
+        transaction_id: None,
+    };
+    client
+        .remove_member("m", &rm, &tag, &IdempotencyKey::new("remove").unwrap())
+        .unwrap();
+    let requests = client.transport().take_requests();
+    for (req, route) in requests
+        .iter()
+        .zip(["approve", "deny", "suspend", "reinstate", "remove"])
+    {
+        assert_eq!(req.target, format!("/api/v1/admin/members/m/{route}"));
+        assert_eq!(req.header("If-Match"), Some(tag.as_str()));
+        assert_eq!(req.header("Idempotency-Key"), Some(route));
+        let body: serde_json::Value = serde_json::from_slice(req.body.as_deref().unwrap()).unwrap();
+        assert_eq!(body["reason"], "reviewed");
+        if route == "remove" {
+            assert_eq!(body["reason_code"], "rule_breach");
+            assert!(body.get("transaction_id").is_none());
+        } else {
+            assert!(body.get("reason_code").is_none());
+        }
+    }
+}
+
+#[test]
+fn policy_patch_distinguishes_explicit_zero_and_false_from_default_omission() {
+    use circula_client::PolicyPatch;
+    let change = PolicyPatch {
+        signup_grant_minor: Some(MinorWireAmount::ZERO),
+        activity_signals_enabled: Some(false),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_value(change).unwrap(),
+        serde_json::json!({"signup_grant_minor":"0","activity_signals_enabled":false})
+    );
+}
+
+#[test]
+fn export_checks_scope_budget_and_digest_before_releasing_bytes() {
+    use circula_client::{ExportFormat, ExportJob, ExportScope};
+    let meta = r#"{"id":"job","scope":"mine","format":"json","status":"complete","created_at":"now","expires_at":"later","bytes":3,"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","artefact_url":"https://example.org/ignore"}"#;
+    let job: ExportJob = serde_json::from_str(meta).unwrap();
+    let zip = |bytes: &[u8]| HttpResponse {
+        status: 200,
+        headers: vec![
+            ("Content-Type".into(), "application/zip".into()),
+            ("X-Content-SHA256".into(), job.sha256.clone().unwrap()),
+        ],
+        body: bytes.to_vec(),
+    };
+    let c = CirculaClient::new(MockTransport::with_responses(vec![
+        json_resp(201, meta, &[]),
+        zip(b"bad"),
+        zip(b"abc"),
+    ]));
+    assert!(c
+        .create_export(
+            ExportScope::Audit,
+            ExportFormat::Json,
+            &IdempotencyKey::new("audit").unwrap()
+        )
+        .is_err());
+    assert!(c.download_export(&job, 2).is_err());
+    assert!(c.download_export(&job, 3).is_err());
+    assert_eq!(c.download_export(&job, 3).unwrap().as_bytes(), b"abc");
+    let requests = c.transport().take_requests();
+    assert_eq!(requests.len(), 3);
+    assert_eq!(requests[2].target, "/api/v1/exports/job/artefact");
 }

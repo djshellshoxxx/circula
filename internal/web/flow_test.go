@@ -104,7 +104,16 @@ func TestLoginTradeFlow(t *testing.T) {
 		t.Fatalf("review step recorded the decision (err %v)", err)
 	}
 	res := adm.post(b+"/disputes/"+ds[0].ID+"/resolve", rv, url.Values{"outcome": {"upheld"}, "rationale": {"Agreed"}, "step": {"confirm"}})
-	adm.mustContain(res, "Upheld: a reversal of 25.00 credits has been posted", "Agreed")
+	const outcome = "Upheld: a reversal of 25.00 credits has been posted"
+	adm.mustContain(res, outcome, "Agreed")
+
+	// PER-014: the reviewer, both parties and a separate administrator see the same rationale.
+	admin := w.browser(t)
+	admin.login("admin@example.org")
+	decision := b + "/disputes/" + ds[0].ID
+	alice.mustContain(alice.get(decision), outcome, "Agreed")
+	bob.mustContain(bob.get(decision), outcome, "Agreed")
+	admin.mustContain(admin.get(decision), outcome, "Agreed")
 
 	// Logout ends the session.
 	hp := alice.get(b)

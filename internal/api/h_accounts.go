@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -63,17 +62,15 @@ func (s *server) putCreditLimit(c *reqCtx) error {
 	if err != nil {
 		return err
 	}
-	if err := c.requireIfMatch(limitETag(cur)); err != nil {
+	wildcard, err := c.requireIfMatch(limitETag(cur))
+	if err != nil {
 		return err
 	}
 	expected := cur.CreditLimitRevision
 	// Wildcard If-Match intentionally checks existence only. Explicit ETags
 	// are checked again in the service write unit, covering web/CLI writers.
-	for _, tag := range strings.Split(c.r.Header.Get("If-Match"), ",") {
-		if strings.TrimSpace(tag) == "*" {
-			expected = ""
-			break
-		}
+	if wildcard {
+		expected = ""
 	}
 	b, err := s.svc.SetCreditLimitView(c.r.Context(), c.actor, c.netID, service.SetLimitInput{MemberID: id, Limit: lim,
 		ExpiresAt: exp, Reason: in.Reason, ExpectedRevision: expected})

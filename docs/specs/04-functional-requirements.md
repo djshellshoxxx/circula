@@ -86,7 +86,7 @@ Status refreshed 2026-11-16 against [docs/plans/circula-completion-matrix.md](..
 | FR-092 | P0 | built | Members export scope with role and limit fields; Evidence: `TestFullExportJSON`, `TestCSVFormulaNeutralisation` (member-table inclusion and CSV member export; this does not independently assert every role/limit field). Citations are not execution results |
 | FR-093 | P0 | built | Audit export scope with manifest |
 | FR-094 | P1 | built | Full export scope incl. closed networks |
-| FR-095 | P1 | partial | Status refresh 2026-12-03: exports stream through `ZipSink` to a capped disk spool (`internal/service/export_write.go`, `internal/api/h_export.go`, `export_spool.go`); `TestExportStreamsWithBoundedMemory` records peak heap against a buffering control, `TestParallelLargeExportsStayBounded` checks concurrent caps and `TestLargeExportRoundTrip` exports 2010 entries. Remaining: size and duration thresholds are a product decision (OQ-FR-3); no test compares a fixture export byte for byte with an independently computed expected output. |
+| FR-095 | P1 | partial | Status refresh 2026-12-03: exports stream through `ZipSink` to a capped disk spool (`internal/service/export_write.go`, `internal/api/h_export.go`, `export_spool.go`); `TestExportStreamsWithBoundedMemory` records peak heap against a buffering control, `TestParallelLargeExportsStayBounded` checks concurrent caps and `TestLargeExportRoundTrip` exports 2010 entries. Remaining: size and duration thresholds are a product decision (OQ-FR-3). TestFR095ExportMatchesGoldenBytes and TestFR095MemberExportGolden check independently prepared ledger and personal CSV and JSON fixtures. |
 
 ## 0. How to read this file
 

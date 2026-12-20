@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-014 service export authorization",
+  "type": "object", "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "vectors"],
+  "properties": {
+    "protocol": {"const": "CPS-014"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "07e89270a834386acccdd4c9766603370d94c1c0"},
+    "vectors": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "input", "expected"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+          "input": {"$ref": "#/$defs/input"},
+          "expected": {"$ref": "#/$defs/expected"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "facts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor", "read", "network_visible", "admin", "mfa_missing", "erased", "report_conflict"],
+      "properties": {
+        "actor": {"enum": ["system", "anonymous", "nonmember", "pending", "active", "suspended", "departed"]},
+        "read": {"type": "boolean"},
+        "network_visible": {"type": "boolean"},
+        "admin": {"type": "boolean"},
+        "mfa_missing": {"type": "boolean"},
+        "erased": {"type": "boolean"},
+        "report_conflict": {"type": "boolean"}
+      }
+    },
+    "count": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operation", "scope", "facts"],
+      "properties": {
+        "operation": {"enum": ["create", "download"]},
+        "scope": {"type": "string"},
+        "format": {"type": "string"},
+        "facts": {"$ref": "#/$defs/facts"},
+        "snapshot": {"$ref": "#/$defs/facts"},
+        "hour_limit": {"$ref": "#/$defs/count"},
+        "prior_exports": {"$ref": "#/$defs/count"}
+      },
+      "if": {"properties": {"operation": {"const": "create"}}},
+      "then": {"required": ["format"]},
+      "else": {"properties": {"format": false, "snapshot": false, "hour_limit": false, "prior_exports": false}}
+    },
+    "expected": {
+      "type": "object", "additionalProperties": false,
+      "required": ["result", "audited", "projection"],
+      "properties": {
+        "result": {"enum": ["allowed", "validation-failed", "forbidden", "not-found", "rate-limited", "unauthenticated"]},
+        "audited": {"type": "boolean"},
+        "projection": {"enum": ["none", "mine", "network", "exclude-viewer-signals", "operator-full"]}
+      }
+    }
+  }
+}

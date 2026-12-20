@@ -12,9 +12,9 @@
 <form method="post" action="/n/{{.Slug}}/admin/policy" novalidate>
   {{template "csrf" .}}{{template "idem" .}}
   {{template "field" dict "P" . "Name" "currency_name" "Label" (msg "admin.policy.currency_name") "Max" 40 "Req" true}}
-  {{template "field" dict "P" . "Name" "default_credit_limit" "Label" (msg "admin.policy.default_credit_limit") "Hint" (msg "admin.policy.amount_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
-  {{template "field" dict "P" . "Name" "max_tx_amount" "Label" (msg "admin.policy.max_tx_amount") "Hint" (msg "admin.policy.amount_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
-  {{template "field" dict "P" . "Name" "signup_grant" "Label" (msg "admin.policy.signup_grant") "Hint" (msg "admin.policy.grant_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "default_credit_limit" "Label" (msg "admin.policy.default_credit_limit") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "max_tx_amount" "Label" (msg "admin.policy.max_tx_amount") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "signup_grant" "Label" (msg "admin.policy.signup_grant") "Hint" (msg "admin.policy.grant_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
   {{template "field" dict "P" . "Name" "proposal_expiry_days" "Label" (msg "admin.policy.proposal_expiry_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "dispute_window_days" "Label" (msg "admin.policy.dispute_window_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "limit_warning_days" "Label" (msg "admin.policy.limit_warning_days") "Mode" "numeric" "Req" true}}

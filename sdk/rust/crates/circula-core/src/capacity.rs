@@ -10,6 +10,54 @@ use core::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::money::add_bounded;
+use crate::state::{TxKind, TxStatus};
+
+/// Joined transaction and payer-account fields used by CPS-004 ReservedOutgoing.
+#[derive(Clone, Copy)]
+pub struct ReservationRow<'a> {
+    /// Transaction network.
+    pub network_id: &'a str,
+    /// Account to be debited.
+    pub payer_account_id: &'a str,
+    /// Member owning the joined payer account, absent for a system account.
+    pub payer_member_id: Option<&'a str>,
+    /// Transaction creator.
+    pub created_by: &'a str,
+    /// Current transaction state.
+    pub status: TxStatus,
+    /// Transaction kind.
+    pub kind: TxKind,
+    /// Exclusive expiry in Unix milliseconds.
+    pub expires_at_ms: Option<i64>,
+    /// Transaction amount in minor units.
+    pub amount: i64,
+}
+
+/// Compute CPS-004 ReservedOutgoing over a consistent snapshot of joined rows,
+/// matching the SQL predicate in internal/store/sqlite_account.go. SQL NULL
+/// never satisfies the strict expiry comparison. Accepts validated store rows;
+/// callers must propagate read errors rather than passing a partial snapshot.
+pub fn reserved_outgoing_sql<'a>(
+    rows: impl IntoIterator<Item = ReservationRow<'a>>,
+    network_id: &str,
+    payer_account_id: &str,
+    now_ms: i64,
+) -> Result<i64, CapacityError> {
+    rows.into_iter()
+        .filter(|row| {
+            row.network_id == network_id
+                && row.payer_account_id == payer_account_id
+                && row.status == TxStatus::Proposed
+                && row.kind == TxKind::Trade
+                && row.expires_at_ms.is_some_and(|expiry| expiry > now_ms)
+                && row.payer_member_id == Some(row.created_by)
+        })
+        .try_fold(0_i64, |total, row| {
+            total
+                .checked_add(row.amount)
+                .ok_or(CapacityError::ArithmeticOverflow)
+        })
+}
 
 /// Direction of a trade proposal for capacity exposure calculation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -309,6 +357,73 @@ pub fn evaluate_capacity_profile(
 mod tests {
     use super::*;
     use crate::money::MAX_BALANCE;
+
+    #[test]
+    fn sql_reservations_require_live_payer_consent_in_the_same_network() {
+        let valid = ReservationRow {
+            network_id: "network",
+            payer_account_id: "account",
+            payer_member_id: Some("payer"),
+            created_by: "payer",
+            status: TxStatus::Proposed,
+            kind: TxKind::Trade,
+            expires_at_ms: Some(11),
+            amount: 7,
+        };
+        let rows = [
+            valid,
+            ReservationRow { amount: 2, ..valid },
+            ReservationRow {
+                network_id: "other",
+                ..valid
+            },
+            ReservationRow {
+                payer_account_id: "other",
+                ..valid
+            },
+            ReservationRow {
+                payer_member_id: None,
+                ..valid
+            },
+            ReservationRow {
+                created_by: "payee",
+                ..valid
+            },
+            ReservationRow {
+                kind: TxKind::Reversal,
+                ..valid
+            },
+            ReservationRow {
+                status: TxStatus::Cancelled,
+                ..valid
+            },
+            ReservationRow {
+                expires_at_ms: None,
+                ..valid
+            },
+            ReservationRow {
+                expires_at_ms: Some(10),
+                ..valid
+            },
+        ];
+        assert_eq!(reserved_outgoing_sql(rows, "network", "account", 10), Ok(9));
+        assert_eq!(reserved_outgoing_sql(rows, "network", "account", 11), Ok(0));
+        assert_eq!(
+            reserved_outgoing_sql(
+                [
+                    valid,
+                    ReservationRow {
+                        amount: i64::MAX,
+                        ..valid
+                    }
+                ],
+                "network",
+                "account",
+                10
+            ),
+            Err(CapacityError::ArithmeticOverflow)
+        );
+    }
 
     #[test]
     fn effective_limit_override_and_expiry_boundary() {

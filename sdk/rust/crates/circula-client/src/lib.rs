@@ -20,6 +20,34 @@ pub mod transport;
 pub mod types;
 pub mod vocab;
 
+pub use client::admin::{
+    AdminMember, AdminPolicy, CreditLimitRequest, DepartureRule, InvitationCreated,
+    InvitationToken, MemberAction, MemberFilter, PolicyLogEntry, PolicyPatch, PolicyResponse,
+    RemovalReason, RemoveMemberRequest, Terms, TermsState,
+};
+pub use client::community::{
+    ActivitySignal, AdminReport, Announcement, CreateAnnouncementRequest, FileReportRequest,
+    MarkedCount, Notification, ReportCategory, ReportReceipt, ReportStatus, ReportTarget,
+    SignalKind, SignalOutcome, SignalStatus, UnreadCount,
+};
+pub use client::disputes::{
+    DisputeCategory, DisputeDetail, DisputeEvent, DisputeReport, DisputeResponse, DisputeView,
+    OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
+    ResolveDisputeRequest, ResponseWaiver,
+};
+pub use client::exports::{ExportArchive, ExportFormat, ExportJob, ExportScope};
+pub use client::governance::{
+    AdminRecoveryRequest, AdminRecoveryStatus, ChallengeDecision, ChallengeKind, ChallengeOutcome,
+    ChallengeStatus, ChallengeView, OpenChallengeRequest,
+};
+pub use client::identity::{
+    ChangePasswordRequest, CreateTokenRequest, DepartureResult, DepartureSettlement,
+    SessionSelector, SessionView, TimeZoneView, TokenCreated, TokenScope, TokenView,
+};
+pub use client::operations::{
+    AdminAuditFilter, CheckStatus, ClosurePreview, ClosureVerification, ConsistencyCheck,
+    CoverageStatus, HistoricalLimitCoverage,
+};
 pub use client::{CirculaClient, DEFAULT_USER_AGENT};
 pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,
@@ -34,15 +62,22 @@ pub use transport::{
     DEFAULT_MAX_RESPONSE_BYTES,
 };
 pub use types::{
-    AuditEventView, BalanceDirection, BalanceResponse, BearerToken, ClosureExportView, ClosureView,
-    CreateListingRequest, CreateTransactionRequest, HealthResponse, IdempotencyKey, JoinMode,
-    ListingKind, ListingStatus, ListingView, MinorWireAmount, NetworkId, NetworkPolicyView,
-    NetworkStatus, Page, PageCursor, SignedMinorWireAmount, StrongEtag, SuspensionView,
-    TradeDirection, TransactionAcceptResponse, TransactionView, MAX_IDEMPOTENCY_KEY_LEN,
+    AccountEntry, AuditEventView, BalanceDirection, BalanceResponse, BearerToken,
+    ClosureExportView, ClosureView, CreateListingRequest, CreateTransactionRequest, HealthResponse,
+    HistoricalBalance, IdempotencyKey, JoinMode, ListingKind, ListingStatus, ListingView,
+    MemberRole, MemberView, MembershipView, MinorWireAmount, NetworkId, NetworkPolicyView,
+    NetworkStatus, Page, PageCursor, PatchListingRequest, ProfileView, SignedMinorWireAmount,
+    StrongEtag, SuspensionView, TradeDirection, TransactionAcceptResponse, TransactionActor,
+    TransactionDetail, TransactionEvent, TransactionView, MAX_IDEMPOTENCY_KEY_LEN,
     MAX_NETWORK_ID_LEN, MAX_PAGE_CURSOR_LEN, MAX_UNSIGNED_MINOR_LEN,
 };
 pub use vocab::{
     escape_json_pointer_token, parse_service_trade_direction, parse_trade_direction,
     service_field_to_api_pointer, trade_direction_to_service, trade_direction_to_wire,
     unescape_json_pointer_token,
+};
+
+pub use client::adjustments::{
+    AdjustmentDirection, AdjustmentRequest, AdjustmentResult, AdjustmentStatus, PendingAdjustment,
+    ReversalRequest,
 };

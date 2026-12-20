@@ -9,9 +9,10 @@ use crate::request::{
 };
 use crate::transport::Transport;
 use crate::types::{
-    BalanceResponse, BearerToken, CreateListingRequest, CreateTransactionRequest, HealthResponse,
-    IdempotencyKey, ListingView, NetworkId, NetworkPolicyView, Page, PageCursor, StrongEtag,
-    TransactionAcceptResponse, TransactionView,
+    AccountEntry, AuditEventView, BalanceResponse, BearerToken, CreateListingRequest,
+    CreateTransactionRequest, HealthResponse, HistoricalBalance, IdempotencyKey, ListingView,
+    MemberView, NetworkId, NetworkPolicyView, Page, PageCursor, PatchListingRequest, ProfileView,
+    StrongEtag, TransactionAcceptResponse, TransactionDetail, TransactionEvent, TransactionView,
 };
 
 /// Default `User-Agent` header sent by [`CirculaClient`].
@@ -99,9 +100,7 @@ impl<T: Transport> CirculaClient<T> {
         cursor: Option<&PageCursor>,
         limit: Option<u16>,
     ) -> Result<ApiResult<Page<TransactionView>>, ClientError> {
-        let mut builder = self.scoped_builder(HttpMethod::Get, "/transactions")?;
-        builder = apply_pagination(builder, cursor, limit)?;
-        self.execute(builder)
+        self.page("/transactions", cursor, limit)
     }
 
     /// Proposes a new trade via `POST /api/v1/transactions` (`API-048`).
@@ -129,7 +128,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Accepts a proposed transaction via `POST /api/v1/transactions/{id}/accept` (`API-051`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn accept_transaction(
         &self,
         id: &str,
@@ -141,7 +141,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Declines a proposed transaction via `POST /api/v1/transactions/{id}/decline` (`API-052`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn decline_transaction(
         &self,
         id: &str,
@@ -153,7 +154,8 @@ impl<T: Transport> CirculaClient<T> {
 
     /// Cancels a proposed transaction via `POST /api/v1/transactions/{id}/cancel` (`API-053`).
     ///
-    /// Attaches `If-Match` when `etag` is `Some`.
+    /// Attaches `If-Match` when supplied. Go v1 does not enforce a revision
+    /// precondition for this action. The service checks the live trade state.
     pub fn cancel_transaction(
         &self,
         id: &str,
@@ -169,9 +171,7 @@ impl<T: Transport> CirculaClient<T> {
         cursor: Option<&PageCursor>,
         limit: Option<u16>,
     ) -> Result<ApiResult<Page<ListingView>>, ClientError> {
-        let mut builder = self.scoped_builder(HttpMethod::Get, "/listings")?;
-        builder = apply_pagination(builder, cursor, limit)?;
-        self.execute(builder)
+        self.page("/listings", cursor, limit)
     }
 
     /// Creates a new offer or request listing via `POST /api/v1/listings` (`API-046`).
@@ -198,6 +198,134 @@ impl<T: Transport> CirculaClient<T> {
         self.execute(builder)
     }
 
+    /// Fetches the caller's memberships without narrowing the credential to a network.
+    pub fn get_me(&self) -> Result<ApiResult<ProfileView>, ClientError> {
+        self.execute(self.authenticated_builder(HttpMethod::Get, "/me")?)
+    }
+
+    /// Lists members visible in the current network.
+    pub fn list_members(
+        &self,
+        cursor: Option<&PageCursor>,
+        limit: Option<u16>,
+    ) -> Result<ApiResult<Page<MemberView>>, ClientError> {
+        self.page("/members", cursor, limit)
+    }
+
+    /// Fetches a directory member by network-local identifier.
+    pub fn get_member(&self, id: &str) -> Result<ApiResult<MemberView>, ClientError> {
+        self.execute(self.scoped_builder(
+            HttpMethod::Get,
+            &format!("/members/{}", validate_path_segment(id)?),
+        )?)
+    }
+
+    /// Retrieves a historical balance at an RFC 3339 instant with explicit offset.
+    pub fn get_balance_at(&self, at: &str) -> Result<ApiResult<HistoricalBalance>, ClientError> {
+        self.execute(
+            self.scoped_builder(HttpMethod::Get, "/accounts/me")?
+                .query_param("at", at)?,
+        )
+    }
+
+    /// Lists the caller's signed postings.
+    pub fn list_account_entries(
+        &self,
+        cursor: Option<&PageCursor>,
+        limit: Option<u16>,
+    ) -> Result<ApiResult<Page<AccountEntry>>, ClientError> {
+        self.page("/accounts/me/entries", cursor, limit)
+    }
+
+    /// Fetches listing details and the server's current strong ETag.
+    pub fn get_listing(&self, id: &str) -> Result<ApiResult<ListingView>, ClientError> {
+        self.execute(self.scoped_builder(
+            HttpMethod::Get,
+            &format!("/listings/{}", validate_path_segment(id)?),
+        )?)
+    }
+
+    /// Updates an owned listing conditional on its current strong ETag.
+    pub fn patch_listing(
+        &self,
+        id: &str,
+        patch: &PatchListingRequest,
+        etag: &StrongEtag,
+    ) -> Result<ApiResult<ListingView>, ClientError> {
+        if patch.price_minor == Some(Some(crate::MinorWireAmount::ZERO)) {
+            return Err(WireFormatError::InvalidAmount(
+                "listing price_minor must be greater than zero",
+            )
+            .into());
+        }
+        self.execute(
+            self.scoped_builder(
+                HttpMethod::Patch,
+                &format!("/listings/{}", validate_path_segment(id)?),
+            )?
+            .if_match(etag)
+            .json_body(patch)?,
+        )
+    }
+
+    /// Fetches the current transaction and event link.
+    pub fn get_transaction(&self, id: &str) -> Result<ApiResult<TransactionDetail>, ClientError> {
+        self.execute(self.scoped_builder(
+            HttpMethod::Get,
+            &format!("/transactions/{}", validate_path_segment(id)?),
+        )?)
+    }
+
+    /// Lists status changes for one transaction.
+    pub fn list_transaction_events(
+        &self,
+        id: &str,
+        cursor: Option<&PageCursor>,
+        limit: Option<u16>,
+    ) -> Result<ApiResult<Page<TransactionEvent>>, ClientError> {
+        self.page(
+            &format!("/transactions/{}/events", validate_path_segment(id)?),
+            cursor,
+            limit,
+        )
+    }
+
+    /// Lists only the caller-visible scoped audit feed.
+    pub fn list_audit_events(
+        &self,
+        cursor: Option<&PageCursor>,
+        limit: Option<u16>,
+    ) -> Result<ApiResult<Page<AuditEventView>>, ClientError> {
+        self.page("/audit-events", cursor, limit)
+    }
+
+    fn page<R: DeserializeOwned>(
+        &self,
+        path: &str,
+        cursor: Option<&PageCursor>,
+        limit: Option<u16>,
+    ) -> Result<ApiResult<Page<R>>, ClientError> {
+        self.execute(apply_pagination(
+            self.scoped_builder(HttpMethod::Get, path)?,
+            cursor,
+            limit,
+        )?)
+    }
+
+    fn post_keyed<R: DeserializeOwned>(
+        &self,
+        path: &str,
+        request: &impl serde::Serialize,
+        key: &IdempotencyKey,
+    ) -> Result<ApiResult<R>, ClientError> {
+        self.execute(
+            self.scoped_builder(HttpMethod::Post, path)?
+                .require_idempotency_key()
+                .idempotency_key(key)
+                .json_body(request)?,
+        )
+    }
+
     fn transaction_action<R: DeserializeOwned>(
         &self,
         id: &str,
@@ -217,7 +345,7 @@ impl<T: Transport> CirculaClient<T> {
         self.execute(builder)
     }
 
-    fn scoped_builder(
+    fn authenticated_builder(
         &self,
         method: HttpMethod,
         sub_path: &str,
@@ -227,10 +355,42 @@ impl<T: Transport> CirculaClient<T> {
         if let Some(token) = &self.bearer_token {
             builder = builder.bearer_token(token);
         }
+        Ok(builder)
+    }
+
+    fn scoped_builder(
+        &self,
+        method: HttpMethod,
+        sub_path: &str,
+    ) -> Result<RequestBuilder, ClientError> {
+        let mut builder = self.authenticated_builder(method, sub_path)?;
         if let Some(network) = &self.network {
             builder = builder.network(network);
         }
         Ok(builder)
+    }
+
+    fn execute_empty(&self, builder: RequestBuilder) -> Result<ApiResult<()>, ClientError> {
+        Self::decode_empty(self.transport.send(&builder.build()?)?)
+    }
+
+    fn decode_empty(response: crate::HttpResponse) -> Result<ApiResult<()>, ClientError> {
+        if !(200..300).contains(&response.status) {
+            return parse_api_response(response);
+        }
+        if response.status != 204 || !response.body.is_empty() {
+            return Err(ClientError::InvalidResponse(
+                "expected empty HTTP 204".into(),
+            ));
+        }
+        Ok(ApiResult {
+            data: (),
+            etag: response
+                .etag()
+                .and_then(|raw| StrongEtag::new(raw.trim()).ok()),
+            request_id: response.request_id().map(str::to_owned),
+            idempotent_replayed: response.idempotent_replayed(),
+        })
     }
 
     fn execute<R: DeserializeOwned>(
@@ -259,3 +419,25 @@ fn apply_pagination(
     }
     Ok(builder)
 }
+
+/// Dispute and re-review operations from API-054, API-055, FR-076 and FR-078.
+pub mod disputes;
+
+/// Optional filters and conditional requests.
+pub mod filters;
+
+/// Network policy, membership administration and invitation workflows.
+pub mod admin;
+
+/// Administrator adjustments, dual control and reversal operations.
+pub mod adjustments;
+/// Reports, activity signals, inbox and announcements.
+pub mod community;
+/// Explicitly scoped API-065 exports.
+pub mod exports;
+/// Member challenges and administrator recovery.
+pub mod governance;
+/// Person preferences, membership departure and credential lifecycle.
+pub mod identity;
+/// Audit, ledger checks, member roles and network lifecycle operations.
+pub mod operations;
