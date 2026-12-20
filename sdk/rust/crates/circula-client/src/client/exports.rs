@@ -9,31 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
-/// Requested data. Callers must choose a scope explicitly.
-#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-pub enum ExportScope {
-    /// The current member's own data.
-    Mine,
-    /// Network ledger.
-    Ledger,
-    /// Network membership.
-    Members,
-    /// Network audit records.
-    Audit,
-    /// Full network export.
-    Full,
-}
-
-/// Format of the files inside the ZIP archive.
-#[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-pub enum ExportFormat {
-    /// JSON documents.
-    Json,
-    /// CSV tables.
-    Csv,
-}
+pub use circula_core::export::{ExportFormat, ExportScope};
 
 /// Export metadata. The SDK reconstructs the download path from the validated
 /// ID on the configured server, ignoring any server-provided URL.
