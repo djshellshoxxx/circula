@@ -15,7 +15,7 @@ const MAX_BACKUP_FILE_BYTES: u64 = 512 * 1024 * 1024;
 use crate::report::VerifyReport;
 use crate::{
     verify_anchor_bytes, verify_audit_chain_bytes, verify_backup_bytes, verify_checkpoint_bytes,
-    verify_manifest_bytes,
+    verify_manifest_bytes, verify_signed_backup_bytes,
 };
 
 /// Source of optional or required secret key material.
@@ -47,6 +47,17 @@ pub enum Command {
         file: PathBuf,
         /// Required backup encryption secret source.
         key: KeySource,
+    },
+    /// Verify an encrypted container and its signed manifest together.
+    VerifySignedBackup {
+        /// Path to the encrypted container.
+        file: PathBuf,
+        /// Encryption secret source.
+        key: KeySource,
+        /// Path to the signed manifest.
+        manifest: PathBuf,
+        /// Separate manifest authentication key.
+        manifest_key: KeySource,
     },
     /// Verify an audit-anchor JSON file.
     VerifyAnchor {
@@ -81,7 +92,7 @@ pub enum Command {
 pub const USAGE: &str = "\
 Usage:
   circula-verify verify-manifest --file <path> [--key-file <path> | --key-env <VAR>] [--expect-sha256 <hex>]
-  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>)
+  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>) [--manifest <path> --manifest-key-file <path>]
   circula-verify verify-anchor --file <path> [--key-file <path> | --key-env <VAR>]
   circula-verify verify-checkpoint --file <path> --pubkey <hex> [--pubkey <hex> ...] [--threshold <N>] [--prev <path>]
   circula-verify verify-audit-chain --file <path> [--head-seq <N>] [--head-hash <hex>]
@@ -184,6 +195,8 @@ fn parse_verify_manifest(args: &[String]) -> Result<Command, String> {
 }
 
 fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
+    let mut manifest = None;
+    let mut manifest_key = None;
     let mut file: Option<PathBuf> = None;
     let mut key: Option<KeySource> = None;
     let mut i = 0;
@@ -203,6 +216,18 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
                 let v = next_value(args, &mut i, "--key-env")?;
                 set_key_source(&mut key, KeySource::Env(v))?;
             }
+            "--manifest" => {
+                let v = next_value(args, &mut i, "--manifest")?;
+                set_once(&mut manifest, PathBuf::from(v), "--manifest")?;
+            }
+            "--manifest-key-file" => {
+                let v = next_value(args, &mut i, "--manifest-key-file")?;
+                set_once(
+                    &mut manifest_key,
+                    KeySource::File(PathBuf::from(v)),
+                    "--manifest-key-file",
+                )?;
+            }
             other => return Err(format!("unknown flag '{other}' for verify-backup")),
         }
         i += 1;
@@ -211,7 +236,16 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
     let file = file.ok_or_else(|| "verify-backup requires --file <path>".to_string())?;
     let key = key
         .ok_or_else(|| "verify-backup requires --key-file <path> or --key-env <VAR>".to_string())?;
-    Ok(Command::VerifyBackup { file, key })
+    match (manifest, manifest_key) {
+        (None, None) => Ok(Command::VerifyBackup { file, key }),
+        (Some(manifest), Some(manifest_key)) => Ok(Command::VerifySignedBackup {
+            file,
+            key,
+            manifest,
+            manifest_key,
+        }),
+        _ => Err("verify-backup requires --manifest and --manifest-key-file together".into()),
+    }
 }
 
 fn parse_verify_anchor(args: &[String]) -> Result<Command, String> {
@@ -449,6 +483,23 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
                 expect_sha256.as_deref(),
             );
             Ok(Some(report))
+        }
+        Command::VerifySignedBackup {
+            file,
+            key,
+            manifest,
+            manifest_key,
+        } => {
+            let metadata = read_input_file(&manifest, "manifest file", 1 << 20)?;
+            let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
+            let signing = load_secret(&manifest_key)?;
+            let encryption = load_secret(&key)?;
+            Ok(Some(verify_signed_backup_bytes(
+                &metadata,
+                &bytes,
+                signing.expose_secret(),
+                encryption.expose_secret(),
+            )))
         }
         Command::VerifyBackup { file, key } => {
             let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
