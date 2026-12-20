@@ -194,7 +194,7 @@
     },
     {
       "id": "CPS-011",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -203,7 +203,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "dual-control-vector.schema.json",
+        "dual-control-vectors.json"
+      ]
     },
     {
       "id": "CPS-012",
@@ -240,7 +243,7 @@
     },
     {
       "id": "CPS-014",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -249,11 +252,14 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "export-vector.schema.json",
+        "export-vectors.json"
+      ]
     },
     {
       "id": "CPS-015",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -262,11 +268,14 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "network-access-vector.schema.json",
+        "network-access-vectors.json"
+      ]
     },
     {
       "id": "CPS-016",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -275,7 +284,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "atomicity-vector.schema.json",
+        "atomicity-vectors.json"
+      ]
     },
     {
       "id": "CPS-017",

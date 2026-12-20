@@ -18,6 +18,7 @@ pub mod dual_control;
 pub mod export;
 pub mod ledger;
 pub mod money;
+pub mod network_access;
 pub mod state;
 pub mod version;
 
