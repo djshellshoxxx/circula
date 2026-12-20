@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-CPS016-migration-review-20261220",
+  "owner": "circula-cps016-review-root-20261220",
+  "status": "claimed_independent_source_hosted_review",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "source_head": "0ec44c7365a2c27051945576b8f5b82a53824a31",
+  "scope": "One independent read-only review of newly merged CPS016 settlement compatibility schema/vector/Go migration adapter and portable consumers, plus exact existing hosted protocol job qualification. Own reconciliation evidence only; no source/ref/PR/CI/CPS implementation/global integration takeover or held activation.",
+  "acceptance": "Full pinned selected source comparisons; independent review; decoded hosted log source binding/commands/results; retain fixed-fixture/native-vs-projection and broader volume/platform/formal limits. Reconcile external182merge and current183/head census without repeated completedprofiles.",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-cps016-review-20261220",
+  "workers_finished": false,
+  "handoff": "reconciliation/2026-12-20-cps016-review/README.md"
+},
+{
   "task_id": "CORE-new181-183-preservation-20261219",
   "owner": "circula-new181-preservation-root-20261219",
   "status": "released_181_adopted_source_preservation_review",
