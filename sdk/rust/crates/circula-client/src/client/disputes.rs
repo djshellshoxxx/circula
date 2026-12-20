@@ -174,17 +174,7 @@ pub enum ReReviewStatus {
     Decided,
 }
 
-/// Choices on re-review.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ReReviewOutcome {
-    /// Existing decision stands.
-    Confirmed,
-    /// Full reversal.
-    Upheld,
-    /// Partial reversal.
-    PartiallyUpheld,
-}
+pub use circula_core::dispute::ReReviewOutcome;
 
 /// Reviewer request for deciding a re-review.
 #[derive(Serialize)]
