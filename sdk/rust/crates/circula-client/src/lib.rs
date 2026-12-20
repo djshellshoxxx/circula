@@ -58,3 +58,8 @@ pub use vocab::{
     service_field_to_api_pointer, trade_direction_to_service, trade_direction_to_wire,
     unescape_json_pointer_token,
 };
+
+pub use client::adjustments::{
+    AdjustmentDirection, AdjustmentRequest, AdjustmentResult, AdjustmentStatus, PendingAdjustment,
+    ReversalRequest,
+};
