@@ -50,68 +50,14 @@ jobs:
           git config core.autocrlf false
           git config core.eol lf
           git checkout-index --all --force
-          git config --show-origin --get-regexp '^core\.(autocrlf|eol|filemode|symlinks)          Write-Output ("Baseline status count: " + $dirty.Count)
-          $dirty | Write-Output
-          git diff --stat
-          git diff --cached --stat
-          $tracked = @(git diff --name-only)
-          if ($tracked.Count -gt 0) { git ls-files --eol -- @tracked }
-          if ($dirty.Count -ne 0) { throw 'Dirty baseline' }
-          $patches = @(
-            @('../receipt/reconciliation/2026-12-19-main-ci/rollback-fixture.patch', '4290b7fff2def117036764587b295e8922c15e64764f82936b21e9a7f34b8ae0'),
-            @('../receipt/reconciliation/2026-12-19-parity-fixture/parity-fixture.patch', 'ea182799dc42b386527c743ffe79f28881278bacefcf41a977147611ef25f48a')
-          )
-          foreach ($patch in $patches) {
-            if ((Get-FileHash -Algorithm SHA256 $patch[0]).Hash.ToLowerInvariant() -ne $patch[1]) { throw 'Patch hash mismatch' }
-            git apply --index --check $patch[0]
-            git apply --index $patch[0]
-          }
-          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Combined tree mismatch' }
-          git -c user.name='Circula qualification' -c user.email='circula-qualification@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Qualify exact combined fixture tree'
-          if (git status --porcelain) { throw 'Dirty candidate' }
-          git rev-parse HEAD 'HEAD^{tree}'
-          go version
-          go env GOMOD GOROOT
-          $expected = [IO.Path]::GetFullPath((Join-Path $PWD 'go.mod'))
-          if ([IO.Path]::GetFullPath((go env GOMOD)) -ne $expected) { throw 'Module mismatch' }
-          go mod verify
-      - name: Native Windows focused acceptance
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $env:GIT_DIR = (Resolve-Path .git).Path
-          $env:GIT_WORK_TREE = $PWD.Path
-          go test -count=1 -timeout=4m -v -run '^Test(AuditAnchor(Production|Canonical)Parity|Backup(CryptoProduction|ContainerCIRCBK1)Parity|RollbackExplicitDestFileAndUnsignedRestore)$' ./cmd/circula ./internal/protocolcheck
-      - name: Native Windows repository suite
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $env:GIT_DIR = (Resolve-Path .git).Path
-          $env:GIT_WORK_TREE = $PWD.Path
-          go test -count=1 -timeout=20m ./...
-      - name: Verify clean final source and native build stamp
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $env:GIT_DIR = (Resolve-Path .git).Path
-          $env:GIT_WORK_TREE = $PWD.Path
-          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Final tree mismatch' }
-          if (git status --porcelain) { throw 'Source changed during qualification' }
-          $binary = Join-Path $env:RUNNER_TEMP 'circula-fixtures.exe'
-          go build -o $binary ./cmd/circula
-          $info = go version -m $binary
-          $info
-          $sha = git rev-parse HEAD
-          if (-not (($info -join "`n").Contains("vcs.revision=$sha"))) { throw 'Missing native VCS revision' }
-          if (-not (($info -join "`n").Contains('vcs.modified=false'))) { throw 'Unexpected native source modification' }
-          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Post-build tree mismatch' }
-          if (git status --porcelain) { throw 'Source changed during build' }
-
+          git config --show-origin --get-regexp '^core\.(autocrlf|eol|filemode|symlinks)$'
           $dirty = @(git status --porcelain)
           Write-Output ("Baseline status count: " + $dirty.Count)
           $dirty | Write-Output
           git diff --stat
           git diff --cached --stat
+          $tracked = @(git diff --name-only)
+          if ($tracked.Count -gt 0) { git ls-files --eol -- @tracked }
           if ($dirty.Count -ne 0) { throw 'Dirty baseline' }
           $patches = @(
             @('../receipt/reconciliation/2026-12-19-main-ci/rollback-fixture.patch', '4290b7fff2def117036764587b295e8922c15e64764f82936b21e9a7f34b8ae0'),

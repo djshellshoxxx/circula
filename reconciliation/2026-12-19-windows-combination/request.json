@@ -4,6 +4,6 @@
   "expected_tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
   "platform": "windows-2022",
   "scope": "Single native qualification for exact previously prepared fixture repairs. Independent source review and Linux evidence already preserved. Product ownership and required integration gates retained.",
-  "attempt": 2,
-  "reason": "Previous clean-baseline guard failed before tests. Add bounded explicit checkout preference and diagnostics without weakening guards."
+  "attempt": 3,
+  "reason": "Correct generated diagnostic quote after exact parser error; preserve original clean-checkout guard and add diagnostic receipts."
 }
