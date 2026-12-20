@@ -1,0 +1,43 @@
+[
+  {
+    "args": [
+      "fetch",
+      "--no-tags",
+      "https://github.com/djshellshoxxx/circula.git",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "From https://github.com/djshellshoxxx/circula\n * branch            182e85be48125684be6547b01c29f5e36cbe0f7f -> FETCH_HEAD\n"
+  },
+  {
+    "args": [
+      "switch",
+      "--detach",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "Warning: you are leaving 1 commit behind, not connected to\nany of your branches:\n\n  e13ad8f test: construct intentional scanner negatives without fixture literals\n\nIf you want to keep it by creating a new branch, this may be a good time\nto do so with:\n\n git branch <new-branch-name> e13ad8f\n\nHEAD is now at 182e85b Merge pull request #182 from djshellshoxxx/sdk/live-durable-interop\n"
+  },
+  {
+    "args": [
+      "show",
+      "-s",
+      "--format=%H%n%T%n%P",
+      "HEAD"
+    ],
+    "exit": 0,
+    "stdout": "182e85be48125684be6547b01c29f5e36cbe0f7f\ndc525200f33d96635df04c034629f54b390eea02\nce13853e3078992caeec174ef9e2971420cd04ea 0ec44c7365a2c27051945576b8f5b82a53824a31\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "status",
+      "--porcelain"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

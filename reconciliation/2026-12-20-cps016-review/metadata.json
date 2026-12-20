@@ -1,0 +1,182 @@
+{
+  "merge": {
+    "sha": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "parents": [
+      "ce13853e3078992caeec174ef9e2971420cd04ea",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "tree": "dc525200f33d96635df04c034629f54b390eea02",
+    "by": "djshellshoxxx",
+    "at": "2026-12-20T07:51:10Z",
+    "source_head": "0ec44c7365a2c27051945576b8f5b82a53824a31"
+  },
+  "tested": {
+    "sha": "d48fd7703b0611f7c2a0fb843826ace55f1d8853",
+    "parents": [
+      "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "tree": "dc525200f33d96635df04c034629f54b390eea02"
+  },
+  "end": {
+    "main": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "prs": [
+      {
+        "n": 183,
+        "head": "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb",
+        "base": "main",
+        "base_sha": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8"
+      },
+      {
+        "n": 179,
+        "head": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
+        "base": "main",
+        "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+      },
+      {
+        "n": 177,
+        "head": "145e6cec868723775290d796204ab621c32efd3d",
+        "base": "main",
+        "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+      },
+      {
+        "n": 174,
+        "head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+        "base": "main",
+        "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+      },
+      {
+        "n": 173,
+        "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+        "base": "main",
+        "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      },
+      {
+        "n": 172,
+        "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+        "base": "main",
+        "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      },
+      {
+        "n": 171,
+        "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
+        "base": "main",
+        "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      },
+      {
+        "n": 170,
+        "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+        "base": "main",
+        "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      },
+      {
+        "n": 167,
+        "head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
+        "base": "main",
+        "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+      },
+      {
+        "n": 163,
+        "head": "67900e8a81454b74a8becabc88406aaab08da251",
+        "base": "main",
+        "base_sha": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+      },
+      {
+        "n": 107,
+        "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+        "base": "claude/gov-021-admin-recovery",
+        "base_sha": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+      },
+      {
+        "n": 85,
+        "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+        "base": "main",
+        "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+      },
+      {
+        "n": 83,
+        "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+        "base": "main",
+        "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+      }
+    ],
+    "runs": [
+      {
+        "id": 50598538103,
+        "name": "ci",
+        "status": "pending",
+        "result": null
+      },
+      {
+        "id": 50598538009,
+        "name": "scorecard",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 50598538131,
+        "name": "pages",
+        "status": "completed",
+        "result": "success"
+      }
+    ],
+    "jobs": []
+  },
+  "protocolSteps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Install schema validation Python dependencies in isolated venv",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Ensure Rust toolchain targets and components (wasm32, rustfmt, clippy)",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Rust dependency licences against the approved list (ARC-024)",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Rust SDK formatting, clippy, and no_std checks",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Cross-language protocol conformance and WASM runtime gate",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "result": "success"
+    }
+  ]
+}

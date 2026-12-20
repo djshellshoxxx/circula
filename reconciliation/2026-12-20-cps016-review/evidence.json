@@ -1,0 +1,31 @@
+{
+  "private_hosted_log": {
+    "bytes": 128349,
+    "sha256": "e51167d9bd9068b18289cc51041fee6e5439a36a2517d8389bf2e6e7524ff063",
+    "lines": 1597,
+    "mode": "0600",
+    "independently_read": true
+  },
+  "public_files": {
+    "README.md": {
+      "bytes": 7962,
+      "sha256": "e19bf3eac44af3a96cf5ed6d51688cad2c15dd4cec91c2fc29a47be06fde4fac"
+    },
+    "inventory.json": {
+      "bytes": 26644,
+      "sha256": "50ea6e22f9ca420a7db795dba2f2b04a7d1846d5a89b4c65a76f6dbc6f144078"
+    },
+    "metadata.json": {
+      "bytes": 5065,
+      "sha256": "aba718773d2b592e698cb2bb68ee753e5b6818623ffc590d156a05ac13fc05b8"
+    },
+    "setup.json": {
+      "bytes": 1332,
+      "sha256": "27c7e36d08a10a52c151a1079f44cd2f162539ed6e6103956b25e4e757a42349"
+    },
+    "source-manifest.json": {
+      "bytes": 2285,
+      "sha256": "2e05b314745ef29b952ed3a482e858ce678425986d0de5f35bc68dab9cbfa2a3"
+    }
+  }
+}
