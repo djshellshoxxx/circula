@@ -8,6 +8,17 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-native-windows-combined-fixtures-20261219",
+  "status": "active",
+  "owner": "circula-native-windows-root-20261219",
+  "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+  "branch": "automation/circula-coordinator",
+  "scope": "One bounded coordinator-only read-only hosted Windows qualification of the already reviewed exact combined fixture tree. No product refs, PR or integration takeover, policy activation, E2E setup or changes to existing workflows.",
+  "acceptance": "Verify exact pinned source, known patch hashes, exact combined tree before native Go1.26.12 focused and repository tests with VCS stamping enabled. Review workflow independently before one path-triggered push. Record actual job outcome and limits.",
+  "handoff": "Native workflow preparation pending review.",
+  "workers_finished": false
+},
+{
   "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
   "status": "released_parity_fixture_and_linux_combination_qualified_native_pending",
   "owner": "circula-parity-fixture-review-20261219",
