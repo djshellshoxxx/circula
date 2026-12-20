@@ -130,6 +130,8 @@ fn reject_unpinned_extra_and_mismatched_artifacts() {
     assert!(check(&module).contains("SHA-256 mismatch"));
     module["pinned_sha256"] = serde_json::json!({"other":"00"});
     assert!(check(&module).contains("exactly cover"));
+    module["models"] = serde_json::json!(["model.json", "model.json"]);
+    assert!(check(&module).contains("duplicate models"));
     module["models"][0] = "../escape".into();
     assert!(check(&module).contains("invalid path"));
     fs::remove_dir_all(tmp).unwrap();

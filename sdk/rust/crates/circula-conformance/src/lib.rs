@@ -227,6 +227,7 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
             let files = module[group].as_array().ok_or_else(|| {
                 ConformanceError::new(SUITE, format!("module {mod_id}: missing {group} array"))
             })?;
+            let mut group_paths = BTreeSet::new();
             for entry in files {
                 let rel = entry.as_str().ok_or_else(|| {
                     ConformanceError::new(
@@ -246,6 +247,9 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
                         }),
                     || format!("module {mod_id}: invalid path {rel}"),
                 )?;
+                ensure(SUITE, group_paths.insert(rel), || {
+                    format!("module {mod_id}: duplicate {group} path {rel}")
+                })?;
                 referenced.insert(rel);
                 let target = root.join(rel);
                 ensure(
@@ -274,13 +278,16 @@ pub fn verify_interface_contract(protocols_dir: &Path) -> Result<usize, Conforma
                 )
             })?;
             let target = protocols_dir.join(rel);
-            let bytes = fs::read(&target).map_err(|e| {
-                ConformanceError::new(
-                    SUITE,
-                    format!("module {mod_id}: failed to read pinned file {rel}: {e}"),
-                )
-            })?;
-            let actual_sha = hex::encode(Sha256::digest(&bytes));
+            let mut hash = Sha256::new();
+            fs::File::open(&target)
+                .and_then(|mut file| std::io::copy(&mut file, &mut hash))
+                .map_err(|e| {
+                    ConformanceError::new(
+                        SUITE,
+                        format!("module {mod_id}: failed to read pinned file {rel}: {e}"),
+                    )
+                })?;
+            let actual_sha = hex::encode(hash.finalize());
             ensure(SUITE, actual_sha == expected_sha, || {
                 format!(
                     "SHA-256 mismatch for {rel} (module {mod_id}): got {actual_sha}, expected {expected_sha}"
