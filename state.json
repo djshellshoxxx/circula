@@ -10,17 +10,22 @@
 {
   "task_id": "CORE-UX030-browser-qualification-20261220",
   "owner": "circula-session-browser-root-20261220",
-  "status": "active_hosted_browser_qualification",
+  "status": "released_selected_chromium_qualification_complete",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "candidate_tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-session-browser-20261220",
   "scope": "Read-only real Chromium selected timer DOM qualification of released timer2 source. Own new reconciliation/2026-12-20-session-browser and request-only .github/workflows/circula-session-browser.yml; no product source edits/ref/PR/merge/global integration/standardE2E/held activation. Prior timer/QA041 closed requests untouched.",
   "acceptance": "Chromium real DOM with explicit controlled clock: 30/90day capped waits stay hidden until2min, expiry state/draft/focus/no requests retained; source/lockfile/browser/runtime binding and independent review. No device/30day real elapsed/fullGo/browser-app acceptance claim.",
-  "workers_finished": false,
-  "reviewer_finished": false,
+  "workers_finished": true,
+  "reviewer_finished": true,
   "handoff": "reconciliation/2026-12-20-session-browser/README.md",
-  "prelaunch_review_finished": true
+  "prelaunch_review_finished": true,
+  "hosted_run": 50626466573,
+  "hosted_job": 156215399343,
+  "artifact": 17366625248,
+  "result": "ActualChromium158.0.8127.0/PW1.63.0/Node22.23.5:3baselineearlywarning reproductions+3candidatecases/20sampledstates/6screenshots pass; exactsource2+lock/controller/tree/ZIP/fullworkflow independentlyreviewed. Controlledclock/syntheticDOM only; noGoembed/authenticatedapp/device/realtime/fullUX030 acceptance.",
+  "next": "No source rewrite or closedprofile rerun. Existing recordedowner composes timer2+QA04122 withcurrentmain/owned183,regeneratesTRACEonceonintendedcombination/fullrequiredCI/native/formal/protectiongates thenserializedguardedmerge+separateactualmainchecks. Preserveallnative/source/cache andclosedrequests; no integrationauthoritytransfer."
 },
 {
   "task_id": "CORE-UX030-long-session-timer-20261220",

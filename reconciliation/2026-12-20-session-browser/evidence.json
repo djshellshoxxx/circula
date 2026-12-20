@@ -1,0 +1,252 @@
+{
+  "run": 50626466573,
+  "job": 156215399343,
+  "artifact": 17366625248,
+  "source": {
+    "tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
+    "files": {
+      "internal/web/static/app.js": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+      "scripts/test_app_messages.cjs": "23e9ba88fb650ec10565e4d1e821b8ccca3a1ee341b8bf55d63d908275be1a8d",
+      "e2e/package.json": "c3066c8fe2aa1208f9bc9ed29e94ef66135586902b45ccf2a0ca6c98455cc334",
+      "e2e/package-lock.json": "609fc797f2fa9f6b3381c63ad04410e09e3c54acc58e6f411fee6d6273e2adbb",
+      "e2e/launch.js": "efc5271c199ad77ec56f15e6d08939c9709282fd571a38e3ab44a23fc593a00d"
+    },
+    "request": {
+      "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+      "tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
+      "patch_sha256": "eb33fa7c72d14dbd69a5b6eeefb6b64dca79beca28ae98d2a2881b57cbdb274d",
+      "controllers": {
+        "check.cjs": "047e8d41e915cd2eb71ce084f39642e897b8c4fed66e4da8965eaf4e265c6501",
+        "prepare.py": "617a43673df6da0209a065824bce54bbd6adfb39c7a657d19e089c20f95639ad"
+      }
+    }
+  },
+  "result": {
+    "status": "pass",
+    "browser": "158.0.8127.0",
+    "executable": "/usr/bin/chromium",
+    "playwright": "1.63.0",
+    "node": "v22.23.5",
+    "candidate_sha256": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+    "baseline_sha256": "8b3b297e4977067ed6bfcf5c37cf6884f84274e3e7747ef1f67976027ce56da3",
+    "baseline_cases": 3,
+    "candidate_cases": 3,
+    "states": [
+      {
+        "label": "30day-baseline",
+        "phase": "capped",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day-baseline",
+        "phase": "capped",
+        "hidden": false,
+        "text": "Fixed session ends at selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary-baseline",
+        "phase": "capped",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "30day",
+        "phase": "capped",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "30day",
+        "phase": "before-warning",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "30day",
+        "phase": "warning",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "30day",
+        "phase": "before-expiry",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "30day",
+        "phase": "expired",
+        "hidden": false,
+        "text": "Session ended; draft retained.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "capped",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "capped",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "capped",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "before-warning",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "warning",
+        "hidden": false,
+        "text": "Fixed session ends at selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "before-expiry",
+        "hidden": false,
+        "text": "Fixed session ends at selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "90day",
+        "phase": "expired",
+        "hidden": false,
+        "text": "Session ended; draft retained.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary",
+        "phase": "capped",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary",
+        "phase": "before-warning",
+        "hidden": true,
+        "text": "",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary",
+        "phase": "warning",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary",
+        "phase": "before-expiry",
+        "hidden": false,
+        "text": "Continue before selected-zone expiry.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      },
+      {
+        "label": "boundary",
+        "phase": "expired",
+        "hidden": false,
+        "text": "Session ended; draft retained.",
+        "draft": "Unsent draft & safe",
+        "focused": "draft"
+      }
+    ],
+    "bounds": "Real Chromium DOM; synthetic contract fixture and controlled clock, not Go rendering, real elapsed days, device or authenticated application E2E."
+  },
+  "archive": {
+    "bytes": 50065,
+    "sha256": "6db7540f341f38bf95f14f0986422d50c3dc584e8d0f453a4c2c7ea41159cdf8",
+    "members": 10,
+    "CRC": "valid"
+  },
+  "log": {
+    "bytes": 36484,
+    "sha256": "d15c6add509cda8923cad5c6877385b7f7a94facf5f27844c4683a562f90e1d6"
+  },
+  "native_files": {
+    "90day-expired.png": {
+      "bytes": 9335,
+      "sha256": "6f23f533759a4d75df078af406b1fd88c9c2ed9df44d502433f121fcead55361"
+    },
+    "30day-expired.png": {
+      "bytes": 9335,
+      "sha256": "6f23f533759a4d75df078af406b1fd88c9c2ed9df44d502433f121fcead55361"
+    },
+    "baseline-app.js": {
+      "bytes": 6777,
+      "sha256": "8b3b297e4977067ed6bfcf5c37cf6884f84274e3e7747ef1f67976027ce56da3"
+    },
+    "boundary-expired.png": {
+      "bytes": 9335,
+      "sha256": "6f23f533759a4d75df078af406b1fd88c9c2ed9df44d502433f121fcead55361"
+    },
+    "result.json": {
+      "bytes": 4390,
+      "sha256": "2ef468622e0bf2ad78ed4fdb13e6f50edbc49ff2f0b142b2c34246422bb33e76"
+    },
+    "90day-warning.png": {
+      "bytes": 10248,
+      "sha256": "4fff0eb39b2522f318812b644ce634d74f4d1867a71277ecb72060f614a8f086"
+    },
+    "30day-warning.png": {
+      "bytes": 11016,
+      "sha256": "60f13041e9e40437adb306fde2af5b5649816b2b356b349d46ba8bc7081d709c"
+    },
+    "browser.log": {
+      "bytes": 3183,
+      "sha256": "69ede7751f2d9d0b74b3b5eb8639dcbfe548aa59072023a6d9210e3520c84e2d"
+    },
+    "boundary-warning.png": {
+      "bytes": 11016,
+      "sha256": "60f13041e9e40437adb306fde2af5b5649816b2b356b349d46ba8bc7081d709c"
+    },
+    "source.json": {
+      "bytes": 983,
+      "sha256": "e67755d05ce7bb7c623b32d7c8dd2b59d4a43c9c50d14d15c22f8b7687d93dd8"
+    }
+  },
+  "review": "Independent full workflow/artifact/source/hash/20states/6screenshots review accepted. API publication readbacks by root only; no independent publication Merkle claim.",
+  "bounds": "Actual Chromium with synthetic DOM and controlledclock only; not Go embedding/authenticated app/device/real elapsed days/fullUX030 or full intended-candidate gates."
+}
