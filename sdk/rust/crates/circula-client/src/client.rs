@@ -422,3 +422,5 @@ pub mod admin;
 
 /// Explicitly scoped API-065 exports.
 pub mod exports;
+/// Member challenges and administrator recovery.
+pub mod governance;
