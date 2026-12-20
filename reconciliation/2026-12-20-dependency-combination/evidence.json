@@ -1,0 +1,968 @@
+{
+  "run": 50651889489,
+  "job": 156295081932,
+  "artifact": 17376547839,
+  "zip": {
+    "bytes": 14835872,
+    "sha256": "e7588683597b6e7b4a3be1eb78cd2b439fb10b6690cad44ed4dea0dd2cdd3051",
+    "members": 154,
+    "crc": "valid"
+  },
+  "log": {
+    "bytes": 320046,
+    "sha256": "0b84fb1d014dbb258bfbbac800d4a562ec89e66a495e22b0e48b198df03c33d5"
+  },
+  "result": {
+    "status": "pass",
+    "source": "ad7d56e9c235206d8713bbddf6dfa6b51f0e9758",
+    "tree": "b5772f6dcbb73cea138a91edb8810e0ffd45287e",
+    "commands": 29,
+    "minimum": {
+      "disk": 88785715200,
+      "memory": 14779289600
+    },
+    "seconds": 35.457096250999996
+  },
+  "candidate": {
+    "commit": "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+    "parent": "64685978bbe2cfa4f07748087ec3b96026a41034",
+    "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "tree": "b5772f6dcbb73cea138a91edb8810e0ffd45287e",
+    "runner_commit": "ad7d56e9c235206d8713bbddf6dfa6b51f0e9758",
+    "source_heads": {
+      "170": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+      "172": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+      "173": "437350b9be3064133d5b5d438b590e2f5b67de4a"
+    },
+    "paths": [
+      "docs/legal/DEPENDENCIES.md",
+      "go.mod",
+      "go.sum"
+    ],
+    "patch_bytes": 9489,
+    "patch_sha256": "2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207",
+    "all_source_paths": 2640,
+    "index_proof": [
+      {
+        "command": [
+          "git",
+          "read-tree",
+          "182e85be48125684be6547b01c29f5e36cbe0f7f"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "--check",
+          "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "stdout": "b5772f6dcbb73cea138a91edb8810e0ffd45287e\n",
+        "stderr": ""
+      }
+    ],
+    "history_limit": "Derived resolution aid with main parent; not native source-PR merge history. Preserve original refs and reconcile in existing source candidate."
+  },
+  "selected_versions": {
+    "github.com/getkin/kin-openapi": "v0.154.0",
+    "golang.org/x/crypto": "v0.61.0",
+    "golang.org/x/sys": "v0.51.0",
+    "golang.org/x/text": "v0.45.0",
+    "modernc.org/libc": "v1.83.2",
+    "modernc.org/memory": "v1.13.2"
+  },
+  "prepared_mod_sum_unchanged_by_tidy": true,
+  "tools": {
+    "sdk": {
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/go": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/compile": "b4a8564fd701e5974dc7d9caf27f6aa2f22102c0f256c2eab7869f409983b50e",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/link": "70ef3588237a483723d7956a71cb0cb33054b85373c5717e2fd01e418194d89d",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/asm": "cb4db46653709a50471bae36a138072474946b3bfe368d9c234d34bfd4d44328",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/cgo": "5b340d71cef954147e6ed93d8604217a6c1f22de0194724f60219d6e07713a11"
+    },
+    "controller_sha256": "755bfae0bde5b4b7e9c41cf1e9b55b5976d3104c90cb06e458a6720ca5a008ad",
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "root_artifact_commitments": {
+    "21.stdout": {
+      "bytes": 41,
+      "sha256": "7531138b9749e66ce8d32bd828df8dbf447b203bce8094b7da4dcc992762fd90"
+    },
+    "15.stdout": {
+      "bytes": 33,
+      "sha256": "bc930f2e4ee5c24abe6ccaa4ed9cb3a4e2b97191ad67bb2f3ea1dcea6d59c658"
+    },
+    "26.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "18.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "12.stdout": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "launch.json": {
+      "bytes": 86,
+      "sha256": "d9cff86605db58d9b5aa67170253209dbc4d98f9c79a110a5fbb4c021ebd7b25"
+    },
+    "14.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "22.stdout": {
+      "bytes": 41,
+      "sha256": "ee459181bc4307a4c31e39489e7f71e3a3181a9e11ed3bec082dc31b95757dbc"
+    },
+    "14.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "10.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipts.json": {
+      "bytes": 13046,
+      "sha256": "f44c61a69c7fe28973c16c06d26c485124aeea3c4b65a5ba4ac7e749b8eb7c82"
+    },
+    "tools.json": {
+      "bytes": 962,
+      "sha256": "9f9711399666b11d23fe203a968b5db824abea77d01cf00fe7973af824e3f222"
+    },
+    "09.stdout": {
+      "bytes": 36,
+      "sha256": "3f0836015e7ea905c44898375136bb5fc74a11c79c3fbbc37ae793682c3721bd"
+    },
+    "15.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "23.stdout": {
+      "bytes": 9489,
+      "sha256": "2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207"
+    },
+    "13.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "17.stdout": {
+      "bytes": 27,
+      "sha256": "5d8fcd21b28dea40339878d9f02ea5a6181998c78249e659df767ebd5d33acee"
+    },
+    "05.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "10.stderr": {
+      "bytes": 1298,
+      "sha256": "374112d978442b1d8e9ea68dfc87a9575c25032ed55628b643a08ef3647791be"
+    },
+    "00.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "12.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "05.stdout": {
+      "bytes": 108,
+      "sha256": "3d464a841f2ed9670be60492d374b03ab1e132be1eb5bea21060b97483a4fcb3"
+    },
+    "20.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "08.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "22.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "18.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "19.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "06.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "04.stdout": {
+      "bytes": 41,
+      "sha256": "cc340cb60fb665dd237151772c9bade82d08f14249f08ce8d08cd291a5c79733"
+    },
+    "09.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "25.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "21.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-versions.json": {
+      "bytes": 221,
+      "sha256": "2f19bc73394ec8fe9a83cba8edfe50bfad8b759ec7d7e1ce7bd14f9ea3fdc237"
+    },
+    "28.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "16.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "19.stdout": {
+      "bytes": 136,
+      "sha256": "78e54c5a63365d31179e3e0865486de8e3860a24f0d6afb5216ea8760c8b1253"
+    },
+    "00.stdout": {
+      "bytes": 41,
+      "sha256": "e83c29ed6ad336c119ec49910a0f4500b9d672a99e1a3acd1ed0743f9b57d8a7"
+    },
+    "source-manifest.json": {
+      "bytes": 428407,
+      "sha256": "c190bd05e9c71a3e25a8ce830d397ec824664472dddd6ec78467139dc7554e24"
+    },
+    "17.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "27.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "02.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "26.stdout": {
+      "bytes": 41,
+      "sha256": "ee459181bc4307a4c31e39489e7f71e3a3181a9e11ed3bec082dc31b95757dbc"
+    },
+    "23.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "24.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "circula": {
+      "bytes": 27487985,
+      "sha256": "13c76ed6876040b0dafc0b0e0c95377a51d93a0e64c485bf34eb793f2269801b"
+    },
+    "01.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "07.stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "06.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "25.stdout": {
+      "bytes": 1378,
+      "sha256": "112feda5c5f57bfc0d1d73f1b6e367c8cf823a0f0247128b42465e1924c706dc"
+    },
+    "02.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "24.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "13.stdout": {
+      "bytes": 15767,
+      "sha256": "463139f6559e6ad4650ecb17feb35786261fba578e96405395f7bbe697e5b05a"
+    },
+    "result.json": {
+      "bytes": 255,
+      "sha256": "f1410d5c6079726fa11cd47e5459b6240450efa706f7f6b07864c30098e943ea"
+    },
+    "16.stdout": {
+      "bytes": 24,
+      "sha256": "3ed16eec0e909bb0e4012cbe7c829bae1f0e04742983c501010bf70af1c88900"
+    },
+    "27.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "04.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "11.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "module-graph.jsonstream": {
+      "bytes": 15767,
+      "sha256": "463139f6559e6ad4650ecb17feb35786261fba578e96405395f7bbe697e5b05a"
+    },
+    "07.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "complete.patch": {
+      "bytes": 9489,
+      "sha256": "2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207"
+    },
+    "03.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "03.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "28.stdout": {
+      "bytes": 132759,
+      "sha256": "43a99df27add58809b0b3b14a7eec84412bd16575a0ccd37a0077f0c1d9f977c"
+    },
+    "08.stdout": {
+      "bytes": 48,
+      "sha256": "7c67931ea650002e95c1b560597c8599b2100de9e96bcafb27b96e9e06cbd00a"
+    },
+    "20.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "admission.json": {
+      "bytes": 51,
+      "sha256": "8a5dbe281b6e879859af6ad1677c03956867b5e23d7ea37d3cc30415271facc6"
+    },
+    "module-source-manifest.json": {
+      "bytes": 17537,
+      "sha256": "d9f17e2c28ce6f3535c098799ab31e4558d26ef162af55560e36f6b8cb8f922b"
+    },
+    "source.json": {
+      "bytes": 1011,
+      "sha256": "eab8628b3ae4ca5caa4693ae747dc0b767f4eb1dc20302e0e84a8acbb0b71ed3"
+    },
+    "11.stdout": {
+      "bytes": 9649,
+      "sha256": "89bdd882195c3cadf003d10d489fcf389a888e3107d84e7ef7a00a26842af411"
+    }
+  },
+  "module_source_manifest": [
+    {
+      "module": "github.com/dlclark/regexp2",
+      "version": "v1.11.0",
+      "file": "module-sources/1/go.mod",
+      "sha256": "7017e81fb9fa9227a3180a62e323158b4523c67062f0a8aa08637c092b8d4aa7",
+      "bytes": 43
+    },
+    {
+      "module": "github.com/dlclark/regexp2",
+      "version": "v1.11.0",
+      "file": "module-sources/1/LICENSE",
+      "sha256": "9be5d04bb4d706914d5bf943710da4afeb42048f7c529902fb57c82762a991a9",
+      "bytes": 1072
+    },
+    {
+      "module": "github.com/dustin/go-humanize",
+      "version": "v1.1.0",
+      "file": "module-sources/2/go.mod",
+      "sha256": "73ef52590e41200a113c6f8fbffd10cc5eb90dc0dc11d79bc5d46d85bddf9c0d",
+      "bytes": 46
+    },
+    {
+      "module": "github.com/dustin/go-humanize",
+      "version": "v1.1.0",
+      "file": "module-sources/2/LICENSE",
+      "sha256": "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71",
+      "bytes": 1136
+    },
+    {
+      "module": "github.com/getkin/kin-openapi",
+      "version": "v0.154.0",
+      "file": "module-sources/3/go.mod",
+      "sha256": "25781ad84df00c745c40b5d943ecc32085ea6632c2c45e409a83fd2907fec836",
+      "bytes": 394
+    },
+    {
+      "module": "github.com/getkin/kin-openapi",
+      "version": "v0.154.0",
+      "file": "module-sources/3/LICENSE",
+      "sha256": "612a11e78c07e12765d9cf3866e3edc5f8212c541602721b14e465311afb3aa6",
+      "bytes": 1082
+    },
+    {
+      "module": "github.com/go-openapi/jsonpointer",
+      "version": "v0.22.5",
+      "file": "module-sources/4/go.mod",
+      "sha256": "7a1342dcff846500e48551ef962c7ff3096488c00fc0dada33e15a7617a0b4cd",
+      "bytes": 151
+    },
+    {
+      "module": "github.com/go-openapi/jsonpointer",
+      "version": "v0.22.5",
+      "file": "module-sources/4/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "module": "github.com/go-openapi/swag/jsonname",
+      "version": "v0.25.5",
+      "file": "module-sources/5/go.mod",
+      "sha256": "1b12e18616f75fc518612b5b2581a1510dfb6f9950e84f915e4ed58248b7888a",
+      "bytes": 103
+    },
+    {
+      "module": "github.com/go-openapi/swag/jsonname",
+      "version": "v0.25.5",
+      "file": "module-sources/5/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "module": "github.com/go-openapi/testify/v2",
+      "version": "v2.4.0",
+      "file": "module-sources/6/go.mod",
+      "sha256": "930eb5b0f0e3e41e9ced66457a263b7af140cd865f14a96cf98101c359c1fdeb",
+      "bytes": 67
+    },
+    {
+      "module": "github.com/go-openapi/testify/v2",
+      "version": "v2.4.0",
+      "file": "module-sources/6/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "module": "github.com/google/pprof",
+      "version": "v0.0.0-20261016150608-1facf8f91b50",
+      "file": "module-sources/7/go.mod",
+      "sha256": "fd2f90bd81ea77110fb737e57bf73a6bb0d1a6d53bcdd90fdea9d26272c46ac3",
+      "bytes": 207
+    },
+    {
+      "module": "github.com/google/pprof",
+      "version": "v0.0.0-20261016150608-1facf8f91b50",
+      "file": "module-sources/7/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "module": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "file": "module-sources/8/go.mod",
+      "sha256": "73da47b6338b00a082fd451aa35a3273d3adc09b8e9bba98dab01091e402af6e",
+      "bytes": 30
+    },
+    {
+      "module": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "file": "module-sources/8/LICENSE",
+      "sha256": "0a8d61ed3cbfd5312326e8126c31ce9c627a283adc99131b56896d29ada04b2d",
+      "bytes": 1480
+    },
+    {
+      "module": "github.com/gorilla/mux",
+      "version": "v1.8.0",
+      "file": "module-sources/9/go.mod",
+      "sha256": "47f94f3829136dccbbaa7f3c4110f740db37ff90dde79e6b336c732e1fda8d9c",
+      "bytes": 39
+    },
+    {
+      "module": "github.com/gorilla/mux",
+      "version": "v1.8.0",
+      "file": "module-sources/9/LICENSE",
+      "sha256": "af984eea4080365beb209c62c42e3e197dd0d578a3ccd0a1e5dbbb1c23550211",
+      "bytes": 1486
+    },
+    {
+      "module": "github.com/hashicorp/golang-lru/v2",
+      "version": "v2.0.7",
+      "file": "module-sources/10/go.mod",
+      "sha256": "c6b886c0242ffeac92b6b6aecf1123bc63c86faee81b16fff3a13273e50f6824",
+      "bytes": 51
+    },
+    {
+      "module": "github.com/hashicorp/golang-lru/v2",
+      "version": "v2.0.7",
+      "file": "module-sources/10/LICENSE",
+      "sha256": "6c7088eb877b5d7e6e0e9d27e822ea25fcda2e83f9eba59bb5f1418a656796e0",
+      "bytes": 15957
+    },
+    {
+      "module": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "file": "module-sources/11/go.mod",
+      "sha256": "41b885f68c2fa4dfb26a8ffa30d095a931b27699b6b2b1974af3949400dc060f",
+      "bytes": 77
+    },
+    {
+      "module": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "file": "module-sources/11/LICENSE",
+      "sha256": "08eab1118c80885fa1fa6a6dd7303f65a379fcb3733e063d20d1bbc2c76e6fa1",
+      "bytes": 1099
+    },
+    {
+      "module": "github.com/ncruces/go-strftime",
+      "version": "v1.1.0",
+      "file": "module-sources/12/go.mod",
+      "sha256": "afaccd369055b049317ac557018ed6f5eb7d54991172c179ef6582bfd71e7ec4",
+      "bytes": 47
+    },
+    {
+      "module": "github.com/ncruces/go-strftime",
+      "version": "v1.1.0",
+      "file": "module-sources/12/LICENSE",
+      "sha256": "38ae43959daf953a393a585b2988672cb65a5a541aca0d0be5e72595a0a16883",
+      "bytes": 1068
+    },
+    {
+      "module": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "file": "module-sources/13/go.mod",
+      "sha256": "6401dabced8e037796108d28559bffc06d135305cd6222c3cea153767ea95680",
+      "bytes": 49
+    },
+    {
+      "module": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "file": "module-sources/13/LICENSE",
+      "sha256": "dd26a7abddd02e2d0aba97805b31f248ef7835d9e10da289b22e3b8ab78b324d",
+      "bytes": 1479
+    },
+    {
+      "module": "github.com/santhosh-tekuri/jsonschema/v6",
+      "version": "v6.0.3",
+      "file": "module-sources/14/go.mod",
+      "sha256": "48f5e138633d4d85be9f6cd447e2db32aabd00e530a00a45985695af5e0372e5",
+      "bytes": 153
+    },
+    {
+      "module": "github.com/santhosh-tekuri/jsonschema/v6",
+      "version": "v6.0.3",
+      "file": "module-sources/14/LICENSE",
+      "sha256": "c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b",
+      "bytes": 10141
+    },
+    {
+      "module": "github.com/stretchr/testify",
+      "version": "v1.12.1",
+      "file": "module-sources/15/go.mod",
+      "sha256": "a6aa921ea6dedc1cbb384d3c1b79c58b6e5d6ce26d13b786ec60a99809ae1daa",
+      "bytes": 216
+    },
+    {
+      "module": "github.com/stretchr/testify",
+      "version": "v1.12.1",
+      "file": "module-sources/15/LICENSE",
+      "sha256": "f8e536c1c7b695810427095dc85f5f80d44ff7c10535e8a9486cf393e2599189",
+      "bytes": 1103
+    },
+    {
+      "module": "go.yaml.in/yaml/v3",
+      "version": "v3.0.5",
+      "file": "module-sources/16/go.mod",
+      "sha256": "4bf9de8891d4d71507d92568022f8241fb828d8d0a6c9204c130bf030f3e3b2f",
+      "bytes": 275
+    },
+    {
+      "module": "go.yaml.in/yaml/v3",
+      "version": "v3.0.5",
+      "file": "module-sources/16/LICENSE",
+      "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+      "bytes": 2151
+    },
+    {
+      "module": "go.yaml.in/yaml/v4",
+      "version": "v4.0.0",
+      "file": "module-sources/17/go.mod",
+      "sha256": "d42a0149da4645f3fc9d08f5b4d4302df9234908c48e622c5aeef16c68edebd5",
+      "bytes": 35
+    },
+    {
+      "module": "go.yaml.in/yaml/v4",
+      "version": "v4.0.0",
+      "file": "module-sources/17/LICENSE",
+      "sha256": "4a4e095045f46875715234a884741acd2b61b88959d6f47a243ae03ef95c4e76",
+      "bytes": 11365
+    },
+    {
+      "module": "golang.org/x/crypto",
+      "version": "v0.61.0",
+      "file": "module-sources/18/go.mod",
+      "sha256": "4c1c560f3aa1b05248e7ae098a068b89a9b77a0ad5eabc8a39b6b58cad6cd2fd",
+      "bytes": 192
+    },
+    {
+      "module": "golang.org/x/crypto",
+      "version": "v0.61.0",
+      "file": "module-sources/18/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "golang.org/x/mod",
+      "version": "v0.43.0",
+      "file": "module-sources/19/go.mod",
+      "sha256": "5d7532210906b985f7a3eb81f3f1ee248aa7e7cf1e179fdd8c2b7715671e522c",
+      "bytes": 86
+    },
+    {
+      "module": "golang.org/x/mod",
+      "version": "v0.43.0",
+      "file": "module-sources/19/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "file": "module-sources/21/go.mod",
+      "sha256": "febf4fed5dc12c0de24528f7065bf071cc74a2424070194aaf24617b91066cda",
+      "bytes": 36
+    },
+    {
+      "module": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "file": "module-sources/21/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "golang.org/x/sys",
+      "version": "v0.51.0",
+      "file": "module-sources/22/go.mod",
+      "sha256": "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831",
+      "bytes": 35
+    },
+    {
+      "module": "golang.org/x/sys",
+      "version": "v0.51.0",
+      "file": "module-sources/22/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "golang.org/x/text",
+      "version": "v0.45.0",
+      "file": "module-sources/24/go.mod",
+      "sha256": "19d80841ef758b2f87975dced7874b94f50d44e9a7b53cdc529e1883cc88d444",
+      "bytes": 190
+    },
+    {
+      "module": "golang.org/x/text",
+      "version": "v0.45.0",
+      "file": "module-sources/24/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "golang.org/x/tools",
+      "version": "v0.53.0",
+      "file": "module-sources/25/go.mod",
+      "sha256": "bca1e9ee923d2c490298a98ec17a0b4aebaa8f65e57114da73247a6267a52aef",
+      "bytes": 301
+    },
+    {
+      "module": "golang.org/x/tools",
+      "version": "v0.53.0",
+      "file": "module-sources/25/LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "bytes": 1453
+    },
+    {
+      "module": "modernc.org/cc/v4",
+      "version": "v4.36.0",
+      "file": "module-sources/26/go.mod",
+      "sha256": "bfa286bbbafa4144f3db3cc3c65716d29e5110165283adc563f66743aec9f661",
+      "bytes": 484
+    },
+    {
+      "module": "modernc.org/cc/v4",
+      "version": "v4.36.0",
+      "file": "module-sources/26/LICENSE",
+      "sha256": "1c77905db36f407e0fdb513f97f1f2a3f2282049ca273637841face982d5d003",
+      "bytes": 1480
+    },
+    {
+      "module": "modernc.org/ccgo/v4",
+      "version": "v4.39.5",
+      "file": "module-sources/27/go.mod",
+      "sha256": "9d358e9c50981840e95fa463e57d5db887e3decdb0d65becea65f436c9a023e3",
+      "bytes": 1234
+    },
+    {
+      "module": "modernc.org/ccgo/v4",
+      "version": "v4.39.5",
+      "file": "module-sources/27/LICENSE",
+      "sha256": "343748b20da2ceb739c1ab7b85fe16f6fe4b67fad88fea40c5835a08383d8ffe",
+      "bytes": 1482
+    },
+    {
+      "module": "modernc.org/fileutil",
+      "version": "v1.4.0",
+      "file": "module-sources/28/go.mod",
+      "sha256": "6ef732867ea97f4cd80792f8b97675b2e3f4ec72fe05b179b9d90e7f734e027a",
+      "bytes": 163
+    },
+    {
+      "module": "modernc.org/fileutil",
+      "version": "v1.4.0",
+      "file": "module-sources/28/LICENSE",
+      "sha256": "7dc07397727fc500d5ce768d724e4d555eee8fb7687f421fd40d72249868b0ca",
+      "bytes": 1486
+    },
+    {
+      "module": "modernc.org/gc/v2",
+      "version": "v2.6.5",
+      "file": "module-sources/29/go.mod",
+      "sha256": "857e68c70d2ad2e55ce2226a54180f0bbfb299d08b4d4bef7dabf4a14879a2dc",
+      "bytes": 374
+    },
+    {
+      "module": "modernc.org/gc/v2",
+      "version": "v2.6.5",
+      "file": "module-sources/29/LICENSE",
+      "sha256": "4719790df5e9d33b1cef3a67df8264fb1e3e7f54f3ca900c562e84a951de62d9",
+      "bytes": 3567
+    },
+    {
+      "module": "modernc.org/gc/v3",
+      "version": "v3.2.0",
+      "file": "module-sources/30/go.mod",
+      "sha256": "9d69e5e459810daf7124a45cdc9d3d4516a0eb60b4f5002d24f34ee478847ed5",
+      "bytes": 569
+    },
+    {
+      "module": "modernc.org/gc/v3",
+      "version": "v3.2.0",
+      "file": "module-sources/30/LICENSE",
+      "sha256": "4719790df5e9d33b1cef3a67df8264fb1e3e7f54f3ca900c562e84a951de62d9",
+      "bytes": 3567
+    },
+    {
+      "module": "modernc.org/goabi0",
+      "version": "v0.2.2",
+      "file": "module-sources/31/go.mod",
+      "sha256": "b2d18d6a900923c55c9bb8dcbb327ea9dab29fa1b356ccccf0cd398462e87725",
+      "bytes": 37
+    },
+    {
+      "module": "modernc.org/goabi0",
+      "version": "v0.2.2",
+      "file": "module-sources/31/LICENSE",
+      "sha256": "6d33428c98f9d7113dfc86e17fca00f81aeaac33e02f79c8a5afafb0a5fd33c6",
+      "bytes": 1489
+    },
+    {
+      "module": "modernc.org/libc",
+      "version": "v1.83.2",
+      "file": "module-sources/32/go.mod",
+      "sha256": "ec4bce093af61e06a90aaebd5ea21cb0783368454ff92ee9441673e918260b31",
+      "bytes": 1232
+    },
+    {
+      "module": "modernc.org/libc",
+      "version": "v1.83.2",
+      "file": "module-sources/32/LICENSE",
+      "sha256": "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600",
+      "bytes": 1482
+    },
+    {
+      "module": "modernc.org/libc",
+      "version": "v1.83.2",
+      "file": "module-sources/32/LICENSE-3RD-PARTY.md",
+      "sha256": "f597097efe3d97021f89170746bd3a0fb9a8b6fb26b82043ed68a4e0283bee6c",
+      "bytes": 10505
+    },
+    {
+      "module": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "file": "module-sources/33/go.mod",
+      "sha256": "68683385203fe0204d853bae60003c336716d2526e7149bf58f51815a2479fd8",
+      "bytes": 114
+    },
+    {
+      "module": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "file": "module-sources/33/LICENSE",
+      "sha256": "bfa9bf72a72ca009fd62a8f84fca3dca67e51d93af96352723646599898b6cf5",
+      "bytes": 1486
+    },
+    {
+      "module": "modernc.org/memory",
+      "version": "v1.13.2",
+      "file": "module-sources/34/go.mod",
+      "sha256": "e9890d3b9794d40a3703aa9809edc4e131cbb55a2831b602314076e91c5ace97",
+      "bytes": 223
+    },
+    {
+      "module": "modernc.org/memory",
+      "version": "v1.13.2",
+      "file": "module-sources/34/LICENSE-GO",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+      "bytes": 1479
+    },
+    {
+      "module": "modernc.org/memory",
+      "version": "v1.13.2",
+      "file": "module-sources/34/LICENSE-MMAP-GO",
+      "sha256": "c2eba69f20d05414538c3a5df7694dde392e065ff70882e1625e90f5d6659fff",
+      "bytes": 1518
+    },
+    {
+      "module": "modernc.org/memory",
+      "version": "v1.13.2",
+      "file": "module-sources/34/LICENSE",
+      "sha256": "59895e669f48f168b6b858358f6005779cdf40a265f7828813061b56af67b496",
+      "bytes": 1484
+    },
+    {
+      "module": "modernc.org/memory",
+      "version": "v1.13.2",
+      "file": "module-sources/34/LICENSE-LOGO",
+      "sha256": "5ae5bee3072a841376451b48d8cfcec7188e10543926d5870828d36c8a750dc5",
+      "bytes": 62
+    },
+    {
+      "module": "modernc.org/opt",
+      "version": "v0.2.0",
+      "file": "module-sources/35/go.mod",
+      "sha256": "69f60162693ccdfa5b89a85451a85f3721ac5162e9fb00e4f2f2af5631ed39a6",
+      "bytes": 32
+    },
+    {
+      "module": "modernc.org/opt",
+      "version": "v0.2.0",
+      "file": "module-sources/35/LICENSE",
+      "sha256": "7a0dd90f1d1c8fa80d03c1806bdd8e4dca7285fae9b4a34f2c4a8a2552fdd77c",
+      "bytes": 1481
+    },
+    {
+      "module": "modernc.org/sortutil",
+      "version": "v1.2.1",
+      "file": "module-sources/36/go.mod",
+      "sha256": "652b6c4908a8d7b6babf529daa7b0691112124fa2cf59604b7860391d38d8e26",
+      "bytes": 163
+    },
+    {
+      "module": "modernc.org/sortutil",
+      "version": "v1.2.1",
+      "file": "module-sources/36/LICENSE",
+      "sha256": "7bc9df688c16dd8e64463ec0ad66728730a0e1a70a1dbda3dcbcd8a9b45bfaab",
+      "bytes": 1486
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "file": "module-sources/37/go.mod",
+      "sha256": "5cf7829e7f99853166f87a3d69aa2a2e57828dd8ae98352f00fcbab9bed70ad7",
+      "bytes": 1061
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "file": "module-sources/37/LICENSE",
+      "sha256": "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822",
+      "bytes": 1489
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "file": "module-sources/37/LICENSE-SQLITE_VEC",
+      "sha256": "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea",
+      "bytes": 1068
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "file": "module-sources/37/LICENSE-3RD-PARTY.md",
+      "sha256": "f4a00ade8f4057ab0ea49097d9c459df8559fcf10ca78da0c950343fb7428d37",
+      "bytes": 74353
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "file": "module-sources/37/LICENSE-SQLITE",
+      "sha256": "8438c9c89b849131ead81d5435cb97fcf052df5b0b286dda8a2d4c29e6cb3fd0",
+      "bytes": 1506
+    },
+    {
+      "module": "modernc.org/strutil",
+      "version": "v1.2.1",
+      "file": "module-sources/38/go.mod",
+      "sha256": "85771745c7851d4ea16a41bf69eea1551cec1928af079735468ff9b59ba92c28",
+      "bytes": 162
+    },
+    {
+      "module": "modernc.org/strutil",
+      "version": "v1.2.1",
+      "file": "module-sources/38/LICENSE",
+      "sha256": "0f594b710bedb0335b15155204150cb1aac98e76144b52b852b43ce6a65eaaad",
+      "bytes": 1485
+    },
+    {
+      "module": "modernc.org/token",
+      "version": "v1.1.0",
+      "file": "module-sources/39/go.mod",
+      "sha256": "7af3b35ced52ead4b0ed0e22101d95bc0061d20e13dd0d9aa0716164a8f5db1c",
+      "bytes": 25
+    },
+    {
+      "module": "modernc.org/token",
+      "version": "v1.1.0",
+      "file": "module-sources/39/LICENSE",
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+      "bytes": 1479
+    }
+  ],
+  "full_source_manifest": {
+    "paths": 2640,
+    "sha256": "10309cdc44d660a2b9e88d10752eaebbfc166d4e3be7b02325f5de8f06679113"
+  },
+  "scope": "Selected Linux Go graph/module verification/tidy/generated binary-linked licence allowlist/cleanCLI build only. No productruntime tests, fullsuite/security/platform/protocol/formal or legal redistribution acceptance."
+}

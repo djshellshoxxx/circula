@@ -1,0 +1,89 @@
+{
+  "review": "independent final artifact and derived-source review",
+  "status": "accepted_with_scope_limits",
+  "blocking_findings": [],
+  "handoff_documents": {
+    "README.md": {"bytes": 6285, "sha256": "622585a84ed252e9f077ddd846e220fe6999e48f1e6d7628b79e450ec144f8ef", "wording": "accepted within stated qualification, history, resource, legal and ownership limits; final wording correctly retains required formal approval and limits launch.json to its last-launch journal role"},
+    "evidence.json": {"bytes": 32005, "sha256": "f48f1e87dbf995e2b58f252fce843d954d106da0c90e0f20cee879447e77a453", "verification": "all70 root artifact byte/hash commitments, module-source manifest, candidate, log and full-source manifest match retained inputs"}
+  },
+  "run": 50651889489,
+  "job": 156295081932,
+  "artifact": 17376547839,
+  "controller_sha256": "755bfae0bde5b4b7e9c41cf1e9b55b5976d3104c90cb06e458a6720ca5a008ad",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "runner_commit": "ad7d56e9c235206d8713bbddf6dfa6b51f0e9758",
+  "local_derived_commit": "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+  "tree": "b5772f6dcbb73cea138a91edb8810e0ffd45287e",
+  "artifact_integrity": {
+    "zip_bytes": 14835872,
+    "zip_sha256": "e7588683597b6e7b4a3be1eb78cd2b439fb10b6690cad44ed4dea0dd2cdd3051",
+    "zip_members": 154,
+    "zip_crc_errors": 0,
+    "raw_streams_verified": 58,
+    "receipts_verified": 29,
+    "all_receipts": "exit=0, error=null, reason=null",
+    "receipt_objects_match_complete_hosted_log": true,
+    "hosted_log_characters": 320044,
+    "hosted_log_bytes": 320046,
+    "hosted_log_mode": "0600",
+    "module_source_files_byte_hash_verified": 81,
+    "archived_modules": 37
+  },
+  "graph": {
+    "modules_including_main": 40,
+    "all_six_selected_versions_equal_request": true,
+    "all_six_selected_go_mod_files_archived_and_inspected": true,
+    "unmaterialized_unlinked_modules": {
+      "golang.org/x/net": "v0.64.0",
+      "golang.org/x/term": "v0.49.0"
+    },
+    "tidy_preserves_prepared_manifest_and_checksums_byte_for_byte": true,
+    "tidy_diff_empty": true,
+    "module_verification": "all modules verified"
+  },
+  "licence_catalogue": {
+    "generator_and_check_exit": 0,
+    "linked_module_rows": 10,
+    "rows_exactly_match_binary_module_versions": true,
+    "primary_licence_texts_of_all_ten_linked_modules_inspected": true,
+    "classifications": "one MIT and nine BSD-3-Clause primary module licences",
+    "dual_licensing_intro_preserved": true,
+    "catalogue_delta": "five linked module version-row updates only; kin-openapi is selected but not linked",
+    "additional_notices_retained": "modernc libc third-party notices; modernc memory Go/mmap/logo notices; modernc sqlite third-party, SQLite public-domain, and sqlite-vec notices",
+    "limit": "Maintained generator checks primary module licence files. Embedded component notices and their upstream-own-graph version listings remain source evidence, not legal compatibility or redistribution approval."
+  },
+  "source_and_patch": {
+    "paths_changed_from_baseline": ["docs/legal/DEPENDENCIES.md", "go.mod", "go.sum"],
+    "all_2640_tree_blobs_independently_read_and_matched_hosted_manifest": true,
+    "all_2640_final_manifest_entries_match_tree_and_hosted_manifest": true,
+    "three_final_artifact_files_match_git_blobs": true,
+    "patch_bytes": 9489,
+    "patch_sha256": "2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207",
+    "patch_equals_hosted_complete_patch_raw23_and_local_git_diff": true,
+    "candidate_four_index_proof_receipts": "reviewed; all exit0 and final tree matches runner",
+    "history_limit": "Local commit is derived from prepared646859, itself parented to exact main182e85. It preserves a runner-equivalent tree, not native source-PR merge history."
+  },
+  "build": {
+    "go": "go1.26.12 linux/amd64",
+    "cli_build_exit": 0,
+    "binary_bytes": 27487985,
+    "binary_sha256": "13c76ed6876040b0dafc0b0e0c95377a51d93a0e64c485bf34eb793f2269801b",
+    "buildinfo_revision": "ad7d56e9c235206d8713bbddf6dfa6b51f0e9758",
+    "buildinfo_vcs_modified": false,
+    "post_build_tree_matches_pre_build_tree": true,
+    "post_build_status_empty": true,
+    "sdk_six_tool_hashes_and_controller_posthash_guards_completed": true
+  },
+  "resources_and_transport": {
+    "seconds": 35.457096250999996,
+    "minimum_disk_bytes": 88785715200,
+    "minimum_available_memory_bytes": 14779289600,
+    "resource_or_deadline_abort": false,
+    "bounded_process_group_cleanup_reviewed": true,
+    "observed_setup_defaults": "GOINSECURE empty; GOPROXY https://proxy.golang.org,direct; GOSUMDB sum.golang.org",
+    "controller_environment": "allowlisted PATH/HOME/LANG plus explicit controls; no inherited insecure TLS or checksum bypass settings"
+  },
+  "nonblocking_note": "launch.json retains the most recent running-state journal entry. Completion is established by final result.json, all29 terminal receipts, clean-tree evidence, and successful artifact upload, not that journal alone.",
+  "scope": "Accepted isolated dependency graph/tidy/verify/generated-catalogue/clean-CLI-build reconciliation aid. No full CI, other platform, native protocol, formal review, product adoption, product ref movement, global integration authority, E2E or activation is established.",
+  "review_execution": "Python stdlib byte/hash/JSON/archive analysis and read-only Git object inspection only. No Go/product runtime, test rerun, workflow retry, source mutation or publication."
+}

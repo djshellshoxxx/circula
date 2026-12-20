@@ -1,0 +1,65 @@
+{
+  "commit": "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+  "parent": "64685978bbe2cfa4f07748087ec3b96026a41034",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "tree": "b5772f6dcbb73cea138a91edb8810e0ffd45287e",
+  "runner_commit": "ad7d56e9c235206d8713bbddf6dfa6b51f0e9758",
+  "source_heads": {
+    "170": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "172": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+    "173": "437350b9be3064133d5b5d438b590e2f5b67de4a"
+  },
+  "paths": [
+    "docs/legal/DEPENDENCIES.md",
+    "go.mod",
+    "go.sum"
+  ],
+  "patch_bytes": 9489,
+  "patch_sha256": "2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207",
+  "all_source_paths": 2640,
+  "index_proof": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "182e85be48125684be6547b01c29f5e36cbe0f7f"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "b5772f6dcbb73cea138a91edb8810e0ffd45287e\n",
+      "stderr": ""
+    }
+  ],
+  "history_limit": "Derived resolution aid with main parent; not native source-PR merge history. Preserve original refs and reconcile in existing source candidate."
+}

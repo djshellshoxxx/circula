@@ -10,16 +10,23 @@
 {
   "task_id": "CORE-dependency-combination-qualification-20261220",
   "owner": "circula-dependency-combination-root-20261220",
-  "status": "active_hosted_graph_qualification",
+  "status": "released_selected_graph_catalogue_build_qualification_complete",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220",
   "scope": "Continue released source dependency review into one isolated derived resolution aid for unchanged170/172/173. Own prepared2file mod/sum resolution and generatedcatalogue only in isolated candidate, plus own new request workflow/reconciliation; native Go graph/tidy/module/licence/CLI qualification. No source-PR/productrefs/adoption/integration takeover, mainCI/E2E/held activation. Originalrefs/history preserved; no surrogate native merge history.",
   "acceptance": "Exact six versionbumps and suppliedsum intent preserved; actualGo1.26.12/GOMOD/Gitstamp/modules/tidy/licences/finalsource checks and cleanCLI build with independent prelaunch/final review. Selected graph/build only, fullcandidate/platform/formal gates separate.",
-  "workers_finished": false,
-  "reviewer_finished": false,
+  "workers_finished": true,
+  "reviewer_finished": true,
   "handoff": "reconciliation/2026-12-20-dependency-combination/README.md",
-  "prelaunch_review_finished": true
+  "prelaunch_review_finished": true,
+  "hosted_job_finished": true,
+  "request_status": "closed",
+  "candidate": "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+  "tree": "b5772f6dcbb73cea138a91edb8810e0ffd45287e",
+  "run": 50651889489,
+  "result": "Complete3filederivedresolution aid9489B/2a457d415f2f2c37c35f528de897cbeff6c925ad3992ec6fbdeb11b3e8873207. ActualGo1.26.12Linux29commands0: graphexact6/tidy-stable/download/verify/unchangedGo-ownedlicencegenerator+allowlist/cleanstampedCLI. Independent2640source/58RAW/81modulefiles37modules/fullgraph40/catalogue10/ZIP154/tree/patch reviewcomplete. No Go tests/fullCI/platform/formal/legal/adoption acceptance.",
+  "next": "Recordedsource/integrationowner reconcilesactualmain/retained170172173histories inexistingcandidate; apply complete3 once, notprepared2. Qualifyactualintendedcombination/runtime/security/protocol/nativeformalprotections thenserializedguardedmerge andseparatemainchecks. Prior24aidunchanged; no blanketqualificationtransfer or globalauthoritytransfer. Leaveclosedrequestuntouched/preserveallRAW/holds."
 },
 {
   "task_id": "CORE-dependency-graph-composition-review-20261220",

@@ -1,0 +1,25 @@
+{
+  "review": "independent source-only prelaunch review",
+  "status": "accepted_for_isolated_hosted_qualification",
+  "controller_sha256": "755bfae0bde5b4b7e9c41cf1e9b55b5976d3104c90cb06e458a6720ca5a008ad",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "prepared_tree": "6cf9308ef557119ff44c1406c549a3c01c4f6717",
+  "prepared_commit": "64685978bbe2cfa4f07748087ec3b96026a41034",
+  "patch_sha256": "ca1a4717eaefd5e292224a1050ffd812531a71f8ac915e84614cf26063faad82",
+  "patch_bytes": 8354,
+  "findings": [],
+  "verified": [
+    "Prepared tree differs from baseline only in go.mod and go.sum; exact full-index blob IDs match prepared.patch.",
+    "All six intended manifest version bumps match the three pinned source reviews.",
+    "Supplied checksum intent preserves 48 lines, removes 30, adds 26, and has 74 final lines.",
+    "Derived prepared commit has baseline as actual parent and does not assert native source-PR merge history.",
+    "Request binds controller and patch hashes; controller checks initial tree, all six graph-selected versions, all six archived go.mod files, SDK tool hashes before and after, and its final hash.",
+    "Workflow trigger is request-path-only push on coordinator; token is contents-read, checkout source is exact baseline, and action refs are pinned.",
+    "Runner bounds admission, resource floors, per-command and total time, and process groups; stdout/stderr have durable byte/hash receipts and cleanup.",
+    "Environment uses local toolchain, readonly modules, disabled workspaces and user Go configuration, bounded compile parallelism, and default TLS verification without inherited insecure flags.",
+    "Runner executes tidy, module download/verify/graph, maintained licence generator plus check, and clean stamped CLI build; it preserves main licensing prose.",
+    "Archive captures available module go.mod and top-level licence files with byte/hash manifest; post-run review must verify linked-module coverage."
+  ],
+  "scope": "Graph resolution, tidy, checksum verification, generated licence inventory, and clean CLI build aid only. No product adoption, product refs, global integration authority, full-suite/E2E execution or activation.",
+  "review_execution": "Read-only source/file/Git-object inspection and file digests only; no Go/product runtime, tests, source mutation, workflow dispatch or rerun."
+}

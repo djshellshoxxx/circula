@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "git",
+      "read-tree",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "apply",
+      "--cached",
+      "--check",
+      "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/prepared.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "apply",
+      "--cached",
+      "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/prepared.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "write-tree"
+    ],
+    "exit": 0,
+    "stdout": "6cf9308ef557119ff44c1406c549a3c01c4f6717\n",
+    "stderr": ""
+  }
+]
