@@ -31,7 +31,7 @@ use circula_core::ledger::{
 };
 use circula_core::money::{
     add_bounded, add_checked, format_amount, parse_amount, sum_saturating, MoneyError, MAX_BALANCE,
-    MAX_DECIMALS,
+    MAX_DECIMALS, MAX_POLICY_AMOUNT,
 };
 use circula_core::state::{
     account_state_for, check_member_transition, next_dispute_status, next_tx_status, AccountState,
@@ -1853,7 +1853,7 @@ pub fn verify_mutual_credit_vectors(protocols_dir: &Path) -> Result<usize, Confo
                 })?;
             if !is_system {
                 kernel
-                    .set_limit_override(&aid, Some(MAX_BALANCE), None)
+                    .set_limit_override(&aid, Some(MAX_POLICY_AMOUNT), None)
                     .map_err(|e| {
                         ConformanceError::new(SUITE, format!("{sc_id}: seed override: {e}"))
                     })?;

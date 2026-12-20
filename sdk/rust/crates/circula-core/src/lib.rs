@@ -25,7 +25,8 @@ pub use capacity::{
 };
 pub use ledger::{
     AcceptTransferRequest, Account, Entry, LedgerConfig, LedgerError, LedgerFinding, LedgerKernel,
-    LedgerVerificationReport, ProposeTransferRequest, ReverseTransferRequest, Transaction,
+    LedgerVerificationReport, PostingCreditCheck, ProposeTransferRequest, ReverseTransferRequest,
+    Transaction,
 };
 pub use money::{
     add_bounded, add_checked, format_amount, parse_amount, sum_saturating, MoneyError, MAX_BALANCE,
