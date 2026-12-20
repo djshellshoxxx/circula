@@ -139,6 +139,7 @@ run_go_boundary() {
 }
 
 run_go_boundary ./internal/service TestCPSAcceptance
+run_go_boundary ./internal/service TestRustServiceFingerprints
 run_go_boundary ./internal/api TestCPSMinorUnits
 
 if [ "$WITH_RUST" -eq 1 ]; then
