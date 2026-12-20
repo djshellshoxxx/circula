@@ -40,6 +40,10 @@ pub use client::governance::{
     AdminRecoveryRequest, AdminRecoveryStatus, ChallengeDecision, ChallengeKind, ChallengeOutcome,
     ChallengeStatus, ChallengeView, OpenChallengeRequest,
 };
+pub use client::identity::{
+    ChangePasswordRequest, CreateTokenRequest, DepartureResult, DepartureSettlement,
+    SessionSelector, SessionView, TimeZoneView, TokenCreated, TokenScope, TokenView,
+};
 pub use client::{CirculaClient, DEFAULT_USER_AGENT};
 pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,
