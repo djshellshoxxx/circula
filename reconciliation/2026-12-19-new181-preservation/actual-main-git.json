@@ -1,0 +1,24 @@
+[
+  {
+    "args": [
+      "show",
+      "-s",
+      "--format=%H%n%T%n%P",
+      "ce13853e3078992caeec174ef9e2971420cd04ea"
+    ],
+    "exit": 0,
+    "stdout": "ce13853e3078992caeec174ef9e2971420cd04ea\n68a5a7884648069ff1cb3af7e53c4c47c53e5ebe\n58b6b7eb03266fae5a50a31c4d9204a86ff899b8 2405cbd7555afc429a8f50f9a918025c13bc2928\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "ce13853e3078992caeec174ef9e2971420cd04ea",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "exit": 0,
+    "stdout": "dc525200f33d96635df04c034629f54b390eea02\n",
+    "stderr": ""
+  }
+]

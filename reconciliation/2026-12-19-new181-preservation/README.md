@@ -1,0 +1,43 @@
+# New candidate preservation and external #181 merge
+
+December 19, 2026 Pacific. This independent read-only scope reconciles new #181/#182 and selected donor assertions in #183. The coordinator must never merge into main. No product source/ref, PR, CI job, merge, activation or deployment was initiated here.
+
+## Adopted fixture repair: remove the old aid from the queue
+
+The owner externally merged [#181](https://github.com/djshellshoxxx/circula/pull/181) at `2026-12-20T07:46:24Z`, December 19 Pacific, into main `ce13853e3078992caeec174ef9e2971420cd04ea`. API and native Git readbacks confirm parents exact main58 `58b6b7eb03266fae5a50a31c4d9204a86ff899b8` and #181 head `2405cbd7555afc429a8f50f9a918025c13bc2928`. Merge tree `68a5a7884648069ff1cb3af7e53c4c47c53e5ebe` equals that head and its tested synthetic merge `63b5f31066daccf3611bb4ca7b367c91ec32c485`. Source branch was freshly read and retained at the exact head.
+
+Root and independent reviewer compared the full OPS-004 test against main58 and prior local `e13ad8f30d89b55060a438695a4d25f3a543c6ce`: `strings.Join` and the earlier `fmt.Sprintf` construct the same three negative runtime texts, finding labels, assertions and reserved controls. Scanner regexes, DB/table scan, CSV/JSON scans and ledger checks are unchanged. Source bytes differ; this is source-semantic preservation, not runtime qualification of all inputs. Generated traceability additionally gains the QA-043 self-test citation, while keeping partial/not-recorded statuses.
+
+**The local e13 fixture aid is adopted-equivalent in main and is no longer pending adoption. Do not apply it again, create a duplicate PR, or remerge #181.** Prior [focused fixture](https://github.com/djshellshoxxx/circula/blob/e7ff40b7e919dcbd73ba78183352a45c020a06bf/reconciliation/2026-12-19-main58-hygiene/README.md) and [selected static](https://github.com/djshellshoxxx/circula/blob/5307f804a45f445fba8b530ca0aa287d4d5e1643/reconciliation/2026-12-19-main58-static-continuation/README.md) evidence remains historical within its exact e13 bounds; it is not automatically transferred to #182/#183 or the new main.
+
+## Hosted static qualification now verified on #181
+
+[Job 156112782206 / run 50593621687](https://github.com/djshellshoxxx/circula/actions/runs/50593621687/job/156112782206) checked out the exact synthetic merge above with Go 1.26.12. Independent review read the complete 680-line decoded log: workflow pins, hygiene/planted controls, licences, secret scanner controls and full scan, format/vet, tamper and seeded-vulnerability controls, release checks, traceability, Python/Node tests, lint and govuln gate passed. Final govuln result: **0 called, 0 not called, 0 waivers**. This closes the earlier missing hosted static evidence for this #181 tree; it does not relabel the failed main58 job or prove later trees.
+
+The retained decoded UTF-8 log is 48,369 bytes, SHA-256 `374d32310e22932e088cdaf087e601adf0014eec2883ffce52f00ac221b98ff2`, private mode0600. Published commitment is not durable full-RAW replay. No local Go/scanner/browser execution occurred; Python 3.12.16 standard library and bounded native Git reads were sufficient, with no installs. All eight ordinary #181 jobs report success, conditional native matrix skipped, Mergify neutral; other seven job logs were not independently reviewed here. Bot review at older91a is not current-head formal approval.
+
+Separate actual-main run `50598128058` was queued at inspection. Actual-main/native outcomes remain pending and must be verified separately. No test/job retry or cancellation was performed.
+
+## Dependency order and shared generated catalogue
+
+#182 head `0ec44c7365a2c27051945576b8f5b82a53824a31` contains #181 by native ancestry and exact fixture blob `7b23b55057bcaca3c3ecf0d6b3c4e50df4883e73`. The [owner's explicit sequence](https://github.com/djshellshoxxx/circula/pull/181#issuecomment-7882227591) and #182 body require #181 first. That sequence is now fulfilled; no redundant closure or #182-first merge was attempted.
+
+Native direct-main58+#182, #181+#182, and **new actual main ce138+#182** all yield `dc525200f33d96635df04c034629f54b390eea02`. This is exact tree compatibility, not complete #182 source/runtime/formal qualification. Its Linux job remained active at inspection; native matrix skipped. Source owner continues this existing candidate.
+
+#183 advanced from `617ddd79820ea58945f39ec36eda3b0d2d791bf7` to `8a007b4a8b34a410ed9aaadfe11fdffed3743fcb` during review. The only delta is four lines in API status helpers; donor source is byte-identical. Combining #182 with either #183 head has a native conflict **only in `docs/TRACEABILITY.md`**. The emitted conflicted trees are diagnostic objects, not valid integration candidates. The owner should compose intended source changes and regenerate shared traceability once; do not blindly choose one generated catalogue. Separately green heads cannot qualify their combination. New #183 head checks were queued; prior-head passes do not qualify it.
+
+## Selected audit aid: one assertion still missing
+
+Independent full source comparison of #183 donor file with the previously qualified two-test portion of `669d0396` finds GOV-018 pending/no-posting, admin/member identity and privacy projection, safe summary, credited history and ledger checks preserved. QA-022 assertions preserve immediate limit reduction, unchanged balance/ledger, one fixed-text private notice, audit projections and refused debit. These are source comparisons, not fresh runtime tests, full #174 preservation or policy resolution.
+
+**Keep a narrow residual:** prior GOV-018 empty-reason refusal checked the count of **all** network audit events. New `pr174AuditCount` excludes `domain.ActAuditRead`; `pr174RefusalSnapshot` would therefore miss an unexpected audit.read added during that refusal. No audit reader occurs inside that refusal window. Preserve an all-event zero-delta assertion for this case before claiming complete donor preservation. This is a missing assertion relative to an unmerged aid, not a demonstrated production mutation or an assertion removed from main. No patch was applied over the active owner's file.
+
+The prior seven-file audit/documentation aid remains historical on main81, not a patch to apply wholesale over newer main docs. Selected assertions now exist under new names in #183; do not duplicate them. The all-audit residual, remaining unique #174 assertions and substantive notice-before-effect/policy questions remain open. Existing #183 [socket-write deadline](https://github.com/djshellshoxxx/circula/pull/183#discussion_r4991841322) and [finalized export outcome](https://github.com/djshellshoxxx/circula/pull/183#discussion_r4991841325) P2 findings remain separately owned; the four-line head delta does not change their code. No full export/SDK/security audit is claimed.
+
+## Coverage and handoff
+
+Entry had 15 open PRs, versus12 in the prior checkpoint; three were externally created. External #181 merge leaves14. This scope created zero product branches, PR mutations, closures or merges. Full census:213 heads in pages100+100+13+0, three added/no removed names versus prior210; coordinator movement only among old names at that scan. Targeted post-merge refresh covers main, #181 source, current #183 source and coordinator; it is not a second full census. The29 inherited semantic dispositions remain uncertain. Preserve #167/#174 unique source, #177 hold, #163 adoption hold and #83/#85/#107 provenance gaps; completed #169/#178/#180 dispositions are not reopened.
+
+Global integration record remains codex-autonomous-01a2318d-20261201 active/workers_finished=false; issue157 still has two comments/no release and unpublished xSync remains unreconciled. External owner activity and this own release do not transfer global integration authority. Protection configuration remains unknown after prior403, not queried again. All substantive SEC-026/GOV-021/reviewer/privacy/practical-mail/future-module holds remain. The recorded source owners complete #182/#183 findings and qualify the intended combination, then ordinary serialized guarded integration and separate actual-main checks.
+
+Preserve `/workspace/scratch/7b1543290b2c/circula-new181-preservation-20261219`, exact commit objects, private static log, fetch receipts and native Git evidence, and all earlier source/cache/RAW roots. No completed execution profile was rerun. A local API-refresh expression was corrected before its API portion ran; the next refresh encountered #181's concurrent external merge, re-read the new state and preserved it. Neither affected product code or tests.

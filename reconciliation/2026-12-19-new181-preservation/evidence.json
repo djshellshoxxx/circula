@@ -1,0 +1,40 @@
+{
+  "decoded_static_log": {
+    "bytes": 48369,
+    "sha256": "374d32310e22932e088cdaf087e601adf0014eec2883ffce52f00ac221b98ff2",
+    "job": 156112782206,
+    "run": 50593621687,
+    "private_mode": "0600",
+    "independently_read": true
+  },
+  "public_files": {
+    "README.md": {
+      "bytes": 8630,
+      "sha256": "1124693496f1de12edf84e9dd063afbfc54a488a48a2c89b3c72585b3d9c0058"
+    },
+    "actual-main-git.json": {
+      "bytes": 617,
+      "sha256": "c72ef872f7acca7dfabdf94d551b541653fe6ecc0a1482917df7b2cc4c70a13e"
+    },
+    "candidates.json": {
+      "bytes": 10028,
+      "sha256": "269ee7fe2b1559717caec55a1259e13104f1b3343802d031daee1d374a8c2203"
+    },
+    "git-evidence.json": {
+      "bytes": 2005,
+      "sha256": "93cc2a236d5e2646278eeb94673be4e2d567247683e511895a776147207e6c5e"
+    },
+    "inventory.json": {
+      "bytes": 27230,
+      "sha256": "de8c2422bba363519b105b980a183b6e4f76c571c560f05604c9e9897997004d"
+    },
+    "new183-git-evidence.json": {
+      "bytes": 871,
+      "sha256": "c63e3faecd7ab54b89c8401ed2b4efd42b506a4cbc4dfa539ce38b942c67afd6"
+    },
+    "source-manifest.json": {
+      "bytes": 1151,
+      "sha256": "27f949ecd7541211e2955f289a1baad249f2d0399c4efd6322b0dd3f7dc2a275"
+    }
+  }
+}

@@ -10,14 +10,18 @@
 {
   "task_id": "CORE-new181-183-preservation-20261219",
   "owner": "circula-new181-preservation-root-20261219",
-  "status": "claimed_readonly_source_reconciliation",
+  "status": "released_181_adopted_source_preservation_review",
   "baseline": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
   "scope": "One nonconflicting independent source-preservation/consolidation review of newly published181 fixture repair and182 dependency relationship; selected183 donor audit source comparison only. Retire superseded local aids from active adoption queue when proved. No product source/ref/PR/CI/global integration ownership; respect human181first order, source owners and active jobs.",
   "acceptance": "Full pinned source comparisons and native Git ancestry/merge trees, independent review; hosted static181 log source binding if available; fresh full census/heads/comments/dependencies; preserve unproven donor assertions and183 review findings without takeover.",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-new181-preservation-20261219",
-  "workers_finished": false,
-  "handoff": "reconciliation/2026-12-19-new181-preservation/README.md"
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-new181-preservation/README.md",
+  "reviewer_finished": true,
+  "actual_main": "ce13853e3078992caeec174ef9e2971420cd04ea",
+  "result": "Owner externallymerged181; exactparents/tree verified native/API, e13aid retiredadopted-equivalent. Full181hostedstaticlog independentlyreviewed/Go1.26.12/govuln0called0notcalled0waivers.182contains181/currentmain182treeunchanged;182+183TRACEconflict only.183selecteddonorpreservesmostprior2tests butall-auditcountrefusalassertion excludesaudit.read. No freshproducttests or sourcechanges.",
+  "next": "Do not reapplye13/remerge181. Verify separateactualmainCI; sourceowner completes182 and183 findings/regenerates sharedTRACEonce onintendedcombinedsource. Preserveall-auditzero-deltaresidual, existingexportP2s, prioraidbounds/holds/unknownprotection/globalowner. No takeover or duplicateassertions."
 },
 {
   "task_id": "CORE-main58-static-continuation-20261219",

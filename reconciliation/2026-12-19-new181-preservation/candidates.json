@@ -1,0 +1,276 @@
+{
+  "candidates": [
+    {
+      "number": 181,
+      "head": "2405cbd7555afc429a8f50f9a918025c13bc2928",
+      "base": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "state": "closed",
+      "merged": true,
+      "merge_sha": "ce13853e3078992caeec174ef9e2971420cd04ea",
+      "merged_at": "2026-12-20T07:46:24Z",
+      "checks": [
+        {
+          "id": 156112783183,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "result": "skipped"
+        },
+        {
+          "id": 156112782322,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782285,
+          "name": "build release targets",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782259,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782221,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782206,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782181,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782153,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112782000,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156112703284,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "result": "neutral"
+        }
+      ]
+    },
+    {
+      "number": 182,
+      "head": "0ec44c7365a2c27051945576b8f5b82a53824a31",
+      "base": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "state": "open",
+      "merged": false,
+      "merge_sha": "aa1948b0a2fd7038ad2bb2d00d4466f987e56e98",
+      "merged_at": null,
+      "checks": [
+        {
+          "id": 156114431293,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "result": "skipped"
+        },
+        {
+          "id": 156114430136,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114430125,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114430065,
+          "name": "test (ubuntu-24.04)",
+          "status": "in_progress",
+          "result": null
+        },
+        {
+          "id": 156114430044,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114429936,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114429895,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114429877,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114429656,
+          "name": "build release targets",
+          "status": "completed",
+          "result": "success"
+        },
+        {
+          "id": 156114333389,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "result": "neutral"
+        }
+      ]
+    },
+    {
+      "number": 183,
+      "head": "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb",
+      "base": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "state": "open",
+      "merged": false,
+      "merge_sha": "5e562d0c600c842abc914d628fca900023c87afd",
+      "merged_at": null,
+      "checks": [
+        {
+          "id": 156126224500,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "result": "skipped"
+        },
+        {
+          "id": 156126223625,
+          "name": "API contract and load smoke",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223607,
+          "name": "test (ubuntu-24.04)",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223566,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223548,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223524,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223483,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223466,
+          "name": "fuzz smoke (RB-017)",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126223188,
+          "name": "build release targets",
+          "status": "queued",
+          "result": null
+        },
+        {
+          "id": 156126138403,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "result": "neutral"
+        }
+      ]
+    }
+  ],
+  "merge181": {
+    "sha": "ce13853e3078992caeec174ef9e2971420cd04ea",
+    "tree": {
+      "sha": "68a5a7884648069ff1cb3af7e53c4c47c53e5ebe",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees/68a5a7884648069ff1cb3af7e53c4c47c53e5ebe"
+    },
+    "parents": [
+      {
+        "sha": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+        "html_url": "https://github.com/djshellshoxxx/circula/commit/58b6b7eb03266fae5a50a31c4d9204a86ff899b8"
+      },
+      {
+        "sha": "2405cbd7555afc429a8f50f9a918025c13bc2928",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/2405cbd7555afc429a8f50f9a918025c13bc2928",
+        "html_url": "https://github.com/djshellshoxxx/circula/commit/2405cbd7555afc429a8f50f9a918025c13bc2928"
+      }
+    ]
+  },
+  "mainRuns": [
+    {
+      "id": 50598128075,
+      "name": "scorecard",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 50598128058,
+      "name": "ci",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 50598128059,
+      "name": "pages",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "ownerComment": [
+    {
+      "url": "https://github.com/djshellshoxxx/circula/pull/181#issuecomment-7882227591",
+      "body": "Coordinating the app and SDK changes with #182. The SDK candidate initially included the byte-equivalent OPS-004 repair from the earlier app handoff. I will integrate your fixture and regenerate the shared traceability file with the new live coverage so #182 can follow #181 cleanly. Please keep this PR limited to the hygiene repair and its generated citations. The CPS-016 trace and SDK runner are covered in #182."
+    }
+  ],
+  "inline183": [
+    {
+      "url": "https://github.com/djshellshoxxx/circula/pull/183#discussion_r4991841322",
+      "path": "internal/service/export.go",
+      "line": 373,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Apply the export deadline to blocking response writes**\n\nWhen `export-max-duration` is shorter than `request-timeout`, a slow web-export client can keep the export and its SQLite read snapshot alive beyond the configured export limit. This check only examines the context before calling the underlying writer; cancellation cannot interrupt a ZIP write already blocked on the HTTP connection. In the production handler tree, `opsServer.bounded` sets the socket write deadline using `RequestTimeout`, not `ExportMaxDuration`, so a 1-second export limit can still leave the snapshot blocked until the 30-second request deadline. Apply the shorter export deadline to response writes as well so the configured streaming limit actually releases the snapshot on time.\n\nUseful? React with \ud83d\udc4d\u00a0/ \ud83d\udc4e.\n\n<!-- codex-code-review-finding:v1 -->"
+    },
+    {
+      "url": "https://github.com/djshellshoxxx/circula/pull/183#discussion_r4991841325",
+      "path": "internal/service/export.go",
+      "line": 204,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Record export success only after archive finalization**\n\nIf an API export hits its archive byte cap while flushing the ZIP's remaining compressed bytes or central directory, this callback has already recorded `outcome=\"complete\"`. In `internal/api/h_export.go`, `createExport` calls `zs.Close()` only after `Service.Export` returns, and that close can produce `ErrExportTooLarge`, causing the archive to be discarded and the request to return 413. The new Prometheus counter therefore reports a successful export instead of a size-limit failure; final spool-write errors and erasure-triggered rejection at `ticket.commit` are similarly invisible to it. Record the final API export outcome after ZIP finalization and ticket acceptance, without double-counting the service callback.\n\nUseful? React with \ud83d\udc4d\u00a0/ \ud83d\udc4e.\n\n<!-- codex-code-review-finding:v1 -->"
+    }
+  ]
+}

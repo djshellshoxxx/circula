@@ -1,0 +1,76 @@
+[
+  {
+    "args": [
+      "merge-base",
+      "--is-ancestor",
+      "2405cbd7555afc429a8f50f9a918025c13bc2928",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "rev-parse",
+      "2405cbd7555afc429a8f50f9a918025c13bc2928^{tree}",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31^{tree}"
+    ],
+    "exit": 0,
+    "stdout": "68a5a7884648069ff1cb3af7e53c4c47c53e5ebe\ndc525200f33d96635df04c034629f54b390eea02\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "2405cbd7555afc429a8f50f9a918025c13bc2928"
+    ],
+    "exit": 0,
+    "stdout": "68a5a7884648069ff1cb3af7e53c4c47c53e5ebe\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "exit": 0,
+    "stdout": "dc525200f33d96635df04c034629f54b390eea02\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "2405cbd7555afc429a8f50f9a918025c13bc2928",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31"
+    ],
+    "exit": 0,
+    "stdout": "dc525200f33d96635df04c034629f54b390eea02\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31",
+      "617ddd79820ea58945f39ec36eda3b0d2d791bf7"
+    ],
+    "exit": 1,
+    "stdout": "ee450884683534861bd8bccf57342130c4b7f879\n100644 56a5680953fd1382b17f083f4a9a0a8ce2854e50 1\tdocs/TRACEABILITY.md\n100644 b0953e5d30e31a05b8b64605846acab47967c32a 2\tdocs/TRACEABILITY.md\n100644 eec3dbaae328db47496500b9460f902d0270b0bf 3\tdocs/TRACEABILITY.md\n\nAuto-merging docs/TRACEABILITY.md\nCONFLICT (content): Merge conflict in docs/TRACEABILITY.md\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "status",
+      "--porcelain"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

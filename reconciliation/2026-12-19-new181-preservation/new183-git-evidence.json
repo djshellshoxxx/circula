@@ -1,0 +1,26 @@
+[
+  {
+    "args": [
+      "diff",
+      "--exit-code",
+      "617ddd79820ea58945f39ec36eda3b0d2d791bf7",
+      "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb",
+      "--",
+      "internal/service/pr174_donor_audit_projection_test.go"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "merge-tree",
+      "--write-tree",
+      "0ec44c7365a2c27051945576b8f5b82a53824a31",
+      "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb"
+    ],
+    "exit": 1,
+    "stdout": "af32ca2d65143061f0c209ded9d69b9b3b5665cc\n100644 56a5680953fd1382b17f083f4a9a0a8ce2854e50 1\tdocs/TRACEABILITY.md\n100644 b0953e5d30e31a05b8b64605846acab47967c32a 2\tdocs/TRACEABILITY.md\n100644 eec3dbaae328db47496500b9460f902d0270b0bf 3\tdocs/TRACEABILITY.md\n\nAuto-merging docs/TRACEABILITY.md\nCONFLICT (content): Merge conflict in docs/TRACEABILITY.md\n",
+    "stderr": ""
+  }
+]
