@@ -141,6 +141,7 @@ run_go_boundary() {
 run_go_boundary ./internal/service TestCPSAcceptance
 run_go_boundary ./internal/service TestRustServiceFingerprints
 run_go_boundary ./internal/api TestCPSMinorUnits
+run_go_boundary ./cmd/circula TestRustRollbackParity
 
 if [ "$WITH_RUST" -eq 1 ]; then
   echo "[5/5] Checking Rust SDK conformance and WebAssembly runtime..."
@@ -153,6 +154,7 @@ if [ "$WITH_RUST" -eq 1 ]; then
       node crates/circula-wasm/tests/wasm_node_smoke.mjs
     )
     CIRCULA_RUST_CLIENT_LIVE=1 run_go_boundary ./internal/api TestRustClientLive
+    CIRCULA_RUST_BACKUP_LIVE=1 run_go_boundary ./cmd/circula TestRustSignedBackupLive
   else
     echo "sdk/rust/Cargo.toml not present; cannot run --with-rust conformance" >&2
     exit 1
