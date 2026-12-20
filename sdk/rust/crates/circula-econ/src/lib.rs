@@ -7,6 +7,7 @@
 //! - [`reward`] (CPS-007): exact `i128` floor reward computation and cap precedence
 //!   (`member` -> `category` -> `budget`).
 //! - [`budget`] (CPS-007): period incentive budget state machine (`reserve`, `settle`, `release`).
+//! - [`signal`] (CPS-010): SEC-026 velocity and reciprocal review prompts.
 //! - [`activity`]: 2026-12-16 owner-directed activity weighting (listings < trades,
 //!   equal purchase/sale weights, unique counterparty & item emphasis, diminishing repeat returns,
 //!   explicit listing cap).
@@ -26,6 +27,7 @@ mod arith;
 pub mod budget;
 pub mod controller;
 pub mod reward;
+pub mod signal;
 
 pub use activity::{
     score, ActivityError, ActivityEvent, ActivityKind, ActivityPolicy, ActivityPolicyError,
