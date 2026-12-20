@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-PR180-export-preflight-review-20261219",
-  "status": "active",
+  "status": "released_export_source_review_no_actionable_findings",
   "owner": "circula-export-preflight-review-root-20261219",
   "branch": "automation/circula-coordinator",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
@@ -17,8 +17,16 @@
   "pr": 180,
   "scope": "Independent bounded source review of export preflight versus Go authorization/snapshot semantics. No product source ownership, job/review trigger, integration or activation takeover.",
   "acceptance": "Check normative/source relation, fixed vectors and retained authentication, identity, tenant and snapshot rules. Independently verify any concrete finding and prepare an exact fix only if warranted; preserve existing owner and required formal reviews.",
-  "workers_finished": false,
-  "handoff": "Review pending."
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-pr180-export-review/README.md",
+  "reviewers_finished": true,
+  "candidate_tree": "3ebd7ad9f50d1cc3f41613931e4846b46fe3e4e3",
+  "ci_merge": "2ca6ddc6c1ebaca62e7c141db42380028c20bbe8",
+  "provider_evidence": {
+    "windows_job": 156018791287,
+    "protocol_job": 156018791188
+  },
+  "next": "Recorded owner reconciles integration authority, existing Linux/macOS jobs and formal/protection rules on exact current head. No source repair warranted on the scoped export axis; do not duplicate passed tests or broader bot review."
 },
 {
   "task_id": "CORE-native-windows-combined-fixtures-20261219",
