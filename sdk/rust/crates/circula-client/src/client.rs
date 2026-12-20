@@ -431,3 +431,5 @@ pub mod exports;
 pub mod governance;
 /// Person preferences, membership departure and credential lifecycle.
 pub mod identity;
+/// Audit, ledger checks, member roles and network lifecycle operations.
+pub mod operations;
