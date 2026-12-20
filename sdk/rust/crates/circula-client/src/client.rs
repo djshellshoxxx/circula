@@ -368,7 +368,10 @@ impl<T: Transport> CirculaClient<T> {
     }
 
     fn execute_empty(&self, builder: RequestBuilder) -> Result<ApiResult<()>, ClientError> {
-        let response = self.transport.send(&builder.build()?)?;
+        Self::decode_empty(self.transport.send(&builder.build()?)?)
+    }
+
+    fn decode_empty(response: crate::HttpResponse) -> Result<ApiResult<()>, ClientError> {
         if !(200..300).contains(&response.status) {
             return parse_api_response(response);
         }
@@ -419,3 +422,6 @@ pub mod disputes;
 
 /// Network policy, membership administration and invitation workflows.
 pub mod admin;
+
+/// Person preferences, membership departure and credential lifecycle.
+pub mod identity;
