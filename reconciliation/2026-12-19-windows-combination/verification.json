@@ -1,0 +1,35 @@
+{
+  "go": "go1.26.12 windows/amd64",
+  "candidate": "788f40086d2334a7da80f244cc9817dc0687100a",
+  "tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
+  "focused_top_level": 5,
+  "focused_subtests": 18,
+  "full_suite_packages": 23,
+  "run": 50561376709,
+  "job": 156012525377,
+  "source_commit": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+  "workflow_commit": "a2991154ef3e1bb83026e0cc347d4dcbec001ebb",
+  "raw_sha256": "f97a9026a2427584b7dc3eff048b7d2978454877761b41239f6269c83399c08c",
+  "raw_decoded_utf8_bytes": 55257,
+  "actual_CGO_ENABLED": "1",
+  "full_suite_no_test_packages": 1,
+  "full_runtime_skip_count": "unobserved from nonverbose command",
+  "formal_approval": false,
+  "scope": "Exact combined main fixture tree, native Go Windows commands only",
+  "preparation_failures": [
+    {
+      "run": 50560611199,
+      "sha256": "c59a9361a065ffa1df881268ff70e6883aaa88f6a3663ff891a79e753823d516"
+    },
+    {
+      "run": 50560921318,
+      "sha256": "a4d8a5b8394c70a50efceeb0c336eb828f584326cbf46579685b2e9408b43c29"
+    },
+    {
+      "run": 50561129844,
+      "sha256": "05d62afa1646878eb80b8470e5f278723b2c0c6d8b915bb580ce3aaf95cb051f"
+    }
+  ],
+  "workflow_sha256": "0ea582741ef86fce724607de0cd30c248e1909c5cbc359c8790b5ad15056ae38",
+  "independent_review": "Source, workflow and actual native decoded log reviewed. No second runtime or formal approval."
+}

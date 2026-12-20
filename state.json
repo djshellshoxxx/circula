@@ -9,14 +9,14 @@
   "tasks": [
 {
   "task_id": "CORE-native-windows-combined-fixtures-20261219",
-  "status": "active_native_windows_stat_refresh_requested",
+  "status": "released_exact_combined_windows_go_suite_pass",
   "owner": "circula-native-windows-root-20261219",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
   "branch": "automation/circula-coordinator",
   "scope": "One bounded coordinator-only read-only hosted Windows qualification of the already reviewed exact combined fixture tree. No product refs, PR or integration takeover, policy activation, E2E setup or changes to existing workflows.",
   "acceptance": "Verify exact pinned source, known patch hashes, exact combined tree before native Go1.26.12 focused and repository tests with VCS stamping enabled. Review workflow independently before one path-triggered push. Record actual job outcome and limits.",
-  "handoff": "reconciliation/2026-12-19-windows-combination/request.json",
-  "workers_finished": false,
+  "handoff": "reconciliation/2026-12-19-windows-combination/README.md",
+  "workers_finished": true,
   "workflow": ".github/workflows/circula-native-fixtures.yml",
   "review": "Independent reviewed narrow correction --index on checkout-index updates stat metadata; strict diff --exit-code plus fresh status kept before hashes/tree. No assertion weakening.",
   "prior_run": 50560611199,
@@ -34,7 +34,13 @@
       "run": 50561129844,
       "outcome": "776 status paths, subsequent content and index diffs empty, stale captured dirty status abort; tests skipped"
     }
-  ]
+  ],
+  "reviewer_finished": true,
+  "native_run": 50561376709,
+  "native_job": 156012525377,
+  "native_candidate": "788f40086d2334a7da80f244cc9817dc0687100a",
+  "qualified_tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
+  "next": "PR180 at07e89270 already semantically contains all three fixture repairs. Preserve equivalents, avoid duplicate patch application. Its owner qualifies its 116-file tree and formal gates, reconciles global integration ownership, then serialized merge and actual-main checks. Native proof closed only exact ba38 Windows tree; source-preservation mapping available for old PR167."
 },
 {
   "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
