@@ -424,3 +424,5 @@ pub mod admin;
 pub mod exports;
 /// Member challenges and administrator recovery.
 pub mod governance;
+/// Reports, activity signals, inbox and announcements.
+pub mod community;
