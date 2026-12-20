@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-19 Pacific",
+  "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "candidate": "669d0396afa33e9010bfa667568c8ba0b7bbae87",
+  "tree": "14f1f46ef6cba14efce832cd8583bf2db19f864a",
+  "history": [
+    "8f351dec17720d5f2fcd99a17960158b7afeefec",
+    "944a85be215cb4528b8a97040cf519963ee752b0",
+    "9bedd3e4c50162fb9f9f351a48784fb0f4fc76df",
+    "669d0396afa33e9010bfa667568c8ba0b7bbae87"
+  ],
+  "source_pr": 174,
+  "source_head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+  "preimages": {
+    "docs/TODO.md": "fdae615ecee89ac77f5e12554c8801eeb465fe6c",
+    "docs/TRACEABILITY.md": "2a492c9ffe288e8fcee21ecd711cfb80f2937736",
+    "docs/specs/03-domain-model.md": "256c55369e704dceec14771c4f0ffddfdabd9b73",
+    "docs/specs/10-governance-operations.md": "c2b72a9052673c6bd995824901ef5e5ed0d5703a",
+    "docs/specs/12-quality-test-plan.md": "e98cb45954a65a59eb589e0c8460e44fbff856d1",
+    "internal/service/gov018_audit_projection_test.go": null,
+    "internal/service/qa022_member_audit_projection_test.go": null
+  },
+  "postimages": {
+    "docs/TODO.md": "79634d770331c13bbb583d9d21e3151b66e08cae",
+    "docs/TRACEABILITY.md": "3b65d96eb11067148015b3148fd9aa68a6642c82",
+    "docs/specs/03-domain-model.md": "7f562e82d581391c82e1c53b8e300f2d69b34676",
+    "docs/specs/10-governance-operations.md": "0474fd60932afd1a69871c4dbc02d34120f59593",
+    "docs/specs/12-quality-test-plan.md": "0403260014bfeb0fcd3bb803c18c7c8e20b70136",
+    "internal/service/gov018_audit_projection_test.go": "3fcd47392cd2067d5b59c4d931ba1e48d5beab25",
+    "internal/service/qa022_member_audit_projection_test.go": "ff22ea04522c7780e6d5f14deed32476483b1d0e"
+  },
+  "patch": {
+    "bytes": 74162,
+    "sha256": "d04850b5fbb1f9a9487c5ebc12766bb2751a547d4976d6243faabf4b9c6b275d",
+    "git_blob": "8dd2ebd4280f1299cc72b9811831c2bd144502b4"
+  },
+  "runtime": "Go1.26.12 linux/amd64, Python3.12.16 stdlib, cc14.2.0",
+  "sdk_go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "result": {
+    "head": "669d0396afa33e9010bfa667568c8ba0b7bbae87",
+    "source_guards": 2628,
+    "tool_guards": 6,
+    "manifest_unchanged": true,
+    "minimum_output_free": 5310906368,
+    "minimum_host_available": 7102087168,
+    "seconds": 50.876065370001015,
+    "commands": 6,
+    "result": "pass"
+  },
+  "commitments": {
+    "qualify.py": {
+      "bytes": 5650,
+      "sha256": "c64277fb6e00148dd465ecbe2f89edc8410dcd5ef1a0af1ef2111c7ff28de56b"
+    },
+    "receipts.json": {
+      "bytes": 3693,
+      "sha256": "2c845fd902d70144bb06b357d7782b3357e4bde5bfddaeabf892894d1c7fc6e0"
+    },
+    "result.json": {
+      "bytes": 279,
+      "sha256": "e910a730f48c5fbdc8737beb1ca2af2aea6020f4c945c36447f073156e8ec2ca"
+    },
+    "manifest-private.json": {
+      "bytes": 495768,
+      "sha256": "a2d88b2de547d3422c0e23ba0be74988d1c442570b6a7729185a697877449311"
+    }
+  },
+  "checks": [
+    "normal and race: three selected named tests passed per mode",
+    "go vet ./internal/service passed",
+    "CLI build: exact candidate VCS revision, modified=false, CGO=1",
+    "traceability regeneration/check passed;531IDs,14builtwithoutcitation,0unknown,0duplicates,895/906legacycitations",
+    "gofmt and git diff --check clean",
+    "isolated index from exact main applies complete patch and reproduces exact final tree"
+  ],
+  "review": "Independent selected-original/current/final source, documentation postimages, prelaunch controller, all12RAW receipt hashes and all2634 source/tool manifest hashes verified. Not formal GitHub approval.",
+  "limits": [
+    "selected Linux tests, service vet and CLI build; no full final-candidate suite/CI/native-platform/browser/device qualification",
+    "IdemRef starts empty in these fixtures; no populated-value redaction exercise",
+    "ledger snapshots cover aggregate balances/count/sum plus transaction/audit counts, not exhaustive bytewise row immutability; VerifyLedger succeeded",
+    "per-member limit notices remain immediate, with notice-before-effect policy gap unresolved",
+    "six SDK tool guards, not fullSDK or host; cooperative resource/deadline/process-group controls, no hard memory/output cap",
+    "Go standard temporary fixture cleanup; database files not archived; source,RAW,controllers,binaries,cache and indices retained"
+  ],
+  "earlier_profiles": {
+    "gov_only": "8f351dec;root/result.json;original bounds at4e0c61bd36dd8db6666ac15fd8f9f2d38a0cecc1",
+    "four_file_combo": "944a85be;combined/result.json;original36.613s profile bounds preserved"
+  },
+  "adoption": "Use complete seven-path aid once on owner-reconciled candidate. Do not stack earlier three/four-file aids or alternative generated traceability. Historical PR174 already defines restored names; reconcile duplicates while preserving other unique assertions.",
+  "metrics": {
+    "prs_before": 13,
+    "prs_after": 13,
+    "product_branches_created": 0,
+    "product_refs_changed": 0,
+    "pr_mutations": 0,
+    "own_merges": 0,
+    "ci_triggers": 0,
+    "activations": 0,
+    "deployments": 0
+  },
+  "evidence_root": "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219"
+}

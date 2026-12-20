@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-GOV018-audit-projection-preservation-20261219",
-  "status": "active_final_aid_composition",
+  "status": "released_complete_seven_file_aid_qualified",
   "owner": "circula-gov018-preservation-root-20261219-1937",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "source_pr": 174,
@@ -18,17 +18,20 @@
   "worktree": "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219/checkout",
   "scope": "One isolated current-main regression aid preserving GOV018 write-off audit projection assertions from PR174. Own new internal/service/gov018_audit_projection_test.go only. No production changes, source-PR update, integration ownership, standard E2E setup or held activation. Store sync-test worker paths and existing source refs excluded. Includes the directly related GOV018 stale test-gap row in docs/specs/10-governance-operations.md and regenerated docs/TRACEABILITY.md. Preserve partial status and unchanged policy choices. Continuation: preserve related QA022 member-limit notice/audit projection in new internal/service/qa022_member_audit_projection_test.go; generated traceability only additional shared artifact. Do not change immediate-effect policy or add activation. Final composition includes the prior owned tested documentation aid055f4bad authoritative corrections (docs/TODO.md, specs03 and12) on exact main preimages; regenerate shared TRACEABILITY once. Final intended combination is seven files, with no policy/status promotion or production source changes.",
   "acceptance": "Keep balance and posting invariant before/after independent approval; administrator reason/actor/direction retained, ordinary member same event/amount with administrator identity/reason withheld; ledger and VerifyLedger acceptance; focused normal/race execution with exact runtime/GOMOD/Git binding/resource admission, independent review and coherent commit/patch. Destination existing PR174 by its source owner after reconciliation. Regenerate and check traceability for coherent candidate; independently review spec correction. Do not stack generated traceability with prior docs aid without regeneration. Final intended aid combines the qualified GOV018 slice with this QA022 slice on exact main, preserving historical commits and qualifying combined targeted tests. Keep existing PR174 destination and no product refs. Qualify exact final composed tree and preserve histories of the independent GOV-only and four-file profiles; publish one complete aid rather than stacked generated variants.",
-  "workers_finished": false,
+  "workers_finished": true,
   "handoff": "reconciliation/2026-12-19-gov018-preservation/README.md",
-  "reviewer_finished": false,
-  "writer_finished": false,
-  "candidate": "8f351dec17720d5f2fcd99a17960158b7afeefec",
-  "candidate_tree": "a3206937ffba9631df4b32404c237d38d1532c1c",
-  "result": "Two named tests passed per normal/race mode; six Go commands exit0, service vet and clean stamped CLI build. Three-file exact-base patch verified in isolated index; independent source/prelaunch/native review complete.",
-  "next": "Compose prior three authoritative document postimages only on verified preimages; regenerate traceability, independently review exact combination, run fresh bounded final qualification and preserve one complete seven-file patch.",
+  "reviewer_finished": true,
+  "writer_finished": true,
+  "candidate": "669d0396afa33e9010bfa667568c8ba0b7bbae87",
+  "candidate_tree": "14f1f46ef6cba14efce832cd8583bf2db19f864a",
+  "result": "Final exact7-file composition:3selectedtests per normal/race mode,6Go commands exit0,servicevet and exact cleanstampedCLI build; traceabilitycheck and isolatedindex finaltree pass; independent source/prelaunch/allRAW/2634guards review. Sourceowneradoption/fullcandidateCI/platform/formal pending.",
+  "next": "Recorded source owner reconciles PR174 duplicate restored function names and remaining unique assertions, adopts complete7-file aid once on refreshed/preimage-matched source, and qualifies actual intended product tree. Do not stack earlier aids/generated traceability alternatives or rerun closed profiles. Global ownership/xSync and all holds unchanged.",
   "previous_qualified_candidate": "8f351dec17720d5f2fcd99a17960158b7afeefec",
   "previous_qualification_handoff": "reconciliation/2026-12-19-gov018-preservation/verification.json",
-  "combined_four_file_candidate": "944a85be215cb4528b8a97040cf519963ee752b0"
+  "combined_four_file_candidate": "944a85be215cb4528b8a97040cf519963ee752b0",
+  "complete_patch_sha256": "d04850b5fbb1f9a9487c5ebc12766bb2751a547d4976d6243faabf4b9c6b275d",
+  "complete_handoff": "reconciliation/2026-12-19-gov018-preservation/README.md",
+  "previous_gov_release": "4e0c61bd36dd8db6666ac15fd8f9f2d38a0cecc1"
 },
 {
   "task_id": "CORE-PR180-actual-main-verification-20261219",

@@ -85,7 +85,7 @@
     },
     {
       "name": "automation/circula-coordinator",
-      "sha": "436d91bd4bb5904a8c42c0f24f719a23650a976a"
+      "sha": "bd715c5f6b2bad58114b05f967b09b420ea70546"
     },
     {
       "name": "chatgpt/circula-consolidation-review-20261111",
@@ -852,75 +852,75 @@
     {
       "number": 179,
       "head": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
-      "base": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+      "reported_base": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
     },
     {
       "number": 177,
       "head": "145e6cec868723775290d796204ab621c32efd3d",
-      "base": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+      "reported_base": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
     },
     {
       "number": 174,
       "head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
-      "base": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+      "reported_base": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
     },
     {
       "number": 173,
       "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
-      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      "reported_base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
     },
     {
       "number": 172,
       "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
-      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      "reported_base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
     },
     {
       "number": 171,
       "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
-      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      "reported_base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
     },
     {
       "number": 170,
       "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
-      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      "reported_base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
     },
     {
       "number": 169,
       "head": "92d8271df74aec5f1845a6b93c2cb320941a426f",
-      "base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+      "reported_base": "29a2a2714bf426e642245fa445b905baaa4a36a9"
     },
     {
       "number": 167,
       "head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
-      "base": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+      "reported_base": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
     },
     {
       "number": 163,
       "head": "67900e8a81454b74a8becabc88406aaab08da251",
-      "base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+      "reported_base": "0040d0334a0ce9e7868c4c3214ada044534936cb"
     },
     {
       "number": 107,
       "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
-      "base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+      "reported_base": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
     },
     {
       "number": 85,
       "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
-      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+      "reported_base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
     },
     {
       "number": 83,
       "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
-      "base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+      "reported_base": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
     }
   ],
-  "count_before": 13,
-  "count_after": 13,
+  "before": 13,
+  "after": 13,
   "added_names": [],
   "removed_names": [],
-  "changed_vs_prior": [
+  "changed_vs_previous": [
     "automation/circula-coordinator"
   ],
-  "bounds": "Complete ref metadata, snapshot before final owned release; 29 inherited historical semantic dispositions remain unresolved."
+  "coverage": "Full ref metadata before final owned release, not semantic proof of all branches or 29 inherited dispositions."
 }

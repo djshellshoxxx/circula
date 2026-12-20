@@ -1,0 +1,11 @@
+{
+  "head": "669d0396afa33e9010bfa667568c8ba0b7bbae87",
+  "source_guards": 2628,
+  "tool_guards": 6,
+  "manifest_unchanged": true,
+  "minimum_output_free": 5310906368,
+  "minimum_host_available": 7102087168,
+  "seconds": 50.876065370001015,
+  "commands": 6,
+  "result": "pass"
+}
