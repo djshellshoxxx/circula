@@ -1143,3 +1143,111 @@ fn diagnostics_omit_private_request_and_response_data() {
         assert!(!msg.contains("private-case"));
     }
 }
+
+#[test]
+fn invitation_redemption_is_person_scoped_and_omits_unaccepted_terms() {
+    use circula_client::InvitationToken;
+    fn assert_scrub<T: Zeroize + ZeroizeOnDrop>() {}
+    assert_scrub::<InvitationToken>();
+    let client = build_client(vec![
+        json_resp(
+            201,
+            r#"{"id":"i","token":"inv_private","expires_at":"2026-01-08T12:00:00Z","created_at":"2026-01-01T12:00:00Z"}"#,
+            &[],
+        ),
+        json_resp(
+            201,
+            r#"{"network_id":"n","member_id":"m","display_name":"Guest","status":"active","roles":[]}"#,
+            &[],
+        ),
+    ]);
+    let key = IdempotencyKey::new("issue-invitation").unwrap();
+    assert!(client.create_invitation(59, &key).is_err());
+    assert!(client.create_invitation(7_776_001, &key).is_err());
+    assert!(InvitationToken::new("../unsafe".into()).is_err());
+    let invite = client.create_invitation(60, &key).unwrap().data;
+    client
+        .accept_invitation(
+            &invite.token,
+            "Guest",
+            None,
+            &IdempotencyKey::new("accept-invitation").unwrap(),
+        )
+        .unwrap();
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(reqs[0].header("X-Network"), Some("local-circle"));
+    assert!(reqs[1].header("X-Network").is_none());
+    assert!(reqs[1].header("Authorization").is_some());
+    assert_eq!(reqs[1].header("Idempotency-Key"), Some("accept-invitation"));
+    assert_eq!(reqs[1].target, "/api/v1/invitations/inv_private/accept");
+    assert!(!format!("{:?}", reqs[1]).contains("inv_private"));
+    assert_eq!(
+        reqs[1].body.as_deref(),
+        Some(&br#"{"display_name":"Guest"}"#[..])
+    );
+}
+
+#[test]
+fn membership_changes_bind_the_exact_revision_and_audited_reason() {
+    use circula_client::{MemberAction, RemovalReason, RemoveMemberRequest};
+    let member = r#"{"id":"m","status":"active","display_name":"Sam","roles":[],"join_method":"invite","default_flag":false,"joined_at":"2026-01-01T12:00:00Z"}"#;
+    let client = build_client(vec![json_resp(200, member, &[]); 5]);
+    let tag = StrongEtag::new(r#""member-v1""#).unwrap();
+    let operations = [
+        ("approve", MemberAction::Approve),
+        ("deny", MemberAction::Deny),
+        ("suspend", MemberAction::Suspend),
+        ("reinstate", MemberAction::Reinstate),
+    ];
+    for (name, action) in operations {
+        client
+            .update_member(
+                "m",
+                action,
+                "reviewed",
+                &tag,
+                &IdempotencyKey::new(name).unwrap(),
+            )
+            .unwrap();
+    }
+    let rm = RemoveMemberRequest {
+        reason_code: RemovalReason::RuleBreach,
+        reason: Some("reviewed".into()),
+        transaction_id: None,
+    };
+    client
+        .remove_member("m", &rm, &tag, &IdempotencyKey::new("remove").unwrap())
+        .unwrap();
+    let requests = client.transport().take_requests();
+    for (req, route) in requests
+        .iter()
+        .zip(["approve", "deny", "suspend", "reinstate", "remove"])
+    {
+        assert_eq!(req.target, format!("/api/v1/admin/members/m/{route}"));
+        assert_eq!(req.header("If-Match"), Some(tag.as_str()));
+        assert_eq!(req.header("Idempotency-Key"), Some(route));
+        let body: serde_json::Value = serde_json::from_slice(req.body.as_deref().unwrap()).unwrap();
+        assert_eq!(body["reason"], "reviewed");
+        if route == "remove" {
+            assert_eq!(body["reason_code"], "rule_breach");
+            assert!(body.get("transaction_id").is_none());
+        } else {
+            assert!(body.get("reason_code").is_none());
+        }
+    }
+}
+
+#[test]
+fn policy_patch_distinguishes_explicit_zero_and_false_from_default_omission() {
+    use circula_client::PolicyPatch;
+    let change = PolicyPatch {
+        signup_grant_minor: Some(MinorWireAmount::ZERO),
+        activity_signals_enabled: Some(false),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_value(change).unwrap(),
+        serde_json::json!({"signup_grant_minor":"0","activity_signals_enabled":false})
+    );
+}
