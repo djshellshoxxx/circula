@@ -7,7 +7,7 @@ use crate::{
     Page, PageCursor, TransactionView, Transport, WireFormatError,
 };
 use circula_core::{DisputeOutcome, DisputeStatus};
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::{Deserialize, Serialize};
 
 /// Why the party disputes a trade.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -174,17 +174,7 @@ pub enum ReReviewStatus {
     Decided,
 }
 
-/// Choices on re-review.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ReReviewOutcome {
-    /// Existing decision stands.
-    Confirmed,
-    /// Full reversal.
-    Upheld,
-    /// Partial reversal.
-    PartiallyUpheld,
-}
+pub use circula_core::dispute::ReReviewOutcome;
 
 /// Reviewer request for deciding a re-review.
 #[derive(Serialize)]
@@ -385,19 +375,5 @@ impl<T: Transport> CirculaClient<T> {
             HttpMethod::Post,
             &format!("/disputes/{}/{action}", validate_path_segment(id)?),
         )?)
-    }
-
-    fn post_keyed<R: DeserializeOwned>(
-        &self,
-        path: &str,
-        request: &impl Serialize,
-        key: &IdempotencyKey,
-    ) -> Result<ApiResult<R>, ClientError> {
-        self.execute(
-            self.scoped_builder(HttpMethod::Post, path)?
-                .require_idempotency_key()
-                .idempotency_key(key)
-                .json_body(request)?,
-        )
     }
 }

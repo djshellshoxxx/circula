@@ -14,7 +14,7 @@ use circula_crypto::secret::{SecretBytes, SecretKey32};
 use circula_verify::cli::{parse_args, Command};
 use circula_verify::{
     verify_anchor_bytes, verify_audit_chain_bytes, verify_backup_bytes, verify_checkpoint_bytes,
-    verify_manifest_bytes,
+    verify_manifest_bytes, verify_signed_backup_bytes,
 };
 
 fn b64_std_encode(input: &[u8]) -> String {
@@ -76,6 +76,7 @@ fn sample_manifest() -> BackupManifest {
         hmac_sha256: String::new(),
         plaintext: false,
         purpose: String::new(),
+        backup_seq: 0,
     }
 }
 
@@ -200,6 +201,116 @@ fn manifest_v2_valid_tampered_missing_mac_and_sha256_check() {
     let unauth = verify_manifest_bytes(&unsigned_json, None, None);
     assert!(unauth.ok, "unexpected findings: {:?}", unauth.findings);
     assert_eq!(unauth.details["auth"], "unauthenticated");
+}
+
+#[test]
+fn signed_backup_checks_both_commitments_and_aead() {
+    use circula_crypto::manifest::compute_manifest_mac;
+    use sha2::{Digest, Sha256};
+    let encryption = b64_std_encode(&[0x42; 32]);
+    let signing = SecretBytes::new(b"manifest-signing-fixture");
+    let plaintext = b"synthetic multichunk content";
+    let container = encrypt_backup(plaintext, encryption.as_bytes(), 8, [2; 16], [3; 8]).unwrap();
+    let mut m = sample_manifest();
+    m.backup_seq = 9;
+    m.cipher = "aes-256-gcm-chunked-v1".into();
+    m.bytes = container.len() as i64;
+    m.sha256 = hex::encode(Sha256::digest(&container));
+    m.plaintext_bytes = plaintext.len() as i64;
+    m.plaintext_sha256 = hex::encode(Sha256::digest(plaintext));
+    let verify = |manifest: &BackupManifest, data: &[u8]| {
+        verify_signed_backup_bytes(
+            &serde_json::to_vec(manifest).unwrap(),
+            data,
+            signing.expose_secret(),
+            encryption.as_bytes(),
+        )
+    };
+    assert!(!verify(&m, &container).ok);
+    sign_manifest_v2(&mut m, &signing).unwrap();
+    m.file = "renamed.db.enc".into();
+    let ok = verify(&m, &container);
+    assert!(ok.ok, "{:?}", ok.findings);
+    assert_eq!(ok.details["backup_seq"], 9);
+    let json = serde_json::to_vec(&m).unwrap();
+    assert!(!verify_signed_backup_bytes(&json, &container, b"wrong", encryption.as_bytes()).ok);
+    assert!(
+        !verify_signed_backup_bytes(
+            &json,
+            &container,
+            signing.expose_secret(),
+            b64_std_encode(&[7; 32]).as_bytes()
+        )
+        .ok
+    );
+    let mut changed = m.clone();
+    changed.backup_seq += 1;
+    assert!(!verify(&changed, &container).ok);
+    changed.backup_seq = -1;
+    assert!(!verify_manifest_bytes(&serde_json::to_vec(&changed).unwrap(), None, None).ok);
+
+    // Re-sign inconsistent manifests to exercise checks after successful authentication.
+    let mutations: [fn(&mut BackupManifest); 7] = [
+        |v| v.bytes += 1,
+        |v| v.sha256 = "00".repeat(32),
+        |v| v.plaintext_bytes -= 1,
+        |v| v.plaintext_sha256 = "00".repeat(32),
+        |v| v.cipher = "unsupported".into(),
+        |v| v.encrypted = false,
+        |v| v.plaintext = true,
+    ];
+    for change in mutations {
+        let mut changed = m.clone();
+        change(&mut changed);
+        sign_manifest_v2(&mut changed, &signing).unwrap();
+        assert!(!verify(&changed, &container).ok);
+    }
+
+    // A matching signed ciphertext hash cannot replace tag authentication.
+    let mut damaged = container.clone();
+    *damaged.last_mut().unwrap() ^= 1;
+    assert!(!verify(&m, &damaged).ok);
+    changed = m.clone();
+    changed.sha256 = hex::encode(Sha256::digest(&damaged));
+    sign_manifest_v2(&mut changed, &signing).unwrap();
+    assert!(!verify(&changed, &damaged).ok);
+
+    // Legacy v1 signed both file digests but never signed a rollback sequence.
+    m.hmac_version = 0;
+    m.backup_seq = 0;
+    m.hmac_sha256 = compute_manifest_mac(&m, &signing).unwrap();
+    assert!(verify(&m, &container).ok);
+    m.backup_seq = 1;
+    assert!(!verify(&m, &container).ok);
+    assert!(
+        !verify_manifest_bytes(
+            &serde_json::to_vec(&m).unwrap(),
+            Some(signing.expose_secret()),
+            None
+        )
+        .ok
+    );
+}
+
+#[test]
+fn signed_backup_cli_requires_both_manifest_arguments() {
+    let args = [
+        "verify-backup",
+        "--file",
+        "b.enc",
+        "--key-file",
+        "encryption",
+    ];
+    assert!(parse_args(args.into_iter().chain(["--rollback-anchor", "a.json"])).is_err());
+    assert!(parse_args(args.into_iter().chain(["--manifest", "m.json"])).is_err());
+    assert!(parse_args(args.into_iter().chain(["--manifest-key-file", "key"])).is_err());
+    assert!(matches!(
+        parse_args(
+            args.into_iter()
+                .chain(["--manifest", "m.json", "--manifest-key-file", "key"])
+        ),
+        Ok(Command::VerifySignedBackup { .. })
+    ));
 }
 
 #[test]

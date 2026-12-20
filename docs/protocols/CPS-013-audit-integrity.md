@@ -17,7 +17,7 @@
 > **Authority Classification Boundary**
 > 1. **Implemented Normative Protocol Rules (Sections 1–5):** Canonical `\x1f`-delimited audit hash framing, sorted `subject_ids`, `audit_heads` monotonic head tracking, off-host HMAC audit anchor v2 (`audit-anchor`), best-effort audit mirror (`auditMirror`), backup manifest HMAC-v2 (`circula-backup-v2\n`), SEC-028 synthetic plaintext opt-in, and `CIRCBK1` encrypted backup container (`aes-256-gcm-chunked-v1`).
 > 2. **External Signed Checkpoint Interface (Section 6):** Single-scope asymmetric Ed25519 checkpoint wire format `circula.checkpoint.v1\n` (implemented normatively in the Rust SDK `circula-crypto` / `circula-wasm`; **not yet wired in Go** `cmd/circula`), plus a separate reserved tag `circula.checkpoint.bundle.v1\n` for any future multi-scope aggregated witness bundle.
-> 3. **Approved 2026-12-16 Owner Directions Not Yet Built (Section 7):** 2-of-3 recovery authorization, automatic 60-minute backups, monthly recovery drills, signed rollback detection in Go runtime, and 30/90/365-day abuse-signal retention classes.
+> 3. **Approved 2026-12-16 Owner Directions Not Yet Built (Section 7):** 2-of-3 recovery authorization, automatic 60-minute backups, monthly recovery drills and 30/90/365-day abuse-signal retention classes.
 
 ---
 
@@ -226,6 +226,7 @@ Every backup file (`circula-<YYYYMMDDTHHMMSS.nnnnnnnnnZ>.db.enc` or synthetic `.
 | 16 | `hmac_sha256` | `string` | Yes | 64-char lowercase hex HMAC-SHA-256. **Cleared to `""` (omitted) before computing HMAC-v2!** |
 | 17 | `plaintext` | `bool` | Yes | `true` when written unencrypted under SEC-028 synthetic opt-in (omitted when `false`) |
 | 18 | `purpose` | `string` | Yes | `"synthetic-dev-test"` when `plaintext == true` (omitted otherwise) |
+| 19 | `backup_seq` | `int64` | Yes | Nonnegative sequence. Omit zero to preserve historical manifest bytes. HMAC-v2 authenticates this field when present. |
 
 ### 5.2 Manifest HMAC-v2 Canonical Framing (`circula-backup-v2\n`)
 
@@ -288,6 +289,18 @@ Matching `manifestMAC` in `cmd/circula/snapshot.go` (lines 103–128) byte-for-b
   - Decryption MUST reject missing final chunk (truncation), trailing bytes after final chunk (appended/reordered chunks), wrong KDF kind, or tag verification failure.
 
 ---
+
+### 5.5 Signed backup rollback anchor
+
+This section recovers the Go implementation at `3cd1b8867f91a1ccd04c6de137f24cd919dac09b` in `cmd/circula/backup_rollback.go` and `snapshot.go`. It supplements the earlier baseline. The operator holds a symmetric signing key. Section 6 defines a separate external witness mechanism.
+
+1. A signed `circula-rollback-anchor.json` contains, in order, `version` (1), `backup_seq` (positive signed 64-bit integer), `created_at` (RFC 3339 timestamp with up to nanosecond precision), `schema_version` (nonnegative integer), `backup_sha256` (on-disk backup digest) and `hmac_sha256`. Limit the file to 65,536 bytes. Refuse symlinks, non-regular files, unknown fields and trailing data.
+2. Authenticate the UTF-8 bytes of `circula-rollback-anchor-v1` followed by a single LF and the compact JSON object in that field order with the MAC field omitted. Use the backup signing key and HMAC-SHA-256. The timestamp string is signed as recorded. Compare instants in UTC.
+3. Verify the manifest and backup independently. Verify the authenticated on-disk size and digest, then authenticate every encrypted chunk including the final marker and verify the decrypted length and digest. Legacy manifest v1 does not bind a sequence. Never infer authenticated freshness from an unsigned sequence.
+4. Check each applicable anchor in the configured backup directory and beside the candidate. Deduplicate identical paths. At equal sequence, any change in digest, schema version or creation instant is equivocation and MUST fail even with a rollback override. By default, reject a lower sequence or earlier instant. An explicit operator override can allow those two regressions only after the other checks pass.
+5. Without a trusted prior anchor, integrity checks alone cannot establish freshness. Restoring both an old anchor and its matching snapshot defeats local history comparison. Preserve an independent trusted copy. Database integrity and ledger reconciliation remain required for restore.
+
+The paired fixtures in `sdk/rust/crates/circula-crypto/tests/rollback-{anchor,manifest}.json` exercise these comparisons in `cmd/circula/rust_rollback_parity_test.go`.
 
 ## 6. External Signed Checkpoint Interface: `circula.checkpoint.v1` *(Normative SDK Wire Format; Not Yet Wired in Go Runtime)*
 
@@ -418,5 +431,6 @@ If a future milestone requires a single witness signature covering an entire mul
 | Backup Manifest HMAC-v2 + `CIRCBK1` | **Implemented (Go; Manifest v2 in Rust SDK)** | Includes SEC-028 plaintext refusal & synthetic opt-in (verified 2026-12-16). |
 | `circula.checkpoint.v1` (single-scope Ed25519 + M-of-N quorum) | **Implemented in Rust SDK (`circula-crypto`, `circula-wasm`); Go runtime pending** | Normative single-scope wire format in Section 6.2–6.4. |
 | `circula.checkpoint.bundle.v1` (multi-scope aggregated bundle) | **Proposed Extension (Not Yet Implemented)** | Distinct domain tag reserved in Section 6.5. |
-| 2-of-3 recovery auth, 60-min backups, monthly drills, signed rollback detection | **Recorded Direction (2026-12-16)** | Not yet built in Go runtime (`docs/DECISIONS.md` Section 6). |
+| Signed backup rollback detection | Implemented in Go | Section 5.5 covers the symmetric backup anchor. |
+| 2-of-3 recovery auth, 60-min backups, monthly drills | **Recorded Direction (2026-12-16)** | Not yet built in Go runtime (`docs/DECISIONS.md` Section 6). |
 | SEC-026 abuse-signal 30/90/365d retention | **Recorded Direction (2026-12-16)** | Open semantics #5: data classes taking 30, 90, and 365 days not yet confirmed. |

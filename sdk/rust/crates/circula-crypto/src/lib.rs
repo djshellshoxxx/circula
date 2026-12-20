@@ -44,4 +44,5 @@ pub mod checkpoint;
 mod go_json;
 pub mod manifest;
 pub mod replay;
+pub mod rollback;
 pub mod secret;
