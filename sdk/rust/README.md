@@ -28,6 +28,20 @@ Each `LedgerKernel` represents one network with one immutable policy. Use `with_
 
 Supply live membership, scope, terms and network checks from a trusted adapter to `accept_transfer_guarded`. Stage its audit callback and ledger changes in one serialized write unit. Discard the staged kernel on storage failure. The low-level `accept_transfer` assumes external authorization and audit coupling. The kernel has no durable storage, legacy debit importer or independent audit chain verification.
 
+### Signed encrypted backups
+
+Verify the manifest, encrypted file, and an independently retained signed Go rollback anchor together. Supply the encryption secret and the backup signing key in separate files.
+
+```bash
+cargo run --locked -p circula-verify -- verify-backup --file snapshot.db.enc \
+  --key-file encryption.key --manifest snapshot.db.enc.manifest.json \
+  --manifest-key-file signing.key --rollback-anchor trusted/circula-rollback-anchor.json
+```
+
+`verify_signed_backup_bytes` checks the signed manifest, cipher, both lengths and SHA-256 digests, and every CIRCBK1 chunk tag. It accepts legacy v1 manifests only with zero sequence. `verify_anchored_backup_bytes` additionally requires v2, authenticates the anchor and rejects earlier timestamps, lower sequences and conflicting snapshots at one sequence. There is no override. Protect the latest anchor separately because rolling back both files and their anchor together defeats this comparison. Without `--rollback-anchor`, the signed-pair report records `rollback_checked: false`. Omitting both manifest options retains container-only verification.
+
+This check reads no database rows and performs no restore. SQLite integrity, ledger revalidation and recovery authorization remain separate. The CLI limits encrypted inputs to 512 MiB. Passphrase-derived containers require the `circula-crypto/argon2` feature.
+
 ## License & Audited Dependency Policy
 
 - **Product license**: `AGPL-3.0-only` (matching the repository root `LICENSE` and `LICENSING.md`).

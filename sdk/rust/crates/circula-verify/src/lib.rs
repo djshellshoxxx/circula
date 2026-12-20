@@ -174,6 +174,40 @@ pub fn verify_signed_backup_bytes(
     signing_key: &[u8],
     encryption_secret: &[u8],
 ) -> VerifyReport {
+    verify_backup_pair(
+        manifest_json,
+        container,
+        signing_key,
+        encryption_secret,
+        None,
+    )
+}
+
+/// Verify the signed encrypted pair and enforce the signed v1 rollback anchor
+/// using the same signing key. Keep the anchor independently of the backup.
+pub fn verify_anchored_backup_bytes(
+    manifest_json: &[u8],
+    container: &[u8],
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+    rollback_anchor: &[u8],
+) -> VerifyReport {
+    verify_backup_pair(
+        manifest_json,
+        container,
+        signing_key,
+        encryption_secret,
+        Some(rollback_anchor),
+    )
+}
+
+fn verify_backup_pair(
+    manifest_json: &[u8],
+    container: &[u8],
+    signing_key: &[u8],
+    encryption_secret: &[u8],
+    rollback_anchor: Option<&[u8]>,
+) -> VerifyReport {
     const KIND: &str = "signed-backup";
     let fail = |finding: &str| VerifyReport::fail_one(KIND, json!({}), finding);
     if manifest_json.len() > 1 << 20 {
@@ -183,14 +217,21 @@ pub fn verify_signed_backup_bytes(
         return fail("invalid backup manifest");
     };
     let key = SecretBytes::new(signing_key);
-    let Ok(ManifestAuthStatus::Authenticated { version }) =
-        verify_manifest_auth(&manifest, Some(&key))
-    else {
-        return fail("backup manifest authentication failed");
+    let version = if let Some(anchor) = rollback_anchor {
+        if let Err(err) =
+            circula_crypto::rollback::verify_anchored_manifest(&manifest, anchor, &key)
+        {
+            return fail(&err.to_string());
+        }
+        ManifestHmacVersion::V2
+    } else {
+        let Ok(ManifestAuthStatus::Authenticated { version }) =
+            verify_manifest_auth(&manifest, Some(&key))
+        else {
+            return fail("backup manifest authentication failed");
+        };
+        version
     };
-    if version == ManifestHmacVersion::LegacyV1 && manifest.backup_seq != 0 {
-        return fail("legacy manifest cannot authenticate backup_seq");
-    }
     if !manifest.encrypted
         || manifest.plaintext
         || !manifest.purpose.is_empty()
@@ -223,6 +264,7 @@ pub fn verify_signed_backup_bytes(
         json!({
             "hmac_version": if version == ManifestHmacVersion::V2 { "v2" } else { "v1" },
             "backup_seq": manifest.backup_seq,
+            "rollback_checked": rollback_anchor.is_some(),
             "bytes": container.len(),
             "plaintext_bytes": len,
         }),
