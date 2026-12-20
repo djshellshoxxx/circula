@@ -1,0 +1,84 @@
+[
+  {
+    "label": "go-version",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "version"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.2006175130009069,
+    "aborted": null,
+    "stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "binding",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "env",
+      "GOMOD",
+      "GOROOT",
+      "GOCACHE",
+      "GOMODCACHE",
+      "GOFLAGS"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.20071216799988179,
+    "aborted": null,
+    "stdout": {
+      "bytes": 298,
+      "sha256": "b731d317b34bf808a38a8c9a06aab5fd9a9c377247a85f4f51ddf5534d1f4780"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "modules",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "mod",
+      "verify"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 2.6042183200042928,
+    "aborted": null,
+    "stdout": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "gitleaks-version",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-parity-20261219/bin/gitleaks",
+      "version"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "seconds": 0.20066567399771884,
+    "aborted": null,
+    "stdout": {
+      "bytes": 32,
+      "sha256": "df64ed7e156c6ba57dc94dc65618c92209afbc1001ee91254bc0bc66f2951cea"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]

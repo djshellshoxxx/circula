@@ -1,0 +1,62 @@
+[
+  {
+    "id": 156082296766,
+    "name": "API contract and load smoke",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082296978,
+    "name": "build release targets",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082296994,
+    "name": "reproducible build (two builds, same sha256)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297008,
+    "name": "test (macos-15-intel)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297011,
+    "name": "e2e (Playwright, axe, keyboard)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297014,
+    "name": "fuzz smoke (RB-017)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297026,
+    "name": "test (windows-2022)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297052,
+    "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297088,
+    "name": "test (ubuntu-24.04)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "id": 156082297110,
+    "name": "vet, gofmt, golangci-lint, govulncheck",
+    "status": "completed",
+    "conclusion": "failure"
+  }
+]

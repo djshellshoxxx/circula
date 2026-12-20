@@ -1,0 +1,33 @@
+# Selected static continuation on the fixture candidate
+
+December 19, 2026 Pacific. This closes previously unexecuted selected static gates on local fixture commit `e13ad8f30d89b55060a438695a4d25f3a543c6ce`, tree `8a0323936f837ec6bfea36034cd4141cd6c1c7b7`, sole parent main `58b6b7eb03266fae5a50a31c4d9204a86ff899b8`. No source changed in this scope. The exact one-file aid and earlier focused normal/race/hygiene/build qualification remain at [the prior checkpoint](https://github.com/djshellshoxxx/circula/blob/e7ff40b7e919dcbd73ba78183352a45c020a06bf/reconciliation/2026-12-19-main58-hygiene/README.md); they were not rerun here. The coordinator must never merge into main.
+
+## New execution
+
+Actual Go 1.26.12 linux/amd64, Python 3.12.16 standard library only, cached Gitleaks module v8.28.0 and golangci-lint v2.15.0. No installation or download. Fresh GOMOD/GOROOT/cache/explicit Git binding, enabled VCS stamping, verified modules, exact source head/tree and clean status were enforced. Eight tools were hashed alongside all 2,630 tracked sources, before and after each command. This is not a whole SDK, dependency-cache or host invariance audit. Go may populate its reused build cache.
+
+All 13 commands exited zero: Go version; binding; module verification; Gitleaks CLI version; native scanner module metadata; lint version; Go licence approved-list/catalogue check; ten real-scanner exception controls; full directory secret scan; full formatting; `go vet ./...`; full golangci-lint; traceability check. Lint reports zero issues; secret scan reports no leaks; traceability is current. No scanner/configuration/workflow/licence selection or assertions changed. A clean scanner result is not a guarantee that no secret exists.
+
+Independent review verified all 26 outer RAW stream sizes/SHA-256 values and all 2,638 source/tool hashes, read complete outputs, and confirmed the exact source, tools, command results and unchanged source. Ten scanner controls report expected finding counts `8,0,18,0,18,18,18,18,12,6`. The maintained control script captures nested scanner streams/reports internally and cleans its temporary copies; these nested artifacts are not archived here. Published receipts are commitments to private outer RAW, not a durable RAW reparse. Source/agent review is not formal GitHub approval.
+
+Run time 68.968 seconds; observed minimum output free 2,584,240,128 bytes and host available 6,620,479,488 bytes. Admission 1 GiB output/3.5 GiB host; abort floors 512 MiB/2 GiB sampled at 0.2 seconds; 240-second command/600-second root polling deadlines; process-group termination; two Go workers/700 MiB soft Go memory target. No hard memory/output cap, shared-host reservation or externally wall-bounded source scans/syscalls is claimed. [Controller](controller.py), [receipts](receipts.json), [result](result.json), [evidence commitments](evidence.json).
+
+## Preserved preparation failure
+
+The first attempt stopped after four zero-exit preparation commands because its controller assumed the scanner's `version` command prints a release number. This Go-built cached binary instead prints `version is set by build process`. Root exited one on that assertion, before any selected static gate. It is not a product defect or a successful profile. Its eight command RAW streams, receipts, early manifest and [initial controller](initial-controller.py) remain separate. The root traceback is in the tool transcript, not a locally archived RAW stream; no RAW was reconstructed.
+
+Native `go version -m` identifies main module `github.com/zricethezav/gitleaks/v8`, `v8.28.0`, checksum `h1:XXeibrt4XbdrYm3FnzXR3uUPs9HbgGduroICjBl6PMw=`. Independent review accepted a revised controller with a fresh output directory and that exact module/version/checksum assertion. The CLI output remains captured, and source/tool/resource guards remain unchanged. This is a changed provenance check based on new evidence, not a blind retry or a lowered guard. The successful second profile does not relabel the failed preparation.
+
+## Remaining work and ownership
+
+These are selected local statics, not the complete hosted static job: live govulncheck/database qualification, evidence-manifest checks, checksum-tamper and seeded-gate controls, release-scan/notes controls, all script/Node checks and applicable formal/platform gates retain separate evidence requirements. No new full repository test, Rust/WASM, browser, load/fuzz or device execution occurred. Earlier e13 focused tests/build and main81 runtime evidence retain their original bounds.
+
+Main remains58; [actual-main run 50583730296](https://github.com/djshellshoxxx/circula/actions/runs/50583730296) is now terminal with nine jobs reporting success, including macOS, and the already diagnosed hygiene/static job failing. These are fresh API status observations, not independent reviews of the nine logs. The historical failed job is not relabelled; no rerun/cancel/job was initiated here. Final Actions query found zero active/queued runs (first 100 each), not worker termination.
+
+Open PRs 12 to 12, heads/bases unchanged. Full [census](inventory.json): 210 heads, pages 100 + 100 + 10 + 0, no added/removed names and only coordinator movement versus prior inventory. Metadata does not resolve 29 inherited dispositions. No product branch/ref, PR update/closure, merge, activation or deployment. #169/#178 closed and #180 merged already; do not redo. #167/#174 unique source, #177 hold, #163 unapproved adoption and #83/#85/#107 provenance remain. Current dependency combinations still require current-main qualification.
+
+The recorded source/integration owner reconciles current preimages, adopts the preserved one-file fixture repair once, completes actual intended-candidate gates and then serialized guarded integration/separate main checks. Older seven-file audit aid is based on main81 and must not overwrite main58's newer docs; reconcile selectively under its source owner.
+
+Global owner remains `codex-autonomous-01a2318d-20261201`, active/workers_finished=false. Issue #157 still has two comments/no release, unpublished xSync remains unreconciled. Prior protection403 remains unknown, not retried. This isolated scope transfers no integration authority. SEC-026/GOV-021/reviewer/privacy/practical-mail/fifteen future-module holds remain. Core is unfinished.
+
+Preserve `/workspace/scratch/7b1543290b2c/circula-main58-statics-20261219`, including both controllers, `selected-statics` failure and `selected-statics-bound` success RAW/receipts/manifests/output directories, and prior fixture/SDK/cache/source/evidence roots. Reuse these closed profiles only within their original bounds; no status reruns.

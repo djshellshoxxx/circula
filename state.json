@@ -10,14 +10,17 @@
 {
   "task_id": "CORE-main58-static-continuation-20261219",
   "owner": "circula-main58-statics-root-20261219",
-  "status": "claimed_isolated_static_continuation",
+  "status": "released_selected_statics_pass",
   "baseline": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
   "candidate": "e13ad8f30d89b55060a438695a4d25f3a543c6ce",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-main58-hygiene-20261219/checkout",
   "scope": "One isolated read-only continuation for previously unexecuted full-module vet/lint, licence, secret-scan and traceability gates on already-qualified fixture candidate. No source edits/product refs/CI jobs/global integration/CPS takeover; reuse completed focused profiles.",
   "acceptance": "Fresh runtime/tool/source/GOMOD binding, bounded serial native selected static commands with private RAW, independent prelaunch/actual review; report skipped remaining hosted/platform/formal gates without transfer.",
-  "workers_finished": false,
-  "handoff": "reconciliation/2026-12-19-main58-static-continuation/README.md"
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-main58-static-continuation/README.md",
+  "reviewer_finished": true,
+  "result": "ActualGo1.26.12 fullmodule selectedstatics13commands0:Go licences/10real-scannercontrols/Gitleaks0/fullformat/vet/lint0issues/traceabilitycurrent. All26RAW and2638source-toolhashes independently reviewed. Initial4preparationcommands0/rootversionCLIassertionfailed remains separate; corrected pinnedmodulemetadata+checksum in freshdir, no productgatefailure relabelled.",
+  "next": "Recorded owner adopts exact onefile e13 fixture aid afterpreimage reconciliation; remaining hostedstatic/native/formal/protection/intendedcombination gates and serializedintegration+actualmain checks. Do not rerun closedprofiles forstatus or overwrite newer58docs with81aid. Preserve allsource/cache/RAW."
 },
 {
   "task_id": "CORE-main58-hygiene-fixture-20261219",

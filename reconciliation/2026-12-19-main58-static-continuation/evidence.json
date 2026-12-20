@@ -1,0 +1,260 @@
+{
+  "candidate": "e13ad8f30d89b55060a438695a4d25f3a543c6ce",
+  "tree": "8a0323936f837ec6bfea36034cd4141cd6c1c7b7",
+  "current_main": "58b6b7eb03266fae5a50a31c4d9204a86ff899b8",
+  "prs": [
+    {
+      "number": 179,
+      "head": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
+      "base": "main",
+      "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+    },
+    {
+      "number": 177,
+      "head": "145e6cec868723775290d796204ab621c32efd3d",
+      "base": "main",
+      "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+    },
+    {
+      "number": 174,
+      "head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+      "base": "main",
+      "base_sha": "76a72cf9ad421ab1dae176f5af5aeac66d1cd81d"
+    },
+    {
+      "number": 173,
+      "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 172,
+      "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 171,
+      "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 170,
+      "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+      "base": "main",
+      "base_sha": "29a2a2714bf426e642245fa445b905baaa4a36a9"
+    },
+    {
+      "number": 167,
+      "head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
+      "base": "main",
+      "base_sha": "41bee41549c3e4c70c66cb2b31e860d5ec72e07f"
+    },
+    {
+      "number": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "main",
+      "base_sha": "0040d0334a0ce9e7868c4c3214ada044534936cb"
+    },
+    {
+      "number": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "claude/gov-021-admin-recovery",
+      "base_sha": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332"
+    },
+    {
+      "number": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "main",
+      "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    },
+    {
+      "number": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "main",
+      "base_sha": "cdc8112cf80ca51fdd220cd2f86c5180180cbe2a"
+    }
+  ],
+  "initial_attempt": "root1 metadata-assumption assertion after4commands0 before selected gates; not pass",
+  "private_commitments": {
+    "selected-statics/manifest-private.json": {
+      "bytes": 517408,
+      "sha256": "102c52b22e567352969c9bce286467be04c928aef05e44b976a5c2f02a3e3fb9"
+    },
+    "selected-statics/raw/binding.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics/raw/binding.stdout": {
+      "bytes": 298,
+      "sha256": "b731d317b34bf808a38a8c9a06aab5fd9a9c377247a85f4f51ddf5534d1f4780"
+    },
+    "selected-statics/raw/gitleaks-version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics/raw/gitleaks-version.stdout": {
+      "bytes": 32,
+      "sha256": "df64ed7e156c6ba57dc94dc65618c92209afbc1001ee91254bc0bc66f2951cea"
+    },
+    "selected-statics/raw/go-version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics/raw/go-version.stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "selected-statics/raw/modules.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics/raw/modules.stdout": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "selected-statics-bound/manifest-private.json": {
+      "bytes": 517408,
+      "sha256": "102c52b22e567352969c9bce286467be04c928aef05e44b976a5c2f02a3e3fb9"
+    },
+    "selected-statics-bound/raw/binding.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/binding.stdout": {
+      "bytes": 298,
+      "sha256": "b731d317b34bf808a38a8c9a06aab5fd9a9c377247a85f4f51ddf5534d1f4780"
+    },
+    "selected-statics-bound/raw/full-format.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/full-format.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/full-lint.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/full-lint.stdout": {
+      "bytes": 10,
+      "sha256": "e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47"
+    },
+    "selected-statics-bound/raw/full-vet.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/full-vet.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/gitleaks-module.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/gitleaks-module.stdout": {
+      "bytes": 6202,
+      "sha256": "cf67c61cc8fa07e2189ff561d3e28cd862ad40405c135a02041c27318482ba1a"
+    },
+    "selected-statics-bound/raw/gitleaks-version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/gitleaks-version.stdout": {
+      "bytes": 32,
+      "sha256": "df64ed7e156c6ba57dc94dc65618c92209afbc1001ee91254bc0bc66f2951cea"
+    },
+    "selected-statics-bound/raw/go-version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/go-version.stdout": {
+      "bytes": 33,
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    },
+    "selected-statics-bound/raw/licences.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/licences.stdout": {
+      "bytes": 24,
+      "sha256": "3ed16eec0e909bb0e4012cbe7c829bae1f0e04742983c501010bf70af1c88900"
+    },
+    "selected-statics-bound/raw/lint-version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/lint-version.stdout": {
+      "bytes": 91,
+      "sha256": "2712224c8d75fc173d32c45b2861ff998c6caf843d95fc778e7d006a220f7263"
+    },
+    "selected-statics-bound/raw/modules.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/modules.stdout": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "selected-statics-bound/raw/secret-controls.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/secret-controls.stdout": {
+      "bytes": 600,
+      "sha256": "cc694b31d04a2056c75d250b6b1dbdc10870f5e429d3f4b90e07998608b881e5"
+    },
+    "selected-statics-bound/raw/secret-scan.stderr": {
+      "bytes": 83,
+      "sha256": "cd3a1b02f6e2c079b1257af98bfea49d9eceb2376a0141cd24b9607a9f02bd30"
+    },
+    "selected-statics-bound/raw/secret-scan.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "selected-statics-bound/raw/traceability.stderr": {
+      "bytes": 49,
+      "sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+    },
+    "selected-statics-bound/raw/traceability.stdout": {
+      "bytes": 61,
+      "sha256": "cd2e12f176ead2c60b5c80edee821675be8534a4a92d8542ea4e7fe914aa5a8d"
+    }
+  },
+  "public_commitments": {
+    "README.md": {
+      "bytes": 6679,
+      "sha256": "2fb18458c67ac300c0cb2a92207a96e91e432860846d5170a78f7271be4d04ac"
+    },
+    "ci-status.json": {
+      "bytes": 1346,
+      "sha256": "5164f7f714ebc0698bd2814d299678cc371c0aad0e574d7eb64d34197f5b3431"
+    },
+    "controller.py": {
+      "bytes": 6509,
+      "sha256": "a4809ea967ae03cf2d83f2e941a26a4c3947f11ddf05e69558f40819dd9e4d59"
+    },
+    "initial-controller.py": {
+      "bytes": 6342,
+      "sha256": "15c8d4e9d9ef393dbd673c4e30904d55f7cf1d4ff649d0812ca29f4d8e8a1523"
+    },
+    "initial-receipts.json": {
+      "bytes": 2107,
+      "sha256": "37ee0fedeac32c7ee6940eb1caa8f44278ec8e7fb7809a6d7c940d33dc912a4d"
+    },
+    "inventory.json": {
+      "bytes": 26136,
+      "sha256": "6d0b87e782fb09d02fa9586795b5c53e8f077be258f6b7d23ed28305d609428f"
+    },
+    "receipts.json": {
+      "bytes": 6721,
+      "sha256": "95f51c6704f9632d7c4abc9cc5d4432a9a23c9ad35276d397721bc151a79b5c9"
+    },
+    "result.json": {
+      "bytes": 333,
+      "sha256": "6e6243f3c96fbad0b36e6c76f58585b5cad3253a830d2f89b935fbd02d14b0c2"
+    }
+  }
+}
