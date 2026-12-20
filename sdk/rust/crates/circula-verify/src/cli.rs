@@ -58,6 +58,8 @@ pub enum Command {
         manifest: PathBuf,
         /// Separate manifest authentication key.
         manifest_key: KeySource,
+        /// Optional independently retained signed rollback anchor.
+        rollback_anchor: Option<PathBuf>,
     },
     /// Verify an audit-anchor JSON file.
     VerifyAnchor {
@@ -92,7 +94,7 @@ pub enum Command {
 pub const USAGE: &str = "\
 Usage:
   circula-verify verify-manifest --file <path> [--key-file <path> | --key-env <VAR>] [--expect-sha256 <hex>]
-  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>) [--manifest <path> --manifest-key-file <path>]
+  circula-verify verify-backup --file <path> (--key-file <path> | --key-env <VAR>) [--manifest <path> --manifest-key-file <path> [--rollback-anchor <path>]]
   circula-verify verify-anchor --file <path> [--key-file <path> | --key-env <VAR>]
   circula-verify verify-checkpoint --file <path> --pubkey <hex> [--pubkey <hex> ...] [--threshold <N>] [--prev <path>]
   circula-verify verify-audit-chain --file <path> [--head-seq <N>] [--head-hash <hex>]
@@ -197,6 +199,7 @@ fn parse_verify_manifest(args: &[String]) -> Result<Command, String> {
 fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
     let mut manifest = None;
     let mut manifest_key = None;
+    let mut rollback_anchor = None;
     let mut file: Option<PathBuf> = None;
     let mut key: Option<KeySource> = None;
     let mut i = 0;
@@ -220,6 +223,10 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
                 let v = next_value(args, &mut i, "--manifest")?;
                 set_once(&mut manifest, PathBuf::from(v), "--manifest")?;
             }
+            "--rollback-anchor" => {
+                let v = next_value(args, &mut i, "--rollback-anchor")?;
+                set_once(&mut rollback_anchor, PathBuf::from(v), "--rollback-anchor")?;
+            }
             "--manifest-key-file" => {
                 let v = next_value(args, &mut i, "--manifest-key-file")?;
                 set_once(
@@ -237,12 +244,13 @@ fn parse_verify_backup(args: &[String]) -> Result<Command, String> {
     let key = key
         .ok_or_else(|| "verify-backup requires --key-file <path> or --key-env <VAR>".to_string())?;
     match (manifest, manifest_key) {
-        (None, None) => Ok(Command::VerifyBackup { file, key }),
+        (None, None) if rollback_anchor.is_none() => Ok(Command::VerifyBackup { file, key }),
         (Some(manifest), Some(manifest_key)) => Ok(Command::VerifySignedBackup {
             file,
             key,
             manifest,
             manifest_key,
+            rollback_anchor,
         }),
         _ => Err("verify-backup requires --manifest and --manifest-key-file together".into()),
     }
@@ -489,11 +497,22 @@ pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
             key,
             manifest,
             manifest_key,
+            rollback_anchor,
         } => {
             let metadata = read_input_file(&manifest, "manifest file", 1 << 20)?;
             let bytes = read_input_file(&file, "backup file", MAX_BACKUP_FILE_BYTES)?;
             let signing = load_secret(&manifest_key)?;
             let encryption = load_secret(&key)?;
+            if let Some(path) = rollback_anchor {
+                let anchor = read_input_file(&path, "rollback anchor", 64 * 1024)?;
+                return Ok(Some(crate::verify_anchored_backup_bytes(
+                    &metadata,
+                    &bytes,
+                    signing.expose_secret(),
+                    encryption.expose_secret(),
+                    &anchor,
+                )));
+            }
             Ok(Some(verify_signed_backup_bytes(
                 &metadata,
                 &bytes,

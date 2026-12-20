@@ -282,6 +282,14 @@ fn signed_backup_checks_both_commitments_and_aead() {
     assert!(verify(&m, &container).ok);
     m.backup_seq = 1;
     assert!(!verify(&m, &container).ok);
+    assert!(
+        !verify_manifest_bytes(
+            &serde_json::to_vec(&m).unwrap(),
+            Some(signing.expose_secret()),
+            None
+        )
+        .ok
+    );
 }
 
 #[test]
@@ -293,6 +301,7 @@ fn signed_backup_cli_requires_both_manifest_arguments() {
         "--key-file",
         "encryption",
     ];
+    assert!(parse_args(args.into_iter().chain(["--rollback-anchor", "a.json"])).is_err());
     assert!(parse_args(args.into_iter().chain(["--manifest", "m.json"])).is_err());
     assert!(parse_args(args.into_iter().chain(["--manifest-key-file", "key"])).is_err());
     assert!(matches!(
