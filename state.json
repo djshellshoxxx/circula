@@ -19,7 +19,9 @@
   "workers_finished": false,
   "handoff": "reconciliation/2026-12-19-main180-verification/README.md",
   "documentation_candidate": "055f4bad2e0cc29ef7f8ba407505d4b122a93031",
-  "documentation_tree": "0c717726069aabb629d2accbde93bd5c35f59524"
+  "documentation_tree": "0c717726069aabb629d2accbde93bd5c35f59524",
+  "redundant_closed_pr": 178,
+  "preserving_main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898"
 },
 {
   "task_id": "CORE-PR180-export-preflight-review-20261219",
