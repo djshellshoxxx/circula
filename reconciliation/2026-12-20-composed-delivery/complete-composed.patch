@@ -1,0 +1,1040 @@
+diff --git a/docs/TODO.md b/docs/TODO.md
+index 46e497b694cc594a6ad11616ed5ee9083aa7e2f5..a1713cea26581db911248132ee646e9387e72eff 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -62,7 +62,8 @@ Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`doc
+   - [x] QA-043 `cmd/` and script tests scanned, planted-address self-test in CI.
+   - [x] UX-027 guard against silently disabled controls (`internal/web/ux027_disabled_controls_test.go`, PR #175).
+   - [x] DOM-025 audit events for setting/clearing default flag (`TestDOM025DefaultFlagSetAndClearWriteAuditEvents`) and spec statement reconciled to the implemented member percentage-threshold weekly warning; QA-020 e2e exact-limit trade + 1-minor-unit-over refusal (`e2e/tests/credit-limit.spec.js`, `internal/api/trade_test.go`); OPS-004 synthetic staging refresh PII scan (`cmd/circula/ops004_staging_refresh_pii_test.go`); OPS-024 whole upgrade sequence (`cmd/circula/ops024_upgrade_test.go`); OPS-010 backup HMAC `backup-key` rotation (`TestOPS010BackupHMACKeyRotation`); VIS-001 multi-line scan (`internal/web/vis001_copy_guard_test.go`); QA-041 all 41 baseline files migrated off direct `time.Now` (`internal/testutil/testdata/time_now_baseline.txt` is now empty).
+-  - [ ] Still open: ARC-016 postings complete or roll back within the shutdown grace; QA-041 static check verifying randomised tests report their seed; owner/counsel/manual/external gates.
++  - [x] QA-041 direct Go random constructors report exact seeds through `internal/testutil/testrand`; `TestQA041NoDirectRandomImportsInTests` guards direct imports and historical-stream tests retain generator behaviour. Broader QA-041 remains partial.
++  - [ ] Still open: ARC-016 postings complete or roll back within the shutdown grace; QA-041 seed reporting beyond direct Go `math/rand`/`math/rand/v2` constructors (indirect randomness, later reseeding and other languages are outside the new AST import guard); owner/counsel/manual/external gates.
+ - [x] Small product defects found by the refresh: SEC-018 erasure blocked by an open dispute is now recorded as deferred (`internal/service/erasure_deferred.go`, `internal/service/sec018_erasure_deferral_test.go`, `aa89ca0`); UX-026 no-unprompted-focus warning, PER-016 blocker links, and PER-013 `balance.no_credit_available` wording (PR #158); OPS-023 pre-commit verification (`internal/store/migrate.go`, `migration_integrity.go`) plus explicit `circula migrate` structured logging/metric emission and `QA-027` (`cmd/circula/ops014_metrics_migrate_test.go`, PR #175).
+ - [x] Spec corrections aligned: DOM-025 reconciled to member percentage-threshold weekly warning on 2026-12-20. (DAT-012, DEC-040, API-056, PER-012 -> QA-018, and PER-014 -> QA-021 aligned on 2026-12-10.) Owner choices remain open: SEC-028 plaintext backups when no key is configured; SEC-032/DEC-011 open self-joins receive a grant after confirmation.
+ - [ ] Confirm the first hosted CI run of the SEC-029 gate steps.
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index b0953e5d30e31a05b8b64605846acab47967c32a..97bc8540b320e6e8a97b896520f928643b800d95 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `2405cbd7` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `9d022d2` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -632,7 +632,7 @@ Source: [12-quality-test-plan.md](specs/12-quality-test-plan.md) · IDs: 46 · b
+ | QA-038 | P0 | Integration gate (branch merged to the release line) | partial | `.github/workflows/ci.yml` † | - | - | not recorded | Status refresh 2026-12-03: the CI `e2e` job runs the Playwright suite (axe, keyboard, no-script, contrast); QA-017 to QA-026 are covered by Go service, HTTP and API tests, not as browser scenarios. Remaining: the browser scenario set, a CI record on the merged commit and a list of skipped scenarios are not recorded |
+ | QA-039 | P0 | Release gate | partial | `scripts/check-release-notes.sh`<br>`scripts/release-gate.sh` | - | - | not recorded | Status refresh 2026-12-03: `scripts/release-gate.sh` (`make release-gate`) runs fmt, vet, race, lint, contract, golden migration, e2e, load, vuln, pins, hygiene, restore drill, defects and threshold checks and writes an evidence file; manual items print as MANUAL and never auto-pass (docs/qa/RELEASE-GATE.md); `scripts/check-release-notes.sh` checks the release record. Remaining: no complete gate evidence (no manual accessibility or screen-reader record, no SEC-033 independent review, no per-target smoke runs, no performance results on recorded reference hardware, DEC-023 unconfirmed) and no release record. The owner's sign-off on every release (DECISIONS section 5) names the approver and is not evidence for any of these |
+ | QA-040 | P0 | Quality thresholds | partial | `scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/enum_timing_test.go:TestLoginTimingStatistical` | service | not recorded | Status refresh 2026-12-03: The threshold table is in docs/qa/THRESHOLDS.md and `scripts/check_thresholds.py` (tested by `scripts/test_check_thresholds.py`, run in CI) lets the release gate report any unconfirmed value as blocking; the absolute thresholds hold. Remaining: DEC-023 is open, so every non-absolute value is UNCONFIRMED and the release record cannot yet list decision references |
+-| QA-041 | P0 | Test determinism | partial | `internal/netimport/types.go` (ImportOptions)<br>`internal/testutil/testutil.go` (Stopwatch) | `cmd/circula/backup_plaintext_policy_test.go:policyTestNow`<br>`internal/service/qa011_posting_contention_test.go:TestQA011PostingReturnsRetryableAndLeavesNoPartialState`<br>`internal/testutil/determinism_test.go:TestQA041DetectorSeesPlantedUses`<br>`internal/testutil/determinism_test.go:TestQA041NoNewDirectTimeNowInTests`<br>`internal/testutil/determinism_test.go:TestQA041RatchetRefusesNewAndRisingUses` | CLI, service, testutil | not recorded | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Remaining: no static check verifies that every randomised test reports its seed. |
++| QA-041 | P0 | Test determinism | partial | `internal/netimport/types.go` (ImportOptions)<br>`internal/testutil/testrand/testrand.go` (New)<br>`internal/testutil/testrand/testrand.go` (NewPCG)<br>`internal/testutil/testutil.go` (Stopwatch) | `cmd/circula/backup_plaintext_policy_test.go:policyTestNow`<br>`internal/service/qa011_posting_contention_test.go:TestQA011PostingReturnsRetryableAndLeavesNoPartialState`<br>`internal/testutil/determinism_test.go:TestQA041DetectorSeesPlantedUses`<br>`internal/testutil/determinism_test.go:TestQA041NoNewDirectTimeNowInTests`<br>`internal/testutil/determinism_test.go:TestQA041RatchetRefusesNewAndRisingUses`<br>`internal/testutil/testrand/import_guard_test.go:TestQA041NoDirectRandomImportsInTests`<br>+2 more | CLI, service, testutil | not recorded | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Go test constructors using `math/rand` or `math/rand/v2` now use `internal/testutil/testrand`, which logs the exact seed or PCG seed pair before construction. `TestQA041NoDirectRandomImportsInTests` parses Go test files and rejects direct imports of either package, including aliased, dot and blank imports; helper tests preserve historical streams. Remaining: this direct-import guard does not establish seed reporting for indirect randomness, later reseeding or other languages; full requirement qualification remains open. |
+ | QA-042 | P0 | Traceability matrix | partial | - | `scripts/traceability/evidence_test.go:TestEvidenceRecorderRejectsSourceChangeDuringRun`<br>`scripts/traceability/evidence_test.go:TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`<br>`scripts/traceability/evidence_test.go:TestTerminalEventsRejectMalformedAndRepeatedResults`<br>`scripts/traceability/main_test.go:TestGenerateIsDeterministicAndFlags` | tooling | not recorded | Status refresh 2026-12-03: `make traceability` generates the citation inventory (`docs/TRACEABILITY.md`) with source and test identifiers and layer, and `make traceability-check` (CI lint job) rejects a stale inventory. `-record-results` captures actual uncached Go test events with UTC time, HEAD and source fingerprint, and `-evidence` renders a runtime report only when provenance matches (`TestGenerateIsDeterministicAndFlags`, `TestTerminalEventsRejectMalformedAndRepeatedResults`, `TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`, `TestEvidenceRecorderRejectsSourceChangeDuringRun`). Remaining: the matrix's last-result column reads `not recorded` because no recorded run is committed; citation-only and inspection-only rows stay unqualified; regeneration per release is a release check |
+ | QA-043 | P0 | Test data | partial | `scripts/check-hygiene.sh`<br>`scripts/scan-release.sh`<br>`scripts/test-check-hygiene.sh`<br>`internal/testutil/testutil.go` † | `cmd/circula/ops004_staging_refresh_pii_test.go:TestOPS004PersonalDataScannerSelfTest` | CLI | not recorded | Status refresh 2026-12-03: Fixtures are synthetic, and `scripts/check-hygiene.sh` (CI lint job; passes at this head) scans e2e scripts, `internal/**/*_test.go`, `internal/testutil` and `docs/qa` for e-mail addresses outside reserved domains and phone-number patterns. Update 2026-12-11: the scan also covers `cmd/` tests, `scripts/*_test.go`, `scripts/test_*` and `scripts/testdata` (`scripts/test-*.sh` are excluded because `test-scan-release.sh` plants personal-data-like strings on purpose), and `scripts/test-check-hygiene.sh` (CI lint job) shows it reports a planted address and phone number. Remaining: only e-mail and phone patterns are checked, and fixture directories outside the listed paths are not scanned |
+ | QA-044 | P0 | Evidence retention | partial | `scripts/check-release-notes.sh` | - | - | not recorded | Status refresh 2026-12-03: The retention process is defined in `docs/qa/EVIDENCE.md`: versioned gate, drill, traceability and external-review records linked from release notes and kept for the supported lifetime plus the proposed year; CI artifacts expire after 7 or 14 days and must be archived into that record. `scripts/check-release-notes.sh` requires an Evidence section linking `docs/qa/evidence/<version>/` and fails if the directory is missing. Remaining: DEC-023 confirmation, and no release record exists yet, so no release links its evidence |
+diff --git a/docs/specs/12-quality-test-plan.md b/docs/specs/12-quality-test-plan.md
+index e78df3d7429a5e6ff018988934ad6679e8c27fd1..56a168f76f05cf376e62189d8bcf07ee519185fb 100644
+--- a/docs/specs/12-quality-test-plan.md
++++ b/docs/specs/12-quality-test-plan.md
+@@ -62,7 +62,7 @@ Summary: built 18, deferred 1, not built 1, partial 24.
+ | QA-038 | P0 | partial | Status refresh 2026-12-03: the CI `e2e` job runs the Playwright suite (axe, keyboard, no-script, contrast); QA-017 to QA-026 are covered by Go service, HTTP and API tests, not as browser scenarios. Remaining: the browser scenario set, a CI record on the merged commit and a list of skipped scenarios are not recorded |
+ | QA-039 | P0 | partial | Status refresh 2026-12-03: `scripts/release-gate.sh` (`make release-gate`) runs fmt, vet, race, lint, contract, golden migration, e2e, load, vuln, pins, hygiene, restore drill, defects and threshold checks and writes an evidence file; manual items print as MANUAL and never auto-pass (docs/qa/RELEASE-GATE.md); `scripts/check-release-notes.sh` checks the release record. Remaining: no complete gate evidence (no manual accessibility or screen-reader record, no SEC-033 independent review, no per-target smoke runs, no performance results on recorded reference hardware, DEC-023 unconfirmed) and no release record. The owner's sign-off on every release (DECISIONS section 5) names the approver and is not evidence for any of these |
+ | QA-040 | P0 | partial | Status refresh 2026-12-03: The threshold table is in docs/qa/THRESHOLDS.md and `scripts/check_thresholds.py` (tested by `scripts/test_check_thresholds.py`, run in CI) lets the release gate report any unconfirmed value as blocking; the absolute thresholds hold. Remaining: DEC-023 is open, so every non-absolute value is UNCONFIRMED and the release record cannot yet list decision references |
+-| QA-041 | P0 | partial | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Remaining: no static check verifies that every randomised test reports its seed. |
++| QA-041 | P0 | partial | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Go test constructors using `math/rand` or `math/rand/v2` now use `internal/testutil/testrand`, which logs the exact seed or PCG seed pair before construction. `TestQA041NoDirectRandomImportsInTests` parses Go test files and rejects direct imports of either package, including aliased, dot and blank imports; helper tests preserve historical streams. Remaining: this direct-import guard does not establish seed reporting for indirect randomness, later reseeding or other languages; full requirement qualification remains open. |
+ | QA-042 | P0 | partial | Status refresh 2026-12-03: `make traceability` generates the citation inventory (`docs/TRACEABILITY.md`) with source and test identifiers and layer, and `make traceability-check` (CI lint job) rejects a stale inventory. `-record-results` captures actual uncached Go test events with UTC time, HEAD and source fingerprint, and `-evidence` renders a runtime report only when provenance matches (`TestGenerateIsDeterministicAndFlags`, `TestTerminalEventsRejectMalformedAndRepeatedResults`, `TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`, `TestEvidenceRecorderRejectsSourceChangeDuringRun`). Remaining: the matrix's last-result column reads `not recorded` because no recorded run is committed; citation-only and inspection-only rows stay unqualified; regeneration per release is a release check |
+ | QA-043 | P0 | partial | Status refresh 2026-12-03: Fixtures are synthetic, and `scripts/check-hygiene.sh` (CI lint job; passes at this head) scans e2e scripts, `internal/**/*_test.go`, `internal/testutil` and `docs/qa` for e-mail addresses outside reserved domains and phone-number patterns. Update 2026-12-11: the scan also covers `cmd/` tests, `scripts/*_test.go`, `scripts/test_*` and `scripts/testdata` (`scripts/test-*.sh` are excluded because `test-scan-release.sh` plants personal-data-like strings on purpose), and `scripts/test-check-hygiene.sh` (CI lint job) shows it reports a planted address and phone number. Remaining: only e-mail and phone patterns are checked, and fixture directories outside the listed paths are not scanned |
+ | QA-044 | P0 | partial | Status refresh 2026-12-03: The retention process is defined in `docs/qa/EVIDENCE.md`: versioned gate, drill, traceability and external-review records linked from release notes and kept for the supported lifetime plus the proposed year; CI artifacts expire after 7 or 14 days and must be archived into that record. `scripts/check-release-notes.sh` requires an Evidence section linking `docs/qa/evidence/<version>/` and fails if the directory is missing. Remaining: DEC-023 confirmation, and no release record exists yet, so no release links its evidence |
+diff --git a/internal/api/export_memory_test.go b/internal/api/export_memory_test.go
+index 2b6bb913b31c2141d50945a6f21fbcbceb68e4e9..2aedfdacca307aa97b68b324edd1dd96204d2a0b 100644
+--- a/internal/api/export_memory_test.go
++++ b/internal/api/export_memory_test.go
+@@ -6,7 +6,6 @@ import (
+ 	"encoding/hex"
+ 	"fmt"
+ 	"hash"
+-	"math/rand"
+ 	"net/http"
+ 	"net/http/httptest"
+ 	"runtime"
+@@ -20,6 +19,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	"github.com/djshellshoxxx/circula/internal/store"
+ 	"github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // bigLedger appends n synthetic, pairwise balanced rows to the network-wide
+@@ -27,16 +27,18 @@ import (
+ // the archive compresses about as poorly as real ids do.
+ type bigLedger struct {
+ 	store.Store
+-	n int
++	n        int
++	reporter *testing.T
+ }
+ 
+ func (b *bigLedger) View(ctx context.Context, fn func(store.Tx) error) error {
+-	return b.Store.View(ctx, func(tx store.Tx) error { return fn(bigTx{Tx: tx, n: b.n}) })
++	return b.Store.View(ctx, func(tx store.Tx) error { return fn(bigTx{Tx: tx, n: b.n, reporter: b.reporter}) })
+ }
+ 
+ type bigTx struct {
+ 	store.Tx
+-	n int
++	n        int
++	reporter *testing.T
+ }
+ 
+ func (t bigTx) StreamTable(tbl store.ExportTable, netID, memberID string, fn func([]string, []any) error) error {
+@@ -49,7 +51,7 @@ func (t bigTx) StreamTable(tbl store.ExportTable, netID, memberID string, fn fun
+ 	if err != nil || tbl != store.TblEntries || memberID != "" || last == nil {
+ 		return err
+ 	}
+-	rng := rand.New(rand.NewSource(1))
++	rng := rand.New(t.reporter, 1)
+ 	id := func() string { return fmt.Sprintf("%016x-%016x", rng.Uint64(), rng.Uint64()) }
+ 	for i := 0; i < t.n; i++ {
+ 		row := append([]any(nil), last...)
+@@ -128,7 +130,7 @@ func TestExportStreamsWithBoundedMemory(t *testing.T) {
+ 		t.Skip("writes a large export")
+ 	}
+ 	const rows = 150_000
+-	env := testutil.NewEnvWith(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows} })
++	env := testutil.NewEnvWith(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows, reporter: t} })
+ 	admin := env.Person("admin")
+ 	net, _ := env.Network(admin, "acme", nil)
+ 	alice, aliceM := env.Member(admin, net, "alice")
+diff --git a/internal/api/export_parallel_test.go b/internal/api/export_parallel_test.go
+index 2f4227795289b1fa30516544dc0f44be632cd630..5c744292360c35dbe61825e42eb2494eb0ed98c7 100644
+--- a/internal/api/export_parallel_test.go
++++ b/internal/api/export_parallel_test.go
+@@ -21,7 +21,7 @@ func TestParallelLargeExportsStayBounded(t *testing.T) {
+ 		t.Skip("writes several large exports")
+ 	}
+ 	const rows = 150_000
+-	env := testutil.NewEnvWith(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows} })
++	env := testutil.NewEnvWith(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows, reporter: t} })
+ 	admin := env.Person("admin")
+ 	net, _ := env.Network(admin, "acme", nil)
+ 	alice, aliceM := env.Member(admin, net, "alice")
+diff --git a/internal/domain/domain_test.go b/internal/domain/domain_test.go
+index 090a42f9a1d469744898bee72116759dcf9e76bd..97480abb891275f2e3a3971e19d9a7735886fd99 100644
+--- a/internal/domain/domain_test.go
++++ b/internal/domain/domain_test.go
+@@ -3,7 +3,6 @@ package domain_test
+ import (
+ 	"errors"
+ 	"math"
+-	"math/rand"
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
+@@ -12,6 +11,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ func TestParseAmount(t *testing.T) {
+@@ -62,7 +62,7 @@ func TestFormatAmount(t *testing.T) {
+ 
+ // DOM-005: decimal round trips never change a value, for every supported decimals setting.
+ func TestAmountRoundTripProperty(t *testing.T) {
+-	rng := rand.New(rand.NewSource(1))
++	rng := rand.New(t, 1)
+ 	for i := 0; i < 20000; i++ {
+ 		dec := rng.Intn(domain.MaxDecimals + 1)
+ 		v := rng.Int63()
+diff --git a/internal/econ/activity_test.go b/internal/econ/activity_test.go
+index b1eb4617f2ecae4137bc66b7293fa0b9ab7299ca..abad6fbeaf2f54b2f847a4b40950a6fb30d0b73b 100644
+--- a/internal/econ/activity_test.go
++++ b/internal/econ/activity_test.go
+@@ -3,8 +3,9 @@ package econ
+ import (
+ 	"errors"
+ 	"math"
+-	"math/rand/v2"
+ 	"testing"
++
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // testPolicies is a deterministic grid of VALID policies used only to check
+@@ -457,7 +458,7 @@ func TestOverflowUnreachableWithinValidateBounds(t *testing.T) {
+ }
+ 
+ func TestScoreRandomEventsStayConsistent(t *testing.T) {
+-	rng := rand.New(rand.NewPCG(1, 2))
++	rng := rand.NewPCG(t, 1, 2)
+ 	members := []string{"m0", "m1", "m2"}
+ 	items := []string{"i0", "i1", "i2", "i3", "i4"}
+ 	for round := 0; round < 200; round++ {
+diff --git a/internal/econ/controller_test.go b/internal/econ/controller_test.go
+index b13064c4665909747ca1b233db6a951b608461fd..6de4bef152eea779bbe9f80eb0346604685d1de3 100644
+--- a/internal/econ/controller_test.go
++++ b/internal/econ/controller_test.go
+@@ -2,9 +2,10 @@ package econ
+ 
+ import (
+ 	"math"
+-	"math/rand/v2"
+ 	"reflect"
+ 	"testing"
++
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ func onePolicy(t *testing.T, mut func(*Policy)) Policy {
+@@ -279,7 +280,7 @@ func TestRandomWalksKeepEveryInvariant(t *testing.T) {
+ 	if err := p.Validate(); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	r := rand.New(rand.NewPCG(1, 2))
++	r := rand.NewPCG(t, 1, 2)
+ 	for run := 0; run < 50; run++ {
+ 		st, _ := NewState(p)
+ 		for day := 0; day < 400; day++ {
+diff --git a/internal/econ/reward_test.go b/internal/econ/reward_test.go
+index 8944b495363e8d406eac9ed776782469fdb19eb5..d62b0959a6210933ed03a28cd1e51720ff6a428e 100644
+--- a/internal/econ/reward_test.go
++++ b/internal/econ/reward_test.go
+@@ -3,8 +3,9 @@ package econ
+ import (
+ 	"math"
+ 	"math/big"
+-	"math/rand/v2"
+ 	"testing"
++
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ func TestRewardWorkedExample(t *testing.T) {
+@@ -61,7 +62,7 @@ func TestRewardRoundsDownAndRejectsBadInput(t *testing.T) {
+ }
+ 
+ func TestRewardMatchesExactRationalReference(t *testing.T) {
+-	r := rand.New(rand.NewPCG(3, 4))
++	r := rand.NewPCG(t, 3, 4)
+ 	for i := 0; i < 20000; i++ {
+ 		in := RewardInput{
+ 			Base: r.Int64N(1 << 40), WeightBP: r.Int64N(MaxFactorBP + 1), PrivacyBP: r.Int64N(MaxFactorBP + 1), QualityBP: r.Int64N(MaxFactorBP + 1),
+@@ -135,7 +136,7 @@ func TestBudgetLifecycleAndInvariant(t *testing.T) {
+ // The last unit cannot be committed twice, and spending never exceeds the
+ // limit however operations interleave.
+ func TestBudgetNeverExceedsLimitUnderRandomOperations(t *testing.T) {
+-	r := rand.New(rand.NewPCG(5, 6))
++	r := rand.NewPCG(t, 5, 6)
+ 	for run := 0; run < 200; run++ {
+ 		b := Budget{Limit: r.Int64N(5000)}
+ 		var granted int64
+diff --git a/internal/pwlist/pwlist_test.go b/internal/pwlist/pwlist_test.go
+index 544b45bbd1059484ef78000baa4ced7b709ae70a..86fddf34695bff2b0c36044493b0323940489f2d 100644
+--- a/internal/pwlist/pwlist_test.go
++++ b/internal/pwlist/pwlist_test.go
+@@ -5,12 +5,13 @@ import (
+ 	"encoding/hex"
+ 	"errors"
+ 	"fmt"
+-	"math/rand/v2"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+ 	"strings"
+ 	"testing"
++
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ func digest(pw string) string {
+@@ -71,7 +72,7 @@ func contains(t *testing.T, l *List, pw string) bool {
+ // Every listed password is found and unlisted ones are not, across list sizes,
+ // digest case, counts, CRLF and a missing final newline.
+ func TestContainsMatchesSetMembership(t *testing.T) {
+-	rng := rand.New(rand.NewPCG(1, 2))
++	rng := rand.NewPCG(t, 1, 2)
+ 	variants := []struct {
+ 		name     string
+ 		lower    bool
+diff --git a/internal/service/export_reconcile_test.go b/internal/service/export_reconcile_test.go
+index 691d2046290e488924ee14da067057a9055972cb..250b8433448a2a9b121757ba93e87dd9fd1f1daf 100644
+--- a/internal/service/export_reconcile_test.go
++++ b/internal/service/export_reconcile_test.go
+@@ -10,7 +10,6 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"io"
+-	"math/rand"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -22,6 +21,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	"github.com/djshellshoxxx/circula/internal/store"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // exportedTables reads every table of a package without the service's code:
+@@ -253,7 +253,7 @@ func TestExportReconciliationSummary(t *testing.T) {
+ // Refused commands are part of the corpus; internal errors fail the test.
+ func exportCorpus(t *testing.T, seed int64, steps int) (*world, []domain.Actor, []*domain.Member) {
+ 	t.Helper()
+-	rng := rand.New(rand.NewSource(seed))
++	rng := rand.New(t, seed)
+ 	w := newWorldCfg(t, func(p *domain.Policy) { p.DefaultCreditLimit = 5000 }, func(c *service.Config) { c.ExportsPerHour = -1 })
+ 	rev, _ := w.reviewer()
+ 	actors, members := []domain.Actor{w.a, w.b}, []*domain.Member{w.aM, w.bM}
+diff --git a/internal/service/ledger_prop_test.go b/internal/service/ledger_prop_test.go
+index 7b3cf51edd90f3c7fc8b6cbfa7d0b2e72e553fbc..63b4ca7e2fbd264bbacdc8fe982aed11c4eaffd5 100644
+--- a/internal/service/ledger_prop_test.go
++++ b/internal/service/ledger_prop_test.go
+@@ -2,13 +2,13 @@ package service_test
+ 
+ import (
+ 	"fmt"
+-	"math/rand"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // QA-001 (two networks): random operation sequences, including deliberate
+@@ -25,7 +25,7 @@ func TestPropTwoNetworkLedger(t *testing.T) {
+ }
+ 
+ func runTwoNet(t *testing.T, seed int64, steps int) {
+-	rng := rand.New(rand.NewSource(seed))
++	rng := rand.New(t, seed)
+ 	w := newWorld(t, func(p *domain.Policy) { p.DefaultCreditLimit = 4000; p.ProposalExpiryDays = 2 })
+ 	admin2 := w.Person("admin2@example.org")
+ 	net2, _ := w.Network(admin2, "other", func(p *domain.Policy) { p.DefaultCreditLimit = 2500; p.ProposalExpiryDays = 2 })
+diff --git a/internal/service/ledger_property_test.go b/internal/service/ledger_property_test.go
+index 66c5923f55b0bd0f88f2094de99888e85935cead..23d39d3a6161dbc012508b52b4686376949dce83 100644
+--- a/internal/service/ledger_property_test.go
++++ b/internal/service/ledger_property_test.go
+@@ -20,7 +20,6 @@ import (
+ 	"database/sql"
+ 	"encoding/hex"
+ 	"fmt"
+-	"math/rand/v2"
+ 	"sort"
+ 	"sync"
+ 	"sync/atomic"
+@@ -30,13 +29,14 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ const lpSeeds = 20
+ 
+ // lpPCG returns a deterministic generator for a test seed and a stream.
+-func lpPCG(seed int64, stream uint64) *rand.Rand {
+-	return rand.New(rand.NewPCG(uint64(seed), 0x9e3779b97f4a7c15^stream))
++func lpPCG(t *testing.T, seed int64, stream uint64) *rand.RandV2 {
++	return rand.NewPCG(t, uint64(seed), 0x9e3779b97f4a7c15^stream)
+ }
+ 
+ // lpProposal is the model's view of an open proposal.
+@@ -77,16 +77,16 @@ type lpRun struct {
+ 	admin   domain.Actor
+ 	actors  []domain.Actor
+ 	members []*domain.Member
+-	rng     *rand.Rand
++	rng     *rand.RandV2
+ 	model   *lpModel
+ 	// counters of successful operations, used for coverage checks
+ 	accepts, reversals, refusals int
+ 	lastOp                       int // operation performed by the last step
+ }
+ 
+-func newLPRun(w *world, netID string, actors []domain.Actor, members []*domain.Member, seed int64, stream uint64) *lpRun {
++func newLPRun(t *testing.T, w *world, netID string, actors []domain.Actor, members []*domain.Member, seed int64, stream uint64) *lpRun {
+ 	return &lpRun{w: w, netID: netID, admin: w.admin, actors: actors, members: members,
+-		rng: lpPCG(seed, stream), model: newLPModel(members)}
++		rng: lpPCG(t, seed, stream), model: newLPModel(members)}
+ }
+ 
+ func (r *lpRun) ctx() context.Context { return r.w.Ctx }
+@@ -359,7 +359,7 @@ func TestLedgerPropertyConservation(t *testing.T) {
+ 	for seed := int64(1); seed <= lpSeeds; seed++ {
+ 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
+ 			w, actors, members := lpWorld(t)
+-			r := newLPRun(w, w.net.ID, actors, members, seed, 1)
++			r := newLPRun(t, w, w.net.ID, actors, members, seed, 1)
+ 			for i := 0; i < steps; i++ {
+ 				r.step(t)
+ 				lpConserved(t, w.Store.DB(), w.net.ID, fmt.Sprintf("seed%d step%d", seed, i))
+@@ -391,7 +391,7 @@ func TestLedgerPropertyReferenceModel(t *testing.T) {
+ 	for seed := int64(1); seed <= lpSeeds; seed++ {
+ 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
+ 			w, actors, members := lpWorld(t)
+-			r := newLPRun(w, w.net.ID, actors, members, seed, 2)
++			r := newLPRun(t, w, w.net.ID, actors, members, seed, 2)
+ 			for i := 0; i < steps; i++ {
+ 				r.step(t)
+ 				var sum int64
+@@ -415,7 +415,7 @@ func TestLedgerPropertyReferenceModel(t *testing.T) {
+ func TestLedgerPropertyFailedOpsNoChange(t *testing.T) {
+ 	for seed := int64(1); seed <= lpSeeds; seed++ {
+ 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
+-			rng := lpPCG(seed, 3)
++			rng := lpPCG(t, seed, 3)
+ 			w, actors, members := lpWorld(t)
+ 			db := w.Store.DB()
+ 			a, b := actors[0], actors[1]
+@@ -487,7 +487,7 @@ func TestLedgerPropertyFailedOpsNoChange(t *testing.T) {
+ func TestLedgerPropertyIdempotentReplay(t *testing.T) {
+ 	for seed := int64(1); seed <= lpSeeds; seed++ {
+ 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
+-			rng := lpPCG(seed, 4)
++			rng := lpPCG(t, seed, 4)
+ 			w, actors, members := lpWorld(t)
+ 			db := w.Store.DB()
+ 			amt := 1 + rng.Int64N(2500)
+@@ -589,8 +589,8 @@ func TestLedgerPropertyNetworkIsolation(t *testing.T) {
+ 					}
+ 				}
+ 			}
+-			isolated(w.net.ID, other.ID, newLPRun(w, w.net.ID, actors, members, seed, 5), 0)
+-			isolated(other.ID, w.net.ID, newLPRun(w, other.ID, oActors, oMembers, seed, 6), steps)
++			isolated(w.net.ID, other.ID, newLPRun(t, w, w.net.ID, actors, members, seed, 5), 0)
++			isolated(other.ID, w.net.ID, newLPRun(t, w, other.ID, oActors, oMembers, seed, 6), steps)
+ 			lpConserved(t, db, w.net.ID, "main network")
+ 			lpConserved(t, db, other.ID, "other network")
+ 		})
+@@ -625,7 +625,7 @@ func TestLedgerPropertyConcurrentTrades(t *testing.T) {
+ 				wg.Add(1)
+ 				go func(g int) {
+ 					defer wg.Done()
+-					rng := lpPCG(seed, uint64(100+g))
++					rng := lpPCG(t, seed, uint64(100+g))
+ 					for k := 0; k < perG; k++ {
+ 						if rng.IntN(2) == 0 {
+ 							i := rng.IntN(len(members))
+diff --git a/internal/service/loadtest_test.go b/internal/service/loadtest_test.go
+index d255f6527ea7a143cc21073644e4f1d31fa5c586..eaed48477fb5534c6959498bec056561c3c5c061 100644
+--- a/internal/service/loadtest_test.go
++++ b/internal/service/loadtest_test.go
+@@ -4,7 +4,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
+-	"math/rand/v2"
+ 	"os"
+ 	"sort"
+ 	"strconv"
+@@ -16,6 +15,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // TestLoadConcurrentTrades is a throughput and latency probe, not a pass/fail
+@@ -99,7 +99,7 @@ func TestLoadConcurrentTrades(t *testing.T) {
+ 		wg.Add(1)
+ 		go func(w int) {
+ 			defer wg.Done()
+-			rng := rand.New(rand.NewPCG(uint64(w)+1, 42))
++			rng := rand.NewPCG(t, uint64(w)+1, 42)
+ 			local := make([]sample, 0, trades)
+ 			for i := 0; i < trades; i++ {
+ 				pi := rng.IntN(members)
+diff --git a/internal/service/property_test.go b/internal/service/property_test.go
+index 1cc76e25d2acb2d6ef12feb0980ab2026dee2cc9..42d7e457d5fe40f28a3c339a16d351d0231186b4 100644
+--- a/internal/service/property_test.go
++++ b/internal/service/property_test.go
+@@ -2,13 +2,13 @@ package service_test
+ 
+ import (
+ 	"fmt"
+-	"math/rand"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ type acctSnap struct {
+@@ -89,7 +89,7 @@ func TestRandomisedLedgerInvariants(t *testing.T) {
+ }
+ 
+ func runRandom(t *testing.T, seed int64, steps int) (reversals, disputes, trades int) {
+-	rng := rand.New(rand.NewSource(seed))
++	rng := rand.New(t, seed)
+ 	w := newWorld(t, func(p *domain.Policy) { p.DefaultCreditLimit = 5000; p.DisputeWindowDays = 5; p.ProposalExpiryDays = 2 })
+ 	rev, _ := w.reviewer()
+ 	actors := []domain.Actor{w.a, w.b}
+diff --git a/internal/service/qa001_sequences_test.go b/internal/service/qa001_sequences_test.go
+index 28cb49510fe9f43c5469b7a97ce934efb87f8f0a..89102405f4277243ee11a417d8d9b54655b00782 100644
+--- a/internal/service/qa001_sequences_test.go
++++ b/internal/service/qa001_sequences_test.go
+@@ -4,7 +4,6 @@ import (
+ 	"database/sql"
+ 	"errors"
+ 	"fmt"
+-	"math/rand"
+ 	"os"
+ 	"sort"
+ 	"strconv"
+@@ -16,6 +15,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // QA-001: property test over random sequences of domain operations across at
+@@ -156,7 +156,7 @@ func TestQA001InvariantSequences(t *testing.T) {
+ 
+ // sequence runs one seeded sequence and returns the number of operations.
+ func (r *qa001Run) sequence(seed int64) int {
+-	r.seed, r.rng, r.nets, r.steps, r.serial = seed, rand.New(rand.NewSource(seed)), nil, nil, 0
++	r.seed, r.rng, r.nets, r.steps, r.serial = seed, rand.New(r.t, seed), nil, nil, 0
+ 	r.ledger, r.bal, r.actor = map[string]string{}, map[string]int64{}, map[string]domain.Actor{}
+ 	n := 0
+ 	do := func(op string) {
+diff --git a/internal/service/qa007_oversubscription_test.go b/internal/service/qa007_oversubscription_test.go
+index 6ef0a644e352940df25ca42ab7f88ad220b4520a..7f79984d642b0554c3b9a5a604a4d8f12e97f42d 100644
+--- a/internal/service/qa007_oversubscription_test.go
++++ b/internal/service/qa007_oversubscription_test.go
+@@ -3,7 +3,6 @@ package service_test
+ import (
+ 	"errors"
+ 	"fmt"
+-	"math/rand"
+ 	"os"
+ 	"runtime"
+ 	"strconv"
+@@ -15,6 +14,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // qa007Rounds is the number of random interleavings QA-007 requires per CI
+@@ -55,7 +55,7 @@ func TestQA007OversubscriptionInterleavings(t *testing.T) {
+ 	var equalRounds, mixedRounds int
+ 	for r := 0; r < rounds; r++ {
+ 		seed := int64(7000 + r)
+-		rng := rand.New(rand.NewSource(seed))
++		rng := rand.New(t, seed)
+ 		what := fmt.Sprintf("round %d (seed %d)", r, seed)
+ 		payer, payerM := w.Member2(w.admin, fmt.Sprintf("qa007-payer-%d@example.org", r))
+ 		equal := r%2 == 0
+diff --git a/internal/service/stress_hotspot_test.go b/internal/service/stress_hotspot_test.go
+index 4813c2fcd754a6c362017d885893f393a59f97e2..c88a228e9c41d2db422a2fbc461ba72589f84d34 100644
+--- a/internal/service/stress_hotspot_test.go
++++ b/internal/service/stress_hotspot_test.go
+@@ -2,13 +2,13 @@ package service_test
+ 
+ import (
+ 	"fmt"
+-	"math/rand"
+ 	"sync"
+ 	"testing"
+ 
+ 	"github.com/djshellshoxxx/circula/internal/domain"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // Hot-spot contention: a few members trade with each other from many
+@@ -43,7 +43,7 @@ func TestStressHotspotBalancesMatchRecordedTrades(t *testing.T) {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			rng := rand.New(rand.NewSource(int64(wi) + 7))
++			rng := rand.New(t, int64(wi)+7)
+ 			<-start
+ 			for i := 0; i < ops; i++ {
+ 				me := ps[rng.Intn(len(ps))]
+diff --git a/internal/service/stress_test.go b/internal/service/stress_test.go
+index ed5f475dd869004ab4163ab20ce7a1c00cea3ed0..cb9a41d48200031a25eb51fa55ed368bade9d99e 100644
+--- a/internal/service/stress_test.go
++++ b/internal/service/stress_test.go
+@@ -2,7 +2,6 @@ package service_test
+ 
+ import (
+ 	"fmt"
+-	"math/rand"
+ 	"sync"
+ 	"sync/atomic"
+ 	"testing"
+@@ -12,6 +11,7 @@ import (
+ 	"github.com/djshellshoxxx/circula/internal/passwordwork"
+ 	"github.com/djshellshoxxx/circula/internal/service"
+ 	tu "github.com/djshellshoxxx/circula/internal/testutil"
++	rand "github.com/djshellshoxxx/circula/internal/testutil/testrand"
+ )
+ 
+ // stressScale shrinks workloads under the race detector (pure-Go sqlite is slow there).
+@@ -308,7 +308,7 @@ func TestStressMixedWorkloadTwoNetworks(t *testing.T) {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			rng := rand.New(rand.NewSource(int64(wi) + 100))
++			rng := rand.New(t, int64(wi)+100)
+ 			for i := 0; i < ops; i++ {
+ 				me := parties[rng.Intn(len(parties))]
+ 				peers := byNet[me.net]
+diff --git a/internal/testutil/testrand/import_guard_test.go b/internal/testutil/testrand/import_guard_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..4eea8a7524b31aa7be876775d6b83bcdc35d261b
+--- /dev/null
++++ b/internal/testutil/testrand/import_guard_test.go
+@@ -0,0 +1,215 @@
++package testrand
++
++import (
++	"fmt"
++	"go/parser"
++	"go/token"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"strings"
++	"testing"
++)
++
++const repositoryModule = "github.com/djshellshoxxx/circula"
++
++// directRandomImports checks import paths, independently of local aliases or
++// use sites. Parse the whole file so malformed test source fails closed.
++func directRandomImports(filename string, src any) ([]string, error) {
++	f, err := parser.ParseFile(token.NewFileSet(), filename, src, parser.SkipObjectResolution)
++	if err != nil {
++		return nil, err
++	}
++	var imports []string
++	for _, imp := range f.Imports {
++		path, err := strconv.Unquote(imp.Path.Value)
++		if err != nil {
++			return nil, err
++		}
++		if path == "math/rand" || path == "math/rand/v2" {
++			imports = append(imports, path)
++		}
++	}
++	return imports, nil
++}
++
++func checkRepositoryModule(root string) error {
++	data, err := os.ReadFile(filepath.Join(root, "go.mod"))
++	if err != nil {
++		return err
++	}
++	for _, line := range strings.Split(string(data), "\n") {
++		fields := strings.Fields(line)
++		if len(fields) > 0 && fields[0] == "module" {
++			if len(fields) != 2 || fields[1] != repositoryModule {
++				return fmt.Errorf("go.mod module must be %q", repositoryModule)
++			}
++			return nil
++		}
++	}
++	return fmt.Errorf("go.mod has no module directive")
++}
++
++func repositoryRoot() (string, error) {
++	_, file, _, ok := runtime.Caller(0)
++	if !ok {
++		return "", fmt.Errorf("cannot locate random import guard source")
++	}
++	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
++	if err := checkRepositoryModule(root); err != nil {
++		return "", fmt.Errorf("locate repository root: %w", err)
++	}
++	return root, nil
++}
++
++// scanRandomImports covers Go test files throughout the repository. Testdata,
++// node_modules and dot directories contain fixtures or external material.
++func scanRandomImports(root string) ([]string, error) {
++	var violations []string
++	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
++		if walkErr != nil {
++			return walkErr
++		}
++		if entry.IsDir() {
++			name := entry.Name()
++			if path != root && (name == "testdata" || name == "node_modules" || strings.HasPrefix(name, ".")) {
++				return filepath.SkipDir
++			}
++			return nil
++		}
++		if !strings.HasSuffix(path, "_test.go") {
++			return nil
++		}
++		imports, err := directRandomImports(path, nil)
++		if err != nil {
++			return fmt.Errorf("%s: %w", path, err)
++		}
++		rel, err := filepath.Rel(root, path)
++		if err != nil {
++			return err
++		}
++		for _, imported := range imports {
++			violations = append(violations, fmt.Sprintf("%s: direct import %q; use internal/testutil/testrand to report seeds", filepath.ToSlash(rel), imported))
++		}
++		return nil
++	})
++	return violations, err
++}
++
++// QA-041: all direct math/rand and math/rand/v2 imports in Go tests must go
++// through the seed-reporting helper. Other randomness is outside this guard.
++func TestQA041NoDirectRandomImportsInTests(t *testing.T) {
++	root, err := repositoryRoot()
++	if err != nil {
++		t.Fatal(err)
++	}
++	violations, err := scanRandomImports(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, violation := range violations {
++		t.Error(violation)
++	}
++}
++
++func TestDirectRandomImportsDetector(t *testing.T) {
++	cases := []struct {
++		name, src string
++		want      string
++	}{
++		{"v1", `package p; import "math/rand"`, "math/rand"},
++		{"v2", `package p; import "math/rand/v2"`, "math/rand/v2"},
++		{"v1 alias", `package p; import random "math/rand"`, "math/rand"},
++		{"v2 alias", `package p; import random "math/rand/v2"`, "math/rand/v2"},
++		{"v1 dot", `package p; import . "math/rand"`, "math/rand"},
++		{"v2 dot", `package p; import . "math/rand/v2"`, "math/rand/v2"},
++		{"v1 blank", `package p; import _ "math/rand"`, "math/rand"},
++		{"v2 blank", `package p; import _ "math/rand/v2"`, "math/rand/v2"},
++		{"escaped path", `package p; import "math/\x72and"`, "math/rand"},
++		{"lookalike v1", `package p; import "example.com/math/rand"`, ""},
++		{"lookalike v2", `package p; import "math/rand/v20"`, ""},
++		{"helper", `package p; import "github.com/djshellshoxxx/circula/internal/testutil/testrand"`, ""},
++		{"string literal", `package p; var s = "math/rand"`, ""},
++		{"comment", "package p\n// import \"math/rand\"\n", ""},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			got, err := directRandomImports("fixture_test.go", tc.src)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if joined := strings.Join(got, ","); joined != tc.want {
++				t.Fatalf("imports = %q, want %q", joined, tc.want)
++			}
++		})
++	}
++}
++
++func TestDirectRandomImportsRejectsMalformedSource(t *testing.T) {
++	for _, src := range []string{
++		`package p; import "math/rand`,
++		`package p; import "fmt"; func broken( {`,
++	} {
++		if _, err := directRandomImports("fixture_test.go", src); err == nil {
++			t.Fatalf("malformed source accepted: %q", src)
++		}
++	}
++}
++
++func writeGuardFixture(t *testing.T, root, path, content string) {
++	t.Helper()
++	fullPath := filepath.Join(root, filepath.FromSlash(path))
++	if err := os.MkdirAll(filepath.Dir(fullPath), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(fullPath, []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestScanRandomImportsScope(t *testing.T) {
++	root := t.TempDir()
++	for _, path := range []string{
++		"nested/blocked_test.go", "production.go", "testdata/fixture_test.go",
++		"node_modules/dependency_test.go", ".git/fixture_test.go", ".hidden/fixture_test.go",
++	} {
++		writeGuardFixture(t, root, path, `package p; import random "math/rand/v2"`)
++	}
++	violations, err := scanRandomImports(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(violations) != 1 || !strings.HasPrefix(violations[0], "nested/blocked_test.go:") {
++		t.Fatalf("violations = %q, want only nested/blocked_test.go", violations)
++	}
++}
++
++func TestScanRandomImportsFailsClosed(t *testing.T) {
++	root := t.TempDir()
++	writeGuardFixture(t, root, "broken_test.go", `package p; func broken( {`)
++	if _, err := scanRandomImports(root); err == nil {
++		t.Fatal("malformed test file accepted")
++	}
++	if _, err := scanRandomImports(filepath.Join(root, "missing")); err == nil {
++		t.Fatal("missing scan root accepted")
++	}
++	if _, err := directRandomImports(filepath.Join(root, "missing_test.go"), nil); err == nil {
++		t.Fatal("unreadable source accepted")
++	}
++}
++
++func TestRepositoryModuleBinding(t *testing.T) {
++	root := t.TempDir()
++	for _, content := range []string{"", "module example.com/other\n"} {
++		writeGuardFixture(t, root, "go.mod", content)
++		if err := checkRepositoryModule(root); err == nil {
++			t.Fatalf("module binding accepted %q", content)
++		}
++	}
++	writeGuardFixture(t, root, "go.mod", "module "+repositoryModule+"\n\ngo 1.26.12\n")
++	if err := checkRepositoryModule(root); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/testutil/testrand/testrand.go b/internal/testutil/testrand/testrand.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..c011ec6f00632f2f3cd4e16da1fcff043919aa48
+--- /dev/null
++++ b/internal/testutil/testrand/testrand.go
+@@ -0,0 +1,34 @@
++// Package testrand constructs seeded pseudorandom generators for tests and
++// reports their seeds so a failing run can be reproduced.
++package testrand
++
++import (
++	"math/rand"
++	randv2 "math/rand/v2"
++)
++
++// Reporter is the part of testing.TB needed to report a generator's seeds.
++type Reporter interface {
++	Helper()
++	Logf(string, ...any)
++}
++
++// Rand is the math/rand generator type.
++type Rand = rand.Rand
++
++// RandV2 is the math/rand/v2 generator type.
++type RandV2 = randv2.Rand
++
++// New reports seed before constructing a generator from that seed.
++func New(t Reporter, seed int64) *Rand {
++	t.Helper()
++	t.Logf("QA-041 random seed=%d", seed)
++	return rand.New(rand.NewSource(seed))
++}
++
++// NewPCG reports both seeds before constructing a PCG generator from them.
++func NewPCG(t Reporter, seed1, seed2 uint64) *RandV2 {
++	t.Helper()
++	t.Logf("QA-041 random seed1=%d seed2=%d", seed1, seed2)
++	return randv2.New(randv2.NewPCG(seed1, seed2))
++}
+diff --git a/internal/testutil/testrand/testrand_test.go b/internal/testutil/testrand/testrand_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..506d7e9cf11582b1f8f06dbcdaa10dc047273648
+--- /dev/null
++++ b/internal/testutil/testrand/testrand_test.go
+@@ -0,0 +1,118 @@
++package testrand
++
++import (
++	"fmt"
++	"reflect"
++	"testing"
++)
++
++type captureReporter struct {
++	events []string
++}
++
++func (r *captureReporter) Helper() {
++	r.events = append(r.events, "Helper")
++}
++
++func (r *captureReporter) Logf(format string, args ...any) {
++	r.events = append(r.events, fmt.Sprintf(format, args...))
++}
++
++func TestNewReportsExactSeed(t *testing.T) {
++	for _, seed := range []int64{0, -1, -1 << 63, 1<<63 - 1} {
++		t.Run(fmt.Sprint(seed), func(t *testing.T) {
++			r := &captureReporter{}
++			generator := New(r, seed)
++			if generator == nil {
++				t.Fatal("New returned nil")
++			}
++			want := []string{"Helper", fmt.Sprintf("QA-041 random seed=%d", seed)}
++			if !reflect.DeepEqual(r.events, want) {
++				t.Fatalf("reporter events = %q, want %q", r.events, want)
++			}
++		})
++	}
++}
++
++func TestNewPCGReportsExactSeeds(t *testing.T) {
++	for _, seeds := range [][2]uint64{{0, 0}, {1, 2}, {1<<63 + 1, ^uint64(0)}} {
++		t.Run(fmt.Sprint(seeds), func(t *testing.T) {
++			r := &captureReporter{}
++			generator := NewPCG(r, seeds[0], seeds[1])
++			if generator == nil {
++				t.Fatal("NewPCG returned nil")
++			}
++			want := []string{"Helper", fmt.Sprintf("QA-041 random seed1=%d seed2=%d", seeds[0], seeds[1])}
++			if !reflect.DeepEqual(r.events, want) {
++				t.Fatalf("reporter events = %q, want %q", r.events, want)
++			}
++		})
++	}
++}
++
++func TestNewMatchesHistoricalStream(t *testing.T) {
++	// Go 1.26.12's math/rand/regress_test.go TestRegress records this
++	// seed-zero Int63 stream, independently of this helper's implementation.
++	want := []int64{
++		8717895732742165505,
++		2259404117704393152,
++		6050128673802995827,
++		501233450539197794,
++	}
++	r := New(t, 0)
++	for i, expected := range want {
++		if got := r.Int63(); got != expected {
++			t.Fatalf("sample %d = %d, want historical value %d", i, got, expected)
++		}
++	}
++}
++
++func TestNewPCGMatchesHistoricalStream(t *testing.T) {
++	// Go 1.26.12's math/rand/v2/pcg_test.go TestPCG records these
++	// first outputs for seeds 1 and 2, independently of this helper.
++	want := []uint64{
++		0xc4f5a58656eef510,
++		0x9dcec3ad077dec6c,
++		0xc8d04605312f8088,
++		0xcbedc0dcb63ac19a,
++	}
++	r := NewPCG(t, 1, 2)
++	for i, expected := range want {
++		if got := r.Uint64(); got != expected {
++			t.Fatalf("sample %d = %#x, want historical value %#x", i, got, expected)
++		}
++	}
++}
++
++func TestNewReproducesSeededStream(t *testing.T) {
++	first, second := New(t, -42), New(t, -42)
++	other := New(t, 43)
++	different := false
++	for i := 0; i < 32; i++ {
++		got := first.Int63()
++		if want := second.Int63(); got != want {
++			t.Fatalf("sample %d = %d, want %d for the same seed", i, got, want)
++		}
++		different = other.Int63() != got || different
++	}
++	if !different {
++		t.Fatal("different seeds produced identical sampled streams")
++	}
++}
++
++func TestNewPCGReproducesSeededStream(t *testing.T) {
++	first, second := NewPCG(t, 42, 73), NewPCG(t, 42, 73)
++	otherFirst, otherSecond := NewPCG(t, 43, 73), NewPCG(t, 42, 74)
++	differentFirst, differentSecond := false, false
++	for i := 0; i < 32; i++ {
++		got := first.Uint64()
++		if want := second.Uint64(); got != want {
++			t.Fatalf("sample %d = %d, want %d for the same seeds", i, got, want)
++		}
++		differentFirst = otherFirst.Uint64() != got || differentFirst
++		differentSecond = otherSecond.Uint64() != got || differentSecond
++	}
++	if !differentFirst || !differentSecond {
++		t.Fatal("changing either PCG seed must change the sampled stream")
++	}
++}
+diff --git a/internal/web/static/app.js b/internal/web/static/app.js
+index 7df6980fa1e14e6c281361270b48f4256387c854..735988dfab632ea60552be95df17e56db5c1b44d 100644
+--- a/internal/web/static/app.js
++++ b/internal/web/static/app.js
+@@ -121,7 +121,9 @@
+   function schedule() {
+     clearTimeout(warnTimer);
+     var ms = expires - Date.now() - lead;
+-    if (ms <= 0) { show(); } else { warnTimer = setTimeout(show, Math.min(ms, 2147483647)); }
++    // A capped timer may fire days before a long-lived session is due. Check
++    // the deadline again rather than displaying the warning at the cap.
++    if (ms <= 0) { show(); } else { warnTimer = setTimeout(schedule, Math.min(ms, 2147483647)); }
+   }
+   function token() {
+     var i = document.querySelector('input[name=csrf]');
+diff --git a/scripts/test_app_messages.cjs b/scripts/test_app_messages.cjs
+index 9519b3b426d26dac4825335bcd68bff3ee7f572b..2d3b53cd793ac93a89b325ed8dc2ffa64dbf9d0f 100644
+--- a/scripts/test_app_messages.cjs
++++ b/scripts/test_app_messages.cjs
+@@ -100,6 +100,40 @@ function clock(time) {
+   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+ }
+ 
++for (const days of [30, 90]) {
++  test(`long session warning waits through capped timers (${days} days)`, () => {
++    const remaining = days * 24 * 60 * 60 * 1000;
++    const cap = 2147483647;
++    const app = run({ session: true, remaining });
++    let untilWarning = remaining - 120000;
++    while (untilWarning > cap) {
++      app.fireTimer(cap);
++      untilWarning -= cap;
++      assert.equal(app.elements['session-warning'].hidden, true);
++      assert.equal(app.elements['session-msg'].textContent, '');
++      assert.equal(app.requests.length, 0);
++    }
++    app.fireTimer(untilWarning);
++    assert.equal(app.elements['session-warning'].hidden, false);
++    assert.equal(app.elements['session-extend'].hidden, false);
++    app.fireTimer(120000);
++    assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++    assertDraftRetained(app);
++  });
++}
++
++test('long session warning handles a whole-second deadline just beyond the timer cap', () => {
++  const app = run({ session: true, remaining: 2147483647 + 120000 + 353 });
++  // Server timestamps have whole-second precision, as in run()'s data-expires.
++  app.fireTimer(2147483647);
++  assert.equal(app.elements['session-warning'].hidden, true);
++  app.fireTimer(353);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  app.fireTimer(120000);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assertDraftRetained(app);
++});
++
+ function assertDraftRetained(app) {
+   assert.equal(app.draft.value, 'Unsent form values <stay> $&');
+   assert.equal(app.location.pathname, '/n/one/trades/new');

@@ -1,0 +1,50 @@
+{
+  "status": "selected_qualification_complete_ready_for_own_release",
+  "independent_review": "accepted_selected_composition_and_go_delivery_evidence",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "coord_parent_before_release": "230095d2b7635e4b888946805fac71be44d5688a",
+  "owned_task": "CORE-QA041-UX030-composed-delivery-20261220",
+  "worker_finished": true,
+  "reviewer_finished": true,
+  "hosted_job_finished": true,
+  "original_source_checkout_head": "09c264b5bf9be8fa2102f760bf34b81deac0bc01",
+  "original_source_checkout_clean": true,
+  "publication_plan": "Only own8UTFfiles plus own state record; full readbacks/nativeblob equality/exactAPIpath set/sole-parent-tree/expected-head force=false FF/postrefstate checked by root after publication. No independent publication Merkle claim.",
+  "commitments": {
+    "README.md": {
+      "bytes": 6967,
+      "sha256": "edc363708dcf09e32ca931f706984f6a0e9e4dde306e424455806679fc772fb1",
+      "git_blob": "4179db1c7ecb86bc1411d6144b3741680132571f"
+    },
+    "complete-composed.patch": {
+      "bytes": 53224,
+      "sha256": "414b9569fbd2f7e1cf7a64d61402af82e97d4383c607601d3ce4ba5216d01cc3",
+      "git_blob": "cd8186fbfa9113360e55aab49786e4a1d39aca58"
+    },
+    "candidate.json": {
+      "bytes": 2480,
+      "sha256": "3f6e5aed1e049c8daf01378851c0d9a93beb935866fd4803f36dcea934a7c665",
+      "git_blob": "8bcd741fbb65963cf991e83c85af9e3f3250c822"
+    },
+    "evidence.json": {
+      "bytes": 13149,
+      "sha256": "6d799f73c97bd3d942b491c2d09b7a6ee2c6e9917a0e6d360a8ab1bae48c7276",
+      "git_blob": "a789497484e3067d36e435786e82859ceab5e99c"
+    },
+    "final-changed-manifest.json": {
+      "bytes": 3534,
+      "sha256": "862ee22f1f29db91b9b4e32bbcde687af1c5ab5bac350e5adf4eecae048855ee",
+      "git_blob": "36e6bf9823125fa7a46974311c7ab8278f7d2a23"
+    },
+    "inventory.json": {
+      "bytes": 29831,
+      "sha256": "2089f8543e56da16fabdf49d880df9cafd409e4b874c500ae1c8a33806b071f8",
+      "git_blob": "38a6c66c9feac8d7291bcb9fbcd75a520575dc6b"
+    },
+    "review.json": {
+      "bytes": 3807,
+      "sha256": "290853878642373a7eba01ec5a2f98e35112b5043bba67bffc5c29979b9c5a25",
+      "git_blob": "9edb475233444830ab93a378ce29ccfa8d302167"
+    }
+  }
+}

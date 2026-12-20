@@ -10,16 +10,22 @@
 {
   "task_id": "CORE-QA041-UX030-composed-delivery-20261220",
   "owner": "circula-composed-delivery-root-20261220",
-  "status": "active_hosted_composition_delivery",
+  "status": "released_selected_composition_and_go_delivery_complete",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220",
   "scope": "Compose released own QA04122+timer2 sources as one24-file aid, preserve parents/history and all prior RAW; regenerateTRACEonce and qualify new Go build/embed/anonymousloopbackstatic delivery with fresh synthetic DB, encrypted backups/Securecookies defaults preserved, no account/network creation or held activation. Own new isolated request workflow/reconciliation only; no productrefs/PR/globalintegration/source183 takeover. Existing closed requests untouched.",
   "acceptance": "One reviewed final24path tree/patch with exact preimages; all19Go and2JS runtime evidence reused only by byte/tool equality within original bounds; fresh stamped CLI from exactcomposedtree serves app.js bytes matching qualifiedChromiumsource. Nativeproof is selected build/delivery, not fullcombinedCI/browserauth/platform/formal acceptance.",
-  "workers_finished": false,
-  "reviewer_finished": false,
+  "workers_finished": true,
+  "reviewer_finished": true,
   "handoff": "reconciliation/2026-12-20-composed-delivery/README.md",
-  "prelaunch_review_finished": true
+  "prelaunch_review_finished": true,
+  "hosted_job_finished": true,
+  "request_status": "closed",
+  "candidate": "d2e9ed014c30ea756279346f6e14bb26a1e28233",
+  "tree": "c22d1d5041f92aeab2c60eaa01e99ff03aa14765",
+  "run": 50639484253,
+  "next": "Recorded source/integration owner reconciles this one complete24-file aid with actualmain/owned183, regeneratesTRACE on intended product combination, satisfies full required native/CI/formal/protection gates; this own release grants no global authority. Preserve old RAW/parents; do not stack separate aids or rerun closed qualifications."
 },
 {
   "task_id": "CORE-CPS001-portable-integer-review-20261220",

@@ -1,0 +1,98 @@
+{
+  "docs/TODO.md": {
+    "bytes": 40006,
+    "sha256": "4283f649b7e873990b7890c855a6213045ba2ce4c1a592533a1dcc2761694fd4"
+  },
+  "docs/TRACEABILITY.md": {
+    "bytes": 329764,
+    "sha256": "ab476eb25297f1792b8cfc5dfa738624b316fbf5974290189ab036b410d8c2ae"
+  },
+  "docs/specs/12-quality-test-plan.md": {
+    "bytes": 53364,
+    "sha256": "2419cb1b0863571a5e5adaf5643e78683dd96d3b25dd52e97f81074a68d540af"
+  },
+  "internal/api/export_memory_test.go": {
+    "bytes": 5976,
+    "sha256": "25131b9321d13714ac7a6d063d16c3ded7d510efbd60690db299c38a49e5b2e7"
+  },
+  "internal/api/export_parallel_test.go": {
+    "bytes": 3528,
+    "sha256": "ac5704a4a39f9f88810ba0afcd8ad37cb569f40273c7075b760126c1be84c24b"
+  },
+  "internal/domain/domain_test.go": {
+    "bytes": 3815,
+    "sha256": "bfd824e6b0d9f1dc25ec35bf32188c1837b95d7fa23f5a7c4b81f8c6ea198532"
+  },
+  "internal/econ/activity_test.go": {
+    "bytes": 22231,
+    "sha256": "327b68e272809e67f9df63d42a468a910d468966129dd4ea0191cd0db9fcada0"
+  },
+  "internal/econ/controller_test.go": {
+    "bytes": 14140,
+    "sha256": "6eb36edef0a45551f8908d65c9fb869aada4a91dbb91c49f39b8971e95ef145c"
+  },
+  "internal/econ/reward_test.go": {
+    "bytes": 5529,
+    "sha256": "b7457d2c95d69c84bcaf525f6d7a529ae593645dab5c200665a419f2bdd5fa1f"
+  },
+  "internal/pwlist/pwlist_test.go": {
+    "bytes": 6406,
+    "sha256": "44109baa88e36651ed8b073efc484a94e6a1e6c77563f7c740670aca9a070033"
+  },
+  "internal/service/export_reconcile_test.go": {
+    "bytes": 19923,
+    "sha256": "e37fe6d6ba267eabd876f8ce4969902d43fabee0a13cc011400c175747f5b555"
+  },
+  "internal/service/ledger_prop_test.go": {
+    "bytes": 6364,
+    "sha256": "e5ce1064df5ea176cddad639d9a23338a43718196e94d91d9e97f834db87d787"
+  },
+  "internal/service/ledger_property_test.go": {
+    "bytes": 25095,
+    "sha256": "c42a7e5dd737f15e57da4dbeea365fdbca7b73969356f98c5e180c7c52a36429"
+  },
+  "internal/service/loadtest_test.go": {
+    "bytes": 6618,
+    "sha256": "abe37bf4c4e767be51654406b90ab6d5ce0ad3a6aa32f807bd57d735f0048538"
+  },
+  "internal/service/property_test.go": {
+    "bytes": 9346,
+    "sha256": "36dbb7ab64bd198845cdc655ecf43dc1d529f1581cb69a9959e4eb36a4ab5c1e"
+  },
+  "internal/service/qa001_sequences_test.go": {
+    "bytes": 15993,
+    "sha256": "7b7f3aa1d3ecd146fa7b5311addb504069fe3de81932b2f300450ed98a986cd3"
+  },
+  "internal/service/qa007_oversubscription_test.go": {
+    "bytes": 6416,
+    "sha256": "addc2b4cd75097d86e2af2bb87e20307b59b11d1ed1377da309bb32266ff7fb6"
+  },
+  "internal/service/stress_hotspot_test.go": {
+    "bytes": 3211,
+    "sha256": "b4bccf408faf7675f9aad4c0dabcbb33b3f1402b2d028b167d618af09a326c7d"
+  },
+  "internal/service/stress_test.go": {
+    "bytes": 13921,
+    "sha256": "63e1504b74c96d511c67e377eee118a7eaed0f6aa6959bd93ac5decee0851efd"
+  },
+  "internal/testutil/testrand/import_guard_test.go": {
+    "bytes": 6714,
+    "sha256": "9a69b1acfc05a9000a79db6e513f8b104d74ac51839b0c62fc91d2c8489edfb0"
+  },
+  "internal/testutil/testrand/testrand.go": {
+    "bytes": 927,
+    "sha256": "12f9aa10e95dfbdd687bbc6c8735280469e94d7c0069e995ba821377ae902f6c"
+  },
+  "internal/testutil/testrand/testrand_test.go": {
+    "bytes": 3353,
+    "sha256": "0120e5d8e382e76f86ee39530809e6e6d2b82a8ee6a35633c82bd91852ecdc05"
+  },
+  "internal/web/static/app.js": {
+    "bytes": 6932,
+    "sha256": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315"
+  },
+  "scripts/test_app_messages.cjs": {
+    "bytes": 21347,
+    "sha256": "23e9ba88fb650ec10565e4d1e821b8ccca3a1ee341b8bf55d63d908275be1a8d"
+  }
+}

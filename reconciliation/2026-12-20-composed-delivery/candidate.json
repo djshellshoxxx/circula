@@ -1,0 +1,84 @@
+{
+  "commit": "d2e9ed014c30ea756279346f6e14bb26a1e28233",
+  "parent": "9d022d227ec0d93f897125799e101d88e21ff60d",
+  "prepared_parents": [
+    "09c264b5bf9be8fa2102f760bf34b81deac0bc01",
+    "2dd107e6a5f89368504531192c11e9e309900ef8"
+  ],
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "tree": "c22d1d5041f92aeab2c60eaa01e99ff03aa14765",
+  "runner_commit": "baa21908926dbacf6ebda6ba7e4bc9369fd5449b",
+  "patch_bytes": 53224,
+  "patch_sha256": "414b9569fbd2f7e1cf7a64d61402af82e97d4383c607601d3ce4ba5216d01cc3",
+  "paths": [
+    "docs/TODO.md",
+    "docs/TRACEABILITY.md",
+    "docs/specs/12-quality-test-plan.md",
+    "internal/api/export_memory_test.go",
+    "internal/api/export_parallel_test.go",
+    "internal/domain/domain_test.go",
+    "internal/econ/activity_test.go",
+    "internal/econ/controller_test.go",
+    "internal/econ/reward_test.go",
+    "internal/pwlist/pwlist_test.go",
+    "internal/service/export_reconcile_test.go",
+    "internal/service/ledger_prop_test.go",
+    "internal/service/ledger_property_test.go",
+    "internal/service/loadtest_test.go",
+    "internal/service/property_test.go",
+    "internal/service/qa001_sequences_test.go",
+    "internal/service/qa007_oversubscription_test.go",
+    "internal/service/stress_hotspot_test.go",
+    "internal/service/stress_test.go",
+    "internal/testutil/testrand/import_guard_test.go",
+    "internal/testutil/testrand/testrand.go",
+    "internal/testutil/testrand/testrand_test.go",
+    "internal/web/static/app.js",
+    "scripts/test_app_messages.cjs"
+  ],
+  "all_source_paths_verified": 2643,
+  "index_proof": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "182e85be48125684be6547b01c29f5e36cbe0f7f"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220/complete-composed.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220/complete-composed.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "c22d1d5041f92aeab2c60eaa01e99ff03aa14765\n",
+      "stderr": ""
+    }
+  ]
+}
