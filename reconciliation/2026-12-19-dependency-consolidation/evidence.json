@@ -1,0 +1,416 @@
+{
+  "date": "2026-12-19 Pacific",
+  "main": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "source": {
+    "pr": 169,
+    "head": "92d8271df74aec5f1845a6b93c2cb320941a426f"
+  },
+  "successor": {
+    "pr": 170,
+    "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+    "state": "open_unmerged"
+  },
+  "preserved": {
+    "added": [
+      "golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=",
+      "golang.org/x/mod v0.43.0/go.mod h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY=",
+      "golang.org/x/text v0.45.0 h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
+      "golang.org/x/text v0.45.0/go.mod h1:HyjXI45nxFL2/k49Jgo8aVuS9htpab6JRFtRaNntmaU=",
+      "golang.org/x/tools v0.53.0 h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=",
+      "golang.org/x/tools v0.53.0/go.mod h1:vg+Vrb7y5mTTtxZLTdbTK8G745wcaLcsCtgCWgQONCI="
+    ],
+    "removed": [
+      "golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=",
+      "golang.org/x/mod v0.42.0/go.mod h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs=",
+      "golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+      "golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=",
+      "golang.org/x/tools v0.52.0 h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=",
+      "golang.org/x/tools v0.52.0/go.mod h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs="
+    ],
+    "source_only": true
+  },
+  "blobs": {
+    "a": {
+      "go.mod": "382d24f3cf3b3e42c1c773899201d4946714f973",
+      "go.sum": "4d2082acc4518c1d86ebee418257da70d7ef453f",
+      "docs/legal/DEPENDENCIES.md": "26d21cddd20f51b8179043e300e4b43bff879b46"
+    },
+    "b": {
+      "go.mod": "3e37c01b6d3685bde59dde34c381254b4b95278f",
+      "go.sum": "3f68772d1f2828c9dca2d69caf1b4f3babc3a982",
+      "docs/legal/DEPENDENCIES.md": "8c915984520565c948b58ec9edff34f807df2617"
+    }
+  },
+  "checks": [
+    {
+      "pr": 169,
+      "head": "92d8271df74aec5f1845a6b93c2cb320941a426f",
+      "checks": [
+        {
+          "id": 155073375564,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073375564"
+        },
+        {
+          "id": 155073373761,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373761"
+        },
+        {
+          "id": 155073373543,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373543"
+        },
+        {
+          "id": 155073373530,
+          "name": "build release targets",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373530"
+        },
+        {
+          "id": 155073373515,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373515"
+        },
+        {
+          "id": 155073373398,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373398"
+        },
+        {
+          "id": 155073373384,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373384"
+        },
+        {
+          "id": 155073373277,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373277"
+        },
+        {
+          "id": 155073373201,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277006352/job/155073373201"
+        },
+        {
+          "id": 155073341013,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "conclusion": "neutral",
+          "details": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=169"
+        }
+      ]
+    },
+    {
+      "pr": 170,
+      "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+      "checks": [
+        {
+          "id": 155073394838,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073394838"
+        },
+        {
+          "id": 155073393070,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073393070"
+        },
+        {
+          "id": 155073393022,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073393022"
+        },
+        {
+          "id": 155073393016,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073393016"
+        },
+        {
+          "id": 155073392965,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073392965"
+        },
+        {
+          "id": 155073392953,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073392953"
+        },
+        {
+          "id": 155073392948,
+          "name": "build release targets",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073392948"
+        },
+        {
+          "id": 155073392882,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073392882"
+        },
+        {
+          "id": 155073392501,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277012468/job/155073392501"
+        },
+        {
+          "id": 155073373352,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "conclusion": "neutral",
+          "details": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=170"
+        }
+      ]
+    },
+    {
+      "pr": 171,
+      "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
+      "checks": [
+        {
+          "id": 153900830387,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900830387"
+        },
+        {
+          "id": 153900828573,
+          "name": "build release targets",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828573"
+        },
+        {
+          "id": 153900828531,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828531"
+        },
+        {
+          "id": 153900828516,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828516"
+        },
+        {
+          "id": 153900828479,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828479"
+        },
+        {
+          "id": 153900828297,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828297"
+        },
+        {
+          "id": 153900828246,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900828246"
+        },
+        {
+          "id": 153900827892,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932899370/job/153900827892"
+        },
+        {
+          "id": 153900799718,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "conclusion": "neutral",
+          "details": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=171"
+        }
+      ]
+    },
+    {
+      "pr": 172,
+      "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+      "checks": [
+        {
+          "id": 155073454475,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073454475"
+        },
+        {
+          "id": 155073452335,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452335"
+        },
+        {
+          "id": 155073452268,
+          "name": "build release targets",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452268"
+        },
+        {
+          "id": 155073452257,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452257"
+        },
+        {
+          "id": 155073452251,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452251"
+        },
+        {
+          "id": 155073452185,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452185"
+        },
+        {
+          "id": 155073452167,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452167"
+        },
+        {
+          "id": 155073452163,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073452163"
+        },
+        {
+          "id": 155073451786,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/50277030459/job/155073451786"
+        },
+        {
+          "id": 155073415155,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "conclusion": "neutral",
+          "details": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=172"
+        }
+      ]
+    },
+    {
+      "pr": 173,
+      "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+      "checks": [
+        {
+          "id": 153900874962,
+          "name": "test (${{ matrix.os }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900874962"
+        },
+        {
+          "id": 153900872840,
+          "name": "API contract and load smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872840"
+        },
+        {
+          "id": 153900872818,
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872818"
+        },
+        {
+          "id": 153900872799,
+          "name": "test (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872799"
+        },
+        {
+          "id": 153900872756,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872756"
+        },
+        {
+          "id": 153900872741,
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872741"
+        },
+        {
+          "id": 153900872654,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872654"
+        },
+        {
+          "id": 153900872311,
+          "name": "build release targets",
+          "status": "completed",
+          "conclusion": "success",
+          "details": "https://github.com/djshellshoxxx/circula/actions/runs/49932911857/job/153900872311"
+        },
+        {
+          "id": 153900840327,
+          "name": "Mergify Merge Queue",
+          "status": "completed",
+          "conclusion": "neutral",
+          "details": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=173"
+        }
+      ]
+    }
+  ],
+  "reviews_empty": true,
+  "dependent_open_pr_bases": [],
+  "independent_review": "Complete exact three-file/checksum preservation independently verified. Not formal approval or successor/current-main combination qualification.",
+  "bounds": "Source169 superseded by open170, not integrated main. Main still text.44. Native skips not passes; current-main combination/platform/formal/protection gates separate."
+}

@@ -10,7 +10,7 @@
 {
   "task_id": "CORE-dependency169-supersession-20261219",
   "owner": "circula-dependency-consolidation-root-20261219-2044",
-  "status": "active_source_preservation_review",
+  "status": "active_preservation_verified_closure_pending",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "branch": "automation/circula-coordinator",
   "source_pr": 169,
