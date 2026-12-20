@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-GOV018-audit-projection-preservation-20261219",
+  "status": "active_isolated_regression_preservation",
+  "owner": "circula-gov018-preservation-root-20261219-1937",
+  "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "source_pr": 174,
+  "source_head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219/checkout",
+  "scope": "One isolated current-main regression aid preserving GOV018 write-off audit projection assertions from PR174. Own new internal/service/gov018_audit_projection_test.go only. No production changes, source-PR update, integration ownership, standard E2E setup or held activation. Store sync-test worker paths and existing source refs excluded.",
+  "acceptance": "Keep balance and posting invariant before/after independent approval; administrator reason/actor/direction retained, ordinary member same event/amount with administrator identity/reason withheld; ledger and VerifyLedger acceptance; focused normal/race execution with exact runtime/GOMOD/Git binding/resource admission, independent review and coherent commit/patch. Destination existing PR174 by its source owner after reconciliation.",
+  "workers_finished": false,
+  "handoff": "reconciliation/2026-12-19-gov018-preservation/README.md"
+},
+{
   "task_id": "CORE-PR180-actual-main-verification-20261219",
   "status": "released_actual_main_ci_pass_docs_aid_preserved_pr178_closed",
   "owner": "circula-main180-verification-root-20261219",
