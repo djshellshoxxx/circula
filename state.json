@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-QA041-UX030-composed-delivery-20261220",
+  "owner": "circula-composed-delivery-root-20261220",
+  "status": "active_isolated_composition",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220",
+  "scope": "Compose released own QA04122+timer2 sources as one24-file aid, preserve parents/history and all prior RAW; regenerateTRACEonce and qualify new Go build/embed/anonymousloopbackstatic delivery with fresh synthetic DB, encrypted backups/Securecookies defaults preserved, no account/network creation or held activation. Own new isolated request workflow/reconciliation only; no productrefs/PR/globalintegration/source183 takeover. Existing closed requests untouched.",
+  "acceptance": "One reviewed final24path tree/patch with exact preimages; all19Go and2JS runtime evidence reused only by byte/tool equality within original bounds; fresh stamped CLI from exactcomposedtree serves app.js bytes matching qualifiedChromiumsource. Nativeproof is selected build/delivery, not fullcombinedCI/browserauth/platform/formal acceptance.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-composed-delivery/README.md"
+},
+{
   "task_id": "CORE-CPS001-portable-integer-review-20261220",
   "owner": "circula-integer-review-root-20261220",
   "status": "released_selected_integer_domain_review",
