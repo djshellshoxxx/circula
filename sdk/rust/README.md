@@ -30,7 +30,7 @@ Supply live membership, scope, terms and network checks from a trusted adapter t
 
 ### Signed encrypted backups
 
-Verify the manifest, encrypted file, and an independently retained signed Go rollback anchor together. Supply the encryption secret and the backup signing key in separate files.
+Verify the manifest, encrypted file, and an independently retained signed Go rollback anchor together. Supply the encryption secret and the backup signing key in separate files. On Unix, set both files to mode `0600`. The verifier rejects any group or other permissions on secret files.
 
 ```bash
 cargo run --locked -p circula-verify -- verify-backup --file snapshot.db.enc \
