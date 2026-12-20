@@ -186,3 +186,31 @@ func TestFullTradeFlow(t *testing.T) {
 	wantProblem(t, w.get(w.aliceT, "/admin/consistency-checks/"+chk.ID), 403, "forbidden")
 	wantProblem(t, w.get(w.adminT, "/admin/consistency-checks/nope"), 404, "not-found")
 }
+
+// QA-020, LED-5: posting to exactly the limit is allowed. A further
+// minor unit cannot change either account, its reservations or ledger head.
+func TestCreditLimitBoundaryAPI(t *testing.T) {
+	w := newWorld(t)
+	body := m{"counterparty_member_id": w.bobM.ID, "direction": "pay", "amount_minor": "10000"}
+	rec := w.post(w.aliceT, "/transactions", body, w.key())
+	wantStatus(t, rec, 201)
+	tx := decode[txResp](t, rec)
+	accepted := w.post(w.bobT, "/transactions/"+tx.ID+"/accept", nil, w.key())
+	wantStatus(t, accepted, 200)
+	if done := decode[txResp](t, accepted); done.Status != "completed" || done.Seq == nil {
+		t.Fatalf("exact-limit transaction did not post: %+v", done)
+	}
+
+	a, b := w.acct(w.aliceT), w.acct(w.bobT)
+	if a.BalanceMinor != "-10000" || a.AvailableMinor != "0" || a.ReservedMinor != "0" || b.BalanceMinor != "10000" {
+		t.Fatalf("at limit: payer %+v, recipient %+v", a, b)
+	}
+	body["amount_minor"] = "1"
+	wantProblem(t, w.post(w.aliceT, "/transactions", body, w.key()), 422, "insufficient-available-credit")
+	if w.acct(w.aliceT) != a || w.acct(w.bobT) != b {
+		t.Fatal("one-unit-over refusal changed an account")
+	}
+	if txs := decode[struct{ Data []txResp }](t, w.get(w.aliceT, "/transactions")).Data; len(txs) != 1 || txs[0].ID != tx.ID {
+		t.Fatal("one-unit-over refusal changed transaction history")
+	}
+}

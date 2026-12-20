@@ -152,7 +152,7 @@ func TestInvitationCatalogueStateAndValues(t *testing.T) {
 		revoke bool
 	}{
 		{"unused-1000", domain.Invitation{ExpiresAt: now.Add(time.Hour)}, "Unused", true},
-		{"boundary-1000", domain.Invitation{ExpiresAt: now}, "Unused", true},
+		{"boundary-1000", domain.Invitation{ExpiresAt: now}, "Expired", false},
 		{"expired-1000", domain.Invitation{ExpiresAt: now.Add(-time.Nanosecond)}, "Expired", false},
 		{"revoked-1000", domain.Invitation{ExpiresAt: now.Add(time.Hour), RevokedAt: &now}, "Revoked", false},
 		{"revoked-expired-1000", domain.Invitation{ExpiresAt: now.Add(-time.Hour), RevokedAt: &now}, "Revoked", false},
