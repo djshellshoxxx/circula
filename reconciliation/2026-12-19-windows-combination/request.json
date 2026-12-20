@@ -1,0 +1,7 @@
+{
+  "schema": "circula.native.fixture-qualification.v1",
+  "source": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
+  "expected_tree": "ba38a2dee17d420fd3c2b008bea0bc14f686feb5",
+  "platform": "windows-2022",
+  "scope": "Single native qualification for exact previously prepared fixture repairs. Independent source review and Linux evidence already preserved. Product ownership and required integration gates retained."
+}

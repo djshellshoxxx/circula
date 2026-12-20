@@ -1,0 +1,100 @@
+name: Isolated Windows fixture qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths: [reconciliation/2026-12-19-windows-combination/request.json]
+permissions:
+  contents: read
+concurrency:
+  group: circula-windows-fixtures-20261219
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOENV: 'off'
+      GOFLAGS: '-buildvcs=true -p=2'
+      GOMAXPROCS: '2'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3cd1b8867f91a1ccd04c6de137f24cd919dac09b
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: source/go.mod
+          cache: true
+          cache-dependency-path: source/go.sum
+      - name: Verify and compose the exact published patches
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne '3cd1b8867f91a1ccd04c6de137f24cd919dac09b') { throw 'Source mismatch' }
+          if ((git -C ../receipt rev-parse HEAD) -ne '${{ github.sha }}') { throw 'Receipt mismatch' }
+          git -C ../receipt config core.autocrlf false
+          git -C ../receipt checkout-index --all --force
+          git config core.autocrlf false
+          git checkout-index --all --force
+          if (git status --porcelain) { throw 'Dirty baseline' }
+          $patches = @(
+            @('../receipt/reconciliation/2026-12-19-main-ci/rollback-fixture.patch', '4290b7fff2def117036764587b295e8922c15e64764f82936b21e9a7f34b8ae0'),
+            @('../receipt/reconciliation/2026-12-19-parity-fixture/parity-fixture.patch', 'ea182799dc42b386527c743ffe79f28881278bacefcf41a977147611ef25f48a')
+          )
+          foreach ($patch in $patches) {
+            if ((Get-FileHash -Algorithm SHA256 $patch[0]).Hash.ToLowerInvariant() -ne $patch[1]) { throw 'Patch hash mismatch' }
+            git apply --index --check $patch[0]
+            git apply --index $patch[0]
+          }
+          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Combined tree mismatch' }
+          git -c user.name='Circula qualification' -c user.email='circula-qualification@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Qualify exact combined fixture tree'
+          if (git status --porcelain) { throw 'Dirty candidate' }
+          git rev-parse HEAD 'HEAD^{tree}'
+          go version
+          go env GOMOD GOROOT
+          $expected = [IO.Path]::GetFullPath((Join-Path $PWD 'go.mod'))
+          if ([IO.Path]::GetFullPath((go env GOMOD)) -ne $expected) { throw 'Module mismatch' }
+          go mod verify
+      - name: Native Windows focused acceptance
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:GIT_DIR = (Resolve-Path .git).Path
+          $env:GIT_WORK_TREE = $PWD.Path
+          go test -count=1 -timeout=4m -v -run '^Test(AuditAnchor(Production|Canonical)Parity|Backup(CryptoProduction|ContainerCIRCBK1)Parity|RollbackExplicitDestFileAndUnsignedRestore)$' ./cmd/circula ./internal/protocolcheck
+      - name: Native Windows repository suite
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:GIT_DIR = (Resolve-Path .git).Path
+          $env:GIT_WORK_TREE = $PWD.Path
+          go test -count=1 -timeout=20m ./...
+      - name: Verify clean final source and native build stamp
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:GIT_DIR = (Resolve-Path .git).Path
+          $env:GIT_WORK_TREE = $PWD.Path
+          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Final tree mismatch' }
+          if (git status --porcelain) { throw 'Source changed during qualification' }
+          $binary = Join-Path $env:RUNNER_TEMP 'circula-fixtures.exe'
+          go build -o $binary ./cmd/circula
+          $info = go version -m $binary
+          $info
+          $sha = git rev-parse HEAD
+          if (-not (($info -join "`n").Contains("vcs.revision=$sha"))) { throw 'Missing native VCS revision' }
+          if (-not (($info -join "`n").Contains('vcs.modified=false'))) { throw 'Unexpected native source modification' }
+          if ((git write-tree) -ne 'ba38a2dee17d420fd3c2b008bea0bc14f686feb5') { throw 'Post-build tree mismatch' }
+          if (git status --porcelain) { throw 'Source changed during build' }
