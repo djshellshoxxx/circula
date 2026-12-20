@@ -15,7 +15,7 @@ fn protocols_dir() -> PathBuf {
 #[test]
 fn suite_interface_contract_pinned_sha256() {
     let pins = verify_interface_contract(&protocols_dir()).expect("interface contract");
-    assert_eq!(pins, 47, "expected all 47 pinned SHA-256 files verified");
+    assert_eq!(pins, 64, "expected all 64 SHA-256 digests verified");
 }
 
 #[test]
@@ -88,8 +88,8 @@ fn suite_cps002_mutual_credit_vectors() {
 fn suite_all_protocol_conformance_summary() {
     let report = run_all_suites(&protocols_dir()).expect("full protocol conformance");
     assert_eq!(report.status, "ok");
-    assert_eq!(report.suites, 10);
-    assert_eq!(report.vectors_passed, 337);
+    assert_eq!(report.suites, 11);
+    assert_eq!(report.vectors_passed, 388);
 }
 
 #[test]

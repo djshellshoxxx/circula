@@ -2269,6 +2269,9 @@ pub fn verify_mutual_credit_vectors(protocols_dir: &Path) -> Result<usize, Confo
     Ok(total_steps + snapshots.len())
 }
 
+mod acceptance;
+pub use acceptance::verify_acceptance_vectors;
+
 /// Runs every Circula Protocol Specification (CPS) conformance suite against `protocols_dir`.
 pub fn run_all_suites(protocols_dir: &Path) -> Result<ConformanceReport, ConformanceError> {
     let suite_details = vec![
@@ -2307,6 +2310,10 @@ pub fn run_all_suites(protocols_dir: &Path) -> Result<ConformanceReport, Conform
         SuiteSummary {
             name: "activity-vectors",
             vectors_passed: verify_activity_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "acceptance-vectors",
+            vectors_passed: verify_acceptance_vectors(protocols_dir)?,
         },
         SuiteSummary {
             name: "mutual-credit-vectors",
