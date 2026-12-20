@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-UX030-long-session-timer-20261220",
+  "owner": "circula-session-timer-root-20261220",
+  "status": "active_isolated_repair",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-session-timer-20261220",
+  "scope": "One isolated UX030 long-session warning timer repair in internal/web/static/app.js and scripts/test_app_messages.cjs only. Both previous timer scopes released. No authentication/server expiry/default/policy changes, held activation, source183/globalintegration takeover or productrefs. Native Node-only acceptance may use isolated request-driven hosted execution if local admission unavailable.",
+  "acceptance": "Default30day session remains hidden through capped timer chunks, warns only in final2minutes and ends at actualdeadline; exact max-delay boundary and multiplechunks tested, existing31?tests unchanged; independent source/native review; complete two-file patch on exactmain. No browser/device/fullcandidate qualification claim.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-session-timer/README.md"
+},
+{
   "task_id": "CORE-QA041-seed-reporting-20261220",
   "owner": "circula-qa041-qualification-root-20261220",
   "status": "released_selected_native_qualification_complete",
