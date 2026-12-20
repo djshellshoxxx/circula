@@ -14,6 +14,7 @@ extern crate std;
 
 pub mod capacity;
 pub mod dispute;
+pub mod dual_control;
 pub mod export;
 pub mod ledger;
 pub mod money;
