@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-native-windows-combined-fixtures-20261219",
-  "status": "active_native_windows_requested",
+  "status": "active_native_windows_diagnostic_requested",
   "owner": "circula-native-windows-root-20261219",
   "baseline": "3cd1b8867f91a1ccd04c6de137f24cd919dac09b",
   "branch": "automation/circula-coordinator",
@@ -18,7 +18,9 @@
   "handoff": "reconciliation/2026-12-19-windows-combination/request.json",
   "workers_finished": false,
   "workflow": ".github/workflows/circula-native-fixtures.yml",
-  "review": "Independent reviewer approved exact workflow including source, permissions, trigger, native scope and post-build guards."
+  "review": "Independent updated diagnostic review accepted preserving all assertions. Explicit LF preference and status/config/eol diagnostics; cause unproven.",
+  "prior_run": 50560611199,
+  "prior_outcome": "Preparation failed at clean-baseline guard; tests skipped. Dirty paths not logged. Native product result unknown."
 },
 {
   "task_id": "CORE-main-parity-fixture-gitleaks-20261219",
