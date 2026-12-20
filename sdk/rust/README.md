@@ -50,9 +50,11 @@ cargo +1.85.1 check --locked --workspace
 
 The typed client covers all 95 operations in [OpenAPI](../../docs/api/openapi.yaml). The [live contract example](crates/circula-client/examples/live_contract.rs) runs against an isolated Go handler with synthetic credentials. Use a TLS transport in production. Session-only operations require a caller-provided transport that supplies the session cookie and CSRF token. The SDK does not persist credentials or establish a browser session.
 
+From the repository root, run `CIRCULA_RUST_CLIENT_LIVE=1 go test -count=1 -v ./internal/api -run '^TestRustClientLive$'`. This requires Go, Cargo and curl with TLS support. The harness records only successful method and route templates and checks them against OpenAPI. The test-only session transport trusts the loopback server certificate. The service supplies the authenticated test session and CSRF token through stdin. No external deployment or login is needed. SQLite restart checks cover the ledger and audit chains after the calls.
+
 Specify the network and supply an idempotency key for retryable writes. Preserve the same key and payload on retry. For conditional updates, use the strong ETag from the current resource. An adjustment can return a pending request requiring a different administrator. Treat only the posted result as a posting.
 
-Export creation requires an explicit scope and format. Fetch metadata separately, then pass the job and byte budget to `download_export`. The client uses the configured server, checks length, type and SHA-256 before releasing bytes, and clears the archive buffer on drop. Configure a transport limit too. The built-in loopback transport buffers up to 4 MiB by default.
+Export creation requires an explicit scope and format. Fetch metadata separately, then pass the job and byte budget to `download_export`. The client uses the configured server, checks length, type and SHA-256 before releasing bytes, and clears the archive buffer on drop. Configure a transport limit too. The built-in loopback transport limits successful downloads during receipt to the smaller of the job length and its configured response limit (4 MiB by default). A custom transport should override `Transport::send_with_success_limit` for the same behavior. The default checks after buffering. The Go service rechecks permission on download, including after an administrator role is revoked.
 
 ### Ledger adapter responsibilities
 

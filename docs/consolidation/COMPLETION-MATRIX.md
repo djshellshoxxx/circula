@@ -1,6 +1,6 @@
 # Circula integration inventory
 
-Source baseline `3cd1b8867f91a1ccd04c6de137f24cd919dac09b` on main, 2026-12-20 UTC. The delta below tracks the integrated worktree. Historical source pins in individual models still identify their original evidence. [Product requirements](../TRACEABILITY.md), [owner decisions](../DECISIONS.md), [protocol authority](../protocols/TRACEABILITY.md) and [module digests](../protocols/interface-contract.json) remain authoritative. This inventory makes no release claim.
+Source baseline `58b6b7eb03266fae5a50a31c4d9204a86ff899b8` on main, 2026-12-20 UTC. The delta below tracks the integrated worktree. Historical source pins in individual models still identify their original evidence. [Product requirements](../TRACEABILITY.md), [owner decisions](../DECISIONS.md), [protocol authority](../protocols/TRACEABILITY.md) and [module digests](../protocols/interface-contract.json) remain authoritative. This inventory makes no release claim.
 
 ## Dependencies and ownership
 
@@ -17,7 +17,7 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 |---|---|---|---|---|
 | 000 | Master draft | Contract and schema | Python and Rust digest checks | Compatibility and migration qualification |
 | 001 | Money in 002 | Money model | Go, Python and Rust amount cases | Full portability qualification |
-| 002 | Normative ledger | Mutual credit and acceptance | 34 acceptance steps across Python, Rust and SQLite Go, plus snapshots | Durable adapter, crash and concurrency qualification |
+| 002 | Normative ledger | Mutual credit and acceptance | 34 acceptance steps across Python, Rust and SQLite Go, plus snapshots | Additional crash and concurrency schedules |
 | 003 | Transition recovery | State model and graphs | Rust matrices and Python oracle | Full command authorization |
 | 004 | Capacity recovery | Arithmetic model | Python, extracted SQL, Rust projection and Go boundaries | Full storage reachability |
 | 005–007 | Mixed approved direction and draft economics | Activity, controller, reward and budget | Pure Go, Python and Rust arithmetic | No production activation |
@@ -28,26 +28,30 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 | 013 | Normative audit, proposed checkpoints | Audit chain | Go, Python and Rust audit vectors | Operational rollback and recovery qualification |
 | 014 | Export privacy | Admission and disclosure | 43 cases in Python, Rust and Go | Full archive and erasure qualification |
 | 015 | Network access | Scope and binding | 96 cases in Python, Rust and Go | MFA, revocation and lifecycle remain with host |
-| 016 | Durable settlement | Failure schedule | Go SQLite rollback at 14 writes and commit, retry and replay after reopen | Power loss and alternative storage qualification |
-| 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust | Remaining live paths and version migration |
+| 016 | Durable settlement | Failure schedule | Go SQLite rollback at 14 writes and commit, retry after reopen, schema 23 upgrade and historical witness checks. Rust ledger and WASM projection share the migration trace | Power loss and alternative storage qualification |
+| 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust. 95 successful live operations | Additional input, authentication and version combinations |
 | 018 | Draft | Pending | Experimental simulator | Discretionary simulation deferred |
 | 019 | Conformance profile | 16 module rows | Python checks registered entry points against CI | Independent qualification |
 
-The [conformance profile](../protocols/conformance-profile.json) identifies the implementation tests. The registry pins 88 files across 17 modules including the profile. The Rust CLI counts 324 rule cases and 88 digest checks separately by suite. Additional workspace tests exercise the newer guards.
+The [conformance profile](../protocols/conformance-profile.json) identifies the implementation tests. The registry pins 90 files across 17 modules including the profile. The Rust CLI counts 324 rule cases and 90 digest checks separately by suite. Additional workspace tests exercise the newer guards.
 
 ## Implementation measures
 
-The Rust workspace has seven crates. The client has typed methods covering 95 of 95 distinct OpenAPI method and path pairs. At `0126583`, a temporary instrumented copy of the Rust request builder counted the paths emitted by the client tests and the live Go handler example. Matching HTTP methods and templated paths gave 85 in mock tests and 55 live (57.9%), with 95 in the union. Health is outside that denominator. This measures operation reach, not every input, authentication mode or response. The ongoing CI gate runs the tests without request tracing. For the other crates no approved feature denominator exists. Use per-crate passing test counts at the exact revision, never a percentage of source files. Core covers accounting and transitions, econ covers unwired arithmetic, crypto covers audit, backup and signatures, verify covers offline checks, WASM exposes selected evaluators and conformance checks the shared cases. None has release qualification.
+At `f1fc24a4`, [TestRustClientLive](../../internal/api/rust_client_live_test.go) observed a successful response for **95/95** OpenAPI method and path pairs. The previous temporary trace measured 55 live at `0126583`. The mandatory check now compares the production Go mux templates with [OpenAPI](../api/openapi.yaml) and fails on missing successes. It excludes mocks, setup, independent Go checks and health. The Rust example uses synthetic credentials, the built-in HTTP transport on loopback and a caller-supplied curl transport over verified TLS for the session workflow. After reopening three SQLite databases, the test compares table snapshots and verifies the four network ledgers and audit chains plus platform audit chains.
 
-The local workspace gate at `e36bd3a` passed all 218 Rust tests. This measures pass rates within the selected suites. A subsequent change renamed the scope fixtures and refreshed the registry pins.
+The live workflows include credit reservations, dispute reversal retry after restoring capacity, role changes, closure, departure, cookie-only calls and authorized downloads. Operation coverage does not qualify every response, combination of permissions, archive projection, external deployment, TLS implementation or network failure. Operator approvals remain in Go. The recovery fixture makes no appointment.
+
+The [settlement trace](../protocols/settlement-compatibility-vectors.json) starts with a synthetic schema 23 debit and a reserved proposal. Go migrates forward, checks that the legacy debit stays explicitly unverified, enforces current write scope and retry identity, posts the second debit with a witness and replays after restart without republishing audit. Rust replays both postings from genesis. WASM evaluates supplied balances, capacity and transitions. Only Go tests persistence. No claim covers every historical schema, downgrade, physical power failure or replacement store.
+
+The local locked workspace at `f1fc24a4` passed 236 Rust tests. Counts exclude the separate live Go harness and WASM runtime. They measure the selected tests, with no release qualification.
 
 | Crate | Tests passed | Pass rate |
 |---|---|---|
-| core | 44/44 | 100% |
+| core | 45/45 | 100% |
 | econ | 27/27 | 100% |
-| crypto | 59/59 | 100% |
-| verify | 10/10 | 100% |
-| client | 49/49 | 100% |
+| crypto | 64/64 | 100% |
+| verify | 11/11 | 100% |
+| client | 60/60 | 100% |
 | wasm | 15/15 | 100% |
 | conformance | 14/14 | 100% |
 
@@ -65,7 +69,7 @@ The generated application matrix contains 65 FR rows. Counting only status begin
 | 080–085 | Audit | 6/6 |
 | 090–095 | Exports | 5/6 (83.3%), FR-095 ledger and member fixtures covered, size and duration thresholds open |
 
-## PR reconciliation at baseline
+## PR reconciliation before #180
 
 No open standalone issues were returned. The 14 open PR heads were reviewed by scope. Existing drafts remain subordinate to owner decisions.
 
@@ -77,4 +81,10 @@ No open standalone issues were returned. The 14 open PR heads were reviewed by s
 | #163 67900e8a, #179 4fa5f908 | Expansion and future roadmap drafts remain separate. |
 | #169 92d8271d, #170 c36d2744, #171 f2c2c061, #172 e508d11a, #173 437350b9 | Independent dependency updates. Keep locked versions for this comparison. |
 
-Next dependencies are broader live interoperability, durable settlement and rollback evidence, and machine models for unregistered volumes. Owner decisions in section 6 still govern independent recovery approval, objectors, temporary appointment powers, high-impact dispute thresholds and signal retention classes. Keep commercial terms unpublished and retain AGPL-3.0-only defaults.
+## Post-merge reconciliation
+
+The `58b6b7eb` inventory contained 12 open PRs, zero open standalone issues and no open PR review threads. #167 at `4a1e58a8` retains supplemental draft activity and audit evidence. Keep the integrated suites and their independent qualification limits. #174 at `4ea52a2c` already has its relevant password behavior and regression cases represented on main. No wholesale donor merge is needed.
+
+The [application handoff](https://github.com/djshellshoxxx/circula/tree/af675cccfa9d9f21c006dfceb8cb715ac63ce495/reconciliation/2026-12-19-main58-hygiene) supplies the exact OPS-004 fixture repair (blob `19dc9052`). It preserves runtime examples while keeping QA-043 active. The shared CPS-016 fixture is registered once for the service, SDK and WASM checks. The coordinator branch stays separate.
+
+Remaining work includes rollback evidence and machine models for unregistered volumes. Owner decisions in section 6 still govern independent recovery approval, objectors, temporary appointment powers, high-impact dispute thresholds and signal retention classes. Keep commercial terms unpublished and retain AGPL-3.0-only defaults.
