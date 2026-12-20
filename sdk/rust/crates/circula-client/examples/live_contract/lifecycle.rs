@@ -1,6 +1,7 @@
 use circula_client::{
     AdminAuditFilter, CirculaClient, ClientError, CreateListingRequest, DepartureSettlement,
-    Http1Transport, IdempotencyKey, ListingKind, MemberRole, NetworkStatus,
+    ExportFormat, ExportScope, Http1Transport, IdempotencyKey, ListingKind, MemberRole,
+    NetworkStatus,
 };
 use circula_core::{AccountState, MemberStatus};
 
@@ -18,12 +19,36 @@ pub(super) fn exercise(
         let granted = admin.grant_role(&guest_id, role)?.data;
         assert_eq!(granted.id, guest_id);
         assert!(granted.roles.contains(&role));
-        if role == MemberRole::Admin {
+        let retained = if role == MemberRole::Admin {
             guest.get_policy()?;
-        }
+            let job = guest
+                .create_export(
+                    ExportScope::Ledger,
+                    ExportFormat::Csv,
+                    &IdempotencyKey::new("guest-ledger")?,
+                )?
+                .data;
+            let size = usize::try_from(job.bytes)?;
+            assert!(size > 0 && size <= 1 << 20);
+            assert!(matches!(
+                guest.download_export(&job, size - 1),
+                Err(ClientError::InvalidRequest(_))
+            ));
+            let archive = guest.download_export(&job, size)?;
+            assert_eq!(archive.as_bytes().len(), size);
+            assert!(archive.as_bytes().starts_with(b"PK"));
+            Some(job)
+        } else {
+            None
+        };
         let revoked = second.revoke_role(&guest_id, role)?.data;
         assert_eq!(revoked.id, guest_id);
         assert!(!revoked.roles.contains(&role));
+        // SA2-17 reauthorizes a retained job on every download.
+        if let Some(job) = retained {
+            assert!(matches!(guest.download_export(&job,1 << 20),
+                Err(ClientError::Problem(p)) if p.status == 403 && p.code.as_str() == "forbidden"));
+        }
     }
     assert!(matches!(
         guest.get_policy(),
