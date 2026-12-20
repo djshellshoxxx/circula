@@ -309,6 +309,20 @@ impl<T: Transport> CirculaClient<T> {
         )?)
     }
 
+    fn post_keyed<R: DeserializeOwned>(
+        &self,
+        path: &str,
+        request: &impl serde::Serialize,
+        key: &IdempotencyKey,
+    ) -> Result<ApiResult<R>, ClientError> {
+        self.execute(
+            self.scoped_builder(HttpMethod::Post, path)?
+                .require_idempotency_key()
+                .idempotency_key(key)
+                .json_body(request)?,
+        )
+    }
+
     fn transaction_action<R: DeserializeOwned>(
         &self,
         id: &str,
@@ -382,3 +396,6 @@ fn apply_pagination(
 
 /// Dispute and re-review operations from API-054, API-055, FR-076 and FR-078.
 pub mod disputes;
+
+/// Network policy, membership administration and invitation workflows.
+pub mod admin;

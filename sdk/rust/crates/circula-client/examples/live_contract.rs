@@ -1,14 +1,15 @@
 //! Loopback integration check driven by internal/api/rust_client_live_test.go.
-//! The Go test provisions an isolated network and two ephemeral credentials.
+//! The Go test provisions an isolated network and ephemeral credentials.
 use std::io::{self, BufRead};
 use std::net::SocketAddr;
 
 use circula_client::{
     BearerToken, CirculaClient, ClientError, CreateListingRequest, CreateTransactionRequest,
-    DisputeCategory, Http1Transport, IdempotencyKey, ListingKind, MinorWireAmount, NetworkId,
-    OpenDisputeRequest, PatchListingRequest, TradeDirection,
+    CreditLimitRequest, DisputeCategory, Http1Transport, IdempotencyKey, ListingKind, MemberAction,
+    MemberFilter, MinorWireAmount, NetworkId, OpenDisputeRequest, PatchListingRequest, PolicyPatch,
+    TradeDirection,
 };
-use circula_core::{DisputeStatus, TxStatus};
+use circula_core::{DisputeStatus, MemberStatus, TxStatus};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut lines = io::stdin().lock().lines();
@@ -107,5 +108,92 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         alice.withdraw_dispute(&case.id)?.data.status,
         DisputeStatus::Withdrawn
     );
+
+    let admin = client()?;
+    let guest = client()?;
+    assert!(matches!(alice.get_policy(), Err(ClientError::Problem(p)) if p.status == 403));
+    let policy = admin.get_policy()?;
+    let tag = policy.etag.ok_or("missing policy revision")?;
+    let patch = PolicyPatch {
+        limit_warning_percent: Some(75),
+        ..Default::default()
+    };
+    let changed = admin.patch_policy(&patch, "Earlier credit warning", &tag, None)?;
+    assert_eq!(changed.data.policy.limit_warning_percent, 75);
+    assert!(
+        matches!(admin.patch_policy(&patch,"Stale change",&tag,None),Err(ClientError::Problem(p)) if p.status==412)
+    );
+    assert!(!alice.list_policy_log(None, None)?.data.items.is_empty());
+
+    let invite = admin
+        .create_invitation(0, &IdempotencyKey::new("invite-guest")?)?
+        .data;
+    let member = guest
+        .accept_invitation(
+            &invite.token,
+            "Guest",
+            None,
+            &IdempotencyKey::new("guest-join")?,
+        )?
+        .data;
+    let id = &member.member_id;
+    assert_eq!(member.status, MemberStatus::Active);
+    let active =
+        admin.list_admin_members(Some(MemberFilter::Status(MemberStatus::Active)), None, None)?;
+    assert!(active.data.items.iter().any(|m| &m.id == id));
+    let account = admin.get_admin_account(id)?;
+    let tag = account.etag.ok_or("missing credit revision")?;
+    let limit = CreditLimitRequest {
+        credit_limit_minor: Some(MinorWireAmount::ZERO),
+        reason: "No initial borrowing".into(),
+        expires_at: None,
+    };
+    let updated = admin.put_credit_limit(id, &limit, &tag)?;
+    assert_eq!(updated.data.credit_limit_minor, MinorWireAmount::ZERO);
+    let clear = CreditLimitRequest {
+        credit_limit_minor: None,
+        reason: "Restore network limit".into(),
+        expires_at: None,
+    };
+    assert!(
+        matches!(admin.put_credit_limit(id,&clear,&tag),Err(ClientError::Problem(p)) if p.status==412)
+    );
+    let restored = admin.put_credit_limit(
+        id,
+        &clear,
+        &updated.etag.ok_or("missing new credit revision")?,
+    )?;
+    assert_eq!(
+        restored.data.credit_limit_minor,
+        policy.data.policy.default_credit_limit_minor
+    );
+
+    let member_tag = admin
+        .get_member(id)?
+        .etag
+        .ok_or("missing membership revision")?;
+    let paused = admin.update_member(
+        id,
+        MemberAction::Suspend,
+        "Pause for review",
+        &member_tag,
+        &IdempotencyKey::new("pause-guest")?,
+    )?;
+    assert_eq!(paused.data.status, MemberStatus::Suspended);
+    let active = admin.update_member(
+        id,
+        MemberAction::Reinstate,
+        "Completed review",
+        &paused.etag.ok_or("missing suspension revision")?,
+        &IdempotencyKey::new("resume-guest")?,
+    )?;
+    assert_eq!(active.data.status, MemberStatus::Active);
+    let terms = admin.publish_terms(
+        "Network terms for this local test",
+        &IdempotencyKey::new("publish-terms")?,
+    )?;
+    assert!(guest.get_terms()?.data.needs_acceptance);
+    let state = guest.accept_terms(terms.data.version, &IdempotencyKey::new("guest-terms")?)?;
+    assert!(!state.data.needs_acceptance);
     Ok(())
 }

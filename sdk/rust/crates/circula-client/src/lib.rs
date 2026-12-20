@@ -20,6 +20,11 @@ pub mod transport;
 pub mod types;
 pub mod vocab;
 
+pub use client::admin::{
+    AdminMember, AdminPolicy, CreditLimitRequest, DepartureRule, InvitationCreated,
+    InvitationToken, MemberAction, MemberFilter, PolicyLogEntry, PolicyPatch, PolicyResponse,
+    RemovalReason, RemoveMemberRequest, Terms, TermsState,
+};
 pub use client::disputes::{
     DisputeCategory, DisputeDetail, DisputeEvent, DisputeReport, DisputeResponse, DisputeView,
     OpenDisputeRequest, ReReview, ReReviewDecision, ReReviewOutcome, ReReviewStatus,
