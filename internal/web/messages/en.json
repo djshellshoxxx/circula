@@ -3848,7 +3848,10 @@
     "other": "Invitation created. Copy this link now: it is shown only once."
   },
   "admin.invitations.already_created": {
-    "other": "This invitation was already created. Its link was shown once and cannot be shown again."
+    "other": "This invitation was already created. Its link cannot be shown again. Check the list below."
+  },
+  "admin.invitations.retry_active": {
+    "other": "The original link is still valid. If you lost it, revoke this invitation before creating a new one."
   },
   "admin.invitations.days_label": {
     "other": "Valid for (days)"
