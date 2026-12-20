@@ -11,7 +11,7 @@ Source baseline `3cd1b8867f91a1ccd04c6de137f24cd919dac09b` on main, 2026-12-20 U
 
 ## Protocol evidence
 
-L1 means prose, L2 means registered machine artifacts, L3 means an executable rule, L4 means an independent implementation of the represented rule. Each row describes partial coverage. No complete volume has been independently qualified at all four levels. The L2 registry now lists artifacts for 11 of 20 volumes (55% presence, 0% fully qualified). No approved per-volume rule denominator exists.
+L1 means prose, L2 means registered machine artifacts, L3 means an executable rule, L4 means an independent implementation of the represented rule. Each row describes partial coverage. No complete volume has been independently qualified at all four levels. The L2 registry now lists artifacts for 17 of 20 volumes (85% presence, 0% fully qualified). No approved per-volume rule denominator exists.
 
 | CPS | L1 | L2 | L3 and L4 evidence to run | Remaining boundary |
 |---|---|---|---|---|
@@ -21,13 +21,19 @@ L1 means prose, L2 means registered machine artifacts, L3 means an executable ru
 | 003 | Transition recovery | State model and graphs | Rust matrices and Python oracle | Full command authorization |
 | 004 | Capacity recovery | Arithmetic model | Python, extracted SQL, Rust projection and Go boundaries | Full storage reachability |
 | 005–007 | Mixed approved direction and draft economics | Activity, controller, reward and budget | Pure Go, Python and Rust arithmetic | No production activation |
-| 008–010 | Draft | Pending | No cross-language qualification | Sponsorship, participation and incentive policy |
-| 011 | Draft | Pending | Go governance | Recovery semantics |
-| 012 | Decision guards | Dispute decision schema and cases | Python and Rust preflight, Go service tests | High-impact and elected reviewer semantics |
+| 008–009 | Draft | Pending | No cross-language qualification | Sponsorship and economic trust policy |
+| 010 | SEC-026 | Signal window and key cases | 32 cases in Python, Rust and Go with SQLite | Wider abuse eligibility remains a proposal |
+| 011 | SEC-011 | Dual control | 34 cases in Python, Rust, WASM and Go with SQLite | Recovery semantics and full pending lifecycle |
+| 012 | Decision guards | Dispute decision schema and cases | 46 cases in Python, Rust, WASM and Go service tests | High-impact and elected reviewer semantics |
 | 013 | Normative audit, proposed checkpoints | Audit chain | Go, Python and Rust audit vectors | Operational rollback and recovery qualification |
-| 014–016 | Security and storage boundaries | Pending | Go authorization and restore tests, Rust backup primitives | Export, identity and durable recovery contracts |
+| 014 | Export privacy | Admission and disclosure | 43 cases in Python, Rust and Go | Full archive and erasure qualification |
+| 015 | Network access | Scope and binding | 96 cases in Python, Rust and Go | MFA, revocation and lifecycle remain with host |
+| 016 | Durable settlement | Failure schedule | Go SQLite rollback at 14 writes and commit, retry and replay after reopen | Power loss and alternative storage qualification |
 | 017 | Normative API | Minor-unit schema and cases | 35 cases × 3 profiles in Python, Go and Rust | Remaining live paths and version migration |
-| 018–019 | Draft | Pending | Conformance harness implemented | Independent qualification and deferred simulation |
+| 018 | Draft | Pending | Experimental simulator | Discretionary simulation deferred |
+| 019 | Conformance profile | 16 module rows | Python checks registered entry points against CI | Independent qualification |
+
+The [conformance profile](../protocols/conformance-profile.json) identifies the implementation tests. The registry pins 88 files across 17 modules including the profile. The Rust CLI counts 324 rule cases and 88 digest checks separately by suite. Additional workspace tests exercise the newer guards.
 
 ## Implementation measures
 
@@ -45,7 +51,7 @@ The generated application matrix contains 65 FR rows. Counting only status begin
 | 060–069 | Administration | 10/10 |
 | 070–078 | Disputes | 9/9 |
 | 080–085 | Audit | 6/6 |
-| 090–095 | Exports | 5/6 (83.3%), FR-095 partial |
+| 090–095 | Exports | 5/6 (83.3%), FR-095 ledger and member fixtures covered, size and duration thresholds open |
 
 ## PR reconciliation at baseline
 

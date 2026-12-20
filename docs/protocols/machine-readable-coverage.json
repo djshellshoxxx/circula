@@ -181,7 +181,7 @@
     },
     {
       "id": "CPS-010",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -190,7 +190,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "signal-vector.schema.json",
+        "signal-vectors.json"
+      ]
     },
     {
       "id": "CPS-011",
@@ -320,7 +323,7 @@
     },
     {
       "id": "CPS-019",
-      "status": "pending-complete-machine-model",
+      "status": "partial-machine-model",
       "required": [
         "typed-contract",
         "rules",
@@ -329,7 +332,10 @@
         "source-traceability",
         "diagram-model"
       ],
-      "available": []
+      "available": [
+        "conformance-profile.json",
+        "conformance-profile.schema.json"
+      ]
     }
   ]
 }

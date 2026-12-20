@@ -311,6 +311,38 @@
         "atomicity-vectors.json": "ca8122b2bed2903a78266badd9765dc95d0b08ac9970e08da2b087849ad2d4f9",
         "conformance/test_atomicity.py": "40c5b8aacfbbc7ef90a5f74ed3a830d63c1d20c17ba1ae3ca356ff255e4d6135"
       }
+    },
+    {
+      "id": "signal",
+      "cps_volume": "CPS-010",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["signal-vector.schema.json"],
+      "vectors": ["signal-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_signal.py"],
+      "pinned_sha256": {
+        "signal-vector.schema.json": "3051dfd5a5ee051262c33199209bc6d0a0135811cc6b6d4d2816c191e03441f6",
+        "signal-vectors.json": "c1e828ef59ddefc6a02b1a1c532be8001610e8b487b8ba54743eb5f3c342b453",
+        "conformance/test_signal.py": "66532005ef27b5f2726bf10fade8d5bc21bcf86ece9bcbf9781839396a797f1f"
+      }
+    },
+    {
+      "id": "profile",
+      "cps_volume": "CPS-019",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": ["conformance-profile.json"],
+      "schemas": ["conformance-profile.schema.json"],
+      "vectors": [],
+      "adapters": [],
+      "conformance": ["conformance/test_profile.py"],
+      "pinned_sha256": {
+        "conformance-profile.json": "d482ea8fb041aed30a33561585d3d5c702382af2779f752a8016344e226bd1ad",
+        "conformance-profile.schema.json": "710538f5c84b2bf9d94edb1f0c7d60cd83e6db9c785d38d4268353e35290d700",
+        "conformance/test_profile.py": "ceba82d3123d6c255c3ff473661db89b30f1a0abaf2b91baa3ac6f5bd0c9a0ee"
+      }
     }
   ]
 }

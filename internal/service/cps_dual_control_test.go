@@ -13,9 +13,9 @@ import (
 	"github.com/djshellshoxxx/circula/internal/store"
 )
 
-type cpsDualClock struct{ now time.Time }
+type cpsFixtureClock struct{ now time.Time }
 
-func (c cpsDualClock) Now() time.Time { return c.now }
+func (c cpsFixtureClock) Now() time.Time { return c.now }
 
 // TestCPSDualControl checks the actual decision helpers and SQLite predicates.
 // Temporary projections on one connection represent the already-resolved facts
@@ -74,7 +74,7 @@ func TestCPSDualControl(t *testing.T) {
  CREATE TEMP TABLE audit_heads(network_id TEXT PRIMARY KEY,seq INTEGER,hash TEXT);
  `)
 	now := time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC)
-	s := &Service{cfg: Config{Clock: cpsDualClock{now}, IDs: uuidV7{}, PendingAdjustmentTTL: 7 * 24 * time.Hour}}
+	s := &Service{cfg: Config{Clock: cpsFixtureClock{now}, IDs: uuidV7{}, PendingAdjustmentTTL: 7 * 24 * time.Hour}}
 	for _, v := range suite.Cases {
 		t.Run(v.ID, func(t *testing.T) {
 			in := v.Input

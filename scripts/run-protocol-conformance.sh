@@ -140,6 +140,7 @@ run_go_boundary() {
 
 run_go_boundary ./internal/service TestCPSAcceptance
 run_go_boundary ./internal/service TestCPSDisputeDecisions
+run_go_boundary ./internal/service TestCPSSignals
 run_go_boundary ./internal/service TestCPSDualControl
 run_go_boundary ./internal/service TestCPSExportGuards
 run_go_boundary ./internal/service TestCPSNetworkAccess
