@@ -3,6 +3,7 @@ package service_test
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -64,7 +65,11 @@ func TestCPSSettlementAtomicity(t *testing.T) {
 	// A deferred FK leaves every statement successful and fails only COMMIT.
 	exec("CREATE TABLE cps_commit_fault (network TEXT REFERENCES networks(id) DEFERRABLE INITIALLY DEFERRED)")
 	published := 0
-	sink := func(*domain.AuditEvent) { published++ }
+	var event *domain.AuditEvent
+	sink := func(e *domain.AuditEvent) {
+		event = e
+		published++
+	}
 	f.Store.SetAuditSink(sink)
 	before := tu.Snapshot(t, db)
 	expectedRows := map[string]int{
@@ -122,6 +127,24 @@ func TestCPSSettlementAtomicity(t *testing.T) {
 	committed := tu.Snapshot(t, db)
 	reopen()
 	unchanged(committed, 1)
+	if event == nil || event.NetworkID != f.Net.ID || event.Action != domain.ActTxCompleted ||
+		event.ActorType != domain.ActorMember || event.ActorID != f.BobM.ID ||
+		event.TargetType != "transaction" || event.TargetID != posted.ID ||
+		len(event.SubjectIDs) != 2 || !slices.Contains(event.SubjectIDs, f.AliceM.ID) || !slices.Contains(event.SubjectIDs, f.BobM.ID) {
+		t.Fatal("published completion must identify the accepting member, transaction and both parties")
+	}
+	var parties int
+	noErr(t, db.QueryRow(`SELECT COUNT(DISTINCT s.member_id)
+        FROM audit_events e
+        JOIN audit_heads h ON h.network_id=e.network_id AND h.seq=e.seq AND h.hash=e.hash
+        JOIN audit_subjects s ON s.audit_id=e.id AND s.network_id=e.network_id
+        WHERE e.network_id=? AND e.id=? AND e.seq=? AND e.hash=?
+          AND e.action=? AND e.actor_type=? AND e.actor_id=? AND e.target_type=? AND e.target_id=?
+          AND s.member_id IN (?,?)`, event.NetworkID, event.ID, event.Seq, event.Hash,
+		event.Action, event.ActorType, event.ActorID, event.TargetType, event.TargetID, f.AliceM.ID, f.BobM.ID).Scan(&parties))
+	if parties != 2 {
+		t.Fatal("reopened audit head or party links do not match the published completion")
+	}
 	replay := tu.Must(accept())
 	if replay.ID != posted.ID || replay.LedgerSeq != posted.LedgerSeq || replay.Status != posted.Status {
 		t.Fatal("retry returned a different result")
