@@ -1,0 +1,28 @@
+{
+  "observed_output_free": 1432928256,
+  "observed_host_available": 3318091776,
+  "required_output_free": 1073741824,
+  "required_host_available": 3758096384,
+  "result": "REFUSED before gofmt child: host admission floor",
+  "go_children": 0,
+  "gofmt_children": 0,
+  "tests_executed": 0,
+  "sdk_files_read": [
+    {
+      "sdk_path": "bin/go",
+      "bytes": 15675106,
+      "sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f"
+    },
+    {
+      "sdk_path": "src/math/rand/regress_test.go",
+      "bytes": 18206,
+      "sha256": "bfd84f4881dd8bd1f057ccc4ba989b88194647a2cd791d7e96bb9e3133f0baa7"
+    },
+    {
+      "sdk_path": "src/math/rand/v2/pcg_test.go",
+      "bytes": 1937,
+      "sha256": "5df0d332d8ae9fcc3a53e2b634f1db823e9bcda62947a5fe458f8aa46d5dbe06"
+    }
+  ],
+  "remaining": "gofmt, exact clean runtime/module/Git binding, unit/guard normal-race, changed-package compile and traceability regeneration/whole candidate gates"
+}

@@ -1,0 +1,101 @@
+{
+  "files": [
+    "internal/service/stress_hotspot_test.go",
+    "internal/service/qa007_oversubscription_test.go",
+    "internal/service/qa001_sequences_test.go",
+    "internal/service/loadtest_test.go",
+    "internal/service/export_reconcile_test.go",
+    "internal/service/stress_test.go",
+    "internal/service/property_test.go",
+    "internal/service/ledger_property_test.go",
+    "internal/service/ledger_prop_test.go",
+    "internal/econ/reward_test.go",
+    "internal/econ/activity_test.go",
+    "internal/econ/controller_test.go",
+    "internal/domain/domain_test.go",
+    "internal/pwlist/pwlist_test.go",
+    "internal/api/export_memory_test.go"
+  ],
+  "constructors": [
+    {
+      "path": "internal/service/stress_hotspot_test.go",
+      "from": "rand.New(rand.NewSource(int64(wi) + 7))",
+      "to": "rand.New(t, int64(wi) + 7)"
+    },
+    {
+      "path": "internal/service/qa007_oversubscription_test.go",
+      "from": "rand.New(rand.NewSource(seed))",
+      "to": "rand.New(t, seed)"
+    },
+    {
+      "path": "internal/service/qa001_sequences_test.go",
+      "from": "rand.New(rand.NewSource(seed))",
+      "to": "rand.New(r.t, seed)"
+    },
+    {
+      "path": "internal/service/loadtest_test.go",
+      "from": "rand.New(rand.NewPCG(uint64(w)+1, 42))",
+      "to": "rand.NewPCG(t, uint64(w)+1, 42)"
+    },
+    {
+      "path": "internal/service/export_reconcile_test.go",
+      "from": "rand.New(rand.NewSource(seed))",
+      "to": "rand.New(t, seed)"
+    },
+    {
+      "path": "internal/service/stress_test.go",
+      "from": "rand.New(rand.NewSource(int64(wi) + 100))",
+      "to": "rand.New(t, int64(wi) + 100)"
+    },
+    {
+      "path": "internal/service/property_test.go",
+      "from": "rand.New(rand.NewSource(seed))",
+      "to": "rand.New(t, seed)"
+    },
+    {
+      "path": "internal/service/ledger_property_test.go",
+      "from": "rand.New(rand.NewPCG(uint64(seed), 0x9e3779b97f4a7c15^stream))",
+      "to": "rand.NewPCG(t, uint64(seed), 0x9e3779b97f4a7c15^stream)"
+    },
+    {
+      "path": "internal/service/ledger_prop_test.go",
+      "from": "rand.New(rand.NewSource(seed))",
+      "to": "rand.New(t, seed)"
+    },
+    {
+      "path": "internal/econ/reward_test.go",
+      "from": "rand.New(rand.NewPCG(3, 4))",
+      "to": "rand.NewPCG(t, 3, 4)"
+    },
+    {
+      "path": "internal/econ/reward_test.go",
+      "from": "rand.New(rand.NewPCG(5, 6))",
+      "to": "rand.NewPCG(t, 5, 6)"
+    },
+    {
+      "path": "internal/econ/activity_test.go",
+      "from": "rand.New(rand.NewPCG(1, 2))",
+      "to": "rand.NewPCG(t, 1, 2)"
+    },
+    {
+      "path": "internal/econ/controller_test.go",
+      "from": "rand.New(rand.NewPCG(1, 2))",
+      "to": "rand.NewPCG(t, 1, 2)"
+    },
+    {
+      "path": "internal/domain/domain_test.go",
+      "from": "rand.New(rand.NewSource(1))",
+      "to": "rand.New(t, 1)"
+    },
+    {
+      "path": "internal/pwlist/pwlist_test.go",
+      "from": "rand.New(rand.NewPCG(1, 2))",
+      "to": "rand.NewPCG(t, 1, 2)"
+    },
+    {
+      "path": "internal/api/export_memory_test.go",
+      "from": "rand.New(rand.NewSource(1))",
+      "to": "rand.New(t.reporter, 1)"
+    }
+  ]
+}

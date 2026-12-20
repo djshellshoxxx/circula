@@ -1,0 +1,44 @@
+[
+  {
+    "args": [
+      "git",
+      "read-tree",
+      "182e85be48125684be6547b01c29f5e36cbe0f7f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "apply",
+      "--cached",
+      "--check",
+      "/workspace/scratch/7b1543290b2c/circula-qa041-seeds-20261220/seed-reporting.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "apply",
+      "--cached",
+      "/workspace/scratch/7b1543290b2c/circula-qa041-seeds-20261220/seed-reporting.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "write-tree"
+    ],
+    "exit": 0,
+    "stdout": "3d85e41ad9c6015a95d5bd2ccd75275da97cbf24\n",
+    "stderr": ""
+  }
+]

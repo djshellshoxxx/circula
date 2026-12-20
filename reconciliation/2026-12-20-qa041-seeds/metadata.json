@@ -1,0 +1,144 @@
+{
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "candidate": "d928134f58ed2a444bd46b7bf8240d2eb355aa30",
+  "tree": "3d85e41ad9c6015a95d5bd2ccd75275da97cbf24",
+  "mainJobs": {
+    "run": 50606523417,
+    "jobs": [
+      {
+        "id": 156154514245,
+        "name": "build release targets",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514469,
+        "name": "API contract and load smoke",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514480,
+        "name": "reproducible build (two builds, same sha256)",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514555,
+        "name": "test (ubuntu-24.04)",
+        "status": "in_progress",
+        "result": null
+      },
+      {
+        "id": 156154514559,
+        "name": "fuzz smoke (RB-017)",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514567,
+        "name": "test (macos-15-intel)",
+        "status": "in_progress",
+        "result": null
+      },
+      {
+        "id": 156154514631,
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514686,
+        "name": "test (windows-2022)",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514688,
+        "name": "e2e (Playwright, axe, keyboard)",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "id": 156154514696,
+        "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+        "status": "completed",
+        "result": "success"
+      }
+    ]
+  },
+  "prs": [
+    {
+      "n": 183,
+      "head": "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb",
+      "base": "main"
+    },
+    {
+      "n": 179,
+      "head": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
+      "base": "main"
+    },
+    {
+      "n": 177,
+      "head": "145e6cec868723775290d796204ab621c32efd3d",
+      "base": "main"
+    },
+    {
+      "n": 174,
+      "head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+      "base": "main"
+    },
+    {
+      "n": 173,
+      "head": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+      "base": "main"
+    },
+    {
+      "n": 172,
+      "head": "e508d11a9e9bd31b26934a0341e8699442a3805e",
+      "base": "main"
+    },
+    {
+      "n": 171,
+      "head": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc",
+      "base": "main"
+    },
+    {
+      "n": 170,
+      "head": "c36d2744202163f387240d8f55cef2c18f33a3ee",
+      "base": "main"
+    },
+    {
+      "n": 167,
+      "head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
+      "base": "main"
+    },
+    {
+      "n": 163,
+      "head": "67900e8a81454b74a8becabc88406aaab08da251",
+      "base": "main"
+    },
+    {
+      "n": 107,
+      "head": "b8cb63bfc6d2a969d972f55937cdc2070d5eba34",
+      "base": "claude/gov-021-admin-recovery"
+    },
+    {
+      "n": 85,
+      "head": "0d480a5b348f3d385df0dc9c9a3e43a0b03a8332",
+      "base": "main"
+    },
+    {
+      "n": 83,
+      "head": "af54887aa0cd63ba080e2944aa52a5b759b008ca",
+      "base": "main"
+    }
+  ],
+  "latestCapacity": {
+    "workspace_free": 774131712,
+    "tmp_free": 1399226368,
+    "host_available": 3741569024,
+    "host_admission": 3758096384,
+    "go_gofmt_test_children": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "public_files": {
+    "README.md": {
+      "bytes": 8580,
+      "sha256": "245d013e59ee8024240e675eeaf5f25fe2aa4b90fb76e8a6814ac68674e246c8"
+    },
+    "admission.json": {
+      "bytes": 967,
+      "sha256": "f45f92866da6dc427640636963b7a93cc2a1493868b04b6e5d85db74142c9ffd"
+    },
+    "callsite-rewrites.json": {
+      "bytes": 3147,
+      "sha256": "ed4c226990a811bf2412a897c6ec97cf03516c155ecf389abfb76b301558e2fb"
+    },
+    "inventory.json": {
+      "bytes": 26484,
+      "sha256": "df88f177ce5e33867b75a8ad5a4faef084cf791b09137e8ca102845aa0a17ed3"
+    },
+    "metadata.json": {
+      "bytes": 3405,
+      "sha256": "5e4bdf357d4e45fd29a4affd3fc595cd94405978493d53dd70c7cae336e6df32"
+    },
+    "patch-verification.json": {
+      "bytes": 767,
+      "sha256": "fe79e2215424dfc72d06a3923321e4498a67420dc7d33e01947b0323436533db"
+    },
+    "seed-reporting.patch": {
+      "bytes": 30766,
+      "sha256": "1c688cfcbfa06058a5ce15610e396dec356c53ef881fed77f4a2eafc8e6cbbd5"
+    },
+    "source-manifest.json": {
+      "bytes": 3918,
+      "sha256": "fa6bd252d47b5b562b4d929df4d608fb92be9cb1aa3a7e99f99cb540d029b2d5"
+    }
+  },
+  "source_review": "independent source inspection only; no native formatting/compile/runtime pass",
+  "executed_go_children": 0,
+  "qualification_block": "host and workspace admission floors not met"
+}
