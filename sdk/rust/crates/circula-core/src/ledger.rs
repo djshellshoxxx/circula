@@ -199,6 +199,24 @@ pub struct ProposeTransferRequest {
     pub note: Option<String>,
 }
 
+/// Live authorization facts supplied by the trusted adapter in its serialized
+/// write unit. Never deserialize these from the caller's command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AcceptanceGuards {
+    /// A consistency failure has frozen network writes.
+    pub network_frozen: bool,
+    /// The actor has write scope and active membership.
+    pub actor_authorized: bool,
+    /// The actor has accepted the current network terms.
+    pub terms_accepted: bool,
+    /// The network currently permits new trades.
+    pub trading_enabled: bool,
+    /// The other party still has active membership.
+    pub counterparty_active: bool,
+    /// Current policy blocks the flagged payer from committing a payment.
+    pub payer_blocked: bool,
+}
+
 /// Request to accept a proposed trade and atomically post both ledger legs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AcceptTransferRequest {
@@ -348,6 +366,14 @@ pub enum LedgerError {
     },
     /// Actor is not authorized to perform this action (e.g., proposer attempting to accept own trade).
     Forbidden(&'static str),
+    /// The actor has not accepted the current network terms.
+    TermsRequired,
+    /// Network writes are frozen after a consistency failure.
+    NetworkFrozen,
+    /// New postings are suspended.
+    TradingSuspended,
+    /// Required audit staging failed before commit.
+    AuditFailed,
     /// Idempotency key was empty.
     IdempotencyKeyRequired,
     /// Idempotency key was previously used with a different request payload (LED-4).
@@ -411,6 +437,10 @@ impl fmt::Display for LedgerError {
                 max_tx_amount,
             } => write!(f, "amount {amount} exceeds policy maximum {max_tx_amount}"),
             Self::Forbidden(msg) => write!(f, "forbidden: {msg}"),
+            Self::TermsRequired => write!(f, "current terms must be accepted"),
+            Self::NetworkFrozen => write!(f, "network frozen"),
+            Self::TradingSuspended => write!(f, "trading suspended"),
+            Self::AuditFailed => write!(f, "audit staging failed"),
             Self::IdempotencyKeyRequired => write!(f, "idempotency key required"),
             Self::IdempotencyKeyReused => {
                 write!(f, "idempotency key reused with a different request")
@@ -445,18 +475,20 @@ struct IdemKey {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct IdemRecord {
+    created_at: i64,
     fingerprint: [u8; 32],
     result_tx_id: String,
 }
 
 /// Deterministic, portable in-memory mutual-credit ledger engine (CPS-002).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LedgerKernel {
     config: LedgerConfig,
     accounts: BTreeMap<String, Account>,
     transactions: BTreeMap<String, Transaction>,
     entries: Vec<Entry>,
     credit_checks: Vec<PostingCreditCheck>,
+    idempotency_ttl: Option<i64>,
     idempotency: BTreeMap<IdemKey, IdemRecord>,
     ledger_seq: u64,
     next_tx_num: u64,
@@ -473,11 +505,33 @@ impl LedgerKernel {
             transactions: BTreeMap::new(),
             entries: Vec::new(),
             credit_checks: Vec::new(),
+            idempotency_ttl: None,
             idempotency: BTreeMap::new(),
             ledger_seq: 0,
             next_tx_num: 0,
             next_entry_id: 0,
         })
+    }
+
+    /// Creates a kernel with a finite service replay window in caller clock ticks.
+    /// For CPS-002 §7.1 millisecond clocks pass 604_800_000 (seven days).
+    /// The clock must be trusted and nondecreasing. The original constructor
+    /// retains records indefinitely for callers with no time unit.
+    pub fn with_idempotency_ttl(config: LedgerConfig, ttl: i64) -> Result<Self, LedgerError> {
+        if ttl <= 0 {
+            return Err(LedgerError::Validation("idempotency TTL must be positive"));
+        }
+        let mut kernel = Self::new(config)?;
+        kernel.idempotency_ttl = Some(ttl);
+        Ok(kernel)
+    }
+
+    /// Purges expired replay records. Expiry is also enforced lazily on lookup.
+    pub fn purge_expired_keys(&mut self, now: i64) {
+        if let Some(ttl) = self.idempotency_ttl {
+            self.idempotency
+                .retain(|_, rec| now.saturating_sub(rec.created_at) < ttl);
+        }
     }
 
     /// Returns the kernel's network configuration.
@@ -503,6 +557,9 @@ impl LedgerKernel {
         }
         if self.accounts.contains_key(&id) {
             return Err(LedgerError::DuplicateAccount(id));
+        }
+        if is_system && self.accounts.values().any(|acc| acc.is_system) {
+            return Err(LedgerError::Validation("system account already exists"));
         }
         let account = Account {
             id: id.clone(),
@@ -537,6 +594,9 @@ impl LedgerKernel {
         limit_override: Option<i64>,
         expires_at: Option<i64>,
     ) -> Result<(), LedgerError> {
+        if limit_override.is_none() && expires_at.is_some() {
+            return Err(LedgerError::Validation("expiry requires a limit override"));
+        }
         if let Some(lim) = limit_override {
             if !(0..=MAX_POLICY_AMOUNT).contains(&lim) {
                 return Err(LedgerError::Validation("limit_override out of range"));
@@ -663,7 +723,7 @@ impl LedgerKernel {
             actor_id: req.proposer_account_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -753,6 +813,7 @@ impl LedgerKernel {
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: tx_id,
             },
@@ -764,11 +825,48 @@ impl LedgerKernel {
     ///
     /// On any failure (expired proposal, self-acceptance, inactive account, `±MAX_BALANCE` bound,
     /// or LED-5 credit limit), no entries are appended, no balances change, and no idempotency
-    /// record is saved.
+    /// record is saved. This low-level method assumes external authorization and
+    /// audit coupling. Use [`Self::accept_transfer_guarded`] to enforce live guards.
     pub fn accept_transfer(
         &mut self,
         req: AcceptTransferRequest,
     ) -> Result<Transaction, LedgerError> {
+        self.accept_transfer_guarded(
+            req,
+            AcceptanceGuards {
+                network_frozen: false,
+                actor_authorized: true,
+                terms_accepted: true,
+                trading_enabled: true,
+                counterparty_active: true,
+                payer_blocked: false,
+            },
+            |_| Ok(()),
+        )
+    }
+
+    /// Recheck write access before replay, and posting guards only on a fresh
+    /// command. The callback receives the completed transaction once all checks
+    /// pass, before any mutation. Its failure leaves the entire kernel unchanged.
+    ///
+    /// The adapter must stage the audit event in the same write unit as this
+    /// kernel's changes and discard both on persistence failure. The callback
+    /// must not independently commit external side effects.
+    pub fn accept_transfer_guarded(
+        &mut self,
+        req: AcceptTransferRequest,
+        guards: AcceptanceGuards,
+        stage_audit: impl FnOnce(&Transaction) -> Result<(), LedgerError>,
+    ) -> Result<Transaction, LedgerError> {
+        if guards.network_frozen {
+            return Err(LedgerError::NetworkFrozen);
+        }
+        if !guards.actor_authorized {
+            return Err(LedgerError::Forbidden("actor is not authorized to trade"));
+        }
+        if !guards.terms_accepted {
+            return Err(LedgerError::TermsRequired);
+        }
         validate_idempotency_key(&req.idempotency_key)?;
         let fp = fingerprint_accept(&req);
         let idem_key = IdemKey {
@@ -776,7 +874,7 @@ impl LedgerKernel {
             actor_id: req.actor_account_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -786,15 +884,17 @@ impl LedgerKernel {
             .ok_or_else(|| LedgerError::TransactionNotFound(req.tx_id.clone()))?
             .clone();
 
-        if tx_snapshot.kind != TxKind::Trade {
-            return Err(LedgerError::Validation("only trades can be accepted"));
-        }
         if req.actor_account_id != tx_snapshot.payer_account_id
             && req.actor_account_id != tx_snapshot.payee_account_id
         {
-            return Err(LedgerError::Forbidden(
-                "actor is not a party to this transaction",
-            ));
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(req.tx_id));
+        }
+        if tx_snapshot.kind != TxKind::Trade {
+            return Err(LedgerError::InvalidState(StateError::InvalidTxTransition {
+                from: tx_snapshot.status,
+                cmd: TxCommand::Accept,
+            }));
         }
         if req.actor_account_id == tx_snapshot.created_by {
             return Err(LedgerError::Forbidden(
@@ -802,10 +902,24 @@ impl LedgerKernel {
             ));
         }
         let next_status = next_tx_status(tx_snapshot.status, TxCommand::Accept)?;
+        if !guards.trading_enabled {
+            return Err(LedgerError::TradingSuspended);
+        }
         if is_expired(tx_snapshot.expires_at, req.now) {
             return Err(LedgerError::ProposalExpired);
         }
 
+        // Go checks the payer before the payee. If the actor is the payer,
+        // their blocker precedes the other party's inactive membership.
+        if guards.payer_blocked
+            && (guards.counterparty_active || req.actor_account_id == tx_snapshot.payer_account_id)
+        {
+            return Err(LedgerError::Forbidden("payer is blocked from posting"));
+        }
+
+        if !guards.counterparty_active {
+            return Err(LedgerError::AccountInactive(tx_snapshot.created_by));
+        }
         let (payer_bal, payer_limit, payer_is_system) = {
             let payer = self
                 .accounts
@@ -844,29 +958,25 @@ impl LedgerKernel {
             payer_is_system,
         )?;
 
-        // Atomic commit: append both entries, update both cached balances, transition tx status.
-        let seq = self.post_legs(
-            &tx_snapshot.id,
-            &tx_snapshot.payer_account_id,
-            &tx_snapshot.payee_account_id,
-            tx_snapshot.amount,
+        let mut updated = tx_snapshot;
+        updated.status = next_status;
+        updated.accepted_by = Some(req.actor_account_id);
+        updated.completed_at = Some(req.now);
+        updated.ledger_seq = Some(self.ledger_seq + 1);
+        stage_audit(&updated)?;
+
+        self.post_legs(
+            &updated.id,
+            &updated.payer_account_id,
+            &updated.payee_account_id,
+            updated.amount,
             req.now,
         );
-
-        let updated = {
-            let tx = self
-                .transactions
-                .get_mut(&req.tx_id)
-                .expect("validated transaction must exist");
-            tx.status = next_status;
-            tx.accepted_by = Some(req.actor_account_id);
-            tx.completed_at = Some(req.now);
-            tx.ledger_seq = Some(seq);
-            tx.clone()
-        };
+        self.transactions.insert(req.tx_id, updated.clone());
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: updated.id.clone(),
             },
@@ -949,7 +1059,7 @@ impl LedgerKernel {
             actor_id: req.actor_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -1058,6 +1168,7 @@ impl LedgerKernel {
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: rev_id,
             },
@@ -1262,8 +1373,15 @@ impl LedgerKernel {
         &self,
         key: &IdemKey,
         fp: [u8; 32],
+        now: i64,
     ) -> Result<Option<Transaction>, LedgerError> {
         if let Some(rec) = self.idempotency.get(key) {
+            if self
+                .idempotency_ttl
+                .is_some_and(|ttl| now.saturating_sub(rec.created_at) >= ttl)
+            {
+                return Ok(None);
+            }
             if rec.fingerprint != fp {
                 return Err(LedgerError::IdempotencyKeyReused);
             }
@@ -1387,9 +1505,12 @@ fn fingerprint_propose(req: &ProposeTransferRequest) -> [u8; 32] {
 
 fn fingerprint_accept(req: &AcceptTransferRequest) -> [u8; 32] {
     let mut h = Sha256::new();
-    hash_str(&mut h, "circula.idem.accept.v1");
-    hash_str(&mut h, &req.tx_id);
-    hash_str(&mut h, &req.actor_account_id);
+    // CPS-002 §7.3: tx.accept already scopes the actor in IdemKey. Every
+    // ID the kernel can issue is ASCII "tx-" + digits, requiring no JSON
+    // escaping. Unknown IDs can never create a replay record.
+    h.update(br#"{"TxID":""#);
+    h.update(req.tx_id.as_bytes());
+    h.update(br#""}"#);
     h.finalize().into()
 }
 
@@ -1438,7 +1559,11 @@ mod tests {
         assert!(k
             .set_limit_override("alice", Some(MAX_POLICY_AMOUNT + 1), None)
             .is_err());
+        assert!(k.set_limit_override("alice", None, Some(42)).is_err());
         assert_eq!(k.account("alice").unwrap().limit_override, None);
+        assert!(k
+            .create_account("system-2", true, AccountState::Active)
+            .is_err());
     }
 
     #[test]
@@ -1515,6 +1640,21 @@ mod tests {
         assert_eq!(k.account("alice").unwrap().balance, -99);
         assert_eq!(k.account("bob").unwrap().balance, 99);
         assert!(k.verify_ledger().ok);
+    }
+
+    #[test]
+    fn acceptance_fingerprint_matches_go_tx_ref() {
+        let request = AcceptTransferRequest {
+            tx_id: "tx-000001".into(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "key".into(),
+            now: 0,
+        };
+        let got = fingerprint_accept(&request);
+        assert_eq!(
+            got,
+            <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001"}"#))
+        );
     }
 
     #[test]
