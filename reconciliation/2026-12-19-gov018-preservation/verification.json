@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19 Pacific",
+  "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
+  "candidate": "8f351dec17720d5f2fcd99a17960158b7afeefec",
+  "tree": "a3206937ffba9631df4b32404c237d38d1532c1c",
+  "source_pr": 174,
+  "source_head": "4ea52a2c4725e0053dac29c9a3858277a6d8da61",
+  "source_blob": "bb9a96dd3fca9e660f387483bb116d4ae14d18e6",
+  "original_source_sha256": "9a7467e2f0ac57175dc8b49eb625a998b070fc4aa35667dca3958528d35fd85e",
+  "postimages": {
+    "internal/service/gov018_audit_projection_test.go": "9c35b6f4010085c34627b87d3e78161254c2c8ec",
+    "docs/specs/10-governance-operations.md": "0474fd60932afd1a69871c4dbc02d34120f59593",
+    "docs/TRACEABILITY.md": "19ad091cc27fee54dbf8e1c874f7494fbc933008"
+  },
+  "preimages": {
+    "internal/service/gov018_audit_projection_test.go": null,
+    "docs/specs/10-governance-operations.md": "c2b72a9052673c6bd995824901ef5e5ed0d5703a",
+    "docs/TRACEABILITY.md": "2a492c9ffe288e8fcee21ecd711cfb80f2937736"
+  },
+  "patch": {
+    "bytes": 23015,
+    "sha256": "ccc379e3eaff2776bc96691921c031d4a6da1a56b1f77120b612b74f2424217e",
+    "git_blob": "739160628c00939a8780014a918ba93d21c45e16"
+  },
+  "controller": {
+    "bytes": 5590,
+    "sha256": "54cf394a4787d1e97238ccb42b34d2c044a18f5c0e0b4cf16373201a716d1d29"
+  },
+  "runtime": "Go1.26.12 linux/amd64; Python3.12.16 stdlib; cc14.2.0",
+  "sdk_go_sha256": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+  "checks": {
+    "preflight": "Go version/hash, explicit GOMOD/Git binding, go mod verify and compiler success observed in tool output",
+    "traceability": "generation/check pass;531IDs,14builtwithoutcitation,0unknown,0duplicates,895of906legacycitations",
+    "native": "six Go commands exit0, normal/race two named tests per mode, vet service, separate CLI build clean exact VCS revision",
+    "patch_application": "isolated index from exact81ffa applied exact patch once and wrote exactcandidate tree"
+  },
+  "result": {
+    "head": "8f351dec17720d5f2fcd99a17960158b7afeefec",
+    "source_guards": 2627,
+    "tool_guards": 6,
+    "manifest_unchanged": true,
+    "minimum_output_free": 6604218368,
+    "minimum_host_available": 7105843200,
+    "seconds": 51.11292761799996,
+    "commands": 6,
+    "result": "pass"
+  },
+  "private_commitments": {
+    "receipts_sha256": "b380cfbe14a48de1563bdf11b413baf3f5e4bc2f46336b9fa2b1284cf73f712e",
+    "result_sha256": "17b0a62ccb0f8705c6aa6b6f64c6f6ffc2e98bd11d3823f550d63c5830cb7d92",
+    "manifest_sha256": "57a5f665b2dec2d31b86686f491a7fae84bdbca66d652be649948937d0fa2afa"
+  },
+  "review": "Independent original/current/final source, spec, controller prelaunch and actual12RAW/6receipts/all2633manifest hashes passed; not formal GitHub approval.",
+  "limits": "Selected Linux service path only; no full candidate suite/CI/Windows/macOS/browser/device/adoption/deployment. Six SDK tool files, not fullSDK/host. Cooperative process-group termination/polling deadlines; no hard memory/output cap. Fixture approval IdemRef empty, no nonempty IdemRef-redaction claim.",
+  "root": "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219"
+}

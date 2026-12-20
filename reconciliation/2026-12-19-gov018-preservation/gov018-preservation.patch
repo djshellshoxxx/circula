@@ -1,0 +1,177 @@
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index 2a492c9..19ad091 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `332e2a8` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `81ffa57` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -289,8 +289,8 @@ Source: [06-data-ledger-audit.md](specs/06-data-ledger-audit.md) · IDs: 51 · b
+ | DAT-030 | P1 | Each network's audit chain SHOULD be tamper-evident: each event stores a hash of its... | built | `internal/integrity/check.go` (AuditHash)<br>`internal/service/audit.go` (AuditHash)<br>`internal/service/audit.go` (audit)<br>`internal/service/verify.go` (VerifyLedger) | `internal/service/admin_recovery_test.go:TestGOV021RecoveryAuditVisibleToNetwork`<br>`internal/service/audit_test.go:TestAuditChainDetectsTampering` | service | not recorded | Per-network hash chain with head; unkeyed (DEC-044) |
+ | DAT-031 | P0 | An audit event MUST NOT contain passwords, session identifiers, token values, invitation... | built | `internal/domain/audit_sessions.go` (ActSessionRevoked) | `internal/service/audit_test.go:TestAuditEventContent` † | service | not recorded | Audit excludes secrets and tokens |
+ | DAT-032 | P1 | Audit events MUST be exportable in the same format as the ledger export (section 8). | built | `internal/service/export.go` (ExportAudit) † | `internal/service/audit_export_format_test.go:TestAuditExportUsesLedgerExportFormat` | service | not recorded | Audit export scope (FR-093) uses the ledger export format: `TestAuditExportUsesLedgerExportFormat` applies the same manifest, checksum, row-count, UTF-8 and CSV-dialect checks to the audit and ledger scopes in CSV and JSON, and checks the audit table encodes identically in the audit and full exports |
+-| DAT-033 | P0 | Members MAY see audit events that concern their own transactions and accounts, with actor... | built | `internal/api/routes.go` (routes)<br>`internal/service/audit_read.go` (ListAudit)<br>`internal/service/audit_read.go` (memberSafeKeys)<br>`internal/web/h_audit_scoped.go` (myAuditPage) | `internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/web/audit_export_catalog_test.go:TestAuditCatalogueDataAndControls`<br>`internal/web/audit_scoped_test.go:TestMemberAuditPage` | service, web | not recorded | Member own-audit view in API (`GET /api/v1/audit-events`) and web (`my_audit.html`). Re-checked 2026-11-12 |
+-| DAT-034 | P0 | Network administrators MUST be able to read the network's full audit history. Access MUST... | built | `internal/service/accounts.go` (AdminGetMemberBalance)<br>`internal/service/accounts.go` (PeekMemberBalance)<br>`internal/web/h_admin_f2.go` (reversePost)<br>`internal/service/audit_read.go` (ListAudit) † | `internal/api/sec004_api_get_readonly_test.go:sec004APIAuditedReads`<br>`internal/api/sec004_api_get_readonly_test.go:sec004APIReviewed`<br>`internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/web/reversal_balance_audit_test.go:TestReversalReviewAuditsBothDisclosedBalances`<br>`internal/web/sec004_get_readonly_test.go:sec004AuditedReads`<br>`internal/service/authz_test.go:TestAdminBalanceViewIsAudited` † | api, service, web | not recorded | Admin audit read is itself audited |
++| DAT-033 | P0 | Members MAY see audit events that concern their own transactions and accounts, with actor... | built | `internal/api/routes.go` (routes)<br>`internal/service/audit_read.go` (ListAudit)<br>`internal/service/audit_read.go` (memberSafeKeys)<br>`internal/web/h_audit_scoped.go` (myAuditPage) | `internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/service/gov018_audit_projection_test.go:TestGOV018WriteOffAppearsInChangeLogAndMemberHistory`<br>`internal/web/audit_export_catalog_test.go:TestAuditCatalogueDataAndControls`<br>`internal/web/audit_scoped_test.go:TestMemberAuditPage` | service, web | not recorded | Member own-audit view in API (`GET /api/v1/audit-events`) and web (`my_audit.html`). Re-checked 2026-11-12 |
++| DAT-034 | P0 | Network administrators MUST be able to read the network's full audit history. Access MUST... | built | `internal/service/accounts.go` (AdminGetMemberBalance)<br>`internal/service/accounts.go` (PeekMemberBalance)<br>`internal/web/h_admin_f2.go` (reversePost)<br>`internal/service/audit_read.go` (ListAudit) † | `internal/api/sec004_api_get_readonly_test.go:sec004APIAuditedReads`<br>`internal/api/sec004_api_get_readonly_test.go:sec004APIReviewed`<br>`internal/service/audit_test.go:TestAuditVisibilityForMembers`<br>`internal/service/gov018_audit_projection_test.go:TestGOV018WriteOffAppearsInChangeLogAndMemberHistory`<br>`internal/web/reversal_balance_audit_test.go:TestReversalReviewAuditsBothDisclosedBalances`<br>`internal/web/sec004_get_readonly_test.go:sec004AuditedReads`<br>+1 more | api, service, web | not recorded | Admin audit read is itself audited |
+ | DAT-035 | P0 | Dispute reviewers MUST be able to read audit events that concern disputes they are... | built | `internal/api/routes.go` (routes)<br>`internal/web/h_audit_scoped.go` (myAuditPage)<br>`internal/service/audit_read.go` (ListAudit) † | `internal/service/audit_test.go:TestAuditVisibilityForMembers` | service | not recorded | Reviewer scope served by the same API route and web view (`h_audit_scoped.go`). Re-checked 2026-11-12; Evidence: `TestAuditVisibilityForMembers` (reviewer dispute-only audit visibility). Citations are not execution results |
+ | DAT-036 | P0 | Platform operators MUST NOT read audit events except through the break-glass path in... | built | `internal/service/audit_read.go` (ListAudit) † | `internal/service/breakglass_test.go:TestBreakGlassAuditRows`<br>`internal/service/breakglass_test.go:TestBreakGlassGrantAdminExpires` | service | not recorded | No operator read path to audit; Evidence: `TestBreakGlassAuditRows`, `TestBreakGlassGrantAdminExpires` (audited temporary grants and expiry; absence of any alternate operator read path still needs inspection). Citations are not execution results |
+ | DAT-037 | P0 | Exports MUST use documented, open, machine-readable formats. The MVP format set is: CSV... | built | `internal/service/export.go` (Manifest)<br>`internal/service/export.go` (export)<br>`internal/service/export.go` (ManifestFile) † | `internal/service/audit_export_format_test.go:checkExportPackage`<br>`internal/service/export_schema_test.go:TestExportManifestFieldsDocumented`<br>`internal/service/export_test.go:TestFullExportJSON`<br>`internal/service/export_test.go:TestLedgerExportCSV` † | service | not recorded | CSV and JSON export with manifest and SHA-256 |
+@@ -533,7 +533,7 @@ Source: [10-governance-operations.md](specs/10-governance-operations.md) · IDs:
+ | GOV-015 | P0 | Reversals and adjustments | built | `internal/service/adjustments.go` (CreateAdjustment) †<br>`internal/service/reversal.go` (ReverseTransaction) † | `internal/service/reversal_test.go:TestFullReversal` † | service | not recorded | Reversal and adjustment are new transactions; originals unchanged |
+ | GOV-016 | P0 | Challenges and appeals | built | `internal/api/h_closure.go`<br>`internal/api/routes.go` (routes)<br>`internal/repository/closure_iface.go` (Challenge)<br>`internal/repository/closure_iface.go` (ClosureRepo)<br>`internal/service/challenges.go`<br>`internal/service/departure.go` (DepartMember)<br>+3 more | `internal/contract/contract_test.go:TestAPIMatchesOpenAPI`<br>`internal/service/closure_test.go:TestChallengeRemovalAndLimit`<br>`internal/service/disputes_response_test.go:TestReReviewWindow` † | contract, service | not recorded | Challenges to removal, credit-limit and listing decisions (non-involved decider, reasons, audit, notice); dispute appeal is the one re-review with its own period; objections to policy changes not built |
+ | GOV-017 | P1 | Dispute evidence | built | `internal/api/routes.go` † | - | - | not recorded | No dispute upload route; Inspection targets: `internal/api/routes.go`, `internal/web/web.go`, `internal/web/h_disputes.go` and dispute input types; absence of an upload capability is not established by a dedicated test. No execution result is implied |
+-| GOV-018 | P0 | Recovery of negative balances | partial | `internal/service/adjustments.go` (CreateAdjustment) † | `internal/service/dualcontrol_test.go:TestDualControlApproveFlow`<br>`internal/service/dualcontrol_test.go:TestDualControlDisabledByDefault`<br>`internal/service/qa016_qa022_gov018_per002_test.go:TestGOV018_WriteOffVisibleInAuditAndHistory`<br>`internal/service/trades_test.go:TestAcceptRechecksLimit`<br>`internal/service/trades_test.go:TestLimitReductionDoesNotPost` | service | not recorded | Status refresh 2026-12-03: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). A write-off is an administrator adjustment with a reason and an audit event, and above the dual-control threshold needs a second administrator (SEC-011, `TestDualControlApproveFlow`). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps); no test names a write-off in the change log |
++| GOV-018 | P0 | Recovery of negative balances | partial | `internal/service/adjustments.go` (CreateAdjustment) † | `internal/service/dualcontrol_test.go:TestDualControlDisabledByDefault`<br>`internal/service/gov018_audit_projection_test.go:TestGOV018WriteOffAppearsInChangeLogAndMemberHistory`<br>`internal/service/qa016_qa022_gov018_per002_test.go:TestGOV018_WriteOffVisibleInAuditAndHistory`<br>`internal/service/trades_test.go:TestAcceptRechecksLimit`<br>`internal/service/trades_test.go:TestLimitReductionDoesNotPost` | service | not recorded | Status refresh 2026-12-19: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). `TestGOV018_WriteOffVisibleInAuditAndHistory` covers adjustment and departure write-off visibility. `TestGOV018WriteOffAppearsInChangeLogAndMemberHistory` checks reason refusal, no posting before independent approval, administrator/member audit projections and the member's credit entry. Above the threshold a second administrator is required (SEC-011). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps). Citations are source coverage, not execution results |
+ | GOV-019 | P0 | Reduction of credit limit below current negative balance | built | - | `internal/service/trades_test.go:TestAcceptRechecksLimit` †<br>`internal/service/trades_test.go:TestLimitReductionDoesNotPost` † | service | not recorded | Limit reduction posts nothing; increases refused |
+ | GOV-020 | P0 | Administrator continuity | built | `internal/api/dto.go` (networkDTO)<br>`internal/domain/admin_recovery.go`<br>`internal/domain/types.go` (Network)<br>`internal/service/admin_recovery.go` (recoveryNetworkErr)<br>`internal/service/closure_schedule.go` (lifecycle)<br>`internal/service/departure.go` (settleOnDeparture)<br>+1 more | `cmd/circula/admin_recovery_job_test.go:TestGOV021JobRevokesEndedRecoveryTerm`<br>`cmd/circula/admin_recovery_test.go:seedOrphanedNetwork`<br>`internal/service/admin_recovery_test.go:orphan`<br>`internal/service/closure_test.go:TestAdminRequiredReadOnly`<br>`internal/service/departure_test.go:TestDepartureSettlementRefusedWhenAdminRequired`<br>`internal/service/ledger_auth_integration_regression_test.go:TestResolveDisputeRefusesReversalWhenAdministratorRequired`<br>+1 more | CLI, service | not recorded | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
+ | GOV-021 | P0 | Recovery when no administrator is available | partial | `cmd/circula/admin_recovery.go` (cmdAdminRecovery)<br>`cmd/circula/admin_recovery.go` (init)<br>`cmd/circula/serve.go` (expire)<br>`internal/api/h_admin_recovery.go` (objectAdminRecovery)<br>`internal/api/replay_auth.go` (replayPermission)<br>`internal/api/routes.go` (routes)<br>+23 more | `cmd/circula/admin_recovery_job_test.go:TestGOV021JobRevokesEndedRecoveryTerm`<br>`cmd/circula/admin_recovery_test.go:TestGOV021AdminRecoveryCLI`<br>`cmd/circula/admin_recovery_test.go:TestGOV021AdminRecoveryCLIListPaging`<br>`cmd/circula/admin_recovery_test.go:TestGOV021AdminRecoveryCLIUsage`<br>`cmd/circula/admin_recovery_test.go:TestGOV021NoOperatorCommandAppointsDirectly`<br>`internal/api/admin_recovery_test.go:TestGOV021AdminRecoveryListsContinue`<br>+40 more | CLI, api, contract, service, store, web | not recorded | Administrator recovery: a recorded, active member of a network with no active administrator asks in the web (session-only API); two different operator labels approve in the operator CLI, the second applying an ordinary admin role assignment; 7-day expiry; audited and notified to all members; no ledger change. Dual operator approval only: objection period and temporary term pending; operator identity is a typed label (residual risk, docs/ops/admin-recovery.md) |
+diff --git a/docs/specs/10-governance-operations.md b/docs/specs/10-governance-operations.md
+index c2b72a9..0474fd6 100644
+--- a/docs/specs/10-governance-operations.md
++++ b/docs/specs/10-governance-operations.md
+@@ -43,7 +43,7 @@ Summary: built 22, not built 0, partial 5.
+ | GOV-015 | P0 | built | Reversal and adjustment are new transactions; originals unchanged |
+ | GOV-016 | P0 | built | Challenges to removal, credit-limit and listing decisions (non-involved decider, reasons, audit, notice); dispute appeal is the one re-review with its own period; objections to policy changes not built |
+ | GOV-017 | P1 | built | No dispute upload route; Inspection targets: `internal/api/routes.go`, `internal/web/web.go`, `internal/web/h_disputes.go` and dispute input types; absence of an upload capability is not established by a dedicated test. No execution result is implied |
+-| GOV-018 | P0 | partial | Status refresh 2026-12-03: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). A write-off is an administrator adjustment with a reason and an audit event, and above the dual-control threshold needs a second administrator (SEC-011, `TestDualControlApproveFlow`). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps); no test names a write-off in the change log |
++| GOV-018 | P0 | partial | Status refresh 2026-12-19: trades continue within limits (`TestAcceptRechecksLimit`, `TestLimitReductionDoesNotPost`). `TestGOV018_WriteOffVisibleInAuditAndHistory` covers adjustment and departure write-off visibility. `TestGOV018WriteOffAppearsInChangeLogAndMemberHistory` checks reason refusal, no posting before independent approval, administrator/member audit projections and the member's credit entry. Above the threshold a second administrator is required (SEC-011). Remaining: dual control is off by default (`TestDualControlDisabledByDefault`) and write-offs below the threshold stay on one administrator (addenda/SEC-011.md Gaps). Citations are source coverage, not execution results |
+ | GOV-019 | P0 | built | Limit reduction posts nothing; increases refused |
+ | GOV-020 | P0 | built | Last-admin guard; a network with no active administrator is read-only (administrator required) and visible to members |
+ | GOV-021 | P0 | partial | Administrator recovery: a recorded, active member of a network with no active administrator asks in the web (session-only API); two different operator labels approve in the operator CLI, the second applying an ordinary admin role assignment; 7-day expiry; audited and notified to all members; no ledger change. Dual operator approval only: objection period and temporary term pending; operator identity is a typed label (residual risk, docs/ops/admin-recovery.md) |
+diff --git a/internal/service/gov018_audit_projection_test.go b/internal/service/gov018_audit_projection_test.go
+new file mode 100644
+index 0000000..9c35b6f
+--- /dev/null
++++ b/internal/service/gov018_audit_projection_test.go
+@@ -0,0 +1,125 @@
++package service_test
++
++import (
++	"encoding/json"
++	"strings"
++	"testing"
++
++	"github.com/djshellshoxxx/circula/internal/domain"
++	"github.com/djshellshoxxx/circula/internal/service"
++	tu "github.com/djshellshoxxx/circula/internal/testutil"
++)
++
++// GOV-018 / DAT-033 / DAT-034: administrators and the affected member see the same posted
++// write-off event, while the member's projection withholds administrator
++// identities and the reason, including from its summaries.
++func TestGOV018WriteOffAppearsInChangeLogAndMemberHistory(t *testing.T) {
++	d := newDC(t)
++	d.Trade(d.net.ID, d.a, d.b, d.aM, d.bM, 5000) // a at -5000
++	const why = "write-off: unrecoverable negative balance"
++	request := func(reason string) (*service.AdjustResult, error) {
++		return d.Svc.CreateAdjustmentRequest(d.Ctx, d.admin, d.net.ID, service.AdjustInput{
++			MemberID: d.aM.ID, Amount: 5000, Direction: service.AdjustCredit,
++			Reason: reason, IdempotencyKey: d.Key(),
++		})
++	}
++
++	entriesBefore, auditsBefore := ledgerEntryCount(t, d.world), auditEventCount(t, d.world)
++	_, err := request("")
++	wantCode(t, err, domain.ErrValidation)
++	if got := ledgerEntryCount(t, d.world); got != entriesBefore {
++		t.Errorf("write-off without a reason changed ledger entries: %d -> %d", entriesBefore, got)
++	}
++	if got := auditEventCount(t, d.world); got != auditsBefore {
++		t.Errorf("write-off without a reason changed audit events: %d -> %d", auditsBefore, got)
++	}
++
++	res := tu.Must(request(why))
++	if res.Pending == nil || res.Tx != nil {
++		t.Fatalf("write-off above dual-control threshold did not remain pending: %+v", res)
++	}
++	if got := d.balance(d.a).Balance; got != -5000 {
++		t.Fatalf("balance before approval = %d, want -5000", got)
++	}
++	if got := ledgerEntryCount(t, d.world); got != entriesBefore {
++		t.Fatalf("pending write-off changed ledger entries: %d -> %d", entriesBefore, got)
++	}
++	if evs := tu.Must(d.Svc.ListAudit(d.Ctx, d.a, d.net.ID, service.AuditQuery{Action: domain.ActAdjustment})); len(evs) != 0 {
++		t.Fatalf("member sees %d posted adjustments before approval, want 0", len(evs))
++	}
++
++	approver := d.admin2
++	approver.RequestID = "gov018-private-approval-request"
++	tx := tu.Must(d.Svc.ApproveAdjustment(d.Ctx, approver, d.net.ID, res.Pending.ID))
++	if got := d.balance(d.a).Balance; got != 0 {
++		t.Fatalf("balance after write-off = %d, want 0", got)
++	}
++
++	admin := tu.Must(d.Svc.ListAudit(d.Ctx, d.admin, d.net.ID, service.AuditQuery{Action: domain.ActAdjustment}))
++	if len(admin) != 1 {
++		t.Fatalf("administrators see %d posted adjustment events, want 1", len(admin))
++	}
++	event := admin[0]
++	var adminSummary struct {
++		Amount    int64                   `json:"amount"`
++		Direction service.AdjustDirection `json:"direction"`
++	}
++	if err := json.Unmarshal([]byte(event.SummaryAfter), &adminSummary); err != nil {
++		t.Fatalf("decode administrators' write-off summary: %v", err)
++	}
++	if event.ID == "" || event.TargetType != "transaction" || event.TargetID != tx.ID || event.NetworkID != d.net.ID ||
++		event.ActorType != domain.ActorAdmin || event.ActorID != d.admin2M.ID || event.Reason != why ||
++		adminSummary.Amount != 5000 || adminSummary.Direction != service.AdjustCredit {
++		t.Fatalf("administrators' write-off event has wrong target, actor, reason or amount: %+v", event)
++	}
++	if event.Hash == "" || event.PrevHash == "" || len(event.SubjectIDs) != 1 || event.SubjectIDs[0] != d.aM.ID || event.RequestID != approver.RequestID {
++		t.Fatalf("administrator view lacks the private fields needed to check redaction: %+v", event)
++	}
++
++	own := tu.Must(d.Svc.ListAudit(d.Ctx, d.a, d.net.ID, service.AuditQuery{Action: domain.ActAdjustment}))
++	if len(own) != 1 {
++		t.Fatalf("member sees %d posted adjustment events, want 1", len(own))
++	}
++	projected := own[0]
++	var memberSummary struct {
++		Amount int64  `json:"amount"`
++		Status string `json:"status"`
++	}
++	if err := json.Unmarshal([]byte(projected.SummaryAfter), &memberSummary); err != nil {
++		t.Fatalf("decode member's write-off summary: %v", err)
++	}
++	if projected.ID != event.ID || projected.Seq != event.Seq || projected.TargetType != event.TargetType || projected.TargetID != tx.ID ||
++		projected.ActorType != domain.ActorAdmin || projected.ActorID != "" || projected.Reason != "" ||
++		memberSummary.Amount != 5000 || memberSummary.Status != "completed" {
++		t.Fatalf("member's write-off projection lost the event or exposed administrator details: %+v", projected)
++	}
++	if len(projected.SubjectIDs) != 0 || projected.PrevHash != "" || projected.Hash != "" || projected.RequestID != "" || projected.IdemRef != "" {
++		t.Fatalf("member's write-off projection exposes private audit fields: %+v", projected)
++	}
++	var summaryKeys map[string]json.RawMessage
++	if err := json.Unmarshal([]byte(projected.SummaryAfter), &summaryKeys); err != nil {
++		t.Fatal(err)
++	}
++	if len(summaryKeys) != 2 || summaryKeys["amount"] == nil || summaryKeys["status"] == nil || projected.SummaryBefore != "" {
++		t.Fatalf("member's write-off summaries exceed the safe fields: %q -> %q", projected.SummaryBefore, projected.SummaryAfter)
++	}
++	for _, secret := range []string{why, d.adminM.ID, d.admin2M.ID} {
++		if strings.Contains(projected.SummaryBefore, secret) || strings.Contains(projected.SummaryAfter, secret) {
++			t.Errorf("member's write-off summaries expose %q: %q -> %q", secret, projected.SummaryBefore, projected.SummaryAfter)
++		}
++	}
++
++	found := false
++	for _, row := range tu.Must(d.Svc.ListEntries(d.Ctx, d.a, d.net.ID, service.EntryQuery{})) {
++		if row.Tx.ID == tx.ID && row.Tx.Kind == domain.KindAdjustment && row.Entry.TxID == tx.ID && row.Entry.Amount == 5000 {
++			found = true
++			break
++		}
++	}
++	if !found {
++		t.Error("write-off is missing its 5000 credit adjustment in the member's ledger history")
++	}
++	if rep := tu.Must(d.Svc.VerifyLedger(d.Ctx, d.admin, d.net.ID)); !rep.OK {
++		t.Errorf("ledger inconsistent after write-off: %v", rep.Findings)
++	}
++}

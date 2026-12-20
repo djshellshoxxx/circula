@@ -1,0 +1,134 @@
+[
+  {
+    "label": "binding",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "env",
+      "GOMOD",
+      "GOROOT",
+      "GOCACHE",
+      "GOMODCACHE",
+      "GOFLAGS"
+    ],
+    "exit_code": 0,
+    "seconds": 0.20106478800153127,
+    "aborted": null,
+    "stdout": {
+      "bytes": 290,
+      "sha256": "8e45e820bd456029fe9a4c538148f7c2f0c3fae0108771ff26a3cc9087ac9dd9"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "normal",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout=90s",
+      "-v",
+      "-run",
+      "^(TestGOV018WriteOffAppearsInChangeLogAndMemberHistory|TestGOV018_WriteOffVisibleInAuditAndHistory)$",
+      "./internal/service"
+    ],
+    "exit_code": 0,
+    "seconds": 14.841382580001664,
+    "aborted": null,
+    "stdout": {
+      "bytes": 317,
+      "sha256": "79a877d0fc19f8eedcb5048f16d381df1d8a9392f0a72a6839dcbb67f7766041"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "race",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "test",
+      "-race",
+      "-count=1",
+      "-timeout=90s",
+      "-v",
+      "-run",
+      "^(TestGOV018WriteOffAppearsInChangeLogAndMemberHistory|TestGOV018_WriteOffVisibleInAuditAndHistory)$",
+      "./internal/service"
+    ],
+    "exit_code": 0,
+    "seconds": 26.731035983000766,
+    "aborted": null,
+    "stdout": {
+      "bytes": 317,
+      "sha256": "d579da3411b6444c1cfcadda041e2063a6f9416401818d423faa0daaad7f054c"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "vet",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "vet",
+      "./internal/service"
+    ],
+    "exit_code": 0,
+    "seconds": 1.8068180440022843,
+    "aborted": null,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "build",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "build",
+      "-o",
+      "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219/out/circula",
+      "./cmd/circula"
+    ],
+    "exit_code": 0,
+    "seconds": 5.028739998000674,
+    "aborted": null,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "label": "buildinfo",
+    "args": [
+      "/workspace/scratch/95ea9c3691cf/circula-ci-20261219.H7vhsg/sdk/go/bin/go",
+      "version",
+      "-m",
+      "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219/out/circula"
+    ],
+    "exit_code": 0,
+    "seconds": 0.2010274370040861,
+    "aborted": null,
+    "stdout": {
+      "bytes": 1394,
+      "sha256": "1a319fd2d55b0c1da8dd022ae8f4eff173e16c5164a843123628f571afd6b37c"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]

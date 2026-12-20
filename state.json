@@ -9,7 +9,7 @@
   "tasks": [
 {
   "task_id": "CORE-GOV018-audit-projection-preservation-20261219",
-  "status": "active_isolated_regression_preservation",
+  "status": "released_gov018_regression_normal_race_pass_aid_preserved",
   "owner": "circula-gov018-preservation-root-20261219-1937",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "source_pr": 174,
@@ -18,8 +18,14 @@
   "worktree": "/workspace/scratch/95ea9c3691cf/circula-gov018-20261219/checkout",
   "scope": "One isolated current-main regression aid preserving GOV018 write-off audit projection assertions from PR174. Own new internal/service/gov018_audit_projection_test.go only. No production changes, source-PR update, integration ownership, standard E2E setup or held activation. Store sync-test worker paths and existing source refs excluded. Includes the directly related GOV018 stale test-gap row in docs/specs/10-governance-operations.md and regenerated docs/TRACEABILITY.md. Preserve partial status and unchanged policy choices.",
   "acceptance": "Keep balance and posting invariant before/after independent approval; administrator reason/actor/direction retained, ordinary member same event/amount with administrator identity/reason withheld; ledger and VerifyLedger acceptance; focused normal/race execution with exact runtime/GOMOD/Git binding/resource admission, independent review and coherent commit/patch. Destination existing PR174 by its source owner after reconciliation. Regenerate and check traceability for coherent candidate; independently review spec correction. Do not stack generated traceability with prior docs aid without regeneration.",
-  "workers_finished": false,
-  "handoff": "reconciliation/2026-12-19-gov018-preservation/README.md"
+  "workers_finished": true,
+  "handoff": "reconciliation/2026-12-19-gov018-preservation/README.md",
+  "reviewer_finished": true,
+  "writer_finished": true,
+  "candidate": "8f351dec17720d5f2fcd99a17960158b7afeefec",
+  "candidate_tree": "a3206937ffba9631df4b32404c237d38d1532c1c",
+  "result": "Two named tests passed per normal/race mode; six Go commands exit0, service vet and clean stamped CLI build. Three-file exact-base patch verified in isolated index; independent source/prelaunch/native review complete.",
+  "next": "Source owner reconciles PR174 original duplicate function and refreshed main before adopting aid; compose authoritative changes with prior docs aid and regenerate traceability once. No full-candidate/platform/formal acceptance or integration ownership transferred. Preserve all RAW/source/cache and reuse completed exact profile."
 },
 {
   "task_id": "CORE-PR180-actual-main-verification-20261219",
