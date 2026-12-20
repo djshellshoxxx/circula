@@ -663,6 +663,8 @@ impl LedgerKernel {
     /// Includes only open `Proposed` `Trade` transactions where the payer proposed the trade
     /// (`created_by == payer_account_id`) and the proposal has not expired (`expires_at > now`
     /// or no expiry set). Unsolicited incoming requests by a payee reserve nothing.
+    /// For stored SQL rows with nullable expiries use [`crate::reserved_outgoing_sql`]
+    /// instead. The kernel models an absent expiry as a perpetual proposal.
     pub fn reserved_outgoing(&self, account_id: &str, now: i64) -> i64 {
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
