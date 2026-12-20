@@ -2,11 +2,14 @@ package web
 
 import (
 	"archive/zip"
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -312,16 +315,28 @@ func (s *server) exportsPage(w http.ResponseWriter, r *http.Request, c *rc) {
 // zipSink streams export files into one zip response; headers are sent on the
 // first file so that early refusals can still render an error page.
 type zipSink struct {
-	w    http.ResponseWriter
-	name string
-	zw   *zip.Writer
+	w       http.ResponseWriter
+	name    string
+	zw      *zip.Writer
+	written int64
+}
+
+type zipCountWriter struct {
+	w io.Writer
+	n *int64
+}
+
+func (c zipCountWriter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	*c.n += int64(n)
+	return n, err
 }
 
 func (z *zipSink) Create(name string) (io.WriteCloser, error) {
 	if z.zw == nil {
 		z.w.Header().Set("Content-Type", "application/zip")
 		z.w.Header().Set("Content-Disposition", `attachment; filename="`+z.name+`"`)
-		z.zw = zip.NewWriter(z.w)
+		z.zw = zip.NewWriter(zipCountWriter{w: z.w, n: &z.written})
 	}
 	w, err := z.zw.Create(name)
 	if err != nil {
@@ -334,26 +349,56 @@ type nopCloser struct{ io.Writer }
 
 func (nopCloser) Close() error { return nil }
 
+func webExportOutcome(err error) string {
+	switch {
+	case errors.Is(err, service.ErrExportTooLarge):
+		return "size_limit"
+	case errors.Is(err, service.ErrExportTimedOut), errors.Is(err, context.DeadlineExceeded):
+		return "duration_limit"
+	default:
+		return "interrupted"
+	}
+}
+
 func (s *server) sendExport(w http.ResponseWriter, r *http.Request, c *rc, scope service.ExportScope, f service.ExportFormat) {
 	if f != service.FormatCSV && f != service.FormatJSON {
 		s.fail(w, r, domain.NotFound("format"))
 		return
 	}
+	start := time.Now()
 	z := &zipSink{w: w, name: fmt.Sprintf("circula-%s-%s-%s.zip", c.Net.Slug, scope, f)}
 	_, err := s.svc.Export(r.Context(), c.actor, c.netID(), scope, f, z)
+	durMs := time.Since(start).Milliseconds()
 	if z.zw != nil {
 		if err == nil {
 			err = z.zw.Close()
 		}
 		if err != nil {
-			s.log.Error("web export interrupted", "request_id", reqID(r), "err", err)
+			s.log.Error("web export interrupted",
+				"request_id", reqID(r), "scope", string(scope), "format", string(f),
+				"outcome", webExportOutcome(err), "bytes", z.written, "duration_ms", durMs, "err", err)
 			// The response may already contain ZIP bytes. Abort instead of
 			// finalizing a partial archive or appending an HTML error page.
 			panic(http.ErrAbortHandler)
 		}
+		s.log.Debug("web export complete",
+			"request_id", reqID(r), "scope", string(scope), "format", string(f),
+			"outcome", "complete", "bytes", z.written, "duration_ms", durMs)
 		return
 	}
 	if err != nil {
+		if errors.Is(err, service.ErrExportTooLarge) {
+			s.log.Warn("web export failed",
+				"request_id", reqID(r), "scope", string(scope), "format", string(f),
+				"outcome", "size_limit", "bytes", int64(0), "duration_ms", durMs)
+			s.renderError(w, r, http.StatusRequestEntityTooLarge)
+			return
+		}
+		if errors.Is(err, service.ErrExportTimedOut) || errors.Is(err, context.DeadlineExceeded) {
+			s.log.Warn("web export failed",
+				"request_id", reqID(r), "scope", string(scope), "format", string(f),
+				"outcome", "duration_limit", "bytes", int64(0), "duration_ms", durMs)
+		}
 		s.fail(w, r, err)
 		return
 	}

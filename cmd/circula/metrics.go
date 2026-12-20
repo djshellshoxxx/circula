@@ -35,6 +35,10 @@ type metrics struct {
 	postAttempts        uint64                // centralized posting attempts, including refusals
 	postFailures        map[string]uint64     // fixed reason classes only
 	replays             uint64                // idempotent retries answered from a stored record
+	exports             map[[2]string]uint64  // bounded scope, bounded outcome (FR-095)
+	exportDurSum        map[string]float64    // bounded scope, seconds
+	exportDurCount      map[string]uint64     // bounded scope
+	exportBytes         map[string]uint64     // bounded scope
 
 	ledgerOK        int          // 1 pass, 0 fail, -1 not yet run
 	ledgerFailing   int          // networks failing at the last run
@@ -56,6 +60,10 @@ func newMetrics(now time.Time) *metrics {
 		postFailures:        map[string]uint64{},
 		credentialFailures:  map[string]uint64{},
 		credentialThrottled: map[string]uint64{},
+		exports:             map[[2]string]uint64{},
+		exportDurSum:        map[string]float64{},
+		exportDurCount:      map[string]uint64{},
+		exportBytes:         map[string]uint64{},
 		ledgerOK:            -1,
 	}
 }
@@ -122,6 +130,23 @@ func (m *metrics) AuthenticationThrottled(reason string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.credentialThrottled[reason]++
+}
+
+// ExportFinished implements service.ExportObserver (FR-095, OPS-014).
+func (m *metrics) ExportFinished(scope, outcome string, bytes int64, dur time.Duration) {
+	scope = service.NormalizeExportScope(scope)
+	outcome = service.NormalizeExportOutcome(outcome)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.exports[[2]string{scope, outcome}]++
+	if dur < 0 {
+		dur = 0
+	}
+	m.exportDurSum[scope] += dur.Seconds()
+	m.exportDurCount[scope]++
+	if bytes > 0 {
+		m.exportBytes[scope] += uint64(bytes) //nolint:gosec // G115: nonpositive values are excluded above
+	}
 }
 
 func (m *metrics) jobRan(job, result string) {
@@ -243,6 +268,33 @@ func (m *metrics) write(w io.Writer, dyn dynamicMetrics) {
 	}
 	counter("circula_idempotent_replays_total", "Retries answered from a stored idempotency record since start.")
 	fmt.Fprintf(&b, "circula_idempotent_replays_total %d\n", m.replays)
+	counter("circula_exports_total", "Export operations by bounded scope and outcome.")
+	for _, sc := range service.ExportScopeClasses() {
+		for _, oc := range service.ExportOutcomeClasses() {
+			fmt.Fprintf(&b, "circula_exports_total{scope=%q,outcome=%q} %d\n", sc, oc, m.exports[[2]string{sc, oc}])
+		}
+	}
+	for _, oc := range service.ExportOutcomeClasses() {
+		if n := m.exports[[2]string{"other", oc}]; n > 0 {
+			fmt.Fprintf(&b, "circula_exports_total{scope=%q,outcome=%q} %d\n", "other", oc, n)
+		}
+	}
+	fmt.Fprintf(&b, "# HELP circula_export_duration_seconds Export duration by bounded scope (sum and count, no quantiles).\n# TYPE circula_export_duration_seconds summary\n")
+	for _, sc := range service.ExportScopeClasses() {
+		fmt.Fprintf(&b, "circula_export_duration_seconds_sum{scope=%q} %g\n", sc, m.exportDurSum[sc])
+		fmt.Fprintf(&b, "circula_export_duration_seconds_count{scope=%q} %d\n", sc, m.exportDurCount[sc])
+	}
+	if m.exportDurCount["other"] > 0 {
+		fmt.Fprintf(&b, "circula_export_duration_seconds_sum{scope=%q} %g\n", "other", m.exportDurSum["other"])
+		fmt.Fprintf(&b, "circula_export_duration_seconds_count{scope=%q} %d\n", "other", m.exportDurCount["other"])
+	}
+	counter("circula_export_bytes_total", "Export payload bytes streamed by bounded scope.")
+	for _, sc := range service.ExportScopeClasses() {
+		fmt.Fprintf(&b, "circula_export_bytes_total{scope=%q} %d\n", sc, m.exportBytes[sc])
+	}
+	if m.exportBytes["other"] > 0 {
+		fmt.Fprintf(&b, "circula_export_bytes_total{scope=%q} %d\n", "other", m.exportBytes["other"])
+	}
 	gauge("circula_maintenance_mode", "1 while maintenance mode is active.", map[bool]int{true: 1, false: 0}[dyn.maintenance])
 	gauge("circula_frozen_networks", "Networks refusing writes after a ledger verification failure.", dyn.frozen)
 

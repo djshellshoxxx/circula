@@ -2,10 +2,12 @@ package service
 
 import (
 	"archive/zip"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash"
 	"io"
@@ -21,6 +23,25 @@ import (
 
 // ExportSchemaVersion is the version of the export package layout (DAT-041).
 const ExportSchemaVersion = 1
+
+const (
+	// DefaultExportMaxBytes is the default per-export uncompressed payload
+	// bound (FR-095). Operators may adjust via export-max-bytes (OQ-FR-3).
+	DefaultExportMaxBytes int64 = 32 << 20 // 32 MiB
+
+	// DefaultExportMaxDuration is the default per-export read snapshot and
+	// stream time bound (FR-095). Operators may adjust via export-max-duration
+	// (OQ-FR-3).
+	DefaultExportMaxDuration = 30 * time.Second
+)
+
+var (
+	// ErrExportTooLarge reports that an export exceeded the configured byte bound (FR-095).
+	ErrExportTooLarge = errors.New("export exceeds the maximum allowed size")
+
+	// ErrExportTimedOut reports that an export exceeded the configured duration bound (FR-095).
+	ErrExportTimedOut = errors.New("export did not complete within the allowed time limit")
+)
 
 // ExportScope selects what is exported.
 type ExportScope string
@@ -168,7 +189,21 @@ func (s *Service) Export(ctx context.Context, actor domain.Actor, netID string, 
 // export permits a closure checkpoint to pin its generation timestamp. Public
 // downloads always pass zero and use the current clock; authorization, quota,
 // audit and the single read snapshot are otherwise identical.
-func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, scope ExportScope, format ExportFormat, sink ExportSink, generatedAt time.Time) (*Manifest, error) {
+func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, scope ExportScope, format ExportFormat, sink ExportSink, generatedAt time.Time) (_ *Manifest, retErr error) {
+	applyBounds := generatedAt.IsZero()
+	start := time.Now()
+	var bs *boundedExportSink
+	defer func() {
+		if !applyBounds {
+			return
+		}
+		var written int64
+		if bs != nil {
+			written = bs.written
+		}
+		s.observeExport(scope, written, time.Since(start), retErr)
+	}()
+
 	tables, ok := scopeTables[scope]
 	if !ok {
 		return nil, domain.Invalid("scope", "unknown export scope")
@@ -196,10 +231,23 @@ func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, 
 			After: map[string]any{"status": string(scope)}})
 	})
 	if err != nil {
-		return nil, err
+		return nil, mapExportErr(err, nil, ctx)
 	}
+
+	streamCtx := ctx
+	if applyBounds && s.cfg.ExportMaxDuration > 0 {
+		var cancel context.CancelFunc
+		streamCtx, cancel = context.WithTimeout(ctx, s.cfg.ExportMaxDuration)
+		defer cancel()
+	}
+	var maxBytes int64
+	if applyBounds && s.cfg.ExportMaxBytes > 0 {
+		maxBytes = s.cfg.ExportMaxBytes
+	}
+	bs = &boundedExportSink{inner: sink, ctx: streamCtx, maxBytes: maxBytes}
+
 	var man *Manifest
-	err = s.view(ctx, func(tx store.Tx) error {
+	err = s.view(streamCtx, func(tx store.Tx) error {
 		// A role, membership or erasure can change after the audit unit
 		// commits. Recheck before creating any file, in the same snapshot
 		// that supplies every exported row (SEC-009, SA2-17, DAT-037).
@@ -229,9 +277,9 @@ func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, 
 		}
 		rc := newReconciler(tables, memberID == "")
 		if format == FormatCSV {
-			err = writeCSV(tx, sink, man, tables, memberID, viewer, rc)
+			err = writeCSV(tx, bs, man, tables, memberID, viewer, rc)
 		} else {
-			err = writeJSON(tx, sink, man, tables, memberID, viewer, rc)
+			err = writeJSON(tx, bs, man, tables, memberID, viewer, rc)
 		}
 		if err != nil || rc == nil {
 			return err
@@ -248,22 +296,104 @@ func (s *Service) export(ctx context.Context, actor domain.Actor, netID string, 
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, mapExportErr(err, bs, streamCtx)
 	}
-	if err := writeManifest(sink, man); err != nil {
-		return nil, err
+	if err := writeManifest(bs, man); err != nil {
+		return nil, mapExportErr(err, bs, streamCtx)
 	}
 	return man, nil
 }
 
+func mapExportErr(err error, bs *boundedExportSink, ctx context.Context) error {
+	if (bs != nil && bs.exceeded) || errors.Is(err, ErrExportTooLarge) {
+		return &domain.Error{
+			Code:  domain.CodeValidation,
+			Msg:   "export exceeds the maximum allowed size",
+			Cause: ErrExportTooLarge,
+		}
+	}
+	if (bs != nil && bs.timedOut) || errors.Is(err, ErrExportTimedOut) ||
+		errors.Is(err, context.DeadlineExceeded) || (ctx != nil && errors.Is(ctx.Err(), context.DeadlineExceeded)) {
+		return &domain.Error{
+			Code:  domain.CodeUnavailable,
+			Msg:   "export did not complete within the allowed time limit; retry later",
+			Cause: ErrExportTimedOut,
+		}
+	}
+	return err
+}
+
+// boundedExportSink enforces ExportMaxBytes and context deadlines across every
+// file written by one Export call without buffering the payload (FR-095).
+type boundedExportSink struct {
+	inner    ExportSink
+	ctx      context.Context
+	maxBytes int64
+	written  int64
+	exceeded bool
+	timedOut bool
+}
+
+func (b *boundedExportSink) checkBeforeWrite(n int64) error {
+	if b.ctx != nil {
+		if err := b.ctx.Err(); err != nil {
+			if errors.Is(err, context.DeadlineExceeded) {
+				b.timedOut = true
+			}
+			return err
+		}
+	}
+	if b.maxBytes > 0 && b.written+n > b.maxBytes {
+		b.exceeded = true
+		return ErrExportTooLarge
+	}
+	return nil
+}
+
+func (b *boundedExportSink) Create(name string) (io.WriteCloser, error) {
+	if err := b.checkBeforeWrite(0); err != nil {
+		return nil, err
+	}
+	w, err := b.inner.Create(name)
+	if err != nil {
+		return nil, err
+	}
+	return &boundedExportFile{b: b, w: w}, nil
+}
+
+type boundedExportFile struct {
+	b *boundedExportSink
+	w io.WriteCloser
+}
+
+func (f *boundedExportFile) Write(p []byte) (int, error) {
+	if err := f.b.checkBeforeWrite(int64(len(p))); err != nil {
+		return 0, err
+	}
+	n, err := f.w.Write(p)
+	f.b.written += int64(n)
+	return n, err
+}
+
+func (f *boundedExportFile) Close() error { return f.w.Close() }
+
 func writeManifest(sink ExportSink, m *Manifest) error {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(m); err != nil {
+		return err
+	}
+	if bs, ok := sink.(*boundedExportSink); ok {
+		if err := bs.checkBeforeWrite(int64(buf.Len())); err != nil {
+			return err
+		}
+	}
 	w, err := sink.Create("manifest.json")
 	if err != nil {
 		return err
 	}
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(m); err != nil {
+	if _, err := w.Write(buf.Bytes()); err != nil {
 		_ = w.Close()
 		return err
 	}
