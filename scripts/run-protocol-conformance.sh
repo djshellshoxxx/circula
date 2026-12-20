@@ -127,6 +127,20 @@ python3 -B docs/protocols/conformance/audit_qualification.py "$WORK_DIR/audit_ad
 python3 -B docs/protocols/conformance/activity_qualification.py "$WORK_DIR/activity_adapter"
 go test -count=1 ./internal/protocolcheck/...
 
+# A renamed, absent or skipped Go test can exit zero with -run. Require a
+# passing result for each cross-language boundary before reporting success.
+run_go_boundary() {
+  local package="$1" test_name="$2"
+  go test -count=1 -v -run "^${test_name}$" "$package" | tee "$WORK_DIR/$test_name.log"
+  grep -Fq -- "--- PASS: $test_name (" "$WORK_DIR/$test_name.log" || {
+    echo "Required conformance test did not pass: $test_name" >&2
+    return 1
+  }
+}
+
+run_go_boundary ./internal/service TestCPSAcceptance
+run_go_boundary ./internal/api TestCPSMinorUnits
+
 if [ "$WITH_RUST" -eq 1 ]; then
   echo "[5/5] Checking Rust SDK conformance and WebAssembly runtime..."
   if [ -f "sdk/rust/Cargo.toml" ]; then
@@ -137,6 +151,7 @@ if [ "$WITH_RUST" -eq 1 ]; then
       cargo build --locked --release --target wasm32-unknown-unknown -p circula-wasm
       node crates/circula-wasm/tests/wasm_node_smoke.mjs
     )
+    CIRCULA_RUST_CLIENT_LIVE=1 run_go_boundary ./internal/api TestRustClientLive
   else
     echo "sdk/rust/Cargo.toml not present; cannot run --with-rust conformance" >&2
     exit 1
