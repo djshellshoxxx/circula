@@ -6,11 +6,39 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/djshellshoxxx/circula/internal/api"
+	"github.com/djshellshoxxx/circula/internal/service"
 )
 
 // exportSpoolPattern matches the archive files the API spools exports into
 // (internal/api, os.CreateTemp pattern circula-export-*.zip).
 const exportSpoolPattern = "circula-export-*.zip"
+
+// applyExportConfig populates service export size and duration bounds from
+// operator configuration (FR-095, OQ-FR-3).
+func applyExportConfig(sc *service.Config, cfg *Config) {
+	if sc == nil || cfg == nil {
+		return
+	}
+	if cfg.ExportMaxBytes > 0 {
+		sc.ExportMaxBytes = cfg.ExportMaxBytes
+	}
+	if cfg.ExportMaxDuration > 0 {
+		sc.ExportMaxDuration = cfg.ExportMaxDuration
+	}
+}
+
+// applyAPIExportOptions populates API per-export archive bounds from operator
+// configuration (FR-095, OQ-FR-3).
+func applyAPIExportOptions(opt *api.Options, cfg *Config) {
+	if opt == nil || cfg == nil {
+		return
+	}
+	if cfg.ExportMaxBytes > 0 {
+		opt.ExportMaxBytes = cfg.ExportMaxBytes
+	}
+}
 
 // prepareExportSpool makes export-spool-dir ready before serving (BR-06): it
 // creates the directory (0700) when missing, removes archives a stopped

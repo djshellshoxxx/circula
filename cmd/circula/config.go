@@ -94,6 +94,8 @@ var settingDefs = []settingDef{
 	{key: "backup-allow-plaintext-synthetic", def: "false", help: "permit plaintext backups for SYNTHETIC development and testing data only, and only with backup-require-encryption=false and no backup-encryption-key; a warning is printed and the manifest records plaintext=true (SEC-028)"},
 	{key: "state-dir", help: "directory for runtime state such as the web signing key (default: the database directory)"},
 	{key: "export-spool-dir", help: "directory API export archives are written to and kept in until they expire, at most 64 MiB in all (FR-095, BR-06); must be writable or serve refuses to start (default: <state-dir>/export-spool)"},
+	{key: "export-max-bytes", def: strconv.FormatInt(service.DefaultExportMaxBytes, 10), help: "maximum bytes for a single export (FR-095; operator-adjustable pending OQ-FR-3, 65536 to 67108864)"},
+	{key: "export-max-duration", def: service.DefaultExportMaxDuration.String(), help: "maximum duration for a single export read snapshot and stream (FR-095; operator-adjustable pending OQ-FR-3, 1s to 10m)"},
 	{key: "audit-anchor-key-file", help: "file holding the key that HMACs audit anchors (RB-010); keep a copy off the database host; or env " + envPrefix + "AUDIT_ANCHOR_KEY"},
 	{key: "audit-anchor-with-backups", def: "true", help: "write <backup>.anchor.json beside each scheduled backup (RB-010); copy these off-host"},
 	{key: "tls-cert-file", help: "PEM certificate chain: serve HTTPS directly (RB-013); requires tls-key-file; reloaded on SIGHUP"},
@@ -164,6 +166,12 @@ type Config struct {
 	StateDir string
 	// ExportSpoolDir holds API export archives until they expire (BR-06).
 	ExportSpoolDir string
+	// ExportMaxBytes bounds a single export's payload and spooled archive size
+	// (FR-095, OQ-FR-3).
+	ExportMaxBytes int64
+	// ExportMaxDuration bounds a single export's read snapshot and stream
+	// duration (FR-095, OQ-FR-3).
+	ExportMaxDuration time.Duration
 	// Role-specific session lifetimes (SEC-003); equal to SessionIdle /
 	// SessionMax unless set shorter.
 	SessionIdleAdmin, SessionMaxAdmin       time.Duration
@@ -542,6 +550,8 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	} else if cfg.StateDir != "" {
 		cfg.ExportSpoolDir = filepath.Join(cfg.StateDir, "export-spool")
 	}
+	cfg.ExportMaxBytes = int64(parseInt(get("export-max-bytes"), "export-max-bytes", fail, 65536, 64<<20))
+	cfg.ExportMaxDuration = parseDuration(get("export-max-duration"), "export-max-duration", fail, time.Second, 10*time.Minute)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
