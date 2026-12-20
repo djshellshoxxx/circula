@@ -785,3 +785,145 @@ fn audit_event_view_and_page_envelope_deserialize() {
     assert_eq!(page.items[0].action, "trade.proposed");
     assert!(page.next_cursor.is_none());
 }
+
+#[test]
+fn profile_and_network_scopes_stay_separate() {
+    let member = r#"{"id":"m","display_name":"Sam","status":"active"}"#;
+    let page = format!(r#"{{"data":[{member}],"next_cursor":null}}"#);
+    let client = build_client(vec![
+        json_resp(
+            200,
+            r#"{"person_id":"p","time_zone":null,"memberships":[{"network_id":"n","member_id":"m","roles":["reviewer"],"status":"active","display_name":"Sam"}]}"#,
+            &[],
+        ),
+        json_resp(200, &page, &[]),
+        json_resp(200, member, &[]),
+        json_resp(200, r#"{"data":[],"next_cursor":null}"#, &[]),
+    ]);
+    assert_eq!(
+        client.get_me().unwrap().data.memberships[0].roles,
+        [circula_client::MemberRole::Reviewer]
+    );
+    let members = client.list_members(None, Some(2)).unwrap().data;
+    assert_eq!(client.get_member("m").unwrap().data, members.items[0]);
+    assert!(client.get_member("../me").is_err());
+    client.list_audit_events(None, None).unwrap();
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs[0].target, "/api/v1/me");
+    assert!(reqs[0].header("x-network").is_none());
+    assert!(reqs[0].header("authorization").is_some());
+    assert_eq!(reqs[1].target, "/api/v1/members?limit=2");
+    assert_eq!(reqs[2].target, "/api/v1/members/m");
+    assert_eq!(reqs[3].target, "/api/v1/audit-events");
+    assert!(reqs[1..]
+        .iter()
+        .all(|r| r.header("x-network") == Some("local-circle")));
+}
+
+#[test]
+fn signed_account_history_and_transaction_events() {
+    let detail = SAMPLE_TX_JSON.replace(
+        "\"kind\":",
+        r#""events_url":"/api/v1/transactions/t/events","kind":"#,
+    );
+    let client = build_client(vec![
+        json_resp(
+            200,
+            r#"{"as_of":"2026-02-03T01:02:03Z","balance_minor":"-42","direction":"in_debt","decimals":2,"ledger_seq":23,"has_postings_by_as_of":true}"#,
+            &[],
+        ),
+        json_resp(
+            200,
+            r#"{"data":[{"transaction_id":"t","kind":"trade","status":"completed","ledger_seq":23,"amount_minor":"-42","counterparty_member_id":"m","counterparty_display_name":"Sam","posted_at":"2026-02-03T01:02:03Z"}],"next_cursor":null}"#,
+            &[],
+        ),
+        json_resp(200, &detail, &[]),
+        json_resp(
+            200,
+            r#"{"data":[{"from":"","to":"proposed","actor_type":"member","actor_id":"m","occurred_at":"2026-02-03T01:02:03Z"},{"from":"proposed","to":"expired","actor_type":"system","actor_id":"","occurred_at":"2026-02-10T01:02:03Z"}],"next_cursor":null}"#,
+            &[],
+        ),
+    ]);
+    assert_eq!(
+        client
+            .get_balance_at("2026-02-03T02:02:03+01:00")
+            .unwrap()
+            .data
+            .balance_minor
+            .value(),
+        -42
+    );
+    assert_eq!(
+        client.list_account_entries(None, None).unwrap().data.items[0]
+            .amount_minor
+            .value(),
+        -42
+    );
+    assert_eq!(
+        client.get_transaction("t").unwrap().data.transaction.status,
+        TxStatus::Proposed
+    );
+    let events = client
+        .list_transaction_events("t", None, Some(2))
+        .unwrap()
+        .data
+        .items;
+    assert_eq!(events[0].from, None);
+    assert_eq!(events[1].from, Some(TxStatus::Proposed));
+    assert!(client.list_transaction_events("t/x", None, None).is_err());
+    let reqs = client.transport().take_requests();
+    assert_eq!(
+        reqs[0].target,
+        "/api/v1/accounts/me?at=2026-02-03T02%3A02%3A03%2B01%3A00"
+    );
+    assert_eq!(reqs[1].target, "/api/v1/accounts/me/entries");
+    assert_eq!(reqs[2].target, "/api/v1/transactions/t");
+    assert_eq!(reqs[3].target, "/api/v1/transactions/t/events?limit=2");
+}
+
+#[test]
+fn listing_patch_preserves_null_and_preconditions() {
+    use circula_client::{ListingStatus, PatchListingRequest};
+    let client = build_client(vec![
+        json_resp(200, SAMPLE_LISTING_JSON, &[("ETag", r#""r1""#)]),
+        json_resp(
+            200,
+            &SAMPLE_LISTING_JSON.replace(r#""750""#, "null"),
+            &[("ETag", r#""r2""#)],
+        ),
+    ]);
+    let tag = client.get_listing("L").unwrap().etag.unwrap();
+    let mut patch = PatchListingRequest {
+        status: Some(ListingStatus::Paused),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_json::to_string(&patch).unwrap(),
+        r#"{"status":"paused"}"#
+    );
+    patch.price_minor = Some(Some(MinorWireAmount::new(1).unwrap()));
+    assert_eq!(serde_json::to_value(&patch).unwrap()["price_minor"], "1");
+    patch.price_minor = Some(Some(MinorWireAmount::ZERO));
+    assert!(client.patch_listing("L", &patch, &tag).is_err());
+    patch.price_minor = Some(None);
+    assert!(client
+        .patch_listing("L", &patch, &tag)
+        .unwrap()
+        .data
+        .price_minor
+        .is_none());
+    let reqs = client.transport().take_requests();
+    assert_eq!(reqs.len(), 2);
+    assert_eq!(reqs[0].target, "/api/v1/listings/L");
+    assert_eq!(reqs[1].target, reqs[0].target);
+    assert_eq!(reqs[1].method, HttpMethod::Patch);
+    assert_eq!(reqs[1].header("If-Match"), Some(r#""r1""#));
+    assert_eq!(
+        reqs[1].header("content-type"),
+        Some("application/merge-patch+json; charset=utf-8")
+    );
+    assert_eq!(
+        reqs[1].body.as_deref(),
+        Some(&br#"{"price_minor":null,"status":"paused"}"#[..])
+    );
+}
