@@ -1,0 +1,47 @@
+{
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "prepared_commit": "aed6037b5138cdead499a35e02d8f2b7cb381ec6",
+  "prepared_parents": [
+    "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76",
+    "d2e9ed014c30ea756279346f6e14bb26a1e28233"
+  ],
+  "prepared_tree": "254aa3e195cc15e7b8d59f3d3a0eaddcb0380865",
+  "input_head": "aed6037",
+  "patch_sha256": "c5a1caba80cfb3130cd8f5ece274ec51584e1f1302528035ca422a33ce46498d",
+  "patch_bytes": 62713,
+  "paths": [
+    "docs/TODO.md",
+    "docs/TRACEABILITY.md",
+    "docs/legal/DEPENDENCIES.md",
+    "docs/specs/12-quality-test-plan.md",
+    "go.mod",
+    "go.sum",
+    "internal/api/export_memory_test.go",
+    "internal/api/export_parallel_test.go",
+    "internal/domain/domain_test.go",
+    "internal/econ/activity_test.go",
+    "internal/econ/controller_test.go",
+    "internal/econ/reward_test.go",
+    "internal/pwlist/pwlist_test.go",
+    "internal/service/export_reconcile_test.go",
+    "internal/service/ledger_prop_test.go",
+    "internal/service/ledger_property_test.go",
+    "internal/service/loadtest_test.go",
+    "internal/service/property_test.go",
+    "internal/service/qa001_sequences_test.go",
+    "internal/service/qa007_oversubscription_test.go",
+    "internal/service/stress_hotspot_test.go",
+    "internal/service/stress_test.go",
+    "internal/testutil/testrand/import_guard_test.go",
+    "internal/testutil/testrand/testrand.go",
+    "internal/testutil/testrand/testrand_test.go",
+    "internal/web/static/app.js",
+    "scripts/test_app_messages.cjs"
+  ],
+  "controller_sha256": "d32c2ff835a24d75669e35f6e1992e809488abb19614808736f0c9f577e778e2",
+  "dependency_files": {
+    "go.mod": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23",
+    "go.sum": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330",
+    "docs/legal/DEPENDENCIES.md": "8d60ee52ebffe46f5d7a826d289694825a4a5017adb5f76aee78e88d24a79f19"
+  }
+}

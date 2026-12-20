@@ -10,7 +10,7 @@
 {
   "task_id": "CORE27-composed-runtime-qualification-20261220",
   "owner": "circula-core27-runtime-root-20261220",
-  "status": "active_preparation",
+  "status": "active_hosted_runtime_qualification",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-core27-runtime-20261220",
@@ -18,7 +18,8 @@
   "acceptance": "Exact both-order tree/parent/preimage source proof, Go1.26.12/GOMOD/Gitstamping/modules/runtime JSON terminal evidence with skips/failures explicit, focused named race passes, Node fullmessages/TRACE/stampedCLI/finalsource and independent review. Not fullrace/nativeallplatform/browserauthenticated/security/formal/protection acceptance.",
   "workers_finished": false,
   "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-20-core27-runtime/README.md"
+  "handoff": "reconciliation/2026-12-20-core27-runtime/README.md",
+  "prelaunch_review_finished": true
 },
 {
   "task_id": "CORE-dependency-combination-qualification-20261220",

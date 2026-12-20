@@ -1,0 +1,38 @@
+{
+  "review": "independent source-only prelaunch review",
+  "status": "accepted_for_isolated_hosted_qualification",
+  "controller_sha256": "d32c2ff835a24d75669e35f6e1992e809488abb19614808736f0c9f577e778e2",
+  "request_sha256": "b1165b3855179a4ab9841cb2053f80c1ec4e03d24d0e7fb8c20b1211e0816770",
+  "workflow_sha256": "6e80c51933194093ae08d4da456b06796cc33b4224a755e0e64ed465860c79e6",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "prepared_commit": "aed6037b5138cdead499a35e02d8f2b7cb381ec6",
+  "prepared_tree": "254aa3e195cc15e7b8d59f3d3a0eaddcb0380865",
+  "prepared_parents": ["7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76", "d2e9ed014c30ea756279346f6e14bb26a1e28233"],
+  "patch_sha256": "c5a1caba80cfb3130cd8f5ece274ec51584e1f1302528035ca422a33ce46498d",
+  "patch_bytes": 62713,
+  "blocking_findings": [],
+  "verified": [
+    "Native prepared commit object has the requested tree and both released local parents.",
+    "All 27 changed paths equal request.paths; prepared.patch equals native full-index binary diff from exact baseline byte for byte.",
+    "All three dependency-file SHA256 commitments match prepared-tree Git blobs and released dependency input request hashes.",
+    "Both-order proof contains four successful native index commands per order and the same prepared tree.",
+    "Controller checks exact Go 1.26.12 linux/amd64, GOMOD, SDK/controller digests, module download/verify, dependency hashes, clean Git-stamped CLI and final source manifest.",
+    "Traceability generation is invoked once with prepared input-head label, committed, then checked; final runtime/build source identity is the subsequent actual runner commit.",
+    "Full ordinary Go selection is uncached JSON ./... without -short or exclusions and validates terminal-package coverage against go list ./....",
+    "Requested auth2/store4 named race tests must pass; complete contract/helper package races must include required contract and guard tests.",
+    "Node entire message file must report 21 passed tests, zero failures/cancellations/skips/todos; application syntax is checked.",
+    "Go terminal parser rejects malformed JSON, duplicate terminal keys and failure events; required named tests cannot be absent or skipped.",
+    "Git fixture calls in Go tests use explicit-root gitOutput with local Git environment filtering; the direct git initialization control separately removes all GIT_ entries and uses disposable repositories.",
+    "Workflow uses exact-baseline source checkout, receipt checkout at github.sha, pinned actions, contents-read permission, coordinator request-path trigger and retained RAW artifact upload on all outcomes.",
+    "Per-command process groups, deadline/resource aborts, complete stdout/stderr durable files and byte/hash receipts are present; console truncation is explicitly labeled and does not truncate artifact streams."
+  ],
+  "limits": [
+    "Prelaunch acceptance is source inspection, not runtime success; final artifact and source review remains required.",
+    "Ordinary suite may contain intentional skips and packages without tests; report actual counts rather than claiming zero skips.",
+    "Resource checks are cooperative 0.2-second observations and Go memory is a soft limit, not hard caps. Admission is 1GiB disk/3.5GiB available RAM; command floors are 512MiB/2GiB.",
+    "Default child deadline is 900 seconds, full ordinary suite controller deadline 3600 seconds, controller total 5400 seconds and workflow job 110 minutes; these are ceilings, not completion guarantees.",
+    "launch.json is a last-launch journal; successful completion requires result.json and terminal receipts.",
+    "No full-race, other-platform, security, browser authentication, formal/legal qualification, product adoption/ref movement, E2E or held activation is established; global integration ownership remains unchanged."
+  ],
+  "review_execution": "Read-only source, patch, JSON and native Git object inspection with stdlib byte/hash checks; no Go/product runtime, test execution, source/index/worktree mutation, workflow dispatch or publication. Only this requested review receipt was written."
+}

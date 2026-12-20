@@ -1,0 +1,90 @@
+[
+  [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "d2e9ed014c30ea756279346f6e14bb26a1e28233"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-dependency-combination-20261220/complete-dependency.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "254aa3e195cc15e7b8d59f3d3a0eaddcb0380865\n",
+      "stderr": ""
+    }
+  ],
+  [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "7dd3b0099c6b94c6dd364ecf642aca2bdcb0be76"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220/complete-composed.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220/complete-composed.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "stdout": "254aa3e195cc15e7b8d59f3d3a0eaddcb0380865\n",
+      "stderr": ""
+    }
+  ]
+]
