@@ -243,7 +243,7 @@ func (w exportResponseWriter) Write(p []byte) (int, error) {
 
 func exportTooLarge() *apiError {
 	return &apiError{
-		status: http.StatusRequestEntityTooLarge,
+		status: 413,
 		code:   "payload-too-large",
 		detail: "export exceeds the maximum allowed size",
 	}
@@ -251,7 +251,7 @@ func exportTooLarge() *apiError {
 
 func exportTimedOut() *apiError {
 	return &apiError{
-		status:     http.StatusServiceUnavailable,
+		status:     503,
 		code:       "unavailable",
 		detail:     "export did not complete within the allowed time limit; retry later",
 		retryAfter: "30",
