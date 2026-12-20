@@ -20,8 +20,9 @@ pub mod version;
 
 pub use capacity::{
     available_capacity, check_capacity, check_posting_capacity, effective_limit,
-    evaluate_capacity_profile, projected_available_after_reservations, CapacityError,
-    CapacityProfileInput, CapacityProfileOutput, PostingOutcome, ProposalDirection,
+    evaluate_capacity_profile, projected_available_after_reservations, reserved_outgoing_sql,
+    CapacityError, CapacityProfileInput, CapacityProfileOutput, PostingOutcome, ProposalDirection,
+    ReservationRow,
 };
 pub use ledger::{
     AcceptTransferRequest, AcceptanceGuards, Account, Entry, LedgerConfig, LedgerError,
