@@ -14,10 +14,34 @@ The SDK implements selected Circula Protocol Specification (CPS) contracts in Ru
 | `circula-wasm` | CPS-001..007, CPS-011, CPS-012, CPS-013, OPS-017, Checkpoints | `wasm32-unknown-unknown` (`cdylib` + `rlib`) | Pure JSON-in / JSON-out deterministic protocol evaluators (`src/eval.rs`, `#![forbid(unsafe_code)]`) including `verify_anchor_v2` and `inspect_circbk1_header`, exported via a minimal, zero-host-import linear-memory C-ABI (`circula_alloc`, `circula_dealloc`, `circula_eval_json`, `circula_last_len` in `src/ffi.rs`) with a Node.js `WebAssembly.instantiate` runtime smoke test (`tests/wasm_node_smoke.mjs`). |
 | `circula-conformance` | Shared core and audit cases | `std` CLI + test harness | Verifies `interface-contract.json` (`1.0.0` + all 88 pinned SHA-256 digests), `money-model.json`, `transaction-model.json`, `capacity-model.json`, `controller-vectors.json`, `controller-multicategory-vectors.json`, `reward-vectors.json`, `reward-boundary-vectors.json`, `budget-traces.json`, `audit-chain-vectors.json`, `activity-vectors.json`, `acceptance-vectors.json`, and `mutual-credit-vectors.json` (scenarios + ledger snapshots via `LedgerKernel`). Outputs machine-readable JSON on stdout and exits non-zero on any mismatch. |
 
+## Using the crates from a checkout
+
+Keep the workspace manifests together. A downstream project can depend on one crate by relative path. For a sibling checkout named `circula`, add this to its manifest.
+
+```toml
+[dependencies]
+circula-core = { path = "../circula/sdk/rust/crates/circula-core", default-features = false }
+```
+
+```rust
+use circula_core::parse_amount;
+
+assert_eq!(parse_amount("12.34", 2), Ok(1234));
+```
+
+The locked core and econ libraries support Rust 1.81. The other crates depend on `zeroize` 1.9.2 directly or transitively and require Rust 1.85. The workspace test dependencies include `proptest` requiring 1.88. Use current stable for CI. These are source dependencies. No registry publication is assumed.
+
+From `sdk/rust`, check the locked production dependencies with the corresponding toolchains.
+
+```sh
+cargo +1.81.0 check --locked --no-default-features -p circula-core -p circula-econ
+cargo +1.85.1 check --locked --workspace
+```
+
 ## Design & Security Guarantees
 
 - **Strict memory safety**: `#![forbid(unsafe_code)]` and `#![warn(missing_docs)]` enforced across `circula-core`, `circula-econ`, `circula-crypto`, `circula-verify`, `circula-client`, `circula-conformance`, and all protocol evaluation logic in `circula-wasm::eval`. Only the 4-function linear-memory pointer bridge in `circula-wasm::ffi` uses `unsafe`, with explicit `// SAFETY:` invariants on every block.
-- **`#![no_std]` + `alloc` portability**: `circula-core`, `circula-econ`, and `circula-crypto` compile cleanly with `--no-default-features` (Rust MSRV `1.81`).
+- **`#![no_std]` + `alloc` portability**: `circula-core`, `circula-econ`, and `circula-crypto` compile cleanly with `--no-default-features`.
 - **WebAssembly (`wasm32-unknown-unknown`)**: `circula-wasm` builds as a self-contained `cdylib` requiring zero external host imports and is verified directly in Node.js via `WebAssembly.instantiate`.
 - **Exact integer arithmetic**: zero floating-point types or operations in any financial, capacity, or economic calculation.
 - **Constant-time & zeroizing cryptography**: secret containers zeroize on drop and redact `Debug`; MAC/digest comparisons use `subtle::ConstantTimeEq`; Ed25519 signatures use `ed25519-dalek` strict verification (`verify_strict`).

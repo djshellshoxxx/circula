@@ -12,7 +12,7 @@ name = "circula-verify"
 path = "src/main.rs"
 
 [dependencies]
-circula-crypto = { path = "../circula-crypto", features = ["std"] }
+circula-crypto = { workspace = true, features = ["std"] }
 hex = { workspace = true, features = ["std"] }
 serde = { workspace = true, features = ["std"] }
 serde_json = { workspace = true, features = ["std"] }
