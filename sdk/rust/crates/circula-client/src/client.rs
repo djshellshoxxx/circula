@@ -379,3 +379,6 @@ fn apply_pagination(
     }
     Ok(builder)
 }
+
+/// Dispute and re-review operations from API-054, API-055, FR-076 and FR-078.
+pub mod disputes;
