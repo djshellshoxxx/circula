@@ -9,12 +9,12 @@
   "tasks": [
 {
   "task_id": "CORE-PR180-actual-main-verification-20261219",
-  "status": "active_actual_main_race_waiting_pr178_consolidation_claimed",
+  "status": "active_actual_main_race_waiting_incremental_pr167_preservation",
   "owner": "circula-main180-verification-root-20261219",
   "branch": "automation/circula-coordinator",
   "baseline": "81ffa5719d4e11e0767011a2fa6d9fcdab21e898",
   "source_pr": 180,
-  "scope": "Independent actual-main qualification and source-preservation reconciliation after external PR180 merge. No integration ownership, product changes, reruns, deployment or held activation. Includes an isolated documentation correction aid for proven stale DOM-025, FR-095, QA-011 and QA-041 queue/spec claims, with generated traceability from authoritative sources. No policy changes or product-ref publication. Includes status-only redundant closure of PR178 after full five-path preservation, no dependent PR bases, terminal exact-head CI and no task owner or human hold. This does not assume product integration ownership.",
+  "scope": "Independent actual-main qualification and source-preservation reconciliation after external PR180 merge. No integration ownership, product changes, reruns, deployment or held activation. Includes an isolated documentation correction aid for proven stale DOM-025, FR-095, QA-011 and QA-041 queue/spec claims, with generated traceability from authoritative sources. No policy changes or product-ref publication. Includes status-only redundant closure of PR178 after full five-path preservation, no dependent PR bases, terminal exact-head CI and no task owner or human hold. This does not assume product integration ownership. Read-only incremental PR167 preservation comparison against newly merged main, retaining existing source ownership and contract evolution; no source mutation or closure.",
   "acceptance": "Verify exact merge tree/parents, source head results and separate actual-main required Go/native/protocol jobs. Review PR174 unique source preservation and remove completed implementation claims from owned handoff queue. Preserve incomplete gates, owners and holds. Refresh PR178 head and dependencies immediately before closure; record preserving main and leave source ref intact.",
   "workers_finished": false,
   "handoff": "reconciliation/2026-12-19-main180-verification/README.md",
