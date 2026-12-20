@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-UX030-browser-qualification-20261220",
+  "owner": "circula-session-browser-root-20261220",
+  "status": "active_isolated_browser_qualification",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "candidate_tree": "e97f6e6c894da6d2d9870a8e26d6f24268f188c4",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-session-browser-20261220",
+  "scope": "Read-only real Chromium selected timer DOM qualification of released timer2 source. Own new reconciliation/2026-12-20-session-browser and request-only .github/workflows/circula-session-browser.yml; no product source edits/ref/PR/merge/global integration/standardE2E/held activation. Prior timer/QA041 closed requests untouched.",
+  "acceptance": "Chromium real DOM with explicit controlled clock: 30/90day capped waits stay hidden until2min, expiry state/draft/focus/no requests retained; source/lockfile/browser/runtime binding and independent review. No device/30day real elapsed/fullGo/browser-app acceptance claim.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-20-session-browser/README.md"
+},
+{
   "task_id": "CORE-UX030-long-session-timer-20261220",
   "owner": "circula-session-timer-root-20261220",
   "status": "released_selected_node_qualification_complete",
