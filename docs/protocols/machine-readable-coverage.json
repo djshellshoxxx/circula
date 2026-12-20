@@ -272,8 +272,8 @@
         "diagram-model"
       ],
       "available": [
-        "network-access-vector.schema.json",
-        "network-access-vectors.json"
+        "network-scope-vector.schema.json",
+        "network-scope-vectors.json"
       ]
     },
     {

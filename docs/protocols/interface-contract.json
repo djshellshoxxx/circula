@@ -286,14 +286,14 @@
       "status": "recovered-partial",
       "version": "0.1-draft",
       "models": [],
-      "schemas": ["network-access-vector.schema.json"],
-      "vectors": ["network-access-vectors.json"],
+      "schemas": ["network-scope-vector.schema.json"],
+      "vectors": ["network-scope-vectors.json"],
       "adapters": [],
-      "conformance": ["conformance/test_network_access.py"],
+      "conformance": ["conformance/test_network_scope.py"],
       "pinned_sha256": {
-        "network-access-vector.schema.json": "689a91de7ff34ff8126cbf6138b740b92da9a2aa36600c95596ae31924a0603d",
-        "network-access-vectors.json": "0f04015f6dd8c6dc34b51272f9271a40b89a1bbb3761cad9ff75726bffe52d9c",
-        "conformance/test_network_access.py": "d70ee1893164dcebaf1e4af29a4aefb65df951ff21dcb13d59e41778d5dd5910"
+        "network-scope-vector.schema.json": "689a91de7ff34ff8126cbf6138b740b92da9a2aa36600c95596ae31924a0603d",
+        "network-scope-vectors.json": "0f04015f6dd8c6dc34b51272f9271a40b89a1bbb3761cad9ff75726bffe52d9c",
+        "conformance/test_network_scope.py": "64191c2220eca8b117d1cdec56b951a93c53f29b9b34e01726e24f4f949e8f78"
       }
     },
     {
@@ -339,7 +339,7 @@
       "adapters": [],
       "conformance": ["conformance/test_profile.py"],
       "pinned_sha256": {
-        "conformance-profile.json": "d482ea8fb041aed30a33561585d3d5c702382af2779f752a8016344e226bd1ad",
+        "conformance-profile.json": "085fe42c440f137e2d27576e08a4e85eca4779833565c673bd58620568e7ef26",
         "conformance-profile.schema.json": "710538f5c84b2bf9d94edb1f0c7d60cd83e6db9c785d38d4268353e35290d700",
         "conformance/test_profile.py": "ceba82d3123d6c255c3ff473661db89b30f1a0abaf2b91baa3ac6f5bd0c9a0ee"
       }

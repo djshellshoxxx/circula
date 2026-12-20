@@ -23,7 +23,7 @@ fn scope(s: &str) -> Scope {
 #[test]
 fn network_access() {
     let suite: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../../docs/protocols/network-access-vectors.json"
+        "../../../../../docs/protocols/network-scope-vectors.json"
     ))
     .unwrap();
     let cases: Vec<Case> = serde_json::from_value(suite["cases"].clone()).unwrap();

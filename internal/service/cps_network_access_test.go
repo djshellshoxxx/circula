@@ -19,7 +19,7 @@ func TestCPSNetworkAccess(t *testing.T) {
 			Binding, Expected string
 		}
 	}
-	data, err := os.ReadFile("../../docs/protocols/network-access-vectors.json")
+	data, err := os.ReadFile("../../docs/protocols/network-scope-vectors.json")
 	noErr(t, err)
 	noErr(t, json.Unmarshal(data, &suite))
 	if suite.Protocol != "CPS-015" || len(suite.Cases) != 96 {

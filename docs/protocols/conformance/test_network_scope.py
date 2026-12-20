@@ -20,8 +20,8 @@ def decision(case):
 
 class NetworkAccessTests(unittest.TestCase):
     def test_preflight(self):
-        schema = strict_json((ROOT / "network-access-vector.schema.json").read_bytes())
-        data = strict_json((ROOT / "network-access-vectors.json").read_bytes())
+        schema = strict_json((ROOT / "network-scope-vector.schema.json").read_bytes())
+        data = strict_json((ROOT / "network-scope-vectors.json").read_bytes())
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(data)
         inputs = set()

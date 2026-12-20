@@ -146,8 +146,8 @@
       "id": "network-access",
       "volume": "CPS-015",
       "boundary": "Network access preconditions.",
-      "vectors": ["network-access-vectors.json"],
-      "python": ["conformance/test_network_access.py"],
+      "vectors": ["network-scope-vectors.json"],
+      "python": ["conformance/test_network_scope.py"],
       "node": [],
       "go": ["internal/service/cps_network_access_test.go#TestCPSNetworkAccess"],
       "rust": ["sdk/rust/crates/circula-core/tests/network_access.rs#network_access"]
