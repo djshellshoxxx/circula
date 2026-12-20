@@ -1,0 +1,117 @@
+{
+  "main/docs/protocols/money-model.json": {
+    "bytes": 5007,
+    "sha256": "cd8029daa2332164a968dc37408d4a286ee6e5035cfa49db604d56f4243eff24",
+    "git_blob": "a0c6133a8fb8196e58c557d97c9eae5d3e7574b7"
+  },
+  "main/docs/protocols/activity-model.schema.json": {
+    "bytes": 7986,
+    "sha256": "86cc9c32c8b0042e013742fc5ed8b1cb2981238d424d7e702412475506ce2d13",
+    "git_blob": "0f3169f91a1f1b3e28f34e171b051728e0642ec8"
+  },
+  "main/docs/protocols/activity-vectors.json": {
+    "bytes": 24625,
+    "sha256": "a2127f9d000890ba0910717880429955141e753d87eef81dcec218a085ee9dce",
+    "git_blob": "1b55e57b6de61f7ea2268807cc83edb5e1a3ec83"
+  },
+  "main/docs/protocols/money-model.schema.json": {
+    "bytes": 3390,
+    "sha256": "91aaef1a633572d836dcd46667d1b7e222068808749e02c0cfd638a4a3391ee2",
+    "git_blob": "552f788f5c0c7c8ffe6141d510ca548ee475c4bc"
+  },
+  "main/docs/protocols/conformance/money_qualification.py": {
+    "bytes": 6807,
+    "sha256": "fd0834f675f86b5165b8294ad762a11a5292c51ca2ff8da65df872f363364937",
+    "git_blob": "dc2b6c50d9cf0ab3bb32acaa37c29b9d294ed01f"
+  },
+  "main/docs/protocols/conformance/activity_qualification.py": {
+    "bytes": 12592,
+    "sha256": "dec8b337e6435dbfc7543018bd27c25cc671c627c0f58155053ef4246d77fc2b",
+    "git_blob": "669076a55e4da65b4f802a38723d9f6eb81e59af"
+  },
+  "main/docs/protocols/conformance/strict_json_qualification.mjs": {
+    "bytes": 4820,
+    "sha256": "b4d36eed5e94477da6c3a6b00ee83c22b82deb7a820386f8d61295e70f69edde",
+    "git_blob": "fe7dd3cde0cac0aa9f0f3e90dd46070c82351b8e"
+  },
+  "main/docs/protocols/conformance/activity_adapter.go": {
+    "bytes": 5296,
+    "sha256": "9cc775c37cff571703fa9b79c605198e00dc716fa26deb5a76478fb399c0dcf0",
+    "git_blob": "1cd4d941bf8508d1642ad6fea686cdc05535b57d"
+  },
+  "main/docs/protocols/conformance/money_adapter.go": {
+    "bytes": 1780,
+    "sha256": "b286503a00e1dc86f0cd7607166825888b883d0ec3acd8b9a2f69784f422f762",
+    "git_blob": "de8355a49493779e07f9b7bcf45d5fc9d426c5a4"
+  },
+  "main/docs/protocols/conformance/reference.py": {
+    "bytes": 3731,
+    "sha256": "d64af9852a056709af3138875b5e8debc5bedaa616fe7e382268414f65339f98",
+    "git_blob": "dec7e6adef6c8bb1dcb41269c087943a75749dc8"
+  },
+  "main/sdk/rust/crates/circula-wasm/src/eval.rs": {
+    "bytes": 73769,
+    "sha256": "fd0e4dee0bbb54c7a54d3cb24b275978c3405c7c2cdeba7aec9c3e7cee85095f",
+    "git_blob": "4a9f586bb259ef2b0577ab3849fc380990a431f0"
+  },
+  "main/sdk/rust/crates/circula-wasm/src/eval/preflight.rs": {
+    "bytes": 8869,
+    "sha256": "ae51fb65ee6b6b5277d367adf42dbe47c4fa214b7674e2715de4b89d2f9b2ae9",
+    "git_blob": "e3dccfeef6cd95eac35b127fc5d1cfd68598e828"
+  },
+  "main/sdk/rust/crates/circula-core/tests/protocol_vectors.rs": {
+    "bytes": 11069,
+    "sha256": "8d5aa6fae35f40168f66836f1510039f481caf6e7f806ae97cad8e2741e8ca39",
+    "git_blob": "3f63abd6f15593cde25f560ea88b7d0cd131a1b0"
+  },
+  "main/sdk/rust/crates/circula-client/src/types.rs": {
+    "bytes": 35832,
+    "sha256": "e2fd6f24c4302c77810d1ecfb2a45f8db0a532d8071d7ee4c3a1fba5bf190334",
+    "git_blob": "ec1e047b4f2647a5e11410ad53d0efb2cd55445d"
+  },
+  "main/sdk/rust/crates/circula-conformance/src/strict.rs": {
+    "bytes": 4213,
+    "sha256": "b5a5155216851291b2597da3b877bfeb0b7e2d6abb6c07168acfeee149312553",
+    "git_blob": "b8ba564b8ca5926497403b0361c13c938094e05f"
+  },
+  "branch/docs/protocols/money-model.schema.json": {
+    "bytes": 3390,
+    "sha256": "91aaef1a633572d836dcd46667d1b7e222068808749e02c0cfd638a4a3391ee2",
+    "git_blob": "552f788f5c0c7c8ffe6141d510ca548ee475c4bc"
+  },
+  "branch/docs/protocols/activity-vector.schema.json": {
+    "bytes": 5805,
+    "sha256": "296ee4352e95cc9f01629f8489f95aab34d89290ca13b646c2c1b514d53bc713",
+    "git_blob": "d86343a0c364c9d0ecfa13b0bc246a5cf4fdca85"
+  },
+  "branch/docs/protocols/conformance/money_qualification.py": {
+    "bytes": 6807,
+    "sha256": "fd0834f675f86b5165b8294ad762a11a5292c51ca2ff8da65df872f363364937",
+    "git_blob": "dc2b6c50d9cf0ab3bb32acaa37c29b9d294ed01f"
+  },
+  "branch/docs/protocols/conformance/activity_qualification.py": {
+    "bytes": 7314,
+    "sha256": "998edf4cc3d5f3cd274bbbe309e98a92bef704e9b382cbc3796fbaf3b66d9f05",
+    "git_blob": "5d181a33fabcd9bcc24751d6819d52318fecb5fd"
+  },
+  "branch/docs/protocols/conformance/strict_json_qualification.mjs": {
+    "bytes": 4820,
+    "sha256": "b4d36eed5e94477da6c3a6b00ee83c22b82deb7a820386f8d61295e70f69edde",
+    "git_blob": "fe7dd3cde0cac0aa9f0f3e90dd46070c82351b8e"
+  },
+  "branch/docs/protocols/conformance/activity_adapter.go": {
+    "bytes": 4166,
+    "sha256": "c55b1d4825c428ab244ed5e652f409425ac38a334a6c30415791191342578c9d",
+    "git_blob": "7633c14b2f58aa44ab811831b1272c47f308ceee"
+  },
+  "branch/docs/protocols/conformance/money_adapter.go": {
+    "bytes": 1780,
+    "sha256": "b286503a00e1dc86f0cd7607166825888b883d0ec3acd8b9a2f69784f422f762",
+    "git_blob": "de8355a49493779e07f9b7bcf45d5fc9d426c5a4"
+  },
+  "branch/docs/protocols/conformance/activity_reference.py": {
+    "bytes": 14490,
+    "sha256": "777fbef5658f814098b8e3f49f57189338c86750848250bf04ca2905bee324f5",
+    "git_blob": "637be60eac6c4a82449c5709ff1cdc08ee54ddd0"
+  }
+}

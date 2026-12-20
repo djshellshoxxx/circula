@@ -10,7 +10,7 @@
 {
   "task_id": "CORE-CPS001-portable-integer-review-20261220",
   "owner": "circula-integer-review-root-20261220",
-  "status": "active_read_only_contract_review",
+  "status": "released_selected_integer_domain_review",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "source_head": "4a1e58a8a421b297892bc59306d70876bfe79b16",
   "source_pr": 167,
@@ -18,9 +18,11 @@
   "worktree": "/workspace/scratch/7b1543290b2c/circula-integer-review-20261220",
   "scope": "One read-only preservation review of unresolved portable integer domains in PR167 vs main: money/schema/raw JSON/Go-Rust-WASM transport distinctions and selected fixed corpus. No protocol implementation/source/ref/PR/CI/globalintegration takeover, cryptanalysis, policy decisions or held activation. Own reconciliation evidence only.",
   "acceptance": "Pin exact selected sources, map raw safe numeric vs schema decimal-string vs typed int64 domains with boundary examples and independent review. Retain fixture/schema/runtime/endpoint evidence limits; classify selected unique assertions for source owner, no blanket PR closure or protocol completion.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-20-portable-integers/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-20-portable-integers/README.md",
+  "result": "Fourselectedmoney sources alreadybyteidentical main/167. Raw safe numeric, canonicalstringmoney and typed i64 aredistinctcompatiblelayers; WASMflexibleeval isnotcanonicalwirevalidator. Old/current activitynumeric/countdefs equal but fixtureenvelopes differ. All23source hashes/15mainGitobjects/4pairs/2definitions independentlyverified. Sourceonly, no runtime/schema/tests/CI acceptance.",
+  "next": "Do not reapply4already-preservedmoney paths or copyoldactivityschema. Sourceowner translatesremaininguniqueactivityassertions tocurrentreader, keepsboundary-specificvalidators/evidence explicit, reconcilesflexibleWASMcanonicalwording/coverage withoutunapprovedcontractnarrowing. PR167staysdraft/open. No globalintegrationtransfer; preserveallholds/RAW/source."
 },
 {
   "task_id": "CORE-UX030-browser-qualification-20261220",

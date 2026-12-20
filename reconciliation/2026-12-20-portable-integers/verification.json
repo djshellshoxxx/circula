@@ -1,0 +1,15 @@
+{
+  "python": "3.12.16",
+  "source_files": 23,
+  "identical_money_paths": [
+    "docs/protocols/money-model.schema.json",
+    "docs/protocols/conformance/money_qualification.py",
+    "docs/protocols/conformance/money_adapter.go",
+    "docs/protocols/conformance/strict_json_qualification.mjs"
+  ],
+  "activity_numeric_int_definitions_equal": true,
+  "activity_count_definitions_equal": true,
+  "matrix_classification": "Raw safe-number, canonical string and typed i64 are distinct layers; no money-domain incompatibility established. Flexible WASM evaluator is not a strict wire validator.",
+  "execution_bounds": "Only stdlib JSON parsing/byte comparisons/hash/native Git object binding; no schema-validator, Rust/Node/Go, harness, endpoint probes, builds, tests, CI or formal acceptance.",
+  "independent_review": "All23 sourcebytes/SHA256/Gitblob IDs,15native main objects,4identical pairs and2structural definitions independently checked; source table/examples accepted after Python numeric-limit wording precision fix. No runtime/schema/test claims."
+}
