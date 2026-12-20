@@ -1,0 +1,52 @@
+name: Isolated session browser qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths: [reconciliation/2026-12-20-session-browser/request.json]
+permissions:
+  contents: read
+concurrency:
+  group: circula-session-browser-20261220
+  cancel-in-progress: false
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 182e85be48125684be6547b01c29f5e36cbe0f7f
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Verify source and prepare exact timer candidate
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/browser-evidence"
+          git show HEAD:internal/web/static/app.js > "$RUNNER_TEMP/browser-evidence/baseline-app.js"
+          python3 ../receipt/reconciliation/2026-12-20-session-browser/prepare.py
+      - name: Install lockfile-pinned browser driver without running project scripts
+        working-directory: source/e2e
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Selected Chromium DOM acceptance
+        working-directory: source
+        env:
+          BROWSER_OUTPUT: ${{ runner.temp }}/browser-evidence
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 120s node ../receipt/reconciliation/2026-12-20-session-browser/check.cjs 2>&1 | tee "$BROWSER_OUTPUT/browser.log"
+          git diff --exit-code
+          test "$(git write-tree)" = 'e97f6e6c894da6d2d9870a8e26d6f24268f188c4'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: browser-native-${{ github.run_id }}
+          path: ${{ runner.temp }}/browser-evidence
+          retention-days: 14
