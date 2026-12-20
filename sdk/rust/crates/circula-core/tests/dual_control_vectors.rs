@@ -97,6 +97,14 @@ fn invalid_amounts_and_history_overflow_fail_closed() {
         policy.route(Command::Raise, max + 1, &[]),
         Err(InvalidAmount::Command)
     );
+    let excluded = Posting {
+        same_network: false,
+        ..posting(max + 1)
+    };
+    assert_eq!(
+        policy.route(Command::Raise, 1, &[excluded]),
+        Err(InvalidAmount::History)
+    );
     let overflow: Vec<_> = (0..8192).map(|_| posting(max)).collect();
     assert_eq!(
         policy.route(Command::Direct, 1, &overflow),

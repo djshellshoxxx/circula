@@ -106,6 +106,12 @@ impl DualControl {
         if !(1..=crate::money::MAX_POLICY_AMOUNT).contains(&amount) {
             return Err(InvalidAmount::Command);
         }
+        if history
+            .iter()
+            .any(|row| !(1..=crate::money::MAX_POLICY_AMOUNT).contains(&row.amount))
+        {
+            return Err(InvalidAmount::History);
+        }
         if self.threshold == 0 || command == Command::OperatorRaise {
             return Ok(Route::Pass);
         }
@@ -145,9 +151,6 @@ fn over_cap(remaining: i64, history: &[Posting]) -> Result<bool, InvalidAmount> 
             )
         {
             continue;
-        }
-        if !(1..=crate::money::MAX_POLICY_AMOUNT).contains(&row.amount) {
-            return Err(InvalidAmount::History);
         }
         // Match the repository's checked SUM, even if already over the cap.
         sum = sum
