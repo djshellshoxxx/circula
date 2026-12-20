@@ -7,7 +7,7 @@ use circula_client::{
     BearerToken, CirculaClient, ClientError, CreateListingRequest, CreateTransactionRequest,
     CreditLimitRequest, DisputeCategory, Http1Transport, IdempotencyKey, ListingKind, MemberAction,
     MemberFilter, MinorWireAmount, NetworkId, OpenDisputeRequest, PatchListingRequest, PolicyPatch,
-    TradeDirection,
+    RemovalReason, RemoveMemberRequest, TradeDirection,
 };
 use circula_core::{DisputeStatus, MemberStatus, TxStatus};
 
@@ -195,5 +195,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!(guest.get_terms()?.data.needs_acceptance);
     let state = guest.accept_terms(terms.data.version, &IdempotencyKey::new("guest-terms")?)?;
     assert!(!state.data.needs_acceptance);
+    let approvals = client()?.with_network(NetworkId::new("approvals")?);
+    let requests = approvals
+        .list_admin_members(
+            Some(MemberFilter::Status(MemberStatus::Pending)),
+            None,
+            None,
+        )?
+        .data
+        .items;
+    assert_eq!(requests.len(), 2);
+    let accepted = &requests[0].id;
+    let rejected = &requests[1].id;
+    let revision = |id: &str| -> Result<_, Box<dyn std::error::Error>> {
+        Ok(approvals
+            .get_member(id)?
+            .etag
+            .ok_or("missing member revision")?)
+    };
+    let approved = approvals.update_member(
+        accepted,
+        MemberAction::Approve,
+        "Approved membership",
+        &revision(accepted)?,
+        &IdempotencyKey::new("approve-member")?,
+    )?;
+    assert_eq!(approved.data.status, MemberStatus::Active);
+    let denied = approvals.update_member(
+        rejected,
+        MemberAction::Deny,
+        "Ineligible membership",
+        &revision(rejected)?,
+        &IdempotencyKey::new("deny-member")?,
+    )?;
+    assert_eq!(denied.data.status, MemberStatus::Departed);
+    let removed = approvals.remove_member(
+        accepted,
+        &RemoveMemberRequest {
+            reason_code: RemovalReason::RuleBreach,
+            reason: Some("Documented rule breach".into()),
+            transaction_id: None,
+        },
+        &approved.etag.ok_or("missing approval revision")?,
+        &IdempotencyKey::new("remove-member")?,
+    )?;
+    assert_eq!(removed.data.status, MemberStatus::Departed);
     Ok(())
 }
