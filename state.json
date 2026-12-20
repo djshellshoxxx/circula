@@ -10,7 +10,7 @@
 {
   "task_id": "CORE-QA041-UX030-composed-delivery-20261220",
   "owner": "circula-composed-delivery-root-20261220",
-  "status": "active_isolated_composition",
+  "status": "active_hosted_composition_delivery",
   "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-aid-consolidation-20261220",
@@ -18,7 +18,8 @@
   "acceptance": "One reviewed final24path tree/patch with exact preimages; all19Go and2JS runtime evidence reused only by byte/tool equality within original bounds; fresh stamped CLI from exactcomposedtree serves app.js bytes matching qualifiedChromiumsource. Nativeproof is selected build/delivery, not fullcombinedCI/browserauth/platform/formal acceptance.",
   "workers_finished": false,
   "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-20-composed-delivery/README.md"
+  "handoff": "reconciliation/2026-12-20-composed-delivery/README.md",
+  "prelaunch_review_finished": true
 },
 {
   "task_id": "CORE-CPS001-portable-integer-review-20261220",

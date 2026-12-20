@@ -1,0 +1,39 @@
+name: Isolated composed-aid delivery qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths: [reconciliation/2026-12-20-composed-delivery/request.json]
+permissions:
+  contents: read
+concurrency:
+  group: circula-composed-delivery-20261220
+  cancel-in-progress: false
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 182e85be48125684be6547b01c29f5e36cbe0f7f
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: source/go.mod
+          cache: true
+          cache-dependency-path: source/go.sum
+      - name: Qualify exact composition and embedded delivery
+        working-directory: source
+        run: python3 ../receipt/reconciliation/2026-12-20-composed-delivery/qualify.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: composed-native-${{ github.run_id }}
+          path: ${{ runner.temp }}/composed-evidence
+          retention-days: 14
