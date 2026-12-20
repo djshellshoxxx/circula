@@ -332,31 +332,7 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		(&jobRunner{cfg: cfg, svc: svc, st: st, logger: logger, metrics: m}).run(jobCtx)
 	}()
 
-	ops.ready.Store(true)
-	serveErr := make(chan error, 1)
-	go func() {
-		if useTLS {
-			serveErr <- srv.ServeTLS(ln, "", "")
-			return
-		}
-		serveErr <- srv.Serve(ln)
-	}()
-
-	var runErr error
-	select {
-	case <-ctx.Done():
-		logger.Info("shutdown requested")
-	case err := <-serveErr:
-		if !errors.Is(err, http.ErrServerClosed) {
-			runErr = err
-		}
-	}
-	ops.ready.Store(false)
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), graceFor(cfg))
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil && runErr == nil {
-		runErr = fmt.Errorf("shutdown: %w", err)
-	}
+	runErr := serveHTTPWithGrace(ctx, srv, ln, useTLS, graceFor(cfg), logger, ops.ready.Store)
 	cancelJobs()
 	jobs.Wait()
 	logger.Info("circula stopped")

@@ -143,6 +143,9 @@ func (s *SQLite) DB() *sql.DB { return s.db }
 // Update runs fn in one BEGIN IMMEDIATE transaction. Writers are serialised
 // in-process by a channel gate (honours ctx) and across processes by SQLite.
 func (s *SQLite) Update(ctx context.Context, fn func(Tx) error) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	select {
 	case s.gate <- struct{}{}:
 	case <-ctx.Done():
@@ -221,6 +224,9 @@ func (s *SQLite) run(ctx context.Context, begin string, readOnly bool, fn func(T
 	}()
 	tx := &txImpl{ctx: ctx, q: conn}
 	if err = fn(tx); err != nil {
+		return err
+	}
+	if err = ctx.Err(); err != nil {
 		return err
 	}
 	if _, err = conn.ExecContext(ctx, "COMMIT"); err != nil {
