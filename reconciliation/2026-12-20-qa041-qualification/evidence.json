@@ -1227,7 +1227,7 @@
     "artifact_clean": true,
     "mac_packages_pass": 23,
     "mac_no_test_package": 1,
-    "bounds": "Complete two native logs independently reviewed; artifact independently reviewing. Other8logs not requalified; native evidence applies only to baseline main.",
+    "bounds": "Complete two native logs and official Linux ZIP/JSON independently reviewed and hashed. Artifact has4799 unique terminal(Package,Test) keys, zero duplicates/fails. Other8logs not requalified. Evidence applies only to exactbaseline main.",
     "156154514555": {
       "bytes": 25409,
       "lf_lines": 309,
@@ -1239,6 +1239,917 @@
       "lf_lines": 331,
       "sha256": "5b9f251efdc277fc929cc1d0ee16e6fa65da89134a0f47a3416f0855b9368fac",
       "mode": "0600"
+    },
+    "skipped_tests": [
+      "TestBackupStagingRefusesForeignOwnedParent",
+      "TestBackupWorkLeaseChild",
+      "TestRestoreSwapCrashChild",
+      "TestRustSignedBackupLive",
+      "TestRustClientLive",
+      "TestLoadConcurrentTrades",
+      "TestLoginTimingStatistical",
+      "TestQA010CrashChild"
+    ],
+    "linux_json_member": {
+      "bytes": 1035421,
+      "sha256": "55cc3492fe5e9d1d2691f3b08a91e54e33864f477da9b7bbe9d66725c47ee8c0",
+      "unique_terminal_keys": 4799,
+      "duplicates": 0,
+      "fail_actions": 0
+    },
+    "156154514686": {
+      "bytes": 22799,
+      "lf_lines": 261,
+      "sha256": "fb0233f7ae6af8e8adbd758b5221ce9e3300871d1b6f55e4d241eb66194102b2",
+      "mode": "0600",
+      "runtime": "Go1.26.12 windows/amd64 CGO1",
+      "command": "go test -count=1 -timeout=20m ./...",
+      "packages_pass": 23,
+      "packages_no_tests": 1,
+      "individual_skips": "not enumerable from nonverbose log"
     }
+  },
+  "hosted": {
+    "run": 50616797432,
+    "job": 156185293659,
+    "artifact": 17362895009,
+    "publication_commit": "bcff2ff3882379bc6c4dc6e1e3c42ce50beac88d",
+    "result": {
+      "status": "pass",
+      "commands": 34,
+      "minimum": {
+        "disk": 89070280704,
+        "memory": 14545920000
+      },
+      "seconds": 135.668296691,
+      "source": "742fe0f04e47be417cb808dc5f925efe079c3867",
+      "tree": "1c65257ab9446b5ac311015ca4acb36c55b90abe"
+    },
+    "source": {
+      "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+      "prepared_tree": "0eba120aa9e649d89621833178f03c82e54b7713",
+      "final_tree": "1c65257ab9446b5ac311015ca4acb36c55b90abe",
+      "runner_commit": "742fe0f04e47be417cb808dc5f925efe079c3867",
+      "trace_sha256": "a01eaef5efa36bbd95617789f71cfe142794167606f50fd8639ce882b34cb745"
+    },
+    "request": {
+      "task_id": "CORE-QA041-seed-reporting-20261220",
+      "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+      "prepared_commit": "fdfa9721880cfe3724635756fa102bb85c978ce0",
+      "prepared_tree": "0eba120aa9e649d89621833178f03c82e54b7713",
+      "input_head": "fdfa972",
+      "patch_sha256": "c8a96e57419c6df40883c243c6f3da6a68317a71c6b577b0e23508ef055a2d9f",
+      "hosted_controller_sha256": "ea73c87914313a57011a9e253f1d9112cbca495c808a1683d43417199290c29a",
+      "purpose": "One isolated native Linux qualification and single TRACE generation on the exact prepared QA041 source; no standard CI/E2E/deployment/activation or product-ref mutation."
+    },
+    "tools": {
+      "sdk": {
+        "/opt/hostedtoolcache/go/1.26.12/x64/bin/go": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+        "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457",
+        "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/compile": "b4a8564fd701e5974dc7d9caf27f6aa2f22102c0f256c2eab7869f409983b50e",
+        "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/link": "70ef3588237a483723d7956a71cb0cb33054b85373c5717e2fd01e418194d89d",
+        "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/asm": "cb4db46653709a50471bae36a138072474946b3bfe368d9c234d34bfd4d44328",
+        "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/cgo": "5b340d71cef954147e6ed93d8604217a6c1f22de0194724f60219d6e07713a11"
+      },
+      "controller_sha256": "ea73c87914313a57011a9e253f1d9112cbca495c808a1683d43417199290c29a",
+      "patch_sha256": "c8a96e57419c6df40883c243c6f3da6a68317a71c6b577b0e23508ef055a2d9f",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+    },
+    "receipts": [
+      {
+        "command": [
+          "git",
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40243572400000005,
+        "stdout": {
+          "bytes": 41,
+          "sha256": "e83c29ed6ad336c119ec49910a0f4500b9d672a99e1a3acd1ed0743f9b57d8a7"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "status",
+          "--porcelain"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40168134099999975,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--index",
+          "--check",
+          "/home/runner/work/circula/circula/source/../receipt/reconciliation/2026-12-20-qa041-qualification/prepared.patch"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40164463699999686,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--index",
+          "/home/runner/work/circula/circula/source/../receipt/reconciliation/2026-12-20-qa041-qualification/prepared.patch"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4017725890000037,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40228715499999623,
+        "stdout": {
+          "bytes": 41,
+          "sha256": "887e4cf0e23c307b25fd402e3031052bb29562e2211b97ec3e5a714da8d9494d"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "-c",
+          "user.name=Circula qualification",
+          "-c",
+          "user.email=circula-qualification@users.noreply.github.com",
+          "-c",
+          "commit.gpgsign=false",
+          "commit",
+          "-m",
+          "Prepare exact QA041 source and documentation"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4022698550000001,
+        "stdout": {
+          "bytes": 314,
+          "sha256": "bb60871073fa231bac837149ba0372e9aee5164975439930b80ef05af22f9bdb"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "status",
+          "--porcelain"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40170224799999943,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "version"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40588159800000057,
+        "stdout": {
+          "bytes": 33,
+          "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "env",
+          "GOROOT"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40205988999999676,
+        "stdout": {
+          "bytes": 36,
+          "sha256": "3f0836015e7ea905c44898375136bb5fc74a11c79c3fbbc37ae793682c3721bd"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "env",
+          "GOMOD"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40250221399999475,
+        "stdout": {
+          "bytes": 48,
+          "sha256": "7c67931ea650002e95c1b560597c8599b2100de9e96bcafb27b96e9e06cbd00a"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "env",
+          "GOVERSION",
+          "GOTOOLCHAIN",
+          "GOWORK",
+          "GOFLAGS",
+          "CGO_ENABLED",
+          "GOMODCACHE",
+          "GOCACHE"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40215537299999937,
+        "stdout": {
+          "bytes": 109,
+          "sha256": "837fa5be435eec6d42aa1e8ed6a9ffb5d6961f09f00b720bc4df9370016add4f"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "mod",
+          "verify"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40221565299999895,
+        "stdout": {
+          "bytes": 21,
+          "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "run",
+          "./scripts/traceability",
+          "-head",
+          "fdfa972",
+          "-o",
+          "docs/TRACEABILITY.md"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 6.224612481000001,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 154,
+          "sha256": "765e6d8ece1b05e670e91c8843439fe7322362ffcd2688a1411e63cf560a0d74"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--name-only"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4022109289999989,
+        "stdout": {
+          "bytes": 21,
+          "sha256": "31783db827c61dbc5a6a20c2c2a814b65029688ba7cfc4bdf50af99ed878a61d"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "add",
+          "docs/TRACEABILITY.md"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.401648778000002,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "-c",
+          "user.name=Circula qualification",
+          "-c",
+          "user.email=circula-qualification@users.noreply.github.com",
+          "-c",
+          "commit.gpgsign=false",
+          "commit",
+          "-m",
+          "Regenerate QA041 traceability once"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40232057000000054,
+        "stdout": {
+          "bytes": 108,
+          "sha256": "f82583febeee6d2f61ba89109324e2e5196f5501d51699366878541e8dfe2caa"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "status",
+          "--porcelain"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4017533049999997,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40237669800000475,
+        "stdout": {
+          "bytes": 41,
+          "sha256": "820180091e843f8b376c390dc2e9260dfe403f2ad37db5e0c0eb3a13b3e3f879"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4080901470000029,
+        "stdout": {
+          "bytes": 41,
+          "sha256": "47196a223bbe51a658efd0d68704d85fec02c913eb27cc3ade3091f055ae9804"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--name-only",
+          "182e85be48125684be6547b01c29f5e36cbe0f7f"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4020949730000041,
+        "stdout": {
+          "bytes": 776,
+          "sha256": "036d753fad002a433ea9e450ee8ea60c0e551cb499513aa551c4601c945fe013"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "gofmt",
+          "-l",
+          "internal/api/export_memory_test.go",
+          "internal/api/export_parallel_test.go",
+          "internal/domain/domain_test.go",
+          "internal/econ/activity_test.go",
+          "internal/econ/controller_test.go",
+          "internal/econ/reward_test.go",
+          "internal/pwlist/pwlist_test.go",
+          "internal/service/export_reconcile_test.go",
+          "internal/service/ledger_prop_test.go",
+          "internal/service/ledger_property_test.go",
+          "internal/service/loadtest_test.go",
+          "internal/service/property_test.go",
+          "internal/service/qa001_sequences_test.go",
+          "internal/service/qa007_oversubscription_test.go",
+          "internal/service/stress_hotspot_test.go",
+          "internal/service/stress_test.go",
+          "internal/testutil/testrand/import_guard_test.go",
+          "internal/testutil/testrand/testrand.go",
+          "internal/testutil/testrand/testrand_test.go"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.40174039499999736,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=10m",
+          "-run=^$",
+          "./internal/api",
+          "./internal/domain",
+          "./internal/econ",
+          "./internal/pwlist",
+          "./internal/service",
+          "./internal/testutil/testrand"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 52.911471025000004,
+        "stdout": {
+          "bytes": 481,
+          "sha256": "8bf5132c34541dda91e79301f0e29c1ac10379a37cd3698d079348908da1df63"
+        },
+        "stderr": {
+          "bytes": 760,
+          "sha256": "b230af74d274607ba0fb973909913767d75082737c4739def1946d55ffce6b59"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "-timeout=10m",
+          "-v",
+          "-run",
+          "^(TestAmountRoundTripProperty|TestContainsMatchesSetMembership|TestScoreRandomEventsStayConsistent|TestRandomWalksKeepEveryInvariant|TestBudgetNeverExceedsLimitUnderRandomOperations)$",
+          "./internal/domain",
+          "./internal/econ",
+          "./internal/pwlist"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 3.2092650299999974,
+        "stdout": {
+          "bytes": 4661,
+          "sha256": "6c829276705e61cc3b53e18c31d899852c6caaf5c7d6aec2f6b79bcc2fcefc4d"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=10m",
+          "-v",
+          "-run",
+          "^(TestAmountRoundTripProperty|TestContainsMatchesSetMembership|TestScoreRandomEventsStayConsistent|TestRandomWalksKeepEveryInvariant|TestBudgetNeverExceedsLimitUnderRandomOperations)$",
+          "./internal/domain",
+          "./internal/econ",
+          "./internal/pwlist"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 3.0069042060000015,
+        "stdout": {
+          "bytes": 4661,
+          "sha256": "f562e6f16895d714d3c3a9f4efbb7e49af52de8bcfaff2e3a0d80ea4759e485c"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=10m",
+          "-v",
+          "-run",
+          "^TestLedgerPropertyIdempotentReplay$",
+          "./internal/service"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 26.04302783,
+        "stdout": {
+          "bytes": 4100,
+          "sha256": "3a30719e9394504d324540b4c7484af1a13eaf750cc779419481ef7bde284c71"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "-timeout=10m",
+          "-v",
+          "-run",
+          "^TestParallelLargeExportsStayBounded$",
+          "./internal/api"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 23.066054804000004,
+        "stdout": {
+          "bytes": 570,
+          "sha256": "cb5a55ca0d4a7e309188579db5280ab0aa2150a578f221b7acba7b3520c7bd25"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "vet",
+          "./internal/api",
+          "./internal/domain",
+          "./internal/econ",
+          "./internal/pwlist",
+          "./internal/service",
+          "./internal/testutil/testrand"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 7.617115654999992,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "run",
+          "./scripts/traceability",
+          "-check",
+          "-o",
+          "docs/TRACEABILITY.md"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 1.0031833900000038,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 49,
+          "sha256": "e97f9ec7fb6cd29883fc7d281fe86ca51e737dbb739ebf99d5391858a823d72f"
+        }
+      },
+      {
+        "command": [
+          "bash",
+          "scripts/check-hygiene.sh"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.6026234630000147,
+        "stdout": {
+          "bytes": 19,
+          "sha256": "625b3efa4086e18763a5554b58e33251fa1d72398c79d55a3d21aa9a6beb3612"
+        },
+        "stderr": {
+          "bytes": 204,
+          "sha256": "0b3ccf130cec4bb069a68001bcacb463065805fe2e4ea95c486ef85a2f799976"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/home/runner/work/_temp/qa041-evidence/circula",
+          "./cmd/circula"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 2.004163587000022,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "go",
+          "version",
+          "-m",
+          "/home/runner/work/_temp/qa041-evidence/circula"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4019902980000154,
+        "stdout": {
+          "bytes": 1373,
+          "sha256": "c8d740b07a64921e68ea1cb63929ebf8ec33f2043c14e139c12eec8bc08cee29"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4020893459999968,
+        "stdout": {
+          "bytes": 41,
+          "sha256": "820180091e843f8b376c390dc2e9260dfe403f2ad37db5e0c0eb3a13b3e3f879"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "status",
+          "--porcelain"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4015866889999984,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "command": [
+          "git",
+          "ls-files"
+        ],
+        "exit": 0,
+        "error": null,
+        "reason": null,
+        "seconds": 0.4019546150000224,
+        "stdout": {
+          "bytes": 132890,
+          "sha256": "f9e0b5e61512f18854bcbcb74f0d0009bfe255353a186b2e35065c7b5389ca7b"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "archive": {
+      "bytes": 14772797,
+      "sha256": "a2fe1dd3a82c8df4c0b9567b9753cf9c8e56a785ae68883c8d73dec70b3dbfe0",
+      "members": 78,
+      "CRC": "valid"
+    },
+    "workflow_log": {
+      "bytes": 290074,
+      "lf_lines": 3451,
+      "sha256": "3d8bdda07b117dae36e90d1152e073729c3a19661b9034354f670cc1bf2a972e",
+      "mode": "0600"
+    },
+    "selected_results": {
+      "six_packages_race_compile": "no tests to run, not test passes",
+      "normal": {
+        "top_level_pass": 5,
+        "subtest_pass": 28,
+        "skip": 0
+      },
+      "race": {
+        "top_level_pass": 5,
+        "subtest_pass": 28,
+        "skip": 0
+      },
+      "service_race": {
+        "top_level_pass": 1,
+        "subtest_pass": 20,
+        "skip": 0
+      },
+      "API_normal": {
+        "top_level_pass": 1,
+        "skip": 0,
+        "initial_sizing_export": "success",
+        "parallel_stored": 0,
+        "parallel_refused": 8,
+        "seed_reports": 5
+      }
+    },
+    "reuse": {
+      "local_helper_Go_files_exact": 19,
+      "SDK_tools_equal": 6,
+      "final_tracked_files_equal": 2643,
+      "hosted_helper_runtime": "not rerun; local evidence retained with original scope"
+    },
+    "review": "Both independent reviewers finished; all34receipts/68RAW/all2643sourcehashes/6SDKtools/complete workflow log and exact final patch/tree verified. No formal GitHub approval claim."
+  },
+  "final": {
+    "commit": "09c264b5bf9be8fa2102f760bf34b81deac0bc01",
+    "parent": "fdfa9721880cfe3724635756fa102bb85c978ce0",
+    "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "tree": "1c65257ab9446b5ac311015ca4acb36c55b90abe",
+    "paths": 22,
+    "Go_paths": 19,
+    "patch_bytes": 48974,
+    "patch_sha256": "b7de79866dac7568ea14406ece70aa8f5a874c805feefaf114a1a2a2dd455915",
+    "runner_commit": "742fe0f04e47be417cb808dc5f925efe079c3867",
+    "runner_tree": "1c65257ab9446b5ac311015ca4acb36c55b90abe",
+    "patch_apply_commands": [
+      {
+        "command": [
+          "git",
+          "read-tree",
+          "182e85be48125684be6547b01c29f5e36cbe0f7f"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "--check",
+          "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/complete-qa041.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-qa041-qualification-20261220/complete-qa041.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "stdout": "1c65257ab9446b5ac311015ca4acb36c55b90abe\n",
+        "stderr": ""
+      }
+    ],
+    "qualification": "Selected exact-source native Linux qualification, not full candidate/platform/formal acceptance."
   }
 }

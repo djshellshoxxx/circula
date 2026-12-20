@@ -3,6 +3,10 @@
     "bytes": 40006,
     "sha256": "4283f649b7e873990b7890c855a6213045ba2ce4c1a592533a1dcc2761694fd4"
   },
+  "docs/TRACEABILITY.md": {
+    "bytes": 329764,
+    "sha256": "a01eaef5efa36bbd95617789f71cfe142794167606f50fd8639ce882b34cb745"
+  },
   "docs/specs/12-quality-test-plan.md": {
     "bytes": 53364,
     "sha256": "2419cb1b0863571a5e5adaf5643e78683dd96d3b25dd52e97f81074a68d540af"
