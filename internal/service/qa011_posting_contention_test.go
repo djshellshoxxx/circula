@@ -4,8 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
+	"math/rand"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -124,6 +128,143 @@ func TestQA011PostingReturnsRetryableAndLeavesNoPartialState(t *testing.T) {
 		t.Errorf("ben balance %d, want 1000", got)
 	}
 	sumInvariants(t, w, "qa011-single")
+	if rep := tu.Must(w.Svc.VerifyLedger(w.Ctx, w.admin, w.net.ID)); !rep.OK {
+		t.Fatalf("verify: %v", rep.Findings)
+	}
+}
+
+// QA-011: seeded sustained contention. A second writer repeatedly takes the
+// write lock, sometimes for longer than the busy timeout, while workers post
+// trades that all touch one hot account. Every failure is a retryable
+// "unavailable" error; workers retry with the same idempotency key; at the end
+// the hot account's balance equals the sum of the trades that reported
+// completion (no lost or doubled update), every completed transaction has
+// exactly two entries (no partial state) and the ledger verifies.
+func TestQA011SustainedContentionOnHotAccount(t *testing.T) {
+	const busy = 30 * time.Millisecond
+	w, path := qa011World(t, busy)
+	conn := qa011Locker(t, path)
+	ctx := context.Background()
+	others := []struct {
+		actor domain.Actor
+		m     *domain.Member
+	}{{w.b, w.bM}, {w.admin, w.adminM}}
+
+	stop := make(chan struct{})
+	var lockerWG sync.WaitGroup
+	lockerWG.Add(1)
+	go func() {
+		defer lockerWG.Done()
+		rng := rand.New(rand.NewSource(11))
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
+				time.Sleep(time.Millisecond) // a worker holds the lock; try again
+				continue
+			}
+			hold := 3 * time.Millisecond
+			if rng.Intn(3) == 0 {
+				hold = 3 * busy // longer than the timeout: waiting writers must give up
+			}
+			time.Sleep(hold)
+			_, _ = conn.ExecContext(ctx, "ROLLBACK")
+			time.Sleep(time.Duration(rng.Intn(4)) * time.Millisecond)
+		}
+	}()
+
+	var timeouts atomic.Int64
+	call := func(fn func() error) error {
+		for try := 0; try < 400; try++ {
+			err := fn()
+			if err == nil {
+				return nil
+			}
+			if !qa011Retryable(err) {
+				return err
+			}
+			timeouts.Add(1)
+			time.Sleep(2 * time.Millisecond)
+		}
+		return errors.New("still unavailable after 400 attempts")
+	}
+
+	var mu sync.Mutex
+	var hotWant int64 // expected balance of the hot account (ana)
+	completed := 0
+	var wg sync.WaitGroup
+	const workers, ops = 4, 6
+	for wi := 0; wi < workers; wi++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			rng := rand.New(rand.NewSource(int64(wi) + 101))
+			peer := others[wi%len(others)]
+			for i := 0; i < ops; i++ {
+				dir := service.ProposerPays
+				if rng.Intn(2) == 0 {
+					dir = service.ProposerIsPaid
+				}
+				amt := 1 + rng.Int63n(30)
+				var tx *domain.Transaction
+				if err := call(func() (err error) {
+					tx, err = w.Svc.ProposeTransaction(w.Ctx, peer.actor, w.net.ID, service.ProposeInput{
+						CounterpartyID: w.aM.ID, Direction: dir, Amount: amt, IdempotencyKey: fmt.Sprintf("q11-p-%d-%d", wi, i)})
+					return err
+				}); err != nil {
+					t.Errorf("propose %d/%d: %v", wi, i, err)
+					continue
+				}
+				var done *domain.Transaction
+				if err := call(func() (err error) {
+					done, err = w.Svc.AcceptTransaction(w.Ctx, w.a, w.net.ID, service.TxRef{TxID: tx.ID, IdempotencyKey: fmt.Sprintf("q11-a-%d-%d", wi, i)})
+					return err
+				}); err != nil {
+					t.Errorf("accept %d/%d: %v", wi, i, err)
+					continue
+				}
+				if done.Status != domain.TxCompleted || done.Amount != amt {
+					t.Errorf("accepted trade came back %s amount %d, want completed %d", done.Status, done.Amount, amt)
+					continue
+				}
+				mu.Lock()
+				completed++
+				if done.PayerMemberID == w.aM.ID {
+					hotWant -= done.Amount
+				} else {
+					hotWant += done.Amount
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	close(stop)
+	lockerWG.Wait()
+
+	if completed != workers*ops {
+		t.Errorf("%d of %d trades completed", completed, workers*ops)
+	}
+	if timeouts.Load() == 0 {
+		t.Error("no posting ever timed out: the contention scenario is too weak to test anything")
+	}
+	if got := w.balance(w.a).Balance; got != hotWant {
+		t.Errorf("hot account balance %d, completed trades say %d (lost or doubled update)", got, hotWant)
+	}
+	var tx, entries int
+	if err := w.Store.DB().QueryRow(`SELECT COUNT(*) FROM transactions WHERE status = 'completed'`).Scan(&tx); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Store.DB().QueryRow(`SELECT COUNT(*) FROM entries`).Scan(&entries); err != nil {
+		t.Fatal(err)
+	}
+	if tx != completed || entries != 2*tx {
+		t.Errorf("completed transactions %d (reported %d), entries %d: partial state", tx, completed, entries)
+	}
+	sumInvariants(t, w, "qa011-sustained")
 	if rep := tu.Must(w.Svc.VerifyLedger(w.Ctx, w.admin, w.net.ID)); !rep.OK {
 		t.Fatalf("verify: %v", rep.Findings)
 	}

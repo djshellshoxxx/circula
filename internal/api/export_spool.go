@@ -7,6 +7,8 @@ import (
 	"hash"
 	"io"
 	"os"
+
+	"github.com/djshellshoxxx/circula/internal/service"
 )
 
 // spoolFile is an export archive on disk (FR-095). It is written once while
@@ -38,11 +40,13 @@ var errExportRevoked = errors.New("export access was revoked")
 // file, and hashing and counting it on the way (BR-06). There is no in-memory
 // fallback: without a spool file the export is refused.
 type artefactWriter struct {
-	spool *spoolFile
-	t     *exportTicket
-	h     hash.Hash
-	n     int64
-	full  bool // a write was refused by the byte cap
+	spool    *spoolFile
+	t        *exportTicket
+	h        hash.Hash
+	n        int64
+	maxBytes int64 // per-export spooled archive cap (FR-095); <= 0 disables
+	tooLarge bool  // a write exceeded maxBytes
+	full     bool  // a write was refused by the shared byte cap
 }
 
 // newArtefactWriter creates the spool file in dir ("" is os.TempDir()).
@@ -51,7 +55,11 @@ func newArtefactWriter(dir string, t *exportTicket) (*artefactWriter, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &artefactWriter{spool: &spoolFile{f: f, path: f.Name()}, t: t, h: sha256.New()}
+	var maxBytes int64
+	if t != nil && t.j != nil {
+		maxBytes = t.j.maxPerExport
+	}
+	a := &artefactWriter{spool: &spoolFile{f: f, path: f.Name()}, t: t, h: sha256.New(), maxBytes: maxBytes}
 	if os.Remove(f.Name()) == nil {
 		a.spool.path = ""
 	}
@@ -59,6 +67,10 @@ func newArtefactWriter(dir string, t *exportTicket) (*artefactWriter, error) {
 }
 
 func (a *artefactWriter) Write(p []byte) (int, error) {
+	if a.maxBytes > 0 && a.n+int64(len(p)) > a.maxBytes {
+		a.tooLarge = true
+		return 0, service.ErrExportTooLarge
+	}
 	if !a.t.reserve(int64(len(p))) {
 		a.full = true
 		return 0, errExportFull

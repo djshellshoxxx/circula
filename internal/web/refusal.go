@@ -92,6 +92,9 @@ var fieldLabels = map[string]string{
 	"velocity_signal_window_minutes": messages.Text("policy.velocity_window"),
 	"reciprocal_signal_trades":       messages.Text("policy.reciprocal_trades"),
 	"reciprocal_signal_window_days":  messages.Text("policy.reciprocal_window"),
+	// E13 listing price filter bounds.
+	"min_price": messages.Text("listing.filter_price_min"),
+	"max_price": messages.Text("listing.filter_price_max"),
 }
 
 func label(f string) string {

@@ -6,6 +6,9 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+readme = "README.md"
+keywords = ["cryptography", "audit-chain", "backup", "ed25519", "no-std"]
+categories = ["cryptography", "no-std"]
 
 [features]
 default = ["std"]
