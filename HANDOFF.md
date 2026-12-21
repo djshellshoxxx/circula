@@ -1,5 +1,9 @@
 # Circula handoff
 
+## 2026-12-21 UTC: PR #183 merged with main, remaining PR #174 donor assertions
+
+`w1-183` = `feat/fr095-arc016-pr174-completion` merged with `origin/main@182e85be`; only `docs/TRACEABILITY.md` conflicted (main's copy taken, `make traceability` rerun, `make traceability-check` clean). Ported the last unique #174 assertions: `TestQA011SustainedContentionOnHotAccount` and `TestQA022LimitReductionNoticeReachesMemberBeforeItTakesEffect` (mutation-checked against the policy effective-date code). Focused FR095/ARC016/PR174/QA011/QA022 tests pass; no full suite run. FR-095 stays partial (OQ-FR-3).
+
 ## 2026-12-20 UTC: QA-043 hygiene fix, PR #174 donor preservation, FR-095 bounded exports & ARC-016 shutdown posting
 
 Continued from `main@58b6b7eb` with all owner gates respected (`AGPL-3.0-only`, unadopted PR #163 `internal/econ` untouched/unwired, held PR #177 untouched, `CGO_ENABLED=0`, no future-catalogue features added).

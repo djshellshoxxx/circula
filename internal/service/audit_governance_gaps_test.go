@@ -3,6 +3,7 @@ package service_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -76,5 +77,58 @@ func TestDOM025DefaultFlagSetAndClearWriteAuditEvents(t *testing.T) {
 	}
 	if got := w.balance(w.a).Balance; got != balance {
 		t.Errorf("balance %d -> %d", balance, got)
+	}
+}
+
+// QA-022 / GOV-002 / GOV-003 / GOV-019: an administrator reduces a credit limit.
+// The network-wide default is reduced after the notice period: the member's inbox
+// holds the notice, and the change log lists the pending version, from the day it
+// is announced; the old limit applies until the effective instant. At that
+// instant the existing negative balance is unchanged, new debits beyond the
+// limit are refused, and credit incoming still works.
+func TestQA022LimitReductionNoticeReachesMemberBeforeItTakesEffect(t *testing.T) {
+	w := newWorld(t, func(p *domain.Policy) { p.DefaultCreditLimit = 5000 })
+	w.Trade(w.net.ID, w.a, w.b, w.aM, w.bM, 3000) // a at -3000
+	if kinds := w.notifKinds(w.a); hasNotifKind(kinds, service.NotifPolicyNotice) {
+		t.Fatalf("a rule notice exists before any change: %v", kinds)
+	}
+
+	announced := w.Clock.Now()
+	tu.Must(w.setPolicy(func(p *domain.Policy) { p.DefaultCreditLimit = 1000 }, nil, ""))
+
+	// Before the effective instant: the notice is there, the old limit still applies.
+	dates := w.notificationDates(w.a, service.NotifPolicyNotice)
+	effective := announced.AddDate(0, 0, 14)
+	if d := dates[domain.NoticePolicyEffective]; d == nil || !d.At.Equal(effective) {
+		t.Fatalf("the member's notice does not carry the effective instant %v: %+v", effective, dates)
+	}
+	if !w.Clock.Now().Before(effective) {
+		t.Fatal("test clock is not before the effective instant")
+	}
+	log := tu.Must(w.Svc.PolicyLog(w.Ctx, w.a, w.net.ID))
+	if len(log) < 2 || !log[0].Pending || log[0].Changes["default_credit_limit"] != int64(1000) || log[0].Previous["default_credit_limit"] != int64(5000) ||
+		!log[0].AnnouncedAt.Equal(announced) || !log[0].EffectiveAt.Equal(effective) {
+		t.Fatalf("change log entry for the reduction = %+v", log)
+	}
+	if got := w.balance(w.a); got.CreditLimit != 5000 || got.Balance != -3000 {
+		t.Fatalf("before the effective instant: limit %d balance %d, want 5000 and -3000", got.CreditLimit, got.Balance)
+	}
+	w.Trade(w.net.ID, w.a, w.b, w.aM, w.bM, 1000) // still allowed under the old limit: a at -4000
+	w.Clock.Advance(14*24*time.Hour - time.Minute)
+	if got := w.balance(w.a).CreditLimit; got != 5000 {
+		t.Fatalf("one minute before the effective instant the limit is %d", got)
+	}
+
+	// After it: the balance is unchanged, new debits are refused, incoming credit is accepted.
+	w.Clock.Advance(2 * time.Minute)
+	got := w.balance(w.a)
+	if got.CreditLimit != 1000 || got.Balance != -4000 {
+		t.Fatalf("after the effective instant: limit %d balance %d, want 1000 and -4000", got.CreditLimit, got.Balance)
+	}
+	_, err := w.propose(w.a, w.bM, service.ProposerPays, 1)
+	wantCode(t, err, domain.ErrInsufficientCredit)
+	w.Trade(w.net.ID, w.b, w.a, w.bM, w.aM, 500)
+	if got := w.balance(w.a).Balance; got != -3500 {
+		t.Errorf("incoming credit after the reduction left balance %d, want -3500", got)
 	}
 }

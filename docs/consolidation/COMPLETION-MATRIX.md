@@ -67,7 +67,7 @@ The generated application matrix contains 65 FR rows. Counting only status begin
 | 060–069 | Administration | 10/10 |
 | 070–078 | Disputes | 9/9 |
 | 080–085 | Audit | 6/6 |
-| 090–095 | Exports | 5/6 (83.3%), FR-095 ledger and member fixtures covered, size and duration thresholds open |
+| 090–095 | Exports | 5/6 (83.3%), FR-095 stays partial: ledger and member golden fixtures, configurable per-export size/duration bounds (`export-max-bytes` 32 MiB, `export-max-duration` 30 s) with pre-spool authorization and operator metrics are implemented and focused-tested (PR #183); formal hosted size and duration thresholds remain a product decision (OQ-FR-3) and full-suite qualification is deferred |
 
 ## PR reconciliation before #180
 
