@@ -8,12 +8,13 @@ Status: roadmap gives no implementation status. Easy items: `PARTIAL` = main has
 
 | ID | Title | #163 spec | main has | status |
 |---|---|---|---|---|
-| E01 | Configuration validation | none | unclear | OPEN |
-| E02, E08 | Service health; community health dashboard | none | internal/web/h_health.go, internal/service/health.go, /n/{slug}/admin/health | PARTIAL |
-| E03 | Guided onboarding | none | internal/web/h_home.go (keyword only) | OPEN |
+| E01 | Configuration validation | none | `circula serve -check-config` (cmd/circula/serve.go, config.go); no standalone command | PARTIAL |
+| E02 | Service health diagnostics | none | /healthz, /readyz (cmd/circula/ops_http.go); no operator diagnostics view | PARTIAL |
+| E08 | Community health dashboard | none | /n/{slug}/admin/health (internal/web/h_health.go, internal/service/health.go), /metrics | PARTIAL |
+| E03 | Guided onboarding | none | dashboard checklist `onboarding()` (internal/web/h_home.go), /join/{token} | PARTIAL |
 | E04, E19 | Personal economic dashboard; circulation dashboard | rwd.md | /n/{slug}/history, /inbox; internal/repository/circulation.go | PARTIAL |
 | E05 | Backup health dashboard | none | internal/service/restore_credentials.go (no dashboard) | OPEN |
-| E06 | Emergency read-only controls | none | unclear | OPEN |
+| E06 | Emergency read-only controls | none | maintenance mode: writes refused, reads allowed (cmd/circula/maintenance.go, serve.go) | PARTIAL |
 | E07 | Personal privacy dashboard | uxe.md | /n/{slug}/privacy, /account/security | PARTIAL |
 | E09 | Policy history and comparison | gov.md | /n/{slug}/policy, /n/{slug}/admin/policy | PARTIAL |
 | E10 | Dispute dashboard | dsp.md | /n/{slug}/disputes, /disputes/{id}/reports | PARTIAL |
