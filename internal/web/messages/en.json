@@ -212,6 +212,72 @@
   "footer.about": {
     "other": "About this network"
   },
+  "footer.privacy": {
+    "other": "My privacy"
+  },
+  "privacy.title": {
+    "other": "My privacy"
+  },
+  "privacy.intro": {
+    "other": "A summary of your own data in this network. Viewing this page changes nothing."
+  },
+  "privacy.terms_heading": {
+    "other": "Network terms you accepted"
+  },
+  "privacy.terms_none": {
+    "other": "This network has not published any terms."
+  },
+  "privacy.terms_accepted": {
+    "other": "Accepted version:"
+  },
+  "privacy.terms_pending": {
+    "other": "You have not accepted the current version yet."
+  },
+  "privacy.terms_link": {
+    "other": "Read the network terms"
+  },
+  "privacy.export_heading": {
+    "other": "Export my data"
+  },
+  "privacy.export_text": {
+    "other": "You can download your own transaction history as CSV or JSON. Nobody else's data is included."
+  },
+  "privacy.export_link": {
+    "other": "Go to my history to download"
+  },
+  "privacy.erase_heading": {
+    "other": "Erase my personal data"
+  },
+  "privacy.erase_text": {
+    "other": "Erasure is available after your membership has ended. Your display name is replaced and your listings and notes are cleared. Ledger amounts and dates are kept."
+  },
+  "privacy.erase_link": {
+    "other": "Request erasure of my personal data"
+  },
+  "privacy.erase_not_departed": {
+    "other": "Erasure becomes available once your membership in this network has ended."
+  },
+  "privacy.admin_heading": {
+    "other": "What administrators can see"
+  },
+  "privacy.admin_text": {
+    "other": "Network administrators can export network-wide ledger, member, audit and full data. Your own export covers only your history."
+  },
+  "security.centre.heading": {
+    "other": "Account security summary"
+  },
+  "security.centre.sessions": {
+    "other": "Signed-in sessions"
+  },
+  "security.centre.codes": {
+    "other": "Recovery codes left"
+  },
+  "security.centre.mfa": {
+    "other": "Two-step sign-in settings"
+  },
+  "security.centre.password": {
+    "other": "Change password"
+  },
   "about.title": {
     "other": "About %[1]s"
   },

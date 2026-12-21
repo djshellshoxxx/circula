@@ -1,8 +1,18 @@
 {{define "content"}}
+<section aria-labelledby="security-summary">
+<h2 id="security-summary">{{msg "security.centre.heading"}}</h2>
+<ul class="rows">
+  <li><a href="/account/sessions">{{msg "security.centre.sessions"}}</a></li>
+  <li><a href="/account/recovery-codes">{{msg "security.centre.codes"}}: {{msg "auth.codes.count" .D.MFA.RecoveryRemaining}}</a></li>
+  <li><a href="#security-mfa">{{msg "security.centre.mfa"}}</a></li>
+  <li><a href="/account/password">{{msg "security.centre.password"}}</a></li>
+</ul>
+</section>
+
 <h2>{{msg "sessions.title"}}</h2>
 <p>{{msg "sessions.security_intro"}} <a href="/account/sessions">{{msg "sessions.manage_link"}}</a></p>
 
-<h2>{{msg "security.mfa.heading"}}</h2>
+<h2 id="security-mfa">{{msg "security.mfa.heading"}}</h2>
 {{$state := msgAround "security.mfa.state"}}
 {{if .D.MFA.Enabled}}
   <p>{{$state.Before}}<strong>{{msg "security.mfa.on"}}</strong>{{$state.After}} {{msg "security.mfa.recovery_left" .D.MFA.RecoveryRemaining}}</p>

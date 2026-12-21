@@ -1,5 +1,10 @@
 # Circula current work
 
+## 2026-12-21 Pacific: member privacy summary (E07) and account security summary (E12)
+
+- [x] `GET /n/{slug}/privacy` (E07): viewer-only read of accepted terms version (`CurrentTerms`), links to own history export and erasure (erasure only once departed), static admin-visibility text. No deferral status shown: no member-facing service read exists. `TestE07PrivacyDashboard`.
+- [x] `/account/security` (E12): summary block linking sessions, recovery codes (count from existing `MFAStatus`), MFA section and password. `TestE12SecurityCentreSummary`. SEC-004 inventory updated for the new GET route.
+
 ## 2026-12-21 Pacific: member read views (E13 listing price filter, E04 dashboard trade summary)
 
 - [x] Listings page: inclusive lowest/highest price filter in minor units (`ListingFilter.MinPrice/MaxPrice`, read-only SQL clause, GET only); bad or inverted limits are explained and filter nothing; pager keeps canonical limits. No category/tag exists in the listing model, so none is offered. `TestListingPriceFilter`, `TestListingPriceFilterPagination`.
