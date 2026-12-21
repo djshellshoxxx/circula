@@ -6,6 +6,9 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+readme = "README.md"
+keywords = ["verification", "backup", "audit", "ed25519", "cli"]
+categories = ["cryptography", "command-line-utilities"]
 
 [[bin]]
 name = "circula-verify"
