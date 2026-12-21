@@ -51,10 +51,10 @@ def check_profile(profile, contract, root):
             if not any(line == cmd or line.startswith(cmd + " ") for line in commands):
                 raise ValueError(f"{name}: missing command for {rel}")
 
-        # Capacity has no direct Go model replay. Atomicity requires durable storage.
+        # Capacity has no direct Go model replay.
         if not row["go"] and name != "capacity":
             raise ValueError(f"{name}: missing Go evidence")
-        if not row["rust"] and name != "atomicity":
+        if not row["rust"]:
             raise ValueError(f"{name}: missing Rust evidence")
         for entry in row["go"]:
             path, test = entry.split("#")

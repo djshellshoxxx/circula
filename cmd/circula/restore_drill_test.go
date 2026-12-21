@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -44,6 +45,36 @@ func TestRestoreDrillScript(t *testing.T) {
 	if err != nil || !strings.Contains(string(rec), `"restore":"ok"`) || !strings.Contains(string(rec), `"ledger":"ok"`) {
 		t.Fatalf("drill log = %q err=%v", rec, err)
 	}
+	t.Run("full drill selects the signed snapshot", func(t *testing.T) {
+		if _, err := exec.LookPath("bash"); err != nil {
+			t.Skip("no bash")
+		}
+		records := t.TempDir()
+		full := exec.Command("bash", filepath.Join(filepath.Dir(script), "restore-drill-full.sh"), "-s", db, "-o", records)
+		full.Env = append(os.Environ(), "CIRCULA_BIN="+bin)
+		if b, err := full.CombinedOutput(); err != nil {
+			t.Fatalf("full drill failed: %v\n%s", err, b)
+		}
+		files, err := filepath.Glob(filepath.Join(records, "drill-*.json"))
+		if err != nil || len(files) != 1 {
+			t.Fatalf("expected one drill record, got %d: %v", len(files), err)
+		}
+		raw, err := os.ReadFile(files[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		var record struct {
+			Backup  string `json:"backup"`
+			Outcome string `json:"outcome"`
+			Ledger  string `json:"ledger_verification"`
+		}
+		if err := json.Unmarshal(raw, &record); err != nil {
+			t.Fatal(err)
+		}
+		if record.Backup != "drill.bak" || record.Outcome != "pass" || record.Ledger != "ok" {
+			t.Fatalf("unexpected full drill record: %+v", record)
+		}
+	})
 	// a corrupt backup fails the drill and is recorded as failed
 	bad := filepath.Join(t.TempDir(), "bad.db")
 	if err := os.WriteFile(bad, []byte("not a database"), 0o600); err != nil {

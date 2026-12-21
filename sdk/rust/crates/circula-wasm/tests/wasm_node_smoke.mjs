@@ -748,6 +748,43 @@ function vectors(file) {
   return JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
 }
 
+check("settlement_compatibility_projection", () => {
+  const trace = vectors("settlement-compatibility-vectors.json");
+  function add(balance, delta, expected) {
+    assert.deepEqual(evalJson({ op: "add_bounded", balance, delta }),
+      { ok: true, result: { ok: true, value: expected } });
+  }
+
+  // WASM evaluates the accounting and transition rules on supplied facts.
+  // SQLite migration, historical witnesses and retry persistence run in Go.
+  add("0", "-" + trace.legacy_amount_minor, trace.migrated.payer_balance_minor);
+  add("0", trace.legacy_amount_minor, trace.migrated.payee_balance_minor);
+  const capacity = evalJson({
+    op: "evaluate_capacity",
+    balance: trace.migrated.payer_balance_minor,
+    payee_balance: trace.migrated.payee_balance_minor,
+    default_limit: trace.default_credit_limit_minor,
+    reserved: trace.migrated.payer_reserved_minor,
+    amount: trace.forward_amount_minor,
+    now: trace.forward_accept_tick_ms,
+    direction: "pay",
+  });
+  assert.equal(capacity.ok, true);
+  assert.equal(capacity.result.posting, "allow");
+  const transition = evalJson({ op: "next_tx_status", from: "proposed", command: "accept" });
+  assert.equal(transition.ok, true);
+  assert.equal(transition.result.status, trace.settled.posted_status);
+  add(trace.migrated.payer_balance_minor, "-" + trace.forward_amount_minor,
+    trace.settled.payer_balance_minor);
+  add(trace.migrated.payee_balance_minor, trace.forward_amount_minor,
+    trace.settled.payee_balance_minor);
+  const duplicate = evalJson({
+    op: "next_tx_status", from: trace.settled.posted_status, command: "accept",
+  });
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.error.code, "invalid-transaction-state");
+});
+
 check("dual_control_preflight", () => {
   const { cases } = vectors("dual-control-vectors.json");
   assert.equal(cases.length, 34);
