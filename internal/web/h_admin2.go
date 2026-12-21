@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -45,24 +46,64 @@ func signalFields(p *domain.Policy) map[string]*int {
 		"reciprocal_signal_trades": &p.ReciprocalSignalTrades, "reciprocal_signal_window_days": &p.ReciprocalSignalWindowDays}
 }
 
-// policyPageData is the policy form's screen data: the version in force and any scheduled change (GOV-003).
+// policyPageData is the policy form's screen data: the version in force, any scheduled change (GOV-003),
+// the recent versions in force (E09) and the old and new values of the latest of them.
 type policyPageData struct {
-	Version int
-	Pending *ruleRow
+	Version       int
+	Pending       *ruleRow
+	Recent        []ruleRow
+	Latest        []policyChangeRow
+	LatestVersion int
 }
+
+// policyChangeRow is one setting in the latest change, before and after.
+type policyChangeRow struct{ Field, Old, New string }
+
+// policyRecentLimit bounds the E09 change list on the policy page.
+const policyRecentLimit = 10
 
 func (s *server) policyData(r *http.Request, c *rc) *policyPageData {
 	d := &policyPageData{Version: c.Net.PolicyVersion}
-	if log, err := s.svc.PolicyLog(r.Context(), c.actor, c.netID()); err == nil {
-		for _, e := range log {
-			if e.Pending {
-				row := c.ruleRows([]service.PolicyLogEntry{e}, c.Net.Policy.Decimals)[0]
+	log, err := s.svc.PolicyLog(r.Context(), c.actor, c.netID())
+	if err != nil {
+		return d
+	}
+	dec := c.Net.Policy.Decimals
+	for _, e := range log {
+		if e.Pending {
+			if d.Pending == nil {
+				row := c.ruleRows([]service.PolicyLogEntry{e}, dec)[0]
 				d.Pending = &row
-				break
 			}
+			continue
+		}
+		if e.Withdrawn {
+			continue
+		}
+		if len(d.Recent) < policyRecentLimit {
+			d.Recent = append(d.Recent, c.ruleRows([]service.PolicyLogEntry{e}, dec)[0])
+		}
+		if d.Latest == nil && len(e.Previous) > 0 {
+			d.Latest, d.LatestVersion = policyChangeRows(e, dec), e.Version
 		}
 	}
 	return d
+}
+
+// policyChangeRows lists the keys one version changed, with the value before and after, sorted by key.
+func policyChangeRows(e service.PolicyLogEntry, dec int) []policyChangeRow {
+	keys := make([]string, 0, len(e.Changes))
+	for k := range e.Changes {
+		if _, ok := e.Previous[k]; ok {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	out := make([]policyChangeRow, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, policyChangeRow{Field: label(k), Old: fmtChangeValue(k, e.Previous[k], dec), New: fmtChangeValue(k, e.Changes[k], dec)})
+	}
+	return out
 }
 
 func (s *server) policyForm(w http.ResponseWriter, r *http.Request, c *rc) {

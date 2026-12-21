@@ -29,6 +29,7 @@
 <li><a href="/n/{{.Slug}}/admin/audit">{{msg "overview.link_audit"}}</a></li>
 {{$network := msgAround "overview.manage_network"}}<li>{{$network.Before}}<a href="/n/{{.Slug}}/admin/network">{{msg "overview.link_network"}}</a>{{$network.After}}</li>
 <li><a href="/n/{{.Slug}}/admin/exports">{{msg "overview.link_exports"}}</a></li>
+<li><a href="/n/{{.Slug}}/admin/health">{{msg "health.title"}}</a></li>
 {{$operator := msgAround "overview.manage_operator"}}<li>{{$operator.Before}}<a href="/n/{{.Slug}}/admin/break-glass">{{msg "overview.link_operator"}}</a>{{$operator.After}}</li>
 {{$reports := msgAround "overview.manage_reports"}}<li>{{$reports.Before}}<a href="/n/{{.Slug}}/admin/reports">{{msg "overview.link_reports"}}</a>{{$reports.After}}</li>
 <li><a href="/n/{{.Slug}}/review">{{msg "overview.link_review"}}</a></li>

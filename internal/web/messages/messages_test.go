@@ -153,6 +153,8 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			"report.target_transaction", "report.related_disputes_for", "report.review_reference",
 			"report.subject", "report.reported_by", "report.mark_handled_named", "report.handling_note":
 			args = []any{"example"}
+		case "onboarding.networks.balance", "onboarding.networks.role":
+			args = []any{"example"}
 		case "inbox.unread_count", "rules.quantity":
 			args = []any{1000}
 		case "admin.check.summary":
@@ -168,6 +170,8 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{48, "example"}
 		case "admin.policy.current":
 			args = []any{"1000", 2}
+		case "admin.policy.recent_version", "admin.policy.latest_heading":
+			args = []any{1000}
 		case "admin.policy.scheduled":
 			args = []any{"1000", "announced", "effective"}
 		case "admin.policy.amount_invalid":
@@ -184,6 +188,14 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{1000}
 		case "admin.network.proposals", "admin.network.nonzero":
 			args = []any{1000, "1,000"}
+		case "health.counted":
+			args = []any{"example"}
+		case "health.exposure.near_limit", "health.capacity.mid":
+			args = []any{90, 10}
+		case "health.capacity.low", "health.capacity.high", "health.circulation.window", "health.circulation.members", "health.circulation.empty", "health.circulation.reversed":
+			args = []any{50}
+		case "health.circulation.summary":
+			args = []any{1000, "1.00 credit"}
 		case "report.about":
 			args = []any{"Looks like a scam", "listing", "Bike repair"}
 		case "reversal.by":

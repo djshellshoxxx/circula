@@ -35,7 +35,8 @@ import (
 const lpSeeds = 20
 
 // lpPCG returns a deterministic generator for a test seed and a stream.
-func lpPCG(seed int64, stream uint64) *rand.Rand {
+func lpPCG(t *testing.T, seed int64, stream uint64) *rand.Rand {
+	t.Logf("seed=%d stream=%d", seed, stream)
 	return rand.New(rand.NewPCG(uint64(seed), 0x9e3779b97f4a7c15^stream))
 }
 
@@ -84,9 +85,9 @@ type lpRun struct {
 	lastOp                       int // operation performed by the last step
 }
 
-func newLPRun(w *world, netID string, actors []domain.Actor, members []*domain.Member, seed int64, stream uint64) *lpRun {
+func newLPRun(t *testing.T, w *world, netID string, actors []domain.Actor, members []*domain.Member, seed int64, stream uint64) *lpRun {
 	return &lpRun{w: w, netID: netID, admin: w.admin, actors: actors, members: members,
-		rng: lpPCG(seed, stream), model: newLPModel(members)}
+		rng: lpPCG(t, seed, stream), model: newLPModel(members)}
 }
 
 func (r *lpRun) ctx() context.Context { return r.w.Ctx }
@@ -359,7 +360,7 @@ func TestLedgerPropertyConservation(t *testing.T) {
 	for seed := int64(1); seed <= lpSeeds; seed++ {
 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
 			w, actors, members := lpWorld(t)
-			r := newLPRun(w, w.net.ID, actors, members, seed, 1)
+			r := newLPRun(t, w, w.net.ID, actors, members, seed, 1)
 			for i := 0; i < steps; i++ {
 				r.step(t)
 				lpConserved(t, w.Store.DB(), w.net.ID, fmt.Sprintf("seed%d step%d", seed, i))
@@ -391,7 +392,7 @@ func TestLedgerPropertyReferenceModel(t *testing.T) {
 	for seed := int64(1); seed <= lpSeeds; seed++ {
 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
 			w, actors, members := lpWorld(t)
-			r := newLPRun(w, w.net.ID, actors, members, seed, 2)
+			r := newLPRun(t, w, w.net.ID, actors, members, seed, 2)
 			for i := 0; i < steps; i++ {
 				r.step(t)
 				var sum int64
@@ -415,7 +416,7 @@ func TestLedgerPropertyReferenceModel(t *testing.T) {
 func TestLedgerPropertyFailedOpsNoChange(t *testing.T) {
 	for seed := int64(1); seed <= lpSeeds; seed++ {
 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
-			rng := lpPCG(seed, 3)
+			rng := lpPCG(t, seed, 3)
 			w, actors, members := lpWorld(t)
 			db := w.Store.DB()
 			a, b := actors[0], actors[1]
@@ -487,7 +488,7 @@ func TestLedgerPropertyFailedOpsNoChange(t *testing.T) {
 func TestLedgerPropertyIdempotentReplay(t *testing.T) {
 	for seed := int64(1); seed <= lpSeeds; seed++ {
 		t.Run(fmt.Sprintf("seed%d", seed), func(t *testing.T) {
-			rng := lpPCG(seed, 4)
+			rng := lpPCG(t, seed, 4)
 			w, actors, members := lpWorld(t)
 			db := w.Store.DB()
 			amt := 1 + rng.Int64N(2500)
@@ -589,8 +590,8 @@ func TestLedgerPropertyNetworkIsolation(t *testing.T) {
 					}
 				}
 			}
-			isolated(w.net.ID, other.ID, newLPRun(w, w.net.ID, actors, members, seed, 5), 0)
-			isolated(other.ID, w.net.ID, newLPRun(w, other.ID, oActors, oMembers, seed, 6), steps)
+			isolated(w.net.ID, other.ID, newLPRun(t, w, w.net.ID, actors, members, seed, 5), 0)
+			isolated(other.ID, w.net.ID, newLPRun(t, w, other.ID, oActors, oMembers, seed, 6), steps)
 			lpConserved(t, db, w.net.ID, "main network")
 			lpConserved(t, db, other.ID, "other network")
 		})
@@ -625,7 +626,7 @@ func TestLedgerPropertyConcurrentTrades(t *testing.T) {
 				wg.Add(1)
 				go func(g int) {
 					defer wg.Done()
-					rng := lpPCG(seed, uint64(100+g))
+					rng := lpPCG(t, seed, uint64(100+g))
 					for k := 0; k < perG; k++ {
 						if rng.IntN(2) == 0 {
 							i := rng.IntN(len(members))
