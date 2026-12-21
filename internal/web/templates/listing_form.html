@@ -7,7 +7,7 @@
   </fieldset>
   {{template "field" dict "P" . "Name" "title" "Label" (msg "listing.field_title") "Max" 120 "Req" true}}
   {{template "field" dict "P" . "Name" "description" "Label" (msg "listing.field_description") "Type" "textarea" "Max" 2000}}
-  {{template "field" dict "P" . "Name" "price" "Label" (msg "listing.field_price") "Hint" (msg "listing.price_hint_new") "Mode" "decimal"}}
+  {{template "field" dict "P" . "Name" "price" "Label" (msg "listing.field_price") "Hint" (msg "listing.price_hint_new" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal"}}
   <div class="actions"><button type="submit">{{msg "listing.publish"}}</button> <a class="btn secondary" href="/n/{{.Slug}}/listings">{{msg "listing.cancel"}}</a></div>
 </form>
 {{end}}

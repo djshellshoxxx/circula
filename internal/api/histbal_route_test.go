@@ -14,7 +14,8 @@ import (
 // API-083 through the real route and service: GET /accounts/me?at= reads the
 // caller's own posted balance; without at, API-044 is unchanged.
 func TestHistBalanceRouteEndToEnd(t *testing.T) {
-	w := newWorldOpts(t, api.Options{CSRFKey: testCSRFKey, Now: func() time.Time { return time.Now() }})
+	wallNow := time.Date(2026, 3, 1, 14, 0, 0, 0, time.UTC)
+	w := newWorldOpts(t, api.Options{CSRFKey: testCSRFKey, Now: func() time.Time { return wallNow }})
 	before := w.env.Clock.Now()
 	w.env.Clock.Advance(time.Minute)
 	w.env.Trade(w.net.ID, w.alice, w.bob, w.aliceM, w.bobM, 500)

@@ -1,0 +1,20 @@
+[package]
+name = "circula-econ"
+description = "Portable no_std exact integer economics engine for Circula: adaptive controller (CPS-006), reward/budget math (CPS-007), and activity weighting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.81"
+repository.workspace = true
+
+[features]
+default = ["std"]
+std = ["serde/std", "sha2/std"]
+
+[dependencies]
+serde.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json = { workspace = true, features = ["std"] }

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-016 settlement across historical credit-evidence migration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol", "version", "source_schema", "default_credit_limit_minor", "legacy_amount_minor",
+    "forward_amount_minor", "proposal_tick_ms", "legacy_accept_tick_ms", "forward_accept_tick_ms",
+    "proposal_expires_tick_ms", "retry_lifetime_ms", "migrated", "settled"
+  ],
+  "properties": {
+    "protocol": {"const": "CPS-016"},
+    "version": {"const": "0.1-draft"},
+    "source_schema": {"const": 23},
+    "default_credit_limit_minor": {"$ref": "#/$defs/positive_minor"},
+    "legacy_amount_minor": {"$ref": "#/$defs/positive_minor"},
+    "forward_amount_minor": {"$ref": "#/$defs/positive_minor"},
+    "proposal_tick_ms": {"type": "integer", "minimum": 0},
+    "legacy_accept_tick_ms": {"type": "integer", "minimum": 0},
+    "forward_accept_tick_ms": {"type": "integer", "minimum": 0},
+    "proposal_expires_tick_ms": {"type": "integer", "minimum": 0},
+    "retry_lifetime_ms": {"const": 604800000},
+    "migrated": {"$ref": "#/$defs/projection"},
+    "settled": {"$ref": "#/$defs/projection"}
+  },
+  "$defs": {
+    "positive_minor": {"type": "string", "pattern": "^[1-9][0-9]{0,18}$(?![\\s\\S])"},
+    "nonnegative_minor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$(?![\\s\\S])"},
+    "negative_minor": {"type": "string", "pattern": "^-[1-9][0-9]{0,18}$(?![\\s\\S])"},
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ledger_seq", "posted_status", "payer_balance_minor", "payee_balance_minor",
+        "payer_reserved_minor", "entries", "legacy_unverified_debits", "witnessed_debits"],
+      "properties": {
+        "ledger_seq": {"type": "integer", "minimum": 1},
+        "posted_status": {"const": "completed"},
+        "payer_balance_minor": {"$ref": "#/$defs/negative_minor"},
+        "payee_balance_minor": {"$ref": "#/$defs/positive_minor"},
+        "payer_reserved_minor": {"$ref": "#/$defs/nonnegative_minor"},
+        "entries": {"type": "integer", "minimum": 2},
+        "legacy_unverified_debits": {"type": "integer", "minimum": 1},
+        "witnessed_debits": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

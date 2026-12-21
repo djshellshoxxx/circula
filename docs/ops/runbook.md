@@ -117,6 +117,12 @@ raises (lower the default through the network's own policy change, which carries
 refused while a policy change is scheduled; `-confirm-open-grant-risk` is needed for a sign-up grant in open join mode.
 Each change is audited as the platform operator in the platform and the network audit log. Close the session afterwards.
 
+## A network has no administrator (GOV-021)
+
+A member of the network asks for recovery in the product; two different operators then approve with
+`circula admin-recovery approve`. The operator never starts it, never appoints alone and never changes balances. Procedure,
+results and residual risk: [admin-recovery.md](admin-recovery.md).
+
 ## Restoring after a fault
 
 See [backup-restore.md](backup-restore.md#restoring). Stop the service first. `restore` needs `backup-key` (and
@@ -148,6 +154,10 @@ This removes the second factor, recovery codes and pending challenges, ends ever
 audit event as the platform operator. The password is untouched: also run `circula reset-password` if it may be
 compromised. For an active administrator of any network, open a break-glass session of each such network first.
 `circula unlock` also clears the password-guess lock used by recovery-code and MFA setup.
+
+A password reset by an administrator, by `circula reset-password` or by a recovery code starts a 72-hour cooldown: the
+person cannot decide disputes, challenges, re-reviews or activity signals until it ends. A network administrator cannot reset a reviewer's
+password; use `circula reset-password` for that. See [AUD4-F02](../specs/addenda/AUD4-F02.md).
 
 ## Signing everyone out (emergency revocation, SEC-027, OPS-010)
 

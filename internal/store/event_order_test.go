@@ -24,7 +24,7 @@ import (
 func TestEventOrderIgnoresClockAndIDs(t *testing.T) {
 	s := openStore(t)
 	net, trade, _, _ := seed(t, s)
-	now := time.Now()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	ids := []string{"z-first", "a-second", "m-third"}
 	err := s.Update(context.Background(), func(tx store.Tx) error {
 		if err := tx.InsertDispute(&domain.Dispute{ID: "d", NetworkID: net, TxID: trade,
@@ -104,6 +104,7 @@ func TestEventOrderMigrationPreservesExportChecksum(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = legacy.Close() })
+	addTermTableForFixture(t, legacy)
 	seedV1Ledger(t, legacy.DB())
 	for _, id := range []string{"z-first", "a-last"} {
 		if _, err := legacy.DB().Exec(`INSERT INTO transaction_status_events(id,network_id,tx_id,from_status,to_status,occurred_at)
@@ -139,6 +140,7 @@ func TestEventOrderMigrationPreservesExportChecksum(t *testing.T) {
 	for _, format := range formats {
 		manifests[format], sinks[format] = export(eventOrderLegacyExportStore{Store: legacy, db: legacy.DB(), network: legacyNetwork}, format)
 	}
+	dropTermTableBeforeUpgrade(t, legacy)
 	if err := legacy.Close(); err != nil {
 		t.Fatal(err)
 	}

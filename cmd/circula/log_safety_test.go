@@ -70,7 +70,7 @@ func TestAccessLogCarriesNoCredentials(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: logger, metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: logger, metrics: newMetrics(time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC))}
 	ops.ready.Store(true)
 	srv := httptest.NewServer(ops.routes(apiH, webH))
 	defer srv.Close()
@@ -131,8 +131,9 @@ func TestAccessLogCarriesNoCredentials(t *testing.T) {
 	send("GET", "/healthz", nil, nil)
 
 	// The access-log line is written after the response; wait for all of them.
-	deadline := time.Now().Add(2 * time.Second)
-	for strings.Count(logs.String(), `"msg":"request"`) < sent && time.Now().Before(deadline) {
+	waitCtx, waitCancel := context.WithTimeout(ctx, 2*time.Second)
+	defer waitCancel()
+	for strings.Count(logs.String(), `"msg":"request"`) < sent && waitCtx.Err() == nil {
 		time.Sleep(10 * time.Millisecond)
 	}
 	out := logs.String()
@@ -180,7 +181,7 @@ func TestRequestIDMatchesAcrossEdgeAndAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: logger, metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: logger, metrics: newMetrics(time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC))}
 	ops.ready.Store(true)
 	h := ops.routes(apiH, webH)
 	for _, path := range []string{"/api/v1/me", "/login"} {

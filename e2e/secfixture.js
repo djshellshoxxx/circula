@@ -42,6 +42,8 @@ function cli(dir, args) {
       PATH: process.env.PATH,
       CIRCULA_DATABASE: path.join(dir, 'circula.db'),
       CIRCULA_BACKUP_DIR: path.join(dir, 'backups'),
+      CIRCULA_BACKUP_REQUIRE_ENCRYPTION: 'false', // synthetic e2e data only, no key (SEC-028)
+      CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC: 'true',
       CIRCULA_MIGRATE_MODE: 'auto',
       CIRCULA_MFA_SECRET: MFA_SECRET,
     },

@@ -134,6 +134,7 @@ func qa26Migrate(t *testing.T, path, backupDir string) (code int, out string) {
 }
 
 func TestQA026UpgradeWithFailedMigrationAndRollback(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	// The intentionally unmappable trade is a blocker for migration 0016,
 	// regardless of how many later migrations this binary contains.

@@ -69,6 +69,7 @@ func runRestoreCrashChild(t *testing.T, dir, stage string) {
 // RESTORE-01 / OPS-020: every interruptible rename transition retains a guard
 // that prevents SQLite from creating an empty database or opening mixed WALs.
 func TestRestoreSwapCrashRefusesStartupAndPreservesFiles(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	source := t.TempDir()
 	runRestoreCrashChild(t, source, "prepare-wal")
 	old := map[string][]byte{}
@@ -176,6 +177,7 @@ func restoreCrashFiles(t *testing.T, dir string) map[string][]byte {
 }
 
 func TestRestoreRefusesLegacySavedFilesAndCorruptMarker(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	for _, suffix := range []string{restoreMarkerSuffix, ".pre-restore-swap", ".pre-restore-swap-wal", ".pre-restore-swap-shm", ".pre-restore-swap-journal"} {
 		t.Run(suffix, func(t *testing.T) {
 			dir := t.TempDir()
@@ -247,6 +249,7 @@ func TestRestoreSwapValidationBypassIsScopedAndExpires(t *testing.T) {
 }
 
 func TestRestoreSwapRollbackFailureRetainsRecoveryGuard(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	path := seedDatabase(t, dir)
 	incoming := seedDatabase(t, t.TempDir())

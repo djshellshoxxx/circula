@@ -51,6 +51,10 @@ func newService(st store.Store, cfg *Config) (*service.Service, error) {
 // function that closes any open password-denylist handle. Closing the handle
 // prevents leaked descriptors in long-lived tests and Windows TempDir cleanup.
 func newServiceWithCleanup(st store.Store, cfg *Config) (*service.Service, func(), error) {
+	return newServiceWithClock(st, cfg, nil)
+}
+
+func newServiceWithClock(st store.Store, cfg *Config, clk domain.Clock) (*service.Service, func(), error) {
 	var denied func(string) bool
 	cleanup := func() {}
 	if cfg.PasswordDenylistFile != "" {
@@ -62,6 +66,7 @@ func newServiceWithCleanup(st store.Store, cfg *Config) (*service.Service, func(
 		cleanup = func() { _ = l.Close() }
 	}
 	svc, err := service.New(st, service.Config{
+		Clock:          clk,
 		PasswordDenied: denied, // SEC-002 offline breached-password list; nil when unset
 		SessionIdle:    cfg.SessionIdle,
 		SessionMax:     cfg.SessionMax,
@@ -303,7 +308,11 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		logger.Warn("no setup-secret configured: any signed-in person can create a network (FR-002); set setup-secret-file or " + envPrefix + "SETUP_SECRET")
 	}
 	if len(cfg.BackupEncryptionKey) == 0 && cfg.BackupInterval > 0 {
-		logger.Warn("no backup-encryption-key configured: backups are written unencrypted and hold password hashes and member data in the clear (OPS-019)")
+		if _, err := plaintextPurpose(cfg); err != nil {
+			logger.Warn("no backup-encryption-key configured: scheduled and pre-migration backups are refused (OPS-019, SEC-028)")
+		} else {
+			logger.Warn("no backup-encryption-key configured: scheduled backups are written in plaintext for synthetic development and testing only (SEC-028)")
+		}
 	}
 	if msg := proxyWarning(cfg); msg != "" {
 		logger.Warn(msg)
@@ -412,13 +421,29 @@ func preMigrationBackup(ctx context.Context, cfg *Config, logger *slog.Logger, m
 // backupTo writes a snapshot of the database into dir and returns its manifest
 // and path. A nil db means the database is opened for the duration of the call.
 func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) (*Manifest, string, error) {
+	anchorPath := ""
+	if reason != "pre-restore" {
+		anchorPath = rollbackAnchorPathForBackup(dir, cfg.BackupKey)
+	}
+	return backupToWithAnchor(ctx, cfg, dir, reason, db, anchorPath)
+}
+
+// backupToWithAnchor writes a snapshot into dir with an explicit rollback
+// anchor path (empty disables rollback anchor tracking, as for pre-restore
+// snapshots).
+func backupToWithAnchor(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB, anchorPath string) (*Manifest, string, error) {
+	return backupToWithAnchorAt(ctx, cfg, dir, reason, db, anchorPath, time.Now().UTC())
+}
+
+func backupToWithAnchorAt(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB, anchorPath string, now time.Time) (*Manifest, string, error) {
 	if err := ensurePrivateDir(dir); err != nil {
 		return nil, "", err
 	}
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		return nil, "", errors.New("backup-require-encryption is set but no backup-encryption-key is configured")
+	purpose, err := plaintextPurpose(cfg)
+	if err != nil {
+		return nil, "", err
 	}
-	now := time.Now().UTC()
+	now = now.UTC()
 	dest := filepath.Join(dir, backupFileNameFor(cfg, now))
 	if db == nil {
 		raw, err := openRaw(cfg.Database)
@@ -431,7 +456,12 @@ func backupTo(ctx context.Context, cfg *Config, dir, reason string, db *sql.DB) 
 	ledger := func(ctx context.Context, path string) (LedgerSummary, error) {
 		return verifyFile(ctx, path, cfg)
 	}
-	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: cfg.BackupKey, Encrypt: cfg.BackupEncryptionKey})
+	mf, err := snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{
+		Sign:               cfg.BackupKey,
+		Encrypt:            cfg.BackupEncryptionKey,
+		Purpose:            purpose,
+		RollbackAnchorPath: anchorPath,
+	})
 	return mf, dest, err
 }
 
@@ -443,6 +473,14 @@ type jobRunner struct {
 	st      *store.SQLite
 	logger  *slog.Logger
 	metrics *metrics
+	now     func() time.Time // optional clock override for deterministic tests
+}
+
+func (j *jobRunner) currentTime() time.Time {
+	if j.now != nil {
+		return j.now()
+	}
+	return time.Now()
 }
 
 // periodicJob is one entry of the scheduled job table.
@@ -532,7 +570,15 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	if _, err := j.svc.ExpirePendingAdjustments(ctx, domain.SystemActor("job-expiry"), 500); err != nil { // SEC-011
 		return err
 	}
-	_, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")) // SEC-013
+	if _, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")); err != nil { // SEC-013
+		return err
+	}
+	if _, err := j.svc.ExpireAdminRecovery(ctx, domain.SystemActor("job-admin-recovery")); err != nil { // GOV-021
+		return err
+	}
+	// GOV-021: revoke ended recovery terms here too, so the stored role state
+	// and its audit do not wait for an operator to run `admin-recovery expire`.
+	_, err := j.svc.ExpireAdminRecoveryTerms(ctx, domain.SystemActor("job-admin-recovery-term"))
 	return err
 }
 
@@ -614,7 +660,7 @@ func (j *jobRunner) backups(ctx context.Context) {
 
 // untilNextBackup returns how long to wait before the next scheduled backup.
 func (j *jobRunner) untilNextBackup() time.Duration {
-	return j.untilNextBackupAt(time.Now())
+	return j.untilNextBackupAt(j.currentTime())
 }
 
 func (j *jobRunner) untilNextBackupAt(now time.Time) time.Duration {
@@ -652,7 +698,7 @@ func (j *jobRunner) untilNextBackupAt(now time.Time) time.Duration {
 
 // writeBackupAnchor writes <backup>.anchor.json holding the chain heads (RB-010).
 func (j *jobRunner) writeBackupAnchor(ctx context.Context, backupPath string) error {
-	a, err := buildAnchor(ctx, j.st.DB(), j.cfg.AuditAnchorKey, time.Now())
+	a, err := buildAnchor(ctx, j.st.DB(), j.cfg.AuditAnchorKey, j.currentTime())
 	if err != nil {
 		return err
 	}
@@ -660,14 +706,16 @@ func (j *jobRunner) writeBackupAnchor(ctx context.Context, backupPath string) er
 }
 
 func (j *jobRunner) backupNow(ctx context.Context) error {
-	mf, path, err := backupTo(ctx, j.cfg, j.cfg.BackupDir, "scheduled", nil)
+	now := j.currentTime().UTC()
+	anchorPath := rollbackAnchorPathForBackup(j.cfg.BackupDir, j.cfg.BackupKey)
+	mf, path, err := backupToWithAnchorAt(ctx, j.cfg, j.cfg.BackupDir, "scheduled", nil, anchorPath, now)
 	if err != nil {
 		return err
 	}
 	j.metrics.backupSucceeded(mf.CreatedAt)
 	j.metrics.jobRan("backup", "ok")
 	if mf.Ledger.Status == "failed" {
-		j.metrics.ledgerResult(false, mf.Ledger.Failing, time.Now().UTC())
+		j.metrics.ledgerResult(false, mf.Ledger.Failing, now)
 		j.logger.Error("scheduled backup recorded a ledger verification failure", "file", filepath.Base(path))
 	}
 	if j.cfg.AuditAnchorWithBackups {
@@ -675,8 +723,11 @@ func (j *jobRunner) backupNow(ctx context.Context) error {
 			j.logger.Error("audit anchor beside backup failed", "file", filepath.Base(path), "error", err)
 		}
 	}
+	if mf.Plaintext {
+		j.logger.Warn("scheduled backup written in PLAINTEXT for synthetic data only (SEC-028)", "file", filepath.Base(path), "purpose", mf.Purpose)
+	}
 	j.logger.Info("backup written", "file", filepath.Base(path), "bytes", mf.Bytes, "ledger", mf.Ledger.Status)
-	removed, err := pruneBackups(j.cfg.BackupDir, j.cfg.BackupRetainDaily, j.cfg.BackupRetainMonthly)
+	removed, err := pruneBackupsAt(j.cfg.BackupDir, j.cfg.BackupRetainDaily, j.cfg.BackupRetainMonthly, now)
 	if err != nil {
 		return fmt.Errorf("prune backups: %w", err)
 	}

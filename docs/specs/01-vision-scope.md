@@ -20,7 +20,7 @@ Summary: built 5, not built 1, partial 6.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
-| VIS-001 | P0 | partial | Status refresh 2026-12-03: a grep of `internal/web/templates`, `internal/web/messages/en.json` and `README.md` for redeem, cash out, guaranteed value and investment returned no hits (manual command, not a test; UX-050 states the copy rule). Remaining: no review checklist over every user-facing string and spec file is recorded, and no test fails if such wording is added. |
+| VIS-001 | P0 | partial | Status refresh 2026-12-20: automated multi-line copy guard (`TestVIS001CopyGuard`, `TestVIS001CopyGuardSelfTest` in `internal/web/vis001_copy_guard_test.go`) scans `internal/web/templates/*.html`, `internal/web/messages/en.json`, `README.md`, `site/index.html`, and `site/app.js` for redeem, cash out, guaranteed value, and investment wording (UX-050). Remaining: manual review checklist over spec prose files. |
 | VIS-002 | P0 | partial | Status refresh 2026-12-03: the authenticated network About page and `README.md` carry the acceptance statement, and `TestNetworkAboutPageAndReadAuthority` (`internal/web/about_test.go`) fails if either lacks it (`internal/web/h_home.go`). Remaining: the QA check on the release candidate is not recorded. |
 | VIS-003 | P0 | built | Cross-network ids return not-found in service and API |
 | VIS-004 | P0 | built | LED invariant tests present; run in go test |
@@ -195,6 +195,6 @@ The MVP excludes everything listed as deferred in [04-functional-requirements.md
 - **OQ-VIS-2 (product owner).** Thresholds for SM-3, SM-4 and SM-7.
 - **OQ-VIS-3 (counsel, before launch).** Whether the statements in VIS-001 and VIS-002 need jurisdiction-specific wording. This spec makes no legal assertion.
 - **OQ-VIS-4 (product owner).** Whether email delivery of notifications is part of the MVP. Currently treated as a P2 item; the FR list currently includes in-app notification only.
-- **OQ-VIS-5 (project owner).** Licence (DEC-004 in [00-conventions.md](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log)). Not decided here.
+- **OQ-VIS-5 (project owner).** Licence (DEC-004 in [00-conventions.md](00-conventions.md#6-shared-technical-decisions-recommended-defaults-see-dec-log)). Adopted 2026-12-16 as AGPL-3.0-only plus a commercial licence; the open sub-decisions are listed in `LICENSING.md`.
 
 Open questions in this file are labelled `OQ-VIS-n` and are to be consolidated into [13-assumptions-risks-decisions.md](13-assumptions-risks-decisions.md).

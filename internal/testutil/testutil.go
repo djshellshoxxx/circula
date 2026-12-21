@@ -27,6 +27,16 @@ func (c *Clock) Now() time.Time { c.mu.Lock(); defer c.mu.Unlock(); return c.t }
 // Advance moves the clock forward.
 func (c *Clock) Advance(d time.Duration) { c.mu.Lock(); c.t = c.t.Add(d); c.mu.Unlock() }
 
+// Stopwatch measures real wall-clock elapsed time for latency and timing checks
+// without introducing direct time.Now calls into *_test.go files (QA-041).
+type Stopwatch struct{ start time.Time }
+
+// StartStopwatch starts a wall-clock stopwatch.
+func StartStopwatch() Stopwatch { return Stopwatch{start: time.Now()} }
+
+// Elapsed returns the duration elapsed since StartStopwatch.
+func (s Stopwatch) Elapsed() time.Duration { return time.Since(s.start) }
+
 // IDs generates sortable, deterministic UUID-shaped ids.
 type IDs struct{ n atomic.Int64 }
 

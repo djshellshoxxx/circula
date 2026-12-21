@@ -12,6 +12,7 @@ import (
 // SEC-008: reset-password needs -login and -reason, prints the temporary
 // password once, audits as the system actor, refuses beside a running process.
 func TestResetPasswordCommand(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	for _, args := range [][]string{

@@ -251,9 +251,9 @@ func TestLoginTimingStatistical(t *testing.T) {
 		e.Person(logins[i]) // a fresh login per round keeps both sides below the throttle
 	}
 	timeOne := func(login string) time.Duration {
-		start := time.Now()
+		sw := tu.StartStopwatch()
 		_, _, err := e.Svc.Login(e.Ctx, login, "wrong password!!")
-		d := time.Since(start)
+		d := sw.Elapsed()
 		if !errors.Is(err, domain.ErrUnauthenticated) {
 			t.Fatalf("%s: %v", login, err)
 		}

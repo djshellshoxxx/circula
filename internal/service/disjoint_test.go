@@ -53,14 +53,14 @@ func TestQA008DisjointConcurrentTrades(t *testing.T) {
 		}(p)
 	}
 	go func() { wg.Wait(); close(done) }()
-	begin := time.Now()
+	sw := tu.StartStopwatch()
 	close(start)
 	select {
 	case <-done:
 	case <-time.After(timeout):
 		t.Fatalf("deadlock suspected: %d of %d trades finished in %s", ok.Load(), pairs, timeout)
 	}
-	t.Logf("%d disjoint trades in %s", ok.Load(), time.Since(begin))
+	t.Logf("%d disjoint trades in %s", ok.Load(), sw.Elapsed())
 	if ok.Load() != pairs {
 		t.Fatalf("completed %d of %d", ok.Load(), pairs)
 	}
