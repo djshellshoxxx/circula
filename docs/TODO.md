@@ -1,5 +1,10 @@
 # Circula current work
 
+## 2026-12-21 Pacific: member read views (E13 listing price filter, E04 dashboard trade summary)
+
+- [x] Listings page: inclusive lowest/highest price filter in minor units (`ListingFilter.MinPrice/MaxPrice`, read-only SQL clause, GET only); bad or inverted limits are explained and filter nothing; pager keeps canonical limits. No category/tag exists in the listing model, so none is offered. `TestListingPriceFilter`, `TestListingPriceFilterPagination`.
+- [x] Dashboard: viewer-only count and total of trades received and paid in the last 30 days, net of reversals, from the existing member history read (bounded scan, partial-history note). No new tables, ledger writes or economic rules. `TestDashboardActivitySummary`.
+
 ## 2026-12-11 Pacific: proposed incentive engine, pure core and simulator (not wired)
 
 Source: draft [PR #163](https://github.com/djshellshoxxx/circula/pull/163) (`docs/specs/expanded`, unadopted; its own text says to review namespaces and defaults before adoption). Nothing below is activated, called by a service, API or page, or backed by a migration.

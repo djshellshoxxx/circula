@@ -9,6 +9,8 @@
     <option value="offer"{{if eq ($.Val "type") "offer"}} selected{{end}}>{{msg "listing.offers"}}</option>
     <option value="request"{{if eq ($.Val "type") "request"}} selected{{end}}>{{msg "listing.requests"}}</option></select></div>
   <div class="field"><label for="f-q">{{msg "listing.search"}}</label><input id="f-q" name="q" type="search" value="{{$.Val "q"}}"></div>
+  {{template "field" dict "P" $ "Name" "min_price" "Label" (msg "listing.filter_price_min") "Hint" (msg "listing.filter_price_hint" $.Dec (unit $.Unit 0 $.Dec)) "Mode" "decimal" "Max" 20}}
+  {{template "field" dict "P" $ "Name" "max_price" "Label" (msg "listing.filter_price_max") "Mode" "decimal" "Max" 20}}
   <div class="actions"><button type="submit">{{msg "listing.filter"}}</button></div>
 </form>
 {{end}}
