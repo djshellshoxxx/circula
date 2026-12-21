@@ -1,6 +1,6 @@
 {{define "content"}}
 {{if .D}}
-<ul class="rows">{{range .D}}<li><a href="/n/{{.Slug}}">{{.Name}}</a> <span class="tag">{{template "network-picker-status" .Status}}</span></li>{{end}}</ul>
+<ul class="rows">{{range .D}}<li><a href="/n/{{.Slug}}">{{.Name}}</a> <span class="tag">{{template "network-picker-status" .Status}}</span>{{if .Role}} <span>{{msg "onboarding.networks.role" .Role}}</span>{{end}}{{if .Balance}} <span>{{msg "onboarding.networks.balance" .Balance}}</span>{{end}}</li>{{end}}</ul>
 {{else}}
 <p>{{msg "onboarding.networks.empty"}}</p>
 {{end}}

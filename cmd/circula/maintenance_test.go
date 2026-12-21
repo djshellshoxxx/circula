@@ -65,8 +65,9 @@ func TestMaintenanceOffPassesThrough(t *testing.T) {
 
 // The file switch toggles a running server without a restart.
 func TestMaintenanceFileSwitch(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ops, path := maintOps(t, false)
-	now := time.Now()
+	now := policyTestNow
 	ops.maint.now = func() time.Time { return now }
 	h := ops.routes(stubHandler("api"), stubHandler("web"))
 	var out, errb bytes.Buffer

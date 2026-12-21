@@ -212,6 +212,72 @@
   "footer.about": {
     "other": "About this network"
   },
+  "footer.privacy": {
+    "other": "My privacy"
+  },
+  "privacy.title": {
+    "other": "My privacy"
+  },
+  "privacy.intro": {
+    "other": "A summary of your own data in this network. Viewing this page changes nothing."
+  },
+  "privacy.terms_heading": {
+    "other": "Network terms you accepted"
+  },
+  "privacy.terms_none": {
+    "other": "This network has not published any terms."
+  },
+  "privacy.terms_accepted": {
+    "other": "Accepted version:"
+  },
+  "privacy.terms_pending": {
+    "other": "You have not accepted the current version yet."
+  },
+  "privacy.terms_link": {
+    "other": "Read the network terms"
+  },
+  "privacy.export_heading": {
+    "other": "Export my data"
+  },
+  "privacy.export_text": {
+    "other": "You can download your own transaction history as CSV or JSON. Nobody else's data is included."
+  },
+  "privacy.export_link": {
+    "other": "Go to my history to download"
+  },
+  "privacy.erase_heading": {
+    "other": "Erase my personal data"
+  },
+  "privacy.erase_text": {
+    "other": "Erasure is available after your membership has ended. Your display name is replaced and your listings and notes are cleared. Ledger amounts and dates are kept."
+  },
+  "privacy.erase_link": {
+    "other": "Request erasure of my personal data"
+  },
+  "privacy.erase_not_departed": {
+    "other": "Erasure becomes available once your membership in this network has ended."
+  },
+  "privacy.admin_heading": {
+    "other": "What administrators can see"
+  },
+  "privacy.admin_text": {
+    "other": "Network administrators can export network-wide ledger, member, audit and full data. Your own export covers only your history."
+  },
+  "security.centre.heading": {
+    "other": "Account security summary"
+  },
+  "security.centre.sessions": {
+    "other": "Signed-in sessions"
+  },
+  "security.centre.codes": {
+    "other": "Recovery codes left"
+  },
+  "security.centre.mfa": {
+    "other": "Two-step sign-in settings"
+  },
+  "security.centre.password": {
+    "other": "Change password"
+  },
   "about.title": {
     "other": "About %[1]s"
   },
@@ -292,6 +358,28 @@
   },
   "dashboard.explain": {
     "other": "Available to spend is not your balance: pending outgoing trades reduce it."
+  },
+  "dashboard.activity": {
+    "other": "Your trades, last 30 days"
+  },
+  "dashboard.activity_in": {
+    "other": "Received"
+  },
+  "dashboard.activity_out": {
+    "other": "Paid"
+  },
+  "dashboard.activity_line": {
+    "one": "%[1]d trade, %[2]s %[3]s",
+    "other": "%[1]d trades, %[2]s %[3]s"
+  },
+  "dashboard.activity_empty": {
+    "other": "No completed trades in the last 30 days. Completed trades you make will be counted here."
+  },
+  "dashboard.activity_browse": {
+    "other": "Browse listings"
+  },
+  "dashboard.activity_partial": {
+    "other": "Only your most recent trades are included; older history was not scanned."
   },
   "dashboard.needs_empty": {
     "other": "Nothing is waiting for you. Proposals sent to you will appear here."
@@ -397,6 +485,174 @@
   },
   "notice.trading_paused": {
     "other": "Trading in this network is paused (suspended). You can read balances and history and download your data; new trades and acceptances are not possible until it resumes."
+  },
+  "notice.admin_recovery_link": {
+    "other": "Ask for administrator recovery"
+  },
+  "admin_recovery.title": {
+    "other": "Administrator recovery"
+  },
+  "admin_recovery.intro": {
+    "other": "When a network has no active administrator, a member can ask the platform operator to appoint them as administrator. Two different operators must approve the request, every member is told at each step, and this process never changes balances or history. A request that is not approved within 7 days expires."
+  },
+  "admin_recovery.has_admin": {
+    "other": "This network has an active administrator, so administrator recovery is not available. Ask an administrator for help."
+  },
+  "admin_recovery.ask_heading": {
+    "other": "Ask to become administrator"
+  },
+  "admin_recovery.ask_text": {
+    "other": "Asking does not make you an administrator. The platform operator checks that you are a recorded, active member of this network, and two different operators must approve. Everyone in the network is told."
+  },
+  "admin_recovery.confirm": {
+    "other": "I ask to be appointed administrator of this network"
+  },
+  "admin_recovery.submit": {
+    "other": "Send request"
+  },
+  "admin_recovery.cannot_ask": {
+    "other": "You cannot send a request now: only an active member without an open request can ask, while the network has no active administrator."
+  },
+  "admin_recovery.sent": {
+    "other": "Your request was sent and every member was told. You will be notified of each step."
+  },
+  "admin_recovery.not_confirmed": {
+    "other": "Not sent. Tick the box to confirm your request. Nothing changed."
+  },
+  "admin_recovery.confirm_error": {
+    "other": "Confirm: tick the box to ask to be appointed administrator."
+  },
+  "admin_recovery.requests_heading": {
+    "other": "Requests"
+  },
+  "admin_recovery.requests_caption": {
+    "other": "Administrator recovery requests, newest first"
+  },
+  "admin_recovery.none": {
+    "other": "No administrator recovery has been requested in this network."
+  },
+  "admin_recovery.col_requester": {
+    "other": "Requested by"
+  },
+  "admin_recovery.col_status": {
+    "other": "Status"
+  },
+  "admin_recovery.col_requested": {
+    "other": "Requested"
+  },
+  "admin_recovery.col_expires": {
+    "other": "Expires"
+  },
+  "admin_recovery.col_first": {
+    "other": "First approval"
+  },
+  "admin_recovery.col_closed": {
+    "other": "Closed"
+  },
+  "admin_recovery.not_yet": {
+    "other": "Not yet"
+  },
+  "admin_recovery.you": {
+    "other": "You"
+  },
+  "admin_recovery.history_heading": {
+    "other": "Recorded steps"
+  },
+  "admin_recovery.history_caption": {
+    "other": "Recorded steps of administrator recovery, oldest first"
+  },
+  "admin_recovery.history_none": {
+    "other": "No steps have been recorded yet."
+  },
+  "admin_recovery.col_when": {
+    "other": "When"
+  },
+  "admin_recovery.col_step": {
+    "other": "Step"
+  },
+  "admin_recovery.col_by": {
+    "other": "By"
+  },
+  "admin_recovery.by_member": {
+    "other": "A member"
+  },
+  "admin_recovery.by_operator": {
+    "other": "Platform operator"
+  },
+  "admin_recovery.by_system": {
+    "other": "Automatic"
+  },
+  "admin_recovery.status.requested": {
+    "other": "Waiting for a first approval"
+  },
+  "admin_recovery.status.approved": {
+    "other": "First approval given; waiting for a second, different operator"
+  },
+  "admin_recovery.status.applied": {
+    "other": "Approved twice, the objection period ended, and the member is now a temporary administrator for 14 days"
+  },
+  "admin_recovery.status.refused": {
+    "other": "Refused"
+  },
+  "admin_recovery.status.expired": {
+    "other": "Expired"
+  },
+  "admin_recovery.status.superseded": {
+    "other": "Closed: another request was applied"
+  },
+  "admin_recovery.event.admin_recovery.requested": {
+    "other": "A member asked to be appointed administrator"
+  },
+  "admin_recovery.event.admin_recovery.approved": {
+    "other": "First approval"
+  },
+  "admin_recovery.event.admin_recovery.applied": {
+    "other": "Finalised after the objection period; temporary administrator appointed for 14 days"
+  },
+  "admin_recovery.event.admin_recovery.refused": {
+    "other": "Refused"
+  },
+  "admin_recovery.event.admin_recovery.expired": {
+    "other": "Expired without enough approvals"
+  },
+  "admin_recovery.event.admin_recovery.superseded": {
+    "other": "Closed because another request was applied"
+  },
+  "admin_recovery.objection_intro": {
+    "other": "A request to appoint an administrator is in its 48-hour objection period. Any active member other than the requester may object within that time. An objection stops the procedure."
+  },
+  "admin_recovery.objection_confirm": {
+    "other": "I object to this request."
+  },
+  "admin_recovery.objection_submit": {
+    "other": "Object"
+  },
+  "admin_recovery.col_objection": {
+    "other": "Objection period ends"
+  },
+  "admin_recovery.cannot_object": {
+    "other": "You cannot object to this request now. Only an active member other than the requester can object, and only during its objection period."
+  },
+  "admin_recovery.objected_flash": {
+    "other": "Your objection was recorded. The request has stopped."
+  },
+  "admin_recovery.status.objection_period": {
+    "other": "In its 48-hour objection period"
+  },
+  "admin_recovery.status.objected": {
+    "other": "Stopped by an objection"
+  },
+  "admin_recovery.event.admin_recovery.objection_period": {
+    "other": "Second approval; the 48-hour objection period began"
+  },
+  "admin_recovery.event.admin_recovery.objected": {
+    "other": "A member objected; the procedure stopped"
+  },
+  "admin_recovery.event.admin_recovery.listed": {
+    "other": "A platform operator viewed the requests"
+  },
+  "admin_recovery.event.admin_recovery.term_ended": {
+    "other": "The 14-day term ended; the administrator role was removed"
   },
   "auth.title.sign_in": {
     "other": "Sign in"
@@ -974,6 +1230,9 @@
   "validation.label.operator": {
     "other": "Operator"
   },
+  "validation.label.session": {
+    "other": "Break-glass session"
+  },
   "validation.label.directory_visibility": {
     "other": "Directory visibility"
   },
@@ -1210,6 +1469,9 @@
   "directory.empty": {
     "other": "No members match. Try a shorter search, or clear it to see everyone."
   },
+  "directory.clear": {
+    "other": "Show everyone"
+  },
   "directory.pages": {
     "other": "Directory pages"
   },
@@ -1257,6 +1519,23 @@
   },
   "listing.filter": {
     "other": "Filter"
+  },
+  "listing.filter_price_min": {
+    "other": "Lowest price"
+  },
+  "listing.filter_price_max": {
+    "other": "Highest price"
+  },
+  "listing.filter_price_hint": {
+    "one": "Optional. Amount in %[2]s, up to %[1]d decimal place. Listings with no price are left out when a limit is set.",
+    "other": "Optional. Amount in %[2]s, up to %[1]d decimal places. Listings with no price are left out when a limit is set."
+  },
+  "listing.filter_price_invalid": {
+    "one": "Price limits were not applied. Enter an amount with up to %[1]d decimal place, for example %[2]s.",
+    "other": "Price limits were not applied. Enter an amount with up to %[1]d decimal places, for example %[2]s."
+  },
+  "listing.filter_price_order": {
+    "other": "Price limits were not applied. The highest price must not be below the lowest price."
   },
   "listing.tag.active": {
     "other": "active"
@@ -1316,10 +1595,12 @@
     "other": "Price (optional)"
   },
   "listing.price_hint_new": {
-    "other": "Amount in credits, up to the network's decimal places. Leave empty if open to offers."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Leave empty if open to offers.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Leave empty if open to offers."
   },
   "listing.price_hint_edit": {
-    "other": "Amount in credits. Empty removes the price."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Empty removes the price.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Empty removes the price."
   },
   "listing.publish": {
     "other": "Publish listing"
@@ -1452,7 +1733,10 @@
     "other": "Mark as read: %[1]s"
   },
   "inbox.empty": {
-    "other": "No notifications to show."
+    "other": "No notifications to show. Updates about trades, disputes and network notices will appear here."
+  },
+  "inbox.view_trades": {
+    "other": "View trades"
   },
   "inbox.all_read": {
     "other": "All notifications are marked as read."
@@ -1534,6 +1818,42 @@
   },
   "report.filter_all": {
     "other": "All"
+  },
+  "report.disputes.heading": {
+    "other": "Dispute overview"
+  },
+  "report.disputes.explanation": {
+    "other": "Counts of this network's disputes, read when the page loads. No names or amounts are shown, and nothing here changes a case."
+  },
+  "report.disputes.status_open": {
+    "other": "Open"
+  },
+  "report.disputes.status_under_review": {
+    "other": "Under review"
+  },
+  "report.disputes.status_posting_pending": {
+    "other": "Decided, reversal not yet posted"
+  },
+  "report.disputes.status_resolved": {
+    "other": "Decided"
+  },
+  "report.disputes.status_withdrawn": {
+    "other": "Withdrawn"
+  },
+  "report.disputes.reversals": {
+    "other": "Decisions that ordered a reversal"
+  },
+  "report.disputes.response_overdue": {
+    "other": "Past the response deadline with no response"
+  },
+  "report.disputes.decision_overdue": {
+    "other": "Past the decision target"
+  },
+  "report.disputes.empty": {
+    "other": "No disputes have been opened in this network yet. Members open one from a completed trade."
+  },
+  "report.disputes.list_link": {
+    "other": "Open the dispute list"
   },
   "report.about": {
     "other": "%[1]s about %[2]s %[3]s"
@@ -1999,7 +2319,7 @@
     "other": "Sign-up grant"
   },
   "setup.grant.hint": {
-    "other": "Credits given to each new member. Use 0 for none."
+    "other": "Amount in credits given to each new member, using the decimal places chosen above. Use 0 for none."
   },
   "setup.join_mode.label": {
     "other": "How people join"
@@ -2217,6 +2537,21 @@
   },
   "onboarding.networks.create": {
     "other": "Create a network"
+  },
+  "onboarding.networks.balance": {
+    "other": "Your balance: %[1]s"
+  },
+  "onboarding.networks.role": {
+    "other": "Your role: %[1]s"
+  },
+  "onboarding.networks.role.member": {
+    "other": "member"
+  },
+  "onboarding.networks.role.admin": {
+    "other": "administrator"
+  },
+  "onboarding.networks.role.reviewer": {
+    "other": "reviewer"
   },
   "onboarding.networks.status.pending": {
     "other": "pending"
@@ -3607,6 +3942,9 @@
   "admin.members.empty": {
     "other": "No members match this filter."
   },
+  "admin.members.clear_filter": {
+    "other": "Show all members"
+  },
   "admin.member_action.choose_reason": {
     "other": "Choose a reason"
   },
@@ -3632,7 +3970,8 @@
     "other": "%[1]s: done for %[2]s."
   },
   "admin.member_action.amount_hint": {
-    "other": "Amount in credits. Leave empty to use the network default."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Leave empty to use the network default.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Leave empty to use the network default."
   },
   "admin.member_action.removal_hint": {
     "other": "Required. A member can be removed only for one of these reasons. The member's notice names it, and they can challenge the removal."
@@ -3666,6 +4005,12 @@
   },
   "admin.invitations.created": {
     "other": "Invitation created. Copy this link now: it is shown only once."
+  },
+  "admin.invitations.already_created": {
+    "other": "This invitation was already created. Its link cannot be shown again. Check the list below."
+  },
+  "admin.invitations.retry_active": {
+    "other": "The original link is still valid. If you lost it, revoke this invitation before creating a new one."
   },
   "admin.invitations.days_label": {
     "other": "Valid for (days)"
@@ -3769,10 +4114,12 @@
     "other": "Sign-up grant"
   },
   "admin.policy.amount_hint": {
-    "other": "Amount in %[1]s."
+    "one": "Amount in %[2]s, up to %[1]d decimal place.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places."
   },
   "admin.policy.grant_hint": {
-    "other": "Amount in %[1]s; 0 for none."
+    "one": "Amount in %[2]s, up to %[1]d decimal place. Use 0 for none.",
+    "other": "Amount in %[2]s, up to %[1]d decimal places. Use 0 for none."
   },
   "admin.policy.proposal_expiry_days": {
     "other": "Proposal expiry (days)"
@@ -3802,7 +4149,7 @@
     "other": "Inactivity flag (days, 0 for no rule)"
   },
   "admin.policy.inactivity_hint": {
-    "other": "Members with no sign-in and no trade for this long are listed for administrators and told. They are never removed automatically. 0 or 30 to 3650."
+    "other": "Optional. Leave empty or enter 0 for no rule. Members with no sign-in and no trade for this long are listed for administrators and told. They are never removed automatically. 0 or 30 to 3650."
   },
   "admin.policy.join_mode": {
     "other": "How people join"
@@ -4685,5 +5032,144 @@
   },
   "signals.retention": {
     "other": "A signal stays here until an administrator or dispute reviewer it does not name resolves it. Resolved signals, with their reason, are deleted %[1]d days after they are resolved. Signals about a member are also deleted when that member's account is anonymised."
+  },
+  "dashboard.onboard_title": {
+    "other": "Get started"
+  },
+  "dashboard.onboard_intro": {
+    "other": "Finish these steps to get the most from this network. This list hides itself when every step is done."
+  },
+  "dashboard.onboard_done": {
+    "other": "Done:"
+  },
+  "dashboard.onboard_todo": {
+    "other": "To do:"
+  },
+  "dashboard.onboard_terms": {
+    "other": "Read the network rules and terms you accepted"
+  },
+  "dashboard.onboard_listing": {
+    "other": "Post an active listing"
+  },
+  "dashboard.onboard_trade": {
+    "other": "Make or receive a trade (browse listings)"
+  },
+  "dashboard.onboard_recovery": {
+    "other": "Set up account recovery codes"
+  },
+  "admin.policy.recent_heading": {
+    "other": "Recent changes"
+  },
+  "admin.policy.recent_caption": {
+    "other": "Policy versions in force, newest first, with the values each change set"
+  },
+  "admin.policy.recent_version": {
+    "other": "Version %[1]d"
+  },
+  "admin.policy.recent_none": {
+    "other": "No policy changes are recorded yet."
+  },
+  "admin.policy.latest_heading": {
+    "other": "Latest change: version %[1]d, before and after"
+  },
+  "admin.policy.latest_caption": {
+    "other": "Each setting changed by the latest version, with its value before and after"
+  },
+  "admin.policy.col_setting": {
+    "other": "Setting"
+  },
+  "admin.policy.col_before": {
+    "other": "Before"
+  },
+  "admin.policy.col_after": {
+    "other": "After"
+  },
+  "health.title": {
+    "other": "Network health"
+  },
+  "health.counted": {
+    "other": "Read from the ledger when this page loaded, %[1]s. No names are shown, and nothing here changes an account."
+  },
+  "health.exposure.heading": {
+    "other": "Credit exposure"
+  },
+  "health.exposure.explanation": {
+    "other": "Every account in this network, the system account included. Credit owed and credit held must offset exactly."
+  },
+  "health.exposure.positive": {
+    "other": "Total of balances in credit"
+  },
+  "health.exposure.negative": {
+    "other": "Total of balances in debt"
+  },
+  "health.exposure.net": {
+    "other": "Difference"
+  },
+  "health.exposure.balanced": {
+    "other": "The two totals offset exactly."
+  },
+  "health.exposure.unbalanced": {
+    "other": "The two totals do not offset. Run the ledger check on the audit page."
+  },
+  "health.exposure.audit_link": {
+    "other": "Open the audit page"
+  },
+  "health.exposure.near_limit": {
+    "other": "Active members within %[2]d%% of their credit limit (%[1]d%% or more in use)"
+  },
+  "health.exposure.at_limit": {
+    "other": "Active members at their credit limit"
+  },
+  "health.capacity.heading": {
+    "other": "Credit capacity"
+  },
+  "health.capacity.explanation": {
+    "other": "Active members by the share of their own credit limit in use. A member in credit has none in use."
+  },
+  "health.capacity.low": {
+    "other": "Under %[1]d%% in use"
+  },
+  "health.capacity.mid": {
+    "other": "%[1]d%% to under %[2]d%% in use"
+  },
+  "health.capacity.high": {
+    "other": "%[1]d%% or more in use"
+  },
+  "health.capacity.no_limit": {
+    "other": "No credit limit"
+  },
+  "health.capacity.empty": {
+    "other": "There are no active members to count yet."
+  },
+  "health.capacity.invite_link": {
+    "other": "Invite members"
+  },
+  "health.circulation.heading": {
+    "other": "Circulation"
+  },
+  "health.circulation.explanation": {
+    "other": "Trades that completed in each period, as exact amounts before any later reversal. A member who traded several times counts once."
+  },
+  "health.circulation.window": {
+    "other": "Last %[1]d days"
+  },
+  "health.circulation.members": {
+    "other": "Members who traded in the last %[1]d days"
+  },
+  "health.circulation.reversed": {
+    "other": "Of the last %[1]d days' trades, given back by later reversals"
+  },
+  "health.circulation.empty": {
+    "other": "No trade has completed in the last %[1]d days. Members start one from a listing."
+  },
+  "health.circulation.listings_link": {
+    "other": "Open the listings"
+  },
+  "health.circulation.summary": {
+    "one": "%[1]d trade totalling %[2]s",
+    "other": "%[1]d trades totalling %[2]s"
+  },
+  "health.back": {
+    "other": "Back to the administrator overview"
   }
 }

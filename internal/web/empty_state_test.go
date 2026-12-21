@@ -17,6 +17,7 @@ var emptyStateExempt = map[string]string{
 	"admin_network/content: range $.BlockerLinks .Blockers false": "closure blocker list shown inside {{if .Blockers}} ... {{else}} closure form",
 	"admin_policy/content: range .Lines":                          "change lines of a scheduled policy change, inside its notice",
 	"dashboard/content: range .Notices":                           "announcements section shown only when there are announcements",
+	"dashboard/content: range .Items":                             "onboarding checklist shown only while a step is open ({{with .Onboard}}); it hides itself when every step is done",
 	"leave/content: range $.BlockerLinks .D.Blockers true":        "blocker notice shown only when departure is blocked",
 	"rules/content: range .Lines":                                 "change lines of one rules version; a version without listed changes shows none",
 	"shared/base: range .Errors":                                  "form error summary shown only when the form has errors",

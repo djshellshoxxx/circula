@@ -135,6 +135,7 @@ func (sc *scenario) runCLI(what string, args ...string) (stdout, stderr string) 
 }
 
 func TestAcceptanceScenario(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	t.Setenv("CIRCULA_BACKUP_KEY", scenarioBackupKey)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "circula.db")

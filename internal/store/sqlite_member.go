@@ -168,11 +168,47 @@ func (t *txImpl) RevokeRole(netID, memberID string, r domain.Role, at time.Time)
 	return n > 0, nil
 }
 
-func (t *txImpl) CountActiveAdmins(netID string) (int, error) {
+// CountActiveAdmins counts live admin role assignments of active members. A
+// recovery-granted assignment whose term has ended at now does not count (GOV-021).
+func (t *txImpl) CountActiveAdmins(netID string, now time.Time) (int, error) {
 	var n int
 	err := t.row(`SELECT COUNT(*) FROM role_assignments r JOIN members m ON m.id = r.member_id
-		WHERE r.network_id = ? AND r.role = 'admin' AND r.revoked_at IS NULL AND m.status = 'active'`, netID).Scan(&n)
+		LEFT JOIN admin_recovery_terms term ON term.role_assignment_id = r.id
+		WHERE r.network_id = ? AND r.role = 'admin' AND r.revoked_at IS NULL AND m.status = 'active'
+		  AND (term.term_ends_at IS NULL OR term.term_ends_at > ?)`, netID, ms(now)).Scan(&n)
 	return n, err
+}
+
+func (t *txImpl) AdminGrants(netID, memberID string) ([]domain.AdminGrant, error) {
+	rows, err := t.query(`SELECT r.id, term.term_ends_at FROM role_assignments r
+		LEFT JOIN admin_recovery_terms term ON term.role_assignment_id = r.id
+		WHERE r.network_id = ? AND r.member_id = ? AND r.role = 'admin' AND r.revoked_at IS NULL ORDER BY r.id`,
+		netID, memberID)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []domain.AdminGrant
+	for rows.Next() {
+		var g domain.AdminGrant
+		var ends sql.NullInt64
+		if err := rows.Scan(&g.RoleAssignmentID, &ends); err != nil {
+			return nil, err
+		}
+		g.TermEndsAt = ptrTime(ends)
+		out = append(out, g)
+	}
+	return out, rows.Err()
+}
+
+func (t *txImpl) RevokeRoleByID(netID, id string, at time.Time) (bool, error) {
+	res, err := t.exec(`UPDATE role_assignments SET revoked_at = ?
+		WHERE network_id = ? AND id = ? AND revoked_at IS NULL`, ms(at), netID, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 func (t *txImpl) LatestAdminGrant(netID, memberID string) (string, time.Time, bool, error) {

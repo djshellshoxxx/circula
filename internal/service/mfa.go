@@ -476,10 +476,20 @@ func (s *Service) RegenerateRecoveryCodes(ctx context.Context, actor domain.Acto
 // is trusted). For an active administrator of any network it needs a live
 // break-glass session of every such network (A3-04), checked first.
 func (s *Service) OperatorResetMFA(ctx context.Context, actor domain.Actor, login, reason string) error {
+	return s.OperatorResetMFAWithSessions(ctx, actor, login, reason)
+}
+
+// OperatorResetMFAWithSessions is OperatorResetMFA with optional explicit
+// break-glass session IDs when a network has multiple live sessions.
+func (s *Service) OperatorResetMFAWithSessions(ctx context.Context, actor domain.Actor, login, reason string, sessionIDs ...string) error {
 	if !actor.System {
 		return domain.ErrForbidden
 	}
-	reason, err := checkResetReason(reason)
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return err
+	}
+	reason, err = checkResetReason(reason)
 	if err != nil {
 		return err
 	}
@@ -489,9 +499,11 @@ func (s *Service) OperatorResetMFA(ctx context.Context, actor domain.Actor, logi
 		if err != nil {
 			return domain.NotFound("person")
 		}
-		// A3-04: an active administrator's second factor is removed only
-		// while every network they administer has a live break-glass session.
-		if err := s.requireBreakGlassForAdmin(tx, person.ID, "removing the second factor"); err != nil {
+		// A3-04: an active or suspended administrator's second factor is
+		// removed only while every network they administer has a live
+		// break-glass session.
+		auths, err := s.requireBreakGlassForAdmin(tx, actor, person.ID, "removing the second factor", sessionIDs...)
+		if err != nil {
 			return err
 		}
 		if _, err := tx.GetMFA(person.ID); err != nil {
@@ -518,7 +530,6 @@ func (s *Service) OperatorResetMFA(ctx context.Context, actor domain.Actor, logi
 		if err := s.secNotice(tx, person.ID, domain.NoticeMFADisabled, "removed by the platform operator"); err != nil {
 			return err
 		}
-		return s.auditPlatform(tx, actor, auditEntry{Type: domain.ActorOperator, Action: domain.ActMFAReset,
-			TargetType: "person", TargetID: person.ID, Reason: reason})
+		return s.auditOperatorPersonAction(tx, actor, opLabel, person.ID, domain.ActMFAReset, reason, auths, nil)
 	})
 }

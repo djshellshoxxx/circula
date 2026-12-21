@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-013 audit hash chain model and conformance vectors",
+  "oneOf": [
+    { "$ref": "#/$defs/model_document" },
+    { "$ref": "#/$defs/vectors_document" }
+  ],
+  "$defs": {
+    "git_sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "safe_int": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "actor_type": {
+      "enum": [
+        "member",
+        "network_administrator",
+        "dispute_reviewer",
+        "platform_operator",
+        "system",
+        "person"
+      ]
+    },
+    "audit_event_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prev_hash",
+        "id",
+        "network_id",
+        "seq",
+        "occurred_at_unix_ms",
+        "actor_type",
+        "actor_id",
+        "action",
+        "target_type",
+        "target_id",
+        "request_id",
+        "idem_ref",
+        "summary_before",
+        "summary_after",
+        "reason",
+        "subject_ids"
+      ],
+      "properties": {
+        "prev_hash": { "type": "string" },
+        "id": { "type": "string" },
+        "network_id": { "type": "string" },
+        "seq": { "$ref": "#/$defs/safe_int" },
+        "occurred_at_unix_ms": { "$ref": "#/$defs/safe_int" },
+        "actor_type": { "$ref": "#/$defs/actor_type" },
+        "actor_id": { "type": "string" },
+        "action": { "type": "string" },
+        "target_type": { "type": "string" },
+        "target_id": { "type": "string" },
+        "request_id": { "type": "string" },
+        "idem_ref": { "type": "string" },
+        "summary_before": { "type": "string" },
+        "summary_after": { "type": "string" },
+        "reason": { "type": "string" },
+        "subject_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "stored_audit_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prev_hash",
+        "id",
+        "network_id",
+        "seq",
+        "occurred_at_unix_ms",
+        "actor_type",
+        "actor_id",
+        "action",
+        "target_type",
+        "target_id",
+        "request_id",
+        "idem_ref",
+        "summary_before",
+        "summary_after",
+        "reason",
+        "subject_ids",
+        "hash"
+      ],
+      "properties": {
+        "prev_hash": { "type": "string" },
+        "id": { "type": "string" },
+        "network_id": { "type": "string" },
+        "seq": { "$ref": "#/$defs/safe_int" },
+        "occurred_at_unix_ms": { "$ref": "#/$defs/safe_int" },
+        "actor_type": { "$ref": "#/$defs/actor_type" },
+        "actor_id": { "type": "string" },
+        "action": { "type": "string" },
+        "target_type": { "type": "string" },
+        "target_id": { "type": "string" },
+        "request_id": { "type": "string" },
+        "idem_ref": { "type": "string" },
+        "summary_before": { "type": "string" },
+        "summary_after": { "type": "string" },
+        "reason": { "type": "string" },
+        "subject_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "hash": { "$ref": "#/$defs/sha256_hex" }
+      }
+    },
+    "model_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status",
+        "volume",
+        "baseline",
+        "source_blobs",
+        "requirements",
+        "hash_algorithm",
+        "chain_rules",
+        "actor_types",
+        "findings",
+        "invariants"
+      ],
+      "properties": {
+        "version": { "const": "0.1-draft" },
+        "status": { "const": "recovered-not-approved" },
+        "volume": { "const": "CPS-013" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "source_blobs": {
+          "type": "object",
+          "minProperties": 4,
+          "maxProperties": 4,
+          "additionalProperties": { "$ref": "#/$defs/git_sha1" }
+        },
+        "requirements": {
+          "const": ["LED-6", "DAT-030", "SA-09"]
+        },
+        "hash_algorithm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "encoding",
+            "field_separator",
+            "subject_ids_sort",
+            "subject_ids_separator",
+            "mutates_input_subjects",
+            "fields_order"
+          ],
+          "properties": {
+            "digest": { "const": "SHA-256" },
+            "encoding": { "const": "lowercase-hex" },
+            "field_separator": { "const": "\u001f" },
+            "subject_ids_sort": { "const": "utf8-byte-lexicographic" },
+            "subject_ids_separator": { "const": "," },
+            "mutates_input_subjects": { "const": false },
+            "fields_order": {
+              "const": [
+                "prev_hash",
+                "id",
+                "network_id",
+                "seq",
+                "occurred_at_unix_ms",
+                "actor_type",
+                "actor_id",
+                "action",
+                "target_type",
+                "target_id",
+                "request_id",
+                "idem_ref",
+                "summary_before",
+                "summary_after",
+                "reason",
+                "subject_ids_joined"
+              ]
+            }
+          }
+        },
+        "chain_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "genesis_seq",
+            "genesis_prev_hash",
+            "seq_step",
+            "head_required_when_nonempty",
+            "head_min_seq",
+            "empty_chain_without_head_valid"
+          ],
+          "properties": {
+            "genesis_seq": { "const": 1 },
+            "genesis_prev_hash": { "const": "" },
+            "seq_step": { "const": 1 },
+            "head_required_when_nonempty": { "const": true },
+            "head_min_seq": { "const": 1 },
+            "empty_chain_without_head_valid": { "const": true }
+          }
+        },
+        "actor_types": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/actor_type" }
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence_gap",
+            "broken_link",
+            "hash_mismatch",
+            "head_missing",
+            "head_invalid_seq",
+            "head_mismatch"
+          ],
+          "properties": {
+            "sequence_gap": { "type": "string", "minLength": 1 },
+            "broken_link": { "type": "string", "minLength": 1 },
+            "hash_mismatch": { "type": "string", "minLength": 1 },
+            "head_missing": { "type": "string", "minLength": 1 },
+            "head_invalid_seq": { "type": "string", "minLength": 1 },
+            "head_mismatch": { "type": "string", "minLength": 1 }
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "vectors_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "version", "baseline", "vectors", "chains"],
+      "properties": {
+        "protocol": { "const": "CPS-013" },
+        "version": { "const": "0.1-draft" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "vectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "input", "expected"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])" },
+              "input": { "$ref": "#/$defs/audit_event_input" },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["hash"],
+                "properties": {
+                  "hash": { "$ref": "#/$defs/sha256_hex" }
+                }
+              }
+            }
+          }
+        },
+        "chains": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "events", "head", "expected_ok", "expected_findings"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])" },
+              "events": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/stored_audit_event" }
+              },
+              "head": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["seq", "hash"],
+                    "properties": {
+                      "seq": { "$ref": "#/$defs/safe_int" },
+                      "hash": { "type": "string" }
+                    }
+                  }
+                ]
+              },
+              "expected_ok": { "type": "boolean" },
+              "expected_findings": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

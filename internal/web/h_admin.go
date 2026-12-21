@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"strings"
@@ -287,8 +288,9 @@ func (s *server) memberActionPost(w http.ResponseWriter, r *http.Request, c *rc)
 }
 
 type invData struct {
-	List    []invRow
-	NewLink string
+	List     []invRow
+	NewLink  string
+	ReplayID string
 }
 
 type invRow struct {
@@ -298,15 +300,15 @@ type invRow struct {
 	CanRevoke    bool
 }
 
-// invitationStatus preserves the existing used/revoked/expired precedence and
-// strict expiry boundary. Display labels never decide whether revocation is shown.
+// invitationStatus matches the expiry boundary used by redemption.
+// Display labels never decide whether revocation is shown.
 func invitationStatus(i *domain.Invitation, now time.Time) (string, bool) {
 	switch {
 	case i.UsedAt != nil:
 		return messages.Text("admin.invitations.status.used"), false
 	case i.RevokedAt != nil:
 		return messages.Text("admin.invitations.status.revoked"), false
-	case i.ExpiresAt.Before(now):
+	case !now.Before(i.ExpiresAt):
 		return messages.Text("admin.invitations.status.expired"), false
 	default:
 		return messages.Text("admin.invitations.status.unused"), true
@@ -322,11 +324,10 @@ func (c *rc) invitationRow(i *domain.Invitation, now time.Time) invRow {
 }
 
 func (s *server) invitations(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.renderInvites(w, r, c, 200, &page{V: map[string]string{"days": "7"}}, "")
+	s.renderInvites(w, r, c, 200, &page{V: map[string]string{"days": "7"}}, &invData{})
 }
 
-func (s *server) renderInvites(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page, link string) {
-	d := &invData{NewLink: link}
+func (s *server) renderInvites(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page, d *invData) {
 	ls, err := s.svc.ListInvitations(r.Context(), c.actor, c.netID())
 	if err != nil {
 		s.fail(w, r, err)
@@ -346,20 +347,30 @@ func (s *server) invitationCreate(w http.ResponseWriter, r *http.Request, c *rc)
 	days, err := parseDays(v["days"])
 	if err != nil {
 		p.Summary, p.Errors = messages.Text("admin.invitations.invalid"), []fieldErr{{"days", messages.Text("admin.invitations.days_error")}}
-		s.renderInvites(w, r, c, 422, p, "")
+		s.renderInvites(w, r, c, 422, p, &invData{})
 		return
 	}
-	tok, _, err := s.svc.CreateInvitation(r.Context(), c.actor, c.netID(), service.InviteInput{TTL: time.Duration(days) * 24 * time.Hour})
+	tok, inv, err := s.svc.CreateInvitation(r.Context(), c.actor, c.netID(),
+		service.InviteInput{TTL: time.Duration(days) * 24 * time.Hour, IdempotencyKey: idemKey(r)})
 	if err != nil {
+		if errors.Is(err, service.ErrInvitationAlreadyCreated) {
+			p.Summary = messages.Text("admin.invitations.already_created")
+			d := &invData{}
+			if inv != nil {
+				d.ReplayID = inv.ID
+			}
+			s.renderInvites(w, r, c, http.StatusConflict, p, d)
+			return
+		}
 		if sum, fe, ok := c.refuse(err); ok {
 			p.Summary, p.Errors = sum, fe
-			s.renderInvites(w, r, c, 422, p, "")
+			s.renderInvites(w, r, c, 422, p, &invData{})
 			return
 		}
 		s.fail(w, r, err)
 		return
 	}
-	s.renderInvites(w, r, c, 200, &page{V: map[string]string{"days": "7"}}, s.baseURL(r)+"/join/"+tok)
+	s.renderInvites(w, r, c, 200, &page{V: map[string]string{"days": "7"}}, &invData{NewLink: s.baseURL(r) + "/join/" + tok})
 }
 
 func parseDays(s string) (int, error) {

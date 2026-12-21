@@ -82,6 +82,7 @@ var fieldLabels = map[string]string{
 	"idempotency_key":        messages.Text("validation.label.idempotency_key"),
 	"operator":               messages.Text("validation.label.operator"),
 	"second_operator":        messages.Text("validation.label.second_operator"),
+	"session":                messages.Text("validation.label.session"),
 	"limits":                 messages.Text("validation.label.limits"),
 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
 	"ids":                    messages.Text("validation.label.ids"),
@@ -91,6 +92,9 @@ var fieldLabels = map[string]string{
 	"velocity_signal_window_minutes": messages.Text("policy.velocity_window"),
 	"reciprocal_signal_trades":       messages.Text("policy.reciprocal_trades"),
 	"reciprocal_signal_window_days":  messages.Text("policy.reciprocal_window"),
+	// E13 listing price filter bounds.
+	"min_price": messages.Text("listing.filter_price_min"),
+	"max_price": messages.Text("listing.filter_price_max"),
 }
 
 func label(f string) string {

@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-005 activity weighting model and conformance vectors",
+  "oneOf": [
+    { "$ref": "#/$defs/model_document" },
+    { "$ref": "#/$defs/vectors_document" }
+  ],
+  "$defs": {
+    "git_sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "safe_int": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "nonneg_safe_int": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "listing_weight",
+        "trade_weight",
+        "new_counterparty_bonus",
+        "unique_item_bonus",
+        "repeat_decay_num",
+        "repeat_decay_den",
+        "max_repeats_counted",
+        "max_listings_counted"
+      ],
+      "properties": {
+        "version": { "type": "string" },
+        "listing_weight": { "$ref": "#/$defs/safe_int" },
+        "trade_weight": { "$ref": "#/$defs/safe_int" },
+        "new_counterparty_bonus": { "$ref": "#/$defs/safe_int" },
+        "unique_item_bonus": { "$ref": "#/$defs/safe_int" },
+        "repeat_decay_num": { "$ref": "#/$defs/safe_int" },
+        "repeat_decay_den": { "$ref": "#/$defs/safe_int" },
+        "max_repeats_counted": { "$ref": "#/$defs/safe_int" },
+        "max_listings_counted": { "$ref": "#/$defs/safe_int" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "member", "counterparty", "item"],
+      "properties": {
+        "kind": { "type": "string" },
+        "member": { "type": "string" },
+        "counterparty": { "type": "string" },
+        "item": { "type": "string" }
+      }
+    },
+    "breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "listings",
+        "capped_listings",
+        "listing_points",
+        "trades",
+        "trade_points",
+        "repeat_trades",
+        "capped_trades",
+        "decayed_points",
+        "unique_counterparties",
+        "counterparty_bonus",
+        "unique_items",
+        "item_bonus",
+        "self_trades_rejected",
+        "ignored_events",
+        "total"
+      ],
+      "properties": {
+        "policy_version": { "type": "string", "minLength": 1 },
+        "listings": { "$ref": "#/$defs/nonneg_safe_int" },
+        "capped_listings": { "$ref": "#/$defs/nonneg_safe_int" },
+        "listing_points": { "$ref": "#/$defs/nonneg_safe_int" },
+        "trades": { "$ref": "#/$defs/nonneg_safe_int" },
+        "trade_points": { "$ref": "#/$defs/nonneg_safe_int" },
+        "repeat_trades": { "$ref": "#/$defs/nonneg_safe_int" },
+        "capped_trades": { "$ref": "#/$defs/nonneg_safe_int" },
+        "decayed_points": { "$ref": "#/$defs/nonneg_safe_int" },
+        "unique_counterparties": { "$ref": "#/$defs/nonneg_safe_int" },
+        "counterparty_bonus": { "$ref": "#/$defs/nonneg_safe_int" },
+        "unique_items": { "$ref": "#/$defs/nonneg_safe_int" },
+        "item_bonus": { "$ref": "#/$defs/nonneg_safe_int" },
+        "self_trades_rejected": { "$ref": "#/$defs/nonneg_safe_int" },
+        "ignored_events": { "$ref": "#/$defs/nonneg_safe_int" },
+        "total": { "$ref": "#/$defs/nonneg_safe_int" }
+      }
+    },
+    "expected_result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["breakdown"],
+          "properties": {
+            "breakdown": { "$ref": "#/$defs/breakdown" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error", "field", "reason"],
+          "properties": {
+            "error": { "const": "policy" },
+            "field": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error"],
+          "properties": {
+            "error": { "enum": ["invalid_event", "overflow"] }
+          }
+        }
+      ]
+    },
+    "model_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status",
+        "volume",
+        "baseline",
+        "source_blobs",
+        "requirements",
+        "constants",
+        "event_kinds",
+        "policy_validation_order",
+        "scoring_rules",
+        "invariants"
+      ],
+      "properties": {
+        "version": { "const": "0.1-draft" },
+        "status": { "const": "recovered-not-approved" },
+        "volume": { "const": "CPS-005" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "source_blobs": {
+          "type": "object",
+          "minProperties": 2,
+          "maxProperties": 2,
+          "additionalProperties": { "$ref": "#/$defs/git_sha1" }
+        },
+        "requirements": {
+          "const": ["ECO-ACTIVITY-DRAFT"]
+        },
+        "constants": {
+          "const": {
+            "max_policy_value": 2147483647,
+            "max_repeats_cap": 1048576,
+            "max_listings_cap": 1048576
+          }
+        },
+        "event_kinds": {
+          "const": ["listing", "purchase", "sale"]
+        },
+        "policy_validation_order": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "scoring_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "units",
+            "arithmetic",
+            "validates_all_events_including_ignored",
+            "listings_earn_item_bonus",
+            "listings_earn_counterparty_bonus",
+            "self_trades_rejected_earn_points",
+            "repeat_decay_formula",
+            "total_formula"
+          ],
+          "properties": {
+            "units": { "const": "integer-points" },
+            "arithmetic": { "const": "int64-checked-truncating-toward-zero" },
+            "validates_all_events_including_ignored": { "const": true },
+            "listings_earn_item_bonus": { "const": false },
+            "listings_earn_counterparty_bonus": { "const": false },
+            "self_trades_rejected_earn_points": { "const": false },
+            "repeat_decay_formula": { "type": "string", "minLength": 1 },
+            "total_formula": { "type": "string", "minLength": 1 }
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "vectors_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "version", "baseline", "vectors"],
+      "properties": {
+        "protocol": { "const": "CPS-005" },
+        "version": { "const": "0.1-draft" },
+        "baseline": { "$ref": "#/$defs/git_sha1" },
+        "vectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "input", "expected"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])" },
+              "input": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["policy", "member", "events"],
+                "properties": {
+                  "policy": { "$ref": "#/$defs/policy" },
+                  "member": { "type": "string" },
+                  "events": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/event" }
+                  }
+                }
+              },
+              "expected": { "$ref": "#/$defs/expected_result" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

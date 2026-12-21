@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -49,6 +48,7 @@ func runAnchor(t *testing.T, db string, args ...string) (int, string) {
 }
 
 func TestAuditAnchorWriteVerifyAndTamper(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	anchor := filepath.Join(t.TempDir(), "anchor.json")
@@ -114,6 +114,7 @@ func TestAuditAnchorWriteVerifyAndTamper(t *testing.T) {
 }
 
 func TestAuditAnchorMAC(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	keyFile := writeSecret(t, "0123456789abcdef-anchor-key\n", 0o600)
 	t.Setenv(envName("audit-anchor-key-file"), keyFile)
@@ -148,6 +149,7 @@ func TestAuditAnchorMAC(t *testing.T) {
 }
 
 func TestBackupWritesAnchorSidecar(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	cfg := testConfigFor(db)
 	cfg.AuditAnchorWithBackups = true
@@ -156,7 +158,7 @@ func TestBackupWritesAnchorSidecar(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = st.Close() }()
-	j := &jobRunner{cfg: cfg, st: st, logger: discardLogger(), metrics: newMetrics(time.Now())}
+	j := &jobRunner{cfg: cfg, st: st, logger: discardLogger(), metrics: newMetrics(policyTestNow)}
 	if err := j.backupNow(context.Background()); err != nil {
 		t.Fatal(err)
 	}

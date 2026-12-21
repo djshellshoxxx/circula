@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"sort"
 	"strings"
 	"time"
 	"unicode"
@@ -36,14 +37,123 @@ type OpenBreakGlassInput struct {
 
 // GrantBreakGlassInput gives a named existing member a temporary role.
 type GrantBreakGlassInput struct {
-	Network string // slug or id
-	Login   string // login of the person; must already be an active member
-	Reason  string
+	Network   string // slug or id
+	SessionID string // optional explicit live break-glass session id; required when >1 live session exists
+	Login     string // login of the person; must already be an active member
+	Reason    string
 }
 
 func requireSystem(actor domain.Actor) error {
 	if !actor.System {
 		return domain.Forbidden("operator action")
+	}
+	return nil
+}
+
+// optionalOperatorLabel validates an optional operator label supplied on a
+// System actor (e.g. CLI -operator). Empty stays empty.
+func optionalOperatorLabel(actor domain.Actor) (string, error) {
+	if actor.OperatorLabel == "" {
+		return "", nil
+	}
+	return cleanLabel("operator", actor.OperatorLabel, 80)
+}
+
+func cloneSummary(in map[string]any) map[string]any {
+	out := make(map[string]any, len(in)+4)
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
+}
+
+// attachBreakGlassAttribution copies after and adds the authorizing break-glass
+// session metadata (operator, second operator, and optional session id / acted_by).
+func attachBreakGlassAttribution(tx store.Tx, b *domain.BreakGlassSession, actorLabel string, includeSession bool, after map[string]any) (map[string]any, error) {
+	out := cloneSummary(after)
+	if includeSession {
+		out["break_glass_session"] = b.ID
+	}
+	out["operator"] = b.OperatorLabel
+	second, err := secondOperatorOf(tx, b)
+	if err != nil {
+		return nil, err
+	}
+	if second != "" {
+		out["second_operator"] = second
+	}
+	if actorLabel != "" && !strings.EqualFold(actorLabel, b.OperatorLabel) {
+		out["acted_by"] = actorLabel
+	}
+	return out, nil
+}
+
+type adminBreakGlassAuth struct {
+	networkID string
+	memberID  string
+	session   *domain.BreakGlassSession
+	second    string
+}
+
+// auditOperatorPersonAction records an operator credential/throttle action at
+// platform scope and, when authorized through break-glass sessions for an
+// administrator, at each administered network's scope without cross-network
+// identifiers (SEC-013, SEC-015, LED-6).
+func (s *Service) auditOperatorPersonAction(tx store.Tx, actor domain.Actor, opLabel, personID, action, reason string, auths []adminBreakGlassAuth, baseAfter map[string]any) error {
+	sorted := append([]adminBreakGlassAuth(nil), auths...)
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].networkID < sorted[j].networkID })
+	platAfter := cloneSummary(baseAfter)
+	switch len(sorted) {
+	case 0:
+		if opLabel != "" {
+			platAfter["operator"] = opLabel
+		}
+	case 1:
+		a := sorted[0]
+		platAfter["break_glass_session"] = a.session.ID
+		platAfter["operator"] = a.session.OperatorLabel
+		if a.second != "" {
+			platAfter["second_operator"] = a.second
+		}
+		if opLabel != "" && !strings.EqualFold(opLabel, a.session.OperatorLabel) {
+			platAfter["acted_by"] = opLabel
+		}
+	default:
+		sessions := make([]map[string]any, 0, len(sorted))
+		for _, a := range sorted {
+			entry := map[string]any{
+				"network_id":          a.networkID,
+				"break_glass_session": a.session.ID,
+				"operator":            a.session.OperatorLabel,
+			}
+			if a.second != "" {
+				entry["second_operator"] = a.second
+			}
+			sessions = append(sessions, entry)
+		}
+		platAfter["break_glass_sessions"] = sessions
+		if opLabel != "" {
+			platAfter["acted_by"] = opLabel
+		}
+	}
+	if err := s.auditPlatform(tx, actor, auditEntry{Type: domain.ActorOperator, Action: action,
+		TargetType: "person", TargetID: personID, Reason: reason, After: platAfter}); err != nil {
+		return err
+	}
+	for _, a := range sorted {
+		netAfter := cloneSummary(baseAfter)
+		netAfter["break_glass_session"] = a.session.ID
+		netAfter["operator"] = a.session.OperatorLabel
+		if a.second != "" {
+			netAfter["second_operator"] = a.second
+		}
+		if opLabel != "" && !strings.EqualFold(opLabel, a.session.OperatorLabel) {
+			netAfter["acted_by"] = opLabel
+		}
+		if err := s.emit(tx, a.networkID, "", actor.RequestID, auditEntry{Type: domain.ActorOperator, Action: action,
+			TargetType: "member", TargetID: a.memberID, Reason: reason, Subjects: []string{a.memberID}, After: netAfter}); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -113,9 +223,13 @@ func (s *Service) closeExpired(tx store.Tx, actor domain.Actor, limit int) (int,
 			continue
 		}
 		n++
+		after, err := attachBreakGlassAttribution(tx, b, "", false, map[string]any{"status": "expired", "closed_at": closedAt.UnixMilli()})
+		if err != nil {
+			return n, err
+		}
 		if err := s.auditBreakGlass(tx, actor, b.NetworkID, auditEntry{Action: domain.ActBreakGlassExpired,
 			TargetType: "break_glass", TargetID: b.ID,
-			Before: map[string]any{"status": "open"}, After: map[string]any{"status": "expired", "closed_at": closedAt.UnixMilli()}}); err != nil {
+			Before: map[string]any{"status": "open"}, After: after}); err != nil {
 			return n, err
 		}
 		b.ClosedAt, b.ClosedReason = &closedAt, domain.BreakGlassClosedExpired
@@ -205,12 +319,16 @@ func (s *Service) CloseBreakGlass(ctx context.Context, actor domain.Actor, sessi
 	if err := requireSystem(actor); err != nil {
 		return nil, err
 	}
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return nil, err
+	}
 	reason = strings.TrimSpace(reason)
 	if err := boundedText("reason", reason, maxReasonLen); err != nil {
 		return nil, err
 	}
 	var out *domain.BreakGlassSession
-	err := s.update(ctx, func(tx store.Tx) error {
+	err = s.update(ctx, func(tx store.Tx) error {
 		if _, err := s.closeExpired(tx, actor, 100); err != nil {
 			return err
 		}
@@ -227,9 +345,16 @@ func (s *Service) CloseBreakGlass(ctx context.Context, actor domain.Actor, sessi
 		if !ok {
 			return domain.InvalidState("break-glass session is already %s", b.Status(now))
 		}
+		after, err := attachBreakGlassAttribution(tx, b, "", false, map[string]any{"status": "closed"})
+		if err != nil {
+			return err
+		}
+		if opLabel != "" {
+			after["closed_by"] = opLabel
+		}
 		if err := s.auditBreakGlass(tx, actor, b.NetworkID, auditEntry{Action: domain.ActBreakGlassClosed, TargetType: "break_glass",
 			TargetID: b.ID, Reason: reason,
-			Before: map[string]any{"status": "open"}, After: map[string]any{"status": "closed"}}); err != nil {
+			Before: map[string]any{"status": "open"}, After: after}); err != nil {
 			return err
 		}
 		if out, err = tx.GetBreakGlass(b.ID); err != nil {
@@ -311,6 +436,33 @@ func (s *Service) requireBreakGlassTx(tx store.Tx, netID string) (*domain.BreakG
 	return live[0], nil
 }
 
+// resolveBreakGlassSession resolves the single authorizing live break-glass
+// session for netID. When sessionID is given it must exist, belong to netID,
+// and be live (never revealing cross-network session existence). When sessionID
+// is empty, exactly one live session must exist; multiple live sessions fail
+// closed so grants and operator actions cannot silently bind to the wrong one.
+func (s *Service) resolveBreakGlassSession(tx store.Tx, netID, sessionID string) (*domain.BreakGlassSession, error) {
+	now := s.now()
+	if sid := strings.TrimSpace(sessionID); sid != "" {
+		b, err := tx.GetBreakGlass(sid)
+		if err != nil || b.NetworkID != netID || b.ClosedAt != nil || !now.Before(b.ExpiresAt) {
+			return nil, domain.Forbidden("break-glass session is not open for this network")
+		}
+		return b, nil
+	}
+	live, err := tx.LiveBreakGlass(netID, now)
+	if err != nil {
+		return nil, err
+	}
+	if len(live) == 0 {
+		return nil, domain.Forbidden("operator access to this network requires an open break-glass session")
+	}
+	if len(live) > 1 {
+		return nil, domain.Invalid("session", "multiple live break-glass sessions are open for this network; specify -session")
+	}
+	return live[0], nil
+}
+
 // RequireBreakGlass is the gate every operator action that reads or changes a
 // network's data or rights must pass (SEC-013). It returns forbidden unless
 // the network has an open, unexpired break-glass session. A session at or past
@@ -331,12 +483,16 @@ func (s *Service) GrantBreakGlassAdmin(ctx context.Context, actor domain.Actor, 
 	if err := requireSystem(actor); err != nil {
 		return nil, err
 	}
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return nil, err
+	}
 	if err := requireReason(in.Reason); err != nil {
 		return nil, err
 	}
 	reason := strings.TrimSpace(in.Reason)
 	var out *domain.BreakGlassSession
-	err := s.update(ctx, func(tx store.Tx) error {
+	err = s.update(ctx, func(tx store.Tx) error {
 		net, err := resolveNetwork(tx, in.Network)
 		if err != nil {
 			return err
@@ -344,7 +500,7 @@ func (s *Service) GrantBreakGlassAdmin(ctx context.Context, actor domain.Actor, 
 		if _, err := s.closeExpired(tx, actor, 100); err != nil {
 			return err
 		}
-		b, err := s.requireBreakGlassTx(tx, net.ID)
+		b, err := s.resolveBreakGlassSession(tx, net.ID, in.SessionID)
 		if err != nil {
 			return err
 		}
@@ -376,9 +532,14 @@ func (s *Service) GrantBreakGlassAdmin(ctx context.Context, actor domain.Actor, 
 			return err
 		}
 		out = b
+		after, err := attachBreakGlassAttribution(tx, b, opLabel, false, map[string]any{
+			"role": string(domain.RoleAdmin), "session": b.ID, "expires_at": b.ExpiresAt.UnixMilli(),
+		})
+		if err != nil {
+			return err
+		}
 		return s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActBreakGlassRoleGranted, TargetType: "member",
-			TargetID: m.ID, Reason: reason, Subjects: []string{m.ID},
-			After: map[string]any{"role": string(domain.RoleAdmin), "session": b.ID, "expires_at": b.ExpiresAt.UnixMilli()}})
+			TargetID: m.ID, Reason: reason, Subjects: []string{m.ID}, After: after})
 	})
 	return out, err
 }

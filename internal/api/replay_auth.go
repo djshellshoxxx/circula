@@ -12,7 +12,9 @@ import (
 func replayPermission(pattern string) service.ReplayPermission {
 	switch pattern {
 	case "POST " + v1 + "/listings", "POST " + v1 + "/disputes",
-		"POST " + v1 + "/disputes/{id}/re-review", "POST " + v1 + "/reports":
+		"POST " + v1 + "/disputes/{id}/re-review", "POST " + v1 + "/reports",
+		"POST " + v1 + "/admin-recovery/requests/{id}/objection", // GOV-021: an objection replays only for an active member
+		"POST " + v1 + "/admin-recovery/requests":                // GOV-021: the response holds only the caller's own request
 		return service.ReplayActiveMember
 	case "POST " + v1 + "/transactions", "POST " + v1 + "/transactions/{id}/accept":
 		return service.ReplayTrade
@@ -30,8 +32,10 @@ func replayPermission(pattern string) service.ReplayPermission {
 		return service.ReplayChallenge
 	case "POST " + v1 + "/admin/reports/{id}/handle":
 		return service.ReplayReportHandle
-	case "POST " + v1 + "/admin/members/{id}/reinstate", "POST " + v1 + "/admin/announcements":
+	case "POST " + v1 + "/admin/announcements":
 		return service.ReplayAdmin
+	case "POST " + v1 + "/admin/members/{id}/reinstate":
+		return service.ReplayReinstate
 	// Value-moving and admission commands refuse break-glass administrators
 	// (A3-F02, DEC-014), so their replays do too.
 	case "POST " + v1 + "/admin/terms", "POST " + v1 + "/admin/members/{id}/suspend",

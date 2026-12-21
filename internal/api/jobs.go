@@ -20,7 +20,10 @@ type jobStore struct {
 	// capBytes bounds stored plus running artefacts: maxExpBytes, lowered
 	// only by tests.
 	capBytes int64
-	closed   bool
+	// maxPerExport bounds a single spooled archive in bytes (FR-095); 0 means
+	// only capBytes applies.
+	maxPerExport int64
+	closed       bool
 	// Running exports (BR-06): how many, per person and in total, and the
 	// bytes they have reserved so far.
 	running  map[string]int

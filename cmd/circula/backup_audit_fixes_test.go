@@ -177,6 +177,7 @@ func TestEncryptRefusesBlankSecret(t *testing.T) {
 // Opening a missing SQLite path creates an empty file, which restore would
 // then see as a database to replace.
 func TestAuditAnchorRefusesMissingDatabase(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "typo.db")
 	anchor := filepath.Join(dir, "anchor.json")

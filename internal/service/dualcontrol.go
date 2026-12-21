@@ -104,6 +104,11 @@ func (s *Service) ApproveAdjustment(ctx context.Context, actor domain.Actor, net
 		if err != nil {
 			return err
 		}
+		// GOV-021: a recovery-granted administrator role whose term has ended no
+		// longer counts, so it is stripped here; a running term still counts.
+		if _, err := s.applyAdminTerms(tx, proposer); err != nil {
+			return err
+		}
 		// D4 with A3-F02 / DEC-014: only the proposer's lasting role counts. A
 		// break-glass grant is read and stabilise only and cannot carry a
 		// request to posting, so live temporary roles are deliberately not

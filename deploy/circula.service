@@ -23,6 +23,10 @@ Environment=CIRCULA_DATABASE=/var/lib/circula/circula.db
 Environment=CIRCULA_BACKUP_DIR=/var/lib/circula/backups
 Environment=CIRCULA_STATE_DIR=/var/lib/circula
 Environment=CIRCULA_TRUSTED_PROXIES=127.0.0.1/32
+# REQUIRED (OPS-019, SEC-028): the server will not start without a backup-encryption-key. Add it in the drop-in
+# at /etc/systemd/system/circula.service.d/local.conf, with a 0600 key file (`circula keygen`):
+#   LoadCredential=backup-encryption-key:/etc/circula/backup-encryption.key
+#   Environment=CIRCULA_BACKUP_ENCRYPTION_KEY_FILE=%d/backup-encryption-key
 # Other settings and secrets: drop-in at /etc/systemd/system/circula.service.d/local.conf
 ExecStart=/usr/local/bin/circula serve
 Restart=on-failure

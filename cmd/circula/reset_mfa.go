@@ -16,10 +16,12 @@ import (
 // as the system actor with the mandatory reason. The password is not changed;
 // use reset-password as well if it may be known to someone else.
 func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var login, reason string
+	var login, reason, session, operator string
 	cfg, rest, code, done := resolveFlags("reset-mfa", args, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&login, "login", "", "login of the person whose second factor is removed (required)")
 		fs.StringVar(&reason, "reason", "", "why it is done, recorded in the audit log (required)")
+		fs.StringVar(&session, "session", "", "optional comma-separated live break-glass session id(s) for administered networks")
+		fs.StringVar(&operator, "operator", "", "optional operator label for audit attribution")
 	})
 	if done {
 		return code
@@ -28,7 +30,7 @@ func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return exitUsage
 	}
 	if login == "" || reason == "" {
-		fmt.Fprintln(stderr, "usage: circula reset-mfa -login <login> -reason <text>")
+		fmt.Fprintln(stderr, "usage: circula reset-mfa -login <login> -reason <text> [-session <id[,id...]>] [-operator <name>]")
 		fmt.Fprintln(stderr, "circula: reset-mfa: -login and -reason are required")
 		return exitUsage
 	}
@@ -47,7 +49,7 @@ func cmdResetMFA(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	defer cleanupSvc()
 	defer func() { _ = st.Close() }()
-	if err := svc.OperatorResetMFA(ctx, domain.SystemActor("cli-reset-mfa"), login, reason); err != nil {
+	if err := svc.OperatorResetMFAWithSessions(ctx, domain.OperatorActor("cli-reset-mfa", operator), login, reason, splitSessionIDs(session)...); err != nil {
 		fmt.Fprintf(stderr, "circula: reset-mfa: %v\n", err)
 		return exitFailure
 	}

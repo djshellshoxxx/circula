@@ -2,7 +2,7 @@
 
 [Home](Home) · [User Guide](User-Guide)
 
-**Source status:** Development instructions for branch `claude/cool-gauss-vdxlod` of the repository. They are **not deployment authorization**. Feature state follows [`docs/plans/circula-completion-matrix.md`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/docs/plans/circula-completion-matrix.md) (2026-11-11). Owner decisions, the licence and the release gate are still open. Nothing here has been tagged or published.
+**Source status:** Development instructions for branch `claude/cool-gauss-vdxlod` of the repository. They are **not deployment authorization**. Feature state follows [`docs/plans/circula-completion-matrix.md`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/docs/plans/circula-completion-matrix.md) (2026-11-11). The product licence is adopted (DEC-004). Its open sub-decisions (see `LICENSING.md`), other owner decisions and the release gate are still open. Nothing here has been tagged or published.
 
 Links below point at the `claude/cool-gauss-vdxlod` branch. Update them when that branch merges.
 
@@ -29,7 +29,7 @@ Rules that the code depends on (from [`docs/dev/SERVICE.md`](https://github.com/
 
 ## Prerequisites
 
-- **Go 1.26.11**, as declared in [`go.mod`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/go.mod). The SQLite driver is pure Go, so ordinary builds need no C compiler.
+- **Go 1.26.12**, as declared in [`go.mod`](https://github.com/djshellshoxxx/circula/blob/claude/cool-gauss-vdxlod/go.mod). The SQLite driver is pure Go, so ordinary builds need no C compiler.
 - **Race tests need cgo.** The Makefile defaults `CGO_ENABLED` to `0`, so set `CGO_ENABLED=1` and have a C compiler for `make test-race`.
 - **End-to-end tests:** Node 20 or later and a Chromium. `make e2e` reads `CHROMIUM_PATH` (default `/opt/pw-browsers`) and uses the locked `e2e/package-lock.json`.
 - Optional for `make check`: `golangci-lint` and `govulncheck` (the `vuln` target runs govulncheck through `go run`, so it needs network access to the vulnerability database).
@@ -153,4 +153,4 @@ From the completion matrix (2026-11-11):
 - **A6:** account-enumeration timing equivalence is not measured.
 - **W5:** an administrator without the reviewer role may decide disputes (DEC-072).
 
-Owner gates (not engineering work): licence, DEC-005, DEC-011, DEC-013, DEC-014, DEC-021, DEC-022, DEC-023, DEC-025, break-glass scope A3-F02, independent security review SEC-033, manual screen-reader run UX-056 and QA-035, and the first tagged release.
+Owner gates (not engineering work): licence sub-decisions in `LICENSING.md`, DEC-005, DEC-011, DEC-013, DEC-014, DEC-021, DEC-022, DEC-023, DEC-025, break-glass scope A3-F02, independent security review SEC-033, manual screen-reader run UX-056 and QA-035, and the first tagged release.

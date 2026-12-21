@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "100 members, 20 percent in circular rings, budget 10000 a day",
+  "seed": 20261211,
+  "members": 100,
+  "days": 90,
+  "colluding_bp": 2000,
+  "ring_size": 5,
+  "churn_bp": 20,
+  "trade_bp_per_day": 1500,
+  "trade_amount": 1000,
+  "credit_limit": 50000,
+  "base_reward": 100,
+  "budget_per_day": 10000,
+  "member_daily_cap": 300,
+  "abuse_checks": true,
+  "min_counterparties": 2,
+  "pair_limit": 3,
+  "adaptive": true,
+  "target_participation_bp": 3000,
+  "gain_bp": 2000
+}

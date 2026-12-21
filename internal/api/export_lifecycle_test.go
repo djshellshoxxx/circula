@@ -35,8 +35,11 @@ func TestExportTimerReleasesFileWithoutTraffic(t *testing.T) {
 	_, e := w.export()
 	// Exercise the installed callback without waiting for the production TTL.
 	e.timer.Reset(time.Millisecond)
-	deadline := time.Now().Add(time.Second)
-	for time.Now().Before(deadline) {
+	timer := time.NewTimer(time.Second)
+	defer timer.Stop()
+	ticker := time.NewTicker(time.Millisecond)
+	defer ticker.Stop()
+	for {
 		w.h.jobs.mu.Lock()
 		gone := len(w.h.jobs.exps) == 0 && w.h.jobs.bytes == 0
 		w.h.jobs.mu.Unlock()
@@ -46,9 +49,12 @@ func TestExportTimerReleasesFileWithoutTraffic(t *testing.T) {
 			}
 			return
 		}
-		time.Sleep(time.Millisecond)
+		select {
+		case <-timer.C:
+			t.Fatal("timer did not expire the archive")
+		case <-ticker.C:
+		}
 	}
-	t.Fatal("timer did not expire the archive")
 }
 
 type exportHeaderHook struct {

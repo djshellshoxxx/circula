@@ -94,12 +94,14 @@ func TestLoadConcurrentTrades(t *testing.T) {
 
 	ctx := context.Background()
 	var wg sync.WaitGroup
-	start := time.Now()
+	sw := tu.StartStopwatch()
 	for w := 0; w < workers; w++ {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
-			rng := rand.New(rand.NewPCG(uint64(w)+1, 42))
+			seed := uint64(w) + 1
+			rng := rand.New(rand.NewPCG(seed, 42))
+			t.Logf("worker %d seed=%d", w, seed)
 			local := make([]sample, 0, trades)
 			for i := 0; i < trades; i++ {
 				pi := rng.IntN(members)
@@ -109,13 +111,13 @@ func TestLoadConcurrentTrades(t *testing.T) {
 				pk, ak := fmt.Sprintf("w%d-t%d-p", w, i), fmt.Sprintf("w%d-t%d-a", w, i)
 
 				var tx *domain.Transaction
-				t0 := time.Now()
+				sw0 := tu.StartStopwatch()
 				err := attempt(func() (err error) {
 					tx, err = env.Svc.ProposeTransaction(ctx, payer.a, net.ID, service.ProposeInput{
 						CounterpartyID: payee.m.ID, Direction: service.ProposerPays, Amount: amt, IdempotencyKey: pk})
 					return err
 				})
-				dp := time.Since(t0)
+				dp := sw0.Elapsed()
 				if errors.Is(err, domain.ErrInsufficientCredit) {
 					refused.Add(1)
 					continue
@@ -124,12 +126,12 @@ func TestLoadConcurrentTrades(t *testing.T) {
 					noteUnexpected(fmt.Errorf("propose: %w", err))
 					continue
 				}
-				t1 := time.Now()
+				sw1 := tu.StartStopwatch()
 				err = attempt(func() error {
 					_, err := env.Svc.AcceptTransaction(ctx, payee.a, net.ID, service.TxRef{TxID: tx.ID, IdempotencyKey: ak})
 					return err
 				})
-				da := time.Since(t1)
+				da := sw1.Elapsed()
 				if errors.Is(err, domain.ErrInsufficientCredit) {
 					refused.Add(1)
 					continue
@@ -147,7 +149,7 @@ func TestLoadConcurrentTrades(t *testing.T) {
 		}(w)
 	}
 	wg.Wait()
-	elapsed := time.Since(start)
+	elapsed := sw.Elapsed()
 
 	if n := unexpected.Load(); n != 0 {
 		t.Errorf("%d unexpected errors, first: %v", n, firstUnexp)

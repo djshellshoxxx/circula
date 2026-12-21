@@ -1,0 +1,272 @@
+{
+  "version": "0.1-draft",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "status": "recovered-not-approved",
+  "graphs": [
+    {
+      "id": "settlement",
+      "nodes": [
+        {
+          "id": "start",
+          "label": "Authorized command"
+        },
+        {
+          "id": "validate",
+          "label": "Validate live authority, state and capacity"
+        },
+        {
+          "id": "post",
+          "label": "Atomic entries, balances and status"
+        },
+        {
+          "id": "audit",
+          "label": "Audit and retry record"
+        },
+        {
+          "id": "commit",
+          "label": "Commit"
+        },
+        {
+          "id": "rollback",
+          "label": "Rollback"
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "validate",
+          "condition": "begin write unit"
+        },
+        {
+          "from": "validate",
+          "to": "post",
+          "condition": "valid"
+        },
+        {
+          "from": "validate",
+          "to": "rollback",
+          "condition": "refused"
+        },
+        {
+          "from": "post",
+          "to": "audit",
+          "condition": "success"
+        },
+        {
+          "from": "post",
+          "to": "rollback",
+          "condition": "error"
+        },
+        {
+          "from": "audit",
+          "to": "commit",
+          "condition": "success"
+        },
+        {
+          "from": "audit",
+          "to": "rollback",
+          "condition": "error"
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "nodes": [
+        {
+          "id": "start",
+          "label": "Validate policy/state/snapshot"
+        },
+        {
+          "id": "sample",
+          "label": "Check observation and cohort"
+        },
+        {
+          "id": "freeze",
+          "label": "Freeze unchanged memory"
+        },
+        {
+          "id": "smooth",
+          "label": "Update smoothed error and window count"
+        },
+        {
+          "id": "warm",
+          "label": "Warmup check"
+        },
+        {
+          "id": "hold",
+          "label": "Hold weight"
+        },
+        {
+          "id": "delta",
+          "label": "Calculate capped delta and deadband"
+        },
+        {
+          "id": "guard",
+          "label": "Block positive delta if paused or breached"
+        },
+        {
+          "id": "bound",
+          "label": "Clamp to bounds"
+        },
+        {
+          "id": "result",
+          "label": "Return candidate, not activation"
+        },
+        {
+          "id": "error",
+          "label": "Return error"
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "sample",
+          "condition": "valid"
+        },
+        {
+          "from": "start",
+          "to": "error",
+          "condition": "invalid"
+        },
+        {
+          "from": "sample",
+          "to": "freeze",
+          "condition": "missing or thin"
+        },
+        {
+          "from": "sample",
+          "to": "smooth",
+          "condition": "sufficient"
+        },
+        {
+          "from": "freeze",
+          "to": "result",
+          "condition": "done"
+        },
+        {
+          "from": "smooth",
+          "to": "warm",
+          "condition": "success"
+        },
+        {
+          "from": "smooth",
+          "to": "error",
+          "condition": "arithmetic failure"
+        },
+        {
+          "from": "warm",
+          "to": "hold",
+          "condition": "warming"
+        },
+        {
+          "from": "warm",
+          "to": "delta",
+          "condition": "ready"
+        },
+        {
+          "from": "hold",
+          "to": "result",
+          "condition": "done"
+        },
+        {
+          "from": "delta",
+          "to": "guard",
+          "condition": "success"
+        },
+        {
+          "from": "delta",
+          "to": "error",
+          "condition": "arithmetic failure"
+        },
+        {
+          "from": "guard",
+          "to": "bound",
+          "condition": "apply"
+        },
+        {
+          "from": "bound",
+          "to": "result",
+          "condition": "done"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "nodes": [
+        {
+          "id": "web",
+          "label": "Web adapter"
+        },
+        {
+          "id": "api",
+          "label": "JSON API"
+        },
+        {
+          "id": "cli",
+          "label": "CLI adapter"
+        },
+        {
+          "id": "service",
+          "label": "Service"
+        },
+        {
+          "id": "domain",
+          "label": "Domain"
+        },
+        {
+          "id": "repo",
+          "label": "Repository contract"
+        },
+        {
+          "id": "store",
+          "label": "SQLite adapter"
+        },
+        {
+          "id": "econ",
+          "label": "Pure economics"
+        },
+        {
+          "id": "sim",
+          "label": "Simulator"
+        }
+      ],
+      "edges": [
+        {
+          "from": "web",
+          "to": "service",
+          "condition": "calls"
+        },
+        {
+          "from": "api",
+          "to": "service",
+          "condition": "calls"
+        },
+        {
+          "from": "cli",
+          "to": "service",
+          "condition": "calls"
+        },
+        {
+          "from": "service",
+          "to": "domain",
+          "condition": "uses"
+        },
+        {
+          "from": "service",
+          "to": "repo",
+          "condition": "uses"
+        },
+        {
+          "from": "store",
+          "to": "repo",
+          "condition": "implements"
+        },
+        {
+          "from": "sim",
+          "to": "econ",
+          "condition": "uses"
+        }
+      ]
+    }
+  ]
+}

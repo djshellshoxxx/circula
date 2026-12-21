@@ -38,6 +38,8 @@ jobs:
         run: scripts/check-action-pins.sh
       - name: Repository hygiene (fixture PII scan QA-043, migration static check QA-037)
         run: scripts/check-hygiene.sh
+      - name: Hygiene scan reports a planted address and phone number (QA-043)
+        run: scripts/test-check-hygiene.sh
       - name: Verify post-snapshot evidence SHA-256 manifest
         run: (cd docs/audits/evidence/post-snapshot-20261119 && sha256sum --check SHA256SUMS)
       - name: Dependency licences against the approved list (ARC-024)
@@ -64,6 +66,8 @@ jobs:
         run: scripts/test-govulncheck-gate.sh
       - name: Release archive scan reports planted secrets and personal data (OPS-035)
         run: scripts/test-scan-release.sh
+      - name: Release notes check refuses incomplete records (OPS-026)
+        run: scripts/test-check-release-notes.sh
       - name: Requirement traceability is current
         run: make traceability-check
       - name: Export reader and property-runner tests
@@ -71,6 +75,7 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_read_export.py'
           python3 -m unittest discover -s scripts -p 'test_run_qa001.py'
           python3 -m unittest discover -s scripts -p 'test_check_thresholds.py'
+          python3 -m unittest discover -s scripts -p 'test_rust_licenses.py'
       - name: Progressive browser message and keyboard helper tests
         run: node --test scripts/test_app_messages.cjs scripts/test_e2e_kbd.cjs
       - name: golangci-lint
@@ -84,10 +89,10 @@ jobs:
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The complete service race suite runs ~22-24m and can exceed a 30m package budget
-    # under shared runner CPU contention while property shards are still progressing.
+    # The complete service race suite runs ~34-46m after PR #168 and Team B additions
+    # under shared runner CPU contention while parallel packages progress.
     # Keep the full workload, with bounded package time and setup/reporting headroom.
-    timeout-minutes: 55
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +110,7 @@ jobs:
       - name: test with race detector
         env:
           CIRCULA_QA001_FAILDIR: ${{ runner.temp }}/qa001-failures
-        run: go run ./scripts/traceability -record-results "$RUNNER_TEMP/traceability-results.json" -- -race -timeout 45m ./...
+        run: go run ./scripts/traceability -record-results "$RUNNER_TEMP/traceability-results.json" -- -race -timeout 60m ./...
       - name: Match requirement citations to recorded test results
         if: always()
         run: |
@@ -131,10 +136,9 @@ jobs:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:cross-platform')
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The expanded SQLite-heavy macOS suite exhausted its 25m package budget
-    # while a newly started fixture was executing SQLite. Keep every test and race
-    # instrumentation, with bounded package and job budgets for the native runner.
-    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 30 }}
+    # The expanded SQLite-heavy macOS suite needs bounded headroom after PR #168 and
+    # Team B additions. Keep every test and race instrumentation with bounded budgets.
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 90 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -151,7 +155,7 @@ jobs:
         if: runner.os == 'macOS'
         # Keep the complete race suite and every regression. The longer Go per-package
         # timeout and limited concurrent packages accommodate SQLite on this runner.
-        run: go test -race -count=1 -p 2 -timeout=45m ./...
+        run: go test -race -count=1 -p 2 -timeout=75m ./...
       - name: test
         if: runner.os == 'Windows'
         # The race detector needs cgo, which the Windows runner does not provide by default.
@@ -236,6 +240,10 @@ jobs:
         run: go test -run '^$' -fuzz '^FuzzServiceCommands$' -fuzztime 300x -timeout 3m ./internal/service
       - name: fuzz breached-password list parsing for 20000 executions (SEC-002)
         run: go test -run '^$' -fuzz '^FuzzOpenContains$' -fuzztime 20000x -timeout 3m ./internal/pwlist
+      - name: fuzz the bounded weight controller for 100000 executions (proposed ECO design, not wired)
+        run: go test -run '^$' -fuzz '^FuzzStep$' -fuzztime 100000x -timeout 3m ./internal/econ
+      - name: fuzz GOV-022 export archive verifier for 1000 executions
+        run: go test -run '^$' -fuzz '^FuzzVerifyArchive$' -fuzztime 1000x -timeout 3m ./internal/netimport
 
   contract:
     name: API contract and load smoke
@@ -287,3 +295,36 @@ jobs:
           path: e2e/test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  protocol-conformance:
+    name: protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install schema validation Python dependencies in isolated venv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/conformance-venv"
+          "$RUNNER_TEMP/conformance-venv/bin/pip" install --quiet --require-hashes -r scripts/conformance-requirements.txt
+          echo "$RUNNER_TEMP/conformance-venv/bin" >> "$GITHUB_PATH"
+      - name: Ensure Rust toolchain targets and components (wasm32, rustfmt, clippy)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          rustup component add rustfmt clippy
+      - name: Rust dependency licences against the approved list (ARC-024)
+        run: python3 scripts/rust-licenses.py --check
+      - name: Rust SDK formatting, clippy, and no_std checks
+        working-directory: sdk/rust
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo check --locked -p circula-core -p circula-econ -p circula-crypto --no-default-features
+      - name: Cross-language protocol conformance and WASM runtime gate
+        run: bash scripts/run-protocol-conformance.sh --with-rust
+

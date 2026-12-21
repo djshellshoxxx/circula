@@ -90,9 +90,12 @@ var settingDefs = []settingDef{
 	{key: "metrics-token-file", help: "file holding a bearer token required for /metrics (SA-15); or env " + envPrefix + "METRICS_TOKEN"},
 	{key: "mfa-secret-file", help: "file holding the key that seals two-step sign-in secrets at rest (SEC-007); or env " + envPrefix + "MFA_SECRET"},
 	{key: "backup-encryption-key-file", help: "file holding the key that encrypts backups at rest (OPS-019); 32 random bytes in base64 (`circula keygen`) or a passphrase of 16+ characters; or env " + envPrefix + "BACKUP_ENCRYPTION_KEY"},
-	{key: "backup-require-encryption", def: "auto", help: "refuse to restore a plaintext backup and refuse to start without backup-encryption-key (OPS-019); auto (default) means true whenever a backup-encryption-key is set (SA2-11), false/true force it"},
+	{key: "backup-require-encryption", def: "true", help: "true (default): backups are refused without backup-encryption-key, and a plaintext backup is refused on restore when a key is set (OPS-019, SA2-11); false writes plaintext only together with backup-allow-plaintext-synthetic; auto is accepted as true"},
+	{key: "backup-allow-plaintext-synthetic", def: "false", help: "permit plaintext backups for SYNTHETIC development and testing data only, and only with backup-require-encryption=false and no backup-encryption-key; a warning is printed and the manifest records plaintext=true (SEC-028)"},
 	{key: "state-dir", help: "directory for runtime state such as the web signing key (default: the database directory)"},
 	{key: "export-spool-dir", help: "directory API export archives are written to and kept in until they expire, at most 64 MiB in all (FR-095, BR-06); must be writable or serve refuses to start (default: <state-dir>/export-spool)"},
+	{key: "export-max-bytes", def: strconv.FormatInt(service.DefaultExportMaxBytes, 10), help: "maximum bytes for a single export (FR-095; operator-adjustable pending OQ-FR-3, 65536 to 67108864)"},
+	{key: "export-max-duration", def: service.DefaultExportMaxDuration.String(), help: "maximum duration for a single export read snapshot and stream (FR-095; operator-adjustable pending OQ-FR-3, 1s to 10m)"},
 	{key: "audit-anchor-key-file", help: "file holding the key that HMACs audit anchors (RB-010); keep a copy off the database host; or env " + envPrefix + "AUDIT_ANCHOR_KEY"},
 	{key: "audit-anchor-with-backups", def: "true", help: "write <backup>.anchor.json beside each scheduled backup (RB-010); copy these off-host"},
 	{key: "tls-cert-file", help: "PEM certificate chain: serve HTTPS directly (RB-013); requires tls-key-file; reloaded on SIGHUP"},
@@ -156,11 +159,19 @@ type Config struct {
 	TLSKeyFile              string
 	AuditMirrorFile         string
 	BackupRequireEncryption bool
-	backupRequireAuto       bool // backup-require-encryption=auto: follows the presence of the key
+	// BackupAllowPlaintextSynthetic permits plaintext backups for synthetic
+	// development and testing data only (SEC-028). It never overrides a key.
+	BackupAllowPlaintextSynthetic bool
 	// StateDir holds runtime state such as the web signing key (SEC-027).
 	StateDir string
 	// ExportSpoolDir holds API export archives until they expire (BR-06).
 	ExportSpoolDir string
+	// ExportMaxBytes bounds a single export's payload and spooled archive size
+	// (FR-095, OQ-FR-3).
+	ExportMaxBytes int64
+	// ExportMaxDuration bounds a single export's read snapshot and stream
+	// duration (FR-095, OQ-FR-3).
+	ExportMaxDuration time.Duration
 	// Role-specific session lifetimes (SEC-003); equal to SessionIdle /
 	// SessionMax unless set shorter.
 	SessionIdleAdmin, SessionMaxAdmin       time.Duration
@@ -515,12 +526,19 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	cfg.TLSKeyFile = get("tls-key-file")
 	cfg.AuditMirrorFile = get("audit-mirror-file")
 
+	// auto is accepted for configurations written before the plaintext policy
+	// (SEC-028) and means true: encryption is required unless explicitly relaxed.
 	if v := strings.ToLower(strings.TrimSpace(get("backup-require-encryption"))); v == "auto" || v == "" {
-		cfg.backupRequireAuto = true // resolved in loadSecrets, once the key is known (SA2-11)
+		cfg.BackupRequireEncryption = true
 	} else if b, err := strconv.ParseBool(v); err != nil {
-		fail("backup-require-encryption", "must be auto, true or false")
+		fail("backup-require-encryption", "must be true, false or auto")
 	} else {
 		cfg.BackupRequireEncryption = b
+	}
+	if b, err := strconv.ParseBool(get("backup-allow-plaintext-synthetic")); err != nil {
+		fail("backup-allow-plaintext-synthetic", "must be true or false")
+	} else {
+		cfg.BackupAllowPlaintextSynthetic = b
 	}
 	if raw, ok := vals["state-dir"]; ok && raw.value != "" {
 		cfg.StateDir = filepath.Clean(raw.value)
@@ -532,6 +550,8 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	} else if cfg.StateDir != "" {
 		cfg.ExportSpoolDir = filepath.Join(cfg.StateDir, "export-spool")
 	}
+	cfg.ExportMaxBytes = int64(parseInt(get("export-max-bytes"), "export-max-bytes", fail, 65536, 64<<20))
+	cfg.ExportMaxDuration = parseDuration(get("export-max-duration"), "export-max-duration", fail, time.Second, 10*time.Minute)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
@@ -718,11 +738,17 @@ func loadSecrets(cfg *Config, vals map[string]resolved, env lookupEnv) error {
 	if len(cfg.BackupEncryptionKey) > 0 && bytes.Equal(cfg.BackupEncryptionKey, cfg.BackupKey) {
 		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "must differ from backup-key; use separate keys"})
 	}
-	if cfg.backupRequireAuto && len(cfg.BackupEncryptionKey) > 0 {
-		cfg.BackupRequireEncryption = true
+	// Without a key, the only permitted configuration is the synthetic opt-in
+	// (SEC-028). This fails at load, so serve and scheduled or pre-migration
+	// backups cannot fail silently hours later.
+	if len(cfg.BackupEncryptionKey) == 0 && (cfg.BackupRequireEncryption || !cfg.BackupAllowPlaintextSynthetic) {
+		errs = append(errs, &settingError{key: "backup-encryption-key", msg: "no backup-encryption-key is configured and the server will not start without one (OPS-019); " +
+			"configure backup-encryption-key-file. Plaintext backups are for synthetic development and testing data only: set " +
+			"backup-require-encryption=false and backup-allow-plaintext-synthetic=true"})
 	}
-	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
-		errs = append(errs, &settingError{key: "backup-require-encryption", msg: "set, but no backup-encryption-key is configured"})
+	// A bare false is refused rather than silently treated as permission (SEC-028).
+	if !cfg.BackupRequireEncryption && !cfg.BackupAllowPlaintextSynthetic {
+		errs = append(errs, &settingError{key: "backup-require-encryption", msg: "false needs backup-allow-plaintext-synthetic=true; plaintext backups are restricted to synthetic development and testing data"})
 	}
 	return errors.Join(errs...)
 }

@@ -31,6 +31,7 @@ func corruptLive(t *testing.T, db string) {
 // Backup command: usage, destination handling, refusal to overwrite, and the
 // manifest it leaves behind.
 func TestBackupCommandPaths(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer
@@ -99,6 +100,7 @@ func TestBackupCommandPaths(t *testing.T) {
 // BACKUP-KEY: with backup-key-file set the manifest is signed; the signature
 // verifies under the key and fails under any other.
 func TestBackupCommandSignsManifestWithKey(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	const key = "0123456789abcdef-backup-key"
@@ -124,8 +126,17 @@ func TestBackupCommandSignsManifestWithKey(t *testing.T) {
 	if ok, _ := checkManifestAuth(&edited, []byte(key)); ok {
 		t.Error("edited manifest still authenticates")
 	}
-	// Without the key the manifest is unsigned.
-	unkeyed := filepath.Join(dir, "unkeyed.db")
+	// Without the key, writing into the directory that already holds a signed
+	// rollback anchor fails closed; in a fresh directory the manifest is unsigned.
+	unkeyedInKeyedDir := filepath.Join(dir, "unkeyed-blocked.db")
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"backup", "-database", db, unkeyedInKeyedDir}, &out, &errOut); code != exitFailure || !strings.Contains(errOut.String(), "rollback anchor") {
+		t.Fatalf("unkeyed backup into keyed dir: code %d, %s", code, errOut.String())
+	}
+	unkeyed := filepath.Join(t.TempDir(), "unkeyed.db")
+	out.Reset()
+	errOut.Reset()
 	if code := run([]string{"backup", "-database", db, unkeyed}, &out, &errOut); code != exitOK {
 		t.Fatalf("unkeyed backup: %d %s", code, errOut.String())
 	}
@@ -137,6 +148,7 @@ func TestBackupCommandSignsManifestWithKey(t *testing.T) {
 // Exit code 3: the operation completes, but the ledger is faulty. Backup still
 // writes its copy and says so; verify-ledger names the failing network.
 func TestLedgerFailureExitCodeThree(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	corruptLive(t, db)
@@ -173,6 +185,7 @@ func TestLedgerFailureExitCodeThree(t *testing.T) {
 // CMD-01 / OPS-016: verification leaves the database file byte-identical, both
 // for a clean ledger and for one that fails.
 func TestVerifyLedgerLeavesDatabaseChecksumUnchanged(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer
@@ -205,6 +218,7 @@ func TestVerifyLedgerLeavesDatabaseChecksumUnchanged(t *testing.T) {
 // Admin create-operator: argument checks, password sources, and refusal of
 // duplicates. The password is never taken from the command line.
 func TestAdminCreateOperatorPaths(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	var out, errOut bytes.Buffer

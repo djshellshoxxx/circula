@@ -20,9 +20,9 @@ func init() {
 const breakGlassUsage = `usage:
   circula break-glass open -network SLUG -reason TEXT -operator NAME -second-operator NAME [-ttl 4h]
       (ttl is capped at 4h; the second operator is the other staff member who approved the session)
-  circula break-glass close -session ID [-reason TEXT]
+  circula break-glass close -session ID [-reason TEXT] [-operator NAME]
   circula break-glass list -network SLUG
-  circula break-glass grant-admin -network SLUG -login LOGIN -reason TEXT
+  circula break-glass grant-admin -network SLUG -login LOGIN -reason TEXT [-session ID] [-operator NAME]
 `
 
 // openOperatorService takes the single-writer lock, opens the database and
@@ -97,7 +97,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return code
 	}
 	defer release()
-	actor := domain.SystemActor("cli-break-glass")
+	actor := domain.OperatorActor("cli-break-glass", operator)
 	fail := func(err error) int {
 		fmt.Fprintf(stderr, "circula: %s: %v\n", name, err)
 		return exitFailure
@@ -134,7 +134,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 		}
 		_ = tw.Flush()
 	case "grant-admin":
-		b, err := svc.GrantBreakGlassAdmin(ctx, actor, service.GrantBreakGlassInput{Network: network, Login: login, Reason: reason})
+		b, err := svc.GrantBreakGlassAdmin(ctx, actor, service.GrantBreakGlassInput{Network: network, SessionID: session, Login: login, Reason: reason})
 		if err != nil {
 			return fail(err)
 		}

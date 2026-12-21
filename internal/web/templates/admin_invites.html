@@ -2,11 +2,13 @@
 {{if .D.NewLink}}<div class="flash" role="status" tabindex="-1" id="flash"><p>{{msg "admin.invitations.created"}}</p><p><code>{{.D.NewLink}}</code></p></div>{{end}}
 <form method="post" action="/n/{{.Slug}}/admin/invitations" novalidate>
   {{template "csrf" .}}
+  {{template "idem" .}}
   {{template "field" dict "P" . "Name" "days" "Label" (msg "admin.invitations.days_label") "Hint" (msg "admin.invitations.days_hint") "Mode" "numeric" "Req" true}}
   <div class="actions"><button type="submit">{{msg "admin.invitations.create"}}</button></div>
 </form>
 <h2>{{msg "admin.invitations.existing"}}</h2>
 {{if .D.List}}<ul class="rows">{{range .D.List}}{{$expiry := msgAround "admin.invitations.row" .Status}}<li>{{$expiry.Before}}{{.Expires}}{{$expiry.After}}
-  {{if .CanRevoke}}<form method="post" action="/n/{{$.Slug}}/admin/invitations/{{.ID}}/revoke">{{template "csrf" $}}<button type="submit" class="secondary" aria-label="{{msg "admin.invitations.revoke_named" .ExpiresLabel}}">{{msg "admin.invitations.revoke"}}</button></form>{{end}}</li>{{end}}</ul>
+  {{if .CanRevoke}}{{if eq .ID $.D.ReplayID}}<p id="invitation-retry">{{msg "admin.invitations.retry_active"}}</p>{{end}}
+  <form method="post" action="/n/{{$.Slug}}/admin/invitations/{{.ID}}/revoke">{{template "csrf" $}}<button type="submit" class="secondary"{{if eq .ID $.D.ReplayID}} aria-describedby="invitation-retry"{{end}} aria-label="{{msg "admin.invitations.revoke_named" .ExpiresLabel}}">{{msg "admin.invitations.revoke"}}</button></form>{{end}}</li>{{end}}</ul>
 {{else}}<p>{{msg "admin.invitations.empty"}}</p>{{end}}
 {{end}}

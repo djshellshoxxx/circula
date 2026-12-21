@@ -222,6 +222,9 @@ func (s *Service) DecideReReview(ctx context.Context, actor domain.Actor, netID 
 		if err := p.requireLastingDecider(); err != nil { // A3-F02, DEC-014
 			return err
 		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02
+			return err
+		}
 		out, err = idempotent(s, tx, netID, actor, "dispute.rereview.decide", in.IdempotencyKey, in, func() (string, error) {
 			return s.decideReReview(tx, p, in)
 		}, func(id string) (*store.ReReview, error) { return loadReReview(tx, netID, id) })
@@ -258,6 +261,16 @@ func (s *Service) decideReReview(tx store.Tx, p *principal, in ReReviewDecideInp
 	}
 	if p.member.ID == d.ReviewerID {
 		return "", domain.Forbidden("the re-review needs a different reviewer than the original decision")
+	}
+	// AUD4-F02: the original decider and the requester are conflicted on the re-review too.
+	dispute := disputeConflict(tx, netID, t, d)
+	if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, func(memberID string) error {
+		if memberID == rr.RequestedBy || memberID == d.ReviewerID {
+			return domain.Forbidden("conflict of interest: you took part in this re-review")
+		}
+		return dispute(memberID)
+	}); err != nil {
+		return "", err
 	}
 	if strings.TrimSpace(in.Rationale) == "" {
 		return "", domain.Invalid("rationale", "required")

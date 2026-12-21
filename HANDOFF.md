@@ -1,5 +1,84 @@
 # Circula handoff
 
+## 2026-12-21 UTC: PR #183 merged with main, remaining PR #174 donor assertions
+
+`w1-183` = `feat/fr095-arc016-pr174-completion` merged with `origin/main@182e85be`; only `docs/TRACEABILITY.md` conflicted (main's copy taken, `make traceability` rerun, `make traceability-check` clean). Ported the last unique #174 assertions: `TestQA011SustainedContentionOnHotAccount` and `TestQA022LimitReductionNoticeReachesMemberBeforeItTakesEffect` (mutation-checked against the policy effective-date code). Focused FR095/ARC016/PR174/QA011/QA022 tests pass; no full suite run. FR-095 stays partial (OQ-FR-3).
+
+## 2026-12-20 UTC: QA-043 hygiene fix, PR #174 donor preservation, FR-095 bounded exports & ARC-016 shutdown posting
+
+Continued from `main@58b6b7eb` with all owner gates respected (`AGPL-3.0-only`, unadopted PR #163 `internal/econ` untouched/unwired, held PR #177 untouched, `CGO_ENABLED=0`, no future-catalogue features added).
+
+- **QA-043 hygiene repair**: assembled planted negative-test patterns dynamically at runtime in `cmd/circula/ops004_staging_refresh_pii_test.go` (`TestOPS004PersonalDataScannerSelfTest`), leaving `scripts/check-hygiene.sh` unmodified with zero waivers and full scanner sensitivity.
+- **PR #174 donor preservation & PR reconciliation**: preserved all four genuinely unique donor assertions from superseded/conflicting PR #174 (`GOV-018` write-off admin vs member audit projection, `QA-022` per-member limit reduction notice & audit projection, `QA-016` adjustment/reversal/last-admin refusal audit invariance, `PER-002` reversal-author conflict refusal) in `internal/service/pr174_donor_audit_projection_test.go`.
+- **FR-095 export size/duration completion**: added configurable per-export size (`export-max-bytes`, default `32 MiB`, bounded `64 KiB..64 MiB`) and duration (`export-max-duration`, default `30s`, bounded `1s..10m`) limits wired across `cmd/circula/config.go`, `exportspool.go`, `serve.go`, `internal/service/export.go`, `internal/store/sqlite_export.go` (per-row `ctx.Err()` check), `internal/api/h_export.go`/`export_spool.go`/`jobs.go`, and `internal/web/h_admin2.go`; added pre-spool CPS-014 authorization on `createExport`, SA2-17 live re-authorization on `getExport`, minimal-disclosure failure mapping (`413 payload-too-large` / `503 unavailable`), and PII-free operator observability (`circula_exports_total`, `circula_export_duration_seconds`, `circula_export_bytes_total`, structured logs). Wire contract remains 100% compatible with `docs/api/openapi.yaml` and `sdk/rust/crates/circula-client`; formal hosted thresholds remain an owner gate (OQ-FR-3).
+- **ARC-016 graceful shutdown posting completion/rollback**: hardened `cmd/circula/grace.go` (`serveHTTPWithGrace`) and `cmd/circula/serve.go` with cancellable `BaseContext`, active-request tracking, shutdown admission gating (`503` + `Connection: close` for new non-probe requests), `srv.Close()` + bounded rollback drain on grace expiry, and commit-boundary `ctx.Err()` checks in `internal/store/sqlite.go`. Verified with real HTTP + SQLite tests (`cmd/circula/arc016_shutdown_posting_test.go`, `internal/store/arc016_commit_cancel_test.go`) that in-flight postings complete within grace or roll back cleanly with zero false 2xx responses.
+
+## 2026-12-20 UTC: CI license/pinning, QA-041 zero baseline, audit polish, streaming verify & strict transport
+
+Continued from `main@81ffa57` (PR #180 over `3cd1b88`) with all owner gates respected (unadopted PR #163 `internal/econ` untouched and unwired, held PR #177 untouched, `cmd/circula` `CGO_ENABLED=0`, `AGPL-3.0-only`).
+
+- **CI / Licensing / QA-041 / Audit fixes**:
+  - Added stdlib-only SPDX license allowlist checker for `sdk/rust/Cargo.lock` (`scripts/rust-licenses.py`, `scripts/test_rust_licenses.py`, wired into `.github/workflows/ci.yml` `lint` and `protocol-conformance` jobs), matching `docs/legal/license-allowlist.txt` with an audited, resolve-graph-verified build-only proc-macro exception for `unicode-ident`.
+  - Pinned Python schema-validation dependencies with SHA-256 hashes (`scripts/conformance-requirements.txt`) using `pip install --require-hashes` in `.github/workflows/ci.yml`.
+  - Pinned `/scripts/*.sh text eol=lf` in `.gitattributes`.
+  - Migrated all remaining 26 files in `internal/testutil/testdata/time_now_baseline.txt` off direct `time.Now` calls (`testutil.Stopwatch` for elapsed-time checks, fixed UTC clocks, `context.WithTimeout` / `time.NewTimer` polling, `newServiceWithClock`, `backupToWithAnchorAt`, `jobRunner.now`). Baseline is now empty (**0 files**).
+  - Fixed `go_escape_json_bytes` (`sdk/rust/crates/circula-crypto/src/go_json.rs`) `\b`/`\f` parity with Go `encoding/json.Marshal` (preserving literal `\\b`/`\\f`), with parity tests in `anchor.rs` and `manifest.rs`.
+  - Added directory-scoped lock (`lockRollbackAnchor`, `saveRollbackAnchorLocked`) around `SaveRollbackAnchor` and `AdvanceRollbackAnchor` (`cmd/circula/backup_rollback.go`, `TestAdvanceRollbackAnchorConcurrent`).
+  - Updated `writeRestoreRecord` (`cmd/circula/commands.go`) to use `ensurePrivateDir` (hardened with `os.Lstat` symlink rejection in `cmd/circula/util.go`) and nanosecond UTC filenames (`TestWriteRestoreRecordNanosecondAndPrivateDir`).
+- **Protocol / SDK / App polish**:
+  - Added `#[cfg(feature = "std")]` streaming backup verification (`verify_backup_reader`, `verify_backup_digest_reader`) in `circula-crypto/src/backup.rs` and streaming single/signed/anchored verification in `circula-verify` (`src/lib.rs`, `src/cli.rs` using `open_bounded_regular_file`), with integration tests.
+  - Hardened `circula-client/src/transport.rs` with strict CRLF line endings (rejecting bare `\n` and embedded `\r`) and RFC 9110 `Content-Type` validation/deduplication on requests and responses.
+  - Closed minor test gaps: `OPS-004` synthetic staging refresh DB/export PII scan (`cmd/circula/ops004_staging_refresh_pii_test.go`), `OPS-010` HMAC `backup-key` rotation (`TestOPS010BackupHMACKeyRotation`), `VIS-001` full-content multi-line scan (`internal/web/vis001_copy_guard_test.go`), reconciled `DOM-025`/`DOM-029` to the implemented member percentage-threshold weekly limit warning, and refreshed stale `Status refresh 2026-12-03` notes across `docs/specs/*.md` before regenerating `docs/TRACEABILITY.md`.
+
+## 2026-12-19 UTC: M2/M3 Rust SDK, WASM GitHub Pages verifier, app tests, audit remediation, fuzz/stress & QA/QC
+
+Parallel Team A (protocol/Rust SDK/WASM/Pages) and Team B (Go app/CI/core tests) work integrated cleanly onto `main`, audited by two independent read-only auditors, remediated, fuzz/stress-tested, and deployed to GitHub Pages (`https://djshellshoxxx.github.io/circula/`).
+
+- **Checkpoint commit `aa89ca0`** (GitHub Pages run `50449365995` passed):
+  - **Team A (`sdk/rust/`, `site/`, `.github/workflows/pages.yml`)**:
+    - Added CPS-013 `audit-anchor` v2/v1 (`circula-crypto/src/anchor.rs`) and `CIRCBK1` chunked AES-256-GCM / HKDF-SHA256 container (`circula-crypto/src/backup.rs`).
+    - Added Milestone M2 offline verifier library and zero-dependency CLI (`sdk/rust/crates/circula-verify/`: `verify-manifest`, `verify-backup`, `verify-anchor`, `verify-checkpoint`, `verify-audit-chain`).
+    - Added Milestone M3 transport-agnostic typed `/api/v1` SDK (`sdk/rust/crates/circula-client/`: strict minor-unit wire strings, 35 canonical RFC 9457 error codes, `Idempotency-Key`, strong `If-Match` ETags, cursor pagination, `BearerToken` zeroization, RFC 6901 pointer escaping, bounded loopback HTTP/1.1 transport).
+    - Extended `circula-wasm` (`verify_anchor_v2`, `inspect_circbk1_header`) with Node WASM smoke checks (15/15 passing).
+    - Built zero-CDN, strict-CSP static site (`site/`) with interactive in-browser `circula-wasm` verifier panels and SHA-pinned `.github/workflows/pages.yml` deployment workflow.
+  - **Team B (Go app, CI, spec coverage)**:
+    - Applied PR #178 cross-platform CI fixes (`.gitattributes` LF pin for `/docs/protocols/**`, Windows unprivileged symlink skip guards, `macos-15-intel` 90m/75m race headroom, 2026-12-17 handoff).
+    - Migrated 15 `cmd/circula/*_test.go` files off direct `time.Now()` (QA-041 baseline shrunk 41 -> 26 files).
+    - Added 8 deterministic tests: `VIS-001` copy guard, `SEC-018` erasure deferral lifecycle, `QA-004` system-account exemption, `QA-011` ledger-posting contention, `FR-095` export determinism, `OPS-010` backup-key rotation, `OPS-014` metrics series, and `PER-013` dashboard balance oracle.
+- **Audit remediation (0 Critical, 11 Important addressed + Minor hardening)**:
+  - **Rust/WASM/Site**: bounded regular-file/symlink-rejecting reader in `circula-verify`, duplicate `signer_id` rejection in `MultiKeyCheckpointVerifier::try_insert`, hop-by-hop framing header blocking (`Transfer-Encoding`, `Content-Length`, `Host`, `Connection`) and header redaction in `circula-client`, `Zeroizing<Vec<u8>>` plaintext buffers in `circula-crypto::backup::decrypt_backup`, `InspectCircbk1Header` hex length cap + checkpoint payload invariant checks + `alloc_zeroed`/zeroize-on-free in `circula-wasm`, raw JSON string anchor input + strict decimals + linear-memory scrubbing + `form-action 'none'` CSP + 7-crate table in `site/`.
+  - **Go/App/Docs**: shared `readBoundedRegularFile` (`O_NOFOLLOW|O_NONBLOCK` + `os.SameFile`) in `cmdAuditAnchor` and `readManifest`, `anchorMAC` error propagation, unkeyed explicit-file backup and `-allow-unsigned` restore rollback-anchor checks in `cmd/circula/commands.go` (plus updated regression tests), `recordErasureDeferral` transactional re-checks against concurrent erasure/status/resolved disputes, production Go parity test `cmd/circula/crypto_parity_real_test.go`, `maxChunk` enforcement and `clear()` in `backupcrypt.go`, `vis001_copy_guard_test.go` covering `site/`, `CONTRIBUTING.md` action allowlist, and refreshed `docs/TODO.md`.
+- **Verification**:
+  - Go static & contract: `make fmt-check vet hygiene actions-check`, `make contract` (95 ops, 191 status pairs), `make traceability-check` all pass.
+  - Go full suite: `go test -count=1 ./...` passed (24/24 test-bearing packages).
+  - Go light fuzz: 33/33 `Fuzz*` targets across `domain`, `econ`, `pwlist`, `httpx`, `web/messages`, `api`, `web`, `netimport`, `service`, and `cmd/circula` passed.
+  - Go load & contention stress: `TestLoadConcurrentTrades` (4,000/4,000 trades, 103.5 trades/s, 0 errors, `ledger_ok=true`, sum=0) and `-race` `TestParallel|TestHotspot|TestQA011` passed.
+  - Cross-language conformance: `bash scripts/run-protocol-conformance.sh --with-rust` passed (10 suites, 337 vectors, all 7 Rust crates, 15/15 WASM runtime checks, 793,932 B release `.wasm`).
+  - Rust quality & stress: `cargo fmt --all -- --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo check --no-default-features`, `PROPTEST_CASES=500 cargo test --locked --workspace` (159/159), and `cargo test --locked --release --workspace` all passed.
+  - Static site smoke test: `node --check` clean and HTTP 200 on all 6 assets including `circula_wasm.wasm`.
+- **Remaining owner-gated / open items**:
+  - Owner policy/release decisions in `docs/DECISIONS.md` §5–6 and `LICENSING.md` (economic activation / unadopted PR #163, held PR #177, manual screen-reader pass `UX-056`/`QA-035`, `SEC-033` independent external security audit, `Unicode-3.0` build-only proc-macro note for `unicode-ident`, `argon2calibrate` target-host run, counsel items).
+  - Open PRs for owner triage/closure: `#83`, `#85`, `#107`, `#163`, `#167`, `#169`–`#174`, `#177`, `#178` (applied on `main`), `#179`.
+  - Optional future engineering once owner approves: CI license check covering `sdk/rust/Cargo.lock`, remaining 26 `QA-041` baseline files, `M4` governed runtime adoption, and Easy roadmap items (`PR #179`).
+
+## 2026-12-17 UTC: parallel application, protocol and Rust SDK mission (PRs #168, #176, #175)
+
+Three independently reviewed and hosted-CI-qualified pull requests merged cleanly into `main`:
+
+- **PR #168** (`41bee41`, `nodata/elegant-planck-e43fum`, 7/7 CI run `49754819263`): adopted GNU AGPL-3.0 (`LICENSE`, `LICENSING.md`, `DEC-004`), GOV-021 administrator recovery (48h objection window, 14-day term, temp-admin restrictions, migrations `0028`–`0030`), AUD4-F02 reviewer independence (72h cooldown, resetter conflict block + audit backfill, migrations `0031`, `0033`), SEC-028 plaintext backup refusal, SEC-018 deferred erasure (`0032`, `0034`), 6 seeded ledger property tests, and pure `internal/econ/activity.go` scorer (unwired).
+- **PR #176** (`0389e5b`, `feat/team-a-protocol-rust-sdk-conformance`, 8/8 CI run `50008041586`, supersedes draft PR #167 preserving full ancestry): authoritative normative protocol specifications (`CPS-002`, `CPS-013`, `CPS-017`, `INTERFACE-CONTRACT.md`, `THREAT-MODEL-CRYPTO.md`, `ARCHITECTURE-DIAGRAMS.md`, isolated research `LEDGER-RESEARCH.md`), machine-readable schemas/vectors (`audit-chain`, `activity`, `mutual-credit`, `interface-contract.json` v1.0.0 with 47 SHA-256 pins), production 5-crate Rust SDK (`sdk/rust/`: `circula-core`, `circula-econ`, `circula-crypto`, `circula-wasm` 704 KB `wasm32-unknown-unknown` binary verified live in Node WebAssembly, `circula-conformance` 10 suites / 337 vectors; 126 Rust tests, `no_std` core/econ/crypto, canonical Ed25519 `y < 2^255-19`, release-asm constant-time/zeroize verified), live Go conformance package (`internal/protocolcheck`), and enforceable `protocol conformance and Rust SDK` CI gate in `.github/workflows/ci.yml`.
+- **PR #175** (`76a72cf`, `feat/team-b-app-security-import-ux`, 8/8 CI run `50016078811`): fixed `equalizeArgonParams` thread/shape timing leak (`internal/service/password.go`), wired signed backup rollback-detection ledger (`cmd/circula/backup_rollback.go`, `-allow-rollback`, symlink/sidecar TOCTOU defense), implemented GOV-022 per-network export archive verifier, atomic empty-target importer, CLI `circula import-network` and `FuzzVerifyArchive` CI fuzz target (`internal/netimport`, `cmd/circula/import_network.go`), closed `docs/TODO.md` test/UX/observability gaps (`SEC-004` 39-route API GET read-only inventory, `SEC-019` 48-canary + `"$argon2id$"` audit scan, `ARC-022` parsed-JSON log PII scan, `QA-016`/`QA-022`/`GOV-018`/`PER-002`, `PER-021` empty-state next actions, `UX-027` disabled-control guard, `SEC-014` optional labels, `OPS-014`/`QA-027` `runMigrate` structured logging & metrics), and expanded `ubuntu-24.04` race timeout headroom (`60m` package / `70m` job).
+
+Preserved holds and untouched items: #83/#85/#107 remain open for the owner to close (superseded by #168); draft #167 is superseded by #176 for the owner to close; draft PR #163 (unadopted expanded economic specs) remains unadopted and inactive; Dependabot PRs #169–#173 remain open (#169/#170/#172 need `scripts/licenses.sh` regeneration). Open owner decisions remain in `docs/DECISIONS.md` §5–6 and `LICENSING.md` (`AGPL-3.0-only` vs `-or-later`, CLA/DCO, copyright holder, `Unicode-3.0` build-only proc-macro note for Rust SDK `unicode-ident`, hybrid recovery, high-impact dispute threshold, retention data classes, economic activation).
+
+## 2026-12-11 Pacific: pure incentive core and simulator (proposed, not wired)
+
+Branch `claude/amazing-galileo-9hbqq5`, from main `de3533f`. Adds `internal/econ` (controller, reward arithmetic, budget model) and
+`internal/econ/sim` (offline simulator) for the draft ECO/RWD/SIM/ABU designs in PR #163. Stdlib only; no service, store, API or UI
+touches them and nothing is gated on. Owner decisions (funding, caps, targets, namespaces, activation) block any wiring; see the
+2026-12-11 entry in [docs/TODO.md](docs/TODO.md). Do not re-derive the controller or the simulator; extend the scenario matrix
+and wire the reward service only after the specs are adopted. Held PRs #83, #85 and #107 are untouched.
+
 ## 2026-12-03 Pacific: consolidation, audit, fuzz and two Core features (PR #151)
 
 Branch `nodata/clever-gates-bw8h37`, draft [PR #151](https://github.com/djshellshoxxx/circula/pull/151), starts from
@@ -543,7 +622,7 @@ Next:
    (`docs/TRACEABILITY.md`); ARC-002 dual-route test, ARC-004 driver split, ARC-008 operator audit; `read-export.py`
    does not check `reconciliation`; SEC-014 "(optional)" labels on listing forms; run `traceability-check` in CI.
 4. Branch protection: drop `test (macos-15-intel)` and `test (windows-2022)` from required checks if they are set.
-5. Owner gates below are unchanged: licence, DEC-*, SEC-033, manual screen-reader run.
+5. Owner gates below are unchanged: licence sub-decisions (LICENSING.md), DEC-*, SEC-033, manual screen-reader run.
 
 ## 2026-11-11: beta consolidation
 

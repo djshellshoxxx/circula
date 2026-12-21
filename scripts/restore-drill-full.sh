@@ -19,6 +19,8 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/src" "$work/drill" "$out"
 
 kind="existing database"
+# Plaintext is allowed only for the synthetic self-test database, and only with
+# both settings (SEC-028); an existing source must be backed up with a key.
 if [ -z "$src" ]; then
   # The fresh-db self-test signs its own disposable backup. Never bypass
   # restore authentication; existing-source drills use the operator's key.
@@ -27,6 +29,10 @@ if [ -z "$src" ]; then
     export CIRCULA_BACKUP_KEY_FILE="$work/drill-signing.key"
   fi
   kind="fresh migrated empty database (no ledger data)"
+  # Every step of the self-test runs on this disposable synthetic database, so
+  # every step gets the synthetic opt-in (SEC-028). Config loading needs it
+  # because no key is set; a key in the environment still encrypts.
+  export CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC=true
   src="$work/src/circula.db"
   CIRCULA_DATABASE="$src" CIRCULA_MIGRATE_MODE=auto "$bin" migrate >/dev/null
 fi
@@ -36,9 +42,11 @@ status=pass; detail=""
 fail() { status=fail; detail="$1"; }
 
 bk="$work/backups"; mkdir -p "$bk"
-CIRCULA_DATABASE="$src" CIRCULA_BACKUP_DIR="$bk" "$bin" backup "$bk" >"$work/backup.log" 2>&1 || fail "backup failed"
-backup_file="$(find "$bk" -maxdepth 1 -type f ! -name '*.json' | head -n1 || true)"
-[ -n "$backup_file" ] || fail "no backup file produced"
+# The rollback anchor also leaves a lock file in this directory. Restore
+# only the explicit snapshot produced by this drill, regardless of file order.
+backup_file="$bk/drill.bak"
+CIRCULA_DATABASE="$src" CIRCULA_BACKUP_DIR="$bk" "$bin" backup "$backup_file" >"$work/backup.log" 2>&1 || fail "backup failed"
+if [ "$status" = pass ] && [ ! -f "$backup_file" ]; then fail "no backup file produced"; fi
 
 dur=0
 if [ "$status" = pass ]; then

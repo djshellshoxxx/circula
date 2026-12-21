@@ -17,7 +17,7 @@ func (s *server) createInvitation(c *reqCtx) error { // API-061
 		return validation("ttl_seconds", "out-of-range", "must be 0 (default 7 days) to 90 days")
 	}
 	tok, inv, err := s.svc.CreateInvitation(c.r.Context(), c.actor, c.netID,
-		service.InviteInput{TTL: time.Duration(in.TTLSeconds) * time.Second})
+		service.InviteInput{TTL: time.Duration(in.TTLSeconds) * time.Second, IdempotencyKey: c.idemKey})
 	if err != nil {
 		return err
 	}

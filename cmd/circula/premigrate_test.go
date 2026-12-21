@@ -9,6 +9,7 @@ import (
 
 // OPS-023: the pre-migration gate backs up and re-verifies the backup from disk.
 func TestPreMigrationSafeguardVerifiesBackup(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	db := seedDatabase(t, t.TempDir())
 	cfg := testConfigFor(db)

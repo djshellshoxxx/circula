@@ -1,0 +1,33 @@
+{
+  "protocol": "CPS-016",
+  "version": "0.1-draft",
+  "source_schema": 23,
+  "default_credit_limit_minor": "120",
+  "legacy_amount_minor": "60",
+  "forward_amount_minor": "40",
+  "proposal_tick_ms": 1000,
+  "legacy_accept_tick_ms": 2000,
+  "forward_accept_tick_ms": 3000,
+  "proposal_expires_tick_ms": 60000,
+  "retry_lifetime_ms": 604800000,
+  "migrated": {
+    "ledger_seq": 1,
+    "posted_status": "completed",
+    "payer_balance_minor": "-60",
+    "payee_balance_minor": "60",
+    "payer_reserved_minor": "40",
+    "entries": 2,
+    "legacy_unverified_debits": 1,
+    "witnessed_debits": 0
+  },
+  "settled": {
+    "ledger_seq": 2,
+    "posted_status": "completed",
+    "payer_balance_minor": "-100",
+    "payee_balance_minor": "100",
+    "payer_reserved_minor": "0",
+    "entries": 4,
+    "legacy_unverified_debits": 1,
+    "witnessed_debits": 1
+  }
+}

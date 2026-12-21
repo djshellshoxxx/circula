@@ -1,0 +1,2 @@
+# QA-041 baseline: test files that still call time.Now directly, with their counts.
+# The list only shrinks. Regenerate with -update-qa041-baseline after removing uses.

@@ -1,0 +1,343 @@
+{
+  "version": "0.1-draft",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "volumes": [
+    {
+      "id": "CPS-000",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "interface-contract.json",
+        "interface-contract.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-001",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "money-model.json",
+        "money-model.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-002",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "mutual-credit-model.json",
+        "mutual-credit-model.schema.json",
+        "mutual-credit-vectors.json",
+        "acceptance-vector.schema.json",
+        "acceptance-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-003",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "transaction-model.json",
+        "workflow-graphs.json",
+        "transaction-model.schema.json",
+        "workflow-graphs.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-004",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "capacity-model.json",
+        "capacity-model.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-005",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "activity-model.json",
+        "activity-model.schema.json",
+        "activity-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-006",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "controller-vectors.json",
+        "workflow-graphs.json",
+        "controller-vector.schema.json",
+        "controller-multicategory.schema.json",
+        "controller-multicategory-vectors.json",
+        "workflow-graphs.schema.json",
+        "controller-math.json",
+        "controller-math.schema.json",
+        "controller-decisions.json",
+        "controller-decisions.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-007",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "reward-vectors.json",
+        "reward-boundary-vectors.json",
+        "reward-vector.schema.json",
+        "exact-math.schema.json",
+        "reward-math.json",
+        "reward-binding.json",
+        "reward-binding.schema.json",
+        "budget-model.json",
+        "budget-model.schema.json",
+        "budget-traces.json",
+        "budget-traces.schema.json"
+      ]
+    },
+    {
+      "id": "CPS-008",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-009",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-010",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "signal-vector.schema.json",
+        "signal-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-011",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "dual-control-vector.schema.json",
+        "dual-control-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-012",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "dispute-vector.schema.json",
+        "dispute-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-013",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "audit-chain-model.json",
+        "audit-chain-model.schema.json",
+        "audit-chain-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-014",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "export-vector.schema.json",
+        "export-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-015",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "network-scope-vector.schema.json",
+        "network-scope-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-016",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "atomicity-vector.schema.json",
+        "atomicity-vectors.json",
+        "settlement-compatibility-vector.schema.json",
+        "settlement-compatibility-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-017",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "minor-unit-vector.schema.json",
+        "minor-unit-vectors.json"
+      ]
+    },
+    {
+      "id": "CPS-018",
+      "status": "pending-complete-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": []
+    },
+    {
+      "id": "CPS-019",
+      "status": "partial-machine-model",
+      "required": [
+        "typed-contract",
+        "rules",
+        "invariants",
+        "vectors",
+        "source-traceability",
+        "diagram-model"
+      ],
+      "available": [
+        "conformance-profile.json",
+        "conformance-profile.schema.json"
+      ]
+    }
+  ]
+}

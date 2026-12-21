@@ -300,6 +300,7 @@ func listDir(t *testing.T, dir string) []string {
 }
 
 func TestEncryptedBackupAndRestoreIntegration(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	key := testKey(t)
@@ -448,7 +449,7 @@ func TestPlaintextBackupRefusedWhenEncryptionRequired(t *testing.T) {
 	target := filepath.Join(dir, "r.db")
 	var out, errOut bytes.Buffer
 	code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, "-backup-require-encryption", "true", path}, &out, &errOut)
-	if code == exitOK || !strings.Contains(errOut.String(), "not encrypted") {
+	if code == exitOK || !strings.Contains(errOut.String(), "-allow-plaintext-legacy-restore") {
 		t.Fatalf("plaintext restore under require: %d %s", code, errOut.String())
 	}
 	if _, err := os.Stat(target); err == nil {
@@ -457,18 +458,27 @@ func TestPlaintextBackupRefusedWhenEncryptionRequired(t *testing.T) {
 	// SA2-11: a key alone now implies the requirement (auto) ...
 	errOut.Reset()
 	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, path}, &out, &errOut); code == exitOK ||
-		!strings.Contains(errOut.String(), "not encrypted") {
+		!strings.Contains(errOut.String(), "-allow-plaintext-legacy-restore") {
 		t.Fatalf("plaintext restore under key-implied require: %d %s", code, errOut.String())
 	}
-	// ... and only an explicit false lets an old plaintext backup through.
+	// ... a bare false is refused at configuration: it needs the synthetic opt-in (SEC-028).
 	errOut.Reset()
-	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, "-backup-require-encryption", "false", path}, &out, &errOut); code != exitOK {
-		t.Fatalf("plaintext restore: %d %s", code, errOut.String())
+	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf, "-backup-require-encryption=false", path}, &out, &errOut); code != exitUsage {
+		t.Fatalf("bare false accepted: %d %s", code, errOut.String())
 	}
-	// The requirement without a key is a configuration error, and backups refuse too.
+	// ... and false with the synthetic opt-in plus the legacy restore option lets an old plaintext backup through, with a warning.
 	errOut.Reset()
-	if code := run([]string{"backup", "-database", db, "-backup-require-encryption", "true", filepath.Join(dir, "x.db")}, &out, &errOut); code != exitUsage {
-		t.Errorf("require without key: %d %s", code, errOut.String())
+	if code := run([]string{"restore", "-allow-unsigned", "-database", target, "-backup-encryption-key-file", kf,
+		"-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true", "-allow-plaintext-legacy-restore", path}, &out, &errOut); code != exitOK {
+		t.Fatalf("plaintext restore with opt-in: %d %s", code, errOut.String())
+	}
+	if !strings.Contains(errOut.String(), "WARNING") {
+		t.Errorf("no plaintext restore warning: %s", errOut.String())
+	}
+	// A key-less backup is refused under the default requirement.
+	errOut.Reset()
+	if code := run([]string{"backup", "-database", db, filepath.Join(dir, "x.db")}, &out, &errOut); code == exitOK {
+		t.Errorf("keyless backup under default requirement: %d %s", code, errOut.String())
 	}
 	cfg := testConfigFor(db)
 	cfg.BackupRequireEncryption = true
@@ -505,7 +515,7 @@ func TestManifestHMACCoversEncryption(t *testing.T) {
 	// A manifest of an encrypted file that claims plaintext is rejected before any work.
 	cp := *mf
 	cp.Encrypted = false
-	if err := checkEncryptionPolicy(path, &cp, cfg); err == nil {
+	if err := checkEncryptionPolicy(path, &cp, cfg, false); err == nil {
 		t.Error("encrypted file with plaintext manifest accepted")
 	}
 }
@@ -523,7 +533,7 @@ func TestFailedEncryptedBackupLeavesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	boom := func(context.Context, string) (LedgerSummary, error) { return LedgerSummary{}, errors.New("boom") }
-	_, err = snapshotWith(context.Background(), raw, filepath.Join(bk, "circula-20260101T000000Z.db.enc"), "manual", time.Now(), boom,
+	_, err = snapshotWith(context.Background(), raw, filepath.Join(bk, "circula-20260101T000000Z.db.enc"), "manual", time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC), boom,
 		snapshotKeys{Encrypt: testKey(t)})
 	if err == nil {
 		t.Fatal("expected failure")
@@ -545,7 +555,7 @@ func TestStaleTempDirSweptAndFresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	old := time.Now().Add(-2 * time.Hour)
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	if err := os.Chtimes(stale, old, old); err != nil {
 		t.Fatal(err)
 	}
@@ -619,8 +629,26 @@ func TestEncryptionKeyConfig(t *testing.T) {
 		envName("backup-encryption-key"): key, envName("backup-key"): key})); err == nil {
 		t.Error("identical backup-key and backup-encryption-key accepted")
 	}
-	if _, _, err := resolveWith(t, nil, baseEnv(t, map[string]string{envName("backup-require-encryption"): "true"})); err == nil {
-		t.Error("require-encryption without a key accepted")
+	// Encryption is required by default: without a key the configuration fails
+	// to load, so serve never starts and scheduled backups cannot fail silently
+	// later (OPS-019, SEC-028). The error names both ways out.
+	for _, args := range [][]string{nil, {"-backup-require-encryption=true"}} {
+		_, _, err := resolveWith(t, args, productionBaseEnv(t, nil))
+		if err == nil {
+			t.Fatalf("keyless configuration %v loaded; encryption is required by default", args)
+		}
+		for _, want := range []string{"backup-encryption-key", "backup-allow-plaintext-synthetic"} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("keyless refusal %q does not name %q", err, want)
+			}
+		}
+	}
+	// The synthetic opt-in is the only keyless path, and it needs require=false too.
+	if _, _, err := resolveWith(t, []string{"-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true"}, productionBaseEnv(t, nil)); err != nil {
+		t.Errorf("keyless synthetic opt-in rejected at load: %v", err)
+	}
+	if _, _, err := resolveWith(t, []string{"-backup-allow-plaintext-synthetic=true"}, productionBaseEnv(t, nil)); err == nil {
+		t.Error("synthetic opt-in accepted while backup-require-encryption is still true")
 	}
 	// Group-readable key file refused (POSIX modes only).
 	if runtime.GOOS != "windows" {

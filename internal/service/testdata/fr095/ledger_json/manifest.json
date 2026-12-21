@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "network_id": "018f0000-0000-7000-8000-000000000003",
+  "scope": "ledger",
+  "format": "json",
+  "decimals": 2,
+  "ledger_seq": 3,
+  "generated_at": "2026-03-01T15:31:00Z",
+  "files": [
+    {
+      "name": "ledger.json",
+      "rows": 19,
+      "bytes": 5534,
+      "sha256": "da25d73b618ba92ac38b6783212a76bef7932b5d480418233773b8b47fff9b88"
+    }
+  ],
+  "reconciliation": {
+    "entries": 6,
+    "entry_sum": 0,
+    "balance_total": 0,
+    "accounts": {
+      "nonzero": 4,
+      "sha256": "ce81e39acce0238cbf7d276a02e9f843660bc83e319049abbb8f78f9662df4b5"
+    }
+  }
+}

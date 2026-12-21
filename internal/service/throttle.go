@@ -117,19 +117,30 @@ func (s *Service) clearThrottle(ctx context.Context, tx store.Tx, key string) er
 // a live break-glass session (A3-04), failing closed. The audit event carries no secret; the result is the number of
 // cleared rows.
 func (s *Service) OperatorUnlockLogin(ctx context.Context, actor domain.Actor, login string) (int64, error) {
+	return s.OperatorUnlockLoginWithSessions(ctx, actor, login)
+}
+
+// OperatorUnlockLoginWithSessions is OperatorUnlockLogin with optional
+// explicit break-glass session IDs when a network has multiple live sessions.
+func (s *Service) OperatorUnlockLoginWithSessions(ctx context.Context, actor domain.Actor, login string, sessionIDs ...string) (int64, error) {
 	if !actor.System {
 		return 0, domain.ErrForbidden
 	}
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return 0, err
+	}
 	login = normalizeLogin(login)
 	var n int64
-	err := s.update(ctx, func(tx store.Tx) error {
+	err = s.update(ctx, func(tx store.Tx) error {
 		person, _, err := tx.GetPersonByLogin(login)
 		if err != nil {
 			return domain.NotFound("person")
 		}
-		// A3-04: unlocking an active administrator's login needs a live
-		// break-glass session of every network they administer.
-		if err := s.requireBreakGlassForAdmin(tx, person.ID, "unlocking the login"); err != nil {
+		// A3-04: unlocking an active or suspended administrator's login needs
+		// a live break-glass session of every network they administer.
+		auths, err := s.requireBreakGlassForAdmin(tx, actor, person.ID, "unlocking the login", sessionIDs...)
+		if err != nil {
 			return err
 		}
 		for _, k := range []string{login, recoverKey(login), mfaKey(person.ID), recgenKey(person.ID)} {
@@ -139,8 +150,7 @@ func (s *Service) OperatorUnlockLogin(ctx context.Context, actor domain.Actor, l
 			}
 			n += c
 		}
-		return s.auditPlatform(tx, actor, auditEntry{Type: domain.ActorOperator, Action: domain.ActLoginUnlocked,
-			TargetType: "person", TargetID: person.ID, After: map[string]any{"cleared": n}})
+		return s.auditOperatorPersonAction(tx, actor, opLabel, person.ID, domain.ActLoginUnlocked, "", auths, map[string]any{"cleared": n})
 	})
 	return n, err
 }

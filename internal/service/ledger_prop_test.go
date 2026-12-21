@@ -26,6 +26,7 @@ func TestPropTwoNetworkLedger(t *testing.T) {
 
 func runTwoNet(t *testing.T, seed int64, steps int) {
 	rng := rand.New(rand.NewSource(seed))
+	t.Logf("seed=%d steps=%d", seed, steps)
 	w := newWorld(t, func(p *domain.Policy) { p.DefaultCreditLimit = 4000; p.ProposalExpiryDays = 2 })
 	admin2 := w.Person("admin2@example.org")
 	net2, _ := w.Network(admin2, "other", func(p *domain.Policy) { p.DefaultCreditLimit = 2500; p.ProposalExpiryDays = 2 })

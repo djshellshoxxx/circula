@@ -20,6 +20,7 @@ import (
 // OperatorCreditLimitInput sets one member's credit-limit override.
 type OperatorCreditLimitInput struct {
 	Network   string // slug or id
+	SessionID string // optional explicit live break-glass session id
 	Login     string // login of the member
 	Limit     int64  // minor units, the new override
 	ExpiresAt *time.Time
@@ -30,6 +31,7 @@ type OperatorCreditLimitInput struct {
 // sign-up grant, or both. Nil leaves a value unchanged.
 type OperatorNetworkLimitsInput struct {
 	Network              string // slug or id
+	SessionID            string // optional explicit live break-glass session id
 	DefaultCreditLimit   *int64
 	SignupGrant          *int64
 	ConfirmOpenGrantRisk bool // SEC-032, as PolicyChange.ConfirmOpenGrantRisk
@@ -42,12 +44,16 @@ func (s *Service) OperatorSetCreditLimit(ctx context.Context, actor domain.Actor
 	if err := requireSystem(actor); err != nil {
 		return err
 	}
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return err
+	}
 	if err := requireReason(in.Reason); err != nil {
 		return err
 	}
 	reason := strings.TrimSpace(in.Reason)
 	return s.update(ctx, func(tx store.Tx) error {
-		net, err := s.operatorNetwork(tx, actor, in.Network)
+		net, bg, err := s.operatorNetwork(tx, actor, in.Network, in.SessionID)
 		if err != nil {
 			return err
 		}
@@ -68,7 +74,12 @@ func (s *Service) OperatorSetCreditLimit(ctx context.Context, actor domain.Actor
 		if err := s.applyCreditLimit(tx, p.net, m, ch, set, "The platform operator"); err != nil {
 			return err
 		}
-		return s.auditBreakGlass(tx, actor, net.ID, ch.audit(domain.ActorOperator, m, set))
+		entry := ch.audit(domain.ActorOperator, m, set)
+		entry.After, err = attachBreakGlassAttribution(tx, bg, opLabel, true, entry.After)
+		if err != nil {
+			return err
+		}
+		return s.auditBreakGlass(tx, actor, net.ID, entry)
 	})
 }
 
@@ -82,6 +93,10 @@ func (s *Service) OperatorSetNetworkLimits(ctx context.Context, actor domain.Act
 	if err := requireSystem(actor); err != nil {
 		return err
 	}
+	opLabel, err := optionalOperatorLabel(actor)
+	if err != nil {
+		return err
+	}
 	if err := requireReason(in.Reason); err != nil {
 		return err
 	}
@@ -90,7 +105,7 @@ func (s *Service) OperatorSetNetworkLimits(ctx context.Context, actor domain.Act
 	}
 	reason := strings.TrimSpace(in.Reason)
 	return s.update(ctx, func(tx store.Tx) error {
-		net, err := s.operatorNetwork(tx, actor, in.Network)
+		net, bg, err := s.operatorNetwork(tx, actor, in.Network, in.SessionID)
 		if err != nil {
 			return err
 		}
@@ -125,12 +140,21 @@ func (s *Service) OperatorSetNetworkLimits(ctx context.Context, actor domain.Act
 		if err := tx.AppendPolicy(net.ID, v, pol, "", "operator: "+reason, s.now()); err != nil {
 			return err
 		}
+		after, err := attachBreakGlassAttribution(tx, bg, opLabel, true, policyDiff(old, pol, false))
+		if err != nil {
+			return err
+		}
 		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActPolicyChanged, TargetType: "policy",
-			TargetID: net.ID, Reason: reason, Before: policyDiff(old, pol, true), After: policyDiff(old, pol, false)}); err != nil {
+			TargetID: net.ID, Reason: reason, Before: policyDiff(old, pol, true), After: after}); err != nil {
 			return err
 		}
 		if riskConfirmed {
-			return s.auditBreakGlass(tx, actor, net.ID, grantRiskAudit(net.ID, pol, reason))
+			riskEntry := grantRiskAudit(net.ID, pol, reason)
+			riskEntry.After, err = attachBreakGlassAttribution(tx, bg, opLabel, true, riskEntry.After)
+			if err != nil {
+				return err
+			}
+			return s.auditBreakGlass(tx, actor, net.ID, riskEntry)
 		}
 		return nil
 	})

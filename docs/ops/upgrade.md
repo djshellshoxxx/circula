@@ -45,12 +45,15 @@ previous binary.
    its own transaction, so a failed migration leaves the database at its previous version. The command exits with code `3`
    if the ledger check fails after migration. In that case, restore the `pre-migration` backup with the previous binary.
 
-4. Start the service. In `explicit` mode (the default), `serve` refuses to start if migrations are still pending.
+4. Run the ledger check while the service is stopped. Both commands require exclusive access to the database.
+   If verification fails, keep maintenance on and investigate before starting the service. In `explicit` mode
+   (the default), `serve` refuses to start if migrations are still pending.
 
    ```sh
-   circula serve
-   curl -s http://127.0.0.1:8080/readyz
    circula verify-ledger
+   circula serve
+   # From another terminal, check readiness before leaving maintenance mode.
+   curl -fsS http://127.0.0.1:8080/readyz
    ```
 
 5. Leave maintenance mode: `circula maintenance off` (a freshly started `serve` also honours the file switch, so turn
@@ -70,7 +73,7 @@ request. `/healthz`, `/readyz` and `/metrics` keep working, so monitors and load
 
 Two switches, either turns it on:
 
-- `circula maintenance on|off|status [-retry-after SECONDS]`: creates or removes `<database>.maintenance` (mode 0600,
+- `circula maintenance [-retry-after SECONDS] on|off|status`: creates or removes `<database>.maintenance` (mode 0600,
   holding the Retry-After seconds, default 300). A running `serve` notices within about a second, no restart. The command
   works with `serve` stopped or running.
 - The `maintenance` setting (`-maintenance`, `CIRCULA_MAINTENANCE`, file key) starts the instance in maintenance mode.
@@ -120,8 +123,13 @@ Review these before you restart; each is a behaviour change, not a schema change
 
 - `restore` refuses a backup it cannot authenticate: configure `backup-key-file`, or pass `-allow-unsigned` for files you
   trust (SA2-11).
-- `backup-require-encryption` is now `auto`: with a `backup-encryption-key`, plaintext backups are refused on restore.
-  Pass `-backup-require-encryption false` to restore an old plaintext backup.
+- **Operator action required: configure `backup-encryption-key` before upgrading, or the server will not start.** The
+  configuration fails to load without a key (SEC-028, owner decision 2026-12-16), so `serve`, `migrate` and the backup
+  commands all refuse. Plaintext is only for synthetic development and testing data and needs both
+  `-backup-require-encryption=false` and `-backup-allow-plaintext-synthetic=true`.
+- `backup-require-encryption` now defaults to `true`. With a key configured, restoring an old plaintext backup needs
+  `restore -allow-plaintext-legacy-restore`, which warns and is recorded in the restore record. Without a key, restoring an
+  old plaintext backup needs the synthetic opt-in above.
 - `serve` warns when scheduled backups run without `backup-key`.
 - New setting `db-synchronous` (`normal` default; `full` for power-loss durability), see
   [configuration.md](configuration.md#durability-db-synchronous).
