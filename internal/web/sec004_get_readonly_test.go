@@ -125,6 +125,7 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /n/{slug}/admin/terms":                       {Why: "form"},
 	"GET /n/{slug}/admin/network":                     {Why: "detail: network status and closure"},
 	"GET /n/{slug}/admin/inactive":                    {Why: "list"},
+	"GET /n/{slug}/admin/health":                      {Why: "aggregate counts and totals"},
 	"GET /n/{slug}/admin/reports":                     {Why: "list"},
 	"GET /n/{slug}/admin/break-glass":                 {Why: "detail: break-glass state"},
 }

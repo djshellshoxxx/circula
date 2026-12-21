@@ -188,6 +188,14 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{1000}
 		case "admin.network.proposals", "admin.network.nonzero":
 			args = []any{1000, "1,000"}
+		case "health.counted":
+			args = []any{"example"}
+		case "health.exposure.near_limit", "health.capacity.mid":
+			args = []any{90, 10}
+		case "health.capacity.low", "health.capacity.high", "health.circulation.window", "health.circulation.members", "health.circulation.empty", "health.circulation.reversed":
+			args = []any{50}
+		case "health.circulation.summary":
+			args = []any{1000, "1.00 credit"}
 		case "report.about":
 			args = []any{"Looks like a scam", "listing", "Bike repair"}
 		case "reversal.by":

@@ -4,6 +4,10 @@
 - [x] E03: dashboard "Get started" checklist, shown only while a step is open (active listing, a trade, recovery codes; terms always accepted); existing reads only. `TestE03OnboardingChecklist`.
 - [x] E09: `/n/{slug}/admin/policy` lists the last 10 stored policy versions and the latest change as before/after rows (stored log, GET only; no changed-by column as the log stores none). `TestE09PolicyRecentChanges`.
 
+## 2026-12-21 Pacific: admin network health page (E11 credit exposure, E16 capacity bands, E19 circulation)
+
+- [x] `GET /n/{slug}/admin/health` (admin only, read-only): network sums of balances in credit and in debt with an exact offset check, members within 10% of / at their credit limit, active members by share of effective limit in use (under 50%, 50 to under 90, 90 or more, no limit; limits via `Account.EffectiveLimit`, thresholds are `service.Health*` constants), and completed-trade count, exact total, reversed part and distinct members for 7 and 30 days. Counts only, no names. One read-only aggregate `CirculationTotals`; no tables, migrations, ledger writes or JS. `TestAdminNetworkHealthAggregates`, `TestHealthUsedAtLeastExactEdges`, `TestCirculationTotalsWindowAndNetwork`, `TestAdminHealthPageAggregates`; SEC-004 inventory lists the new GET.
+
 ## 2026-12-21 Pacific: member privacy summary (E07) and account security summary (E12)
 
 - [x] `GET /n/{slug}/privacy` (E07): viewer-only read of accepted terms version (`CurrentTerms`), links to own history export and erasure (erasure only once departed), static admin-visibility text. No deferral status shown: no member-facing service read exists. `TestE07PrivacyDashboard`.

@@ -5083,5 +5083,93 @@
   },
   "admin.policy.col_after": {
     "other": "After"
+  },
+  "health.title": {
+    "other": "Network health"
+  },
+  "health.counted": {
+    "other": "Read from the ledger when this page loaded, %[1]s. No names are shown, and nothing here changes an account."
+  },
+  "health.exposure.heading": {
+    "other": "Credit exposure"
+  },
+  "health.exposure.explanation": {
+    "other": "Every account in this network, the system account included. Credit owed and credit held must offset exactly."
+  },
+  "health.exposure.positive": {
+    "other": "Total of balances in credit"
+  },
+  "health.exposure.negative": {
+    "other": "Total of balances in debt"
+  },
+  "health.exposure.net": {
+    "other": "Difference"
+  },
+  "health.exposure.balanced": {
+    "other": "The two totals offset exactly."
+  },
+  "health.exposure.unbalanced": {
+    "other": "The two totals do not offset. Run the ledger check on the audit page."
+  },
+  "health.exposure.audit_link": {
+    "other": "Open the audit page"
+  },
+  "health.exposure.near_limit": {
+    "other": "Active members within %[2]d%% of their credit limit (%[1]d%% or more in use)"
+  },
+  "health.exposure.at_limit": {
+    "other": "Active members at their credit limit"
+  },
+  "health.capacity.heading": {
+    "other": "Credit capacity"
+  },
+  "health.capacity.explanation": {
+    "other": "Active members by the share of their own credit limit in use. A member in credit has none in use."
+  },
+  "health.capacity.low": {
+    "other": "Under %[1]d%% in use"
+  },
+  "health.capacity.mid": {
+    "other": "%[1]d%% to under %[2]d%% in use"
+  },
+  "health.capacity.high": {
+    "other": "%[1]d%% or more in use"
+  },
+  "health.capacity.no_limit": {
+    "other": "No credit limit"
+  },
+  "health.capacity.empty": {
+    "other": "There are no active members to count yet."
+  },
+  "health.capacity.invite_link": {
+    "other": "Invite members"
+  },
+  "health.circulation.heading": {
+    "other": "Circulation"
+  },
+  "health.circulation.explanation": {
+    "other": "Trades that completed in each period, as exact amounts before any later reversal. A member who traded several times counts once."
+  },
+  "health.circulation.window": {
+    "other": "Last %[1]d days"
+  },
+  "health.circulation.members": {
+    "other": "Members who traded in the last %[1]d days"
+  },
+  "health.circulation.reversed": {
+    "other": "Of the last %[1]d days' trades, given back by later reversals"
+  },
+  "health.circulation.empty": {
+    "other": "No trade has completed in the last %[1]d days. Members start one from a listing."
+  },
+  "health.circulation.listings_link": {
+    "other": "Open the listings"
+  },
+  "health.circulation.summary": {
+    "one": "%[1]d trade totalling %[2]s",
+    "other": "%[1]d trades totalling %[2]s"
+  },
+  "health.back": {
+    "other": "Back to the administrator overview"
   }
 }
