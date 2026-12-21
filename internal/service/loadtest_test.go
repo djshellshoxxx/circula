@@ -99,7 +99,9 @@ func TestLoadConcurrentTrades(t *testing.T) {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
-			rng := rand.New(rand.NewPCG(uint64(w)+1, 42))
+			seed := uint64(w) + 1
+			rng := rand.New(rand.NewPCG(seed, 42))
+			t.Logf("worker %d seed=%d", w, seed)
 			local := make([]sample, 0, trades)
 			for i := 0; i < trades; i++ {
 				pi := rng.IntN(members)
