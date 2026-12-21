@@ -1,0 +1,43 @@
+{{define "content"}}
+{{with .D}}
+{{$counted := msgAround "health.counted"}}<p>{{$counted.Before}}{{.AsOf}}{{$counted.After}}</p>
+<section aria-labelledby="hx-h">
+  <h2 id="hx-h">{{msg "health.exposure.heading"}}</h2>
+  <p>{{msg "health.exposure.explanation"}}</p>
+  <dl class="kv">
+    <dt>{{msg "health.exposure.positive"}}</dt><dd>{{.Positive}}</dd>
+    <dt>{{msg "health.exposure.negative"}}</dt><dd>{{.Negative}}</dd>
+    <dt>{{msg "health.exposure.net"}}</dt><dd>{{.Net}}</dd>
+    <dt>{{msg "health.exposure.near_limit" .HighPercent .WithinPercent}}</dt><dd>{{.NearLimit}}</dd>
+    <dt>{{msg "health.exposure.at_limit"}}</dt><dd>{{.AtLimit}}</dd>
+  </dl>
+  {{if .Balanced}}<p>{{msg "health.exposure.balanced"}}</p>
+  {{else}}<p role="alert">{{msg "health.exposure.unbalanced"}} <a href="/n/{{$.Slug}}/admin/audit">{{msg "health.exposure.audit_link"}}</a></p>{{end}}
+</section>
+<section aria-labelledby="hc-h">
+  <h2 id="hc-h">{{msg "health.capacity.heading"}}</h2>
+  <p>{{msg "health.capacity.explanation"}}</p>
+  {{if .HasMembers}}
+  <dl class="kv">
+    <dt>{{msg "health.capacity.low" .MidPercent}}</dt><dd>{{.Bands.Low}}</dd>
+    <dt>{{msg "health.capacity.mid" .MidPercent .HighPercent}}</dt><dd>{{.Bands.Mid}}</dd>
+    <dt>{{msg "health.capacity.high" .HighPercent}}</dt><dd>{{.Bands.High}}</dd>
+    <dt>{{msg "health.capacity.no_limit"}}</dt><dd>{{.Bands.NoLimit}}</dd>
+  </dl>
+  {{else}}<p>{{msg "health.capacity.empty"}} <a href="/n/{{$.Slug}}/admin/invitations">{{msg "health.capacity.invite_link"}}</a></p>{{end}}
+</section>
+<section aria-labelledby="hr-h">
+  <h2 id="hr-h">{{msg "health.circulation.heading"}}</h2>
+  <p>{{msg "health.circulation.explanation"}}</p>
+  {{if .HasCirculation}}
+  <dl class="kv">
+    <dt>{{msg "health.circulation.window" .ShortDays}}</dt><dd>{{msg "health.circulation.summary" .Week.Trades .Week.Amount}}</dd>
+    <dt>{{msg "health.circulation.window" .LongDays}}</dt><dd>{{msg "health.circulation.summary" .Month.Trades .Month.Amount}}</dd>
+    <dt>{{msg "health.circulation.members" .LongDays}}</dt><dd>{{.Month.Members}}</dd>
+    <dt>{{msg "health.circulation.reversed" .LongDays}}</dt><dd>{{.Month.Reversed}}</dd>
+  </dl>
+  {{else}}<p>{{msg "health.circulation.empty" .LongDays}} <a href="/n/{{$.Slug}}/listings">{{msg "health.circulation.listings_link"}}</a></p>{{end}}
+</section>
+{{end}}
+<p><a href="/n/{{.Slug}}/admin">{{msg "health.back"}}</a></p>
+{{end}}

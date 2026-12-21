@@ -156,6 +156,7 @@ func TestQA001InvariantSequences(t *testing.T) {
 
 // sequence runs one seeded sequence and returns the number of operations.
 func (r *qa001Run) sequence(seed int64) int {
+	r.t.Logf("QA-001 seed=%d", seed)
 	r.seed, r.rng, r.nets, r.steps, r.serial = seed, rand.New(rand.NewSource(seed)), nil, nil, 0
 	r.ledger, r.bal, r.actor = map[string]string{}, map[string]int64{}, map[string]domain.Actor{}
 	n := 0

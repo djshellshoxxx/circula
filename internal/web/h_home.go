@@ -1,10 +1,12 @@
 package web
 
 import (
+	"context"
 	"html/template"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/histbal"
@@ -35,7 +37,24 @@ func (s *server) aboutNetwork(w http.ResponseWriter, r *http.Request, c *rc) {
 	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name)})
 }
 
-type netLink struct{ Name, Slug, Status string }
+// netLink is one picker row. Balance and Role are the viewer's own, set only
+// when they belong to several networks (E20); both are empty otherwise.
+type netLink struct{ Name, Slug, Status, Balance, Role string }
+
+// pickerRole names the viewer's role in one network from their own membership.
+func pickerRole(m *domain.Member) string {
+	var parts []string
+	if m.HasRole(domain.RoleAdmin) {
+		parts = append(parts, messages.Text("onboarding.networks.role.admin"))
+	}
+	if m.HasRole(domain.RoleReviewer) {
+		parts = append(parts, messages.Text("onboarding.networks.role.reviewer"))
+	}
+	if len(parts) == 0 {
+		return messages.Text("onboarding.networks.role.member")
+	}
+	return strings.Join(parts, ", ")
+}
 
 func (s *server) home(w http.ResponseWriter, r *http.Request) {
 	a, _, ok := s.authenticate(r)
@@ -61,7 +80,14 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			continue
 		}
-		links = append(links, netLink{n.Name, n.Slug, string(m.Status)})
+		link := netLink{Name: n.Name, Slug: n.Slug, Status: string(m.Status)}
+		if len(mems) > 1 && m.Status != domain.MemberDeparted {
+			link.Role = pickerRole(m)
+			if b, err := s.svc.GetBalance(r.Context(), a, m.NetworkID); err == nil { // pending members have no account
+				link.Balance = messages.Text("balance.amount", minus(plainAmt(b.Balance, b.Decimals)), unitFor(n.Policy.CurrencyName, b.Balance, b.Decimals))
+			}
+		}
+		links = append(links, link)
 	}
 	if len(links) == 1 {
 		http.Redirect(w, r, "/n/"+links[0].Slug, http.StatusSeeOther)
@@ -76,7 +102,145 @@ type dash struct {
 	Outgoing []txRow
 	Recent   []txRow
 	Notices  []annRow
+	Activity *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
+	Onboard  *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
 	Err      string
+}
+
+// onboardItem is one step of the E03 checklist. Done is read from existing service reads.
+type onboardItem struct {
+	Done        bool
+	Label, Href string
+}
+
+// onboardList is the member's incomplete-only onboarding checklist (E03).
+type onboardList struct{ Items []onboardItem }
+
+// onboarding builds the viewer's checklist from existing reads only. Joining
+// terms are always accepted by the time a member reads the dashboard. It returns
+// nil when every step is done, or when a read fails: the block is then hidden
+// rather than showing a wrong state. act is the 30-day summary, if known.
+func (c *rc) onboarding(act *activitySummary) *onboardList {
+	ctx := c.ctx
+	listed, err := c.s.svc.ListListings(ctx, c.actor, c.netID(), service.ListingQuery{MemberID: c.Me.ID, Page: service.Page{Limit: 50}})
+	if err != nil {
+		return nil
+	}
+	hasActive := false
+	for _, l := range listed {
+		if l.Status == domain.ListingActive {
+			hasActive = true
+			break
+		}
+	}
+	traded, err := c.hasTrade(act)
+	if err != nil {
+		return nil
+	}
+	remaining, err := c.s.svc.RecoveryCodesRemaining(ctx, c.actor)
+	if err != nil {
+		return nil
+	}
+	items := []onboardItem{
+		{Done: true, Label: messages.Text("dashboard.onboard_terms"), Href: c.base() + "/policy"},
+		{Done: hasActive, Label: messages.Text("dashboard.onboard_listing"), Href: c.base() + "/listings/new"},
+		{Done: traded, Label: messages.Text("dashboard.onboard_trade"), Href: c.base() + "/listings"},
+		{Done: remaining > 0, Label: messages.Text("dashboard.onboard_recovery"), Href: "/account/recovery-codes"},
+	}
+	for _, it := range items {
+		if !it.Done {
+			return &onboardList{Items: items}
+		}
+	}
+	return nil
+}
+
+// hasTrade reports whether the viewer ever completed a trade on this network. A
+// recent trade in act settles it; otherwise the viewer's own history is scanned
+// newest first, bounded by activityMaxPages.
+func (c *rc) hasTrade(act *activitySummary) (bool, error) {
+	if act != nil && act.InCount+act.OutCount > 0 {
+		return true, nil
+	}
+	const pageLimit = 100
+	after := ""
+	for i := 0; i < activityMaxPages; i++ {
+		txs, err := c.s.svc.ListTransactions(c.ctx, c.actor, c.netID(), []domain.TxStatus{domain.TxCompleted, domain.TxDisputed},
+			service.Page{AfterID: after, Limit: pageLimit})
+		if err != nil {
+			return false, err
+		}
+		for _, t := range txs {
+			after = t.ID
+			if t.Kind == domain.KindTrade && (t.PayeeMemberID == c.Me.ID || t.PayerMemberID == c.Me.ID) {
+				return true, nil
+			}
+		}
+		if len(txs) < pageLimit {
+			break
+		}
+	}
+	return false, nil
+}
+
+// activityDays is the window of the dashboard trade summary.
+const activityDays = 30
+
+// activityMaxPages bounds the history scan of one dashboard view.
+const activityMaxPages = 4
+
+// activitySummary counts and totals the viewing member's completed trades in
+// the window. Totals are exact minor units, net of any reversals.
+// It reads history only and never writes to the ledger.
+type activitySummary struct {
+	InCount, OutCount int
+	In, Out           int64
+	Partial           bool // the bounded scan stopped before reaching older history
+}
+
+// memberActivity summarises the viewer's trades completed within activityDays
+// of now from the existing member-scoped history read. Open proposals complete
+// no later than MaxProposalExpiryDays after they were proposed, so the scan can
+// stop once proposals are older than the window plus that bound.
+func (s *server) memberActivity(ctx context.Context, c *rc, now time.Time) (*activitySummary, error) {
+	cutoff := now.AddDate(0, 0, -activityDays)
+	stop := cutoff.AddDate(0, 0, -domain.MaxProposalExpiryDays)
+	const pageLimit = 500
+	sum := &activitySummary{}
+	after := ""
+	for i := 0; ; i++ {
+		txs, err := s.svc.ListTransactions(ctx, c.actor, c.netID(), []domain.TxStatus{domain.TxCompleted, domain.TxDisputed},
+			service.Page{AfterID: after, Limit: pageLimit})
+		if err != nil {
+			return nil, err
+		}
+		for _, t := range txs {
+			after = t.ID
+			if t.ProposedAt.Before(stop) {
+				return sum, nil
+			}
+			if t.Kind != domain.KindTrade || t.CompletedAt == nil || t.CompletedAt.Before(cutoff) || t.CompletedAt.After(now) {
+				continue
+			}
+			net := t.Amount - t.ReversedTotal
+			switch {
+			case net <= 0:
+			case t.PayeeMemberID == c.Me.ID:
+				sum.InCount++
+				sum.In += net
+			case t.PayerMemberID == c.Me.ID:
+				sum.OutCount++
+				sum.Out += net
+			}
+		}
+		if len(txs) < pageLimit {
+			return sum, nil
+		}
+		if i+1 >= activityMaxPages {
+			sum.Partial = true
+			return sum, nil
+		}
+	}
 }
 
 // annRow is one announcement on the dashboard.
@@ -134,6 +298,12 @@ func (s *server) dashboard(w http.ResponseWriter, r *http.Request, c *rc) {
 	if perr != nil || rerr != nil {
 		d.Err = messages.Text("home.activity_unavailable")
 	}
+	if act, aerr := s.memberActivity(r.Context(), c, s.opts.Clock.Now()); aerr != nil {
+		d.Err = messages.Text("home.activity_unavailable")
+	} else {
+		d.Activity = act
+	}
+	d.Onboard = c.onboarding(d.Activity)
 	n := c.memberNames()
 	for _, t := range pending {
 		row := c.row(t, n)
@@ -314,8 +484,11 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 	in := service.ListingQuery{Type: domain.ListingType(q.Get("type")), Query: strings.TrimSpace(q.Get("q")),
 		Page: service.Page{AfterID: q.Get("after"), Limit: pageSize + 1}}
 	mine := q.Get("mine") == "1"
+	var errs []fieldErr
 	if mine {
 		in.MemberID = c.Me.ID
+	} else {
+		in.MinPrice, in.MaxPrice, errs = listingPriceBounds(q.Get("min_price"), q.Get("max_price"), c.Net.Policy.Decimals)
 	}
 	ls, err := s.svc.ListListings(r.Context(), c.actor, c.netID(), in)
 	if err != nil {
@@ -338,6 +511,14 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 		if in.Query != "" {
 			next.Set("q", in.Query)
 		}
+		// Only validated bounds travel on, in canonical form, so a continuation
+		// shows exactly the rows the first page filtered.
+		if in.MinPrice != nil {
+			next.Set("min_price", domain.FormatAmount(*in.MinPrice, c.Net.Policy.Decimals))
+		}
+		if in.MaxPrice != nil {
+			next.Set("max_price", domain.FormatAmount(*in.MaxPrice, c.Net.Policy.Decimals))
+		}
 		d.Next = c.base() + "/listings?" + next.Encode()
 		ls = ls[:pageSize]
 	}
@@ -348,8 +529,36 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 		}
 		d.Items = append(d.Items, row)
 	}
-	s.render(w, r, c, "listings", 200, &page{Title: messages.Text("listing.title"), D: d,
-		V: map[string]string{"type": q.Get("type"), "q": in.Query}})
+	s.render(w, r, c, "listings", 200, &page{Title: messages.Text("listing.title"), D: d, Errors: errs,
+		V: map[string]string{"type": q.Get("type"), "q": in.Query,
+			"min_price": strings.TrimSpace(q.Get("min_price")), "max_price": strings.TrimSpace(q.Get("max_price"))}})
+}
+
+// listingPriceBounds parses the optional price limits of the listings filter
+// (minor units, inclusive). A blank limit is open. A malformed or inverted pair
+// is refused with a field message and filters nothing, so a typo never hides
+// listings silently. Reads only; no ledger or policy rule is involved.
+func listingPriceBounds(minRaw, maxRaw string, decimals int) (lo, hi *int64, errs []fieldErr) {
+	parse := func(field, raw string) *int64 {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			return nil
+		}
+		v, err := domain.ParseAmount(raw, decimals)
+		if err != nil {
+			errs = append(errs, fieldErr{field, messages.Text("listing.filter_price_invalid", decimals, domain.FormatAmount(1, decimals))})
+			return nil
+		}
+		return &v
+	}
+	lo, hi = parse("min_price", minRaw), parse("max_price", maxRaw)
+	if len(errs) == 0 && lo != nil && hi != nil && *lo > *hi {
+		return nil, nil, []fieldErr{{"max_price", messages.Text("listing.filter_price_order")}}
+	}
+	if len(errs) > 0 {
+		return nil, nil, errs
+	}
+	return lo, hi, nil
 }
 
 func (s *server) listingForm(w http.ResponseWriter, r *http.Request, c *rc) {

@@ -36,6 +36,8 @@ lock handling) is covered in `cmd/circula`.
   bump an action, resolve the tag to its commit with `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>*'`
   (for an annotated tag use the `^{}` line), add it to the allowlist in the same change, and let Dependabot propose updates.
 - Do not use `write-all` or `pull_request_target` without a security review.
+- Allowlisted GitHub Pages deployment actions (matching `scripts/check-action-pins.sh`, pinned to full commit SHAs):
+  `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`.
 
 ## Releases
 

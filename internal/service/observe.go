@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 )
@@ -26,6 +27,89 @@ type Observer interface {
 type PostingObserver interface {
 	PostingAttempted(n int)
 	PostingFailed(n int, reason string)
+}
+
+// ExportObserver is an optional Observer extension for export completion and
+// refusal metrics (FR-095, OPS-014). Callbacks run once after a public Export
+// finishes, on the calling goroutine, and carry only bounded scope/outcome
+// labels, byte counts, and durations (never member, network, or PII).
+type ExportObserver interface {
+	ExportFinished(scope, outcome string, bytes int64, dur time.Duration)
+}
+
+var exportScopeClasses = [...]string{
+	string(ExportMine), string(ExportLedger), string(ExportMembers), string(ExportAudit), string(ExportFull),
+}
+
+var exportOutcomeClasses = [...]string{
+	"complete", "size_limit", "duration_limit", "failed", "refused",
+}
+
+// ExportScopeClasses returns the bounded export scope vocabulary for metric labels.
+func ExportScopeClasses() []string {
+	return append([]string(nil), exportScopeClasses[:]...)
+}
+
+// ExportOutcomeClasses returns the bounded export outcome vocabulary for metric labels.
+func ExportOutcomeClasses() []string {
+	return append([]string(nil), exportOutcomeClasses[:]...)
+}
+
+// NormalizeExportScope prevents unexpected scope input from becoming a
+// free-text metric label.
+func NormalizeExportScope(scope string) string {
+	for _, known := range exportScopeClasses {
+		if scope == known {
+			return known
+		}
+	}
+	return "other"
+}
+
+// NormalizeExportOutcome prevents unexpected outcome input from becoming a
+// free-text metric label.
+func NormalizeExportOutcome(outcome string) string {
+	for _, known := range exportOutcomeClasses {
+		if outcome == known {
+			return known
+		}
+	}
+	return "failed"
+}
+
+func exportOutcome(err error) string {
+	if err == nil {
+		return "complete"
+	}
+	if errors.Is(err, ErrExportTooLarge) {
+		return "size_limit"
+	}
+	if errors.Is(err, ErrExportTimedOut) || errors.Is(err, context.DeadlineExceeded) {
+		return "duration_limit"
+	}
+	switch domain.CodeOf(err) {
+	case domain.CodeValidation, domain.CodeForbidden, domain.CodeUnauthenticated,
+		domain.CodeNotFound, domain.CodeRateLimited, domain.CodeApprovalRequired,
+		domain.CodePasswordChangeRequired, domain.CodeInvalidState, domain.CodeConflict,
+		domain.CodeBlocked, domain.CodeNetworkFrozen, domain.CodeTermsRequired:
+		return "refused"
+	default:
+		return "failed"
+	}
+}
+
+func (s *Service) observeExport(scope ExportScope, bytes int64, dur time.Duration, err error) {
+	o, ok := s.obs.(ExportObserver)
+	if !ok {
+		return
+	}
+	if dur < 0 {
+		dur = 0
+	}
+	if bytes < 0 {
+		bytes = 0
+	}
+	o.ExportFinished(NormalizeExportScope(string(scope)), exportOutcome(err), bytes, dur)
 }
 
 var postingFailureClasses = [...]string{

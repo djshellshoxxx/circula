@@ -1,0 +1,18 @@
+{
+  "protocol": "CPS-016",
+  "version": "0.1-draft",
+  "baseline": "07e89270a834386acccdd4c9766603370d94c1c0",
+  "amount_minor": "60",
+  "fail_after": [
+    "ledger-sequence", "debit-entry", "credit-evidence", "payer-balance",
+    "credit-entry", "payee-balance", "transaction-completion", "status-event",
+    "acceptance-notification", "audit-event", "first-audit-subject",
+    "second-audit-subject", "audit-head", "retry-record"
+  ],
+  "fail_commit": true,
+  "expected": {
+    "failed": "unchanged",
+    "retry": "posted",
+    "reopen_replay": "unchanged"
+  }
+}

@@ -67,6 +67,14 @@ func (t *txImpl) ListListings(netID string, f ListingFilter) ([]*domain.Listing,
 		q += ` AND member_id IN (SELECT id FROM members WHERE network_id = ? AND status = 'active')`
 		args = append(args, netID)
 	}
+	if f.MinPrice != nil {
+		q += ` AND price >= ?`
+		args = append(args, *f.MinPrice)
+	}
+	if f.MaxPrice != nil {
+		q += ` AND price <= ?`
+		args = append(args, *f.MaxPrice)
+	}
 	if f.Query != "" {
 		// Plain substring test over folded text: ignores case and accents beyond ASCII
 		// (domain.FoldName), with no LIKE escaping.

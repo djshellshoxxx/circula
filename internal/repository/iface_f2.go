@@ -64,3 +64,17 @@ type OverviewCounts struct {
 type OverviewRepo interface {
 	OverviewCounts(netID string, p OverviewParams) (OverviewCounts, error)
 }
+
+// DisputeCounts are exact per-status dispute counts for one network, read at
+// call time. They carry no member, amount or text data.
+type DisputeCounts struct {
+	Open, UnderReview, PostingPending, Resolved, Withdrawn int
+	// Reversals counts resolved disputes whose decision ordered a reversal
+	// (upheld or partially upheld) and whose posting completed.
+	Reversals int
+}
+
+// DisputeCountRepo runs the read-only dispute aggregate behind the dispute dashboard.
+type DisputeCountRepo interface {
+	DisputeCounts(netID string) (DisputeCounts, error)
+}

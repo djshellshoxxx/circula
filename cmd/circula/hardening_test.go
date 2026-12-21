@@ -213,7 +213,7 @@ func TestServeWiresSettingsIntoAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(policyTestNow)}
 	srv := httptest.NewServer(ops.routes(apiH, webH))
 	defer srv.Close()
 
@@ -431,10 +431,26 @@ func TestSignedBackupManifest(t *testing.T) {
 	if code != exitFailure || !strings.Contains(errOut.String(), "signature") {
 		t.Fatalf("forged manifest with key set: code %d, %s", code, errOut.String())
 	}
-	// Same file, no key configured: restore proceeds but says plainly it is unauthenticated.
+	// Same file beside the signed rollback anchor with no key configured: fails closed.
 	out.Reset()
 	errOut.Reset()
 	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback anchor") {
+		t.Fatalf("unkeyed restore beside signed anchor: code %d\n%s\n%s", code, out.String(), errOut.String())
+	}
+	// Same file without any rollback anchor and no key configured: restore proceeds
+	// but says plainly it is unauthenticated.
+	isolated := t.TempDir()
+	isoPath := filepath.Join(isolated, filepath.Base(path))
+	if err := copyFileSync(path, isoPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFileSync(path+".manifest.json", isoPath+".manifest.json"); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", isoPath}, &out, &errOut)
 	if code != exitOK || !strings.Contains(out.String(), "not authenticated") {
 		t.Fatalf("unkeyed restore: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}
@@ -508,7 +524,7 @@ func TestOperatorCommandsTakeTheLock(t *testing.T) {
 	}
 }
 
-func testNow() time.Time { return time.Now() }
+func testNow() time.Time { return policyTestNow }
 
 // SA2-11: without a backup-key a restore is refused unless -allow-unsigned is
 // given; the audit's forged plaintext backup is therefore not accepted by default.

@@ -254,6 +254,7 @@ func TestExportReconciliationSummary(t *testing.T) {
 func exportCorpus(t *testing.T, seed int64, steps int) (*world, []domain.Actor, []*domain.Member) {
 	t.Helper()
 	rng := rand.New(rand.NewSource(seed))
+	t.Logf("seed=%d steps=%d", seed, steps)
 	w := newWorldCfg(t, func(p *domain.Policy) { p.DefaultCreditLimit = 5000 }, func(c *service.Config) { c.ExportsPerHour = -1 })
 	rev, _ := w.reviewer()
 	actors, members := []domain.Actor{w.a, w.b}, []*domain.Member{w.aM, w.bM}

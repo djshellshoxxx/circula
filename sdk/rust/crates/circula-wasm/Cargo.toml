@@ -1,0 +1,22 @@
+[package]
+name = "circula-wasm"
+description = "Deterministic WebAssembly (wasm32-unknown-unknown) JSON protocol evaluator for Circula"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["wasm", "webassembly", "protocol", "json", "deterministic"]
+categories = ["wasm", "finance"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+circula-core = { workspace = true, features = ["std"] }
+circula-econ = { workspace = true, features = ["std"] }
+circula-crypto = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true, features = ["std"] }
+zeroize = { workspace = true }

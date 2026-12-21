@@ -224,7 +224,10 @@ type ListingQuery struct {
 	Type     domain.ListingType
 	Query    string
 	MemberID string // set to browse one member; own listings show every status
-	Page     Page
+	// MinPrice and MaxPrice bound the price in minor units, inclusive; nil is open.
+	// A set bound leaves out listings that carry no price. Read-only; never a ledger input.
+	MinPrice, MaxPrice *int64
+	Page               Page
 }
 
 // ListListings returns active listings to active members (FR-023, FR-025).
@@ -242,7 +245,19 @@ func (s *Service) ListListings(ctx context.Context, actor domain.Actor, netID st
 		if q.MemberID != "" && !domain.ValidRecordID(q.MemberID) {
 			return domain.Invalid("member_id", "must be a record identifier")
 		}
-		f := store.ListingFilter{Type: q.Type, Query: q.Query, MemberID: q.MemberID, AfterID: q.Page.AfterID, Limit: clampPage(q.Page)}
+		for _, b := range []struct {
+			field string
+			v     *int64
+		}{{"min_price", q.MinPrice}, {"max_price", q.MaxPrice}} {
+			if b.v != nil && *b.v < 0 {
+				return domain.Invalid(b.field, "must not be negative")
+			}
+		}
+		if q.MinPrice != nil && q.MaxPrice != nil && *q.MinPrice > *q.MaxPrice {
+			return domain.Invalid("max_price", "must not be below min_price")
+		}
+		f := store.ListingFilter{Type: q.Type, Query: q.Query, MemberID: q.MemberID, MinPrice: q.MinPrice, MaxPrice: q.MaxPrice,
+			AfterID: q.Page.AfterID, Limit: clampPage(q.Page)}
 		if q.MemberID != p.member.ID {
 			f.Status, f.ActiveOwnersOnly = domain.ListingActive, true
 		}

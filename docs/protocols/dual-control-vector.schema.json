@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-011 adjustment dual-control decision vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "cases"],
+  "properties": {
+    "protocol": {"const": "CPS-011"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "07e89270a834386acccdd4c9766603370d94c1c0"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "positive": {
+      "description": "Positive minor units. The evaluator enforces the policy maximum of 2^50.",
+      "type": "string", "pattern": "^[1-9][0-9]{0,15}$(?![\\s\\S])"
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "input", "expected"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+        "input": {"$ref": "#/$defs/input"},
+        "expected": {"enum": ["pass", "pending", "approval-required", "invalid-transaction-state"]}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "threshold", "active_admins", "amount", "history"],
+      "properties": {
+        "command": {"enum": ["direct", "request", "reverse", "raise"]},
+        "threshold": {"oneOf": [{"const": "0"}, {"$ref": "#/$defs/positive"}]},
+        "active_admins": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "amount": {"$ref": "#/$defs/positive"},
+        "history": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+        "operator": {"type": "boolean", "default": false}
+      },
+      "if": {"required": ["operator"]},
+      "then": {"properties": {"command": {"const": "raise"}}}
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "amount", "age_ms"],
+      "properties": {
+        "kind": {"enum": ["credit", "debit", "approved", "adjustment-reversal", "trade-reversal", "trade"]},
+        "amount": {"$ref": "#/$defs/positive"},
+        "age_ms": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "same_admin": {"type": "boolean", "default": true},
+        "same_network": {"type": "boolean", "default": true}
+      }
+    }
+  }
+}

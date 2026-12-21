@@ -4,7 +4,7 @@
   <p>{{msg "listing.kind_prefix"}} <strong>{{if eq (.Val "type") "offer"}}{{msg "listing.offer"}}{{else}}{{msg "listing.request"}}{{end}}</strong></p>
   {{template "field" dict "P" . "Name" "title" "Label" (msg "listing.field_title") "Max" 120 "Req" true}}
   {{template "field" dict "P" . "Name" "description" "Label" (msg "listing.field_description") "Type" "textarea" "Max" 2000}}
-  {{template "field" dict "P" . "Name" "price" "Label" (msg "listing.field_price") "Hint" (msg "listing.price_hint_edit") "Mode" "decimal"}}
+  {{template "field" dict "P" . "Name" "price" "Label" (msg "listing.field_price") "Hint" (msg "listing.price_hint_edit" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal"}}
   <div class="field"><label for="f-status">{{msg "listing.status_label"}}</label>
   <p class="hint" id="h-status">{{msg "listing.status_hint"}}</p>
   <select id="f-status" name="status" aria-describedby="h-status">

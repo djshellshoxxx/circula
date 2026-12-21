@@ -70,6 +70,11 @@ type Manifest struct {
 	// encrypted backups so existing manifests and signatures are unchanged.
 	Plaintext bool   `json:"plaintext,omitempty"`
 	Purpose   string `json:"purpose,omitempty"`
+	// BackupSeq records the monotonic backup sequence number when signed
+	// rollback detection is active (2026-12-16 owner direction). Omitted when
+	// zero so existing manifests without BackupSeq keep byte-identical JSON
+	// and HMAC v2 signatures.
+	BackupSeq int64 `json:"backup_seq,omitempty"`
 }
 
 // syntheticPlaintextPurpose is the only purpose recorded for a plaintext
@@ -283,6 +288,10 @@ type snapshotKeys struct {
 	// Purpose, when set, writes the backup unencrypted and records it as
 	// plaintext in the manifest. Callers set it only via plaintextPurpose.
 	Purpose string
+	// RollbackAnchorPath, when set, stamps a monotonic BackupSeq onto the
+	// manifest before signing and atomically advances the signed rollback
+	// anchor file after the backup and manifest are written.
+	RollbackAnchorPath string
 }
 
 func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time.Time, ledger ledgerFunc, keys snapshotKeys) (*Manifest, error) {
@@ -295,6 +304,15 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 	// snapshot is plaintext and needs an explicit synthetic purpose.
 	if !encrypting && keys.Purpose == "" {
 		return nil, errPlaintextRefused
+	}
+	createdAt := now.UTC().Truncate(time.Second)
+	var backupSeq int64
+	if keys.RollbackAnchorPath != "" {
+		var err error
+		backupSeq, err = nextRollbackSeq(keys.RollbackAnchorPath, createdAt, key)
+		if err != nil {
+			return nil, fmt.Errorf("rollback anchor check: %w", err)
+		}
 	}
 	sweepStaleTemp(filepath.Dir(dest))
 	work, cleanup, err := newBackupWork(filepath.Dir(dest))
@@ -373,7 +391,7 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 	}
 	m := &Manifest{
 		Format:        manifestFormat,
-		CreatedAt:     now.UTC().Truncate(time.Second),
+		CreatedAt:     createdAt,
 		Reason:        reason,
 		AppVersion:    version,
 		SchemaVersion: schema.Applied,
@@ -382,6 +400,7 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		SHA256:        onDisk,
 		Integrity:     integrity,
 		Ledger:        ledgerSum,
+		BackupSeq:     backupSeq,
 	}
 	if encrypting {
 		m.Encrypted, m.Cipher, m.PlaintextBytes, m.PlaintextSHA256 = true, cipherName, size, sum
@@ -394,6 +413,11 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 	}
 	if err := writeManifest(dest+".manifest.json", m); err != nil {
 		return nil, fmt.Errorf("backup %s written but manifest failed: %w", dest, err)
+	}
+	if keys.RollbackAnchorPath != "" {
+		if _, err := AdvanceRollbackAnchor(keys.RollbackAnchorPath, m, key); err != nil {
+			return nil, fmt.Errorf("backup %s written but rollback anchor update failed: %w", dest, err)
+		}
 	}
 	return m, nil
 }
@@ -443,9 +467,11 @@ func writeManifest(path string, m *Manifest) error {
 	return writeAtomicPrivateFile(path, b)
 }
 
+const maxManifestBytes = 1 << 20
+
 // readManifest loads and validates the manifest for a backup file.
 func readManifest(path string) (*Manifest, error) {
-	b, err := os.ReadFile(path)
+	b, err := readBoundedRegularFile(path, maxManifestBytes)
 	if err != nil {
 		return nil, fmt.Errorf("read manifest: %w", err)
 	}
@@ -458,6 +484,9 @@ func readManifest(path string) (*Manifest, error) {
 	}
 	if m.HMACVersion != 0 && m.HMACVersion != manifestHMACVersion {
 		return nil, fmt.Errorf("manifest %s has unsupported HMAC version %d", path, m.HMACVersion)
+	}
+	if m.BackupSeq < 0 {
+		return nil, fmt.Errorf("manifest %s has invalid backup_seq %d", path, m.BackupSeq)
 	}
 	return &m, nil
 }

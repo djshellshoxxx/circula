@@ -25,7 +25,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -389,7 +388,7 @@ func TestAcceptanceScenarioHTTP(t *testing.T) {
 	})
 	r := &httpRun{ctx: context.Background(), cfg: cfg, base: base, memberID: map[string]string{},
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
-		metrics: newMetrics(time.Now().UTC())}
+		metrics: newMetrics(policyTestNow)}
 	srv := &httptest.Server{Listener: ln, Config: &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		r.h.ServeHTTP(w, req)
 	})}}

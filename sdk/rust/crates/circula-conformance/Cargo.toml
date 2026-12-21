@@ -1,0 +1,24 @@
+[package]
+name = "circula-conformance"
+description = "Machine-readable CPS protocol conformance runner and verification suite for the Circula Rust SDK"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["conformance", "test-vectors", "protocol", "verification", "testing"]
+categories = ["development-tools::testing"]
+
+[[bin]]
+name = "circula-conformance"
+path = "src/main.rs"
+
+[dependencies]
+circula-core = { workspace = true, features = ["std"] }
+circula-econ = { workspace = true, features = ["std"] }
+circula-crypto = { workspace = true, features = ["std"] }
+hex = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true, features = ["std"] }
+sha2 = { workspace = true, features = ["std"] }

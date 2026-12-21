@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-012 decision preconditions on fresh commands",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "vectors"],
+  "properties": {
+    "protocol": {"const": "CPS-012"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "7ace3f1fa39778db3a3cd224fd7818edd74bf954"},
+    "vectors": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "input", "expected"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$(?![\\s\\S])"},
+          "input": {"$ref": "#/$defs/input"},
+          "expected": {"$ref": "#/$defs/expected"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "minor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$(?![\\s\\S])"},
+    "conflict": {"enum": ["party", "creator", "acceptor", "reversal-author", "opener", "original-reviewer"]},
+    "input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command", "roles", "outcome", "amount", "remaining"],
+      "properties": {
+        "command": {"enum": ["resolve", "rereview"]},
+        "roles": {"type": "array", "uniqueItems": true, "items": {"enum": ["admin", "reviewer", "break-glass"]}},
+        "inactive": {"type": "boolean"},
+        "mfa_missing": {"type": "boolean"},
+        "recovery_age_ms": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "conflicts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/conflict"}},
+        "resetter_conflicts": {
+          "type": "array", "uniqueItems": true,
+          "items": {"anyOf": [{"$ref": "#/$defs/conflict"}, {"const": "requester"}]}
+        },
+        "rationale": {"type": "string"},
+        "response_due_ms": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+        "responded": {"type": "boolean"},
+        "waive_reason": {"type": "string"},
+        "network_inactive": {"type": "boolean"},
+        "competing_dispute": {"type": "boolean"},
+        "outcome": {"enum": ["dismissed", "confirmed", "upheld", "partially_upheld"]},
+        "amount": {"type": "string", "pattern": "^(0|-?[1-9][0-9]{0,18})$(?![\\s\\S])"},
+        "remaining": {"$ref": "#/$defs/minor"}
+      },
+      "if": {"properties": {"command": {"const": "resolve"}}},
+      "then": {
+        "properties": {
+          "network_inactive": false, "competing_dispute": false,
+          "remaining": {"not": {"const": "0"}},
+          "conflicts": {"items": {"not": {"const": "original-reviewer"}}},
+          "resetter_conflicts": {"items": {"not": {"enum": ["requester", "original-reviewer"]}}}
+        }
+      },
+      "else": {"properties": {"response_due_ms": false, "responded": false, "waive_reason": false}}
+    },
+    "expected": {
+      "type": "object", "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "result": {"enum": ["allowed", "forbidden", "validation-failed", "invalid-transaction-state"]},
+        "reversal": {"$ref": "#/$defs/minor"},
+        "waived": {"type": "boolean"}
+      },
+      "if": {"properties": {"result": {"const": "allowed"}}},
+      "then": {"required": ["reversal", "waived"]},
+      "else": {"properties": {"reversal": false, "waived": false}}
+    }
+  }
+}

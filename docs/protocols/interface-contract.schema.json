@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Circula Protocol Specification machine-readable interface contract v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "protocol_family",
+    "status",
+    "baseline",
+    "compatibility",
+    "encoding_rules",
+    "modules"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "protocol_family": {
+      "const": "circula-cps"
+    },
+    "status": {
+      "enum": ["draft-active-contract", "approved-contract"]
+    },
+    "baseline": {
+      "$ref": "#/$defs/git_sha1"
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "semver_policy",
+        "supported_range",
+        "breaking_change_requires_major_bump",
+        "additive_change_allows_minor",
+        "schema_dialect",
+        "pinned_digest_algorithm"
+      ],
+      "properties": {
+        "semver_policy": { "type": "string", "minLength": 1 },
+        "supported_range": { "type": "string", "minLength": 1 },
+        "breaking_change_requires_major_bump": { "const": true },
+        "additive_change_allows_minor": { "const": true },
+        "schema_dialect": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "pinned_digest_algorithm": { "const": "sha256" }
+      }
+    },
+    "encoding_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "json_profile",
+        "int64_wire_format",
+        "uint64_wire_format",
+        "hash_format",
+        "timestamp_unit",
+        "synthetic_data_policy"
+      ],
+      "properties": {
+        "json_profile": { "type": "string", "minLength": 1 },
+        "int64_wire_format": { "type": "string", "minLength": 1 },
+        "uint64_wire_format": { "type": "string", "minLength": 1 },
+        "hash_format": { "type": "string", "minLength": 1 },
+        "timestamp_unit": { "type": "string", "minLength": 1 },
+        "synthetic_data_policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/module" }
+    }
+  },
+  "$defs": {
+    "git_sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "rel_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$(?![\\s\\S])",
+      "not": { "pattern": "\\.\\." }
+    },
+    "rel_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/rel_path" }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "cps_volume",
+        "status",
+        "version",
+        "models",
+        "schemas",
+        "vectors",
+        "adapters",
+        "conformance",
+        "pinned_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$(?![\\s\\S])"
+        },
+        "cps_volume": {
+          "type": "string",
+          "pattern": "^CPS-0[01][0-9]$(?![\\s\\S])"
+        },
+        "status": {
+          "enum": ["recovered-not-approved", "recovered-partial", "recovered-candidate"]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^0\\.1-draft$(?![\\s\\S])"
+        },
+        "models": { "$ref": "#/$defs/rel_paths" },
+        "schemas": {
+          "allOf": [
+            { "$ref": "#/$defs/rel_paths" },
+            { "minItems": 1 }
+          ]
+        },
+        "vectors": { "$ref": "#/$defs/rel_paths" },
+        "adapters": { "$ref": "#/$defs/rel_paths" },
+        "conformance": {
+          "allOf": [
+            { "$ref": "#/$defs/rel_paths" },
+            { "minItems": 1 }
+          ]
+        },
+        "pinned_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/rel_path" },
+          "additionalProperties": { "$ref": "#/$defs/sha256_hex" }
+        }
+      }
+    }
+  }
+}

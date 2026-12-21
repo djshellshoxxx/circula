@@ -1,0 +1,350 @@
+{
+  "contract_version": "1.0.0",
+  "protocol_family": "circula-cps",
+  "status": "draft-active-contract",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "compatibility": {
+    "semver_policy": "major=breaking-wire-or-invariant-change, minor=additive-optional-field-or-module, patch=editorial-or-vector-addition",
+    "supported_range": ">=1.0.0 <2.0.0",
+    "breaking_change_requires_major_bump": true,
+    "additive_change_allows_minor": true,
+    "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+    "pinned_digest_algorithm": "sha256"
+  },
+  "encoding_rules": {
+    "json_profile": "strict-utf8-no-duplicate-keys-no-floats-no-nonfinite-max-depth-64",
+    "int64_wire_format": "canonical-decimal-string-or-bounded-safe-int53-per-module-schema",
+    "uint64_wire_format": "canonical-decimal-string",
+    "hash_format": "lowercase-sha256-hex-64",
+    "timestamp_unit": "int64-unix-milliseconds",
+    "synthetic_data_policy": "QA-043-reserved-domains-only-no-real-pii"
+  },
+  "modules": [
+    {
+      "id": "money",
+      "cps_volume": "CPS-001",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["money-model.json"],
+      "schemas": ["money-model.schema.json"],
+      "vectors": ["money-model.json"],
+      "adapters": ["conformance/money_adapter.go"],
+      "conformance": ["conformance/money_qualification.py"],
+      "pinned_sha256": {
+        "money-model.json": "cd8029daa2332164a968dc37408d4a286ee6e5035cfa49db604d56f4243eff24",
+        "money-model.schema.json": "91aaef1a633572d836dcd46667d1b7e222068808749e02c0cfd638a4a3391ee2",
+        "conformance/money_adapter.go": "b286503a00e1dc86f0cd7607166825888b883d0ec3acd8b9a2f69784f422f762",
+        "conformance/money_qualification.py": "fd0834f675f86b5165b8294ad762a11a5292c51ca2ff8da65df872f363364937"
+      }
+    },
+    {
+      "id": "mutual-credit",
+      "cps_volume": "CPS-002",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["mutual-credit-model.json"],
+      "schemas": ["mutual-credit-model.schema.json", "acceptance-vector.schema.json"],
+      "vectors": ["mutual-credit-vectors.json", "acceptance-vectors.json"],
+      "adapters": ["conformance/money_adapter.go"],
+      "conformance": ["conformance/mutual_credit_qualification.py", "conformance/test_acceptance.py"],
+      "pinned_sha256": {
+        "conformance/money_adapter.go": "b286503a00e1dc86f0cd7607166825888b883d0ec3acd8b9a2f69784f422f762",
+        "mutual-credit-model.json": "f771a333fb543ce95d4f9226ac18c88fedc1243915aeb6128adab42054f26acd",
+        "acceptance-vector.schema.json": "1f6e004f8defd24493b9cb5f6caef359a87190fc6312e3b101b0880fa107c2e5",
+        "mutual-credit-model.schema.json": "bebf9f85c6dffbd5ff4e0b9a49496c2e16ad21a2cbd3c5eb820ed73a47f04579",
+        "acceptance-vectors.json": "c560a048868792b0a73ef44814ba836717488405d4ccb8af3c65af390306a084",
+        "mutual-credit-vectors.json": "714e646d2907b4c1cb9e302e6463fdde19b3078917f6e4e435f03af61d35dedd",
+        "conformance/test_acceptance.py": "af030df25388742045e66f6e474c4bacb2084249cbaf85cdf06e7852fb5116ea",
+        "conformance/mutual_credit_qualification.py": "f46088d9ffd7fcd19069fb818c4516442debb346c32cc8418347dd00e2139852"
+      }
+    },
+    {
+      "id": "transaction-state-machine",
+      "cps_volume": "CPS-003",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["transaction-model.json", "workflow-graphs.json"],
+      "schemas": ["transaction-model.schema.json", "workflow-graphs.schema.json"],
+      "vectors": [],
+      "adapters": [],
+      "conformance": ["conformance/schema_qualification.py", "conformance/diagram_qualification.py"],
+      "pinned_sha256": {
+        "conformance/diagram_qualification.py": "f72e229ef960e9538b79feb5d32ce58b060add066ac2a019d32da8fb32946d01",
+        "conformance/schema_qualification.py": "c1ae28ddae7bd92241a3f92d11711e6573ef58deb480317672c332437b010092",
+        "transaction-model.json": "8c230d6579cef7a8a2f433c0d59c818b7be6deed2e180fb27003d2bd87f383c2",
+        "transaction-model.schema.json": "61cd833e6ca2ad4c288831a46c1d1fdb594b9c4ee41ccd79e28348c304011126",
+        "workflow-graphs.json": "8602c4ad3b22c9a8af7c6c65922b9873e7364c5cb59bfab763762ef14143afdf",
+        "workflow-graphs.schema.json": "15e2311627b1091ddc746387b09ffabe09d139a6faa3b73ac13c479558ddfba5"
+      }
+    },
+    {
+      "id": "capacity",
+      "cps_volume": "CPS-004",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": ["capacity-model.json"],
+      "schemas": ["capacity-model.schema.json"],
+      "vectors": ["capacity-model.json"],
+      "adapters": [],
+      "conformance": ["conformance/capacity_qualification.py", "conformance/reservation_qualification.py"],
+      "pinned_sha256": {
+        "conformance/reservation_qualification.py": "6bc3de939530a50f3b5fbad0f3eda937d841bf8dd0727446b97fd31a5d2823c1",
+        "capacity-model.json": "e36c698d03eb843fa484ceb039a680471534038168a6b0a3a10622a24e94ea44",
+        "capacity-model.schema.json": "cb3805a120351abb4e9eacf4179e651b2bc32405a8a3bea887d2974184d8a311",
+        "conformance/capacity_qualification.py": "28bf98d6cc3fe6ee2a5701d27ca80a7228a268d45a5e664584542b3eba731336"
+      }
+    },
+    {
+      "id": "activity",
+      "cps_volume": "CPS-005",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["activity-model.json"],
+      "schemas": ["activity-model.schema.json"],
+      "vectors": ["activity-vectors.json"],
+      "adapters": ["conformance/activity_adapter.go"],
+      "conformance": ["conformance/activity_qualification.py"],
+      "pinned_sha256": {
+        "activity-model.json": "94dea6f4e5e11dbc52071e4a4281bf64dd0504e1d405708deee95223c7e17b17",
+        "activity-model.schema.json": "86cc9c32c8b0042e013742fc5ed8b1cb2981238d424d7e702412475506ce2d13",
+        "activity-vectors.json": "a2127f9d000890ba0910717880429955141e753d87eef81dcec218a085ee9dce",
+        "conformance/activity_adapter.go": "9cc775c37cff571703fa9b79c605198e00dc716fa26deb5a76478fb399c0dcf0",
+        "conformance/activity_qualification.py": "dec8b337e6435dbfc7543018bd27c25cc671c627c0f58155053ef4246d77fc2b"
+      }
+    },
+    {
+      "id": "controller",
+      "cps_volume": "CPS-006",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["controller-math.json", "controller-decisions.json"],
+      "schemas": [
+        "controller-vector.schema.json",
+        "controller-multicategory.schema.json",
+        "controller-math.schema.json",
+        "controller-decisions.schema.json"
+      ],
+      "vectors": ["controller-vectors.json", "controller-multicategory-vectors.json"],
+      "adapters": ["conformance/controller_adapter.go"],
+      "conformance": [
+        "conformance/controller_differential.py",
+        "conformance/controller_fixed_go_qualification.py",
+        "conformance/controller_decision_qualification.py",
+        "conformance/controller_composed_qualification.mjs",
+        "conformance/controller_hash_qualification.mjs"
+      ],
+      "pinned_sha256": {
+        "conformance/controller_composed_qualification.mjs": "44f56ea05b9e5b9cc94560e95ccfa6dc20b8ca87282bf188a7c4d154db0bbe9d",
+        "conformance/controller_decision_qualification.py": "54b0e364ca6784a53b9494425384be97950bc260a03ac9609a13cadb3376bfb1",
+        "conformance/controller_differential.py": "535c50c22552d04a18693742173dc91b8f7f1b499a6a7efc3ad82863ed787fe5",
+        "conformance/controller_fixed_go_qualification.py": "5b9f9a860b9bed77973d85e491bb2cc3b0f945c2d160b9b953bf7b7adee877da",
+        "conformance/controller_hash_qualification.mjs": "6a3aa357f2931d3fc9d220779f26e55eb0375bf0105252b7ac5199a1a7575835",
+        "controller-math.json": "7c69f73e7c0be1d33ae1b5d8362c01c5ee38fdd85cf4f2e4b4b94dd7d322609e",
+        "controller-decisions.json": "668d901fd9a8b761baca93832b716baeeb5f210c99d6468996bc6b282ec485e3",
+        "controller-vectors.json": "067f103b047d7eb84de8238175218db87e484da5ace987e60a7ce14d00ce3126",
+        "controller-multicategory-vectors.json": "d99903715f5cb3a168e66ad7f511bdb22e89c81c9de985a90d730d4a8f8f4339",
+        "controller-vector.schema.json": "0ccc33951500551668ee9c50976dc87001f6ea2cff3b489fd7fc981254ffc055",
+        "controller-multicategory.schema.json": "18cfeb67731bd0bcf2b86459cdfab6375b225a887907a124ad16de9c5b95497e",
+        "controller-math.schema.json": "673590ff3e0f1129719fd2db4de8c5cd7d6b47ac38de46f85a968ad4891b1dcb",
+        "controller-decisions.schema.json": "969a7e50b030d65cca635f45792f400900d6f2426c2a83732c9fa517f3990f2c",
+        "conformance/controller_adapter.go": "94e9e783a14a46091e5e8387098067c97be5b2849e6402eb762e1ba96f058e7f"
+      }
+    },
+    {
+      "id": "reward",
+      "cps_volume": "CPS-007",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["reward-math.json", "reward-binding.json"],
+      "schemas": ["reward-vector.schema.json", "exact-math.schema.json", "reward-binding.schema.json"],
+      "vectors": ["reward-vectors.json", "reward-boundary-vectors.json"],
+      "adapters": ["conformance/reward_adapter.go"],
+      "conformance": [
+        "conformance/reward_differential.py",
+        "conformance/reward_model_qualification.py",
+        "conformance/binding_qualification.py"
+      ],
+      "pinned_sha256": {
+        "conformance/binding_qualification.py": "e579b1a6cccaf3a26c5b754e35fb697fdc107ae2f19a70688570813cd6a5b0f0",
+        "conformance/reward_differential.py": "de03d592f6db8543d30faa9cfd2c4cc2a51619ef80e00fd2b1b4011393c643eb",
+        "conformance/reward_model_qualification.py": "7305eb9eec81a0200b5c9fb92f09ffc690692ff31154b7a3ac5d53b7fd74d486",
+        "reward-math.json": "5c6439f24524061e39d953df2343f1b8ad9b596f79f0334befbc3cddec5f9b08",
+        "reward-binding.json": "f9cbae04506caa4fcfac0c1b3d5236cdd26f61f10fffc3d7495922dc972e3c5d",
+        "reward-vectors.json": "49730a945b24909fc627edecd5c5cdcf5bd9fa081e77743709463f08a41d61ea",
+        "reward-boundary-vectors.json": "b694aa9b03407d9adbf6bc3cd30efc33e212257946ec3cc20b2e8294dec09286",
+        "reward-vector.schema.json": "76d9cedd7fa275bc54624a3cb81fa11d29a1f119fd4c4cab51a26db04cffdf7a",
+        "exact-math.schema.json": "eb76b5ce924cfdc71a5d0d624aae1d59fff8344c1a2f6ecbc252fc139ace5b4a",
+        "reward-binding.schema.json": "e8ca5911b461d2689d62dc27edcef418504ad9a187096697df97b18b86b9bfb9",
+        "conformance/reward_adapter.go": "8f0a5465cdfaff2255686bd6ee884437423c2265141e4acfab8dfa448d0f98e1"
+      }
+    },
+    {
+      "id": "budget",
+      "cps_volume": "CPS-007",
+      "status": "recovered-candidate",
+      "version": "0.1-draft",
+      "models": ["budget-model.json"],
+      "schemas": ["budget-model.schema.json", "budget-traces.schema.json"],
+      "vectors": ["budget-traces.json"],
+      "adapters": ["conformance/budget_adapter.go"],
+      "conformance": ["conformance/budget_qualification.py", "conformance/budget_trace_qualification.py"],
+      "pinned_sha256": {
+        "conformance/budget_qualification.py": "3d9f8f483c557e99391e4fa479aa522470c8043430002037c75ce69046de229f",
+        "conformance/budget_trace_qualification.py": "95bae326200fa6caf9c72e9dc7dbe69ec6ba04dbb0efb5780029c35df0c67e51",
+        "budget-model.json": "89392900113161dd29a2d0133351bd0e69eecd3c422d215cccab62930b4429af",
+        "budget-model.schema.json": "7d20438df6a955db9da4a71770d615ef8ebe2d40bd573c1db7d23d5513cb1295",
+        "budget-traces.json": "39082ed4082ac20faff4f84d5653db7d212e34e7e49697ed66d36763afc9bb9b",
+        "budget-traces.schema.json": "823e06d15889216f6f9d34bfb89f0311c84e884032687a99260986040b88b0ba",
+        "conformance/budget_adapter.go": "0ba94b594525060cfd5354b9fcab2ec9a7cbb61f21c2bc61d5db539cfff4390f"
+      }
+    },
+    {
+      "id": "dispute-decision",
+      "cps_volume": "CPS-012",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["dispute-vector.schema.json"],
+      "vectors": ["dispute-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_dispute.py"],
+      "pinned_sha256": {
+        "dispute-vector.schema.json": "1fb8ab02510d23c116a797e74372c70934b2c2e54e9bba532059f37800feb5d3",
+        "dispute-vectors.json": "31bd7ed5293fc1ce843a3add24f6200442e418c2fea36b508f234dd6f6ce1020",
+        "conformance/test_dispute.py": "a8400fcc15948ceda8e2949c323bd747953dd93f13940d49c5b35f0dcf25483f"
+      }
+    },
+    {
+      "id": "audit-chain",
+      "cps_volume": "CPS-013",
+      "status": "recovered-not-approved",
+      "version": "0.1-draft",
+      "models": ["audit-chain-model.json"],
+      "schemas": ["audit-chain-model.schema.json"],
+      "vectors": ["audit-chain-vectors.json"],
+      "adapters": ["conformance/audit_adapter.go"],
+      "conformance": ["conformance/audit_qualification.py"],
+      "pinned_sha256": {
+        "audit-chain-model.json": "9f8c00c530b112347e0fb3593a9647ae5060026ed83b4869c67c95549ef5944d",
+        "audit-chain-model.schema.json": "0c6bbda7759821bcd5044ae16186effbd539205b85ede7cba6811bccb1fe3913",
+        "audit-chain-vectors.json": "09be317a284b50ba5746269a3747c0ba337467818788ddebaa7a883d48ea9cbe",
+        "conformance/audit_adapter.go": "0fb73dbaacfd22927f1c7cc06889d17f9e3cd13ff0dc9434810cae5215f2507e",
+        "conformance/audit_qualification.py": "383392dab1dfbf6392aee2f193e55eda8d231019cc2a841e8b118ac44a609b95"
+      }
+    },
+    {
+      "id": "minor-units",
+      "cps_volume": "CPS-017",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["minor-unit-vector.schema.json"],
+      "vectors": ["minor-unit-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_minor_units.py"],
+      "pinned_sha256": {
+        "minor-unit-vector.schema.json": "316bbc48837981163a07cd0c8720852f5b09ebe1218d90b2744a7e51fb843e3d",
+        "minor-unit-vectors.json": "233814debf718eb6703ac87e955abdf729c595bb7023496580b6c89970e46e56",
+        "conformance/test_minor_units.py": "b0534c6694239efe1b10dc07147b605fe5329d8c081ece89ed5d032e04dbe902"
+      }
+    },
+    {
+      "id": "dual-control",
+      "cps_volume": "CPS-011",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["dual-control-vector.schema.json"],
+      "vectors": ["dual-control-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_dual_control.py"],
+      "pinned_sha256": {
+        "dual-control-vector.schema.json": "0db0cbc494b80bf1cb01e078276d818ceb7f7be16166998616f24b1899725fe7",
+        "dual-control-vectors.json": "a6f62d294bbeb58e8f10189e85e9dd11b278d53311ce4d0f56aa3863e956569c",
+        "conformance/test_dual_control.py": "1abb76b8cc9b2c9d88a5352f8290a974480b894c5064747ac9af514e7303dabb"
+      }
+    },
+    {
+      "id": "export",
+      "cps_volume": "CPS-014",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["export-vector.schema.json"],
+      "vectors": ["export-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_export.py"],
+      "pinned_sha256": {
+        "export-vector.schema.json": "01988d01c7bf2b9e58ab3bdba0932e7b2ce20456a4f326b1255b93094e1aa9e2",
+        "export-vectors.json": "72135d2d4e5b14b718a6e5049b8570853ad56222f839da86d3d80e284f52f01c",
+        "conformance/test_export.py": "076cf0492a352cd64fcba970f0f818857c2e361a85bcd2140c5d87b7b9a2dccd"
+      }
+    },
+    {
+      "id": "network-access",
+      "cps_volume": "CPS-015",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["network-scope-vector.schema.json"],
+      "vectors": ["network-scope-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_network_scope.py"],
+      "pinned_sha256": {
+        "network-scope-vector.schema.json": "689a91de7ff34ff8126cbf6138b740b92da9a2aa36600c95596ae31924a0603d",
+        "network-scope-vectors.json": "0f04015f6dd8c6dc34b51272f9271a40b89a1bbb3761cad9ff75726bffe52d9c",
+        "conformance/test_network_scope.py": "64191c2220eca8b117d1cdec56b951a93c53f29b9b34e01726e24f4f949e8f78"
+      }
+    },
+    {
+      "id": "atomicity",
+      "cps_volume": "CPS-016",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["atomicity-vector.schema.json", "settlement-compatibility-vector.schema.json"],
+      "vectors": ["atomicity-vectors.json", "settlement-compatibility-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_atomicity.py"],
+      "pinned_sha256": {
+        "atomicity-vector.schema.json": "cba5b97a7c83f200ae49076e40a9841fb8b6942ff2370f6e445b1716b7f620e7",
+        "atomicity-vectors.json": "ca8122b2bed2903a78266badd9765dc95d0b08ac9970e08da2b087849ad2d4f9",
+        "settlement-compatibility-vector.schema.json": "0a73527b7c4743603ab56a2e98cfbb1063936ddcfd9964ab6c1228c0c2ffa400",
+        "settlement-compatibility-vectors.json": "f6325daeba813f7c0b3b404a5427e8cd4213d9da8536311ecca0d1083f8b4820",
+        "conformance/test_atomicity.py": "13e8ab8f4fb2282879c24f23e91db63f580611991809ac29b3c4708d37b01d26"
+      }
+    },
+    {
+      "id": "signal",
+      "cps_volume": "CPS-010",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": [],
+      "schemas": ["signal-vector.schema.json"],
+      "vectors": ["signal-vectors.json"],
+      "adapters": [],
+      "conformance": ["conformance/test_signal.py"],
+      "pinned_sha256": {
+        "signal-vector.schema.json": "3051dfd5a5ee051262c33199209bc6d0a0135811cc6b6d4d2816c191e03441f6",
+        "signal-vectors.json": "c1e828ef59ddefc6a02b1a1c532be8001610e8b487b8ba54743eb5f3c342b453",
+        "conformance/test_signal.py": "66532005ef27b5f2726bf10fade8d5bc21bcf86ece9bcbf9781839396a797f1f"
+      }
+    },
+    {
+      "id": "profile",
+      "cps_volume": "CPS-019",
+      "status": "recovered-partial",
+      "version": "0.1-draft",
+      "models": ["conformance-profile.json"],
+      "schemas": ["conformance-profile.schema.json"],
+      "vectors": [],
+      "adapters": [],
+      "conformance": ["conformance/test_profile.py"],
+      "pinned_sha256": {
+        "conformance-profile.json": "51574e4749adbb8436ee5254acec93dd823b8f414c679740bcebd9ebbbd79e21",
+        "conformance-profile.schema.json": "710538f5c84b2bf9d94edb1f0c7d60cd83e6db9c785d38d4268353e35290d700",
+        "conformance/test_profile.py": "1794b9e69f68cc70bab7bfb97cb3201e791e4d554dae8b7a30b99d698f046678"
+      }
+    }
+  ]
+}

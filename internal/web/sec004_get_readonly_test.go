@@ -92,6 +92,7 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /n/{slug}/report":                            {Why: "form", Query: []string{"type=member&id={member}", "type=listing&id={listing}", "type=member&id={member}&dispute_id={dispute}"}},
 	"GET /n/{slug}/history":                           {Why: "list", Query: []string{"at=2026-03-01T12:00:00Z", "at=2026-03-01"}},
 	"GET /n/{slug}/audit":                             {Why: "list: the member's own audit trail"},
+	"GET /n/{slug}/privacy":                           {Why: "detail: personal privacy summary (E07); reads terms acceptance and links only"},
 	"GET /n/{slug}/directory":                         {Why: "list", Query: []string{"q=bo"}},
 	"GET /n/{slug}/members/{id}":                      {Why: "detail", ID: "member"},
 	"GET /n/{slug}/listings":                          {Why: "list", Query: []string{"mine=1"}},
@@ -124,6 +125,7 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /n/{slug}/admin/terms":                       {Why: "form"},
 	"GET /n/{slug}/admin/network":                     {Why: "detail: network status and closure"},
 	"GET /n/{slug}/admin/inactive":                    {Why: "list"},
+	"GET /n/{slug}/admin/health":                      {Why: "aggregate counts and totals"},
 	"GET /n/{slug}/admin/reports":                     {Why: "list"},
 	"GET /n/{slug}/admin/break-glass":                 {Why: "detail: break-glass state"},
 }

@@ -19,3 +19,5 @@ circula-web.key
 .env
 .env.*
 !.env.example
+# Generated WASM artifact staged by GitHub Pages workflow
+/site/pkg/

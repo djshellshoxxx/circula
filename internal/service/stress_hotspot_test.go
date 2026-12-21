@@ -43,7 +43,9 @@ func TestStressHotspotBalancesMatchRecordedTrades(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			rng := rand.New(rand.NewSource(int64(wi) + 7))
+			seed := int64(wi) + 7
+			rng := rand.New(rand.NewSource(seed))
+			t.Logf("hotspot worker %d seed=%d", wi, seed)
 			<-start
 			for i := 0; i < ops; i++ {
 				me := ps[rng.Intn(len(ps))]

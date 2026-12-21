@@ -146,7 +146,7 @@ func (s *Service) propose(tx store.Tx, p *principal, in ProposeInput) (string, e
 	if err != nil {
 		return "", err
 	}
-	need := in.Amount
+	var requests int64
 	if in.Direction == ProposerIsPaid {
 		n, sum, err := tx.LiveProposalStats(p.net.ID, p.member.ID, cp.ID, true, now)
 		if err != nil {
@@ -155,9 +155,13 @@ func (s *Service) propose(tx store.Tx, p *principal, in ProposeInput) (string, e
 		if lim := s.cfg.MaxOpenRequestsPerPair; lim > 0 && n >= lim {
 			return "", domain.Errf(domain.CodeRateLimited, "too many open requests to this member")
 		}
-		need += sum // open requests to the same payer count toward the exposure check
+		requests = sum
 	}
-	if avail := payer.Balance + payer.EffectiveLimit(pol.DefaultCreditLimit, now) - reserved; avail < need {
+	avail, err := availableCredit(payer.Balance, payer.EffectiveLimit(pol.DefaultCreditLimit, now), reserved)
+	if err != nil {
+		return "", err
+	}
+	if !coversProposal(avail, in.Amount, requests) {
 		if avail < 0 {
 			avail = 0
 		}
@@ -181,6 +185,13 @@ func (s *Service) propose(tx store.Tx, p *principal, in ProposeInput) (string, e
 	return t.ID, s.audit(tx, p, auditEntry{Action: domain.ActTxProposed, TargetType: "transaction", TargetID: t.ID,
 		IdemRef: keyRef(in.IdempotencyKey), Subjects: []string{payerM.ID, payeeM.ID},
 		After: map[string]any{"status": "proposed", "amount": in.Amount, "payer": payerM.ID, "payee": payeeM.ID}})
+}
+
+// coversProposal compares the new amount plus same-pair requests to current
+// availability. If the sum overflows, no representable availability can cover it.
+func coversProposal(available, amount, requests int64) bool {
+	need, ok := domain.AddChecked(amount, requests)
+	return ok && amount > 0 && requests >= 0 && available >= need
 }
 
 // loadParty loads a transaction the acting member is a party to. Everything

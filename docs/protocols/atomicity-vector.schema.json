@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPS-016 interrupted settlement and durable retry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "version", "baseline", "amount_minor", "fail_after", "fail_commit", "expected"],
+  "properties": {
+    "protocol": {"const": "CPS-016"},
+    "version": {"const": "0.1-draft"},
+    "baseline": {"const": "07e89270a834386acccdd4c9766603370d94c1c0"},
+    "amount_minor": {"const": "60"},
+    "fail_after": {
+      "type": "array", "uniqueItems": true, "minItems": 14, "maxItems": 14,
+      "items": {
+        "enum": [
+          "ledger-sequence", "debit-entry", "credit-evidence", "payer-balance",
+          "credit-entry", "payee-balance", "transaction-completion", "status-event",
+          "acceptance-notification", "audit-event", "first-audit-subject",
+          "second-audit-subject", "audit-head", "retry-record"
+        ]
+      }
+    },
+    "fail_commit": {"const": true},
+    "expected": {"const": {"failed": "unchanged", "retry": "posted", "reopen_replay": "unchanged"}}
+  }
+}
