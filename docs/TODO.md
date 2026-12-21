@@ -1,5 +1,9 @@
 # Circula current work
 
+## 2026-12-21 Pacific: onboarding checklist (E03) and policy change history (E09)
+- [x] E03: dashboard "Get started" checklist, shown only while a step is open (active listing, a trade, recovery codes; terms always accepted); existing reads only. `TestE03OnboardingChecklist`.
+- [x] E09: `/n/{slug}/admin/policy` lists the last 10 stored policy versions and the latest change as before/after rows (stored log, GET only; no changed-by column as the log stores none). `TestE09PolicyRecentChanges`.
+
 ## 2026-12-21 Pacific: member privacy summary (E07) and account security summary (E12)
 
 - [x] `GET /n/{slug}/privacy` (E07): viewer-only read of accepted terms version (`CurrentTerms`), links to own history export and erasure (erasure only once departed), static admin-visibility text. No deferral status shown: no member-facing service read exists. `TestE07PrivacyDashboard`.

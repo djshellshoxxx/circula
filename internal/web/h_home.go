@@ -103,7 +103,84 @@ type dash struct {
 	Recent   []txRow
 	Notices  []annRow
 	Activity *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
+	Onboard  *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
 	Err      string
+}
+
+// onboardItem is one step of the E03 checklist. Done is read from existing service reads.
+type onboardItem struct {
+	Done        bool
+	Label, Href string
+}
+
+// onboardList is the member's incomplete-only onboarding checklist (E03).
+type onboardList struct{ Items []onboardItem }
+
+// onboarding builds the viewer's checklist from existing reads only. Joining
+// terms are always accepted by the time a member reads the dashboard. It returns
+// nil when every step is done, or when a read fails: the block is then hidden
+// rather than showing a wrong state. act is the 30-day summary, if known.
+func (c *rc) onboarding(act *activitySummary) *onboardList {
+	ctx := c.ctx
+	listed, err := c.s.svc.ListListings(ctx, c.actor, c.netID(), service.ListingQuery{MemberID: c.Me.ID, Page: service.Page{Limit: 50}})
+	if err != nil {
+		return nil
+	}
+	hasActive := false
+	for _, l := range listed {
+		if l.Status == domain.ListingActive {
+			hasActive = true
+			break
+		}
+	}
+	traded, err := c.hasTrade(act)
+	if err != nil {
+		return nil
+	}
+	remaining, err := c.s.svc.RecoveryCodesRemaining(ctx, c.actor)
+	if err != nil {
+		return nil
+	}
+	items := []onboardItem{
+		{Done: true, Label: messages.Text("dashboard.onboard_terms"), Href: c.base() + "/policy"},
+		{Done: hasActive, Label: messages.Text("dashboard.onboard_listing"), Href: c.base() + "/listings/new"},
+		{Done: traded, Label: messages.Text("dashboard.onboard_trade"), Href: c.base() + "/listings"},
+		{Done: remaining > 0, Label: messages.Text("dashboard.onboard_recovery"), Href: "/account/recovery-codes"},
+	}
+	for _, it := range items {
+		if !it.Done {
+			return &onboardList{Items: items}
+		}
+	}
+	return nil
+}
+
+// hasTrade reports whether the viewer ever completed a trade on this network. A
+// recent trade in act settles it; otherwise the viewer's own history is scanned
+// newest first, bounded by activityMaxPages.
+func (c *rc) hasTrade(act *activitySummary) (bool, error) {
+	if act != nil && act.InCount+act.OutCount > 0 {
+		return true, nil
+	}
+	const pageLimit = 100
+	after := ""
+	for i := 0; i < activityMaxPages; i++ {
+		txs, err := c.s.svc.ListTransactions(c.ctx, c.actor, c.netID(), []domain.TxStatus{domain.TxCompleted, domain.TxDisputed},
+			service.Page{AfterID: after, Limit: pageLimit})
+		if err != nil {
+			return false, err
+		}
+		for _, t := range txs {
+			after = t.ID
+			if t.Kind == domain.KindTrade && (t.PayeeMemberID == c.Me.ID || t.PayerMemberID == c.Me.ID) {
+				return true, nil
+			}
+		}
+		if len(txs) < pageLimit {
+			break
+		}
+	}
+	return false, nil
 }
 
 // activityDays is the window of the dashboard trade summary.
@@ -226,6 +303,7 @@ func (s *server) dashboard(w http.ResponseWriter, r *http.Request, c *rc) {
 	} else {
 		d.Activity = act
 	}
+	d.Onboard = c.onboarding(d.Activity)
 	n := c.memberNames()
 	for _, t := range pending {
 		row := c.row(t, n)

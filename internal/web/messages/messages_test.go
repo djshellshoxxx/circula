@@ -170,6 +170,8 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{48, "example"}
 		case "admin.policy.current":
 			args = []any{"1000", 2}
+		case "admin.policy.recent_version", "admin.policy.latest_heading":
+			args = []any{1000}
 		case "admin.policy.scheduled":
 			args = []any{"1000", "announced", "effective"}
 		case "admin.policy.amount_invalid":
