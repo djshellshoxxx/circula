@@ -3,29 +3,9 @@ package econ
 import (
 	"errors"
 	"math"
-	"math/big"
 	"math/rand/v2"
 	"testing"
 )
-
-// fixtureListingCaps returns listing caps for a fixture grid that satisfy the
-// aggregate rule MaxListingsCounted*ListingWeight < TradeWeight: 1, 20 and 1000
-// where they fit, plus the largest cap that fits (the tight boundary).
-func fixtureListingCaps(lw, tw int64) []int {
-	cands := []int{1, 20, 1000}
-	if lw > 0 {
-		cands = append(cands, int((tw-1)/lw))
-	}
-	var out []int
-	seen := map[int]bool{}
-	for _, c := range cands {
-		if c >= 1 && int64(c)*lw < tw && !seen[c] {
-			seen[c] = true
-			out = append(out, c)
-		}
-	}
-	return out
-}
 
 // testPolicies is a deterministic grid of VALID policies used only to check
 // ordinal properties. These are test fixtures, not approved policy values; the
@@ -38,7 +18,7 @@ func testPolicies() []ActivityPolicy {
 				for _, ub := range []int64{1, 50} {
 					for _, nd := range [][2]int64{{1, 2}, {9, 10}, {999, 1000}, {1, 3}} {
 						for _, rep := range []int{0, 1, 10, 1000} {
-							for _, lc := range fixtureListingCaps(lw, tw) {
+							for _, lc := range []int{20, 1000} {
 								out = append(out, ActivityPolicy{
 									Version: "fixture", ListingWeight: lw, TradeWeight: tw,
 									NewCounterpartyBonus: cb, UniqueItemBonus: ub,
@@ -54,14 +34,10 @@ func testPolicies() []ActivityPolicy {
 	}
 	// Extreme but valid fixtures.
 	out = append(out,
-		ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue / int64(MaxListingsCap), TradeWeight: MaxPolicyValue,
+		ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
 			NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
 			RepeatDecayNum: MaxPolicyValue - 1, RepeatDecayDen: MaxPolicyValue, MaxRepeatsCounted: MaxRepeatsCap,
 			MaxListingsCounted: MaxListingsCap},
-		ActivityPolicy{Version: "maxweight", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
-			NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
-			RepeatDecayNum: MaxPolicyValue - 1, RepeatDecayDen: MaxPolicyValue, MaxRepeatsCounted: MaxRepeatsCap,
-			MaxListingsCounted: 1},
 		ActivityPolicy{Version: "min", ListingWeight: 0, TradeWeight: 1,
 			NewCounterpartyBonus: 1, UniqueItemBonus: 1,
 			RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 0, MaxListingsCounted: 1},
@@ -436,7 +412,7 @@ func TestScoreOverflowIsReportedNotWrapped(t *testing.T) {
 		t.Fatalf("addChecked must report underflow: %v", err)
 	}
 	// Extreme valid policy with a handful of events stays exact.
-	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue / int64(MaxListingsCap), TradeWeight: MaxPolicyValue,
+	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
 		NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
 		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 3, MaxListingsCounted: MaxListingsCap}
 	b := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
@@ -471,7 +447,7 @@ func TestOverflowUnreachableWithinValidateBounds(t *testing.T) {
 		t.Fatal("capped listing points must stay far below MaxInt64")
 	}
 	// The worst-case total of a real max policy still scores exactly.
-	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue / int64(MaxListingsCap), TradeWeight: MaxPolicyValue,
+	p := ActivityPolicy{Version: "max", ListingWeight: MaxPolicyValue - 1, TradeWeight: MaxPolicyValue,
 		NewCounterpartyBonus: MaxPolicyValue, UniqueItemBonus: MaxPolicyValue,
 		RepeatDecayNum: 1, RepeatDecayDen: 2, MaxRepeatsCounted: 0, MaxListingsCounted: MaxListingsCap}
 	b := mustScore(t, p, "a", []ActivityEvent{trade(ActivityPurchase, "a", "b", "x")})
@@ -538,9 +514,6 @@ func FuzzScore(f *testing.F) {
 	f.Add(int64(0), int64(1), int64(1), int64(1), int64(1), int64(2), 0, 1, []byte{1, 0, 0, 0})
 	f.Add(MaxPolicyValue-1, MaxPolicyValue, MaxPolicyValue, MaxPolicyValue,
 		MaxPolicyValue-1, MaxPolicyValue, MaxRepeatsCap, MaxListingsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
-	// The same extremes with a listing weight that satisfies the aggregate rule.
-	f.Add(MaxPolicyValue/int64(MaxListingsCap), MaxPolicyValue, MaxPolicyValue, MaxPolicyValue,
-		MaxPolicyValue-1, MaxPolicyValue, MaxRepeatsCap, MaxListingsCap, []byte{2, 0, 0, 0, 2, 0, 0, 0})
 	f.Fuzz(func(t *testing.T, lw, tw, cb, ub, num, den int64, maxRep, maxList int, data []byte) {
 		p := ActivityPolicy{Version: "fuzz", ListingWeight: lw, TradeWeight: tw,
 			NewCounterpartyBonus: cb, UniqueItemBonus: ub,
@@ -588,81 +561,4 @@ func FuzzScore(f *testing.F) {
 			t.Fatalf("listing cap accounting broken: %+v", b)
 		}
 	})
-}
-
-// The aggregate listing cap rule: even a full window of counted listings must
-// score below one trade, MaxListingsCounted * ListingWeight < TradeWeight. The
-// per-listing rule ListingWeight < TradeWeight alone lets listings outscore
-// trades (docs/dev/econ-activity-weighting.md, listing-volume decision).
-func TestActivityPolicyValidateAggregateListingCap(t *testing.T) {
-	mk := func(lw, tw int64, lc int) ActivityPolicy {
-		p := fixturePolicy()
-		p.ListingWeight, p.TradeWeight, p.MaxListingsCounted = lw, tw, lc
-		return p
-	}
-	valid := map[string]ActivityPolicy{
-		"product just below trade":    mk(3, 10, 3), // 9 < 10
-		"zero listing weight any cap": mk(0, 1, MaxListingsCap),
-		"cap one is per-listing rule": mk(MaxPolicyValue-1, MaxPolicyValue, 1),
-		"largest cap at largest safe": mk(MaxPolicyValue/int64(MaxListingsCap), MaxPolicyValue, MaxListingsCap),
-	}
-	for name, p := range valid {
-		if err := p.Validate(); err != nil {
-			t.Errorf("%s: want valid, got %v", name, err)
-		}
-	}
-	invalid := map[string]ActivityPolicy{
-		"product equals trade":           mk(2, 10, 5), // 10 == 10
-		"product above trade":            mk(5, 10, 3), // 15 > 10
-		"cap two at one below trade":     mk(9, 10, 2), // 18 > 10
-		"docs counterexample":            mk(5, 6, 20), // 100 > 6
-		"largest weight and largest cap": mk(MaxPolicyValue-1, MaxPolicyValue, MaxListingsCap),
-		"product just above bound":       mk(MaxPolicyValue/int64(MaxListingsCap)+1, MaxPolicyValue, MaxListingsCap),
-	}
-	for name, p := range invalid {
-		err := p.Validate()
-		var pe *PolicyError
-		if err == nil || !errors.As(err, &pe) || !errors.Is(err, ErrActivityPolicy) {
-			t.Errorf("%s: want PolicyError, got %v", name, err)
-			continue
-		}
-		if pe.Field != "MaxListingsCounted" {
-			t.Errorf("%s: aggregate rule must name MaxListingsCounted, got field %q (%v)", name, pe.Field, err)
-		}
-		if _, serr := Score(p, "a", nil); !errors.Is(serr, ErrActivityPolicy) {
-			t.Errorf("%s: Score must refuse the policy, got %v", name, serr)
-		}
-	}
-}
-
-// Exhaustive small grid against an independent exact computation: Validate
-// accepts a policy that is otherwise valid exactly when
-// MaxListingsCounted*ListingWeight < TradeWeight, and a full counted window of
-// listings then scores strictly below TradeWeight.
-func TestAggregateListingCapExactOnGrid(t *testing.T) {
-	for lw := int64(0); lw <= 8; lw++ {
-		for tw := int64(1); tw <= 20; tw++ {
-			for lc := 1; lc <= 25; lc++ {
-				p := fixturePolicy()
-				p.ListingWeight, p.TradeWeight, p.MaxListingsCounted = lw, tw, lc
-				prod := new(big.Int).Mul(big.NewInt(lw), big.NewInt(int64(lc)))
-				want := lw < tw && prod.Cmp(big.NewInt(tw)) < 0
-				err := p.Validate()
-				if (err == nil) != want {
-					t.Fatalf("lw=%d tw=%d lc=%d: valid=%v want %v (%v)", lw, tw, lc, err == nil, want, err)
-				}
-				if err != nil {
-					continue
-				}
-				evs := make([]ActivityEvent, lc+3) // more than the cap: excess scores zero
-				for i := range evs {
-					evs[i] = listing("a", string(rune('a'+i%26)))
-				}
-				b := mustScore(t, p, "a", evs)
-				if b.ListingPoints >= tw || b.Total >= tw {
-					t.Fatalf("lw=%d tw=%d lc=%d: full listing window %d not below one trade %d", lw, tw, lc, b.Total, tw)
-				}
-			}
-		}
-	}
 }

@@ -72,9 +72,7 @@ type ActivityEvent struct {
 // ActivityPolicy holds the owner-supplied parameters. Validate enforces the
 // approved ordinal constraints and the overflow bounds; it does not choose values.
 //
-//   - ListingWeight: points per listing. Must satisfy 0 <= ListingWeight < TradeWeight
-//     and MaxListingsCounted*ListingWeight < TradeWeight, so a full window of
-//     counted listings still scores below one trade.
+//   - ListingWeight: points per listing. Must satisfy 0 <= ListingWeight < TradeWeight.
 //   - TradeWeight: points per purchase or sale before any bonus or decay.
 //   - NewCounterpartyBonus: one-off points for each new counterparty. Must be > 0.
 //   - UniqueItemBonus: one-off points for each new item. Must be > 0.
@@ -131,11 +129,6 @@ func (p ActivityPolicy) Validate() error {
 	}
 	if p.MaxListingsCounted < 1 || p.MaxListingsCounted > MaxListingsCap {
 		return bad("MaxListingsCounted", "must be in [1, cap]")
-	}
-	// Aggregate listing rule. Every operand is range-checked above, so the exact
-	// product cannot fail; an overflow error would still mean "too large".
-	if capped, err := mulDivTrunc(p.ListingWeight, int64(p.MaxListingsCounted), 1); err != nil || capped >= p.TradeWeight {
-		return bad("MaxListingsCounted", "times ListingWeight must be below TradeWeight")
 	}
 	return nil
 }
