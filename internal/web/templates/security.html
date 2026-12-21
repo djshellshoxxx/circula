@@ -12,7 +12,7 @@
 <h2>{{msg "sessions.title"}}</h2>
 <p>{{msg "sessions.security_intro"}} <a href="/account/sessions">{{msg "sessions.manage_link"}}</a></p>
 
-<h2 id="security-mfa">{{msg "security.mfa.heading"}}</h2>
+<div id="security-mfa"><h2>{{msg "security.mfa.heading"}}</h2></div>
 {{$state := msgAround "security.mfa.state"}}
 {{if .D.MFA.Enabled}}
   <p>{{$state.Before}}<strong>{{msg "security.mfa.on"}}</strong>{{$state.After}} {{msg "security.mfa.recovery_left" .D.MFA.RecoveryRemaining}}</p>
