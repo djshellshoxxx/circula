@@ -6,6 +6,9 @@ edition.workspace = true
 license.workspace = true
 rust-version = "1.81"
 repository.workspace = true
+readme = "README.md"
+keywords = ["economics", "rewards", "controller", "fixed-point", "no-std"]
+categories = ["no-std", "algorithms", "finance"]
 
 [features]
 default = ["std"]

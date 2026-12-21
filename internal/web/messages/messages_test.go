@@ -257,6 +257,12 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{2, "12.50"}
 		case "listing.owner_price":
 			args = []any{"Zoë", "90071992547409.93", "Hours"}
+		case "listing.filter_price_hint":
+			args = []any{2, "Hours"}
+		case "listing.filter_price_invalid":
+			args = []any{2, "12.50"}
+		case "dashboard.activity_line":
+			args = []any{2, "90071992547409.93", "Hours"}
 		case "listing.price":
 			args = []any{"1.00", "credit"}
 		case "listing.price_help":

@@ -293,6 +293,28 @@
   "dashboard.explain": {
     "other": "Available to spend is not your balance: pending outgoing trades reduce it."
   },
+  "dashboard.activity": {
+    "other": "Your trades, last 30 days"
+  },
+  "dashboard.activity_in": {
+    "other": "Received"
+  },
+  "dashboard.activity_out": {
+    "other": "Paid"
+  },
+  "dashboard.activity_line": {
+    "one": "%[1]d trade, %[2]s %[3]s",
+    "other": "%[1]d trades, %[2]s %[3]s"
+  },
+  "dashboard.activity_empty": {
+    "other": "No completed trades in the last 30 days. Completed trades you make will be counted here."
+  },
+  "dashboard.activity_browse": {
+    "other": "Browse listings"
+  },
+  "dashboard.activity_partial": {
+    "other": "Only your most recent trades are included; older history was not scanned."
+  },
   "dashboard.needs_empty": {
     "other": "Nothing is waiting for you. Proposals sent to you will appear here."
   },
@@ -1431,6 +1453,23 @@
   },
   "listing.filter": {
     "other": "Filter"
+  },
+  "listing.filter_price_min": {
+    "other": "Lowest price"
+  },
+  "listing.filter_price_max": {
+    "other": "Highest price"
+  },
+  "listing.filter_price_hint": {
+    "one": "Optional. Amount in %[2]s, up to %[1]d decimal place. Listings with no price are left out when a limit is set.",
+    "other": "Optional. Amount in %[2]s, up to %[1]d decimal places. Listings with no price are left out when a limit is set."
+  },
+  "listing.filter_price_invalid": {
+    "one": "Price limits were not applied. Enter an amount with up to %[1]d decimal place, for example %[2]s.",
+    "other": "Price limits were not applied. Enter an amount with up to %[1]d decimal places, for example %[2]s."
+  },
+  "listing.filter_price_order": {
+    "other": "Price limits were not applied. The highest price must not be below the lowest price."
   },
   "listing.tag.active": {
     "other": "active"

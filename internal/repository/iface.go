@@ -220,6 +220,9 @@ type ListingFilter struct {
 	Limit    int
 	// ActiveOwnersOnly hides listings whose owner is not an active member.
 	ActiveOwnersOnly bool
+	// MinPrice and MaxPrice bound the listed price in minor units, inclusive.
+	// Nil leaves that side open. A set bound leaves out listings with no price.
+	MinPrice, MaxPrice *int64
 }
 
 // ListingRepo covers offers and requests.
