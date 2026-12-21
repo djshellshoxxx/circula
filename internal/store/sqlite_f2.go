@@ -118,6 +118,20 @@ func (t *txImpl) ListAnnouncements(netID string, f AnnouncementFilter) ([]*domai
 	return out, rows.Err()
 }
 
+// DisputeCounts returns exact per-status dispute counts and the number of
+// posted dispute reversals for netID in one read-only aggregate query.
+func (t *txImpl) DisputeCounts(netID string) (DisputeCounts, error) {
+	var c DisputeCounts
+	err := t.row(`SELECT
+		COALESCE(SUM(status = 'open'), 0), COALESCE(SUM(status = 'under_review'), 0),
+		COALESCE(SUM(status = 'posting_pending'), 0), COALESCE(SUM(status = 'resolved'), 0),
+		COALESCE(SUM(status = 'withdrawn'), 0),
+		COALESCE(SUM(status = 'resolved' AND outcome IN ('upheld','partially_upheld')), 0)
+		FROM disputes WHERE network_id = ?`, netID).
+		Scan(&c.Open, &c.UnderReview, &c.PostingPending, &c.Resolved, &c.Withdrawn, &c.Reversals)
+	return c, mapErr(err)
+}
+
 func (t *txImpl) OverviewCounts(netID string, p OverviewParams) (OverviewCounts, error) {
 	var c OverviewCounts
 	now := ms(p.Now)

@@ -37,7 +37,24 @@ func (s *server) aboutNetwork(w http.ResponseWriter, r *http.Request, c *rc) {
 	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name)})
 }
 
-type netLink struct{ Name, Slug, Status string }
+// netLink is one picker row. Balance and Role are the viewer's own, set only
+// when they belong to several networks (E20); both are empty otherwise.
+type netLink struct{ Name, Slug, Status, Balance, Role string }
+
+// pickerRole names the viewer's role in one network from their own membership.
+func pickerRole(m *domain.Member) string {
+	var parts []string
+	if m.HasRole(domain.RoleAdmin) {
+		parts = append(parts, messages.Text("onboarding.networks.role.admin"))
+	}
+	if m.HasRole(domain.RoleReviewer) {
+		parts = append(parts, messages.Text("onboarding.networks.role.reviewer"))
+	}
+	if len(parts) == 0 {
+		return messages.Text("onboarding.networks.role.member")
+	}
+	return strings.Join(parts, ", ")
+}
 
 func (s *server) home(w http.ResponseWriter, r *http.Request) {
 	a, _, ok := s.authenticate(r)
@@ -63,7 +80,14 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			continue
 		}
-		links = append(links, netLink{n.Name, n.Slug, string(m.Status)})
+		link := netLink{Name: n.Name, Slug: n.Slug, Status: string(m.Status)}
+		if len(mems) > 1 && m.Status != domain.MemberDeparted {
+			link.Role = pickerRole(m)
+			if b, err := s.svc.GetBalance(r.Context(), a, m.NetworkID); err == nil { // pending members have no account
+				link.Balance = messages.Text("balance.amount", minus(plainAmt(b.Balance, b.Decimals)), unitFor(n.Policy.CurrencyName, b.Balance, b.Decimals))
+			}
+		}
+		links = append(links, link)
 	}
 	if len(links) == 1 {
 		http.Redirect(w, r, "/n/"+links[0].Slug, http.StatusSeeOther)

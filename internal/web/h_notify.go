@@ -303,9 +303,10 @@ type reportRow struct {
 }
 
 type reportsData struct {
-	Rows   []reportRow
-	Filter string
-	Next   string
+	Rows     []reportRow
+	Filter   string
+	Next     string
+	Disputes *service.DisputeSummary // aggregate counts only (E10)
 }
 
 func (s *server) reportQueue(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -323,7 +324,12 @@ func (s *server) reportQueue(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
-	d := &reportsData{Filter: status}
+	sum, err := s.svc.AdminDisputeSummary(r.Context(), c.actor, c.netID())
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	d := &reportsData{Filter: status, Disputes: sum}
 	for _, x := range rs {
 		row := reportRow{ID: x.ID, Reporter: x.ReporterName, Target: x.TargetLabel, Note: x.Note,
 			Status: x.Status, HandlingNote: x.HandlingNote, Open: x.Status == "open", Created: c.when(x.CreatedAt)}

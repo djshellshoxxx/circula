@@ -1819,6 +1819,42 @@
   "report.filter_all": {
     "other": "All"
   },
+  "report.disputes.heading": {
+    "other": "Dispute overview"
+  },
+  "report.disputes.explanation": {
+    "other": "Counts of this network's disputes, read when the page loads. No names or amounts are shown, and nothing here changes a case."
+  },
+  "report.disputes.status_open": {
+    "other": "Open"
+  },
+  "report.disputes.status_under_review": {
+    "other": "Under review"
+  },
+  "report.disputes.status_posting_pending": {
+    "other": "Decided, reversal not yet posted"
+  },
+  "report.disputes.status_resolved": {
+    "other": "Decided"
+  },
+  "report.disputes.status_withdrawn": {
+    "other": "Withdrawn"
+  },
+  "report.disputes.reversals": {
+    "other": "Decisions that ordered a reversal"
+  },
+  "report.disputes.response_overdue": {
+    "other": "Past the response deadline with no response"
+  },
+  "report.disputes.decision_overdue": {
+    "other": "Past the decision target"
+  },
+  "report.disputes.empty": {
+    "other": "No disputes have been opened in this network yet. Members open one from a completed trade."
+  },
+  "report.disputes.list_link": {
+    "other": "Open the dispute list"
+  },
   "report.about": {
     "other": "%[1]s about %[2]s %[3]s"
   },
@@ -2501,6 +2537,21 @@
   },
   "onboarding.networks.create": {
     "other": "Create a network"
+  },
+  "onboarding.networks.balance": {
+    "other": "Your balance: %[1]s"
+  },
+  "onboarding.networks.role": {
+    "other": "Your role: %[1]s"
+  },
+  "onboarding.networks.role.member": {
+    "other": "member"
+  },
+  "onboarding.networks.role.admin": {
+    "other": "administrator"
+  },
+  "onboarding.networks.role.reviewer": {
+    "other": "reviewer"
   },
   "onboarding.networks.status.pending": {
     "other": "pending"

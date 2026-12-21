@@ -3,7 +3,12 @@
 ## 2026-12-21 Pacific: member privacy summary (E07) and account security summary (E12)
 
 - [x] `GET /n/{slug}/privacy` (E07): viewer-only read of accepted terms version (`CurrentTerms`), links to own history export and erasure (erasure only once departed), static admin-visibility text. No deferral status shown: no member-facing service read exists. `TestE07PrivacyDashboard`.
+
 - [x] `/account/security` (E12): summary block linking sessions, recovery codes (count from existing `MFAStatus`), MFA section and password. `TestE12SecurityCentreSummary`. SEC-004 inventory updated for the new GET route.
+## 2026-12-21 Pacific: read-only dashboards (E10 dispute overview, E20 network picker summary)
+
+- [x] E10: `/n/{slug}/admin/reports` opens with dispute counts by real status (open, under review, decided-not-posted, decided, withdrawn), decisions that ordered a reversal, and open cases past the response deadline / decision target (policy bound at opening). Counts only, no names; one read-only aggregate `DisputeCounts` (`TestDisputeCountsByStatusAndNetwork`, `TestAdminDisputeSummary`, `TestAdminDisputeOverviewOnReportQueue`).
+- [x] E20: the network picker (`/`) shows the viewer's own role and exact balance per network when they belong to several (`TestNetworkPickerShowsOwnRoleAndBalance`). No tables, migrations, ledger writes or JS.
 
 ## 2026-12-21 Pacific: member read views (E13 listing price filter, E04 dashboard trade summary)
 
