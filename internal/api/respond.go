@@ -117,6 +117,9 @@ func fromErr(err error) (*apiError, bool) {
 	if errors.As(err, &ae) {
 		return ae, true
 	}
+	if errors.Is(err, service.ErrExportTooLarge) {
+		return exportTooLarge(), true
+	}
 	if httpx.IsBusy(err) { // lock contention is retryable, not a fault (OPS-011)
 		return &apiError{status: 503, code: "unavailable", detail: "the service is busy; retry shortly", retryAfter: "5"}, true
 	}

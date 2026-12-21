@@ -3263,8 +3263,11 @@ paths:
         of the network is erased (admin scopes) or the exporting person is erased.
         Limits as built, counting running exports as held: 5 live exports per person (429 rate-limited with
         Retry-After 3600), 50 in total and 64 MiB in total, reserved while the archive is written (503 unavailable
-        with Retry-After 60), and 4 running at once (503 unavailable with Retry-After 10). An unusable spool
-        directory or a member erasure during an admin-scope export is also 503 unavailable. Idempotency-Key is optional.
+        with Retry-After 60), and 4 running at once (503 unavailable with Retry-After 10). Each export is also
+        bounded by export-max-bytes (default 32 MiB; 413 payload-too-large) and export-max-duration (default 30s;
+        503 unavailable with Retry-After). Caller authorization is verified before shared spool capacity is
+        reserved or disclosed. An unusable spool directory or a member erasure during an export is also 503
+        unavailable. Idempotency-Key is optional.
         As built: no queued, running or failed states are exposed.
       security:
         - cookieAuth: []
@@ -3303,7 +3306,7 @@ paths:
       operationId: getExport
       tags: [Exports]
       summary: Export job status (API-065)
-      description: Only the person and network that created the export. Expired or foreign exports are 404.
+      description: Only the person and network that created the export, subject to live scope authorization (SA2-17, CPS-014). Expired or foreign exports are 404.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -3316,6 +3319,7 @@ paths:
               schema: {$ref: '#/components/schemas/Export'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '429': {$ref: '#/components/responses/RateLimited'}
@@ -3327,7 +3331,7 @@ paths:
       operationId: getExportArtefact
       tags: [Exports]
       summary: Download an export artefact (API-065, DAT-040)
-      description: Served only after the stored bytes match the recorded SHA-256; otherwise 500 internal-error. Returned as an attachment with X-Content-SHA256.
+      description: Served only after live scope authorization (SA2-17, CPS-014) and verification that the stored bytes match the recorded SHA-256; otherwise 500 internal-error. Returned as an attachment with X-Content-SHA256.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -3347,6 +3351,7 @@ paths:
               schema: {type: string, format: binary}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '429': {$ref: '#/components/responses/RateLimited'}

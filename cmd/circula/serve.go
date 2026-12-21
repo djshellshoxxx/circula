@@ -65,7 +65,7 @@ func newServiceWithClock(st store.Store, cfg *Config, clk domain.Clock) (*servic
 		denied = denylistLookup(l)
 		cleanup = func() { _ = l.Close() }
 	}
-	svc, err := service.New(st, service.Config{
+	sc := service.Config{
 		Clock:          clk,
 		PasswordDenied: denied, // SEC-002 offline breached-password list; nil when unset
 		SessionIdle:    cfg.SessionIdle,
@@ -84,7 +84,9 @@ func newServiceWithClock(st store.Store, cfg *Config, clk domain.Clock) (*servic
 		RequireMFAForAdmins: cfg.RequireMFAAdmins,
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
-	})
+	}
+	applyExportConfig(&sc, cfg) // FR-095
+	svc, err := service.New(st, sc)
 	if err != nil {
 		cleanup()
 		return nil, func() {}, err
@@ -332,31 +334,7 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 		(&jobRunner{cfg: cfg, svc: svc, st: st, logger: logger, metrics: m}).run(jobCtx)
 	}()
 
-	ops.ready.Store(true)
-	serveErr := make(chan error, 1)
-	go func() {
-		if useTLS {
-			serveErr <- srv.ServeTLS(ln, "", "")
-			return
-		}
-		serveErr <- srv.Serve(ln)
-	}()
-
-	var runErr error
-	select {
-	case <-ctx.Done():
-		logger.Info("shutdown requested")
-	case err := <-serveErr:
-		if !errors.Is(err, http.ErrServerClosed) {
-			runErr = err
-		}
-	}
-	ops.ready.Store(false)
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), graceFor(cfg))
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil && runErr == nil {
-		runErr = fmt.Errorf("shutdown: %w", err)
-	}
+	runErr := serveHTTPWithGrace(ctx, srv, ln, useTLS, graceFor(cfg), logger, ops.ready.Store)
 	cancelJobs()
 	jobs.Wait()
 	logger.Info("circula stopped")
@@ -390,9 +368,11 @@ func newHandlers(svc *service.Service, cfg *Config, logger *slog.Logger) (apiH, 
 	if err := prepareExportSpool(spool); err != nil { // BR-06: fail closed at start
 		return nil, nil, fmt.Errorf("export-spool-dir: %w", err)
 	}
-	apiH = api.NewHandlerWithOptions(svc, api.Options{Logger: logger, CSRFKey: key, Edge: edge,
+	apiOpt := api.Options{Logger: logger, CSRFKey: key, Edge: edge,
 		PrincipalPerMinute: cfg.APIRatePrincipal, IPPerMinute: cfg.APIRateAddress, // SEC-006
-		ExportSpoolDir: spool})
+		ExportSpoolDir: spool}
+	applyAPIExportOptions(&apiOpt, cfg) // FR-095
+	apiH = api.NewHandlerWithOptions(svc, apiOpt)
 	webH = web.NewHandlerWith(svc, web.Options{
 		SetupSecret: cfg.SetupSecret, Edge: edge, PublicBaseURL: cfg.PublicBaseURL, CSRFKey: key,
 		SessionIdle: cfg.SessionIdle, SessionMax: cfg.SessionMax, Logger: logger,
