@@ -136,16 +136,20 @@ func verifyPassword(ctx context.Context, work *passwordwork.Ticket, pw, encoded 
 }
 
 // equalizeArgonParams computes a bounded padding Argon2id pass when a stored
-// legacy hash has lower work than target, so a wrong password against a legacy
-// hash does not return faster than an unknown login evaluated against target
-// (SEC-005, DEC-006). Returns ok=false when stored already costs at least target.
+// legacy hash does not match target's parameter shape or has lower time cost,
+// so a wrong password against a legacy hash does not return faster than an
+// unknown login evaluated against target (SEC-005, DEC-006).
+//
+// A reduced time-delta pass (Time = target.Time - stored.Time) is computed
+// ONLY when MemoryKiB, Threads, and KeyLen match target and stored.Time < target.Time.
+// When Threads and KeyLen match target and stored strictly dominates target on
+// both MemoryKiB (>=) and Time (>=), ok=false is returned because the stored
+// verification already performed at least target's work with the same lane count.
+// For any other parameter shape mismatch (differing Threads, differing KeyLen,
+// lower MemoryKiB, or higher MemoryKiB with lower Time), a full target-parameter
+// pass is returned so wall-clock time is never underestimated by a memory*time model.
 func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
 	if target.Threads == 0 || target.Time == 0 || target.MemoryKiB == 0 || target.KeyLen == 0 {
-		return Argon2Params{}, false
-	}
-	storedWork := uint64(stored.MemoryKiB) * uint64(stored.Time)
-	targetWork := uint64(target.MemoryKiB) * uint64(target.Time)
-	if storedWork >= targetWork {
 		return Argon2Params{}, false
 	}
 	saltLen := target.SaltLen
@@ -155,47 +159,23 @@ func equalizeArgonParams(stored, target Argon2Params) (Argon2Params, bool) {
 	if saltLen > maxPHCBytes {
 		saltLen = maxPHCBytes
 	}
-	if stored.MemoryKiB == target.MemoryKiB && stored.Threads == target.Threads && stored.Time < target.Time {
-		return Argon2Params{
-			MemoryKiB: target.MemoryKiB,
-			Time:      target.Time - stored.Time,
-			Threads:   target.Threads,
-			KeyLen:    target.KeyLen,
-			SaltLen:   saltLen,
-		}, true
-	}
-	deficit := targetWork - storedWork
-	memTarget := uint64(target.MemoryKiB)
-	if deficit >= memTarget {
-		t := deficit / memTarget
-		if rem := deficit % memTarget; rem >= (memTarget+1)/2 && t < uint64(target.Time) {
-			t++
+	if stored.Threads == target.Threads && stored.KeyLen == target.KeyLen {
+		if stored.MemoryKiB == target.MemoryKiB && stored.Time < target.Time {
+			return Argon2Params{
+				MemoryKiB: target.MemoryKiB,
+				Time:      target.Time - stored.Time,
+				Threads:   target.Threads,
+				KeyLen:    target.KeyLen,
+				SaltLen:   saltLen,
+			}, true
 		}
-		if t < 1 {
-			t = 1
+		if stored.MemoryKiB >= target.MemoryKiB && stored.Time >= target.Time {
+			return Argon2Params{}, false
 		}
-		if t > uint64(target.Time) {
-			t = uint64(target.Time)
-		}
-		return Argon2Params{
-			MemoryKiB: target.MemoryKiB,
-			Time:      uint32(t), //nolint:gosec // clamped to target.Time
-			Threads:   target.Threads,
-			KeyLen:    target.KeyLen,
-			SaltLen:   saltLen,
-		}, true
-	}
-	minMem := uint64(8) * uint64(target.Threads)
-	m := deficit
-	if m < minMem {
-		m = minMem
-	}
-	if m > memTarget {
-		m = memTarget
 	}
 	return Argon2Params{
-		MemoryKiB: uint32(m), //nolint:gosec // clamped to target.MemoryKiB
-		Time:      1,
+		MemoryKiB: target.MemoryKiB,
+		Time:      target.Time,
 		Threads:   target.Threads,
 		KeyLen:    target.KeyLen,
 		SaltLen:   saltLen,

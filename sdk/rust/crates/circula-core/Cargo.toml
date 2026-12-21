@@ -1,0 +1,20 @@
+[package]
+name = "circula-core"
+description = "Portable no_std mutual-credit ledger kernel, exact integer money, state machines, capacity checks, and protocol versioning for Circula (CPS-001..004)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.81"
+repository.workspace = true
+
+[features]
+default = ["std"]
+std = ["serde/std", "sha2/std"]
+
+[dependencies]
+serde.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json = { workspace = true, features = ["std"] }

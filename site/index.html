@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta name="description" content="Circula — self-hosted mutual-credit ledger, portable Rust protocol SDK, CPS specifications, and zero-dependency in-browser WebAssembly verifier.">
+  <meta name="color-scheme" content="dark light">
+  <title>Circula — Protocol Specifications &amp; In-Browser WASM Verifier</title>
+  <link rel="icon" type="image/svg+xml" href="./cdl-mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Circula home">
+        <img class="brand-mark" src="./cdl-mark.svg" alt="Circuit Drift Labs mark" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-title">Circula</span>
+          <span class="brand-subtitle">Protocol &amp; WASM Verifier</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#verifier">Verifier</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#protocols">Protocols</a>
+        <a href="#sdk">SDK &amp; Security</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="wasm-status-pill" class="status-pill status-loading" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="wasm-status-text">Loading WASM</span>
+        </span>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch color theme" aria-pressed="false">
+          <span id="theme-toggle-label">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="eyebrow">Circuit Drift Labs · AGPL-3.0-only</p>
+        <h1 id="hero-heading">Verifiable mutual-credit accounting in Go, Rust, and WebAssembly.</h1>
+        <p class="lead">
+          Circula is a self-hosted credit-ledger service for trading networks. Every posting is an
+          append-only double entry, every command emits a hash-chained audit event, and this static
+          site executes the real <code>circula_wasm.wasm</code> evaluator locally in your browser with
+          zero host imports and zero external requests.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#verifier">Open In-Browser Verifier</a>
+          <a class="btn btn-secondary" href="#protocols">Read CPS Overview</a>
+          <a class="btn btn-ghost" href="https://github.com/djshellshoxxx/circula">View Source on GitHub</a>
+        </div>
+      </div>
+
+      <dl class="hero-metrics" aria-label="Key technical guarantees">
+        <div class="metric-card">
+          <dt>WASM Host Imports</dt>
+          <dd>0 imports</dd>
+        </div>
+        <div class="metric-card">
+          <dt>Core Safety</dt>
+          <dd><code>#![forbid(unsafe_code)]</code></dd>
+        </div>
+        <div class="metric-card">
+          <dt>FFI ABI Surface</dt>
+          <dd>4 linear-memory exports</dd>
+        </div>
+        <div class="metric-card">
+          <dt>Go Release Binary</dt>
+          <dd><code>CGO_ENABLED=0</code></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="overview" class="section" aria-labelledby="overview-heading">
+      <div class="section-heading">
+        <p class="eyebrow">01 · Overview</p>
+        <h2 id="overview-heading">Self-hosted ledger with independent verification</h2>
+        <p>
+          Members of a Circula network propose, accept, and settle trades that move accounting credits
+          between accounts. Credits exist solely within one network as a record of value exchanged.
+          Verification logic is specified independently of Go and SQLite so auditors and clients can
+          validate money bounds, state transitions, audit chains, signed checkpoints, and backup
+          manifests offline.
+        </p>
+      </div>
+
+      <div class="card-grid grid-3">
+        <article class="info-card">
+          <h3>Double-Entry Integrity</h3>
+          <p>
+            Exact signed 64-bit minor-unit arithmetic (<code>0..=4</code> decimals), checked
+            <code>[-MAX_BALANCE, MAX_BALANCE]</code> bounds, atomic two-leg posting, and full
+            reconciliation checks prevent silent drift or floating-point rounding.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Tamper-Evident Audit &amp; Backups</h3>
+          <p>
+            Every command appends to a per-scope SHA-256 hash chain using <code>\x1f</code>-delimited
+            canonical encoding. Off-host v2 anchors, HMAC-v2 backup manifests, and
+            <code>CIRCBK1</code> AES-256-GCM containers protect history and snapshots.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Zero-Trust Browser Execution</h3>
+          <p>
+            Every verifier panel below runs strictly client-side through
+            <code>./pkg/circula_wasm.wasm</code>. No inputs, keys, manifests, or audit records ever
+            leave your browser tab.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="verifier" class="section" aria-labelledby="verifier-heading">
+      <div class="section-heading">
+        <p class="eyebrow">02 · Interactive Verifier</p>
+        <h2 id="verifier-heading">Run <code>circula_wasm.wasm</code> in your browser</h2>
+        <p>
+          Each tab calls the compiled Rust protocol evaluator using its exact JSON request contract
+          over the 4-function linear-memory ABI (<code>circula_alloc</code>,
+          <code>circula_dealloc</code>, <code>circula_eval_json</code>, <code>circula_last_len</code>).
+        </p>
+      </div>
+
+      <div id="wasm-error-banner" class="alert alert-warning" hidden>
+        <strong>WASM module unavailable.</strong>
+        <span id="wasm-error-detail"></span>
+      </div>
+
+      <div class="verifier-shell">
+        <div class="tablist" role="tablist" aria-label="Protocol verification tools">
+          <button id="tab-money" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-money" tabindex="0">
+            Money (CPS-001)
+          </button>
+          <button id="tab-audit" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-audit" tabindex="-1">
+            Audit Chain (CPS-013)
+          </button>
+          <button id="tab-manifest" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-manifest" tabindex="-1">
+            Manifest HMAC-v2
+          </button>
+          <button id="tab-checkpoint" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-checkpoint" tabindex="-1">
+            Ed25519 Checkpoint
+          </button>
+          <button id="tab-controller" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-controller" tabindex="-1">
+            Controller (econ.input.v2)
+          </button>
+          <button id="tab-backup-anchor" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-backup-anchor" tabindex="-1">
+            CIRCBK1 &amp; Anchor v2
+          </button>
+        </div>
+
+        <!-- Panel 1: Money -->
+        <section id="panel-money" class="tab-panel" role="tabpanel" aria-labelledby="tab-money" tabindex="0">
+          <div class="panel-header">
+            <div>
+              <h3>Exact Money Parser &amp; Formatter</h3>
+              <p class="panel-desc">Parse decimal strings into signed 64-bit integer minor units or format minor units back to canonical decimal text.</p>
+            </div>
+            <span class="op-badge"><code>parse_amount</code> · <code>format_amount</code></span>
+          </div>
+
+          <div class="subgrid-2">
+            <form id="form-parse-amount" class="tool-form" novalidate>
+              <h4>Parse Decimal Amount</h4>
+              <label for="parse-text">Decimal text</label>
+              <input id="parse-text" name="text" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 25.50">
+              <label for="parse-decimals">Decimals (0–4)</label>
+              <input id="parse-decimals" name="decimals" type="number" min="0" max="4" step="1" value="2">
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run parse_amount</button>
+                <button class="btn btn-secondary" type="button" data-sample="parse_amount">Load Sample</button>
+              </div>
+              <div id="out-parse-amount" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>parse_amount</code>.</p>
+              </div>
+            </form>
+
+            <form id="form-format-amount" class="tool-form" novalidate>
+              <h4>Format Minor Units</h4>
+              <label for="format-amount">Minor units (signed 64-bit integer string)</label>
+              <input id="format-amount" name="amount" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. -9223372036854775808">
+              <label for="format-decimals">Decimals (0–4)</label>
+              <input id="format-decimals" name="decimals" type="number" min="0" max="4" step="1" value="4">
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run format_amount</button>
+                <button class="btn btn-secondary" type="button" data-sample="format_amount">Load Sample</button>
+              </div>
+              <div id="out-format-amount" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to evaluate <code>format_amount</code>.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Panel 2: Audit Hash & Chain -->
+        <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>AuditHash &amp; Chain Verifier</h3>
+              <p class="panel-desc">Compute the canonical SHA-256 hash of a single audit event or verify an ordered event chain against an optional recorded head.</p>
+            </div>
+            <span class="op-badge"><code>audit_hash</code> · <code>verify_audit_chain</code></span>
+          </div>
+
+          <div class="subgrid-2">
+            <form id="form-audit-hash" class="tool-form" novalidate>
+              <h4>Hash Single Event</h4>
+              <label for="audit-event-json">Audit event JSON object</label>
+              <textarea id="audit-event-json" rows="12" spellcheck="false" placeholder='{"prev_hash": "", "seq": 1, ...}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run audit_hash</button>
+                <button class="btn btn-secondary" type="button" data-sample="audit_hash">Load Sample</button>
+              </div>
+              <div id="out-audit-hash" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to compute the canonical audit hash.</p>
+              </div>
+            </form>
+
+            <form id="form-verify-chain" class="tool-form" novalidate>
+              <h4>Verify Ordered Chain</h4>
+              <label for="audit-chain-json">Payload JSON (<code>events</code> and optional <code>head</code>)</label>
+              <textarea id="audit-chain-json" rows="12" spellcheck="false" placeholder='{"events": [...], "head": {"seq": 1, "hash": "..."}}'></textarea>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Run verify_audit_chain</button>
+                <button class="btn btn-secondary" type="button" data-sample="verify_audit_chain">Load Sample</button>
+              </div>
+              <div id="out-verify-chain" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit to verify hash linkage and sequence integrity.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Panel 3: Backup Manifest HMAC-v2 -->
+        <section id="panel-manifest" class="tab-panel" role="tabpanel" aria-labelledby="tab-manifest" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Backup Manifest HMAC-v2 Verifier</h3>
+              <p class="panel-desc">Verify canonical JSON <code>circula-backup-v2\n</code> HMAC-SHA256 tags in constant time. Keys remain strictly in browser memory.</p>
+            </div>
+            <span class="op-badge"><code>verify_manifest_v2</code></span>
+          </div>
+
+          <form id="form-manifest-v2" class="tool-form" novalidate>
+            <label for="manifest-json">Backup manifest JSON</label>
+            <textarea id="manifest-json" rows="11" spellcheck="false" placeholder='{"format": 1, "hmac_version": 2, ...}'></textarea>
+
+            <div class="subgrid-2">
+              <div>
+                <label for="manifest-key-mode">Key encoding</label>
+                <select id="manifest-key-mode">
+                  <option value="key_utf8">UTF-8 string (key_utf8)</option>
+                  <option value="key_hex">Hex bytes (key_hex)</option>
+                </select>
+              </div>
+              <div>
+                <label for="manifest-key">HMAC key (processed locally)</label>
+                <input id="manifest-key" type="text" autocomplete="off" spellcheck="false" placeholder="Enter HMAC key">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Verify Manifest HMAC-v2</button>
+              <button class="btn btn-secondary" type="button" data-sample="verify_manifest_v2">Load Sample</button>
+            </div>
+            <div id="out-manifest-v2" class="result-box" role="status" aria-live="polite">
+              <p class="result-placeholder">Submit to verify the v2 backup manifest MAC.</p>
+            </div>
+          </form>
+        </section>
+
+        <!-- Panel 4: Ed25519 Signed Checkpoint -->
+        <section id="panel-checkpoint" class="tab-panel" role="tabpanel" aria-labelledby="tab-checkpoint" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Ed25519 Signed Checkpoint Verifier</h3>
+              <p class="panel-desc">Strictly verify domain-separated <code>circula.checkpoint.v1\n</code> Ed25519 checkpoint signatures against a 64-hex public key.</p>
+            </div>
+            <span class="op-badge"><code>verify_checkpoint_ed25519</code></span>
+          </div>
+
+          <form id="form-checkpoint" class="tool-form" novalidate>
+            <div class="subgrid-2">
+              <div>
+                <label for="cp-pubkey-hex">Ed25519 public key (64 hex chars)</label>
+                <input id="cp-pubkey-hex" type="text" autocomplete="off" spellcheck="false" placeholder="64 lowercase hex characters">
+              </div>
+              <div>
+                <label for="cp-expected-signer">Expected signer ID (optional)</label>
+                <input id="cp-expected-signer" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. operator-alpha">
+              </div>
+            </div>
+            <label for="cp-json">Signed checkpoint JSON</label>
+            <textarea id="cp-json" rows="11" spellcheck="false" placeholder='{"payload": {...}, "signer_id": "...", "signature_hex": "..."}'></textarea>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Verify Ed25519 Checkpoint</button>
+              <button class="btn btn-secondary" type="button" data-sample="verify_checkpoint_ed25519">Load Sample</button>
+            </div>
+            <div id="out-checkpoint" class="result-box" role="status" aria-live="polite">
+              <p class="result-placeholder">Submit to verify the signed checkpoint.</p>
+            </div>
+          </form>
+        </section>
+
+        <!-- Panel 5: Controller Step -->
+        <section id="panel-controller" class="tab-panel" role="tabpanel" aria-labelledby="tab-controller" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3><code>econ.input.v2</code> Controller Step Evaluator</h3>
+              <p class="panel-desc">Evaluate one closed adaptive-controller window deterministically and reproduce the canonical <code>econ.input.v2</code> SHA-256 replay hash.</p>
+            </div>
+            <span class="op-badge"><code>controller_step</code></span>
+          </div>
+
+          <form id="form-controller" class="tool-form" novalidate>
+            <label for="controller-json">Controller request JSON (<code>policy</code>, <code>prior</code>, <code>snapshot</code>)</label>
+            <textarea id="controller-json" rows="14" spellcheck="false" placeholder='{"policy": {...}, "prior": {...}, "snapshot": {...}}'></textarea>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Evaluate Controller Step</button>
+              <button class="btn btn-secondary" type="button" data-sample="controller_step">Load Sample</button>
+            </div>
+            <div id="out-controller" class="result-box" role="status" aria-live="polite">
+              <p class="result-placeholder">Submit to compute bounded weight decisions and canonical <code>input_hash</code>.</p>
+            </div>
+          </form>
+        </section>
+
+        <!-- Panel 6: CIRCBK1 Header & Audit Anchor v2 -->
+        <section id="panel-backup-anchor" class="tab-panel" role="tabpanel" aria-labelledby="tab-backup-anchor" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3><code>CIRCBK1</code> Header Inspector &amp; Audit Anchor v2 Verifier</h3>
+              <p class="panel-desc">Inspect encrypted backup container headers (&ge; 36 bytes hex) and validate off-host v2 audit-chain anchors with optional HMAC verification.</p>
+            </div>
+            <span class="op-badge"><code>inspect_circbk1_header</code> · <code>verify_anchor_v2</code></span>
+          </div>
+
+          <div class="subgrid-2">
+            <form id="form-circbk1" class="tool-form" novalidate>
+              <h4>Inspect CIRCBK1 Header</h4>
+              <label for="circbk1-hex">Header hex (&ge; 36 bytes / 72 hex chars)</label>
+              <textarea id="circbk1-hex" rows="5" spellcheck="false" placeholder="43495243424b31..."></textarea>
+              <p class="field-hint">
+                Layout: magic <code>CIRCBK1</code> (7B) | KDF (1B) | chunk size BE (4B) | salt (16B) | nonce prefix (8B).
+              </p>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Inspect Header</button>
+                <button class="btn btn-secondary" type="button" data-sample="inspect_circbk1_header">Load Sample</button>
+              </div>
+              <div id="out-circbk1" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit a hex-encoded <code>CIRCBK1</code> header to parse.</p>
+              </div>
+            </form>
+
+            <form id="form-anchor-v2" class="tool-form" novalidate>
+              <h4>Verify Audit Anchor v2</h4>
+              <label for="anchor-json">Audit anchor JSON</label>
+              <textarea id="anchor-json" rows="10" spellcheck="false" placeholder='{"version": 2, "db_id": "...", "networks": [...], "platform": {...}}'></textarea>
+              <label for="anchor-key-hex">Optional HMAC key hex (zeroized after check)</label>
+              <input id="anchor-key-hex" type="text" autocomplete="off" spellcheck="false" placeholder="Optional hex-encoded anchor MAC key">
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Verify Anchor v2</button>
+                <button class="btn btn-secondary" type="button" data-sample="verify_anchor_v2">Load Sample</button>
+              </div>
+              <div id="out-anchor-v2" class="result-box" role="status" aria-live="polite">
+                <p class="result-placeholder">Submit an audit anchor v2 document to validate.</p>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="architecture" class="section" aria-labelledby="architecture-heading">
+      <div class="section-heading">
+        <p class="eyebrow">03 · Architecture</p>
+        <h2 id="architecture-heading">Three layers, one deterministic protocol</h2>
+        <p>
+          Go handles stateful serving, SQLite persistence, and operations; Rust implements pure
+          portable verification crates; WebAssembly executes the exact same Rust logic directly in
+          browsers and Node.js without any runtime dependencies.
+        </p>
+      </div>
+
+      <div class="card-grid grid-3">
+        <article class="info-card">
+          <h3>Go Service Binary</h3>
+          <p>
+            Single static binary (<code>CGO_ENABLED=0</code>) using a pure-Go SQLite driver.
+            Serves the progressive web UI, scoped <code>/api/v1</code> JSON API, health/readiness
+            probes, and operator commands (<code>migrate</code>, <code>backup</code>,
+            <code>restore</code>, <code>verify-ledger</code>, <code>audit-anchor</code>).
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Rust Protocol SDK</h3>
+          <p>
+            Pure workspace under <code>sdk/rust/</code> targeting Rust 1.81+ with
+            <code>#![no_std]</code> + <code>alloc</code> support across core, economics, and
+            cryptography crates. Verified differentially against Go test vectors in CI.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>WebAssembly Evaluator</h3>
+          <p>
+            <code>circula-wasm</code> compiles to <code>wasm32-unknown-unknown</code> with zero
+            host imports. Communication uses UTF-8 JSON buffers over 4 exports guarded by a 16 MiB
+            <code>MAX_FFI_BYTES</code> bound and panic-to-JSON catching.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="protocols" class="section" aria-labelledby="protocols-heading">
+      <div class="section-heading">
+        <p class="eyebrow">04 · Protocol Specifications</p>
+        <h2 id="protocols-heading">Circula Protocol Specification (CPS)</h2>
+        <p>
+          Normative documents live under <code>docs/protocols/</code> with JSON schemas, SMT-LIB
+          invariants, and cross-language conformance vectors.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spec-table">
+          <caption class="sr-only">Circula Protocol Specification summary</caption>
+          <thead>
+            <tr>
+              <th scope="col">Spec</th>
+              <th scope="col">Domain</th>
+              <th scope="col">Summary</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>CPS-002</code></th>
+              <td>Mutual-Credit Ledger</td>
+              <td><code>LED-1..7</code>, integer money bounds, state machines, atomic two-leg posting, reservations, idempotency, and compensating reversals.</td>
+              <td>Normative</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>CPS-006</code></th>
+              <td>Canonical Replay</td>
+              <td>Deterministic adaptive-controller step evaluation and canonical <code>econ.input.v2</code> SHA-256 input hashing.</td>
+              <td>Pure / Unwired</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>CPS-013</code></th>
+              <td>Audit &amp; Backup Integrity</td>
+              <td><code>\x1f</code>-delimited SHA-256 <code>AuditHash</code>, off-host v2 anchors, HMAC-v2 backup manifests, <code>CIRCBK1</code> AES-256-GCM containers, and Ed25519 checkpoints.</td>
+              <td>Normative (§1–§5)</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>CPS-017</code></th>
+              <td>Interoperability</td>
+              <td><code>/api/v1</code> semver rules, signed <code>int64</code> minor-unit wire strings, strict JSON decoding, and RFC 9457 error codes.</td>
+              <td>Normative</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>INTERFACE-CONTRACT</code></th>
+              <td>Team Boundary v1.0</td>
+              <td>Ownership matrix, dependency graph, adapter rules, and differential conformance gates between Go and Rust SDK.</td>
+              <td>Active</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>THREAT-MODEL-CRYPTO</code></th>
+              <td>Security Reference</td>
+              <td>Trust boundaries <code>TB1..TB4</code>, approved primitives, constant-time checks, and secret zeroization requirements.</td>
+              <td>Normative</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sdk" class="section" aria-labelledby="sdk-heading">
+      <div class="section-heading">
+        <p class="eyebrow">05 · Rust SDK Crates &amp; Security</p>
+        <h2 id="sdk-heading">Auditable crates and defensive defaults</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spec-table">
+          <caption class="sr-only">Rust SDK workspace crates</caption>
+          <thead>
+            <tr>
+              <th scope="col">Crate</th>
+              <th scope="col">Role</th>
+              <th scope="col">Key Modules / Guarantees</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>circula-core</code></th>
+              <td>Ledger primitives</td>
+              <td>Exact money parsing/formatting, bounded arithmetic, tx/dispute/member state machines, capacity profile. <code>no_std</code> + <code>alloc</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-econ</code></th>
+              <td>Pure economics</td>
+              <td>Activity scoring, bounded adaptive controller (<code>econ.input.v2</code>), exact floor reward arithmetic with cap precedence.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-crypto</code></th>
+              <td>Integrity &amp; crypto</td>
+              <td>Audit hash/chain verifier, manifest HMAC-v2, strict Ed25519 checkpoints, replay fingerprinting, zeroizing secret wrappers.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-wasm</code></th>
+              <td>Browser / Node target</td>
+              <td>JSON evaluator isolated behind <code>#![forbid(unsafe_code)]</code>; 4-function linear-memory bridge with panic guard and 16 MiB cap.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-verify</code></th>
+              <td>Offline verifier CLI</td>
+              <td>Zero-dependency library and CLI verifying manifests, encrypted <code>CIRCBK1</code> backups, audit anchors, checkpoints, and audit chains with bounded regular-file reads.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-client</code></th>
+              <td>API client SDK</td>
+              <td>Transport-agnostic typed <code>/api/v1</code> client enforcing CPS-017 wire rules, RFC 9457 Problem Details, header redaction, and request framing safety.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>circula-conformance</code></th>
+              <td>Differential suite</td>
+              <td>Validates Rust crates against pinned CPS schemas and shared cross-language conformance vectors.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-grid grid-2 section-gap">
+        <article class="info-card">
+          <h3>Security Properties</h3>
+          <ul class="clean-list">
+            <li><code>#![forbid(unsafe_code)]</code> across protocol evaluation and crypto crates.</li>
+            <li>Constant-time comparisons via <code>subtle::ConstantTimeEq</code> for MACs, digests, and fingerprints.</li>
+            <li>Secret containers implement <code>ZeroizeOnDrop</code> and redact <code>Debug</code> output as <code>[REDACTED]</code>.</li>
+            <li>Strict Content Security Policy on this site: zero inline scripts, zero inline styles, zero external CDNs, and safe DOM rendering via <code>textContent</code>.</li>
+            <li>CI workflows pin every GitHub Action to a full 40-character commit SHA verified by <code>scripts/check-action-pins.sh</code>.</li>
+          </ul>
+        </article>
+        <article class="info-card">
+          <h3>Licensing</h3>
+          <p>
+            Circula is dual licensed. The open-source licence is GNU Affero General Public License
+            v3 (<code>AGPL-3.0-only</code>). Commercial licence terms are available on request from
+            the copyright holder and are not published in the repository.
+          </p>
+          <p>
+            Third-party Rust and Go dependencies retain their respective licences and are checked in
+            CI against the repository's approved licence list.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./cdl-mark.svg" alt="" width="24" height="24">
+        <span>Circula · Circuit Drift Labs · <code>AGPL-3.0-only</code></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/djshellshoxxx/circula">GitHub Repository</a>
+        <a href="https://djshellshoxxx.github.io/circuitdriftlabs/">Circuit Drift Labs</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

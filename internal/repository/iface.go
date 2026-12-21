@@ -39,10 +39,12 @@ type Tx interface {
 	PendingAdjustmentRepo
 	BreakGlassRepo
 	ErasureRepo
+	ErasureDeferralRepo
 	SetupStateRepo
 	SuspensionRepo
 	InactivityRepo
 	ClosureRepo
+	AdminRecoveryRepo
 	SignalRepo
 }
 
@@ -87,6 +89,19 @@ type PersonRepo interface {
 	GetPersonByLogin(login string) (*domain.Person, string, error)
 	GetPerson(id string) (*domain.Person, string, error)
 	SetPasswordHash(id, hash string) error
+	// SetCredentialRecoveredAt records that the credential was recovered or
+	// reset by anyone (AUD4-F02); a self-service change does not call it.
+	SetCredentialRecoveredAt(id string, at time.Time) error
+	// GetCredentialRecoveredAt returns nil when the credential was never
+	// recovered or reset.
+	GetCredentialRecoveredAt(id string) (*time.Time, error)
+	// RecordCredentialReset appends one reset of the credential to the
+	// append-only log (AUD4-F02, second layer). performedBy is the
+	// administrator who reset it; "" for an operator or recovery-code reset.
+	RecordCredentialReset(personID, performedBy, kind string, at time.Time) error
+	// CredentialResetPerformers lists the administrators who ever reset the
+	// credential of personID, however long ago.
+	CredentialResetPerformers(personID string) ([]string, error)
 	GetThrottle(login string) (failures int, lockedUntil time.Time, found bool, err error)
 	PutThrottle(login string, failures int, lockedUntil time.Time) error
 	DeleteThrottle(login string) error
@@ -166,8 +181,17 @@ type MemberRepo interface {
 	// LatestAdminGrant returns who granted the member's most recent admin role
 	// (live or revoked) and when. ok is false when the member never held it.
 	LatestAdminGrant(netID, memberID string) (by string, at time.Time, ok bool, err error)
-	// CountActiveAdmins counts members holding admin whose status is active.
-	CountActiveAdmins(netID string) (int, error)
+	// CountActiveAdmins counts members whose live admin role is in force at now
+	// and whose status is active. A recovery-granted role whose term has ended
+	// does not count (GOV-021).
+	CountActiveAdmins(netID string, now time.Time) (int, error)
+	// AdminGrants lists the member's live admin role assignments, each with the
+	// end of its recovery term (nil for a lasting grant).
+	AdminGrants(netID, memberID string) ([]domain.AdminGrant, error)
+	// RevokeRoleByID revokes one live role assignment by id; false when it was
+	// not live. The GOV-021 term expiry uses it so that a lasting grant the
+	// member also holds is left alone.
+	RevokeRoleByID(netID, id string, at time.Time) (bool, error)
 }
 
 // AccountRepo covers accounts, cached balances and reservations.

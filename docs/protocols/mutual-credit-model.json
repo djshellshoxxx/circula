@@ -1,0 +1,76 @@
+{
+  "version": "0.1-draft",
+  "status": "recovered-not-approved",
+  "volume": "CPS-002",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "source_blobs": {
+    "internal/domain/money.go": "c7bed73265fce64bcb47cd27d5e9ea5bb0833329",
+    "internal/domain/types.go": "f4a5e6559ca3546f4f9c4772ccf2debb3e9d9f4d",
+    "internal/domain/statemachine.go": "53593dee606606d2d0f1d3b0db77519a85e87531",
+    "internal/service/posting.go": "7b053ae72012cd320f8551082d65da7b079f1ad6",
+    "internal/service/reversal.go": "90931259b59d8aa0d31c71879130537bfc2f6f5b",
+    "internal/service/idempotency.go": "1a59b9e39528c9edd41cd2818565568386739d4d",
+    "internal/integrity/check.go": "a4496a9882ab43847dbc59a4d499f6a7b3dcd2ff",
+    "internal/integrity/credit_limits.go": "7753f26d835e942e55e763ca151860d59df0b53b"
+  },
+  "requirements": ["LED-1", "LED-2", "LED-3", "LED-4", "LED-5", "DOM-007", "DOM-019", "DOM-020", "DAT-025"],
+  "constants": {
+    "max_balance": "4611686018427387904",
+    "max_policy_amount": "1125899906842624",
+    "min_int64": "-9223372036854775808",
+    "max_int64": "9223372036854775807"
+  },
+  "contracts": {
+    "effective_limit": {
+      "formula": "override if override != null and (override_until == null or now_ms < override_until) else default_limit",
+      "system_account_exempt": true
+    },
+    "post_trade": {
+      "preconditions": [
+        "amount > 0",
+        "payer_account_id != payee_account_id",
+        "idempotency_key non-empty",
+        "abs(payer.balance - amount) <= max_balance",
+        "abs(payee.balance + amount) <= max_balance",
+        "payer.is_system or (payer.balance - amount >= -effective_limit(payer, now_ms))"
+      ],
+      "effects": [
+        "insert entry -amount on payer_account_id",
+        "insert entry +amount on payee_account_id",
+        "update cached balances atomically",
+        "incoming credit to payee allowed even when payee.balance < -effective_limit"
+      ]
+    },
+    "reverse_tx": {
+      "preconditions": [
+        "original.kind != reversal",
+        "original.status in (completed, disputed)",
+        "0 < amount <= original.amount - original.reversed_total",
+        "abs(original_payee.balance - amount) <= max_balance",
+        "abs(original_payer.balance + amount) <= max_balance",
+        "original_payee.is_system or (original_payee.balance - amount >= -effective_limit(original_payee, now_ms))"
+      ],
+      "effects": [
+        "insert compensating reversal tx (payer = original.payee, payee = original.payer, original_tx_id = original.id)",
+        "insert entry -amount on original.payee and +amount on original.payer",
+        "original.reversed_total += amount",
+        "original.status becomes reversed if reversed_total == original.amount else remains completed/disputed"
+      ]
+    },
+    "idempotency": {
+      "scope": ["network_id", "actor_id", "operation", "key"],
+      "fingerprint": "sha256-hex-of-canonical-payload",
+      "replay_rule": "active record with matching fingerprint returns original tx without re-posting",
+      "conflict_rule": "active record with differing fingerprint fails with key_reused and leaves ledger unchanged",
+      "failure_rule": "failed commands never persist an idempotency record"
+    }
+  },
+  "invariants": [
+    "LED-1: every posted transaction has two entries (-amount, +amount) summing to 0 and network total balances == 0",
+    "LED-2: entries are append-only; reversals create compensating transactions without editing original entries",
+    "LED-3: every account cached balance equals the exact sum of its entries",
+    "LED-4: idempotent retries return the original result; key reuse with a different payload fails cleanly",
+    "LED-5: non-system debits cannot drop balance below -effective_limit; incoming credits improving over-limit accounts succeed",
+    "System accounts are exempt from credit limits but remain subject to +-2^62 MaxBalance bounds"
+  ]
+}

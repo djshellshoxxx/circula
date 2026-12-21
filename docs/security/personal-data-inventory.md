@@ -86,6 +86,12 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `break_glass_sessions.operator_label` | identifier | Operator staff member who opened a break-glass session (SEC-013) | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Not applicable: operator staff, not a member |
 | `break_glass_sessions.reason` | free text | Documented reason of the break-glass access | Lifetime of the network (append-only) | Not exported; the audit trail shows the access to the network's administrators | Kept: an operator record |
 | `break_glass_sessions.closed_reason` | free text | Why the session ended | As `break_glass_sessions.reason` | Not exported | Kept: an operator record |
+| `admin_recovery_requests.first_operator` | identifier | Operator staff member who gave the first approval of an administrator recovery request (GOV-021) | Lifetime of the network (append-only) | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
+| `admin_recovery_requests.first_reason` | free text | Documented reason of the first approval | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Kept: an operator record |
+| `admin_recovery_requests.closed_by` | identifier | Operator staff member who applied (second approval) or refused the request; empty when the system closed it | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
+| `admin_recovery_requests.closed_reason` | free text | Documented reason of the second approval or refusal, or the fixed system reason | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
+| `admin_recovery_requests.second_operator` | identifier | Operator staff member who gave the second approval of an administrator recovery request (GOV-021) | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
+| `admin_recovery_requests.second_reason` | free text | Documented reason of the second approval | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -96,12 +102,26 @@ reference unchanged; once the member's name and login are erased the reference i
 `audit_events.summary_before` and `summary_after` are structured values; the code never writes a name, login or contact
 detail into them.
 
+`admin_recovery_requests` (GOV-021) holds no member-written text: the requester is a member reference, kept after
+erasure like the other member-linked rows (an erased member is departed, so an open request of theirs can no longer be
+approved, and it expires). Members see a request through the live directory name, which erasure replaces.
+
 `pending_adjustments.related_tx_id` and `transactions.related_tx_id` retain optional adjustment context for the
 lifetime of the network, like the existing transaction reference columns. They hold only a transaction ID and remain
 after erasure. The reference must identify a posted transaction in the same network involving the adjusted member;
 it grants no additional access. Pending requests remain administrator-only and are not exported as a table. Posted
 references appear in network exports and the adjusted member's own history/export, with the relation also retained
 in append-only audit summaries. Standalone adjustments leave the reference empty.
+
+`person_credential_recovery` (AUD4-F02, migration 0028) holds one timestamp per person: when their credential was last
+recovered or reset by anyone. It is the only input to the 72-hour cooldown on dispute, challenge and re-review
+decisions. It is not written by an ordinary self-service password change. It holds no identity data, so it stays
+after erasure.
+
+`credential_reset_log` (AUD4-F02 second layer, migration 0033) is an append-only log with one row per credential reset:
+the person reset, the administrator who performed it (NULL for an operator or recovery-code reset), the kind and the
+time. A decider whose credential was ever reset by an administrator who is a party to a case is refused on that case
+permanently. It holds only person ids and a timestamp, so it stays after erasure.
 
 `activity_signals` (SEC-026, migration 0027) holds automatic review prompts derived from the transactions table: a
 signal kind, the member (or ordered pair of members) it names, a fixed time window, the threshold in force and the
@@ -120,6 +140,8 @@ subject and no free text, so they name no member.
 | Table | Columns |
 |---|---|
 | `account_recovery_codes` | `id`, `person_id`, `created_at`, `used_at` |
+| `admin_recovery_requests` | `id`, `network_id`, `requester_member_id`, `status`, `requested_at`, `expires_at`, `first_approved_at`, `second_approved_at`, `objection_ends_at`, `closed_at`, `role_assignment_id` |
+| `admin_recovery_terms` | `id`, `network_id`, `request_id`, `member_id`, `role_assignment_id`, `applied_at`, `term_ends_at` |
 | `accounts` | `id`, `network_id`, `member_id`, `is_system`, `balance`, `limit_override`, `limit_override_until` |
 | `activity_signals` | `id`, `network_id`, `kind`, `member_id`, `other_member_id`, `period_start`, `window_ms`, `observed`, `threshold`, `raised_at`, `resolved_at`, `resolved_by`, `outcome` |
 | `announcements` | `id`, `network_id`, `created_by`, `published_at`, `effective_at`, `deleted_at`, `deleted_by`, `supersedes_id` |
@@ -131,6 +153,7 @@ subject and no free text, so they name no member.
 | `break_glass_sessions` | `id`, `network_id`, `opened_at`, `expires_at`, `closed_at` |
 | `challenges` | `id`, `network_id`, `member_id`, `kind`, `subject_id`, `involved_id`, `status`, `outcome`, `decided_by`, `created_at`, `decided_at` |
 | `consistency_runs` | `id`, `network_id`, `started_at`, `finished_at`, `ok`, `findings`, `historical_limit_coverage` |
+| `credential_reset_log` | `seq`, `person_id`, `performed_by`, `kind`, `reset_at` |
 | `dispute_deadline_notices` | `network_id`, `dispute_id`, `kind`, `notified_at` |
 | `dispute_events` | `id`, `network_id`, `dispute_id`, `actor_id`, `action`, `outcome`, `occurred_at` |
 | `dispute_event_order` | `seq`, `event_id` |
@@ -139,6 +162,9 @@ subject and no free text, so they name no member.
 | `disputes` | `id`, `network_id`, `tx_id`, `opened_by`, `category`, `status`, `outcome`, `reversal_amount`, `reviewer_id`, `opened_at`, `decided_at`, `policy_version` |
 | `entries` | `id`, `network_id`, `tx_id`, `account_id`, `amount`, `ledger_seq`, `posted_at` |
 | `posting_credit_checks` | `entry_id`, `network_id`, `legacy_unverified`, `checked_at`, `policy_version`, `balance_before`, `is_system`, `limit_override`, `limit_override_until`, `effective_limit` |
+| `erasure_deferral_outcomes` | `deferral_id`, `outcome`, `done_at` |
+| `erasure_deferrals` | `id`, `network_id`, `member_id`, `person_id`, `requested_at`, `reason_code`, `requested_by` |
+| `erasure_deferral_supersessions` | `deferral_id`, `superseded_by`, `superseded_at` |
 | `idempotency_keys` | `network_id`, `actor_id`, `operation`, `key`, `fingerprint`, `result_ref`, `created_at`, `expires_at` |
 | `invitations` | `id`, `network_id`, `created_by`, `created_at`, `expires_at`, `used_at`, `used_by`, `revoked_at` |
 | `listings` | `id`, `network_id`, `member_id`, `type`, `price`, `status`, `created_at`, `updated_at` |
@@ -154,6 +180,7 @@ subject and no free text, so they name no member.
 | `notifications` | `id`, `network_id`, `member_id`, `kind`, `title`, `link`, `dedupe_key`, `created_at`, `read_at` |
 | `pending_adjustments` | `id`, `network_id`, `proposer_member_id`, `target_member_id`, `amount`, `direction`, `status`, `created_at`, `expires_at`, `decided_by`, `decided_at`, `tx_id`, `related_tx_id` |
 | `person_activity` | `person_id` |
+| `person_credential_recovery` | `person_id`, `recovered_at` |
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |

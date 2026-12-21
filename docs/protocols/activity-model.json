@@ -1,0 +1,48 @@
+{
+  "version": "0.1-draft",
+  "status": "recovered-not-approved",
+  "volume": "CPS-005",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "source_blobs": {
+    "internal/econ/activity.go": "cabc1d53d19bcd2ea2055f7ed1768558a9cb6e6d",
+    "internal/econ/arith.go": "bba67ca416d59693d0d5795cfbe0375ca6fe613f"
+  },
+  "requirements": ["ECO-ACTIVITY-DRAFT"],
+  "constants": {
+    "max_policy_value": 2147483647,
+    "max_repeats_cap": 1048576,
+    "max_listings_cap": 1048576
+  },
+  "event_kinds": ["listing", "purchase", "sale"],
+  "policy_validation_order": [
+    "Version:non-empty",
+    "ListingWeight:0..max_policy_value",
+    "TradeWeight:1..max_policy_value",
+    "ListingWeight<TradeWeight",
+    "NewCounterpartyBonus:1..max_policy_value",
+    "UniqueItemBonus:1..max_policy_value",
+    "RepeatDecayDen:1..max_policy_value",
+    "RepeatDecayNum:1..RepeatDecayDen-1",
+    "MaxRepeatsCounted:0..max_repeats_cap",
+    "MaxListingsCounted:1..max_listings_cap"
+  ],
+  "scoring_rules": {
+    "units": "integer-points",
+    "arithmetic": "int64-checked-truncating-toward-zero",
+    "validates_all_events_including_ignored": true,
+    "listings_earn_item_bonus": false,
+    "listings_earn_counterparty_bonus": false,
+    "self_trades_rejected_earn_points": false,
+    "repeat_decay_formula": "trunc(prev_effective_points * repeat_decay_num / repeat_decay_den)",
+    "total_formula": "listing_points + trade_points + counterparty_bonus + item_bonus"
+  },
+  "invariants": [
+    "No numeric default policy is defined; all ActivityPolicy fields are owner-supplied",
+    "All events in input slice are validated even when event.member != scored member",
+    "Self-trades (counterparty == member) add zero points and do not add counterparty or item bonuses",
+    "Listings beyond max_listings_counted earn zero points and increment capped_listings",
+    "Repeat trades numbered above max_repeats_counted earn zero trade points, increment capped_trades, and still count toward trades and unique_items",
+    "Purchase and sale carry equal trade_weight before repeat decay",
+    "Input events slice is never mutated by Score"
+  ]
+}

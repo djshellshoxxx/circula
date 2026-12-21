@@ -12,6 +12,7 @@ import (
 // SA2-10: unlock needs -login, clears the login's rows for every address and
 // the recovery rows, leaves other logins alone, audits, and prints no secret.
 func TestUnlockCommand(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	if code := run([]string{"unlock", "-database", db}, &out, &errOut); code != exitUsage || out.Len() != 0 {

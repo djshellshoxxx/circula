@@ -15,6 +15,7 @@ func runCLI(args ...string) (int, string, string) {
 
 // SEC-013: the operator CLI opens, lists and closes sessions; the TTL is capped at four hours.
 func TestBreakGlassCLI(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	code, out, errOut := runCLI("break-glass", "open", "-database", db, "-network", "test-net", "-operator", "Olga",
 		"-second-operator", "Sam Second", "-reason", "ticket 9", "-ttl", "99h")
@@ -56,6 +57,7 @@ func TestBreakGlassCLI(t *testing.T) {
 }
 
 func TestBreakGlassAndEraseUsage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, args := range [][]string{
 		{"break-glass"},

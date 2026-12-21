@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	tu "github.com/djshellshoxxx/circula/internal/testutil"
 )
@@ -57,7 +56,7 @@ func TestAuditAnchorV2ExplicitScopesAndGrowth(t *testing.T) {
 	network := []anchorCheckpoint{{1, strings.Repeat("b", 64)}, {2, strings.Repeat("d", 64)}}
 	db, _ := anchorScopeFixture(t, platform, network)
 	ctx := context.Background()
-	a := tu.Must(buildAnchor(ctx, db, nil, time.Now()))
+	a := tu.Must(buildAnchor(ctx, db, nil, policyTestNow))
 	if a.Version != 2 || a.Platform == nil || *a.Platform != platform[1] || len(a.Networks) != 1 || a.Networks[0].Seq != 2 {
 		t.Fatalf("new anchor omitted a covered scope: %+v", a)
 	}
@@ -90,7 +89,7 @@ func TestAuditAnchorV2ReportsPlatformCheckpointProblems(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			db, _ := anchorScopeFixture(t, tc.live, []anchorCheckpoint{{1, strings.Repeat("c", 64)}})
-			a := tu.Must(buildAnchor(context.Background(), db, nil, time.Now()))
+			a := tu.Must(buildAnchor(context.Background(), db, nil, policyTestNow))
 			a.Platform = &tc.checkpoint
 			findings := tu.Must(verifyAnchor(context.Background(), db, a, nil))
 			if !strings.Contains(strings.Join(findings, "\n"), tc.finding) {
@@ -103,7 +102,7 @@ func TestAuditAnchorV2ReportsPlatformCheckpointProblems(t *testing.T) {
 func TestAuditAnchorV2EmptyScopeSemantics(t *testing.T) {
 	ctx := context.Background()
 	empty, _ := anchorScopeFixture(t, nil, nil)
-	a := tu.Must(buildAnchor(ctx, empty, nil, time.Now()))
+	a := tu.Must(buildAnchor(ctx, empty, nil, policyTestNow))
 	if a.Platform == nil || a.Platform.Seq != 0 || a.Platform.Hash != "" || a.DBID != "" || len(a.Networks) != 0 {
 		t.Fatalf("empty database must have an explicit unbound zero checkpoint: %+v", a)
 	}
@@ -123,6 +122,7 @@ func TestAuditAnchorV2EmptyScopeSemantics(t *testing.T) {
 }
 
 func TestAuditAnchorV1CanonicalMACAndLimitedCoverage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	networkHash := strings.Repeat("b", 64)
 	db, path := anchorScopeFixture(t, []anchorCheckpoint{{1, strings.Repeat("a", 64)}}, []anchorCheckpoint{{1, networkHash}})
@@ -146,7 +146,7 @@ func TestAuditAnchorV1CanonicalMACAndLimitedCoverage(t *testing.T) {
 	emptyLegacy := a
 	emptyLegacy.Networks = append([]anchorNetwork(nil), a.Networks...)
 	emptyLegacy.Networks[0].Seq, emptyLegacy.Networks[0].Hash = 0, ""
-	emptyLegacy.MAC = anchorMAC(emptyLegacy, key)
+	emptyLegacy.MAC = tu.Must(anchorMAC(emptyLegacy, key))
 	if findings := tu.Must(verifyAnchor(ctx, db, &emptyLegacy, key)); len(findings) == 0 {
 		t.Fatal("legacy v1 unexpectedly acquired zero-checkpoint semantics")
 	}
@@ -164,7 +164,7 @@ func TestAuditAnchorScopeValidationAndMAC(t *testing.T) {
 	ctx := context.Background()
 	db, _ := anchorScopeFixture(t, []anchorCheckpoint{{1, strings.Repeat("a", 64)}}, []anchorCheckpoint{{1, strings.Repeat("b", 64)}})
 	key := []byte("scope-authentication-test-key")
-	original := tu.Must(buildAnchor(ctx, db, key, time.Now()))
+	original := tu.Must(buildAnchor(ctx, db, key, policyTestNow))
 	if findings := tu.Must(verifyAnchor(ctx, db, original, key)); len(findings) != 0 {
 		t.Fatal(findings)
 	}

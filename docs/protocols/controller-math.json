@@ -1,0 +1,294 @@
+{
+  "protocol": "CPS-006",
+  "version": "0.1-draft",
+  "status": "recovered-candidate",
+  "baseline": "29a2a2714bf426e642245fa445b905baaa4a36a9",
+  "source_blobs": {
+    "controller": "71e5c6640a94c1d88ad536ce3935429320ba2e51",
+    "arith": "bba67ca416d59693d0d5795cfbe0375ca6fe613f"
+  },
+  "stages": [
+    {
+      "name": "raw",
+      "inputs": [
+        "direction",
+        "target",
+        "observed"
+      ],
+      "definitions": [
+        {
+          "name": "error",
+          "expression": {
+            "op": "mul",
+            "args": [
+              {
+                "op": "var",
+                "name": "direction"
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "target"
+                  },
+                  {
+                    "op": "var",
+                    "name": "observed"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "smooth",
+      "inputs": [
+        "alpha",
+        "den",
+        "error",
+        "previous"
+      ],
+      "definitions": [
+        {
+          "name": "new_term",
+          "expression": {
+            "op": "mul",
+            "args": [
+              {
+                "op": "var",
+                "name": "alpha"
+              },
+              {
+                "op": "var",
+                "name": "error"
+              }
+            ]
+          }
+        },
+        {
+          "name": "old_term",
+          "expression": {
+            "op": "mul",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "den"
+                  },
+                  {
+                    "op": "var",
+                    "name": "alpha"
+                  }
+                ]
+              },
+              {
+                "op": "var",
+                "name": "previous"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sum",
+          "expression": {
+            "op": "add",
+            "args": [
+              {
+                "op": "var",
+                "name": "new_term"
+              },
+              {
+                "op": "var",
+                "name": "old_term"
+              }
+            ]
+          }
+        },
+        {
+          "name": "smoothed",
+          "expression": {
+            "op": "trunc_div",
+            "args": [
+              {
+                "op": "var",
+                "name": "sum"
+              },
+              {
+                "op": "var",
+                "name": "den"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "movement",
+      "inputs": [
+        "gain",
+        "smoothed",
+        "weight",
+        "step"
+      ],
+      "definitions": [
+        {
+          "name": "raw_delta",
+          "expression": {
+            "op": "trunc_div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "gain"
+                  },
+                  {
+                    "op": "var",
+                    "name": "smoothed"
+                  }
+                ]
+              },
+              {
+                "op": "const",
+                "value": "10000"
+              }
+            ]
+          }
+        },
+        {
+          "name": "max_step",
+          "expression": {
+            "op": "trunc_div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "weight"
+                  },
+                  {
+                    "op": "var",
+                    "name": "step"
+                  }
+                ]
+              },
+              {
+                "op": "const",
+                "value": "10000"
+              }
+            ]
+          }
+        },
+        {
+          "name": "clipped_delta",
+          "expression": {
+            "op": "max",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "const",
+                    "value": "0"
+                  },
+                  {
+                    "op": "var",
+                    "name": "max_step"
+                  }
+                ]
+              },
+              {
+                "op": "min",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "max_step"
+                  },
+                  {
+                    "op": "var",
+                    "name": "raw_delta"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bounds",
+      "inputs": [
+        "weight",
+        "delta",
+        "lower",
+        "upper"
+      ],
+      "definitions": [
+        {
+          "name": "target",
+          "expression": {
+            "op": "add",
+            "args": [
+              {
+                "op": "var",
+                "name": "weight"
+              },
+              {
+                "op": "var",
+                "name": "delta"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bounded",
+          "expression": {
+            "op": "max",
+            "args": [
+              {
+                "op": "var",
+                "name": "lower"
+              },
+              {
+                "op": "min",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "upper"
+                  },
+                  {
+                    "op": "var",
+                    "name": "target"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "actual_delta",
+          "expression": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "var",
+                "name": "bounded"
+              },
+              {
+                "op": "var",
+                "name": "weight"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

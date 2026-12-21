@@ -76,6 +76,8 @@ async function startInstance(env = {}, opts = {}) {
       CIRCULA_DATABASE: path.join(dir, 'circula.db'),
       CIRCULA_BACKUP_DIR: path.join(dir, 'backups'),
       CIRCULA_BACKUP_INTERVAL: '0',
+      CIRCULA_BACKUP_REQUIRE_ENCRYPTION: 'false', // synthetic e2e data only, no key (SEC-028)
+      CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC: 'true',
       CIRCULA_MIGRATE_MODE: 'auto',
       CIRCULA_COOKIE_SECURE: 'false', // plain http on loopback
       CIRCULA_LOG_FORMAT: 'text',
@@ -121,6 +123,8 @@ module.exports = async function globalSetup() {
       CIRCULA_DATABASE: path.join(dir, 'circula.db'),
       CIRCULA_BACKUP_DIR: path.join(dir, 'backups'),
       CIRCULA_BACKUP_INTERVAL: '0',
+      CIRCULA_BACKUP_REQUIRE_ENCRYPTION: 'false', // synthetic e2e data only, no key (SEC-028)
+      CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC: 'true',
       CIRCULA_MIGRATE_MODE: 'auto',
       CIRCULA_COOKIE_SECURE: 'false', // plain http on loopback
       CIRCULA_LOG_FORMAT: 'text',

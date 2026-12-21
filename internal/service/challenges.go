@@ -161,7 +161,8 @@ type ChallengeDecision struct {
 
 // DecideChallenge records the decision. The decider must be an administrator
 // or reviewer who is not the challenger and not the person who took the
-// original decision; reasons are mandatory.
+// original decision; reasons are mandatory. A person whose credential was
+// recovered or reset within CredentialRecoveryCooldown is refused (AUD4-F02).
 func (s *Service) DecideChallenge(ctx context.Context, actor domain.Actor, netID string, in ChallengeDecision) (*store.Challenge, error) {
 	var out *store.Challenge
 	err := s.update(ctx, func(tx store.Tx) error {
@@ -170,6 +171,9 @@ func (s *Service) DecideChallenge(ctx context.Context, actor domain.Actor, netID
 			return err
 		}
 		if err := p.requireDecider(); err != nil {
+			return err
+		}
+		if err := s.requireCredentialCooldown(tx, p.member.PersonID); err != nil { // AUD4-F02
 			return err
 		}
 		if !domain.ValidRecordID(in.ID) {
@@ -184,6 +188,14 @@ func (s *Service) DecideChallenge(ctx context.Context, actor domain.Actor, netID
 		}
 		if p.member.ID == c.MemberID || p.member.ID == c.InvolvedID {
 			return domain.Forbidden("a challenge is decided by someone who was not involved in the original decision")
+		}
+		if err := s.requireNoResetByParty(tx, netID, p.member.PersonID, func(memberID string) error { // AUD4-F02
+			if memberID == c.MemberID || memberID == c.InvolvedID {
+				return domain.Forbidden("conflict of interest: you were involved in this challenge")
+			}
+			return nil
+		}); err != nil {
+			return err
 		}
 		if in.Outcome != ChallengeUpheld && in.Outcome != ChallengeRejected {
 			return domain.Invalid("outcome", "must be upheld or rejected")
