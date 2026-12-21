@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "cases"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "CPS-015"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 96,
+      "maxItems": 96,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "scopes",
+          "reset",
+          "binding",
+          "member",
+          "expected"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "read",
+                "write"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "binding": {
+            "enum": [
+              "any",
+              "same",
+              "other"
+            ]
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "expected": {
+            "enum": [
+              "continue",
+              "not-found",
+              "forbidden",
+              "password-change-required"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

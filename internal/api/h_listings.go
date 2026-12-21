@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -109,17 +108,15 @@ func (s *server) patchListing(c *reqCtx) error { // API-047 (merge-patch + If-Ma
 	if err != nil {
 		return err
 	}
-	if err := c.requireIfMatch(listingETag(cur)); err != nil {
+	wildcard, err := c.requireIfMatch(listingETag(cur))
+	if err != nil {
 		return err
 	}
 	u := service.ListingUpdate{ListingID: cur.ID, ExpectedRevision: service.ListingRevision(cur)}
 	// Wildcard checks existence only. Explicit validators also bind the
 	// service write unit, covering owner edits made outside this adapter.
-	for _, tag := range strings.Split(c.r.Header.Get("If-Match"), ",") {
-		if strings.TrimSpace(tag) == "*" {
-			u.ExpectedRevision = ""
-			break
-		}
+	if wildcard {
+		u.ExpectedRevision = ""
 	}
 	if in.Title != nil {
 		v, err := rawString("title", in.Title)

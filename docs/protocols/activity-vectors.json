@@ -1,0 +1,954 @@
+{
+  "protocol": "CPS-005",
+  "version": "0.1-draft",
+  "baseline": "98fefe54f4c5acd07159d43f9a06dedc91b55695",
+  "vectors": [
+    {
+      "id": "worked-example-mixed",
+      "input": {
+        "policy": {
+          "version": "fixture",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-x"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-y"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-y"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-c",
+            "item": "item-z"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-a",
+            "item": "item-x"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-b",
+            "counterparty": "mem-a",
+            "item": "item-q"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture",
+          "listings": 1,
+          "capped_listings": 0,
+          "listing_points": 1,
+          "trades": 3,
+          "trade_points": 25,
+          "repeat_trades": 1,
+          "capped_trades": 0,
+          "decayed_points": 5,
+          "unique_counterparties": 2,
+          "counterparty_bonus": 10,
+          "unique_items": 2,
+          "item_bonus": 4,
+          "self_trades_rejected": 1,
+          "ignored_events": 1,
+          "total": 40
+        }
+      }
+    },
+    {
+      "id": "listing-cap-enforced",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 3,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 3
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-0"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-1"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-2"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-3"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-4"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-5"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-6"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 7,
+          "capped_listings": 4,
+          "listing_points": 9,
+          "trades": 0,
+          "trade_points": 0,
+          "repeat_trades": 0,
+          "capped_trades": 0,
+          "decayed_points": 0,
+          "unique_counterparties": 0,
+          "counterparty_bonus": 0,
+          "unique_items": 0,
+          "item_bonus": 0,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 9
+        }
+      }
+    },
+    {
+      "id": "zero-listing-weight-and-zero-repeat-cap",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 0,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 0,
+          "max_listings_counted": 1
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-1"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-2"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-2"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-3"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 2,
+          "capped_listings": 1,
+          "listing_points": 0,
+          "trades": 3,
+          "trade_points": 10,
+          "repeat_trades": 0,
+          "capped_trades": 2,
+          "decayed_points": 20,
+          "unique_counterparties": 1,
+          "counterparty_bonus": 5,
+          "unique_items": 3,
+          "item_bonus": 6,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 21
+        }
+      }
+    },
+    {
+      "id": "unique-counterparty-and-item-bonuses",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 2,
+          "trade_weight": 20,
+          "new_counterparty_bonus": 15,
+          "unique_item_bonus": 9,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-c",
+            "item": "item-2"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-d",
+            "item": "item-3"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 0,
+          "capped_listings": 0,
+          "listing_points": 0,
+          "trades": 3,
+          "trade_points": 60,
+          "repeat_trades": 0,
+          "capped_trades": 0,
+          "decayed_points": 0,
+          "unique_counterparties": 3,
+          "counterparty_bonus": 45,
+          "unique_items": 3,
+          "item_bonus": 27,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 132
+        }
+      }
+    },
+    {
+      "id": "repeat-decay-truncation",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 100,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 3,
+          "max_repeats_counted": 5,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-0"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-2"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-3"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-4"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-5"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-6"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 0,
+          "capped_listings": 0,
+          "listing_points": 0,
+          "trades": 7,
+          "trade_points": 148,
+          "repeat_trades": 5,
+          "capped_trades": 1,
+          "decayed_points": 552,
+          "unique_counterparties": 1,
+          "counterparty_bonus": 5,
+          "unique_items": 7,
+          "item_bonus": 14,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 167
+        }
+      }
+    },
+    {
+      "id": "repeat-beyond-max-counted-with-new-item",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 12,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 1,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-new-after-cap"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-new-after-cap"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 0,
+          "capped_listings": 0,
+          "listing_points": 0,
+          "trades": 4,
+          "trade_points": 18,
+          "repeat_trades": 1,
+          "capped_trades": 2,
+          "decayed_points": 30,
+          "unique_counterparties": 1,
+          "counterparty_bonus": 5,
+          "unique_items": 2,
+          "item_bonus": 4,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 27
+        }
+      }
+    },
+    {
+      "id": "self-trade-rejection-and-ignored-events",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "mem-a",
+            "item": "item-self"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-a",
+            "counterparty": "mem-a",
+            "item": "item-self-2"
+          },
+          {
+            "kind": "listing",
+            "member": "mem-b",
+            "counterparty": "",
+            "item": "item-other-1"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-c",
+            "counterparty": "mem-a",
+            "item": "item-other-2"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "fixture-v1",
+          "listings": 0,
+          "capped_listings": 0,
+          "listing_points": 0,
+          "trades": 0,
+          "trade_points": 0,
+          "repeat_trades": 0,
+          "capped_trades": 0,
+          "decayed_points": 0,
+          "unique_counterparties": 0,
+          "counterparty_bonus": 0,
+          "unique_items": 0,
+          "item_bonus": 0,
+          "self_trades_rejected": 2,
+          "ignored_events": 2,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "empty-events-valid",
+      "input": {
+        "policy": {
+          "version": "empty-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "empty-v1",
+          "listings": 0,
+          "capped_listings": 0,
+          "listing_points": 0,
+          "trades": 0,
+          "trade_points": 0,
+          "repeat_trades": 0,
+          "capped_trades": 0,
+          "decayed_points": 0,
+          "unique_counterparties": 0,
+          "counterparty_bonus": 0,
+          "unique_items": 0,
+          "item_bonus": 0,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "id": "unicode-ids-preserved",
+      "input": {
+        "policy": {
+          "version": "uni-é",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-é",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-é",
+            "counterparty": "",
+            "item": "item-😀"
+          },
+          {
+            "kind": "purchase",
+            "member": "mem-é",
+            "counterparty": "mem-é",
+            "item": "item-😀"
+          },
+          {
+            "kind": "sale",
+            "member": "mem-é",
+            "counterparty": "mem-é",
+            "item": "item-中文"
+          }
+        ]
+      },
+      "expected": {
+        "breakdown": {
+          "policy_version": "uni-é",
+          "listings": 1,
+          "capped_listings": 0,
+          "listing_points": 1,
+          "trades": 2,
+          "trade_points": 15,
+          "repeat_trades": 1,
+          "capped_trades": 0,
+          "decayed_points": 5,
+          "unique_counterparties": 1,
+          "counterparty_bonus": 5,
+          "unique_items": 2,
+          "item_bonus": 4,
+          "self_trades_rejected": 0,
+          "ignored_events": 0,
+          "total": 25
+        }
+      }
+    },
+    {
+      "id": "neg-policy-empty-version",
+      "input": {
+        "policy": {
+          "version": "",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "Version",
+        "reason": "is empty"
+      }
+    },
+    {
+      "id": "neg-policy-listing-equals-trade",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 10,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "ListingWeight",
+        "reason": "must be below TradeWeight"
+      }
+    },
+    {
+      "id": "neg-policy-listing-above-trade",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 11,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "ListingWeight",
+        "reason": "must be below TradeWeight"
+      }
+    },
+    {
+      "id": "neg-policy-negative-listing",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": -1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "ListingWeight",
+        "reason": "out of range"
+      }
+    },
+    {
+      "id": "neg-policy-zero-counterparty-bonus",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 0,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "NewCounterpartyBonus",
+        "reason": "must be in [1, bound]"
+      }
+    },
+    {
+      "id": "neg-policy-zero-item-bonus",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 0,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "UniqueItemBonus",
+        "reason": "must be in [1, bound]"
+      }
+    },
+    {
+      "id": "neg-policy-decay-num-zero",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 0,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "RepeatDecayNum",
+        "reason": "must satisfy 0 < Num < Den"
+      }
+    },
+    {
+      "id": "neg-policy-decay-num-equals-den",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 2,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "RepeatDecayNum",
+        "reason": "must satisfy 0 < Num < Den"
+      }
+    },
+    {
+      "id": "neg-policy-listing-cap-zero",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 0
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "MaxListingsCounted",
+        "reason": "must be in [1, cap]"
+      }
+    },
+    {
+      "id": "neg-policy-trade-above-max",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 2147483648,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": []
+      },
+      "expected": {
+        "error": "policy",
+        "field": "TradeWeight",
+        "reason": "out of range"
+      }
+    },
+    {
+      "id": "neg-event-empty-scored-member",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "",
+        "events": []
+      },
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "id": "neg-event-unknown-kind",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "gift",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-1"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "id": "neg-event-listing-with-counterparty",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-a",
+            "counterparty": "mem-b",
+            "item": "item-1"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "id": "neg-event-trade-without-counterparty",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "purchase",
+            "member": "mem-a",
+            "counterparty": "",
+            "item": "item-1"
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "id": "neg-event-ignored-malformed",
+      "input": {
+        "policy": {
+          "version": "fixture-v1",
+          "listing_weight": 1,
+          "trade_weight": 10,
+          "new_counterparty_bonus": 5,
+          "unique_item_bonus": 2,
+          "repeat_decay_num": 1,
+          "repeat_decay_den": 2,
+          "max_repeats_counted": 2,
+          "max_listings_counted": 5
+        },
+        "member": "mem-a",
+        "events": [
+          {
+            "kind": "listing",
+            "member": "mem-b",
+            "counterparty": "",
+            "item": ""
+          }
+        ]
+      },
+      "expected": {
+        "error": "invalid_event"
+      }
+    }
+  ]
+}

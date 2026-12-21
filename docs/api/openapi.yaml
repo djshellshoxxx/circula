@@ -98,6 +98,8 @@ paths:
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: One page of announcements.
@@ -2863,6 +2865,170 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/Unavailable'}
 
+  /api/v1/admin-recovery/requests:
+    get:
+      operationId: listAdminRecoveryRequests
+      tags: [Network]
+      summary: Administrator recovery requests of the network (GOV-021)
+      description: |
+        Any member of the network who is not pending sees every request, newest first by id: who asked
+        (requester_member_id), the status as of now (an open request past its expiry reads expired), and
+        when each step happened. Operator labels and reasons are not shown here; they are in the
+        administrators' audit log. Cursor-paged, default 25, maximum 100.
+      security: *secSafe
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                additionalProperties: false
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/AdminRecoveryRequest'}}
+                  next_cursor: {type: ['string', 'null']}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+    post:
+      operationId: requestAdminRecovery
+      tags: [Network]
+      summary: Ask to be appointed administrator of a network that has none (GOV-021)
+      description: |
+        Session cookie only (cookieOnly; a bearer token gets 403 forbidden). The caller is the nominee:
+        an active member of an active network with no active administrator (GOV-020). Refused with 409
+        invalid-transaction-state while an administrator is active, 409 conflict while the caller already
+        has an open request, 403 for a suspended, departed or pending member and, when administrators
+        must use a second factor, for a caller without one. The request appoints nobody: two different
+        platform operators must approve it in the operator CLI, and the second approval opens the objection
+        period; a third operator's finalisation after that period applies it as an ordinary administrator role. Every current member is notified at each step. A second approval opens a
+        48-hour objection period (any other active member may object and stop the procedure); a third operator
+        then finalises the request. Requests expire after 7 days, or 7 days after the objection period ends.
+        No body is needed. Recorded as admin_recovery.requested.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '201':
+          description: Request recorded.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminRecoveryRequest'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
+  /api/v1/admin-recovery/requests/{id}/objection:
+    post:
+      operationId: objectAdminRecovery
+      tags: [Network]
+      summary: Object to a request to appoint an administrator during its objection period (GOV-021)
+      description: |
+        Session cookie only (cookieOnly; a bearer token gets 403 forbidden). The caller must be an active
+        member of the network other than the requester, and the request must be in its 48-hour objection
+        period. An objection, made once, ends the request as objected: the procedure stops and nobody is
+        appointed. Refused with 409 invalid-transaction-state when the request is not in its objection period
+        or the window has ended, and 403 for the requester or a caller who is not an active member. The
+        objector is recorded in the audit log and is not shown to members. Every current member is told in
+        neutral words. No body is needed. Recorded as admin_recovery.objected.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '200':
+          description: Objection recorded; the request is objected.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminRecoveryRequest'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '423': {$ref: '#/components/responses/NetworkFrozen'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
+  /api/v1/admin-recovery/events:
+    get:
+      operationId: listAdminRecoveryEvents
+      tags: [Network]
+      summary: Audit events of administrator recovery, visible to the network (GOV-021)
+      description: |
+        The network-scope audit events of administrator recovery (target_type admin_recovery: requested,
+        approved, applied, refused, expired, superseded), in chain order, for any member of the network who
+        is not pending. As in the members' own audit view, actor_id is empty unless it is the caller,
+        reasons of other people, hashes and request ids are removed, and summaries keep only safe keys
+        (status). The full events are in the administrators' audit log. Cursor-paged, default 25, maximum 100.
+      security: *secSafe
+      parameters:
+        - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: The events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                additionalProperties: false
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/AuditEvent'}}
+                  next_cursor: {type: ['string', 'null']}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+
   /api/v1/challenges:
     get:
       operationId: listChallenges
@@ -3002,6 +3168,8 @@ paths:
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: One page of announcements.
@@ -3095,8 +3263,11 @@ paths:
         of the network is erased (admin scopes) or the exporting person is erased.
         Limits as built, counting running exports as held: 5 live exports per person (429 rate-limited with
         Retry-After 3600), 50 in total and 64 MiB in total, reserved while the archive is written (503 unavailable
-        with Retry-After 60), and 4 running at once (503 unavailable with Retry-After 10). An unusable spool
-        directory or a member erasure during an admin-scope export is also 503 unavailable. Idempotency-Key is optional.
+        with Retry-After 60), and 4 running at once (503 unavailable with Retry-After 10). Each export is also
+        bounded by export-max-bytes (default 32 MiB; 413 payload-too-large) and export-max-duration (default 30s;
+        503 unavailable with Retry-After). Caller authorization is verified before shared spool capacity is
+        reserved or disclosed. An unusable spool directory or a member erasure during an export is also 503
+        unavailable. Idempotency-Key is optional.
         As built: no queued, running or failed states are exposed.
       security:
         - cookieAuth: []
@@ -3135,7 +3306,7 @@ paths:
       operationId: getExport
       tags: [Exports]
       summary: Export job status (API-065)
-      description: Only the person and network that created the export. Expired or foreign exports are 404.
+      description: Only the person and network that created the export, subject to live scope authorization (SA2-17, CPS-014). Expired or foreign exports are 404.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -3148,6 +3319,7 @@ paths:
               schema: {$ref: '#/components/schemas/Export'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '429': {$ref: '#/components/responses/RateLimited'}
@@ -3159,7 +3331,7 @@ paths:
       operationId: getExportArtefact
       tags: [Exports]
       summary: Download an export artefact (API-065, DAT-040)
-      description: Served only after the stored bytes match the recorded SHA-256; otherwise 500 internal-error. Returned as an attachment with X-Content-SHA256.
+      description: Served only after live scope authorization (SA2-17, CPS-014) and verification that the stored bytes match the recorded SHA-256; otherwise 500 internal-error. Returned as an attachment with X-Content-SHA256.
       security: *secSafe
       parameters:
         - $ref: '#/components/parameters/XNetwork'
@@ -3179,6 +3351,7 @@ paths:
               schema: {type: string, format: binary}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '429': {$ref: '#/components/responses/RateLimited'}
@@ -3668,6 +3841,22 @@ components:
         rationale: {type: string}
         created_at: {type: string, format: date-time}
         decided_at: {type: ['string', 'null'], format: date-time}
+    AdminRecoveryRequest:
+      description: A member's request to be appointed administrator of a network that has none (GOV-021).
+      type: object
+      required: [id, requester_member_id, status, requested_at, expires_at, first_approved_at, objection_ends_at, closed_at, mine, can_object]
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        requester_member_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [requested, approved, objection_period, objected, applied, refused, expired, superseded]}
+        requested_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time, description: "The deadline of an open request. A request in its objection period is bound by objection_ends_at instead."}
+        first_approved_at: {type: ['string', 'null'], format: date-time}
+        objection_ends_at: {type: ['string', 'null'], format: date-time, description: "Set by the second approval. An objection is possible until then."}
+        closed_at: {type: ['string', 'null'], format: date-time}
+        mine: {type: boolean, description: The caller made this request.}
+        can_object: {type: boolean, description: "The caller may object to this request now: an active member other than the requester, in its objection period."}
     ReasonRequest:
       type: object
       required: [reason]

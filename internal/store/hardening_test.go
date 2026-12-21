@@ -12,6 +12,7 @@ import (
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/store"
+	"github.com/djshellshoxxx/circula/internal/testutil"
 )
 
 // SVC-02: a write through View fails and persists nothing, and the read-only
@@ -92,14 +93,15 @@ func TestBusyDatabaseIsRetryable(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	start := time.Now()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	sw := testutil.StartStopwatch()
 	err = s.Update(ctx, func(tx store.Tx) error {
-		return tx.PutThrottle("x", 1, time.Now())
+		return tx.PutThrottle("x", 1, now)
 	})
 	if domain.CodeOf(err) != domain.CodeUnavailable || !domain.IsRetryable(err) || !errors.Is(err, domain.ErrUnavailable) {
 		t.Fatalf("Update under contention: %v (%s)", err, domain.CodeOf(err))
 	}
-	if d := time.Since(start); d > 5*time.Second {
+	if d := sw.Elapsed(); d > 5*time.Second {
 		t.Errorf("waited %v; busy timeout not honoured", d)
 	}
 	if strings.Contains(err.Error(), "SQLITE") || strings.Contains(err.Error(), "locked") {
@@ -118,7 +120,7 @@ func TestBusyDatabaseIsRetryable(t *testing.T) {
 	if err := s.DB().QueryRow(`SELECT COUNT(*) FROM login_throttle`).Scan(&n); err != nil || n != 0 {
 		t.Fatalf("partial state: %d err=%v", n, err)
 	}
-	if err := s.Update(ctx, func(tx store.Tx) error { return tx.PutThrottle("x", 1, time.Now()) }); err != nil {
+	if err := s.Update(ctx, func(tx store.Tx) error { return tx.PutThrottle("x", 1, now) }); err != nil {
 		t.Fatalf("after release: %v", err)
 	}
 }

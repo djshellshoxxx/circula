@@ -11,7 +11,6 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/store"
 	tu "github.com/djshellshoxxx/circula/internal/testutil"
@@ -66,7 +65,7 @@ func TestRoutineVerificationIncludesPlatformWithoutFreezingNetworks(t *testing.T
 	svc := tu.Must(newService(wrapped, testConfigFor(db)))
 	before := tu.Snapshot(t, st.DB())
 	var logs bytes.Buffer
-	j := jobRunner{svc: svc, metrics: newMetrics(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil))}
+	j := jobRunner{svc: svc, metrics: newMetrics(policyTestNow), logger: slog.New(slog.NewTextHandler(&logs, nil))}
 	for _, inconsistent := range []bool{false, true, false} {
 		wrapped.mismatch = inconsistent
 		checks := tu.Must(verifyAllNetworks(ctx, svc, "routine-test", ""))
@@ -110,6 +109,7 @@ func TestRoutineVerificationIncludesPlatformWithoutFreezingNetworks(t *testing.T
 }
 
 func TestVerifyLedgerCLIReportsPlatformCoverage(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	for _, filter := range []string{"", "test-net", "missing-network"} {
 		var output, errOut bytes.Buffer

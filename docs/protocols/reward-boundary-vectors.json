@@ -1,0 +1,104 @@
+{
+  "protocol": "CPS-007",
+  "version": "0.1-draft",
+  "vectors": [
+    {
+      "id": "tie",
+      "input": {
+        "base": "1000",
+        "weight_bp": 10000,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "700",
+        "category_remaining": "700",
+        "budget_remaining": "700"
+      },
+      "expected": {
+        "uncapped": "1000",
+        "amount": "700",
+        "binding": "member"
+      }
+    },
+    {
+      "id": "negative-cap",
+      "input": {
+        "base": "1000",
+        "weight_bp": 10000,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "-1",
+        "category_remaining": "5000",
+        "budget_remaining": "5000"
+      },
+      "expected": {
+        "uncapped": "1000",
+        "amount": "0",
+        "binding": "member"
+      }
+    },
+    {
+      "id": "zero-base",
+      "input": {
+        "base": "0",
+        "weight_bp": 10000,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "0",
+        "category_remaining": "0",
+        "budget_remaining": "0"
+      },
+      "expected": {
+        "uncapped": "0",
+        "amount": "0",
+        "binding": ""
+      }
+    },
+    {
+      "id": "negative-base",
+      "input": {
+        "base": "-1",
+        "weight_bp": 10000,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "5000",
+        "category_remaining": "5000",
+        "budget_remaining": "5000"
+      },
+      "expected": {
+        "error": "input"
+      }
+    },
+    {
+      "id": "factor-too-high",
+      "input": {
+        "base": "1",
+        "weight_bp": 50001,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "5000",
+        "category_remaining": "5000",
+        "budget_remaining": "5000"
+      },
+      "expected": {
+        "error": "input"
+      }
+    },
+    {
+      "id": "max-int64",
+      "input": {
+        "base": "9223372036854775807",
+        "weight_bp": 10000,
+        "privacy_bp": 10000,
+        "quality_bp": 10000,
+        "member_remaining": "9223372036854775807",
+        "category_remaining": "9223372036854775807",
+        "budget_remaining": "9223372036854775807"
+      },
+      "expected": {
+        "uncapped": "9223372036854775807",
+        "amount": "9223372036854775807",
+        "binding": ""
+      }
+    }
+  ]
+}

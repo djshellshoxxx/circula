@@ -213,7 +213,7 @@ func TestServeWiresSettingsIntoAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(time.Now())}
+	ops := &opsServer{cfg: &Config{MaxBodyBytes: 1 << 20, RequestTimeout: 5 * time.Second}, db: st.DB(), logger: discardLogger(), metrics: newMetrics(policyTestNow)}
 	srv := httptest.NewServer(ops.routes(apiH, webH))
 	defer srv.Close()
 
@@ -294,6 +294,7 @@ func TestServeWiresSettingsIntoAdapters(t *testing.T) {
 // CMD-01: a backup holds exactly what the source held: verification writes
 // nothing into it.
 func TestBackupEqualsSource(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
@@ -365,6 +366,7 @@ func tamper(t *testing.T, path string, statements ...string) {
 // SA-07: restore verifies the ledger and audit chain inside the backup, not
 // just the self-attested manifest, and leaves the current database alone.
 func TestRestoreRefusesBackupFailingEmbeddedChecks(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
@@ -391,6 +393,7 @@ func TestRestoreRefusesBackupFailingEmbeddedChecks(t *testing.T) {
 // SA-07: with backup-key, a forged manifest cannot pass; an unsigned or
 // wrongly signed one is refused; without a key restore says it is unauthenticated.
 func TestSignedBackupManifest(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
@@ -428,10 +431,26 @@ func TestSignedBackupManifest(t *testing.T) {
 	if code != exitFailure || !strings.Contains(errOut.String(), "signature") {
 		t.Fatalf("forged manifest with key set: code %d, %s", code, errOut.String())
 	}
-	// Same file, no key configured: restore proceeds but says plainly it is unauthenticated.
+	// Same file beside the signed rollback anchor with no key configured: fails closed.
 	out.Reset()
 	errOut.Reset()
 	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", path}, &out, &errOut)
+	if code != exitFailure || !strings.Contains(errOut.String(), "rollback anchor") {
+		t.Fatalf("unkeyed restore beside signed anchor: code %d\n%s\n%s", code, out.String(), errOut.String())
+	}
+	// Same file without any rollback anchor and no key configured: restore proceeds
+	// but says plainly it is unauthenticated.
+	isolated := t.TempDir()
+	isoPath := filepath.Join(isolated, filepath.Base(path))
+	if err := copyFileSync(path, isoPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFileSync(path+".manifest.json", isoPath+".manifest.json"); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{"restore", "-allow-unsigned", "-database", db, "-overwrite", isoPath}, &out, &errOut)
 	if code != exitOK || !strings.Contains(out.String(), "not authenticated") {
 		t.Fatalf("unkeyed restore: code %d\n%s\n%s", code, out.String(), errOut.String())
 	}
@@ -477,6 +496,7 @@ func TestSwapDatabaseRollsBack(t *testing.T) {
 // CMD-02: verify-ledger and create-operator refuse to run beside another
 // process that holds the database.
 func TestOperatorCommandsTakeTheLock(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	db := seedDatabase(t, t.TempDir())
 	held, err := acquireLock(lockPath(db))
 	if err != nil {
@@ -504,11 +524,12 @@ func TestOperatorCommandsTakeTheLock(t *testing.T) {
 	}
 }
 
-func testNow() time.Time { return time.Now() }
+func testNow() time.Time { return policyTestNow }
 
 // SA2-11: without a backup-key a restore is refused unless -allow-unsigned is
 // given; the audit's forged plaintext backup is therefore not accepted by default.
 func TestRestoreRefusesUnsignedByDefault(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
@@ -544,24 +565,28 @@ func TestRestoreRefusesUnsignedByDefault(t *testing.T) {
 	}
 }
 
-// SA2-11: backup-require-encryption follows the key unless set explicitly.
-func TestRequireEncryptionDefaultsToKeyPresence(t *testing.T) {
+// SEC-028: backup-require-encryption is true by default, whether or not a key
+// is set; a bare false is refused and only the synthetic opt-in relaxes it.
+func TestRequireEncryptionDefaultsTrue(t *testing.T) {
 	keyFile := writeKeyFile(t, t.TempDir(), "k", testKey(t))
 	get := func(args ...string) *Config {
 		t.Helper()
-		c, _, err := resolveWith(t, args, baseEnv(t, nil))
+		c, _, err := resolveWith(t, args, productionBaseEnv(t, nil))
 		if err != nil {
 			t.Fatal(err)
 		}
 		return c
 	}
-	if get().BackupRequireEncryption {
-		t.Error("required without a key")
+	if _, _, err := resolveWith(t, nil, productionBaseEnv(t, nil)); err == nil {
+		t.Error("keyless configuration loaded by default")
 	}
 	if !get("-backup-encryption-key-file", keyFile).BackupRequireEncryption {
-		t.Error("key set but encryption not required by default")
+		t.Error("not required by default with a key")
 	}
-	if get("-backup-encryption-key-file", keyFile, "-backup-require-encryption", "false").BackupRequireEncryption {
-		t.Error("explicit false ignored")
+	if _, _, err := resolveWith(t, []string{"-backup-require-encryption=false"}, productionBaseEnv(t, nil)); err == nil {
+		t.Error("explicit false accepted without the synthetic opt-in")
+	}
+	if get("-backup-require-encryption=false", "-backup-allow-plaintext-synthetic=true").BackupRequireEncryption {
+		t.Error("explicit false with the synthetic opt-in ignored")
 	}
 }

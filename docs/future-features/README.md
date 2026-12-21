@@ -65,5 +65,5 @@ commits; its per-branch SHAs and commit counts are stale. Review notes for PR #6
 1. Complete and qualify the existing beta before changing ledger or security-critical behavior; no feature here authorizes a main merge, release or deployment.
 2. Prefer native Go/service/SQLite extensions and local bundled JS modules. Preserve server-rendered HTML, no-JS core flows, existing error and idempotency semantics.
 3. Assign each feature to a separate branch or small PR, with one behavior/test boundary per change. An integration PR may combine only independently qualified, compatible contributions.
-4. Reuse third-party *libraries* with verifiable licenses; port reference patterns across languages only through original code and tests. Do not copy AGPL/GPL code while the project's license is undecided.
+4. Reuse third-party *libraries* with verifiable licenses; port reference patterns across languages only through original code and tests. The project is AGPL-3.0-only (see `LICENSING.md`); copying AGPL/GPL code is compatible only with that licence and must keep its notices.
 5. For each feature, document existing relevant code first, pin dependency SHAs/versions, enumerate new authorization decisions, and record measurable test evidence. No new runtime service is mandatory by default.

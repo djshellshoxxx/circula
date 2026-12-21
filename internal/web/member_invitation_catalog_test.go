@@ -101,7 +101,7 @@ func TestMemberActionCatalogueControls(t *testing.T) {
 		t.Run(key, func(t *testing.T) {
 			def := memberActions[key]
 			p := &page{Slug: "town", CSRF: "csrf-token", Title: messages.Text("admin.member_action.confirm_title", def.Verb, m.DisplayName),
-				D: newMemberAct(key, def, m), V: map[string]string{"amount": "90071992547409.93", "reason": memberCatalogueUnsafe,
+				Dec: 1, Unit: "Hour", D: newMemberAct(key, def, m), V: map[string]string{"amount": "90071992547409.93", "reason": memberCatalogueUnsafe,
 					"transaction_id": memberCatalogueUnsafe, "reason_code": domain.RemovalConfirmedFraud}}
 			if key == "remove" {
 				p.Errors = []fieldErr{{"reason_code", "Choose a reason."}}
@@ -114,7 +114,7 @@ func TestMemberActionCatalogueControls(t *testing.T) {
 			}
 			if def.Amount {
 				wantMemberCatalogue(t, body, `for="f-amount">Credit limit</label>`, `value="90071992547409.93" inputmode="decimal"`,
-					"Amount in credits. Leave empty to use the network default.")
+					"Amount in Hours, up to 1 decimal place. Leave empty to use the network default.")
 			}
 			if def.Reason {
 				wantMemberCatalogue(t, body, `aria-describedby="h-reason" required`, `value="`+template.HTMLEscapeString(memberCatalogueUnsafe)+`"`)
@@ -152,7 +152,7 @@ func TestInvitationCatalogueStateAndValues(t *testing.T) {
 		revoke bool
 	}{
 		{"unused-1000", domain.Invitation{ExpiresAt: now.Add(time.Hour)}, "Unused", true},
-		{"boundary-1000", domain.Invitation{ExpiresAt: now}, "Unused", true},
+		{"boundary-1000", domain.Invitation{ExpiresAt: now}, "Expired", false},
 		{"expired-1000", domain.Invitation{ExpiresAt: now.Add(-time.Nanosecond)}, "Expired", false},
 		{"revoked-1000", domain.Invitation{ExpiresAt: now.Add(time.Hour), RevokedAt: &now}, "Revoked", false},
 		{"revoked-expired-1000", domain.Invitation{ExpiresAt: now.Add(-time.Hour), RevokedAt: &now}, "Revoked", false},

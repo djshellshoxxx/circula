@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	store "github.com/djshellshoxxx/circula/internal/repository"
@@ -66,6 +67,11 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
 			if target, err = tx.GetMember(netID, in.MemberID); err != nil {
 				return domain.NotFound("member")
 			}
+			// GOV-021: a temporary administrator cannot end a lasting administrator's
+			// membership, which would leave the term as the only administrator.
+			if p.tempAdmin && target.HasRole(domain.RoleAdmin) {
+				return domain.Forbidden("a temporary administrator cannot remove an administrator")
+			}
 		}
 		revisionTarget := target
 		if !adminAction && in.ExpectedRevision != "" {
@@ -88,7 +94,7 @@ func (s *Service) DepartMember(ctx context.Context, actor domain.Actor, netID st
 				return err
 			}
 		}
-		blockers, err := departBlockers(tx, netID, target)
+		blockers, err := departBlockers(tx, netID, target, s.now())
 		if err != nil {
 			return err
 		}
@@ -306,7 +312,7 @@ func (s *Service) settleOnDeparture(tx store.Tx, p *principal, target *domain.Me
 }
 
 // departBlockers lists what stops target from leaving (FR-014, FR-015).
-func departBlockers(tx store.Tx, netID string, target *domain.Member) ([]string, error) {
+func departBlockers(tx store.Tx, netID string, target *domain.Member, now time.Time) ([]string, error) {
 	var blockers []string
 	disputed, err := tx.ListTransactions(netID, store.TxFilter{MemberID: target.ID, Statuses: []domain.TxStatus{domain.TxDisputed}, Limit: 500})
 	if err != nil {
@@ -315,7 +321,7 @@ func departBlockers(tx store.Tx, netID string, target *domain.Member) ([]string,
 	for _, t := range disputed {
 		blockers = append(blockers, "disputed transaction "+t.ID)
 	}
-	if err := lastAdminGuard(tx, netID, target); err != nil {
+	if err := lastAdminGuard(tx, netID, target, now); err != nil {
 		if domain.CodeOf(err) != domain.CodeBlocked {
 			return nil, err
 		}
@@ -347,7 +353,7 @@ func (s *Service) PreviewDeparture(ctx context.Context, actor domain.Actor, netI
 			return domain.InvalidState("only a current member can leave")
 		}
 		out = &DepartPreview{Rule: p.net.Policy.DepartureRule, Decimals: p.net.Policy.Decimals}
-		if out.Blockers, err = departBlockers(tx, netID, p.member); err != nil {
+		if out.Blockers, err = departBlockers(tx, netID, p.member, s.now()); err != nil {
 			return err
 		}
 		if acc, err := tx.GetAccountByMember(netID, p.member.ID); err == nil {

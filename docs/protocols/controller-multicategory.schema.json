@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.invalid/cps/controller-multicategory.schema.json",
+  "title": "CPS-006 draft multicategory replay fixtures",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "profile", "policy", "prior", "vectors"],
+  "properties": {
+    "protocol": {"const": "CPS-006"},
+    "profile": {"const": "multicategory-0.1-draft"},
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "tuning", "categories"],
+      "properties": {
+        "version": {"$ref": "controller-vector.schema.json#/$defs/version"},
+        "tuning": {"$ref": "controller-vector.schema.json#/$defs/tuning"},
+        "categories": {"type": "array", "minItems": 2, "items": {"$ref": "controller-vector.schema.json#/$defs/category"}}
+      }
+    },
+    "prior": {"$ref": "controller-vector.schema.json#/$defs/state"},
+    "vectors": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "snapshot", "expected"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "snapshot": {"$ref": "controller-vector.schema.json#/$defs/snapshot"},
+          "expected": {
+            "type": "object", "additionalProperties": false,
+            "required": ["input_hash", "changes", "next"],
+            "properties": {
+              "input_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"},
+              "changes": {"type": "array", "minItems": 2, "items": {"$ref": "controller-vector.schema.json#/$defs/change"}},
+              "next": {"$ref": "controller-vector.schema.json#/$defs/state"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

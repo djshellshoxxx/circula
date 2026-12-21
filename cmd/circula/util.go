@@ -94,12 +94,32 @@ func signalContext(parent context.Context) (context.Context, func()) {
 // hashes and every member's data, so a pre-existing wider directory is
 // tightened. Use it only for directories circula manages.
 func ensurePrivateDir(dir string) error {
+	if fi, err := os.Lstat(dir); err == nil {
+		if fi.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("refusing symlinked directory %s", filepath.Base(dir))
+		}
+		if !fi.IsDir() {
+			return fmt.Errorf("%s is not a directory", filepath.Base(dir))
+		}
+		if runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0 {
+			return os.Chmod(dir, 0o700)
+		}
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	fi, err := os.Stat(dir)
+	fi, err := os.Lstat(dir)
 	if err != nil {
 		return err
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refusing symlinked directory %s", filepath.Base(dir))
+	}
+	if !fi.IsDir() {
+		return fmt.Errorf("%s is not a directory", filepath.Base(dir))
 	}
 	if runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0 {
 		return os.Chmod(dir, 0o700)

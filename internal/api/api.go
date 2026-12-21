@@ -44,6 +44,9 @@ type Options struct {
 	// file can be created there, exports are refused with 503; archives are
 	// never held in memory instead.
 	ExportSpoolDir string
+	// ExportMaxBytes bounds a single spooled export archive in bytes (FR-095).
+	// Zero selects service.DefaultExportMaxBytes (32 MiB); negative disables.
+	ExportMaxBytes int64
 }
 
 type server struct {
@@ -102,6 +105,12 @@ func NewHandlerWithOptions(svc *service.Service, opt Options) http.Handler {
 		idem: newIdemStore(24*time.Hour, 10000, 1000), rl: newLimiter(opt.Now), jobs: newJobStore(opt.Now),
 		cursor: opt.CursorKey, csrf: httpx.CSRF{Key: opt.CSRFKey}, pwFail: newLimiter(opt.Now)}
 	s.jobs.dir = opt.ExportSpoolDir
+	switch {
+	case opt.ExportMaxBytes == 0:
+		s.jobs.maxPerExport = service.DefaultExportMaxBytes
+	case opt.ExportMaxBytes > 0:
+		s.jobs.maxPerExport = opt.ExportMaxBytes
+	}
 	s.routes()
 	s.mux.HandleFunc("/", s.notFound)
 	setErasureHook(s)

@@ -25,6 +25,18 @@ const (
 	// adminResetsPerHour caps successful AdminResetPassword calls per admin.
 	adminResetsPerHour = 10
 	maxResetReasonLen  = 500
+	// CredentialRecoveryCooldown is how long after a recovery or reset (by
+	// anyone) the person may not take a dispute, challenge or re-review
+	// decision (AUD4-F02). It keys on the person, so a role revoked and
+	// regranted does not restart or end it early.
+	CredentialRecoveryCooldown = 72 * time.Hour
+)
+
+// Kinds of credential reset recorded in credential_reset_log (AUD4-F02).
+const (
+	resetKindAdmin        = "admin"
+	resetKindOperator     = "operator"
+	resetKindRecoveryCode = "recovery_code"
 )
 
 var recoveryEnc = base32.StdEncoding.WithPadding(base32.NoPadding)
@@ -248,6 +260,9 @@ func (s *Service) RecoverPassword(ctx context.Context, login, code, newPassword 
 		if err := tx.SetPasswordHash(pid, nh); err != nil {
 			return err
 		}
+		if err := s.markCredentialReset(tx, pid, "", resetKindRecoveryCode, now); err != nil { // AUD4-F02
+			return err
+		}
 		if err := tx.SetMustChangePassword(pid, false); err != nil {
 			return err
 		}
@@ -281,6 +296,62 @@ func (s *Service) RecoverPassword(ctx context.Context, login, code, newPassword 
 	})
 }
 
+// requireCredentialCooldown refuses a decision by a person whose credential
+// was recovered or reset less than CredentialRecoveryCooldown ago (AUD4-F02).
+// Callers run it inside the decision's write unit after the role guards.
+func (s *Service) requireCredentialCooldown(tx store.Tx, personID string) error {
+	at, err := tx.GetCredentialRecoveredAt(personID)
+	if err != nil {
+		return err
+	}
+	if at != nil && s.now().Before(at.Add(CredentialRecoveryCooldown)) {
+		return domain.Forbidden("this account's credential was recovered or reset in the last 72 hours; it cannot decide until the cooldown ends")
+	}
+	return nil
+}
+
+// requireNoResetByParty is the second layer of AUD4-F02. A decider whose
+// credential was ever reset by an administrator who is conflicted on the case
+// is refused on that case, permanently, whatever their role history; the
+// cooldown only delays. conflicted reports whether a member of the case's
+// network is a party to it (nil when not). The reset administrator is matched
+// through their memberships in netID.
+func (s *Service) requireNoResetByParty(tx store.Tx, netID, personID string, conflicted func(memberID string) error) error {
+	performers, err := tx.CredentialResetPerformers(personID)
+	if err != nil {
+		return err
+	}
+	for _, perf := range performers {
+		ms, err := tx.ListMembershipsOfPerson(perf)
+		if err != nil {
+			return err
+		}
+		for _, m := range ms {
+			if m.NetworkID != netID {
+				continue
+			}
+			if err := conflicted(m.ID); err != nil {
+				if domain.CodeOf(err) == domain.CodeForbidden {
+					return domain.Forbidden("this account's credential was reset by an administrator who is a party to this case; it cannot decide this case")
+				}
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// disputeConflict is the conflict of a member on a dispute: a party to the
+// transaction, anyone who took part in its reversal (DOM-038), or the opener.
+func disputeConflict(tx store.Tx, netID string, t *domain.Transaction, d *domain.Dispute) func(string) error {
+	return func(memberID string) error {
+		if memberID == d.OpenedBy {
+			return domain.Forbidden("conflict of interest: you opened this dispute")
+		}
+		return independent(tx, netID, t, memberID)
+	}
+}
+
 // newTempPassword returns a random password that satisfies the policy.
 func (s *Service) newTempPassword() (string, error) {
 	for range 5 {
@@ -306,13 +377,25 @@ func checkResetReason(r string) (string, error) {
 	return r, nil
 }
 
+// markCredentialReset starts the cooldown and appends the reset to the
+// performer log (AUD4-F02). performedBy is the administrator, "" otherwise.
+func (s *Service) markCredentialReset(tx store.Tx, personID, performedBy, kind string, at time.Time) error {
+	if err := tx.SetCredentialRecoveredAt(personID, at); err != nil {
+		return err
+	}
+	return tx.RecordCredentialReset(personID, performedBy, kind, at)
+}
+
 // resetPerson applies the common effects of an administrator or operator
 // reset inside tx: new password, forced change, all sessions, tokens and
 // recovery codes revoked, and the login's throttles cleared so the temporary
 // password can be used at once.
-func (s *Service) resetPerson(tx store.Tx, personID, login, tempHash string) error {
+func (s *Service) resetPerson(tx store.Tx, personID, login, tempHash, performedBy, kind string) error {
 	now := s.now()
 	if err := tx.SetPasswordHash(personID, tempHash); err != nil {
+		return err
+	}
+	if err := s.markCredentialReset(tx, personID, performedBy, kind, now); err != nil { // AUD4-F02
 		return err
 	}
 	if err := tx.SetMustChangePassword(personID, true); err != nil {
@@ -353,8 +436,8 @@ func (s *Service) resetPerson(tx store.Tx, personID, login, tempHash string) err
 // Guards: administrator role (or System actor); the target must be an active
 // member of THIS network (anyone else is NotFound, so another network's
 // administrator learns nothing); never one's own account (including through a
-// second membership); the target must not hold the administrator role here nor
-// a membership in any other network (SA2-01: those need the operator
+// second membership); the target must not hold the administrator or reviewer
+// role here (AUD4-F02) nor a membership in any other network (SA2-01: those need the operator
 // CLI, since a reset hands over the person's whole identity); a reason is mandatory; at most adminResetsPerHour
 // successful resets per administrator per hour. Resetting another
 // administrator is flagged high_risk in the audit event.
@@ -384,10 +467,16 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: a credential outlives the session
 			return err
 		}
+		// AUD4-F02: the reset is attributed to the administrator's person id in
+		// credential_reset_log and in the platform audit event. Without one the
+		// party link cannot be recorded, so refuse rather than reset unattributed.
+		if !p.actor.System && p.actor.PersonID == "" {
+			return domain.Forbidden("the administrator's account has no person identity; the reset cannot be attributed")
+		}
 		if m.Status != domain.MemberActive {
 			return domain.NotFound("member")
 		}
-		if actor.PersonID != "" && m.PersonID == actor.PersonID {
+		if p.actor.PersonID != "" && m.PersonID == p.actor.PersonID {
 			return domain.Forbidden("administrators cannot perform this action on themselves")
 		}
 		if !p.actor.System {
@@ -408,7 +497,9 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 			// network administrator may only reset an account that exists in this
 			// network alone and holds no administrator role here. Anything else
 			// needs the platform operator (`circula reset-password`).
-			if m.HasRole(domain.RoleAdmin) {
+			// AUD4-F02: an administrator who could take over a reviewer account
+			// could decide their own dispute as that reviewer.
+			if m.HasRole(domain.RoleAdmin) || m.HasRole(domain.RoleReviewer) {
 				return domain.Forbidden("this account can only be reset by the platform operator")
 			}
 			others, err := tx.ListMembershipsOfPerson(person.ID)
@@ -424,7 +515,13 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 				}
 			}
 		}
-		if err := s.resetPerson(tx, person.ID, person.Login, th); err != nil {
+		// AUD4-F02: the administrator who reset the credential is recorded, so a
+		// decision on a case they are party to stays refused (requireNoResetByParty).
+		by, kind := p.actor.PersonID, resetKindAdmin
+		if p.actor.System {
+			by, kind = "", resetKindOperator
+		}
+		if err := s.resetPerson(tx, person.ID, person.Login, th, by, kind); err != nil {
 			return err
 		}
 		risk := m.HasRole(domain.RoleAdmin)
@@ -433,7 +530,7 @@ func (s *Service) AdminResetPassword(ctx context.Context, actor domain.Actor, ne
 			After: map[string]any{"must_change_password": true, "high_risk": risk}}); err != nil {
 			return err
 		}
-		return s.auditPlatform(tx, actor, auditEntry{Action: domain.ActPersonPasswordReset,
+		return s.auditPlatform(tx, p.actor, auditEntry{Action: domain.ActPersonPasswordReset,
 			TargetType: "person", TargetID: person.ID, Reason: reason,
 			After: map[string]any{"by": "network_administrator", "high_risk": risk}})
 	})
@@ -570,7 +667,7 @@ func (s *Service) OperatorResetPasswordWithSessions(ctx context.Context, actor d
 		if err != nil {
 			return err
 		}
-		if err := s.resetPerson(tx, person.ID, login, th); err != nil {
+		if err := s.resetPerson(tx, person.ID, login, th, "", resetKindOperator); err != nil { // no performer: no party link
 			return err
 		}
 		return s.auditOperatorPersonAction(tx, actor, opLabel, person.ID, domain.ActPersonPasswordReset, reason, auths,

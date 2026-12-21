@@ -65,6 +65,39 @@ type Manifest struct {
 	// configured (SA-07). Without the key it proves nothing.
 	HMACVersion int    `json:"hmac_version,omitempty"`
 	HMAC        string `json:"hmac_sha256,omitempty"`
+	// Plaintext marks a backup written without encryption under the synthetic
+	// opt-in (SEC-028); Purpose names that restricted use. Both are omitted for
+	// encrypted backups so existing manifests and signatures are unchanged.
+	Plaintext bool   `json:"plaintext,omitempty"`
+	Purpose   string `json:"purpose,omitempty"`
+	// BackupSeq records the monotonic backup sequence number when signed
+	// rollback detection is active (2026-12-16 owner direction). Omitted when
+	// zero so existing manifests without BackupSeq keep byte-identical JSON
+	// and HMAC v2 signatures.
+	BackupSeq int64 `json:"backup_seq,omitempty"`
+}
+
+// syntheticPlaintextPurpose is the only purpose recorded for a plaintext
+// backup: plaintext backups hold synthetic development and testing data
+// (owner decision 2026-12-16, SEC-028).
+const syntheticPlaintextPurpose = "synthetic-dev-test"
+
+// errPlaintextRefused explains how a backup without a key may be taken.
+var errPlaintextRefused = errors.New("no backup-encryption-key is configured, so the backup would be plaintext, which is refused (OPS-019); " +
+	"configure backup-encryption-key-file; plaintext is only for synthetic development and testing data and needs both " +
+	"backup-require-encryption=false and backup-allow-plaintext-synthetic=true")
+
+// plaintextPurpose returns the manifest purpose for a backup that will be
+// written without encryption, or an error when policy refuses it (SEC-028).
+// A configured key always means encryption, so the opt-in never applies then.
+func plaintextPurpose(cfg *Config) (string, error) {
+	if len(cfg.BackupEncryptionKey) > 0 {
+		return "", nil
+	}
+	if cfg.BackupRequireEncryption || !cfg.BackupAllowPlaintextSynthetic {
+		return "", errPlaintextRefused
+	}
+	return syntheticPlaintextPurpose, nil
 }
 
 // manifestMAC v2 covers every manifest field except the signature itself and
@@ -245,16 +278,21 @@ func verifyCopy(ctx context.Context, path string, cfg *Config) ([]networkCheck, 
 // backup stays byte-identical to what VACUUM INTO produced (CMD-01), which snapshot proves
 // by comparing digests before and after the checks. A non-empty key signs the
 // manifest (SA-07). Files are created 0600 (SA-06).
-func snapshot(ctx context.Context, db *sql.DB, dest, reason string, now time.Time, ledger ledgerFunc, key []byte) (*Manifest, error) {
-	return snapshotWith(ctx, db, dest, reason, now, ledger, snapshotKeys{Sign: key})
-}
-
 // snapshotKeys are the secrets a snapshot may use: Sign signs the manifest
 // (SA-07) and Encrypt, when set, writes the backup as an encrypted container
 // (OPS-019). Plaintext and verification copies always live in a private temporary
 // directory next to dest. Remaining temporary files are overwritten and removed
 // before returning, whether the backup succeeded or not.
-type snapshotKeys struct{ Sign, Encrypt []byte }
+type snapshotKeys struct {
+	Sign, Encrypt []byte
+	// Purpose, when set, writes the backup unencrypted and records it as
+	// plaintext in the manifest. Callers set it only via plaintextPurpose.
+	Purpose string
+	// RollbackAnchorPath, when set, stamps a monotonic BackupSeq onto the
+	// manifest before signing and atomically advances the signed rollback
+	// anchor file after the backup and manifest are written.
+	RollbackAnchorPath string
+}
 
 func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time.Time, ledger ledgerFunc, keys snapshotKeys) (*Manifest, error) {
 	key := keys.Sign
@@ -262,6 +300,20 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		return nil, fmt.Errorf("backup destination %s already exists", dest)
 	}
 	encrypting := len(keys.Encrypt) > 0
+	// SEC-028: the policy is enforced here, not only by callers. A keyless
+	// snapshot is plaintext and needs an explicit synthetic purpose.
+	if !encrypting && keys.Purpose == "" {
+		return nil, errPlaintextRefused
+	}
+	createdAt := now.UTC().Truncate(time.Second)
+	var backupSeq int64
+	if keys.RollbackAnchorPath != "" {
+		var err error
+		backupSeq, err = nextRollbackSeq(keys.RollbackAnchorPath, createdAt, key)
+		if err != nil {
+			return nil, fmt.Errorf("rollback anchor check: %w", err)
+		}
+	}
 	sweepStaleTemp(filepath.Dir(dest))
 	work, cleanup, err := newBackupWork(filepath.Dir(dest))
 	if err != nil {
@@ -339,7 +391,7 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 	}
 	m := &Manifest{
 		Format:        manifestFormat,
-		CreatedAt:     now.UTC().Truncate(time.Second),
+		CreatedAt:     createdAt,
 		Reason:        reason,
 		AppVersion:    version,
 		SchemaVersion: schema.Applied,
@@ -348,9 +400,12 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		SHA256:        onDisk,
 		Integrity:     integrity,
 		Ledger:        ledgerSum,
+		BackupSeq:     backupSeq,
 	}
 	if encrypting {
 		m.Encrypted, m.Cipher, m.PlaintextBytes, m.PlaintextSHA256 = true, cipherName, size, sum
+	} else if keys.Purpose != "" {
+		m.Plaintext, m.Purpose = true, keys.Purpose
 	}
 	if len(key) > 0 {
 		m.HMACVersion = manifestHMACVersion
@@ -358,6 +413,11 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 	}
 	if err := writeManifest(dest+".manifest.json", m); err != nil {
 		return nil, fmt.Errorf("backup %s written but manifest failed: %w", dest, err)
+	}
+	if keys.RollbackAnchorPath != "" {
+		if _, err := AdvanceRollbackAnchor(keys.RollbackAnchorPath, m, key); err != nil {
+			return nil, fmt.Errorf("backup %s written but rollback anchor update failed: %w", dest, err)
+		}
 	}
 	return m, nil
 }
@@ -407,9 +467,11 @@ func writeManifest(path string, m *Manifest) error {
 	return writeAtomicPrivateFile(path, b)
 }
 
+const maxManifestBytes = 1 << 20
+
 // readManifest loads and validates the manifest for a backup file.
 func readManifest(path string) (*Manifest, error) {
-	b, err := os.ReadFile(path)
+	b, err := readBoundedRegularFile(path, maxManifestBytes)
 	if err != nil {
 		return nil, fmt.Errorf("read manifest: %w", err)
 	}
@@ -422,6 +484,9 @@ func readManifest(path string) (*Manifest, error) {
 	}
 	if m.HMACVersion != 0 && m.HMACVersion != manifestHMACVersion {
 		return nil, fmt.Errorf("manifest %s has unsupported HMAC version %d", path, m.HMACVersion)
+	}
+	if m.BackupSeq < 0 {
+		return nil, fmt.Errorf("manifest %s has invalid backup_seq %d", path, m.BackupSeq)
 	}
 	return &m, nil
 }

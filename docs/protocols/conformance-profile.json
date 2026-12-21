@@ -1,0 +1,166 @@
+{
+  "protocol": "CPS-019",
+  "version": "0.1-draft",
+  "modules": [
+    {
+      "id": "money",
+      "volume": "CPS-001",
+      "boundary": "Minor-unit parsing, formatting and arithmetic.",
+      "vectors": ["money-model.json"],
+      "python": ["conformance/money_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/money_conformance_test.go#TestMoneyModelConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps001_money_model"]
+    },
+    {
+      "id": "mutual-credit",
+      "volume": "CPS-002",
+      "boundary": "Synthetic accounting cases and separate live acceptance traces. The money adapter exercises arithmetic only.",
+      "vectors": ["mutual-credit-vectors.json", "acceptance-vectors.json"],
+      "python": ["conformance/mutual_credit_qualification.py", "conformance/test_acceptance.py"],
+      "node": [],
+      "go": ["internal/service/cps_acceptance_test.go#TestCPSAcceptance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps002_mutual_credit_vectors", "sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_all_protocol_conformance_summary"]
+    },
+    {
+      "id": "transaction-state-machine",
+      "volume": "CPS-003",
+      "boundary": "Transaction model and transitions. No persisted settlement claim.",
+      "vectors": [],
+      "python": ["conformance/schema_qualification.py", "conformance/diagram_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/state_conformance_test.go#TestTransactionStateConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps003_transaction_model"]
+    },
+    {
+      "id": "capacity",
+      "volume": "CPS-004",
+      "boundary": "Arithmetic and reservation models. No direct Go replay of this model.",
+      "vectors": ["capacity-model.json"],
+      "python": ["conformance/capacity_qualification.py", "conformance/reservation_qualification.py"],
+      "node": [],
+      "go": [],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps004_capacity_model"]
+    },
+    {
+      "id": "activity",
+      "volume": "CPS-005",
+      "boundary": "Unwired activity scoring.",
+      "vectors": ["activity-vectors.json"],
+      "python": ["conformance/activity_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/activity_conformance_test.go#TestActivityVectorsConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps005_activity_vectors"]
+    },
+    {
+      "id": "controller",
+      "volume": "CPS-006",
+      "boundary": "Unwired single and multicategory decisions and input hashing.",
+      "vectors": ["controller-vectors.json", "controller-multicategory-vectors.json"],
+      "python": ["conformance/controller_differential.py", "conformance/controller_fixed_go_qualification.py", "conformance/controller_decision_qualification.py"],
+      "node": ["conformance/controller_composed_qualification.mjs", "conformance/controller_hash_qualification.mjs"],
+      "go": ["internal/protocolcheck/controller_conformance_test.go#TestControllerConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps006_controller_vectors"]
+    },
+    {
+      "id": "reward",
+      "volume": "CPS-007",
+      "boundary": "Unwired reward arithmetic and boundary cases.",
+      "vectors": ["reward-vectors.json", "reward-boundary-vectors.json"],
+      "python": ["conformance/reward_differential.py", "conformance/reward_model_qualification.py", "conformance/binding_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/reward_budget_conformance_test.go#TestRewardConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps007_reward_vectors"]
+    },
+    {
+      "id": "budget",
+      "volume": "CPS-007",
+      "boundary": "Unwired budget trace accounting.",
+      "vectors": ["budget-traces.json"],
+      "python": ["conformance/budget_qualification.py", "conformance/budget_trace_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/reward_budget_conformance_test.go#TestBudgetTracesConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps007_budget_traces"]
+    },
+    {
+      "id": "dispute-decision",
+      "volume": "CPS-012",
+      "boundary": "Initial decisions and re-review guards under synthetic case facts.",
+      "vectors": ["dispute-vectors.json"],
+      "python": ["conformance/test_dispute.py"],
+      "node": [],
+      "go": ["internal/service/cps_dispute_test.go#TestCPSDisputeDecisions"],
+      "rust": ["sdk/rust/crates/circula-core/tests/dispute_vectors.rs#cps012_decision_guards"]
+    },
+    {
+      "id": "audit-chain",
+      "volume": "CPS-013",
+      "boundary": "Audit event digests and chain checks.",
+      "vectors": ["audit-chain-vectors.json"],
+      "python": ["conformance/audit_qualification.py"],
+      "node": [],
+      "go": ["internal/protocolcheck/audit_conformance_test.go#TestAuditHashVectorsConformance"],
+      "rust": ["sdk/rust/crates/circula-conformance/tests/conformance_suite.rs#suite_cps013_audit_chain_vectors"]
+    },
+    {
+      "id": "minor-units",
+      "volume": "CPS-017",
+      "boundary": "JSON minor-unit encoding and rejection.",
+      "vectors": ["minor-unit-vectors.json"],
+      "python": ["conformance/test_minor_units.py"],
+      "node": [],
+      "go": ["internal/api/cps_minor_test.go#TestCPSMinorUnits"],
+      "rust": ["sdk/rust/crates/circula-client/tests/minor_unit_vectors.rs#minor_unit_vectors"]
+    },
+    {
+      "id": "signal",
+      "volume": "CPS-010",
+      "boundary": "Signal preconditions using synthetic facts.",
+      "vectors": ["signal-vectors.json"],
+      "python": ["conformance/test_signal.py"],
+      "node": [],
+      "go": ["internal/service/cps_signal_test.go#TestCPSSignals"],
+      "rust": ["sdk/rust/crates/circula-econ/tests/signal_vectors.rs#cps010_signal_preflight"]
+    },
+    {
+      "id": "dual-control",
+      "volume": "CPS-011",
+      "boundary": "Approval routing and SQLite predicates on staged facts.",
+      "vectors": ["dual-control-vectors.json"],
+      "python": ["conformance/test_dual_control.py"],
+      "node": [],
+      "go": ["internal/service/cps_dual_control_test.go#TestCPSDualControl"],
+      "rust": ["sdk/rust/crates/circula-core/tests/dual_control_vectors.rs#cps011_dual_control_routes"]
+    },
+    {
+      "id": "export",
+      "volume": "CPS-014",
+      "boundary": "Creation and download authority with snapshot and projection checks.",
+      "vectors": ["export-vectors.json"],
+      "python": ["conformance/test_export.py"],
+      "node": [],
+      "go": ["internal/service/cps_export_test.go#TestCPSExportGuards"],
+      "rust": ["sdk/rust/crates/circula-core/tests/export_vectors.rs#cps014_authority_and_rechecks"]
+    },
+    {
+      "id": "network-access",
+      "volume": "CPS-015",
+      "boundary": "Network access preconditions.",
+      "vectors": ["network-scope-vectors.json"],
+      "python": ["conformance/test_network_scope.py"],
+      "node": [],
+      "go": ["internal/service/cps_network_access_test.go#TestCPSNetworkAccess"],
+      "rust": ["sdk/rust/crates/circula-core/tests/network_access.rs#network_access"]
+    },
+    {
+      "id": "atomicity",
+      "volume": "CPS-016",
+      "boundary": "Go SQLite exercises write and commit faults, migration from schema 23 and durable retry after reopen. Rust replays the ledger projection from genesis. WASM checks portable arithmetic and state transitions only.",
+      "vectors": ["atomicity-vectors.json", "settlement-compatibility-vectors.json"],
+      "python": ["conformance/test_atomicity.py"],
+      "node": [],
+      "go": ["internal/service/cps_atomicity_test.go#TestCPSSettlementAtomicity", "internal/service/cps_settlement_migration_test.go#TestCPSSettlementMigrationCompatibility"],
+      "rust": ["sdk/rust/crates/circula-core/tests/settlement_compatibility.rs#settlement_compatibility"]
+    }
+  ]
+}

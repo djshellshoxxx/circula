@@ -74,30 +74,51 @@ var sampleValues = map[string]string{
 	"metrics-token-file":    "",
 	"backup-key-file":       "",
 	"mfa-secret-file":       "",
-	// require-encryption needs a key, so its only valid sample here is the non-default spelling of false.
-	"backup-require-encryption":  "f",
-	"backup-encryption-key-file": "",
-	"password-denylist-file":     "", // filled per test: a valid sorted digest list
-	"state-dir":                  "", // filled per test
-	"export-spool-dir":           "", // filled per test
-	"audit-anchor-key-file":      "",
-	"audit-anchor-with-backups":  "false",
-	"tls-cert-file":              "",
-	"tls-key-file":               "",
-	"audit-mirror-file":          "",
+	// Without a key, require-encryption=false needs the synthetic opt-in (SEC-028), which baseEnv supplies.
+	"backup-require-encryption":        "f",
+	"backup-allow-plaintext-synthetic": "t",
+	"backup-encryption-key-file":       "",
+	"password-denylist-file":           "", // filled per test: a valid sorted digest list
+	"state-dir":                        "", // filled per test
+	"export-spool-dir":                 "", // filled per test
+	"audit-anchor-key-file":            "",
+	"audit-anchor-with-backups":        "false",
+	"tls-cert-file":                    "",
+	"tls-key-file":                     "",
+	"audit-mirror-file":                "",
 
 	"auth-throttle-attempts":        "4",
 	"auth-throttle-global-attempts": "20",
 	"auth-throttle-lock":            "30m",
 }
 
-// baseEnv returns a lookup that supplies the two required settings.
+// baseEnv returns a lookup that supplies the two required settings and the
+// synthetic development opt-in, so a configuration without a backup key loads
+// (SEC-028). Tests of the keyless default use productionBaseEnv.
 func baseEnv(t *testing.T, extra map[string]string) lookupEnv {
+	t.Helper()
+	return envWithBase(t, extra, map[string]string{
+		envName("backup-require-encryption"):        "false",
+		envName("backup-allow-plaintext-synthetic"): "true",
+	})
+}
+
+// productionBaseEnv supplies only the two required settings: no key and no
+// synthetic opt-in, so the default encryption requirement applies.
+func productionBaseEnv(t *testing.T, extra map[string]string) lookupEnv {
+	t.Helper()
+	return envWithBase(t, extra, nil)
+}
+
+func envWithBase(t *testing.T, extra, base map[string]string) lookupEnv {
 	t.Helper()
 	dir := t.TempDir()
 	env := map[string]string{
 		envName("public-base-url"): "https://circula.example.test",
 		envName("database"):        filepath.Join(dir, "circula.db"),
+	}
+	for k, v := range base {
+		env[k] = v
 	}
 	for k, v := range extra {
 		env[k] = v
@@ -160,8 +181,13 @@ func TestPrecedence(t *testing.T) {
 
 	// File and env: env wins.
 	env := func(k string) (string, bool) {
-		if k == envName("listen") {
+		switch k {
+		case envName("listen"):
 			return "127.0.0.1:2222", true
+		case envName("backup-require-encryption"):
+			return "false", true // keyless synthetic development opt-in (SEC-028)
+		case envName("backup-allow-plaintext-synthetic"):
+			return "true", true
 		}
 		return "", false
 	}
@@ -346,6 +372,7 @@ func TestEffectiveConfigListsEverySettingWithSource(t *testing.T) {
 }
 
 func TestCheckConfigDoesNotCreateDatabase(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	dir := t.TempDir()
 	db := filepath.Join(dir, "never.db")
 	var out, errOut strings.Builder

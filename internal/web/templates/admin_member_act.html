@@ -4,7 +4,7 @@
 <p>{{.Def.Consequence}}</p>
 <form method="post" action="/n/{{$.Slug}}/admin/members/{{.M.ID}}/{{.Key}}" novalidate>
   {{template "csrf" $}}
-  {{if .Def.Amount}}{{template "field" dict "P" $ "Name" "amount" "Label" (msg "validation.label.limit") "Hint" (msg "admin.member_action.amount_hint") "Mode" "decimal"}}{{end}}
+  {{if .Def.Amount}}{{template "field" dict "P" $ "Name" "amount" "Label" (msg "validation.label.limit") "Hint" (msg "admin.member_action.amount_hint" $.Dec (unit $.Unit 0 $.Dec)) "Mode" "decimal"}}{{end}}
   {{if .Codes}}{{template "select" dict "P" $ "Name" "reason_code" "Label" (msg "validation.label.reason_code") "Hint" (msg "admin.member_action.removal_hint") "Opts" .Codes}}
   {{template "field" dict "P" $ "Name" "transaction_id" "Label" (msg "admin.member_action.trade_label") "Hint" (msg "admin.member_action.trade_hint")}}
   {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.member_action.details_label") "Hint" (msg "admin.member_action.details_hint") "Max" 500}}{{end}}

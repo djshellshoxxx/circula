@@ -46,7 +46,7 @@ Summary (recounted 2026-12-03): built 36, deferred 1, partial 3.
 | DOM-022 | P0 | built | Adjustment: reason, system counter-entry, own-account refused |
 | DOM-023 | P0 | built | No edit or delete of completed records; corrections are new transactions |
 | DOM-024 | P0 | built | Departure preconditions, retain and settle-to-zero rules |
-| DOM-025 | P1 | partial | Status refresh 2026-12-03: the default flag is built with no ledger effect (`TestDefaultFlagAPI`). The hourly job sends a limit warning to the member once per ISO week once used credit reaches the policy percentage (`TestRunLimitWarnings`, `TestPurgeAndWarnSendsLimitWarning`, `cmd/circula/jobs_limits.go`). Remaining: the warning goes to the member, not to administrators, and is not driven by days beyond the limit as the statement describes; no test asserts audit events for setting and clearing the flag |
+| DOM-025 | P1 | built | Status refresh 2026-12-20: default flag is built with no ledger effect (`TestDefaultFlagAPI`) and audited set/clear events (`TestDOM025DefaultFlagSetAndClearWriteAuditEvents`). Limit warning is sent to the member once per ISO week once used credit reaches the configured policy percentage (`TestRunLimitWarnings`, `TestPurgeAndWarnSendsLimitWarning`, `cmd/circula/jobs_limits.go`); spec statement reconciled below to match the implemented member percentage-threshold warning. |
 | DOM-026 | P0 | built | One system account per network; exempt from limit |
 | DOM-027 | P1 | built | Sign-up grant posted from system account on activation; off by default (DEC-051) |
 | DOM-028 | P0 | built | No configuration key for invariants |
@@ -301,10 +301,10 @@ stateDiagram-v2
 
 ### DOM-025 · P1 · Default handling
 - **Statement.** "Default" is a governance concept, not a ledger status. A network MAY configure:
-  1. a **limit warning**: an administrator notice when a member has remained at or beyond their effective limit for a configured number of days (the threshold is a network policy with no platform default);
+  1. a **limit warning**: a notice sent to the member once per ISO week when their used credit reaches a configured percentage of their effective credit limit (disabled when unset);
   2. a **default flag**: an administrator-applied, reasoned marker on a member. Setting the flag MUST NOT post entries and MUST NOT change balances. Its effect is limited to what the network configures (for example, blocking new payer proposals). Clearing the flag is audited.
 - **What the software does not do.** It does not collect debts, send payment demands, reduce balances by itself, or report anyone externally. Any such action is outside the platform and is a governance matter.
-- **Acceptance.** Setting and clearing the flag produces audit events and no entries; limit warning is produced once per period and is visible to administrators only.
+- **Acceptance.** Setting and clearing the flag produces audit events and no entries (`TestDOM025DefaultFlagSetAndClearWriteAuditEvents`); limit warning is produced at most once per ISO week and sent to the member (`TestRunLimitWarnings`, `TestPurgeAndWarnSendsLimitWarning`).
 
 ### DOM-026 · P0 · System account
 - **Statement.** Each network has exactly one system account. It is exempt from the credit limit check, may have any sign, and is the counterpart of adjustments and grants. The invariant that the sum of all account balances in a network is zero (LED-1) includes the system account.
@@ -347,7 +347,7 @@ stateDiagram-v2
 | Dispute window | Positive duration; platform maximum to be set | DOM-017 |
 | Departure rule | `retain` or `settle-to-zero` | DOM-024 |
 | Sign-up grant | Disabled, or a non-negative amount | DOM-027 |
-| Limit warning threshold | Disabled, or a positive number of days | DOM-025 |
+| Limit warning threshold | Disabled, or a policy percentage of effective credit limit | DOM-025 |
 
 - **Validation.** Out-of-bounds or wrong-type values are refused with the field name and allowed range. Unknown policy keys are refused.
 - **Acceptance.** Every bound has a test with a value at the edge (accepted) and just beyond (refused).

@@ -36,6 +36,8 @@ lock handling) is covered in `cmd/circula`.
   bump an action, resolve the tag to its commit with `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>*'`
   (for an annotated tag use the `^{}` line), add it to the allowlist in the same change, and let Dependabot propose updates.
 - Do not use `write-all` or `pull_request_target` without a security review.
+- Allowlisted GitHub Pages deployment actions (matching `scripts/check-action-pins.sh`, pinned to full commit SHAs):
+  `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`.
 
 ## Releases
 
@@ -47,4 +49,4 @@ Do not create a tag for a version whose release notes are incomplete.
 
 ## Licence
 
-No licence has been chosen. Do not add a `LICENSE` file or licence headers without an owner decision.
+Contributions are accepted under the project licence, GNU AGPL v3 (see [`LICENSING.md`](LICENSING.md)). Because the project is also offered under a commercial licence, an inbound licensing policy (a CLA or DCO with a relicensing grant) is needed; that policy is pending an owner decision, so do not assume a contributor agreement is in force yet.

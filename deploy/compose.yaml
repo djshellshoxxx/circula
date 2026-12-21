@@ -14,6 +14,8 @@ services:
       CIRCULA_TRUSTED_PROXIES: ${CIRCULA_TRUSTED_PROXIES:-172.16.0.0/12}
       # Secrets: mount files read-only and name them, e.g.
       # CIRCULA_SETUP_SECRET_FILE: /run/secrets/setup_secret  (file must not be group/other readable)
+      # Required (SEC-028): the server will not start without a backup key file, e.g.
+      # CIRCULA_BACKUP_ENCRYPTION_KEY_FILE: /run/secrets/backup_encryption_key  (create with `circula keygen`)
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m

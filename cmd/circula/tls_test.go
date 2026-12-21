@@ -32,7 +32,7 @@ func selfSigned(t *testing.T, dir string, serial int64) (certPath, keyPath strin
 	}
 	tpl := &x509.Certificate{
 		SerialNumber: big.NewInt(serial), Subject: pkix.Name{CommonName: "localhost"},
-		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+		NotBefore: time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), NotAfter: time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC),
 		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		DNSNames: []string{"localhost"}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1")},
 	}
@@ -77,7 +77,9 @@ func TestServeNativeTLS(t *testing.T) {
 	}
 	var resp *http.Response
 	var err error
-	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+	waitCtx, waitCancel := context.WithTimeout(ctx, 10*time.Second)
+	defer waitCancel()
+	for waitCtx.Err() == nil {
 		select {
 		case e := <-done:
 			t.Fatalf("serve exited: %v", e)
@@ -87,6 +89,7 @@ func TestServeNativeTLS(t *testing.T) {
 		if err == nil && resp.StatusCode == 200 {
 			break
 		}
+		time.Sleep(50 * time.Millisecond)
 	}
 	if err != nil || resp.StatusCode != 200 {
 		t.Fatalf("https never ready: %v", err)

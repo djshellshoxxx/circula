@@ -62,7 +62,7 @@ func TestFilesAreOwnerOnly(t *testing.T) {
 	dest := filepath.Join(dir, "manual.db")
 	raw, _ := openRaw(db)
 	defer func() { _ = raw.Close() }()
-	if _, err := snapshot(ctx, raw, dest, "manual", testNow(), nil, nil); err != nil {
+	if _, err := snapshotWith(ctx, raw, dest, "manual", testNow(), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
 		t.Fatal(err)
 	}
 	if m := mode(t, dest); m != 0o600 {

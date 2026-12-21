@@ -14,7 +14,7 @@ Circula is a single Go server, using SQLite, server-rendered HTML with progressi
 - **C (reference only):** use user-flow/architecture inspiration; no source copying without separate license/architecture decision.
 - **N (native):** Circula already has most of the required primitives; adding a dependency would make the product less maintainable.
 
-All software licenses below are as stated by the upstream repositories at the time of research. Recheck **exact files, licenses, tags, dependencies, security advisories and full immutable source SHA** before importing. No upstream commit is yet pinned for incorporation; this document records candidates, not a supply-chain approval. Circula's own product LICENSE remains owner-undecided.
+All software licenses below are as stated by the upstream repositories at the time of research. Recheck **exact files, licenses, tags, dependencies, security advisories and full immutable source SHA** before importing. No upstream commit is yet pinned for incorporation; this document records candidates, not a supply-chain approval. Circula's own product licence is AGPL-3.0-only plus a commercial licence (see `LICENSING.md`); upstream licences still govern the code they cover.
 
 ## Candidates by module and code paths to investigate
 
@@ -72,7 +72,7 @@ Where a candidate has a non-MIT notice, re-evaluate the actual file set rather t
 2. **PWA and push services must not cache sensitive data.** Workbox is not a substitute for a privacy/cache policy.
 3. **WebSocket transport is not E2EE.** Do not claim private-from-operator messaging by installing coder/websocket, Centrifuge or Gotify.
 4. **Medusa payment/order engines are not Circula trade ledgers.** Only catalog, filtering, storefront or UI patterns are relevant.
-5. **AGPL source is not a drop-in module for an unlicensed Circula.** Loomio, Decidim and SimpleX are design references; copying their source needs a specific GPL-family compatibility and distribution analysis.
+5. **AGPL source is not a drop-in module for Circula.** Circula's open licence is AGPL-3.0-only, but Loomio, Decidim and SimpleX are design references; copying their source needs a specific GPL-family compatibility and distribution analysis, including the commercial dual-licence grant.
 6. **ActivityPub and CloudEvents cannot transfer mutual credit.** Federation initially shares selected offers, not account balances or settlement authority.
 7. **License notices/third-party assets are separate.** Do not silently copy logos, map tiles, fonts, datasets, or screenshots.
 

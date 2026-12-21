@@ -41,6 +41,9 @@ export CIRCULA_DATABASE="$work/state/circula.db"
 export CIRCULA_BACKUP_DIR="$work/state/backups"
 export CIRCULA_STATE_DIR="$work/state"
 export CIRCULA_TRUSTED_PROXIES="127.0.0.1/32"
+# Disposable synthetic database with no backup-encryption-key: the synthetic
+# development opt-in is the only keyless path (SEC-028). Never copy to a unit.
+export CIRCULA_BACKUP_REQUIRE_ENCRYPTION=false CIRCULA_BACKUP_ALLOW_PLAINTEXT_SYNTHETIC=true
 
 "$bin" migrate >/dev/null
 "$bin" serve >"$work/serve.log" 2>&1 &

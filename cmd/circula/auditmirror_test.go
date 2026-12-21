@@ -58,10 +58,10 @@ func finishMirror(t *testing.T, m *auditMirror) {
 }
 
 func mirrorMetrics(m *auditMirror) string {
-	metrics := newMetrics(time.Now())
+	metrics := newMetrics(policyTestNow)
 	metrics.auditMirror = m
 	var out strings.Builder
-	metrics.write(&out, dynamicMetrics{now: time.Now()})
+	metrics.write(&out, dynamicMetrics{now: policyTestNow})
 	return out.String()
 }
 
@@ -249,7 +249,7 @@ func TestAuditMirrorShutdownBoundsBlockedWrite(t *testing.T) {
 	awaitMirrorSignal(t, entered, "the blocked write")
 	m.write(mirrorEvent(2))
 	m.write(mirrorEvent(3))
-	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	ctx, cancel := context.WithDeadline(context.Background(), time.Unix(0, 0))
 	defer cancel()
 	result := make(chan error, 1)
 	go func() { result <- m.close(ctx) }()

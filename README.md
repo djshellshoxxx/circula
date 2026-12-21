@@ -93,5 +93,8 @@ a CycloneDX SBOM (`*.cdx.json`), and `SHA256SUMS` lists every archive and SBOM.
 
 - Platforms: windows/amd64, linux/amd64, linux/arm64, darwin/amd64, darwin/arm64 (`CGO_ENABLED=0`).
 - One process per database file. Multi-node operation is out of scope for the MVP.
-- No licence file is included yet; the owner has not chosen a licence. Do not redistribute until one is added.
 - Known gaps in the operations tooling are listed in [`docs/ops/README.md`](docs/ops/README.md#known-gaps).
+
+## Licence
+
+Circula is dual licensed. The open licence is GNU AGPL v3 (`AGPL-3.0-only`); the full text is in [`LICENSE`](LICENSE). A commercial licence is available from the copyright holder on request; its terms are not published here. Third-party dependencies keep their own licences. See [`LICENSING.md`](LICENSING.md) for details and open owner decisions.

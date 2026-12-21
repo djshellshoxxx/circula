@@ -172,7 +172,9 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{"1000", "announced", "effective"}
 		case "admin.policy.amount_invalid":
 			args = []any{2, "Largest single trade", "90071992547409.93"}
-		case "admin.policy.notice", "admin.policy.amount_hint", "admin.policy.grant_hint", "admin.policy.integer_invalid",
+		case "admin.policy.amount_hint", "admin.policy.grant_hint", "admin.member_action.amount_hint", "listing.price_hint_new", "listing.price_hint_edit":
+			args = []any{2, "credits"}
+		case "admin.policy.notice", "admin.policy.integer_invalid",
 			"admin.network.confirm_invalid", "admin.network.category", "admin.network.closed_history_until",
 			"admin.network.checksum", "admin.network.export_explanation", "admin.network.review_explanation":
 			args = []any{"example"}
@@ -255,6 +257,12 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{2, "12.50"}
 		case "listing.owner_price":
 			args = []any{"Zoë", "90071992547409.93", "Hours"}
+		case "listing.filter_price_hint":
+			args = []any{2, "Hours"}
+		case "listing.filter_price_invalid":
+			args = []any{2, "12.50"}
+		case "dashboard.activity_line":
+			args = []any{2, "90071992547409.93", "Hours"}
 		case "listing.price":
 			args = []any{"1.00", "credit"}
 		case "listing.price_help":

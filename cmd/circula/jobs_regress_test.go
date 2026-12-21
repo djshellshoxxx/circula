@@ -85,7 +85,7 @@ func newJobFixture(t *testing.T) *jobFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
-	clk := &fakeClock{now: time.Now().UTC().Truncate(time.Second)}
+	clk := &fakeClock{now: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
 	svc, err := service.New(st, service.Config{Clock: clk})
 	if err != nil {
 		t.Fatal(err)
@@ -113,10 +113,10 @@ func newJobFixture(t *testing.T) *jobFixture {
 		t.Fatal(err)
 	}
 	logs := &syncBuf{}
-	cfg := &Config{Database: db, BackupDir: filepath.Join(dir, "backups"), BackupInterval: 24 * time.Hour,
+	cfg := &Config{Database: db, BackupDir: filepath.Join(dir, "backups"), BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false,
 		BackupRetainDaily: 30, BackupRetainMonthly: 12}
 	logger := slog.New(slog.NewTextHandler(logs, nil))
-	runner := &jobRunner{cfg: cfg, svc: svc, st: st, logger: logger, metrics: newMetrics(clk.Now())}
+	runner := &jobRunner{cfg: cfg, svc: svc, st: st, logger: logger, metrics: newMetrics(clk.Now()), now: clk.Now}
 	return &jobFixture{ctx: ctx, dir: dir, db: db, clk: clk, st: st, svc: svc, cfg: cfg, runner: runner,
 		logs: logs, payer: payer, payee: payee, netID: net.ID, payeeM: payeeM}
 }
@@ -173,9 +173,10 @@ func jobRuns(m *metrics, job, result string) uint64 {
 // waitFor polls cond until it holds or the deadline passes.
 func waitFor(t *testing.T, what string, cond func() bool) {
 	t.Helper()
-	deadline := time.Now().Add(10 * time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 	for !cond() {
-		if time.Now().After(deadline) {
+		if ctx.Err() != nil {
 			t.Fatalf("timed out waiting for %s", what)
 		}
 		time.Sleep(5 * time.Millisecond)
@@ -342,7 +343,7 @@ func TestJobScheduledBackupAndRetention(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Now().UTC()
+	now := f.clk.Now()
 	old := []time.Time{now.AddDate(0, 0, -1), now.AddDate(0, 0, -2), now.AddDate(0, 0, -3), now.AddDate(0, 0, -40), now.AddDate(0, 0, -400)}
 	for _, ts := range old {
 		name := filepath.Join(f.cfg.BackupDir, backupFileName(ts))
@@ -410,7 +411,7 @@ func TestJobUntilNextBackup(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	recent := time.Now().UTC().Add(-time.Hour)
+	recent := f.clk.Now().Add(-time.Hour)
 	if err := os.WriteFile(filepath.Join(f.cfg.BackupDir, backupFileName(recent)), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -421,7 +422,7 @@ func TestJobUntilNextBackup(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	stale := time.Now().UTC().Add(-48 * time.Hour)
+	stale := f.clk.Now().Add(-48 * time.Hour)
 	if err := os.WriteFile(filepath.Join(f.cfg.BackupDir, backupFileName(stale)), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -458,7 +459,7 @@ func TestJobUntilNextBackupIgnoresFutureFiles(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour}, logger: discardLogger()}
+			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false}, logger: discardLogger()}
 			if got := j.untilNextBackupAt(now); got != tc.wait {
 				t.Errorf("wait = %v, want %v", got, tc.wait)
 			}
@@ -507,7 +508,7 @@ func TestJobUntilNextBackupLogsFutureDatedBackups(t *testing.T) {
 				}
 			}
 			var logs bytes.Buffer
-			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour},
+			j := &jobRunner{cfg: &Config{BackupDir: dir, BackupInterval: 24 * time.Hour, BackupAllowPlaintextSynthetic: true, BackupRequireEncryption: false},
 				logger: newLogger(&Config{LogFormat: "json"}, &logs)}
 			// The production caller passes time.Now(), which is in local time.
 			local := now.In(time.FixedZone("UTC+14", 14*60*60))
@@ -560,7 +561,7 @@ func TestJobBackupLoopLogsFutureDatedBackupEachEvaluation(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	future := encryptedBackupFileName(time.Now().AddDate(50, 0, 0))
+	future := encryptedBackupFileName(f.clk.Now().AddDate(50, 0, 0))
 	if err := os.WriteFile(filepath.Join(f.cfg.BackupDir, future), []byte("future backup retained"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -595,7 +596,7 @@ func TestJobRetentionDoesNotCountFutureDatedBackup(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Now().UTC()
+	now := f.clk.Now()
 	future := filepath.Join(f.cfg.BackupDir, encryptedBackupFileName(now.AddDate(50, 0, 0)))
 	original := []byte("future backup retained")
 	if err := os.WriteFile(future, original, 0o600); err != nil {
@@ -716,7 +717,7 @@ func TestBackupCadenceFollowsNewestBackup(t *testing.T) {
 	if err := os.MkdirAll(f.cfg.BackupDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	ts := time.Now().UTC().Add(-23 * time.Hour)
+	ts := f.clk.Now().Add(-23 * time.Hour)
 	if err := os.WriteFile(filepath.Join(f.cfg.BackupDir, backupFileName(ts)), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -754,9 +755,10 @@ func TestServeStartsAndStopsCleanly(t *testing.T) {
 	go func() { errc <- runServe(ctx, cfg, discardLogger()) }()
 
 	client := &http.Client{Timeout: time.Second}
-	deadline := time.Now().Add(60 * time.Second)
+	waitCtx, waitCancel := context.WithTimeout(ctx, 60*time.Second)
+	defer waitCancel()
 	for ready := false; !ready; {
-		if time.Now().After(deadline) {
+		if waitCtx.Err() != nil {
 			cancel()
 			t.Fatal("serve never became ready")
 		}
@@ -788,12 +790,13 @@ func TestServeStartsAndStopsCleanly(t *testing.T) {
 // with reason pre-migration; a database with no recorded schema has nothing to
 // protect and gets none.
 func TestPreMigrationBackupIsTakenBeforeMigrating(t *testing.T) {
+	allowSyntheticPlaintext(t)
 	ctx := context.Background()
 	dir := t.TempDir()
 	db := seedDatabase(t, dir)
 	cfg := testConfigFor(db)
 	logger := discardLogger()
-	m := newMetrics(time.Now().UTC())
+	m := newMetrics(time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC))
 	if err := preMigrationBackup(ctx, cfg, logger, m, schemaState{Exists: true, Applied: 0, Known: 1}); err != nil {
 		t.Fatalf("empty schema record: %v", err)
 	}

@@ -85,11 +85,11 @@ func (s *Service) adminOnMember(tx store.Tx, actor domain.Actor, netID, memberID
 }
 
 // lastAdminGuard refuses removal of the only active administrator (FR-069, SEC-010).
-func lastAdminGuard(tx store.Tx, netID string, target *domain.Member) error {
+func lastAdminGuard(tx store.Tx, netID string, target *domain.Member, now time.Time) error {
 	if !target.HasRole(domain.RoleAdmin) || target.Status != domain.MemberActive {
 		return nil
 	}
-	n, err := tx.CountActiveAdmins(netID)
+	n, err := tx.CountActiveAdmins(netID, now)
 	if err != nil {
 		return err
 	}
@@ -126,6 +126,10 @@ func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, ne
 		if err != nil {
 			return err
 		}
+		// GOV-021: a temporary administrator cannot suspend or reinstate an administrator.
+		if p.tempAdmin && m.HasRole(domain.RoleAdmin) {
+			return domain.Forbidden("a temporary administrator cannot suspend or reinstate an administrator")
+		}
 		if to == domain.MemberSuspended {
 			if err := p.requireLasting(); err != nil { // A3-02
 				return err
@@ -160,7 +164,7 @@ func (s *Service) UpdateMemberStatus(ctx context.Context, actor domain.Actor, ne
 		action := domain.ActMemberRestored
 		if to == domain.MemberSuspended {
 			action = domain.ActMemberSuspended
-			if err := lastAdminGuard(tx, netID, m); err != nil {
+			if err := lastAdminGuard(tx, netID, m, s.now()); err != nil {
 				return err
 			}
 		}
@@ -227,6 +231,9 @@ func (s *Service) changeRole(ctx context.Context, actor domain.Actor, netID, mem
 		if err := p.requireLasting(); err != nil {
 			return err
 		}
+		if role == domain.RoleAdmin && p.tempAdmin { // GOV-021: a term cannot make permanent authority
+			return domain.Forbidden("a temporary administrator cannot grant or revoke the administrator role")
+		}
 		if role != domain.RoleAdmin && role != domain.RoleReviewer {
 			return domain.Invalid("role", "must be admin or reviewer")
 		}
@@ -239,20 +246,15 @@ func (s *Service) changeRole(ctx context.Context, actor domain.Actor, netID, mem
 			if m.HasRole(role) {
 				return domain.InvalidState("member already holds %s", role)
 			}
-			if err := tx.GrantRole(s.id(), netID, m.ID, role, p.memberID(), now); err != nil {
+			if _, err := s.grantRoleTx(tx, p, m, role, p.memberID(), now); err != nil {
 				return err
-			}
-			if role == domain.RoleAdmin {
-				if err := s.noticeAdminGranted(tx, netID, m, p); err != nil { // A3-01
-					return err
-				}
 			}
 		} else {
 			if !m.HasRole(role) {
 				return domain.InvalidState("member does not hold %s", role)
 			}
 			if role == domain.RoleAdmin {
-				if err := lastAdminGuard(tx, netID, m); err != nil {
+				if err := lastAdminGuard(tx, netID, m, s.now()); err != nil {
 					return err
 				}
 			}
@@ -354,7 +356,7 @@ func (s *Service) setCreditLimit(tx store.Tx, actor domain.Actor, netID string, 
 		return nil, nil, err
 	}
 	// SEC-011 option B.1: a raise above the threshold needs the operator.
-	if err := checkLimitRaise(tx, p, "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
+	if err := checkLimitRaise(tx, p, s.now(), "a member's credit limit", "circula credit-limit", ch.before, ch.after); err != nil {
 		return nil, nil, err
 	}
 	if err := s.applyCreditLimit(tx, p.net, m, ch, in, "An administrator"); err != nil {
@@ -416,6 +418,23 @@ func (ch *limitChange) audit(typ domain.ActorType, m *domain.Member, in SetLimit
 	return auditEntry{Type: typ, Action: domain.ActLimitChanged, TargetType: "account", TargetID: ch.acc.ID,
 		Reason: in.Reason, Subjects: []string{m.ID}, Before: map[string]any{"effective_limit": ch.before},
 		After: map[string]any{"effective_limit": ch.after, "override": in.Limit != nil, "expires": in.ExpiresAt != nil}}
+}
+
+// grantRoleTx records a permanent role assignment in the caller's unit of work
+// and, for the admin role, tells the network's other active administrators
+// (A3-01). It is the single role-assignment path: AssignRole and the GOV-021
+// recovery appointment both use it. It returns the role_assignments id.
+func (s *Service) grantRoleTx(tx store.Tx, p *principal, m *domain.Member, role domain.Role, grantedBy string, now time.Time) (string, error) {
+	id := s.id()
+	if err := tx.GrantRole(id, p.net.ID, m.ID, role, grantedBy, now); err != nil {
+		return "", err
+	}
+	if role == domain.RoleAdmin {
+		if err := s.noticeAdminGranted(tx, p.net.ID, m, p); err != nil { // A3-01
+			return "", err
+		}
+	}
+	return id, nil
 }
 
 // noticeAdminGranted tells every other active administrator of the network
