@@ -197,24 +197,54 @@ func etagOf(parts ...string) string {
 	return `"` + hex.EncodeToString(h.Sum(nil)[:12]) + `"`
 }
 
-// requireIfMatch enforces API-026/027 against the current ETag.
-func (c *reqCtx) requireIfMatch(current string) error {
-	h := c.r.Header.Get("If-Match")
+// requireIfMatch enforces API-026/027. Only a wildcard permits the caller
+// to omit the revision check inside the service write transaction.
+func (c *reqCtx) requireIfMatch(current string) (wildcard bool, err error) {
+	h := strings.Join(c.r.Header.Values("If-Match"), ",")
 	if h == "" {
-		return &apiError{status: 428, code: "precondition-required", detail: "If-Match header is required"}
+		return false, &apiError{status: 428, code: "precondition-required", detail: "If-Match header is required"}
 	}
-	if !ifMatchOK(h, current) {
-		return &apiError{status: 412, code: "precondition-failed", detail: "If-Match does not match the current version"}
+	match, wildcard := matchETags(h, current, false)
+	if !match {
+		return false, &apiError{status: 412, code: "precondition-failed", detail: "If-Match does not match the current version"}
 	}
-	return nil
+	return wildcard, nil
 }
 
-func ifMatchOK(header, current string) bool {
-	for _, p := range strings.Split(header, ",") {
-		p = strings.TrimSpace(p)
-		if p == "*" || p == current {
-			return true
+// matchETags parses opaque quoted tags (RFC 9110 §8.8.3). Commas and stars
+// within quotes are data. Preserve Circula's support for wildcard list items.
+func matchETags(header, current string, allowWeak bool) (matched, wildcard bool) {
+	for {
+		header = strings.TrimLeft(header, " \t,")
+		if header == "" {
+			return matched, wildcard
+		}
+		if header[0] == '*' {
+			matched, wildcard = true, true
+			header = header[1:]
+		} else {
+			tag, weak := strings.CutPrefix(header, "W/")
+			if len(tag) == 0 || tag[0] != '"' {
+				return false, false
+			}
+			i := 1
+			for i < len(tag) && tag[i] != '"' {
+				if tag[i] < 0x21 || tag[i] == 0x7f {
+					return false, false
+				}
+				i++
+			}
+			if i == len(tag) {
+				return false, false
+			}
+			if (!weak || allowWeak) && tag[:i+1] == current {
+				matched = true
+			}
+			header = tag[i+1:]
+		}
+		header = strings.TrimLeft(header, " \t")
+		if header != "" && header[0] != ',' {
+			return false, false
 		}
 	}
-	return false
 }

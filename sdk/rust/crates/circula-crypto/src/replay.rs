@@ -8,6 +8,67 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 use subtle::{Choice, ConstantTimeEq};
 
+/// Proposal direction in a Go service idempotency payload.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ServiceDirection {
+    /// The proposing member pays.
+    Pay,
+    /// The proposing member requests payment.
+    Request,
+}
+
+/// CPS-002 §7.1 payloads matching Go ProposeInput, TxRef and ReverseInput.
+/// Field order and Go names are part of the fingerprint. These are internal
+/// service inputs, distinct from HTTP JSON and the kernel's account-based inputs.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields, rename_all_fields = "PascalCase")]
+pub enum ServicePayload {
+    /// A proposed trade.
+    Propose {
+        /// Other member's ID.
+        #[serde(rename = "CounterpartyID")]
+        counterparty_id: String,
+        /// Direction relative to the proposer.
+        direction: ServiceDirection,
+        /// Positive minor units.
+        amount: i64,
+        /// Listing ID or an empty string.
+        #[serde(rename = "ListingID")]
+        listing_id: String,
+        /// Trade note or an empty string.
+        note: String,
+    },
+    /// Reference used for acceptance. Decline and cancellation also require a reason field.
+    TxRef {
+        /// Referenced transaction.
+        #[serde(rename = "TxID")]
+        tx_id: String,
+    },
+    /// Administrative reversal.
+    Reverse {
+        /// Original transaction.
+        #[serde(rename = "TxID")]
+        tx_id: String,
+        /// Requested minor units. Zero means all remaining.
+        amount: i64,
+        /// Reversal reason.
+        reason: String,
+    },
+}
+
+impl ServicePayload {
+    /// Compute SHA-256 over the Go-compatible command payload. The caller
+    /// must separately scope storage by network, actor, operation and key.
+    /// This does not validate business rules or authorize a command.
+    pub fn fingerprint(&self) -> Result<IdempotencyFingerprint, serde_json::Error> {
+        let payload = crate::go_json::go_escape_json_bytes(serde_json::to_vec(self)?);
+        Ok(IdempotencyFingerprint::from_bytes(
+            Sha256::digest(payload).into(),
+        ))
+    }
+}
+
 /// Domain separation prefix for Circula v1 idempotency request fingerprints.
 pub const IDEMPOTENCY_DOMAIN_V1: &[u8] = b"circula.idem.v1\x00";
 
@@ -376,6 +437,24 @@ mod tests {
             IdempotencyFingerprint::from_hex("abcd"),
             Err(ReplayError::InvalidFingerprintHex)
         );
+    }
+
+    #[test]
+    fn go_service_payloads_match_production_fingerprints() {
+        // Also consumed by internal/service/rust_fingerprint_test.go.
+        #[derive(Deserialize)]
+        struct Case {
+            payload: ServicePayload,
+            sha256: String,
+        }
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../tests/service-fingerprints.json")).unwrap();
+        assert_eq!(cases.len(), 5);
+        for case in cases {
+            assert_eq!(case.payload.fingerprint().unwrap().to_hex(), case.sha256);
+        }
+        // A partial reversal must never silently deserialize as a TxRef.
+        assert!(serde_json::from_str::<ServicePayload>(r#"{"TxID":"t","Amount":5}"#).is_err());
     }
 
     #[test]

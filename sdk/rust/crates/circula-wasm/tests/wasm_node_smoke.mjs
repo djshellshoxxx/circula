@@ -606,7 +606,120 @@ check("verify_checkpoint_ed25519_and_tamper", () => {
   assert.equal(badRes.error.code, "invalid_signature");
 });
 
-// 10. FFI linear-memory bounds (MAX_FFI_BYTES = 16 MiB, zero-length alloc returns 0)
+// 10. CPS-013 Audit anchor v2 verification (object, string, MAC, and tamper)
+check("verify_anchor_v2_and_mac_tamper", () => {
+  const anchorKey = Buffer.from("audit-anchor-parity-test-key-v2", "utf8");
+  const anchorKeyHex = anchorKey.toString("hex");
+  const anchor = {
+    version: 2,
+    created_at: "2026-12-19T05:00:00Z",
+    db_id: "7e30d24087e4cf26",
+    networks: [
+      {
+        network_id: "net-1",
+        slug: "alpha",
+        seq: 7,
+        hash: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      },
+    ],
+    platform: {
+      seq: 3,
+      hash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  };
+  const mac = crypto
+    .createHmac("sha256", anchorKey)
+    .update(Buffer.from(JSON.stringify(anchor), "utf8"))
+    .digest("hex");
+  const signedAnchor = { ...anchor, mac };
+
+  const okObj = evalJson({
+    op: "verify_anchor_v2",
+    anchor: signedAnchor,
+    key_hex: anchorKeyHex,
+  });
+  assert.deepEqual(okObj, {
+    ok: true,
+    result: {
+      version: 2,
+      db_id: "7e30d24087e4cf26",
+      network_count: 1,
+      platform_seq: 3,
+      auth_status: "Verified",
+    },
+  });
+
+  const okStr = evalJson({
+    op: "verify_anchor_v2",
+    anchor: JSON.stringify(anchor),
+  });
+  assert.deepEqual(okStr, {
+    ok: true,
+    result: {
+      version: 2,
+      db_id: "7e30d24087e4cf26",
+      network_count: 1,
+      platform_seq: 3,
+      auth_status: "Unauthenticated",
+    },
+  });
+
+  const tampered = evalJson({
+    op: "verify_anchor_v2",
+    anchor: { ...signedAnchor, db_id: "0000000000000000" },
+    key_hex: anchorKeyHex,
+  });
+  assert.equal(tampered.ok, false);
+  assert.equal(tampered.error.code, "mac_mismatch");
+});
+
+// 11. CPS-013 / OPS-019 CIRCBK1 backup container header inspection
+check("inspect_circbk1_header_hkdf_argon2_and_invalid", () => {
+  const hkdfHeaderHex =
+    "43495243424b31010001000000112233445566778899aabbccddeeff0102030405060708";
+  const hkdfRes = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: hkdfHeaderHex,
+  });
+  assert.deepEqual(hkdfRes, {
+    ok: true,
+    result: {
+      magic: "CIRCBK1",
+      kdf: 1,
+      kdf_name: "hkdf-sha256",
+      chunk_size: 65536,
+      salt_hex: "00112233445566778899aabbccddeeff",
+      nonce_prefix_hex: "0102030405060708",
+    },
+  });
+
+  const argonHeaderHex =
+    "43495243424b310200004000ffeeddccbbaa99887766554433221100a1a2a3a4a5a6a7a8";
+  const argonRes = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: argonHeaderHex,
+  });
+  assert.deepEqual(argonRes, {
+    ok: true,
+    result: {
+      magic: "CIRCBK1",
+      kdf: 2,
+      kdf_name: "argon2id",
+      chunk_size: 16384,
+      salt_hex: "ffeeddccbbaa99887766554433221100",
+      nonce_prefix_hex: "a1a2a3a4a5a6a7a8",
+    },
+  });
+
+  const badMagic = evalJson({
+    op: "inspect_circbk1_header",
+    header_hex: "00".repeat(36),
+  });
+  assert.equal(badMagic.ok, false);
+  assert.equal(badMagic.error.code, "not_encrypted");
+});
+
+// 12. FFI linear-memory bounds (MAX_FFI_BYTES = 16 MiB, zero-length alloc returns 0)
 check("ffi_bounds_reject_zero_and_oversized_alloc_and_eval", () => {
   const MAX_FFI_BYTES = 16 * 1024 * 1024;
   assert.equal(circula_alloc(0), 0, "circula_alloc(0) must return null");
@@ -627,6 +740,144 @@ check("ffi_bounds_reject_zero_and_oversized_alloc_and_eval", () => {
   const parsed = JSON.parse(decoder.decode(outCopy));
   assert.equal(parsed.ok, false);
   assert.equal(parsed.error.code, "input_too_large");
+});
+
+// Expand fixture defaults into explicit, trusted facts at the test boundary.
+function vectors(file) {
+  const dir = path.resolve(here, "../../../../../docs/protocols");
+  return JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+}
+
+check("settlement_compatibility_projection", () => {
+  const trace = vectors("settlement-compatibility-vectors.json");
+  function add(balance, delta, expected) {
+    assert.deepEqual(evalJson({ op: "add_bounded", balance, delta }),
+      { ok: true, result: { ok: true, value: expected } });
+  }
+
+  // WASM evaluates the accounting and transition rules on supplied facts.
+  // SQLite migration, historical witnesses and retry persistence run in Go.
+  add("0", "-" + trace.legacy_amount_minor, trace.migrated.payer_balance_minor);
+  add("0", trace.legacy_amount_minor, trace.migrated.payee_balance_minor);
+  const capacity = evalJson({
+    op: "evaluate_capacity",
+    balance: trace.migrated.payer_balance_minor,
+    payee_balance: trace.migrated.payee_balance_minor,
+    default_limit: trace.default_credit_limit_minor,
+    reserved: trace.migrated.payer_reserved_minor,
+    amount: trace.forward_amount_minor,
+    now: trace.forward_accept_tick_ms,
+    direction: "pay",
+  });
+  assert.equal(capacity.ok, true);
+  assert.equal(capacity.result.posting, "allow");
+  const transition = evalJson({ op: "next_tx_status", from: "proposed", command: "accept" });
+  assert.equal(transition.ok, true);
+  assert.equal(transition.result.status, trace.settled.posted_status);
+  add(trace.migrated.payer_balance_minor, "-" + trace.forward_amount_minor,
+    trace.settled.payer_balance_minor);
+  add(trace.migrated.payee_balance_minor, trace.forward_amount_minor,
+    trace.settled.payee_balance_minor);
+  const duplicate = evalJson({
+    op: "next_tx_status", from: trace.settled.posted_status, command: "accept",
+  });
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.error.code, "invalid-transaction-state");
+});
+
+check("dual_control_preflight", () => {
+  const { cases } = vectors("dual-control-vectors.json");
+  assert.equal(cases.length, 34);
+  for (const { id, input, expected } of cases) {
+    const result = evalJson({
+      op: "dual_control_preflight",
+      operator: false,
+      ...input,
+      history: input.history.map((row) => ({
+        same_admin: true, same_network: true, ...row,
+      })),
+    });
+    if (expected === "pass" || expected === "pending") {
+      assert.deepEqual(result, { ok: true, result: { route: expected } }, id);
+    } else {
+      assert.equal(result.ok, false, id);
+      assert.equal(result.error.code, expected, id);
+    }
+  }
+});
+
+check("dispute_preflight", () => {
+  const { vectors: cases } = vectors("dispute-vectors.json");
+  assert.equal(cases.length, 46);
+  for (const { id, input, expected } of cases) {
+    const { command, outcome } = input;
+    const decision = command === "resolve" ? {
+      command, outcome, status: "under_review",
+      responded: input.responded ?? false,
+      response_due_ms: input.response_due_ms ?? 0,
+      waive_reason: input.waive_reason,
+    } : {
+      command, outcome, requested: true,
+      network_active: !input.network_inactive,
+      competing_dispute: input.competing_dispute ?? false,
+    };
+    const result = evalJson({
+      op: "dispute_preflight",
+      roles: input.roles,
+      active: !input.inactive,
+      mfa_satisfied: !input.mfa_missing,
+      recovery_age_ms: input.recovery_age_ms ?? null,
+      participation: input.conflicts ?? [],
+      resetter_participation: input.resetter_conflicts ?? [],
+      rationale: input.rationale ?? "local test",
+      amount: input.amount,
+      remaining: input.remaining,
+      decision,
+    });
+    if (expected.result === "allowed") {
+      assert.deepEqual(result, {
+        ok: true, result: { reversal: expected.reversal, waived: expected.waived },
+      }, id);
+    } else {
+      assert.equal(result.ok, false, id);
+      assert.equal(result.error.code, expected.result, id);
+    }
+  }
+});
+
+check("preflight_rejects_ambiguous_or_incomplete_facts", () => {
+  const direct = {
+    op: "dual_control_preflight", command: "direct", operator: false,
+    amount: "1", threshold: "10", active_admins: 2, history: [],
+  };
+  for (const override of [
+    { amount: "01" }, { amount: 1 }, { amount: "+1" }, { amount: "1.0" },
+    { threshold: "9223372036854775808" }, { operator: true }, { admin: true },
+    { history: undefined }, { active_admins: 0 },
+    { history: [{ kind: "credit", amount: "1", age_ms: 0 }] },
+  ]) {
+    assert.equal(evalJson({ ...direct, ...override }).ok, false);
+  }
+  const dispute = {
+    op: "dispute_preflight", roles: ["reviewer"], active: true,
+    mfa_satisfied: true, recovery_age_ms: null, participation: [],
+    resetter_participation: [], rationale: "private text", remaining: "1",
+    amount: "0", decision: {
+      command: "resolve", status: "open", outcome: "dismissed",
+      responded: false, response_due_ms: 1, waive_reason: "private waiver",
+    },
+  };
+  for (const override of [
+    { mfa_satisfied: undefined }, { recovery_age_ms: undefined },
+    { roles: ["reviewer", "reviewer"] }, { resetter_participation: undefined },
+    { recovery_age_ms: 2 ** 53 }, { amount: "00" },
+    { decision: { ...dispute.decision, requested: true } },
+    { decision: { ...dispute.decision, status: "withdrawn" } },
+  ]) {
+    const rejected = evalJson({ ...dispute, ...override });
+    assert.equal(rejected.ok, false);
+    assert.ok(!JSON.stringify(rejected).includes("private"));
+  }
 });
 
 console.log(

@@ -6,19 +6,21 @@ members = [
     "crates/circula-crypto",
     "crates/circula-wasm",
     "crates/circula-conformance",
+    "crates/circula-verify",
+    "crates/circula-client",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
-rust-version = "1.81"
+rust-version = "1.85"
 repository = "https://github.com/djshellshoxxx/circula"
 
 [workspace.dependencies]
-circula-core = { path = "crates/circula-core", default-features = false }
-circula-econ = { path = "crates/circula-econ", default-features = false }
-circula-crypto = { path = "crates/circula-crypto", default-features = false }
+circula-core = { version = "=0.1.0", path = "crates/circula-core", default-features = false }
+circula-econ = { version = "=0.1.0", path = "crates/circula-econ", default-features = false }
+circula-crypto = { version = "=0.1.0", path = "crates/circula-crypto", default-features = false }
 ed25519-dalek = { version = "2.1", default-features = false, features = ["zeroize"] }
 hex = { version = "0.4", default-features = false, features = ["alloc"] }
 hmac = { version = "0.12", default-features = false }

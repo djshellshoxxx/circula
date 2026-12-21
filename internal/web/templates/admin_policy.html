@@ -9,12 +9,25 @@
   <p>{{msg "admin.policy.scheduled_hint"}}</p>
 </section>
 {{end}}
+<section aria-labelledby="hist-h">
+  <h2 id="hist-h">{{msg "admin.policy.recent_heading"}}</h2>
+  {{with .D.Recent}}<ul class="rows">{{range .}}<li><p><strong>{{msg "admin.policy.recent_version" .Version}}</strong> &middot; {{.Effective}}</p><p>{{.Reason}}</p>{{if .Lines}}<ul>{{range .Lines}}<li>{{.}}</li>{{end}}</ul>{{end}}</li>{{end}}</ul>
+  {{else}}<p>{{msg "admin.policy.recent_none"}}</p>{{end}}
+</section>
+{{with .D.Latest}}<section aria-labelledby="latest-h">
+  <h2 id="latest-h">{{msg "admin.policy.latest_heading" $.D.LatestVersion}}</h2>
+  <div class="scroll" role="region" aria-label="{{msg "admin.policy.latest_caption"}}" tabindex="0">
+  <table><caption>{{msg "admin.policy.latest_caption"}}</caption>
+    <thead><tr><th scope="col">{{msg "admin.policy.col_setting"}}</th><th scope="col">{{msg "admin.policy.col_before"}}</th><th scope="col">{{msg "admin.policy.col_after"}}</th></tr></thead>
+    <tbody>{{range .}}<tr><th scope="row">{{.Field}}</th><td>{{.Old}}</td><td>{{.New}}</td></tr>{{end}}</tbody>
+  </table></div>
+</section>{{end}}
 <form method="post" action="/n/{{.Slug}}/admin/policy" novalidate>
   {{template "csrf" .}}{{template "idem" .}}
   {{template "field" dict "P" . "Name" "currency_name" "Label" (msg "admin.policy.currency_name") "Max" 40 "Req" true}}
-  {{template "field" dict "P" . "Name" "default_credit_limit" "Label" (msg "admin.policy.default_credit_limit") "Hint" (msg "admin.policy.amount_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
-  {{template "field" dict "P" . "Name" "max_tx_amount" "Label" (msg "admin.policy.max_tx_amount") "Hint" (msg "admin.policy.amount_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
-  {{template "field" dict "P" . "Name" "signup_grant" "Label" (msg "admin.policy.signup_grant") "Hint" (msg "admin.policy.grant_hint" (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "default_credit_limit" "Label" (msg "admin.policy.default_credit_limit") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "max_tx_amount" "Label" (msg "admin.policy.max_tx_amount") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "signup_grant" "Label" (msg "admin.policy.signup_grant") "Hint" (msg "admin.policy.grant_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
   {{template "field" dict "P" . "Name" "proposal_expiry_days" "Label" (msg "admin.policy.proposal_expiry_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "dispute_window_days" "Label" (msg "admin.policy.dispute_window_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "limit_warning_days" "Label" (msg "admin.policy.limit_warning_days") "Mode" "numeric" "Req" true}}

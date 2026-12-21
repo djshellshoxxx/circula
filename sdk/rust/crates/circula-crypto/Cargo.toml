@@ -6,6 +6,9 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+readme = "README.md"
+keywords = ["cryptography", "audit-chain", "backup", "ed25519", "no-std"]
+categories = ["cryptography", "no-std"]
 
 [features]
 default = ["std"]
@@ -15,10 +18,14 @@ std = [
     "serde/std",
     "serde_json/std",
 ]
+argon2 = ["dep:argon2"]
 
 [dependencies]
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
+argon2 = { version = "0.5", default-features = false, features = ["alloc"], optional = true }
 ed25519-dalek.workspace = true
 hex.workspace = true
+hkdf = { version = "0.12", default-features = false }
 hmac.workspace = true
 serde.workspace = true
 serde_json.workspace = true

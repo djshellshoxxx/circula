@@ -3,7 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -18,7 +17,7 @@ func TestServiceAuthenticationObserverWiredToMetrics(t *testing.T) {
 	e := tu.NewEnv(t)
 	e.Person("ana@example.org")
 	wrongPassword := e.Key()
-	m := newMetrics(time.Now())
+	m := newMetrics(policyTestNow)
 	e.Svc.SetObserver(m)
 	for range 5 {
 		_, err := e.Svc.LoginStep(e.Ctx, "ana@example.org", wrongPassword)
@@ -32,7 +31,7 @@ func TestServiceAuthenticationObserverWiredToMetrics(t *testing.T) {
 	m.AuthenticationFailed("private-credential-canary")
 	m.AuthenticationThrottled("private-identity-canary")
 	var b strings.Builder
-	m.write(&b, dynamicMetrics{now: time.Now()})
+	m.write(&b, dynamicMetrics{now: policyTestNow})
 	for _, want := range []string{
 		`circula_authentication_failures_total{reason="password"} 5`,
 		`circula_authentication_throttled_total{reason="password"} 1`,

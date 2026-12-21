@@ -121,7 +121,7 @@ func TestUX023ListingPriceDecimalKeypadAndFormat(t *testing.T) {
 		}
 		body := ux023Render(t, tc.tpl, base())
 		ux023Check(t, tc.tpl, body, []string{"price"})
-		if !strings.Contains(ux023Amounts(t, body)["price"].Hint, tc.hint) {
+		if ux023Amounts(t, body)["price"].Hint != "Amount in credits, up to 2 decimal places. "+tc.hint {
 			t.Errorf("%s: price hint lost %q", tc.tpl, tc.hint)
 		}
 		// A refused price keeps the keypad and the format hint next to the error.

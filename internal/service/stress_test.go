@@ -308,7 +308,9 @@ func TestStressMixedWorkloadTwoNetworks(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			rng := rand.New(rand.NewSource(int64(wi) + 100))
+			seed := int64(wi) + 100
+			rng := rand.New(rand.NewSource(seed))
+			t.Logf("mixed worker %d seed=%d", wi, seed)
 			for i := 0; i < ops; i++ {
 				me := parties[rng.Intn(len(parties))]
 				peers := byNet[me.net]

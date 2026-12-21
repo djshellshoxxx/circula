@@ -56,6 +56,7 @@ func TestQA007OversubscriptionInterleavings(t *testing.T) {
 	for r := 0; r < rounds; r++ {
 		seed := int64(7000 + r)
 		rng := rand.New(rand.NewSource(seed))
+		t.Logf("QA-007 round %d seed=%d", r, seed)
 		what := fmt.Sprintf("round %d (seed %d)", r, seed)
 		payer, payerM := w.Member2(w.admin, fmt.Sprintf("qa007-payer-%d@example.org", r))
 		equal := r%2 == 0

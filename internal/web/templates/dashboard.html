@@ -18,6 +18,19 @@
   <p>{{msg "dashboard.explain"}} <a href="/help">{{msg "dashboard.help"}}</a></p>
 </section>
 <div class="actions">{{if not $.ReadOnly}}<a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "dashboard.propose"}}</a> {{end}}<a class="btn secondary" href="/n/{{$.Slug}}/history">{{msg "dashboard.history"}}</a></div>
+{{with .Onboard}}<section class="card" aria-labelledby="onb-h">
+  <h2 id="onb-h">{{msg "dashboard.onboard_title"}}</h2>
+  <p>{{msg "dashboard.onboard_intro"}}</p>
+  <ul class="rows">{{range .Items}}<li>{{if .Done}}<span>{{msg "dashboard.onboard_done"}}</span>{{else}}<span>{{msg "dashboard.onboard_todo"}}</span>{{end}} <a href="{{.Href}}">{{.Label}}</a></li>{{end}}</ul>
+</section>{{end}}
+{{with .Activity}}<section aria-labelledby="act-h">
+  <h2 id="act-h">{{msg "dashboard.activity"}}</h2>
+  {{if or .InCount .OutCount}}<dl class="kv">
+    <dt>{{msg "dashboard.activity_in"}}</dt><dd>{{msg "dashboard.activity_line" .InCount (amt .In $.Dec) (unit $.Unit .In $.Dec)}}</dd>
+    <dt>{{msg "dashboard.activity_out"}}</dt><dd>{{msg "dashboard.activity_line" .OutCount (amt .Out $.Dec) (unit $.Unit .Out $.Dec)}}</dd>
+  </dl>{{if .Partial}}<p>{{msg "dashboard.activity_partial"}}</p>{{end}}
+  {{else}}<p>{{msg "dashboard.activity_empty"}} <a href="/n/{{$.Slug}}/listings">{{msg "dashboard.activity_browse"}}</a></p>{{end}}
+</section>{{end}}
 <section aria-labelledby="needs-h">
   <h2 id="needs-h">{{msg "dashboard.needs"}}</h2>
   {{if .Needs}}{{template "txlist" dict "Rows" .Needs "Base" (printf "/n/%s" $.Slug)}}{{else}}<p>{{msg "dashboard.needs_empty"}}</p>{{end}}

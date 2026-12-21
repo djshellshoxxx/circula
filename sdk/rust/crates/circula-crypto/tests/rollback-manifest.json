@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "created_at": "2026-12-18T23:59:59.123456789Z",
+  "reason": "test",
+  "app_version": "fixture",
+  "schema_version": 23,
+  "file": "",
+  "bytes": 127,
+  "sha256": "51aea01d12223406ff0a2fbb8ff027d45d44571d880af2b97fc2484f6a6f8d0d",
+  "integrity_check": "ok",
+  "ledger_verification": {
+    "status": "ok",
+    "networks": 1,
+    "failing_networks": 0
+  },
+  "encrypted": true,
+  "cipher": "aes-256-gcm-chunked-v1",
+  "plaintext_bytes": 27,
+  "plaintext_sha256": "4dc8f913e252825a212037dd8cbd1aae416a87bf20f0d2c1eb2040d974632fdd",
+  "hmac_version": 2,
+  "backup_seq": 7,
+  "hmac_sha256": "3cb32ac41706e4e1671392ed0564b8f86bde384ea343a95017df9cb3ec3f863c"
+}

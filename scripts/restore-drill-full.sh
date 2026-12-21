@@ -42,9 +42,11 @@ status=pass; detail=""
 fail() { status=fail; detail="$1"; }
 
 bk="$work/backups"; mkdir -p "$bk"
-CIRCULA_DATABASE="$src" CIRCULA_BACKUP_DIR="$bk" "$bin" backup "$bk" >"$work/backup.log" 2>&1 || fail "backup failed"
-backup_file="$(find "$bk" -maxdepth 1 -type f ! -name '*.json' | head -n1 || true)"
-[ -n "$backup_file" ] || fail "no backup file produced"
+# The rollback anchor also leaves a lock file in this directory. Restore
+# only the explicit snapshot produced by this drill, regardless of file order.
+backup_file="$bk/drill.bak"
+CIRCULA_DATABASE="$src" CIRCULA_BACKUP_DIR="$bk" "$bin" backup "$backup_file" >"$work/backup.log" 2>&1 || fail "backup failed"
+if [ "$status" = pass ] && [ ! -f "$backup_file" ]; then fail "no backup file produced"; fi
 
 dur=0
 if [ "$status" = pass ]; then

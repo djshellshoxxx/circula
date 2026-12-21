@@ -145,6 +145,13 @@ func TestDisputeDecisionNeedsConfirmation(t *testing.T) {
 		t.Fatalf("invalid dispute amount status = %d", invalid.Status)
 	}
 	adm.mustContain(invalid, "enter the amount to reverse, with up to 2 decimal places", `href="#f-amount"`)
+	// UX-022/023: a precision refusal links the amount and preserves all three inputs.
+	precision := adm.post(act, dv, url.Values{"outcome": {"partially_upheld"}, "rationale": {"part delivered"}, "amount": {"4.001"}})
+	if precision.Status != 422 {
+		t.Fatalf("excess precision status = %d", precision.Status)
+	}
+	adm.mustContain(precision, `id="error-summary"`, `href="#f-amount"`, "up to 2 decimal places",
+		`value="partially_upheld" selected`, `value="4.001"`, `aria-describedby="h-amount e-amount"`, "part delivered")
 	adm.mustContain(adm.post(act, dv, url.Values{"outcome": {"partially_upheld"}, "rationale": {"r"}, "amount": {"11.00"}}), "remaining reversible amount")
 	// a post without step=confirm never records
 	for _, step := range []string{"", "review", "bogus"} {

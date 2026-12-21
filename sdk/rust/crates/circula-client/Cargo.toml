@@ -1,0 +1,18 @@
+[package]
+name = "circula-client"
+description = "Typed transport-agnostic /api/v1 HTTP client SDK for Circula (CPS-017)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["api-client", "http", "idempotency", "problem-details", "sdk"]
+categories = ["api-bindings", "web-programming::http-client"]
+
+[dependencies]
+circula-core = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true, features = ["std"] }
+zeroize.workspace = true
+sha2.workspace = true

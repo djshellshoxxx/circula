@@ -7,10 +7,12 @@
 
 #![allow(unsafe_code)]
 
-use std::alloc::{alloc, dealloc, Layout};
+use std::alloc::{alloc_zeroed, dealloc, Layout};
 use std::cell::Cell;
 use std::ptr;
 use std::slice;
+
+use zeroize::Zeroize;
 
 /// Maximum permitted FFI / JSON payload byte length (16 MiB, strictly `<= isize::MAX`).
 pub const MAX_FFI_BYTES: usize = 16 * 1024 * 1024;
@@ -28,6 +30,20 @@ thread_local! {
 
 fn set_last_len(len: usize) {
     let _ = LAST_LEN.try_with(|cell| cell.set(len));
+}
+
+/// Zeroizes `len` initialized bytes starting at `ptr` using volatile writes so
+/// secret material is not left behind in linear memory or eliminated by the optimizer.
+///
+/// # Safety
+/// `ptr` must be valid for writes of `len` contiguous initialized bytes.
+unsafe fn zeroize_raw(ptr: *mut u8, len: usize) {
+    if ptr.is_null() || len == 0 {
+        return;
+    }
+    // SAFETY: Caller guarantees `ptr` points to `len` contiguous initialized bytes.
+    let buf = unsafe { slice::from_raw_parts_mut(ptr, len) };
+    buf.zeroize();
 }
 
 fn alloc_response(response: &str) -> *mut u8 {
@@ -62,7 +78,7 @@ fn eval_with_panic_guard<F: FnOnce() -> String>(f: F) -> *mut u8 {
         })
 }
 
-/// Allocates a linear-memory buffer of `len` bytes with 1-byte alignment.
+/// Allocates a zero-initialized linear-memory buffer of `len` bytes with 1-byte alignment.
 ///
 /// Returns a null pointer when `len == 0`, `len > MAX_FFI_BYTES`, the
 /// allocation layout is invalid, or allocation fails.
@@ -76,12 +92,12 @@ pub extern "C" fn circula_alloc(len: usize) -> *mut u8 {
     };
     // SAFETY: `0 < len <= MAX_FFI_BYTES <= isize::MAX` and alignment is `1`, so
     // `layout` has non-zero size and valid power-of-two alignment as required by
-    // `std::alloc::alloc`.
-    unsafe { alloc(layout) }
+    // `std::alloc::alloc_zeroed`.
+    unsafe { alloc_zeroed(layout) }
 }
 
-/// Frees a linear-memory buffer previously allocated by [`circula_alloc`] or
-/// returned by [`circula_eval_json`] with the exact same byte length `len`.
+/// Zeroizes and frees a linear-memory buffer previously allocated by [`circula_alloc`]
+/// or returned by [`circula_eval_json`] with the exact same byte length `len`.
 ///
 /// Passing a null pointer, `len == 0`, or `len > MAX_FFI_BYTES` is a safe no-op.
 ///
@@ -98,8 +114,10 @@ pub unsafe extern "C" fn circula_dealloc(ptr: *mut u8, len: usize) {
         return;
     };
     // SAFETY: Caller upholds that `ptr` was allocated with `Layout::from_size_align(len, 1)`
-    // via `circula_alloc` / `circula_eval_json` and has not already been freed.
+    // via `circula_alloc` / `circula_eval_json` (which zero-initializes all bytes) and has
+    // not already been freed. Zeroize before releasing so secrets do not linger in linear memory.
     unsafe {
+        zeroize_raw(ptr, len);
         dealloc(ptr, layout);
     }
 }
@@ -333,6 +351,33 @@ mod tests {
 
         for h in handles {
             h.join().expect("worker thread panicked");
+        }
+    }
+
+    #[test]
+    fn ffi_zeroize_raw_clears_buffer_and_alloc_is_zeroed() {
+        let len = 64usize;
+        let ptr = circula_alloc(len);
+        assert!(!ptr.is_null());
+
+        // SAFETY: `ptr` was freshly allocated and zero-initialized with `len` bytes.
+        unsafe {
+            let view = slice::from_raw_parts_mut(ptr, len);
+            assert!(
+                view.iter().all(|&b| b == 0),
+                "circula_alloc must return zero-initialized bytes"
+            );
+            view.fill(0xA5);
+            zeroize_raw(ptr, len);
+            let cleared = slice::from_raw_parts(ptr, len);
+            assert!(
+                cleared.iter().all(|&b| b == 0),
+                "zeroize_raw must scrub every byte to 0"
+            );
+            // Safe no-op edge cases
+            zeroize_raw(ptr::null_mut(), len);
+            zeroize_raw(ptr, 0);
+            circula_dealloc(ptr, len);
         }
     }
 }

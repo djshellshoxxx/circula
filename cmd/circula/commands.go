@@ -243,9 +243,7 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	now := time.Now().UTC()
 	dest := rest[0]
-	destIsDir := false
 	if fi, err := os.Stat(dest); err == nil && fi.IsDir() {
-		destIsDir = true
 		dest = filepath.Join(dest, backupFileNameFor(cfg, now))
 	} else if strings.HasSuffix(dest, string(filepath.Separator)) {
 		fmt.Fprintf(stderr, "circula: backup: destination directory %s does not exist\n", dest)
@@ -263,12 +261,7 @@ func cmdBackup(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		fmt.Fprintf(stderr, "circula: backup refused: %v\n", err)
 		return exitFailure
 	}
-	anchorPath := ""
-	if len(cfg.BackupKey) > 0 {
-		anchorPath = RollbackAnchorPath(filepath.Dir(dest))
-	} else if destIsDir {
-		anchorPath = rollbackAnchorPathForBackup(filepath.Dir(dest), nil)
-	}
+	anchorPath := rollbackAnchorPathForBackup(filepath.Dir(dest), cfg.BackupKey)
 	mf, err := snapshotWith(ctx, raw, dest, "manual", now, ledger, snapshotKeys{
 		Sign:               cfg.BackupKey,
 		Encrypt:            cfg.BackupEncryptionKey,
@@ -356,8 +349,13 @@ func cmdRestore(ctx context.Context, args []string, stdout, stderr io.Writer) in
 			return exitFailure
 		}
 		// Even when -allow-unsigned waives backup-key authentication, fail
-		// closed if a symlink or non-regular entry is planted at an anchor path.
+		// closed if a symlink or non-regular entry is planted at an anchor path,
+		// and enforce any unsigned rollback anchor present in either directory.
 		if err := rejectNonRegularRollbackAnchors(src, cfg.BackupDir); err != nil {
+			fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
+			return exitFailure
+		}
+		if err := checkBackupRestoreRollbackInDir(src, cfg.BackupDir, m, nil, allowRollback); err != nil {
 			fmt.Fprintf(stderr, "circula: restore refused: %v\n", err)
 			return exitFailure
 		}
@@ -575,7 +573,7 @@ type restoreRecord struct {
 }
 
 func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src string, plaintextLegacy, allowRollback bool) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	if err := ensurePrivateDir(dir); err != nil {
 		return err
 	}
 	rec := restoreRecord{
@@ -588,7 +586,7 @@ func writeRestoreRecord(dir string, m *Manifest, at time.Time, ok bool, src stri
 		PlaintextLegacyRestore: plaintextLegacy,
 		AllowRollback:          allowRollback,
 	}
-	name := filepath.Join(dir, "restore-"+at.Format("20060102T150405Z")+".json")
+	name := filepath.Join(dir, "restore-"+at.UTC().Format("20060102T150405.000000000Z")+".json")
 	return writeJSONFile(name, rec)
 }
 

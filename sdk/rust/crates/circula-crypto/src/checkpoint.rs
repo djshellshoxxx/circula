@@ -109,6 +109,8 @@ pub enum CheckpointError {
     InvalidSignature,
     /// Attempted to attach a signed checkpoint with a different payload to a quorum bundle.
     PayloadMismatch,
+    /// Attempted to register a duplicate `signer_id` in a multi-key verifier.
+    DuplicateTrustedSigner(String),
 }
 
 impl fmt::Display for CheckpointError {
@@ -125,6 +127,9 @@ impl fmt::Display for CheckpointError {
             Self::InvalidSignature => f.write_str("checkpoint signature verification failed"),
             Self::PayloadMismatch => {
                 f.write_str("signed checkpoint payload does not match quorum checkpoint payload")
+            }
+            Self::DuplicateTrustedSigner(id) => {
+                write!(f, "duplicate trusted checkpoint signer_id {id}")
             }
         }
     }
@@ -550,12 +555,31 @@ impl MultiKeyCheckpointVerifier {
     }
 
     /// Registers a trusted signer under `signer_id`.
+    ///
+    /// Note: this method replaces any existing key for `signer_id`. Prefer
+    /// [`Self::try_insert`] to fail closed on duplicate signer IDs.
     pub fn insert(
         &mut self,
         signer_id: impl Into<String>,
         public_key: Ed25519PublicKey,
     ) -> Result<(), CheckpointError> {
         let signer_id = signer_id.into();
+        let verifier = Ed25519CheckpointVerifier::with_signer_id(public_key, signer_id.clone())?;
+        self.verifiers.insert(signer_id, verifier);
+        Ok(())
+    }
+
+    /// Registers a trusted signer under `signer_id`, failing closed with
+    /// [`CheckpointError::DuplicateTrustedSigner`] if `signer_id` is already present.
+    pub fn try_insert(
+        &mut self,
+        signer_id: impl Into<String>,
+        public_key: Ed25519PublicKey,
+    ) -> Result<(), CheckpointError> {
+        let signer_id = signer_id.into();
+        if self.verifiers.contains_key(&signer_id) {
+            return Err(CheckpointError::DuplicateTrustedSigner(signer_id));
+        }
         let verifier = Ed25519CheckpointVerifier::with_signer_id(public_key, signer_id.clone())?;
         self.verifiers.insert(signer_id, verifier);
         Ok(())
@@ -603,7 +627,9 @@ pub fn canonical_checkpoint_bytes(payload: &CheckpointPayload) -> Vec<u8> {
     out
 }
 
-fn validate_payload_invariants(payload: &CheckpointPayload) -> Result<(), RollbackError> {
+/// Validates structural invariants of a [`CheckpointPayload`] (non-negative sequence
+/// numbers and `audit_hash` empty iff `audit_seq == 0`).
+pub fn validate_payload_invariants(payload: &CheckpointPayload) -> Result<(), RollbackError> {
     if payload.audit_seq < 0 {
         return Err(RollbackError::NegativeSequence {
             field: "audit_seq",
@@ -1207,8 +1233,20 @@ mod tests {
         let new_key = signer(0x66, "key-2026-q4");
 
         let mut keyring = MultiKeyCheckpointVerifier::new();
-        keyring.insert("key-2026-q3", old_key.public_key()).unwrap();
-        keyring.insert("key-2026-q4", new_key.public_key()).unwrap();
+        keyring
+            .try_insert("key-2026-q3", old_key.public_key())
+            .unwrap();
+        keyring
+            .try_insert("key-2026-q4", new_key.public_key())
+            .unwrap();
+
+        // Duplicate signer_id MUST fail closed instead of silently replacing the trusted key.
+        assert_eq!(
+            keyring.try_insert("key-2026-q3", new_key.public_key()),
+            Err(CheckpointError::DuplicateTrustedSigner(
+                "key-2026-q3".to_string()
+            ))
+        );
 
         let p1 = base_payload();
         let mut p2 = p1.clone();
@@ -1220,6 +1258,9 @@ mod tests {
         let c2 = new_key.sign_checkpoint(&p2).unwrap();
 
         assert_eq!(verify_monotonic_progression(&c1, &c2, &keyring), Ok(()));
+
+        // Original key under key-2026-q3 remains intact after rejected duplicate try_insert.
+        assert_eq!(keyring.verify_checkpoint(&c1), Ok(()));
 
         // Unknown signer fails MultiKeyCheckpointVerifier
         let unknown = signer(0x77, "key-unknown");

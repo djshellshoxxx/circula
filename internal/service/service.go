@@ -72,6 +72,15 @@ type Config struct {
 	// ExportsPerHour caps Export calls per member per network per rolling hour
 	// (SA-11). Zero selects 30; negative disables. System actors are exempt.
 	ExportsPerHour int
+	// ExportMaxBytes bounds total uncompressed bytes written by a single
+	// public Export call (FR-095). Zero selects DefaultExportMaxBytes (32 MiB);
+	// negative disables. Operators may adjust via export-max-bytes (OQ-FR-3).
+	ExportMaxBytes int64
+	// ExportMaxDuration bounds how long a single public Export read snapshot
+	// and streaming phase may run (FR-095). Zero selects
+	// DefaultExportMaxDuration (30s); negative disables. Operators may adjust
+	// via export-max-duration (OQ-FR-3).
+	ExportMaxDuration time.Duration
 
 	// SecretKey, when non-empty, seals TOTP seeds at rest with AES-256-GCM
 	// (key = SHA-256 of a domain label and SecretKey). Without it seeds are
@@ -159,6 +168,12 @@ func New(st store.Store, cfg Config) (*Service, error) {
 	}
 	if cfg.ExportsPerHour == 0 {
 		cfg.ExportsPerHour = 30
+	}
+	if cfg.ExportMaxBytes == 0 {
+		cfg.ExportMaxBytes = DefaultExportMaxBytes
+	}
+	if cfg.ExportMaxDuration == 0 {
+		cfg.ExportMaxDuration = DefaultExportMaxDuration
 	}
 	if cfg.PendingAdjustmentTTL <= 0 {
 		cfg.PendingAdjustmentTTL = 7 * 24 * time.Hour

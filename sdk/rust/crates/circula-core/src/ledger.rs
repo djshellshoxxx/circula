@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::capacity::{available_capacity, check_posting_capacity, effective_limit, CapacityError};
-use crate::money::{MAX_BALANCE, MAX_DECIMALS};
+use crate::money::{MAX_BALANCE, MAX_DECIMALS, MAX_POLICY_AMOUNT};
 use crate::state::{next_tx_status, AccountState, StateError, TxCommand, TxKind, TxStatus};
 
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
@@ -30,11 +30,11 @@ const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
 /// Network-level configuration for a [`LedgerKernel`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LedgerConfig {
-    /// Default credit limit magnitude for non-system member accounts (must be `0..=MAX_BALANCE`).
+    /// Default credit limit magnitude for non-system member accounts (must be `0..=MAX_POLICY_AMOUNT`).
     pub default_credit_limit: i64,
     /// Decimal precision for currency minor units (`0..=MAX_DECIMALS`).
     pub decimals: u8,
-    /// Optional per-transaction maximum amount (when `Some(m)`, must satisfy `1 <= m <= MAX_BALANCE`).
+    /// Optional per-transaction maximum amount (when `Some(m)`, must satisfy `1 <= m <= MAX_POLICY_AMOUNT`).
     pub max_tx_amount: Option<i64>,
 }
 
@@ -44,11 +44,11 @@ impl LedgerConfig {
         if self.decimals > MAX_DECIMALS {
             return Err(LedgerError::Validation("decimals out of range"));
         }
-        if self.default_credit_limit < 0 || self.default_credit_limit > MAX_BALANCE {
+        if self.default_credit_limit < 0 || self.default_credit_limit > MAX_POLICY_AMOUNT {
             return Err(LedgerError::Validation("default_credit_limit out of range"));
         }
         if let Some(max_tx) = self.max_tx_amount {
-            if max_tx <= 0 || max_tx > MAX_BALANCE {
+            if max_tx <= 0 || max_tx > MAX_POLICY_AMOUNT {
                 return Err(LedgerError::Validation("max_tx_amount out of range"));
             }
         }
@@ -100,6 +100,47 @@ pub struct Entry {
     pub ledger_seq: u64,
     /// Timestamp tick at which the entry was posted.
     pub posted_at: i64,
+}
+
+/// Immutable historical debit witness (CPS-002 §9.1, LED-5).
+/// A kernel has one network and one immutable policy, so both are implicit.
+/// Every debit is witnessed at posting. This kernel does not import legacy rows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PostingCreditCheck {
+    /// Debit entry being checked.
+    pub entry_id: u64,
+    /// Posting tick.
+    pub checked_at: i64,
+    /// Cached balance just before the debit.
+    pub balance_before: i64,
+    /// Whether the debtor was exempt from the credit limit.
+    pub is_system: bool,
+    /// Per-account override at posting.
+    pub limit_override: Option<i64>,
+    /// Exclusive expiry of the override at posting.
+    pub limit_override_expires_at: Option<i64>,
+    /// Credit limit actually checked.
+    pub effective_limit: i64,
+}
+
+impl PostingCreditCheck {
+    fn valid_for(&self, e: &Entry, account: &Account, before: i128, default_limit: i64) -> bool {
+        let limit = effective_limit(
+            default_limit,
+            self.limit_override,
+            self.limit_override_expires_at,
+            e.posted_at,
+        );
+        self.entry_id == e.id
+            && self.checked_at == e.posted_at
+            && self.is_system == account.is_system
+            && i128::from(self.balance_before) == before
+            && self
+                .limit_override
+                .map_or(true, |v| (0..=MAX_POLICY_AMOUNT).contains(&v))
+            && self.effective_limit == limit
+            && (self.is_system || before + i128::from(e.amount) >= -i128::from(limit))
+    }
 }
 
 /// Mutual-credit ledger transaction record.
@@ -156,6 +197,24 @@ pub struct ProposeTransferRequest {
     pub expires_at: Option<i64>,
     /// Optional trade note.
     pub note: Option<String>,
+}
+
+/// Live authorization facts supplied by the trusted adapter in its serialized
+/// write unit. Never deserialize these from the caller's command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AcceptanceGuards {
+    /// A consistency failure has frozen network writes.
+    pub network_frozen: bool,
+    /// The actor has write scope and active membership.
+    pub actor_authorized: bool,
+    /// The actor has accepted the current network terms.
+    pub terms_accepted: bool,
+    /// The network currently permits new trades.
+    pub trading_enabled: bool,
+    /// The other party still has active membership.
+    pub counterparty_active: bool,
+    /// Current policy blocks the flagged payer from committing a payment.
+    pub payer_blocked: bool,
 }
 
 /// Request to accept a proposed trade and atomically post both ledger legs.
@@ -216,7 +275,19 @@ pub enum LedgerFinding {
         /// Referenced account identifier.
         account_id: String,
     },
-    /// Posted transaction does not have exactly two entries summing to zero (LED-1).
+    /// Missing, unexpected or inconsistent historical debit witness (LED-5).
+    InvalidCreditCheck {
+        /// Affected entry identifier.
+        entry_id: u64,
+    },
+    /// Posting order or ledger high-water mark is inconsistent.
+    InvalidPostingSequence,
+    /// Reversal has no valid earlier original with opposite parties.
+    InvalidReversal {
+        /// Identifier of the invalid reversal.
+        tx_id: String,
+    },
+    /// Posted legs fail conservation or disagree with transaction terms (LED-1).
     TransactionEntriesInvalid {
         /// Transaction identifier.
         tx_id: String,
@@ -295,6 +366,14 @@ pub enum LedgerError {
     },
     /// Actor is not authorized to perform this action (e.g., proposer attempting to accept own trade).
     Forbidden(&'static str),
+    /// The actor has not accepted the current network terms.
+    TermsRequired,
+    /// Network writes are frozen after a consistency failure.
+    NetworkFrozen,
+    /// New postings are suspended.
+    TradingSuspended,
+    /// Required audit staging failed before commit.
+    AuditFailed,
     /// Idempotency key was empty.
     IdempotencyKeyRequired,
     /// Idempotency key was previously used with a different request payload (LED-4).
@@ -358,6 +437,10 @@ impl fmt::Display for LedgerError {
                 max_tx_amount,
             } => write!(f, "amount {amount} exceeds policy maximum {max_tx_amount}"),
             Self::Forbidden(msg) => write!(f, "forbidden: {msg}"),
+            Self::TermsRequired => write!(f, "current terms must be accepted"),
+            Self::NetworkFrozen => write!(f, "network frozen"),
+            Self::TradingSuspended => write!(f, "trading suspended"),
+            Self::AuditFailed => write!(f, "audit staging failed"),
             Self::IdempotencyKeyRequired => write!(f, "idempotency key required"),
             Self::IdempotencyKeyReused => {
                 write!(f, "idempotency key reused with a different request")
@@ -392,17 +475,20 @@ struct IdemKey {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct IdemRecord {
+    created_at: i64,
     fingerprint: [u8; 32],
     result_tx_id: String,
 }
 
 /// Deterministic, portable in-memory mutual-credit ledger engine (CPS-002).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LedgerKernel {
     config: LedgerConfig,
     accounts: BTreeMap<String, Account>,
     transactions: BTreeMap<String, Transaction>,
     entries: Vec<Entry>,
+    credit_checks: Vec<PostingCreditCheck>,
+    idempotency_ttl: Option<i64>,
     idempotency: BTreeMap<IdemKey, IdemRecord>,
     ledger_seq: u64,
     next_tx_num: u64,
@@ -418,11 +504,34 @@ impl LedgerKernel {
             accounts: BTreeMap::new(),
             transactions: BTreeMap::new(),
             entries: Vec::new(),
+            credit_checks: Vec::new(),
+            idempotency_ttl: None,
             idempotency: BTreeMap::new(),
             ledger_seq: 0,
             next_tx_num: 0,
             next_entry_id: 0,
         })
+    }
+
+    /// Creates a kernel with a finite service replay window in caller clock ticks.
+    /// For CPS-002 §7.1 millisecond clocks pass 604_800_000 (seven days).
+    /// The clock must be trusted and nondecreasing. The original constructor
+    /// retains records indefinitely for callers with no time unit.
+    pub fn with_idempotency_ttl(config: LedgerConfig, ttl: i64) -> Result<Self, LedgerError> {
+        if ttl <= 0 {
+            return Err(LedgerError::Validation("idempotency TTL must be positive"));
+        }
+        let mut kernel = Self::new(config)?;
+        kernel.idempotency_ttl = Some(ttl);
+        Ok(kernel)
+    }
+
+    /// Purges expired replay records. Expiry is also enforced lazily on lookup.
+    pub fn purge_expired_keys(&mut self, now: i64) {
+        if let Some(ttl) = self.idempotency_ttl {
+            self.idempotency
+                .retain(|_, rec| now.saturating_sub(rec.created_at) < ttl);
+        }
     }
 
     /// Returns the kernel's network configuration.
@@ -448,6 +557,9 @@ impl LedgerKernel {
         }
         if self.accounts.contains_key(&id) {
             return Err(LedgerError::DuplicateAccount(id));
+        }
+        if is_system && self.accounts.values().any(|acc| acc.is_system) {
+            return Err(LedgerError::Validation("system account already exists"));
         }
         let account = Account {
             id: id.clone(),
@@ -482,8 +594,11 @@ impl LedgerKernel {
         limit_override: Option<i64>,
         expires_at: Option<i64>,
     ) -> Result<(), LedgerError> {
+        if limit_override.is_none() && expires_at.is_some() {
+            return Err(LedgerError::Validation("expiry requires a limit override"));
+        }
         if let Some(lim) = limit_override {
-            if !(0..=MAX_BALANCE).contains(&lim) {
+            if !(0..=MAX_POLICY_AMOUNT).contains(&lim) {
                 return Err(LedgerError::Validation("limit_override out of range"));
             }
         }
@@ -521,11 +636,35 @@ impl LedgerKernel {
         &self.entries
     }
 
+    /// Immutable debit witnesses in posting order.
+    pub fn credit_checks(&self) -> &[PostingCreditCheck] {
+        &self.credit_checks
+    }
+
+    /// CPS-002 §9.2 balance through an inclusive posting sequence.
+    /// Non-positive sequence numbers select all postings.
+    pub fn balance_at(&self, account_id: &str, seq: i64) -> Result<i64, LedgerError> {
+        if !self.accounts.contains_key(account_id) {
+            return Err(LedgerError::AccountNotFound(account_id.to_string()));
+        }
+        let sum: i128 = self
+            .entries
+            .iter()
+            .take_while(|e| seq <= 0 || e.ledger_seq <= seq as u64)
+            .filter(|e| e.account_id == account_id)
+            .map(|e| i128::from(e.amount))
+            .sum();
+        sum.try_into()
+            .map_err(|_| LedgerError::BalanceBoundExceeded)
+    }
+
     /// Computes total active outgoing reservations for `account_id` at `now` (CPS-004).
     ///
     /// Includes only open `Proposed` `Trade` transactions where the payer proposed the trade
     /// (`created_by == payer_account_id`) and the proposal has not expired (`expires_at > now`
     /// or no expiry set). Unsolicited incoming requests by a payee reserve nothing.
+    /// For stored SQL rows with nullable expiries use [`crate::reserved_outgoing_sql`]
+    /// instead. The kernel models an absent expiry as a perpetual proposal.
     pub fn reserved_outgoing(&self, account_id: &str, now: i64) -> i64 {
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
@@ -586,7 +725,7 @@ impl LedgerKernel {
             actor_id: req.proposer_account_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -676,6 +815,7 @@ impl LedgerKernel {
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: tx_id,
             },
@@ -687,11 +827,48 @@ impl LedgerKernel {
     ///
     /// On any failure (expired proposal, self-acceptance, inactive account, `±MAX_BALANCE` bound,
     /// or LED-5 credit limit), no entries are appended, no balances change, and no idempotency
-    /// record is saved.
+    /// record is saved. This low-level method assumes external authorization and
+    /// audit coupling. Use [`Self::accept_transfer_guarded`] to enforce live guards.
     pub fn accept_transfer(
         &mut self,
         req: AcceptTransferRequest,
     ) -> Result<Transaction, LedgerError> {
+        self.accept_transfer_guarded(
+            req,
+            AcceptanceGuards {
+                network_frozen: false,
+                actor_authorized: true,
+                terms_accepted: true,
+                trading_enabled: true,
+                counterparty_active: true,
+                payer_blocked: false,
+            },
+            |_| Ok(()),
+        )
+    }
+
+    /// Recheck write access before replay, and posting guards only on a fresh
+    /// command. The callback receives the completed transaction once all checks
+    /// pass, before any mutation. Its failure leaves the entire kernel unchanged.
+    ///
+    /// The adapter must stage the audit event in the same write unit as this
+    /// kernel's changes and discard both on persistence failure. The callback
+    /// must not independently commit external side effects.
+    pub fn accept_transfer_guarded(
+        &mut self,
+        req: AcceptTransferRequest,
+        guards: AcceptanceGuards,
+        stage_audit: impl FnOnce(&Transaction) -> Result<(), LedgerError>,
+    ) -> Result<Transaction, LedgerError> {
+        if guards.network_frozen {
+            return Err(LedgerError::NetworkFrozen);
+        }
+        if !guards.actor_authorized {
+            return Err(LedgerError::Forbidden("actor is not authorized to trade"));
+        }
+        if !guards.terms_accepted {
+            return Err(LedgerError::TermsRequired);
+        }
         validate_idempotency_key(&req.idempotency_key)?;
         let fp = fingerprint_accept(&req);
         let idem_key = IdemKey {
@@ -699,7 +876,7 @@ impl LedgerKernel {
             actor_id: req.actor_account_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -709,15 +886,17 @@ impl LedgerKernel {
             .ok_or_else(|| LedgerError::TransactionNotFound(req.tx_id.clone()))?
             .clone();
 
-        if tx_snapshot.kind != TxKind::Trade {
-            return Err(LedgerError::Validation("only trades can be accepted"));
-        }
         if req.actor_account_id != tx_snapshot.payer_account_id
             && req.actor_account_id != tx_snapshot.payee_account_id
         {
-            return Err(LedgerError::Forbidden(
-                "actor is not a party to this transaction",
-            ));
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(req.tx_id));
+        }
+        if tx_snapshot.kind != TxKind::Trade {
+            return Err(LedgerError::InvalidState(StateError::InvalidTxTransition {
+                from: tx_snapshot.status,
+                cmd: TxCommand::Accept,
+            }));
         }
         if req.actor_account_id == tx_snapshot.created_by {
             return Err(LedgerError::Forbidden(
@@ -725,10 +904,24 @@ impl LedgerKernel {
             ));
         }
         let next_status = next_tx_status(tx_snapshot.status, TxCommand::Accept)?;
+        if !guards.trading_enabled {
+            return Err(LedgerError::TradingSuspended);
+        }
         if is_expired(tx_snapshot.expires_at, req.now) {
             return Err(LedgerError::ProposalExpired);
         }
 
+        // Go checks the payer before the payee. If the actor is the payer,
+        // their blocker precedes the other party's inactive membership.
+        if guards.payer_blocked
+            && (guards.counterparty_active || req.actor_account_id == tx_snapshot.payer_account_id)
+        {
+            return Err(LedgerError::Forbidden("payer is blocked from posting"));
+        }
+
+        if !guards.counterparty_active {
+            return Err(LedgerError::AccountInactive(tx_snapshot.created_by));
+        }
         let (payer_bal, payer_limit, payer_is_system) = {
             let payer = self
                 .accounts
@@ -767,29 +960,25 @@ impl LedgerKernel {
             payer_is_system,
         )?;
 
-        // Atomic commit: append both entries, update both cached balances, transition tx status.
-        let seq = self.post_legs(
-            &tx_snapshot.id,
-            &tx_snapshot.payer_account_id,
-            &tx_snapshot.payee_account_id,
-            tx_snapshot.amount,
+        let mut updated = tx_snapshot;
+        updated.status = next_status;
+        updated.accepted_by = Some(req.actor_account_id);
+        updated.completed_at = Some(req.now);
+        updated.ledger_seq = Some(self.ledger_seq + 1);
+        stage_audit(&updated)?;
+
+        self.post_legs(
+            &updated.id,
+            &updated.payer_account_id,
+            &updated.payee_account_id,
+            updated.amount,
             req.now,
         );
-
-        let updated = {
-            let tx = self
-                .transactions
-                .get_mut(&req.tx_id)
-                .expect("validated transaction must exist");
-            tx.status = next_status;
-            tx.accepted_by = Some(req.actor_account_id);
-            tx.completed_at = Some(req.now);
-            tx.ledger_seq = Some(seq);
-            tx.clone()
-        };
+        self.transactions.insert(req.tx_id, updated.clone());
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: updated.id.clone(),
             },
@@ -872,7 +1061,7 @@ impl LedgerKernel {
             actor_id: req.actor_id.clone(),
             key: req.idempotency_key.clone(),
         };
-        if let Some(replayed) = self.check_idempotency(&idem_key, fp)? {
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
             return Ok(replayed);
         }
 
@@ -981,6 +1170,7 @@ impl LedgerKernel {
         self.idempotency.insert(
             idem_key,
             IdemRecord {
+                created_at: req.now,
                 fingerprint: fp,
                 result_tx_id: rev_id,
             },
@@ -988,7 +1178,8 @@ impl LedgerKernel {
         Ok(rev_tx)
     }
 
-    /// Verifies all ledger accounting invariants read-only across the entire ledger state.
+    /// Verifies ledger accounting invariants read-only across this kernel.
+    /// Adapters must separately verify the audit chain (LED-6).
     ///
     /// Checks:
     /// 1. Every account's cached balance equals the exact `i128` sum of its entries (LED-3)
@@ -1000,13 +1191,31 @@ impl LedgerKernel {
     ///    exactly 0 using `i128` accumulation (LED-1, DAT-009).
     /// 5. Every non-reversal transaction's `reversed_total` equals the exact sum of completed
     ///    reversal children and never exceeds the original transaction amount (DOM-020).
+    /// 6. Debit witnesses, replayed against historical balances and overrides (LED-5).
+    /// 7. Each posting matches the authorized legs, sequence, timestamp and reversal link.
     pub fn verify_ledger(&self) -> LedgerVerificationReport {
         let mut findings = Vec::new();
         let mut account_entry_sums: BTreeMap<&str, i128> = BTreeMap::new();
         let mut tx_entry_stats: BTreeMap<&str, (usize, i128)> = BTreeMap::new();
         let mut entry_amount_sum: i128 = 0;
 
-        for e in &self.entries {
+        let mut checks = self.credit_checks.iter();
+        let mut sequence_ok = self.ledger_seq.checked_mul(2) == Some(self.entries.len() as u64);
+
+        for (index, e) in self.entries.iter().enumerate() {
+            sequence_ok &= e.id == index as u64 + 1 && e.ledger_seq == index as u64 / 2 + 1;
+            let before = account_entry_sums.entry(&e.account_id).or_default();
+            if e.amount < 0
+                && !checks
+                    .next()
+                    .zip(self.accounts.get(&e.account_id))
+                    .is_some_and(|(check, account)| {
+                        check.valid_for(e, account, *before, self.config.default_credit_limit)
+                    })
+            {
+                findings.push(LedgerFinding::InvalidCreditCheck { entry_id: e.id });
+            }
+            *before += i128::from(e.amount);
             entry_amount_sum += i128::from(e.amount);
             if !self.accounts.contains_key(&e.account_id)
                 || !self.transactions.contains_key(&e.tx_id)
@@ -1017,10 +1226,19 @@ impl LedgerKernel {
                     account_id: e.account_id.clone(),
                 });
             }
-            *account_entry_sums.entry(e.account_id.as_str()).or_insert(0) += i128::from(e.amount);
+
             let stat = tx_entry_stats.entry(e.tx_id.as_str()).or_insert((0, 0));
             stat.0 += 1;
             stat.1 += i128::from(e.amount);
+        }
+
+        if !sequence_ok {
+            findings.push(LedgerFinding::InvalidPostingSequence);
+        }
+        for extra in checks {
+            findings.push(LedgerFinding::InvalidCreditCheck {
+                entry_id: extra.entry_id,
+            });
         }
 
         let mut account_balance_sum: i128 = 0;
@@ -1052,7 +1270,7 @@ impl LedgerKernel {
                 .copied()
                 .unwrap_or((0, 0));
             if tx.status.is_posted() {
-                if count != 2 || sum != 0 || tx.ledger_seq.is_none() || tx.completed_at.is_none() {
+                if count != 2 || sum != 0 || !self.posting_matches(tx) {
                     findings.push(LedgerFinding::TransactionEntriesInvalid {
                         tx_id: tx.id.clone(),
                         status: tx.status,
@@ -1068,6 +1286,26 @@ impl LedgerKernel {
                 });
             }
 
+            if tx.kind == TxKind::Reversal {
+                let original = tx
+                    .original_tx_id
+                    .as_ref()
+                    .and_then(|id| self.transactions.get(id));
+                if tx.status != TxStatus::Completed
+                    || tx.reversed_total != 0
+                    || !original.is_some_and(|orig| {
+                        orig.kind != TxKind::Reversal
+                            && orig.status.is_posted()
+                            && orig.payer_account_id == tx.payee_account_id
+                            && orig.payee_account_id == tx.payer_account_id
+                            && orig.ledger_seq < tx.ledger_seq
+                    })
+                {
+                    findings.push(LedgerFinding::InvalidReversal {
+                        tx_id: tx.id.clone(),
+                    });
+                }
+            }
             if tx.kind == TxKind::Reversal && tx.status == TxStatus::Completed {
                 if let Some(orig_id) = tx.original_tx_id.as_deref() {
                     *reversal_sums.entry(orig_id).or_insert(0) += i128::from(tx.amount);
@@ -1088,6 +1326,7 @@ impl LedgerKernel {
                 if i128::from(tx.reversed_total) != summed
                     || tx.reversed_total < 0
                     || tx.reversed_total > tx.amount
+                    || (tx.status == TxStatus::Reversed) != (tx.reversed_total == tx.amount)
                 {
                     findings.push(LedgerFinding::ReversalMismatch {
                         tx_id: tx.id.clone(),
@@ -1108,12 +1347,43 @@ impl LedgerKernel {
         }
     }
 
+    fn posting_matches(&self, tx: &Transaction) -> bool {
+        let Some(index) = tx
+            .ledger_seq
+            .and_then(|seq| seq.checked_sub(1))
+            .and_then(|offset| usize::try_from(offset).ok())
+        else {
+            return false;
+        };
+        let Some(pair) = self.entries.chunks_exact(2).nth(index) else {
+            return false;
+        };
+        tx.amount > 0
+            && tx.payer_account_id != tx.payee_account_id
+            && pair[0].account_id == tx.payer_account_id
+            && pair[0].amount == -tx.amount
+            && pair[1].account_id == tx.payee_account_id
+            && pair[1].amount == tx.amount
+            && pair.iter().all(|e| {
+                e.tx_id == tx.id
+                    && Some(e.posted_at) == tx.completed_at
+                    && Some(e.ledger_seq) == tx.ledger_seq
+            })
+    }
+
     fn check_idempotency(
         &self,
         key: &IdemKey,
         fp: [u8; 32],
+        now: i64,
     ) -> Result<Option<Transaction>, LedgerError> {
         if let Some(rec) = self.idempotency.get(key) {
+            if self
+                .idempotency_ttl
+                .is_some_and(|ttl| now.saturating_sub(rec.created_at) >= ttl)
+            {
+                return Ok(None);
+            }
             if rec.fingerprint != fp {
                 return Err(LedgerError::IdempotencyKeyReused);
             }
@@ -1139,6 +1409,16 @@ impl LedgerKernel {
 
         self.next_entry_id += 1;
         let debit_id = self.next_entry_id;
+        let payer = &self.accounts[payer_id];
+        self.credit_checks.push(PostingCreditCheck {
+            entry_id: debit_id,
+            checked_at: now,
+            balance_before: payer.balance,
+            is_system: payer.is_system,
+            limit_override: payer.limit_override,
+            limit_override_expires_at: payer.limit_override_expires_at,
+            effective_limit: payer.effective_limit(self.config.default_credit_limit, now),
+        });
         self.entries.push(Entry {
             id: debit_id,
             tx_id: tx_id.to_string(),
@@ -1227,9 +1507,12 @@ fn fingerprint_propose(req: &ProposeTransferRequest) -> [u8; 32] {
 
 fn fingerprint_accept(req: &AcceptTransferRequest) -> [u8; 32] {
     let mut h = Sha256::new();
-    hash_str(&mut h, "circula.idem.accept.v1");
-    hash_str(&mut h, &req.tx_id);
-    hash_str(&mut h, &req.actor_account_id);
+    // CPS-002 §7.3: tx.accept already scopes the actor in IdemKey. Every
+    // ID the kernel can issue is ASCII "tx-" + digits, requiring no JSON
+    // escaping. Unknown IDs can never create a replay record.
+    h.update(br#"{"TxID":""#);
+    h.update(req.tx_id.as_bytes());
+    h.update(br#""}"#);
     h.finalize().into()
 }
 
@@ -1262,6 +1545,27 @@ mod tests {
         k.create_account("system", true, AccountState::Active)
             .unwrap();
         k
+    }
+
+    #[test]
+    fn policy_limits_are_smaller_than_the_balance_bound() {
+        let mut config = test_kernel().config();
+        config.default_credit_limit = MAX_POLICY_AMOUNT + 1;
+        assert!(config.validate().is_err());
+        config.default_credit_limit = MAX_POLICY_AMOUNT;
+        config.max_tx_amount = Some(MAX_POLICY_AMOUNT + 1);
+        assert!(config.validate().is_err());
+        config.max_tx_amount = Some(MAX_POLICY_AMOUNT);
+        assert_eq!(config.validate(), Ok(()));
+        let mut k = test_kernel();
+        assert!(k
+            .set_limit_override("alice", Some(MAX_POLICY_AMOUNT + 1), None)
+            .is_err());
+        assert!(k.set_limit_override("alice", None, Some(42)).is_err());
+        assert_eq!(k.account("alice").unwrap().limit_override, None);
+        assert!(k
+            .create_account("system-2", true, AccountState::Active)
+            .is_err());
     }
 
     #[test]
@@ -1338,6 +1642,21 @@ mod tests {
         assert_eq!(k.account("alice").unwrap().balance, -99);
         assert_eq!(k.account("bob").unwrap().balance, 99);
         assert!(k.verify_ledger().ok);
+    }
+
+    #[test]
+    fn acceptance_fingerprint_matches_go_tx_ref() {
+        let request = AcceptTransferRequest {
+            tx_id: "tx-000001".into(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "key".into(),
+            now: 0,
+        };
+        let got = fingerprint_accept(&request);
+        assert_eq!(
+            got,
+            <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001"}"#))
+        );
     }
 
     #[test]
@@ -1486,6 +1805,19 @@ mod tests {
         assert_eq!(k.account("alice").unwrap().balance, 0);
         assert_eq!(k.account("bob").unwrap().balance, 0);
 
+        assert_eq!(k.balance_at("alice", 1), Ok(-60));
+        assert_eq!(k.balance_at("alice", 2), Ok(-35));
+        assert_eq!(k.balance_at("alice", 0), Ok(0));
+        assert_eq!(k.credit_checks().len(), 3);
+        assert_eq!(k.credit_checks()[2].balance_before, 35);
+        let mut damaged = k.clone();
+        damaged.transactions.get_mut(&r1.id).unwrap().original_tx_id = Some(r2.id.clone());
+        assert!(damaged
+            .verify_ledger()
+            .findings
+            .iter()
+            .any(|f| matches!(f, LedgerFinding::InvalidReversal { .. })));
+
         // Cannot reverse a reversal.
         assert!(matches!(
             k.reverse_transfer(ReverseTransferRequest {
@@ -1587,6 +1919,45 @@ mod tests {
         })
         .unwrap();
         assert!(k.verify_ledger().ok);
+
+        // Balanced legs alone are insufficient if the transaction terms differ.
+        let mut damaged = k.clone();
+        damaged.transactions.get_mut(&p.id).unwrap().amount = 24;
+        assert!(damaged
+            .verify_ledger()
+            .findings
+            .iter()
+            .any(|f| matches!(f, LedgerFinding::TransactionEntriesInvalid { .. })));
+        damaged = k.clone();
+        damaged.entries[0].ledger_seq = 2;
+        assert!(damaged
+            .verify_ledger()
+            .findings
+            .contains(&LedgerFinding::InvalidPostingSequence));
+
+        // A missing witness, an invalid historical balance, or a limit which could
+        // not have authorized the debit must fail even when current limits allow it.
+        for mutate in [
+            (|c: &mut Vec<PostingCreditCheck>| c.clear()) as fn(&mut Vec<PostingCreditCheck>),
+            |c| c[0].balance_before += 1,
+            |c| c[0].checked_at += 1,
+            |c| c[0].is_system = true,
+            |c| c[0].entry_id += 1,
+            |c| c[0].effective_limit += 1,
+            |c| {
+                c[0].limit_override = Some(20);
+                c[0].effective_limit = 20;
+            },
+            |c| c.push(c[0].clone()),
+        ] {
+            damaged = k.clone();
+            mutate(&mut damaged.credit_checks);
+            assert!(damaged
+                .verify_ledger()
+                .findings
+                .iter()
+                .any(|f| matches!(f, LedgerFinding::InvalidCreditCheck { .. })));
+        }
 
         // Corrupt cached balance without changing entries: catches LED-3 + LED-1.
         k.accounts.get_mut("alice").unwrap().balance -= 1;

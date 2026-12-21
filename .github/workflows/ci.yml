@@ -75,6 +75,7 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_read_export.py'
           python3 -m unittest discover -s scripts -p 'test_run_qa001.py'
           python3 -m unittest discover -s scripts -p 'test_check_thresholds.py'
+          python3 -m unittest discover -s scripts -p 'test_rust_licenses.py'
       - name: Progressive browser message and keyboard helper tests
         run: node --test scripts/test_app_messages.cjs scripts/test_e2e_kbd.cjs
       - name: golangci-lint
@@ -135,10 +136,9 @@ jobs:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:cross-platform')
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The expanded SQLite-heavy macOS suite exhausted its 25m package budget
-    # while a newly started fixture was executing SQLite. Keep every test and race
-    # instrumentation, with bounded package and job budgets for the native runner.
-    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 30 }}
+    # The expanded SQLite-heavy macOS suite needs bounded headroom after PR #168 and
+    # Team B additions. Keep every test and race instrumentation with bounded budgets.
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 90 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -155,7 +155,7 @@ jobs:
         if: runner.os == 'macOS'
         # Keep the complete race suite and every regression. The longer Go per-package
         # timeout and limited concurrent packages accommodate SQLite on this runner.
-        run: go test -race -count=1 -p 2 -timeout=45m ./...
+        run: go test -race -count=1 -p 2 -timeout=75m ./...
       - name: test
         if: runner.os == 'Windows'
         # The race detector needs cgo, which the Windows runner does not provide by default.
@@ -311,12 +311,14 @@ jobs:
       - name: Install schema validation Python dependencies in isolated venv
         run: |
           python3 -m venv "$RUNNER_TEMP/conformance-venv"
-          "$RUNNER_TEMP/conformance-venv/bin/pip" install --quiet jsonschema==4.26.0 referencing==0.37.0
+          "$RUNNER_TEMP/conformance-venv/bin/pip" install --quiet --require-hashes -r scripts/conformance-requirements.txt
           echo "$RUNNER_TEMP/conformance-venv/bin" >> "$GITHUB_PATH"
       - name: Ensure Rust toolchain targets and components (wasm32, rustfmt, clippy)
         run: |
           rustup target add wasm32-unknown-unknown
           rustup component add rustfmt clippy
+      - name: Rust dependency licences against the approved list (ARC-024)
+        run: python3 scripts/rust-licenses.py --check
       - name: Rust SDK formatting, clippy, and no_std checks
         working-directory: sdk/rust
         run: |

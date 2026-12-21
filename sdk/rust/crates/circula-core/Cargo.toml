@@ -4,8 +4,11 @@ description = "Portable no_std mutual-credit ledger kernel, exact integer money,
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-rust-version.workspace = true
+rust-version = "1.81"
 repository.workspace = true
+readme = "README.md"
+keywords = ["mutual-credit", "ledger", "money", "protocol", "no-std"]
+categories = ["no-std", "data-structures", "finance"]
 
 [features]
 default = ["std"]

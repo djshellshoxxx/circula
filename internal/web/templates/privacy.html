@@ -1,0 +1,35 @@
+{{define "content"}}
+<p>{{msg "privacy.intro"}}</p>
+
+<section aria-labelledby="privacy-terms">
+<h2 id="privacy-terms">{{msg "privacy.terms_heading"}}</h2>
+{{if .D.HasTerms}}
+  {{if .D.Accepted}}<p>{{msg "privacy.terms_accepted"}} {{.D.Accepted}}</p>{{end}}
+  {{if .D.Pending}}<p>{{msg "privacy.terms_pending"}}</p>{{end}}
+  <p><a href="/n/{{.Slug}}/terms">{{msg "privacy.terms_link"}}</a></p>
+{{else}}
+  <p>{{msg "privacy.terms_none"}}</p>
+{{end}}
+</section>
+
+<section aria-labelledby="privacy-export">
+<h2 id="privacy-export">{{msg "privacy.export_heading"}}</h2>
+<p>{{msg "privacy.export_text"}}</p>
+<p><a href="/n/{{.Slug}}/history">{{msg "privacy.export_link"}}</a></p>
+</section>
+
+<section aria-labelledby="privacy-erase">
+<h2 id="privacy-erase">{{msg "privacy.erase_heading"}}</h2>
+<p>{{msg "privacy.erase_text"}}</p>
+{{if .D.Departed}}
+  <p><a href="/n/{{.Slug}}/erase-my-data">{{msg "privacy.erase_link"}}</a></p>
+{{else}}
+  <p>{{msg "privacy.erase_not_departed"}}</p>
+{{end}}
+</section>
+
+<section aria-labelledby="privacy-admin">
+<h2 id="privacy-admin">{{msg "privacy.admin_heading"}}</h2>
+<p>{{msg "privacy.admin_text"}}</p>
+</section>
+{{end}}

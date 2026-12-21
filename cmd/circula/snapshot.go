@@ -467,9 +467,11 @@ func writeManifest(path string, m *Manifest) error {
 	return writeAtomicPrivateFile(path, b)
 }
 
+const maxManifestBytes = 1 << 20
+
 // readManifest loads and validates the manifest for a backup file.
 func readManifest(path string) (*Manifest, error) {
-	b, err := os.ReadFile(path)
+	b, err := readBoundedRegularFile(path, maxManifestBytes)
 	if err != nil {
 		return nil, fmt.Errorf("read manifest: %w", err)
 	}

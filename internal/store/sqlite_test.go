@@ -88,7 +88,7 @@ func TestMigrationsIdempotentAndVersioned(t *testing.T) {
 func post(t *testing.T, s *store.SQLite, netID, txID, accA, accB string) {
 	t.Helper()
 	err := s.Update(context.Background(), func(tx store.Tx) error {
-		now := time.Now()
+		now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 		if err := tx.InsertEntry(&domain.Entry{ID: "e1", NetworkID: netID, TxID: txID, AccountID: accA, Amount: -100, LedgerSeq: 1, PostedAt: now}); err != nil {
 			return err
 		}
@@ -114,11 +114,12 @@ func TestTriggersBlockUpdateDeleteOnAppendOnlyTables(t *testing.T) {
 	netID, txID, a, b := seed(t, s)
 	post(t, s, netID, txID, a, b)
 	ctx := context.Background()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	if err := s.Update(ctx, func(tx store.Tx) error {
-		if err := tx.InsertStatusEvent(&domain.StatusEvent{ID: "se1", NetworkID: netID, TxID: txID, To: domain.TxCompleted, OccurredAt: time.Now()}); err != nil {
+		if err := tx.InsertStatusEvent(&domain.StatusEvent{ID: "se1", NetworkID: netID, TxID: txID, To: domain.TxCompleted, OccurredAt: now}); err != nil {
 			return err
 		}
-		return tx.InsertAudit(&domain.AuditEvent{ID: "au1", NetworkID: netID, Seq: 1, OccurredAt: time.Now(), ActorType: domain.ActorSystem,
+		return tx.InsertAudit(&domain.AuditEvent{ID: "au1", NetworkID: netID, Seq: 1, OccurredAt: now, ActorType: domain.ActorSystem,
 			Action: "x", TargetType: "t", TargetID: "1", Hash: "h", SubjectIDs: []string{"mp1"}})
 	}); err != nil {
 		t.Fatal(err)
@@ -184,7 +185,7 @@ func TestCrossNetworkReferencesRejected(t *testing.T) {
 	s := openStore(t)
 	seed(t, s)
 	err := s.Update(context.Background(), func(tx store.Tx) error {
-		now := time.Now()
+		now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 		if err := tx.InsertNetwork(&domain.Network{ID: "n2", Name: "Other", Slug: "o", Status: domain.NetworkActive, CreatedAt: now}); err != nil {
 			return err
 		}

@@ -75,6 +75,16 @@ Floating-point numbers MUST NEVER be used for monetary values on the wire (JavaS
   6. Unless the field explicitly permits zero (`allowZero = true`, e.g., `default_credit_limit_minor`, `signup_grant_minor`, `dual_control_threshold_minor`, `credit_limit_minor`), `"0"` MUST be rejected (`"must be greater than zero"`).
   7. Nullable fields (e.g., `price_minor` on `PATCH /listings/{id}`, `credit_limit_minor` on `PUT /admin/accounts/{id}/credit-limit`) explicitly accept JSON `null` to clear the value.
 
+The [minor-unit vectors](minor-unit-vectors.json) and [case schema](minor-unit-vector.schema.json) cover the scalar codec at `fd3440271db47d93d50c4647bfc5641190751481` (Go `internal/api/decode.go`, functions `minor` and `parseMinor`). Decode each case’s `json` as one JSON value. Apply the grammar to the decoded string, so an escaped ASCII digit is equivalent to its literal form. The three booleans give the expected acceptance result for each profile.
+
+| Profile | Accepted string |
+|---|---|
+| `signed` | Canonical response integer from −2⁶³ through 2⁶³−1. Zero has the sole spelling `"0"`. |
+| `nonnegative` | Request integer from 0 through 2⁶³−1 when the field permits zero. |
+| `positive` | Request integer from 1 through 2⁶³−1. |
+
+For accepted values, exact base-10 re-encoding MUST reproduce the decoded string. Field-specific null handling occurs before this check. Policy caps and balance bounds apply separately. The [independent evaluator](conformance/test_minor_units.py) checks the three profiles using integer arithmetic.
+
 ### 2.2 Strict JSON Request Decoding (`API-003`, `API-070`)
 
 Every JSON request body MUST satisfy ALL rules in `internal/api/decode.go` and `internal/api/canonical_fields.go`:

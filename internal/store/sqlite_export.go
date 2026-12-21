@@ -120,6 +120,9 @@ func exportQuery(tbl ExportTable, netID, memberID string, withRelation bool) (st
 }
 
 func (t *txImpl) StreamTable(tbl ExportTable, netID, memberID string, fn func([]string, []any) error) error {
+	if err := t.ctx.Err(); err != nil {
+		return err
+	}
 	withRelation := false
 	if tbl == TblTransactions {
 		q := `SELECT EXISTS(SELECT 1 FROM transactions t WHERE t.network_id = ? AND t.related_tx_id IS NOT NULL`
@@ -154,6 +157,9 @@ func (t *txImpl) StreamTable(tbl ExportTable, netID, memberID string, fn func([]
 		ptrs[i] = &vals[i]
 	}
 	for rows.Next() {
+		if err := t.ctx.Err(); err != nil {
+			return err
+		}
 		if err := rows.Scan(ptrs...); err != nil {
 			return err
 		}
@@ -167,6 +173,9 @@ func (t *txImpl) StreamTable(tbl ExportTable, netID, memberID string, fn func([]
 		if err := fn(cols, out); err != nil {
 			return err
 		}
+	}
+	if err := t.ctx.Err(); err != nil {
+		return err
 	}
 	return rows.Err()
 }

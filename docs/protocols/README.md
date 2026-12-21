@@ -27,7 +27,7 @@
 
 ## Team A Rust SDK Workstream
 
-The **Team A Protocol & Rust SDK** workstream (`sdk/rust/`, governed by [`INTERFACE-CONTRACT.md`](INTERFACE-CONTRACT.md)) builds pure, `#![forbid(unsafe_code)]`, `AGPL-3.0-only` Rust crates implementing the normative contracts above (`circula-core`, `circula-econ`, `circula-audit`, `circula-checkpoint`, and offline verification / `/api/v1` client tooling) with cross-language differential conformance against Team B's Go baseline (`CGO_ENABLED=0` preserved).
+The **Team A Protocol & Rust SDK** workstream (`sdk/rust/`, governed by [`INTERFACE-CONTRACT.md`](INTERFACE-CONTRACT.md)) builds pure, `#![forbid(unsafe_code)]`, `AGPL-3.0-only` Rust crates implementing the normative contracts above (see the [seven-crate SDK inventory](../../sdk/rust/README.md) including `circula-crypto` for audit and checkpoint support) with cross-language differential conformance against Team B's Go baseline (`CGO_ENABLED=0` preserved).
 
 ---
 
@@ -41,6 +41,7 @@ CPS numbers are document identifiers, not replacement requirement IDs. Every nor
 - [Reservation & capacity recovery](CPS-004-reservation-recovery.md) *(draft recovery with executed SQL/capacity checkpoints)*
 - [Adaptive incentives and rewards](CPS-005-010-economics.md) *(draft recovery — pure/unwired, PR #163 not adopted)*
 - [Canonical controller replay](CPS-006-canonical-replay.md) *(draft recovery — `econ.input.v2`, pure/unwired)*
+- [Dispute decisions and reviewer independence](CPS-012-dispute-decisions.md) (recovered partial contract)
 - [Governance, integrity and recovery summary](CPS-011-017-integrity.md) *(draft recovery; audit/wire expanded in [CPS-013](CPS-013-audit-integrity.md) and [CPS-017](CPS-017-interoperability-versioning.md))*
 - [Simulation and conformance](CPS-018-019-conformance.md) *(draft recovery)*
 - [Parallel mission](MISSION.md)

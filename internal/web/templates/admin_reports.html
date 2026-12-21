@@ -1,5 +1,24 @@
 {{define "content"}}
 {{with .D}}
+{{with .Disputes}}
+<section aria-labelledby="dsp-h">
+  <h2 id="dsp-h">{{msg "report.disputes.heading"}}</h2>
+  <p>{{msg "report.disputes.explanation"}}</p>
+  {{if .Total}}
+  <dl class="kv">
+    <dt>{{msg "report.disputes.status_open"}}</dt><dd>{{.Open}}</dd>
+    <dt>{{msg "report.disputes.status_under_review"}}</dt><dd>{{.UnderReview}}</dd>
+    <dt>{{msg "report.disputes.status_posting_pending"}}</dt><dd>{{.PostingPending}}</dd>
+    <dt>{{msg "report.disputes.status_resolved"}}</dt><dd>{{.Resolved}}</dd>
+    <dt>{{msg "report.disputes.status_withdrawn"}}</dt><dd>{{.Withdrawn}}</dd>
+    <dt>{{msg "report.disputes.reversals"}}</dt><dd>{{.Reversals}}</dd>
+    <dt>{{msg "report.disputes.response_overdue"}}</dt><dd>{{.ResponseOverdue}}</dd>
+    <dt>{{msg "report.disputes.decision_overdue"}}</dt><dd>{{.DecisionOverdue}}</dd>
+  </dl>
+  {{else}}<p>{{msg "report.disputes.empty"}}</p>{{end}}
+  <p><a href="/n/{{$.Slug}}/disputes">{{msg "report.disputes.list_link"}}</a></p>
+</section>
+{{end}}
 <p>{{msg "report.queue_explanation"}}</p>
 <nav aria-label="{{msg "report.filter_label"}}"><ul class="nav">
   <li><a href="/n/{{$.Slug}}/admin/reports"{{if eq .Filter "open"}} aria-current="page"{{end}}>{{msg "report.status.open"}}</a></li>
