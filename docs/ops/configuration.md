@@ -21,7 +21,7 @@ Validation runs before the database is opened or a port is bound. A failure name
 | `public-base-url` | `CIRCULA_PUBLIC_BASE_URL` | none | `serve` only | Absolute `http` or `https` URL that users open. Used in links. |
 | `database` | `CIRCULA_DATABASE` | none | yes | Path to the SQLite file. Its directory must exist. |
 | `backup-dir` | `CIRCULA_BACKUP_DIR` | `<database dir>/backups` | no | Where scheduled, pre-migration, pre-restore and restore records go. |
-| `backup-interval` | `CIRCULA_BACKUP_INTERVAL` | `24h` | no | Time between scheduled backups. `0` disables them. |
+| `backup-interval` | `CIRCULA_BACKUP_INTERVAL` | `1h` | no | Time between scheduled backups. `0` disables them. |
 | `backup-retain-daily` | `CIRCULA_BACKUP_RETAIN_DAILY` | `30` | no | Newest backups kept (1 to 10000). |
 | `backup-retain-monthly` | `CIRCULA_BACKUP_RETAIN_MONTHLY` | `12` | no | Months for which the newest backup is also kept. `0` disables. |
 | `migrate-mode` | `CIRCULA_MIGRATE_MODE` | `explicit` | no | `explicit`: `serve` refuses to start when an existing database has pending migrations. `auto`: back up, then migrate at start-up. In both modes a database file that does not exist yet is created at the current schema (there is no data to protect). |
@@ -317,7 +317,7 @@ and filesystem snapshots are outside its reach. A canary test (`internal/store/s
   "listen": "127.0.0.1:8080",
   "database": "/var/lib/circula/circula.db",
   "backup-dir": "/var/backups/circula",
-  "backup-interval": "24h",
+  "backup-interval": "1h",
   "backup-retain-daily": 30,
   "backup-retain-monthly": 12,
   "migrate-mode": "explicit",

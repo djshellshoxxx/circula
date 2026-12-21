@@ -215,7 +215,7 @@ Summary: built 19, deferred 1, not built 0, partial 15.
   - The backup operation does not block postings longer than the timeout (performance test; threshold per DEC-023).
 
 **OPS-018** · P0 · Backup schedule and retention
-- Requirement: Backups MUST run on a schedule (default daily, configurable) and MUST also be taken before every upgrade or migration (OPS-024). Retention MUST be configurable. Recommended defaults: keep 30 daily backups and 12 monthly backups. Expired backups MUST be deleted and the deletion MUST be logged without personal data.
+- Requirement: Backups MUST run on a schedule (default every 60 minutes, configurable) and MUST also be taken before every upgrade or migration (OPS-024). Retention MUST be configurable. Recommended defaults: keep 30 daily backups and 12 monthly backups. Expired backups MUST be deleted and the deletion MUST be logged without personal data.
 - Rationale: Retention limits both recovery loss and personal-data exposure (SEC-018, SEC-028).
 - Acceptance criteria:
   - The scheduled backup runs and produces a manifest (test with injected clock).
