@@ -66,13 +66,13 @@ fn suite_cps007_budget_traces() {
 #[test]
 fn suite_cps013_audit_chain_vectors() {
     let passed = verify_audit_chain_vectors(&protocols_dir()).expect("audit chain vectors");
-    assert_eq!(passed, 18, "expected 8 event hashes + 10 chain checks");
+    assert_eq!(passed, 33, "expected 23 event hashes + 10 chain checks");
 }
 
 #[test]
 fn suite_cps005_activity_vectors() {
     let passed = verify_activity_vectors(&protocols_dir()).expect("activity vectors");
-    assert_eq!(passed, 24, "expected all 24 activity vectors");
+    assert_eq!(passed, 71, "expected all 71 activity vectors");
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn suite_all_protocol_conformance_summary() {
     let report = run_all_suites(&protocols_dir()).expect("full protocol conformance");
     assert_eq!(report.status, "ok");
     assert_eq!(report.suites, 11);
-    assert_eq!(report.vectors_passed, 324 + 90);
+    assert_eq!(report.vectors_passed, 386 + 90);
 }
 
 #[test]

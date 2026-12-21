@@ -9,8 +9,8 @@
 //! - `controller-vectors.json` + `controller-multicategory-vectors.json` (CPS-006 + `econ.input.v2` hash)
 //! - `reward-vectors.json` + `reward-boundary-vectors.json` (CPS-007 rewards + errors)
 //! - `budget-traces.json` (CPS-007 6 traces / 22 steps)
-//! - `audit-chain-vectors.json` (CPS-013 8 event hashes + 10 chain checks)
-//! - `activity-vectors.json` (CPS-005 24 valid & invalid vectors)
+//! - `audit-chain-vectors.json` (CPS-013 23 event hashes + 10 chain checks)
+//! - `activity-vectors.json` (CPS-005 71 valid & invalid vectors)
 //! - `mutual-credit-vectors.json` (CPS-002 6 scenarios / 28 steps + 6 snapshots via `LedgerKernel`)
 
 #![forbid(unsafe_code)]
@@ -1333,7 +1333,7 @@ fn parse_audit_event(suite: &'static str, v: &Value) -> Result<AuditEventRecord,
     })
 }
 
-/// Verifies CPS-013 `audit-chain-vectors.json` (8 fixed event hashes + 10 chain checks).
+/// Verifies CPS-013 `audit-chain-vectors.json` (23 fixed event hashes + 10 chain checks).
 pub fn verify_audit_chain_vectors(protocols_dir: &Path) -> Result<usize, ConformanceError> {
     const SUITE: &str = "audit-chain-vectors";
     let doc = read_json_file(SUITE, &protocols_dir.join("audit-chain-vectors.json"))?;
@@ -1341,8 +1341,8 @@ pub fn verify_audit_chain_vectors(protocols_dir: &Path) -> Result<usize, Conform
     let vectors = doc["vectors"]
         .as_array()
         .ok_or_else(|| ConformanceError::new(SUITE, "missing vectors array"))?;
-    ensure(SUITE, vectors.len() == 8, || {
-        format!("expected 8 audit event vectors, found {}", vectors.len())
+    ensure(SUITE, vectors.len() == 23, || {
+        format!("expected 23 audit event vectors, found {}", vectors.len())
     })?;
 
     for row in vectors {
@@ -1426,15 +1426,15 @@ pub fn verify_audit_chain_vectors(protocols_dir: &Path) -> Result<usize, Conform
     Ok(vectors.len() + chains.len())
 }
 
-/// Verifies CPS-005 `activity-vectors.json` (all 24 valid & invalid vectors).
+/// Verifies CPS-005 `activity-vectors.json` (all 71 valid & invalid vectors).
 pub fn verify_activity_vectors(protocols_dir: &Path) -> Result<usize, ConformanceError> {
     const SUITE: &str = "activity-vectors";
     let doc = read_json_file(SUITE, &protocols_dir.join("activity-vectors.json"))?;
     let vectors = doc["vectors"]
         .as_array()
         .ok_or_else(|| ConformanceError::new(SUITE, "missing vectors array"))?;
-    ensure(SUITE, vectors.len() == 24, || {
-        format!("expected 24 activity vectors, found {}", vectors.len())
+    ensure(SUITE, vectors.len() == 71, || {
+        format!("expected 71 activity vectors, found {}", vectors.len())
     })?;
 
     for row in vectors {

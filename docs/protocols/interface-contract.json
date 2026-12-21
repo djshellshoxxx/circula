@@ -107,7 +107,7 @@
       "pinned_sha256": {
         "activity-model.json": "94dea6f4e5e11dbc52071e4a4281bf64dd0504e1d405708deee95223c7e17b17",
         "activity-model.schema.json": "86cc9c32c8b0042e013742fc5ed8b1cb2981238d424d7e702412475506ce2d13",
-        "activity-vectors.json": "a2127f9d000890ba0910717880429955141e753d87eef81dcec218a085ee9dce",
+        "activity-vectors.json": "051b094a8bd661a97a86b29fc94038d104b74547ccc51d1ae7733210c5f241de",
         "conformance/activity_adapter.go": "9cc775c37cff571703fa9b79c605198e00dc716fa26deb5a76478fb399c0dcf0",
         "conformance/activity_qualification.py": "dec8b337e6435dbfc7543018bd27c25cc671c627c0f58155053ef4246d77fc2b"
       }
@@ -227,7 +227,7 @@
       "pinned_sha256": {
         "audit-chain-model.json": "9f8c00c530b112347e0fb3593a9647ae5060026ed83b4869c67c95549ef5944d",
         "audit-chain-model.schema.json": "0c6bbda7759821bcd5044ae16186effbd539205b85ede7cba6811bccb1fe3913",
-        "audit-chain-vectors.json": "09be317a284b50ba5746269a3747c0ba337467818788ddebaa7a883d48ea9cbe",
+        "audit-chain-vectors.json": "0438ca351d838abc4b242df5aaf21c9ad562ab3ae2e6e16ab11962bf3077f4a6",
         "conformance/audit_adapter.go": "0fb73dbaacfd22927f1c7cc06889d17f9e3cd13ff0dc9434810cae5215f2507e",
         "conformance/audit_qualification.py": "383392dab1dfbf6392aee2f193e55eda8d231019cc2a841e8b118ac44a609b95"
       }
