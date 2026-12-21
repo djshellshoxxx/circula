@@ -533,7 +533,7 @@ func TestFailedEncryptedBackupLeavesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	boom := func(context.Context, string) (LedgerSummary, error) { return LedgerSummary{}, errors.New("boom") }
-	_, err = snapshotWith(context.Background(), raw, filepath.Join(bk, "circula-20260101T000000Z.db.enc"), "manual", time.Now(), boom,
+	_, err = snapshotWith(context.Background(), raw, filepath.Join(bk, "circula-20260101T000000Z.db.enc"), "manual", time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC), boom,
 		snapshotKeys{Encrypt: testKey(t)})
 	if err == nil {
 		t.Fatal("expected failure")
@@ -555,7 +555,7 @@ func TestStaleTempDirSweptAndFresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	old := time.Now().Add(-2 * time.Hour)
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	if err := os.Chtimes(stale, old, old); err != nil {
 		t.Fatal(err)
 	}

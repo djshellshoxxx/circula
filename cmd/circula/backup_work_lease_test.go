@@ -31,13 +31,14 @@ func TestAuditGActiveBackupSurvivesStaleSweep(t *testing.T) {
 	dir := t.TempDir()
 	first := filepath.Join(dir, "first.db")
 	second := filepath.Join(dir, "second.db")
-	_, err = snapshotWith(context.Background(), raw, first, "test", time.Now(), func(ctx context.Context, path string) (LedgerSummary, error) {
+	fixed := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	_, err = snapshotWith(context.Background(), raw, first, "test", fixed, func(ctx context.Context, path string) (LedgerSummary, error) {
 		work := filepath.Dir(path)
-		old := time.Now().Add(-2 * time.Hour)
+		old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 		if err := os.Chtimes(work, old, old); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := snapshotWith(ctx, raw, second, "test", time.Now(), nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
+		if _, err := snapshotWith(ctx, raw, second, "test", fixed, nil, snapshotKeys{Purpose: syntheticPlaintextPurpose}); err != nil {
 			t.Fatalf("second backup: %v", err)
 		}
 		if _, err := os.Stat(path); err != nil {
@@ -65,7 +66,7 @@ func TestBackupWorkLeaseChild(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(work, "snapshot.db"), []byte("active backup"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	old := time.Now().Add(-2 * time.Hour)
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	if err := os.Chtimes(work, old, old); err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +143,7 @@ func TestBackupWorkSweepRejectsSymlinks(t *testing.T) {
 	if err := os.Symlink(victim, leaseLink); err != nil {
 		t.Fatal(err)
 	}
-	old := time.Now().Add(-2 * time.Hour)
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, path := range []string{work, outside} {
 		if err := os.Chtimes(path, old, old); err != nil {
 			t.Fatal(err)

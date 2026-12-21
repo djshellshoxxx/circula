@@ -57,7 +57,7 @@ func TestCIRFND03WebInvitationFormPreventsDoubleSubmit(t *testing.T) {
 
 	// Double-submit with the exact same form snapshot (same idem token) must NOT create a second invitation.
 	second := adm.post(w.base()+"/admin/invitations", f, url.Values{"days": {"5"}})
-	if second.Status != 200 && second.Status != 409 {
+	if second.Status != 409 {
 		t.Fatalf("unexpected status on duplicate submit: %d", second.Status)
 	}
 	if strings.Contains(second.Body, "/join/") {
@@ -65,12 +65,24 @@ func TestCIRFND03WebInvitationFormPreventsDoubleSubmit(t *testing.T) {
 	}
 	invs := tu.Must(w.env.Svc.ListInvitations(w.env.Ctx, w.admin, w.net.ID))
 	var createdByAdmin int
+	var originalID string
 	for _, inv := range invs {
 		if inv.ExpiresAt.Sub(inv.CreatedAt) == 5*24*time.Hour {
 			createdByAdmin++
+			originalID = inv.ID
 		}
 	}
 	if createdByAdmin != 1 {
 		t.Fatalf("double-submit created %d invitations with 5-day TTL, want 1", createdByAdmin)
 	}
+
+	adm.mustContain(second, "The original link is still valid.", "revoke this invitation", `aria-describedby="invitation-retry"`)
+	path := w.base() + "/admin/invitations/" + originalID + "/revoke"
+	adm.mustContain(second, `action="`+path+`"`)
+	adm.post(path, second, nil)
+	third := adm.post(w.base()+"/admin/invitations", f, url.Values{"days": {"5"}})
+	if third.Status != 409 || strings.Contains(third.Body, "invitation-retry") || strings.Contains(third.Body, "/join/") {
+		t.Fatalf("replaying a revoked invitation must not offer the original link or suggest revoking it: status %d", third.Status)
+	}
+	adm.mustContain(third, "Revoked")
 }

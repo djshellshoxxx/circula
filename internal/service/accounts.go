@@ -25,6 +25,18 @@ type BalanceView struct {
 	LedgerSeq           int64
 }
 
+// availableCredit keeps displays and proposal checks on the same CPS-004
+// arithmetic. An unrepresentable projection must never wrap into spendable credit.
+func availableCredit(balance, limit, reserved int64) (int64, error) {
+	gross, ok := domain.AddChecked(balance, limit)
+	if ok && limit >= 0 && reserved >= 0 {
+		if available, ok := domain.AddChecked(gross, -reserved); ok {
+			return available, nil
+		}
+	}
+	return 0, domain.Errf(domain.CodeInternal, "invalid credit projection")
+}
+
 func (s *Service) balanceView(tx store.Tx, net *domain.Network, m *domain.Member) (*BalanceView, error) {
 	acc, err := tx.GetAccountByMember(net.ID, m.ID)
 	if err != nil {
@@ -44,8 +56,12 @@ func (s *Service) balanceView(tx store.Tx, net *domain.Network, m *domain.Member
 		return nil, err
 	}
 	lim := acc.EffectiveLimit(net.Policy.DefaultCreditLimit, now)
+	available, err := availableCredit(acc.Balance, lim, res)
+	if err != nil {
+		return nil, err
+	}
 	return &BalanceView{MemberID: m.ID, AccountState: domain.AccountStateFor(m.Status), Balance: acc.Balance,
-		CreditLimit: lim, CreditLimitRevision: creditLimitRevision(net.ID, acc, net.Policy.DefaultCreditLimit, now), ReservedOutgoing: res, Available: acc.Balance + lim - res, AwaitingFromOthers: in,
+		CreditLimit: lim, CreditLimitRevision: creditLimitRevision(net.ID, acc, net.Policy.DefaultCreditLimit, now), ReservedOutgoing: res, Available: available, AwaitingFromOthers: in,
 		Decimals: net.Policy.Decimals, LedgerSeq: seq}, nil
 }
 

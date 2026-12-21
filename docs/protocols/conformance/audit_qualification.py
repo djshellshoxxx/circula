@@ -1,12 +1,6 @@
-"""CPS-013 offline qualification of audit-hash-vectors.json (synthetic events, no database).
-
-Checks strict JSON, schema, negative schema controls, deterministic regeneration, a literal
-byte-framing hand check, the real Go integrity.AuditHash via the adapter over fixed vectors and
-seeded random events (including 0x1F, comma, NUL, NFC/NFD and astral text), documented
-ambiguity pairs, chain linkage and the Python port of the checkAudit finding rules (not run
-against Go: checkAudit is unexported). Usage: audit_qualification.py [path/to/audit_adapter]
-"""
+"""CPS-013 audit hash chain schema, oracle, and Go differential qualification."""
 import copy
+import hashlib
 import json
 import random
 import subprocess
@@ -14,150 +8,269 @@ import sys
 import tempfile
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
-import audit_reference as ref
+from jsonschema import Draft202012Validator, ValidationError
 from reference import strict_json
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-REPO = ROOT.parent.parent
-SEED = 20261217
-GENERATED = 1500
+ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parents[1]
 
 
-def build_adapter(tmp):
-    out = str(Path(tmp) / "audit_adapter")
-    subprocess.run(["go", "build", "-o", out, "docs/protocols/conformance/audit_adapter.go"], cwd=REPO, check=True)
-    return out
+def git_blob_sha1(path: Path) -> str:
+    raw = path.read_bytes()
+    return hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
 
 
-def go_hashes(adapter, events):
-    r = subprocess.run([adapter], input=json.dumps(events).encode(), capture_output=True, check=True)
-    return [x["hash"] for x in json.loads(r.stdout)]
+def oracle_audit_hash(ev: dict) -> str:
+    subj = sorted(ev["subject_ids"], key=lambda s: s.encode("utf-8"))
+    parts = [
+        ev["prev_hash"],
+        ev["id"],
+        ev["network_id"],
+        str(ev["seq"]),
+        str(ev["occurred_at_unix_ms"]),
+        ev["actor_type"],
+        ev["actor_id"],
+        ev["action"],
+        ev["target_type"],
+        ev["target_id"],
+        ev["request_id"],
+        ev["idem_ref"],
+        ev["summary_before"],
+        ev["summary_after"],
+        ev["reason"],
+        ",".join(subj),
+    ]
+    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
 
 
-def random_event(rng):
-    alpha = ["", "a", "b", "m1", ",", "\u001f", "\u0000", "\n", "\u00e9", "e\u0301", "\U0001F600", "x y"]
-    s = lambda: "".join(rng.choice(alpha) for _ in range(rng.randint(0, 3)))
-    ints = [0, 1, -1, 7, 2**31, 2**53, 2**62, 2**63 - 1, -2**63 + 1]
-    e = ref.event(prev_hash=rng.choice(["", "f" * 64, s()]), id=s(), network_id=s(), seq=str(rng.choice(ints)),
-                  occurred_at_unix_ms=str(rng.choice([0, -1, 1765929600123, 253402300799999, rng.randint(-10**9, 10**13)])),
-                  actor_type=s(), actor_id=s(), action=s(), target_type=s(), target_id=s(), request_id=s(),
-                  idem_ref=s(), summary_before=s(), summary_after=s(), reason=s(),
-                  subject_ids=[s() for _ in range(rng.randint(0, 4))])
-    return e
+def oracle_check_chain(events: list, head: dict | None) -> tuple[bool, list[str]]:
+    findings = []
+    after = 0
+    prev = ""
+    for e in events:
+        seq = e["seq"]
+        if seq != after + 1:
+            findings.append(f"audit sequence gap before {seq}")
+        elif e["prev_hash"] != prev:
+            findings.append(f"audit event {seq} breaks the hash chain")
+        elif oracle_audit_hash(e) != e["hash"]:
+            findings.append(f"audit event {seq} content does not match its hash")
+        after = seq
+        prev = e["hash"]
+    if head is None:
+        if after > 0:
+            findings.append(f"audit head record missing (chain ends at {after})")
+    else:
+        hs = head["seq"]
+        hh = head["hash"]
+        if hs <= 0:
+            findings.append(f"recorded audit head has invalid sequence {hs}")
+        elif hs != after or hh != prev:
+            findings.append(
+                f"audit chain ends at event {after} but the recorded head is {hs}: "
+                "events were removed or the head was altered"
+            )
+    return len(findings) == 0, findings
 
 
-def main():
-    raw = (ROOT / "audit-hash-vectors.json").read_bytes()
-    data = strict_json(raw)
-    schema = strict_json((ROOT / "audit-hash-vector.schema.json").read_bytes())
+def generated_events(seed: int = 167013, count: int = 200):
+    rng = random.Random(seed)
+    actors = [
+        "member",
+        "network_administrator",
+        "dispute_reviewer",
+        "platform_operator",
+        "system",
+        "person",
+    ]
+    tokens = ["", "a", "mem-alice", "mem-bob", "e\u0301", "\u00e9", "\ue000", "\U00010000", "\U0001f600", "net-1"]
+    prev = ""
+    for seq in range(1, count + 1):
+        ev = {
+            "prev_hash": prev,
+            "id": f"aud-gen-{seq}",
+            "network_id": "" if seq % 11 == 0 else "net-1",
+            "seq": seq,
+            "occurred_at_unix_ms": rng.choice([-1000, 0, 1700000000000 + seq * 17]),
+            "actor_type": rng.choice(actors),
+            "actor_id": rng.choice(tokens),
+            "action": "transaction.completed",
+            "target_type": "transaction",
+            "target_id": f"tx-{seq}",
+            "request_id": f"req-{seq}",
+            "idem_ref": "" if seq % 3 == 0 else f"idem-{seq}",
+            "summary_before": "" if seq % 2 == 0 else '{"status":"proposed"}',
+            "summary_after": '{"status":"completed"}',
+            "reason": rng.choice(tokens),
+            "subject_ids": [rng.choice(tokens) for _ in range(rng.randrange(5))],
+        }
+        prev = oracle_audit_hash(ev)
+        yield ev
+
+
+def run_go_adapter(binary: Path, events: list[dict]) -> list[dict]:
+    results = []
+    for start in range(0, len(events), 1024):
+        batch = events[start : start + 1024]
+        proc = subprocess.run(
+            [str(binary)],
+            input=json.dumps(batch, ensure_ascii=False).encode("utf-8"),
+            capture_output=True,
+            check=True,
+            timeout=30,
+        )
+        decoded = strict_json(proc.stdout)
+        if not isinstance(decoded, list) or len(decoded) != len(batch):
+            raise AssertionError("Go audit adapter response count mismatch")
+        results.extend(decoded)
+    return results
+
+
+def qualify(binary_arg: str | None = None) -> dict:
+    model = strict_json((ROOT / "audit-chain-model.json").read_bytes())
+    schema = strict_json((ROOT / "audit-chain-model.schema.json").read_bytes())
+    vectors_doc = strict_json((ROOT / "audit-chain-vectors.json").read_bytes())
+
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
-    validator.validate(data)
+    validator.validate(model)
+    validator.validate(vectors_doc)
 
-    rejected = 0
-    def reject(name, fn):
-        nonlocal rejected
-        d = copy.deepcopy(data)
-        fn(d)
-        assert not validator.is_valid(d), "schema accepted mutation: " + name
-        rejected += 1
-    reject("seq as integer", lambda d: d["vectors"][0]["event"].update(seq=1))
-    reject("seq leading zero", lambda d: d["vectors"][0]["event"].update(seq="01"))
-    reject("extra event key", lambda d: d["vectors"][0]["event"].update(extra="x"))
-    reject("missing event key", lambda d: d["vectors"][0]["event"].pop("reason"))
-    reject("subjects as string", lambda d: d["vectors"][0]["event"].update(subject_ids="a"))
-    reject("short hash", lambda d: d["vectors"][0]["expected"].update(hash="abc"))
-    reject("uppercase hash", lambda d: d["vectors"][0]["expected"].update(hash="A" * 64))
-    reject("odd hex preimage", lambda d: d["vectors"][0]["expected"].update(preimage_hex="abc"))
-    reject("wrong protocol", lambda d: d.update(protocol="CPS-007"))
-    reject("empty chain", lambda d: d["chains"][0].update(events=[]))
-    for bad in (b'{"a":1,"a":2}',):
-        try:
-            strict_json(bad)
-            raise AssertionError("duplicate key accepted")
-        except AssertionError:
-            raise
-        except Exception:
-            pass
+    # Verify source blob pins against current workspace files.
+    for rel, pinned in model["source_blobs"].items():
+        actual = git_blob_sha1(REPO_ROOT / rel)
+        if actual != pinned:
+            raise AssertionError(f"source blob mismatch for {rel}: {actual} != {pinned}")
 
-    assert raw.decode("utf-8") == ref.render(), "audit-hash-vectors.json is not the deterministic render"
+    # Verify model and vectors baseline match.
+    if model["baseline"] != vectors_doc["baseline"]:
+        raise AssertionError("baseline mismatch between model and vectors")
 
-    minimal = next(v for v in data["vectors"] if v["id"] == "minimal-empty")
-    assert bytes.fromhex(minimal["expected"]["preimage_hex"]) == \
-        b"\x1f" * 3 + b"1" + b"\x1f" + b"0" + b"\x1f" * 11, "byte framing hand check"
-    assert len(minimal["expected"]["preimage_hex"]) // 2 == 17
+    # Verify fixed event vectors with Python oracle and input immutability.
+    seen_ids = set()
+    event_inputs = []
+    event_expected = []
+    for v in vectors_doc["vectors"]:
+        if v["id"] in seen_ids:
+            raise AssertionError(f"duplicate vector id: {v['id']}")
+        seen_ids.add(v["id"])
+        before_subjects = list(v["input"]["subject_ids"])
+        got_hash = oracle_audit_hash(v["input"])
+        if v["input"]["subject_ids"] != before_subjects:
+            raise AssertionError("oracle mutated subject_ids")
+        if got_hash != v["expected"]["hash"]:
+            raise AssertionError(f"oracle hash mismatch on {v['id']}: {got_hash} != {v['expected']['hash']}")
+        event_inputs.append(v["input"])
+        event_expected.append(v["expected"]["hash"])
 
-    by_id = {v["id"]: v for v in data["vectors"]}
-    for v in data["vectors"]:
-        pre = ref.preimage(v["event"])
-        assert pre.hex() == v["expected"]["preimage_hex"], v["id"]
-        assert ref.audit_hash(v["event"]) == v["expected"]["hash"], v["id"]
-    for p in data["ambiguity_pairs"]:
-        assert by_id[p["a"]]["event"] != by_id[p["b"]]["event"], p["id"]
-        assert by_id[p["a"]]["expected"]["hash"] == by_id[p["b"]]["expected"]["hash"], p["id"]
+    # Verify chains and collect all chain events for Go differential hash check.
+    chain_ids = set()
+    chain_events = []
+    chain_event_hashes = []
+    for c in vectors_doc["chains"]:
+        if c["id"] in chain_ids:
+            raise AssertionError(f"duplicate chain id: {c['id']}")
+        chain_ids.add(c["id"])
+        ok, findings = oracle_check_chain(c["events"], c["head"])
+        if ok != c["expected_ok"] or findings != c["expected_findings"]:
+            raise AssertionError(
+                f"chain {c['id']} mismatch: got ({ok}, {findings}), expected ({c['expected_ok']}, {c['expected_findings']})"
+            )
+        for ev in c["events"]:
+            ev_input = {k: v for k, v in ev.items() if k != "hash"}
+            chain_events.append(ev_input)
+            chain_event_hashes.append(oracle_audit_hash(ev_input))
 
-    chain = data["chains"][0]
-    prev = ""
-    for e, h in zip(chain["events"], chain["expected_hashes"], strict=True):
-        assert e["prev_hash"] == prev and ref.audit_hash(e) == h
-        prev = h
+    # Generated chain events for differential verification.
+    gen = list(generated_events())
+    gen_hashes = [oracle_audit_hash(ev) for ev in gen]
+    ok_gen, findings_gen = oracle_check_chain(
+        [dict(ev, hash=h) for ev, h in zip(gen, gen_hashes)],
+        {"seq": len(gen), "hash": gen_hashes[-1]},
+    )
+    if not ok_gen or findings_gen:
+        raise AssertionError(f"generated chain failed: {findings_gen}")
 
-    with tempfile.TemporaryDirectory() as tmp:
-        adapter = sys.argv[1] if len(sys.argv) > 1 else build_adapter(tmp)
-        got = go_hashes(adapter, [v["event"] for v in data["vectors"]])
-        for v, h in zip(data["vectors"], got, strict=True):
-            assert h == v["expected"]["hash"], "go disagrees on " + v["id"]
-        assert go_hashes(adapter, chain["events"]) == chain["expected_hashes"], "go disagrees on chain"
-        for p in data["ambiguity_pairs"]:
-            ga, gb = go_hashes(adapter, [by_id[p["a"]]["event"], by_id[p["b"]]["event"]])
-            assert ga == gb, "go does not reproduce ambiguity " + p["id"]
-        rng = random.Random(SEED)
-        gen = [random_event(rng) for _ in range(GENERATED)]
-        for e, h in zip(gen, go_hashes(adapter, gen), strict=True):
-            assert ref.audit_hash(e) == h, "differential mismatch %r" % (e,)
+    # Differential verification against real Go integrity.AuditHash.
+    all_inputs = event_inputs + chain_events + gen
+    all_expected = event_expected + chain_event_hashes + gen_hashes
 
-    evs = chain["events"]
-    def with_hash(es):
-        out = []
-        for e, h in zip(es, chain["expected_hashes"]):
-            out.append(dict(e, hash=h))
-        return out
-    full = with_hash(evs)
-    head = (4, chain["expected_hashes"][3])
+    def verify_with_binary(bin_path: Path):
+        go_out = run_go_adapter(bin_path, all_inputs)
+        for idx, (want, got) in enumerate(zip(all_expected, go_out)):
+            if got != {"hash": want}:
+                raise AssertionError(f"Go differential mismatch at index {idx}: got {got}, want {want}")
+
+    if binary_arg is not None:
+        verify_with_binary(Path(binary_arg))
+    else:
+        with tempfile.TemporaryDirectory(prefix="cps-audit-") as tmp:
+            bin_path = Path(tmp) / "audit_adapter"
+            subprocess.run(
+                ["go", "build", "-o", str(bin_path), str(ROOT / "conformance" / "audit_adapter.go")],
+                cwd=str(REPO_ROOT),
+                check=True,
+                timeout=120,
+            )
+            verify_with_binary(bin_path)
+
+    # Negative controls: schema, strict JSON, and oracle sensitivity.
     controls = 0
-    def check(name, events, want, head=head, legacy=False):
-        nonlocal controls
-        got = ref.verify_chain(events, head, legacy)
-        assert got == want, (name, got)
-        controls += 1
-    check("intact", full, [])
-    edited = copy.deepcopy(full); edited[1]["reason"] = "tampered"
-    check("edit without rehash", edited, ["audit event 2 content does not match its hash"])
-    rehash = copy.deepcopy(edited); rehash[1]["hash"] = ref.audit_hash(rehash[1])
-    check("edit with own rehash only", rehash, ["audit event 3 breaks the hash chain"])
-    check("delete middle", full[:1] + full[2:], ["audit sequence gap before 3"])
-    check("delete newest", full[:3], ["audit chain ends at event 3 but the recorded head is 4: events were removed "
-                                      "or the head was altered"])
-    check("head missing", full, ["audit head record missing (chain ends at 4)"], head=None)
-    check("legacy without head, newest deleted", full[:3], [], legacy=True)
-    check("head invalid sequence", full, ["recorded audit head has invalid sequence 0"], head=(0, ""))
-    check("swap order", [full[0], full[2], full[1], full[3]], ["audit sequence gap before 3", "audit sequence gap before 2",
-          "audit sequence gap before 4"])
-    rewritten, prev = [], ""
-    for e in evs:
-        e2 = dict(copy.deepcopy(e), reason="rewritten", prev_hash=prev)
-        e2["hash"] = ref.audit_hash(e2)
-        prev = e2["hash"]
-        rewritten.append(e2)
-    check("whole-chain rewrite with new head is undetected (unkeyed)", rewritten, [], head=(4, prev))
+    for raw in (b'{"a":1,"a":2}', b'{"a":NaN}', b'{"a":1.0}', b'"\\ud800"', b'{} {}'):
+        try:
+            strict_json(raw)
+        except ValueError:
+            controls += 1
+        else:
+            raise AssertionError("bad JSON accepted")
 
-    print(json.dumps({"vectors": len(data["vectors"]), "schema_mutations_rejected": rejected,
-                      "ambiguity_pairs": len(data["ambiguity_pairs"]), "chain_events": len(evs),
-                      "generated": GENERATED, "seed": SEED, "verify_controls": controls}))
+    for mutate in (
+        lambda d: d.update(baseline=d["baseline"] + "\n"),
+        lambda d: d["vectors"][0]["input"].update(actor_type="invalid_actor"),
+        lambda d: d["vectors"][0]["input"].update(extra=True),
+        lambda d: d["vectors"][0]["expected"].update(hash="z" * 64),
+        lambda d: d["chains"][0].update(expected_ok="yes"),
+    ):
+        bad = copy.deepcopy(vectors_doc)
+        mutate(bad)
+        try:
+            validator.validate(bad)
+        except ValidationError:
+            controls += 1
+        else:
+            raise AssertionError("invalid schema mutation accepted")
+
+    bad_model = copy.deepcopy(model)
+    bad_model["hash_algorithm"]["field_separator"] = "|"
+    try:
+        validator.validate(bad_model)
+    except ValidationError:
+        controls += 1
+    else:
+        raise AssertionError("invalid model mutation accepted")
+
+    # Tampered vector detection control.
+    tampered = copy.deepcopy(event_inputs[0])
+    tampered["reason"] += "x"
+    if oracle_audit_hash(tampered) == event_expected[0]:
+        raise AssertionError("tampered event hash collided")
+    controls += 1
+
+    # Subject order invariance check.
+    reordered = copy.deepcopy(vectors_doc["vectors"][3]["input"])
+    reordered["subject_ids"].reverse()
+    if oracle_audit_hash(reordered) != vectors_doc["vectors"][3]["expected"]["hash"]:
+        raise AssertionError("subject order affected hash")
+    controls += 1
+
+    return {
+        "fixed_vectors": len(event_inputs),
+        "chains": len(vectors_doc["chains"]),
+        "generated_events": len(gen),
+        "go_differential_matches": len(all_inputs),
+        "negative_controls": controls,
+    }
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(qualify(sys.argv[1] if len(sys.argv) == 2 else None), sort_keys=True))

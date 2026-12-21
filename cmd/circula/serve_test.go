@@ -108,9 +108,10 @@ func TestServeCreatesNewDatabaseInExplicitMode(t *testing.T) {
 	go func() { errc <- runServe(ctx, cfg, discardLogger()) }()
 
 	client := &http.Client{Timeout: time.Second}
-	deadline := time.Now().Add(60 * time.Second)
+	waitCtx, waitCancel := context.WithTimeout(ctx, 60*time.Second)
+	defer waitCancel()
 	for ready := false; !ready; {
-		if time.Now().After(deadline) {
+		if waitCtx.Err() != nil {
 			cancel()
 			t.Fatal("serve never became ready on a new database in explicit mode")
 		}

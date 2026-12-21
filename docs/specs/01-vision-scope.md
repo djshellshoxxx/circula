@@ -20,7 +20,7 @@ Summary: built 5, not built 1, partial 6.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
-| VIS-001 | P0 | partial | Status refresh 2026-12-03: a grep of `internal/web/templates`, `internal/web/messages/en.json` and `README.md` for redeem, cash out, guaranteed value and investment returned no hits (manual command, not a test; UX-050 states the copy rule). Remaining: no review checklist over every user-facing string and spec file is recorded, and no test fails if such wording is added. |
+| VIS-001 | P0 | partial | Status refresh 2026-12-20: automated multi-line copy guard (`TestVIS001CopyGuard`, `TestVIS001CopyGuardSelfTest` in `internal/web/vis001_copy_guard_test.go`) scans `internal/web/templates/*.html`, `internal/web/messages/en.json`, `README.md`, `site/index.html`, and `site/app.js` for redeem, cash out, guaranteed value, and investment wording (UX-050). Remaining: manual review checklist over spec prose files. |
 | VIS-002 | P0 | partial | Status refresh 2026-12-03: the authenticated network About page and `README.md` carry the acceptance statement, and `TestNetworkAboutPageAndReadAuthority` (`internal/web/about_test.go`) fails if either lacks it (`internal/web/h_home.go`). Remaining: the QA check on the release candidate is not recorded. |
 | VIS-003 | P0 | built | Cross-network ids return not-found in service and API |
 | VIS-004 | P0 | built | LED invariant tests present; run in go test |

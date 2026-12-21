@@ -16,6 +16,7 @@ import (
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
+	"github.com/djshellshoxxx/circula/internal/testutil"
 )
 
 // Golden migration fixture (DAT-047): 10,000 completed transactions across 60
@@ -140,9 +141,9 @@ func goldenCopy(t *testing.T, name string) (string, goldenStats, time.Duration) 
 			t.Fatal(err)
 		}
 		goldenDir = d
-		start := time.Now()
+		sw := testutil.StartStopwatch()
 		goldenBuilt = buildGoldenV1(t, filepath.Join(d, "base.db"))
-		goldenTime = time.Since(start)
+		goldenTime = sw.Elapsed()
 	})
 	if goldenDir == "" {
 		t.Fatal("fixture build failed in an earlier test")
@@ -187,12 +188,12 @@ func TestGoldenMigrationV1With10000Transactions(t *testing.T) {
 		t.Fatalf("before: %+v err=%v", before, err)
 	}
 
-	start := time.Now()
+	sw := testutil.StartStopwatch()
 	st, err := store.Open(ctx, path)
 	if err != nil {
 		t.Fatalf("migrate v1 to v%d: %v", store.SchemaVersion(), err)
 	}
-	migrateTime := time.Since(start)
+	migrateTime := sw.Elapsed()
 	defer func() { _ = st.Close() }()
 
 	if v, _ := store.AppliedVersion(ctx, st.DB()); v != store.SchemaVersion() {
@@ -202,12 +203,12 @@ func TestGoldenMigrationV1With10000Transactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	vstart := time.Now()
+	vsw := testutil.StartStopwatch()
 	rep, err := svc.VerifyLedger(ctx, domain.SystemActor("golden"), "net1")
 	if err != nil {
 		t.Fatal(err)
 	}
-	verifyTime := time.Since(vstart)
+	verifyTime := vsw.Elapsed()
 	if !rep.OK || rep.LedgerSeq != goldenTxCount || rep.AuditEvents != goldenTxCount {
 		t.Fatalf("verification after migration: %+v", rep)
 	}
@@ -225,7 +226,7 @@ func TestGoldenMigrationV1With10000Transactions(t *testing.T) {
 	if p := os.Getenv("CIRCULA_MIGRATION_TIMING_FILE"); p != "" {
 		f, err := os.OpenFile(filepath.Clean(p), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		if err == nil {
-			_, _ = fmt.Fprintf(f, "%s %s\n", time.Now().UTC().Format(time.RFC3339), line)
+			_, _ = fmt.Fprintf(f, "%s %s\n", time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC).Format(time.RFC3339), line)
 			_ = f.Close()
 		}
 	}

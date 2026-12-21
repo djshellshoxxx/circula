@@ -48,6 +48,29 @@ func (s *Service) recordErasureDeferral(ctx context.Context, actor domain.Actor,
 		if err != nil {
 			return err
 		}
+		// Re-check live state inside the write transaction so a concurrent
+		// erasure, status change, or dispute resolution between anonymise's
+		// rollback and this transaction cannot leave a stranded deferral.
+		if done, err := tx.GetErasure(netID, req.memberID); err != nil {
+			return err
+		} else if done != nil {
+			return nil
+		}
+		target, err := tx.GetMember(netID, req.memberID)
+		if err != nil {
+			return domain.NotFound("member")
+		}
+		if target.Status != domain.MemberDeparted {
+			return nil
+		}
+		txBlockers, disputeBlockers, err := erasureBlockers(tx, netID, req.memberID)
+		if err != nil {
+			return err
+		}
+		if len(disputeBlockers) == 0 {
+			return nil
+		}
+		liveBlockers := append(txBlockers, disputeBlockers...)
 		pending, err := tx.GetPendingErasureDeferral(netID, req.memberID)
 		if err != nil {
 			return err
@@ -85,7 +108,7 @@ func (s *Service) recordErasureDeferral(ctx context.Context, actor domain.Actor,
 		}
 		if err := s.audit(tx, p, auditEntry{Type: p.actorType(at), Action: domain.ActErasureDeferred, TargetType: "member",
 			TargetID: req.memberID, Subjects: []string{req.memberID},
-			After: map[string]any{"reason_code": domain.DeferralOpenDispute, "requested_by": kind, "blockers": len(req.blockers)}}); err != nil {
+			After: map[string]any{"reason_code": domain.DeferralOpenDispute, "requested_by": kind, "blockers": len(liveBlockers)}}); err != nil {
 			return err
 		}
 		// The requester is told. A System requester (operator CLI) has no member,

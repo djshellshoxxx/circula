@@ -62,7 +62,7 @@ func rowCounts(t *testing.T, db *sql.DB, tables ...string) map[string]int {
 func postBalanced(t *testing.T, s *store.SQLite, netID, txID, accA, accB string) {
 	t.Helper()
 	err := s.Update(context.Background(), func(tx store.Tx) error {
-		now := time.Now()
+		now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 		if err := tx.InsertEntry(&domain.Entry{ID: "e1", NetworkID: netID, TxID: txID, AccountID: accA, Amount: -100, LedgerSeq: 1, PostedAt: now}); err != nil {
 			return err
 		}
@@ -424,7 +424,7 @@ func TestPostingFailingMidwayLeavesNoPartialRows(t *testing.T) {
 	}
 	base := counts()
 
-	now := time.Now()
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	err := s.Update(ctx, func(tx store.Tx) error {
 		if err := tx.InsertEntry(&domain.Entry{ID: "e1", NetworkID: netID, TxID: txID, AccountID: a, Amount: -100, LedgerSeq: 1, PostedAt: now}); err != nil {
 			return err

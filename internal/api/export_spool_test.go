@@ -46,7 +46,7 @@ func spoolEnv(t *testing.T, dir string) *spoolWorld {
 	alice, aliceM := env.Member(admin, net, "alice")
 	bob, bobM := env.Member(admin, net, "bob")
 	env.Trade(net.ID, alice, bob, aliceM, bobM, 250)
-	w := &spoolWorld{t: t, person: admin.PersonID, env: env, netID: net.ID, net: net, admin: admin, alice: alice, now: time.Now()}
+	w := &spoolWorld{t: t, person: admin.PersonID, env: env, netID: net.ID, net: net, admin: admin, alice: alice, now: env.Clock.Now()}
 	w.h = NewHandlerWithOptions(env.Svc, Options{ExportSpoolDir: dir,
 		Now: func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now }}).(*server)
 	// Release every artefact before dir is removed (Windows keeps open files).
@@ -242,7 +242,8 @@ func TestExportRefusedLeavesNoSpool(t *testing.T) {
 // have on disk together never passes the cap, however large each one would
 // grow. The disk use is measured from the spool files themselves.
 func TestParallelExportWritesStayWithinCap(t *testing.T) {
-	j := newJobStore(time.Now)
+	fixedNow := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	j := newJobStore(func() time.Time { return fixedNow })
 	j.dir = t.TempDir()
 	const capBytes, want, chunk = 1 << 20, 1 << 20, 64 << 10 // each export alone would fill the cap
 	j.capBytes = capBytes
@@ -315,11 +316,12 @@ func TestParallelExportWritesStayWithinCap(t *testing.T) {
 // BR-06: running exports count against the per-person cap, so parallel
 // requests by one person cannot all pass the check before any is stored.
 func TestRunningExportsHoldTheirSlot(t *testing.T) {
-	j := newJobStore(time.Now)
+	fixedNow := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	j := newJobStore(func() time.Time { return fixedNow })
 	j.dir = t.TempDir()
 	stored := maxExportsPerPerson - 2
 	for i := 0; i < stored; i++ {
-		storeExport(t, j, &exportEntry{net: "n", person: "p", at: time.Now(), dto: exportDTO{ID: fmt.Sprint(i), Scope: "mine"}}, []byte("x"))
+		storeExport(t, j, &exportEntry{net: "n", person: "p", at: fixedNow, dto: exportDTO{ID: fmt.Sprint(i), Scope: "mine"}}, []byte("x"))
 	}
 	var tks []*exportTicket
 	for i := stored; i < maxExportsPerPerson; i++ {
@@ -362,7 +364,7 @@ func TestErasureDropsNetworkExports(t *testing.T) {
 		admin = append(admin, e)
 	}
 	_, mine := w.exportScope("mine")
-	other := &exportEntry{net: "other-network", person: "someone", at: time.Now(), dto: exportDTO{ID: "o", Scope: "full"}}
+	other := &exportEntry{net: "other-network", person: "someone", at: w.env.Clock.Now(), dto: exportDTO{ID: "o", Scope: "full"}}
 	storeExport(t, w.h.jobs, other, []byte("other"))
 	running, why := w.h.jobs.beginExport(w.netID, "another-admin", true)
 	if why != "" {
@@ -397,7 +399,7 @@ func TestErasureDropsNetworkExports(t *testing.T) {
 	if want := other.size(); w.h.jobs.bytes != want {
 		t.Errorf("byte count %d, want %d", w.h.jobs.bytes, want)
 	}
-	e := &exportEntry{net: w.netID, person: "another-admin", at: time.Now(), dto: exportDTO{ID: "late", Scope: "full"}}
+	e := &exportEntry{net: w.netID, person: "another-admin", at: w.env.Clock.Now(), dto: exportDTO{ID: "late", Scope: "full"}}
 	if running.commit(e) {
 		t.Error("admin-scope export running across the erasure was stored")
 	}

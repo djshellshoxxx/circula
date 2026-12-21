@@ -1,28 +1,27 @@
 //go:build ignore
 
-// Offline CPS-013 adapter for synthetic audit events. Reads a JSON array of
-// events on stdin and writes an array of {"hash": ...} computed by the real
-// integrity.AuditHash. Not an API, not wired, no database access.
+// Offline CPS-013 audit hash adapter for trusted synthetic test cases, not a public API.
 package main
 
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
-	"strconv"
+	"slices"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
 )
 
-type eventIn struct {
+type auditEventInput struct {
 	PrevHash         string   `json:"prev_hash"`
 	ID               string   `json:"id"`
 	NetworkID        string   `json:"network_id"`
-	Seq              string   `json:"seq"`
-	OccurredAtUnixMs string   `json:"occurred_at_unix_ms"`
+	Seq              int64    `json:"seq"`
+	OccurredAtUnixMs int64    `json:"occurred_at_unix_ms"`
 	ActorType        string   `json:"actor_type"`
 	ActorID          string   `json:"actor_id"`
 	Action           string   `json:"action"`
@@ -36,36 +35,63 @@ type eventIn struct {
 	SubjectIDs       []string `json:"subject_ids"`
 }
 
-func main() {
-	raw, err := io.ReadAll(os.Stdin)
+type auditHashOutput struct {
+	Hash string `json:"hash"`
+}
+
+func run() error {
+	raw, err := io.ReadAll(io.LimitReader(os.Stdin, (16<<20)+1))
 	if err != nil {
-		os.Exit(2)
+		return err
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	var in []eventIn
-	if err := dec.Decode(&in); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
-		os.Exit(2)
+	if len(raw) > 16<<20 {
+		return fmt.Errorf("input size")
 	}
-	out := make([]map[string]string, len(in))
-	for i, e := range in {
-		seq, err1 := strconv.ParseInt(e.Seq, 10, 64)
-		ms, err2 := strconv.ParseInt(e.OccurredAtUnixMs, 10, 64)
-		if err1 != nil || err2 != nil {
-			os.Stderr.WriteString("bad integer\n")
-			os.Exit(2)
-		}
+	var inputs []auditEventInput
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&inputs); err != nil {
+		return err
+	}
+	if err := d.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("trailing input")
+	}
+	if len(inputs) == 0 || len(inputs) > 4096 {
+		return fmt.Errorf("request count")
+	}
+	out := make([]auditHashOutput, 0, len(inputs))
+	for _, in := range inputs {
+		origSubjects := append([]string(nil), in.SubjectIDs...)
 		ev := &domain.AuditEvent{
-			ID: e.ID, NetworkID: e.NetworkID, Seq: seq, OccurredAt: time.UnixMilli(ms),
-			ActorType: domain.ActorType(e.ActorType), ActorID: e.ActorID, Action: e.Action,
-			TargetType: e.TargetType, TargetID: e.TargetID, RequestID: e.RequestID, IdemRef: e.IdemRef,
-			SummaryBefore: e.SummaryBefore, SummaryAfter: e.SummaryAfter, Reason: e.Reason,
-			SubjectIDs: e.SubjectIDs, PrevHash: e.PrevHash,
+			ID:            in.ID,
+			NetworkID:     in.NetworkID,
+			Seq:           in.Seq,
+			OccurredAt:    time.UnixMilli(in.OccurredAtUnixMs).UTC(),
+			ActorType:     domain.ActorType(in.ActorType),
+			ActorID:       in.ActorID,
+			Action:        in.Action,
+			TargetType:    in.TargetType,
+			TargetID:      in.TargetID,
+			RequestID:     in.RequestID,
+			IdemRef:       in.IdemRef,
+			SummaryBefore: in.SummaryBefore,
+			SummaryAfter:  in.SummaryAfter,
+			Reason:        in.Reason,
+			SubjectIDs:    in.SubjectIDs,
+			PrevHash:      in.PrevHash,
 		}
-		out[i] = map[string]string{"hash": integrity.AuditHash(ev)}
+		h := integrity.AuditHash(ev)
+		if !slices.Equal(ev.SubjectIDs, origSubjects) {
+			return fmt.Errorf("AuditHash mutated SubjectIDs")
+		}
+		out = append(out, auditHashOutput{Hash: h})
 	}
-	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
-		os.Exit(2)
+	return json.NewEncoder(os.Stdout).Encode(out)
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 }

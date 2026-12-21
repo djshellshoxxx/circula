@@ -102,7 +102,7 @@ func TestWebExportCommittedReadFailureAbortsHTTP(t *testing.T) {
 				cfg:     &Config{MaxBodyBytes: 1024, RequestTimeout: 15 * time.Second},
 				db:      env.Store.DB(),
 				logger:  logger,
-				metrics: newMetrics(time.Now()),
+				metrics: newMetrics(env.Clock.Now()),
 			}
 			srv := httptest.NewServer(ops.routes(http.NotFoundHandler(), ui))
 			t.Cleanup(srv.Close)

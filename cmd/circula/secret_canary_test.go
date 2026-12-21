@@ -192,9 +192,10 @@ func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
 		}
 	}
 
+	fixed := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	r := &httpRun{t: t, ctx: ctx, cfg: cfg, base: base, memberID: map[string]string{},
 		logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
-		metrics: newMetrics(time.Now().UTC())}
+		metrics: newMetrics(fixed)}
 	srv := &httptest.Server{Listener: ln, Config: &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		r.h.ServeHTTP(w, req)
 	})}}
@@ -240,13 +241,16 @@ func TestNoSecretCanaryInDatabaseOrBackups(t *testing.T) {
 	}
 
 	// mfa-secret: enrol the founder; the seed must be stored sealed under it.
-	token, person, err := r.svc.Login(ctx, f.login, scenarioPassword)
+	mfaSvc, cleanupMFA, err := newServiceWithClock(r.st, cfg, &fakeClock{now: fixed})
+	r.must(err, "build clocked service for mfa")
+	t.Cleanup(cleanupMFA)
+	token, person, err := mfaSvc.Login(ctx, f.login, scenarioPassword)
 	r.must(err, "service login")
-	actor, err := r.svc.Authenticate(ctx, token)
+	actor, err := mfaSvc.Authenticate(ctx, token)
 	r.must(err, "authenticate")
-	en, err := r.svc.BeginMFAEnrolment(ctx, actor, scenarioPassword)
+	en, err := mfaSvc.BeginMFAEnrolment(ctx, actor, scenarioPassword)
 	r.must(err, "begin mfa enrolment")
-	if _, err := r.svc.ConfirmMFAEnrolment(ctx, actor, scenarioPassword, canaryTOTP(t, en.Secret, time.Now())); err != nil {
+	if _, err := mfaSvc.ConfirmMFAEnrolment(ctx, actor, scenarioPassword, canaryTOTP(t, en.Secret, fixed)); err != nil {
 		t.Fatalf("confirm mfa enrolment: %v", err)
 	}
 	var stored string

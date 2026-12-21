@@ -81,9 +81,10 @@ func TestServeStartsWithFailingNetwork(t *testing.T) {
 	go func() { done <- runServe(ctx, cfg, discardLogger()) }()
 
 	base := "http://" + cfg.Listen
-	deadline := time.Now().Add(10 * time.Second)
+	waitCtx, waitCancel := context.WithTimeout(ctx, 10*time.Second)
+	defer waitCancel()
 	var ready bool
-	for time.Now().Before(deadline) && !ready {
+	for waitCtx.Err() == nil && !ready {
 		select {
 		case err := <-done:
 			t.Fatalf("serve exited: %v", err)

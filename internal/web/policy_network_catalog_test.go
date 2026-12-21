@@ -104,7 +104,8 @@ func TestPolicyCatalogueUnitHints(t *testing.T) {
 	for _, unit := range []string{"credit", "Hours", `Zoë 100% $& "><img src=x>` + "\x00%!"} {
 		body := renderPolicyNetworkCatalogue(t, "admin_policy", &page{Slug: "town", Dec: 2, Unit: unit, D: &policyPageData{Version: 1}})
 		want := template.HTMLEscapeString(unitFor(unit, 0, 2))
-		if strings.Count(body, "Amount in "+want+".") != 2 || !strings.Contains(body, "Amount in "+want+"; 0 for none.") {
+		hint := "Amount in " + want + ", up to 2 decimal places."
+		if strings.Count(body, hint) != 3 || !strings.Contains(body, hint+" Use 0 for none.") {
 			t.Errorf("amount hints do not use the inflected network unit %q", unit)
 		}
 		if strings.Contains(body, "Hourss") || strings.Contains(body, "<img") {

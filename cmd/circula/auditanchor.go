@@ -11,7 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"time"
 )
@@ -28,7 +27,10 @@ func init() {
 	extraUsage = append(extraUsage, "  audit-anchor write|verify   write or check an off-host audit chain checkpoint (RB-010)")
 }
 
-const anchorVersion = 2
+const (
+	anchorVersion       = 2
+	maxAuditAnchorBytes = 16 << 20
+)
 
 // anchorCheckpoint describes the last event in one covered scope. An empty
 // scope is explicit: seq is zero and hash is empty. It anchors no past events.
@@ -58,12 +60,15 @@ type auditAnchor struct {
 	MAC      string            `json:"mac,omitempty"`
 }
 
-func anchorMAC(a auditAnchor, key []byte) string {
+func anchorMAC(a auditAnchor, key []byte) (string, error) {
 	a.MAC = ""
-	b, _ := json.Marshal(a)
+	b, err := json.Marshal(a)
+	if err != nil {
+		return "", err
+	}
 	m := hmac.New(sha256.New, key)
 	m.Write(b)
-	return hex.EncodeToString(m.Sum(nil))
+	return hex.EncodeToString(m.Sum(nil)), nil
 }
 
 type anchorReader interface {
@@ -125,7 +130,11 @@ func buildAnchor(ctx context.Context, db *sql.DB, key []byte, now time.Time) (*a
 		return nil, fmt.Errorf("read platform head: %w", err)
 	}
 	if len(key) > 0 {
-		a.MAC = anchorMAC(*a, key)
+		mac, err := anchorMAC(*a, key)
+		if err != nil {
+			return nil, fmt.Errorf("compute anchor MAC: %w", err)
+		}
+		a.MAC = mac
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
@@ -175,7 +184,10 @@ func verifyAnchor(ctx context.Context, db *sql.DB, a *auditAnchor, key []byte) (
 	case len(key) > 0 && a.MAC == "":
 		out = append(out, "anchor has no MAC but an audit-anchor-key is configured")
 	case len(key) > 0:
-		want := anchorMAC(*a, key)
+		want, err := anchorMAC(*a, key)
+		if err != nil {
+			return nil, fmt.Errorf("compute anchor MAC: %w", err)
+		}
 		if !hmac.Equal([]byte(want), []byte(a.MAC)) {
 			return []string{"anchor MAC does not verify: the file was altered or the key differs"}, nil
 		}
@@ -298,7 +310,7 @@ func cmdAuditAnchor(ctx context.Context, args []string, stdout, stderr io.Writer
 		fmt.Fprintf(stdout, "anchor written: %s (platform audit and %d network(s)); copy it off this host\n", path, len(a.Networks))
 		return exitOK
 	}
-	b, err := os.ReadFile(path) //nolint:gosec // operator-supplied path
+	b, err := readBoundedRegularFile(path, maxAuditAnchorBytes)
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: audit-anchor verify: %v\n", err)
 		return exitFailure

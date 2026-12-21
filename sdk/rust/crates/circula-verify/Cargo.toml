@@ -1,0 +1,19 @@
+[package]
+name = "circula-verify"
+description = "Offline cryptographic verifier library and zero-dependency CLI for Circula manifests, encrypted backups, audit anchors, checkpoints, and audit chains"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "circula-verify"
+path = "src/main.rs"
+
+[dependencies]
+circula-crypto = { workspace = true, features = ["std"] }
+hex = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true, features = ["std"] }
+sha2.workspace = true
