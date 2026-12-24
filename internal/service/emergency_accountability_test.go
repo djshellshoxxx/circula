@@ -21,7 +21,7 @@ func TestEmergencyBreakGlass120mCapAndHistoricalUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Seed minimal network + historical 4-hour session (14,400,000 ms) from pre-0035 schema.
+	// Seed minimal network + historical 4-hour session (14,400,000 ms) from pre-0037 schema.
 	if _, err := st.DB().Exec(`INSERT INTO networks(id,name,slug,status,ledger_seq,created_at) VALUES ('n1','Hist','hist','active',0,1000)`); err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func TestEmergencyBreakGlass120mCapAndHistoricalUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Upgrade to latest schema (includes 0035_emergency_accountability.sql).
+	// Upgrade to latest schema (includes 0037_emergency_accountability.sql).
 	st, err = store.Open(ctx, dbPath)
 	if err != nil {
 		t.Fatal(err)
@@ -521,5 +521,139 @@ func TestPlatformSuspendSecondOperatorValidationAndAudit(t *testing.T) {
 		if !strings.Contains(evs[0].SummaryAfter, action.wantSecond) {
 			t.Errorf("%s summary missing second operator: %s", action.name, evs[0].SummaryAfter)
 		}
+	}
+}
+
+func TestAuditObserverDelegationReadsBreakGlassAccountabilityButCannotReview(t *testing.T) {
+	w := newWorld(t, nil)
+	observer, observerM := w.Member(w.admin, w.net, "observer")
+	b := w.openBG(time.Hour)
+	tu.Must(w.Svc.CloseBreakGlass(w.Ctx, sys, b.ID, "completed"))
+
+	// Without delegation, ordinary member cannot read either break-glass view.
+	_, err := w.Svc.ListBreakGlass(w.Ctx, observer, w.net.ID, service.Page{})
+	wantCode(t, err, domain.ErrForbidden)
+	_, err = w.Svc.ListBreakGlassAccountability(w.Ctx, observer, w.net.ID, service.Page{})
+	wantCode(t, err, domain.ErrForbidden)
+
+	// Grant narrow audit_observer delegation (24h).
+	del := tu.Must(w.Svc.GrantDelegation(w.Ctx, w.admin, w.net.ID, service.GrantDelegationInput{
+		GranteeMemberID: observerM.ID,
+		Scope:           domain.ScopeAuditObserver,
+		Reason:          "independent oversight",
+		TTL:             24 * time.Hour,
+	}))
+
+	// Observer can read ListBreakGlass and ListBreakGlassAccountability.
+	sessions := tu.Must(w.Svc.ListBreakGlass(w.Ctx, observer, w.net.ID, service.Page{}))
+	if len(sessions) != 1 || sessions[0].ID != b.ID {
+		t.Fatalf("observer ListBreakGlass = %+v, want session %s", sessions, b.ID)
+	}
+	acct := tu.Must(w.Svc.ListBreakGlassAccountability(w.Ctx, observer, w.net.ID, service.Page{}))
+	if len(acct) != 1 || acct[0].Session.ID != b.ID {
+		t.Fatalf("observer ListBreakGlassAccountability = %+v, want session %s", acct, b.ID)
+	}
+
+	// Observer can NEVER submit admin break-glass reviews.
+	_, err = w.Svc.RecordAdminBreakGlassReview(w.Ctx, observer, w.net.ID, service.AdminBreakGlassReviewInput{
+		SessionID: b.ID,
+		Outcome:   domain.ReviewOutcomeCompliant,
+		Findings:  "attempt by read-only observer",
+	})
+	wantCode(t, err, domain.ErrForbidden)
+
+	// Lasting admin can still submit the review.
+	rev := tu.Must(w.Svc.RecordAdminBreakGlassReview(w.Ctx, w.admin, w.net.ID, service.AdminBreakGlassReviewInput{
+		SessionID: b.ID,
+		Outcome:   domain.ReviewOutcomeCompliant,
+		Findings:  "verified by lasting admin",
+	}))
+	if rev.ReviewerMemberID != w.adminM.ID {
+		t.Fatalf("review reviewer = %q, want %q", rev.ReviewerMemberID, w.adminM.ID)
+	}
+
+	// After revocation, observer immediately loses read access.
+	tu.Must(w.Svc.RevokeDelegation(w.Ctx, w.admin, w.net.ID, del.ID, "oversight complete"))
+	_, err = w.Svc.ListBreakGlass(w.Ctx, observer, w.net.ID, service.Page{})
+	wantCode(t, err, domain.ErrForbidden)
+	_, err = w.Svc.ListBreakGlassAccountability(w.Ctx, observer, w.net.ID, service.Page{})
+	wantCode(t, err, domain.ErrForbidden)
+}
+
+func TestOpenBreakGlassConsumesApprovedOperatorAuthRequestOnce(t *testing.T) {
+	w := newWorld(t, nil)
+	in := service.OpenBreakGlassInput{
+		Network:        "demo",
+		Operator:       "Olga",
+		SecondOperator: "Sam Second",
+		Reason:         "ticket INC-200",
+		TTL:            90 * time.Minute,
+	}
+	pHash, err := domain.HashOperatorAuthParams(service.BreakGlassOpenAuthParams(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := tu.Must(w.Svc.ProposeOperatorAuth(w.Ctx, sys, service.ProposeOperatorAuthInput{
+		NetworkID:  w.net.ID,
+		Operation:  domain.OpBreakGlassOpen,
+		TargetRef:  service.BreakGlassAuthTarget("demo"),
+		ParamsHash: pHash,
+		Reason:     "authorize emergency break-glass",
+		Operator:   "Alice One",
+	}))
+
+	// Pending request cannot be used to open break-glass (leaves no session).
+	in.AuthRequestID = req.ID
+	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, in)
+	wantCode(t, err, domain.ErrInvalidState)
+	if got := len(tu.Must(w.Svc.ListBreakGlassOperator(w.Ctx, sys, "demo", service.Page{}))); got != 0 {
+		t.Fatalf("pending auth request opened %d sessions", got)
+	}
+
+	// Second distinct operator approves (default 2-of-3 policy).
+	w.Clock.Advance(time.Minute)
+	req = tu.Must(w.Svc.ApproveOperatorAuth(w.Ctx, opActor("Bob Two"), req.ID, "Bob Two", "verified INC-200"))
+	if req.Status != domain.OpAuthApproved {
+		t.Fatalf("status = %s, want approved", req.Status)
+	}
+
+	// Parameter mismatch is refused without consuming the request or opening a session.
+	tampered := in
+	tampered.TTL = 60 * time.Minute
+	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, tampered)
+	wantCode(t, err, domain.ErrForbidden)
+	afterTamper, _, err := w.Svc.GetOperatorAuthRequest(w.Ctx, sys, req.ID)
+	noErr(t, err)
+	if afterTamper.Status != domain.OpAuthApproved {
+		t.Fatalf("tampered open mutated request status to %s", afterTamper.Status)
+	}
+
+	// Exact open succeeds, atomically consumes the request, and records it in audit payload.
+	b := tu.Must(w.Svc.OpenBreakGlass(w.Ctx, sys, in))
+	afterOpen, _, err := w.Svc.GetOperatorAuthRequest(w.Ctx, sys, req.ID)
+	noErr(t, err)
+	if afterOpen.Status != domain.OpAuthConsumed || afterOpen.ConsumedBy != "Olga" {
+		t.Fatalf("after open request = %+v", afterOpen)
+	}
+	evs := tu.Must(w.Svc.ListAudit(w.Ctx, w.admin, w.net.ID, service.AuditQuery{Action: domain.ActBreakGlassOpened}))
+	if len(evs) != 1 {
+		t.Fatalf("break_glass.opened events = %d, want 1", len(evs))
+	}
+	var after map[string]any
+	if err := json.Unmarshal([]byte(evs[0].SummaryAfter), &after); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := after["operator_auth_request"].(string); got != req.ID {
+		t.Fatalf("break_glass.opened operator_auth_request = %q, want %q", got, req.ID)
+	}
+	if b.ExpiresAt.Sub(b.OpenedAt) != 90*time.Minute {
+		t.Fatalf("session TTL = %v, want 90m", b.ExpiresAt.Sub(b.OpenedAt))
+	}
+
+	// Replay with the same AuthRequestID is refused and creates no second session.
+	_, err = w.Svc.OpenBreakGlass(w.Ctx, sys, in)
+	wantCode(t, err, domain.ErrInvalidState)
+	if got := len(tu.Must(w.Svc.ListBreakGlassOperator(w.Ctx, sys, "demo", service.Page{}))); got != 1 {
+		t.Fatalf("replay created extra sessions: %d", got)
 	}
 }

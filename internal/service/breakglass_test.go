@@ -65,7 +65,7 @@ func TestBreakGlassTTLClamp(t *testing.T) {
 			t.Errorf("%s: ttl %v, want %v", c.name, got, c.want)
 		}
 	}
-	// A direct insert past 120 minutes is refused by the migration 0035 trigger.
+	// A direct insert past 120 minutes is refused by the migration 0037 trigger.
 	_, err := w.Store.DB().Exec(`INSERT INTO break_glass_sessions(id,network_id,operator_label,reason,opened_at,expires_at)
 		VALUES ('x',?, 'o','r',0,7200001)`, w.net.ID)
 	if err == nil {

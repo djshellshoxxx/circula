@@ -44,6 +44,41 @@ type OpenBreakGlassInput struct {
 	// active cooldown). Must name a distinct third operator.
 	EscalationOperator string
 	EscalationReason   string
+
+	// AuthRequestID optionally references an approved OperatorAuthRequest
+	// (domain.OpBreakGlassOpen) bound to the resolved network ID,
+	// BreakGlassAuthTarget(net.Slug), and
+	// domain.HashOperatorAuthParams(BreakGlassOpenAuthParams(in)). When set,
+	// it is validated and consumed atomically inside OpenBreakGlass and
+	// recorded as operator_auth_request in the break_glass.opened audit payload.
+	AuthRequestID string
+}
+
+// BreakGlassAuthTarget returns the canonical TargetRef for a
+// domain.OpBreakGlassOpen operator authorization request bound to a network slug.
+func BreakGlassAuthTarget(networkSlug string) string {
+	return "break-glass:" + strings.TrimSpace(networkSlug)
+}
+
+// BreakGlassOpenAuthParams returns the canonical parameter map hashed via
+// domain.HashOperatorAuthParams when binding a domain.OpBreakGlassOpen
+// authorization request to OpenBreakGlassInput.
+func BreakGlassOpenAuthParams(in OpenBreakGlassInput) map[string]any {
+	params := map[string]any{
+		"operator":               strings.TrimSpace(in.Operator),
+		"second_operator":        strings.TrimSpace(in.SecondOperator),
+		"reason":                 strings.TrimSpace(in.Reason),
+		"ttl_ms":                 clampTTL(in.TTL).Milliseconds(),
+		"notify_delay_ms":        in.NotifyDelay.Milliseconds(),
+		"notify_delay_condition": strings.TrimSpace(in.NotifyDelayCondition),
+	}
+	if esc := strings.TrimSpace(in.EscalationOperator); esc != "" {
+		params["escalation_operator"] = esc
+	}
+	if escR := strings.TrimSpace(in.EscalationReason); escR != "" {
+		params["escalation_reason"] = escR
+	}
+	return params
 }
 
 // GrantBreakGlassInput gives a named existing member a temporary role.
@@ -446,6 +481,10 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 		}
 	}
 	reason := strings.TrimSpace(in.Reason)
+	authReqID := strings.TrimSpace(in.AuthRequestID)
+	if authReqID != "" && !domain.ValidRecordID(authReqID) {
+		return nil, domain.NotFound("operator authorization request")
+	}
 	var out *domain.BreakGlassSession
 	var blockErr error
 	err = s.update(ctx, func(tx store.Tx) error {
@@ -465,6 +504,15 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 			blockErr = bErr
 			return nil // commit break_glass.abuse_blocked audit record
 		}
+		if authReqID != "" {
+			paramsHash, err := domain.HashOperatorAuthParams(BreakGlassOpenAuthParams(in))
+			if err != nil {
+				return err
+			}
+			if _, err := s.consumeOperatorAuthTx(tx, actor, authReqID, net.ID, domain.OpBreakGlassOpen, BreakGlassAuthTarget(net.Slug), paramsHash, op, now); err != nil {
+				return err
+			}
+		}
 		b := &domain.BreakGlassSession{ID: s.id(), NetworkID: net.ID, OperatorLabel: op, Reason: reason,
 			OpenedAt: now, ExpiresAt: now.Add(clampTTL(in.TTL))}
 		if err := tx.InsertBreakGlass(b); err != nil {
@@ -474,6 +522,9 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 		b.SecondOperator = second
 		after := map[string]any{"operator": op, "second_operator": second, "expires_at": b.ExpiresAt.UnixMilli()}
 		auditReason := reason
+		if authReqID != "" {
+			after["operator_auth_request"] = authReqID
+		}
 		if escalated {
 			after["escalated"] = true
 			after["escalation_operator"] = escOp
@@ -579,8 +630,9 @@ func (s *Service) ListBreakGlassOperator(ctx context.Context, actor domain.Actor
 }
 
 // ListBreakGlass shows a network's break-glass history to its administrators
-// (SEC-013 b). Read only; a session past its expiry is reported as expired
-// even before the job has closed it.
+// or active members holding a live audit_observer delegation (SEC-013 b).
+// Read only; a session past its expiry is reported as expired even before the
+// job has closed it.
 func (s *Service) ListBreakGlass(ctx context.Context, actor domain.Actor, netID string, pg Page) ([]*domain.BreakGlassSession, error) {
 	var out []*domain.BreakGlassSession
 	err := s.view(ctx, func(tx store.Tx) error {
@@ -591,7 +643,7 @@ func (s *Service) ListBreakGlass(ctx context.Context, actor domain.Actor, netID 
 		if p.actor.System {
 			return domain.Forbidden("administrator role required")
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeAuditObserver); err != nil {
 			return err
 		}
 		if err := validatePageIDs(pg.AfterID); err != nil {

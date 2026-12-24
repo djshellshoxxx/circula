@@ -552,7 +552,8 @@ func buildBreakGlassAccountability(tx store.Tx, netID string, pg Page, now time.
 }
 
 // ListBreakGlassAccountability returns the read-only accountability view of a
-// network's break-glass sessions to its active administrators.
+// network's break-glass sessions to its active administrators or active members
+// holding a live audit_observer delegation.
 func (s *Service) ListBreakGlassAccountability(ctx context.Context, actor domain.Actor, netID string, pg Page) ([]*domain.BreakGlassAccountability, error) {
 	var out []*domain.BreakGlassAccountability
 	err := s.view(ctx, func(tx store.Tx) error {
@@ -563,7 +564,7 @@ func (s *Service) ListBreakGlassAccountability(ctx context.Context, actor domain
 		if p.actor.System {
 			return domain.Forbidden("administrator role required")
 		}
-		if err := p.requireAdmin(); err != nil {
+		if err := p.requireAdminOrDelegation(domain.ScopeAuditObserver); err != nil {
 			return err
 		}
 		if err := validatePageIDs(pg.AfterID); err != nil {

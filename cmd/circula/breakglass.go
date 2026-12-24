@@ -18,7 +18,7 @@ func init() {
 }
 
 const breakGlassUsage = `usage:
-  circula break-glass open -network SLUG -reason TEXT -operator NAME -second-operator NAME [-ttl 120m] [-notify-delay DUR] [-notify-delay-condition COND] [-escalation-operator NAME -escalation-reason TEXT]
+  circula break-glass open -network SLUG -reason TEXT -operator NAME -second-operator NAME [-ttl 120m] [-notify-delay DUR] [-notify-delay-condition COND] [-escalation-operator NAME -escalation-reason TEXT] [-auth-request ID]
       (ttl is capped at 120m; notify-delay defaults to 0, max 24h, max 72h with -notify-delay-condition)
   circula break-glass close -session ID [-reason TEXT] [-operator NAME]
   circula break-glass list -network SLUG
@@ -52,7 +52,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 	sub, rest := args[0], args[1:]
 	name := "break-glass " + sub
 	var network, reason, operator, second, session, login string
-	var delayCond, escOp, escReason string
+	var delayCond, escOp, escReason, authRequest string
 	var author, actions, dataAccessed, remediation, followUp string
 	var reviewer, outcome, findings string
 	var ttl, notifyDelay time.Duration
@@ -68,6 +68,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 		fs.StringVar(&delayCond, "notify-delay-condition", "", "documented condition code allowing notification deferral up to 72h")
 		fs.StringVar(&escOp, "escalation-operator", "", "distinct third operator authorizing escalation past abuse-protection guard")
 		fs.StringVar(&escReason, "escalation-reason", "", "reason for escalating past abuse-protection guard")
+		fs.StringVar(&authRequest, "auth-request", "", "optional approved operator authorization request id (break_glass_open) to consume atomically")
 		fs.StringVar(&author, "author", "", "operator authoring the post-emergency accountability report")
 		fs.StringVar(&actions, "actions", "", "summary of actions performed during the session")
 		fs.StringVar(&dataAccessed, "data-accessed", "", "summary of data accessed during the session")
@@ -143,6 +144,7 @@ func cmdBreakGlass(ctx context.Context, args []string, stdout, stderr io.Writer)
 			NotifyDelayCondition: delayCond,
 			EscalationOperator:   escOp,
 			EscalationReason:     escReason,
+			AuthRequestID:        authRequest,
 		})
 		if err != nil {
 			return fail(err)

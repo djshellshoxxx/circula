@@ -1,4 +1,4 @@
--- 0035_emergency_accountability: approved 120-minute break-glass cap, bounded
+-- 0037_emergency_accountability: approved 120-minute break-glass cap, bounded
 -- deferred notifications, post-emergency accountability reports, and independent
 -- reviews (docs/DECISIONS.md §6, SEC-013). Forward-only, zero destructive SQL.
 --
