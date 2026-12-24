@@ -54,18 +54,21 @@ A full trial merge of `origin/main@3ad8ff2` + Swarm A (`6e7c999b`) + Swarm B (`3
 
 1. **Step 1 — Mutually independent & conflict-free (merge in any order):**
    - PR #206 (`claude/backup-status-unsigned`, `bd4204df`)
-   - Swarm A (`ops/swarm-a-backup-dr`, `6e7c999b`)
-   - Swarm B (`ops/swarm-b-admin-cli`, `3cf876c0`)
+   - PR #216 — Swarm A (`ops/swarm-a-backup-dr`, `6e7c999b`)
+   - PR #217 — Swarm B (`ops/swarm-b-admin-cli`, `3cf876c0`)
    - *(Each touches generated `docs/TRACEABILITY.md`; regenerate via `make traceability && make traceability-check` after merging if needed.)*
-2. **Step 2 — Merge AFTER Swarm A and Swarm B:**
-   - Swarm C (`ops/swarm-c-consolidation`) — has zero file/hunk conflicts with PR #206, Swarm A, or Swarm B, and logically depends on Swarms A and B because Wave 2 updated `configuration.md`, `backup-restore.md`, `monitoring.md`, `runbook.md`, and `DECISIONS.md` to document their settings, metrics, alerts, and CLI utilities.
+2. **Step 2 — Merge AFTER PR #216 and PR #217:**
+   - PR #218 — Swarm C (`ops/swarm-c-consolidation`) — has zero file/hunk conflicts with PR #206, PR #214, PR #216, or PR #217, and logically depends on PR #216 and PR #217 because Wave 2 updated `configuration.md`, `backup-restore.md`, `monitoring.md`, `runbook.md`, and `DECISIONS.md` to document their settings, metrics, alerts, and CLI utilities.
 3. **Step 3 — Owner-gated:**
    - PR #177 (`claude/held-owner-decisions-179749604827470`) — un-hold and rebase only after explicit owner sign-off on [PR-177-RESOLUTION.md](PR-177-RESOLUTION.md).
 
 ## 5. Cross-instance notes & minor follow-ups
 
-- **PR #206 (`claude/backup-status-unsigned`):** Zero file or hunk conflicts verified via `git merge-tree --write-tree` against Swarm C (`docs/ops/backup-restore.md` lines 148–160, `cmd/circula/backup_status.go`, `cmd/circula/ops_readiness_test.go`, and `docs/TRACEABILITY.md` are untouched).
-- **PR #207 (`nodata/wizardly-mendel-ucp0kv`):** SDK swarm PRs `#191–#193`, `#195`, `#197`, `#199`, `#200` (and subsequent merges up to `3ad8ff2`) have landed on `main`; the SDK instance can refresh its merged-PR flags if desired.
+- **PR #206 (`claude/backup-status-unsigned`):** Zero file or hunk conflicts verified via `git merge-tree --write-tree` against PR #218 (`docs/ops/backup-restore.md` lines 148–160, `cmd/circula/backup_status.go`, `cmd/circula/ops_readiness_test.go`, and `docs/TRACEABILITY.md` are untouched).
+- **PR #207 (`nodata/wizardly-mendel-ucp0kv`):** SDK swarm PRs `#191–#193`, `#195`, `#197`, `#198`, `#199`, `#200`, `#201` have landed on `main` (`3ad8ff2`); the SDK instance can refresh its merged-PR flags if desired.
+- **Concurrent PRs `#208–#215` (opened during execution):**
+  - `#208–#213` (econ engine, trading workflows, member UX) and `#215` (governance UI): zero file overlap with `#216–#218` outside auto-generated `docs/TRACEABILITY.md`.
+  - `#214` (`feat/gov-a-distributed-authority`): verified via `git merge-tree --write-tree` that `cmd/circula/{config,config_test,serve}.go` auto-merge with **zero code conflicts** against PR #216 (`ops/swarm-a-backup-dr`) and zero conflicts against PR #217 and PR #218 (only auto-generated `docs/TRACEABILITY.md` refreshes on merge).
 - **Minor non-blocking follow-ups (outside Wave 2 scope):**
   - `scripts/restore-drill-full.sh` line 40 uses GNU-specific `date +%s.%N` (yields `0.000` on BSD/macOS where `%N` is literal `N`) and its Usage header (lines 5–8) can note required key env vars when `-s SOURCE_DB` is given.
   - Top-level `-h`/`--help` on `verify-export`, `admin-recovery`, `break-glass`, and `suspend` currently exits `2` (`exitUsage`) without opening a DB (whereas subcommand `-h` and flag-based commands exit `0`).

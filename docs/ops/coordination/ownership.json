@@ -202,10 +202,11 @@
   "swarms": [
     {
       "id": "swarm-a-backup-dr",
+      "pr": 216,
       "branch": "ops/swarm-a-backup-dr",
       "head_sha": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
-      "status": "complete-verified",
+      "status": "pr-open-ci-running",
       "role": "Backup Tiered Retention, Deep Verify, Restore Dry-Run, Recovery Check & Schedule-Aligned Alerting",
       "owned_files": [
         "cmd/circula/alert_rules_test.go",
@@ -239,10 +240,11 @@
     },
     {
       "id": "swarm-b-admin-cli",
+      "pr": 217,
       "branch": "ops/swarm-b-admin-cli",
       "head_sha": "3cf876c014c01e33fabee83490677ed7951fe46a",
       "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
-      "status": "complete-verified",
+      "status": "pr-open-ci-running",
       "role": "Read-Only Inspection Primitives & Administrative/Diagnostic/Export CLI Utilities",
       "owned_files": [
         "cmd/circula/account_admin.go",
@@ -275,10 +277,11 @@
     },
     {
       "id": "swarm-c-consolidation",
+      "pr": 218,
       "branch": "ops/swarm-c-consolidation",
       "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
       "wave_1_sha": "0e41d435129ba961dfb61ab03bfb26fdf99ddb08",
-      "status": "wave-2-finalized",
+      "status": "pr-open-ci-running",
       "role": "CLI Help Determinism, Operational Documentation Sync (Waves 1 & 2), Branch Audit & PR #177 Readiness",
       "owned_files": [
         "cmd/circula/main.go",
@@ -299,10 +302,11 @@
         "swarm-a-backup-dr",
         "swarm-b-admin-cli"
       ],
-      "dependency_note": "Zero file/hunk merge conflicts with PR #206, Swarm A, or Swarm B; logical merge dependency on Swarm A and Swarm B because Wave 2 docs in configuration.md, backup-restore.md, monitoring.md, runbook.md, and DECISIONS.md document Swarm A and Swarm B commands, settings, and metrics.",
+      "dependency_note": "Zero file/hunk merge conflicts with PR #206, PR #214, PR #216 (Swarm A), or PR #217 (Swarm B); logical merge dependency on PR #216 and PR #217 because Wave 2 docs in configuration.md, backup-restore.md, monitoring.md, runbook.md, and DECISIONS.md document Swarm A and Swarm B commands, settings, and metrics.",
       "conflict_guarantees": [
-        "Zero file overlap with Swarm A, Swarm B, SDK swarm PRs, or Dependabot PRs",
+        "Zero file overlap with Swarm A (#216), Swarm B (#217), SDK swarm PRs, concurrent econ/trading/UX/gov-UI PRs (#208-#213, #215), or Dependabot PRs",
         "Zero hunk overlap with PR #206 in docs/ops/backup-restore.md (lines 148-160 untouched)",
+        "Zero code conflicts verified via git merge-tree against concurrent PR #214 (feat/gov-a-distributed-authority) across #216, #217, and #218",
         "Does not modify docs/TRACEABILITY.md (avoiding line-5 HEAD SHA collisions)"
       ]
     }
@@ -311,33 +315,40 @@
     "base_ref": "origin/main",
     "base_sha": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
     "merged_refs": [
-      "ops/swarm-a-backup-dr (6e7c999b7c02ff4f3f85256b68235c8f923a921f)",
-      "ops/swarm-b-admin-cli (3cf876c014c01e33fabee83490677ed7951fe46a)",
-      "ops/swarm-c-consolidation (0e41d435129ba961dfb61ab03bfb26fdf99ddb08 + Wave 2 docs)",
+      "PR #216 ops/swarm-a-backup-dr (6e7c999b7c02ff4f3f85256b68235c8f923a921f)",
+      "PR #217 ops/swarm-b-admin-cli (3cf876c014c01e33fabee83490677ed7951fe46a)",
+      "PR #218 ops/swarm-c-consolidation (0e41d435129ba961dfb61ab03bfb26fdf99ddb08 + Wave 2 docs)",
       "PR #206 (claude/backup-status-unsigned, bd4204df69b5af09a1827bdeb463b00e1b6d86ad)"
     ],
+    "concurrent_pr_checks": [
+      "PR #208-#213 (econ/trading/member-UX): zero file overlap outside generated docs/TRACEABILITY.md",
+      "PR #214 (feat/gov-a-distributed-authority): git merge-tree verified auto-merge with zero code conflicts in cmd/circula/{config,config_test,serve}.go vs #216, zero code conflicts vs #217/#218",
+      "PR #215 (feat/gov-d-governance-ui): zero file overlap outside generated docs/TRACEABILITY.md"
+    ],
     "code_and_doc_conflicts": [],
-    "traceability_note": "Swarm A, Swarm B, and PR #206 each regenerate docs/TRACEABILITY.md; run make traceability && make traceability-check after each merge (or once on the integrated branch).",
+    "traceability_note": "Swarm A (#216), Swarm B (#217), and PR #206 each regenerate docs/TRACEABILITY.md; run make traceability && make traceability-check after each merge (or once on the integrated branch).",
     "gates_passed": [
       "fmt-check",
       "vet",
+      "golangci-lint v2.15.0 (0 issues per branch)",
+      "gitleaks v8.28.0 (no leaks found per branch)",
       "traceability-check",
       "hygiene",
       "licenses",
       "actions-check",
-      "unit and integration tests",
-      "cross-platform builds",
+      "unit, race, and integration tests",
+      "cross-platform builds (linux/amd64, linux/arm64, darwin/arm64, windows/amd64)",
       "CLI help"
     ]
   },
   "merge_dependency_order": {
     "step_1_independent_parallel": [
-      "PR #206 (claude/backup-status-unsigned) — independent; zero code/doc conflicts with Swarms A, B, C",
-      "ops/swarm-a-backup-dr (6e7c999b) — independent; zero code/doc conflicts with PR #206, Swarm B, Swarm C",
-      "ops/swarm-b-admin-cli (3cf876c0) — independent; zero code/doc conflicts with PR #206, Swarm A, Swarm C"
+      "PR #206 (claude/backup-status-unsigned) — independent; zero code/doc conflicts with #216, #217, #218",
+      "PR #216 (ops/swarm-a-backup-dr, 6e7c999b) — independent; zero code/doc conflicts with #206, #214, #217, #218",
+      "PR #217 (ops/swarm-b-admin-cli, 3cf876c0) — independent; zero code/doc conflicts with #206, #214, #216, #218"
     ],
     "step_2_after_swarm_a_and_b": [
-      "ops/swarm-c-consolidation — merge AFTER Swarm A and Swarm B (now documents Swarm A & B settings, metrics, alerts, and CLI utilities while remaining conflict-free with PR #206)"
+      "PR #218 (ops/swarm-c-consolidation) — merge AFTER PR #216 and PR #217 (documents Swarm A & B settings, metrics, alerts, and CLI utilities while remaining conflict-free with #206 and #214)"
     ],
     "step_3_owner_gated": [
       "PR #177 (claude/held-owner-decisions-179749604827470) — ONLY after explicit owner sign-off on docs/ops/coordination/PR-177-RESOLUTION.md"
