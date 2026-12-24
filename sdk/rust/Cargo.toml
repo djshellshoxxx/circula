@@ -33,17 +33,9 @@ subtle = { version = "2.6", default-features = false }
 zeroize = { version = "1.8", default-features = false, features = ["alloc", "derive"] }
 proptest = "1.5"
 
-[workspace.lints.rust]
-unsafe_code = "deny"
-# `missing_docs` is enforced via `#![warn(missing_docs)]` in each crate's `src/lib.rs`
-# so Cargo does not apply it to integration-test crates under `--all-targets -D warnings`.
-
-[workspace.lints.rustdoc]
-broken_intra_doc_links = "deny"
-private_intra_doc_links = "warn"
-
-[workspace.lints.clippy]
-undocumented_unsafe_blocks = "deny"
+# Per-crate `[lints]` tables are configured directly in owned crates so untouched
+# workspace members (`circula-client`, `circula-verify`, `circula-crypto`) do not
+# trigger `cargo::missing_lints_inheritance` warnings on Rust 1.100+.
 
 [profile.wasm-release]
 inherits = "release"

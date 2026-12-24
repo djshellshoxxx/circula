@@ -33,5 +33,12 @@ sha2.workspace = true
 proptest.workspace = true
 serde_json = { workspace = true, features = ["std"] }
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

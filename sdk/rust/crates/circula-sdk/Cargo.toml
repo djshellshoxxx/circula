@@ -53,5 +53,12 @@ required-features = ["std"]
 name = "preflight_guards"
 required-features = ["std"]
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
