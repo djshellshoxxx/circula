@@ -291,8 +291,9 @@ pub enum CreditProblem<'a> {
     },
     /// Network, posting time or system flag differs between evidence and entry.
     EvidenceMismatch,
-    /// The policy default is outside `0..=2^50` (§3.3), the override is negative (§3.1), or
-    /// the recorded limit is not the one those inputs produce.
+    /// The policy default (§3.3) or the override is outside `0..=2^50`, or the recorded limit
+    /// is not the one those inputs produce. §3.1 only requires an override to be `>= 0`; the
+    /// upper bound follows the Go verifier and [`crate::ledger::LedgerKernel`].
     LimitMismatch {
         /// Limit on the witness.
         recorded: i64,
@@ -611,8 +612,9 @@ impl<'a> Index<'a> {
         let limit_override = w.limit_override.map(|o| o.limit);
         let until = w.limit_override.and_then(|o| o.until);
         let limit = effective_limit(default_limit, limit_override, until, w.checked_at);
-        if !(0..=MAX_POLICY_AMOUNT).contains(&default_limit)
-            || limit_override.is_some_and(|l| l < 0)
+        let in_range = |l: i64| (0..=MAX_POLICY_AMOUNT).contains(&l);
+        if !in_range(default_limit)
+            || limit_override.is_some_and(|l| !in_range(l))
             || limit != w.effective_limit
         {
             return Err(CreditProblem::LimitMismatch {

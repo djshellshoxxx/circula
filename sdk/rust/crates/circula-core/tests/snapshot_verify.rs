@@ -577,7 +577,7 @@ fn unusable_credit_evidence() {
     let legacy = CreditEvidence::LegacyUnverified;
     // Every case spoils only the evidence for `e3`.
     type Case = (fn(&mut Rows<'static>), CreditProblem<'static>);
-    let cases: [Case; 9] = [
+    let cases: [Case; 11] = [
         (
             |r| {
                 r.credit_checks.remove(1);
@@ -612,6 +612,32 @@ fn unusable_credit_evidence() {
             LimitMismatch {
                 recorded: -1,
                 recomputed: -1,
+            },
+        ),
+        // The 2^50 bound applies to overrides too, in force or expired.
+        (
+            |r| {
+                r.witness(1).limit_override = Some(LimitOverride {
+                    limit: MAX_POLICY_AMOUNT + 1,
+                    until: None,
+                });
+                r.witness(1).effective_limit = MAX_POLICY_AMOUNT + 1;
+            },
+            LimitMismatch {
+                recorded: MAX_POLICY_AMOUNT + 1,
+                recomputed: MAX_POLICY_AMOUNT + 1,
+            },
+        ),
+        (
+            |r| {
+                r.witness(1).limit_override = Some(LimitOverride {
+                    limit: MAX_POLICY_AMOUNT + 1,
+                    until: Some(2_000),
+                });
+            },
+            LimitMismatch {
+                recorded: 100,
+                recomputed: 100,
             },
         ),
         (
@@ -652,6 +678,14 @@ fn unusable_credit_evidence() {
                 unverifiable_debits: 1,
             }
         );
+    }
+
+    // Both ends of the override range are usable.
+    for limit in [0, MAX_POLICY_AMOUNT] {
+        let mut rows = valid();
+        rows.witness(2).limit_override = Some(LimitOverride { limit, until: None });
+        rows.witness(2).effective_limit = limit;
+        assert_eq!(rows.findings(), []);
     }
 
     // A wrong prior balance is a finding on a debit that was still checked.
