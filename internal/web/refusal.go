@@ -95,6 +95,19 @@ var fieldLabels = map[string]string{
 	// E13 listing price filter bounds.
 	"min_price": messages.Text("listing.filter_price_min"),
 	"max_price": messages.Text("listing.filter_price_max"),
+	// Swarm A distributed authority field labels.
+	"operation":            messages.Text("validation.label.operation"),
+	"request_ttl":          messages.Text("validation.label.request_ttl"),
+	"total_operators":      messages.Text("validation.label.total_operators"),
+	"single_operator_mode": messages.Text("validation.label.single_operator_mode"),
+	"consumed_by":          messages.Text("validation.label.consumed_by"),
+	"required_approvals":   messages.Text("validation.label.required_approvals"),
+	// Swarm B community governance field labels.
+	"policy_version":    messages.Text("validation.label.policy_version"),
+	"review_notes":      messages.Text("validation.label.review_notes"),
+	"decision":          messages.Text("validation.label.decision"),
+	"recommendation":    messages.Text("validation.label.recommendation"),
+	"conflict_attested": messages.Text("validation.label.conflict_attested"),
 }
 
 func label(f string) string {
