@@ -5207,5 +5207,26 @@
   },
   "validation.label.conflict_attested": {
     "other": "Conflict-of-interest attestation"
+  },
+  "validation.label.escalation_operator": {
+    "other": "Escalation operator"
+  },
+  "validation.label.session_id": {
+    "other": "Session reference"
+  },
+  "validation.label.reviewer_operator": {
+    "other": "Reviewing operator"
+  },
+  "validation.label.author_operator": {
+    "other": "Report author operator"
+  },
+  "validation.label.notify_delay": {
+    "other": "Notification delay"
+  },
+  "validation.label.notify_delay_condition": {
+    "other": "Notification delay condition"
+  },
+  "validation.label.remediation_status": {
+    "other": "Remediation status"
   }
 }
