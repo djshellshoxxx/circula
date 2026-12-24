@@ -4,14 +4,29 @@ Deterministic WebAssembly (`wasm32-unknown-unknown`) JSON evaluator for Circula 
 
 ## Protocol coverage
 
-Implements CPS-001, CPS-003, CPS-004, CPS-005, CPS-006, CPS-007 (reward math), CPS-011, CPS-012, CPS-013, CPS-014, CPS-015, OPS-017 and the checkpoint verifiers. Includes `verify_anchor_v2` and `inspect_circbk1_header`.
+Implements CPS-001, CPS-002 §7.1 (service payload fingerprinting and audit key references), CPS-003, CPS-004 (capacity & SQL outgoing reservations), CPS-005, CPS-006, CPS-007 (reward math & period budget transitions), CPS-010 (activity signal preflight), CPS-011, CPS-012, CPS-013 (audit chain, `verify_anchor_v2`, `verify_rollback_anchor`), CPS-014, CPS-015, CPS-017 §1.1 (SemVer version negotiation), OPS-017, OPS-019 (`inspect_circbk1_header`) and the checkpoint verifiers.
 
-Not exposed: the CPS-002 ledger kernel, CPS-007 budget accounting, CPS-010 activity signals, CPS-016 settlement atomicity and CPS-017 version negotiation.
+Not exposed: the CPS-002 in-memory ledger kernel, `circula.idem.v1` replay preimages, CPS-016 settlement atomicity and capability bitmask negotiation.
+
+## Operations
+
+| `op` | Protocol | Summary |
+| --- | --- | --- |
+| `parse_amount`, `format_amount`, `add_checked`, `add_bounded`, `sum_saturating` | CPS-001 | Exact signed 64-bit integer money parsing, formatting and checked/bounded/saturating arithmetic. |
+| `service_payload_fingerprint`, `audit_key_ref` | CPS-002 §7.1 | Go-compatible SHA-256 command payload fingerprinting (`ProposeInput`, `TxRef`, `ReverseInput`) and non-reversible 16-hex audit key references. |
+| `next_tx_status`, `next_dispute_status`, `check_member_transition` | CPS-003 | Deterministic transaction, dispute and membership state transitions. |
+| `evaluate_capacity`, `reserved_outgoing` | CPS-004 | Effective limit, posting capacity checks and SQL-parity `ReservedOutgoing` summation over joined snapshot rows. |
+| `score_activity`, `controller_step` | CPS-005, CPS-006 | Activity weighting and adaptive controller step with `econ.input.v2` replay hashing. |
+| `calculate_reward`, `budget_step` | CPS-007 | Exact floor reward calculation and period incentive budget transitions (`reserve`, `settle`, `release`). |
+| `signal_preflight`, `dual_control_preflight`, `dispute_preflight`, `export_preflight`, `network_access_preflight` | CPS-010..015 | Read-only advisory preflight evaluations over trusted snapshot facts. |
+| `audit_hash`, `verify_audit_chain`, `verify_manifest_v2`, `verify_checkpoint_ed25519`, `verify_anchor_v2`, `verify_rollback_anchor`, `inspect_circbk1_header` | CPS-013, OPS-017, OPS-019 | Audit hashing/chain checks, v2 backup manifest HMAC, Ed25519 checkpoints, audit-anchor v2, rollback-anchor v1 and `CIRCBK1` header inspection. |
+| `negotiate_version` | CPS-017 §1.1 | Strict `MAJOR.MINOR.PATCH` SemVer parsing and wire-compatibility negotiation (SemVer only; no capability bitmask). |
 
 ## Preflight operations
 
-`dual_control_preflight`, `dispute_preflight`, `export_preflight` and `network_access_preflight` evaluate trusted facts and never write. A refusal is `ok: false` with the stable domain code in `error.code`, so a caller that checks only `ok` fails closed. Every fact is required and unknown fields are rejected.
+`signal_preflight`, `dual_control_preflight`, `dispute_preflight`, `export_preflight` and `network_access_preflight` evaluate trusted facts and never write. A refusal is `ok: false` with the stable domain code in `error.code`, so a caller that checks only `ok` fails closed. Every fact is required and unknown fields are rejected.
 
+- `signal_preflight` (CPS-010 / SEC-026) takes `network`, `now_ms`, `rule` (`enabled`, `threshold`, `window_ms`), `trigger` (`{"kind": "velocity", "member": ...}` or `{"kind": "reciprocal", "payer": {"member": ..., "account": ...}, "payee": {"member": ..., "account": ...}}`), `history` and `prior`. Member, account and network identifiers are redacted in `Debug` output and error responses.
 - `export_preflight` (CPS-014) takes `operation` (`create` or `download`), `scope`, `facts` and, for `create` only, `format`, `snapshot` (`null` reuses `facts`), `hour_limit` and `prior_exports`. An allowed result carries `result`, `audited` and `projection`. A snapshot refusal after a committed admission sets `error.field` to `snapshot` and `error.detail` to `audited`. Both checks bind one fixed identity, so a principal change between them is refused.
 - `network_access_preflight` (CPS-015) takes `scopes`, `must_change_password`, `binding` (`"any"` or `{"only": "<network id>"}`), `network`, `required` and `member`. An allowed result is `{"result": "continue"}`.
 
@@ -19,12 +34,13 @@ Not exposed: the CPS-002 ledger kernel, CPS-007 budget accounting, CPS-010 activ
 
 A 64-bit integer field accepts a JSON integer or a decimal string. Where the protocol specifies a canonical string form, the string must be canonical: digits only, an optional leading `-` for signed fields, no `+`, no leading zeros and no `-0`. `"+5"`, `"007"` and `"-0"` are rejected with `invalid_request`. These fields have a specified canonical form:
 
-- `format_amount.amount`, `add_bounded.balance`, `add_bounded.delta` and each element of `sum_saturating.values` (CPS-001 `money-model.json`; the CPS-017 section 2.1 `signed` profile in `minor-unit-vectors.json`).
-- Every numeric `evaluate_capacity` input: `balance`, `payee_balance`, `default_limit`, `limit_override`, `expiry`, `now`, `reserved`, `amount` and `request_sum` (CPS-004 `capacity-model.json`).
-- `calculate_reward` `base`, `member_remaining`, `category_remaining` and `budget_remaining` (CPS-007 `reward-vectors.json`).
+- `format_amount.amount`, `add_checked.a`, `add_checked.b`, `add_bounded.balance`, `add_bounded.delta` and each element of `sum_saturating.values` (CPS-001 `money-model.json`; the CPS-017 section 2.1 `signed` profile in `minor-unit-vectors.json`).
+- Every numeric `evaluate_capacity` input (`balance`, `payee_balance`, `default_limit`, `limit_override`, `expiry`, `now`, `reserved`, `amount`, `request_sum`) and `reserved_outgoing` `now_ms`, `rows[].expires_at_ms` and `rows[].amount` (CPS-004 `capacity-model.json`).
+- `calculate_reward` `base`, `member_remaining`, `category_remaining` and `budget_remaining`, and `budget_step` `budget.{limit,committed,spent}` and `amount` (CPS-007 `reward-vectors.json` and `budget-traces.json`).
+- `service_payload_fingerprint` `payload.Amount` (CPS-002 §7.1).
 - The controller policy `version` and prior state `policy_version`, as unsigned values (CPS-006 `controller-vector.schema.json`).
 
-Every other integer field has no specified string form: `decimals`, `weight_bp`, `privacy_bp`, `quality_bp`, the controller category `*_bp` fields, the audit event and head `seq` and `occurred_at_ms`, and the checkpoint `audit_seq`, `ledger_seq`, `backup_seq` and `created_at_ms`. The protocol gives them as JSON integers, and a string is parsed as it was before the canonical rule was added. Preflight monetary strings follow the canonical rule and must also be non-negative.
+Every other integer field has no specified string form: `decimals`, `weight_bp`, `privacy_bp`, `quality_bp`, the controller category `*_bp` fields, `signal_preflight` `now_ms`, `rule.window_ms`, `history[].age_ms` and `prior[].period_start_ms`, the audit event and head `seq` and `occurred_at_ms`, and the checkpoint `audit_seq`, `ledger_seq`, `backup_seq` and `created_at_ms`. The protocol gives them as JSON integers, and a string is parsed as it was before the canonical rule was added. Preflight monetary strings follow the canonical rule and must also be non-negative.
 
 ## Errors
 

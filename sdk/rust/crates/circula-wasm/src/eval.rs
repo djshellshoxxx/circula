@@ -1,11 +1,14 @@
 //! Pure, deterministic JSON-in / JSON-out protocol evaluators for Circula.
 //!
-//! Covers CPS-001 (money), CPS-003 (state machines), CPS-004 (capacity),
-//! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
-//! canonical replay hash), CPS-007 (exact reward math), CPS-011/012 (trusted
-//! dual-control and dispute preflight), CPS-013 (audit hash and
-//! chain verification, audit-anchor v2), CPS-014 (authorized-export decision),
-//! CPS-015 (network access preflight), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
+//! Covers CPS-001 (money), CPS-002 §7.1 (service payload fingerprinting and audit
+//! key references), CPS-003 (state machines), CPS-004 (capacity & SQL outgoing
+//! reservations), CPS-005 (activity weighting), CPS-006 (adaptive controller +
+//! `econ.input.v2` canonical replay hash), CPS-007 (exact reward math & period
+//! budget state machine), CPS-010 (activity signal preflight), CPS-011/012
+//! (trusted dual-control and dispute preflight), CPS-013 (audit hash and chain
+//! verification, audit-anchor v2, rollback-anchor verification), CPS-014
+//! (authorized-export decision), CPS-015 (network access preflight), CPS-017
+//! §1.1 (SemVer version negotiation), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
 //! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
 //! Ed25519 signed checkpoints.
 //!
@@ -20,15 +23,17 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use circula_core::capacity::{
-    evaluate_capacity_profile, CapacityProfileInput, PostingOutcome, ProposalDirection,
+    evaluate_capacity_profile, reserved_outgoing_sql, CapacityProfileInput, PostingOutcome,
+    ProposalDirection, ReservationRow,
 };
 use circula_core::money::{
-    add_bounded, format_amount, parse_amount, sum_saturating, MoneyError, MAX_DECIMALS,
+    add_bounded, add_checked, format_amount, parse_amount, sum_saturating, MoneyError, MAX_DECIMALS,
 };
 use circula_core::state::{
     account_state_for, check_member_transition, next_dispute_status, next_tx_status, AccountState,
-    DisputeCommand, DisputeStatus, MemberStatus, TxCommand, TxStatus,
+    DisputeCommand, DisputeStatus, MemberStatus, TxCommand, TxKind, TxStatus,
 };
+use circula_core::version::{negotiate_version, ProtocolVersion, VersionError};
 use circula_crypto::anchor::{verify_anchor_json, AnchorAuthStatus, AnchorError};
 use circula_crypto::audit::{audit_hash, verify_audit_chain, AuditEventRecord, AuditFinding};
 use circula_crypto::backup::{parse_backup_header, BackupError, KDF_ARGON2, KDF_HKDF};
@@ -40,11 +45,14 @@ use circula_crypto::manifest::{
     verify_manifest_auth, BackupManifest, ManifestAuthStatus, ManifestError, ManifestHmacVersion,
     MANIFEST_FORMAT, MANIFEST_HMAC_VERSION_V2,
 };
+use circula_crypto::replay::{audit_key_ref, ReplayError, ServiceDirection, ServicePayload};
+use circula_crypto::rollback::{verify_anchored_manifest, RollbackError};
 use circula_crypto::secret::SecretBytes;
 use circula_econ::activity::{
     score as score_activity_fn, ActivityError, ActivityEvent, ActivityKind, ActivityPolicy,
     ScoreBreakdown,
 };
+use circula_econ::budget::{Budget, BudgetError};
 use circula_econ::controller::{
     step as controller_step_fn, CategoryPolicy, CategoryState, ControllerError, Decision,
     Direction, Observation, Policy, Snapshot, State, Tuning,
@@ -182,7 +190,7 @@ pub(crate) fn canonical_u64(raw: &str) -> Option<u64> {
 // * The CPS-011/012/014/015 preflight money strings are checked separately in
 //   `preflight.rs` (`units`) and also require non-negative values.
 
-fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
+pub(crate) fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -657,10 +665,152 @@ impl<'de> Deserialize<'de> for RedactedSecretString {
     }
 }
 
+/// Wire input for one joined reservation row in `reserved_outgoing` (CPS-004).
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReservationRowInput {
+    /// Transaction owning network identifier.
+    pub network_id: String,
+    /// Account to be debited.
+    pub payer_account_id: String,
+    /// Member owning the joined payer account (`null` for a system account).
+    #[serde(default)]
+    pub payer_member_id: Option<String>,
+    /// Transaction creator member identifier.
+    pub created_by: String,
+    /// Current transaction status.
+    pub status: TxStatus,
+    /// Transaction kind.
+    pub kind: TxKind,
+    /// Exclusive expiry in Unix milliseconds (`null` never matches SQL `expires_at > now_ms`).
+    #[serde(default, deserialize_with = "de_opt_money_i64")]
+    pub expires_at_ms: Option<i64>,
+    /// Transaction amount in minor units (`i64` or canonical decimal string).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub amount: i64,
+}
+
+impl fmt::Debug for ReservationRowInput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ReservationRowInput([REDACTED])")
+    }
+}
+
+/// Period incentive budget transition command for `budget_step` (CPS-007).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BudgetAction {
+    /// Reserve `amount` units from remaining budget into `committed`.
+    Reserve,
+    /// Settle `amount` units from `committed` into `spent`.
+    Settle,
+    /// Release `amount` units from `committed` without spending them.
+    Release,
+}
+
+/// Wire input for [`Budget`] accepting canonical decimal strings or JSON integers.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BudgetInput {
+    /// Total period budget limit in minor units.
+    #[serde(deserialize_with = "de_money_i64")]
+    pub limit: i64,
+    /// Units currently committed (reserved).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub committed: i64,
+    /// Gross units already settled (spent).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub spent: i64,
+}
+
+/// Wire input for CPS-002 §7.1 Go-compatible service idempotency payloads.
+///
+/// Redacts all fields in [`fmt::Debug`] and scrubs string buffers on drop.
+#[derive(Clone, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum ServicePayloadInput {
+    /// A proposed trade (`ProposeInput`).
+    Propose {
+        /// Counterparty member identifier.
+        #[serde(rename = "CounterpartyID")]
+        counterparty_id: RedactedSecretString,
+        /// Proposal direction (`"pay"` or `"request"`).
+        #[serde(rename = "Direction")]
+        direction: ServiceDirection,
+        /// Positive minor units (`i64` or canonical decimal string).
+        #[serde(rename = "Amount", deserialize_with = "de_money_i64")]
+        amount: i64,
+        /// Optional listing identifier (empty string if none).
+        #[serde(rename = "ListingID")]
+        listing_id: RedactedSecretString,
+        /// Optional trade note (empty string if none).
+        #[serde(rename = "Note")]
+        note: RedactedSecretString,
+    },
+    /// Transaction reference (`TxRef`).
+    TxRef {
+        /// Referenced transaction identifier.
+        #[serde(rename = "TxID")]
+        tx_id: RedactedSecretString,
+    },
+    /// Administrative reversal (`ReverseInput`).
+    Reverse {
+        /// Original transaction identifier.
+        #[serde(rename = "TxID")]
+        tx_id: RedactedSecretString,
+        /// Requested reversal minor units (`0` means all remaining).
+        #[serde(rename = "Amount", deserialize_with = "de_money_i64")]
+        amount: i64,
+        /// Mandatory reversal reason.
+        #[serde(rename = "Reason")]
+        reason: RedactedSecretString,
+    },
+}
+
+impl fmt::Debug for ServicePayloadInput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ServicePayloadInput([REDACTED])")
+    }
+}
+
+impl ServicePayloadInput {
+    fn into_service_payload(self) -> ServicePayload {
+        match self {
+            Self::Propose {
+                counterparty_id,
+                direction,
+                amount,
+                listing_id,
+                note,
+            } => ServicePayload::Propose {
+                counterparty_id: counterparty_id.as_str().to_owned(),
+                direction,
+                amount,
+                listing_id: listing_id.as_str().to_owned(),
+                note: note.as_str().to_owned(),
+            },
+            Self::TxRef { tx_id } => ServicePayload::TxRef {
+                tx_id: tx_id.as_str().to_owned(),
+            },
+            Self::Reverse {
+                tx_id,
+                amount,
+                reason,
+            } => ServicePayload::Reverse {
+                tx_id: tx_id.as_str().to_owned(),
+                amount,
+                reason: reason.as_str().to_owned(),
+            },
+        }
+    }
+}
+
 /// Tagged JSON protocol evaluation request.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum EvalRequest {
+    /// CPS-010 / SEC-026 activity signal preflight on trusted facts, without writes.
+    SignalPreflight(preflight::SignalInput),
     /// CPS-011 financial gate on trusted facts, without ledger writes.
     DualControlPreflight(preflight::DualControlInput),
     /// CPS-012 fresh dispute decision on trusted facts, without ledger writes.
@@ -686,6 +836,15 @@ pub enum EvalRequest {
         /// Currency decimal precision (`0..=4`).
         #[serde(deserialize_with = "de_i64_flexible")]
         decimals: i64,
+    },
+    /// CPS-001: checked 64-bit signed integer addition (`a + b` without wrapping).
+    AddChecked {
+        /// First signed operand (`i64` or canonical decimal string).
+        #[serde(deserialize_with = "de_money_i64")]
+        a: i64,
+        /// Second signed operand (`i64` or canonical decimal string).
+        #[serde(deserialize_with = "de_money_i64")]
+        b: i64,
     },
     /// CPS-001: checked addition bounded to `[-MAX_BALANCE, MAX_BALANCE]`.
     AddBounded {
@@ -849,6 +1008,98 @@ pub enum EvalRequest {
         /// Hex-encoded header bytes (at least 36 bytes / 72 hex characters).
         header_hex: String,
     },
+    /// CPS-004: compute `ReservedOutgoing` over joined snapshot rows matching Go SQL semantics.
+    ReservedOutgoing {
+        /// Owning network identifier to match.
+        network_id: String,
+        /// Payer account identifier to match.
+        payer_account_id: String,
+        /// Evaluation timestamp in Unix milliseconds (`i64` or canonical decimal string).
+        #[serde(deserialize_with = "de_money_i64")]
+        now_ms: i64,
+        /// Joined transaction and payer-account rows from one consistent snapshot.
+        rows: Vec<ReservationRowInput>,
+    },
+    /// CPS-007: apply one period incentive budget transition (`reserve`, `settle`, or `release`).
+    BudgetStep {
+        /// Current period budget state.
+        budget: BudgetInput,
+        /// Transition action (`"reserve"`, `"settle"`, or `"release"`).
+        action: BudgetAction,
+        /// Transition amount in minor units (`i64` or canonical decimal string).
+        #[serde(deserialize_with = "de_money_i64")]
+        amount: i64,
+    },
+    /// CPS-013: authenticate a v2 backup manifest against a signed rollback anchor v1.
+    VerifyRollbackAnchor {
+        /// Candidate v2 backup manifest object.
+        manifest: BackupManifest,
+        /// Independently retained rollback anchor JSON object or raw JSON string.
+        anchor: Value,
+        /// Hex-encoded HMAC key bytes (mutually exclusive with `key_utf8`).
+        #[serde(default)]
+        key_hex: Option<RedactedSecretString>,
+        /// UTF-8 HMAC key bytes (mutually exclusive with `key_hex`).
+        #[serde(default)]
+        key_utf8: Option<RedactedSecretString>,
+    },
+    /// CPS-002 §7.1: compute the Go-compatible SHA-256 fingerprint of a service command payload.
+    ServicePayloadFingerprint {
+        /// Go-compatible `ProposeInput`, `TxRef`, or `ReverseInput` payload object.
+        payload: ServicePayloadInput,
+    },
+    /// CPS-002 §7.1: compute the non-reversible 16-hex-character audit reference for an idempotency key.
+    AuditKeyRef {
+        /// Caller-supplied idempotency key (redacted in `Debug` and zeroized on drop).
+        key: RedactedSecretString,
+    },
+    /// CPS-017 §1.1: parse and negotiate wire-compatible SemVer protocol versions.
+    NegotiateVersion {
+        /// Local node protocol version string (`"MAJOR.MINOR.PATCH"`).
+        local: String,
+        /// Remote peer protocol version string (`"MAJOR.MINOR.PATCH"`).
+        peer: String,
+    },
+}
+
+#[derive(Serialize)]
+struct ReservedOutgoingOutput {
+    reserved: String,
+}
+
+#[derive(Serialize)]
+struct BudgetStepOutput {
+    limit: String,
+    committed: String,
+    spent: String,
+    valid: bool,
+    remaining: String,
+}
+
+#[derive(Serialize)]
+struct RollbackVerifyOutput {
+    valid: bool,
+    backup_seq: i64,
+    schema_version: i32,
+}
+
+#[derive(Serialize)]
+struct ServicePayloadFingerprintOutput {
+    sha256: String,
+}
+
+#[derive(Serialize)]
+struct AuditKeyRefOutput {
+    key_ref: String,
+}
+
+#[derive(Serialize)]
+struct NegotiateVersionOutput {
+    compatible: bool,
+    version: String,
+    major: u16,
+    minor: u16,
+    patch: u16,
 }
 
 #[derive(Serialize)]
@@ -1094,9 +1345,47 @@ fn backup_error_to_eval(err: BackupError) -> EvalError {
     EvalError::new(code, err.to_string())
 }
 
+fn rollback_error_to_eval(err: RollbackError) -> EvalError {
+    let code = match err {
+        RollbackError::InvalidManifest => "invalid_manifest",
+        RollbackError::InvalidAnchor => "invalid_anchor",
+        RollbackError::Rollback => "rollback",
+        RollbackError::Equivocation => "equivocation",
+    };
+    EvalError::new(code, err.to_string())
+}
+
+fn replay_error_to_eval(err: ReplayError) -> EvalError {
+    match err {
+        ReplayError::EmptyKey => {
+            EvalError::new("idempotency-key-required", "idempotency key required")
+        }
+        ReplayError::KeyTooLong { .. } => EvalError::new(
+            "validation-failed",
+            "idempotency key exceeds maximum length of 255 bytes",
+        ),
+        ReplayError::EmptyOperation => EvalError::new(
+            "validation-failed",
+            "idempotency operation must not be empty",
+        ),
+        ReplayError::InvalidFingerprintHex => {
+            EvalError::new("validation-failed", "invalid hex idempotency fingerprint")
+        }
+        ReplayError::PayloadMismatch => EvalError::new(
+            "idempotency-key-reused",
+            "idempotency key reused with a different request",
+        ),
+    }
+}
+
+fn budget_error_to_eval(err: BudgetError) -> EvalError {
+    EvalError::new(err.as_str(), err.to_string())
+}
+
 /// Evaluates a parsed [`EvalRequest`] deterministically and returns an [`EvalResponse`].
 pub fn eval_request(req: EvalRequest) -> EvalResponse {
     match req {
+        EvalRequest::SignalPreflight(input) => input.evaluate(),
         EvalRequest::DualControlPreflight(input) => input.evaluate(),
         EvalRequest::DisputePreflight(input) => input.evaluate(),
         EvalRequest::ExportPreflight(input) => input.evaluate(),
@@ -1120,6 +1409,17 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             let formatted = format_amount(amount, decimals as u8);
             EvalResponse::success(FormatAmountOutput { formatted })
         }
+
+        EvalRequest::AddChecked { a, b } => match add_checked(a, b) {
+            Some(v) => EvalResponse::success(AddBoundedOutput {
+                ok: true,
+                value: v.to_string(),
+            }),
+            None => EvalResponse::success(AddBoundedOutput {
+                ok: false,
+                value: "0".to_string(),
+            }),
+        },
 
         EvalRequest::AddBounded { balance, delta } => match add_bounded(balance, delta) {
             Some(v) => EvalResponse::success(AddBoundedOutput {
@@ -1465,8 +1765,11 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                 Value::String(s) => s.into_bytes(),
                 other => match serde_json::to_vec(&other) {
                     Ok(b) => b,
-                    Err(e) => {
-                        return EvalResponse::failure(EvalError::new("invalid_json", e.to_string()))
+                    Err(_) => {
+                        return EvalResponse::failure(EvalError::new(
+                            "invalid_json",
+                            "invalid audit anchor JSON",
+                        ))
                     }
                 },
             };
@@ -1529,6 +1832,194 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                     })
                 }
                 Err(e) => EvalResponse::failure(backup_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::ReservedOutgoing {
+            network_id,
+            payer_account_id,
+            now_ms,
+            rows,
+        } => {
+            let borrowed = rows.iter().map(|r| ReservationRow {
+                network_id: r.network_id.as_str(),
+                payer_account_id: r.payer_account_id.as_str(),
+                payer_member_id: r.payer_member_id.as_deref(),
+                created_by: r.created_by.as_str(),
+                status: r.status,
+                kind: r.kind,
+                expires_at_ms: r.expires_at_ms,
+                amount: r.amount,
+            });
+            match reserved_outgoing_sql(borrowed, &network_id, &payer_account_id, now_ms) {
+                Ok(total) => EvalResponse::success(ReservedOutgoingOutput {
+                    reserved: total.to_string(),
+                }),
+                Err(_) => EvalResponse::failure(EvalError::new(
+                    "overflow",
+                    "reserved outgoing sum overflows signed 64-bit integer",
+                )),
+            }
+        }
+
+        EvalRequest::BudgetStep {
+            budget,
+            action,
+            amount,
+        } => {
+            let mut b = Budget {
+                limit: budget.limit,
+                committed: budget.committed,
+                spent: budget.spent,
+            };
+            let res = match action {
+                BudgetAction::Reserve => b.reserve(amount),
+                BudgetAction::Settle => b.settle(amount),
+                BudgetAction::Release => b.release(amount),
+            };
+            match res {
+                Ok(()) => EvalResponse::success(BudgetStepOutput {
+                    limit: b.limit.to_string(),
+                    committed: b.committed.to_string(),
+                    spent: b.spent.to_string(),
+                    valid: b.is_valid(),
+                    remaining: b.remaining().to_string(),
+                }),
+                Err(e) => EvalResponse::failure(budget_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::VerifyRollbackAnchor {
+            manifest,
+            anchor,
+            key_hex,
+            key_utf8,
+        } => {
+            let key = match (key_hex, key_utf8) {
+                (Some(hex_str), None) => match SecretBytes::from_hex(hex_str.as_str()) {
+                    Ok(k) => k,
+                    Err(e) => {
+                        return EvalResponse::failure(EvalError::new("invalid_key", e.to_string()))
+                    }
+                },
+                (None, Some(utf8)) => utf8.into_secret_bytes(),
+                _ => {
+                    return EvalResponse::failure(EvalError::new(
+                        "invalid_request",
+                        "exactly one of key_hex or key_utf8 must be supplied",
+                    ));
+                }
+            };
+            let anchor_bytes = match anchor {
+                Value::String(s) => s.into_bytes(),
+                other => match serde_json::to_vec(&other) {
+                    Ok(b) => b,
+                    Err(_) => {
+                        drop(key);
+                        return EvalResponse::failure(EvalError::new(
+                            "invalid_json",
+                            "invalid backup rollback anchor JSON",
+                        ));
+                    }
+                },
+            };
+            let res = verify_anchored_manifest(&manifest, &anchor_bytes, &key);
+            // Explicitly drop and zeroize signing key bytes before returning.
+            drop(key);
+            match res {
+                Ok(()) => EvalResponse::success(RollbackVerifyOutput {
+                    valid: true,
+                    backup_seq: manifest.backup_seq,
+                    schema_version: manifest.schema_version,
+                }),
+                Err(e) => EvalResponse::failure(rollback_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::ServicePayloadFingerprint { payload } => {
+            let mut service_payload = payload.into_service_payload();
+            let res = service_payload.fingerprint();
+            // Scrub temporary payload strings before returning.
+            match &mut service_payload {
+                ServicePayload::Propose {
+                    counterparty_id,
+                    listing_id,
+                    note,
+                    ..
+                } => {
+                    counterparty_id.zeroize();
+                    listing_id.zeroize();
+                    note.zeroize();
+                }
+                ServicePayload::TxRef { tx_id } => {
+                    tx_id.zeroize();
+                }
+                ServicePayload::Reverse { tx_id, reason, .. } => {
+                    tx_id.zeroize();
+                    reason.zeroize();
+                }
+            }
+            match res {
+                Ok(fp) => EvalResponse::success(ServicePayloadFingerprintOutput {
+                    sha256: fp.to_hex(),
+                }),
+                Err(_) => EvalResponse::failure(EvalError::new(
+                    "serialization_error",
+                    "failed to fingerprint service payload",
+                )),
+            }
+        }
+
+        EvalRequest::AuditKeyRef { key } => {
+            let res = audit_key_ref(key.as_str());
+            drop(key);
+            match res {
+                Ok(key_ref) => EvalResponse::success(AuditKeyRefOutput { key_ref }),
+                Err(e) => EvalResponse::failure(replay_error_to_eval(e)),
+            }
+        }
+
+        EvalRequest::NegotiateVersion { local, peer } => {
+            let local_v = match ProtocolVersion::parse(&local) {
+                Ok(v) => v,
+                Err(_) => {
+                    return EvalResponse::failure(EvalError::with_field_detail(
+                        "invalid_version",
+                        "local",
+                        "invalid_format",
+                        "invalid protocol version format",
+                    ));
+                }
+            };
+            let peer_v = match ProtocolVersion::parse(&peer) {
+                Ok(v) => v,
+                Err(_) => {
+                    return EvalResponse::failure(EvalError::with_field_detail(
+                        "invalid_version",
+                        "peer",
+                        "invalid_format",
+                        "invalid protocol version format",
+                    ));
+                }
+            };
+            match negotiate_version(local_v, peer_v) {
+                Ok(v) => EvalResponse::success(NegotiateVersionOutput {
+                    compatible: true,
+                    version: v.to_string(),
+                    major: v.major,
+                    minor: v.minor,
+                    patch: v.patch,
+                }),
+                Err(VersionError::Incompatible { local, peer }) => {
+                    EvalResponse::failure(EvalError::new(
+                        "incompatible_version",
+                        format!("incompatible protocol versions: local {local}, peer {peer}"),
+                    ))
+                }
+                Err(_) => EvalResponse::failure(EvalError::new(
+                    "invalid_version",
+                    "invalid protocol version",
+                )),
             }
         }
     }
