@@ -2,7 +2,7 @@
 //! The caller must supply a trusted, independently retained anchor. Replacing
 //! both backup and anchor with older authentic copies cannot be detected here.
 
-use crate::go_json::go_escape_json_bytes;
+use crate::go_json::to_go_json_vec;
 use crate::manifest::{
     parse_utc_instant, verify_manifest_auth, BackupManifest, ManifestAuthStatus,
     ManifestHmacVersion, MANIFEST_FORMAT,
@@ -93,7 +93,7 @@ pub fn verify_anchored_manifest(
         return Err(InvalidAnchor);
     }
     let anchored = parse_utc_instant(&anchor.created_at).map_err(|_| InvalidAnchor)?;
-    let payload = go_escape_json_bytes(serde_json::to_vec(&anchor).map_err(|_| InvalidAnchor)?);
+    let payload = to_go_json_vec(&anchor).map_err(|_| InvalidAnchor)?;
     let tag = hex::decode(&anchor.hmac_sha256).map_err(|_| InvalidAnchor)?;
     let mut mac =
         Hmac::<Sha256>::new_from_slice(signing_key.expose_secret()).map_err(|_| InvalidAnchor)?;

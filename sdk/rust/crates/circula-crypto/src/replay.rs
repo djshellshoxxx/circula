@@ -1,6 +1,7 @@
 //! Domain-separated canonical idempotency fingerprinting and constant-time
 //! replay / payload-mismatch verification.
 
+use crate::framing::{push_len_prefixed, update_len_prefixed};
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt;
@@ -62,7 +63,7 @@ impl ServicePayload {
     /// must separately scope storage by network, actor, operation and key.
     /// This does not validate business rules or authorize a command.
     pub fn fingerprint(&self) -> Result<IdempotencyFingerprint, serde_json::Error> {
-        let payload = crate::go_json::go_escape_json_bytes(serde_json::to_vec(self)?);
+        let payload = crate::go_json::to_go_json_vec(self)?;
         Ok(IdempotencyFingerprint::from_bytes(
             Sha256::digest(payload).into(),
         ))
@@ -191,16 +192,6 @@ fn validate_scope(operation: &str, key: &str) -> Result<(), ReplayError> {
         return Err(ReplayError::EmptyOperation);
     }
     Ok(())
-}
-
-fn push_len_prefixed(buf: &mut Vec<u8>, bytes: &[u8]) {
-    buf.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
-    buf.extend_from_slice(bytes);
-}
-
-fn update_len_prefixed(hasher: &mut Sha256, bytes: &[u8]) {
-    hasher.update((bytes.len() as u64).to_be_bytes());
-    hasher.update(bytes);
 }
 
 /// Builds the canonical domain-separated, length-prefixed preimage bytes for

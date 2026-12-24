@@ -84,6 +84,7 @@ func usage(w io.Writer) {
 commands:
   serve                       run the HTTP service (use -check-config to validate only)
   migrate [-dry-run]          back up, then apply pending migrations, then verify the ledger
+  migrate -preflight          rehearse the migration on a private copy; the database is not changed
   backup <dest>               write a verified online snapshot and manifest (file or directory)
   restore <backup-file>       restore a backup into the configured database (stop serve first)
   verify-ledger [-network X]  recompute ledger invariants (read-only except the recorded run)

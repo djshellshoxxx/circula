@@ -3,6 +3,11 @@
 //! Wire format matches Go `cmd/circula/backupcrypt.go` byte-for-byte:
 //! - `header  = magic "CIRCBK1" (7) | kdf (1) | chunk_size (4, BE) | salt (16) | nonce_prefix (8)`
 //! - `chunk i = AES-256-GCM(key, nonce = prefix | i (4, BE), aad = header | i (8, BE) | final (1))`
+//!
+//! Zeroization is best effort. Heap buffers, the AES key schedule and Argon2
+//! memory are scrubbed on drop. Not covered: stack and register copies, HKDF and
+//! SHA-256 internal state, and the GHASH key on x86 and x86-64, where the
+//! `polyval` 0.6 runtime-detected type does not scrub itself.
 
 use crate::secret::{SecretBytes, SecretKey32};
 use aes_gcm::aead::{Aead, KeyInit, Payload};
@@ -280,10 +285,13 @@ fn derive_backup_key_argon2(
 ) -> Result<SecretKey32, BackupError> {
     let params = argon2::Params::new(65_536, 3, 4, Some(SecretKey32::LEN))
         .map_err(|_| BackupError::CryptoError)?;
+    // `hash_password_into` frees its working memory unscrubbed, and the final
+    // blocks are enough to recompute the key without the passphrase.
+    let mut memory = Zeroizing::new(alloc::vec![argon2::Block::new(); params.block_count()]);
     let hasher = argon2::Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
     let mut okm = Zeroizing::new([0u8; SecretKey32::LEN]);
     hasher
-        .hash_password_into(passphrase, salt, okm.as_mut_slice())
+        .hash_password_into_with_memory(passphrase, salt, okm.as_mut_slice(), memory.as_mut_slice())
         .map_err(|_| BackupError::CryptoError)?;
     Ok(SecretKey32::from_array_mut(&mut okm))
 }
@@ -363,6 +371,14 @@ fn build_header(
 ///
 /// Passing `chunk_size == 0` selects [`DEFAULT_CHUNK_SIZE`]. Values exceeding
 /// [`MAX_CHUNK_SIZE`] are rejected with [`BackupError::InvalidHeader`].
+///
+/// # Security
+///
+/// `salt` and `nonce_prefix` must both be fresh output of a cryptographically
+/// secure random generator on every call, as Go `newEncryptWriter` does. This
+/// function cannot detect reuse. Repeating both under the same `secret` reuses
+/// AES-GCM nonces under one key, which reveals the XOR of the plaintexts and
+/// allows forged containers. Never hardcode, derive or retry with old values.
 pub fn encrypt_backup(
     plaintext: &[u8],
     secret: &[u8],
@@ -506,13 +522,36 @@ fn process_backup_chunks(
     Ok((header, chunk_count, plaintext_len))
 }
 
-/// Authenticates and decrypts a complete `CIRCBK1` container into plaintext.
-pub fn decrypt_backup(container: &[u8], secret: &[u8]) -> Result<Vec<u8>, BackupError> {
-    let mut plaintext = Zeroizing::new(Vec::new());
+/// Allocates the plaintext buffer for `container` at an upper bound of the
+/// plaintext size, so appending chunks never reallocates and never frees an
+/// unscrubbed partial copy.
+fn plaintext_buffer(container: &[u8]) -> Zeroizing<Vec<u8>> {
+    Zeroizing::new(Vec::with_capacity(
+        container.len().saturating_sub(BACKUP_HEADER_LEN),
+    ))
+}
+
+fn decrypt_backup_into(
+    container: &[u8],
+    secret: &[u8],
+    plaintext: &mut Vec<u8>,
+) -> Result<(), BackupError> {
     process_backup_chunks(container, secret, |chunk| {
         plaintext.extend_from_slice(chunk);
     })?;
-    Ok(plaintext.to_vec())
+    Ok(())
+}
+
+/// Authenticates and decrypts a complete `CIRCBK1` container into plaintext.
+///
+/// Partial plaintext is zeroized when an error is returned. On success the
+/// caller owns the only accumulated copy and must scrub it, for example by
+/// wrapping it in [`zeroize::Zeroizing`]. Its capacity can exceed its length;
+/// growing it reallocates and can leave an unscrubbed copy behind.
+pub fn decrypt_backup(container: &[u8], secret: &[u8]) -> Result<Vec<u8>, BackupError> {
+    let mut plaintext = plaintext_buffer(container);
+    decrypt_backup_into(container, secret, &mut plaintext)?;
+    Ok(core::mem::take(&mut *plaintext))
 }
 
 /// Authenticates every chunk tag and framing byte of a `CIRCBK1` container
@@ -804,6 +843,35 @@ mod tests {
             assert_eq!(chunks, want_chunks);
             assert_eq!(len, pt.len() as u64);
         }
+    }
+
+    #[test]
+    fn decryption_never_reallocates_the_plaintext_buffer() {
+        let pt = [0x42u8; 512];
+        let ct = encrypt_backup(&pt, SECRET_B64.as_bytes(), 8, SALT, PREFIX).expect("encrypt");
+        let mut tampered = ct.clone();
+        *tampered.last_mut().expect("non-empty") ^= 1;
+        let mut trailing = ct.clone();
+        trailing.push(0x99);
+        let short_tail = &ct[..ct.len() - (8 + 1)];
+
+        let cases: [(&[u8], Result<(), BackupError>, usize); 4] = [
+            (&ct, Ok(()), 512),
+            (&tampered, Err(BackupError::WrongKey), 504),
+            (&trailing, Err(BackupError::TrailingData), 504),
+            (short_tail, Err(BackupError::Truncated), 504),
+        ];
+        for (container, want, want_len) in cases {
+            let mut buf = plaintext_buffer(container);
+            let (ptr, capacity) = (buf.as_ptr(), buf.capacity());
+            assert_eq!(
+                decrypt_backup_into(container, SECRET_B64.as_bytes(), &mut buf),
+                want
+            );
+            assert_eq!(buf.len(), want_len);
+            assert_eq!((buf.as_ptr(), buf.capacity()), (ptr, capacity));
+        }
+        assert_eq!(plaintext_buffer(b"CIRCBK1").capacity(), 0);
     }
 
     #[test]
