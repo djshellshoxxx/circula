@@ -4,7 +4,16 @@ Deterministic WebAssembly (`wasm32-unknown-unknown`) JSON evaluator for Circula 
 
 ## Protocol coverage
 
-Implements CPS-001 through CPS-007, CPS-011, CPS-012, CPS-013, OPS-017 and the checkpoint verifiers. Includes `verify_anchor_v2` and `inspect_circbk1_header`.
+Implements CPS-001, CPS-003, CPS-004, CPS-005, CPS-006, CPS-007 (reward math), CPS-011, CPS-012, CPS-013, CPS-014, CPS-015, OPS-017 and the checkpoint verifiers. Includes `verify_anchor_v2` and `inspect_circbk1_header`.
+
+Not exposed: the CPS-002 ledger kernel, CPS-007 budget accounting, CPS-010 activity signals, CPS-016 settlement atomicity and CPS-017 version negotiation.
+
+## Preflight operations
+
+`dual_control_preflight`, `dispute_preflight`, `export_preflight` and `network_access_preflight` evaluate trusted facts and never write. A refusal is `ok: false` with the stable domain code in `error.code`, so a caller that checks only `ok` fails closed. Every fact is required and unknown fields are rejected.
+
+- `export_preflight` (CPS-014) takes `operation` (`create` or `download`), `scope`, `facts` and, for `create` only, `format`, `snapshot` (`null` reuses `facts`), `hour_limit` and `prior_exports`. An allowed result carries `result`, `audited` and `projection`. A snapshot refusal after a committed admission sets `error.field` to `snapshot` and `error.detail` to `audited`. Both checks bind one fixed identity, so a principal change between them is refused.
+- `network_access_preflight` (CPS-015) takes `scopes`, `must_change_password`, `binding` (`"any"` or `{"only": "<network id>"}`), `network`, `required` and `member`. An allowed result is `{"result": "continue"}`.
 
 ## Exports
 

@@ -4,7 +4,8 @@
 //! CPS-005 (activity weighting), CPS-006 (adaptive controller + `econ.input.v2`
 //! canonical replay hash), CPS-007 (exact reward math), CPS-011/012 (trusted
 //! dual-control and dispute preflight), CPS-013 (audit hash and
-//! chain verification, audit-anchor v2), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
+//! chain verification, audit-anchor v2), CPS-014 (authorized-export decision),
+//! CPS-015 (network access preflight), OPS-017/SEC-028 (v2 HMAC-SHA256 backup
 //! manifests), OPS-019/SEC-028 (`CIRCBK1` backup header inspection), and strict
 //! Ed25519 signed checkpoints.
 //!
@@ -525,6 +526,11 @@ pub enum EvalRequest {
     DualControlPreflight(preflight::DualControlInput),
     /// CPS-012 fresh dispute decision on trusted facts, without ledger writes.
     DisputePreflight(preflight::DisputeInput),
+    /// CPS-014 export admission, quota and snapshot recheck on trusted facts,
+    /// or live download reauthorization, without writes.
+    ExportPreflight(preflight::ExportInput),
+    /// CPS-015 network access preflight on trusted facts, without writes.
+    NetworkAccessPreflight(preflight::NetworkAccessInput),
     /// CPS-001: parse a decimal amount string into signed 64-bit integer minor units.
     ParseAmount {
         /// Decimal amount text.
@@ -943,6 +949,8 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
     match req {
         EvalRequest::DualControlPreflight(input) => input.evaluate(),
         EvalRequest::DisputePreflight(input) => input.evaluate(),
+        EvalRequest::ExportPreflight(input) => input.evaluate(),
+        EvalRequest::NetworkAccessPreflight(input) => input.evaluate(),
         EvalRequest::ParseAmount { text, decimals } => {
             let Ok(dec_u8) = u8::try_from(decimals) else {
                 return EvalResponse::failure(money_error_to_eval(MoneyError::DecimalsOutOfRange));
