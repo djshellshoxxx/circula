@@ -152,6 +152,36 @@ pub(crate) fn canonical_u64(raw: &str) -> Option<u64> {
     (value.to_string() == raw).then_some(value)
 }
 
+// Integer string forms
+//
+// A 64-bit integer field accepts a JSON integer, or a decimal string whose rule
+// depends on whether the protocol specifies a string form for that field:
+//
+// * `de_i64_flexible` is for fields with no specified string form (sequence
+//   numbers, timestamps in milliseconds, basis points, `decimals`). They are
+//   JSON integers in the shared vectors and in CPS-013. A string is parsed with
+//   `str::parse`, exactly as before the canonical rule existed.
+// * `de_money_i64`, `de_opt_money_i64`, `de_vec_money_i64` and
+//   `de_u64_flexible` are for fields whose string form is specified as
+//   canonical decimal text. The spec-backed fields, with their sources:
+//   - CPS-001 `money-model.json` (`format.a`, `checked.a/b`, `bounded.a/b`:
+//     "signed int64 decimal string") and CPS-017 section 2.1 `signed` profile
+//     (`minor-unit-vectors.json`): `format_amount.amount`,
+//     `add_bounded.balance` and `add_bounded.delta`, and the elements of
+//     `sum_saturating.values`, which are the same minor-unit amounts.
+//   - CPS-004 `capacity-model.json` ("canonical decimal strings", `integer`
+//     pattern `^(0|-?[1-9][0-9]{0,18})$`): every numeric `evaluate_capacity`
+//     input (`balance`, `payee_balance`, `default_limit`, `limit_override`,
+//     `expiry`, `now`, `reserved`, `amount`, `request_sum`).
+//   - CPS-007 `reward-vectors.json` and `reward-boundary-vectors.json`:
+//     `calculate_reward` `base`, `member_remaining`, `category_remaining` and
+//     `budget_remaining`. Its `weight_bp`, `privacy_bp` and `quality_bp` are
+//     JSON integers there, so they stay on `de_i64_flexible`.
+//   - CPS-006 `controller-vector.schema.json` (`version` pattern): the policy
+//     `version` and the prior state `policy_version`, as `u64`.
+// * The CPS-011/012/014/015 preflight money strings are checked separately in
+//   `preflight.rs` (`units`) and also require non-negative values.
+
 fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
@@ -174,20 +204,54 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            canonical_i64(v).ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
+            v.parse::<i64>()
+                .map_err(|_| E::custom("invalid i64 decimal string"))
         }
     }
 
     deserializer.deserialize_any(I64FlexibleVisitor)
 }
 
-fn de_opt_i64_flexible<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+/// Signed minor-unit amount: a JSON integer or a canonical decimal string.
+///
+/// Used only for the fields listed under "Integer string forms" above.
+fn de_money_i64<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
 {
-    struct OptI64Visitor;
+    struct MoneyVisitor;
 
-    impl<'de> Visitor<'de> for OptI64Visitor {
+    impl Visitor<'_> for MoneyVisitor {
+        type Value = i64;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a signed 64-bit integer or canonical decimal string")
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(v)
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            i64::try_from(v).map_err(|_| E::custom("integer exceeds i64::MAX"))
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            canonical_i64(v).ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
+        }
+    }
+
+    deserializer.deserialize_any(MoneyVisitor)
+}
+
+/// Optional form of [`de_money_i64`]: `null` is `None`.
+fn de_opt_money_i64<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptMoneyVisitor;
+
+    impl<'de> Visitor<'de> for OptMoneyVisitor {
         type Value = Option<i64>;
 
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -203,7 +267,7 @@ where
         }
 
         fn visit_some<D2: Deserializer<'de>>(self, d: D2) -> Result<Self::Value, D2::Error> {
-            de_i64_flexible(d).map(Some)
+            de_money_i64(d).map(Some)
         }
 
         fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
@@ -223,15 +287,16 @@ where
         }
     }
 
-    deserializer.deserialize_option(OptI64Visitor)
+    deserializer.deserialize_option(OptMoneyVisitor)
 }
 
-fn de_vec_i64_flexible<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
+/// Array form of [`de_money_i64`].
+fn de_vec_money_i64<'de, D>(deserializer: D) -> Result<Vec<i64>, D::Error>
 where
     D: Deserializer<'de>,
 {
     #[derive(Deserialize)]
-    struct Item(#[serde(deserialize_with = "de_i64_flexible")] i64);
+    struct Item(#[serde(deserialize_with = "de_money_i64")] i64);
 
     struct VecVisitor;
 
@@ -254,6 +319,7 @@ where
     deserializer.deserialize_seq(VecVisitor)
 }
 
+/// Controller policy version: a JSON integer or a canonical decimal string.
 fn de_u64_flexible<'de, D>(deserializer: D) -> Result<u64, D::Error>
 where
     D: Deserializer<'de>,
@@ -615,7 +681,7 @@ pub enum EvalRequest {
     /// CPS-001: format signed 64-bit integer minor units into a decimal string.
     FormatAmount {
         /// Signed integer minor units (`i64` or decimal string).
-        #[serde(alias = "a", alias = "value", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "a", alias = "value", deserialize_with = "de_money_i64")]
         amount: i64,
         /// Currency decimal precision (`0..=4`).
         #[serde(deserialize_with = "de_i64_flexible")]
@@ -624,16 +690,16 @@ pub enum EvalRequest {
     /// CPS-001: checked addition bounded to `[-MAX_BALANCE, MAX_BALANCE]`.
     AddBounded {
         /// Current balance (`i64` or decimal string).
-        #[serde(alias = "a", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "a", deserialize_with = "de_money_i64")]
         balance: i64,
         /// Signed delta (`i64` or decimal string).
-        #[serde(alias = "b", deserialize_with = "de_i64_flexible")]
+        #[serde(alias = "b", deserialize_with = "de_money_i64")]
         delta: i64,
     },
     /// CPS-001: exact `i128` sum clamped to `[i64::MIN, i64::MAX]` at completion.
     SumSaturating {
         /// Signed 64-bit values (integers or decimal strings).
-        #[serde(deserialize_with = "de_vec_i64_flexible")]
+        #[serde(deserialize_with = "de_vec_money_i64")]
         values: Vec<i64>,
     },
     /// CPS-003: apply a transaction command to a transaction status.
@@ -662,31 +728,31 @@ pub enum EvalRequest {
     /// CPS-004: evaluate the portable capacity profile.
     EvaluateCapacity {
         /// Payer current balance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         balance: i64,
         /// Payee current balance.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         payee_balance: i64,
         /// Network default credit limit magnitude.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         default_limit: i64,
         /// Optional credit limit override.
-        #[serde(default, alias = "override", deserialize_with = "de_opt_i64_flexible")]
+        #[serde(default, alias = "override", deserialize_with = "de_opt_money_i64")]
         limit_override: Option<i64>,
         /// Optional override expiry tick.
-        #[serde(default, deserialize_with = "de_opt_i64_flexible")]
+        #[serde(default, deserialize_with = "de_opt_money_i64")]
         expiry: Option<i64>,
         /// Current evaluation tick.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         now: i64,
         /// Sum of active outgoing reservations on payer.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         reserved: i64,
         /// Transfer amount (must be positive).
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         amount: i64,
         /// Sum of open requests from the same proposer to this payer.
-        #[serde(default, deserialize_with = "de_i64_flexible")]
+        #[serde(default, deserialize_with = "de_money_i64")]
         request_sum: i64,
         /// Proposal direction (`"pay"` or `"request"`).
         direction: ProposalDirection,
@@ -706,7 +772,7 @@ pub enum EvalRequest {
     /// CPS-007: compute exact floor reward and binding cap precedence.
     CalculateReward {
         /// Non-negative base amount.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         base: i64,
         /// Category weight multiplier in basis points.
         #[serde(deserialize_with = "de_i64_flexible")]
@@ -718,13 +784,13 @@ pub enum EvalRequest {
         #[serde(deserialize_with = "de_i64_flexible")]
         quality_bp: i64,
         /// Remaining member allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         member_remaining: i64,
         /// Remaining category allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         category_remaining: i64,
         /// Remaining period budget allowance.
-        #[serde(deserialize_with = "de_i64_flexible")]
+        #[serde(deserialize_with = "de_money_i64")]
         budget_remaining: i64,
     },
     /// CPS-005: score member activity under an explicit activity policy.

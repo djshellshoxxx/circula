@@ -17,7 +17,14 @@ Not exposed: the CPS-002 ledger kernel, CPS-007 budget accounting, CPS-010 activ
 
 ## Integer inputs
 
-Signed and unsigned 64-bit integer fields accept a JSON integer or a canonical decimal string: digits only, an optional leading `-` for signed fields, no `+`, no leading zeros and no `-0`. `"+5"`, `"007"` and `"-0"` are rejected with `invalid_request`, matching the `signed` profile of `minor-unit-vectors.json`. Preflight monetary strings follow the same rule and must also be non-negative.
+A 64-bit integer field accepts a JSON integer or a decimal string. Where the protocol specifies a canonical string form, the string must be canonical: digits only, an optional leading `-` for signed fields, no `+`, no leading zeros and no `-0`. `"+5"`, `"007"` and `"-0"` are rejected with `invalid_request`. These fields have a specified canonical form:
+
+- `format_amount.amount`, `add_bounded.balance`, `add_bounded.delta` and each element of `sum_saturating.values` (CPS-001 `money-model.json`; the CPS-017 section 2.1 `signed` profile in `minor-unit-vectors.json`).
+- Every numeric `evaluate_capacity` input: `balance`, `payee_balance`, `default_limit`, `limit_override`, `expiry`, `now`, `reserved`, `amount` and `request_sum` (CPS-004 `capacity-model.json`).
+- `calculate_reward` `base`, `member_remaining`, `category_remaining` and `budget_remaining` (CPS-007 `reward-vectors.json`).
+- The controller policy `version` and prior state `policy_version`, as unsigned values (CPS-006 `controller-vector.schema.json`).
+
+Every other integer field has no specified string form: `decimals`, `weight_bp`, `privacy_bp`, `quality_bp`, the controller category `*_bp` fields, the audit event and head `seq` and `occurred_at_ms`, and the checkpoint `audit_seq`, `ledger_seq`, `backup_seq` and `created_at_ms`. The protocol gives them as JSON integers, and a string is parsed as it was before the canonical rule was added. Preflight monetary strings follow the canonical rule and must also be non-negative.
 
 ## Errors
 

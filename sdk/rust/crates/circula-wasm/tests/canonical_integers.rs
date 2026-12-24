@@ -1,10 +1,22 @@
-//! Integer fields given as strings must be canonical decimal text.
+//! Integer fields with a specified string form must be canonical decimal text.
 //!
-//! `str::parse` accepts `+5`, `007` and `-0`. CPS-017 section 2.1 and the
-//! `signed` profile of `docs/protocols/minor-unit-vectors.json` accept only
-//! text that re-encodes exactly, and the preflight operations already enforce
-//! that. These tests hold the flexible integer inputs of every other
-//! operation to the same rule.
+//! `str::parse` accepts `+5`, `007` and `-0`. These tests cover only the fields
+//! whose string form the protocol specifies as canonical decimal text:
+//!
+//! - CPS-001 `money-model.json` and the CPS-017 section 2.1 `signed` profile
+//!   (`minor-unit-vectors.json`): `format_amount.amount`, `add_bounded.balance`,
+//!   `add_bounded.delta` and the elements of `sum_saturating.values`.
+//! - CPS-004 `capacity-model.json`: every numeric `evaluate_capacity` input.
+//! - CPS-007 `reward-vectors.json`: the four `calculate_reward` money inputs
+//!   `base`, `member_remaining`, `category_remaining` and `budget_remaining`.
+//! - CPS-006 `controller-vector.schema.json`: the policy `version` and the prior
+//!   state `policy_version`.
+//! - The CPS-011 preflight money strings, which already enforced the rule.
+//!
+//! Fields with no specified string form (sequence numbers, millisecond
+//! timestamps, basis points and `decimals`) are deliberately not covered here:
+//! the protocol gives them as JSON integers, so no accept or reject rule for
+//! their string spelling is pinned.
 
 use std::path::Path;
 
@@ -29,83 +41,72 @@ fn minor_unit_vectors() -> Value {
     serde_json::from_str(&text).expect("valid vector JSON")
 }
 
-/// One request per flexible signed-integer entry point, carrying `value`.
-fn signed_entry_points(value: &Value) -> Vec<(&'static str, Value)> {
-    let capacity = |extra: Value| {
+/// One request per spec-backed signed-integer entry point, carrying `value`.
+fn money_entry_points(value: &Value) -> Vec<(String, Value)> {
+    let mut points: Vec<(String, Value)> = vec![
+        (
+            "format_amount.amount".into(),
+            json!({"op": "format_amount", "amount": value, "decimals": 0}),
+        ),
+        (
+            "add_bounded.balance".into(),
+            json!({"op": "add_bounded", "balance": value, "delta": 0}),
+        ),
+        (
+            "add_bounded.delta".into(),
+            json!({"op": "add_bounded", "balance": 0, "delta": value}),
+        ),
+        (
+            "sum_saturating.values".into(),
+            json!({"op": "sum_saturating", "values": [1, value]}),
+        ),
+    ];
+    for field in [
+        "balance",
+        "payee_balance",
+        "default_limit",
+        "limit_override",
+        "expiry",
+        "now",
+        "reserved",
+        "amount",
+        "request_sum",
+    ] {
         let mut request = json!({
             "op": "evaluate_capacity", "balance": 0, "default_limit": 1000,
             "amount": 1, "direction": "pay",
         });
-        for (key, v) in extra.as_object().expect("object") {
-            request[key] = v.clone();
-        }
-        request
-    };
-    vec![
-        (
-            "format_amount.amount",
-            json!({"op": "format_amount", "amount": value, "decimals": 0}),
-        ),
-        (
-            "format_amount.decimals",
-            json!({"op": "format_amount", "amount": 0, "decimals": value}),
-        ),
-        (
-            "add_bounded.balance",
-            json!({"op": "add_bounded", "balance": value, "delta": 0}),
-        ),
-        (
-            "add_bounded.delta",
-            json!({"op": "add_bounded", "balance": 0, "delta": value}),
-        ),
-        (
-            "sum_saturating.values",
-            json!({"op": "sum_saturating", "values": [1, value]}),
-        ),
-        (
-            "evaluate_capacity.limit_override",
-            capacity(json!({ "limit_override": value })),
-        ),
-        (
-            "evaluate_capacity.expiry",
-            capacity(json!({ "expiry": value })),
-        ),
-        (
-            "evaluate_capacity.balance",
-            capacity(json!({ "balance": value })),
-        ),
-        (
-            "calculate_reward.base",
-            json!({
-                "op": "calculate_reward", "base": value, "weight_bp": 10000,
-                "privacy_bp": 10000, "quality_bp": 10000, "member_remaining": 1,
-                "category_remaining": 1, "budget_remaining": 1,
-            }),
-        ),
-        (
-            "audit_hash.event.seq",
-            json!({"op": "audit_hash", "event": {"seq": value, "occurred_at_ms": 0}}),
-        ),
-        (
-            "audit_hash.event.occurred_at_ms",
-            json!({"op": "audit_hash", "event": {"seq": 1, "occurred_at_ms": value}}),
-        ),
-    ]
+        request[field] = value.clone();
+        points.push((format!("evaluate_capacity.{field}"), request));
+    }
+    for field in [
+        "base",
+        "member_remaining",
+        "category_remaining",
+        "budget_remaining",
+    ] {
+        let mut request = json!({
+            "op": "calculate_reward", "base": 1, "weight_bp": 10000,
+            "privacy_bp": 10000, "quality_bp": 10000, "member_remaining": 1,
+            "category_remaining": 1, "budget_remaining": 1,
+        });
+        request[field] = value.clone();
+        points.push((format!("calculate_reward.{field}"), request));
+    }
+    points
 }
 
 #[test]
-fn signed_entry_points_accept_each_canonical_value_as_a_string_and_a_number() {
+fn money_entry_points_accept_each_canonical_value_as_a_string_and_a_number() {
     // Guards the reject tests below against rejecting everything.
-    for entry in signed_entry_points(&json!("5")) {
-        let response = call(&entry.1);
-        assert!(!is_invalid_request(&response), "{}: {response}", entry.0);
-    }
-    for entry in signed_entry_points(&json!(5)) {
-        let response = call(&entry.1);
-        assert!(!is_invalid_request(&response), "{}: {response}", entry.0);
+    for value in [json!("5"), json!(5)] {
+        for (name, request) in money_entry_points(&value) {
+            let response = call(&request);
+            assert!(!is_invalid_request(&response), "{name} {value}: {response}");
+        }
     }
     for value in ["0", "-1", "9223372036854775807", "-9223372036854775808"] {
-        for (name, request) in signed_entry_points(&json!(value)) {
+        for (name, request) in money_entry_points(&json!(value)) {
             let response = call(&request);
             assert!(!is_invalid_request(&response), "{name} {value}: {response}");
         }
@@ -113,7 +114,7 @@ fn signed_entry_points_accept_each_canonical_value_as_a_string_and_a_number() {
 }
 
 #[test]
-fn signed_entry_points_reject_noncanonical_decimal_strings() {
+fn money_entry_points_reject_noncanonical_decimal_strings() {
     for value in [
         "+5",
         "+0",
@@ -136,7 +137,7 @@ fn signed_entry_points_reject_noncanonical_decimal_strings() {
         "9223372036854775808",
         "-9223372036854775809",
     ] {
-        for (name, request) in signed_entry_points(&json!(value)) {
+        for (name, request) in money_entry_points(&json!(value)) {
             let response = call(&request);
             assert!(
                 is_invalid_request(&response),
@@ -147,7 +148,7 @@ fn signed_entry_points_reject_noncanonical_decimal_strings() {
 }
 
 #[test]
-fn string_inputs_follow_the_minor_unit_signed_profile() {
+fn money_string_inputs_follow_the_minor_unit_signed_profile() {
     let data = minor_unit_vectors();
     assert_eq!(data["protocol"], json!("CPS-017"));
     let cases = data["cases"].as_array().expect("cases");
@@ -160,7 +161,7 @@ fn string_inputs_follow_the_minor_unit_signed_profile() {
         let Value::String(_) = decoded else { continue };
         strings += 1;
         let signed = case["signed"].as_bool().expect("signed");
-        for (name, request) in signed_entry_points(&decoded) {
+        for (name, request) in money_entry_points(&decoded) {
             let response = call(&request);
             assert_eq!(
                 !is_invalid_request(&response),
