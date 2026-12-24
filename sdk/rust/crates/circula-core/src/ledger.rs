@@ -1027,9 +1027,8 @@ impl LedgerKernel {
             .get_mut(tx_id)
             .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
         if actor_account_id != tx.payer_account_id && actor_account_id != tx.payee_account_id {
-            return Err(LedgerError::Forbidden(
-                "actor is not a party to this transaction",
-            ));
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(tx_id.to_string()));
         }
         if actor_account_id == tx.created_by {
             return Err(LedgerError::Forbidden(
@@ -1050,6 +1049,10 @@ impl LedgerKernel {
             .transactions
             .get_mut(tx_id)
             .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
+        if actor_account_id != tx.payer_account_id && actor_account_id != tx.payee_account_id {
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(tx_id.to_string()));
+        }
         if actor_account_id != tx.created_by {
             return Err(LedgerError::Forbidden(
                 "only the proposer may cancel this proposal",
