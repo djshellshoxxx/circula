@@ -260,6 +260,19 @@ pub struct AcceptTransferRequest {
     pub now: i64,
 }
 
+/// Request to decline a proposal, or to withdraw it as its proposer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExitTransferRequest {
+    /// Identifier of the proposed trade to close.
+    pub tx_id: String,
+    /// Account identifier of the acting party.
+    pub actor_account_id: String,
+    /// Caller-supplied idempotency key (LED-4).
+    pub idempotency_key: String,
+    /// Current evaluation timestamp tick.
+    pub now: i64,
+}
+
 /// Request to post a full or partial compensating reversal against a completed transaction.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReverseTransferRequest {
@@ -1135,7 +1148,61 @@ impl LedgerKernel {
         Ok(updated)
     }
 
+    /// Declines a proposed trade under an idempotency key (CPS-002 §7.1, `tx.decline`).
+    ///
+    /// A retry replays the declined trade. As with [`Self::accept_transfer`],
+    /// authorization and audit coupling are external.
+    pub fn decline_transfer_keyed(
+        &mut self,
+        req: ExitTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        self.exit_keyed("tx.decline", req, Self::decline_transfer)
+    }
+
+    /// Withdraws the actor's own proposal under an idempotency key (CPS-002 §7.1,
+    /// `tx.cancel`).
+    ///
+    /// A retry replays the cancelled trade. As with [`Self::accept_transfer`],
+    /// authorization and audit coupling are external.
+    pub fn cancel_transfer_keyed(
+        &mut self,
+        req: ExitTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        self.exit_keyed("tx.cancel", req, Self::cancel_transfer)
+    }
+
+    fn exit_keyed(
+        &mut self,
+        op: &'static str,
+        req: ExitTransferRequest,
+        exit: fn(&mut Self, &str, &str) -> Result<Transaction, LedgerError>,
+    ) -> Result<Transaction, LedgerError> {
+        validate_idempotency_key(&req.idempotency_key)?;
+        let fp = fingerprint_exit(&req);
+        let idem_key = IdemKey {
+            op,
+            actor_id: req.actor_account_id,
+            key: req.idempotency_key,
+        };
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
+            return Ok(replayed);
+        }
+        let tx = exit(self, &req.tx_id, &idem_key.actor_id)?;
+        self.idempotency.insert(
+            idem_key,
+            IdemRecord {
+                created_at: req.now,
+                fingerprint: fp,
+                result_tx_id: req.tx_id,
+            },
+        );
+        Ok(tx)
+    }
+
     /// Declines a proposed trade without posting any ledger entries.
+    ///
+    /// Unkeyed helper: a retry after success fails with a state error. Use
+    /// [`Self::decline_transfer_keyed`] for retryable commands.
     pub fn decline_transfer(
         &mut self,
         tx_id: &str,
@@ -1159,6 +1226,9 @@ impl LedgerKernel {
     }
 
     /// Cancels (withdraws) a proposed trade without posting any ledger entries.
+    ///
+    /// Unkeyed helper: a retry after success fails with a state error. Use
+    /// [`Self::cancel_transfer_keyed`] for retryable commands.
     pub fn cancel_transfer(
         &mut self,
         tx_id: &str,
@@ -1678,6 +1748,16 @@ fn fingerprint_accept(req: &AcceptTransferRequest) -> [u8; 32] {
     h.finalize().into()
 }
 
+fn fingerprint_exit(req: &ExitTransferRequest) -> [u8; 32] {
+    let mut h = Sha256::new();
+    // Go fingerprints TxRef plus an optional reason, which the kernel does not
+    // take. Kernel IDs need no JSON escaping, as in fingerprint_accept.
+    h.update(br#"{"TxID":""#);
+    h.update(req.tx_id.as_bytes());
+    h.update(br#"","Reason":""}"#);
+    h.finalize().into()
+}
+
 fn fingerprint_reverse(req: &ReverseTransferRequest) -> [u8; 32] {
     let mut h = Sha256::new();
     hash_str(&mut h, "circula.idem.reverse.v1");
@@ -1818,6 +1898,20 @@ mod tests {
         assert_eq!(
             got,
             <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001"}"#))
+        );
+    }
+
+    #[test]
+    fn exit_fingerprint_matches_go_exit_payload() {
+        let got = fingerprint_exit(&ExitTransferRequest {
+            tx_id: "tx-000001".into(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "key".into(),
+            now: 0,
+        });
+        assert_eq!(
+            got,
+            <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001","Reason":""}"#))
         );
     }
 
