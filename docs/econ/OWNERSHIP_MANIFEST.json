@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "mission": "economic-engine-trading-member-activity-consolidation",
+  "baseline_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "consolidation": {
+    "branch": "feat/econ-trading-ux-consolidation",
+    "worktree": "/home/antigravity/circula-worktrees/consolidation",
+    "pre_docs_merge_sha": "01c03625ed719464eba06baef1f5222db68ff296",
+    "added_files": [
+      "internal/econ/composite.go",
+      "internal/econ/composite_test.go",
+      "internal/econ/sim/integrated_econ_sim_test.go",
+      "docs/econ/OWNER_DECISIONS_ECON.md",
+      "docs/econ/OWNERSHIP_MANIFEST.json"
+    ]
+  },
+  "swarms": [
+    {
+      "id": "swarm-a",
+      "branch": "feat/econ-engine-credit-circulation",
+      "worktree": "/home/antigravity/circula-worktrees/swarm-a",
+      "head_sha": "ff24a76eb7354cdf2aa53d9d90b07f0c289c99d4",
+      "scope": "Pure credit policy, probation, trust score (CPS-009 draft), and circulation metrics (CPS-005 draft)",
+      "owned_files": [
+        "docs/dev/econ-engine-credit-circulation.md",
+        "internal/econ/circulation.go",
+        "internal/econ/circulation_test.go",
+        "internal/econ/credit_policy.go",
+        "internal/econ/credit_policy_test.go",
+        "internal/econ/trust.go",
+        "internal/econ/trust_test.go"
+      ]
+    },
+    {
+      "id": "swarm-b",
+      "branch": "feat/econ-sponsorship-credit",
+      "worktree": "/home/antigravity/circula-worktrees/swarm-b",
+      "head_sha": "68d9e29d45e6f2ec4c229a5e0bb2d2ce5c71cd0f",
+      "scope": "Pure debt-only sponsorship credit engine (CPS-008 draft) and funded promotional grants",
+      "owned_files": [
+        "docs/dev/econ-sponsorship-credit.md",
+        "internal/econ/promo_grant.go",
+        "internal/econ/promo_grant_test.go",
+        "internal/econ/sim/sponsorship_sim_test.go",
+        "internal/econ/sponsorship.go",
+        "internal/econ/sponsorship_test.go"
+      ]
+    },
+    {
+      "id": "swarm-c",
+      "branch": "feat/trading-marketplace-workflows",
+      "worktree": "/home/antigravity/circula-worktrees/swarm-c",
+      "head_sha": "3fc84323d2585c4ba555bd3c0198a9ea04d5b163",
+      "original_merge_sha": "c7423ae4c3519137263dd4daa89159adc5dd5f9a",
+      "scope": "Trading/marketplace workflows and E13 API listing price filter; relocated en.json keys alongside listing.*/trade.* sections in 3fc8432 for conflict-free merge with swarm-e",
+      "owned_files": [
+        "docs/api/openapi.yaml",
+        "internal/api/h_listings.go",
+        "internal/api/listing_price_filter_test.go",
+        "internal/api/testdata/route_authz.txt",
+        "internal/contract/listing_price_filter_contract_test.go",
+        "internal/web/h_disputes.go",
+        "internal/web/h_home.go",
+        "internal/web/h_listing_detail.go",
+        "internal/web/h_trades.go",
+        "internal/web/messages/en.json",
+        "internal/web/sec004_get_readonly_test.go",
+        "internal/web/templates/listing_detail.html",
+        "internal/web/templates/listing_edit.html",
+        "internal/web/templates/listings.html",
+        "internal/web/templates/profile.html",
+        "internal/web/templates/propose.html",
+        "internal/web/templates/propose_review.html",
+        "internal/web/templates/trade_detail.html",
+        "internal/web/trading_workflows_test.go"
+      ]
+    },
+    {
+      "id": "swarm-d",
+      "branch": "feat/econ-genuine-participation",
+      "worktree": "/home/antigravity/circula-worktrees/swarm-d",
+      "head_sha": "f22fc2b68d54f01f6e97923ce0c7812535105128",
+      "scope": "Pure genuine participation engine and ABU-001 deterministic artificial-activity detector",
+      "owned_files": [
+        "docs/dev/econ-genuine-participation.md",
+        "internal/econ/abuse.go",
+        "internal/econ/abuse_test.go",
+        "internal/econ/participation.go",
+        "internal/econ/participation_test.go",
+        "internal/econ/sim/participation_sim_test.go"
+      ]
+    },
+    {
+      "id": "swarm-e",
+      "branch": "feat/member-ux-accessibility",
+      "worktree": "/home/antigravity/circula-worktrees/swarm-e",
+      "head_sha": "e0e18bb5d2d46e9fb384948b1f8dba473fec85d8",
+      "scope": "Member experience, plain-language mutual-credit clarity, and accessibility improvements",
+      "owned_files": [
+        "internal/web/h_auth.go",
+        "internal/web/h_gov.go",
+        "internal/web/h_home.go",
+        "internal/web/h_member_ux.go",
+        "internal/web/h_privacy.go",
+        "internal/web/member_ux_accessibility_test.go",
+        "internal/web/messages/en.json",
+        "internal/web/refusal.go",
+        "internal/web/static/style.css",
+        "internal/web/templates/about.html",
+        "internal/web/templates/dashboard.html",
+        "internal/web/templates/help.html",
+        "internal/web/templates/join.html",
+        "internal/web/templates/networks.html",
+        "internal/web/templates/privacy.html",
+        "internal/web/templates/rules.html"
+      ]
+    }
+  ],
+  "conflicts_and_reconciliations": {
+    "internal/web/messages/en.json": "Resolved in merge commit 8fb43e1 keeping all 37 Swarm C keys and all 105 Swarm E keys (1851 unique keys, 0 duplicates). Swarm C follow-up commit 3fc8432 relocated listing.*/trade.* keys beside existing sections; git merge-tree between swarm-c and swarm-e now merges cleanly.",
+    "internal/web/h_home.go": "Merged cleanly. dashboardMemberUX (Swarm E) retains CardContext and invokes c.onboarding(d.Activity), which uses Swarm C's bounded-pagination c.hasActiveListing().",
+    "internal/econ_symbol_audit": "Zero symbol collisions and zero duplicated private helpers across Swarms A, B, and D."
+  },
+  "excluded_domains": [
+    "sdk/",
+    "docs/protocols/",
+    "site/",
+    "cmd/circula/*backup*",
+    "internal/netimport/",
+    "internal/econ/arith.go",
+    "internal/econ/activity.go",
+    "internal/econ/controller.go",
+    "internal/econ/reward.go",
+    "internal/econ/budget.go",
+    "internal/econ/doc.go",
+    "internal/econ/purity_test.go",
+    "internal/econ/sim/sim.go"
+  ],
+  "verification_receipt": {
+    "status": "passed",
+    "updated_files": [
+      "docs/TRACEABILITY.md"
+    ],
+    "commands": [
+      { "cmd": "CGO_ENABLED=1 go test -count=1 -race ./internal/econ/... ./internal/domain/... ./internal/protocolcheck/...", "result": "pass", "detail": "econ 10.866s (re-run 6.270s after composite_test.go comment cleanup), sim 7.470s (seed=2026122401), domain 7.364s, protocolcheck 2.137s" },
+      { "cmd": "go test -count=1 ./internal/contract/...", "result": "pass", "detail": "19.216s" },
+      { "cmd": "go test -count=1 ./internal/api/...", "result": "pass", "detail": "88.189s" },
+      { "cmd": "go test -count=1 ./internal/web/...", "result": "pass", "detail": "internal/web 156.336s, internal/web/messages 0.180s" },
+      { "cmd": "go test -count=1 ./internal/web/... (on swarm-c 3fc8432)", "result": "pass", "detail": "internal/web 119.381s, internal/web/messages 0.083s" },
+      { "cmd": "go vet ./...", "result": "pass" },
+      { "cmd": "make fmt-check", "result": "pass" },
+      { "cmd": "make hygiene", "result": "pass" },
+      { "cmd": "make actions-check", "result": "pass" },
+      { "cmd": "make traceability-check", "result": "pass", "detail": "after make traceability refreshed docs/TRACEABILITY.md (6 insertions, 6 deletions)" },
+      { "cmd": "CGO_ENABLED=0 go build -trimpath ./cmd/circula", "result": "pass" }
+    ]
+  }
+}
