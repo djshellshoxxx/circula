@@ -489,12 +489,36 @@ impl fmt::Display for StateError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for StateError {}
+impl core::error::Error for StateError {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
+
+    #[test]
+    fn state_error_is_core_error() {
+        let errors = [
+            StateError::InvalidTxTransition {
+                from: TxStatus::Proposed,
+                cmd: TxCommand::ReverseFull,
+            },
+            StateError::InvalidMemberTransition {
+                from: MemberStatus::Active,
+                to: MemberStatus::Pending,
+            },
+            StateError::InvalidDisputeTransition {
+                from: DisputeStatus::Resolved,
+                cmd: DisputeCommand::Resolve,
+            },
+            StateError::UnknownStatus,
+        ];
+        for e in errors {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn tx_state_machine_exhaustive() {

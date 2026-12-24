@@ -927,3 +927,53 @@ fn streaming_backup_signed_anchored_and_cli_roundtrip() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn export_package_is_checked_against_manifest_and_reconciliation() {
+    use sha2::{Digest, Sha256};
+
+    let package = |balance: i64| {
+        let doc = serde_json::json!({
+            "schema_version": 1, "network_id": "n", "scope": "ledger",
+            "decimals": 2, "ledger_seq": 1,
+            "tables": {
+                "accounts": [{"id": "a", "balance": -5}, {"id": "b", "balance": balance}],
+                "transactions": [],
+                "transaction_status_events": [],
+                "entries": [
+                    {"id": "1", "tx_id": "t", "account_id": "a", "amount": -5, "ledger_seq": 1},
+                    {"id": "2", "tx_id": "t", "account_id": "b", "amount": 5, "ledger_seq": 1},
+                ],
+            },
+        })
+        .to_string()
+        .into_bytes();
+        let manifest = serde_json::json!({
+            "schema_version": 1, "network_id": "n", "scope": "ledger", "format": "json",
+            "decimals": 2, "ledger_seq": 1,
+            "files": [{
+                "name": "ledger.json", "rows": 4, "bytes": doc.len(),
+                "sha256": hex::encode(Sha256::digest(&doc)),
+            }],
+            "reconciliation": {
+                "entries": 2, "entry_sum": 0, "balance_total": 0,
+                "accounts": {
+                    "nonzero": 2,
+                    "sha256": hex::encode(Sha256::digest(b"a,-5\nb,5\n")),
+                },
+            },
+        });
+        std::collections::BTreeMap::from([
+            (
+                "manifest.json".to_string(),
+                manifest.to_string().into_bytes(),
+            ),
+            ("ledger.json".to_string(), doc),
+        ])
+    };
+
+    let good = circula_verify::verify_export_files(&package(5));
+    assert!(good.ok, "{:?}", good.findings);
+    let bad = circula_verify::verify_export_files(&package(6));
+    assert!(bad.findings[0].contains("balance"), "{:?}", bad.findings);
+}

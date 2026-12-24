@@ -145,6 +145,18 @@ backups, not files removed by pruning.
 
 Before any migration of an existing database, a backup is taken with reason `pre-migration`.
 
+### Checking backup health
+
+`circula backup-status [-max-age D]` reports on the newest backup in `backup-dir` without opening the database or
+changing anything: when it was taken and why, the integrity and ledger results recorded at that time, and whether it
+passes the checks `restore` runs first (checksum, manifest signature, rollback anchor, encryption policy). Run it with
+the same configuration as `serve` so that the keys are available. `pre-restore` backups are skipped.
+
+The newest backup is stale when it is older than `-max-age` (default: `backup-interval` plus 2 hours). Exit codes: `0`
+healthy, `1` attention needed (none, stale, unreadable or failing a check), `3` the ledger check failed when the backup
+was taken. Unlike the `CirculaBackupStale` alert it also sees backups taken with `circula backup` into `backup-dir`.
+It does not decrypt the backup, and it does not replace a restore drill (OPS-021).
+
 ## Verifying a backup
 
 Run this on a copy, or on the same host with `serve` stopped or running:

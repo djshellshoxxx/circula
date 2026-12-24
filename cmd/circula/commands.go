@@ -85,15 +85,21 @@ func printChecks(w io.Writer, checks []networkCheck) bool {
 }
 
 func cmdMigrate(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	var dryRun bool
+	var dryRun, preflight bool
 	cfg, rest, code, done := resolveFlags("migrate", args, stderr, func(fs *flag.FlagSet) {
 		fs.BoolVar(&dryRun, "dry-run", false, "report pending migrations without changing anything")
+		fs.BoolVar(&preflight, "preflight", false, "rehearse the migration on a private copy and report blocking problems; the database is not changed")
 	})
 	if done {
 		return code
 	}
 	if !noExtraArgs("migrate", rest, stderr) {
 		return exitUsage
+	}
+	if preflight {
+		ctx, stop := withInterrupt(ctx)
+		defer stop()
+		return runMigratePreflight(ctx, cfg, stdout, stderr)
 	}
 	logger := newLogger(cfg, stderr)
 	m := newMetrics(time.Now().UTC())

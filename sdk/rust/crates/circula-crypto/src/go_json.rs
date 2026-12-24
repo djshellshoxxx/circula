@@ -1,10 +1,25 @@
 use alloc::vec::Vec;
+use serde::Serialize;
+
+/// Serializes `value` to compact `serde_json` bytes and applies
+/// [`go_escape_json_bytes`], so the canonical JSON bytes match Go
+/// `encoding/json.Marshal` byte-for-byte.
+///
+/// This is the single entry point for every Go-compatible canonical JSON
+/// payload in this crate (anchor MAC, manifest v2 MAC, rollback anchor MAC and
+/// idempotency fingerprints); callers map the [`serde_json::Error`] to their
+/// own error type.
+pub(crate) fn to_go_json_vec<T: Serialize + ?Sized>(
+    value: &T,
+) -> Result<Vec<u8>, serde_json::Error> {
+    serde_json::to_vec(value).map(go_escape_json_bytes)
+}
 
 /// Applies Go `encoding/json.Marshal`'s HTML-safe escapes (`<`, `>`, `&`,
 /// U+2028, U+2029) and `\u0008`/`\u000c` control-character escapes (for
 /// `serde_json`'s `\b`/`\f`) to compact `serde_json` output so canonical JSON
 /// bytes match Go byte-for-byte.
-pub(crate) fn go_escape_json_bytes(raw: Vec<u8>) -> Vec<u8> {
+fn go_escape_json_bytes(raw: Vec<u8>) -> Vec<u8> {
     if !raw
         .iter()
         .any(|&b| matches!(b, b'\\' | b'<' | b'>' | b'&' | 0xE2))
@@ -74,6 +89,17 @@ mod tests {
         let got = go_escape_json_bytes(raw);
         let want = br#""a\u0008b\u000cc\\bd\\f\u003ce\u003ef\u0026g\u2028h\u2029i\nj""#;
         assert_eq!(got.as_slice(), want);
+    }
+
+    #[test]
+    fn to_go_json_vec_is_serialize_then_escape() {
+        let input = "a\x08b<c>&d\u{2028}";
+        let want = go_escape_json_bytes(serde_json::to_vec(&input).expect("serialize"));
+        assert_eq!(to_go_json_vec(&input).expect("serialize"), want);
+        assert_eq!(
+            to_go_json_vec(&input).expect("serialize").as_slice(),
+            br#""a\u0008b\u003cc\u003e\u0026d\u2028""#
+        );
     }
 
     #[test]

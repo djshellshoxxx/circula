@@ -82,6 +82,34 @@ func OpenRaw(path string) (*sql.DB, error) {
 	return db, nil
 }
 
+// OpenReadOnly opens an existing SQLite file without write access, so that
+// reading it cannot change it: no migration, and no checkpoint of the
+// write-ahead log into the file when the connection closes.
+func OpenReadOnly(path string) (*sql.DB, error) {
+	db, err := sql.Open("sqlite", fileURI(path)+"?mode=ro&_pragma=trusted_schema(0)&_pragma=busy_timeout(10000)")
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", path, err)
+	}
+	db.SetMaxOpenConns(1)
+	return db, nil
+}
+
+// PendingMigrations names the migrations this binary would apply to a
+// database at version applied, oldest first.
+func PendingMigrations(applied int) ([]string, error) {
+	ms, err := loadMigrations()
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, m := range ms {
+		if m.version > applied {
+			out = append(out, fmt.Sprintf("%04d_%s", m.version, m.name))
+		}
+	}
+	return out, nil
+}
+
 // NetworkRef identifies a network.
 type NetworkRef struct{ ID, Slug string }
 

@@ -1,6 +1,7 @@
 //! Minimal zero-dependency CLI argument parser and secret-file loader for
 //! `circula-verify`.
 
+use std::collections::BTreeMap;
 use std::env;
 use std::fs::{self, File};
 use std::io::Read;
@@ -11,11 +12,13 @@ use circula_crypto::secret::SecretBytes;
 const MAX_KEY_FILE_BYTES: u64 = 64 * 1024;
 const MAX_JSON_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_BACKUP_FILE_BYTES: u64 = 512 * 1024 * 1024;
+const MAX_EXPORT_BYTES: u64 = 256 * 1024 * 1024;
+const MAX_EXPORT_FILES: usize = 64;
 
 use crate::report::VerifyReport;
 use crate::{
     verify_anchor_bytes, verify_anchored_backup_reader, verify_audit_chain_bytes,
-    verify_backup_reader, verify_checkpoint_bytes, verify_manifest_bytes,
+    verify_backup_reader, verify_checkpoint_bytes, verify_export_files, verify_manifest_bytes,
     verify_signed_backup_reader,
 };
 
@@ -80,6 +83,11 @@ pub enum Command {
         /// Optional path to a previous checkpoint JSON file for rollback/equivocation checks.
         prev: Option<PathBuf>,
     },
+    /// Verify an unpacked export package directory.
+    VerifyExport {
+        /// Directory holding `manifest.json` and the files it lists.
+        dir: PathBuf,
+    },
     /// Verify an ordered audit event chain JSON array.
     VerifyAuditChain {
         /// Path to the audit events JSON file.
@@ -99,6 +107,7 @@ Usage:
   circula-verify verify-anchor --file <path> [--key-file <path> | --key-env <VAR>]
   circula-verify verify-checkpoint --file <path> --pubkey <hex> [--pubkey <hex> ...] [--threshold <N>] [--prev <path>]
   circula-verify verify-audit-chain --file <path> [--head-seq <N>] [--head-hash <hex>]
+  circula-verify verify-export --dir <unpacked export directory>
   circula-verify --help | -h
 
 Exit codes:
@@ -130,6 +139,7 @@ where
         "verify-anchor" => parse_verify_anchor(rest),
         "verify-checkpoint" => parse_verify_checkpoint(rest),
         "verify-audit-chain" => parse_verify_audit_chain(rest),
+        "verify-export" => parse_verify_export(rest),
         other => Err(format!(
             "unknown subcommand '{other}'; run with --help for usage"
         )),
@@ -376,6 +386,48 @@ fn parse_verify_audit_chain(args: &[String]) -> Result<Command, String> {
     })
 }
 
+fn parse_verify_export(args: &[String]) -> Result<Command, String> {
+    let mut dir: Option<PathBuf> = None;
+    let mut i = 0;
+
+    while i < args.len() {
+        match args[i].as_str() {
+            "--help" | "-h" => return Ok(Command::Help),
+            "--dir" => {
+                let v = next_value(args, &mut i, "--dir")?;
+                set_once(&mut dir, PathBuf::from(v), "--dir")?;
+            }
+            other => return Err(format!("unknown flag '{other}' for verify-export")),
+        }
+        i += 1;
+    }
+
+    let dir = dir.ok_or_else(|| "verify-export requires --dir <path>".to_string())?;
+    Ok(Command::VerifyExport { dir })
+}
+
+/// Reads every member of an export directory within the file and byte budgets.
+/// Symlinks and non-regular members are refused.
+fn read_export_dir(dir: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
+    let fail = |e: std::io::Error| format!("failed to read export '{}': {e}", dir.display());
+    let mut files = BTreeMap::new();
+    let mut remaining = MAX_EXPORT_BYTES;
+    for entry in fs::read_dir(dir).map_err(fail)? {
+        let entry = entry.map_err(fail)?;
+        if files.len() == MAX_EXPORT_FILES {
+            return Err(format!("export holds more than {MAX_EXPORT_FILES} files"));
+        }
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| "export file name is not UTF-8".to_string())?;
+        let data = read_bounded_regular_file(&entry.path(), remaining, "export file", false)?;
+        remaining -= data.len() as u64;
+        files.insert(name, data);
+    }
+    Ok(files)
+}
+
 fn trim_trailing_newlines(mut bytes: Vec<u8>) -> Vec<u8> {
     while let Some(&last) = bytes.last() {
         if last == b'\n' || last == b'\r' {
@@ -500,6 +552,7 @@ fn read_input_file(path: &Path, label: &str, max_bytes: u64) -> Result<Vec<u8>, 
 pub fn run_command(command: Command) -> Result<Option<VerifyReport>, String> {
     match command {
         Command::Help => Ok(None),
+        Command::VerifyExport { dir } => Ok(Some(verify_export_files(&read_export_dir(&dir)?))),
         Command::VerifyManifest {
             file,
             key,

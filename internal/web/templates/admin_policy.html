@@ -1,5 +1,6 @@
 {{define "content"}}
 <p>{{msg "admin.policy.current" (printf "%d" .D.Version) .Dec}}</p>
+<p>{{msg "admin.policy.decision_method"}}</p>
 {{$notice := msgAround "admin.policy.notice"}}<p>{{$notice.Before}}<a href="/n/{{.Slug}}/policy">{{msg "admin.policy.change_log"}}</a>{{$notice.After}}</p>
 {{with .D.Pending}}
 <section aria-labelledby="pend-h" class="notice" role="note"><h2 id="pend-h">{{msg "admin.policy.scheduled_title"}}</h2>

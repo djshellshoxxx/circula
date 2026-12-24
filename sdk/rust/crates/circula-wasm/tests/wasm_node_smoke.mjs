@@ -880,6 +880,112 @@ check("preflight_rejects_ambiguous_or_incomplete_facts", () => {
   }
 });
 
+check("export_preflight", () => {
+  const data = vectors("export-vectors.json");
+  assert.equal(data.protocol, "CPS-014");
+  const { vectors: cases } = data;
+  assert.equal(cases.length, 43);
+  for (const { id, input, expected } of cases) {
+    // The op requires explicit facts: expand fixture shortcuts here.
+    const request = { op: "export_preflight", ...input };
+    if (input.operation === "create") {
+      request.hour_limit = input.hour_limit ?? 0;
+      request.prior_exports = input.prior_exports ?? 0;
+      request.snapshot = input.snapshot ?? null;
+    }
+    const result = evalJson(request);
+    if (expected.result === "allowed") {
+      assert.deepEqual(result, { ok: true, result: expected }, id);
+    } else {
+      // ok is true only for an allowed decision, so callers fail closed.
+      assert.equal(result.ok, false, id);
+      assert.equal(result.result, undefined, id);
+      assert.equal(result.error.code, expected.result, id);
+      assert.equal(expected.projection, "none", id);
+      // The admission audit stays committed when the snapshot recheck fails.
+      assert.equal(result.error.detail === "audited", expected.audited, id);
+    }
+  }
+});
+
+check("network_access_preflight", () => {
+  const data = vectors("network-scope-vectors.json");
+  assert.equal(data.protocol, "CPS-015");
+  assert.equal(data.cases.length, 96);
+  const bindings = {
+    any: "any", same: { only: "net-a" }, other: { only: "net-b" },
+  };
+  for (const [index, c] of data.cases.entries()) {
+    const result = evalJson({
+      op: "network_access_preflight",
+      scopes: c.scopes,
+      must_change_password: c.reset,
+      binding: bindings[c.binding],
+      network: "net-a",
+      required: c.action,
+      member: c.member,
+    });
+    if (c.expected === "continue") {
+      assert.deepEqual(result, { ok: true, result: { result: "continue" } }, `case ${index}`);
+    } else {
+      assert.equal(result.ok, false, `case ${index}`);
+      assert.equal(result.error.code, c.expected, `case ${index}`);
+    }
+  }
+});
+
+check("export_and_network_preflight_reject_ambiguous_or_incomplete_facts", () => {
+  const facts = {
+    actor: "active", read: true, network_visible: true, admin: true,
+    mfa_missing: false, erased: false, report_conflict: false,
+  };
+  const create = {
+    op: "export_preflight", operation: "create", scope: "ledger", format: "json",
+    facts, snapshot: null, hour_limit: 0, prior_exports: 0,
+  };
+  assert.equal(evalJson(create).ok, true);
+  for (const override of [
+    { format: undefined }, { snapshot: undefined }, { hour_limit: undefined },
+    { prior_exports: undefined }, { hour_limit: -1 }, { hour_limit: "1" },
+    { hour_limit: 2 ** 32 }, { operation: "recreate" }, { admin: true },
+    { facts: { ...facts, actor: "root" } },
+    { facts: { ...facts, admin: undefined } },
+    { snapshot: { ...facts, extra: true } },
+  ]) {
+    assert.equal(evalJson({ ...create, ...override }).ok, false, JSON.stringify(override));
+  }
+  const download = {
+    op: "export_preflight", operation: "download", scope: "ledger", facts,
+  };
+  assert.equal(evalJson(download).ok, true);
+  for (const key of ["format", "snapshot", "hour_limit", "prior_exports"]) {
+    assert.equal(evalJson({ ...download, [key]: null }).ok, false, key);
+  }
+  // A principal change between admission and recheck fails closed.
+  const swapped = evalJson({ ...create, snapshot: { ...facts, actor: "system" } });
+  assert.equal(swapped.ok, false);
+  assert.equal(swapped.error.code, "forbidden");
+  assert.equal(swapped.error.detail, "audited");
+
+  const net = {
+    op: "network_access_preflight", scopes: ["read"], must_change_password: false,
+    binding: "any", network: "net-a", required: "read", member: true,
+  };
+  assert.equal(evalJson(net).ok, true);
+  for (const override of [
+    { scopes: undefined }, { binding: undefined }, { member: undefined },
+    { must_change_password: undefined }, { scopes: ["read", "read"] },
+    { scopes: ["admin"] }, { required: "admin" }, { binding: null },
+    { binding: "same" }, { binding: { only: 1 } }, { member: 1 }, { extra: true },
+  ]) {
+    assert.equal(evalJson({ ...net, ...override }).ok, false, JSON.stringify(override));
+  }
+  // Network IDs compare exactly.
+  const caseMismatch = evalJson({ ...net, binding: { only: "Net-A" } });
+  assert.equal(caseMismatch.ok, false);
+  assert.equal(caseMismatch.error.code, "not-found");
+});
+
 console.log(
   JSON.stringify({
     status: "ok",

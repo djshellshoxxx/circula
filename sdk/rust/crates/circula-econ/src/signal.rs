@@ -6,6 +6,8 @@
 //! insert warrants audit and reviewer notification, excluding both subjects.
 //! As in Go, isolate failures in a savepoint so they never obstruct the trade.
 
+use core::fmt;
+
 /// Rule evaluated by the host.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -99,6 +101,18 @@ pub enum Error {
     PeriodOverflow,
 }
 
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Policy => write!(f, "econ: signal policy out of range"),
+            Self::Identity => write!(f, "econ: signal identity invalid"),
+            Self::PeriodOverflow => write!(f, "econ: signal period overflow"),
+        }
+    }
+}
+
+impl core::error::Error for Error {}
+
 /// Evaluate a sliding window (exclusive start, inclusive end) and a fixed
 /// deduplication period. Adapters can skip all signal work when disabled.
 pub fn preflight<'a>(
@@ -176,4 +190,50 @@ pub fn preflight<'a>(
         observed,
         candidate,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::string::ToString;
+
+    const RULE: Rule = Rule {
+        enabled: true,
+        threshold: 3,
+        window_ms: 3_600_000,
+    };
+
+    #[test]
+    fn signal_error_is_core_error_with_fixed_display() {
+        for (e, text) in [
+            (Error::Policy, "econ: signal policy out of range"),
+            (Error::Identity, "econ: signal identity invalid"),
+            (Error::PeriodOverflow, "econ: signal period overflow"),
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert_eq!(dyn_err.to_string(), text);
+            assert!(dyn_err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn signal_error_display_never_echoes_identities() {
+        const SECRET: &str = "secret-member-7f3a";
+        let same = Party {
+            member: SECRET,
+            account: SECRET,
+        };
+        let err = preflight(
+            SECRET,
+            1_000_000,
+            RULE,
+            Trigger::Completion(same, same),
+            &[],
+            &[],
+        )
+        .err()
+        .expect("identical members are refused");
+        assert_eq!(err, Error::Identity);
+        assert!(!err.to_string().contains(SECRET));
+    }
 }

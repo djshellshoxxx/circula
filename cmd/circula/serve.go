@@ -148,6 +148,9 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 		return code
 	}
 	cfg, vals, err := sf.Resolve(os.LookupEnv, true)
+	if err == nil {
+		err = checkServeFiles(cfg) // before the database is opened (OPS-007)
+	}
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: invalid configuration:\n%v\n", err)
 		return exitUsage

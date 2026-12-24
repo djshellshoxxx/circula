@@ -137,7 +137,9 @@ func TestFR095WebExportSizeLimitAbortsCleanly(t *testing.T) {
 // http.ErrAbortHandler, never finalizes a valid partial ZIP, and logs
 // outcome="duration_limit" with zero PII.
 func TestFR095WebExportDurationLimitAbortsCleanly(t *testing.T) {
-	_, s, c, slow, logs := fr095WebFixture(t, 1<<20, 10*time.Millisecond, slog.LevelInfo)
+	// The limit also covers the snapshot work before the first row, so it must
+	// outlast that setup on a loaded runner; the store then blocks until it fires.
+	_, s, c, slow, logs := fr095WebFixture(t, 1<<20, 2*time.Second, slog.LevelInfo)
 	slow.blockAfterRow.Store(true)
 	rec := httptest.NewRecorder()
 	panicked := invokeWebExport(s, c, rec, service.ExportLedger, service.FormatJSON)

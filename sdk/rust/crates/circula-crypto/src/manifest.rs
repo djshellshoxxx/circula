@@ -4,7 +4,7 @@
 //! Wire formats match Go `cmd/circula/snapshot.go` (`Manifest`, `manifestMAC`,
 //! `checkManifestAuth`, `readManifest`).
 
-use crate::go_json::go_escape_json_bytes;
+use crate::go_json::to_go_json_vec;
 use crate::secret::{ct_eq_slices, SecretBytes};
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -438,9 +438,7 @@ pub fn canonical_manifest_v2_payload(manifest: &BackupManifest) -> Result<Vec<u8
     payload.hmac_sha256.clear();
     payload.file.clear();
     payload.created_at = created_nano_utc;
-    let raw =
-        serde_json::to_vec(&payload).map_err(|e| ManifestError::InvalidJson(e.to_string()))?;
-    Ok(go_escape_json_bytes(raw))
+    to_go_json_vec(&payload).map_err(|e| ManifestError::InvalidJson(e.to_string()))
 }
 
 /// Computes the lowercase hex HMAC-SHA256 for `manifest` under `manifest.hmac_version`.

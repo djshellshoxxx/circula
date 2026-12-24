@@ -5,7 +5,8 @@
 //! `anchorNetwork`, `anchorCheckpoint`, `anchorMAC`, `anchorDBID`,
 //! `verifyAnchor`).
 
-use crate::go_json::go_escape_json_bytes;
+use crate::go_json::to_go_json_vec;
+use crate::secret::ct_eq_slices;
 use alloc::collections::BTreeSet;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -13,7 +14,6 @@ use core::fmt;
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
 use zeroize::Zeroizing;
 
 type HmacSha256 = Hmac<Sha256>;
@@ -180,8 +180,8 @@ pub fn compute_anchor_mac(anchor: &AuditAnchor, key: &[u8]) -> Result<String, An
     }
     let mut payload = anchor.clone();
     payload.mac = None;
-    let raw = serde_json::to_vec(&payload).map_err(|e| AnchorError::InvalidJson(e.to_string()))?;
-    let canonical = go_escape_json_bytes(raw);
+    let canonical =
+        to_go_json_vec(&payload).map_err(|e| AnchorError::InvalidJson(e.to_string()))?;
     let mut mac = HmacSha256::new_from_slice(key).map_err(|_| AnchorError::EmptyKey)?;
     mac.update(&canonical);
     let tag: [u8; 32] = mac.finalize().into_bytes().into();
@@ -238,7 +238,7 @@ pub fn verify_anchor(
         (Some(_), None) => Ok(AnchorAuthStatus::MissingMac),
         (Some(k), Some(got)) => {
             let want = compute_anchor_mac(anchor, k)?;
-            if bool::from(want.as_bytes().ct_eq(got.as_bytes())) {
+            if ct_eq_slices(want.as_bytes(), got.as_bytes()) {
                 Ok(AnchorAuthStatus::Verified)
             } else {
                 Err(AnchorError::MacMismatch)
