@@ -23,3 +23,15 @@ circula-econ.workspace = true
 circula-crypto.workspace = true
 circula-verify = { version = "=0.1.0", path = "../circula-verify", optional = true }
 circula-client = { version = "=0.1.0", path = "../circula-client", optional = true }
+
+[[example]]
+name = "audit_chain_verify"
+required-features = ["std"]
+
+[[example]]
+name = "ledger_transfer"
+required-features = ["std"]
+
+[[example]]
+name = "money_roundtrip"
+required-features = ["std"]
