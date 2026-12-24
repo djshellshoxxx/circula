@@ -76,6 +76,8 @@ Validation runs before the database is opened or a port is bound. A failure name
 | `audit-mirror-file` | `CIRCULA_AUDIT_MIRROR_FILE` | none | no | Offer committed audit metadata to a bounded, best-effort JSONL mirror (RB-012). See [Audit mirror](#audit-mirror-rb-012). |
 | `state-dir` | `CIRCULA_STATE_DIR` | directory of `database` | no | Where runtime state lives: today only the web signing key `circula-web.key` (see below). Created `0700` when missing. |
 | `export-spool-dir` | `CIRCULA_EXPORT_SPOOL_DIR` | `<state-dir>/export-spool` | no | Where API export archives are written and kept until they expire. Created `0700` when missing; `serve` refuses to start if it cannot write there. See [Export spool](#export-spool-fr-095-br-06). |
+| `export-max-bytes` | `CIRCULA_EXPORT_MAX_BYTES` | `33554432` (32 MiB) | no | Maximum bytes for a single export's uncompressed payload and spooled archive (`65536` to `67108864`, i.e. 64 KiB to 64 MiB; FR-095, operator-adjustable pending OQ-FR-3). See [Export spool](#export-spool-fr-095-br-06). |
+| `export-max-duration` | `CIRCULA_EXPORT_MAX_DURATION` | `30s` | no | Maximum duration for a single export's read snapshot and stream (`1s` to `10m`; FR-095, operator-adjustable pending OQ-FR-3). See [Export spool](#export-spool-fr-095-br-06). |
 
 ## Secrets
 
@@ -90,7 +92,7 @@ ignored. Each secret must have at least 16 characters; use 32 random characters 
 | `CIRCULA_SETUP_SECRET` | FR-002. With a secret, the network-creation page (`/setup`) asks for it and refuses without it. The secret is spent by its first successful use and stays spent across restarts (SEC-028): the use is recorded in the audit log (`setup.secret_used`). To allow exactly one more network, stop the service and run `circula setup-reset` (audited as `setup.secret_reset`, system actor), then start it again; change the secret too if it may have leaked. Remove it from the configuration once the first network exists. Without a secret, any signed-in person may create a network, and `serve` logs a warning at start. Wrong guesses are rate limited per client address. |
 | `CIRCULA_METRICS_TOKEN` | SA-15. When set, `/metrics` also requires `Authorization: Bearer <token>`. Set it whenever a reverse proxy runs on the same host: such a proxy reaches `/metrics` from loopback. Independently, `/metrics` always refuses requests carrying any proxy header (`X-Forwarded-*`, `Forwarded`, `X-Real-IP`, `Via`) and requests from a `trusted-proxies` address. |
 | `CIRCULA_MFA_SECRET` | SEC-007. When set, authenticator seeds are stored AES-256-GCM sealed under a key derived from it; otherwise they are stored base32-encoded. Losing or changing it makes sealed seeds unreadable: affected people must disable (recovery code) and re-enrol. Set it before people enrol. See `docs/dev/mfa.md`. |
-| `CIRCULA_BACKUP_ENCRYPTION_KEY` | OPS-019, SEC-028. Encrypts backups (AES-256-GCM). 32 random bytes in base64 (`circula keygen`, recommended) or a passphrase of 16+ characters. Must differ from the backup key. Without it backups are plaintext and `serve` warns. See [backup-restore.md](backup-restore.md#encryption-at-rest-ops-019-sec-028). |
+| `CIRCULA_BACKUP_ENCRYPTION_KEY` | OPS-019, SEC-028. Encrypts backups (AES-256-GCM). 32 random bytes in base64 (`circula keygen`, recommended) or a passphrase of 16+ characters. Must differ from the backup key. Required by default (`backup-require-encryption=true`); without it configuration fails to load unless both `backup-require-encryption=false` and `backup-allow-plaintext-synthetic=true` are set for synthetic dev/test data. See [backup-restore.md](backup-restore.md#encryption-at-rest-ops-019-sec-028). |
 | `CIRCULA_AUDIT_ANCHOR_KEY` | RB-010. HMAC key for audit anchors written by `circula audit-anchor write` and the backup job. |
 | `CIRCULA_BACKUP_KEY` | SA-07. Signs backup manifests (HMAC-SHA-256) and is required to restore them. Without it `restore` refuses unless `-allow-unsigned` is passed, and `serve` warns when scheduled backups run unsigned (SA2-11). See [backup-restore.md](backup-restore.md#authenticity-and-the-backup-key). |
 
@@ -258,10 +260,15 @@ process stops. On Linux and macOS the file is unlinked as soon as it is created,
 listing and nothing is left behind after a crash; the disk space is still used while the export lives. On other
 platforms the files stay named `circula-export-*.zip` and `serve` deletes leftovers at start.
 
-Bounds, fixed in this build: at most 64 MiB of archives in total, stored and still being written together. Every chunk
-is reserved against that cap before it is written, so parallel exports stop with `503 unavailable` instead of filling
-the disk. At most 50 exports are held, 5 per person, and 4 run at once; running exports count as held. Plan for
-64 MiB of free space in this directory. A tmpfs mount works but its contents count against memory.
+Bounds: each individual export is bounded by `export-max-bytes` (default `33554432`, 32 MiB; range `65536` to `67108864`,
+covering uncompressed payload and spooled archive bytes) and `export-max-duration` (default `30s`; range `1s` to `10m`,
+covering the read snapshot and stream); exceeding either limit aborts the export honestly without releasing a partial
+archive, and outcomes are observed via `circula_exports_total`, `circula_export_duration_seconds`, and
+`circula_export_bytes_total` on `/metrics` (FR-095). Across all API exports together, the spool holds at most 64 MiB of
+archives in total, stored and still being written together (fixed in this build). Every chunk is reserved against that
+cap before it is written, so parallel exports stop with `503 unavailable` instead of filling the disk. At most 50
+exports are held, 5 per person, and 4 run at once; running exports count as held. Plan for 64 MiB of free space in this
+directory. A tmpfs mount works but its contents count against memory.
 
 The setting fails closed. `serve` creates the directory (`0700`) when it is missing, and refuses to start when the path
 is not a directory or a file cannot be created in it. If the directory becomes unusable while the service runs, each

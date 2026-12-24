@@ -209,6 +209,62 @@ printf '%s\n' "$PASSWORD" | circula admin create-operator -config /etc/circula/c
 The command creates a person. It does not grant a network role. Network roles are assigned inside each network by its
 administrators.
 
+## Erasing a departed member and processing deferred erasures (SEC-018)
+
+Erasure is irreversible and preserves the ledger and audit chains while clearing the departed member's personal fields
+(see [erasure.md](../dev/erasure.md)). Stop `serve` first (both commands acquire `<database>.lock`):
+
+```sh
+# anonymise one departed member immediately (refused if in-flight transactions or open disputes exist)
+circula erase-member -config /etc/circula/circula.json -network SLUG -member ID -reason "ticket 42: erasure request" -confirm
+
+# re-check and run deferred erasures whose blocking dispute has closed (idempotent)
+circula erasure process-deferred -config /etc/circula/circula.json -confirm
+```
+
+- Do not put personal data in `-reason` (audit events are append-only and hashed over `reason`).
+- `-confirm` is required on both commands; without it the command exits with code `2` and changes nothing.
+- `erase-member` prints cleared counts and whether the person record was erased (`exit 0`), or lists blockers on stderr
+  (`exit 1`). `erasure process-deferred` prints `deferred erasures: N processed, M still blocked` (`exit 0`) and never
+  runs automatically on dispute closure.
+
+## Verifying an export package (DAT-040)
+
+To verify any export `.zip` archive or unpacked directory against its `manifest.json` (schema version, file sizes,
+SHA-256 checksums, CSV/JSON row counts, unsafe/duplicate member names, and unlisted extra files):
+
+```sh
+circula verify-export /path/to/export.zip
+circula verify-export /path/to/unpacked-export-dir
+```
+
+`verify-export` is completely read-only and takes no `-config`, database, or lock, so it can run on any host or beside a
+running `serve`. Exit `0`: `export ok: <N> file(s), scope <scope>, ledger_seq <seq>`. Exit `1`: unreadable package or
+one or more `FAIL` lines reported. Exit `2`: wrong arguments.
+
+## Importing a network export (GOV-022)
+
+`circula import-network` verifies a `full` JSON export package (`.zip` archive or unpacked directory: manifest, SHA-256
+checksums, ledger reconciliation, and audit hash chain) and atomically imports it into an empty target network in the
+configured database:
+
+```sh
+# 1. dry-run verification (no database or lock required; safe while serve runs)
+circula import-network -archive /path/to/full-export.zip -verify-only [-json]
+
+# 2. stop serve, then import atomically into the target database
+circula import-network -config /etc/circula/circula.json -archive /path/to/full-export.zip \
+  [-network-slug SLUG] [-network-name "Display Name"] [-operator "<your name>"] [-json]
+```
+
+- `-archive` is required. `-network-slug` defaults to the slug derived from the export; `-network-name` defaults to the
+  effective slug; `-operator` records platform audit attribution; `-json` prints structured JSON output.
+- Verification always runs completely before any lock or database is touched. In import mode, the command acquires
+  `<database>.lock` (stop `serve` first), commits all-or-nothing into an empty target network, and runs an independent
+  read-only post-commit `VerifyLedger` check.
+- Exit codes: `0` verified/imported and post-commit ledger check passed, `1` verification or import failure (database
+  unchanged on pre-commit failure), `2` invalid flags/config, `3` post-commit ledger verification failed.
+
 ## Incident contacts and severity
 
 The incident procedure is [incident-response.md](incident-response.md) (SEC-030): severity levels, roles, detection,

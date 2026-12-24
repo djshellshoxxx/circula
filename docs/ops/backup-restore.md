@@ -23,6 +23,8 @@ Each backup is two files:
   - `encrypted`, `cipher`, `plaintext_bytes`, `plaintext_sha256`: present on encrypted backups (see below). `bytes` and
     `sha256` then describe the ciphertext file on disk
   - `hmac_sha256`: present when `backup-key` is configured (see below). It also covers the encryption fields
+  - `backup_seq`: monotonic positive backup sequence number stamped when rollback tracking is active (omitted on older
+    manifests so historical signatures remain valid; covered by HMAC v2)
 
 Each snapshot is verified before it is named: it must pass the integrity check and, when its schema matches this binary,
 the ledger verification. A backup is written under a `.partial` name first and renamed only after every check passed.
@@ -210,13 +212,23 @@ key is never bypassed: an unsigned or wrongly signed manifest is refused even wi
 with write access to the backup directory substitutes a plaintext database and a matching manifest. `serve` logs a
 warning at start when scheduled backups run without `backup-key`.
 
-Rollback (replay of an older, genuine backup). The signature covers the creation time, schema version, size and digest,
-so a backup cannot be given a newer date. It does not stop an attacker from swapping in an older, validly signed backup
-(for example one from before a password change or before a member was removed). The manifest carries no sequence number
-or "latest" pointer, so `restore` cannot tell. Controls: restore prints the backup's `created_at` and the window of data
-that will be missing; check it against the restore record (`restore-<time>.json`) and your off-host copies, keep the
-backup directory write-protected from the service account, and after restoring any backup older than you expected make
-everyone change their password and re-check roles. A signed monotonic counter is a possible future change.
+Rollback (replay of an older, genuine backup). When `backup-key` is configured (or when a rollback anchor already exists
+in the destination directory), manual, scheduled and `pre-migration` backups stamp a monotonic `backup_seq` into the
+signed manifest and atomically advance `circula-rollback-anchor.json` (`0600`, signed with an HMAC-SHA-256 under
+`backup-key` with domain separation `circula-rollback-anchor-v1\n`, binding `backup_seq`, `created_at`, `schema_version`
+and `backup_sha256`). `pre-restore` backups do not advance the anchor. Before taking a `pre-restore` backup or changing
+the database, `restore` verifies the rollback anchor in both the configured `backup-dir` (defeating sidecar-directory
+bypasses where an older backup is copied into another directory) and the sidecar directory beside the backup file when
+distinct. Restoring a backup with a lower `backup_seq` or earlier `created_at` than the anchor is refused by default;
+for a deliberate rollback, pass `-allow-rollback`, which prints a warning and records `"allow_rollback": true` in
+`restore-<time>.json`. Equivocation (a different digest, schema version or timestamp claiming the anchored `backup_seq`),
+tampered or wrong-key anchors, unsigned anchors when `backup-key` is configured, signed anchors when no `backup-key` is
+configured, symlinks (including dangling symlinks) and malformed or oversized anchor files always fail closed and cannot
+be overridden with `-allow-rollback` or `-allow-unsigned`. Legacy backup directories with no `circula-rollback-anchor.json`
+remain restorable for backward compatibility. Because local backup storage can still be modified by a host compromise,
+copy `circula-rollback-anchor.json` off-host alongside your backups, verify the printed `created_at` and restore record
+(`restore-<time>.json`) against your off-host copies, and after restoring any backup older than expected make everyone
+change their password and re-check roles.
 
 Control. Set `CIRCULA_BACKUP_KEY` (or `backup-key-file`), a secret kept outside the backup location, on the host that
 takes and restores backups. Then every manifest carries an HMAC-SHA-256 over its format, time, schema version, size and
