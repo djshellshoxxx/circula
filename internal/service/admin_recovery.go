@@ -23,8 +23,9 @@ import (
 //     Any active member other than the requester may object once: an objection
 //     stops the procedure for good (ObjectAdminRecovery). Otherwise an operator
 //     finalises the request after the window (FinalizeAdminRecovery), and that
-//     applies it: an ordinary, permanent admin role assignment (grantRoleTx), and
-//     nothing else. No balance, entry, transaction or credit limit is touched.
+//     applies it: a temporary 14-day admin role assignment (grantRoleTx plus
+//     an admin_recovery_terms record), and nothing else. No balance, entry,
+//     transaction or credit limit is touched.
 //
 // The operator cannot start a request, cannot appoint on its own authority and
 // cannot complete a request alone; the finalising operator is a third one. Every step is audited at platform scope and

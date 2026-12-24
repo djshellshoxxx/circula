@@ -568,7 +568,10 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	if _, err := j.svc.ExpireOperatorAuthRequests(ctx, domain.SystemActor("job-operator-auth")); err != nil {
 		return err
 	}
-	_, err := j.svc.ExpireDelegations(ctx, domain.SystemActor("job-delegation"))
+	if _, err := j.svc.ExpireDelegations(ctx, domain.SystemActor("job-delegation")); err != nil {
+		return err
+	}
+	_, err := j.svc.ExpireGovernanceProposals(ctx, domain.SystemActor("job-governance-proposal"))
 	return err
 }
 

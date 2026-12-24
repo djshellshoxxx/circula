@@ -5192,5 +5192,20 @@
   },
   "validation.label.required_approvals": {
     "other": "Required approvals"
+  },
+  "validation.label.policy_version": {
+    "other": "Policy version"
+  },
+  "validation.label.review_notes": {
+    "other": "Review notes"
+  },
+  "validation.label.decision": {
+    "other": "Decision"
+  },
+  "validation.label.recommendation": {
+    "other": "Recommendation"
+  },
+  "validation.label.conflict_attested": {
+    "other": "Conflict-of-interest attestation"
   }
 }

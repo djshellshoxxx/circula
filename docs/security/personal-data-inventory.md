@@ -102,6 +102,18 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `operator_auth_approvals.reason` | free text | Reason recorded with an operator approval or rejection | As `operator_auth_approvals.operator_label` | Not exported | Kept: an operator record |
 | `authority_delegations.reason` | free text | Administrator's documented reason for granting a scoped delegation | Lifetime of the network (append-only) | Not exported | Kept: an administrator's record; reasons must not name people |
 | `authority_delegations.revoke_reason` | free text | Reason a delegation was revoked, renounced, or closed on expiry | As `authority_delegations.reason` | Not exported | Kept: an administrator's or system record |
+| `policy_objections.reason` | free text | Member's objection to a pending scheduled policy change (GOV-006, GOV-016, up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views show anonymized reason without objector ID | Kept: governance record (reasons must not name people; DEC-020 open) |
+| `policy_objections.admin_response` | free text | Administrator's written governance response to a policy objection (up to 500 characters) | Lifetime of the network (append-only once set) | Not exported | Kept: an administrator's record |
+| `governance_proposals.title` | free text | Title of a community governance proposal (up to 120 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.body` | free text | Body text of a community governance proposal (up to 2000 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.rationale` | free text | Author's rationale for a community governance proposal (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `governance_proposals.review_notes` | free text | Reviewer's written notes on a governance proposal (up to 2000 characters) | Lifetime of the network | Not exported | Kept: a reviewer's record |
+| `governance_proposals.decision_rationale` | free text | Administrator's written final disposition rationale (up to 2000 characters) | Lifetime of the network (append-only once set) | Not exported | Kept: an administrator's record |
+| `governance_proposal_reviews.rationale` | free text | Independent reviewer's assessment rationale (up to 2000 characters) | Lifetime of the network (append-only) | Not exported | Kept: a reviewer's record |
+| `governance_proposal_objections.reason` | free text | Member's objection during a proposal's 48-hour objection period (up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views hide objector ID | Kept: governance record |
+| `reviewer_recusals.reason` | free text | Optional reason for a reviewer's conflict-of-interest self-recusal (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: a reviewer's record |
+| `reviewer_nominations.rationale` | free text | Nominator's rationale for nominating a community reviewer (up to 500 characters) | Lifetime of the network (append-only) | Not exported | Kept: governance record |
+| `reviewer_nomination_objections.reason` | free text | Member's objection during a reviewer nomination's 48-hour objection period (up to 500 characters) | Lifetime of the network (append-only) | Not exported; member views hide objector ID | Kept: governance record |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -176,6 +188,9 @@ subject and no free text, so they name no member.
 | `erasure_deferral_outcomes` | `deferral_id`, `outcome`, `done_at` |
 | `erasure_deferrals` | `id`, `network_id`, `member_id`, `person_id`, `requested_at`, `reason_code`, `requested_by` |
 | `erasure_deferral_supersessions` | `deferral_id`, `superseded_by`, `superseded_at` |
+| `governance_proposal_objections` | `id`, `proposal_id`, `network_id`, `member_id`, `created_at` |
+| `governance_proposal_reviews` | `id`, `proposal_id`, `network_id`, `reviewer_member_id`, `recommendation`, `conflict_attested`, `created_at` |
+| `governance_proposals` | `id`, `network_id`, `author_member_id`, `category`, `status`, `adopted_policy_version`, `objection_ends_at`, `expires_at`, `created_at`, `updated_at`, `closed_at` |
 | `idempotency_keys` | `network_id`, `actor_id`, `operation`, `key`, `fingerprint`, `result_ref`, `created_at`, `expires_at` |
 | `invitations` | `id`, `network_id`, `created_by`, `created_at`, `expires_at`, `used_at`, `used_by`, `revoked_at` |
 | `listings` | `id`, `network_id`, `member_id`, `type`, `price`, `status`, `created_at`, `updated_at` |
@@ -198,8 +213,12 @@ subject and no free text, so they name no member.
 | `person_mfa` | `person_id`, `enabled`, `last_step`, `created_at`, `enabled_at` |
 | `person_prefs` | `person_id`, `updated_at` |
 | `persons` | `id`, `created_at`, `must_change_password` |
+| `policy_objections` | `id`, `network_id`, `policy_version`, `member_id`, `status`, `responded_by`, `responded_at`, `created_at`, `withdrawn_at` |
 | `recovery_codes` | `person_id`, `used_at` |
 | `reports` | `id`, `network_id`, `reporter_id`, `target_type`, `target_id`, `category`, `status`, `created_at`, `handled_by`, `handled_at`, `dispute_id` |
+| `reviewer_nomination_objections` | `id`, `nomination_id`, `network_id`, `member_id`, `created_at` |
+| `reviewer_nominations` | `id`, `network_id`, `nominee_member_id`, `nominator_member_id`, `status`, `objection_ends_at`, `responded_at`, `confirmed_by`, `confirmed_at`, `role_assignment_id`, `created_at` |
+| `reviewer_recusals` | `id`, `network_id`, `member_id`, `target_type`, `target_id`, `created_at` |
 | `role_assignments` | `id`, `network_id`, `member_id`, `role`, `granted_at`, `granted_by`, `revoked_at` |
 | `schema_migrations` | `version`, `name`, `applied_at` |
 | `security_notices` | `id`, `person_id`, `kind`, `created_at`, `seen_at` |
