@@ -131,7 +131,11 @@ var sec004Reviewed = map[string]sec004Route{
 	"GET /n/{slug}/challenges":                        {Why: "list and form: member's own decision challenges (GOV-016)"},
 	"GET /n/{slug}/challenges/{id}":                   {Why: "detail: single decision challenge (GOV-016)", ID: "challenge"},
 	"GET /n/{slug}/admin/challenges":                  {Why: "list: independent reviewer and administrator challenge queue (GOV-016)"},
+	"GET /n/{slug}/admin/delegations":                 {Why: "list and form: delegated authority management (SEC-012)"},
 	"GET /n/{slug}/governance":                        {Why: "detail: governance status, authority explanations, and decision history"},
+	"GET /n/{slug}/governance/proposals":              {Why: "list and form: community governance proposals"},
+	"GET /n/{slug}/governance/proposals/{id}":         {Why: "detail: single community governance proposal", ID: "proposal"},
+	"GET /n/{slug}/governance/reviewers":              {Why: "list and forms: reviewer nominations and conflict self-recusal"},
 }
 
 // sec004Ephemeral names the only columns left out of the fingerprint. Each is
@@ -460,7 +464,7 @@ func TestSEC004_FingerprintDetectsChange(t *testing.T) {
 }
 
 type sec004Fix struct {
-	slug, member, departed, trade, pending, dispute, listing, challenge, token, session string
+	slug, member, departed, trade, pending, dispute, listing, challenge, proposal, token, session string
 }
 
 func (f sec004Fix) ids(kind string) string {
@@ -479,6 +483,8 @@ func (f sec004Fix) ids(kind string) string {
 		return f.listing
 	case "challenge":
 		return f.challenge
+	case "proposal":
+		return f.proposal
 	}
 	return ""
 }
@@ -546,6 +552,10 @@ func TestSEC004_GETRoutesChangeNoState(t *testing.T) {
 	dora, doraM := w.env.Member(w.admin, w.net, "dora@example.org")
 	testutil.Must(w.env.Svc.DepartMember(w.env.Ctx, w.admin, w.net.ID, service.DepartInput{MemberID: doraM.ID, ReasonCode: domain.RemovalRuleBreach, Reason: "left"}))
 	ch := testutil.Must(w.env.Svc.OpenChallenge(w.env.Ctx, dora, w.net.ID, service.ChallengeInput{Kind: service.ChallengeRemoval, Reason: "sec004 challenge fixture"}))
+	prop := testutil.Must(w.env.Svc.CreateGovernanceProposal(w.env.Ctx, w.alice, w.net.ID, service.GovernanceProposalInput{
+		Category: domain.ProposalCommunityRule, Title: "SEC-004 proposal fixture",
+		Body: "Read-only GET check fixture.", Rationale: "Ensure detail page GET changes no state.", IdempotencyKey: "sec004-gp1",
+	}))
 	// A second completed trade, so the dispute and the plain trade differ.
 	plain := w.env.Trade(w.net.ID, w.bob, w.alice, w.bobM, w.aliceM, 200)
 
@@ -557,7 +567,7 @@ func TestSEC004_GETRoutesChangeNoState(t *testing.T) {
 	var people []who
 	for _, p := range []struct{ name, login string }{{"admin", "admin@example.org"}, {"alice", "alice@example.org"}, {"bob", "bob@example.org"}, {"dora (departed)", "dora@example.org"}, {"anonymous", ""}} {
 		br := w.browser(t)
-		fix := sec004Fix{slug: w.net.Slug, member: w.bobM.ID, departed: doraM.ID, trade: plain.ID, pending: pend.ID, dispute: dis.ID, listing: listing.ID, challenge: ch.ID, token: token}
+		fix := sec004Fix{slug: w.net.Slug, member: w.bobM.ID, departed: doraM.ID, trade: plain.ID, pending: pend.ID, dispute: dis.ID, listing: listing.ID, challenge: ch.ID, proposal: prop.ID, token: token}
 		if p.login != "" {
 			br.login(p.login)
 			_, _, fix.session = browserSession(t, br)

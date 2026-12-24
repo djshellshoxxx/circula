@@ -36,6 +36,7 @@
 {{$challenges := msgAround "overview.manage_challenges"}}<li>{{$challenges.Before}}<a href="/n/{{.Slug}}/admin/challenges">{{msg "overview.link_challenges"}}</a>{{$challenges.After}}</li>
 <li><a href="/n/{{.Slug}}/review/activity-signals">{{msg "signals.title"}}</a>: {{msg "signals.manage_hint"}}</li>
 {{$governance := msgAround "overview.manage_governance"}}<li>{{$governance.Before}}<a href="/n/{{.Slug}}/governance">{{msg "overview.link_governance"}}</a>{{$governance.After}}</li>
+{{$delegations := msgAround "overview.manage_delegations"}}<li>{{$delegations.Before}}<a href="/n/{{.Slug}}/admin/delegations">{{msg "overview.link_delegations"}}</a>{{$delegations.After}}</li>
 {{$support := msgAround "overview.manage_support"}}<li>{{$support.Before}}<a href="/help#support-boundaries">{{msg "overview.link_support"}}</a>{{$support.After}}</li>
 </ul>
 {{end}}

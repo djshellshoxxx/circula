@@ -96,6 +96,30 @@ var fieldLabels = map[string]string{
 	// E13 listing price filter bounds.
 	"min_price": messages.Text("listing.filter_price_min"),
 	"max_price": messages.Text("listing.filter_price_max"),
+	// Round 2 governance UI labels.
+	"policy_version":    messages.Text("validation.label.policy_version"),
+	"recommendation":    messages.Text("validation.label.recommendation"),
+	"conflict_attested": messages.Text("validation.label.conflict_attested"),
+	"nominee_id":        messages.Text("validation.label.nominee_id"),
+	"grantee_member_id": messages.Text("validation.label.grantee_member_id"),
+	"duration_days":     messages.Text("validation.label.duration_days"),
+	"findings":          messages.Text("validation.label.findings"),
+	"decision":          messages.Text("validation.label.decision"),
+	// Round 1 distributed authority, governance, and emergency accountability field labels.
+	"reviewer_operator":      messages.Text("validation.label.reviewer_operator"),
+	"review_notes":           messages.Text("validation.label.review_notes"),
+	"single_operator_mode":   messages.Text("validation.label.single_operator_mode"),
+	"operation":              messages.Text("validation.label.operation"),
+	"required_approvals":     messages.Text("validation.label.required_approvals"),
+	"request_ttl":            messages.Text("validation.label.request_ttl"),
+	"remediation_status":     messages.Text("validation.label.remediation_status"),
+	"author_operator":        messages.Text("validation.label.author_operator"),
+	"notify_delay":           messages.Text("validation.label.notify_delay"),
+	"consumed_by":            messages.Text("validation.label.consumed_by"),
+	"escalation_operator":    messages.Text("validation.label.escalation_operator"),
+	"notify_delay_condition": messages.Text("validation.label.notify_delay_condition"),
+	"total_operators":        messages.Text("validation.label.total_operators"),
+	"session_id":             messages.Text("validation.label.session_id"),
 }
 
 func label(f string) string {

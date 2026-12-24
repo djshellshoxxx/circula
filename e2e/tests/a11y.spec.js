@@ -220,6 +220,7 @@ const STATE_CHECKS = {
   pending: ['a11y-governance.spec.js', 'waiting for approval'],
   networks: ['a11y-governance.spec.js', 'networks list (no network yet)'],
   challenge_detail: ['a11y-governance.spec.js', 'challenge detail'],
+  governance_proposal_detail: ['a11y-governance.spec.js', 'governance proposal detail'],
   security: ['security.spec.js', 'security (two-step off)'],
   mfa_enrol: ['security.spec.js', 'two-step set-up start'],
   mfa_recovery: ['security.spec.js', 'two-step recovery codes shown'],

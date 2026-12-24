@@ -4084,7 +4084,7 @@
     "other": "Current policy is version %[1]s. Saving creates a new version; earlier versions are kept. Decimal places (%[2]d) cannot be changed."
   },
   "admin.policy.decision_method": {
-    "other": "Who decides: any one network administrator can change these rules. Members do not vote. While dual control applies, a large raise of the default credit limit or sign-up grant, or loosening dual control, needs the platform operator."
+    "other": "Who decides: any one network administrator can change these rules. Members do not vote. Active members can record objections during a scheduled change's notice period (GOV-006, GOV-016). While dual control applies, a large raise of the default credit limit or sign-up grant, or loosening dual control, needs the platform operator."
   },
   "admin.policy.notice": {
     "other": "Changes that could disadvantage members (less default credit, a shorter dispute window, a different departure rule, a more open way to join) are announced first and take effect after at least 14 days. The %[1]s shows members what changed and when."
@@ -5684,5 +5684,1038 @@
   },
   "signals.conflict": {
     "other": "Signal not resolved. This signal has already been resolved or is no longer open. Nothing changed."
+  },
+  "validation.label.policy_version": {
+    "other": "Policy version"
+  },
+  "validation.label.recommendation": {
+    "other": "Recommendation"
+  },
+  "validation.label.conflict_attested": {
+    "other": "Conflict-of-interest attestation"
+  },
+  "validation.label.nominee_id": {
+    "other": "Nominee"
+  },
+  "validation.label.grantee_member_id": {
+    "other": "Member"
+  },
+  "validation.label.duration_days": {
+    "other": "Duration (days)"
+  },
+  "validation.label.findings": {
+    "other": "Findings"
+  },
+  "validation.label.decision": {
+    "other": "Decision"
+  },
+  "validation.label.reviewer_operator": {
+    "other": "Reviewing operator"
+  },
+  "validation.label.review_notes": {
+    "other": "Review notes"
+  },
+  "validation.label.single_operator_mode": {
+    "other": "Single-operator mode"
+  },
+  "validation.label.operation": {
+    "other": "Operation"
+  },
+  "validation.label.required_approvals": {
+    "other": "Required approvals"
+  },
+  "validation.label.request_ttl": {
+    "other": "Request expiry window"
+  },
+  "validation.label.remediation_status": {
+    "other": "Remediation status"
+  },
+  "validation.label.author_operator": {
+    "other": "Report author operator"
+  },
+  "validation.label.notify_delay": {
+    "other": "Notification delay"
+  },
+  "validation.label.consumed_by": {
+    "other": "Consuming operator"
+  },
+  "validation.label.escalation_operator": {
+    "other": "Escalation operator"
+  },
+  "validation.label.notify_delay_condition": {
+    "other": "Notification delay condition"
+  },
+  "validation.label.total_operators": {
+    "other": "Total operators"
+  },
+  "validation.label.session_id": {
+    "other": "Session reference"
+  },
+  "rules.objections.heading": {
+    "other": "Objections to scheduled policy version %[1]s"
+  },
+  "rules.objections.intro": {
+    "other": "Active members can record written objections during the notice period (GOV-006, GOV-016). Objections are shown anonymously to other members and in full to network administrators. Recording an objection does not block or alter the scheduled change."
+  },
+  "rules.objections.counts": {
+    "other": "%[1]d total (%[2]d active, %[3]d withdrawn)."
+  },
+  "rules.objections.none": {
+    "other": "No objections have been recorded for this scheduled change yet."
+  },
+  "rules.objections.item_mine": {
+    "other": "Your objection"
+  },
+  "rules.objections.item_other": {
+    "other": "Member objection (identity hidden)"
+  },
+  "rules.objections.status_recorded": {
+    "other": "Recorded"
+  },
+  "rules.objections.status_withdrawn": {
+    "other": "Withdrawn"
+  },
+  "rules.objections.recorded_at": {
+    "other": "Recorded %[1]s"
+  },
+  "rules.objections.withdrawn_at": {
+    "other": "Withdrawn %[1]s"
+  },
+  "rules.objections.admin_response_label": {
+    "other": "Administrator response: %[1]s"
+  },
+  "rules.objections.responded_at": {
+    "other": "Responded %[1]s"
+  },
+  "rules.objections.withdraw": {
+    "other": "Withdraw objection"
+  },
+  "rules.objections.withdrawn_flash": {
+    "other": "Your objection was withdrawn."
+  },
+  "rules.objections.form_heading": {
+    "other": "Record an objection"
+  },
+  "rules.objections.reason_label": {
+    "other": "Reason for your objection"
+  },
+  "rules.objections.reason_hint": {
+    "other": "Explain your concern with the scheduled policy change. Other members see this text without your name."
+  },
+  "rules.objections.reason_required": {
+    "other": "Reason: enter a reason for your objection."
+  },
+  "rules.objections.invalid": {
+    "other": "Objection not recorded. Fix the problems below. Nothing changed."
+  },
+  "rules.objections.submit": {
+    "other": "Record objection"
+  },
+  "rules.objections.submitted_flash": {
+    "other": "Your objection to scheduled policy version %[1]s was recorded."
+  },
+  "rules.objections.already_recorded": {
+    "other": "You already have an active objection recorded for this scheduled change."
+  },
+  "rules.objections.active_only": {
+    "other": "Only active members can record objections."
+  },
+  "admin.policy.objections.heading": {
+    "other": "Recorded objections for scheduled policy version %[1]s"
+  },
+  "admin.policy.objections.intro": {
+    "other": "Review member objections recorded during the notice period (GOV-006, GOV-016). Lasting administrators can record a written governance response."
+  },
+  "admin.policy.objections.none": {
+    "other": "No objections have been recorded for this scheduled change yet."
+  },
+  "admin.policy.objections.by_member": {
+    "other": "Recorded by %[1]s"
+  },
+  "admin.policy.objections.response_label": {
+    "other": "Written governance response"
+  },
+  "admin.policy.objections.response_hint": {
+    "other": "Visible to the objecting member and anonymized to other members alongside this objection."
+  },
+  "admin.policy.objections.response_required": {
+    "other": "Written governance response: enter a response before saving."
+  },
+  "admin.policy.objections.respond_submit": {
+    "other": "Record response"
+  },
+  "admin.policy.objections.responded_flash": {
+    "other": "Your governance response was recorded and the member was notified."
+  },
+  "admin.policy.objections.invalid": {
+    "other": "Response not saved. Fix the problems below. Nothing changed."
+  },
+  "admin.policy.objections.bg_admin_note": {
+    "other": "Break-glass administrator access is read-and-stabilise only and cannot record governance responses to policy objections."
+  },
+  "gov_proposals.title": {
+    "other": "Community governance proposals"
+  },
+  "gov_proposals.detail_title": {
+    "other": "Governance proposal details"
+  },
+  "gov_proposals.intro": {
+    "other": "Proposals let active members suggest policy, community-rule, reviewer-nomination, or operational improvements. Proposals are voluntary and non-binding: finalizing a proposal never automatically changes policies, credit balances, or roles."
+  },
+  "gov_proposals.filter_label": {
+    "other": "Filter proposals by status"
+  },
+  "gov_proposals.filter_all": {
+    "other": "All"
+  },
+  "gov_proposals.status.submitted": {
+    "other": "Submitted"
+  },
+  "gov_proposals.status.under_review": {
+    "other": "Under review"
+  },
+  "gov_proposals.status.objection_period": {
+    "other": "Objection period (48 hours)"
+  },
+  "gov_proposals.status.approved_for_adoption": {
+    "other": "Approved for adoption"
+  },
+  "gov_proposals.status.adopted": {
+    "other": "Adopted"
+  },
+  "gov_proposals.status.declined": {
+    "other": "Declined"
+  },
+  "gov_proposals.status.withdrawn": {
+    "other": "Withdrawn"
+  },
+  "gov_proposals.status.expired": {
+    "other": "Expired"
+  },
+  "gov_proposals.category.choose": {
+    "other": "Choose a category"
+  },
+  "gov_proposals.category.policy_change": {
+    "other": "Policy change"
+  },
+  "gov_proposals.category.community_rule": {
+    "other": "Community rule"
+  },
+  "gov_proposals.category.reviewer_nomination": {
+    "other": "Reviewer nomination"
+  },
+  "gov_proposals.category.operational_change": {
+    "other": "Operational change"
+  },
+  "gov_proposals.rec.choose": {
+    "other": "Choose a recommendation"
+  },
+  "gov_proposals.rec.support": {
+    "other": "Support"
+  },
+  "gov_proposals.rec.concern": {
+    "other": "Concern"
+  },
+  "gov_proposals.rec.object": {
+    "other": "Object"
+  },
+  "gov_proposals.new_heading": {
+    "other": "Submit a proposal"
+  },
+  "gov_proposals.category_label": {
+    "other": "Category"
+  },
+  "gov_proposals.category_required": {
+    "other": "Category: choose a proposal category."
+  },
+  "gov_proposals.title_label": {
+    "other": "Title"
+  },
+  "gov_proposals.title_hint": {
+    "other": "Short summary of the change (up to 120 characters)."
+  },
+  "gov_proposals.title_required": {
+    "other": "Title: enter a title for the proposal."
+  },
+  "gov_proposals.body_label": {
+    "other": "Proposal details"
+  },
+  "gov_proposals.body_hint": {
+    "other": "Describe what you propose to change and how it would work (up to 2,000 characters)."
+  },
+  "gov_proposals.body_required": {
+    "other": "Proposal details: describe your proposal."
+  },
+  "gov_proposals.rationale_label": {
+    "other": "Rationale"
+  },
+  "gov_proposals.rationale_hint": {
+    "other": "Explain why this change would help the network."
+  },
+  "gov_proposals.rationale_required": {
+    "other": "Rationale: explain why you are making this proposal."
+  },
+  "gov_proposals.submit": {
+    "other": "Submit proposal"
+  },
+  "gov_proposals.submitted_flash": {
+    "other": "Your governance proposal was submitted."
+  },
+  "gov_proposals.invalid": {
+    "other": "Proposal not submitted. Fix the problems below. Nothing changed."
+  },
+  "gov_proposals.list_heading": {
+    "other": "Proposals"
+  },
+  "gov_proposals.empty": {
+    "other": "No governance proposals match this filter."
+  },
+  "gov_proposals.counts": {
+    "other": "%[1]d review(s) &middot; %[2]d objection(s)"
+  },
+  "gov_proposals.counts_plain": {
+    "other": "%[1]d reviews, %[2]d objections"
+  },
+  "gov_proposals.view_detail": {
+    "other": "View proposal details"
+  },
+  "gov_proposals.active_only": {
+    "other": "Only active members can submit new proposals."
+  },
+  "gov_proposals.back_list": {
+    "other": "Back to governance proposals"
+  },
+  "gov_proposals.back_hub": {
+    "other": "Back to governance hub"
+  },
+  "gov_proposals.nonbinding_note": {
+    "other": "Voluntary and non-binding: no step on this page automatically changes policies, balances, or roles."
+  },
+  "gov_proposals.created_at": {
+    "other": "Submitted %[1]s"
+  },
+  "gov_proposals.expires_at": {
+    "other": "Open until %[1]s"
+  },
+  "gov_proposals.objection_ends_at": {
+    "other": "48-hour objection window ends %[1]s"
+  },
+  "gov_proposals.author_you": {
+    "other": "Submitted by you"
+  },
+  "gov_proposals.author_member": {
+    "other": "Submitted by %[1]s"
+  },
+  "gov_proposals.author_hidden": {
+    "other": "Submitted by a member (identity hidden)"
+  },
+  "gov_proposals.adopted_policy_link": {
+    "other": "Linked policy version %[1]s"
+  },
+  "gov_proposals.decision_heading": {
+    "other": "Final disposition rationale"
+  },
+  "gov_proposals.reviews_heading": {
+    "other": "Independent reviews"
+  },
+  "gov_proposals.reviews_empty": {
+    "other": "No independent reviews have been recorded yet."
+  },
+  "gov_proposals.review_conflict_attested": {
+    "other": "No conflict of interest attested"
+  },
+  "gov_proposals.review_by_you": {
+    "other": "Your review"
+  },
+  "gov_proposals.review_by_name": {
+    "other": "Reviewed by %[1]s"
+  },
+  "gov_proposals.review_by_hidden": {
+    "other": "Independent reviewer (identity hidden)"
+  },
+  "gov_proposals.review_form_heading": {
+    "other": "Record an independent review"
+  },
+  "gov_proposals.review_rec_label": {
+    "other": "Recommendation"
+  },
+  "gov_proposals.review_rec_required": {
+    "other": "Recommendation: choose support, concern, or object."
+  },
+  "gov_proposals.review_rationale_label": {
+    "other": "Review rationale"
+  },
+  "gov_proposals.review_rationale_hint": {
+    "other": "Explain the reasoning behind your recommendation."
+  },
+  "gov_proposals.review_conflict_label": {
+    "other": "I attest that I have no conflict of interest regarding this proposal."
+  },
+  "gov_proposals.review_conflict_required": {
+    "other": "Conflict-of-interest attestation: confirm you have no conflict of interest before submitting a review."
+  },
+  "gov_proposals.review_submit": {
+    "other": "Submit review"
+  },
+  "gov_proposals.review_invalid": {
+    "other": "Review not recorded. Fix the problems below. Nothing changed."
+  },
+  "gov_proposals.reviewed_flash": {
+    "other": "Your independent review was recorded."
+  },
+  "gov_proposals.review_bg_note": {
+    "other": "Break-glass administrator access cannot submit governance proposal reviews."
+  },
+  "gov_proposals.review_author_note": {
+    "other": "The proposal author cannot review or decide their own proposal."
+  },
+  "gov_proposals.open_obj_heading": {
+    "other": "Open 48-hour community objection period"
+  },
+  "gov_proposals.open_obj_note": {
+    "other": "Opening the 48-hour objection period notifies all active members so they can record objections before final disposition."
+  },
+  "gov_proposals.open_obj_submit": {
+    "other": "Open 48-hour objection period"
+  },
+  "gov_proposals.open_obj_flash": {
+    "other": "The 48-hour community objection period is now open."
+  },
+  "gov_proposals.objections_heading": {
+    "other": "Community objections"
+  },
+  "gov_proposals.objections_empty": {
+    "other": "No objections have been recorded for this proposal."
+  },
+  "gov_proposals.obj_by_you": {
+    "other": "Your objection"
+  },
+  "gov_proposals.obj_by_name": {
+    "other": "Objection by %[1]s"
+  },
+  "gov_proposals.obj_by_hidden": {
+    "other": "Member objection (identity hidden)"
+  },
+  "gov_proposals.obj_form_heading": {
+    "other": "Record an objection"
+  },
+  "gov_proposals.obj_reason_label": {
+    "other": "Reason for your objection"
+  },
+  "gov_proposals.obj_reason_hint": {
+    "other": "Other members see this reason without your name."
+  },
+  "gov_proposals.obj_reason_required": {
+    "other": "Reason: enter a reason for your objection."
+  },
+  "gov_proposals.obj_submit": {
+    "other": "Record objection"
+  },
+  "gov_proposals.obj_invalid": {
+    "other": "Objection not recorded. Fix the problems below. Nothing changed."
+  },
+  "gov_proposals.obj_flash": {
+    "other": "Your objection to this proposal was recorded."
+  },
+  "gov_proposals.obj_author_note": {
+    "other": "The proposal author cannot object to their own proposal."
+  },
+  "gov_proposals.finalize_heading": {
+    "other": "Final non-binding disposition"
+  },
+  "gov_proposals.finalize_note": {
+    "other": "The 48-hour objection period has ended. A lasting independent administrator may record the final disposition. This does not mutate policies, balances, or roles automatically."
+  },
+  "gov_proposals.finalize_waiting_note": {
+    "other": "Final disposition opens once the 48-hour objection period ends."
+  },
+  "gov_proposals.finalize_bg_note": {
+    "other": "Break-glass administrator access cannot finalize governance proposals."
+  },
+  "gov_proposals.finalize_decision_label": {
+    "other": "Disposition"
+  },
+  "gov_proposals.finalize_choose": {
+    "other": "Choose a disposition"
+  },
+  "gov_proposals.finalize_approve": {
+    "other": "Approve for adoption"
+  },
+  "gov_proposals.finalize_decline": {
+    "other": "Decline"
+  },
+  "gov_proposals.finalize_decision_required": {
+    "other": "Disposition: choose Approve for adoption or Decline."
+  },
+  "gov_proposals.finalize_rationale_label": {
+    "other": "Disposition rationale"
+  },
+  "gov_proposals.finalize_rationale_required": {
+    "other": "Disposition rationale: explain the decision."
+  },
+  "gov_proposals.finalize_submit": {
+    "other": "Record final disposition"
+  },
+  "gov_proposals.finalize_invalid": {
+    "other": "Disposition not recorded. Fix the problems below. Nothing changed."
+  },
+  "gov_proposals.finalized_flash": {
+    "other": "The proposal's final disposition was recorded."
+  },
+  "gov_proposals.withdraw_heading": {
+    "other": "Withdraw proposal"
+  },
+  "gov_proposals.withdraw_note": {
+    "other": "As the author, you can withdraw this proposal before final disposition."
+  },
+  "gov_proposals.withdraw_submit": {
+    "other": "Withdraw proposal"
+  },
+  "gov_proposals.withdrawn_flash": {
+    "other": "Your governance proposal was withdrawn."
+  },
+  "gov_proposals.action_refused": {
+    "other": "Action not completed. Check the proposal state and your permissions. Nothing changed."
+  },
+  "gov_reviewers.title": {
+    "other": "Reviewer nominations and recusals"
+  },
+  "gov_reviewers.intro": {
+    "other": "Active members can nominate another active member to serve as a voluntary dispute reviewer. Nominations require voluntary nominee acceptance, a 48-hour community objection period, and confirmation by a lasting administrator. Any objection stops confirmation."
+  },
+  "gov_reviewers.nominate_heading": {
+    "other": "Nominate a reviewer"
+  },
+  "gov_reviewers.nominee_label": {
+    "other": "Member to nominate"
+  },
+  "gov_reviewers.nominee_choose": {
+    "other": "Choose an active member"
+  },
+  "gov_reviewers.nominee_required": {
+    "other": "Nominee: choose an active member to nominate."
+  },
+  "gov_reviewers.rationale_label": {
+    "other": "Why you are nominating this member"
+  },
+  "gov_reviewers.rationale_hint": {
+    "other": "Describe why this member would be a fair, independent reviewer."
+  },
+  "gov_reviewers.rationale_required": {
+    "other": "Rationale: explain why you are nominating this member."
+  },
+  "gov_reviewers.nominate_submit": {
+    "other": "Submit nomination"
+  },
+  "gov_reviewers.nominate_invalid": {
+    "other": "Nomination not submitted. Fix the problems below. Nothing changed."
+  },
+  "gov_reviewers.nominated_flash": {
+    "other": "Your reviewer nomination was submitted. The nominee must accept voluntarily before the 48-hour objection period opens."
+  },
+  "gov_reviewers.active_only": {
+    "other": "Only active members can nominate a reviewer."
+  },
+  "gov_reviewers.list_heading": {
+    "other": "Reviewer nominations"
+  },
+  "gov_reviewers.empty": {
+    "other": "No reviewer nominations have been recorded yet."
+  },
+  "gov_reviewers.status.pending": {
+    "other": "Awaiting nominee consent"
+  },
+  "gov_reviewers.status.objection_period": {
+    "other": "Objection period (48 hours)"
+  },
+  "gov_reviewers.status.objected": {
+    "other": "Stopped by objection"
+  },
+  "gov_reviewers.status.confirmed": {
+    "other": "Confirmed"
+  },
+  "gov_reviewers.status.declined": {
+    "other": "Declined by nominee"
+  },
+  "gov_reviewers.nominee_heading": {
+    "other": "Nominee: %[1]s"
+  },
+  "gov_reviewers.nominator_you": {
+    "other": "Nominated by you"
+  },
+  "gov_reviewers.nominator_name": {
+    "other": "Nominated by %[1]s"
+  },
+  "gov_reviewers.nominator_hidden": {
+    "other": "Nominated by a member (identity hidden)"
+  },
+  "gov_reviewers.created_at": {
+    "other": "Nominated %[1]s"
+  },
+  "gov_reviewers.objection_ends_at": {
+    "other": "48-hour objection window ends %[1]s"
+  },
+  "gov_reviewers.objection_count": {
+    "other": "%[1]d objection(s) recorded."
+  },
+  "gov_reviewers.objection_count_plain": {
+    "one": "%[1]d objection recorded.",
+    "other": "%[1]d objections recorded."
+  },
+  "gov_reviewers.respond_note": {
+    "other": "Participation is strictly voluntary. Accepting opens the 48-hour community objection period."
+  },
+  "gov_reviewers.accept_submit": {
+    "other": "Accept nomination"
+  },
+  "gov_reviewers.decline_submit": {
+    "other": "Decline nomination"
+  },
+  "gov_reviewers.accepted_flash": {
+    "other": "You accepted the reviewer nomination. The 48-hour community objection period is now open."
+  },
+  "gov_reviewers.declined_flash": {
+    "other": "You declined the reviewer nomination."
+  },
+  "gov_reviewers.obj_reason_label": {
+    "other": "Reason for your objection"
+  },
+  "gov_reviewers.obj_reason_hint": {
+    "other": "Any objection stops confirmation. Other members see this reason without your name."
+  },
+  "gov_reviewers.obj_submit": {
+    "other": "Object to nomination"
+  },
+  "gov_reviewers.obj_flash": {
+    "other": "Your objection was recorded. This nomination cannot be confirmed."
+  },
+  "gov_reviewers.obj_ineligible": {
+    "other": "The nominee and nominator cannot object to this nomination."
+  },
+  "gov_reviewers.confirm_submit": {
+    "other": "Confirm and grant reviewer role"
+  },
+  "gov_reviewers.confirmed_flash": {
+    "other": "The reviewer nomination was confirmed and the reviewer role was granted."
+  },
+  "gov_reviewers.confirm_waiting": {
+    "other": "Confirmation opens after the 48-hour objection period closes with no objections."
+  },
+  "gov_reviewers.confirm_bg_note": {
+    "other": "Break-glass administrator access cannot confirm reviewer nominations."
+  },
+  "gov_reviewers.confirm_temp_note": {
+    "other": "Temporary 14-day recovery administrators (GOV-021) cannot confirm reviewer nominations."
+  },
+  "gov_reviewers.confirm_self_note": {
+    "other": "The nominee cannot confirm their own reviewer nomination."
+  },
+  "gov_reviewers.recusal_heading": {
+    "other": "Conflict-of-interest self-recusal"
+  },
+  "gov_reviewers.recusal_intro": {
+    "other": "Reviewers and administrators can declare a permanent, immutable self-recusal from any dispute, challenge, or governance proposal where they have a conflict of interest."
+  },
+  "gov_reviewers.recusal_target_type_label": {
+    "other": "Case type"
+  },
+  "gov_reviewers.recusal_type_choose": {
+    "other": "Choose a case type"
+  },
+  "gov_reviewers.recusal_type_dispute": {
+    "other": "Dispute"
+  },
+  "gov_reviewers.recusal_type_challenge": {
+    "other": "Challenge"
+  },
+  "gov_reviewers.recusal_type_proposal": {
+    "other": "Governance proposal"
+  },
+  "gov_reviewers.recusal_type_required": {
+    "other": "Case type: choose dispute, challenge, or governance proposal."
+  },
+  "gov_reviewers.recusal_target_id_label": {
+    "other": "Case reference ID"
+  },
+  "gov_reviewers.recusal_target_id_hint": {
+    "other": "Paste the ID of the dispute, challenge, or governance proposal."
+  },
+  "gov_reviewers.recusal_target_id_required": {
+    "other": "Case reference ID: enter the ID of the case to recuse from."
+  },
+  "gov_reviewers.recusal_reason_label": {
+    "other": "Reason (optional)"
+  },
+  "gov_reviewers.recusal_reason_hint": {
+    "other": "Optional note recorded with your permanent self-recusal."
+  },
+  "gov_reviewers.recusal_submit": {
+    "other": "Record permanent self-recusal"
+  },
+  "gov_reviewers.recusal_invalid": {
+    "other": "Self-recusal not recorded. Fix the problems below. Nothing changed."
+  },
+  "gov_reviewers.recused_flash": {
+    "other": "Your permanent self-recusal was recorded."
+  },
+  "gov_reviewers.recusals_list_heading": {
+    "other": "Recorded self-recusals"
+  },
+  "gov_reviewers.recusals_empty": {
+    "other": "No self-recusals have been recorded."
+  },
+  "gov_reviewers.recusal_col_who": {
+    "other": "Decider"
+  },
+  "gov_reviewers.recusal_col_type": {
+    "other": "Case type"
+  },
+  "gov_reviewers.recusal_col_target": {
+    "other": "Case ID"
+  },
+  "gov_reviewers.recusal_col_reason": {
+    "other": "Reason"
+  },
+  "gov_reviewers.recusal_col_when": {
+    "other": "Recorded"
+  },
+  "gov_reviewers.recusal_caption": {
+    "other": "Permanent conflict-of-interest self-recusals"
+  },
+  "gov_reviewers.recusal_no_reason": {
+    "other": "No reason given"
+  },
+  "gov_reviewers.back_hub": {
+    "other": "Back to governance hub"
+  },
+  "overview.manage_delegations": {
+    "other": "%[1]s: grant or revoke narrow, time-limited responsibilities (max 30 days)."
+  },
+  "overview.link_delegations": {
+    "other": "Delegated authority"
+  },
+  "admin.delegations.title": {
+    "other": "Delegated authority"
+  },
+  "admin.delegations.intro": {
+    "other": "Lasting administrators can delegate one narrow, time-limited responsibility to an active member for 1 to 30 days (SEC-012). Delegations never allow moving credit, changing policies, assigning or revoking roles, or sub-delegating."
+  },
+  "admin.delegations.scopes_heading": {
+    "other": "Available scopes and hard limits"
+  },
+  "admin.delegations.scope.choose": {
+    "other": "Choose a scope"
+  },
+  "admin.delegations.scope.membership_review": {
+    "other": "Membership review"
+  },
+  "admin.delegations.scope.membership_review_desc": {
+    "other": "Review pending join requests without administrator role, suspension, or removal powers."
+  },
+  "admin.delegations.scope.dispute_moderation": {
+    "other": "Dispute moderation"
+  },
+  "admin.delegations.scope.dispute_moderation_desc": {
+    "other": "Assist with dispute moderation without moving balances, changing credit limits, or assigning roles."
+  },
+  "admin.delegations.scope.audit_observer": {
+    "other": "Audit observer"
+  },
+  "admin.delegations.scope.audit_observer_desc": {
+    "other": "Read-only access to break-glass accountability records and observer visibility; cannot modify anything."
+  },
+  "admin.delegations.scope.announcements": {
+    "other": "Announcements"
+  },
+  "admin.delegations.scope.announcements_desc": {
+    "other": "Publish and manage network announcements without policy, balance, or membership powers."
+  },
+  "admin.delegations.scope.policy_proposer": {
+    "other": "Policy proposer"
+  },
+  "admin.delegations.scope.policy_proposer_desc": {
+    "other": "Draft policy proposals for review without authority to enact policy changes or bypass notice periods."
+  },
+  "admin.delegations.bg_admin_note": {
+    "other": "Break-glass administrator access is read-and-stabilise only and cannot grant or revoke delegations."
+  },
+  "admin.delegations.temp_admin_note": {
+    "other": "Temporary 14-day recovery administrators (GOV-021) cannot grant or revoke delegations."
+  },
+  "admin.delegations.grant_heading": {
+    "other": "Grant a delegated scope"
+  },
+  "admin.delegations.member_label": {
+    "other": "Active member"
+  },
+  "admin.delegations.member_required": {
+    "other": "Member: choose an active member other than yourself."
+  },
+  "admin.delegations.scope_label": {
+    "other": "Delegated scope"
+  },
+  "admin.delegations.scope_required": {
+    "other": "Delegated scope: choose one of the five narrow scopes."
+  },
+  "admin.delegations.duration_label": {
+    "other": "Duration in days"
+  },
+  "admin.delegations.duration_hint": {
+    "other": "Whole number from 1 to 30 days."
+  },
+  "admin.delegations.duration_invalid": {
+    "other": "Duration (days): enter a whole number from 1 to 30."
+  },
+  "admin.delegations.reason_label": {
+    "other": "Reason"
+  },
+  "admin.delegations.reason_hint": {
+    "other": "Recorded in the audit trail and shown to the member."
+  },
+  "admin.delegations.reason_required": {
+    "other": "Reason: explain why this delegation is granted."
+  },
+  "admin.delegations.grant_submit": {
+    "other": "Grant delegation"
+  },
+  "admin.delegations.grant_invalid": {
+    "other": "Delegation not granted. Fix the problems below. Nothing changed."
+  },
+  "admin.delegations.granted_flash": {
+    "other": "Delegated scope granted."
+  },
+  "admin.delegations.list_heading": {
+    "other": "Active and past delegations"
+  },
+  "admin.delegations.empty": {
+    "other": "No delegations have been granted in this network yet."
+  },
+  "admin.delegations.caption": {
+    "other": "Delegated responsibilities in this network"
+  },
+  "admin.delegations.col_member": {
+    "other": "Member"
+  },
+  "admin.delegations.col_scope": {
+    "other": "Scope"
+  },
+  "admin.delegations.col_status": {
+    "other": "Status"
+  },
+  "admin.delegations.col_expires": {
+    "other": "Expires"
+  },
+  "admin.delegations.col_reason": {
+    "other": "Reason"
+  },
+  "admin.delegations.col_action": {
+    "other": "Action"
+  },
+  "admin.delegations.status_active": {
+    "other": "Active"
+  },
+  "admin.delegations.status_revoked": {
+    "other": "Revoked"
+  },
+  "admin.delegations.status_expired": {
+    "other": "Expired"
+  },
+  "admin.delegations.revoke_reason_label": {
+    "other": "Revocation reason"
+  },
+  "admin.delegations.revoke_submit": {
+    "other": "Revoke"
+  },
+  "admin.delegations.revoke_invalid": {
+    "other": "Delegation not revoked. Enter a revocation reason. Nothing changed."
+  },
+  "admin.delegations.revoked_flash": {
+    "other": "Delegation revoked."
+  },
+  "delegations.renounced_flash": {
+    "other": "You renounced your delegated scope."
+  },
+  "delegations.renounce_submit": {
+    "other": "Renounce scope"
+  },
+  "delegations.renounce_reason_label": {
+    "other": "Reason (optional)"
+  },
+  "delegations.renounce_reason_hint": {
+    "other": "Optional note recorded when you give up this scope."
+  },
+  "admin.break_glass.trust_heading": {
+    "other": "Operator authorization mode"
+  },
+  "admin.break_glass.trust_single_warning": {
+    "other": "Warning: this deployment runs in explicit single-operator mode (1-of-%[1]d)."
+  },
+  "admin.break_glass.trust_collective": {
+    "other": "Collective multi-party authorization: %[1]d-of-%[2]d distinct operator approvals required."
+  },
+  "admin.break_glass.roster_enforced": {
+    "other": "Registered operator roster is enforced (%[1]d active)."
+  },
+  "admin.break_glass.roster_unenforced": {
+    "other": "No operator roster is registered yet; authorization checks operator labels only."
+  },
+  "admin.break_glass.accountability_heading": {
+    "other": "Session accountability and independent reviews"
+  },
+  "admin.break_glass.report_overdue": {
+    "other": "Report overdue (>24h)"
+  },
+  "admin.break_glass.report_pending": {
+    "other": "Accountability report pending"
+  },
+  "admin.break_glass.report_due": {
+    "other": "Due %[1]s"
+  },
+  "admin.break_glass.report_heading": {
+    "other": "Post-emergency accountability report"
+  },
+  "admin.break_glass.report_author": {
+    "other": "Submitted by %[1]s"
+  },
+  "admin.break_glass.report_actions": {
+    "other": "Actions summary: %[1]s"
+  },
+  "admin.break_glass.report_data": {
+    "other": "Data accessed: %[1]s"
+  },
+  "admin.break_glass.report_remediation": {
+    "other": "Remediation status: %[1]s"
+  },
+  "admin.break_glass.report_followup": {
+    "other": "Follow-up notes: %[1]s"
+  },
+  "admin.break_glass.pending_notices": {
+    "other": "%[1]d deferred notice(s) pending delivery."
+  },
+  "admin.break_glass.operator_reviews_heading": {
+    "other": "Independent operator reviews"
+  },
+  "admin.break_glass.operator_reviews_empty": {
+    "other": "No independent operator reviews recorded yet."
+  },
+  "admin.break_glass.admin_reviews_heading": {
+    "other": "Network administrator reviews"
+  },
+  "admin.break_glass.admin_reviews_empty": {
+    "other": "No network administrator reviews recorded yet."
+  },
+  "admin.break_glass.review_by_operator": {
+    "other": "Operator %[1]s"
+  },
+  "admin.break_glass.review_by_admin": {
+    "other": "Administrator %[1]s"
+  },
+  "admin.break_glass.outcome.choose": {
+    "other": "Choose an outcome"
+  },
+  "admin.break_glass.outcome.compliant": {
+    "other": "Compliant"
+  },
+  "admin.break_glass.outcome.concerns_noted": {
+    "other": "Concerns noted"
+  },
+  "admin.break_glass.outcome.escalation_required": {
+    "other": "Escalation required"
+  },
+  "admin.break_glass.review_form_heading": {
+    "other": "Record administrator review"
+  },
+  "admin.break_glass.review_outcome_label": {
+    "other": "Review outcome"
+  },
+  "admin.break_glass.review_outcome_required": {
+    "other": "Review outcome: choose compliant, concerns noted, or escalation required."
+  },
+  "admin.break_glass.review_findings_label": {
+    "other": "Findings"
+  },
+  "admin.break_glass.review_findings_hint": {
+    "other": "Record your independent assessment of this completed session."
+  },
+  "admin.break_glass.review_findings_required": {
+    "other": "Findings: enter your review findings."
+  },
+  "admin.break_glass.review_submit": {
+    "other": "Record review"
+  },
+  "admin.break_glass.review_invalid": {
+    "other": "Review not recorded. Fix the problems below. Nothing changed."
+  },
+  "admin.break_glass.reviewed_flash": {
+    "other": "Your independent administrator review was recorded."
+  },
+  "admin.break_glass.review_bg_note": {
+    "other": "Break-glass administrator access cannot record independent reviews of break-glass sessions."
+  },
+  "admin.break_glass.review_open_note": {
+    "other": "An administrator review can be recorded once this session closes or expires."
+  },
+  "admin.members.temp_admin_badge": {
+    "other": "Temporary administrator (GOV-021, ends %[1]s)"
+  },
+  "governance.operator_auth_label": {
+    "other": "Platform operator authorization"
+  },
+  "governance.link.proposals": {
+    "other": "Community governance proposals"
+  },
+  "governance.link.reviewers": {
+    "other": "Reviewer nominations and conflict-of-interest recusals"
+  },
+  "governance.link.admin_delegations": {
+    "other": "Delegated authority (SEC-012)"
+  },
+  "governance.delegations_heading": {
+    "other": "Your active delegated responsibilities"
+  },
+  "governance.delegations_intro": {
+    "other": "Narrow, time-limited scopes granted to you. Delegations never grant administrator powers, balance access, or policy control. You can renounce any scope voluntarily at any time."
+  },
+  "governance.unified_history_heading": {
+    "other": "Recent unified governance history"
+  },
+  "governance.unified_history_caption": {
+    "other": "Chronological privacy-safe governance activity in this network"
+  },
+  "governance.unified_history_empty": {
+    "other": "No governance events have been recorded yet."
+  },
+  "governance.unified_col_when": {
+    "other": "When"
+  },
+  "governance.unified_col_kind": {
+    "other": "Kind"
+  },
+  "governance.unified_col_title": {
+    "other": "Item"
+  },
+  "governance.unified_col_status": {
+    "other": "Status"
+  },
+  "governance.unified_col_summary": {
+    "other": "Summary"
+  },
+  "governance.unified_kind.policy_version": {
+    "other": "Policy version"
+  },
+  "governance.unified_kind.policy_objection": {
+    "other": "Policy objection"
+  },
+  "governance.unified_kind.proposal": {
+    "other": "Governance proposal"
+  },
+  "governance.unified_kind.reviewer_nomination": {
+    "other": "Reviewer nomination"
+  },
+  "governance.unified_kind.challenge": {
+    "other": "Challenge"
+  },
+  "governance.unified_kind.admin_recovery": {
+    "other": "Admin recovery"
   }
 }

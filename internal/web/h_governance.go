@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"html/template"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,23 +13,46 @@ import (
 )
 
 // Governance hub: decision methods, trust disclosure, role authority
-// explanations, governance navigation links, and privacy-safe recent history.
+// explanations, active delegations with voluntary self-renunciation,
+// governance navigation links, and privacy-safe unified history.
 func init() {
 	extraRoutes = append(extraRoutes, func(s *server) {
 		s.mux.HandleFunc("GET /n/{slug}/governance", s.netH(s.governancePage))
 	})
 }
 
-const governanceHistoryLimit = 10
+const (
+	governanceHistoryLimit = 10
+	unifiedHistoryLimit    = 20
+)
+
+type myDelegationRow struct {
+	ID         string
+	ScopeLabel string
+	Reason     string
+	Expires    template.HTML
+}
+
+type unifiedHistoryRow struct {
+	When    template.HTML
+	Kind    string
+	Title   string
+	Status  string
+	Summary string
+	Href    string
+}
 
 type governanceData struct {
 	NetworkStatus     string
 	DualControlStatus string
+	OperatorAuthTrust string
 	YourRole          string
 	PolicyVersion     string
 	IsReviewer        bool
 	IsAdmin           bool
 	AdminRequired     bool
+	MyDelegations     []myDelegationRow
+	UnifiedHistory    []unifiedHistoryRow
 	RecentPolicy      []ruleRow
 	RecentRecovery    []adminRecoveryEventRow
 }
@@ -69,6 +93,15 @@ func recoveryEventStep(action string) string {
 	}
 }
 
+func unifiedKindLabel(kind string) string {
+	switch kind {
+	case "policy_version", "policy_objection", "proposal", "reviewer_nomination", "challenge", "admin_recovery":
+		return messages.Text("governance.unified_kind." + kind)
+	default:
+		return kind
+	}
+}
+
 func (s *server) governancePage(w http.ResponseWriter, r *http.Request, c *rc) {
 	ctx := r.Context()
 	polLog, err := s.svc.PolicyLog(ctx, c.actor, c.netID())
@@ -77,6 +110,21 @@ func (s *server) governancePage(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	recEvs, err := s.svc.ListAdminRecoveryEvents(ctx, c.actor, c.netID(), service.AuditQuery{Limit: 50})
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	opAuth, err := s.svc.GetOperatorAuthDisclosure(ctx, c.actor, c.netID())
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	history, err := s.svc.ListGovernanceHistory(ctx, c.actor, c.netID(), unifiedHistoryLimit)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	myDels, err := s.svc.ListDelegations(ctx, c.actor, c.netID(), true, service.Page{Limit: 50})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -159,14 +207,55 @@ func (s *server) governancePage(w http.ResponseWriter, r *http.Request, c *rc) {
 		})
 	}
 
+	now := s.opts.Clock.Now()
+	var ownDels []myDelegationRow
+	for _, d := range myDels {
+		if d.GranteeMemberID == c.Me.ID && d.LiveAt(now) {
+			ownDels = append(ownDels, myDelegationRow{
+				ID:         d.ID,
+				ScopeLabel: delegatedScopeLabel(d.Scope),
+				Reason:     d.Reason,
+				Expires:    c.when(d.ExpiresAt),
+			})
+		}
+	}
+
+	unifiedRows := make([]unifiedHistoryRow, 0, len(history))
+	for _, h := range history {
+		href := ""
+		switch h.Kind {
+		case "policy_version", "policy_objection":
+			href = c.base() + "/policy"
+		case "proposal":
+			href = c.base() + "/governance/proposals/" + h.RefID
+		case "reviewer_nomination":
+			href = c.base() + "/governance/reviewers"
+		case "challenge":
+			href = c.base() + "/challenges/" + h.RefID
+		case "admin_recovery":
+			href = c.base() + "/admin-recovery"
+		}
+		unifiedRows = append(unifiedRows, unifiedHistoryRow{
+			When:    c.when(h.OccurredAt),
+			Kind:    unifiedKindLabel(h.Kind),
+			Title:   h.Title,
+			Status:  h.Status,
+			Summary: h.Summary,
+			Href:    href,
+		})
+	}
+
 	d := &governanceData{
 		NetworkStatus:     netStatus,
 		DualControlStatus: dualStatus,
+		OperatorAuthTrust: opAuth.TrustSummary,
 		YourRole:          yourRole,
 		PolicyVersion:     strconv.Itoa(c.Net.PolicyVersion),
 		IsReviewer:        c.isReviewer() || c.isAdmin(),
 		IsAdmin:           c.isAdmin(),
 		AdminRequired:     c.Net.AdminRequired,
+		MyDelegations:     ownDels,
+		UnifiedHistory:    unifiedRows,
 		RecentPolicy:      recentPolicy,
 		RecentRecovery:    recentRec,
 	}

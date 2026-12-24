@@ -186,3 +186,33 @@ test('axe: governance hub and decision challenges flow', async ({ browser }) => 
   await checkPage(adminPage, 'challenge review queue');
   await adminCtx.close();
 });
+
+test('axe: community governance proposals, reviewers, and delegated authority', async ({ browser }) => {
+  const { ctx: patCtx, page: patPage } = await as(browser, 'pat');
+  await patPage.goto(`${n}/governance/proposals`);
+  await expect(patPage.locator('h1')).toHaveText('Community governance proposals');
+  await checkPage(patPage, 'governance proposals form');
+  await submit(patPage, 'Submit proposal');
+  await expect(patPage.locator('#error-summary')).toBeVisible();
+  await checkPage(patPage, 'governance proposals form error state');
+
+  await patPage.getByLabel('Category').selectOption('community_rule');
+  await patPage.getByLabel('Title').fill('Publish quarterly trade summary');
+  await patPage.getByLabel('Proposal details').fill('Share aggregate monthly activity counts without member names.');
+  await patPage.getByLabel('Rationale').fill('Improves transparency while preserving member privacy.');
+  await submit(patPage, 'Submit proposal');
+  await expect(patPage.locator('h1')).toHaveText('Governance proposal details');
+  await checkPage(patPage, 'governance proposal detail');
+  await patCtx.close();
+
+  const { ctx: adminCtx, page: adminPage } = await as(browser, 'admin');
+  await adminPage.goto(`${n}/governance/reviewers`);
+  await expect(adminPage.locator('h1')).toHaveText('Reviewer nominations and recusals');
+  await checkPage(adminPage, 'governance reviewers');
+
+  await adminPage.goto(`${n}/admin/delegations`);
+  await expect(adminPage.locator('h1')).toHaveText('Delegated authority');
+  await checkPage(adminPage, 'admin delegations');
+  await adminCtx.close();
+});
+

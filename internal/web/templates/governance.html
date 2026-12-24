@@ -7,10 +7,33 @@
     <dt>{{msg "governance.network_status_label"}}</dt><dd>{{.NetworkStatus}}</dd>
     <dt>{{msg "governance.decision_method_label"}}</dt><dd>{{msg "governance.decision_method_value"}}</dd>
     <dt>{{msg "governance.dual_control_label"}}</dt><dd>{{.DualControlStatus}}</dd>
+    <dt>{{msg "governance.operator_auth_label"}}</dt><dd>{{.OperatorAuthTrust}}</dd>
     <dt>{{msg "governance.policy_version_label"}}</dt><dd>{{msg "governance.policy_version_value" .PolicyVersion}}</dd>
     <dt>{{msg "governance.your_role_label"}}</dt><dd>{{.YourRole}}</dd>
   </dl>
 </section>
+
+{{if .MyDelegations}}
+<section aria-labelledby="gov-del-h">
+  <h2 id="gov-del-h">{{msg "governance.delegations_heading"}}</h2>
+  <p>{{msg "governance.delegations_intro"}}</p>
+  <ul class="rows">
+    {{range .MyDelegations}}<li>
+      <p><strong>{{.ScopeLabel}}</strong> &middot; {{.Expires}}</p>
+      <p>{{.Reason}}</p>
+      <form method="post" action="/n/{{$.Slug}}/delegations/{{.ID}}/renounce" novalidate>
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="field">
+          <label for="f-renounce-{{.ID}}">{{msg "delegations.renounce_reason_label"}}</label>
+          <p class="hint" id="h-renounce-{{.ID}}">{{msg "delegations.renounce_reason_hint"}}</p>
+          <input id="f-renounce-{{.ID}}" name="reason" type="text" maxlength="500" aria-describedby="h-renounce-{{.ID}}">
+        </div>
+        <div class="actions"><button type="submit" class="secondary">{{msg "delegations.renounce_submit"}}</button></div>
+      </form>
+    </li>{{end}}
+  </ul>
+</section>
+{{end}}
 
 <section aria-labelledby="gov-links-h">
   <h2 id="gov-links-h">{{msg "governance.links_heading"}}</h2>
@@ -18,6 +41,8 @@
     <li><a href="/n/{{$.Slug}}/policy">{{msg "governance.link.policy"}}</a></li>
     <li><a href="/n/{{$.Slug}}/terms">{{msg "governance.link.terms"}}</a></li>
     <li><a href="/n/{{$.Slug}}/challenges">{{msg "governance.link.challenges"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/governance/proposals">{{msg "governance.link.proposals"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/governance/reviewers">{{msg "governance.link.reviewers"}}</a></li>
     <li><a href="/n/{{$.Slug}}/admin-recovery">{{msg "governance.link.admin_recovery"}}</a></li>
     <li><a href="/n/{{$.Slug}}/audit">{{msg "governance.link.audit"}}</a></li>
     {{if .IsReviewer}}
@@ -27,6 +52,7 @@
     {{end}}
     {{if .IsAdmin}}
     <li><a href="/n/{{$.Slug}}/admin/policy">{{msg "governance.link.admin_policy"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/delegations">{{msg "governance.link.admin_delegations"}}</a></li>
     <li><a href="/n/{{$.Slug}}/admin/adjustments/pending">{{msg "governance.link.pending_adjustments"}}</a></li>
     <li><a href="/n/{{$.Slug}}/admin/break-glass">{{msg "governance.link.break_glass"}}</a></li>
     <li><a href="/n/{{$.Slug}}/admin/network">{{msg "governance.link.admin_network"}}</a></li>
@@ -87,6 +113,28 @@
 <section aria-labelledby="gov-hist-h">
   <h2 id="gov-hist-h">{{msg "governance.history_heading"}}</h2>
   <p>{{msg "governance.history_intro"}}</p>
+
+  <h3>{{msg "governance.unified_history_heading"}}</h3>
+  {{if .UnifiedHistory}}
+  <div class="scroll" role="region" aria-label="{{msg "governance.unified_history_caption"}}" tabindex="0">
+  <table class="stack">
+    <caption>{{msg "governance.unified_history_caption"}}</caption>
+    <thead><tr>
+      <th scope="col">{{msg "governance.unified_col_when"}}</th>
+      <th scope="col">{{msg "governance.unified_col_kind"}}</th>
+      <th scope="col">{{msg "governance.unified_col_title"}}</th>
+      <th scope="col">{{msg "governance.unified_col_status"}}</th>
+      <th scope="col">{{msg "governance.unified_col_summary"}}</th>
+    </tr></thead>
+    <tbody>{{range .UnifiedHistory}}<tr>
+      <th scope="row" data-label="{{msg "governance.unified_col_when"}}">{{.When}}</th>
+      <td data-label="{{msg "governance.unified_col_kind"}}">{{.Kind}}</td>
+      <td data-label="{{msg "governance.unified_col_title"}}">{{if .Href}}<a href="{{.Href}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</td>
+      <td data-label="{{msg "governance.unified_col_status"}}"><span class="tag">{{.Status}}</span></td>
+      <td data-label="{{msg "governance.unified_col_summary"}}">{{.Summary}}</td>
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{else}}<p>{{msg "governance.unified_history_empty"}}</p>{{end}}
 
   <h3>{{msg "governance.history_policy_heading"}}</h3>
   {{if .RecentPolicy}}

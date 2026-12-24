@@ -309,6 +309,28 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{"example", "example"}
 		case "governance.dual_control.active_admin_count":
 			args = []any{2, "10.00", "credits"}
+		case "rules.objections.heading", "rules.objections.recorded_at", "rules.objections.withdrawn_at",
+			"rules.objections.admin_response_label", "rules.objections.responded_at", "rules.objections.submitted_flash",
+			"admin.policy.objections.heading", "admin.policy.objections.by_member",
+			"gov_proposals.created_at", "gov_proposals.expires_at", "gov_proposals.objection_ends_at",
+			"gov_proposals.author_member", "gov_proposals.adopted_policy_link", "gov_proposals.review_by_name",
+			"gov_proposals.obj_by_name",
+			"gov_reviewers.nominee_heading", "gov_reviewers.nominator_name", "gov_reviewers.created_at",
+			"gov_reviewers.objection_ends_at",
+			"overview.manage_delegations",
+			"admin.break_glass.report_due", "admin.break_glass.report_author", "admin.break_glass.report_actions",
+			"admin.break_glass.report_data", "admin.break_glass.report_remediation", "admin.break_glass.report_followup",
+			"admin.break_glass.review_by_operator", "admin.break_glass.review_by_admin",
+			"admin.members.temp_admin_badge":
+			args = []any{"example"}
+		case "rules.objections.counts":
+			args = []any{3, 2, 1}
+		case "gov_proposals.counts", "gov_proposals.counts_plain", "admin.break_glass.trust_collective":
+			args = []any{2, 3}
+		case "gov_reviewers.objection_count", "gov_reviewers.objection_count_plain",
+			"admin.break_glass.trust_single_warning", "admin.break_glass.roster_enforced",
+			"admin.break_glass.pending_notices":
+			args = []any{2}
 		default:
 			if strings.HasPrefix(key, "financial.row.") {
 				args = []any{"Ana", "12.50", "credits"}

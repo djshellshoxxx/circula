@@ -53,6 +53,8 @@ const PAGES = [
   ['time zone', 'alice', () => '/account/time-zone', 'time_zone'],
   ['network rules and change log', 'alice', (st) => `${n(st)}/policy`, 'rules'],
   ['governance hub (member)', 'alice', (st) => `${n(st)}/governance`, 'governance'],
+  ['governance proposals (member)', 'alice', (st) => `${n(st)}/governance/proposals`, 'governance_proposals'],
+  ['reviewer nominations (member)', 'alice', (st) => `${n(st)}/governance/reviewers`, 'governance_reviewers'],
   ['challenges (member)', 'alice', (st) => `${n(st)}/challenges`, 'challenges'],
   ['privacy summary', 'alice', (st) => `${n(st)}/privacy`, 'privacy'],
   ['administrator recovery', 'alice', (st) => `${n(st)}/admin-recovery`, 'admin_recovery'],
@@ -62,6 +64,8 @@ const PAGES = [
 
   ['admin overview', 'admin', (st) => `${n(st)}/admin`, 'admin_home'],
   ['governance hub (admin)', 'admin', (st) => `${n(st)}/governance`, 'governance'],
+  ['admin delegations', 'admin', (st) => `${n(st)}/admin/delegations`, 'admin_delegations'],
+  ['reviewer nominations and recusals (admin)', 'admin', (st) => `${n(st)}/governance/reviewers`, 'governance_reviewers'],
   ['admin waiting proposals', 'admin', (st) => `${n(st)}/admin/proposals/stale`, 'admin_stale_proposals'],
   ['admin members', 'admin', (st) => `${n(st)}/admin/members`, 'admin_members'],
   ['admin member action', 'admin', (st) => `${n(st)}/admin/members/${st.bobId}/suspend`, 'admin_member_act'],

@@ -8,6 +8,33 @@
   {{if .Lines}}<ul>{{range .Lines}}<li>{{.}}</li>{{end}}</ul>{{end}}
   <form method="post" action="/n/{{$.Slug}}/admin/policy/cancel">{{template "csrf" $}}{{template "idem" $}}<button type="submit" class="secondary">{{msg "admin.policy.cancel"}}</button></form>
   <p>{{msg "admin.policy.scheduled_hint"}}</p>
+  <h3>{{msg "admin.policy.objections.heading" (printf "%d" .Version)}}</h3>
+  <p>{{msg "admin.policy.objections.intro"}}</p>
+  {{if $.D.IsBGAdmin}}<p class="notice" role="note">{{msg "admin.policy.objections.bg_admin_note"}}</p>{{end}}
+  {{if $.D.Objections}}
+  <ul class="rows">
+    {{range $.D.Objections}}<li>
+      <p><strong>{{msg "admin.policy.objections.by_member" .MemberName}}</strong> &middot; <span class="tag">{{.StatusLabel}}</span></p>
+      <p>{{$rec := msgAround "rules.objections.recorded_at"}}{{$rec.Before}}{{.Created}}{{$rec.After}}{{if .Withdrawn}} &middot; {{$wd := msgAround "rules.objections.withdrawn_at"}}{{$wd.Before}}{{.Withdrawn}}{{$wd.After}}{{end}}</p>
+      <p>{{.Reason}}</p>
+      {{if .AdminResponse}}
+      <p>{{msg "rules.objections.admin_response_label" .AdminResponse}}{{if .RespondedAt}} &middot; {{$rp := msgAround "rules.objections.responded_at"}}{{$rp.Before}}{{.RespondedAt}}{{$rp.After}}{{end}}</p>
+      {{end}}
+      {{if .CanRespond}}{{$fk := printf "response-%s" .ID}}
+      <form method="post" action="/n/{{$.Slug}}/admin/policy/objections/{{.ID}}/respond" novalidate>
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="field{{if $.Err $fk}} has-error{{end}}">
+          <label for="f-{{$fk}}">{{msg "admin.policy.objections.response_label"}}</label>
+          <p class="hint" id="h-{{$fk}}">{{msg "admin.policy.objections.response_hint"}}</p>
+          {{with $.Err $fk}}<p class="error" id="e-{{$fk}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+          <textarea id="f-{{$fk}}" name="response" rows="3" maxlength="1000"{{if $.Err $fk}} aria-invalid="true"{{end}} aria-describedby="h-{{$fk}}{{if $.Err $fk}} e-{{$fk}}{{end}}" required>{{if .Failed}}{{$.Val "response"}}{{end}}</textarea>
+        </div>
+        <div class="actions"><button type="submit">{{msg "admin.policy.objections.respond_submit"}}</button></div>
+      </form>
+      {{end}}
+    </li>{{end}}
+  </ul>
+  {{else}}<p>{{msg "admin.policy.objections.none"}}</p>{{end}}
 </section>
 {{end}}
 <section aria-labelledby="hist-h">
