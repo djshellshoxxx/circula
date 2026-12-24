@@ -1642,6 +1642,90 @@
     "one": "Price: enter a positive amount with up to %[1]d decimal place, for example %[2]s.",
     "other": "Price: enter a positive amount with up to %[1]d decimal places, for example %[2]s."
   },
+  "listing.archived_notice": {
+    "other": "This listing is archived and cannot be edited. Archived listings remain visible to you for reference."
+  },
+  "listing.detail.back_all": {
+    "other": "Back to all listings"
+  },
+  "listing.detail.back_mine": {
+    "other": "Back to my listings"
+  },
+  "listing.detail.created": {
+    "other": "Published"
+  },
+  "listing.detail.description": {
+    "other": "Description"
+  },
+  "listing.detail.edit": {
+    "other": "Edit listing"
+  },
+  "listing.detail.negotiable": {
+    "other": "Negotiable / no price listed"
+  },
+  "listing.detail.no_description": {
+    "other": "No description provided."
+  },
+  "listing.detail.owner": {
+    "other": "Listed by"
+  },
+  "listing.detail.price": {
+    "other": "Price"
+  },
+  "listing.detail.propose": {
+    "other": "Propose trade about this listing"
+  },
+  "listing.detail.report": {
+    "other": "Report listing"
+  },
+  "listing.detail.status_heading": {
+    "other": "Quick status change"
+  },
+  "listing.detail.title": {
+    "other": "Listing detail"
+  },
+  "listing.detail.updated": {
+    "other": "Last updated"
+  },
+  "listing.detail.view": {
+    "other": "View details"
+  },
+  "listing.mine_clear_filter": {
+    "other": "Show all my listings"
+  },
+  "listing.mine_empty": {
+    "other": "You have not published any listings yet. Offers and requests you publish will appear here."
+  },
+  "listing.mine_filter_empty": {
+    "other": "No listings match this filter. Clear the filter to see all of your listings."
+  },
+  "listing.mine_status_all": {
+    "other": "All statuses"
+  },
+  "listing.status_action_archive": {
+    "other": "Archive listing"
+  },
+  "listing.status_action_archived": {
+    "other": "Listing archived. It is now final and cannot be reopened."
+  },
+  "listing.status_action_conflict": {
+    "other": "Not saved. This listing changed in another tab or session. Reload the page to review its current details before saving again. Nothing changed."
+  },
+  "listing.status_action_invalid": {
+    "other": "Not saved. Choose a valid status change and try again. Nothing changed."
+  },
+  "listing.status_action_pause": {
+    "other": "Pause listing"
+  },
+  "listing.status_action_paused": {
+    "other": "Listing paused. It is hidden from other members until you reactivate it."
+  },
+  "listing.status_action_reactivate": {
+    "other": "Reactivate listing"
+  },
+  "listing.status_action_reactivated": {
+    "other": "Listing reactivated. Other active members can see it again."
+  },
   "profile.reference_label": {
     "other": "Member reference:"
   },
@@ -2266,6 +2350,33 @@
   },
   "trade.history.original_entry": {
     "other": "the original entry"
+  },
+  "trade.detail.dispute_window": {
+    "other": "Dispute window closes"
+  },
+  "trade.detail.dispute_window_closed": {
+    "other": "The dispute window for this trade has closed, so a new dispute cannot be opened."
+  },
+  "trade.detail.listing": {
+    "other": "Related listing"
+  },
+  "trade.propose.balance_heading": {
+    "other": "Your available credit"
+  },
+  "trade.propose.listing_heading": {
+    "other": "Proposing about this listing"
+  },
+  "trade.propose.listing_price": {
+    "other": "Listed price"
+  },
+  "trade.propose.listing_title": {
+    "other": "Listing"
+  },
+  "trade.review.too_much_options": {
+    "other": "To send a payment within your capacity, go back and enter a smaller amount, cancel a pending outgoing proposal to free reserved credit, or earn credit from other members first."
+  },
+  "trade.review.too_much_trades_link": {
+    "other": "View your pending trades"
   },
   "setup.title": {
     "other": "Create a network"
