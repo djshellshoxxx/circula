@@ -125,20 +125,35 @@ var choiceFixes = map[string]string{
 // ("required, one of rule_breach, confirmed_fraud", "must be pay or request").
 var machineChoices = regexp.MustCompile(`^(required, )?(must be )?(one of )?[a-z_]+((, | or )[a-z_]+)+$`)
 
+type fieldDetailKey struct {
+	field, detail string
+}
+
+// exactFieldDetailKeys maps exact application-authored service validation
+// details onto UX-047 catalogue entries so English wording stays unchanged
+// while translators receive complete messages. Unlisted details stay literal.
+var exactFieldDetailKeys = map[fieldDetailKey]string{
+	{"title", "must be 1 to 120 characters"}:                                           "validation.detail.title_length",
+	{"title", "must not contain control characters"}:                                   "validation.detail.announcement_title_control",
+	{"body", "must be 1 to 4000 characters"}:                                           "validation.detail.announcement_body_length",
+	{"title", "must not contain control or invisible formatting characters"}:           "validation.detail.listing_control_chars",
+	{"description", "must not contain control or invisible formatting characters"}:     "validation.detail.listing_control_chars",
+	{"listing", "at most 100 active listings per member; pause or archive some first"}: "validation.detail.listing_active_limit",
+	{"listing_id", "unknown listing"}:                                                  "validation.detail.trade_unknown_listing",
+	{"listing_id", "listing does not belong to the counterparty"}:                      "validation.detail.trade_listing_owner",
+	{"listing_id", "listing does not match the direction of the trade"}:                "validation.detail.trade_listing_direction",
+	{"counterparty_id", "cannot trade with yourself"}:                                  "validation.detail.trade_self",
+	{"amount", "must be greater than zero"}:                                            "validation.detail.trade_amount_positive",
+}
+
 // fieldDetail is the problem description shown for f. For a field filled from a list, a
 // detail that only lists the stored values is put in plain words instead, so the member
 // never sees values such as "rule_breach" (UX-020, UX-021).
 func fieldDetail(f domain.FieldError) string {
 	// Translate only exact known application-authored constraints. Other details
 	// are literal data, even when they happen to mention the same range.
-	if f.Field == "title" && f.Detail == "must be 1 to 120 characters" {
-		return messages.Text("validation.detail.title_length")
-	}
-	if f.Field == "title" && f.Detail == "must not contain control characters" {
-		return messages.Text("validation.detail.announcement_title_control")
-	}
-	if f.Field == "body" && f.Detail == "must be 1 to 4000 characters" {
-		return messages.Text("validation.detail.announcement_body_length")
+	if key, ok := exactFieldDetailKeys[fieldDetailKey{f.Field, f.Detail}]; ok {
+		return messages.Text(key)
 	}
 	if _, choice := choiceFixes[f.Field]; choice && machineChoices.MatchString(f.Detail) {
 		if strings.HasPrefix(f.Detail, "required") {

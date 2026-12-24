@@ -18,11 +18,15 @@ func init() {
 }
 
 type privacyData struct {
-	HasTerms bool
-	Version  int
-	Accepted int
-	Departed bool
-	Pending  bool
+	HasTerms    bool
+	Version     int
+	Accepted    int
+	Departed    bool
+	Pending     bool
+	Status      domain.MemberStatus
+	DisplayName string
+	MemberRef   string
+	CanLeave    bool
 }
 
 func (s *server) privacyPage(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -31,7 +35,14 @@ func (s *server) privacyPage(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
-	d := &privacyData{Accepted: v.Accepted, Departed: c.Me.Status == domain.MemberDeparted}
+	d := &privacyData{
+		Accepted:    v.Accepted,
+		Departed:    c.Me.Status == domain.MemberDeparted,
+		Status:      c.Me.Status,
+		DisplayName: c.Me.DisplayName,
+		MemberRef:   memberRef(c.Me.ID),
+		CanLeave:    c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended,
+	}
 	if v.Current != nil {
 		d.HasTerms, d.Version, d.Pending = true, v.Current.Version, v.NeedsAcceptance()
 	}

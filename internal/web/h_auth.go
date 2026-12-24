@@ -252,10 +252,13 @@ func (s *server) joinInviteForm(w http.ResponseWriter, r *http.Request) {
 }
 
 // joinData is the join pages' data: the invitation token or network, and the terms to show (GOV-009).
+// NetworkName is populated only when the network's name is already authorized to be shown (never for
+// unusable invitation tokens, preserving SEC-005 uniformity).
 type joinData struct {
-	Token string
-	Terms *domain.Terms
-	Paras []string
+	Token       string
+	NetworkName string
+	Terms       *domain.Terms
+	Paras       []string
 }
 
 func newJoinData(tok string, t *domain.Terms) *joinData {
@@ -279,7 +282,9 @@ type joinNetData struct {
 
 func (s *server) netJoinData(r *http.Request, info *service.NetworkInfo) *joinNetData {
 	t, _ := s.svc.NetworkTerms(r.Context(), info.ID)
-	return &joinNetData{info, newJoinData("", t)}
+	d := newJoinData("", t)
+	d.NetworkName = info.Name
+	return &joinNetData{info, d}
 }
 
 // termsVersion is the version the person ticked, 0 when the box is not ticked.

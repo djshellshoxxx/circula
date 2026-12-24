@@ -1,4 +1,9 @@
 {{define "content"}}
+{{if .D.NetworkName}}
+<p class="notice" role="note">{{msg "join.welcome_named_lead"}} <strong>{{.D.NetworkName}}</strong>. {{msg "join.welcome_steps"}}</p>
+{{else}}
+<p>{{msg "join.welcome_generic"}} <a href="/help">{{msg "join.welcome_help"}}</a></p>
+{{end}}
 <form method="post" action="/join/{{.D.Token}}" novalidate>
   {{template "csrf" .}}
   {{template "field" dict "P" . "Name" "display_name" "Label" (msg "join.display_name.label") "Hint" (msg "join.display_name.hint") "Auto" "nickname" "Max" 60 "Req" true}}
