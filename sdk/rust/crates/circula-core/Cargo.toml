@@ -14,9 +14,11 @@ exclude = [
     "tests/dispute_vectors.rs",
     "tests/dual_control_vectors.rs",
     "tests/export_vectors.rs",
+    "tests/minor_unit_vectors.rs",
     "tests/network_access.rs",
     "tests/protocol_vectors.rs",
     "tests/settlement_compatibility.rs",
+    "tests/snapshot_verify.rs",
 ]
 
 [features]

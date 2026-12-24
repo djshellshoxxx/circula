@@ -10,7 +10,11 @@ homepage.workspace = true
 readme = "README.md"
 keywords = ["wasm", "webassembly", "protocol", "json", "deterministic"]
 categories = ["wasm", "finance"]
-exclude = ["tests/wasm_node_smoke.mjs"]
+exclude = [
+    "tests/canonical_integers.rs",
+    "tests/expanded_ops.rs",
+    "tests/wasm_node_smoke.mjs",
+]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
