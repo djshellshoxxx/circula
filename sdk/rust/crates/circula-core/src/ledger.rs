@@ -1150,7 +1150,9 @@ impl LedgerKernel {
     /// Declines a proposed trade under an idempotency key (CPS-002 §7.1, `tx.decline`).
     ///
     /// A retry replays the declined trade. As with [`Self::accept_transfer`],
-    /// authorization and audit coupling are external.
+    /// authorization and audit coupling are external. The adapter must also refuse a
+    /// frozen network and require an active or suspended member as the actor (Go
+    /// reference `Service.exit`; suspended members may decline and withdraw, DOM-039).
     pub fn decline_transfer_keyed(
         &mut self,
         req: ExitTransferRequest,
@@ -1162,7 +1164,11 @@ impl LedgerKernel {
     /// `tx.cancel`).
     ///
     /// A retry replays the cancelled trade. As with [`Self::accept_transfer`],
-    /// authorization and audit coupling are external.
+    /// authorization and audit coupling are external. The adapter must also refuse a
+    /// frozen network and require an active or suspended member as the actor (Go
+    /// reference `Service.exit`; suspended members may decline and withdraw, DOM-039).
+    /// Administrator cancellation and cancellation on departure (CPS-003 transition
+    /// table) are specified but deferred: this kernel has no administrator role input.
     pub fn cancel_transfer_keyed(
         &mut self,
         req: ExitTransferRequest,
@@ -1271,6 +1277,8 @@ impl LedgerKernel {
     /// - An actor that is either party's account is refused (DOM-037). Adapters whose
     ///   administrators are not identified by account id must check this themselves,
     ///   along with the administrator role.
+    /// - An administrator acting under break-glass is refused (CPS-002 §8, `A3-F02`).
+    ///   The kernel has no administrator input, so this is an adapter duty.
     /// - Original transaction's ledger entries are NEVER modified.
     /// - The original payee is debited and the original payer is credited.
     /// - Cumulative reversal cannot exceed the original transaction amount.
