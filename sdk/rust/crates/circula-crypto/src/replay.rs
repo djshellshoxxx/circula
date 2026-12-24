@@ -62,7 +62,7 @@ impl ServicePayload {
     /// must separately scope storage by network, actor, operation and key.
     /// This does not validate business rules or authorize a command.
     pub fn fingerprint(&self) -> Result<IdempotencyFingerprint, serde_json::Error> {
-        let payload = crate::go_json::go_escape_json_bytes(serde_json::to_vec(self)?);
+        let payload = crate::go_json::to_go_json_vec(self)?;
         Ok(IdempotencyFingerprint::from_bytes(
             Sha256::digest(payload).into(),
         ))
