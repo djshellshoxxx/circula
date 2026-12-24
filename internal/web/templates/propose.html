@@ -1,5 +1,22 @@
 {{define "content"}}
 {{if .D.NoCounterparty}}<div class="notice" role="note"><p>{{msg "trade.propose.no_counterparty"}} <a href="/n/{{.Slug}}/directory">{{msg "trade.propose.no_counterparty_link"}}</a></p></div>{{end}}
+{{with .D.Card}}<section class="card" aria-labelledby="propose-bal-h">
+  <h2 id="propose-bal-h">{{msg "trade.propose.balance_heading"}}</h2>
+  <dl class="kv">
+    <dt>{{msg "dashboard.balance"}}</dt><dd>{{template "balance" .Balance}}</dd>
+    <dt>{{msg "dashboard.limit"}}</dt><dd>{{.Limit}}</dd>
+    <dt>{{msg "dashboard.reserved"}}</dt><dd>{{.Reserved}}</dd>
+    <dt>{{msg "dashboard.available"}}</dt><dd><strong>{{.Available}}</strong>{{if .ZeroAvailable}} &middot; {{msg "balance.no_credit_available"}}{{end}}</dd>
+  </dl>
+</section>{{end}}
+{{with .D.Listing}}<section class="card" aria-labelledby="propose-listing-h">
+  <h2 id="propose-listing-h">{{msg "trade.propose.listing_heading"}}</h2>
+  <dl class="kv">
+    <dt>{{msg "trade.propose.listing_title"}}</dt><dd><strong>{{if eq (printf "%s" .Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> <a href="/n/{{$.Slug}}/listings/{{.ID}}">{{.Title}}</a></dd>
+    <dt>{{msg "listing.detail.owner"}}</dt><dd>{{.Owner}}</dd>
+    {{if .Price}}<dt>{{msg "trade.propose.listing_price"}}</dt><dd>{{msg "trade.amount_value" .Price .Unit}}</dd>{{end}}
+  </dl>
+</section>{{end}}
 <form method="post" action="/n/{{.Slug}}/trades/new" novalidate>
   {{template "csrf" .}}{{template "idem" .}}
   <input type="hidden" name="step" value="review">
