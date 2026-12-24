@@ -199,7 +199,10 @@ if cargo tree -d --locked >"$dups_log" 2>&1; then
   fi
   dup_list="$(grep -E '^[A-Za-z0-9_-]+ v[0-9]' "$dups_log" | awk '{print $1 "@" $2}' | tr '\n' ' ' | sed 's/ $//')"
   max_dups="${CIRCULA_MAX_DUP_CRATES:-}"
-  if [ -n "$max_dups" ] && [ "$dup_count" -gt "$max_dups" ] 2>/dev/null; then
+  if [ -n "$max_dups" ] && ! [[ "$max_dups" =~ ^[0-9]+$ ]]; then
+    # A mistyped threshold must not silently disable the gate.
+    record FAIL g "duplicate dependencies" "CIRCULA_MAX_DUP_CRATES must be a non-negative integer, got '$max_dups'"
+  elif [ -n "$max_dups" ] && [ "$dup_count" -gt "$max_dups" ]; then
     record FAIL g "duplicate dependencies" "$dup_count duplicated crates exceeds CIRCULA_MAX_DUP_CRATES=$max_dups: $dup_list"
   else
     record PASS g "duplicate dependencies" "$dup_count duplicated crates (informational): ${dup_list:-none}"
