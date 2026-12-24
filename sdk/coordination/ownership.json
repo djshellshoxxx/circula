@@ -30,21 +30,24 @@
       "scripts/**",
       ".github/**"
     ],
-    "occupied_prs": [
+    "occupied_prs_history": [
       {
         "pr": 191,
         "branch": "claude/gifted-mayer-ofyjnw",
-        "base": "main"
+        "base": "main",
+        "state": "merged before the swarm PRs"
       },
       {
         "pr": 192,
         "branch": "claude/app-ops-readiness",
-        "base": "claude/gifted-mayer-ofyjnw"
+        "base": "claude/gifted-mayer-ofyjnw",
+        "state": "merged before the swarm PRs"
       },
       {
         "pr": 193,
         "branch": "claude/sdk-open-items",
-        "base": "claude/gifted-mayer-ofyjnw"
+        "base": "claude/gifted-mayer-ofyjnw",
+        "state": "merged before the swarm PRs"
       }
     ],
     "excluded_by_brief": [
@@ -69,11 +72,12 @@
       "id": "kat-crypto",
       "pr": 194,
       "branch": "claude-web/sdk/kat-crypto",
-      "head_sha": "1900dede76343592bfc5f60358e69fe55ecc4f43",
+      "head_sha": "0c81b1c9e173f1248de419761369441e8591448f",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "7b3b9438e09aa181e4ca8b2dab512c6200fa756d",
       "summary": "RFC and NIST known-answer tests for circula-crypto",
       "owned_files": [
         "sdk/rust/crates/circula-crypto/tests/known_answer.rs"
@@ -90,8 +94,9 @@
       "head_sha": "841fcb260aa8ef759471618e5f54f098cef4043c",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
       "summary": "circula-sdk facade crate and examples",
       "owned_files": [
         "sdk/rust/Cargo.lock",
@@ -115,11 +120,12 @@
       "id": "portability-matrix",
       "pr": 196,
       "branch": "claude-web/sdk/portability-matrix",
-      "head_sha": "131372f85d93fd9bed1dd127f50b36339cfeb28a",
+      "head_sha": "5a1fbf93b85c825466a395b4d7914427bb66e7b3",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
       "state": "draft",
       "merged": false,
+      "merge_commit": null,
       "summary": "portability matrix script",
       "owned_files": [
         "sdk/rust/scripts/portability-matrix.sh"
@@ -136,8 +142,9 @@
       "head_sha": "830363f65a3311aac04a403015d6af339b5c4744",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "c6956c0390688078f3f61cf911eba578ae1e7f8c",
       "summary": "wasm CPS-014 export and CPS-015 network access preflight",
       "owned_files": [
         "sdk/rust/crates/circula-wasm/README.md",
@@ -159,8 +166,9 @@
       "head_sha": "53626a658d650faf1b06f72b1978bb48a1b0a2de",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "845e0cd0d059638778decaa030aea0078eb8c3cd",
       "summary": "Rust vs Go canonical JSON differential",
       "owned_files": [
         "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
@@ -181,8 +189,9 @@
       "head_sha": "bd2287421d4a0460c5936dea5c83c8c5cc203a8a",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "8cd0c445b4f1fc8ace84a61c986f3482a34020a3",
       "summary": "consolidate framing, ct compare, canonical JSON in circula-crypto",
       "owned_files": [
         "sdk/rust/crates/circula-crypto/src/anchor.rs",
@@ -210,8 +219,9 @@
       "head_sha": "38649bf6ed8029c85a9d1ac0173a96112f30bd8e",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "32480d1c3bfe176ee07193ec1a8f77d87517aad4",
       "summary": "Display and core::error::Error for core and econ errors",
       "owned_files": [
         "sdk/rust/crates/circula-core/src/capacity.rs",
@@ -242,8 +252,9 @@
       "head_sha": "ed9fe98335b64c00f63a7b91ed418019a2e74d72",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
       "summary": "CPS-013 worked examples as tests",
       "owned_files": [
         "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs"
@@ -262,8 +273,9 @@
       "head_sha": "8596727269d91e728bfac36ce2d1ffc9e374e584",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "8f6cfcfe1f2f2a0c136158eae28e189b8da07e38",
       "summary": "scrub backup plaintext, AES key schedule, Argon2 memory",
       "owned_files": [
         "sdk/rust/Cargo.lock",
@@ -285,8 +297,9 @@
       "head_sha": "a8de9f2cbd3f1d1543c1aa009e8f26a81a167b03",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "84d78ede6dbbd24023ad00d363dd0af247badc70",
       "summary": "offline verify_snapshot (CPS-002 9.1 checks 1-5)",
       "owned_files": [
         "sdk/rust/crates/circula-core/src/lib.rs",
@@ -305,10 +318,11 @@
       "pr": 204,
       "branch": "claude-web/sdk/wasm-hardening",
       "head_sha": "471b6775675592239c2e4b50d58540b238c7b3e6",
-      "base_branch": "claude-web/sdk/wasm-coverage",
+      "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "012a3fd2ef7e23b82126c83cf577e6c31291e4b7",
       "summary": "wasm error hygiene and canonical integer strings",
       "owned_files": [
         "sdk/rust/crates/circula-wasm/README.md",
@@ -335,8 +349,9 @@
       "head_sha": "db80d9b6c6c553c0ef585bc52b92fdc1706027ea",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "ca263f16b62d0a1f2054482ffb559a31aeb983bd",
       "summary": "ledger kernel spec gaps SA-01,02,03,08,10,11",
       "owned_files": [
         "sdk/rust/crates/circula-conformance/src/acceptance.rs",
@@ -354,34 +369,8 @@
       "classification": "implemented"
     }
   ],
-  "trial_merge": {
-    "merged_in_order": [
-      "kat-crypto",
-      "cps013-pins",
-      "go-json-differential",
-      "portability-matrix",
-      "dedupe-core-crypto",
-      "error-surface",
-      "ledger-spec-gaps",
-      "snapshot-verifier",
-      "wasm-coverage",
-      "wasm-hardening",
-      "sdk-facade",
-      "secrets-hygiene"
-    ],
-    "conflicts": [],
-    "base_sha": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-    "checks_passed": [
-      "cargo fmt --check",
-      "cargo clippy --locked --workspace --all-targets -D warnings",
-      "cargo test --locked --workspace (384 passed, 0 failed)",
-      "no_std check core/econ/crypto",
-      "scripts/rust-licenses.py --check",
-      "scripts/run-protocol-conformance.sh --with-rust"
-    ],
-    "note": "Trial merge of the 12 swarm heads at the time of writing. Heads move; rerun before relying on this."
-  },
-  "merge_authorized": false,
+  "merge_authorized": true,
+  "merge_authorization_note": "Owner authorized merging the swarm PRs in the suggested order on 2026-12-24. PR 207 (this coordination PR) was not covered.",
   "deferred_qualification": [
     "fuzzing",
     "stress and soak",
@@ -390,5 +379,17 @@
     "scrub measurement off x86-64",
     "snapshot verifier against a real database",
     "wasm in a browser"
-  ]
+  ],
+  "trial_merge": {
+    "base_sha_for_check": "main after 11 of 12 merges (8f6cfcfe)",
+    "checks_passed": [
+      "cargo fmt --check",
+      "cargo clippy --locked --workspace --all-targets -D warnings",
+      "cargo test --locked --workspace (384 passed, 0 failed)",
+      "no_std check core/econ/crypto",
+      "scripts/rust-licenses.py --check",
+      "scripts/run-protocol-conformance.sh --with-rust"
+    ],
+    "earlier_trial_merge": "all 12 swarm heads onto main 14270aee: no conflicts, same gate passed before any merge"
+  }
 }

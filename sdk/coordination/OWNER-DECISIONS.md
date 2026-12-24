@@ -70,13 +70,13 @@ Reputation, Economic Trust Score, Sponsorship Credit (CPS-008 and CPS-009 drafts
 
 ### D10. Merge authorization
 
-The brief allows merging "when green, compatible and authorized". No authorization was given, so every swarm PR stays draft and unmerged. Needed from owner: say which PRs may merge and in what order (see `HANDOFF.md`, merge order).
+The brief allows merging "when green, compatible and authorized". The owner authorized merging the swarm PRs in the suggested order on 2026-12-24, and each was merged once its CI was green and GitHub reported it mergeable. This coordination PR (#207) was not covered by that authorization and is left for the owner.
 
 ### D11. Direct `aes`, `ghash` and `polyval` dependency lines (PR #202)
 
 - `aes-gcm` does not forward its `zeroize` feature, so three crates become direct dependency lines used only to switch the feature on. `Cargo.lock` gains 8 edges and no package changes.
 - Even so, the GHASH key is not scrubbed on x86 and x86-64 (no `Drop` on the runtime-detected type) or on aarch64 (the `pmull` backend has the zeroize impl commented out as a TODO in polyval 0.6.2, checked in source). Needs an upstream fix.
-- Needed from owner: approve the dependency lines, or ask for the AES scrub alone.
+- Status: PR #202 was merged under the general merge authorization. The dependency lines are therefore on `main`. Revert #202, or ask for a follow-up that keeps only the AES scrub, if the owner does not accept them.
 
 ### D12. Snapshot verifier scope (PR #203)
 
