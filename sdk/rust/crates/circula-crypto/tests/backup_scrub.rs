@@ -21,3 +21,11 @@ fn decrypt_returns_the_preallocated_buffer() {
     assert_eq!(decrypted, plaintext);
     assert!(decrypted.capacity() >= container.len() - BACKUP_HEADER_LEN);
 }
+
+/// Compiles only while the `zeroize` feature of `aes` is enabled, which is what
+/// makes the expanded AES-256 key schedule scrub itself on drop.
+#[test]
+fn aes_key_schedule_is_zeroize_on_drop() {
+    fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
+    assert_zeroize_on_drop::<aes_gcm::aes::Aes256>();
+}

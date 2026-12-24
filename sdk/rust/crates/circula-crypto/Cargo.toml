@@ -21,12 +21,17 @@ std = [
 argon2 = ["dep:argon2"]
 
 [dependencies]
-aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
+# aes, ghash and polyval are not used directly. aes-gcm does not forward its
+# zeroize feature to them, so these lines enable it through feature unification.
+aes = { version = "0.8", default-features = false, features = ["zeroize"] }
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc", "zeroize"] }
 argon2 = { version = "0.5", default-features = false, features = ["alloc"], optional = true }
 ed25519-dalek.workspace = true
+ghash = { version = "0.5", default-features = false, features = ["zeroize"] }
 hex.workspace = true
 hkdf = { version = "0.12", default-features = false }
 hmac.workspace = true
+polyval = { version = "0.6", default-features = false, features = ["zeroize"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
