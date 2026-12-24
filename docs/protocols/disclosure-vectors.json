@@ -4,7 +4,7 @@
   "issuer_seed_hex": "a239417a8659ab5789603a6d6d1a6ba612622bbbe914a607abb4c66b4093ea2b",
   "issuer_public_key_hex": "d12c9b11e088418cf36c76a9baf0f6ea6b17b1444fddf5b0aef5cc45e0dd7ddf",
   "issuer_id": "issuer-example-01",
-  "scope_key_hex": "3a771f9df9ee8b6ce33685ad6698fdd27eabc34a3b2ec797fe843429403a13c1",
+  "pseudonym_scope_seed_hex": "3a771f9df9ee8b6ce33685ad6698fdd27eabc34a3b2ec797fe843429403a13c1",
   "witness_scope_salt_hex": "fb8b32c14216fa4868012b4b3ecb9e9622d10a7c335775a71ac0c9e9498baa91",
   "network_id": "01950000-0000-7000-8000-000000000010",
   "network_commitment_id": "a38053b6d8b1f11517fb0b6fdbfc0bdfbdc09d2da610dce891dd38e1c13ee1a2",

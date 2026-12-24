@@ -59,7 +59,7 @@
         "Stdlib-only canonical length-prefixed binary framing and constant-time comparison helpers",
         "RFC 6962 SHA-256 Merkle roots, inclusion proofs, and append-only consistency proofs",
         "Strict RFC 8032 Ed25519 validation rejecting non-canonical y >= 2^255-19, all 8 small-order torsion points + 2 non-canonical zero points, and malleable scalars S >= L",
-        "CPS-013 §6 single-signer and fail-closed M-of-N quorum checkpoints with byte-exact Rust circula-crypto parity",
+        "CPS-013 \u00a76 single-signer and fail-closed M-of-N quorum checkpoints with byte-exact Rust circula-crypto parity",
         "Canonical StateCommitment, LedgerTransition chaining, and SignedStateCheckpoint/QuorumStateCheckpoint progression verification",
         "Redacted String()/GoString() and clear() private key zeroization on Close()"
       ],
@@ -118,7 +118,7 @@
         "docs/protocols/CPS-011-dual-control-model.json",
         "docs/protocols/CPS-012-dispute-model.json",
         "docs/protocols/CPS-014-export-model.json",
-        "docs/protocols/CPS-015-network-access-model.json",
+        "docs/protocols/CPS-015-network-scope-model.json",
         "docs/protocols/DISCREPANCY-REGISTER.md",
         "docs/protocols/SDK-INTERFACE-HANDOFF.md",
         "docs/protocols/canonical-serialization.json",
@@ -250,5 +250,7 @@
         "FNET-203"
       ]
     }
-  ]
+  ],
+  "synced_main_sha": "8f6cfcfe1f2f2a0c136158eae28e189b8da07e38",
+  "synced_main_note": "Cleanly merged origin/main@8f6cfcf (PRs #194, #198, #201-#206) with zero code conflicts; regenerated docs/TRACEABILITY.md via make traceability."
 }

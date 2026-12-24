@@ -19,7 +19,7 @@ type disclosureVectorFile struct {
 	IssuerSeedHex                 string                     `json:"issuer_seed_hex"`
 	IssuerPublicKeyHex            string                     `json:"issuer_public_key_hex"`
 	IssuerID                      string                     `json:"issuer_id"`
-	ScopeKeyHex                   string                     `json:"scope_key_hex"`
+	ScopeKeyHex                   string                     `json:"pseudonym_scope_seed_hex"`
 	WitnessScopeSaltHex           string                     `json:"witness_scope_salt_hex"`
 	NetworkID                     string                     `json:"network_id"`
 	NetworkCommitmentID           string                     `json:"network_commitment_id"`

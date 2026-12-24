@@ -389,7 +389,7 @@ class DisclosureConformanceTests(unittest.TestCase):
             self.vectors["network_commitment_id"],
         )
 
-        scope_key = bytes.fromhex(self.vectors["scope_key_hex"])
+        scope_key = bytes.fromhex(self.vectors["pseudonym_scope_seed_hex"])
         for pv in self.vectors["pseudonym_unlinkability_vectors"]:
             with self.subTest(vector=pv["id"]):
                 got_a = derive_scoped_pseudonym(scope_key, net_id, pv["audience_a"], pv["subject_id"])

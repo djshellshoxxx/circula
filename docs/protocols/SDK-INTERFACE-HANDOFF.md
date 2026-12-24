@@ -34,15 +34,15 @@ To preserve the existing Rust SDK conformance suite invariant (`sdk/rust/crates/
 | `model` | `CPS-011-dual-control-model.json` | CPS-011 | `d2da5405cb56ce2a1f2b05058239e1e9f7fb4738617335d80581d42a5a9a44b3` |
 | `model` | `CPS-012-dispute-model.json` | CPS-012 | `4fcb87d71d10e65af01d70a20e0c722226d465002549ecc2af29548d5ae0ac39` |
 | `model` | `CPS-014-export-model.json` | CPS-014 | `2aae1544f4e98be095dc34e4e4b15c521e1f8e8004099fd22939ea5ca74f4d47` |
-| `model` | `CPS-015-network-access-model.json` | CPS-015 | `77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc` |
+| `model` | `CPS-015-network-scope-model.json` | CPS-015 | `77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc` |
 | `schema` | `mutual-credit-extended-vectors.schema.json` | CPS-002, CPS-003 | `ebf492a38280083da2ec6da0ba5972deb6cdfeb1d54a8ea2cd3d0960121e0c63` |
 | `vectors` | `mutual-credit-extended-vectors.json` | CPS-002, CPS-003 | `67141d1e4a350a444c360199a067be711d18ab1fb54f2b6e27d9cc9c3bd77188` |
 | `schema` | `protocol-integrity-manifest.schema.json` | CPS-019 | `c79843152ad6ad46088b04693b3433a54bb9242e1170da5c892477cb88fae3c2` |
-| `conformance` | `conformance/test_protocol_integrity.py` | CPS-019 | `4d51f1d33169668915fa0db6bfba1b640b7d5304e3698c65a6e273417bbe1bb1` |
+| `conformance` | `conformance/test_protocol_integrity.py` | CPS-019 | `fd06d0fb6b7952a36fffc245303bc538de9a71d2e2242c0a1d9c6912a5213398` |
 | `schema` | `disclosure-bundle.schema.json` | CPS-014 | `660dcce2a2f51951d12e79d419192c7dc20c9ebf3512ed118e96e6d93d6c61a3` |
-| `vectors` | `disclosure-vectors.json` | CPS-014 | `017796cbe85e8faaa4a4f820354d6b97ba81e373f1d71ee5405c7f7105d3c061` |
-| `conformance` | `conformance/test_disclosure.py` | CPS-014 | `33e216c574e7f8dcd7c3cf29a1b03cff489b4c15621e3ba4f6a8d98655541107` |
-| `manifest` | `protocol-integrity-manifest.json` *(root manifest)* | CPS-019 | `0807bfa7bf472da6806ec3d01284e976020233abcbd432e98d39299bda4bc2da` |
+| `vectors` | `disclosure-vectors.json` | CPS-014 | `548040816ba55f23fb07c1aaff5823e594c982673305eafff0d072c69962f203` |
+| `conformance` | `conformance/test_disclosure.py` | CPS-014 | `f942d66b3340969bf3de15a44a03c3fc2bcfadd4a6e576c684e4114f53321e90` |
+| `manifest` | `protocol-integrity-manifest.json` *(root manifest)* | CPS-019 | `bdbfbfcdbd521a6e4f09c73c5edfc910b6a9e2cc2a02a74afb8493a52adc42a3` |
 
 ---
 

@@ -55,7 +55,7 @@ NEW_JSON_FILES = (
     "CPS-011-dual-control-model.json",
     "CPS-012-dispute-model.json",
     "CPS-014-export-model.json",
-    "CPS-015-network-access-model.json",
+    "CPS-015-network-scope-model.json",
     "mutual-credit-extended-vectors.json",
     "mutual-credit-extended-vectors.schema.json",
     "disclosure-bundle.schema.json",
@@ -73,7 +73,7 @@ SCHEMA_PAIRS = (
     ("protocol-models.schema.json", "CPS-011-dual-control-model.json"),
     ("protocol-models.schema.json", "CPS-012-dispute-model.json"),
     ("protocol-models.schema.json", "CPS-014-export-model.json"),
-    ("protocol-models.schema.json", "CPS-015-network-access-model.json"),
+    ("protocol-models.schema.json", "CPS-015-network-scope-model.json"),
     ("mutual-credit-extended-vectors.schema.json", "mutual-credit-extended-vectors.json"),
     ("protocol-integrity-manifest.schema.json", "protocol-integrity-manifest.json"),
     ("machine-readable-coverage.schema.json", "machine-readable-coverage.json"),
@@ -811,7 +811,7 @@ class ProtocolIntegrityTests(unittest.TestCase):
             ("CPS-011", "CPS-011-dual-control-model.json"),
             ("CPS-012", "CPS-012-dispute-model.json"),
             ("CPS-014", "CPS-014-export-model.json"),
-            ("CPS-015", "CPS-015-network-access-model.json"),
+            ("CPS-015", "CPS-015-network-scope-model.json"),
         )
         for want_vol, rel in models:
             with self.subTest(model=rel):

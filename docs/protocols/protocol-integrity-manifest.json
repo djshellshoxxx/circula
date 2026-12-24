@@ -132,7 +132,7 @@
       "schema": "protocol-models.schema.json"
     },
     {
-      "path": "CPS-015-network-access-model.json",
+      "path": "CPS-015-network-scope-model.json",
       "kind": "model",
       "cps_volumes": [
         "CPS-015"
@@ -173,7 +173,7 @@
       "cps_volumes": [
         "CPS-019"
       ],
-      "sha256": "4d51f1d33169668915fa0db6bfba1b640b7d5304e3698c65a6e273417bbe1bb1"
+      "sha256": "fd06d0fb6b7952a36fffc245303bc538de9a71d2e2242c0a1d9c6912a5213398"
     },
     {
       "path": "disclosure-bundle.schema.json",
@@ -189,7 +189,7 @@
       "cps_volumes": [
         "CPS-014"
       ],
-      "sha256": "017796cbe85e8faaa4a4f820354d6b97ba81e373f1d71ee5405c7f7105d3c061"
+      "sha256": "548040816ba55f23fb07c1aaff5823e594c982673305eafff0d072c69962f203"
     },
     {
       "path": "conformance/test_disclosure.py",
@@ -197,7 +197,7 @@
       "cps_volumes": [
         "CPS-014"
       ],
-      "sha256": "33e216c574e7f8dcd7c3cf29a1b03cff489b4c15621e3ba4f6a8d98655541107"
+      "sha256": "f942d66b3340969bf3de15a44a03c3fc2bcfadd4a6e576c684e4114f53321e90"
     }
   ],
   "pinned_sha256": {
@@ -213,13 +213,13 @@
     "CPS-011-dual-control-model.json": "d2da5405cb56ce2a1f2b05058239e1e9f7fb4738617335d80581d42a5a9a44b3",
     "CPS-012-dispute-model.json": "4fcb87d71d10e65af01d70a20e0c722226d465002549ecc2af29548d5ae0ac39",
     "CPS-014-export-model.json": "2aae1544f4e98be095dc34e4e4b15c521e1f8e8004099fd22939ea5ca74f4d47",
-    "CPS-015-network-access-model.json": "77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc",
+    "CPS-015-network-scope-model.json": "77d24f91f566e2b6ec0251ac6a066b2c523508b9bb90248082905cd3dd3889bc",
     "mutual-credit-extended-vectors.schema.json": "ebf492a38280083da2ec6da0ba5972deb6cdfeb1d54a8ea2cd3d0960121e0c63",
     "mutual-credit-extended-vectors.json": "67141d1e4a350a444c360199a067be711d18ab1fb54f2b6e27d9cc9c3bd77188",
     "protocol-integrity-manifest.schema.json": "c79843152ad6ad46088b04693b3433a54bb9242e1170da5c892477cb88fae3c2",
-    "conformance/test_protocol_integrity.py": "4d51f1d33169668915fa0db6bfba1b640b7d5304e3698c65a6e273417bbe1bb1",
+    "conformance/test_protocol_integrity.py": "fd06d0fb6b7952a36fffc245303bc538de9a71d2e2242c0a1d9c6912a5213398",
     "disclosure-bundle.schema.json": "660dcce2a2f51951d12e79d419192c7dc20c9ebf3512ed118e96e6d93d6c61a3",
-    "disclosure-vectors.json": "017796cbe85e8faaa4a4f820354d6b97ba81e373f1d71ee5405c7f7105d3c061",
-    "conformance/test_disclosure.py": "33e216c574e7f8dcd7c3cf29a1b03cff489b4c15621e3ba4f6a8d98655541107"
+    "disclosure-vectors.json": "548040816ba55f23fb07c1aaff5823e594c982673305eafff0d072c69962f203",
+    "conformance/test_disclosure.py": "f942d66b3340969bf3de15a44a03c3fc2bcfadd4a6e576c684e4114f53321e90"
   }
 }
