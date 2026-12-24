@@ -45,6 +45,7 @@ pub enum PostingKind {
 }
 
 /// Trusted posting facts. Credits and debits both count as positive magnitudes.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Posting {
     /// Classification determined by the ledger adapter.
     pub kind: PostingKind,
@@ -59,6 +60,7 @@ pub struct Posting {
 }
 
 /// Effective network facts at the instant of the write.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DualControl {
     /// Policy threshold in minor units. Zero disables dual control.
     pub threshold: i64,
@@ -80,6 +82,28 @@ pub enum Route {
     InvalidTransactionState,
 }
 
+impl Route {
+    /// Canonical wire label matching `docs/protocols/dual-control-vectors.json`.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Pass => "pass",
+            Self::Pending => "pending",
+            Self::ApprovalRequired => "approval-required",
+            Self::InvalidTransactionState => "invalid-transaction-state",
+        }
+    }
+
+    /// Stable Circula refusal error code when this route refuses the command, or `None` for
+    /// [`Route::Pass`] and [`Route::Pending`].
+    pub const fn error_code(self) -> Option<&'static str> {
+        match self {
+            Self::Pass | Self::Pending => None,
+            Self::ApprovalRequired => Some("approval-required"),
+            Self::InvalidTransactionState => Some("invalid-transaction-state"),
+        }
+    }
+}
+
 /// Malformed financial facts cannot produce a posting route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InvalidAmount {
@@ -91,6 +115,16 @@ pub enum InvalidAmount {
     History,
     /// Qualifying totals exceed signed 64-bit storage.
     HistoryOverflow,
+}
+
+impl InvalidAmount {
+    /// Stable machine-readable Circula error code (CPS-011, CPS-017 §3.1).
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Threshold | Self::Command | Self::History => "validation-failed",
+            Self::HistoryOverflow => "internal-error",
+        }
+    }
 }
 
 impl fmt::Display for InvalidAmount {
@@ -271,5 +305,136 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, InvalidAmount::Command);
         assert!(!err.to_string().contains("987654321098"));
+    }
+
+    mod props {
+        use super::*;
+        use crate::money::MAX_POLICY_AMOUNT;
+        use alloc::vec;
+        use alloc::vec::Vec;
+        use proptest::prelude::*;
+
+        fn arb_command() -> impl Strategy<Value = Command> {
+            prop_oneof![
+                Just(Command::Direct),
+                Just(Command::Request),
+                Just(Command::Reverse),
+                Just(Command::Raise),
+                Just(Command::OperatorRaise),
+            ]
+        }
+
+        fn arb_posting_kind() -> impl Strategy<Value = PostingKind> {
+            prop_oneof![
+                Just(PostingKind::Credit),
+                Just(PostingKind::Debit),
+                Just(PostingKind::AdjustmentReversal),
+                Just(PostingKind::Approved),
+                Just(PostingKind::TradeReversal),
+                Just(PostingKind::Trade),
+            ]
+        }
+
+        fn arb_posting() -> impl Strategy<Value = Posting> {
+            (
+                arb_posting_kind(),
+                1_i64..=1_000_000_i64,
+                prop_oneof![0_u64..WINDOW_MS, WINDOW_MS..=WINDOW_MS + 10_000],
+                any::<bool>(),
+                any::<bool>(),
+            )
+                .prop_map(|(kind, amount, age_ms, same_admin, same_network)| Posting {
+                    kind,
+                    amount,
+                    age_ms,
+                    same_admin,
+                    same_network,
+                })
+        }
+
+        proptest! {
+            #[test]
+            fn prop_zero_threshold_and_operator_raise_always_pass(
+                cmd in arb_command(),
+                amount in 1_i64..=MAX_POLICY_AMOUNT,
+                active_admins in 0_u32..=10_u32,
+                history in prop::collection::vec(arb_posting(), 0..16),
+            ) {
+                let disabled = DualControl { threshold: 0, active_admins };
+                prop_assert_eq!(disabled.route(cmd, amount, &history), Ok(Route::Pass));
+
+                let enabled = DualControl { threshold: 100, active_admins };
+                prop_assert_eq!(
+                    enabled.route(Command::OperatorRaise, amount, &history),
+                    Ok(Route::Pass)
+                );
+            }
+
+            #[test]
+            fn prop_non_qualifying_history_does_not_affect_route(
+                threshold in 1_i64..=1_000_000_i64,
+                active_admins in 0_u32..=5_u32,
+                cmd in arb_command(),
+                amount in 1_i64..=1_000_000_i64,
+                history in prop::collection::vec(arb_posting(), 0..16),
+            ) {
+                let policy = DualControl { threshold, active_admins };
+                let qualifying: Vec<Posting> = history
+                    .iter()
+                    .filter(|p| {
+                        p.same_network
+                            && p.same_admin
+                            && p.age_ms < WINDOW_MS
+                            && matches!(
+                                p.kind,
+                                PostingKind::Credit
+                                    | PostingKind::Debit
+                                    | PostingKind::AdjustmentReversal
+                            )
+                    })
+                    .cloned()
+                    .collect();
+
+                let with_all = policy.route(cmd, amount, &history);
+                let with_qual = policy.route(cmd, amount, &qualifying);
+                prop_assert_eq!(with_all, with_qual);
+
+                if let Ok(route) = with_all {
+                    match cmd {
+                        Command::Request => prop_assert_ne!(route, Route::ApprovalRequired),
+                        Command::Direct | Command::Reverse | Command::Raise => {
+                            prop_assert_ne!(route, Route::Pending);
+                            prop_assert_ne!(route, Route::InvalidTransactionState);
+                        }
+                        Command::OperatorRaise => prop_assert_eq!(route, Route::Pass),
+                    }
+                    prop_assert_eq!(
+                        route.error_code().is_some(),
+                        matches!(route, Route::ApprovalRequired | Route::InvalidTransactionState)
+                    );
+                }
+            }
+
+            #[test]
+            fn prop_independent_decider_rejects_self_and_unaged_grants(
+                delay_ms in 1_u64..=1_000_000_u64,
+                age_below in 0_u64..=1_000_000_u64,
+            ) {
+                let age_ms = age_below % delay_ms;
+                let unaged = vec![
+                    Grant { member: "m-decider", granted_by: Some("m-root"), age_ms },
+                    Grant { member: "m-root", granted_by: None, age_ms: delay_ms },
+                ];
+                prop_assert!(!independent_decider("m-decider", "m-prop", "m-target", delay_ms, &unaged));
+
+                let aged = vec![
+                    Grant { member: "m-decider", granted_by: Some("m-root"), age_ms: delay_ms },
+                    Grant { member: "m-root", granted_by: None, age_ms: 0 },
+                ];
+                prop_assert!(independent_decider("m-decider", "m-prop", "m-target", delay_ms, &aged));
+                prop_assert!(!independent_decider("m-decider", "m-decider", "m-target", delay_ms, &aged));
+                prop_assert!(!independent_decider("m-decider", "m-prop", "m-decider", delay_ms, &aged));
+            }
+        }
     }
 }

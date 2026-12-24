@@ -13,7 +13,7 @@ use crate::money::add_bounded;
 use crate::state::{TxKind, TxStatus};
 
 /// Joined transaction and payer-account fields used by CPS-004 ReservedOutgoing.
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReservationRow<'a> {
     /// Transaction network.
     pub network_id: &'a str,
@@ -51,6 +51,52 @@ pub fn reserved_outgoing_sql<'a>(
                 && row.kind == TxKind::Trade
                 && row.expires_at_ms.is_some_and(|expiry| expiry > now_ms)
                 && row.payer_member_id == Some(row.created_by)
+        })
+        .try_fold(0_i64, |total, row| {
+            total
+                .checked_add(row.amount)
+                .ok_or(CapacityError::ArithmeticOverflow)
+        })
+}
+
+/// Transaction fields used by CPS-002 / CPS-004 `PendingIncoming` (`awaiting_from_others_minor`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PendingIncomingRow<'a> {
+    /// Transaction network.
+    pub network_id: &'a str,
+    /// Account to be credited.
+    pub payee_account_id: &'a str,
+    /// Current transaction state.
+    pub status: TxStatus,
+    /// Transaction kind.
+    pub kind: TxKind,
+    /// Exclusive expiry in Unix milliseconds.
+    pub expires_at_ms: Option<i64>,
+    /// Transaction amount in minor units.
+    pub amount: i64,
+}
+
+/// Compute CPS-002 / CPS-004 `PendingIncoming` (`awaiting_from_others_minor`) over a
+/// consistent snapshot of transaction rows, matching `PendingIncoming` in
+/// `internal/store/sqlite_account.go` (`network_id = ? AND payee_account_id = ? AND
+/// status = 'proposed' AND kind = 'trade' AND expires_at > ?`).
+///
+/// SQL `NULL` never satisfies the strict expiry comparison. Pending incoming amounts
+/// are displayed separately and MUST NOT increase available credit. Accepts validated
+/// store rows; callers must propagate read errors rather than passing a partial snapshot.
+pub fn pending_incoming_sql<'a>(
+    rows: impl IntoIterator<Item = PendingIncomingRow<'a>>,
+    network_id: &str,
+    payee_account_id: &str,
+    now_ms: i64,
+) -> Result<i64, CapacityError> {
+    rows.into_iter()
+        .filter(|row| {
+            row.network_id == network_id
+                && row.payee_account_id == payee_account_id
+                && row.status == TxStatus::Proposed
+                && row.kind == TxKind::Trade
+                && row.expires_at_ms.is_some_and(|expiry| expiry > now_ms)
         })
         .try_fold(0_i64, |total, row| {
             total
@@ -120,6 +166,17 @@ pub enum CapacityError {
 }
 
 impl CapacityError {
+    /// Stable machine-readable Circula error code (CPS-004, CPS-017 §3.1).
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::NonPositiveAmount | Self::PayerBalanceBound | Self::PayeeBalanceBound => {
+                "validation-failed"
+            }
+            Self::InsufficientCredit { .. } => "insufficient-available-credit",
+            Self::ArithmeticOverflow => "internal-error",
+        }
+    }
+
     /// Maps this error to its [`PostingOutcome`] when applicable.
     pub const fn posting_outcome(self) -> Option<PostingOutcome> {
         match self {
@@ -489,5 +546,200 @@ mod tests {
             projected_available_after_reservations(-120, 100, 0, 10),
             Some(-30)
         );
+    }
+
+    mod props {
+        use super::*;
+        use crate::money::MAX_POLICY_AMOUNT;
+        use alloc::vec::Vec;
+        use proptest::prelude::*;
+
+        fn arb_tx_status() -> impl Strategy<Value = TxStatus> {
+            prop_oneof![
+                Just(TxStatus::Proposed),
+                Just(TxStatus::Completed),
+                Just(TxStatus::Cancelled),
+                Just(TxStatus::Declined),
+                Just(TxStatus::Expired),
+                Just(TxStatus::Disputed),
+                Just(TxStatus::Reversed),
+            ]
+        }
+
+        fn arb_tx_kind() -> impl Strategy<Value = TxKind> {
+            prop_oneof![
+                Just(TxKind::Trade),
+                Just(TxKind::Reversal),
+                Just(TxKind::Adjustment),
+                Just(TxKind::Grant),
+            ]
+        }
+
+        proptest! {
+            #[test]
+            fn prop_effective_limit_strict_expiry(
+                default_limit in 0_i64..=MAX_POLICY_AMOUNT,
+                limit_override in prop::option::of(0_i64..=MAX_POLICY_AMOUNT),
+                expiry in prop::option::of(-1_000_i64..=1_000_i64),
+                now in -1_000_i64..=1_000_i64,
+            ) {
+                let eff = effective_limit(default_limit, limit_override, expiry, now);
+                let expected = match (limit_override, expiry) {
+                    (Some(ovr), None) => ovr,
+                    (Some(ovr), Some(exp)) if now < exp => ovr,
+                    _ => default_limit,
+                };
+                prop_assert_eq!(eff, expected);
+            }
+
+            #[test]
+            fn prop_available_and_projected_match_i128(
+                balance in -MAX_BALANCE..=MAX_BALANCE,
+                limit in 0_i64..=MAX_POLICY_AMOUNT,
+                reserved in 0_i64..=MAX_POLICY_AMOUNT,
+                additional in 0_i64..=MAX_POLICY_AMOUNT,
+            ) {
+                let exact_avail = i128::from(balance) + i128::from(limit) - i128::from(reserved);
+                prop_assert_eq!(
+                    available_capacity(balance, limit, reserved),
+                    i64::try_from(exact_avail).ok()
+                );
+
+                let exact_proj = exact_avail - i128::from(additional);
+                prop_assert_eq!(
+                    projected_available_after_reservations(balance, limit, reserved, additional),
+                    i64::try_from(exact_proj).ok()
+                );
+            }
+
+            #[test]
+            fn prop_posting_capacity_precedence_and_system_exemption(
+                payer_bal in -MAX_BALANCE..=MAX_BALANCE,
+                payee_bal in -MAX_BALANCE..=MAX_BALANCE,
+                limit in 0_i64..=MAX_POLICY_AMOUNT,
+                amount in 1_i64..=MAX_POLICY_AMOUNT,
+                is_system in any::<bool>(),
+            ) {
+                let res = check_posting_capacity(payer_bal, payee_bal, limit, amount, is_system);
+                let payer_next = i128::from(payer_bal) - i128::from(amount);
+                let payee_next = i128::from(payee_bal) + i128::from(amount);
+                let bound = i128::from(MAX_BALANCE);
+
+                if payer_next < -bound || payer_next > bound {
+                    prop_assert_eq!(res, Err(CapacityError::PayerBalanceBound));
+                } else if payee_next < -bound || payee_next > bound {
+                    prop_assert_eq!(res, Err(CapacityError::PayeeBalanceBound));
+                } else if !is_system && payer_next < -i128::from(limit) {
+                    let expected_avail = (i128::from(payer_bal) + i128::from(limit))
+                        .clamp(0, i128::from(i64::MAX)) as i64;
+                    prop_assert_eq!(
+                        res,
+                        Err(CapacityError::InsufficientCredit { available: expected_avail })
+                    );
+                } else {
+                    prop_assert_eq!(res, Ok(()));
+                }
+            }
+
+            #[test]
+            fn prop_pending_incoming_sql_exact_predicate_and_monotonicity(
+                now_ms in -50_i64..=50_i64,
+                entries in prop::collection::vec(
+                    (
+                        any::<bool>(),
+                        any::<bool>(),
+                        arb_tx_status(),
+                        arb_tx_kind(),
+                        prop::option::of(-60_i64..=60_i64),
+                        1_i64..=100_000_i64,
+                    ),
+                    0..24,
+                ),
+            ) {
+                let rows: Vec<PendingIncomingRow<'static>> = entries
+                    .iter()
+                    .map(|&(same_net, same_payee, status, kind, expires_at_ms, amount)| {
+                        PendingIncomingRow {
+                            network_id: if same_net { "net-1" } else { "net-2" },
+                            payee_account_id: if same_payee { "acc-target" } else { "acc-other" },
+                            status,
+                            kind,
+                            expires_at_ms,
+                            amount,
+                        }
+                    })
+                    .collect();
+
+                let expected: i64 = rows
+                    .iter()
+                    .filter(|r| {
+                        r.network_id == "net-1"
+                            && r.payee_account_id == "acc-target"
+                            && r.status == TxStatus::Proposed
+                            && r.kind == TxKind::Trade
+                            && r.expires_at_ms.is_some_and(|exp| exp > now_ms)
+                    })
+                    .map(|r| r.amount)
+                    .sum();
+
+                let got = pending_incoming_sql(rows.iter().copied(), "net-1", "acc-target", now_ms);
+                prop_assert_eq!(got, Ok(expected));
+                // Pending incoming never increases when advancing `now_ms`.
+                let later = pending_incoming_sql(rows, "net-1", "acc-target", now_ms + 1).unwrap();
+                prop_assert!(later <= expected);
+            }
+
+            #[test]
+            fn prop_reserved_outgoing_sql_exact_predicate_and_excludes_unconsented(
+                now_ms in -50_i64..=50_i64,
+                entries in prop::collection::vec(
+                    (
+                        any::<bool>(),
+                        any::<bool>(),
+                        prop_oneof![Just(None), Just(Some("mem-payer")), Just(Some("mem-other"))],
+                        any::<bool>(),
+                        arb_tx_status(),
+                        arb_tx_kind(),
+                        prop::option::of(-60_i64..=60_i64),
+                        1_i64..=100_000_i64,
+                    ),
+                    0..24,
+                ),
+            ) {
+                let rows: Vec<ReservationRow<'static>> = entries
+                    .iter()
+                    .map(|&(same_net, same_payer, payer_member, payer_created, status, kind, expires_at_ms, amount)| {
+                        ReservationRow {
+                            network_id: if same_net { "net-1" } else { "net-2" },
+                            payer_account_id: if same_payer { "acc-payer" } else { "acc-other" },
+                            payer_member_id: payer_member,
+                            created_by: if payer_created { "mem-payer" } else { "mem-payee" },
+                            status,
+                            kind,
+                            expires_at_ms,
+                            amount,
+                        }
+                    })
+                    .collect();
+
+                let expected: i64 = rows
+                    .iter()
+                    .filter(|r| {
+                        r.network_id == "net-1"
+                            && r.payer_account_id == "acc-payer"
+                            && r.status == TxStatus::Proposed
+                            && r.kind == TxKind::Trade
+                            && r.expires_at_ms.is_some_and(|exp| exp > now_ms)
+                            && r.payer_member_id == Some(r.created_by)
+                    })
+                    .map(|r| r.amount)
+                    .sum();
+
+                let got = reserved_outgoing_sql(rows.iter().copied(), "net-1", "acc-payer", now_ms);
+                prop_assert_eq!(got, Ok(expected));
+                let later = reserved_outgoing_sql(rows, "net-1", "acc-payer", now_ms + 1).unwrap();
+                prop_assert!(later <= expected);
+            }
+        }
     }
 }

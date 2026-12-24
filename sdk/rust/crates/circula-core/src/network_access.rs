@@ -33,6 +33,17 @@ pub enum Refusal {
     NotFound,
 }
 
+impl Refusal {
+    /// Stable machine-readable Circula error code (CPS-015, CPS-017 §3.1).
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::PasswordChangeRequired => "password-change-required",
+            Self::Forbidden => "forbidden",
+            Self::NotFound => "not-found",
+        }
+    }
+}
+
 impl fmt::Display for Refusal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
