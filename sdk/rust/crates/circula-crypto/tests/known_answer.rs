@@ -34,7 +34,7 @@ fn unhex_array<const N: usize>(s: &str) -> [u8; N] {
 
 struct Ed25519Vector {
     name: &'static str,
-    secret_key: &'static str,
+    seed: &'static str,
     public_key: &'static str,
     message: &'static str,
     signature: &'static str,
@@ -44,7 +44,7 @@ const ED25519_VECTORS: [Ed25519Vector; 3] = [
     // RFC 8032 section 7.1, TEST 1 (empty message)
     Ed25519Vector {
         name: "RFC 8032 7.1 TEST 1",
-        secret_key: "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+        seed: "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
         public_key: "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
         message: "",
         signature: concat!(
@@ -55,7 +55,7 @@ const ED25519_VECTORS: [Ed25519Vector; 3] = [
     // RFC 8032 section 7.1, TEST 2
     Ed25519Vector {
         name: "RFC 8032 7.1 TEST 2",
-        secret_key: "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+        seed: "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
         public_key: "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
         message: "72",
         signature: concat!(
@@ -66,7 +66,7 @@ const ED25519_VECTORS: [Ed25519Vector; 3] = [
     // RFC 8032 section 7.1, TEST 3
     Ed25519Vector {
         name: "RFC 8032 7.1 TEST 3",
-        secret_key: "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+        seed: "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
         public_key: "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
         message: "af82",
         signature: concat!(
@@ -80,7 +80,7 @@ const ED25519_VECTORS: [Ed25519Vector; 3] = [
 fn ed25519_rfc8032_keys_through_checkpoint_api() {
     for v in &ED25519_VECTORS {
         let expected: [u8; 32] = unhex_array(v.public_key);
-        let seed = SecretKey32::from_bytes(unhex_array(v.secret_key));
+        let seed = SecretKey32::from_bytes(unhex_array(v.seed));
         let signer = Ed25519CheckpointSigner::from_seed(seed);
         assert_eq!(signer.public_key().as_bytes(), &expected, "{}", v.name);
 
@@ -95,7 +95,7 @@ fn ed25519_rfc8032_signatures() {
         let message = unhex(v.message);
         let signature: [u8; 64] = unhex_array(v.signature);
 
-        let signing_key = SigningKey::from_bytes(&unhex_array(v.secret_key));
+        let signing_key = SigningKey::from_bytes(&unhex_array(v.seed));
         assert_eq!(
             signing_key.sign(&message).to_bytes(),
             signature,
