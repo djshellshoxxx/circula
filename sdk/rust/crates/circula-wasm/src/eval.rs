@@ -1465,8 +1465,11 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
                 Value::String(s) => s.into_bytes(),
                 other => match serde_json::to_vec(&other) {
                     Ok(b) => b,
-                    Err(e) => {
-                        return EvalResponse::failure(EvalError::new("invalid_json", e.to_string()))
+                    Err(_) => {
+                        return EvalResponse::failure(EvalError::new(
+                            "invalid_json",
+                            "invalid audit anchor JSON",
+                        ))
                     }
                 },
             };
