@@ -233,7 +233,7 @@ pub struct AcceptTransferRequest {
 /// Request to post a full or partial compensating reversal against a completed transaction.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReverseTransferRequest {
-    /// Identifier of the original completed (or disputed) non-reversal transaction.
+    /// Identifier of the original completed non-reversal transaction.
     pub original_tx_id: String,
     /// Explicit positive reversal amount, or `None` to reverse the full remaining reversible amount.
     pub amount: Option<i64>,
@@ -1081,9 +1081,14 @@ impl LedgerKernel {
         Ok(tx.clone())
     }
 
-    /// Posts a full or partial compensating reversal transaction against a completed
-    /// (or disputed) non-reversal transaction (LED-2, DOM-019/020).
+    /// Posts a direct administrative reversal, full or partial, against a completed
+    /// non-reversal transaction (LED-2, DOM-019/020, DEC-052).
     ///
+    /// - A disputed transaction is refused. It reverses only through dispute
+    ///   resolution, which this kernel does not model.
+    /// - An actor that is either party's account is refused (DOM-037). Adapters whose
+    ///   administrators are not identified by account id must check this themselves,
+    ///   along with the administrator role.
     /// - Original transaction's ledger entries are NEVER modified.
     /// - The original payee is debited and the original payer is credited.
     /// - Cumulative reversal cannot exceed the original transaction amount.
@@ -1114,12 +1119,17 @@ impl LedgerKernel {
             .ok_or_else(|| LedgerError::TransactionNotFound(req.original_tx_id.clone()))?
             .clone();
 
+        if req.actor_id == orig.payer_account_id || req.actor_id == orig.payee_account_id {
+            return Err(LedgerError::Forbidden(
+                "administrators cannot reverse their own transactions",
+            ));
+        }
         if orig.kind == TxKind::Reversal {
             return Err(LedgerError::ReversalNotAllowed(
                 "a reversal cannot be reversed",
             ));
         }
-        if orig.status != TxStatus::Completed && orig.status != TxStatus::Disputed {
+        if orig.status != TxStatus::Completed {
             return Err(LedgerError::InvalidState(StateError::InvalidTxTransition {
                 from: orig.status,
                 cmd: TxCommand::ReverseFull,
@@ -1874,6 +1884,61 @@ mod tests {
         assert!(rep.ok, "unexpected findings: {:?}", rep.findings);
         assert_eq!(rep.account_balance_sum, 0);
         assert_eq!(rep.entry_amount_sum, 0);
+    }
+
+    /// CPS-002 §8 item 3 (DEC-052, DOM-037).
+    #[test]
+    fn direct_reversal_needs_a_completed_trade_and_an_outside_actor() {
+        let mut k = test_kernel();
+        let tx = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 60,
+                idempotency_key: "p".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        k.accept_transfer(AcceptTransferRequest {
+            tx_id: tx.id.clone(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "a".into(),
+            now: 2,
+        })
+        .unwrap();
+        let reversal = |actor: &str| ReverseTransferRequest {
+            original_tx_id: tx.id.clone(),
+            amount: Some(10),
+            reason: "correction".into(),
+            actor_id: actor.into(),
+            idempotency_key: "r".into(),
+            now: 3,
+        };
+
+        for party in ["alice", "bob"] {
+            let before = k.clone();
+            assert!(matches!(
+                k.reverse_transfer(reversal(party)),
+                Err(LedgerError::Forbidden(_))
+            ));
+            assert_eq!(k, before);
+        }
+
+        // No public command opens a dispute here, so set the status directly.
+        k.transactions.get_mut(&tx.id).unwrap().status = TxStatus::Disputed;
+        let before = k.clone();
+        assert_eq!(
+            k.reverse_transfer(reversal("admin")).unwrap_err().code(),
+            "invalid-transaction-state"
+        );
+        assert_eq!(k, before);
+
+        k.transactions.get_mut(&tx.id).unwrap().status = TxStatus::Completed;
+        assert_eq!(k.reverse_transfer(reversal("admin")).unwrap().amount, 10);
+        assert!(k.verify_ledger().ok);
     }
 
     #[test]
