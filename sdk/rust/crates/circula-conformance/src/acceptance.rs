@@ -1,5 +1,5 @@
-//! CPS-002 serialized trade acceptance traces. Only fixture setup and error
-//! projection live here. Authorization, replay and posting run in the SDK.
+//! CPS-002 serialized trade acceptance traces. Only fixture setup lives here.
+//! Authorization, replay, posting and stable error codes run in the SDK.
 use super::{ensure, read_json_file, ConformanceError};
 use circula_core::{
     AcceptTransferRequest, AcceptanceGuards, AccountState, LedgerConfig, LedgerError, LedgerKernel,
@@ -138,26 +138,9 @@ pub fn verify_acceptance_vectors(protocols_dir: &Path) -> Result<usize, Conforma
                         "replayed"
                     }
                 }
-                Err(LedgerError::NetworkFrozen) => "network-frozen",
-                Err(LedgerError::AccountInactive(_)) => "counterparty-not-active",
-                Err(LedgerError::TransactionNotFound(_)) => "not-found",
-                Err(LedgerError::Forbidden(_)) => "forbidden",
-                Err(LedgerError::IdempotencyKeyRequired) => "idempotency-key-required",
-                Err(LedgerError::IdempotencyKeyReused) => "idempotency-key-reused",
-                Err(
-                    LedgerError::InvalidState(_)
-                    | LedgerError::TradingSuspended
-                    | LedgerError::ProposalExpired,
-                ) => "invalid-transaction-state",
-                Err(LedgerError::InsufficientCredit { .. }) => "insufficient-available-credit",
+                // CPS-002 §7.3 names the injected audit fault by its effect.
                 Err(LedgerError::AuditFailed) => "rolled-back",
-                Err(LedgerError::Validation(_)) => "validation-failed",
-                Err(e) => {
-                    return Err(ConformanceError::new(
-                        SUITE,
-                        format!("{} step {index}: {e}", case.id),
-                    ))
-                }
+                Err(e) => e.code(),
             };
             ensure(SUITE, actual == step.expected, || {
                 format!(

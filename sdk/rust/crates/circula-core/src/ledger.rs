@@ -400,6 +400,36 @@ pub enum LedgerError {
     },
 }
 
+impl LedgerError {
+    /// Stable machine-readable Circula error code (CPS-017 §3.1).
+    ///
+    /// A failed audit stage has no domain code of its own. Go surfaces that
+    /// fault as the opaque `internal-error` after rolling the unit back.
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Validation(_)
+            | Self::SelfTransfer
+            | Self::BalanceBoundExceeded
+            | Self::InvalidReversalAmount { .. } => "validation-failed",
+            Self::DuplicateAccount(_) => "conflict",
+            Self::AccountNotFound(_) | Self::TransactionNotFound(_) => "not-found",
+            Self::AccountInactive(_) => "counterparty-not-active",
+            Self::AmountExceedsPolicy { .. } => "amount-exceeds-policy",
+            Self::Forbidden(_) => "forbidden",
+            Self::TermsRequired => "terms-acceptance-required",
+            Self::NetworkFrozen => "network-frozen",
+            Self::TradingSuspended | Self::ProposalExpired | Self::ReversalNotAllowed(_) => {
+                "invalid-transaction-state"
+            }
+            Self::AuditFailed => "internal-error",
+            Self::IdempotencyKeyRequired => "idempotency-key-required",
+            Self::IdempotencyKeyReused => "idempotency-key-reused",
+            Self::InsufficientCredit { .. } => "insufficient-available-credit",
+            Self::InvalidState(e) => e.code(),
+        }
+    }
+}
+
 impl From<StateError> for LedgerError {
     fn from(e: StateError) -> Self {
         Self::InvalidState(e)

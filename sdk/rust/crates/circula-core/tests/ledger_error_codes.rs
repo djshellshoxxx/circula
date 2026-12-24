@@ -1,0 +1,60 @@
+//! CPS-017 §3.1 stable codes for every [`LedgerError`] the kernel can return.
+use circula_core::{LedgerError, StateError};
+
+#[test]
+fn every_ledger_error_has_its_cps017_code() {
+    let id = || String::from("id");
+    for (error, code) in [
+        (LedgerError::Validation("x"), "validation-failed"),
+        (LedgerError::DuplicateAccount(id()), "conflict"),
+        (LedgerError::AccountNotFound(id()), "not-found"),
+        (
+            LedgerError::AccountInactive(id()),
+            "counterparty-not-active",
+        ),
+        (LedgerError::TransactionNotFound(id()), "not-found"),
+        // Go refuses this as an invalid counterparty_id field.
+        (LedgerError::SelfTransfer, "validation-failed"),
+        (
+            LedgerError::AmountExceedsPolicy {
+                amount: 2,
+                max_tx_amount: 1,
+            },
+            "amount-exceeds-policy",
+        ),
+        (LedgerError::Forbidden("x"), "forbidden"),
+        (LedgerError::TermsRequired, "terms-acceptance-required"),
+        (LedgerError::NetworkFrozen, "network-frozen"),
+        (LedgerError::TradingSuspended, "invalid-transaction-state"),
+        (LedgerError::AuditFailed, "internal-error"),
+        (
+            LedgerError::IdempotencyKeyRequired,
+            "idempotency-key-required",
+        ),
+        (LedgerError::IdempotencyKeyReused, "idempotency-key-reused"),
+        (LedgerError::ProposalExpired, "invalid-transaction-state"),
+        (
+            LedgerError::InsufficientCredit { available: 0 },
+            "insufficient-available-credit",
+        ),
+        // CPS-002 §6.2 step 2: a balance bound is validation, not credit.
+        (LedgerError::BalanceBoundExceeded, "validation-failed"),
+        (
+            LedgerError::InvalidState(StateError::UnknownStatus),
+            "invalid-transaction-state",
+        ),
+        (
+            LedgerError::ReversalNotAllowed("x"),
+            "invalid-transaction-state",
+        ),
+        (
+            LedgerError::InvalidReversalAmount {
+                requested: 2,
+                remaining: 1,
+            },
+            "validation-failed",
+        ),
+    ] {
+        assert_eq!(error.code(), code, "{error:?}");
+    }
+}
