@@ -12,5 +12,47 @@
   {{if .NoticeReason}}<p>{{msg "rules.shorter_notice" .NoticeReason}}</p>{{end}}{{end}}
 </li>{{end}}
 </ul>
+{{if .D.HasPending}}
+<section aria-labelledby="obj-h">
+  <h2 id="obj-h">{{msg "rules.objections.heading" (printf "%d" .D.PendingVersion)}}</h2>
+  <p>{{msg "rules.objections.intro"}}</p>
+  {{with .D.Objections}}
+  <p>{{msg "rules.objections.counts" .Total .Recorded .Withdrawn}}</p>
+  {{if .Items}}
+  <ul class="rows">
+    {{range .Items}}<li>
+      <p><strong>{{if .Mine}}{{msg "rules.objections.item_mine"}}{{else}}{{msg "rules.objections.item_other"}}{{end}}</strong> &middot; <span class="tag">{{.StatusLabel}}</span></p>
+      <p>{{$rec := msgAround "rules.objections.recorded_at"}}{{$rec.Before}}{{.Created}}{{$rec.After}}{{if .Withdrawn}} &middot; {{$wd := msgAround "rules.objections.withdrawn_at"}}{{$wd.Before}}{{.Withdrawn}}{{$wd.After}}{{end}}</p>
+      <p>{{.Reason}}</p>
+      {{if .AdminResponse}}
+      <p>{{msg "rules.objections.admin_response_label" .AdminResponse}}{{if .RespondedAt}} &middot; {{$rp := msgAround "rules.objections.responded_at"}}{{$rp.Before}}{{.RespondedAt}}{{$rp.After}}{{end}}</p>
+      {{end}}
+      {{if and .Mine .CanWithdraw}}
+      <form method="post" action="/n/{{$.Slug}}/policy/objections/{{.ID}}/withdraw">
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="actions"><button type="submit" class="secondary">{{msg "rules.objections.withdraw"}}</button></div>
+      </form>
+      {{end}}
+    </li>{{end}}
+  </ul>
+  {{else}}<p>{{msg "rules.objections.none"}}</p>{{end}}
+  {{end}}
+  {{if .D.CanObject}}
+  <section aria-labelledby="obj-form-h">
+    <h3 id="obj-form-h">{{msg "rules.objections.form_heading"}}</h3>
+    <form method="post" action="/n/{{.Slug}}/policy/object" novalidate>
+      {{template "csrf" .}}{{template "idem" .}}
+      <input type="hidden" name="policy_version" value="{{.D.PendingVersion}}">
+      {{template "field" dict "P" . "Name" "reason" "Label" (msg "rules.objections.reason_label") "Hint" (msg "rules.objections.reason_hint") "Type" "textarea" "Max" 1000 "Req" true}}
+      <div class="actions"><button type="submit">{{msg "rules.objections.submit"}}</button></div>
+    </form>
+  </section>
+  {{else if .D.HasActiveObjection}}
+  <p class="hint">{{msg "rules.objections.already_recorded"}}</p>
+  {{else if not .D.IsActiveMember}}
+  <p class="hint">{{msg "rules.objections.active_only"}}</p>
+  {{end}}
+</section>
+{{end}}
 {{if .D.CanLeave}}<p><a href="/n/{{.Slug}}/leave">{{msg "leave.title"}}</a></p>{{end}}
 {{end}}

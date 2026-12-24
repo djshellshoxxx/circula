@@ -1,0 +1,62 @@
+{{define "content"}}
+<p>{{msg "admin.delegations.intro"}}</p>
+{{with .D}}
+<section aria-labelledby="del-scopes-h">
+  <h2 id="del-scopes-h">{{msg "admin.delegations.scopes_heading"}}</h2>
+  <ul class="rows">
+    {{range .ScopeDescs}}<li><strong>{{.Label}}</strong>: {{.Desc}}</li>{{end}}
+  </ul>
+</section>
+
+{{if .CanManage}}
+<section aria-labelledby="del-grant-h">
+  <h2 id="del-grant-h">{{msg "admin.delegations.grant_heading"}}</h2>
+  <form method="post" action="/n/{{$.Slug}}/admin/delegations" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "grantee_member_id" "Label" (msg "admin.delegations.member_label") "Opts" .Members}}
+    {{template "select" dict "P" $ "Name" "scope" "Label" (msg "admin.delegations.scope_label") "Opts" .Scopes}}
+    {{template "field" dict "P" $ "Name" "duration_days" "Label" (msg "admin.delegations.duration_label") "Hint" (msg "admin.delegations.duration_hint") "Mode" "numeric" "Max" 2 "Req" true}}
+    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "admin.delegations.reason_label") "Hint" (msg "admin.delegations.reason_hint") "Type" "textarea" "Max" 500 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "admin.delegations.grant_submit"}}</button></div>
+  </form>
+</section>
+{{else if .IsBGAdmin}}
+<p class="notice" role="note">{{msg "admin.delegations.bg_admin_note"}}</p>
+{{else if .IsTempAdmin}}
+<p class="notice" role="note">{{msg "admin.delegations.temp_admin_note"}}</p>
+{{end}}
+
+<section aria-labelledby="del-list-h">
+  <h2 id="del-list-h">{{msg "admin.delegations.list_heading"}}</h2>
+  {{if .Rows}}
+  <div class="scroll" role="region" aria-label="{{msg "admin.delegations.caption"}}" tabindex="0">
+  <table class="stack">
+    <caption>{{msg "admin.delegations.caption"}}</caption>
+    <thead><tr><th scope="col">{{msg "admin.delegations.col_member"}}</th><th scope="col">{{msg "admin.delegations.col_scope"}}</th><th scope="col">{{msg "admin.delegations.col_status"}}</th><th scope="col">{{msg "admin.delegations.col_expires"}}</th><th scope="col">{{msg "admin.delegations.col_reason"}}</th>{{if .CanManage}}<th scope="col">{{msg "admin.delegations.col_action"}}</th>{{end}}</tr></thead>
+    <tbody>{{range .Rows}}<tr>
+      <th scope="row" data-label="{{msg "admin.delegations.col_member"}}">{{.MemberName}}</th>
+      <td data-label="{{msg "admin.delegations.col_scope"}}">{{.ScopeLabel}}</td>
+      <td data-label="{{msg "admin.delegations.col_status"}}"><span class="tag">{{.StatusLabel}}</span></td>
+      <td data-label="{{msg "admin.delegations.col_expires"}}">{{.Expires}}</td>
+      <td data-label="{{msg "admin.delegations.col_reason"}}">{{.Reason}}</td>
+      {{if $.D.CanManage}}<td data-label="{{msg "admin.delegations.col_action"}}">
+        {{if .CanRevoke}}{{$rk := printf "revoke-reason-%s" .ID}}
+        <form method="post" action="/n/{{$.Slug}}/admin/delegations/{{.ID}}/revoke" novalidate>
+          {{template "csrf" $}}{{template "idem" $}}
+          <div class="field{{if $.Err $rk}} has-error{{end}}">
+            <label for="f-{{$rk}}">{{msg "admin.delegations.revoke_reason_label"}}</label>
+            {{with $.Err $rk}}<p class="error" id="e-{{$rk}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+            <input id="f-{{$rk}}" name="reason" type="text" maxlength="500"{{if .FailedRevoke}} value="{{$.Val "reason"}}"{{end}}{{if $.Err $rk}} aria-invalid="true" aria-describedby="e-{{$rk}}"{{end}} required>
+          </div>
+          <div class="actions"><button type="submit" class="secondary">{{msg "admin.delegations.revoke_submit"}}</button></div>
+        </form>
+        {{end}}
+      </td>{{end}}
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/admin/delegations?after=" $.Slug)}}
+  {{else}}<p>{{msg "admin.delegations.empty"}}</p>{{end}}
+</section>
+{{end}}
+<p class="gov-actions"><a href="/n/{{.Slug}}/governance">{{msg "gov_proposals.back_hub"}}</a></p>
+{{end}}

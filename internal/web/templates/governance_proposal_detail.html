@@ -1,0 +1,109 @@
+{{define "content"}}
+{{with .D}}
+<p class="notice" role="note">{{msg "gov_proposals.nonbinding_note"}}</p>
+<section aria-labelledby="gpd-info-h" class="card">
+  <h2 id="gpd-info-h">{{.Title}}</h2>
+  <p><span class="tag">{{.CategoryLabel}}</span> &middot; <span class="tag">{{.StatusLabel}}</span></p>
+  <p>{{.AuthorLabel}} &middot; {{$sub := msgAround "gov_proposals.created_at"}}{{$sub.Before}}{{.Created}}{{$sub.After}} &middot; {{$exp := msgAround "gov_proposals.expires_at"}}{{$exp.Before}}{{.Expires}}{{$exp.After}}</p>
+  {{if .ObjectionEnds}}<p>{{$oe := msgAround "gov_proposals.objection_ends_at"}}{{$oe.Before}}{{.ObjectionEnds}}{{$oe.After}}</p>{{end}}
+  {{if .AdoptedVersion}}<p><a href="/n/{{$.Slug}}/policy">{{msg "gov_proposals.adopted_policy_link" (printf "%d" .AdoptedVersion)}}</a></p>{{end}}
+  <h3>{{msg "gov_proposals.body_label"}}</h3>
+  <p>{{.Body}}</p>
+  <h3>{{msg "gov_proposals.rationale_label"}}</h3>
+  <p>{{.Rationale}}</p>
+  {{if .DecisionRationale}}
+  <h3>{{msg "gov_proposals.decision_heading"}}</h3>
+  <p>{{.DecisionRationale}}</p>
+  {{end}}
+</section>
+
+<section aria-labelledby="gpd-rev-h">
+  <h2 id="gpd-rev-h">{{msg "gov_proposals.reviews_heading"}}</h2>
+  {{if .Reviews}}
+  <ul class="rows">
+    {{range .Reviews}}<li>
+      <p><strong>{{.Recommendation}}</strong> &middot; {{.AuthorLabel}} &middot; {{.Created}}{{if .ConflictAttested}} &middot; <span class="tag">{{msg "gov_proposals.review_conflict_attested"}}</span>{{end}}</p>
+      <p>{{.Rationale}}</p>
+    </li>{{end}}
+  </ul>
+  {{else}}<p>{{msg "gov_proposals.reviews_empty"}}</p>{{end}}
+
+  {{if .CanReview}}
+  <section aria-labelledby="gpd-rev-form-h">
+    <h3 id="gpd-rev-form-h">{{msg "gov_proposals.review_form_heading"}}</h3>
+    <form method="post" action="/n/{{$.Slug}}/governance/proposals/{{.ID}}/review" novalidate>
+      {{template "csrf" $}}{{template "idem" $}}
+      {{template "select" dict "P" $ "Name" "recommendation" "Label" (msg "gov_proposals.review_rec_label") "Opts" .RecOpts}}
+      {{template "field" dict "P" $ "Name" "rationale" "Label" (msg "gov_proposals.review_rationale_label") "Hint" (msg "gov_proposals.review_rationale_hint") "Type" "textarea" "Max" 2000 "Req" true}}
+      <div class="field{{if $.Err "conflict_attested"}} has-error{{end}}">
+        {{with $.Err "conflict_attested"}}<p class="error" id="e-conflict_attested"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+        <label><input type="checkbox" id="f-conflict_attested" name="conflict_attested" value="1"{{if eq ($.Val "conflict_attested") "1"}} checked{{end}}{{if $.Err "conflict_attested"}} aria-invalid="true" aria-describedby="e-conflict_attested"{{end}}> {{msg "gov_proposals.review_conflict_label"}}</label>
+      </div>
+      <div class="actions"><button type="submit">{{msg "gov_proposals.review_submit"}}</button></div>
+    </form>
+  </section>
+  {{else if .ShowReviewBGNote}}<p class="hint">{{msg "gov_proposals.review_bg_note"}}</p>
+  {{else if .ShowReviewSelfNote}}<p class="hint">{{msg "gov_proposals.review_author_note"}}</p>{{end}}
+</section>
+
+{{if .CanOpenObjection}}
+<section aria-labelledby="gpd-open-obj-h">
+  <h2 id="gpd-open-obj-h">{{msg "gov_proposals.open_obj_heading"}}</h2>
+  <p>{{msg "gov_proposals.open_obj_note"}}</p>
+  <form method="post" action="/n/{{$.Slug}}/governance/proposals/{{.ID}}/open-objection">
+    {{template "csrf" $}}{{template "idem" $}}
+    <div class="actions"><button type="submit">{{msg "gov_proposals.open_obj_submit"}}</button></div>
+  </form>
+</section>
+{{end}}
+
+<section aria-labelledby="gpd-obj-h">
+  <h2 id="gpd-obj-h">{{msg "gov_proposals.objections_heading"}}</h2>
+  {{if .Objections}}
+  <ul class="rows">
+    {{range .Objections}}<li>
+      <p><strong>{{.AuthorLabel}}</strong> &middot; {{.Created}}</p>
+      <p>{{.Reason}}</p>
+    </li>{{end}}
+  </ul>
+  {{else}}<p>{{msg "gov_proposals.objections_empty"}}</p>{{end}}
+
+  {{if .CanObject}}
+  <section aria-labelledby="gpd-obj-form-h">
+    <h3 id="gpd-obj-form-h">{{msg "gov_proposals.obj_form_heading"}}</h3>
+    <form method="post" action="/n/{{$.Slug}}/governance/proposals/{{.ID}}/object" novalidate>
+      {{template "csrf" $}}{{template "idem" $}}
+      {{template "field" dict "P" $ "Name" "reason" "Label" (msg "gov_proposals.obj_reason_label") "Hint" (msg "gov_proposals.obj_reason_hint") "Type" "textarea" "Max" 1000 "Req" true}}
+      <div class="actions"><button type="submit">{{msg "gov_proposals.obj_submit"}}</button></div>
+    </form>
+  </section>
+  {{else if .ShowObjSelfNote}}<p class="hint">{{msg "gov_proposals.obj_author_note"}}</p>{{end}}
+</section>
+
+{{if .CanFinalize}}
+<section aria-labelledby="gpd-fin-h">
+  <h2 id="gpd-fin-h">{{msg "gov_proposals.finalize_heading"}}</h2>
+  <p>{{msg "gov_proposals.finalize_note"}}</p>
+  <form method="post" action="/n/{{$.Slug}}/governance/proposals/{{.ID}}/finalize" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "decision" "Label" (msg "gov_proposals.finalize_decision_label") "Opts" .DecisionOpts}}
+    {{template "field" dict "P" $ "Name" "rationale" "Label" (msg "gov_proposals.finalize_rationale_label") "Type" "textarea" "Max" 2000 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "gov_proposals.finalize_submit"}}</button></div>
+  </form>
+</section>
+{{else if .ShowFinalizeBGNote}}<p class="hint">{{msg "gov_proposals.finalize_bg_note"}}</p>
+{{else if .ShowFinalizeWaiting}}<p class="hint">{{msg "gov_proposals.finalize_waiting_note"}}</p>{{end}}
+
+{{if .CanWithdraw}}
+<section aria-labelledby="gpd-wd-h">
+  <h2 id="gpd-wd-h">{{msg "gov_proposals.withdraw_heading"}}</h2>
+  <p>{{msg "gov_proposals.withdraw_note"}}</p>
+  <form method="post" action="/n/{{$.Slug}}/governance/proposals/{{.ID}}/withdraw">
+    {{template "csrf" $}}{{template "idem" $}}
+    <div class="actions"><button type="submit" class="secondary">{{msg "gov_proposals.withdraw_submit"}}</button></div>
+  </form>
+</section>
+{{end}}
+{{end}}
+<p class="gov-actions"><a href="/n/{{.Slug}}/governance/proposals">{{msg "gov_proposals.back_list"}}</a></p>
+{{end}}

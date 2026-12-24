@@ -243,6 +243,25 @@ func (s *Service) ListOperatorIdentities(ctx context.Context, actor domain.Actor
 	return out, err
 }
 
+func (s *Service) operatorAuthStatusTx(tx store.Tx) (OperatorAuthStatusView, error) {
+	all, err := tx.ListOperatorIdentities(false)
+	if err != nil {
+		return OperatorAuthStatusView{}, err
+	}
+	active := 0
+	for _, op := range all {
+		if op.Status == domain.OperatorActive {
+			active++
+		}
+	}
+	return OperatorAuthStatusView{
+		Policy:          s.cfg.OperatorAuth,
+		ActiveOperators: active,
+		RosterEnforced:  len(all) > 0,
+		TrustSummary:    s.cfg.OperatorAuth.TrustSummary(),
+	}, nil
+}
+
 // OperatorAuthStatus reports the effective authorization policy, active roster
 // count, and explicit trust disclosure. System actor only.
 func (s *Service) OperatorAuthStatus(ctx context.Context, actor domain.Actor) (*OperatorAuthStatusView, error) {
@@ -251,23 +270,32 @@ func (s *Service) OperatorAuthStatus(ctx context.Context, actor domain.Actor) (*
 	}
 	var view OperatorAuthStatusView
 	err := s.view(ctx, func(tx store.Tx) error {
-		all, err := tx.ListOperatorIdentities(false)
+		var err error
+		view, err = s.operatorAuthStatusTx(tx)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &view, nil
+}
+
+// GetOperatorAuthDisclosure reports the non-sensitive operator authorization
+// trust disclosure (policy mode, threshold, roster enforcement flag, and active
+// operator count — never operator labels or requests) to non-pending members of
+// netID so web governance views never misrepresent single-operator trust.
+func (s *Service) GetOperatorAuthDisclosure(ctx context.Context, actor domain.Actor, netID string) (*OperatorAuthStatusView, error) {
+	var view OperatorAuthStatusView
+	err := s.view(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeRead)
 		if err != nil {
 			return err
 		}
-		active := 0
-		for _, op := range all {
-			if op.Status == domain.OperatorActive {
-				active++
-			}
+		if !p.actor.System && (p.member == nil || p.member.Status == domain.MemberPending) {
+			return domain.Forbidden("membership cannot view operator authorization disclosure")
 		}
-		view = OperatorAuthStatusView{
-			Policy:          s.cfg.OperatorAuth,
-			ActiveOperators: active,
-			RosterEnforced:  len(all) > 0,
-			TrustSummary:    s.cfg.OperatorAuth.TrustSummary(),
-		}
-		return nil
+		view, err = s.operatorAuthStatusTx(tx)
+		return err
 	})
 	if err != nil {
 		return nil, err

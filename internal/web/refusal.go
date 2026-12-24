@@ -74,6 +74,7 @@ var fieldLabels = map[string]string{
 	"format":                 messages.Text("validation.label.format"),
 	"scope":                  messages.Text("validation.label.scope"),
 	"kind":                   messages.Text("validation.label.kind"),
+	"subject_id":             messages.Text("validation.label.subject_id"),
 	"decimals":               messages.Text("validation.label.decimals"),
 	"dual_control_threshold": messages.Text("validation.label.dual_control_threshold"),
 	"threshold":              messages.Text("validation.label.threshold"),
@@ -95,27 +96,30 @@ var fieldLabels = map[string]string{
 	// E13 listing price filter bounds.
 	"min_price": messages.Text("listing.filter_price_min"),
 	"max_price": messages.Text("listing.filter_price_max"),
-	// Swarm A distributed authority field labels.
-	"operation":            messages.Text("validation.label.operation"),
-	"request_ttl":          messages.Text("validation.label.request_ttl"),
-	"total_operators":      messages.Text("validation.label.total_operators"),
-	"single_operator_mode": messages.Text("validation.label.single_operator_mode"),
-	"consumed_by":          messages.Text("validation.label.consumed_by"),
-	"required_approvals":   messages.Text("validation.label.required_approvals"),
-	// Swarm B community governance field labels.
+	// Round 2 governance UI labels.
 	"policy_version":    messages.Text("validation.label.policy_version"),
-	"review_notes":      messages.Text("validation.label.review_notes"),
-	"decision":          messages.Text("validation.label.decision"),
 	"recommendation":    messages.Text("validation.label.recommendation"),
 	"conflict_attested": messages.Text("validation.label.conflict_attested"),
-	// Swarm C emergency accountability field labels.
-	"escalation_operator":    messages.Text("validation.label.escalation_operator"),
-	"session_id":             messages.Text("validation.label.session_id"),
+	"nominee_id":        messages.Text("validation.label.nominee_id"),
+	"grantee_member_id": messages.Text("validation.label.grantee_member_id"),
+	"duration_days":     messages.Text("validation.label.duration_days"),
+	"findings":          messages.Text("validation.label.findings"),
+	"decision":          messages.Text("validation.label.decision"),
+	// Round 1 distributed authority, governance, and emergency accountability field labels.
 	"reviewer_operator":      messages.Text("validation.label.reviewer_operator"),
+	"review_notes":           messages.Text("validation.label.review_notes"),
+	"single_operator_mode":   messages.Text("validation.label.single_operator_mode"),
+	"operation":              messages.Text("validation.label.operation"),
+	"required_approvals":     messages.Text("validation.label.required_approvals"),
+	"request_ttl":            messages.Text("validation.label.request_ttl"),
+	"remediation_status":     messages.Text("validation.label.remediation_status"),
 	"author_operator":        messages.Text("validation.label.author_operator"),
 	"notify_delay":           messages.Text("validation.label.notify_delay"),
+	"consumed_by":            messages.Text("validation.label.consumed_by"),
+	"escalation_operator":    messages.Text("validation.label.escalation_operator"),
 	"notify_delay_condition": messages.Text("validation.label.notify_delay_condition"),
-	"remediation_status":     messages.Text("validation.label.remediation_status"),
+	"total_operators":        messages.Text("validation.label.total_operators"),
+	"session_id":             messages.Text("validation.label.session_id"),
 }
 
 func label(f string) string {
@@ -134,6 +138,7 @@ var choiceFixes = map[string]string{
 	"category":                messages.Text("validation.choice.category"),
 	"outcome":                 messages.Text("validation.choice.outcome"),
 	"type":                    messages.Text("validation.choice.type"),
+	"kind":                    messages.Text("validation.choice.kind"),
 	"status":                  messages.Text("validation.choice.status"),
 	"format":                  messages.Text("validation.choice.format"),
 	"listing_id":              messages.Text("validation.choice.listing_id"),
