@@ -27,6 +27,11 @@ use crate::state::{next_tx_status, AccountState, StateError, TxCommand, TxKind, 
 
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
 
+/// Default cap on one member's live proposals (CPS-002 §5.3 item 2).
+pub const DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER: u32 = 200;
+/// Default cap on live payment requests from one member to one payer (CPS-002 §5.3 item 3).
+pub const DEFAULT_MAX_OPEN_REQUESTS_PER_PAIR: u32 = 5;
+
 /// Network-level configuration for a [`LedgerKernel`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LedgerConfig {
@@ -199,6 +204,31 @@ pub struct ProposeTransferRequest {
     pub note: Option<String>,
 }
 
+/// Live authorization facts and caps for a new proposal (CPS-002 §5.3), supplied
+/// by the trusted adapter in its serialized write unit. Never deserialize these
+/// from the caller's command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProposalGuards {
+    /// A consistency failure has frozen network writes.
+    pub network_frozen: bool,
+    /// The actor has write scope and active membership.
+    pub actor_authorized: bool,
+    /// The actor has accepted the current network terms.
+    pub terms_accepted: bool,
+    /// The network currently permits new trades.
+    pub trading_enabled: bool,
+    /// The other party has active membership.
+    pub counterparty_active: bool,
+    /// Current policy blocks the flagged payer from committing a payment.
+    pub payer_blocked: bool,
+    /// Cap on live proposals created by the proposer. Zero disables it. See
+    /// [`DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER`].
+    pub max_open_proposals_per_member: u32,
+    /// Cap on live requests from the proposer to this payer. Zero disables it.
+    /// See [`DEFAULT_MAX_OPEN_REQUESTS_PER_PAIR`].
+    pub max_open_requests_per_pair: u32,
+}
+
 /// Live authorization facts supplied by the trusted adapter in its serialized
 /// write unit. Never deserialize these from the caller's command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -230,10 +260,23 @@ pub struct AcceptTransferRequest {
     pub now: i64,
 }
 
+/// Request to decline a proposal, or to withdraw it as its proposer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExitTransferRequest {
+    /// Identifier of the proposed trade to close.
+    pub tx_id: String,
+    /// Account identifier of the acting party.
+    pub actor_account_id: String,
+    /// Caller-supplied idempotency key (LED-4).
+    pub idempotency_key: String,
+    /// Current evaluation timestamp tick.
+    pub now: i64,
+}
+
 /// Request to post a full or partial compensating reversal against a completed transaction.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReverseTransferRequest {
-    /// Identifier of the original completed (or disputed) non-reversal transaction.
+    /// Identifier of the original completed non-reversal transaction.
     pub original_tx_id: String,
     /// Explicit positive reversal amount, or `None` to reverse the full remaining reversible amount.
     pub amount: Option<i64>,
@@ -372,6 +415,8 @@ pub enum LedgerError {
     NetworkFrozen,
     /// New postings are suspended.
     TradingSuspended,
+    /// An open-proposal cap is reached (CPS-002 §5.3).
+    RateLimited(&'static str),
     /// Required audit staging failed before commit.
     AuditFailed,
     /// Idempotency key was empty.
@@ -385,6 +430,8 @@ pub enum LedgerError {
         /// Clamped non-negative available credit.
         available: i64,
     },
+    /// Signed available credit does not fit in `i64` (CPS-002 §10.1).
+    CreditProjectionOverflow,
     /// Payer or payee balance would exceed `±MAX_BALANCE` (A3-03).
     BalanceBoundExceeded,
     /// State machine refused the transition.
@@ -398,6 +445,37 @@ pub enum LedgerError {
         /// Remaining reversible amount on the original transaction.
         remaining: i64,
     },
+}
+
+impl LedgerError {
+    /// Stable machine-readable Circula error code (CPS-017 §3.1).
+    ///
+    /// A failed audit stage has no domain code of its own. Go surfaces that
+    /// fault as the opaque `internal-error` after rolling the unit back.
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Validation(_)
+            | Self::SelfTransfer
+            | Self::BalanceBoundExceeded
+            | Self::InvalidReversalAmount { .. } => "validation-failed",
+            Self::DuplicateAccount(_) => "conflict",
+            Self::AccountNotFound(_) | Self::TransactionNotFound(_) => "not-found",
+            Self::AccountInactive(_) => "counterparty-not-active",
+            Self::AmountExceedsPolicy { .. } => "amount-exceeds-policy",
+            Self::Forbidden(_) => "forbidden",
+            Self::TermsRequired => "terms-acceptance-required",
+            Self::NetworkFrozen => "network-frozen",
+            Self::RateLimited(_) => "rate-limited",
+            Self::TradingSuspended | Self::ProposalExpired | Self::ReversalNotAllowed(_) => {
+                "invalid-transaction-state"
+            }
+            Self::AuditFailed | Self::CreditProjectionOverflow => "internal-error",
+            Self::IdempotencyKeyRequired => "idempotency-key-required",
+            Self::IdempotencyKeyReused => "idempotency-key-reused",
+            Self::InsufficientCredit { .. } => "insufficient-available-credit",
+            Self::InvalidState(e) => e.code(),
+        }
+    }
 }
 
 impl From<StateError> for LedgerError {
@@ -440,6 +518,7 @@ impl fmt::Display for LedgerError {
             Self::TermsRequired => write!(f, "current terms must be accepted"),
             Self::NetworkFrozen => write!(f, "network frozen"),
             Self::TradingSuspended => write!(f, "trading suspended"),
+            Self::RateLimited(msg) => write!(f, "rate limited: {msg}"),
             Self::AuditFailed => write!(f, "audit staging failed"),
             Self::IdempotencyKeyRequired => write!(f, "idempotency key required"),
             Self::IdempotencyKeyReused => {
@@ -449,6 +528,7 @@ impl fmt::Display for LedgerError {
             Self::InsufficientCredit { available } => {
                 write!(f, "insufficient available credit (available: {available})")
             }
+            Self::CreditProjectionOverflow => write!(f, "invalid credit projection"),
             Self::BalanceBoundExceeded => write!(f, "balance would exceed ±MAX_BALANCE"),
             Self::InvalidState(e) => write!(f, "{e}"),
             Self::ReversalNotAllowed(msg) => write!(f, "reversal not allowed: {msg}"),
@@ -463,8 +543,7 @@ impl fmt::Display for LedgerError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for LedgerError {}
+impl core::error::Error for LedgerError {}
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct IdemKey {
@@ -680,8 +759,22 @@ impl LedgerKernel {
         total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
     }
 
-    /// Computes total open request exposure from `proposer_id` targeting `payer_id` at `now`.
-    fn open_request_sum(&self, proposer_id: &str, payer_id: &str, now: i64) -> i64 {
+    /// Counts every live proposal created by `proposer_id` at `now`.
+    fn open_proposal_count(&self, proposer_id: &str, now: i64) -> u64 {
+        self.transactions
+            .values()
+            .filter(|tx| {
+                tx.kind == TxKind::Trade
+                    && tx.status == TxStatus::Proposed
+                    && tx.created_by == proposer_id
+                    && !is_expired(tx.expires_at, now)
+            })
+            .count() as u64
+    }
+
+    /// Counts and sums live requests from `proposer_id` targeting `payer_id` at `now`.
+    fn open_requests(&self, proposer_id: &str, payer_id: &str, now: i64) -> (u64, i64) {
+        let mut count = 0;
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
             if tx.kind == TxKind::Trade
@@ -691,10 +784,14 @@ impl LedgerKernel {
                 && tx.created_by == proposer_id
                 && !is_expired(tx.expires_at, now)
             {
+                count += 1;
                 total += i128::from(tx.amount);
             }
         }
-        total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
+        (
+            count,
+            total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64,
+        )
     }
 
     /// Returns signed available credit (`balance + effective_limit - reserved_outgoing`) at `now`.
@@ -706,7 +803,7 @@ impl LedgerKernel {
         let limit = acc.effective_limit(self.config.default_credit_limit, now);
         let reserved = self.reserved_outgoing(account_id, now);
         available_capacity(acc.balance, limit, reserved)
-            .ok_or(LedgerError::Validation("available capacity overflow"))
+            .ok_or(LedgerError::CreditProjectionOverflow)
     }
 
     /// Proposes a new mutual-credit trade transfer without posting entries.
@@ -714,10 +811,47 @@ impl LedgerKernel {
     /// - Enforces idempotency replay and payload-mismatch conflict detection (LED-4).
     /// - Rejects self-transfers, non-positive amounts, inactive accounts, and insufficient
     ///   payer available capacity (accounting for active outgoing reservations and open requests).
+    ///
+    /// This low-level method assumes external authorization and applies no
+    /// open-proposal caps. Use [`Self::propose_transfer_guarded`] to enforce both.
     pub fn propose_transfer(
         &mut self,
         req: ProposeTransferRequest,
     ) -> Result<Transaction, LedgerError> {
+        self.propose_transfer_guarded(
+            req,
+            ProposalGuards {
+                network_frozen: false,
+                actor_authorized: true,
+                terms_accepted: true,
+                trading_enabled: true,
+                counterparty_active: true,
+                payer_blocked: false,
+                max_open_proposals_per_member: 0,
+                max_open_requests_per_pair: 0,
+            },
+        )
+    }
+
+    /// Proposes a trade behind the CPS-002 §5.3 gates.
+    ///
+    /// Write access is rechecked before replay. The trading, counterparty and
+    /// payer guards and the caps apply only to a fresh command. A refusal
+    /// changes nothing and leaves the idempotency key free.
+    pub fn propose_transfer_guarded(
+        &mut self,
+        req: ProposeTransferRequest,
+        guards: ProposalGuards,
+    ) -> Result<Transaction, LedgerError> {
+        if guards.network_frozen {
+            return Err(LedgerError::NetworkFrozen);
+        }
+        if !guards.actor_authorized {
+            return Err(LedgerError::Forbidden("actor is not authorized to trade"));
+        }
+        if !guards.terms_accepted {
+            return Err(LedgerError::TermsRequired);
+        }
         validate_idempotency_key(&req.idempotency_key)?;
         let fp = fingerprint_propose(&req);
         let idem_key = IdemKey {
@@ -729,6 +863,9 @@ impl LedgerKernel {
             return Ok(replayed);
         }
 
+        if !guards.trading_enabled {
+            return Err(LedgerError::TradingSuspended);
+        }
         if req.amount <= 0 {
             return Err(LedgerError::Validation("amount must be greater than zero"));
         }
@@ -771,20 +908,44 @@ impl LedgerKernel {
             return Err(LedgerError::AccountInactive(payee.id.clone()));
         }
 
+        let is_request = req.proposer_account_id == req.payee_account_id;
+        if !guards.counterparty_active {
+            let counterparty = if is_request { payer } else { payee };
+            return Err(LedgerError::AccountInactive(counterparty.id.clone()));
+        }
+        if guards.payer_blocked {
+            return Err(LedgerError::Forbidden("payer is blocked from posting"));
+        }
+        let cap = guards.max_open_proposals_per_member;
+        if cap > 0 && self.open_proposal_count(&req.proposer_account_id, req.now) >= u64::from(cap)
+        {
+            return Err(LedgerError::RateLimited("too many open proposals"));
+        }
+        let requested = if is_request {
+            let (count, sum) = self.open_requests(&req.proposer_account_id, &payer.id, req.now);
+            let cap = guards.max_open_requests_per_pair;
+            if cap > 0 && count >= u64::from(cap) {
+                return Err(LedgerError::RateLimited(
+                    "too many open requests to this member",
+                ));
+            }
+            sum
+        } else {
+            0
+        };
+
         if !payer.is_system {
             let limit = payer.effective_limit(self.config.default_credit_limit, req.now);
             let reserved = self.reserved_outgoing(&payer.id, req.now);
             let avail = available_capacity(payer.balance, limit, reserved)
-                .ok_or(LedgerError::Validation("available capacity overflow"))?;
-            let is_request = req.proposer_account_id == req.payee_account_id;
-            let need = if is_request {
-                let req_sum = self.open_request_sum(&req.proposer_account_id, &payer.id, req.now);
+                .ok_or(LedgerError::CreditProjectionOverflow)?;
+            // An overflowing exposure exceeds every representable availability.
+            let need =
                 req.amount
-                    .checked_add(req_sum)
-                    .ok_or(LedgerError::Validation("request exposure overflow"))?
-            } else {
-                req.amount
-            };
+                    .checked_add(requested)
+                    .ok_or(LedgerError::InsufficientCredit {
+                        available: avail.max(0),
+                    })?;
             if avail < need {
                 return Err(LedgerError::InsufficientCredit {
                     available: avail.max(0),
@@ -986,7 +1147,67 @@ impl LedgerKernel {
         Ok(updated)
     }
 
+    /// Declines a proposed trade under an idempotency key (CPS-002 §7.1, `tx.decline`).
+    ///
+    /// A retry replays the declined trade. As with [`Self::accept_transfer`],
+    /// authorization and audit coupling are external. The adapter must also refuse a
+    /// frozen network and require an active or suspended member as the actor (Go
+    /// reference `Service.exit`; suspended members may decline and withdraw, DOM-039).
+    pub fn decline_transfer_keyed(
+        &mut self,
+        req: ExitTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        self.exit_keyed("tx.decline", req, Self::decline_transfer)
+    }
+
+    /// Withdraws the actor's own proposal under an idempotency key (CPS-002 §7.1,
+    /// `tx.cancel`).
+    ///
+    /// A retry replays the cancelled trade. As with [`Self::accept_transfer`],
+    /// authorization and audit coupling are external. The adapter must also refuse a
+    /// frozen network and require an active or suspended member as the actor (Go
+    /// reference `Service.exit`; suspended members may decline and withdraw, DOM-039).
+    /// Administrator cancellation and cancellation on departure (CPS-003 transition
+    /// table) are specified but deferred: this kernel has no administrator role input.
+    pub fn cancel_transfer_keyed(
+        &mut self,
+        req: ExitTransferRequest,
+    ) -> Result<Transaction, LedgerError> {
+        self.exit_keyed("tx.cancel", req, Self::cancel_transfer)
+    }
+
+    fn exit_keyed(
+        &mut self,
+        op: &'static str,
+        req: ExitTransferRequest,
+        exit: fn(&mut Self, &str, &str) -> Result<Transaction, LedgerError>,
+    ) -> Result<Transaction, LedgerError> {
+        validate_idempotency_key(&req.idempotency_key)?;
+        let fp = fingerprint_exit(&req);
+        let idem_key = IdemKey {
+            op,
+            actor_id: req.actor_account_id,
+            key: req.idempotency_key,
+        };
+        if let Some(replayed) = self.check_idempotency(&idem_key, fp, req.now)? {
+            return Ok(replayed);
+        }
+        let tx = exit(self, &req.tx_id, &idem_key.actor_id)?;
+        self.idempotency.insert(
+            idem_key,
+            IdemRecord {
+                created_at: req.now,
+                fingerprint: fp,
+                result_tx_id: req.tx_id,
+            },
+        );
+        Ok(tx)
+    }
+
     /// Declines a proposed trade without posting any ledger entries.
+    ///
+    /// Unkeyed helper: a retry after success fails with a state error. Use
+    /// [`Self::decline_transfer_keyed`] for retryable commands.
     pub fn decline_transfer(
         &mut self,
         tx_id: &str,
@@ -997,9 +1218,8 @@ impl LedgerKernel {
             .get_mut(tx_id)
             .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
         if actor_account_id != tx.payer_account_id && actor_account_id != tx.payee_account_id {
-            return Err(LedgerError::Forbidden(
-                "actor is not a party to this transaction",
-            ));
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(tx_id.to_string()));
         }
         if actor_account_id == tx.created_by {
             return Err(LedgerError::Forbidden(
@@ -1011,6 +1231,9 @@ impl LedgerKernel {
     }
 
     /// Cancels (withdraws) a proposed trade without posting any ledger entries.
+    ///
+    /// Unkeyed helper: a retry after success fails with a state error. Use
+    /// [`Self::cancel_transfer_keyed`] for retryable commands.
     pub fn cancel_transfer(
         &mut self,
         tx_id: &str,
@@ -1020,6 +1243,10 @@ impl LedgerKernel {
             .transactions
             .get_mut(tx_id)
             .ok_or_else(|| LedgerError::TransactionNotFound(tx_id.to_string()))?;
+        if actor_account_id != tx.payer_account_id && actor_account_id != tx.payee_account_id {
+            // Do not disclose the existence of non-party transactions.
+            return Err(LedgerError::TransactionNotFound(tx_id.to_string()));
+        }
         if actor_account_id != tx.created_by {
             return Err(LedgerError::Forbidden(
                 "only the proposer may cancel this proposal",
@@ -1042,9 +1269,16 @@ impl LedgerKernel {
         Ok(tx.clone())
     }
 
-    /// Posts a full or partial compensating reversal transaction against a completed
-    /// (or disputed) non-reversal transaction (LED-2, DOM-019/020).
+    /// Posts a direct administrative reversal, full or partial, against a completed
+    /// non-reversal transaction (LED-2, DOM-019/020, DEC-052).
     ///
+    /// - A disputed transaction is refused. It reverses only through dispute
+    ///   resolution, which this kernel does not model.
+    /// - An actor that is either party's account is refused (DOM-037). Adapters whose
+    ///   administrators are not identified by account id must check this themselves,
+    ///   along with the administrator role.
+    /// - An administrator acting under break-glass is refused (CPS-002 §8, `A3-F02`).
+    ///   The kernel has no administrator input, so this is an adapter duty.
     /// - Original transaction's ledger entries are NEVER modified.
     /// - The original payee is debited and the original payer is credited.
     /// - Cumulative reversal cannot exceed the original transaction amount.
@@ -1075,12 +1309,17 @@ impl LedgerKernel {
             .ok_or_else(|| LedgerError::TransactionNotFound(req.original_tx_id.clone()))?
             .clone();
 
+        if req.actor_id == orig.payer_account_id || req.actor_id == orig.payee_account_id {
+            return Err(LedgerError::Forbidden(
+                "administrators cannot reverse their own transactions",
+            ));
+        }
         if orig.kind == TxKind::Reversal {
             return Err(LedgerError::ReversalNotAllowed(
                 "a reversal cannot be reversed",
             ));
         }
-        if orig.status != TxStatus::Completed && orig.status != TxStatus::Disputed {
+        if orig.status != TxStatus::Completed {
             return Err(LedgerError::InvalidState(StateError::InvalidTxTransition {
                 from: orig.status,
                 cmd: TxCommand::ReverseFull,
@@ -1516,6 +1755,16 @@ fn fingerprint_accept(req: &AcceptTransferRequest) -> [u8; 32] {
     h.finalize().into()
 }
 
+fn fingerprint_exit(req: &ExitTransferRequest) -> [u8; 32] {
+    let mut h = Sha256::new();
+    // Go fingerprints TxRef plus an optional reason, which the kernel does not
+    // take. Kernel IDs need no JSON escaping, as in fingerprint_accept.
+    h.update(br#"{"TxID":""#);
+    h.update(req.tx_id.as_bytes());
+    h.update(br#"","Reason":""}"#);
+    h.finalize().into()
+}
+
 fn fingerprint_reverse(req: &ReverseTransferRequest) -> [u8; 32] {
     let mut h = Sha256::new();
     hash_str(&mut h, "circula.idem.reverse.v1");
@@ -1656,6 +1905,20 @@ mod tests {
         assert_eq!(
             got,
             <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001"}"#))
+        );
+    }
+
+    #[test]
+    fn exit_fingerprint_matches_go_exit_payload() {
+        let got = fingerprint_exit(&ExitTransferRequest {
+            tx_id: "tx-000001".into(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "key".into(),
+            now: 0,
+        });
+        assert_eq!(
+            got,
+            <[u8; 32]>::from(Sha256::digest(br#"{"TxID":"tx-000001","Reason":""}"#))
         );
     }
 
@@ -1835,6 +2098,61 @@ mod tests {
         assert!(rep.ok, "unexpected findings: {:?}", rep.findings);
         assert_eq!(rep.account_balance_sum, 0);
         assert_eq!(rep.entry_amount_sum, 0);
+    }
+
+    /// CPS-002 §8 item 3 (DEC-052, DOM-037).
+    #[test]
+    fn direct_reversal_needs_a_completed_trade_and_an_outside_actor() {
+        let mut k = test_kernel();
+        let tx = k
+            .propose_transfer(ProposeTransferRequest {
+                proposer_account_id: "alice".into(),
+                payer_account_id: "alice".into(),
+                payee_account_id: "bob".into(),
+                amount: 60,
+                idempotency_key: "p".into(),
+                now: 1,
+                expires_at: None,
+                note: None,
+            })
+            .unwrap();
+        k.accept_transfer(AcceptTransferRequest {
+            tx_id: tx.id.clone(),
+            actor_account_id: "bob".into(),
+            idempotency_key: "a".into(),
+            now: 2,
+        })
+        .unwrap();
+        let reversal = |actor: &str| ReverseTransferRequest {
+            original_tx_id: tx.id.clone(),
+            amount: Some(10),
+            reason: "correction".into(),
+            actor_id: actor.into(),
+            idempotency_key: "r".into(),
+            now: 3,
+        };
+
+        for party in ["alice", "bob"] {
+            let before = k.clone();
+            assert!(matches!(
+                k.reverse_transfer(reversal(party)),
+                Err(LedgerError::Forbidden(_))
+            ));
+            assert_eq!(k, before);
+        }
+
+        // No public command opens a dispute here, so set the status directly.
+        k.transactions.get_mut(&tx.id).unwrap().status = TxStatus::Disputed;
+        let before = k.clone();
+        assert_eq!(
+            k.reverse_transfer(reversal("admin")).unwrap_err().code(),
+            "invalid-transaction-state"
+        );
+        assert_eq!(k, before);
+
+        k.transactions.get_mut(&tx.id).unwrap().status = TxStatus::Completed;
+        assert_eq!(k.reverse_transfer(reversal("admin")).unwrap().amount, 10);
+        assert!(k.verify_ledger().ok);
     }
 
     #[test]
@@ -2064,6 +2382,25 @@ mod tests {
             TxStatus::Expired
         );
         assert!(k.verify_ledger().ok);
+    }
+
+    /// A payment is not a request. The proposal path cannot ask this question,
+    /// because a trade's creator is a party and payer and payee always differ.
+    #[test]
+    fn open_requests_ignore_the_creators_own_payments() {
+        let mut k = test_kernel();
+        k.propose_transfer(ProposeTransferRequest {
+            proposer_account_id: "alice".into(),
+            payer_account_id: "alice".into(),
+            payee_account_id: "bob".into(),
+            amount: 30,
+            idempotency_key: "p".into(),
+            now: 1,
+            expires_at: None,
+            note: None,
+        })
+        .unwrap();
+        assert_eq!(k.open_requests("alice", "alice", 1), (0, 0));
     }
 
     #[derive(Debug, Clone)]
