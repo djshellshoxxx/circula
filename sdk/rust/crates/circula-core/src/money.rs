@@ -68,8 +68,7 @@ impl fmt::Display for MoneyError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for MoneyError {}
+impl core::error::Error for MoneyError {}
 
 /// Matches Go's `unicode.IsSpace` / `strings.TrimSpace` exactly (the 25 Unicode `White_Space` scalar values).
 const fn is_go_space(c: char) -> bool {
@@ -245,7 +244,24 @@ pub fn sum_saturating(values: &[i64]) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use proptest::prelude::*;
+
+    #[test]
+    fn money_error_is_core_error() {
+        let errors = [
+            MoneyError::DecimalsOutOfRange,
+            MoneyError::Required,
+            MoneyError::NotANumber,
+            MoneyError::TooManyDecimalPlaces,
+            MoneyError::TooLarge,
+        ];
+        for e in errors {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn parse_and_format_edge_cases() {
