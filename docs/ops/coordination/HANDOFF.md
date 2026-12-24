@@ -10,7 +10,7 @@ Operational hardening is partitioned into three isolated worktrees branched from
 | Swarm | Branch | Verified Commit SHA | Focus | Exclusive file ownership |
 |---|---|---|---|---|
 | Swarm A | `ops/swarm-a-backup-dr` | `6e7c999b7c02ff4f3f85256b68235c8f923a921f` | Tiered GFS retention, `backup-prune`, `backup-verify`, `restore -dry-run`, `recovery-check`, schedule-aligned backup stale metrics & alert rule | `cmd/circula/{config,config_test,snapshot,commands,metrics,serve,alert_rules_test}.go`, `cmd/circula/{backup_retention,backup_verify,restore_recovery}{,_test}.go`, `cmd/circula/backup_schedule_metrics_test.go`, `docs/ops/alerts/circula.rules.yml` |
-| Swarm B | `ops/swarm-b-admin-cli` | `aabb7181155ab805beaf0eb2bcedb5f1e14f449b` | Read-only SQLite health primitives (`InspectDBHealth`) and 7 operator utilities (`doctor`, `db-check`, `config-tool`, `storage-report`, `account-status`, `diag-report`, `export`) | `cmd/circula/{schema,doctor,db_check,config_tool,storage_report,account_admin,diag_report,cli_export,fsstats_*}.go` (+ `*_test.go`), `internal/store/inspect_ops*.go`, `internal/service/operator_{account,export}*.go`, `internal/domain/audit_breakglass.go` |
+| Swarm B | `ops/swarm-b-admin-cli` | `3cf876c014c01e33fabee83490677ed7951fe46a` | Read-only SQLite health primitives (`InspectDBHealth`) and 7 operator utilities (`doctor`, `db-check`, `config-tool`, `storage-report`, `account-status`, `diag-report`, `export`) | `cmd/circula/{schema,doctor,db_check,config_tool,storage_report,account_admin,diag_report,cli_export,fsstats_*}.go` (+ `*_test.go`), `internal/store/inspect_ops*.go`, `internal/service/operator_{account,export}*.go`, `internal/domain/audit_breakglass.go` |
 | Swarm C | `ops/swarm-c-consolidation` | Wave 1 `0e41d435` + Wave 2 docs finalization | CLI help determinism & hygiene, Wave 1 + Wave 2 operational docs sync, branch audit, PR #177 readiness | `cmd/circula/{main,admin_recovery,cli_help_test}.go`, `docs/ops/{README,backup-restore (excl. L148–160),configuration,monitoring,runbook}.md`, `docs/DECISIONS.md` (line 905 status cell only), `docs/ops/coordination/*` |
 
 ### Occupied & excluded boundaries (never edited by Swarms A–C)
@@ -24,7 +24,7 @@ Operational hardening is partitioned into three isolated worktrees branched from
 
 ## 2. Wave 2 trial-merge verification result
 
-A full trial merge of `origin/main@3ad8ff2` + Swarm A (`6e7c999b`) + Swarm B (`aabb7181`) + Swarm C + PR #206 (`bd4204df`) completed with **zero code or documentation conflicts** (only generated `docs/TRACEABILITY.md` is regenerated after merging) and passed **all** verification gates:
+A full trial merge of `origin/main@3ad8ff2` + Swarm A (`6e7c999b`) + Swarm B (`3cf876c0`) + Swarm C + PR #206 (`bd4204df`) completed with **zero code or documentation conflicts** (only generated `docs/TRACEABILITY.md` is regenerated after merging) and passed **all** verification gates:
 
 - `fmt-check`
 - `vet`
@@ -55,7 +55,7 @@ A full trial merge of `origin/main@3ad8ff2` + Swarm A (`6e7c999b`) + Swarm B (`a
 1. **Step 1 — Mutually independent & conflict-free (merge in any order):**
    - PR #206 (`claude/backup-status-unsigned`, `bd4204df`)
    - Swarm A (`ops/swarm-a-backup-dr`, `6e7c999b`)
-   - Swarm B (`ops/swarm-b-admin-cli`, `aabb7181`)
+   - Swarm B (`ops/swarm-b-admin-cli`, `3cf876c0`)
    - *(Each touches generated `docs/TRACEABILITY.md`; regenerate via `make traceability && make traceability-check` after merging if needed.)*
 2. **Step 2 — Merge AFTER Swarm A and Swarm B:**
    - Swarm C (`ops/swarm-c-consolidation`) — has zero file/hunk conflicts with PR #206, Swarm A, or Swarm B, and logically depends on Swarms A and B because Wave 2 updated `configuration.md`, `backup-restore.md`, `monitoring.md`, `runbook.md`, and `DECISIONS.md` to document their settings, metrics, alerts, and CLI utilities.

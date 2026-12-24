@@ -29,12 +29,12 @@ Verified directly via three-way `git merge-tree` against `6500007d`:
    - **Clean resolution:** Keep BOTH the PR #192 E05 backup-health line and (once owner-approved) the updated `OPS-018` requirement line.
 
 2. **`docs/TRACEABILITY.md` (header line 5 and `OPS-018` row):**
-   - **Root cause:** PR #192 (`914a14f`), Swarm A (`6e7c999b`), Swarm B (`aabb7181`), and PR #206 (`bd4204df`) update the `OPS-018` citations and header SHA, colliding with PR #177's regenerated `OPS-018` row (which added `cmd/circula/config_test.go:TestBackupIntervalDefaultsToOneHour`).
+   - **Root cause:** PR #192 (`914a14f`), Swarm A (`6e7c999b`), Swarm B (`3cf876c0`), and PR #206 (`bd4204df`) update the `OPS-018` citations and header SHA, colliding with PR #177's regenerated `OPS-018` row (which added `cmd/circula/config_test.go:TestBackupIntervalDefaultsToOneHour`).
    - **Clean resolution:** Never hand-merge `docs/TRACEABILITY.md`; regenerate it cleanly with `make traceability && make traceability-check`.
 
 ### Secondary touchpoints after Operational Swarms A, B & C land
 
-Once PR #206, Swarm A (`6e7c999b`), Swarm B (`aabb7181`), and Swarm C (`ops/swarm-c-consolidation`) land on `main` (verified conflict-free in the Wave 2 trial merge on `origin/main@3ad8ff2`), two additional touchpoints will be updated cleanly alongside PR #177:
+Once PR #206, Swarm A (`6e7c999b`), Swarm B (`3cf876c0`), and Swarm C (`ops/swarm-c-consolidation`) land on `main` (verified conflict-free in the Wave 2 trial merge on `origin/main@3ad8ff2`), two additional touchpoints will be updated cleanly alongside PR #177:
 
 - **`docs/DECISIONS.md` line 905 (Section 6 Backups row):** Swarm C updated the status text to record PR #168 plaintext refusal, PR #175 signed rollback detection, and Swarm A's tiered retention + schedule-aligned alert prerequisites. Preserve all three when marking the 60-minute schedule built.
 - **`cmd/circula/config.go` and `cmd/circula/config_test.go`:** Swarm A (`6e7c999b`) added `backup-retain-hourly` (`0..8760`, default `0`) and `backup-retain-weekly` (`0..520`, default `0`) adjacent to `backup-interval` and `backup-retain-daily`. Apply the owner-approved defaults on top of Swarm A's setting definitions.
@@ -64,7 +64,7 @@ Even with both technical blockers resolved in Swarm A (`6e7c999b`), **three expl
 
 ## 5. Step-by-step resolution procedure (after owner approval)
 
-1. **Ensure operational swarms are on `main`:** Confirm PR #206 (`bd4204df`), Swarm A (`6e7c999b`), Swarm B (`aabb7181`), and Swarm C (`ops/swarm-c-consolidation`) are merged into `main` (in order: PR #206 / Swarm A / Swarm B first, then Swarm C).
+1. **Ensure operational swarms are on `main`:** Confirm PR #206 (`bd4204df`), Swarm A (`6e7c999b`), Swarm B (`3cf876c0`), and Swarm C (`ops/swarm-c-consolidation`) are merged into `main` (in order: PR #206 / Swarm A / Swarm B first, then Swarm C).
 2. **Start from clean `main` (preferred over merging stale history):** Check out a clean commit on `claude/held-owner-decisions-179749604827470` rebased/reset onto updated `main` (dropping the reverted `6f65ca42` + `c336970c` commits from the diff).
 3. **Apply approved defaults in code & tests:**
    - Update `backup-interval` default to `1h` and set the owner-approved tiered retention defaults (`backup-retain-hourly`, `backup-retain-daily`, `backup-retain-weekly`, `backup-retain-monthly`) in `cmd/circula/config.go`.
