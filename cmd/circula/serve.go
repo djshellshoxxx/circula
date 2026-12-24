@@ -82,6 +82,7 @@ func newServiceWithClock(st store.Store, cfg *Config, clk domain.Clock) (*servic
 		NetworkJoinLimit: cfg.NetworkJoinLimit.N, NetworkJoinWindow: cfg.NetworkJoinLimit.Window, // SEC-006
 
 		RequireMFAForAdmins: cfg.RequireMFAAdmins,
+		OperatorAuth:        cfg.OperatorAuth,
 		OnMemberErased:      api.OnMemberErased, // A3-06
 		SecretKey:           cfg.MFASecret,
 	}
@@ -561,7 +562,13 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	}
 	// GOV-021: revoke ended recovery terms here too, so the stored role state
 	// and its audit do not wait for an operator to run `admin-recovery expire`.
-	_, err := j.svc.ExpireAdminRecoveryTerms(ctx, domain.SystemActor("job-admin-recovery-term"))
+	if _, err := j.svc.ExpireAdminRecoveryTerms(ctx, domain.SystemActor("job-admin-recovery-term")); err != nil {
+		return err
+	}
+	if _, err := j.svc.ExpireOperatorAuthRequests(ctx, domain.SystemActor("job-operator-auth")); err != nil {
+		return err
+	}
+	_, err := j.svc.ExpireDelegations(ctx, domain.SystemActor("job-delegation"))
 	return err
 }
 

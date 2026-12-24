@@ -92,6 +92,16 @@ and administrators are told not to write personal data into reasons ([erasure.md
 | `admin_recovery_requests.closed_reason` | free text | Documented reason of the second approval or refusal, or the fixed system reason | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
 | `admin_recovery_requests.second_operator` | identifier | Operator staff member who gave the second approval of an administrator recovery request (GOV-021) | As `admin_recovery_requests.first_operator` | Not exported; the audit trail shows it to the network's administrators | Not applicable: operator staff, not a member |
 | `admin_recovery_requests.second_reason` | free text | Documented reason of the second approval | As `admin_recovery_requests.first_operator` | Not exported | Kept: an operator record |
+| `operator_identities.label` | identifier | Label of a registered platform operator identity in the optional operator roster (DEC-014, SEC-013) | Lifetime of the instance (append-only; revoked rather than deleted) | Not exported | Not applicable: operator staff, not a member |
+| `operator_identities.revoked_reason` | free text | Reason a platform operator identity was revoked | As `operator_identities.label` | Not exported | Kept: an operator record |
+| `operator_auth_requests.reason` | free text | Documented reason for a multi-party operator authorization request | Lifetime of the instance (append-only) | Not exported | Kept: an operator record |
+| `operator_auth_requests.proposed_by` | identifier | Operator staff member who proposed the authorization request | As `operator_auth_requests.reason` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_requests.consumed_by` | identifier | Operator staff member who consumed the approved authorization request | As `operator_auth_requests.reason` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.operator_label` | identifier | Operator staff member who approved or rejected an authorization request | Lifetime of the instance (append-only) | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.operator_norm` | identifier | Case- and whitespace-normalized operator label enforcing distinct approvers | As `operator_auth_approvals.operator_label` | Not exported | Not applicable: operator staff, not a member |
+| `operator_auth_approvals.reason` | free text | Reason recorded with an operator approval or rejection | As `operator_auth_approvals.operator_label` | Not exported | Kept: an operator record |
+| `authority_delegations.reason` | free text | Administrator's documented reason for granting a scoped delegation | Lifetime of the network (append-only) | Not exported | Kept: an administrator's record; reasons must not name people |
+| `authority_delegations.revoke_reason` | free text | Reason a delegation was revoked, renounced, or closed on expiry | As `authority_delegations.reason` | Not exported | Kept: an administrator's or system record |
 | `audit_events.reason` | free text | Reason recorded with an audited action | Lifetime of the network; hash-chained, never changed | Network export | Kept: changing it would break the audit chain ([erasure.md](../dev/erasure.md#the-audit-chain)) |
 
 ## Other columns
@@ -149,6 +159,7 @@ subject and no free text, so they name no member.
 | `audit_events` | `id`, `network_id`, `seq`, `occurred_at`, `actor_type`, `actor_id`, `action`, `target_type`, `target_id`, `request_id`, `idem_ref`, `summary_before`, `summary_after`, `prev_hash`, `hash` |
 | `audit_heads` | `network_id`, `seq`, `hash` |
 | `audit_subjects` | `audit_id`, `network_id`, `member_id` |
+| `authority_delegations` | `id`, `network_id`, `grantee_member_id`, `granted_by_member_id`, `scope`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by` |
 | `break_glass_grants` | `id`, `session_id`, `network_id`, `member_id`, `role`, `granted_at` |
 | `break_glass_sessions` | `id`, `network_id`, `opened_at`, `expires_at`, `closed_at` |
 | `challenges` | `id`, `network_id`, `member_id`, `kind`, `subject_id`, `involved_id`, `status`, `outcome`, `decided_by`, `created_at`, `decided_at` |
@@ -178,6 +189,9 @@ subject and no free text, so they name no member.
 | `network_terms` | `network_id`, `version`, `published_by`, `published_at` |
 | `networks` | `id`, `name`, `slug`, `status`, `ledger_seq`, `created_at` |
 | `notifications` | `id`, `network_id`, `member_id`, `kind`, `title`, `link`, `dedupe_key`, `created_at`, `read_at` |
+| `operator_auth_approvals` | `id`, `request_id`, `decision`, `decided_at` |
+| `operator_auth_requests` | `id`, `network_id`, `operation`, `target_ref`, `params_hash`, `required_approvals`, `total_operators`, `single_operator_mode`, `status`, `created_at`, `expires_at`, `decided_at`, `consumed_at` |
+| `operator_identities` | `id`, `status`, `registered_at`, `revoked_at` |
 | `pending_adjustments` | `id`, `network_id`, `proposer_member_id`, `target_member_id`, `amount`, `direction`, `status`, `created_at`, `expires_at`, `decided_by`, `decided_at`, `tx_id`, `related_tx_id` |
 | `person_activity` | `person_id` |
 | `person_credential_recovery` | `person_id`, `recovered_at` |
