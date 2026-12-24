@@ -19,6 +19,7 @@ pub mod export;
 pub mod ledger;
 pub mod money;
 pub mod network_access;
+pub mod snapshot;
 pub mod state;
 pub mod version;
 
