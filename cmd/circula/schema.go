@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/store"
@@ -18,6 +19,13 @@ import (
 // schemaState describes the on-disk schema relative to this binary.
 type schemaState = store.SchemaState
 
+// dbHealthReport describes read-only SQLite health, storage and aggregate
+// non-PII operational metrics.
+type dbHealthReport = store.DBHealthReport
+
+// operationalCounts describes non-PII operational aggregates from the database.
+type operationalCounts = store.OperationalCounts
+
 // Synchronous levels accepted by the db-synchronous setting (SA2-20).
 const (
 	syncNormal = store.SyncNormal
@@ -30,6 +38,16 @@ func inspectSchema(ctx context.Context, path string) (schemaState, error) {
 		return schemaState{}, err
 	}
 	return store.InspectSchema(ctx, path)
+}
+
+// inspectDBHealthAt reads database integrity, pragmas, page counts and
+// aggregate non-PII operational counts at a caller-supplied UTC time without
+// writing, checkpointing WAL, or migrating.
+func inspectDBHealthAt(ctx context.Context, path string, now time.Time) (*dbHealthReport, error) {
+	if err := checkInterruptedRestore(ctx, path); err != nil {
+		return nil, err
+	}
+	return store.InspectDBHealthAt(ctx, path, now)
 }
 
 // openRaw opens a SQLite file without applying migrations (inspection and
