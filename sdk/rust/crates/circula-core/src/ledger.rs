@@ -27,6 +27,11 @@ use crate::state::{next_tx_status, AccountState, StateError, TxCommand, TxKind, 
 
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
 
+/// Default cap on one member's live proposals (CPS-002 §5.3 item 2).
+pub const DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER: u32 = 200;
+/// Default cap on live payment requests from one member to one payer (CPS-002 §5.3 item 3).
+pub const DEFAULT_MAX_OPEN_REQUESTS_PER_PAIR: u32 = 5;
+
 /// Network-level configuration for a [`LedgerKernel`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LedgerConfig {
@@ -197,6 +202,31 @@ pub struct ProposeTransferRequest {
     pub expires_at: Option<i64>,
     /// Optional trade note.
     pub note: Option<String>,
+}
+
+/// Live authorization facts and caps for a new proposal (CPS-002 §5.3), supplied
+/// by the trusted adapter in its serialized write unit. Never deserialize these
+/// from the caller's command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProposalGuards {
+    /// A consistency failure has frozen network writes.
+    pub network_frozen: bool,
+    /// The actor has write scope and active membership.
+    pub actor_authorized: bool,
+    /// The actor has accepted the current network terms.
+    pub terms_accepted: bool,
+    /// The network currently permits new trades.
+    pub trading_enabled: bool,
+    /// The other party has active membership.
+    pub counterparty_active: bool,
+    /// Current policy blocks the flagged payer from committing a payment.
+    pub payer_blocked: bool,
+    /// Cap on live proposals created by the proposer. Zero disables it. See
+    /// [`DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER`].
+    pub max_open_proposals_per_member: u32,
+    /// Cap on live requests from the proposer to this payer. Zero disables it.
+    /// See [`DEFAULT_MAX_OPEN_REQUESTS_PER_PAIR`].
+    pub max_open_requests_per_pair: u32,
 }
 
 /// Live authorization facts supplied by the trusted adapter in its serialized
@@ -372,6 +402,8 @@ pub enum LedgerError {
     NetworkFrozen,
     /// New postings are suspended.
     TradingSuspended,
+    /// An open-proposal cap is reached (CPS-002 §5.3).
+    RateLimited(&'static str),
     /// Required audit staging failed before commit.
     AuditFailed,
     /// Idempotency key was empty.
@@ -420,6 +452,7 @@ impl LedgerError {
             Self::Forbidden(_) => "forbidden",
             Self::TermsRequired => "terms-acceptance-required",
             Self::NetworkFrozen => "network-frozen",
+            Self::RateLimited(_) => "rate-limited",
             Self::TradingSuspended | Self::ProposalExpired | Self::ReversalNotAllowed(_) => {
                 "invalid-transaction-state"
             }
@@ -472,6 +505,7 @@ impl fmt::Display for LedgerError {
             Self::TermsRequired => write!(f, "current terms must be accepted"),
             Self::NetworkFrozen => write!(f, "network frozen"),
             Self::TradingSuspended => write!(f, "trading suspended"),
+            Self::RateLimited(msg) => write!(f, "rate limited: {msg}"),
             Self::AuditFailed => write!(f, "audit staging failed"),
             Self::IdempotencyKeyRequired => write!(f, "idempotency key required"),
             Self::IdempotencyKeyReused => {
@@ -713,8 +747,22 @@ impl LedgerKernel {
         total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
     }
 
-    /// Computes total open request exposure from `proposer_id` targeting `payer_id` at `now`.
-    fn open_request_sum(&self, proposer_id: &str, payer_id: &str, now: i64) -> i64 {
+    /// Counts every live proposal created by `proposer_id` at `now`.
+    fn open_proposal_count(&self, proposer_id: &str, now: i64) -> u64 {
+        self.transactions
+            .values()
+            .filter(|tx| {
+                tx.kind == TxKind::Trade
+                    && tx.status == TxStatus::Proposed
+                    && tx.created_by == proposer_id
+                    && !is_expired(tx.expires_at, now)
+            })
+            .count() as u64
+    }
+
+    /// Counts and sums live requests from `proposer_id` targeting `payer_id` at `now`.
+    fn open_requests(&self, proposer_id: &str, payer_id: &str, now: i64) -> (u64, i64) {
+        let mut count = 0;
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
             if tx.kind == TxKind::Trade
@@ -724,10 +772,14 @@ impl LedgerKernel {
                 && tx.created_by == proposer_id
                 && !is_expired(tx.expires_at, now)
             {
+                count += 1;
                 total += i128::from(tx.amount);
             }
         }
-        total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
+        (
+            count,
+            total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64,
+        )
     }
 
     /// Returns signed available credit (`balance + effective_limit - reserved_outgoing`) at `now`.
@@ -747,10 +799,47 @@ impl LedgerKernel {
     /// - Enforces idempotency replay and payload-mismatch conflict detection (LED-4).
     /// - Rejects self-transfers, non-positive amounts, inactive accounts, and insufficient
     ///   payer available capacity (accounting for active outgoing reservations and open requests).
+    ///
+    /// This low-level method assumes external authorization and applies no
+    /// open-proposal caps. Use [`Self::propose_transfer_guarded`] to enforce both.
     pub fn propose_transfer(
         &mut self,
         req: ProposeTransferRequest,
     ) -> Result<Transaction, LedgerError> {
+        self.propose_transfer_guarded(
+            req,
+            ProposalGuards {
+                network_frozen: false,
+                actor_authorized: true,
+                terms_accepted: true,
+                trading_enabled: true,
+                counterparty_active: true,
+                payer_blocked: false,
+                max_open_proposals_per_member: 0,
+                max_open_requests_per_pair: 0,
+            },
+        )
+    }
+
+    /// Proposes a trade behind the CPS-002 §5.3 gates.
+    ///
+    /// Write access is rechecked before replay. The trading, counterparty and
+    /// payer guards and the caps apply only to a fresh command. A refusal
+    /// changes nothing and leaves the idempotency key free.
+    pub fn propose_transfer_guarded(
+        &mut self,
+        req: ProposeTransferRequest,
+        guards: ProposalGuards,
+    ) -> Result<Transaction, LedgerError> {
+        if guards.network_frozen {
+            return Err(LedgerError::NetworkFrozen);
+        }
+        if !guards.actor_authorized {
+            return Err(LedgerError::Forbidden("actor is not authorized to trade"));
+        }
+        if !guards.terms_accepted {
+            return Err(LedgerError::TermsRequired);
+        }
         validate_idempotency_key(&req.idempotency_key)?;
         let fp = fingerprint_propose(&req);
         let idem_key = IdemKey {
@@ -762,6 +851,9 @@ impl LedgerKernel {
             return Ok(replayed);
         }
 
+        if !guards.trading_enabled {
+            return Err(LedgerError::TradingSuspended);
+        }
         if req.amount <= 0 {
             return Err(LedgerError::Validation("amount must be greater than zero"));
         }
@@ -804,23 +896,44 @@ impl LedgerKernel {
             return Err(LedgerError::AccountInactive(payee.id.clone()));
         }
 
+        let is_request = req.proposer_account_id == req.payee_account_id;
+        if !guards.counterparty_active {
+            let counterparty = if is_request { payer } else { payee };
+            return Err(LedgerError::AccountInactive(counterparty.id.clone()));
+        }
+        if guards.payer_blocked {
+            return Err(LedgerError::Forbidden("payer is blocked from posting"));
+        }
+        let cap = guards.max_open_proposals_per_member;
+        if cap > 0 && self.open_proposal_count(&req.proposer_account_id, req.now) >= u64::from(cap)
+        {
+            return Err(LedgerError::RateLimited("too many open proposals"));
+        }
+        let requested = if is_request {
+            let (count, sum) = self.open_requests(&req.proposer_account_id, &payer.id, req.now);
+            let cap = guards.max_open_requests_per_pair;
+            if cap > 0 && count >= u64::from(cap) {
+                return Err(LedgerError::RateLimited(
+                    "too many open requests to this member",
+                ));
+            }
+            sum
+        } else {
+            0
+        };
+
         if !payer.is_system {
             let limit = payer.effective_limit(self.config.default_credit_limit, req.now);
             let reserved = self.reserved_outgoing(&payer.id, req.now);
             let avail = available_capacity(payer.balance, limit, reserved)
                 .ok_or(LedgerError::CreditProjectionOverflow)?;
-            let is_request = req.proposer_account_id == req.payee_account_id;
-            let need = if is_request {
-                let req_sum = self.open_request_sum(&req.proposer_account_id, &payer.id, req.now);
-                // An overflowing exposure exceeds every representable availability.
+            // An overflowing exposure exceeds every representable availability.
+            let need =
                 req.amount
-                    .checked_add(req_sum)
+                    .checked_add(requested)
                     .ok_or(LedgerError::InsufficientCredit {
                         available: avail.max(0),
-                    })?
-            } else {
-                req.amount
-            };
+                    })?;
             if avail < need {
                 return Err(LedgerError::InsufficientCredit {
                     available: avail.max(0),

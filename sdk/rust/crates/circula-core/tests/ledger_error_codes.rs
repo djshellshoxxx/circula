@@ -26,6 +26,7 @@ fn every_ledger_error_has_its_cps017_code() {
         (LedgerError::TermsRequired, "terms-acceptance-required"),
         (LedgerError::NetworkFrozen, "network-frozen"),
         (LedgerError::TradingSuspended, "invalid-transaction-state"),
+        (LedgerError::RateLimited("x"), "rate-limited"),
         (LedgerError::AuditFailed, "internal-error"),
         (
             LedgerError::IdempotencyKeyRequired,
