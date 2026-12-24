@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
-	store "github.com/djshellshoxxx/circula/internal/repository"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/web/messages"
 )
@@ -111,8 +110,8 @@ type adminChallengesData struct {
 	DecidedNext string
 }
 
-func (s *server) listOwnChallenges(ctx context.Context, c *rc) ([]store.Challenge, error) {
-	var mine []store.Challenge
+func (s *server) listOwnChallenges(ctx context.Context, c *rc) ([]service.Challenge, error) {
+	var mine []service.Challenge
 	after := ""
 	for {
 		batch, err := s.svc.ListChallengesPage(ctx, c.actor, c.netID(), "", service.Page{AfterID: after, Limit: 200})
@@ -131,7 +130,7 @@ func (s *server) listOwnChallenges(ctx context.Context, c *rc) ([]store.Challeng
 	}
 }
 
-func (s *server) findChallenge(ctx context.Context, c *rc, id string) (*store.Challenge, error) {
+func (s *server) findChallenge(ctx context.Context, c *rc, id string) (*service.Challenge, error) {
 	if !domain.ValidRecordID(id) {
 		return nil, domain.NotFound("challenge")
 	}
