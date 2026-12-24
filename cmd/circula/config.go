@@ -48,7 +48,9 @@ var settingDefs = []settingDef{
 	{key: "database", required: true, help: "path to the SQLite database file"},
 	{key: "backup-dir", help: "directory for scheduled and pre-migration backups (default: <database dir>/backups)"},
 	{key: "backup-interval", def: "24h", help: "time between scheduled backups; 0 disables them"},
-	{key: "backup-retain-daily", def: "30", help: "newest backups kept"},
+	{key: "backup-retain-hourly", def: "0", help: "distinct UTC hours for which the newest backup of each hour is kept; 0 disables"},
+	{key: "backup-retain-daily", def: "30", help: "newest backups kept (or newest per distinct UTC day when hourly/weekly tiers are enabled)"},
+	{key: "backup-retain-weekly", def: "0", help: "distinct ISO weeks for which the newest backup of each week is kept; 0 disables"},
 	{key: "backup-retain-monthly", def: "12", help: "months for which the newest backup of each month is also kept; 0 disables"},
 	{key: "migrate-mode", def: "explicit", help: "explicit: refuse to serve an existing database with pending migrations (a new database is created at the current schema); auto: back up and migrate at start-up"},
 	{key: "session-idle", def: "720h", help: "idle session timeout (DEC-005)"},
@@ -126,7 +128,9 @@ type Config struct {
 	Database            string
 	BackupDir           string
 	BackupInterval      time.Duration
+	BackupRetainHourly  int
 	BackupRetainDaily   int
+	BackupRetainWeekly  int
 	BackupRetainMonthly int
 	MigrateMode         string
 	SessionIdle         time.Duration
@@ -392,7 +396,9 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	}
 
 	cfg.BackupInterval = parseDuration(get("backup-interval"), "backup-interval", fail, 0, 366*24*time.Hour)
+	cfg.BackupRetainHourly = parseInt(get("backup-retain-hourly"), "backup-retain-hourly", fail, 0, 8760)
 	cfg.BackupRetainDaily = parseInt(get("backup-retain-daily"), "backup-retain-daily", fail, 1, 10000)
+	cfg.BackupRetainWeekly = parseInt(get("backup-retain-weekly"), "backup-retain-weekly", fail, 0, 520)
 	cfg.BackupRetainMonthly = parseInt(get("backup-retain-monthly"), "backup-retain-monthly", fail, 0, 1200)
 
 	cfg.MigrateMode = get("migrate-mode")
