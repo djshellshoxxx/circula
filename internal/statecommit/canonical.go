@@ -3,6 +3,7 @@ package statecommit
 import (
 	"crypto/subtle"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 )
@@ -120,12 +121,27 @@ func EqualBytesConstantTime(a, b []byte) bool {
 
 // EqualHexDigestConstantTime compares two hex digest strings in constant time.
 func EqualHexDigestConstantTime(a, b string) bool {
+	return ConstantTimeEqualStrings(a, b)
+}
+
+// ConstantTimeEqualStrings compares two strings in constant time with respect
+// to content (length mismatch returns false).
+func ConstantTimeEqualStrings(a, b string) bool {
 	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
 
-// isValidLowerHex64 reports whether s is exactly 64 lowercase hexadecimal
+// IsAllZeroBytes reports in constant time whether every byte in b is 0x00.
+func IsAllZeroBytes(b []byte) bool {
+	var acc byte
+	for _, v := range b {
+		acc |= v
+	}
+	return subtle.ConstantTimeByteEq(acc, 0) == 1
+}
+
+// IsLowerHex64 reports whether s is exactly 64 lowercase hexadecimal
 // characters (the canonical representation of a 32-byte SHA-256 digest).
-func isValidLowerHex64(s string) bool {
+func IsLowerHex64(s string) bool {
 	if len(s) != 64 {
 		return false
 	}
@@ -138,4 +154,27 @@ func isValidLowerHex64(s string) bool {
 		}
 	}
 	return true
+}
+
+// DecodeStrictLowerHex decodes a lowercase-only hexadecimal string of exact
+// decoded byte length expectedBytes. Uppercase hex characters are rejected.
+func DecodeStrictLowerHex(s string, expectedBytes int) ([]byte, error) {
+	if expectedBytes < 0 || len(s) != expectedBytes*2 {
+		return nil, errors.New("statecommit: invalid hex length")
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return nil, errors.New("statecommit: non-canonical hex character")
+		}
+	}
+	out := make([]byte, expectedBytes)
+	if _, err := hex.Decode(out, []byte(s)); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func isValidLowerHex64(s string) bool {
+	return IsLowerHex64(s)
 }

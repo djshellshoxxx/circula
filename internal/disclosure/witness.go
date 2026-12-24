@@ -6,7 +6,6 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -16,6 +15,8 @@ import (
 	"path/filepath"
 	"sort"
 	"sync"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 const (
@@ -87,13 +88,13 @@ func BlindedScopeID(networkID string, scopeSalt []byte) (string, error) {
 	if len(scopeSalt) != FieldSaltSize {
 		return "", ErrInvalidSaltLength
 	}
-	if isAllZeroBytes(scopeSalt) {
+	if statecommit.IsAllZeroBytes(scopeSalt) {
 		return "", ErrWeakSalt
 	}
 	buf := make([]byte, 0, len(WitnessScopeDomainV1)+16+len(scopeSalt)+len(networkID))
 	buf = append(buf, WitnessScopeDomainV1...)
-	buf = appendLenPrefixed(buf, scopeSalt)
-	buf = appendLenPrefixedString(buf, networkID)
+	buf = statecommit.AppendBytes(buf, scopeSalt)
+	buf = statecommit.AppendString(buf, networkID)
 	sum := sha256.Sum256(buf)
 	return hex.EncodeToString(sum[:]), nil
 }
@@ -116,7 +117,7 @@ func (s WitnessCheckpointSummary) Validate() error {
 	if s.SchemaVersion != WitnessAnchorSchemaV1 {
 		return fmt.Errorf("%w: unsupported schema_version %q", ErrInvalidWitnessSummary, s.SchemaVersion)
 	}
-	if _, err := decodeStrictLowerHex(s.BlindedScopeID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(s.BlindedScopeID) {
 		return fmt.Errorf("%w: blinded_scope_id must be 64 lowercase hex", ErrInvalidWitnessSummary)
 	}
 	if s.AuditSeq < 0 {
@@ -127,7 +128,7 @@ func (s WitnessCheckpointSummary) Validate() error {
 			return fmt.Errorf("%w: audit_hash must be empty when audit_seq is 0", ErrInvalidWitnessSummary)
 		}
 	} else {
-		if _, err := decodeStrictLowerHex(s.AuditHash, sha256.Size); err != nil {
+		if !statecommit.IsLowerHex64(s.AuditHash) {
 			return fmt.Errorf("%w: audit_hash must be 64 lowercase hex when audit_seq > 0", ErrInvalidWitnessSummary)
 		}
 	}
@@ -137,7 +138,7 @@ func (s WitnessCheckpointSummary) Validate() error {
 	if s.BackupSeq < 0 {
 		return fmt.Errorf("%w: negative backup_seq", ErrInvalidWitnessSummary)
 	}
-	if _, err := decodeStrictLowerHex(s.StateRoot, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(s.StateRoot) {
 		return fmt.Errorf("%w: state_root must be 64 lowercase hex", ErrInvalidWitnessSummary)
 	}
 	if s.CreatedAtMs <= 0 {
@@ -164,14 +165,14 @@ func CanonicalWitnessBytes(summary WitnessCheckpointSummary) ([]byte, error) {
 	}
 	buf := make([]byte, 0, 256)
 	buf = append(buf, WitnessAnchorDomainV1...)
-	buf = appendLenPrefixedString(buf, summary.SchemaVersion)
-	buf = appendLenPrefixedString(buf, summary.BlindedScopeID)
-	buf = appendInt64BE(buf, summary.AuditSeq)
-	buf = appendLenPrefixedString(buf, summary.AuditHash)
-	buf = appendInt64BE(buf, summary.LedgerSeq)
-	buf = appendInt64BE(buf, summary.BackupSeq)
-	buf = appendLenPrefixedString(buf, summary.StateRoot)
-	buf = appendInt64BE(buf, summary.CreatedAtMs)
+	buf = statecommit.AppendString(buf, summary.SchemaVersion)
+	buf = statecommit.AppendString(buf, summary.BlindedScopeID)
+	buf = statecommit.AppendInt64(buf, summary.AuditSeq)
+	buf = statecommit.AppendString(buf, summary.AuditHash)
+	buf = statecommit.AppendInt64(buf, summary.LedgerSeq)
+	buf = statecommit.AppendInt64(buf, summary.BackupSeq)
+	buf = statecommit.AppendString(buf, summary.StateRoot)
+	buf = statecommit.AppendInt64(buf, summary.CreatedAtMs)
 	return buf, nil
 }
 
@@ -230,7 +231,7 @@ func NewEd25519WitnessCosigner(witnessID string, seed []byte) (*Ed25519WitnessCo
 	if len(seed) != ed25519.SeedSize {
 		return nil, ErrInvalidSeed
 	}
-	if isAllZeroBytes(seed) {
+	if statecommit.IsAllZeroBytes(seed) {
 		return nil, ErrWeakSalt
 	}
 	seedCopy := make([]byte, ed25519.SeedSize)
@@ -239,17 +240,16 @@ func NewEd25519WitnessCosigner(witnessID string, seed []byte) (*Ed25519WitnessCo
 	clear(seedCopy)
 
 	pubBytes := priv.Public().(ed25519.PublicKey)
-	if err := ValidateEd25519PublicKey(pubBytes); err != nil {
+	pk, err := statecommit.ParseEd25519PublicKey(pubBytes)
+	if err != nil {
 		clear(priv)
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", ErrInvalidPublicKey, err)
 	}
-	var pubArr [ed25519.PublicKeySize]byte
-	copy(pubArr[:], pubBytes)
 
 	return &Ed25519WitnessCosigner{
 		witnessID: witnessID,
 		priv:      priv,
-		pub:       pubArr,
+		pub:       pk.Bytes(),
 	}, nil
 }
 
@@ -265,11 +265,22 @@ func (w *Ed25519WitnessCosigner) PublicKey() [ed25519.PublicKeySize]byte {
 
 // String returns a redacted representation that never prints private key bytes.
 func (w *Ed25519WitnessCosigner) String() string {
+	if w == nil {
+		return "<nil Ed25519WitnessCosigner>"
+	}
 	return fmt.Sprintf("Ed25519WitnessCosigner{witness_id:%q, public_key:%s, private_key:[REDACTED]}", w.witnessID, hex.EncodeToString(w.pub[:]))
+}
+
+// GoString returns a redacted representation for %#v formatting.
+func (w *Ed25519WitnessCosigner) GoString() string {
+	return w.String()
 }
 
 // Close zeroizes the witness's private key buffer using clear().
 func (w *Ed25519WitnessCosigner) Close() {
+	if w == nil {
+		return
+	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	clear(w.priv)
@@ -299,7 +310,7 @@ func (w *Ed25519WitnessCosigner) Cosign(summary WitnessCheckpointSummary) (Witne
 // verification, rollback detection, and split-view equivocation detection.
 type QuorumWitnessCoordinator struct {
 	threshold int
-	trusted   map[string][ed25519.PublicKeySize]byte
+	trusted   map[string]statecommit.Ed25519PublicKey
 }
 
 // NewQuorumWitnessCoordinator creates an M-of-N witness quorum verifier.
@@ -309,7 +320,7 @@ func NewQuorumWitnessCoordinator(threshold int, trusted []TrustedWitness) (*Quor
 	if len(trusted) == 0 || threshold < 1 || threshold > len(trusted) {
 		return nil, fmt.Errorf("%w: threshold %d invalid for %d witnesses", ErrInvalidQuorumConfig, threshold, len(trusted))
 	}
-	byID := make(map[string][ed25519.PublicKeySize]byte, len(trusted))
+	byID := make(map[string]statecommit.Ed25519PublicKey, len(trusted))
 	seenKeys := make(map[[ed25519.PublicKeySize]byte]struct{}, len(trusted))
 	for _, tw := range trusted {
 		if tw.WitnessID == "" || len(tw.WitnessID) > 128 || hasControlChars(tw.WitnessID) {
@@ -318,14 +329,16 @@ func NewQuorumWitnessCoordinator(threshold int, trusted []TrustedWitness) (*Quor
 		if _, dup := byID[tw.WitnessID]; dup {
 			return nil, fmt.Errorf("%w: duplicate witness_id %q", ErrInvalidQuorumConfig, tw.WitnessID)
 		}
-		if err := ValidateEd25519PublicKey(tw.PublicKey[:]); err != nil {
-			return nil, fmt.Errorf("%w: witness %q: %w", ErrInvalidQuorumConfig, tw.WitnessID, err)
+		pk, err := statecommit.ParseEd25519PublicKey(tw.PublicKey[:])
+		if err != nil {
+			return nil, fmt.Errorf("%w: witness %q: %w", ErrInvalidQuorumConfig, tw.WitnessID, fmt.Errorf("%w: %w", ErrInvalidPublicKey, err))
 		}
-		if _, dupKey := seenKeys[tw.PublicKey]; dupKey {
+		rawKey := pk.Bytes()
+		if _, dupKey := seenKeys[rawKey]; dupKey {
 			return nil, fmt.Errorf("%w: duplicate public key for witness %q", ErrInvalidQuorumConfig, tw.WitnessID)
 		}
-		byID[tw.WitnessID] = tw.PublicKey
-		seenKeys[tw.PublicKey] = struct{}{}
+		byID[tw.WitnessID] = pk
+		seenKeys[rawKey] = struct{}{}
 	}
 	return &QuorumWitnessCoordinator{
 		threshold: threshold,
@@ -364,8 +377,9 @@ func (q *QuorumWitnessCoordinator) Collect(summary WitnessCheckpointSummary, cos
 		if _, dup := seen[id]; dup {
 			return WitnessRecord{}, fmt.Errorf("%w: %q", ErrDuplicateWitness, id)
 		}
+		expectedRaw := expectedKey.Bytes()
 		gotKey := c.PublicKey()
-		if subtle.ConstantTimeCompare(expectedKey[:], gotKey[:]) != 1 {
+		if !statecommit.EqualBytesConstantTime(expectedRaw[:], gotKey[:]) {
 			return WitnessRecord{}, fmt.Errorf("%w: cosigner %q public key does not match trusted roster", ErrInvalidPublicKey, id)
 		}
 		seen[id] = struct{}{}
@@ -413,11 +427,11 @@ func (q *QuorumWitnessCoordinator) VerifyRecord(record WitnessRecord) error {
 		}
 		seen[att.WitnessID] = struct{}{}
 
-		sigBytes, err := decodeStrictLowerHex(att.SignatureHex, ed25519.SignatureSize)
+		sigBytes, err := statecommit.DecodeStrictLowerHex(att.SignatureHex, ed25519.SignatureSize)
 		if err != nil {
 			return fmt.Errorf("%w: witness %q", ErrInvalidSignature, att.WitnessID)
 		}
-		if err := VerifyEd25519Strict(pub[:], preimage, sigBytes); err != nil {
+		if err := pub.VerifyStrict(preimage, sigBytes); err != nil {
 			return fmt.Errorf("%w: witness %q", ErrInvalidSignature, att.WitnessID)
 		}
 	}
@@ -450,7 +464,7 @@ func VerifySummaryProgression(prev, candidate WitnessCheckpointSummary) error {
 	if err := candidate.Validate(); err != nil {
 		return err
 	}
-	if subtle.ConstantTimeCompare([]byte(prev.BlindedScopeID), []byte(candidate.BlindedScopeID)) != 1 {
+	if !statecommit.ConstantTimeEqualStrings(prev.BlindedScopeID, candidate.BlindedScopeID) {
 		return ErrScopeMismatch
 	}
 	if candidate.AuditSeq < prev.AuditSeq {
@@ -462,10 +476,10 @@ func VerifySummaryProgression(prev, candidate WitnessCheckpointSummary) error {
 	if candidate.BackupSeq < prev.BackupSeq {
 		return fmt.Errorf("%w: backup_seq %d -> %d", ErrRollbackDetected, prev.BackupSeq, candidate.BackupSeq)
 	}
-	if candidate.AuditSeq == prev.AuditSeq && subtle.ConstantTimeCompare([]byte(prev.AuditHash), []byte(candidate.AuditHash)) != 1 {
+	if candidate.AuditSeq == prev.AuditSeq && !statecommit.ConstantTimeEqualStrings(prev.AuditHash, candidate.AuditHash) {
 		return fmt.Errorf("%w: conflicting audit_hash at audit_seq %d", ErrEquivocationDetected, candidate.AuditSeq)
 	}
-	if candidate.LedgerSeq == prev.LedgerSeq && subtle.ConstantTimeCompare([]byte(prev.StateRoot), []byte(candidate.StateRoot)) != 1 {
+	if candidate.LedgerSeq == prev.LedgerSeq && !statecommit.ConstantTimeEqualStrings(prev.StateRoot, candidate.StateRoot) {
 		return fmt.Errorf("%w: conflicting state_root at ledger_seq %d", ErrEquivocationDetected, candidate.LedgerSeq)
 	}
 	return nil
@@ -539,7 +553,7 @@ func (s *MemoryAnchorStore) Latest(ctx context.Context, blindedScopeID string) (
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if _, err := decodeStrictLowerHex(blindedScopeID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(blindedScopeID) {
 		return nil, ErrScopeMismatch
 	}
 	s.mu.RLock()
@@ -558,7 +572,7 @@ func (s *MemoryAnchorStore) History(ctx context.Context, blindedScopeID string) 
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if _, err := decodeStrictLowerHex(blindedScopeID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(blindedScopeID) {
 		return nil, ErrScopeMismatch
 	}
 	s.mu.RLock()
@@ -627,7 +641,7 @@ func (s *FileAnchorStore) Publish(ctx context.Context, record WitnessRecord) err
 	scope := record.Summary.BlindedScopeID
 	var latestForScope *WitnessRecord
 	for i := range records {
-		if subtle.ConstantTimeCompare([]byte(records[i].Summary.BlindedScopeID), []byte(scope)) == 1 {
+		if statecommit.ConstantTimeEqualStrings(records[i].Summary.BlindedScopeID, scope) {
 			latestForScope = &records[i]
 		}
 	}
@@ -659,7 +673,7 @@ func (s *FileAnchorStore) Latest(ctx context.Context, blindedScopeID string) (*W
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if _, err := decodeStrictLowerHex(blindedScopeID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(blindedScopeID) {
 		return nil, ErrScopeMismatch
 	}
 	s.mu.Lock()
@@ -671,7 +685,7 @@ func (s *FileAnchorStore) Latest(ctx context.Context, blindedScopeID string) (*W
 	}
 	var latest *WitnessRecord
 	for i := range records {
-		if subtle.ConstantTimeCompare([]byte(records[i].Summary.BlindedScopeID), []byte(blindedScopeID)) == 1 {
+		if statecommit.ConstantTimeEqualStrings(records[i].Summary.BlindedScopeID, blindedScopeID) {
 			cp := cloneWitnessRecord(records[i])
 			latest = &cp
 		}
@@ -684,7 +698,7 @@ func (s *FileAnchorStore) History(ctx context.Context, blindedScopeID string) ([
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if _, err := decodeStrictLowerHex(blindedScopeID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(blindedScopeID) {
 		return nil, ErrScopeMismatch
 	}
 	s.mu.Lock()
@@ -696,7 +710,7 @@ func (s *FileAnchorStore) History(ctx context.Context, blindedScopeID string) ([
 	}
 	var out []WitnessRecord
 	for _, r := range records {
-		if subtle.ConstantTimeCompare([]byte(r.Summary.BlindedScopeID), []byte(blindedScopeID)) == 1 {
+		if statecommit.ConstantTimeEqualStrings(r.Summary.BlindedScopeID, blindedScopeID) {
 			out = append(out, cloneWitnessRecord(r))
 		}
 	}

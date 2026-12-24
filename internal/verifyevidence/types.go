@@ -1,10 +1,10 @@
 package verifyevidence
 
 import (
-	"crypto/subtle"
-	"encoding/hex"
 	"encoding/json"
 	"strings"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 // Portable schema version identifiers for offline verification inputs and outputs.
@@ -56,6 +56,8 @@ const (
 	ErrAdminDisputeConflict       FailureCode = "E_ADMIN_DISPUTE_CONFLICT"
 	ErrAdminPolicyViolation       FailureCode = "E_ADMIN_POLICY_VIOLATION"
 	ErrSelectiveProofInvalid      FailureCode = "E_SELECTIVE_PROOF_INVALID"
+	ErrDisclosureInvalid          FailureCode = "E_DISCLOSURE_INVALID"
+	ErrStateCommitmentInvalid     FailureCode = "E_STATE_COMMITMENT_INVALID"
 )
 
 // Trust warning constants reused consistently across verification results.
@@ -86,19 +88,30 @@ type AccountDigest struct {
 	SHA256  string `json:"sha256"`
 }
 
+// HistoricalLimitCoverage reports the completeness of CPS-002 §9.1(5)
+// historical credit-limit witness replay across forward debit entries.
+type HistoricalLimitCoverage struct {
+	Status                 string `json:"status"`
+	CheckedDebits          int64  `json:"checked_debits"`
+	SystemDebits           int64  `json:"system_debits"`
+	LegacyUnverifiedDebits int64  `json:"legacy_unverified_debits"`
+	UnverifiableDebits     int64  `json:"unverifiable_debits"`
+}
+
 // VerificationResult is the machine-readable output emitted by all verifiers
 // in this package (schema_version: "circula.verification.result.v1").
 type VerificationResult struct {
-	SchemaVersion    string                `json:"schema_version"`
-	OK               bool                  `json:"ok"`
-	GuaranteeLevel   GuaranteeLevel        `json:"guarantee_level"`
-	FailureSummary   map[FailureCode]int   `json:"failure_summary"`
-	Failures         []VerificationFailure `json:"failures"`
-	ChecksExecuted   []string              `json:"checks_executed"`
-	TrustAssumptions []string              `json:"trust_assumptions"`
-	ResidualRisks    []string              `json:"residual_risks"`
-	AccountDigest    *AccountDigest        `json:"account_digest,omitempty"`
-	Stats            map[string]int64      `json:"stats,omitempty"`
+	SchemaVersion           string                   `json:"schema_version"`
+	OK                      bool                     `json:"ok"`
+	GuaranteeLevel          GuaranteeLevel           `json:"guarantee_level"`
+	FailureSummary          map[FailureCode]int      `json:"failure_summary"`
+	Failures                []VerificationFailure    `json:"failures"`
+	ChecksExecuted          []string                 `json:"checks_executed"`
+	TrustAssumptions        []string                 `json:"trust_assumptions"`
+	ResidualRisks           []string                 `json:"residual_risks"`
+	AccountDigest           *AccountDigest           `json:"account_digest,omitempty"`
+	Stats                   map[string]int64         `json:"stats,omitempty"`
+	HistoricalLimitCoverage *HistoricalLimitCoverage `json:"historical_limit_coverage,omitempty"`
 }
 
 func newResult() *VerificationResult {
@@ -165,6 +178,12 @@ func (r *VerificationResult) addFailure(code FailureCode, category, severity, sc
 }
 
 func (r *VerificationResult) finalize(okLevel GuaranteeLevel) *VerificationResult {
+	if len(r.ChecksExecuted) == 0 {
+		r.addCheck("verification.input_validation")
+	}
+	if len(r.TrustAssumptions) == 0 {
+		r.addTrustAssumption("offline verification evaluates only the supplied evidence artifacts under fail-closed protocol rules")
+	}
 	if len(r.Failures) > 0 || !r.OK {
 		r.OK = false
 		r.GuaranteeLevel = GuaranteeFailed
@@ -194,6 +213,20 @@ func (r *VerificationResult) merge(other *VerificationResult) {
 	if other.AccountDigest != nil && r.AccountDigest == nil {
 		cp := *other.AccountDigest
 		r.AccountDigest = &cp
+	}
+	if other.HistoricalLimitCoverage != nil {
+		if r.HistoricalLimitCoverage == nil {
+			cp := *other.HistoricalLimitCoverage
+			r.HistoricalLimitCoverage = &cp
+		} else {
+			r.HistoricalLimitCoverage.CheckedDebits += other.HistoricalLimitCoverage.CheckedDebits
+			r.HistoricalLimitCoverage.SystemDebits += other.HistoricalLimitCoverage.SystemDebits
+			r.HistoricalLimitCoverage.LegacyUnverifiedDebits += other.HistoricalLimitCoverage.LegacyUnverifiedDebits
+			r.HistoricalLimitCoverage.UnverifiableDebits += other.HistoricalLimitCoverage.UnverifiableDebits
+			if r.HistoricalLimitCoverage.LegacyUnverifiedDebits > 0 || r.HistoricalLimitCoverage.UnverifiableDebits > 0 {
+				r.HistoricalLimitCoverage.Status = "partial"
+			}
+		}
 	}
 	for k, v := range other.Stats {
 		r.Stats[k] += v
@@ -269,7 +302,9 @@ type BundleVerifyOptions struct {
 // aggregates failures, trust assumptions, residual risks, and achieved guarantee level.
 func VerifyEvidenceBundle(bundle EvidenceBundle, opts BundleVerifyOptions) *VerificationResult {
 	res := newResult()
+	res.addCheck("bundle.schema_and_sections")
 	if bundle.SchemaVersion != EvidenceSchemaVersion {
+		res.addTrustAssumption("offline evidence bundle verification enforces strict circula.verification.evidence.v1 schema versioning")
 		res.addFailure(
 			ErrSchemaUnsupported, "input", "critical", "bundle", "evidence_bundle", "",
 			"CPS-017", "unsupported evidence bundle schema_version "+bundle.SchemaVersion,
@@ -342,6 +377,7 @@ func VerifyEvidenceBundle(bundle EvidenceBundle, opts BundleVerifyOptions) *Veri
 	}
 
 	if !ranAny {
+		res.addTrustAssumption("offline evidence bundle verification requires at least one verifiable evidence section")
 		res.addFailure(
 			ErrInputInvalid, "input", "error", "bundle", "evidence_bundle", "",
 			"CPS-017", "evidence bundle contains no verifiable sections",
@@ -353,24 +389,11 @@ func VerifyEvidenceBundle(bundle EvidenceBundle, opts BundleVerifyOptions) *Veri
 }
 
 func ctEqualString(a, b string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+	return statecommit.ConstantTimeEqualStrings(a, b)
 }
 
 func validLowerHex64(s string) bool {
-	if len(s) != 64 {
-		return false
-	}
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
-			return false
-		}
-	}
-	_, err := hex.DecodeString(s)
-	return err == nil
+	return statecommit.IsLowerHex64(s)
 }
 
 func scopeLabel(netID string) string {

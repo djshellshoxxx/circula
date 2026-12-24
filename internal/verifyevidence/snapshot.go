@@ -622,7 +622,7 @@ func verifySnapshotCreditLimits(
 	maxBal.SetInt64(domain.MaxBalance)
 	minBal.SetInt64(-domain.MaxBalance)
 	var curAcct string
-	var legacyDebits, checkedDebits, systemDebits int64
+	var legacyDebits, checkedDebits, systemDebits, unverifiableDebits int64
 
 	for _, e := range sortedEntries {
 		if e.AccountID != curAcct {
@@ -646,6 +646,7 @@ func verifySnapshotCreditLimits(
 		if !hasWitness {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("forward debit entry %s has no immutable credit witness", e.ID))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
@@ -662,24 +663,28 @@ func verifySnapshotCreditLimits(
 		if w.CheckedAtUnixMs == nil || w.PolicyVersion == nil || w.BalanceBefore == nil || w.IsSystem == nil || w.EffectiveLimit == nil {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s is missing required decision inputs", e.ID))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
 		if *w.EffectiveLimit < 0 || *w.EffectiveLimit > domain.MaxPolicyAmount {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s has out-of-range effective_limit %d", e.ID, *w.EffectiveLimit))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
 		if w.LimitOverride != nil && (*w.LimitOverride < 0 || *w.LimitOverride > domain.MaxPolicyAmount) {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s has out-of-range limit_override %d", e.ID, *w.LimitOverride))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
 		if w.LimitOverride == nil && w.LimitOverrideUntilUnixMs != nil {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s has limit_override_until without limit_override", e.ID))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
@@ -687,6 +692,7 @@ func verifySnapshotCreditLimits(
 		if !acctExists || *w.CheckedAtUnixMs != e.PostedAtUnixMs || *w.IsSystem != acct.IsSystem {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s does not match entry posting time or account system flag", e.ID))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
@@ -694,6 +700,7 @@ func verifySnapshotCreditLimits(
 		if !polExists {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s references missing policy version %d", e.ID, *w.PolicyVersion))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
@@ -708,6 +715,7 @@ func verifySnapshotCreditLimits(
 		if recomputedLimit < 0 || recomputedLimit != *w.EffectiveLimit {
 			res.addFailure(ErrCreditWitnessInvalid, "ledger", "critical", scope, "entry", e.ID, "LED-5",
 				fmt.Sprintf("credit witness for entry %s effective_limit %d != recomputed %d", e.ID, *w.EffectiveLimit, recomputedLimit))
+			unverifiableDebits++
 			balance.Set(&next)
 			continue
 		}
@@ -731,6 +739,18 @@ func verifySnapshotCreditLimits(
 	res.Stats["checked_debits"] = checkedDebits
 	res.Stats["system_debits"] = systemDebits
 	res.Stats["legacy_unverified_debits"] = legacyDebits
+	res.Stats["unverifiable_debits"] = unverifiableDebits
+	covStatus := "complete"
+	if legacyDebits > 0 || unverifiableDebits > 0 {
+		covStatus = "partial"
+	}
+	res.HistoricalLimitCoverage = &HistoricalLimitCoverage{
+		Status:                 covStatus,
+		CheckedDebits:          checkedDebits,
+		SystemDebits:           systemDebits,
+		LegacyUnverifiedDebits: legacyDebits,
+		UnverifiableDebits:     unverifiableDebits,
+	}
 	if legacyDebits > 0 {
 		res.addResidualRisk(fmt.Sprintf("%d historical debit(s) carry legacy_unverified markers; historical credit-limit coverage is partial", legacyDebits))
 	}

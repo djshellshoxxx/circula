@@ -3,12 +3,12 @@ package disclosure
 import (
 	"crypto/ed25519"
 	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"sync"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 // BundleDomainV1 is the raw domain separation prefix prepended to the canonical
@@ -16,6 +16,22 @@ import (
 const BundleDomainV1 = "circula.disclosure.v1\n"
 
 var (
+	// ErrInvalidPublicKey indicates an Ed25519 public key that is malformed,
+	// non-canonical (y >= 2^255 - 19 or x=0 with sign bit set), small-order
+	// torsion, or not a point on Curve25519.
+	ErrInvalidPublicKey = errors.New("disclosure: invalid Ed25519 public key")
+
+	// ErrInvalidSignature indicates an Ed25519 signature that is malformed,
+	// uses a non-canonical or small-order R component, has scalar S >= L, or
+	// fails cryptographic verification.
+	ErrInvalidSignature = errors.New("disclosure: invalid Ed25519 signature")
+
+	// ErrInvalidSeed indicates an Ed25519 seed that is not 32 bytes.
+	ErrInvalidSeed = errors.New("disclosure: Ed25519 seed must be 32 bytes")
+
+	// ErrSignerClosed indicates an attempt to sign after Close() zeroized keys.
+	ErrSignerClosed = errors.New("disclosure: signer has been closed")
+
 	// ErrInvalidBundle indicates structural or framing invalidity in a DisclosureBundle.
 	ErrInvalidBundle = errors.New("disclosure: invalid disclosure bundle")
 
@@ -37,6 +53,28 @@ var (
 	// ErrCommitmentMismatch indicates a disclosed field's value/salt did not match its commitment.
 	ErrCommitmentMismatch = errors.New("disclosure: disclosed field commitment mismatch")
 )
+
+// ValidateEd25519PublicKey strictly validates a 32-byte compressed Ed25519
+// public key by delegating to internal/statecommit's single source of truth.
+func ValidateEd25519PublicKey(pub []byte) error {
+	if _, err := statecommit.ParseEd25519PublicKey(pub); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidPublicKey, err)
+	}
+	return nil
+}
+
+// VerifyEd25519Strict performs strict RFC 8032 Ed25519 signature verification
+// by delegating to internal/statecommit's single source of truth.
+func VerifyEd25519Strict(pub, msg, sig []byte) error {
+	pk, err := statecommit.ParseEd25519PublicKey(pub)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidPublicKey, err)
+	}
+	if err := pk.VerifyStrict(msg, sig); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidSignature, err)
+	}
+	return nil
+}
 
 // DisclosureBundle is a cryptographically authenticated, audience-bound,
 // selective disclosure artifact conforming to circula.disclosure.v1.
@@ -83,7 +121,7 @@ func NewBundleSigner(issuerID string, seed []byte) (*BundleSigner, error) {
 	if len(seed) != ed25519.SeedSize {
 		return nil, ErrInvalidSeed
 	}
-	if isAllZeroBytes(seed) {
+	if statecommit.IsAllZeroBytes(seed) {
 		return nil, ErrWeakSalt
 	}
 	seedCopy := make([]byte, ed25519.SeedSize)
@@ -92,17 +130,16 @@ func NewBundleSigner(issuerID string, seed []byte) (*BundleSigner, error) {
 	clear(seedCopy)
 
 	pubBytes := priv.Public().(ed25519.PublicKey)
-	if err := ValidateEd25519PublicKey(pubBytes); err != nil {
+	pk, err := statecommit.ParseEd25519PublicKey(pubBytes)
+	if err != nil {
 		clear(priv)
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", ErrInvalidPublicKey, err)
 	}
-	var pubArr [ed25519.PublicKeySize]byte
-	copy(pubArr[:], pubBytes)
 
 	return &BundleSigner{
 		issuerID: issuerID,
 		priv:     priv,
-		pub:      pubArr,
+		pub:      pk.Bytes(),
 	}, nil
 }
 
@@ -123,13 +160,24 @@ func (s *BundleSigner) PublicKeyHex() string {
 
 // String returns a redacted representation that never prints private key bytes.
 func (s *BundleSigner) String() string {
+	if s == nil {
+		return "<nil BundleSigner>"
+	}
 	return fmt.Sprintf("BundleSigner{issuer_id:%q, public_key:%s, private_key:[REDACTED]}", s.issuerID, s.PublicKeyHex())
+}
+
+// GoString returns a redacted representation for %#v formatting.
+func (s *BundleSigner) GoString() string {
+	return s.String()
 }
 
 // Close zeroizes the signer's private key buffer using clear() and permanently
 // disables further signing. Note that Go's GC cannot guarantee scrubbing of
 // transient stack/heap copies created inside stdlib routines (documented under TA-3).
 func (s *BundleSigner) Close() {
+	if s == nil {
+		return
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	clear(s.priv)
@@ -196,32 +244,28 @@ func CanonicalBundleSigningBytes(bundle *DisclosureBundle) ([]byte, error) {
 	}
 	buf := make([]byte, 0, 512)
 	buf = append(buf, BundleDomainV1...)
-	buf = appendLenPrefixedString(buf, bundle.ProtocolVersion)
-	buf = appendLenPrefixedString(buf, bundle.NetworkCommitmentID)
-	buf = appendLenPrefixedString(buf, string(bundle.Purpose))
-	buf = appendLenPrefixedString(buf, bundle.Audience)
-	buf = appendInt64BE(buf, bundle.IssuedAtMs)
-	buf = appendInt64BE(buf, bundle.ExpiresAtMs)
-	buf = appendLenPrefixedString(buf, bundle.Nonce)
+	buf = statecommit.AppendString(buf, bundle.ProtocolVersion)
+	buf = statecommit.AppendString(buf, bundle.NetworkCommitmentID)
+	buf = statecommit.AppendString(buf, string(bundle.Purpose))
+	buf = statecommit.AppendString(buf, bundle.Audience)
+	buf = statecommit.AppendInt64(buf, bundle.IssuedAtMs)
+	buf = statecommit.AppendInt64(buf, bundle.ExpiresAtMs)
+	buf = statecommit.AppendString(buf, bundle.Nonce)
 
 	// PublicVerificationContext fields in fixed canonical order.
-	buf = appendLenPrefixedString(buf, bundle.PublicContext.ProtocolVersion)
-	buf = appendLenPrefixedString(buf, bundle.PublicContext.NetworkCommitmentID)
-	buf = appendInt64BE(buf, bundle.PublicContext.LedgerSeq)
-	buf = appendInt64BE(buf, bundle.PublicContext.AuditSeq)
-	buf = appendLenPrefixedString(buf, bundle.PublicContext.AuditHash)
-	buf = appendLenPrefixedString(buf, bundle.PublicContext.StateRoot)
-	if bundle.PublicContext.ConservationVerified {
-		buf = append(buf, 1)
-	} else {
-		buf = append(buf, 0)
-	}
+	buf = statecommit.AppendString(buf, bundle.PublicContext.ProtocolVersion)
+	buf = statecommit.AppendString(buf, bundle.PublicContext.NetworkCommitmentID)
+	buf = statecommit.AppendInt64(buf, bundle.PublicContext.LedgerSeq)
+	buf = statecommit.AppendInt64(buf, bundle.PublicContext.AuditSeq)
+	buf = statecommit.AppendString(buf, bundle.PublicContext.AuditHash)
+	buf = statecommit.AppendString(buf, bundle.PublicContext.StateRoot)
+	buf = statecommit.AppendBool(buf, bundle.PublicContext.ConservationVerified)
 
-	buf = appendLenPrefixedString(buf, bundle.FieldsRoot)
-	buf = binary.BigEndian.AppendUint64(buf, uint64(len(bundle.DisclosedFields)))
+	buf = statecommit.AppendString(buf, bundle.FieldsRoot)
+	buf = statecommit.AppendUint64(buf, uint64(len(bundle.DisclosedFields))) //nolint:gosec // G115: slice len is non-negative
 	for _, f := range bundle.DisclosedFields {
-		buf = appendLenPrefixedString(buf, f.Name)
-		buf = appendLenPrefixedString(buf, f.Commitment)
+		buf = statecommit.AppendString(buf, f.Name)
+		buf = statecommit.AppendString(buf, f.Commitment)
 	}
 	return buf, nil
 }
@@ -238,25 +282,26 @@ func VerifyBundle(bundle *DisclosureBundle, opts VerifyBundleOptions) error {
 	if bundle == nil {
 		return ErrInvalidBundle
 	}
-	if err := ValidateEd25519PublicKey(opts.PublicKey[:]); err != nil {
-		return err
+	pk, err := statecommit.ParseEd25519PublicKey(opts.PublicKey[:])
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidPublicKey, err)
 	}
 	if err := validateBundleHeaderAndContext(bundle); err != nil {
 		return err
 	}
-	if _, err := decodeStrictLowerHex(opts.ExpectedNetworkCommitmentID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(opts.ExpectedNetworkCommitmentID) {
 		return fmt.Errorf("%w: invalid expected network commitment ID", ErrNetworkCommitmentMismatch)
 	}
-	if subtle.ConstantTimeCompare([]byte(bundle.NetworkCommitmentID), []byte(opts.ExpectedNetworkCommitmentID)) != 1 {
+	if !statecommit.ConstantTimeEqualStrings(bundle.NetworkCommitmentID, opts.ExpectedNetworkCommitmentID) {
 		return ErrNetworkCommitmentMismatch
 	}
-	if opts.ExpectedAudience == "" || subtle.ConstantTimeCompare([]byte(bundle.Audience), []byte(opts.ExpectedAudience)) != 1 {
+	if opts.ExpectedAudience == "" || !statecommit.ConstantTimeEqualStrings(bundle.Audience, opts.ExpectedAudience) {
 		return ErrAudienceMismatch
 	}
 	if bundle.IssuerID == "" || len(bundle.IssuerID) > 128 || hasControlChars(bundle.IssuerID) {
 		return fmt.Errorf("%w: invalid issuer_id", ErrInvalidBundle)
 	}
-	if opts.ExpectedIssuerID != "" && subtle.ConstantTimeCompare([]byte(bundle.IssuerID), []byte(opts.ExpectedIssuerID)) != 1 {
+	if opts.ExpectedIssuerID != "" && !statecommit.ConstantTimeEqualStrings(bundle.IssuerID, opts.ExpectedIssuerID) {
 		return ErrIssuerMismatch
 	}
 	if opts.NowMs <= 0 {
@@ -273,7 +318,7 @@ func VerifyBundle(bundle *DisclosureBundle, opts VerifyBundleOptions) error {
 		return err
 	}
 
-	sigBytes, err := decodeStrictLowerHex(bundle.SignatureHex, ed25519.SignatureSize)
+	sigBytes, err := statecommit.DecodeStrictLowerHex(bundle.SignatureHex, ed25519.SignatureSize)
 	if err != nil {
 		return ErrInvalidSignature
 	}
@@ -281,7 +326,10 @@ func VerifyBundle(bundle *DisclosureBundle, opts VerifyBundleOptions) error {
 	if err != nil {
 		return err
 	}
-	return VerifyEd25519Strict(opts.PublicKey[:], preimage, sigBytes)
+	if err := pk.VerifyStrict(preimage, sigBytes); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidSignature, err)
+	}
+	return nil
 }
 
 func validateBundleStructureAndProofs(bundle *DisclosureBundle) error {
@@ -298,13 +346,13 @@ func validateBundleHeaderAndContext(bundle *DisclosureBundle) error {
 	if !bundle.Purpose.Valid() {
 		return fmt.Errorf("%w: %q", ErrInvalidPurpose, bundle.Purpose)
 	}
-	if _, err := decodeStrictLowerHex(bundle.NetworkCommitmentID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(bundle.NetworkCommitmentID) {
 		return fmt.Errorf("%w: invalid network_commitment_id", ErrInvalidBundle)
 	}
 	if err := bundle.PublicContext.Validate(); err != nil {
 		return err
 	}
-	if subtle.ConstantTimeCompare([]byte(bundle.PublicContext.NetworkCommitmentID), []byte(bundle.NetworkCommitmentID)) != 1 {
+	if !statecommit.ConstantTimeEqualStrings(bundle.PublicContext.NetworkCommitmentID, bundle.NetworkCommitmentID) {
 		return fmt.Errorf("%w: public_context.network_commitment_id mismatch", ErrNetworkCommitmentMismatch)
 	}
 	if bundle.Audience == "" || len(bundle.Audience) > 256 || hasControlChars(bundle.Audience) {
@@ -316,7 +364,7 @@ func validateBundleHeaderAndContext(bundle *DisclosureBundle) error {
 	if !isValidNonce(bundle.Nonce) {
 		return fmt.Errorf("%w: invalid nonce", ErrInvalidBundle)
 	}
-	if _, err := decodeStrictLowerHex(bundle.FieldsRoot, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(bundle.FieldsRoot) {
 		return fmt.Errorf("%w: invalid fields_root", ErrInvalidBundle)
 	}
 	return nil
@@ -353,21 +401,21 @@ func validateDisclosedFieldsAndProofs(bundle *DisclosureBundle) error {
 		if err := ValidateDisclosedField(bundle.Purpose, f.Name); err != nil {
 			return err
 		}
-		saltBytes, err := decodeStrictLowerHex(f.SaltHex, FieldSaltSize)
+		saltBytes, err := statecommit.DecodeStrictLowerHex(f.SaltHex, FieldSaltSize)
 		if err != nil {
 			return fmt.Errorf("%w: invalid salt_hex for %q", ErrInvalidSaltLength, f.Name)
 		}
-		if isAllZeroBytes(saltBytes) {
+		if statecommit.IsAllZeroBytes(saltBytes) {
 			return fmt.Errorf("%w: zero salt for %q", ErrWeakSalt, f.Name)
 		}
-		if _, err := decodeStrictLowerHex(f.Commitment, sha256.Size); err != nil {
+		if _, err := statecommit.DecodeStrictLowerHex(f.Commitment, sha256.Size); err != nil {
 			return fmt.Errorf("%w: invalid commitment hex for %q", ErrCommitmentMismatch, f.Name)
 		}
 		recomputed, err := CommitField(f.Name, f.Value, saltBytes)
 		if err != nil {
 			return err
 		}
-		if subtle.ConstantTimeCompare([]byte(recomputed), []byte(f.Commitment)) != 1 {
+		if !statecommit.ConstantTimeEqualStrings(recomputed, f.Commitment) {
 			return fmt.Errorf("%w: field %q", ErrCommitmentMismatch, f.Name)
 		}
 		if f.Proof.TotalLeaves != expectedTotalLeaves {

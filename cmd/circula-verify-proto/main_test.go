@@ -10,8 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/djshellshoxxx/circula/internal/disclosure"
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 	"github.com/djshellshoxxx/circula/internal/verifyevidence"
 )
 
@@ -354,5 +356,246 @@ func TestCLISafeFileGuardsAndUsageErrors(t *testing.T) {
 	errOut.Reset()
 	if code := run(nil, &out, &errOut); code != exitUsage {
 		t.Fatalf("no args: code=%d want %d", code, exitUsage)
+	}
+}
+
+func cliTestSeed(b byte) [32]byte {
+	var out [32]byte
+	for i := range out {
+		out[i] = b
+	}
+	return out
+}
+
+func TestCLIHistoriesCheckpointKeysAndStateCheckpoint(t *testing.T) {
+	dir := t.TempDir()
+	s1, err := statecommit.NewEd25519CheckpointSignerFromSeedWithID(cliTestSeed(0x11), "witness-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s1.Close()
+	s2, err := statecommit.NewEd25519CheckpointSignerFromSeedWithID(cliTestSeed(0x22), "witness-2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s2.Close()
+
+	// Single-key histories test.
+	singleKeysPath := writeTempJSON(t, dir, "single-keys.json", map[string]any{
+		"signer_id":      s1.SignerID(),
+		"public_key_hex": s1.PublicKey().Hex(),
+	})
+	cp1Payload := statecommit.CheckpointPayload{
+		NetworkID:   "net-cli-cp",
+		AuditSeq:    1,
+		AuditHash:   strings.Repeat("a", 64),
+		LedgerSeq:   1,
+		BackupSeq:   1,
+		CreatedAtMs: 1765886400000,
+	}
+	sc1, err := s1.SignCheckpoint(cp1Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obs := []verifyevidence.CheckpointObservation{{
+		Source: "witness-1",
+		Payload: verifyevidence.CheckpointPayload{
+			NetworkID:   cp1Payload.NetworkID,
+			AuditSeq:    cp1Payload.AuditSeq,
+			AuditHash:   cp1Payload.AuditHash,
+			LedgerSeq:   cp1Payload.LedgerSeq,
+			BackupSeq:   cp1Payload.BackupSeq,
+			CreatedAtMs: cp1Payload.CreatedAtMs,
+		},
+		SignerID:     sc1.SignerID,
+		SignatureHex: sc1.SignatureHex,
+	}}
+	obsPath := writeTempJSON(t, dir, "obs-single.json", obs)
+
+	var out, errOut bytes.Buffer
+	if code := run([]string{"histories", "-checkpoint-keys", singleKeysPath, obsPath}, &out, &errOut); code != exitOK {
+		t.Fatalf("histories single-key ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res := decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeExternallyCheckpointed {
+		t.Fatalf("unexpected histories single-key result: %+v", res)
+	}
+
+	// Quorum 2-of-2 histories & state-checkpoint test.
+	quorumKeysPath := writeTempJSON(t, dir, "quorum-keys.json", map[string]any{
+		"threshold": 2,
+		"signers": map[string]string{
+			s1.SignerID(): s1.PublicKey().Hex(),
+			s2.SignerID(): s2.PublicKey().Hex(),
+		},
+	})
+	sc2, _ := s2.SignCheckpoint(cp1Payload)
+	qObs := []verifyevidence.CheckpointObservation{{
+		Source:  "quorum-net",
+		Payload: obs[0].Payload,
+		Attestations: []verifyevidence.CheckpointAttestation{
+			{SignerID: sc1.SignerID, SignatureHex: sc1.SignatureHex},
+			{SignerID: sc2.SignerID, SignatureHex: sc2.SignatureHex},
+		},
+	}}
+	qObsPath := writeTempJSON(t, dir, "obs-quorum.json", qObs)
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"histories", "-checkpoint-keys", quorumKeysPath, qObsPath}, &out, &errOut); code != exitOK {
+		t.Fatalf("histories quorum ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeQuorumAttested {
+		t.Fatalf("unexpected histories quorum result: %+v", res)
+	}
+
+	// Build two valid state commitments and quorum state checkpoints.
+	snap1 := statecommit.LedgerSnapshotInput{
+		Context:   statecommit.DomainContext{ProtocolVersion: statecommit.ProtocolVersionV1, InstanceID: "inst-1", NetworkID: "net-cli-sc"},
+		LedgerSeq: 1,
+		Accounts: []statecommit.AccountState{
+			{AccountID: "sys", IsSystem: true, Balance: 0},
+			{AccountID: "a1", Balance: -50},
+			{AccountID: "a2", Balance: 50},
+		},
+		Entries: []statecommit.EntryRecord{
+			{EntryID: "e1", TxID: "tx1", AccountID: "a1", LedgerSeq: 1, Amount: -50, PostedAtMs: 1765886400000},
+			{EntryID: "e2", TxID: "tx1", AccountID: "a2", LedgerSeq: 1, Amount: 50, PostedAtMs: 1765886400000},
+		},
+		Audit: []statecommit.AuditAnchorPoint{{Seq: 1, Hash: strings.Repeat("b", 64)}},
+	}
+	commit1, err := statecommit.BuildStateCommitment(snap1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scp1, err := statecommit.NewStateCheckpointPayload(commit1, 1, 1765886401000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s1cp1, _ := s1.SignStateCheckpoint(scp1)
+	s2cp1, _ := s2.SignStateCheckpoint(scp1)
+	qcp1 := statecommit.NewQuorumStateCheckpoint(scp1)
+	_ = qcp1.PushSigned(s1cp1)
+	_ = qcp1.PushSigned(s2cp1)
+
+	qcpPath := writeTempJSON(t, dir, "qcp.json", map[string]any{
+		"checkpoints": []statecommit.QuorumStateCheckpoint{qcp1},
+		"snapshot":    snap1,
+	})
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"state-checkpoint", "-checkpoint-keys", quorumKeysPath, qcpPath}, &out, &errOut); code != exitOK {
+		t.Fatalf("state-checkpoint quorum ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeQuorumAttested {
+		t.Fatalf("unexpected state-checkpoint quorum result: %+v", res)
+	}
+
+	// Single signed state checkpoint tampered -> exit 3.
+	s1Bad := s1cp1
+	s1Bad.Payload.BackupSeq++
+	s1BadPath := writeTempJSON(t, dir, "scp-bad.json", s1Bad)
+	out.Reset()
+	errOut.Reset()
+	if code := run([]string{"state-checkpoint", "-checkpoint-keys", singleKeysPath, s1BadPath}, &out, &errOut); code != exitVerifyFailed {
+		t.Fatalf("state-checkpoint tampered: code=%d want %d stderr=%s", code, exitVerifyFailed, errOut.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if res.OK || res.FailureSummary[verifyevidence.ErrCheckpointSignatureInvalid] == 0 {
+		t.Fatalf("expected E_CHECKPOINT_SIGNATURE_INVALID, got %+v", res)
+	}
+}
+
+func TestCLIDisclosureSubcommand(t *testing.T) {
+	dir := t.TempDir()
+	seed := cliTestSeed(0x77)
+	signer, err := disclosure.NewBundleSigner("issuer-cli-01", seed[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer signer.Close()
+
+	salt := cliTestSeed(0x88)
+	netCommit, err := disclosure.BlindedScopeID("01950000-0000-7000-8000-000000000010", salt[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree, err := disclosure.BuildFieldTree([]disclosure.FieldInput{
+		{Name: "balance", Value: "-250", Salt: salt[:]},
+		{Name: "ledger_seq", Value: "9", Salt: salt[:]},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	disclosed, err := tree.SelectDisclosedFields(disclosure.PurposeBalanceAttestation, []string{"balance"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bundle, err := signer.SignBundle(&disclosure.DisclosureBundle{
+		SchemaVersion:       disclosure.ProtocolVersionV1,
+		ProtocolVersion:     disclosure.ProtocolVersionV1,
+		NetworkCommitmentID: netCommit,
+		Purpose:             disclosure.PurposeBalanceAttestation,
+		Audience:            "auditor.example.test",
+		IssuedAtMs:          1765886400000,
+		ExpiresAtMs:         1765890000000,
+		Nonce:               "cli-disclosure-nonce-01",
+		PublicContext: disclosure.PublicVerificationContext{
+			ProtocolVersion:      disclosure.ProtocolVersionV1,
+			NetworkCommitmentID:  netCommit,
+			LedgerSeq:            9,
+			AuditSeq:             3,
+			AuditHash:            strings.Repeat("c", 64),
+			StateRoot:            strings.Repeat("d", 64),
+			ConservationVerified: true,
+		},
+		FieldsRoot:      tree.Root(),
+		DisclosedFields: disclosed,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bundlePath := writeTempJSON(t, dir, "disclosure-ok.json", bundle)
+	pubPath := filepath.Join(dir, "issuer.pub")
+	if err := os.WriteFile(pubPath, []byte(signer.PublicKeyHex()+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var out, errOut bytes.Buffer
+	code := run([]string{
+		"disclosure",
+		"-pubkey-file", pubPath,
+		"-audience", "auditor.example.test",
+		"-network-commitment", netCommit,
+		"-issuer", "issuer-cli-01",
+		"-now-ms", "1765887000000",
+		bundlePath,
+	}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("disclosure ok: code=%d stderr=%s stdout=%s", code, errOut.String(), out.String())
+	}
+	res := decodeResult(t, out.Bytes())
+	if !res.OK || res.GuaranteeLevel != verifyevidence.GuaranteeExternallyCheckpointed {
+		t.Fatalf("unexpected disclosure ok result: %+v", res)
+	}
+
+	// Tampered audience -> exit 3 with E_DISCLOSURE_INVALID.
+	out.Reset()
+	errOut.Reset()
+	code = run([]string{
+		"disclosure",
+		"-pubkey", signer.PublicKeyHex(),
+		"-audience", "wrong-auditor.example.test",
+		"-network-commitment", netCommit,
+		"-now-ms", "1765887000000",
+		bundlePath,
+	}, &out, &errOut)
+	if code != exitVerifyFailed {
+		t.Fatalf("disclosure wrong audience: code=%d want %d stderr=%s", code, exitVerifyFailed, errOut.String())
+	}
+	res = decodeResult(t, out.Bytes())
+	if res.OK || res.FailureSummary[verifyevidence.ErrDisclosureInvalid] == 0 {
+		t.Fatalf("expected E_DISCLOSURE_INVALID, got %+v", res)
 	}
 }

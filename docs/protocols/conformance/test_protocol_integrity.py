@@ -58,6 +58,8 @@ NEW_JSON_FILES = (
     "CPS-015-network-access-model.json",
     "mutual-credit-extended-vectors.json",
     "mutual-credit-extended-vectors.schema.json",
+    "disclosure-bundle.schema.json",
+    "disclosure-vectors.json",
     "protocol-integrity-manifest.json",
     "protocol-integrity-manifest.schema.json",
     "machine-readable-coverage.json",
@@ -345,8 +347,12 @@ class ProtocolIntegrityTests(unittest.TestCase):
             with self.subTest(schema=schema_rel, doc=doc_rel):
                 validator = make_validator(schema_rel)
                 validator.validate(load_json(doc_rel))
-        # Standalone evidence/result schemas must also meta-validate cleanly.
-        for schema_rel in ("verification-evidence.schema.json", "verification-result.schema.json"):
+        # Standalone evidence/result/disclosure schemas must also meta-validate cleanly.
+        for schema_rel in (
+            "verification-evidence.schema.json",
+            "verification-result.schema.json",
+            "disclosure-bundle.schema.json",
+        ):
             with self.subTest(meta_schema=schema_rel):
                 make_validator(schema_rel)
 
@@ -356,116 +362,192 @@ class ProtocolIntegrityTests(unittest.TestCase):
 
         valid_evidence = {
             "schema_version": "circula.verification.evidence.v1",
-            "bundle_id": "bundle-2026-12-24-01",
-            "generated_at_ms": 1765886400000,
-            "generated_at": "2025-12-16T12:00:00Z",
-            "scope": {
-                "kind": "network",
+            "snapshot": {
+                "schema_version": "circula.verification.evidence.v1",
                 "network_id": "01950000-0000-7000-8000-000000000010",
-                "db_id": "0123456789abcdef",
+                "network_ledger_seq": 1,
+                "policy_version": 1,
+                "policies": [
+                    {
+                        "version": 1,
+                        "decimals": 2,
+                        "default_credit_limit": 500,
+                        "max_tx_amount": 10000,
+                    }
+                ],
+                "accounts": [
+                    {
+                        "id": "acct-sys",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "is_system": True,
+                        "balance": 0,
+                    },
+                    {
+                        "id": "acct-1",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "member_id": "mem-1",
+                        "is_system": False,
+                        "balance": -100,
+                    },
+                    {
+                        "id": "acct-2",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "member_id": "mem-2",
+                        "is_system": False,
+                        "balance": 100,
+                    },
+                ],
+                "transactions": [
+                    {
+                        "id": "tx-1",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "kind": "trade",
+                        "status": "completed",
+                        "payer_account_id": "acct-1",
+                        "payee_account_id": "acct-2",
+                        "amount": 100,
+                        "reversed_total": 0,
+                        "ledger_seq": 1,
+                    }
+                ],
+                "entries": [
+                    {
+                        "id": "ent-1",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "tx_id": "tx-1",
+                        "account_id": "acct-1",
+                        "amount": -100,
+                        "ledger_seq": 1,
+                        "posted_at_unix_ms": 1765886400000,
+                    },
+                    {
+                        "id": "ent-2",
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "tx_id": "tx-1",
+                        "account_id": "acct-2",
+                        "amount": 100,
+                        "ledger_seq": 1,
+                        "posted_at_unix_ms": 1765886400000,
+                    },
+                ],
             },
-            "artifacts": [
+            "external_checkpoints": [
                 {
-                    "artifact_id": "backup-01",
-                    "kind": "encrypted_backup_container",
-                    "sha256": "a" * 64,
-                    "byte_length": 4096,
-                    "format_version": "CIRCBK1",
-                    "provenance": "off_host_copy",
-                }
-            ],
-            "trust_roots": {
-                "audit_anchor_key_configured": True,
-                "backup_key_configured": True,
-                "backup_encryption_key_configured": True,
-                "checkpoint_quorum": {
-                    "threshold": 2,
-                    "trusted_signers": [
-                        {"signer_id": "witness-01", "public_key_hex": "1" * 64},
-                        {"signer_id": "witness-02", "public_key_hex": "2" * 64},
+                    "source": "witness-quorum",
+                    "observed_at_ms": 1765886401000,
+                    "payload": {
+                        "network_id": "01950000-0000-7000-8000-000000000010",
+                        "audit_seq": 1,
+                        "audit_hash": "a" * 64,
+                        "ledger_seq": 1,
+                        "backup_seq": 1,
+                        "created_at_ms": 1765886400000,
+                    },
+                    "attestations": [
+                        {"signer_id": "witness-01", "signature_hex": "1" * 128},
+                        {"signer_id": "witness-02", "signature_hex": "2" * 128},
                     ],
-                },
-            },
-            "trust_assumptions": [
-                "At least 2 of 3 external checkpoint witnesses are honest and independent of the server operator."
-            ],
-            "residual_risks": [
-                "Compromise of threshold witness keys permits equivocation of future checkpoints."
+                }
             ],
         }
         ev_val.validate(valid_evidence)
 
         # Negative controls on evidence bundle.
-        bad_empty_assumptions = copy.deepcopy(valid_evidence)
-        bad_empty_assumptions["trust_assumptions"] = []
-        self.assertFalse(ev_val.is_valid(bad_empty_assumptions))
+        bad_empty_bundle = {"schema_version": "circula.verification.evidence.v1"}
+        self.assertFalse(ev_val.is_valid(bad_empty_bundle))
 
-        bad_network_missing_id = copy.deepcopy(valid_evidence)
-        del bad_network_missing_id["scope"]["network_id"]
-        self.assertFalse(ev_val.is_valid(bad_network_missing_id))
+        bad_empty_checkpoints = {
+            "schema_version": "circula.verification.evidence.v1",
+            "external_checkpoints": [],
+        }
+        self.assertFalse(ev_val.is_valid(bad_empty_checkpoints))
 
-        bad_secret_field = copy.deepcopy(valid_evidence)
-        bad_secret_field["trust_roots"]["hmac_secret"] = "forbidden"
-        self.assertFalse(ev_val.is_valid(bad_secret_field))
+        bad_unknown_field = copy.deepcopy(valid_evidence)
+        bad_unknown_field["hmac_secret"] = "forbidden"
+        self.assertFalse(ev_val.is_valid(bad_unknown_field))
+
+        bad_tx_status = copy.deepcopy(valid_evidence)
+        bad_tx_status["snapshot"]["transactions"][0]["status"] = "accepted"
+        self.assertFalse(ev_val.is_valid(bad_tx_status))
 
         valid_pass_result = {
             "schema_version": "circula.verification.result.v1",
-            "evidence_bundle_id": "bundle-2026-12-24-01",
-            "verified_at_ms": 1765886500000,
-            "verifier": {
-                "name": "circula-verify",
-                "version": "1.0.0",
-                "implementation_language": "go",
-            },
             "ok": True,
             "guarantee_level": "quorum_attested",
-            "checks": [
-                {"check_id": "ledger", "domain": "ledger", "status": "passed"},
-                {"check_id": "quorum", "domain": "quorum", "status": "passed"},
+            "failure_summary": {},
+            "failures": [],
+            "checks_executed": [
+                "snapshot.schema_and_bounds",
+                "history.checkpoint_signatures",
             ],
+            "trust_assumptions": [
+                "quorum checkpoint attestations were verified via the supplied CheckpointSignatureVerifier; security assumes fewer than M witnesses collude with the operator"
+            ],
+            "residual_risks": [],
+            "account_digest": {
+                "nonzero": 2,
+                "sha256": "b" * 64,
+            },
+            "stats": {
+                "accounts": 3,
+                "entries": 2,
+            },
             "historical_limit_coverage": {
                 "status": "complete",
-                "checked_debits": 12,
-                "system_debits": 1,
+                "checked_debits": 1,
+                "system_debits": 0,
                 "legacy_unverified_debits": 0,
                 "unverifiable_debits": 0,
             },
-            "findings": [],
-            "trust_assumptions": [
-                "External checkpoint quorum witnesses did not collude."
-            ],
-            "residual_risks": [],
         }
         res_val.validate(valid_pass_result)
 
         valid_fail_result = copy.deepcopy(valid_pass_result)
         valid_fail_result["ok"] = False
         valid_fail_result["guarantee_level"] = "failed"
-        valid_fail_result["findings"] = [
+        valid_fail_result["failure_summary"] = {"E_EQUIVOCATION_DETECTED": 1}
+        valid_fail_result["failures"] = [
             {
-                "failure_code": "CHECKPOINT_EQUIVOCATION_DETECTED",
-                "severity": "error",
-                "message": "Equivocating audit_hash at seq 42",
-                "seq": 42,
+                "code": "E_EQUIVOCATION_DETECTED",
+                "category": "history",
+                "severity": "critical",
+                "scope": "01950000-0000-7000-8000-000000000010",
+                "entity_type": "checkpoint",
+                "entity_id": "witness-02#1",
+                "invariant": "CPS-013§6.4",
+                "message": "split-view equivocation at audit_seq=42",
             }
         ]
         res_val.validate(valid_fail_result)
 
-        # Negative controls on result: ok=false requires guarantee_level='failed' and >=1 finding.
+        # Negative controls on result: ok=false requires guarantee_level='failed' and >=1 failure;
+        # ok=true requires guarantee_level!='failed' and 0 failures; trust_assumptions/checks_executed >= 1.
         bad_fail_level = copy.deepcopy(valid_fail_result)
         bad_fail_level["guarantee_level"] = "self_consistent_only"
         self.assertFalse(res_val.is_valid(bad_fail_level))
 
-        bad_fail_no_findings = copy.deepcopy(valid_fail_result)
-        bad_fail_no_findings["findings"] = []
-        self.assertFalse(res_val.is_valid(bad_fail_no_findings))
+        bad_fail_no_failures = copy.deepcopy(valid_fail_result)
+        bad_fail_no_failures["failures"] = []
+        self.assertFalse(res_val.is_valid(bad_fail_no_failures))
 
         bad_pass_failed_level = copy.deepcopy(valid_pass_result)
         bad_pass_failed_level["guarantee_level"] = "failed"
         self.assertFalse(res_val.is_valid(bad_pass_failed_level))
 
+        bad_pass_with_failures = copy.deepcopy(valid_pass_result)
+        bad_pass_with_failures["failures"] = valid_fail_result["failures"]
+        self.assertFalse(res_val.is_valid(bad_pass_with_failures))
+
+        bad_empty_trust = copy.deepcopy(valid_pass_result)
+        bad_empty_trust["trust_assumptions"] = []
+        self.assertFalse(res_val.is_valid(bad_empty_trust))
+
+        bad_empty_checks = copy.deepcopy(valid_pass_result)
+        bad_empty_checks["checks_executed"] = []
+        self.assertFalse(res_val.is_valid(bad_empty_checks))
+
         bad_unknown_code = copy.deepcopy(valid_fail_result)
-        bad_unknown_code["findings"][0]["failure_code"] = "NOT_A_REAL_CODE"
+        bad_unknown_code["failures"][0]["code"] = "E_NOT_A_REAL_CODE"
         self.assertFalse(res_val.is_valid(bad_unknown_code))
 
     def test_protocol_integrity_manifest_pins_and_tamper_control(self):
@@ -487,8 +569,11 @@ class ProtocolIntegrityTests(unittest.TestCase):
         )
 
         verified = verify_manifest_pins(manifest, PROTO)
-        self.assertGreaterEqual(verified, 17)
+        self.assertGreaterEqual(verified, 20)
         self.assertIn("conformance/test_protocol_integrity.py", manifest["pinned_sha256"])
+        self.assertIn("conformance/test_disclosure.py", manifest["pinned_sha256"])
+        self.assertIn("disclosure-bundle.schema.json", manifest["pinned_sha256"])
+        self.assertIn("disclosure-vectors.json", manifest["pinned_sha256"])
 
         # Every JSON model/schema/vector in the manifest must appear in machine-readable-coverage.json.
         cov_by_vol = {v["id"]: set(v["available"]) for v in coverage["volumes"]}

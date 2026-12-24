@@ -28,7 +28,7 @@ func isPostedTxStatus(status string) bool {
 
 func (t *txImpl) BalanceMismatches(netID string) ([]BalanceMismatch, error) {
 	rows, err := t.query(`SELECT a.id, a.balance, COALESCE(SUM(e.amount),0) FROM accounts a
-		LEFT JOIN entries e ON e.account_id = a.id AND e.network_id = a.network_id
+		LEFT JOIN entries e ON e.account_id = a.id AND +e.network_id = a.network_id
 		WHERE a.network_id = ?
 		GROUP BY a.id HAVING a.balance <> COALESCE(SUM(e.amount),0)
 		ORDER BY a.id`, netID)
@@ -157,7 +157,7 @@ func (t *txImpl) txProblemsFast(netID string) ([]string, bool, error) {
 		MIN(e.ledger_seq),
 		MAX(e.ledger_seq)
 		FROM transactions t
-		LEFT JOIN entries e ON e.tx_id = t.id AND e.network_id = t.network_id
+		LEFT JOIN entries e ON e.tx_id = t.id AND +e.network_id = t.network_id
 		WHERE t.network_id = ?
 		GROUP BY t.id
 		ORDER BY t.id`, netID)
@@ -398,14 +398,14 @@ func (t *txImpl) ReversalMismatches(netID string) ([]string, error) {
 func (t *txImpl) reversalMismatchesFast(netID string) ([]string, bool, error) {
 	rows, err := t.query(`SELECT o.id, o.status, o.amount, o.reversed_total,
 		COALESCE((SELECT SUM(r.amount) FROM transactions r
-		          WHERE r.network_id = o.network_id AND r.original_tx_id = o.id
-		            AND r.kind = 'reversal' AND r.status = 'completed'), 0)
+		          WHERE +r.network_id = o.network_id AND r.original_tx_id = o.id
+		            AND r.kind = 'reversal' AND +r.status = 'completed'), 0)
 		FROM transactions o
 		WHERE o.network_id = ? AND o.kind <> 'reversal'
 		  AND (
 		    o.reversed_total <> COALESCE((SELECT SUM(r.amount) FROM transactions r
-		          WHERE r.network_id = o.network_id AND r.original_tx_id = o.id
-		            AND r.kind = 'reversal' AND r.status = 'completed'), 0)
+		          WHERE +r.network_id = o.network_id AND r.original_tx_id = o.id
+		            AND r.kind = 'reversal' AND +r.status = 'completed'), 0)
 		    OR o.reversed_total < 0
 		    OR o.reversed_total > o.amount
 		    OR (o.amount > 0 AND o.status = 'reversed' AND o.reversed_total <> o.amount)

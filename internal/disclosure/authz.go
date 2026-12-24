@@ -1,10 +1,11 @@
 package disclosure
 
 import (
-	"crypto/subtle"
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 // MaxComplianceReasonRunes caps the free-text governance reason on
@@ -139,7 +140,7 @@ func AuthorizeDisclosure(req DisclosureAuthzRequest) AuthorizationDecision {
 	if req.Audience == "" || len(req.Audience) > 256 || hasControlChars(req.Audience) {
 		return deny(DeniedUnauthorizedScope)
 	}
-	if req.ActorNetworkID == "" || subtle.ConstantTimeCompare([]byte(req.ActorNetworkID), []byte(req.NetworkID)) != 1 {
+	if req.ActorNetworkID == "" || !statecommit.ConstantTimeEqualStrings(req.ActorNetworkID, req.NetworkID) {
 		return deny(DeniedUnauthorizedScope)
 	}
 	if req.ActorMustChangePassword {
@@ -166,7 +167,7 @@ func AuthorizeDisclosure(req DisclosureAuthzRequest) AuthorizationDecision {
 		if req.ActorMemberID == "" || req.SubjectMemberID == "" {
 			return deny(DeniedUnauthorizedScope)
 		}
-		if subtle.ConstantTimeCompare([]byte(req.ActorMemberID), []byte(req.SubjectMemberID)) != 1 {
+		if !statecommit.ConstantTimeEqualStrings(req.ActorMemberID, req.SubjectMemberID) {
 			return deny(DeniedUnauthorizedScope)
 		}
 		if !req.SubjectConsent {
@@ -189,7 +190,7 @@ func AuthorizeDisclosure(req DisclosureAuthzRequest) AuthorizationDecision {
 			return deny(DeniedConflictOfInterest)
 		}
 		// Prevent administrative self-dealing disclosure under compliance scope.
-		if req.SubjectMemberID != "" && subtle.ConstantTimeCompare([]byte(req.ActorMemberID), []byte(req.SubjectMemberID)) == 1 {
+		if req.SubjectMemberID != "" && statecommit.ConstantTimeEqualStrings(req.ActorMemberID, req.SubjectMemberID) {
 			return deny(DeniedConflictOfInterest)
 		}
 		reason := strings.TrimSpace(req.Reason)
@@ -199,8 +200,8 @@ func AuthorizeDisclosure(req DisclosureAuthzRequest) AuthorizationDecision {
 		if req.MultiAdminNetwork {
 			if req.SecondaryApproverID == "" ||
 				hasControlChars(req.SecondaryApproverID) ||
-				subtle.ConstantTimeCompare([]byte(req.SecondaryApproverID), []byte(req.ActorMemberID)) == 1 ||
-				(req.SubjectMemberID != "" && subtle.ConstantTimeCompare([]byte(req.SecondaryApproverID), []byte(req.SubjectMemberID)) == 1) ||
+				statecommit.ConstantTimeEqualStrings(req.SecondaryApproverID, req.ActorMemberID) ||
+				(req.SubjectMemberID != "" && statecommit.ConstantTimeEqualStrings(req.SecondaryApproverID, req.SubjectMemberID)) ||
 				!req.SecondaryApproverTenured {
 				return deny(DeniedDualApprovalRequired)
 			}

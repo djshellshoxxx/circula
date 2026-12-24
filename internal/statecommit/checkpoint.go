@@ -218,12 +218,11 @@ func isSmallOrderEd25519Point(b []byte) bool {
 	if len(b) != ed25519.PublicKeySize {
 		return false
 	}
+	matched := 0
 	for i := range smallOrderEd25519Points {
-		if subtle.ConstantTimeCompare(b, smallOrderEd25519Points[i][:]) == 1 {
-			return true
-		}
+		matched |= subtle.ConstantTimeCompare(b, smallOrderEd25519Points[i][:])
 	}
-	return false
+	return matched == 1
 }
 
 // isCanonicalEd25519Scalar reports whether the 32-byte little-endian unsigned
@@ -324,6 +323,11 @@ func (k Ed25519PublicKey) Equal(other Ed25519PublicKey) bool {
 		return false
 	}
 	return subtle.ConstantTimeCompare(k.raw[:], other.raw[:]) == 1
+}
+
+// VerifyStrict verifies sig over message under k using strict RFC 8032 rules.
+func (k Ed25519PublicKey) VerifyStrict(message, sig []byte) error {
+	return VerifyStrict(k, message, sig)
 }
 
 // VerifyStrict performs strict RFC 8032 Ed25519 signature verification matching

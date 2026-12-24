@@ -422,10 +422,11 @@ func TestHardeningReversalMismatchesCrossNetworkOverflowAndStatus(t *testing.T) 
 			`UPDATE entries SET ledger_seq = 7 WHERE id = 't1-d'`,
 		)
 		if err := st.View(context.Background(), func(tx store.Tx) error {
-			rep, err := integrity.CheckLedger(tx, "n1", integrity.Options{
+			opts := integrity.Options{
 				LegacyAuditWithoutHead:           true,
 				LegacyCreditLimitsWithoutWitness: true,
-			})
+			}
+			rep, err := integrity.CheckLedgerStructured(tx, "n1", opts)
 			if err != nil {
 				return err
 			}
@@ -434,6 +435,13 @@ func TestHardeningReversalMismatchesCrossNetworkOverflowAndStatus(t *testing.T) 
 			}
 			if rep.StructuredFindings[0].Class != integrity.FailureLedgerDoubleEntryViolation {
 				t.Fatalf("class = %q, want %q", rep.StructuredFindings[0].Class, integrity.FailureLedgerDoubleEntryViolation)
+			}
+			legacy, err := integrity.CheckLedger(tx, "n1", opts)
+			if err != nil {
+				return err
+			}
+			if len(legacy.Findings) != 1 || legacy.Findings[0] != rep.Findings[0] {
+				t.Fatalf("legacy CheckLedger mismatch: got %v, want %v", legacy.Findings, rep.Findings)
 			}
 			return nil
 		}); err != nil {

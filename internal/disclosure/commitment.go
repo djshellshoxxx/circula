@@ -4,13 +4,13 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"math/bits"
 	"sort"
 	"strings"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 const (
@@ -280,7 +280,7 @@ func (c PublicVerificationContext) Validate() error {
 	if c.ProtocolVersion != ProtocolVersionV1 {
 		return fmt.Errorf("%w: unsupported protocol_version %q", ErrInvalidPublicContext, c.ProtocolVersion)
 	}
-	if _, err := decodeStrictLowerHex(c.NetworkCommitmentID, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(c.NetworkCommitmentID) {
 		return fmt.Errorf("%w: network_commitment_id must be 64 lowercase hex", ErrInvalidPublicContext)
 	}
 	if c.LedgerSeq < 0 {
@@ -294,11 +294,11 @@ func (c PublicVerificationContext) Validate() error {
 			return fmt.Errorf("%w: audit_hash must be empty when audit_seq is 0", ErrInvalidPublicContext)
 		}
 	} else {
-		if _, err := decodeStrictLowerHex(c.AuditHash, sha256.Size); err != nil {
+		if !statecommit.IsLowerHex64(c.AuditHash) {
 			return fmt.Errorf("%w: audit_hash must be 64 lowercase hex when audit_seq > 0", ErrInvalidPublicContext)
 		}
 	}
-	if _, err := decodeStrictLowerHex(c.StateRoot, sha256.Size); err != nil {
+	if !statecommit.IsLowerHex64(c.StateRoot) {
 		return fmt.Errorf("%w: state_root must be 64 lowercase hex", ErrInvalidPublicContext)
 	}
 	return nil
@@ -310,7 +310,7 @@ func GenerateSalt() ([]byte, error) {
 	if _, err := rand.Read(salt); err != nil {
 		return nil, fmt.Errorf("disclosure: CSPRNG failure: %w", err)
 	}
-	if isAllZeroBytes(salt) {
+	if statecommit.IsAllZeroBytes(salt) {
 		return nil, ErrWeakSalt
 	}
 	return salt, nil
@@ -339,7 +339,7 @@ func CommitField(fieldName, value string, salt []byte) (string, error) {
 	if len(salt) != FieldSaltSize {
 		return "", ErrInvalidSaltLength
 	}
-	if isAllZeroBytes(salt) {
+	if statecommit.IsAllZeroBytes(salt) {
 		return "", ErrWeakSalt
 	}
 	return hex.EncodeToString(commitFieldRaw(fieldName, value, salt)), nil
@@ -348,9 +348,9 @@ func CommitField(fieldName, value string, salt []byte) (string, error) {
 func commitFieldRaw(fieldName, value string, salt []byte) []byte {
 	buf := make([]byte, 0, len(FieldCommitDomainV1)+24+len(fieldName)+len(value)+len(salt))
 	buf = append(buf, FieldCommitDomainV1...)
-	buf = appendLenPrefixedString(buf, fieldName)
-	buf = appendLenPrefixedString(buf, value)
-	buf = appendLenPrefixed(buf, salt)
+	buf = statecommit.AppendString(buf, fieldName)
+	buf = statecommit.AppendString(buf, value)
+	buf = statecommit.AppendBytes(buf, salt)
 	sum := sha256.Sum256(buf)
 	return sum[:]
 }
@@ -367,7 +367,7 @@ func commitFieldRaw(fieldName, value string, salt []byte) []byte {
 // Distinct audiences receive cryptographically unlinkable 64-hex pseudonyms
 // for the same subject without revealing raw UUIDv7 member or account IDs.
 func DeriveScopedPseudonym(scopeKey []byte, networkID, audience, subjectID string) (string, error) {
-	if len(scopeKey) < MinScopeKeySize || isAllZeroBytes(scopeKey) {
+	if len(scopeKey) < MinScopeKeySize || statecommit.IsAllZeroBytes(scopeKey) {
 		return "", ErrInvalidScopeKey
 	}
 	if networkID == "" || hasControlChars(networkID) {
@@ -381,9 +381,9 @@ func DeriveScopedPseudonym(scopeKey []byte, networkID, audience, subjectID strin
 	}
 	msg := make([]byte, 0, len(PseudonymDomainV1)+24+len(networkID)+len(audience)+len(subjectID))
 	msg = append(msg, PseudonymDomainV1...)
-	msg = appendLenPrefixedString(msg, networkID)
-	msg = appendLenPrefixedString(msg, audience)
-	msg = appendLenPrefixedString(msg, subjectID)
+	msg = statecommit.AppendString(msg, networkID)
+	msg = statecommit.AppendString(msg, audience)
+	msg = statecommit.AppendString(msg, subjectID)
 
 	mac := hmac.New(sha256.New, scopeKey)
 	mac.Write(msg)
@@ -470,7 +470,7 @@ func BuildFieldTree(fields []FieldInput) (*FieldTree, error) {
 			hasPlaintext:  true,
 			commitmentHex: commitHex,
 			commitBytes:   commitArr,
-			leafHash:      merkleLeafHash(commitArr[:]),
+			leafHash:      statecommit.HashMerkleLeaf(LeafDomainV1, commitArr[:]),
 		})
 	}
 	return finishFieldTree(leaves), nil
@@ -498,7 +498,7 @@ func BuildFieldTreeFromCommitments(commitments []FieldCommitment) (*FieldTree, e
 			return nil, fmt.Errorf("%w: %q", ErrDuplicateField, fc.Name)
 		}
 		seen[fc.Name] = struct{}{}
-		raw, err := decodeStrictLowerHex(fc.Commitment, sha256.Size)
+		raw, err := statecommit.DecodeStrictLowerHex(fc.Commitment, sha256.Size)
 		if err != nil {
 			return nil, fmt.Errorf("disclosure: invalid commitment hex for %q: %w", fc.Name, err)
 		}
@@ -508,7 +508,7 @@ func BuildFieldTreeFromCommitments(commitments []FieldCommitment) (*FieldTree, e
 			name:          fc.Name,
 			commitmentHex: fc.Commitment,
 			commitBytes:   commitArr,
-			leafHash:      merkleLeafHash(commitArr[:]),
+			leafHash:      statecommit.HashMerkleLeaf(LeafDomainV1, commitArr[:]),
 		})
 	}
 	return finishFieldTree(leaves), nil
@@ -527,7 +527,7 @@ func finishFieldTree(leaves []treeLeaf) *FieldTree {
 	return &FieldTree{
 		leaves: leaves,
 		index:  idx,
-		root:   merkleTreeHash(hashes),
+		root:   statecommit.MerkleRoot(hashes),
 	}
 }
 
@@ -561,14 +561,17 @@ func (t *FieldTree) InclusionProof(fieldName string) (FieldInclusionProof, error
 	for j, l := range t.leaves {
 		hashes[j] = l.leafHash
 	}
-	rawPath := merkleAuditPath(i, hashes)
-	auditPath := make([]string, len(rawPath))
-	for j, h := range rawPath {
+	proof, err := statecommit.ComputeInclusionProof(hashes, i)
+	if err != nil {
+		return FieldInclusionProof{}, fmt.Errorf("%w: %v", ErrInvalidInclusionProof, err)
+	}
+	auditPath := make([]string, len(proof.AuditPath))
+	for j, h := range proof.AuditPath {
 		auditPath[j] = hex.EncodeToString(h[:])
 	}
 	return FieldInclusionProof{
-		LeafIndex:   i,
-		TotalLeaves: len(t.leaves),
+		LeafIndex:   proof.LeafIndex,
+		TotalLeaves: proof.TreeSize,
 		AuditPath:   auditPath,
 	}, nil
 }
@@ -626,14 +629,17 @@ func (t *FieldTree) SelectDisclosedFields(purpose DisclosurePurpose, fieldNames 
 // VerifyFieldInclusion verifies an RFC 6962-style SHA-256 inclusion proof for
 // fieldCommitmentHex against expectedRootHex using constant-time root comparison.
 func VerifyFieldInclusion(fieldCommitmentHex string, proof FieldInclusionProof, expectedRootHex string) error {
-	commitBytes, err := decodeStrictLowerHex(fieldCommitmentHex, sha256.Size)
+	commitBytes, err := statecommit.DecodeStrictLowerHex(fieldCommitmentHex, sha256.Size)
 	if err != nil {
 		return fmt.Errorf("%w: invalid field commitment hex", ErrInvalidInclusionProof)
 	}
-	expectedRoot, err := decodeStrictLowerHex(expectedRootHex, sha256.Size)
+	expectedRootBytes, err := statecommit.DecodeStrictLowerHex(expectedRootHex, sha256.Size)
 	if err != nil {
 		return fmt.Errorf("%w: invalid expected root hex", ErrInvalidInclusionProof)
 	}
+	var expectedRoot [sha256.Size]byte
+	copy(expectedRoot[:], expectedRootBytes)
+
 	if proof.TotalLeaves < 1 || proof.TotalLeaves > MaxCommittedFields {
 		return fmt.Errorf("%w: invalid total_leaves %d", ErrInvalidInclusionProof, proof.TotalLeaves)
 	}
@@ -642,94 +648,30 @@ func VerifyFieldInclusion(fieldCommitmentHex string, proof FieldInclusionProof, 
 	}
 	pathBytes := make([][sha256.Size]byte, len(proof.AuditPath))
 	for i, hexHash := range proof.AuditPath {
-		b, err := decodeStrictLowerHex(hexHash, sha256.Size)
+		b, err := statecommit.DecodeStrictLowerHex(hexHash, sha256.Size)
 		if err != nil {
 			return fmt.Errorf("%w: invalid audit_path[%d]", ErrInvalidInclusionProof, i)
 		}
 		copy(pathBytes[i][:], b)
 	}
-	leafHash := merkleLeafHash(commitBytes)
-	computed, err := verifyMerklePath(leafHash, proof.LeafIndex, proof.TotalLeaves, pathBytes)
-	if err != nil {
-		return err
+	scProof := &statecommit.InclusionProof{
+		LeafIndex: proof.LeafIndex,
+		TreeSize:  proof.TotalLeaves,
+		LeafHash:  statecommit.HashMerkleLeaf(LeafDomainV1, commitBytes),
+		AuditPath: pathBytes,
 	}
-	if subtle.ConstantTimeCompare(computed[:], expectedRoot) != 1 {
-		return fmt.Errorf("%w: computed root mismatch", ErrInvalidInclusionProof)
+	if err := statecommit.VerifyInclusionProof(scProof, expectedRoot); err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalidInclusionProof, err)
 	}
 	return nil
 }
 
-func merkleLeafHash(fieldCommitBytes []byte) [sha256.Size]byte {
-	buf := make([]byte, 0, 1+len(LeafDomainV1)+len(fieldCommitBytes))
-	buf = append(buf, 0x00)
-	buf = append(buf, LeafDomainV1...)
-	buf = append(buf, fieldCommitBytes...)
-	return sha256.Sum256(buf)
-}
-
-func merkleNodeHash(left, right [sha256.Size]byte) [sha256.Size]byte {
-	var buf [1 + 2*sha256.Size]byte
-	buf[0] = 0x01
-	copy(buf[1:1+sha256.Size], left[:])
-	copy(buf[1+sha256.Size:], right[:])
-	return sha256.Sum256(buf[:])
-}
-
-// largestPowerOfTwoLessThan returns the largest k = 2^j such that k < n (n > 1).
-func largestPowerOfTwoLessThan(n int) int {
-	return 1 << (bits.Len(uint(n-1)) - 1) //nolint:gosec // n > 1 enforced by callers.
-}
-
-// merkleTreeHash implements RFC 6962 §2.1 MTH(D[0:n]) over pre-hashed leaves.
-func merkleTreeHash(leaves [][sha256.Size]byte) [sha256.Size]byte {
-	n := len(leaves)
-	if n == 1 {
-		return leaves[0]
-	}
-	k := largestPowerOfTwoLessThan(n)
-	return merkleNodeHash(merkleTreeHash(leaves[:k]), merkleTreeHash(leaves[k:]))
-}
-
-// merkleAuditPath implements RFC 6962 §2.1.1 PATH(m, D[0:n]).
-func merkleAuditPath(m int, leaves [][sha256.Size]byte) [][sha256.Size]byte {
-	n := len(leaves)
-	if n <= 1 {
-		return nil
-	}
-	k := largestPowerOfTwoLessThan(n)
-	if m < k {
-		sub := merkleAuditPath(m, leaves[:k])
-		return append(sub, merkleTreeHash(leaves[k:]))
-	}
-	sub := merkleAuditPath(m-k, leaves[k:])
-	return append(sub, merkleTreeHash(leaves[:k]))
-}
-
-// verifyMerklePath reconstructs MTH(D[0:n]) from leafHash and PATH(m, D[0:n]),
-// rejecting extra or missing path elements.
-func verifyMerklePath(leafHash [sha256.Size]byte, m, n int, path [][sha256.Size]byte) ([sha256.Size]byte, error) {
-	if n == 1 {
-		if m != 0 || len(path) != 0 {
-			return [sha256.Size]byte{}, fmt.Errorf("%w: unexpected audit_path length", ErrInvalidInclusionProof)
+// hasControlChars reports whether s contains ASCII control characters (< 0x20 or 0x7f).
+func hasControlChars(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < 0x20 || s[i] == 0x7f {
+			return true
 		}
-		return leafHash, nil
 	}
-	if len(path) == 0 {
-		return [sha256.Size]byte{}, fmt.Errorf("%w: truncated audit_path", ErrInvalidInclusionProof)
-	}
-	k := largestPowerOfTwoLessThan(n)
-	sibling := path[len(path)-1]
-	rest := path[:len(path)-1]
-	if m < k {
-		left, err := verifyMerklePath(leafHash, m, k, rest)
-		if err != nil {
-			return [sha256.Size]byte{}, err
-		}
-		return merkleNodeHash(left, sibling), nil
-	}
-	right, err := verifyMerklePath(leafHash, m-k, n-k, rest)
-	if err != nil {
-		return [sha256.Size]byte{}, err
-	}
-	return merkleNodeHash(sibling, right), nil
+	return false
 }

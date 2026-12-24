@@ -86,7 +86,7 @@ func makeValidAuditEvent(id, netID string, seq int64, prev string, at time.Time)
 	return e
 }
 
-func assertFindingsMatchStructured(t *testing.T, rep *Report) {
+func assertFindingsMatchStructured(t *testing.T, rep *StructuredReport) {
 	t.Helper()
 	if len(rep.Findings) != len(rep.StructuredFindings) {
 		t.Fatalf("len(Findings)=%d != len(StructuredFindings)=%d", len(rep.Findings), len(rep.StructuredFindings))
@@ -150,9 +150,9 @@ func TestStructuredFindingsCoverAllLedgerFailureClasses(t *testing.T) {
 		ledgerSeq:   4,
 	}
 
-	rep, err := CheckLedger(reader, "net-01", Options{})
+	rep, err := CheckLedgerStructured(reader, "net-01", Options{})
 	if err != nil {
-		t.Fatalf("CheckLedger error: %v", err)
+		t.Fatalf("CheckLedgerStructured error: %v", err)
 	}
 	assertFindingsMatchStructured(t, rep)
 
@@ -256,9 +256,9 @@ func TestStructuredFindingsCoverAllAuditFailureClasses(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			rep, err := CheckAudit(tc.reader, "net-01", Options{})
+			rep, err := CheckAuditStructured(tc.reader, "net-01", Options{})
 			if err != nil {
-				t.Fatalf("CheckAudit error: %v", err)
+				t.Fatalf("CheckAuditStructured error: %v", err)
 			}
 			assertFindingsMatchStructured(t, rep)
 			if len(rep.StructuredFindings) != 1 {
@@ -270,6 +270,13 @@ func TestStructuredFindingsCoverAllAuditFailureClasses(t *testing.T) {
 			}
 			if got.Detail != tc.wantText {
 				t.Errorf("detail = %q, want %q", got.Detail, tc.wantText)
+			}
+			legacy, err := CheckAudit(tc.reader, "net-01", Options{})
+			if err != nil {
+				t.Fatalf("CheckAudit error: %v", err)
+			}
+			if len(legacy.Findings) != 1 || legacy.Findings[0] != tc.wantText {
+				t.Errorf("legacy CheckAudit findings = %v, want [%q]", legacy.Findings, tc.wantText)
 			}
 		})
 	}

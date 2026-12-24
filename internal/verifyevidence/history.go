@@ -4,18 +4,19 @@ import (
 	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"sort"
 	"time"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 // CheckpointDomainV1 is the raw 22-byte domain separation prefix for
 // CPS-013 §6.2 single-scope external signed checkpoints.
-const CheckpointDomainV1 = "circula.checkpoint.v1\n"
+const CheckpointDomainV1 = statecommit.DomainCheckpointV1
 
 // AnchorCheckpoint represents one scope head inside a CPS-013 v2 audit anchor.
 type AnchorCheckpoint struct {
@@ -102,20 +103,17 @@ type CheckpointObservation struct {
 }
 
 // CanonicalCheckpointBytes encodes p into the exact CPS-013 §6.2 binary
-// signing preimage used by circula-crypto / circula-wasm.
+// signing preimage used by circula-crypto / circula-wasm by delegating to
+// internal/statecommit's single source of truth.
 func CanonicalCheckpointBytes(p CheckpointPayload) []byte {
-	size := len(CheckpointDomainV1) + 8 + len(p.NetworkID) + 8 + 8 + len(p.AuditHash) + 8 + 8 + 8
-	buf := make([]byte, 0, size)
-	buf = append(buf, CheckpointDomainV1...)
-	buf = binary.BigEndian.AppendUint64(buf, uint64(len(p.NetworkID)))
-	buf = append(buf, p.NetworkID...)
-	buf = binary.BigEndian.AppendUint64(buf, uint64(p.AuditSeq))
-	buf = binary.BigEndian.AppendUint64(buf, uint64(len(p.AuditHash)))
-	buf = append(buf, p.AuditHash...)
-	buf = binary.BigEndian.AppendUint64(buf, uint64(p.LedgerSeq))
-	buf = binary.BigEndian.AppendUint64(buf, uint64(p.BackupSeq))
-	buf = binary.BigEndian.AppendUint64(buf, uint64(p.CreatedAtMs))
-	return buf
+	return statecommit.CanonicalCheckpointBytes(statecommit.CheckpointPayload{
+		NetworkID:   p.NetworkID,
+		AuditSeq:    p.AuditSeq,
+		AuditHash:   p.AuditHash,
+		LedgerSeq:   p.LedgerSeq,
+		BackupSeq:   p.BackupSeq,
+		CreatedAtMs: p.CreatedAtMs,
+	})
 }
 
 // MirrorRecord matches cmd/circula/auditmirror.go's metadata-only JSONL record.
@@ -331,6 +329,7 @@ func DetectInconsistentHistoriesWithChain(
 	res.addCheck("history.checkpoint_payload_invariants")
 
 	if len(observations) == 0 {
+		res.addTrustAssumption("checkpoint history verification requires externally retained observations independent of the database operator")
 		res.addFailure(ErrInputInvalid, "history", "critical", "checkpoints", "checkpoint", "", "CPS-013§6.4",
 			"at least one checkpoint observation is required")
 		return res.finalize(GuaranteeFailed)
@@ -353,6 +352,7 @@ func DetectInconsistentHistoriesWithChain(
 				if detail == "" {
 					detail = "checkpoint signature verification failed"
 				}
+				res.addTrustAssumption("external checkpoint signatures were evaluated against the supplied CheckpointSignatureVerifier")
 				res.addFailure(ErrCheckpointSignatureInvalid, "history", "critical", scopeLabel(obs.Payload.NetworkID), "checkpoint", id, "CPS-013§6.3",
 					fmt.Sprintf("checkpoint %s failed signature verification: %s", id, detail))
 				allSigned = false

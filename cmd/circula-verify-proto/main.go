@@ -6,14 +6,19 @@ package main
 
 import (
 	"bytes"
+	"crypto/ed25519"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
+	"time"
 
+	"github.com/djshellshoxxx/circula/internal/disclosure"
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 	"github.com/djshellshoxxx/circula/internal/verifyevidence"
 )
 
@@ -54,6 +59,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runAdminTransitions(rest, stdout, stderr)
 	case "selective":
 		return runSelective(rest, stdout, stderr)
+	case "state-checkpoint":
+		return runStateCheckpoint(rest, stdout, stderr)
+	case "disclosure":
+		return runDisclosure(rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "circula-verify-proto: unknown subcommand %q\n", sub)
 		printUsage(stderr)
@@ -66,10 +75,12 @@ func printUsage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "subcommands:")
 	_, _ = fmt.Fprintln(w, "  snapshot           [-input <file>] [<file>]")
 	_, _ = fmt.Fprintln(w, "  anchor             [-anchor <file>] [-events <file>] [-key-file <file>] [-db-id <id>] [<file>]")
-	_, _ = fmt.Fprintln(w, "  histories          [-input <file>] [-events <file>] [<file>]")
+	_, _ = fmt.Fprintln(w, "  histories          [-input <file>] [-events <file>] [-checkpoint-keys <file.json>] [<file>]")
 	_, _ = fmt.Fprintln(w, "  mirror             [-mirror <file>] [-events <file>] [-checkpoints <file>] [<file>]")
 	_, _ = fmt.Fprintln(w, "  admin-transitions  [-input <file>] [<file>]")
-	_, _ = fmt.Fprintln(w, "  selective          [-input <file>] [<file>]")
+	_, _ = fmt.Fprintln(w, "  selective          [-input <file>] [-checkpoint-keys <file.json>] [<file>]")
+	_, _ = fmt.Fprintln(w, "  state-checkpoint   -checkpoint-keys <file.json> [-input <file>] [<file>]")
+	_, _ = fmt.Fprintln(w, "  disclosure         (-pubkey <hex> | -pubkey-file <file>) -audience <aud> -network-commitment <hex> [-issuer <id>] [-now-ms <ms>] [-input <file>] [<file>]")
 }
 
 func emitResult(stdout, stderr io.Writer, res *verifyevidence.VerificationResult) int {
@@ -98,6 +109,123 @@ func resolveSinglePath(flagVal string, positional []string, sub string, stderr i
 	}
 	fmt.Fprintf(stderr, "circula-verify-proto %s: exactly one input file path is required\n", sub)
 	return "", false
+}
+
+type trustedSignerEntry struct {
+	SignerID     string `json:"signer_id"`
+	PublicKeyHex string `json:"public_key_hex"`
+}
+
+type checkpointKeysConfig struct {
+	SignerID       string               `json:"signer_id,omitempty"`
+	PublicKeyHex   string               `json:"public_key_hex,omitempty"`
+	Threshold      int                  `json:"threshold,omitempty"`
+	Signers        map[string]string    `json:"signers,omitempty"`
+	TrustedSigners []trustedSignerEntry `json:"trusted_signers,omitempty"`
+}
+
+type loadedCheckpointKeys struct {
+	isQuorum      bool
+	threshold     int
+	singleID      string
+	singlePubHex  string
+	quorumSigners map[string]string
+}
+
+func loadCheckpointKeysFile(path string) (*loadedCheckpointKeys, error) {
+	raw, err := readBoundedRegularFile(path, maxKeyFileBytes)
+	if err != nil {
+		return nil, err
+	}
+	var cfg checkpointKeysConfig
+	if err := decodeStrictJSON(raw, &cfg); err != nil {
+		return nil, fmt.Errorf("decode %s: %w", filepath.Base(path), err)
+	}
+	hasSingle := cfg.SignerID != "" || cfg.PublicKeyHex != ""
+	hasQuorum := cfg.Threshold != 0 || len(cfg.Signers) > 0 || len(cfg.TrustedSigners) > 0
+	if hasSingle && hasQuorum {
+		return nil, fmt.Errorf("%s must specify either single signer (signer_id + public_key_hex) or quorum (threshold + signers/trusted_signers), not both", filepath.Base(path))
+	}
+	if !hasSingle && !hasQuorum {
+		return nil, fmt.Errorf("%s contains no trusted checkpoint signer configuration", filepath.Base(path))
+	}
+	if hasSingle {
+		if cfg.SignerID == "" || cfg.PublicKeyHex == "" {
+			return nil, fmt.Errorf("%s single signer requires both signer_id and public_key_hex", filepath.Base(path))
+		}
+		return &loadedCheckpointKeys{
+			isQuorum:     false,
+			threshold:    1,
+			singleID:     cfg.SignerID,
+			singlePubHex: cfg.PublicKeyHex,
+		}, nil
+	}
+	if len(cfg.Signers) > 0 && len(cfg.TrustedSigners) > 0 {
+		return nil, fmt.Errorf("%s must specify either signers or trusted_signers, not both", filepath.Base(path))
+	}
+	signers := make(map[string]string)
+	if len(cfg.Signers) > 0 {
+		for k, v := range cfg.Signers {
+			signers[k] = v
+		}
+	} else {
+		for _, entry := range cfg.TrustedSigners {
+			if entry.SignerID == "" {
+				return nil, fmt.Errorf("%s trusted_signers entry has empty signer_id", filepath.Base(path))
+			}
+			if _, dup := signers[entry.SignerID]; dup {
+				return nil, fmt.Errorf("%s duplicate trusted signer_id %q", filepath.Base(path), entry.SignerID)
+			}
+			signers[entry.SignerID] = entry.PublicKeyHex
+		}
+	}
+	return &loadedCheckpointKeys{
+		isQuorum:      true,
+		threshold:     cfg.Threshold,
+		quorumSigners: signers,
+	}, nil
+}
+
+func (k *loadedCheckpointKeys) toCheckpointSignatureVerifier() (verifyevidence.CheckpointSignatureVerifier, error) {
+	if !k.isQuorum {
+		return verifyevidence.NewSingleKeyCheckpointVerifier(k.singleID, k.singlePubHex)
+	}
+	return verifyevidence.NewQuorumCheckpointVerifier(k.threshold, k.quorumSigners)
+}
+
+func (k *loadedCheckpointKeys) toStateCheckpointSingleVerifier() (*statecommit.Ed25519CheckpointVerifier, error) {
+	if !statecommit.IsLowerHex64(k.singlePubHex) {
+		return nil, fmt.Errorf("%w: public_key_hex must be 64 lowercase hex", statecommit.ErrInvalidPublicKey)
+	}
+	pub, err := statecommit.ParseEd25519PublicKeyHex(k.singlePubHex)
+	if err != nil {
+		return nil, err
+	}
+	return statecommit.NewEd25519CheckpointVerifierWithID(pub, k.singleID)
+}
+
+func (k *loadedCheckpointKeys) toStateCheckpointQuorumVerifier() (*statecommit.Ed25519QuorumVerifier, error) {
+	ids := make([]string, 0, len(k.quorumSigners))
+	for id := range k.quorumSigners {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	qSigners := make([]statecommit.QuorumSigner, 0, len(ids))
+	for _, id := range ids {
+		pubHex := k.quorumSigners[id]
+		if !statecommit.IsLowerHex64(pubHex) {
+			return nil, fmt.Errorf("%w: signer %q public_key_hex must be 64 lowercase hex", statecommit.ErrInvalidPublicKey, id)
+		}
+		pub, err := statecommit.ParseEd25519PublicKeyHex(pubHex)
+		if err != nil {
+			return nil, fmt.Errorf("signer %q: %w", id, err)
+		}
+		qSigners = append(qSigners, statecommit.QuorumSigner{
+			SignerID:  id,
+			PublicKey: pub,
+		})
+	}
+	return statecommit.NewEd25519QuorumVerifier(qSigners, k.threshold)
 }
 
 func runSnapshot(args []string, stdout, stderr io.Writer) int {
@@ -150,6 +278,7 @@ func runAnchor(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "circula-verify-proto anchor: key-file: %v\n", err)
 			return exitUsage
 		}
+		defer clear(rawKey)
 		key = bytes.TrimRight(rawKey, "\r\n")
 		if len(key) == 0 {
 			fmt.Fprintln(stderr, "circula-verify-proto anchor: key-file is empty")
@@ -177,6 +306,7 @@ func runHistories(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	input := fs.String("input", "", "path to checkpoint observations JSON")
 	eventsPath := fs.String("events", "", "optional path to audit events JSON")
+	keysPath := fs.String("checkpoint-keys", "", "optional path to trusted Ed25519 checkpoint signer or quorum keys JSON")
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}
@@ -188,6 +318,20 @@ func runHistories(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stderr, "circula-verify-proto histories: %v\n", err)
 		return exitUsage
+	}
+
+	var sigVerifier verifyevidence.CheckpointSignatureVerifier
+	if *keysPath != "" {
+		loaded, err := loadCheckpointKeysFile(*keysPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto histories: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		sigVerifier, err = loaded.toCheckpointSignatureVerifier()
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto histories: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
 	}
 
 	var observations []verifyevidence.CheckpointObservation
@@ -216,9 +360,9 @@ func runHistories(args []string, stdout, stderr io.Writer) int {
 		events = append(events, extra...)
 	}
 	if len(events) > 0 {
-		return emitResult(stdout, stderr, verifyevidence.DetectInconsistentHistoriesWithChain(observations, events, nil))
+		return emitResult(stdout, stderr, verifyevidence.DetectInconsistentHistoriesWithChain(observations, events, sigVerifier))
 	}
-	return emitResult(stdout, stderr, verifyevidence.DetectInconsistentHistories(observations, nil))
+	return emitResult(stdout, stderr, verifyevidence.DetectInconsistentHistories(observations, sigVerifier))
 }
 
 func runMirror(args []string, stdout, stderr io.Writer) int {
@@ -291,6 +435,7 @@ func runSelective(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("selective", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	input := fs.String("input", "", "path to selective inclusion bundle JSON")
+	keysPath := fs.String("checkpoint-keys", "", "optional path to trusted Ed25519 checkpoint signer or quorum keys JSON")
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}
@@ -308,7 +453,209 @@ func runSelective(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "circula-verify-proto selective: decode %s: %v\n", filepath.Base(path), err)
 		return exitUsage
 	}
-	return emitResult(stdout, stderr, verifyevidence.VerifySelectiveInclusion(bundle, nil))
+	var sigVerifier verifyevidence.CheckpointSignatureVerifier
+	if *keysPath != "" {
+		loaded, err := loadCheckpointKeysFile(*keysPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto selective: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		sigVerifier, err = loaded.toCheckpointSignatureVerifier()
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto selective: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+	}
+	return emitResult(stdout, stderr, verifyevidence.VerifySelectiveInclusionWithVerifier(bundle, verifyevidence.NewStatecommitInclusionVerifier(), sigVerifier))
+}
+
+type signedStateCheckpointEnvelope struct {
+	Previous    *statecommit.SignedStateCheckpoint  `json:"previous,omitempty"`
+	Candidate   *statecommit.SignedStateCheckpoint  `json:"candidate,omitempty"`
+	Checkpoints []statecommit.SignedStateCheckpoint `json:"checkpoints,omitempty"`
+	Snapshot    *statecommit.LedgerSnapshotInput    `json:"snapshot,omitempty"`
+}
+
+type quorumStateCheckpointEnvelope struct {
+	Previous    *statecommit.QuorumStateCheckpoint  `json:"previous,omitempty"`
+	Candidate   *statecommit.QuorumStateCheckpoint  `json:"candidate,omitempty"`
+	Checkpoints []statecommit.QuorumStateCheckpoint `json:"checkpoints,omitempty"`
+	Snapshot    *statecommit.LedgerSnapshotInput    `json:"snapshot,omitempty"`
+}
+
+func runStateCheckpoint(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("state-checkpoint", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	input := fs.String("input", "", "path to SignedStateCheckpoint or QuorumStateCheckpoint JSON")
+	keysPath := fs.String("checkpoint-keys", "", "path to trusted Ed25519 signer or M-of-N quorum keys JSON (required)")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if *keysPath == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto state-checkpoint: -checkpoint-keys is required")
+		return exitUsage
+	}
+	path, ok := resolveSinglePath(*input, fs.Args(), "state-checkpoint", stderr)
+	if !ok {
+		return exitUsage
+	}
+	loadedKeys, err := loadCheckpointKeysFile(*keysPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: checkpoint-keys: %v\n", err)
+		return exitUsage
+	}
+	raw, err := readBoundedRegularFile(path, maxInputBytes)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: %v\n", err)
+		return exitUsage
+	}
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 {
+		fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: %s is empty\n", filepath.Base(path))
+		return exitUsage
+	}
+
+	if loadedKeys.isQuorum {
+		quorumVerifier, err := loadedKeys.toStateCheckpointQuorumVerifier()
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: checkpoint-keys: %v\n", err)
+			return exitUsage
+		}
+		var checkpoints []statecommit.QuorumStateCheckpoint
+		var snap *statecommit.LedgerSnapshotInput
+		if trimmed[0] == '[' {
+			if err := decodeStrictJSON(trimmed, &checkpoints); err != nil {
+				fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: decode %s: %v\n", filepath.Base(path), err)
+				return exitUsage
+			}
+		} else {
+			var single statecommit.QuorumStateCheckpoint
+			if err := decodeStrictJSON(trimmed, &single); err == nil {
+				checkpoints = []statecommit.QuorumStateCheckpoint{single}
+			} else {
+				var env quorumStateCheckpointEnvelope
+				if err2 := decodeStrictJSON(trimmed, &env); err2 != nil {
+					fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: decode %s: %v\n", filepath.Base(path), err2)
+					return exitUsage
+				}
+				if env.Previous != nil && env.Candidate != nil {
+					checkpoints = []statecommit.QuorumStateCheckpoint{*env.Previous, *env.Candidate}
+				} else {
+					checkpoints = env.Checkpoints
+				}
+				snap = env.Snapshot
+			}
+		}
+		return emitResult(stdout, stderr, verifyevidence.VerifyQuorumStateCheckpoints(checkpoints, quorumVerifier, loadedKeys.threshold, snap))
+	}
+
+	singleVerifier, err := loadedKeys.toStateCheckpointSingleVerifier()
+	if err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: checkpoint-keys: %v\n", err)
+		return exitUsage
+	}
+	var checkpoints []statecommit.SignedStateCheckpoint
+	var snap *statecommit.LedgerSnapshotInput
+	if trimmed[0] == '[' {
+		if err := decodeStrictJSON(trimmed, &checkpoints); err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: decode %s: %v\n", filepath.Base(path), err)
+			return exitUsage
+		}
+	} else {
+		var single statecommit.SignedStateCheckpoint
+		if err := decodeStrictJSON(trimmed, &single); err == nil {
+			checkpoints = []statecommit.SignedStateCheckpoint{single}
+		} else {
+			var env signedStateCheckpointEnvelope
+			if err2 := decodeStrictJSON(trimmed, &env); err2 != nil {
+				fmt.Fprintf(stderr, "circula-verify-proto state-checkpoint: decode %s: %v\n", filepath.Base(path), err2)
+				return exitUsage
+			}
+			if env.Previous != nil && env.Candidate != nil {
+				checkpoints = []statecommit.SignedStateCheckpoint{*env.Previous, *env.Candidate}
+			} else {
+				checkpoints = env.Checkpoints
+			}
+			snap = env.Snapshot
+		}
+	}
+	return emitResult(stdout, stderr, verifyevidence.VerifySignedStateCheckpoints(checkpoints, singleVerifier, snap))
+}
+
+func runDisclosure(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("disclosure", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	input := fs.String("input", "", "path to circula.disclosure.v1 bundle JSON")
+	pubkeyHex := fs.String("pubkey", "", "issuer Ed25519 public key (64 lowercase hex)")
+	pubkeyFile := fs.String("pubkey-file", "", "path to file containing issuer Ed25519 public key (64 lowercase hex)")
+	audience := fs.String("audience", "", "expected verifier audience (required)")
+	netCommit := fs.String("network-commitment", "", "expected 64-hex network commitment ID (required)")
+	issuerID := fs.String("issuer", "", "optional expected issuer_id")
+	nowMs := fs.Int64("now-ms", 0, "verification timestamp in unix milliseconds (defaults to current UTC time)")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if (*pubkeyHex == "" && *pubkeyFile == "") || (*pubkeyHex != "" && *pubkeyFile != "") {
+		fmt.Fprintln(stderr, "circula-verify-proto disclosure: specify exactly one of -pubkey or -pubkey-file")
+		return exitUsage
+	}
+	if *audience == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto disclosure: -audience is required")
+		return exitUsage
+	}
+	if *netCommit == "" {
+		fmt.Fprintln(stderr, "circula-verify-proto disclosure: -network-commitment is required")
+		return exitUsage
+	}
+	if *nowMs < 0 {
+		fmt.Fprintln(stderr, "circula-verify-proto disclosure: -now-ms must be non-negative")
+		return exitUsage
+	}
+	path, ok := resolveSinglePath(*input, fs.Args(), "disclosure", stderr)
+	if !ok {
+		return exitUsage
+	}
+
+	resolvedPubHex := *pubkeyHex
+	if *pubkeyFile != "" {
+		rawPub, err := readBoundedRegularFile(*pubkeyFile, maxKeyFileBytes)
+		if err != nil {
+			fmt.Fprintf(stderr, "circula-verify-proto disclosure: pubkey-file: %v\n", err)
+			return exitUsage
+		}
+		resolvedPubHex = strings.TrimSpace(string(rawPub))
+	}
+	pubBytes, err := statecommit.DecodeStrictLowerHex(resolvedPubHex, ed25519.PublicKeySize)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto disclosure: invalid issuer public key hex: %v\n", err)
+		return exitUsage
+	}
+	var pubArr [ed25519.PublicKeySize]byte
+	copy(pubArr[:], pubBytes)
+
+	raw, err := readBoundedRegularFile(path, maxInputBytes)
+	if err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto disclosure: %v\n", err)
+		return exitUsage
+	}
+	var bundle disclosure.DisclosureBundle
+	if err := decodeStrictJSON(raw, &bundle); err != nil {
+		fmt.Fprintf(stderr, "circula-verify-proto disclosure: decode %s: %v\n", filepath.Base(path), err)
+		return exitUsage
+	}
+
+	verifyNow := *nowMs
+	if verifyNow == 0 {
+		verifyNow = time.Now().UTC().UnixMilli()
+	}
+	opts := disclosure.VerifyBundleOptions{
+		ExpectedAudience:            *audience,
+		ExpectedNetworkCommitmentID: *netCommit,
+		ExpectedIssuerID:            *issuerID,
+		NowMs:                       verifyNow,
+		PublicKey:                   pubArr,
+	}
+	return emitResult(stdout, stderr, verifyevidence.VerifyDisclosureBundle(&bundle, opts))
 }
 
 func loadAuditEventsFile(path string) ([]verifyevidence.AuditEventSnapshot, error) {

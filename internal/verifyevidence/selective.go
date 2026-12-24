@@ -2,9 +2,11 @@ package verifyevidence
 
 import (
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/hex"
 	"fmt"
+	"math"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 // SelectiveInclusionBundle carries a single selectively disclosed record and
@@ -24,58 +26,30 @@ type SelectiveInclusionBundle struct {
 	CheckpointRootHex  string                 `json:"checkpoint_root_hex,omitempty"`
 }
 
-// HashMerkleLeaf computes SHA-256(0x00 || domain || payload) for a leaf node.
+// HashMerkleLeaf computes SHA-256(0x00 || domain || payload) for a leaf node
+// by delegating to internal/statecommit's single source of truth.
 func HashMerkleLeaf(leafDomain string, payload []byte) [32]byte {
-	h := sha256.New()
-	_, _ = h.Write([]byte{0x00})
-	_, _ = h.Write([]byte(leafDomain))
-	_, _ = h.Write(payload)
-	var out [32]byte
-	copy(out[:], h.Sum(nil))
-	return out
+	return statecommit.HashMerkleLeaf(leafDomain, payload)
 }
 
-// HashMerkleNode computes SHA-256(0x01 || left || right) for an internal node.
+// HashMerkleNode computes SHA-256(0x01 || left || right) for an internal node
+// by delegating to internal/statecommit's single source of truth.
 func HashMerkleNode(left, right [32]byte) [32]byte {
-	h := sha256.New()
-	_, _ = h.Write([]byte{0x01})
-	_, _ = h.Write(left[:])
-	_, _ = h.Write(right[:])
-	var out [32]byte
-	copy(out[:], h.Sum(nil))
-	return out
+	return statecommit.HashMerkleNode(left, right)
 }
 
-// largestPowerOfTwoLessThan returns the greatest power of two strictly less than n (n >= 2).
-func largestPowerOfTwoLessThan(n uint64) uint64 {
-	k := uint64(1)
-	for k<<1 < n {
-		k <<= 1
-	}
-	return k
-}
-
-// ComputeMerkleRoot computes the RFC 6962 Merkle Tree Hash over leaves (len >= 1).
+// ComputeMerkleRoot computes the RFC 6962 Merkle Tree Hash over leaves (len >= 1)
+// by delegating to internal/statecommit.
 func ComputeMerkleRoot(leaves [][32]byte) ([32]byte, error) {
 	if len(leaves) == 0 {
 		return [32]byte{}, fmt.Errorf("merkle tree requires at least one leaf")
 	}
-	return computeMerkleSubtree(leaves), nil
-}
-
-func computeMerkleSubtree(leaves [][32]byte) [32]byte {
-	n := len(leaves)
-	if n == 1 {
-		return leaves[0]
-	}
-	k := int(largestPowerOfTwoLessThan(uint64(n)))
-	left := computeMerkleSubtree(leaves[:k])
-	right := computeMerkleSubtree(leaves[k:])
-	return HashMerkleNode(left, right)
+	return statecommit.MerkleRoot(leaves), nil
 }
 
 // BuildMerkleInclusionProof builds the RFC 6962 inclusion proof (root and
-// bottom-up sibling audit path as 64-char lowercase hex strings) for leaves[index].
+// bottom-up sibling audit path as 64-char lowercase hex strings) for leaves[index]
+// by delegating to internal/statecommit.
 func BuildMerkleInclusionProof(leaves [][32]byte, index uint64) ([32]byte, []string, error) {
 	if len(leaves) == 0 {
 		return [32]byte{}, nil, fmt.Errorf("merkle tree requires at least one leaf")
@@ -83,27 +57,16 @@ func BuildMerkleInclusionProof(leaves [][32]byte, index uint64) ([32]byte, []str
 	if index >= uint64(len(leaves)) {
 		return [32]byte{}, nil, fmt.Errorf("leaf index %d out of range for tree size %d", index, len(leaves))
 	}
-	root := computeMerkleSubtree(leaves)
-	rawPath := buildAuditPath(leaves, index)
-	hexPath := make([]string, len(rawPath))
-	for i, h := range rawPath {
+	root := statecommit.MerkleRoot(leaves)
+	proof, err := statecommit.ComputeInclusionProof(leaves, int(index)) //nolint:gosec // G115: index < len(leaves) fits in int
+	if err != nil {
+		return [32]byte{}, nil, err
+	}
+	hexPath := make([]string, len(proof.AuditPath))
+	for i, h := range proof.AuditPath {
 		hexPath[i] = hex.EncodeToString(h[:])
 	}
 	return root, hexPath, nil
-}
-
-func buildAuditPath(leaves [][32]byte, index uint64) [][32]byte {
-	n := uint64(len(leaves))
-	if n <= 1 {
-		return nil
-	}
-	k := largestPowerOfTwoLessThan(n)
-	if index < k {
-		path := buildAuditPath(leaves[:k], index)
-		return append(path, computeMerkleSubtree(leaves[k:]))
-	}
-	path := buildAuditPath(leaves[k:], index-k)
-	return append(path, computeMerkleSubtree(leaves[:k]))
 }
 
 // VerifySelectiveInclusion verifies a selectively disclosed record against its
@@ -177,12 +140,16 @@ func VerifySelectiveInclusionWithVerifier(
 				if err != nil {
 					msg = err.Error()
 				}
+				res.addTrustAssumption("selective proof external checkpoint was evaluated against the supplied CheckpointSignatureVerifier")
 				res.addFailure(ErrCheckpointSignatureInvalid, "selective", "critical", scope, "checkpoint", checkpointLabel(cp, 0), "CPS-013§6.3",
 					fmt.Sprintf("external checkpoint signature verification failed: %s", msg))
 			} else if sr.Quorum {
 				okLevel = GuaranteeQuorumAttested
+				res.addTrustAssumption("selective inclusion root is bound to a quorum-attested external checkpoint verified via the supplied CheckpointSignatureVerifier; security assumes fewer than M witnesses collude with the operator")
 			} else {
 				okLevel = GuaranteeExternallyCheckpointed
+				res.addTrustAssumption("selective inclusion root is bound to an externally signed checkpoint verified via the supplied CheckpointSignatureVerifier; security assumes the witness key is independent of the operator")
+				res.addResidualRisk("single-witness checkpoint binding trusts that the witness key was not compromised alongside the operator; use an M-of-N quorum for stronger trust minimization")
 			}
 		} else {
 			res.addTrustAssumption(WarnUnsignedCheckpoint)
@@ -211,45 +178,32 @@ func VerifySelectiveInclusionWithVerifier(
 }
 
 func verifyRFC6962Inclusion(bundle SelectiveInclusionBundle) error {
-	wantRootBytes, err := hex.DecodeString(bundle.CommittedRoot)
-	if err != nil || len(wantRootBytes) != sha256.Size {
+	if bundle.TreeSize == 0 || bundle.TreeSize > uint64(math.MaxInt) || bundle.LeafIndex >= bundle.TreeSize {
+		return fmt.Errorf("invalid leaf_index %d for tree_size %d", bundle.LeafIndex, bundle.TreeSize)
+	}
+	wantRootBytes, err := statecommit.DecodeStrictLowerHex(bundle.CommittedRoot, sha256.Size)
+	if err != nil {
 		return fmt.Errorf("invalid committed_root hex")
 	}
-	fn := bundle.LeafIndex
-	sn := bundle.TreeSize - 1
-	r := HashMerkleLeaf(bundle.LeafDomain, bundle.DisclosedPayload)
+	var wantRoot [32]byte
+	copy(wantRoot[:], wantRootBytes)
 
+	path := make([][32]byte, len(bundle.AuditPath))
 	for i, sibHex := range bundle.AuditPath {
-		if sn == 0 {
-			return fmt.Errorf("audit_path has unexpected extra sibling at index %d", i)
-		}
-		if !validLowerHex64(sibHex) {
+		sibBytes, err := statecommit.DecodeStrictLowerHex(sibHex, sha256.Size)
+		if err != nil {
 			return fmt.Errorf("audit_path[%d] must be 64 lowercase hex characters", i)
 		}
-		sibBytes, err := hex.DecodeString(sibHex)
-		if err != nil || len(sibBytes) != sha256.Size {
-			return fmt.Errorf("audit_path[%d] hex decode failed", i)
-		}
-		var sib [32]byte
-		copy(sib[:], sibBytes)
-
-		if (fn&1) == 1 || fn == sn {
-			r = HashMerkleNode(sib, r)
-			for (fn&1) == 0 && fn != 0 {
-				fn >>= 1
-				sn >>= 1
-			}
-		} else {
-			r = HashMerkleNode(r, sib)
-		}
-		fn >>= 1
-		sn >>= 1
+		copy(path[i][:], sibBytes)
 	}
-	if sn != 0 {
-		return fmt.Errorf("audit_path is incomplete for leaf_index=%d tree_size=%d", bundle.LeafIndex, bundle.TreeSize)
+	proof := &statecommit.InclusionProof{
+		LeafIndex: int(bundle.LeafIndex), //nolint:gosec // G115: bounded by TreeSize <= math.MaxInt above
+		TreeSize:  int(bundle.TreeSize),  //nolint:gosec // G115: bounded by math.MaxInt above
+		LeafHash:  statecommit.HashMerkleLeaf(bundle.LeafDomain, bundle.DisclosedPayload),
+		AuditPath: path,
 	}
-	if subtle.ConstantTimeCompare(r[:], wantRootBytes) != 1 {
-		return fmt.Errorf("recomputed Merkle root does not match committed_root")
+	if err := statecommit.VerifyInclusionProof(proof, wantRoot); err != nil {
+		return err
 	}
 	return nil
 }

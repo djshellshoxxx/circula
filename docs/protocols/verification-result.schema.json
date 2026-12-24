@@ -2,17 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://circula.protocol/schemas/verification-result.v1.schema.json",
   "title": "Circula Verification Result (v1)",
+  "description": "Canonical machine-readable output contract for offline Circula verification engines (Go internal/verifyevidence, cmd/circula-verify-proto, and future SDK verifiers).",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "evidence_bundle_id",
-    "verified_at_ms",
-    "verifier",
     "ok",
     "guarantee_level",
-    "checks",
-    "findings",
+    "failure_summary",
+    "failures",
+    "checks_executed",
     "trust_assumptions",
     "residual_risks"
   ],
@@ -20,44 +19,6 @@
     "schema_version": {
       "type": "string",
       "const": "circula.verification.result.v1"
-    },
-    "evidence_bundle_id": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
-    },
-    "verified_at_ms": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "verifier": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "name",
-        "version",
-        "implementation_language"
-      ],
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "version": {
-          "type": "string",
-          "minLength": 1
-        },
-        "implementation_language": {
-          "type": "string",
-          "enum": [
-            "go",
-            "rust",
-            "python",
-            "wasm",
-            "other"
-          ]
-        }
-      }
     },
     "ok": {
       "type": "boolean"
@@ -72,14 +33,227 @@
         "quorum_attested"
       ]
     },
-    "checks": {
+    "failure_summary": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/FailureCode"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/VerificationFailure"
+      }
+    },
+    "checks_executed": {
       "type": "array",
       "minItems": 1,
+      "uniqueItems": true,
       "items": {
-        "$ref": "#/$defs/CheckOutcome"
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "trust_assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "residual_risks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "account_digest": {
+      "$ref": "#/$defs/AccountDigest"
+    },
+    "stats": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "integer"
       }
     },
     "historical_limit_coverage": {
+      "$ref": "#/$defs/HistoricalLimitCoverage"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "guarantee_level": {
+            "const": "failed"
+          },
+          "failures": {
+            "minItems": 1
+          },
+          "failure_summary": {
+            "minProperties": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "guarantee_level": {
+            "enum": [
+              "self_consistent_only",
+              "hmac_anchored",
+              "externally_checkpointed",
+              "quorum_attested"
+            ]
+          },
+          "failures": {
+            "maxItems": 0
+          },
+          "failure_summary": {
+            "maxProperties": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "FailureCode": {
+      "type": "string",
+      "enum": [
+        "E_INPUT_INVALID",
+        "E_SCHEMA_UNSUPPORTED",
+        "E_BALANCE_MISMATCH",
+        "E_BALANCE_BOUND_EXCEEDED",
+        "E_DOUBLE_ENTRY_VIOLATION",
+        "E_CONSERVATION_VIOLATION",
+        "E_REVERSAL_MISMATCH",
+        "E_CREDIT_LIMIT_VIOLATION",
+        "E_CREDIT_WITNESS_INVALID",
+        "E_LEDGER_SEQ_VIOLATION",
+        "E_SYSTEM_ACCOUNT_VIOLATION",
+        "E_AUDIT_SEQUENCE_GAP",
+        "E_AUDIT_CHAIN_BROKEN",
+        "E_AUDIT_HASH_MISMATCH",
+        "E_AUDIT_HEAD_MISMATCH",
+        "E_AUDIT_DELIMITER_VIOLATION",
+        "E_ANCHOR_MAC_INVALID",
+        "E_ANCHOR_DBID_MISMATCH",
+        "E_ANCHOR_HISTORY_MISMATCH",
+        "E_CHECKPOINT_SIGNATURE_INVALID",
+        "E_ROLLBACK_DETECTED",
+        "E_EQUIVOCATION_DETECTED",
+        "E_MIRROR_DIVERGENCE",
+        "E_ADMIN_DUAL_CONTROL_VIOLATION",
+        "E_ADMIN_BREAK_GLASS_VIOLATION",
+        "E_ADMIN_DISPUTE_CONFLICT",
+        "E_ADMIN_POLICY_VIOLATION",
+        "E_SELECTIVE_PROOF_INVALID",
+        "E_DISCLOSURE_INVALID",
+        "E_STATE_COMMITMENT_INVALID"
+      ]
+    },
+    "VerificationFailure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "category",
+        "severity",
+        "scope",
+        "entity_type",
+        "entity_id",
+        "invariant",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/FailureCode"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "anchor",
+            "audit",
+            "disclosure",
+            "history",
+            "input",
+            "ledger",
+            "mirror",
+            "policy",
+            "selective",
+            "state_checkpoint"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "error",
+            "warning"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "invariant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "AccountDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonzero",
+        "sha256"
+      ],
+      "properties": {
+        "nonzero": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "HistoricalLimitCoverage": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -112,198 +286,6 @@
         "unverifiable_debits": {
           "type": "integer",
           "minimum": 0
-        }
-      }
-    },
-    "findings": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/VerificationFinding"
-      }
-    },
-    "trust_assumptions": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "residual_risks": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "ok": {
-            "const": false
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "guarantee_level": {
-            "const": "failed"
-          },
-          "findings": {
-            "minItems": 1
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "guarantee_level": {
-            "enum": [
-              "self_consistent_only",
-              "hmac_anchored",
-              "externally_checkpointed",
-              "quorum_attested"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  "$defs": {
-    "FailureCode": {
-      "type": "string",
-      "enum": [
-        "LEDGER_BALANCE_MISMATCH",
-        "LEDGER_ZERO_SUM_VIOLATION",
-        "LEDGER_TX_ENTRY_COUNT_INVALID",
-        "LEDGER_TX_ENTRY_SUM_NONZERO",
-        "LEDGER_REVERSAL_TOTAL_MISMATCH",
-        "LEDGER_BALANCE_BOUND_EXCEEDED",
-        "LEDGER_PERSISTED_ACCEPTED_TX",
-        "CREDIT_WITNESS_MISSING",
-        "CREDIT_WITNESS_INVALID",
-        "CREDIT_WITNESS_POLICY_MISSING",
-        "CREDIT_WITNESS_EFFECTIVE_LIMIT_MISMATCH",
-        "CREDIT_WITNESS_BALANCE_BEFORE_MISMATCH",
-        "CREDIT_WITNESS_NON_DEBIT_ATTACHMENT",
-        "CREDIT_LIMIT_EXCEEDED",
-        "AUDIT_SEQ_GAP",
-        "AUDIT_PREV_HASH_MISMATCH",
-        "AUDIT_CONTENT_HASH_MISMATCH",
-        "AUDIT_HEAD_MISSING",
-        "AUDIT_HEAD_INVALID_SEQ",
-        "AUDIT_HEAD_MISMATCH",
-        "ANCHOR_UNSUPPORTED_VERSION",
-        "ANCHOR_MAC_MISSING",
-        "ANCHOR_MAC_INVALID",
-        "ANCHOR_UNAUTHENTICATED_MAC",
-        "ANCHOR_DB_ID_MISMATCH",
-        "ANCHOR_EVENT_MISSING",
-        "ANCHOR_HASH_MISMATCH",
-        "BACKUP_INTEGRITY_FAILED",
-        "BACKUP_MANIFEST_MAC_MISSING",
-        "BACKUP_MANIFEST_MAC_INVALID",
-        "BACKUP_PLAINTEXT_REFUSED",
-        "BACKUP_DECRYPT_FAILED",
-        "BACKUP_TRUNCATED",
-        "BACKUP_TRAILING_DATA",
-        "ROLLBACK_ANCHOR_INVALID",
-        "ROLLBACK_SEQ_REGRESSION",
-        "ROLLBACK_TIMESTAMP_REGRESSION",
-        "ROLLBACK_EQUIVOCATION",
-        "CHECKPOINT_INVALID_PUBLIC_KEY",
-        "CHECKPOINT_INVALID_SIGNATURE",
-        "CHECKPOINT_UNKNOWN_SIGNER",
-        "CHECKPOINT_SIGNER_ID_MISMATCH",
-        "CHECKPOINT_PAYLOAD_INVALID",
-        "CHECKPOINT_NETWORK_MISMATCH",
-        "CHECKPOINT_ROLLBACK_DETECTED",
-        "CHECKPOINT_EQUIVOCATION_DETECTED",
-        "QUORUM_INVALID_THRESHOLD",
-        "QUORUM_DUPLICATE_SIGNER",
-        "QUORUM_INSUFFICIENT_ATTESTATIONS",
-        "EXPORT_MANIFEST_INVALID",
-        "EXPORT_FILE_DIGEST_MISMATCH",
-        "EXPORT_RECONCILIATION_MISMATCH",
-        "EVIDENCE_SCHEMA_INVALID",
-        "EVIDENCE_ARTIFACT_DIGEST_MISMATCH"
-      ]
-    },
-    "CheckOutcome": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "check_id",
-        "domain",
-        "status"
-      ],
-      "properties": {
-        "check_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "domain": {
-          "type": "string",
-          "enum": [
-            "ledger",
-            "audit",
-            "historical_limits",
-            "backup",
-            "anchor",
-            "rollback",
-            "checkpoint",
-            "quorum",
-            "export"
-          ]
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "passed",
-            "failed",
-            "skipped",
-            "partial"
-          ]
-        },
-        "detail": {
-          "type": "string"
-        }
-      }
-    },
-    "VerificationFinding": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "failure_code",
-        "severity",
-        "message"
-      ],
-      "properties": {
-        "failure_code": {
-          "$ref": "#/$defs/FailureCode"
-        },
-        "severity": {
-          "type": "string",
-          "enum": [
-            "error",
-            "warning"
-          ]
-        },
-        "message": {
-          "type": "string",
-          "minLength": 1
-        },
-        "scope_id": {
-          "type": "string"
-        },
-        "entity_id": {
-          "type": "string"
-        },
-        "seq": {
-          "type": "integer"
         }
       }
     }

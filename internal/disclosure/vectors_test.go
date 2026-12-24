@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/djshellshoxxx/circula/internal/statecommit"
 )
 
 type disclosureVectorFile struct {
@@ -556,7 +558,7 @@ func TestDisclosureVectorsByteExactConformance(t *testing.T) {
 		t.Fatalf("strict decode vectors: %v", err)
 	}
 
-	pubBytes, err := decodeStrictLowerHex(parsed.IssuerPublicKeyHex, 32)
+	pubBytes, err := statecommit.DecodeStrictLowerHex(parsed.IssuerPublicKeyHex, 32)
 	if err != nil {
 		t.Fatalf("decode issuer pubkey: %v", err)
 	}
@@ -564,7 +566,7 @@ func TestDisclosureVectorsByteExactConformance(t *testing.T) {
 	copy(pubArr[:], pubBytes)
 
 	// 1. Verify pairwise pseudonym unlinkability vectors.
-	scopeKey, err := decodeStrictLowerHex(parsed.ScopeKeyHex, 32)
+	scopeKey, err := statecommit.DecodeStrictLowerHex(parsed.ScopeKeyHex, 32)
 	if err != nil {
 		t.Fatalf("decode scope_key: %v", err)
 	}
@@ -657,7 +659,7 @@ func TestDisclosureVectorsByteExactConformance(t *testing.T) {
 	// 5. Verify every witness quorum vector.
 	for _, wv := range parsed.WitnessVectors {
 		t.Run(wv.ID, func(t *testing.T) {
-			salt, err := decodeStrictLowerHex(wv.ScopeSaltHex, 32)
+			salt, err := statecommit.DecodeStrictLowerHex(wv.ScopeSaltHex, 32)
 			if err != nil {
 				t.Fatalf("decode witness salt: %v", err)
 			}
@@ -667,7 +669,7 @@ func TestDisclosureVectorsByteExactConformance(t *testing.T) {
 			}
 			trusted := make([]TrustedWitness, len(wv.Witnesses))
 			for i, wk := range wv.Witnesses {
-				pk, err := decodeStrictLowerHex(wk.PublicKeyHex, 32)
+				pk, err := statecommit.DecodeStrictLowerHex(wk.PublicKeyHex, 32)
 				if err != nil {
 					t.Fatalf("decode witness pubkey: %v", err)
 				}

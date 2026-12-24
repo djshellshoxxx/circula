@@ -283,7 +283,9 @@
         "export-vector.schema.json",
         "export-vectors.json",
         "CPS-014-export-model.json",
-        "protocol-models.schema.json"
+        "protocol-models.schema.json",
+        "disclosure-bundle.schema.json",
+        "disclosure-vectors.json"
       ]
     },
     {

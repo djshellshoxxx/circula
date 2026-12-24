@@ -1,0 +1,254 @@
+{
+  "schema": "circula-protocol-ownership/1",
+  "base_branch": "main",
+  "base_sha": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "consolidation_branch": "proto/protocol-integrity-consolidation",
+  "merge_authorized": false,
+  "merge_authorization_note": "Pending explicit owner approval of protocol PRs and open owner decisions (D1-D13, DEC-072..079, FNET-203).",
+  "occupied_by_other_instances": {
+    "source_reference": "PR #207 coordination boundary and active parallel PRs",
+    "open_prs": [
+      163,
+      177,
+      188,
+      189,
+      190,
+      194,
+      196,
+      198,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207
+    ],
+    "off_limits_paths": [
+      "sdk/rust/**",
+      "sdk/coordination/**",
+      "cmd/circula/**",
+      "internal/econ/**",
+      "internal/web/**",
+      "internal/api/**",
+      "site/**",
+      "go.mod",
+      "go.sum",
+      "docs/protocols/interface-contract.json"
+    ],
+    "immutable_contract_pins": 90
+  },
+  "swarms": [
+    {
+      "id": "swarm-a",
+      "name": "Verifiable State & Cryptographic Commitments",
+      "branch": "proto/swarm-a-verifiable-state",
+      "commit": "ce0765c",
+      "owned_files": [
+        "internal/statecommit/doc.go",
+        "internal/statecommit/canonical.go",
+        "internal/statecommit/merkle.go",
+        "internal/statecommit/merkle_test.go",
+        "internal/statecommit/commitment.go",
+        "internal/statecommit/commitment_test.go",
+        "internal/statecommit/checkpoint.go",
+        "internal/statecommit/checkpoint_test.go",
+        "internal/protocolcheck/checkpoint_parity_test.go"
+      ],
+      "guarantees_established": [
+        "Stdlib-only canonical length-prefixed binary framing and constant-time comparison helpers",
+        "RFC 6962 SHA-256 Merkle roots, inclusion proofs, and append-only consistency proofs",
+        "Strict RFC 8032 Ed25519 validation rejecting non-canonical y >= 2^255-19, all 8 small-order torsion points + 2 non-canonical zero points, and malleable scalars S >= L",
+        "CPS-013 §6 single-signer and fail-closed M-of-N quorum checkpoints with byte-exact Rust circula-crypto parity",
+        "Canonical StateCommitment, LedgerTransition chaining, and SignedStateCheckpoint/QuorumStateCheckpoint progression verification",
+        "Redacted String()/GoString() and clear() private key zeroization on Close()"
+      ],
+      "remaining_owner_decisions": [
+        "D3",
+        "D4",
+        "DEC-072",
+        "DEC-073"
+      ]
+    },
+    {
+      "id": "swarm-b",
+      "name": "Independent Offline Verification & Hardening",
+      "branch": "proto/swarm-b-independent-verification",
+      "commit": "2a4e04f",
+      "owned_files": [
+        "cmd/circula-verify-proto/main.go",
+        "cmd/circula-verify-proto/main_test.go",
+        "cmd/circula-verify-proto/safeio_other.go",
+        "cmd/circula-verify-proto/safeio_unix.go",
+        "internal/integrity/check_hardening_test.go",
+        "internal/integrity/report.go",
+        "internal/store/sqlite_verify.go",
+        "internal/store/sqlite_verify_hardening_test.go",
+        "internal/verifyevidence/doc.go",
+        "internal/verifyevidence/types.go",
+        "internal/verifyevidence/snapshot.go",
+        "internal/verifyevidence/snapshot_test.go",
+        "internal/verifyevidence/history.go",
+        "internal/verifyevidence/history_test.go",
+        "internal/verifyevidence/admin_transitions.go",
+        "internal/verifyevidence/admin_transitions_test.go",
+        "internal/verifyevidence/selective.go",
+        "internal/verifyevidence/selective_test.go"
+      ],
+      "guarantees_established": [
+        "Hardened SQLite & ledger integrity checks with exact big.Int conservation, historical credit-limit witness replay, and structured VerificationReport",
+        "Zero-database offline verification engine (internal/verifyevidence) covering ledger snapshots, audit chains, audit anchors v2, external checkpoints, audit mirrors, governance transitions, and selective Merkle inclusion",
+        "Explicit 5-tier GuaranteeLevel taxonomy (failed, self_consistent_only, hmac_anchored, externally_checkpointed, quorum_attested) with mandatory trust_assumptions and residual_risks",
+        "Standalone hardened offline CLI (cmd/circula-verify-proto) with symlink/non-regular/size-bounded safe file I/O"
+      ],
+      "remaining_owner_decisions": [
+        "D2",
+        "D3",
+        "D12",
+        "DEC-074",
+        "DEC-075"
+      ]
+    },
+    {
+      "id": "swarm-c",
+      "name": "Protocol Formalization & Conformance Specifications",
+      "branch": "proto/swarm-c-protocol-formalization",
+      "commit": "20bae02",
+      "owned_files": [
+        "docs/protocols/CPS-011-dual-control-model.json",
+        "docs/protocols/CPS-012-dispute-model.json",
+        "docs/protocols/CPS-014-export-model.json",
+        "docs/protocols/CPS-015-network-access-model.json",
+        "docs/protocols/DISCREPANCY-REGISTER.md",
+        "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+        "docs/protocols/canonical-serialization.json",
+        "docs/protocols/canonical-serialization.schema.json",
+        "docs/protocols/checkpoint-v1-vectors.json",
+        "docs/protocols/checkpoint-v1.schema.json",
+        "docs/protocols/conformance/test_protocol_integrity.py",
+        "docs/protocols/machine-readable-coverage.json",
+        "docs/protocols/machine-readable-coverage.schema.json",
+        "docs/protocols/mutual-credit-extended-vectors.json",
+        "docs/protocols/mutual-credit-extended-vectors.schema.json",
+        "docs/protocols/protocol-integrity-manifest.json",
+        "docs/protocols/protocol-integrity-manifest.schema.json",
+        "docs/protocols/protocol-models.schema.json",
+        "docs/protocols/state-machines.json",
+        "docs/protocols/state-machines.schema.json",
+        "docs/protocols/verification-evidence.schema.json",
+        "docs/protocols/verification-result.schema.json",
+        "internal/protocolcheck/extended_conformance_test.go"
+      ],
+      "guarantees_established": [
+        "Machine-readable formal state machines (6 lifecycles + dispute_re_review submachine) checked for determinism, reachability, and terminal exclusivity",
+        "Canonical serialization and 12 Go service idempotency payload specifications with live Go parity tests",
+        "28 cross-language CPS-013 checkpoint v1 conformance vectors and Draft 2020-12 schema",
+        "32 extended mutual-credit vectors (proposal gate precedence, decline/cancel replay, reversal guards, credit-witness tampering) executed against live Go service/integrity code",
+        "Additive SHA-256 protocol-integrity-manifest.json preserving all 90 immutable interface-contract.json pins"
+      ],
+      "remaining_owner_decisions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "DEC-076",
+        "DEC-077"
+      ]
+    },
+    {
+      "id": "swarm-d",
+      "name": "Privacy-Preserving Selective Disclosure & Blinded External Witnesses",
+      "branch": "proto/swarm-d-privacy-trust",
+      "commit": "ae26486",
+      "owned_files": [
+        "docs/protocols/PRIVACY-TRUST-ARCHITECTURE.md",
+        "docs/protocols/conformance/test_disclosure.py",
+        "docs/protocols/disclosure-bundle.schema.json",
+        "docs/protocols/disclosure-vectors.json",
+        "internal/disclosure/doc.go",
+        "internal/disclosure/authz.go",
+        "internal/disclosure/authz_test.go",
+        "internal/disclosure/commitment.go",
+        "internal/disclosure/commitment_test.go",
+        "internal/disclosure/envelope.go",
+        "internal/disclosure/envelope_test.go",
+        "internal/disclosure/fileflags_other.go",
+        "internal/disclosure/fileflags_unix.go",
+        "internal/disclosure/vectors_test.go",
+        "internal/disclosure/witness.go",
+        "internal/disclosure/witness_test.go"
+      ],
+      "guarantees_established": [
+        "Salted domain-separated field commitments with mandatory 32-byte non-zero salts and unconditional global forbidden-field denylist",
+        "Audience-scoped HMAC-SHA256 pairwise pseudonyms unlinkable across distinct verifier audiences",
+        "Purpose-bound selective disclosure bundles (circula.disclosure.v1) with RFC 6962 Merkle proofs and fail-closed authorization policy (subject consent, tenant isolation, MFA, conflict-of-interest, dual-control, unconditional break-glass denial)",
+        "Blockchain-agnostic blinded external witness anchoring (circula.witness.anchor.v1) with M-of-N quorum cosigning, rollback/equivocation detection, and hardened FileAnchorStore"
+      ],
+      "remaining_owner_decisions": [
+        "DEC-078",
+        "DEC-079",
+        "FNET-203"
+      ]
+    },
+    {
+      "id": "consolidation",
+      "name": "Cross-Swarm Consolidation, Deduplication & Live Conformance",
+      "branch": "proto/protocol-integrity-consolidation",
+      "commit": "HEAD",
+      "owned_files": [
+        "internal/integrity/report.go",
+        "internal/verifyevidence/statecommit_adapters.go",
+        "internal/verifyevidence/statecommit_adapters_test.go",
+        "internal/protocolcheck/consolidation_conformance_test.go",
+        "docs/protocols/conformance/aggregate_qualification.py",
+        "docs/protocols/conformance/direct_sum_qualification.py",
+        "docs/protocols/PROTOCOL-OWNERSHIP.json",
+        "docs/TRACEABILITY.md"
+      ],
+      "removed_duplicate_files": [
+        "internal/disclosure/ed25519_strict.go"
+      ],
+      "guarantees_established": [
+        "Single cryptographic, binary-framing, and RFC 6962 Merkle source of truth in internal/statecommit delegated to by both internal/disclosure and internal/verifyevidence",
+        "Unified canonical Draft 2020-12 contracts for verification-evidence.schema.json and verification-result.schema.json validated live against real serialized Go outputs via santhosh-tekuri/jsonschema/v6 and Python jsonschema 4.26.0",
+        "All 28 checkpoint-v1-vectors.json cases verified directly against production internal/statecommit including quorum progression",
+        "End-to-end cross-swarm trust-minimization workflow connecting StateCommitment, QuorumStateCheckpoint, RFC 6962 InclusionProof, verifyevidence quorum adapters, DisclosureBundle, and CLI verification subcommands",
+        "Additive CheckLedgerStructured and CheckAuditStructured in internal/integrity/report.go preserving exact interface-contract.json source_blobs pins on internal/integrity/check.go and internal/integrity/credit_limits.go, plus re-qualified direct_sum_qualification.py and aggregate_qualification.py against hardened internal/store/sqlite_verify.go",
+        "20 additive SHA-256 pins in protocol-integrity-manifest.json including Swarm C and Swarm D assets with zero modifications to off-limits paths or the 90 immutable interface-contract.json pins"
+      ],
+      "remaining_owner_decisions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "DEC-072",
+        "DEC-073",
+        "DEC-074",
+        "DEC-075",
+        "DEC-076",
+        "DEC-077",
+        "DEC-078",
+        "DEC-079",
+        "FNET-203"
+      ]
+    }
+  ]
+}

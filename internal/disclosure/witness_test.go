@@ -103,6 +103,9 @@ func TestEd25519WitnessCosignerCloseAndRedaction(t *testing.T) {
 	if !strings.Contains(w.String(), "[REDACTED]") || strings.Contains(w.String(), hex.EncodeToString(seed)) {
 		t.Fatalf("String() must redact private key: %s", w.String())
 	}
+	if !strings.Contains(w.GoString(), "[REDACTED]") || strings.Contains(w.GoString(), hex.EncodeToString(seed)) {
+		t.Fatalf("GoString() must redact private key: %s", w.GoString())
+	}
 	backing := w.priv
 	w.Close()
 	for i, b := range backing {
@@ -161,7 +164,7 @@ func TestQuorumWitnessCoordinatorPolicies(t *testing.T) {
 	if _, err := NewQuorumWitnessCoordinator(2, []TrustedWitness{{WitnessID: "w-a", PublicKey: ws[0].PublicKey()}}); !errors.Is(err, ErrInvalidQuorumConfig) {
 		t.Fatalf("threshold > N should fail: %v", err)
 	}
-	if _, err := NewQuorumWitnessCoordinator(1, []TrustedWitness{{WitnessID: "w-weak", PublicKey: ed25519SmallOrderAndNonCanonicalZeroPoints[0]}}); !errors.Is(err, ErrInvalidQuorumConfig) {
+	if _, err := NewQuorumWitnessCoordinator(1, []TrustedWitness{{WitnessID: "w-weak", PublicKey: testEd25519SmallOrderAndNonCanonicalZeroPoints[0]}}); !errors.Is(err, ErrInvalidQuorumConfig) {
 		t.Fatalf("torsion key should fail: %v", err)
 	}
 
