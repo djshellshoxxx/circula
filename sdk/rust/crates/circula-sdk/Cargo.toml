@@ -1,0 +1,25 @@
+[package]
+name = "circula-sdk"
+description = "Single documented entry point for Circula application developers: re-exports the protocol core, economics, crypto, optional offline verifier and optional API client crates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["circula", "sdk", "mutual-credit", "protocol", "no-std"]
+categories = ["no-std", "api-bindings", "finance"]
+
+[features]
+default = ["std"]
+std = ["circula-core/std", "circula-econ/std", "circula-crypto/std"]
+argon2 = ["circula-crypto/argon2"]
+verify = ["std", "dep:circula-verify"]
+client = ["std", "dep:circula-client"]
+
+[dependencies]
+circula-core.workspace = true
+circula-econ.workspace = true
+circula-crypto.workspace = true
+circula-verify = { version = "=0.1.0", path = "../circula-verify", optional = true }
+circula-client = { version = "=0.1.0", path = "../circula-client", optional = true }

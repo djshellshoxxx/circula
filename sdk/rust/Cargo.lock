@@ -229,6 +229,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "circula-sdk"
+version = "0.1.0"
+dependencies = [
+ "circula-client",
+ "circula-core",
+ "circula-crypto",
+ "circula-econ",
+ "circula-verify",
+]
+
+[[package]]
 name = "circula-verify"
 version = "0.1.0"
 dependencies = [
