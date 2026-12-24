@@ -1642,6 +1642,90 @@
     "one": "Price: enter a positive amount with up to %[1]d decimal place, for example %[2]s.",
     "other": "Price: enter a positive amount with up to %[1]d decimal places, for example %[2]s."
   },
+  "listing.archived_notice": {
+    "other": "This listing is archived and cannot be edited. Archived listings remain visible to you for reference."
+  },
+  "listing.detail.back_all": {
+    "other": "Back to all listings"
+  },
+  "listing.detail.back_mine": {
+    "other": "Back to my listings"
+  },
+  "listing.detail.created": {
+    "other": "Published"
+  },
+  "listing.detail.description": {
+    "other": "Description"
+  },
+  "listing.detail.edit": {
+    "other": "Edit listing"
+  },
+  "listing.detail.negotiable": {
+    "other": "Negotiable / no price listed"
+  },
+  "listing.detail.no_description": {
+    "other": "No description provided."
+  },
+  "listing.detail.owner": {
+    "other": "Listed by"
+  },
+  "listing.detail.price": {
+    "other": "Price"
+  },
+  "listing.detail.propose": {
+    "other": "Propose trade about this listing"
+  },
+  "listing.detail.report": {
+    "other": "Report listing"
+  },
+  "listing.detail.status_heading": {
+    "other": "Quick status change"
+  },
+  "listing.detail.title": {
+    "other": "Listing detail"
+  },
+  "listing.detail.updated": {
+    "other": "Last updated"
+  },
+  "listing.detail.view": {
+    "other": "View details"
+  },
+  "listing.mine_clear_filter": {
+    "other": "Show all my listings"
+  },
+  "listing.mine_empty": {
+    "other": "You have not published any listings yet. Offers and requests you publish will appear here."
+  },
+  "listing.mine_filter_empty": {
+    "other": "No listings match this filter. Clear the filter to see all of your listings."
+  },
+  "listing.mine_status_all": {
+    "other": "All statuses"
+  },
+  "listing.status_action_archive": {
+    "other": "Archive listing"
+  },
+  "listing.status_action_archived": {
+    "other": "Listing archived. It is now final and cannot be reopened."
+  },
+  "listing.status_action_conflict": {
+    "other": "Not saved. This listing changed in another tab or session. Reload the page to review its current details before saving again. Nothing changed."
+  },
+  "listing.status_action_invalid": {
+    "other": "Not saved. Choose a valid status change and try again. Nothing changed."
+  },
+  "listing.status_action_pause": {
+    "other": "Pause listing"
+  },
+  "listing.status_action_paused": {
+    "other": "Listing paused. It is hidden from other members until you reactivate it."
+  },
+  "listing.status_action_reactivate": {
+    "other": "Reactivate listing"
+  },
+  "listing.status_action_reactivated": {
+    "other": "Listing reactivated. Other active members can see it again."
+  },
   "profile.reference_label": {
     "other": "Member reference:"
   },
@@ -2266,6 +2350,33 @@
   },
   "trade.history.original_entry": {
     "other": "the original entry"
+  },
+  "trade.detail.dispute_window": {
+    "other": "Dispute window closes"
+  },
+  "trade.detail.dispute_window_closed": {
+    "other": "The dispute window for this trade has closed, so a new dispute cannot be opened."
+  },
+  "trade.detail.listing": {
+    "other": "Related listing"
+  },
+  "trade.propose.balance_heading": {
+    "other": "Your available credit"
+  },
+  "trade.propose.listing_heading": {
+    "other": "Proposing about this listing"
+  },
+  "trade.propose.listing_price": {
+    "other": "Listed price"
+  },
+  "trade.propose.listing_title": {
+    "other": "Listing"
+  },
+  "trade.review.too_much_options": {
+    "other": "To send a payment within your capacity, go back and enter a smaller amount, cancel a pending outgoing proposal to free reserved credit, or earn credit from other members first."
+  },
+  "trade.review.too_much_trades_link": {
+    "other": "View your pending trades"
   },
   "setup.title": {
     "other": "Create a network"
@@ -5175,115 +5286,321 @@
   "health.back": {
     "other": "Back to the administrator overview"
   },
-  "listing.detail.title": {
-    "other": "Listing detail"
+  "onboarding.networks.past_title": {
+    "other": "Past networks"
   },
-  "listing.detail.view": {
-    "other": "View details"
+  "onboarding.networks.past_hint": {
+    "other": "You have left these networks. Open one to view or download your history, review your privacy summary, or request erasure of your personal data."
   },
-  "listing.detail.owner": {
-    "other": "Listed by"
+  "onboarding.networks.past_history": {
+    "other": "History & export"
   },
-  "listing.detail.description": {
-    "other": "Description"
+  "onboarding.networks.past_privacy": {
+    "other": "My privacy"
   },
-  "listing.detail.no_description": {
-    "other": "No description provided."
+  "onboarding.networks.past_erase": {
+    "other": "Erase my data"
   },
-  "listing.detail.price": {
-    "other": "Price"
+  "about.rules.heading": {
+    "other": "Network rules at a glance"
   },
-  "listing.detail.negotiable": {
-    "other": "Negotiable / no price listed"
+  "about.rules.intro": {
+    "other": "These are the current trading and membership rules set by this network's administrators."
   },
-  "listing.detail.created": {
-    "other": "Published"
+  "about.rules.currency": {
+    "other": "Credit unit"
   },
-  "listing.detail.updated": {
-    "other": "Last updated"
+  "about.rules.decimals": {
+    "other": "Unit precision"
   },
-  "listing.detail.propose": {
-    "other": "Propose trade about this listing"
+  "about.rules.decimals_zero": {
+    "other": "Whole units (no decimal places)"
   },
-  "listing.detail.report": {
-    "other": "Report listing"
+  "about.rules.decimals_count": {
+    "one": "%[1]d decimal place",
+    "other": "%[1]d decimal places"
   },
-  "listing.detail.edit": {
-    "other": "Edit listing"
+  "about.rules.default_limit": {
+    "other": "Default credit limit"
   },
-  "listing.detail.back_all": {
-    "other": "Back to all listings"
+  "about.rules.default_limit_zero": {
+    "other": "members must earn credit before spending"
   },
-  "listing.detail.back_mine": {
-    "other": "Back to my listings"
+  "about.rules.default_limit_note": {
+    "other": "How far below zero a member's balance may go unless an administrator sets a personal limit."
   },
-  "listing.detail.status_heading": {
-    "other": "Quick status change"
+  "about.rules.max_tx": {
+    "other": "Largest single trade"
   },
-  "listing.mine_empty": {
-    "other": "You have not published any listings yet. Offers and requests you publish will appear here."
+  "about.rules.proposal_expiry": {
+    "other": "Proposal expiry window"
   },
-  "listing.mine_filter_empty": {
-    "other": "No listings match this filter. Clear the filter to see all of your listings."
+  "about.rules.dispute_window": {
+    "other": "Dispute window"
   },
-  "listing.mine_status_all": {
-    "other": "All statuses"
+  "about.rules.response_period": {
+    "other": "Dispute response period"
   },
-  "listing.mine_clear_filter": {
-    "other": "Show all my listings"
+  "about.rules.response_none": {
+    "other": "No waiting period"
   },
-  "listing.archived_notice": {
-    "other": "This listing is archived and cannot be edited. Archived listings remain visible to you for reference."
+  "about.rules.days": {
+    "one": "%[1]d day",
+    "other": "%[1]d days"
   },
-  "listing.status_action_pause": {
-    "other": "Pause listing"
+  "about.rules.join_mode": {
+    "other": "How people join"
   },
-  "listing.status_action_reactivate": {
-    "other": "Reactivate listing"
+  "about.rules.join_invite": {
+    "other": "By invitation link from a network administrator"
   },
-  "listing.status_action_archive": {
-    "other": "Archive listing"
+  "about.rules.join_approval": {
+    "other": "Anyone with an account may request to join; an administrator approves each request"
   },
-  "listing.status_action_paused": {
-    "other": "Listing paused. It is hidden from other members until you reactivate it."
+  "about.rules.join_open": {
+    "other": "Open to anyone with an account"
   },
-  "listing.status_action_reactivated": {
-    "other": "Listing reactivated. Other active members can see it again."
+  "about.rules.departure_rule": {
+    "other": "Balance when leaving"
   },
-  "listing.status_action_archived": {
-    "other": "Listing archived. It is now final and cannot be reopened."
+  "about.rules.depart_retain": {
+    "other": "Your final balance stays on your closed account and your history is kept"
   },
-  "listing.status_action_conflict": {
-    "other": "Not saved. This listing changed in another tab or session. Reload the page to review its current details before saving again. Nothing changed."
+  "about.rules.depart_settle": {
+    "other": "Your final balance is settled to zero by a recorded adjustment when you leave"
   },
-  "listing.status_action_invalid": {
-    "other": "Not saved. Choose a valid status change and try again. Nothing changed."
+  "about.rules.signup_grant": {
+    "other": "Sign-up grant"
   },
-  "trade.propose.balance_heading": {
-    "other": "Your available credit"
+  "about.rules.grant_disabled": {
+    "other": "None (new members start at 0)"
   },
-  "trade.propose.listing_heading": {
-    "other": "Proposing about this listing"
+  "rules.current.heading": {
+    "other": "Current rules at a glance"
   },
-  "trade.propose.listing_title": {
-    "other": "Listing"
+  "rules.current.intro": {
+    "other": "These values are in force right now. Any past or scheduled changes appear in the change log below."
   },
-  "trade.propose.listing_price": {
-    "other": "Listed price"
+  "dashboard.limit_override_lead": {
+    "other": "Personal credit limit:"
   },
-  "trade.review.too_much_options": {
-    "other": "To send a payment within your capacity, go back and enter a smaller amount, cancel a pending outgoing proposal to free reserved credit, or earn credit from other members first."
+  "dashboard.limit_override_detail": {
+    "other": "Your current credit limit differs from this network's default of"
   },
-  "trade.review.too_much_trades_link": {
-    "other": "View your pending trades"
+  "dashboard.limit_override_contact": {
+    "other": "An administrator can adjust it or return it to the network default."
   },
-  "trade.detail.listing": {
-    "other": "Related listing"
+  "dashboard.restriction.default_flag_label": {
+    "other": "Account obligation notice:"
   },
-  "trade.detail.dispute_window": {
-    "other": "Dispute window closes"
+  "dashboard.restriction.default_flag_blocks": {
+    "other": "A default flag is on your membership. Under this network's rules, you cannot send new outgoing payments until an administrator clears it, though you can still receive credits to bring your balance back towards zero."
   },
-  "trade.detail.dispute_window_closed": {
-    "other": "The dispute window for this trade has closed, so a new dispute cannot be opened."
+  "dashboard.restriction.default_flag_open": {
+    "other": "A default flag is recorded on your membership. Contact a network administrator to agree on a plan and clear it."
+  },
+  "dashboard.restriction.suspended_label": {
+    "other": "Account restricted:"
+  },
+  "dashboard.restriction.suspended_detail": {
+    "other": "While your membership is suspended, you can still view your balance, download your history, cancel open proposals and answer disputes, but you cannot propose or accept new trades."
+  },
+  "dashboard.restriction.departed_label": {
+    "other": "Closed membership:"
+  },
+  "dashboard.restriction.departed_detail": {
+    "other": "You have left this network. Your balance and history remain readable here so you can export your records or request personal data erasure from"
+  },
+  "dashboard.explain_rules": {
+    "other": "See this network's rules"
+  },
+  "help.guide.toc_label": {
+    "other": "On this page"
+  },
+  "help.guide.example_title": {
+    "other": "An everyday example of mutual credit"
+  },
+  "help.guide.example_intro": {
+    "other": "Mutual credit tracks favours and work shared among members of one community. No one needs a balance beforehand to start trading."
+  },
+  "help.guide.example_step1": {
+    "other": "Alex and Sam both start at 0 credits."
+  },
+  "help.guide.example_step2": {
+    "other": "Alex repairs Sam's bicycle for 20 credits. Sam's balance moves to −20 (in debt) and Alex's balance moves to +20 (in credit). Together, the community still sums to 0."
+  },
+  "help.guide.example_step3": {
+    "other": "Later, Sam helps Maya in the garden for 20 credits. Sam returns to 0 and Maya moves to −20. Credits circulate as members give and receive help."
+  },
+  "help.guide.example_summary": {
+    "other": "Every negative balance is matched by positive balances held by other members, so the whole network always balances to zero."
+  },
+  "help.guide.first_trade_title": {
+    "other": "Completing your first trade"
+  },
+  "help.guide.first_trade_intro": {
+    "other": "Every trade needs both people to agree before anything is posted to the ledger."
+  },
+  "help.guide.first_trade_step1": {
+    "other": "Browse Listings or the member Directory to find an offer, a request, or someone you want to trade with."
+  },
+  "help.guide.first_trade_step2": {
+    "other": "Open Propose a trade, select the other member, choose whether you pay them or they pay you, enter the amount, and add an optional note."
+  },
+  "help.guide.first_trade_step3": {
+    "other": "Check the review screen. It shows your balance and available to spend before and after the trade, and nothing is posted yet."
+  },
+  "help.guide.first_trade_step4": {
+    "other": "Send the proposal. The other member is notified and can accept or decline it."
+  },
+  "help.guide.first_trade_step5": {
+    "other": "Once they accept, both balances update straight away. If no one responds before the expiry window, the proposal closes automatically and any reserved amount is released."
+  },
+  "help.guide.limits_title": {
+    "other": "Limits, obligations and account restrictions"
+  },
+  "help.guide.limit_label": {
+    "other": "Credit limit"
+  },
+  "help.guide.limit_body": {
+    "other": "The furthest below zero your balance may go. Each network sets a default limit in its rules, and an administrator may set a personal limit for an individual member."
+  },
+  "help.guide.reserved_label": {
+    "other": "Reserved outgoing"
+  },
+  "help.guide.reserved_body": {
+    "other": "When you propose to pay someone, that amount is set aside from your available to spend until the proposal is accepted, declined, cancelled or expires."
+  },
+  "help.guide.default_flag_label": {
+    "other": "Default flag"
+  },
+  "help.guide.default_flag_body": {
+    "other": "An administrator may place a default flag on an account when an obligation needs follow-up. Depending on the network's rules, outgoing payments may be blocked while you can still receive credits to reduce your debt."
+  },
+  "help.guide.suspended_label": {
+    "other": "Temporary suspension"
+  },
+  "help.guide.suspended_body": {
+    "other": "While suspended, you can still sign in, view your balance and history, export your records, cancel your open proposals and answer disputes, but you cannot propose or accept new trades or publish listings. Contact a network administrator to discuss restoring your membership."
+  },
+  "help.guide.departure_label": {
+    "other": "Leaving a network"
+  },
+  "help.guide.departure_body": {
+    "other": "You can download your complete history before leaving. Depending on the network's rules, your final balance stays on your closed account or is settled to zero by a recorded adjustment. Your account remains readable afterwards so you can export records or request erasure."
+  },
+  "help.guide.disputes_title": {
+    "other": "Disputes and fairness"
+  },
+  "help.guide.disputes_open": {
+    "other": "If something went wrong with a completed trade — such as work not delivered or a wrong amount — either party may open a dispute from the trade page within the network's dispute window."
+  },
+  "help.guide.disputes_response": {
+    "other": "The other member is notified and has the network's response period to reply with their account of events before a decision is taken."
+  },
+  "help.guide.disputes_review": {
+    "other": "An independent administrator or reviewer who was not part of the trade reviews both statements and decides whether to dismiss, uphold or partially uphold the dispute. Original postings are never erased; any reversal is posted as a separate linked entry."
+  },
+  "help.guide.disputes_rereview": {
+    "other": "If you believe the decision missed important facts, you may request one re-review within the network's re-review window."
+  },
+  "help.guide.privacy_title": {
+    "other": "Privacy and your records"
+  },
+  "help.guide.privacy_members": {
+    "other": "Other active members in your network can see your display name, your member reference and any active listings you publish. They never see your balance, your credit limit or your private trade history."
+  },
+  "help.guide.privacy_admins": {
+    "other": "Administrators and reviewers can access the network records needed to run the network and decide disputes. Sensitive reads are recorded in the audit log."
+  },
+  "help.guide.privacy_export": {
+    "other": "You can export your own transaction history as CSV or JSON at any time from your History page."
+  },
+  "help.guide.privacy_erasure": {
+    "other": "After leaving a network, you can request erasure of your personal data from My privacy. Erasure replaces your display name and clears listings and notes while keeping ledger amounts and dates intact."
+  },
+  "privacy.status.label": {
+    "other": "Membership status"
+  },
+  "privacy.status.active": {
+    "other": "Active"
+  },
+  "privacy.status.suspended": {
+    "other": "Suspended (read-only)"
+  },
+  "privacy.status.departed": {
+    "other": "Departed (closed membership)"
+  },
+  "privacy.status.pending": {
+    "other": "Pending administrator approval"
+  },
+  "privacy.visibility.heading": {
+    "other": "Your membership and visibility"
+  },
+  "privacy.visibility.display_name": {
+    "other": "Display name"
+  },
+  "privacy.visibility.member_ref": {
+    "other": "Member reference"
+  },
+  "privacy.visibility.members_label": {
+    "other": "What other members see"
+  },
+  "privacy.visibility.members_text": {
+    "other": "Active members in this network can see your display name, your member reference and any active listings you publish. They never see your balance, your credit limit or your private trade history."
+  },
+  "privacy.visibility.reviewers_label": {
+    "other": "What administrators and reviewers see"
+  },
+  "privacy.visibility.reviewers_text": {
+    "other": "Administrators and dispute reviewers can read the records needed to run the network and decide disputes. Sensitive reads are recorded in the audit log."
+  },
+  "privacy.links.heading": {
+    "other": "Your privacy and account controls"
+  },
+  "privacy.links.audit": {
+    "other": "View my activity log"
+  },
+  "privacy.links.time_zone": {
+    "other": "Change display time zone"
+  },
+  "privacy.links.security": {
+    "other": "Account security and active sessions"
+  },
+  "privacy.links.leave": {
+    "other": "Leave this network"
+  },
+  "join.welcome_named_lead": {
+    "other": "You have been invited to join"
+  },
+  "join.welcome_steps": {
+    "other": "Choose the display name other members will see, read any published terms below, and select Join the network."
+  },
+  "join.welcome_generic": {
+    "other": "You are accepting an invitation to join a mutual-credit network. Choose the display name other members will see, review any published terms below, and select Join the network."
+  },
+  "join.welcome_help": {
+    "other": "New to mutual credit? Read how credits and balances work."
+  },
+  "validation.detail.listing_control_chars": {
+    "other": "must not contain control or invisible formatting characters"
+  },
+  "validation.detail.listing_active_limit": {
+    "other": "at most 100 active listings per member; pause or archive some first"
+  },
+  "validation.detail.trade_unknown_listing": {
+    "other": "unknown listing"
+  },
+  "validation.detail.trade_listing_owner": {
+    "other": "listing does not belong to the counterparty"
+  },
+  "validation.detail.trade_listing_direction": {
+    "other": "listing does not match the direction of the trade"
+  },
+  "validation.detail.trade_self": {
+    "other": "cannot trade with yourself"
+  },
+  "validation.detail.trade_amount_positive": {
+    "other": "must be greater than zero"
   }
 }

@@ -1,6 +1,26 @@
 {{define "content"}}
+<nav aria-label="{{msg "help.guide.toc_label"}}" class="toc">
+  <p><strong>{{msg "help.guide.toc_label"}}</strong></p>
+  <ul>
+    <li><a href="#mutual-credit-example">{{msg "help.guide.example_title"}}</a></li>
+    <li><a href="#first-trade">{{msg "help.guide.first_trade_title"}}</a></li>
+    <li><a href="#limits-restrictions">{{msg "help.guide.limits_title"}}</a></li>
+    <li><a href="#disputes">{{msg "help.guide.disputes_title"}}</a></li>
+    <li><a href="#privacy-records">{{msg "help.guide.privacy_title"}}</a></li>
+    <li><a href="#sessions">{{msg "sessions.help_title"}}</a></li>
+    <li><a href="#support-boundaries">{{msg "help.support.title"}}</a></li>
+  </ul>
+</nav>
 <h2>{{msg "help.credits.title"}}</h2>
 <p>{{msg "help.credits.body"}}</p>
+<h2 id="mutual-credit-example">{{msg "help.guide.example_title"}}</h2>
+<p>{{msg "help.guide.example_intro"}}</p>
+<ol class="steps">
+  <li>{{msg "help.guide.example_step1"}}</li>
+  <li>{{msg "help.guide.example_step2"}}</li>
+  <li>{{msg "help.guide.example_step3"}}</li>
+</ol>
+<p>{{msg "help.guide.example_summary"}}</p>
 <h2>{{msg "help.balance.title"}}</h2>
 <ul>
 {{$credit := msgAround "help.balance.credit"}}<li>{{$credit.Before}}<strong>{{msg "balance.credit"}}</strong>{{$credit.After}}</li>
@@ -9,6 +29,15 @@
 </ul>
 <h2>{{msg "help.available.title"}}</h2>
 <p>{{msg "help.available.body"}}</p>
+<h2 id="first-trade">{{msg "help.guide.first_trade_title"}}</h2>
+<p>{{msg "help.guide.first_trade_intro"}}</p>
+<ol class="steps">
+  <li>{{msg "help.guide.first_trade_step1"}}</li>
+  <li>{{msg "help.guide.first_trade_step2"}}</li>
+  <li>{{msg "help.guide.first_trade_step3"}}</li>
+  <li>{{msg "help.guide.first_trade_step4"}}</li>
+  <li>{{msg "help.guide.first_trade_step5"}}</li>
+</ol>
 <h2>{{msg "help.statuses.title"}}</h2>
 <dl class="kv">
 <dt>{{msg "help.status.pending.label"}}</dt><dd>{{msg "help.status.pending.body"}}</dd>
@@ -17,6 +46,24 @@
 <dt>{{msg "help.status.disputed.label"}}</dt><dd>{{msg "help.status.disputed.body"}}</dd>
 <dt>{{msg "help.status.reversed.label"}}</dt><dd>{{msg "help.status.reversed.body"}}</dd>
 </dl>
+<h2 id="limits-restrictions">{{msg "help.guide.limits_title"}}</h2>
+<dl class="kv">
+<dt>{{msg "help.guide.limit_label"}}</dt><dd>{{msg "help.guide.limit_body"}}</dd>
+<dt>{{msg "help.guide.reserved_label"}}</dt><dd>{{msg "help.guide.reserved_body"}}</dd>
+<dt>{{msg "help.guide.default_flag_label"}}</dt><dd>{{msg "help.guide.default_flag_body"}}</dd>
+<dt>{{msg "help.guide.suspended_label"}}</dt><dd>{{msg "help.guide.suspended_body"}}</dd>
+<dt>{{msg "help.guide.departure_label"}}</dt><dd>{{msg "help.guide.departure_body"}}</dd>
+</dl>
+<h2 id="disputes">{{msg "help.guide.disputes_title"}}</h2>
+<p>{{msg "help.guide.disputes_open"}}</p>
+<p>{{msg "help.guide.disputes_response"}}</p>
+<p>{{msg "help.guide.disputes_review"}}</p>
+<p>{{msg "help.guide.disputes_rereview"}}</p>
+<h2 id="privacy-records">{{msg "help.guide.privacy_title"}}</h2>
+<p>{{msg "help.guide.privacy_members"}}</p>
+<p>{{msg "help.guide.privacy_admins"}}</p>
+<p>{{msg "help.guide.privacy_export"}}</p>
+<p>{{msg "help.guide.privacy_erasure"}}</p>
 <h2 id="sessions">{{msg "sessions.help_title"}}</h2>
 <p>{{msg "sessions.help_inventory"}} <a href="/account/sessions">{{msg "sessions.manage_link"}}</a></p>
 <p>{{msg "sessions.help_paging"}}</p>
