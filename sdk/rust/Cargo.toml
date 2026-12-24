@@ -17,12 +17,12 @@ edition = "2021"
 license = "AGPL-3.0-only"
 rust-version = "1.85"
 repository = "https://github.com/djshellshoxxx/circula"
+homepage = "https://djshellshoxxx.github.io/circula/"
 
 [workspace.dependencies]
 circula-core = { version = "=0.1.0", path = "crates/circula-core", default-features = false }
 circula-econ = { version = "=0.1.0", path = "crates/circula-econ", default-features = false }
 circula-crypto = { version = "=0.1.0", path = "crates/circula-crypto", default-features = false }
-circula-sdk = { version = "=0.1.0", path = "crates/circula-sdk", default-features = false }
 ed25519-dalek = { version = "2.1", default-features = false, features = ["zeroize"] }
 hex = { version = "0.4", default-features = false, features = ["alloc"] }
 hmac = { version = "0.12", default-features = false }
@@ -32,3 +32,22 @@ sha2 = { version = "0.10", default-features = false }
 subtle = { version = "2.6", default-features = false }
 zeroize = { version = "1.8", default-features = false, features = ["alloc", "derive"] }
 proptest = "1.5"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+# `missing_docs` is enforced via `#![warn(missing_docs)]` in each crate's `src/lib.rs`
+# so Cargo does not apply it to integration-test crates under `--all-targets -D warnings`.
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = true

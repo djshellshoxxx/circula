@@ -6,9 +6,18 @@ edition.workspace = true
 license.workspace = true
 rust-version = "1.81"
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["mutual-credit", "ledger", "money", "protocol", "no-std"]
 categories = ["no-std", "data-structures", "finance"]
+exclude = [
+    "tests/dispute_vectors.rs",
+    "tests/dual_control_vectors.rs",
+    "tests/export_vectors.rs",
+    "tests/network_access.rs",
+    "tests/protocol_vectors.rs",
+    "tests/settlement_compatibility.rs",
+]
 
 [features]
 default = ["std"]
@@ -21,3 +30,6 @@ sha2.workspace = true
 [dev-dependencies]
 proptest.workspace = true
 serde_json = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true

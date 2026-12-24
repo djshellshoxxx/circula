@@ -6,9 +6,14 @@ edition.workspace = true
 license.workspace = true
 rust-version = "1.81"
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["economics", "rewards", "controller", "fixed-point", "no-std"]
 categories = ["no-std", "algorithms", "finance"]
+exclude = [
+    "tests/protocol_vectors.rs",
+    "tests/signal_vectors.rs",
+]
 
 [features]
 default = ["std"]
@@ -21,3 +26,6 @@ sha2.workspace = true
 [dev-dependencies]
 proptest.workspace = true
 serde_json = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true

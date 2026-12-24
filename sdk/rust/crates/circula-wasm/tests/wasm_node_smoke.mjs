@@ -8,10 +8,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const wasmPath = path.resolve(
-  here,
-  "../../../target/wasm32-unknown-unknown/release/circula_wasm.wasm"
-);
+const defaultTargetDir = process.env.CARGO_TARGET_DIR
+  ? path.resolve(process.env.CARGO_TARGET_DIR)
+  : path.resolve(here, "../../../target");
+const wasmPath = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : path.join(defaultTargetDir, "wasm32-unknown-unknown/release/circula_wasm.wasm");
 
 if (!fs.existsSync(wasmPath)) {
   console.error(`Missing compiled WASM binary at ${wasmPath}`);
@@ -22,7 +24,7 @@ if (!fs.existsSync(wasmPath)) {
 }
 
 const wasmBytes = fs.readFileSync(wasmPath);
-const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+const { module: mod, instance } = await WebAssembly.instantiate(wasmBytes, {});
 const {
   memory,
   circula_alloc,
@@ -40,6 +42,16 @@ assert.equal(typeof circula_last_len, "function", "missing circula_last_len expo
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+function readAndFreeJson(outPtr) {
+  const outLen = circula_last_len();
+  assert.notEqual(outPtr, 0, "circula_eval_json returned null pointer");
+  assert.ok(outLen > 0, "circula_last_len returned 0");
+  // Re-read memory.buffer after WASM call in case linear memory grew.
+  const outCopy = new Uint8Array(memory.buffer, outPtr, outLen).slice();
+  circula_dealloc(outPtr, outLen);
+  return JSON.parse(decoder.decode(outCopy));
+}
+
 function evalJson(requestObj) {
   const inputBytes = encoder.encode(JSON.stringify(requestObj));
   const inPtr = circula_alloc(inputBytes.length);
@@ -49,15 +61,7 @@ function evalJson(requestObj) {
   const outPtr = circula_eval_json(inPtr, inputBytes.length);
   circula_dealloc(inPtr, inputBytes.length);
 
-  const outLen = circula_last_len();
-  assert.notEqual(outPtr, 0, "circula_eval_json returned null pointer");
-  assert.ok(outLen > 0, "circula_last_len returned 0");
-
-  // Re-read memory.buffer after WASM call in case linear memory grew.
-  const outCopy = new Uint8Array(memory.buffer, outPtr, outLen).slice();
-  circula_dealloc(outPtr, outLen);
-
-  return JSON.parse(decoder.decode(outCopy));
+  return readAndFreeJson(outPtr);
 }
 
 let checksPassed = 0;
@@ -65,6 +69,79 @@ function check(name, fn) {
   fn();
   checksPassed += 1;
 }
+
+// 0. WASM ABI & linear-memory safety contract
+check("abi_zero_imports_and_exact_5_export_contract", () => {
+  assert.equal(
+    WebAssembly.Module.imports(mod).length,
+    0,
+    "WASM module must have zero external host imports"
+  );
+  const exportMap = Object.fromEntries(
+    WebAssembly.Module.exports(mod).map((e) => [e.name, e.kind])
+  );
+  assert.deepEqual(exportMap, {
+    memory: "memory",
+    circula_alloc: "function",
+    circula_dealloc: "function",
+    circula_eval_json: "function",
+    circula_last_len: "function",
+  });
+});
+
+check("ffi_dealloc_zeroizes_linear_memory", () => {
+  const len = 64;
+  const ptr = circula_alloc(len);
+  assert.notEqual(ptr, 0, "circula_alloc(64) returned null");
+
+  const view = new Uint8Array(memory.buffer, ptr, len);
+  assert.ok(
+    view.every((b) => b === 0x00),
+    "circula_alloc must return zero-initialized linear memory"
+  );
+  view.fill(0xa5);
+  assert.ok(view.every((b) => b === 0xa5));
+
+  circula_dealloc(ptr, len);
+
+  const afterDealloc = new Uint8Array(memory.buffer, ptr, len);
+  assert.ok(
+    afterDealloc.every((b) => b === 0x00),
+    "circula_dealloc must zeroize linear memory before releasing"
+  );
+});
+
+check("ffi_null_zero_invalid_utf8_and_negative_i32_lengths", () => {
+  const nullPtrRes = readAndFreeJson(circula_eval_json(0, 5));
+  assert.equal(nullPtrRes.ok, false);
+  assert.equal(nullPtrRes.error.code, "null_pointer");
+
+  const zeroLenRes = readAndFreeJson(circula_eval_json(0, 0));
+  assert.equal(zeroLenRes.ok, false);
+  assert.equal(zeroLenRes.error.code, "invalid_request");
+
+  const badUtf8 = new Uint8Array([0xff, 0xfe]);
+  const badPtr = circula_alloc(badUtf8.length);
+  assert.notEqual(badPtr, 0);
+  new Uint8Array(memory.buffer, badPtr, badUtf8.length).set(badUtf8);
+  const utf8OutPtr = circula_eval_json(badPtr, badUtf8.length);
+  circula_dealloc(badPtr, badUtf8.length);
+  const badUtf8Res = readAndFreeJson(utf8OutPtr);
+  assert.equal(badUtf8Res.ok, false);
+  assert.equal(badUtf8Res.error.code, "invalid_utf8");
+
+  assert.equal(
+    circula_alloc(-1),
+    0,
+    "circula_alloc(-1) must reject negative i32 length"
+  );
+  const probePtr = circula_alloc(8);
+  assert.notEqual(probePtr, 0);
+  const negLenRes = readAndFreeJson(circula_eval_json(probePtr, -1));
+  circula_dealloc(probePtr, 8);
+  assert.equal(negLenRes.ok, false);
+  assert.equal(negLenRes.error.code, "input_too_large");
+});
 
 // 1. CPS-001 Money: parse, format, add_bounded, sum_saturating
 check("parse_amount_basic", () => {
