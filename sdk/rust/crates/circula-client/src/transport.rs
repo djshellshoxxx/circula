@@ -350,7 +350,7 @@ fn normalize_base_path(path_raw: &str) -> Result<String, WireFormatError> {
     if trimmed.is_empty() {
         return Ok(String::new());
     }
-    if trimmed.contains('\\') || !trimmed.starts_with('/') {
+    if trimmed.contains('\\') || !trimmed.starts_with('/') || !trimmed.is_ascii() {
         return Err(WireFormatError::InvalidUrl("invalid base path"));
     }
     for seg in trimmed[1..].split('/') {
@@ -750,7 +750,13 @@ fn valid_parameters(mut input: &str, value_required: bool) -> bool {
         let Some(parameter) = trim_ows(input).strip_prefix(';') else {
             return false;
         };
-        let (name, rest) = take_token(trim_ows(parameter));
+        let parameter = trim_ows(parameter);
+        // RFC 9110 5.6.6 permits empty media parameters, not empty chunk extensions.
+        if value_required && (parameter.is_empty() || parameter.starts_with(';')) {
+            input = parameter;
+            continue;
+        }
+        let (name, rest) = take_token(parameter);
         if name.is_empty() {
             return false;
         }
@@ -916,6 +922,23 @@ mod tests {
             "application/json; charset=\"unterminated",
         ] {
             assert!(check_content_type_syntax(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn empty_media_parameters_are_accepted() {
+        // RFC 9110 5.6.6: parameters = *( OWS ";" OWS [ parameter ] )
+        for value in [
+            "text/html;",
+            "application/json; charset=utf-8;",
+            "application/json; ; charset=utf-8",
+            "application/problem+json ;",
+        ] {
+            let raw = format!(
+                "HTTP/1.1 502 Bad Gateway\r\nContent-Type: {value}\r\nContent-Length: 0\r\n\r\n"
+            );
+            let response = read_raw(raw.as_bytes()).unwrap_or_else(|e| panic!("{value:?}: {e}"));
+            assert_eq!(response.status, 502);
         }
     }
 
