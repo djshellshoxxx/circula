@@ -251,6 +251,25 @@ func TestAlertRulesUseExportedMetrics(t *testing.T) {
 	if !strings.Contains(alerts["CirculaLedgerVerificationFailed"].expr, "circula_ledger_verification_ok == 0") {
 		t.Errorf("ledger rule does not match a failed verification: %q", alerts["CirculaLedgerVerificationFailed"].expr)
 	}
+	// OPS-015 / OPS-018: backup staleness alert tracks the exported schedule threshold
+	// and silences itself when scheduled backups are disabled (threshold == 0).
+	staleExpr := alerts["CirculaBackupStale"].expr
+	for _, want := range []string{
+		"circula_backup_stale_threshold_seconds > 0",
+		"> circula_backup_stale_threshold_seconds",
+	} {
+		if !strings.Contains(staleExpr, want) {
+			t.Errorf("CirculaBackupStale expr missing %q: %q", want, staleExpr)
+		}
+	}
+	if strings.Contains(staleExpr, "26 * 3600") {
+		t.Errorf("CirculaBackupStale expr still hardcodes 26 * 3600: %q", staleExpr)
+	}
+	for _, series := range []string{"circula_backup_interval_seconds", "circula_backup_stale_threshold_seconds"} {
+		if !exported[series] {
+			t.Errorf("metrics exporter does not export %s", series)
+		}
+	}
 	// The incident procedure lists every alert with its level.
 	doc := readDoc(t, incidentDocPath)
 	for name, r := range alerts {

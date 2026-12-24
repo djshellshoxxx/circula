@@ -189,6 +189,7 @@ func runServe(ctx context.Context, cfg *Config, logger *slog.Logger) error {
 	defer func() { _ = lock.Release() }()
 
 	m := newMetrics(time.Now().UTC())
+	m.setBackupSchedule(cfg.BackupInterval)
 	state, err := inspectSchema(ctx, cfg.Database)
 	if err != nil {
 		return err
@@ -710,7 +711,12 @@ func (j *jobRunner) backupNow(ctx context.Context) error {
 		j.logger.Warn("scheduled backup written in PLAINTEXT for synthetic data only (SEC-028)", "file", filepath.Base(path), "purpose", mf.Purpose)
 	}
 	j.logger.Info("backup written", "file", filepath.Base(path), "bytes", mf.Bytes, "ledger", mf.Ledger.Status)
-	removed, err := pruneBackupsAt(j.cfg.BackupDir, j.cfg.BackupRetainDaily, j.cfg.BackupRetainMonthly, now)
+	removed, err := pruneBackupsWithPolicyAt(j.cfg.BackupDir, retentionPolicy{
+		Hourly:  j.cfg.BackupRetainHourly,
+		Daily:   j.cfg.BackupRetainDaily,
+		Weekly:  j.cfg.BackupRetainWeekly,
+		Monthly: j.cfg.BackupRetainMonthly,
+	}, now)
 	if err != nil {
 		return fmt.Errorf("prune backups: %w", err)
 	}
