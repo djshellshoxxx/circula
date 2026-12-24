@@ -21,11 +21,12 @@ use core::fmt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::capacity::{available_capacity, check_posting_capacity, effective_limit, CapacityError};
+use crate::capacity::{check_posting_capacity, effective_limit, CapacityError};
 use crate::money::{MAX_BALANCE, MAX_DECIMALS, MAX_POLICY_AMOUNT};
 use crate::state::{next_tx_status, AccountState, StateError, TxCommand, TxKind, TxStatus};
 
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
+const MAX_TEXT_LEN: usize = 500;
 
 /// Default cap on one member's live proposals (CPS-002 §5.3 item 2).
 pub const DEFAULT_MAX_OPEN_PROPOSALS_PER_MEMBER: u32 = 200;
@@ -385,6 +386,17 @@ pub struct LedgerVerificationReport {
     pub entry_amount_sum: i128,
 }
 
+/// Point-in-time historical account balance snapshot (CPS-002 §9.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BalanceAtTime {
+    /// Reconstructed account balance from entries with `posted_at <= as_of`.
+    pub balance: i64,
+    /// Maximum `ledger_seq` among posted entries on or before `as_of` (`0` if none).
+    pub ledger_seq: i64,
+    /// Whether the account has at least one posted entry with `posted_at <= as_of`.
+    pub has_postings: bool,
+}
+
 /// Errors returned by [`LedgerKernel`] operations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LedgerError {
@@ -490,7 +502,7 @@ impl From<CapacityError> for LedgerError {
             CapacityError::NonPositiveAmount => {
                 Self::Validation("amount must be greater than zero")
             }
-            CapacityError::ArithmeticOverflow => Self::Validation("capacity arithmetic overflow"),
+            CapacityError::ArithmeticOverflow => Self::CreditProjectionOverflow,
             CapacityError::PayerBalanceBound | CapacityError::PayeeBalanceBound => {
                 Self::BalanceBoundExceeded
             }
@@ -737,6 +749,58 @@ impl LedgerKernel {
             .map_err(|_| LedgerError::BalanceBoundExceeded)
     }
 
+    /// CPS-002 §9.2 point-in-time historical account balance at inclusive timestamp `as_of`.
+    ///
+    /// Sums entries for `account_id` with `posted_at <= as_of` without relying on
+    /// `ledger_seq` monotonicity, and records the maximum `ledger_seq` among all posted
+    /// entries on or before `as_of` (`0` if none).
+    pub fn balance_at_time(
+        &self,
+        account_id: &str,
+        as_of: i64,
+    ) -> Result<BalanceAtTime, LedgerError> {
+        if !self.accounts.contains_key(account_id) {
+            return Err(LedgerError::AccountNotFound(account_id.to_string()));
+        }
+        let mut sum: i128 = 0;
+        let mut max_seq: u64 = 0;
+        let mut has_postings = false;
+        for e in &self.entries {
+            if e.posted_at <= as_of {
+                if e.ledger_seq > max_seq {
+                    max_seq = e.ledger_seq;
+                }
+                if e.account_id == account_id {
+                    sum += i128::from(e.amount);
+                    has_postings = true;
+                }
+            }
+        }
+        let balance = i64::try_from(sum).map_err(|_| LedgerError::BalanceBoundExceeded)?;
+        let ledger_seq = i64::try_from(max_seq).map_err(|_| LedgerError::BalanceBoundExceeded)?;
+        Ok(BalanceAtTime {
+            balance,
+            ledger_seq,
+            has_postings,
+        })
+    }
+
+    /// Exact `i128` sum of active outgoing reservations for `account_id` at `now`.
+    fn reserved_outgoing_i128(&self, account_id: &str, now: i64) -> i128 {
+        let mut total: i128 = 0;
+        for tx in self.transactions.values() {
+            if tx.kind == TxKind::Trade
+                && tx.status == TxStatus::Proposed
+                && tx.payer_account_id == account_id
+                && tx.created_by == account_id
+                && !is_expired(tx.expires_at, now)
+            {
+                total += i128::from(tx.amount);
+            }
+        }
+        total
+    }
+
     /// Computes total active outgoing reservations for `account_id` at `now` (CPS-004).
     ///
     /// Includes only open `Proposed` `Trade` transactions where the payer proposed the trade
@@ -745,12 +809,22 @@ impl LedgerKernel {
     /// For stored SQL rows with nullable expiries use [`crate::reserved_outgoing_sql`]
     /// instead. The kernel models an absent expiry as a perpetual proposal.
     pub fn reserved_outgoing(&self, account_id: &str, now: i64) -> i64 {
+        self.reserved_outgoing_i128(account_id, now)
+            .clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64
+    }
+
+    /// Computes total live pending incoming trade proposals for `account_id` at `now`
+    /// (CPS-002 §5.2, matching Go `PendingIncoming`).
+    ///
+    /// Sums all live non-expired `Proposed` `Trade` transactions where
+    /// `payee_account_id == account_id`. Displayed separately; MUST NOT increase
+    /// [`Self::available_balance`].
+    pub fn pending_incoming(&self, account_id: &str, now: i64) -> i64 {
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
             if tx.kind == TxKind::Trade
                 && tx.status == TxStatus::Proposed
-                && tx.payer_account_id == account_id
-                && tx.created_by == account_id
+                && tx.payee_account_id == account_id
                 && !is_expired(tx.expires_at, now)
             {
                 total += i128::from(tx.amount);
@@ -773,7 +847,7 @@ impl LedgerKernel {
     }
 
     /// Counts and sums live requests from `proposer_id` targeting `payer_id` at `now`.
-    fn open_requests(&self, proposer_id: &str, payer_id: &str, now: i64) -> (u64, i64) {
+    fn open_requests(&self, proposer_id: &str, payer_id: &str, now: i64) -> (u64, i128) {
         let mut count = 0;
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
@@ -788,10 +862,7 @@ impl LedgerKernel {
                 total += i128::from(tx.amount);
             }
         }
-        (
-            count,
-            total.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64,
-        )
+        (count, total)
     }
 
     /// Returns signed available credit (`balance + effective_limit - reserved_outgoing`) at `now`.
@@ -801,9 +872,9 @@ impl LedgerKernel {
             .get(account_id)
             .ok_or_else(|| LedgerError::AccountNotFound(account_id.to_string()))?;
         let limit = acc.effective_limit(self.config.default_credit_limit, now);
-        let reserved = self.reserved_outgoing(account_id, now);
-        available_capacity(acc.balance, limit, reserved)
-            .ok_or(LedgerError::CreditProjectionOverflow)
+        let reserved = self.reserved_outgoing_i128(account_id, now);
+        let exact = i128::from(acc.balance) + i128::from(limit) - reserved;
+        i64::try_from(exact).map_err(|_| LedgerError::CreditProjectionOverflow)
     }
 
     /// Proposes a new mutual-credit trade transfer without posting entries.
@@ -877,6 +948,11 @@ impl LedgerKernel {
                 });
             }
         }
+        if let Some(note) = &req.note {
+            if note.chars().count() > MAX_TEXT_LEN {
+                return Err(LedgerError::Validation("note exceeds maximum length"));
+            }
+        }
         if req.payer_account_id == req.payee_account_id {
             return Err(LedgerError::SelfTransfer);
         }
@@ -921,7 +997,7 @@ impl LedgerKernel {
         {
             return Err(LedgerError::RateLimited("too many open proposals"));
         }
-        let requested = if is_request {
+        let requested: i128 = if is_request {
             let (count, sum) = self.open_requests(&req.proposer_account_id, &payer.id, req.now);
             let cap = guards.max_open_requests_per_pair;
             if cap > 0 && count >= u64::from(cap) {
@@ -936,17 +1012,12 @@ impl LedgerKernel {
 
         if !payer.is_system {
             let limit = payer.effective_limit(self.config.default_credit_limit, req.now);
-            let reserved = self.reserved_outgoing(&payer.id, req.now);
-            let avail = available_capacity(payer.balance, limit, reserved)
-                .ok_or(LedgerError::CreditProjectionOverflow)?;
+            let reserved = self.reserved_outgoing_i128(&payer.id, req.now);
+            let avail = i64::try_from(i128::from(payer.balance) + i128::from(limit) - reserved)
+                .map_err(|_| LedgerError::CreditProjectionOverflow)?;
             // An overflowing exposure exceeds every representable availability.
-            let need =
-                req.amount
-                    .checked_add(requested)
-                    .ok_or(LedgerError::InsufficientCredit {
-                        available: avail.max(0),
-                    })?;
-            if avail < need {
+            let need = i128::from(req.amount) + requested;
+            if i128::from(avail) < need {
                 return Err(LedgerError::InsufficientCredit {
                     available: avail.max(0),
                 });
@@ -1299,8 +1370,12 @@ impl LedgerKernel {
             return Ok(replayed);
         }
 
-        if req.reason.trim().is_empty() {
+        let trimmed_reason = req.reason.trim();
+        if trimmed_reason.is_empty() {
             return Err(LedgerError::Validation("reason is required"));
+        }
+        if trimmed_reason.chars().count() > MAX_TEXT_LEN {
+            return Err(LedgerError::Validation("reason exceeds maximum length"));
         }
 
         let orig = self
@@ -2507,5 +2582,298 @@ mod tests {
                 prop_assert_eq!(report.entry_amount_sum, 0);
             }
         }
+
+        #[test]
+        fn prop_full_proposal_exit_ttl_and_historical_balance_invariants(
+            default_limit in 50_i64..=500_i64,
+            idem_ttl in 20_i64..=100_i64,
+            member_cap in 0_u32..=6_u32,
+            pair_cap in 0_u32..=3_u32,
+            steps in prop::collection::vec(full_step_strategy(), 1..=35),
+        ) {
+            let names = ["m0", "m1", "m2", "sys"];
+            let mut k = LedgerKernel::with_idempotency_ttl(
+                LedgerConfig {
+                    default_credit_limit: default_limit,
+                    decimals: 2,
+                    max_tx_amount: Some(400),
+                },
+                idem_ttl,
+            )
+            .unwrap();
+            for &name in &names[..3] {
+                k.create_account(name, false, AccountState::Active).unwrap();
+            }
+            k.create_account("sys", true, AccountState::Active).unwrap();
+
+            let guards = ProposalGuards {
+                network_frozen: false,
+                actor_authorized: true,
+                terms_accepted: true,
+                trading_enabled: true,
+                counterparty_active: true,
+                payer_blocked: false,
+                max_open_proposals_per_member: member_cap,
+                max_open_requests_per_pair: pair_cap,
+            };
+
+            let mut now = 100_i64;
+            let mut tx_ids: Vec<String> = Vec::new();
+            let mut seq_num = 0_u64;
+            let mut checkpoints: Vec<(i64, u64, [i64; 4])> = Vec::new();
+
+            for step in steps {
+                seq_num += 1;
+                now += 5;
+                match step {
+                    FullStep::Propose {
+                        payer,
+                        payee,
+                        is_request,
+                        amount,
+                        ttl,
+                    } => {
+                        let payer_id = names[payer];
+                        let payee_id = names[payee];
+                        let proposer_id = if is_request { payee_id } else { payer_id };
+                        if let Ok(tx) = k.propose_transfer_guarded(
+                            ProposeTransferRequest {
+                                proposer_account_id: proposer_id.into(),
+                                payer_account_id: payer_id.into(),
+                                payee_account_id: payee_id.into(),
+                                amount,
+                                idempotency_key: format!("p-{seq_num}"),
+                                now,
+                                expires_at: ttl.map(|d| now + d),
+                                note: None,
+                            },
+                            guards,
+                        ) {
+                            tx_ids.push(tx.id);
+                        }
+                    }
+                    FullStep::Accept { idx } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[idx % tx_ids.len()].clone();
+                            if let Some(tx) = k.transaction(&id).cloned() {
+                                let actor = if tx.created_by == tx.payer_account_id {
+                                    tx.payee_account_id
+                                } else {
+                                    tx.payer_account_id
+                                };
+                                let _ = k.accept_transfer(AcceptTransferRequest {
+                                    tx_id: id,
+                                    actor_account_id: actor,
+                                    idempotency_key: format!("a-{seq_num}"),
+                                    now,
+                                });
+                            }
+                        }
+                    }
+                    FullStep::Decline { idx, keyed } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[idx % tx_ids.len()].clone();
+                            if let Some(tx) = k.transaction(&id).cloned() {
+                                let actor = if tx.created_by == tx.payer_account_id {
+                                    tx.payee_account_id
+                                } else {
+                                    tx.payer_account_id
+                                };
+                                if keyed {
+                                    let req = ExitTransferRequest {
+                                        tx_id: id,
+                                        actor_account_id: actor,
+                                        idempotency_key: format!("d-{seq_num}"),
+                                        now,
+                                    };
+                                    if let Ok(done) = k.decline_transfer_keyed(req.clone()) {
+                                        // Same-key replay returns the exact result.
+                                        prop_assert_eq!(k.decline_transfer_keyed(req), Ok(done));
+                                    }
+                                } else {
+                                    let _ = k.decline_transfer(&id, &actor);
+                                }
+                            }
+                        }
+                    }
+                    FullStep::Cancel { idx, keyed } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[idx % tx_ids.len()].clone();
+                            if let Some(tx) = k.transaction(&id).cloned() {
+                                if keyed {
+                                    let req = ExitTransferRequest {
+                                        tx_id: id,
+                                        actor_account_id: tx.created_by,
+                                        idempotency_key: format!("c-{seq_num}"),
+                                        now,
+                                    };
+                                    if let Ok(done) = k.cancel_transfer_keyed(req.clone()) {
+                                        prop_assert_eq!(k.cancel_transfer_keyed(req), Ok(done));
+                                    }
+                                } else {
+                                    let _ = k.cancel_transfer(&id, &tx.created_by);
+                                }
+                            }
+                        }
+                    }
+                    FullStep::Expire { idx, advance } => {
+                        now += advance;
+                        k.purge_expired_keys(now);
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[idx % tx_ids.len()].clone();
+                            let _ = k.expire_transfer(&id, now);
+                        }
+                    }
+                    FullStep::Reverse { idx, amount } => {
+                        if !tx_ids.is_empty() {
+                            let id = tx_ids[idx % tx_ids.len()].clone();
+                            if let Ok(rev) = k.reverse_transfer(ReverseTransferRequest {
+                                original_tx_id: id,
+                                amount,
+                                reason: "prop-rev".into(),
+                                actor_id: "operator".into(),
+                                idempotency_key: format!("r-{seq_num}"),
+                                now,
+                            }) {
+                                tx_ids.push(rev.id);
+                            }
+                        }
+                    }
+                    FullStep::Override { account, limit, ttl } => {
+                        k.set_limit_override(names[account], limit, limit.and(ttl).map(|d| now + d))
+                            .unwrap();
+                    }
+                }
+
+                let report = k.verify_ledger();
+                prop_assert!(report.ok, "ledger invariant failed: {:?}", report.findings);
+
+                let bals = [
+                    k.account("m0").unwrap().balance,
+                    k.account("m1").unwrap().balance,
+                    k.account("m2").unwrap().balance,
+                    k.account("sys").unwrap().balance,
+                ];
+                checkpoints.push((now, k.ledger_seq(), bals));
+
+                for (i, &name) in names.iter().enumerate() {
+                    prop_assert_eq!(k.balance_at(name, 0).unwrap(), bals[i]);
+                    let bat = k.balance_at_time(name, now).unwrap();
+                    prop_assert_eq!(bat.balance, bals[i]);
+                    prop_assert_eq!(bat.ledger_seq, k.ledger_seq() as i64);
+                    let any_entry = k.entries().iter().any(|e| e.account_id == name);
+                    prop_assert_eq!(bat.has_postings, any_entry);
+
+                    // Pending incoming matches exact sum of live proposed trades where payee == name.
+                    let want_in: i64 = k
+                        .transactions()
+                        .filter(|t| {
+                            t.kind == TxKind::Trade
+                                && t.status == TxStatus::Proposed
+                                && t.payee_account_id == name
+                                && !is_expired(t.expires_at, now)
+                        })
+                        .map(|t| t.amount)
+                        .sum();
+                    prop_assert_eq!(k.pending_incoming(name, now), want_in);
+
+                    // Available balance equals balance + effective_limit - reserved_outgoing
+                    // and is unaffected by pending_incoming.
+                    let acc = k.account(name).unwrap();
+                    let lim = acc.effective_limit(default_limit, now);
+                    let res = k.reserved_outgoing(name, now);
+                    prop_assert_eq!(k.available_balance(name, now).unwrap(), bals[i] + lim - res);
+                }
+            }
+
+            // Historical checkpoints remain reconstructable via both balance_at and balance_at_time.
+            for (ts, seq, bals) in checkpoints {
+                for (i, &name) in names.iter().enumerate() {
+                    if seq > 0 {
+                        prop_assert_eq!(k.balance_at(name, seq as i64).unwrap(), bals[i]);
+                    }
+                    let bat = k.balance_at_time(name, ts).unwrap();
+                    prop_assert_eq!(bat.balance, bals[i]);
+                    prop_assert_eq!(bat.ledger_seq, seq as i64);
+                }
+            }
+        }
+    }
+
+    #[derive(Debug, Clone)]
+    enum FullStep {
+        Propose {
+            payer: usize,
+            payee: usize,
+            is_request: bool,
+            amount: i64,
+            ttl: Option<i64>,
+        },
+        Accept {
+            idx: usize,
+        },
+        Decline {
+            idx: usize,
+            keyed: bool,
+        },
+        Cancel {
+            idx: usize,
+            keyed: bool,
+        },
+        Expire {
+            idx: usize,
+            advance: i64,
+        },
+        Reverse {
+            idx: usize,
+            amount: Option<i64>,
+        },
+        Override {
+            account: usize,
+            limit: Option<i64>,
+            ttl: Option<i64>,
+        },
+    }
+
+    fn full_step_strategy() -> impl Strategy<Value = FullStep> {
+        prop_oneof![
+            4 => (
+                0usize..4,
+                0usize..4,
+                any::<bool>(),
+                1_i64..=200_i64,
+                prop::option::of(10_i64..=80_i64),
+            )
+                .prop_map(|(payer, payee, is_request, amount, ttl)| FullStep::Propose {
+                    payer,
+                    payee,
+                    is_request,
+                    amount,
+                    ttl,
+                }),
+            3 => (0usize..32).prop_map(|idx| FullStep::Accept { idx }),
+            2 => (0usize..32, any::<bool>()).prop_map(|(idx, keyed)| FullStep::Decline {
+                idx,
+                keyed,
+            }),
+            2 => (0usize..32, any::<bool>()).prop_map(|(idx, keyed)| FullStep::Cancel {
+                idx,
+                keyed,
+            }),
+            2 => (0usize..32, 10_i64..=120_i64)
+                .prop_map(|(idx, advance)| FullStep::Expire { idx, advance }),
+            2 => (0usize..32, prop::option::of(1_i64..=150_i64))
+                .prop_map(|(idx, amount)| FullStep::Reverse { idx, amount }),
+            1 => (
+                0usize..3,
+                prop::option::of(0_i64..=400_i64),
+                prop::option::of(15_i64..=90_i64),
+            )
+                .prop_map(|(account, limit, ttl)| FullStep::Override {
+                    account,
+                    limit,
+                    ttl,
+                }),
+        ]
     }
 }
