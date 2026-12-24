@@ -265,6 +265,70 @@ circula import-network -config /etc/circula/circula.json -archive /path/to/full-
 - Exit codes: `0` verified/imported and post-commit ledger check passed, `1` verification or import failure (database
   unchanged on pre-commit failure), `2` invalid flags/config, `3` post-commit ledger verification failed.
 
+## Operator diagnostics, configuration, storage, recovery, and break-glass export utilities
+
+All commands below accept standard `-config` / setting flags unless noted.
+
+**Audit trust-model notice:** Locally stored SQLite audit records sit on the database host and are **not** independently
+tamper-proof against a host or database operator. Always pair local diagnostics and audited operator commands with
+off-host `circula audit-anchor verify` (RB-010) and/or an off-host `audit-mirror` (RB-012) to detect host-level tampering.
+
+### Backup & disaster-recovery utilities
+
+Details in [backup-restore.md](backup-restore.md):
+
+- `circula backup-prune [-apply] [-json] [-keep-hourly N] [-keep-daily N] [-keep-weekly N] [-keep-monthly N]` — preview
+  (dry-run default) or apply backup retention (`-apply`). Enforces the last-healthy safeguard, symlink refusal, plaintext
+  overwrite, and interrupted-restore gate. Exits `0` ok, `1` failure/refusal, `2` usage/config error.
+- `circula backup-verify [-all] [-deep] [-max-age D] [-allow-unsigned] [-allow-plaintext-legacy-restore] [-allow-rollback] [-json] [backup-file]`
+  — read-only backup integrity, signature, rollback-anchor, and recoverability check (`-deep` defaults to `true` for one
+  file, `false` for `-all`). Exits `0` ok, `1` failure/stale/policy error, `2` usage/config error, `3` ledger failed.
+- `circula restore -dry-run [-overwrite] [-allow-unsigned] [-allow-plaintext-legacy-restore] [-allow-rollback] <backup-file>`
+  — non-destructive restore readiness preview; creates no files in the target directory and takes no `pre-restore` backup.
+  Exits `0` ready, `1` blocker, `2` usage/config error, `3` ledger failed.
+- `circula recovery-check [-cleanup-stale-work] [-json]` — read-only inspection of DB and `backup-dir` for interrupted
+  restore markers, swap remnants, orphan staging/manifest files, rollback anchor health, and stale `.circula-bk-*` work
+  dirs. Never deletes `.restore-in-progress` or `.pre-restore-swap*`; `-cleanup-stale-work` sweeps stale unleased work
+  dirs only when no interrupted restore exists. Exits `0` clean, `1` findings/failure, `2` usage/config error.
+
+### Diagnostics, configuration, and storage utilities (read-only unless `-apply`)
+
+- `circula doctor [-for-serve] [-json]` — read-only instance health check covering config, security posture, TLS/audit
+  mirror files (with `-for-serve`), database health, writer lock, and backup status. Exits `0` healthy, `1` failed check,
+  `2` usage/config error.
+- `circula db-check [-verify-ledger] [-json]` — read-only SQLite integrity, foreign-key, schema, pragma, WAL/freelist,
+  maintenance, and non-PII operational counts; `-verify-ledger` verifies network ledgers and platform audit chain on a
+  private snapshot without locking out `serve`. Exits `0` ok, `1` integrity/check failure, `2` usage/config error, `3`
+  ledger failed.
+- `circula config-tool show [-for-serve] [-json]` / `validate [-for-serve] [-json]` /
+  `set -file <config.json> -key <k> -value <v> [-apply] [-create] [-for-serve] [-json]` — inspect effective settings
+  (secrets shown only as `<set>`/`<unset>`), validate configuration, or update a JSON config file atomically (`set` is
+  dry-run by default, requires `-apply` to write, and refuses secret keys; SEC-027). Exits `0` ok/valid, `1` file/write
+  failure, `2` usage/validation error.
+- `circula storage-report [-warn-used-percent N] [-json]` — read-only DB/WAL/SHM/freelist, `state-dir`, export spool,
+  filesystem volume usage (`-warn-used-percent` default `80`, range `1..100`), and backup inventory. Exits `0` healthy,
+  `1` threshold exceeded or inspection error, `2` usage/config error.
+- `circula diag-report [-out FILE] [-for-serve]` — generates a privacy-preserving redacted JSON diagnostic bundle
+  (stdout or new `0600` file via `-out`; refuses overwrite and symlinks) with a fail-closed leak gate that aborts before
+  emitting if sensitive patterns are detected. Exits `0` ok, `1` write/leak-gate failure, `2` usage/config error.
+
+### Account recovery diagnostics and break-glass network export (audited; stop `serve` first)
+
+- `circula account-status -login X -operator NAME -reason TEXT [-session ID] [-json]` — returns minimal account recovery
+  state (password-change flag, MFA/recovery-code counts, active sessions, lockout status, membership counts, deferred
+  erasures; never password hashes, TOTP secrets, tokens, or balances). Requires `<database>.lock` (stop `serve` first)
+  and records `operator.account_inspected` audit evidence. If the target holds the administrator role (active or
+  suspended) in any network, a live break-glass session (`-session`, comma-separated if multiple) is required for **each**
+  administered network and dual-scope (platform + per-network) audit events are written. Exits `0` ok, `1` failure or
+  missing break-glass authorization, `2` usage/config error.
+- `circula export -network ID_OR_SLUG -scope ledger|members|audit|full -out FILE.zip [-format json|csv] -operator NAME -reason "WHY" [-session ID] [-json]`
+  — single-network operator data export written to a new `0600` `.zip` path (refuses existing files and symlinks), then
+  manifest-verified. Requires `<database>.lock` (stop `serve` first), a **mandatory** live single-network break-glass
+  session (`-session` required if more than one live session exists), dual-scope `export.created` audit attribution
+  (platform + network), an `operator.export` inbox notice to active network administrators, and FR-095
+  `export-max-bytes` / `export-max-duration` bounds. Exits `0` verified, `1` failure/authorization/bounds error, `2`
+  usage/config error.
+
 ## Incident contacts and severity
 
 The incident procedure is [incident-response.md](incident-response.md) (SEC-030): severity levels, roles, detection,

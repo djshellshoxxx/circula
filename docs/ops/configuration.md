@@ -24,8 +24,10 @@ Validation runs before the database is opened or a port is bound. A failure name
 | `database` | `CIRCULA_DATABASE` | none | yes | Path to the SQLite file. Its directory must exist. |
 | `backup-dir` | `CIRCULA_BACKUP_DIR` | `<database dir>/backups` | no | Where scheduled, pre-migration, pre-restore and restore records go. |
 | `backup-interval` | `CIRCULA_BACKUP_INTERVAL` | `24h` | no | Time between scheduled backups. `0` disables them. |
-| `backup-retain-daily` | `CIRCULA_BACKUP_RETAIN_DAILY` | `30` | no | Newest backups kept (1 to 10000). |
-| `backup-retain-monthly` | `CIRCULA_BACKUP_RETAIN_MONTHLY` | `12` | no | Months for which the newest backup is also kept. `0` disables. |
+| `backup-retain-hourly` | `CIRCULA_BACKUP_RETAIN_HOURLY` | `0` | no | Distinct UTC hours for which the newest backup of each hour is kept (`0` to `8760`; `0` disables). When both `backup-retain-hourly` and `backup-retain-weekly` are `0`, legacy count-based daily + monthly retention stays active; setting either `> 0` activates calendar-tiered GFS retention where `pre-restore` snapshots do not displace regular slots. |
+| `backup-retain-daily` | `CIRCULA_BACKUP_RETAIN_DAILY` | `30` | no | Newest backups kept (`1` to `10000`), or newest backup per distinct UTC calendar day when `backup-retain-hourly` or `backup-retain-weekly` is `> 0`. |
+| `backup-retain-weekly` | `CIRCULA_BACKUP_RETAIN_WEEKLY` | `0` | no | Distinct ISO weeks for which the newest backup of each week is kept (`0` to `520`; `0` disables). Setting `> 0` activates calendar-tiered GFS retention (see [backup-restore.md](backup-restore.md#tiered-retention-and-pruning)). |
+| `backup-retain-monthly` | `CIRCULA_BACKUP_RETAIN_MONTHLY` | `12` | no | Distinct UTC months for which the newest backup of each month is also kept (`0` to `1200`; `0` disables). |
 | `migrate-mode` | `CIRCULA_MIGRATE_MODE` | `explicit` | no | `explicit`: `serve` refuses to start when an existing database has pending migrations. `auto`: back up, then migrate at start-up. In both modes a database file that does not exist yet is created at the current schema (there is no data to protect). |
 | `session-idle` | `CIRCULA_SESSION_IDLE` | `720h` | no | Idle session timeout (DEC-005). |
 | `session-max` | `CIRCULA_SESSION_MAX` | `2160h` | no | Absolute session lifetime. Must not be shorter than `session-idle`. |
