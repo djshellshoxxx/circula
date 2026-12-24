@@ -97,6 +97,15 @@ type Config struct {
 	// role a member may not yet approve or reject a dual-control adjustment
 	// (A3-01). Zero selects 24 hours; negative disables the wait.
 	NewAdminApprovalDelay time.Duration
+	// MaxBreakGlassPer24h caps break-glass sessions opened per network in a
+	// rolling 24-hour window before distinct third-operator escalation is
+	// required (hard cap is 2x with no bypass). Zero selects
+	// domain.BreakGlassDefaultMaxSessions24h (3); negative disables the cap.
+	MaxBreakGlassPer24h int
+	// BreakGlassCooldown enforces a minimum pause after a session ends on a
+	// network before another may open without distinct third-operator
+	// escalation. Zero disables the cooldown.
+	BreakGlassCooldown time.Duration
 	// OnMemberErased, when set, runs after a member's anonymisation committed
 	// (SA2-17). Adapters use it to drop what they keep in memory for that
 	// person: export artefacts and cached idempotent responses. personID is
@@ -180,6 +189,12 @@ func New(st store.Store, cfg Config) (*Service, error) {
 	}
 	if cfg.NewAdminApprovalDelay == 0 {
 		cfg.NewAdminApprovalDelay = DefaultNewAdminApprovalDelay
+	}
+	if cfg.MaxBreakGlassPer24h == 0 {
+		cfg.MaxBreakGlassPer24h = domain.BreakGlassDefaultMaxSessions24h
+	}
+	if cfg.BreakGlassCooldown < 0 {
+		cfg.BreakGlassCooldown = 0
 	}
 	s := &Service{st: st, cfg: cfg}
 	work, err := cfg.PasswordWork.Acquire(context.Background())

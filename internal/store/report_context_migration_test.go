@@ -177,6 +177,15 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d erasure deferral supersessions", supersessions)
 		}
 		delete(after.Tables, "erasure_deferral_supersessions")
+		// Migration 35 (SEC-013, DECISIONS §6) adds emergency accountability tables; the upgrade must leave them empty.
+		for _, tbl := range []string{"break_glass_notifications", "break_glass_reports", "break_glass_reviews"} {
+			var n int
+			tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM "+tbl).Scan(&n))
+			if n != 0 {
+				t.Fatalf("upgrade invented %d rows in %s", n, tbl)
+			}
+			delete(after.Tables, tbl)
+		}
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}

@@ -17,8 +17,8 @@ func init() {
 }
 
 var suspendUsage = `usage:
-  circula suspend start -network SLUG -category CATEGORY -reason TEXT -operator NAME
-  circula suspend lift -network SLUG -reason TEXT -operator NAME
+  circula suspend start -network SLUG -category CATEGORY -reason TEXT -operator NAME (-second-operator NAME | -single-operator)
+  circula suspend lift -network SLUG -reason TEXT -operator NAME (-second-operator NAME | -single-operator)
 categories: ` + strings.Join(domain.SuspensionCategories, ", ") + `
 `
 
@@ -29,11 +29,14 @@ func cmdSuspend(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	sub, rest := args[0], args[1:]
 	name := "suspend " + sub
-	var network, reason, operator, category string
+	var network, reason, operator, second, category string
+	var singleOperator bool
 	cfg, extra, code, done := resolveFlags(name, rest, stderr, func(fs *flag.FlagSet) {
 		fs.StringVar(&network, "network", "", "network slug")
 		fs.StringVar(&reason, "reason", "", "documented reason")
 		fs.StringVar(&operator, "operator", "", "name of the operator")
+		fs.StringVar(&second, "second-operator", "", "name of the second operator approving the action; must differ from -operator")
+		fs.BoolVar(&singleOperator, "single-operator", false, "explicitly authorize single-operator execution without -second-operator")
 		fs.StringVar(&category, "category", "", "suspension category")
 	})
 	if done {
@@ -46,6 +49,14 @@ func cmdSuspend(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		fmt.Fprint(stderr, suspendUsage)
 		return exitUsage
 	}
+	if singleOperator && strings.TrimSpace(second) != "" {
+		fmt.Fprintln(stderr, "circula: "+name+": -second-operator and -single-operator are mutually exclusive")
+		return exitUsage
+	}
+	if !singleOperator && strings.TrimSpace(second) == "" {
+		fmt.Fprintln(stderr, "circula: "+name+": -second-operator is required (or pass -single-operator explicitly)")
+		return exitUsage
+	}
 	ctx, stop := withInterrupt(ctx)
 	defer stop()
 	svc, release, code := openOperatorService(ctx, cfg, name, stderr)
@@ -56,9 +67,20 @@ func cmdSuspend(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	actor := domain.SystemActor("cli-suspend")
 	var err error
 	if sub == "start" {
-		err = svc.PlatformSuspendNetwork(ctx, actor, service.PlatformSuspendInput{Network: network, Operator: operator, Category: category, Reason: reason})
+		err = svc.PlatformSuspendNetwork(ctx, actor, service.PlatformSuspendInput{
+			Network:        network,
+			Operator:       operator,
+			SecondOperator: second,
+			Category:       category,
+			Reason:         reason,
+		})
 	} else {
-		err = svc.PlatformResumeNetwork(ctx, actor, network, operator, reason)
+		err = svc.PlatformResumeNetworkWithApproval(ctx, actor, service.PlatformResumeInput{
+			Network:        network,
+			Operator:       operator,
+			SecondOperator: second,
+			Reason:         reason,
+		})
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "circula: %s: %v\n", name, err)

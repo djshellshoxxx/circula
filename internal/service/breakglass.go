@@ -15,7 +15,7 @@ import (
 // Operator break-glass (SEC-013, DEC-014, TA-5).
 //
 // A break-glass session is the only authority under which platform staff may
-// act on a network's rights. It is time boxed (hard maximum four hours), needs
+// act on a network's rights. It is time boxed (hard maximum 120 minutes), needs
 // a documented reason, and is audited at platform scope and at network scope,
 // where the network's administrators can read it (ListBreakGlass, the audit
 // log). The operator methods take a System actor: they are reached only from
@@ -32,7 +32,18 @@ type OpenBreakGlassInput struct {
 	// sessions table has no column for it.
 	SecondOperator string
 	Reason         string        // documented reason, mandatory
-	TTL            time.Duration // zero = default; clamped to domain.BreakGlassMaxTTL
+	TTL            time.Duration // zero = default (120m); clamped to domain.BreakGlassMaxTTL
+
+	// NotifyDelay defers administrator inbox notification (default 0 = immediate).
+	// Maximum 24h without NotifyDelayCondition; hard ceiling 72h under any condition.
+	NotifyDelay          time.Duration
+	NotifyDelayCondition string
+
+	// EscalationOperator and EscalationReason authorize bypassing a soft
+	// abuse-protection guard (overdue unreported session, 24h soft cap, or
+	// active cooldown). Must name a distinct third operator.
+	EscalationOperator string
+	EscalationReason   string
 }
 
 // GrantBreakGlassInput gives a named existing member a temporary role.
@@ -233,11 +244,143 @@ func (s *Service) closeExpired(tx store.Tx, actor domain.Actor, limit int) (int,
 			return n, err
 		}
 		b.ClosedAt, b.ClosedReason = &closedAt, domain.BreakGlassClosedExpired
-		if err := s.noticeBreakGlassClosed(tx, b, ""); err != nil {
+		if err := s.deliverOrDeferClosedNotice(tx, actor, b, "", now); err != nil {
 			return n, err
 		}
 	}
 	return n, nil
+}
+
+// deliverOrDeferClosedNotice delivers the closed notice immediately unless the
+// session still has an undelivered deferred opened notice whose deadline has
+// not yet arrived; in that case the closed notice is scheduled for the exact
+// same bounded deadline so confidentiality is preserved without extending delay.
+func (s *Service) deliverOrDeferClosedNotice(tx store.Tx, actor domain.Actor, b *domain.BreakGlassSession, reason string, now time.Time) error {
+	pending, err := tx.GetPendingBreakGlassOpenNotice(b.ID)
+	if err != nil {
+		return err
+	}
+	if pending != nil && pending.ScheduledFor.After(now) {
+		return s.scheduleDeferredBreakGlassNotice(tx, actor, b, domain.BreakGlassNoticeClosed,
+			pending.ScheduledFor, pending.DelayCondition, pending.ApprovedBySecondOperator, now)
+	}
+	return s.noticeBreakGlassClosed(tx, b, reason)
+}
+
+// checkBreakGlassAbuse enforces overdue-report blocking, the rolling 24-hour
+// frequency cap (with a 2x hard ceiling that cannot be bypassed), and the
+// optional post-session cooldown. When refused, it writes break_glass.abuse_blocked
+// inside tx (returning blockErr so the caller commits the audit event before
+// returning the error to its caller).
+func (s *Service) checkBreakGlassAbuse(tx store.Tx, actor domain.Actor, netID, op, second, escOp, escReason, reason string, now time.Time) (escalated bool, blockErr error, err error) {
+	recordBlock := func(code domain.Code, msg, blockKind string, extra map[string]any) (bool, error, error) {
+		after := cloneSummary(extra)
+		after["block_kind"] = blockKind
+		after["operator"] = op
+		after["second_operator"] = second
+		if err := s.auditBreakGlass(tx, actor, netID, auditEntry{
+			Action:     domain.ActBreakGlassAbuseBlocked,
+			TargetType: "network",
+			TargetID:   netID,
+			Reason:     reason,
+			After:      after,
+		}); err != nil {
+			return false, nil, err
+		}
+		return false, domain.Errf(code, "%s", msg), nil
+	}
+
+	max24h := s.cfg.MaxBreakGlassPer24h
+	var count24h int
+	if max24h > 0 {
+		count24h, err = tx.CountBreakGlassOpenedSince(netID, now.Add(-24*time.Hour))
+		if err != nil {
+			return false, nil, err
+		}
+		if count24h >= 2*max24h {
+			return recordBlock(domain.CodeRateLimited,
+				"network reached hard break-glass session ceiling in the last 24 hours",
+				"hard_cap_24h",
+				map[string]any{"count_24h": count24h, "cap_24h": max24h, "hard_cap_24h": 2 * max24h})
+		}
+	}
+
+	validEscalationFor := func(disallowed ...string) bool {
+		if escOp == "" || escReason == "" {
+			return false
+		}
+		for _, d := range disallowed {
+			if d != "" && sameOperator(escOp, d) {
+				return false
+			}
+		}
+		return true
+	}
+
+	// 1. Overdue unreported break-glass sessions (>24h past close/expiry without a report).
+	overdue, err := tx.ListOverdueUnreportedBreakGlass(netID, now.Add(-domain.BreakGlassReportSLA))
+	if err != nil {
+		return false, nil, err
+	}
+	if len(overdue) > 0 {
+		disallowed := []string{op, second}
+		for _, o := range overdue {
+			disallowed = append(disallowed, o.OperatorLabel)
+			sec, err := secondOperatorOf(tx, o)
+			if err != nil {
+				return false, nil, err
+			}
+			disallowed = append(disallowed, sec)
+		}
+		if !validEscalationFor(disallowed...) {
+			return recordBlock(domain.CodeForbidden,
+				"network has overdue unreported break-glass session(s) (>24h without accountability report); distinct third-operator escalation required",
+				"overdue_report",
+				map[string]any{"overdue_count": len(overdue), "overdue_session_id": overdue[0].ID})
+		}
+		escalated = true
+	}
+
+	// 2. Rolling 24-hour session frequency cap (soft cap requires distinct third-operator escalation).
+	if max24h > 0 && count24h >= max24h {
+		if !validEscalationFor(op, second) {
+			return recordBlock(domain.CodeRateLimited,
+				"network reached 24-hour break-glass session cap; distinct third-operator escalation required",
+				"cap_24h",
+				map[string]any{"count_24h": count24h, "cap_24h": max24h})
+		}
+		escalated = true
+	}
+
+	// 3. Configurable rapid re-open cooldown.
+	if s.cfg.BreakGlassCooldown > 0 {
+		latest, err := tx.LatestEndedBreakGlass(netID, now)
+		if err != nil {
+			return false, nil, err
+		}
+		if latest != nil {
+			endedAt := latest.ExpiresAt
+			if latest.ClosedAt != nil {
+				endedAt = *latest.ClosedAt
+			}
+			cooldownUntil := endedAt.Add(s.cfg.BreakGlassCooldown)
+			if now.Before(cooldownUntil) {
+				sec, err := secondOperatorOf(tx, latest)
+				if err != nil {
+					return false, nil, err
+				}
+				if !validEscalationFor(op, second, latest.OperatorLabel, sec) {
+					return recordBlock(domain.CodeForbidden,
+						"break-glass cooldown is active for this network; distinct third-operator escalation required",
+						"cooldown",
+						map[string]any{"cooldown_until": cooldownUntil.UnixMilli(), "prior_session_id": latest.ID})
+				}
+				escalated = true
+			}
+		}
+	}
+
+	return escalated, nil, nil
 }
 
 // ExpireBreakGlass closes sessions that ran past their expiry. Call it from the
@@ -266,7 +409,7 @@ func (s *Service) ExpireBreakGlass(ctx context.Context, actor domain.Actor) (int
 }
 
 // OpenBreakGlass records a new session and audits it. The TTL is clamped to
-// four hours. Operator CLI only (System actor).
+// 120 minutes. Operator CLI only (System actor).
 func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in OpenBreakGlassInput) (*domain.BreakGlassSession, error) {
 	if err := requireSystem(actor); err != nil {
 		return nil, err
@@ -285,8 +428,26 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 	if err := requireReason(in.Reason); err != nil {
 		return nil, err
 	}
+	delayCond, err := validateNotifyDelay(in.NotifyDelay, in.NotifyDelayCondition)
+	if err != nil {
+		return nil, err
+	}
+	var escOp, escReason string
+	if strings.TrimSpace(in.EscalationOperator) != "" {
+		escOp, err = cleanLabel("escalation_operator", in.EscalationOperator, 80)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if strings.TrimSpace(in.EscalationReason) != "" {
+		escReason, err = validateBoundedRequired("escalation_reason", in.EscalationReason, maxReasonLen)
+		if err != nil {
+			return nil, err
+		}
+	}
 	reason := strings.TrimSpace(in.Reason)
 	var out *domain.BreakGlassSession
+	var blockErr error
 	err = s.update(ctx, func(tx store.Tx) error {
 		net, err := resolveNetwork(tx, in.Network)
 		if err != nil {
@@ -296,6 +457,14 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 			return err
 		}
 		now := s.now()
+		escalated, bErr, err := s.checkBreakGlassAbuse(tx, actor, net.ID, op, second, escOp, escReason, reason, now)
+		if err != nil {
+			return err
+		}
+		if bErr != nil {
+			blockErr = bErr
+			return nil // commit break_glass.abuse_blocked audit record
+		}
 		b := &domain.BreakGlassSession{ID: s.id(), NetworkID: net.ID, OperatorLabel: op, Reason: reason,
 			OpenedAt: now, ExpiresAt: now.Add(clampTTL(in.TTL))}
 		if err := tx.InsertBreakGlass(b); err != nil {
@@ -303,14 +472,33 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 		}
 		out = b
 		b.SecondOperator = second
+		after := map[string]any{"operator": op, "second_operator": second, "expires_at": b.ExpiresAt.UnixMilli()}
+		auditReason := reason
+		if escalated {
+			after["escalated"] = true
+			after["escalation_operator"] = escOp
+			auditReason = reason + " [escalation: " + escReason + "]"
+		}
+		if in.NotifyDelay > 0 {
+			after["notify_deferred"] = true
+		}
 		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActBreakGlassOpened, TargetType: "break_glass",
-			TargetID: b.ID, Reason: reason,
-			After: map[string]any{"operator": op, "second_operator": second, "expires_at": b.ExpiresAt.UnixMilli()}}); err != nil {
+			TargetID: b.ID, Reason: auditReason, After: after}); err != nil {
 			return err
+		}
+		if in.NotifyDelay > 0 {
+			return s.scheduleDeferredBreakGlassNotice(tx, actor, b, domain.BreakGlassNoticeOpened,
+				now.Add(in.NotifyDelay), delayCond, second, now)
 		}
 		return s.noticeBreakGlassOpened(tx, b)
 	})
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	if blockErr != nil {
+		return nil, blockErr
+	}
+	return out, nil
 }
 
 // CloseBreakGlass ends a session early. Operator CLI only. Closing an already
@@ -360,7 +548,7 @@ func (s *Service) CloseBreakGlass(ctx context.Context, actor domain.Actor, sessi
 		if out, err = tx.GetBreakGlass(b.ID); err != nil {
 			return err
 		}
-		return s.noticeBreakGlassClosed(tx, out, reason)
+		return s.deliverOrDeferClosedNotice(tx, actor, out, reason, now)
 	})
 	return out, err
 }

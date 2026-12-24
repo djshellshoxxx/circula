@@ -38,6 +38,7 @@ type Tx interface {
 	RecoveryRepo
 	PendingAdjustmentRepo
 	BreakGlassRepo
+	EmergencyRepo
 	ErasureRepo
 	ErasureDeferralRepo
 	SetupStateRepo
