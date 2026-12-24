@@ -572,12 +572,13 @@ fn totals_do_not_overflow() {
 #[test]
 fn unusable_credit_evidence() {
     use CreditProblem::{
-        EvidenceMismatch, EvidenceOnNonDebit, LimitMismatch, MissingPolicy, MissingWitness,
+        EvidenceMismatch, EvidenceOnNonDebit, InvalidPolicyVersion, LimitMismatch, MissingPolicy,
+        MissingWitness,
     };
     let legacy = CreditEvidence::LegacyUnverified;
     // Every case spoils only the evidence for `e3`.
     type Case = (fn(&mut Rows<'static>), CreditProblem<'static>);
-    let cases: [Case; 11] = [
+    let cases: [Case; 14] = [
         (
             |r| {
                 r.credit_checks.remove(1);
@@ -613,6 +614,25 @@ fn unusable_credit_evidence() {
                 recorded: -1,
                 recomputed: -1,
             },
+        ),
+        // Versions start at 1, even when the caller supplies a row for a lower one.
+        (
+            |r| {
+                r.policies.push(policy(0, 100));
+                r.witness(1).policy_version = 0;
+            },
+            InvalidPolicyVersion { version: 0 },
+        ),
+        (
+            |r| {
+                r.policies.push(policy(-1, 100));
+                r.witness(1).policy_version = -1;
+            },
+            InvalidPolicyVersion { version: -1 },
+        ),
+        (
+            |r| r.witness(1).policy_version = 0,
+            InvalidPolicyVersion { version: 0 },
         ),
         // The 2^50 bound applies to overrides too, in force or expired.
         (

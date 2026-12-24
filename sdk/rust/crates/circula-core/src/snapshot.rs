@@ -289,6 +289,12 @@ pub enum CreditProblem<'a> {
         /// Referenced version.
         version: i64,
     },
+    /// The witness refers to a policy version below 1. CPS-002 does not state this bound. It
+    /// follows the Go verifier, which numbers versions from 1.
+    InvalidPolicyVersion {
+        /// Referenced version.
+        version: i64,
+    },
     /// Network, posting time or system flag differs between evidence and entry.
     EvidenceMismatch,
     /// The policy default (§3.3) or the override is outside `0..=2^50`, or the recorded limit
@@ -601,6 +607,9 @@ impl<'a> Index<'a> {
             return Ok(None);
         };
         let version = w.policy_version;
+        if version < 1 {
+            return Err(CreditProblem::InvalidPolicyVersion { version });
+        }
         let default_limit = *self
             .policies
             .get(&version)
