@@ -31,7 +31,7 @@ Summary: built 22, not built 0, partial 5.
 | GOV-003 | P0 | built | Adverse changes wait 14 days by default (notice_days up to 90); a shorter notice needs a reason shown in the change log; members get an inbox notice; a scheduled change can be cancelled |
 | GOV-004 | P0 | built | Decimals locked from network creation, also before the first transaction and for changes scheduled with notice; regression and concurrency tests |
 | GOV-005 | P1 | built | Bounds with boundary tests |
-| GOV-006 | P1 | partial | Status refresh 2026-12-03: Unilateral administrator change with notice (GOV-003, `TestPolicyNoticePeriod`) and recording (GOV-002) is built, and a non-administrator is refused (`TestPolicyChanges`). Not built: the member objection right during the notice period (GOV-016 covers removal, credit-limit and listing challenges only), and the administrator interface does not state the current decision method |
+| GOV-006 | P1 | partial | Status refresh 2026-12-24: Unilateral administrator change with notice (GOV-003, `TestPolicyNoticePeriod`) and recording (GOV-002) is built, a non-administrator is refused (`TestPolicyChanges`), and the policy page states the current decision method (`TestAdminPolicyStatesDecisionMethod`). Not built: the member objection right during the notice period (GOV-016 covers removal, credit-limit and listing challenges only) |
 | GOV-007 | P0 | built | Corrective actions are transactions; property tests |
 | GOV-008 | P0 | built | Invite, approval, open modes; audit per decision |
 | GOV-009 | P0 | built | Append-only terms versions; acceptance recorded at join and re-required before proposing or accepting a trade after an update; reading and leaving stay open |

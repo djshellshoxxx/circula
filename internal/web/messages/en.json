@@ -4083,6 +4083,9 @@
   "admin.policy.current": {
     "other": "Current policy is version %[1]s. Saving creates a new version; earlier versions are kept. Decimal places (%[2]d) cannot be changed."
   },
+  "admin.policy.decision_method": {
+    "other": "Who decides: any one network administrator can change these rules. Members do not vote. While dual control applies, a large raise of the default credit limit or sign-up grant, or loosening dual control, needs the platform operator."
+  },
   "admin.policy.notice": {
     "other": "Changes that could disadvantage members (less default credit, a shorter dispute window, a different departure rule, a more open way to join) are announced first and take effect after at least 14 days. The %[1]s shows members what changed and when."
   },
