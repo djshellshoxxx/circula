@@ -61,14 +61,14 @@ ul.role-list{margin:0;padding-inline-start:1.25rem}
 .member-actions a{display:inline-block;min-inline-size:24px;min-block-size:24px;max-inline-size:100%}
 ul.rows{list-style:none;margin:0;padding:0}
 ul.rows>li{border-top:1px solid var(--line);padding:.75rem 0}
-ul.rows>li a{display:inline-block;padding:.35rem 0;overflow-wrap:anywhere}
+ul.rows>li a{display:inline-block;min-width:24px;min-height:24px;padding:.35rem 0;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top}
 caption{text-align:left;font-weight:600;padding:.25rem 0}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 .4rem;font-size:.9rem}
 .foot{border-top:1px solid var(--line);margin-top:2rem;color:var(--muted);font-size:.95rem}
-.foot a:not(.cdl-home){display:inline-block;padding:.35rem .1rem}
+.foot a:not(.cdl-home){display:inline-block;min-width:24px;min-height:24px;padding:.35rem .1rem}
 code{overflow-wrap:anywhere}
 @media (max-width:40rem){
   header.top,main,footer.foot{padding:.75rem}
