@@ -385,6 +385,8 @@ pub enum LedgerError {
         /// Clamped non-negative available credit.
         available: i64,
     },
+    /// Signed available credit does not fit in `i64` (CPS-002 §10.1).
+    CreditProjectionOverflow,
     /// Payer or payee balance would exceed `±MAX_BALANCE` (A3-03).
     BalanceBoundExceeded,
     /// State machine refused the transition.
@@ -421,7 +423,7 @@ impl LedgerError {
             Self::TradingSuspended | Self::ProposalExpired | Self::ReversalNotAllowed(_) => {
                 "invalid-transaction-state"
             }
-            Self::AuditFailed => "internal-error",
+            Self::AuditFailed | Self::CreditProjectionOverflow => "internal-error",
             Self::IdempotencyKeyRequired => "idempotency-key-required",
             Self::IdempotencyKeyReused => "idempotency-key-reused",
             Self::InsufficientCredit { .. } => "insufficient-available-credit",
@@ -479,6 +481,7 @@ impl fmt::Display for LedgerError {
             Self::InsufficientCredit { available } => {
                 write!(f, "insufficient available credit (available: {available})")
             }
+            Self::CreditProjectionOverflow => write!(f, "invalid credit projection"),
             Self::BalanceBoundExceeded => write!(f, "balance would exceed ±MAX_BALANCE"),
             Self::InvalidState(e) => write!(f, "{e}"),
             Self::ReversalNotAllowed(msg) => write!(f, "reversal not allowed: {msg}"),
@@ -736,7 +739,7 @@ impl LedgerKernel {
         let limit = acc.effective_limit(self.config.default_credit_limit, now);
         let reserved = self.reserved_outgoing(account_id, now);
         available_capacity(acc.balance, limit, reserved)
-            .ok_or(LedgerError::Validation("available capacity overflow"))
+            .ok_or(LedgerError::CreditProjectionOverflow)
     }
 
     /// Proposes a new mutual-credit trade transfer without posting entries.
@@ -805,13 +808,16 @@ impl LedgerKernel {
             let limit = payer.effective_limit(self.config.default_credit_limit, req.now);
             let reserved = self.reserved_outgoing(&payer.id, req.now);
             let avail = available_capacity(payer.balance, limit, reserved)
-                .ok_or(LedgerError::Validation("available capacity overflow"))?;
+                .ok_or(LedgerError::CreditProjectionOverflow)?;
             let is_request = req.proposer_account_id == req.payee_account_id;
             let need = if is_request {
                 let req_sum = self.open_request_sum(&req.proposer_account_id, &payer.id, req.now);
+                // An overflowing exposure exceeds every representable availability.
                 req.amount
                     .checked_add(req_sum)
-                    .ok_or(LedgerError::Validation("request exposure overflow"))?
+                    .ok_or(LedgerError::InsufficientCredit {
+                        available: avail.max(0),
+                    })?
             } else {
                 req.amount
             };

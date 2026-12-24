@@ -37,6 +37,7 @@ fn every_ledger_error_has_its_cps017_code() {
             LedgerError::InsufficientCredit { available: 0 },
             "insufficient-available-credit",
         ),
+        (LedgerError::CreditProjectionOverflow, "internal-error"),
         // CPS-002 §6.2 step 2: a balance bound is validation, not credit.
         (LedgerError::BalanceBoundExceeded, "validation-failed"),
         (
