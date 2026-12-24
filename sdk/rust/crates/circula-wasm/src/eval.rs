@@ -510,11 +510,66 @@ impl fmt::Debug for RedactedSecretString {
 }
 
 impl<'de> Deserialize<'de> for RedactedSecretString {
+    /// Accepts only a JSON string. Any other JSON type fails with the fixed text
+    /// `expected a string`, which never echoes the offending value (the stock
+    /// `String` deserializer would print it, for example a numeric key).
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        String::deserialize(deserializer).map(Self::new)
+        const NOT_A_STRING: &str = "expected a string";
+
+        struct SecretStringVisitor;
+
+        impl Visitor<'_> for SecretStringVisitor {
+            type Value = RedactedSecretString;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a string")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                Ok(RedactedSecretString::new(v.to_owned()))
+            }
+
+            fn visit_string<E: de::Error>(self, v: String) -> Result<Self::Value, E> {
+                Ok(RedactedSecretString::new(v))
+            }
+
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_i128<E: de::Error>(self, _: i128) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_u128<E: de::Error>(self, _: u128) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+
+            fn visit_bytes<E: de::Error>(self, _: &[u8]) -> Result<Self::Value, E> {
+                Err(E::custom(NOT_A_STRING))
+            }
+        }
+
+        // `deserialize_any` hands the visitor the JSON type, so the mismatch
+        // above is reported with fixed text. `deserialize_string` would let the
+        // deserializer build its own `invalid type: ..., expected a string`
+        // error that quotes the value.
+        deserializer.deserialize_any(SecretStringVisitor)
     }
 }
 
@@ -896,7 +951,12 @@ fn manifest_error_to_eval(err: ManifestError) -> EvalError {
         ManifestError::MissingSignature => "missing_signature",
         ManifestError::InvalidSignature => "invalid_signature",
     };
-    EvalError::new(code, err.to_string())
+    // `InvalidJson` carries serde text that quotes the offending value.
+    let message = match err {
+        ManifestError::InvalidJson(_) => "invalid manifest JSON".to_string(),
+        _ => err.to_string(),
+    };
+    EvalError::new(code, message)
 }
 
 fn checkpoint_error_to_eval(err: CheckpointError) -> EvalError {
@@ -926,7 +986,13 @@ fn anchor_error_to_eval(err: AnchorError) -> EvalError {
         AnchorError::EmptyKey => "empty_key",
         AnchorError::MacMismatch => "mac_mismatch",
     };
-    EvalError::new(code, err.to_string())
+    // `InvalidJson` carries serde text that quotes the offending value, such as
+    // a key placed in the wrong anchor field.
+    let message = match err {
+        AnchorError::InvalidJson(_) => "invalid audit anchor JSON".to_string(),
+        _ => err.to_string(),
+    };
+    EvalError::new(code, message)
 }
 
 fn backup_error_to_eval(err: BackupError) -> EvalError {
@@ -1384,10 +1450,40 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
     }
 }
 
+/// Builds the `invalid_request` error for a request that failed to deserialize.
+///
+/// The message is fixed text chosen from the error category. It never contains
+/// the `serde_json` error text, which quotes caller-supplied values (for example
+/// `invalid type: string "..."`) and so could carry a key, passphrase or private
+/// text into a host log. Only syntax and end-of-input errors add a line and
+/// column; for schema mismatches the parser position is the end of the request
+/// and says nothing about the offending field.
+fn invalid_request_error(err: &serde_json::Error) -> EvalError {
+    use serde_json::error::Category;
+    let message = match err.classify() {
+        Category::Syntax => format!(
+            "request is not valid JSON (line {}, column {})",
+            err.line(),
+            err.column()
+        ),
+        Category::Eof => format!(
+            "request JSON ended unexpectedly (line {}, column {})",
+            err.line(),
+            err.column()
+        ),
+        Category::Data => "request does not match the schema of a supported operation".to_string(),
+        Category::Io => "request could not be read".to_string(),
+    };
+    EvalError::new("invalid_request", message)
+}
+
 /// Parses a JSON protocol request string, evaluates it, and serializes the JSON response.
 ///
 /// Rejects payloads larger than [`crate::ffi::MAX_FFI_BYTES`] with a structured
 /// `input_too_large` error. Never panics on malformed JSON or invalid protocol inputs.
+///
+/// A request that fails to deserialize returns the `invalid_request` code with a
+/// fixed message that never quotes the request (see [`invalid_request_error`]).
 pub fn eval_json(input: &str) -> String {
     if input.len() > crate::ffi::MAX_FFI_BYTES {
         let response = EvalResponse::failure(EvalError::new(
@@ -1401,7 +1497,7 @@ pub fn eval_json(input: &str) -> String {
     }
     let response = match serde_json::from_str::<EvalRequest>(input) {
         Ok(req) => eval_request(req),
-        Err(e) => EvalResponse::failure(EvalError::new("invalid_request", e.to_string())),
+        Err(e) => EvalResponse::failure(invalid_request_error(&e)),
     };
     serde_json::to_string(&response).unwrap_or_else(|_| {
         r#"{"ok":false,"error":{"code":"serialization_error","message":"failed to encode response"}}"#
