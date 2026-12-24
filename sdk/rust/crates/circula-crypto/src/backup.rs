@@ -280,10 +280,13 @@ fn derive_backup_key_argon2(
 ) -> Result<SecretKey32, BackupError> {
     let params = argon2::Params::new(65_536, 3, 4, Some(SecretKey32::LEN))
         .map_err(|_| BackupError::CryptoError)?;
+    // `hash_password_into` frees its working memory unscrubbed, and the final
+    // blocks are enough to recompute the key without the passphrase.
+    let mut memory = Zeroizing::new(alloc::vec![argon2::Block::new(); params.block_count()]);
     let hasher = argon2::Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
     let mut okm = Zeroizing::new([0u8; SecretKey32::LEN]);
     hasher
-        .hash_password_into(passphrase, salt, okm.as_mut_slice())
+        .hash_password_into_with_memory(passphrase, salt, okm.as_mut_slice(), memory.as_mut_slice())
         .map_err(|_| BackupError::CryptoError)?;
     Ok(SecretKey32::from_array_mut(&mut okm))
 }

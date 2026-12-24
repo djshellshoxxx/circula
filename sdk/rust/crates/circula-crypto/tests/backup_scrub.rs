@@ -29,3 +29,24 @@ fn aes_key_schedule_is_zeroize_on_drop() {
     fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
     assert_zeroize_on_drop::<aes_gcm::aes::Aes256>();
 }
+
+/// Expected key produced by Go `argon2.IDKey(pass, salt, 3, 64*1024, 4, 32)`
+/// from `golang.org/x/crypto/argon2`, the call in `cmd/circula/backupcrypt.go`.
+#[cfg(feature = "argon2")]
+#[test]
+fn argon2_key_matches_go_with_caller_owned_memory() {
+    use circula_crypto::backup::{derive_backup_key, BackupHeader, KDF_ARGON2};
+
+    let header = BackupHeader {
+        kdf: KDF_ARGON2,
+        chunk_size: 8,
+        salt: [7; SALT_LEN],
+        nonce_prefix: PREFIX,
+        raw: [0; BACKUP_HEADER_LEN],
+    };
+    let key = derive_backup_key(b"a long passphrase, not base64", &header).expect("derive");
+    assert_eq!(
+        hex::encode(key.expose_secret()),
+        "f861b8ab222ab51f3170c46e3a9d73668a0bb75243f5c2c665c56473801295c6"
+    );
+}
