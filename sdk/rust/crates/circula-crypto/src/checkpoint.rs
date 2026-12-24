@@ -5,6 +5,7 @@
 //! length-prefixed canonical fields) with strict Ed25519 verification
 //! (`verify_strict`) to reject malleable and small-order signatures.
 
+use crate::framing::push_len_prefixed;
 use crate::secret::{ct_eq_slices, SecretKey32};
 use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::String;
@@ -595,11 +596,6 @@ impl CheckpointVerifier for MultiKeyCheckpointVerifier {
     }
 }
 
-fn push_len_prefixed(buf: &mut Vec<u8>, bytes: &[u8]) {
-    buf.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
-    buf.extend_from_slice(bytes);
-}
-
 /// Encodes `payload` into its domain-separated, length-prefixed canonical signing bytes:
 ///
 /// `"circula.checkpoint.v1\n"` || `len_be64(network_id)` || `network_id` ||
@@ -886,6 +882,32 @@ mod tests {
         let b2 = canonical_checkpoint_bytes(&p2);
         assert!(b1.starts_with(CHECKPOINT_DOMAIN_V1));
         assert_ne!(b1, b2);
+    }
+
+    #[test]
+    fn canonical_checkpoint_bytes_matches_cps013_layout_exactly() {
+        // CPS-013 section 6.2: domain || U64_BE(len) || network_id || I64_BE(audit_seq)
+        // || U64_BE(len) || audit_hash || I64_BE(ledger_seq) || I64_BE(backup_seq)
+        // || I64_BE(created_at_ms).
+        let payload = CheckpointPayload {
+            network_id: "net-1".to_string(),
+            audit_seq: 5,
+            audit_hash: "abc".to_string(),
+            ledger_seq: 6,
+            backup_seq: 7,
+            created_at_ms: -8,
+        };
+        let mut want = Vec::new();
+        want.extend_from_slice(b"circula.checkpoint.v1\n");
+        want.extend_from_slice(&5u64.to_be_bytes());
+        want.extend_from_slice(b"net-1");
+        want.extend_from_slice(&5i64.to_be_bytes());
+        want.extend_from_slice(&3u64.to_be_bytes());
+        want.extend_from_slice(b"abc");
+        want.extend_from_slice(&6i64.to_be_bytes());
+        want.extend_from_slice(&7i64.to_be_bytes());
+        want.extend_from_slice(&(-8i64).to_be_bytes());
+        assert_eq!(canonical_checkpoint_bytes(&payload), want);
     }
 
     #[test]
