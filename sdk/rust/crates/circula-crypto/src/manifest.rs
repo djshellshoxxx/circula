@@ -5,7 +5,7 @@
 //! `checkManifestAuth`, `readManifest`).
 
 use crate::go_json::to_go_json_vec;
-use crate::secret::{ct_eq_slices, SecretBytes};
+use crate::secret::{ct_decode_hex_slice, ct_eq_slices, SecretBytes};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -396,9 +396,7 @@ fn compute_manifest_mac_raw(
         }
     }
 
-    let tag_bytes = mac.finalize().into_bytes();
-    let mut out = Zeroizing::new([0u8; 32]);
-    out.copy_from_slice(&tag_bytes);
+    let out = Zeroizing::new(<[u8; 32]>::from(mac.finalize().into_bytes()));
     Ok((version, out))
 }
 
@@ -451,6 +449,9 @@ pub fn compute_manifest_mac(
 }
 
 /// Signs `manifest` in place using v2 canonical JSON HMAC-SHA256 (`hmac_version = 2`).
+///
+/// Atomic on error: `manifest` is only mutated after validation and MAC
+/// computation succeed.
 pub fn sign_manifest_v2(
     manifest: &mut BackupManifest,
     key: &SecretBytes,
@@ -458,8 +459,10 @@ pub fn sign_manifest_v2(
     if key.is_empty() {
         return Err(ManifestError::EmptyKey);
     }
+    let mut candidate = manifest.clone();
+    candidate.hmac_version = MANIFEST_HMAC_VERSION_V2;
+    let mac_hex = compute_manifest_mac(&candidate, key)?;
     manifest.hmac_version = MANIFEST_HMAC_VERSION_V2;
-    let mac_hex = compute_manifest_mac(manifest, key)?;
     manifest.hmac_sha256 = mac_hex.clone();
     Ok(mac_hex)
 }
@@ -469,7 +472,7 @@ pub fn sign_manifest_v2(
 /// - Always rejects unsupported `hmac_version` values (anything other than `0` or `2`).
 /// - With `key = None`, returns [`ManifestAuthStatus::Unauthenticated`].
 /// - With `key = Some(k)`, requires a non-empty key, a non-empty `hmac_sha256`,
-///   and a constant-time HMAC-SHA256 match.
+///   and a constant-time HMAC-SHA256 match against raw MAC bytes.
 pub fn verify_manifest_auth(
     manifest: &BackupManifest,
     key: Option<&SecretBytes>,
@@ -489,7 +492,12 @@ pub fn verify_manifest_auth(
     if manifest.hmac_sha256.is_empty() {
         return Err(ManifestError::MissingSignature);
     }
-    let want = hex::decode(&manifest.hmac_sha256).map_err(|_| ManifestError::InvalidSignature)?;
+    let mut want = [0u8; 32];
+    if manifest.hmac_sha256.len() != 64
+        || !ct_decode_hex_slice(manifest.hmac_sha256.as_bytes(), &mut want)
+    {
+        return Err(ManifestError::InvalidSignature);
+    }
     let (_, expected) = compute_manifest_mac_raw(manifest, key)?;
     if !ct_eq_slices(&want, expected.as_slice()) {
         return Err(ManifestError::InvalidSignature);
@@ -938,5 +946,66 @@ mod tests {
         );
         assert!(!ctrl_str.contains(r#"\b"#));
         assert!(!ctrl_str.contains(r#"\f"#));
+    }
+
+    #[test]
+    fn sign_manifest_v2_is_atomic_on_error() {
+        let key = test_key();
+
+        // Empty key leaves manifest untouched.
+        let mut m_empty_key = fixture();
+        m_empty_key.hmac_version = MANIFEST_HMAC_VERSION_LEGACY;
+        m_empty_key.hmac_sha256 = "existing-mac".to_string();
+        let before = m_empty_key.clone();
+        assert_eq!(
+            sign_manifest_v2(&mut m_empty_key, &SecretBytes::new([])),
+            Err(ManifestError::EmptyKey)
+        );
+        assert_eq!(m_empty_key, before);
+
+        // Invalid created_at must NOT mutate hmac_version or hmac_sha256.
+        let mut m_bad_ts = fixture();
+        m_bad_ts.hmac_version = MANIFEST_HMAC_VERSION_LEGACY;
+        m_bad_ts.hmac_sha256 = "existing-mac".to_string();
+        m_bad_ts.created_at = "not-a-timestamp".to_string();
+        let before_ts = m_bad_ts.clone();
+        assert_eq!(
+            sign_manifest_v2(&mut m_bad_ts, &key),
+            Err(ManifestError::InvalidTimestamp)
+        );
+        assert_eq!(m_bad_ts, before_ts);
+
+        // Negative backup_seq must NOT mutate hmac_version or hmac_sha256.
+        let mut m_neg_seq = fixture();
+        m_neg_seq.hmac_version = MANIFEST_HMAC_VERSION_LEGACY;
+        m_neg_seq.hmac_sha256 = "existing-mac".to_string();
+        m_neg_seq.backup_seq = -1;
+        let before_seq = m_neg_seq.clone();
+        assert!(matches!(
+            sign_manifest_v2(&mut m_neg_seq, &key),
+            Err(ManifestError::InvalidJson(_))
+        ));
+        assert_eq!(m_neg_seq, before_seq);
+    }
+
+    #[test]
+    fn verify_manifest_auth_rejects_short_long_and_malformed_hex() {
+        let key = test_key();
+        let mut v2 = fixture();
+        let mac = sign_manifest_v2(&mut v2, &key).expect("sign v2");
+
+        for bad in [
+            mac[..62].to_string(),
+            format!("{mac}00"),
+            mac[..63].to_string(),
+            "g".repeat(64),
+        ] {
+            let mut m = v2.clone();
+            m.hmac_sha256 = bad;
+            assert_eq!(
+                verify_manifest_auth(&m, Some(&key)),
+                Err(ManifestError::InvalidSignature)
+            );
+        }
     }
 }
