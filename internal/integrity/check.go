@@ -37,41 +37,61 @@ type Options struct {
 // Report contains the invariant findings from the supplied snapshot.
 // Time, authorization and recording belong to the caller.
 type Report struct {
-	Findings         []string
-	LedgerSeq        int64
-	AuditEvents      int64
-	HistoricalLimits *repository.HistoricalLimitCoverage
+	Findings           []string
+	StructuredFindings []Finding
+	LedgerSeq          int64
+	AuditEvents        int64
+	HistoricalLimits   *repository.HistoricalLimitCoverage
 }
 
 // CheckLedger evaluates the same ledger and audit invariants for service
 // verification and migration admission. It performs no writes.
 func CheckLedger(tx LedgerReader, netID string, options Options) (*Report, error) {
 	rep := &Report{}
-	add := func(f string, a ...any) { rep.Findings = append(rep.Findings, fmt.Sprintf(f, a...)) }
 	mm, err := tx.BalanceMismatches(netID)
 	if err != nil {
 		return nil, err
 	}
 	for _, m := range mm {
-		add("account %s cached balance %d != sum of entries %d", m.AccountID, m.Cached, m.Summed)
+		rep.addFinding(
+			FailureLedgerBalanceMismatch,
+			SeverityCritical,
+			"account",
+			m.AccountID,
+			"LED-3",
+			fmt.Sprintf("account %s cached balance %d != sum of entries %d", m.AccountID, m.Cached, m.Summed),
+		)
 	}
 	probs, err := tx.TxProblems(netID)
 	if err != nil {
 		return nil, err
 	}
-	rep.Findings = append(rep.Findings, probs...)
+	for _, p := range probs {
+		entityType, entityID := parseProblemEntity(p, "transaction")
+		rep.addFinding(FailureLedgerDoubleEntryViolation, SeverityCritical, entityType, entityID, "LED-1", p)
+	}
 	bal, ent, err := tx.Totals(netID)
 	if err != nil {
 		return nil, err
 	}
 	if bal != 0 || ent != 0 {
-		add("network totals not zero: balances %d, entries %d", bal, ent)
+		rep.addFinding(
+			FailureLedgerNonzeroTotals,
+			SeverityCritical,
+			"network",
+			netID,
+			"LED-1",
+			fmt.Sprintf("network totals not zero: balances %d, entries %d", bal, ent),
+		)
 	}
 	rev, err := tx.ReversalMismatches(netID)
 	if err != nil {
 		return nil, err
 	}
-	rep.Findings = append(rep.Findings, rev...)
+	for _, r := range rev {
+		entityType, entityID := parseProblemEntity(r, "transaction")
+		rep.addFinding(FailureLedgerReversalMismatch, SeverityCritical, entityType, entityID, "DOM-020", r)
+	}
 	if !options.LegacyCreditLimitsWithoutWitness {
 		if err := checkHistoricalLimits(tx, netID, rep); err != nil {
 			return nil, err
@@ -108,13 +128,35 @@ func checkAudit(tx AuditReader, netID string, rep *Report, options Options) erro
 		}
 		for _, e := range evs {
 			rep.AuditEvents++
+			entityID := auditEventEntityID(netID, e.ID, e.Seq)
 			switch {
 			case e.Seq != after+1:
-				rep.Findings = append(rep.Findings, fmt.Sprintf("audit sequence gap before %d", e.Seq))
+				rep.addFinding(
+					FailureAuditSequenceGap,
+					SeverityCritical,
+					"audit_event",
+					entityID,
+					"DAT-030",
+					fmt.Sprintf("audit sequence gap before %d", e.Seq),
+				)
 			case e.PrevHash != prev:
-				rep.Findings = append(rep.Findings, fmt.Sprintf("audit event %d breaks the hash chain", e.Seq))
+				rep.addFinding(
+					FailureAuditChainBroken,
+					SeverityCritical,
+					"audit_event",
+					entityID,
+					"DAT-030",
+					fmt.Sprintf("audit event %d breaks the hash chain", e.Seq),
+				)
 			case AuditHash(e) != e.Hash:
-				rep.Findings = append(rep.Findings, fmt.Sprintf("audit event %d content does not match its hash", e.Seq))
+				rep.addFinding(
+					FailureAuditHashMismatch,
+					SeverityCritical,
+					"audit_event",
+					entityID,
+					"DAT-030",
+					fmt.Sprintf("audit event %d content does not match its hash", e.Seq),
+				)
 			}
 			after, prev = e.Seq, e.Hash
 		}
@@ -128,14 +170,36 @@ func checkAudit(tx AuditReader, netID string, rep *Report, options Options) erro
 	if err != nil {
 		return err
 	}
+	scopeID := auditScopeLabel(netID)
 	switch {
 	case !found && after > 0:
-		rep.Findings = append(rep.Findings, fmt.Sprintf("audit head record missing (chain ends at %d)", after))
+		rep.addFinding(
+			FailureAuditHeadMissing,
+			SeverityCritical,
+			"audit_head",
+			scopeID,
+			"SA-09",
+			fmt.Sprintf("audit head record missing (chain ends at %d)", after),
+		)
 	case found && hs <= 0:
-		rep.Findings = append(rep.Findings, fmt.Sprintf("recorded audit head has invalid sequence %d", hs))
+		rep.addFinding(
+			FailureAuditHeadInvalid,
+			SeverityCritical,
+			"audit_head",
+			scopeID,
+			"SA-09",
+			fmt.Sprintf("recorded audit head has invalid sequence %d", hs),
+		)
 	case found && (hs != after || hh != prev):
-		rep.Findings = append(rep.Findings, fmt.Sprintf(
-			"audit chain ends at event %d but the recorded head is %d: events were removed or the head was altered", after, hs))
+		rep.addFinding(
+			FailureAuditHeadMismatch,
+			SeverityCritical,
+			"audit_head",
+			scopeID,
+			"SA-09",
+			fmt.Sprintf(
+				"audit chain ends at event %d but the recorded head is %d: events were removed or the head was altered", after, hs),
+		)
 	}
 	return nil
 }
