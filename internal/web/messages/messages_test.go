@@ -297,6 +297,18 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			"trade.note_value", "trade.action.title", "trade.action.confirm", "trade.history.reason",
 			"trade.history.reverses", "trade.history.adjusts":
 			args = []any{"example"}
+		case "overview.manage_governance", "overview.manage_challenges", "challenges.disputes_note",
+			"challenges.submitted_at", "challenges.decided_at", "challenges.reason_prefix", "challenges.rationale_prefix",
+			"admin.challenges.by_member", "admin.challenges.subject", "admin.challenges.reason", "admin.challenges.decided_by",
+			"governance.network_status.closing", "governance.policy_version_value":
+			args = []any{"example"}
+		case "admin.policy.dual_control_hint":
+			args = []any{2, "credits"}
+		case "governance.dual_control.configured_single_admin", "governance.dual_control.configured_member",
+			"governance.your_role_value":
+			args = []any{"example", "example"}
+		case "governance.dual_control.active_admin_count":
+			args = []any{2, "10.00", "credits"}
 		default:
 			if strings.HasPrefix(key, "financial.row.") {
 				args = []any{"Ana", "12.50", "credits"}
