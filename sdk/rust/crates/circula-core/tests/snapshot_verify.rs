@@ -527,6 +527,127 @@ fn entry_and_reversal_accounting() {
         ..tx("t4", TxKind::Reversal, 5)
     });
     assert_eq!(rows.findings(), []);
+    for (kind, status) in [
+        (TxKind::Reversal, TxStatus::Disputed),
+        (TxKind::Reversal, TxStatus::Reversed),
+        (TxKind::Trade, TxStatus::Completed),
+    ] {
+        let mut rows = valid();
+        rows.transactions.push(TransactionRow {
+            status,
+            original_tx_id: Some("t2"),
+            ..tx("t4", kind, 5)
+        });
+        rows.entries.push(entry("e7", "t4", "alice", 0, 4));
+        rows.entries.push(entry("e8", "t4", "bob", 0, 4));
+        assert_eq!(rows.findings(), []);
+    }
+    // Check 4: every kind but a reversal is held to its recorded total, in both directions.
+    for kind in [TxKind::Trade, TxKind::Grant, TxKind::Adjustment] {
+        for recorded in [39, 41] {
+            let mut rows = valid();
+            rows.transactions[1].kind = kind;
+            rows.transactions[1].reversed_total = recorded;
+            let found = SnapshotFinding::ReversalMismatch {
+                tx_id: "t2",
+                recorded,
+                summed: 40,
+            };
+            assert_eq!(rows.findings(), [found]);
+        }
+    }
+    let mut rows = valid();
+    rows.transactions[2].reversed_total = 7;
+    assert_eq!(rows.findings(), []);
+}
+
+/// Checks 2 and 3 on one more system transaction with the given entries. The cached balance is
+/// left alone, so only the entry total can be off.
+#[test]
+fn entry_count_and_sum_are_separate_conditions() {
+    let ids = ["f1", "f2", "f3"];
+    let cases: [(&[i64], TxStatus); 6] = [
+        (&[3, 2, -5], TxStatus::Completed),
+        (&[7, -5], TxStatus::Completed),
+        (&[5, -7], TxStatus::Completed),
+        (&[3], TxStatus::Completed),
+        (&[3], TxStatus::Proposed),
+        (&[3, 2, -5], TxStatus::Proposed),
+    ];
+    for (amounts, status) in cases {
+        let mut rows = valid();
+        rows.transactions.push(TransactionRow {
+            status,
+            ..tx("t4", TxKind::Grant, 5)
+        });
+        let mut before = -50;
+        for (&amount, id) in amounts.iter().zip(ids) {
+            rows.entries.push(entry(id, "t4", "sys", amount, 4));
+            if amount < 0 {
+                rows.credit_checks.push(witness(id, 4, 1, before, 100));
+                rows.witness(3).is_system = true;
+            }
+            before += amount;
+        }
+
+        let count = amounts.len();
+        let sum: i128 = amounts.iter().copied().map(i128::from).sum();
+        let mut expected = Vec::new();
+        if sum != 0 {
+            expected.push(SnapshotFinding::BalanceMismatch {
+                account_id: "sys",
+                cached: -50,
+                summed: sum - 50,
+            });
+        }
+        expected.push(if status == TxStatus::Completed {
+            SnapshotFinding::PostedEntriesInvalid {
+                tx_id: "t4",
+                count,
+                sum,
+            }
+        } else {
+            SnapshotFinding::UnpostedHasEntries { tx_id: "t4", count }
+        });
+        if sum != 0 {
+            expected.push(SnapshotFinding::NetworkNotZeroSum {
+                balances: 0,
+                entries: sum,
+            });
+        }
+        assert_eq!(rows.findings(), expected, "{amounts:?} {status:?}");
+    }
+}
+
+/// Entries of one account that share a `ledger_seq` replay in identifier order, as in Go.
+#[test]
+fn equal_ledger_seq_replays_by_identifier() {
+    let mut rows = valid();
+    rows.transactions.push(tx("t4", TxKind::Trade, 5));
+    rows.entries.push(entry("e8", "t4", "alice", -5, 4));
+    rows.entries.push(entry("e7", "t4", "alice", 5, 4));
+    rows.credit_checks.push(witness("e8", 4, 1, -5, 100));
+    assert_eq!(rows.findings(), []);
+}
+
+/// CPS-002 §9.1(5): the reconstructed balance must fit `i64`. Here it is `2^64`, which would
+/// match the recorded 0 if it were truncated.
+#[test]
+fn prior_balance_is_not_truncated() {
+    let quarter = 1_i64 << 62;
+    let mut rows = valid();
+    rows.accounts.push(account("m", false, 0));
+    rows.transactions.push(tx("t4", TxKind::Trade, 1));
+    for (id, seq) in [("f1", 4), ("f2", 5), ("f3", 6), ("f4", 7)] {
+        rows.entries.push(entry(id, "t4", "m", quarter, seq));
+    }
+    rows.entries.push(entry("f5", "t4", "m", -1, 8));
+    rows.credit_checks.push(witness("f5", 8, 1, 0, 100));
+    let found = CreditProblem::PriorBalanceMismatch {
+        recorded: 0,
+        reconstructed: 1 << 64,
+    };
+    assert_eq!(rows.findings().last(), Some(&credit("f5", found)));
 }
 
 /// CPS-002 §2.4: a prefix sum beyond `i64` that cancels is not a finding, and one that does
@@ -578,7 +699,7 @@ fn unusable_credit_evidence() {
     let legacy = CreditEvidence::LegacyUnverified;
     // Every case spoils only the evidence for `e3`.
     type Case = (fn(&mut Rows<'static>), CreditProblem<'static>);
-    let cases: [Case; 14] = [
+    let cases: [Case; 18] = [
         (
             |r| {
                 r.credit_checks.remove(1);
@@ -590,10 +711,25 @@ fn unusable_credit_evidence() {
             MissingPolicy { version: 2 },
         ),
         (|r| r.witness(1).checked_at += 1, EvidenceMismatch),
+        (|r| r.witness(1).checked_at -= 1, EvidenceMismatch),
         (|r| r.witness(1).is_system = true, EvidenceMismatch),
         (
             |r| r.credit_checks[1].network_id = "other",
             EvidenceMismatch,
+        ),
+        (
+            |r| {
+                r.credit_checks[1].network_id = "other";
+                r.credit_checks[1].evidence = CreditEvidence::LegacyUnverified;
+            },
+            EvidenceMismatch,
+        ),
+        (
+            |r| r.witness(1).effective_limit = 50,
+            LimitMismatch {
+                recorded: 50,
+                recomputed: 100,
+            },
         ),
         (
             |r| r.witness(1).effective_limit = 200,
@@ -633,6 +769,21 @@ fn unusable_credit_evidence() {
         (
             |r| r.witness(1).policy_version = 0,
             InvalidPolicyVersion { version: 0 },
+        ),
+        // A policy default out of range is invalid even when an override hides it.
+        (
+            |r| {
+                r.policies.push(policy(2, MAX_POLICY_AMOUNT + 1));
+                r.witness(1).policy_version = 2;
+                r.witness(1).limit_override = Some(LimitOverride {
+                    limit: 100,
+                    until: None,
+                });
+            },
+            LimitMismatch {
+                recorded: 100,
+                recomputed: 100,
+            },
         ),
         // The 2^50 bound applies to overrides too, in force or expired.
         (
@@ -708,16 +859,23 @@ fn unusable_credit_evidence() {
         assert_eq!(rows.findings(), []);
     }
 
-    // A wrong prior balance is a finding on a debit that was still checked.
+    // A system account needs a system witness.
     let mut rows = valid();
-    rows.witness(1).balance_before = 49;
-    let report = rows.verify().unwrap();
-    let found = CreditProblem::PriorBalanceMismatch {
-        recorded: 49,
-        reconstructed: 50,
-    };
-    assert_eq!(report.findings, [credit("e3", found)]);
-    assert!(report.coverage.is_complete());
+    rows.witness(0).is_system = false;
+    assert_eq!(rows.findings(), [credit("e1", EvidenceMismatch)]);
+
+    // A wrong prior balance is a finding on a debit that was still checked.
+    for recorded in [49, 51] {
+        let mut rows = valid();
+        rows.witness(1).balance_before = recorded;
+        let report = rows.verify().unwrap();
+        let found = CreditProblem::PriorBalanceMismatch {
+            recorded,
+            reconstructed: 50,
+        };
+        assert_eq!(report.findings, [credit("e3", found)]);
+        assert!(report.coverage.is_complete());
+    }
 
     // Only a negative amount is a debit.
     let mut rows = valid();
@@ -745,7 +903,7 @@ fn refuses_ambiguous_or_incomplete_rows() {
     let foreign = |table, id| SnapshotError::ForeignNetwork { table, id };
     let repeated = |table, id| SnapshotError::DuplicateRow { table, id };
     let missing = |table, id| SnapshotError::MissingReference { table, id };
-    let cases: [Case; 14] = [
+    let cases: [Case; 15] = [
         (
             |r| r.policies[0].network_id = "other",
             SnapshotError::InvalidPolicyRow { version: 1 },
@@ -793,6 +951,10 @@ fn refuses_ambiguous_or_incomplete_rows() {
         ),
         (
             |r| r.transactions[2].original_tx_id = None,
+            missing(Transactions, "t3"),
+        ),
+        (
+            |r| r.transactions[2].original_tx_id = Some("absent"),
             missing(Transactions, "t3"),
         ),
         (
