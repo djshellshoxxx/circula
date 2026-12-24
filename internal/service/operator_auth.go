@@ -706,6 +706,57 @@ func (s *Service) CancelOperatorAuth(ctx context.Context, actor domain.Actor, re
 	return out, nil
 }
 
+// consumeOperatorAuthTx validates and atomically consumes an approved,
+// unexpired authorization request inside the caller's write unit. On error, the
+// caller is responsible for rolling back (or committing prior lazy expiry work).
+func (s *Service) consumeOperatorAuthTx(tx store.Tx, actor domain.Actor, requestID, netID string, op domain.OperatorAuthOperation, targetRef, paramsHash, consumedBy string, now time.Time) (*domain.OperatorAuthRequest, error) {
+	if err := s.checkOperatorRoster(tx, consumedBy); err != nil {
+		return nil, err
+	}
+	req, err := tx.GetOperatorAuthRequest(requestID)
+	if err != nil {
+		return nil, err
+	}
+	if req.Status != domain.OpAuthApproved {
+		return req, domain.InvalidState("authorization request is %s, not approved", req.Status)
+	}
+	if req.IsExpired(now) {
+		return req, domain.InvalidState("authorization request is expired")
+	}
+	hashMatch := subtle.ConstantTimeCompare([]byte(req.ParamsHash), []byte(paramsHash)) == 1
+	if req.NetworkID != netID || req.Operation != op || req.TargetRef != targetRef || !hashMatch {
+		return nil, domain.Forbidden("authorization request does not match operation, network, target, or parameters")
+	}
+	ok, err := tx.TransitionOperatorAuthRequest(req.ID, domain.OpAuthApproved, domain.OpAuthConsumed, nil, &now, consumedBy)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, domain.InvalidState("authorization request was already consumed or closed")
+	}
+	req.Status = domain.OpAuthConsumed
+	req.ConsumedAt = &now
+	req.ConsumedBy = consumedBy
+	if err := s.auditOperatorAuth(tx, actor, req.NetworkID, auditEntry{
+		Action:     domain.ActOperatorAuthConsumed,
+		TargetType: "operator_auth",
+		TargetID:   req.ID,
+		Before:     map[string]any{"status": string(domain.OpAuthApproved)},
+		After: map[string]any{
+			"status":               string(domain.OpAuthConsumed),
+			"operation":            string(req.Operation),
+			"target_ref":           req.TargetRef,
+			"params_hash":          req.ParamsHash,
+			"consumed_by":          consumedBy,
+			"required_approvals":   req.RequiredApprovals,
+			"single_operator_mode": req.SingleOperatorMode,
+		},
+	}); err != nil {
+		return nil, err
+	}
+	return req, nil
+}
+
 // ConsumeOperatorAuth atomically marks an approved, unexpired request consumed
 // for its exact bound (network, operation, target, params_hash), preventing replay.
 func (s *Service) ConsumeOperatorAuth(ctx context.Context, actor domain.Actor, in ConsumeOperatorAuthInput) (*domain.OperatorAuthRequest, error) {
@@ -749,53 +800,12 @@ func (s *Service) ConsumeOperatorAuth(ctx context.Context, actor domain.Actor, i
 			}
 			netID = net.ID
 		}
-		if err := s.checkOperatorRoster(tx, consumedBy); err != nil {
-			return err
-		}
-		req, err := tx.GetOperatorAuthRequest(in.RequestID)
+		req, err := s.consumeOperatorAuthTx(tx, actor, in.RequestID, netID, in.Operation, targetRef, paramsHash, consumedBy, s.now())
 		if err != nil {
-			return err
-		}
-		if req.Status != domain.OpAuthApproved {
-			opErr = domain.InvalidState("authorization request is %s, not approved", req.Status)
-			if closed > 0 && req.Status == domain.OpAuthExpired {
+			if closed > 0 && req != nil && req.Status == domain.OpAuthExpired {
+				opErr = err
 				return nil
 			}
-			return opErr
-		}
-		now := s.now()
-		if req.IsExpired(now) {
-			return domain.InvalidState("authorization request is expired")
-		}
-		hashMatch := subtle.ConstantTimeCompare([]byte(req.ParamsHash), []byte(paramsHash)) == 1
-		if req.NetworkID != netID || req.Operation != in.Operation || req.TargetRef != targetRef || !hashMatch {
-			return domain.Forbidden("authorization request does not match operation, network, target, or parameters")
-		}
-		ok, err := tx.TransitionOperatorAuthRequest(req.ID, domain.OpAuthApproved, domain.OpAuthConsumed, nil, &now, consumedBy)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return domain.InvalidState("authorization request was already consumed or closed")
-		}
-		req.Status = domain.OpAuthConsumed
-		req.ConsumedAt = &now
-		req.ConsumedBy = consumedBy
-		if err := s.auditOperatorAuth(tx, actor, req.NetworkID, auditEntry{
-			Action:     domain.ActOperatorAuthConsumed,
-			TargetType: "operator_auth",
-			TargetID:   req.ID,
-			Before:     map[string]any{"status": string(domain.OpAuthApproved)},
-			After: map[string]any{
-				"status":               string(domain.OpAuthConsumed),
-				"operation":            string(req.Operation),
-				"target_ref":           req.TargetRef,
-				"params_hash":          req.ParamsHash,
-				"consumed_by":          consumedBy,
-				"required_approvals":   req.RequiredApprovals,
-				"single_operator_mode": req.SingleOperatorMode,
-			},
-		}); err != nil {
 			return err
 		}
 		out = req

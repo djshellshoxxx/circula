@@ -557,6 +557,9 @@ func (j *jobRunner) expire(ctx context.Context) error {
 	if _, err := j.svc.ExpireBreakGlass(ctx, domain.SystemActor("job-break-glass")); err != nil { // SEC-013
 		return err
 	}
+	if _, err := j.svc.DeliverDueBreakGlassNotices(ctx, domain.SystemActor("job-break-glass-notices")); err != nil { // SEC-013, DECISIONS §6
+		return err
+	}
 	if _, err := j.svc.ExpireAdminRecovery(ctx, domain.SystemActor("job-admin-recovery")); err != nil { // GOV-021
 		return err
 	}

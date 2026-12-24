@@ -524,7 +524,11 @@ func (s *Service) OperatorResetMFAWithSessions(ctx context.Context, actor domain
 		if _, err := tx.DeleteThrottleFamily(mfaKey(person.ID)); err != nil {
 			return err
 		}
-		if err := tx.RevokeSessionsOf(person.ID, s.now()); err != nil {
+		now := s.now()
+		if err := tx.RevokeSessionsOf(person.ID, now); err != nil {
+			return err
+		}
+		if err := s.markCredentialReset(tx, person.ID, "", resetKindOperator, now); err != nil { // AUD4-F02
 			return err
 		}
 		if err := s.secNotice(tx, person.ID, domain.NoticeMFADisabled, "removed by the platform operator"); err != nil {

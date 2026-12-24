@@ -43,20 +43,21 @@ func countStr(list []string, s string) int {
 	return n
 }
 
-// SEC-013: the TTL is clamped to four hours and the database agrees.
+// SEC-013: the TTL is clamped to 120 minutes and the database trigger agrees.
 func TestBreakGlassTTLClamp(t *testing.T) {
-	w := newWorld(t, nil)
+	w := newWorldCfg(t, nil, func(c *service.Config) { c.MaxBreakGlassPer24h = -1 })
 	cases := []struct {
 		name string
 		ttl  time.Duration
 		want time.Duration
 	}{
-		{"default", 0, 4 * time.Hour},
-		{"negative", -time.Hour, 4 * time.Hour},
+		{"default", 0, 120 * time.Minute},
+		{"negative", -time.Hour, 120 * time.Minute},
 		{"short kept", time.Hour, time.Hour},
-		{"exactly max", 4 * time.Hour, 4 * time.Hour},
-		{"over max clamped", 24 * time.Hour, 4 * time.Hour},
-		{"one ms over", 4*time.Hour + time.Millisecond, 4 * time.Hour},
+		{"exactly max", 120 * time.Minute, 120 * time.Minute},
+		{"121m clamped", 121 * time.Minute, 120 * time.Minute},
+		{"over max clamped", 24 * time.Hour, 120 * time.Minute},
+		{"one ms over", 120*time.Minute + time.Millisecond, 120 * time.Minute},
 	}
 	for _, c := range cases {
 		b := w.openBG(c.ttl)
@@ -64,11 +65,11 @@ func TestBreakGlassTTLClamp(t *testing.T) {
 			t.Errorf("%s: ttl %v, want %v", c.name, got, c.want)
 		}
 	}
-	// A direct insert past four hours is refused by the schema.
+	// A direct insert past 120 minutes is refused by the migration 0037 trigger.
 	_, err := w.Store.DB().Exec(`INSERT INTO break_glass_sessions(id,network_id,operator_label,reason,opened_at,expires_at)
-		VALUES ('x',?, 'o','r',0,14400001)`, w.net.ID)
+		VALUES ('x',?, 'o','r',0,7200001)`, w.net.ID)
 	if err == nil {
-		t.Error("schema accepted a session longer than four hours")
+		t.Error("schema accepted a session longer than 120 minutes")
 	}
 	// Closed sessions cannot be reopened or edited.
 	b := w.openBG(time.Hour)
@@ -101,7 +102,7 @@ func TestBreakGlassInputAndAuthority(t *testing.T) {
 	}
 }
 
-// Expiry at the four hour boundary: live one millisecond before, over at the instant.
+// Expiry at the 120-minute boundary: live one millisecond before, over at the instant.
 func TestBreakGlassExpiryBoundary(t *testing.T) {
 	w := newWorld(t, nil)
 	wantCode(t, w.Svc.RequireBreakGlass(w.Ctx, w.net.ID), domain.ErrForbidden) // none yet
@@ -109,7 +110,7 @@ func TestBreakGlassExpiryBoundary(t *testing.T) {
 	if err := w.Svc.RequireBreakGlass(w.Ctx, w.net.ID); err != nil {
 		t.Fatal(err)
 	}
-	w.Clock.Advance(4*time.Hour - time.Millisecond)
+	w.Clock.Advance(120*time.Minute - time.Millisecond)
 	if err := w.Svc.RequireBreakGlass(w.Ctx, w.net.ID); err != nil {
 		t.Fatalf("session over one millisecond early: %v", err)
 	}

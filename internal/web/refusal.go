@@ -108,6 +108,14 @@ var fieldLabels = map[string]string{
 	"decision":          messages.Text("validation.label.decision"),
 	"recommendation":    messages.Text("validation.label.recommendation"),
 	"conflict_attested": messages.Text("validation.label.conflict_attested"),
+	// Swarm C emergency accountability field labels.
+	"escalation_operator":    messages.Text("validation.label.escalation_operator"),
+	"session_id":             messages.Text("validation.label.session_id"),
+	"reviewer_operator":      messages.Text("validation.label.reviewer_operator"),
+	"author_operator":        messages.Text("validation.label.author_operator"),
+	"notify_delay":           messages.Text("validation.label.notify_delay"),
+	"notify_delay_condition": messages.Text("validation.label.notify_delay_condition"),
+	"remediation_status":     messages.Text("validation.label.remediation_status"),
 }
 
 func label(f string) string {
