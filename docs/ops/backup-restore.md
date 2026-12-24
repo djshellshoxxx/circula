@@ -151,6 +151,7 @@ Before any migration of an existing database, a backup is taken with reason `pre
 changing anything: when it was taken and why, the integrity and ledger results recorded at that time, and whether it
 passes the checks `restore` runs first (checksum, manifest signature, rollback anchor, encryption policy). Run it with
 the same configuration as `serve` so that the keys are available. `pre-restore` backups are skipped.
+Without a `backup-key` the status is never healthy, because `restore` then needs `-allow-unsigned`.
 
 The newest backup is stale when it is older than `-max-age` (default: `backup-interval` plus 2 hours). Exit codes: `0`
 healthy, `1` attention needed (none, stale, unreadable or failing a check), `3` the ledger check failed when the backup
