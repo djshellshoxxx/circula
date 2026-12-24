@@ -6,6 +6,8 @@
 //! capacity, status transitions, notifications, audit and idempotency in the
 //! same unit. No state is changed here.
 
+use core::fmt;
+
 use crate::{next_dispute_status, DisputeCommand, DisputeOutcome, DisputeStatus};
 
 /// AUD4-F02 cooldown after credential recovery, in milliseconds.
@@ -150,6 +152,14 @@ impl DecisionError {
     }
 }
 
+impl fmt::Display for DecisionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}
+
+impl core::error::Error for DecisionError {}
+
 /// Evaluate a fresh decision after replay lookup. Supply the remaining amount
 /// from the locked original transaction. A requested amount of zero represents
 /// omission in the Go service, after the HTTP adapter validates the wire value.
@@ -252,4 +262,49 @@ pub fn plan_decision<'a>(
         reversal,
         waiver_used,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::string::ToString;
+
+    #[test]
+    fn decision_error_is_core_error_with_fixed_display() {
+        for (e, text) in [
+            (DecisionError::Forbidden, "forbidden"),
+            (DecisionError::ValidationFailed, "validation-failed"),
+            (DecisionError::InvalidState, "invalid-transaction-state"),
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert_eq!(dyn_err.to_string(), text);
+            assert_eq!(dyn_err.to_string(), e.code());
+            assert!(dyn_err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn decision_error_display_never_echoes_dispute_text() {
+        const SECRET: &str = "secret-rationale-7f3a";
+        let reviewer = Reviewer {
+            roles: &[Role::Reviewer],
+            active: true,
+            mfa_satisfied: true,
+            recovery_age_ms: None,
+            participation: &[],
+            resetter_participation: &[],
+        };
+        let decision = Decision::Resolve {
+            status: DisputeStatus::Open,
+            responded: true,
+            response_due_ms: 0,
+            waive_reason: Some(SECRET),
+            outcome: DisputeOutcome::Dismissed,
+        };
+        let err = plan_decision(&reviewer, decision, SECRET, -1, 0)
+            .err()
+            .expect("negative remaining amount is refused");
+        assert_eq!(err, DecisionError::ValidationFailed);
+        assert!(!err.to_string().contains(SECRET));
+    }
 }

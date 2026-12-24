@@ -6,6 +6,8 @@
 //! when acquiring a stored archive. An authorization here never grants access to
 //! another person's job or overrides an erasure interrupt during streaming.
 
+use core::fmt;
+
 use crate::MemberStatus;
 use serde::{Deserialize, Serialize};
 
@@ -107,6 +109,14 @@ impl ExportError {
         }
     }
 }
+
+impl fmt::Display for ExportError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}
+
+impl core::error::Error for ExportError {}
 
 /// Required row restrictions on the authorized table set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -276,5 +286,54 @@ impl<'a> Snapshot<'a> {
             (Projection::ExcludeViewerSignals, Some(id)) => id != member && Some(id) != other,
             _ => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::string::ToString;
+
+    const SECRET: &str = "secret-identity-7f3a";
+
+    fn authority(actor: Principal) -> Authority<'static> {
+        Authority {
+            identity: Identity {
+                network_id: SECRET,
+                actor_id: SECRET,
+                member_id: Some(SECRET),
+            },
+            actor,
+            read: true,
+            network_visible: true,
+            admin: false,
+            mfa_missing: false,
+            erased: false,
+            report_conflict: false,
+        }
+    }
+
+    #[test]
+    fn export_error_is_core_error_with_fixed_display() {
+        for (e, text) in [
+            (ExportError::Forbidden, "forbidden"),
+            (ExportError::NotFound, "not-found"),
+            (ExportError::Unauthenticated, "unauthenticated"),
+            (ExportError::RateLimited, "rate-limited"),
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert_eq!(dyn_err.to_string(), text);
+            assert_eq!(dyn_err.to_string(), e.code());
+            assert!(dyn_err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn export_error_display_never_echoes_identities() {
+        let err = ExportScope::Mine
+            .authorize_download(&authority(Principal::Anonymous))
+            .unwrap_err();
+        assert_eq!(err, ExportError::Unauthenticated);
+        assert!(!err.to_string().contains(SECRET));
     }
 }
