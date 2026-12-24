@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/state-machines.v1.schema.json",
+  "title": "Circula Formal Deterministic State Machines",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "machines"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.state-machines.v1"
+    },
+    "machines": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/StateMachine"
+      }
+    }
+  },
+  "$defs": {
+    "SourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "symbols"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "Transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "command",
+        "to",
+        "guards",
+        "effect",
+        "audit_action"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_action": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "Submachine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "states",
+        "initial",
+        "terminal",
+        "transitions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "states": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "initial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminal": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Transition"
+          }
+        }
+      }
+    },
+    "PendingDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "owner-decision-pending"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "StateMachine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "cps_volumes",
+        "requirements",
+        "source_refs",
+        "states",
+        "initial",
+        "terminal",
+        "transitions",
+        "invariants"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "member_lifecycle",
+            "dispute_lifecycle",
+            "pending_adjustment_lifecycle",
+            "break_glass_lifecycle",
+            "network_lifecycle",
+            "erasure_deferral_lifecycle"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cps_volumes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^CPS-0[01][0-9]$"
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "states": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "initial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminal": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "constants": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "domain_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "persisted_statuses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "derived_statuses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "in_memory_overlays": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "conceptual_status_mapping": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "persisted_status",
+                  "distinguished_by"
+                ],
+                "properties": {
+                  "persisted_status": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "distinguished_by": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "domain_transition_matrix": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "account_state_for": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "frozen",
+                  "closed"
+                ]
+              }
+            },
+            "go_status_method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "orthogonal_read_only_flags": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Transition"
+          }
+        },
+        "submachines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Submachine"
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "open_owner_decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PendingDecision"
+          }
+        }
+      }
+    }
+  }
+}

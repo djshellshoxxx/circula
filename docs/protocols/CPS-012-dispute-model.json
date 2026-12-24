@@ -1,0 +1,214 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-012",
+  "title": "Dispute Decisions, Reviewer Independence, Response Gate, and Re-Review",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "authority_citations": [
+    {
+      "id": "DEC-039",
+      "source": "docs/DECISIONS.md#section-1",
+      "status": "implemented-as-built",
+      "summary": "Upheld reversal blocked by LED-5 moves dispute to posting_pending with zero entries; resolved via audited time-limited limit override and RetryDisputePosting"
+    },
+    {
+      "id": "DEC-014",
+      "source": "docs/DECISIONS.md#section-5",
+      "status": "approved-in-decisions",
+      "summary": "Break-glass-only administrators cannot resolve disputes, retry posting, or decide re-reviews (lasting reviewer role still qualifies)"
+    },
+    {
+      "id": "AUD4-F02",
+      "source": "docs/DECISIONS.md#section-6",
+      "status": "implemented-as-built",
+      "summary": "72-hour credential recovery cooldown (259200000 ms) and credential-resetter conflict exclusion across all dispute decision paths"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/service/disputes.go",
+      "symbols": [
+        "OpenDispute",
+        "independent",
+        "decideSetup",
+        "StartDisputeReview",
+        "WithdrawDispute"
+      ]
+    },
+    {
+      "file": "internal/service/disputes_decide.go",
+      "symbols": [
+        "ResolveDispute",
+        "responseGate",
+        "RetryDisputePosting"
+      ]
+    },
+    {
+      "file": "internal/service/disputes_response.go",
+      "symbols": [
+        "RespondToDispute",
+        "RequestReReview",
+        "DecideReReview",
+        "ReReviewConfirmed"
+      ]
+    },
+    {
+      "file": "internal/service/recovery.go",
+      "symbols": [
+        "CredentialRecoveryCooldown",
+        "requireCredentialCooldown",
+        "requireNoResetByParty"
+      ]
+    },
+    {
+      "file": "internal/domain/statemachine.go",
+      "symbols": [
+        "NextDisputeStatus",
+        "DisputeStatus",
+        "DisputeOutcome"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "dispute-vectors.json"
+  ],
+  "constants": {
+    "credential_recovery_cooldown_ms": 259200000,
+    "max_rationale_runes": 2000,
+    "max_waive_reason_runes": 500,
+    "decision_target_days": 14,
+    "dispute_categories": [
+      "not_delivered",
+      "quality",
+      "wrong_amount",
+      "unauthorised",
+      "other"
+    ],
+    "resolve_outcomes": [
+      "dismissed",
+      "upheld",
+      "partially_upheld"
+    ],
+    "re_review_outcomes": [
+      "confirmed",
+      "upheld",
+      "partially_upheld"
+    ]
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "open-write-and-freeze",
+      "condition": "authenticate actor, enforce ScopeWrite, tenant membership, and non-frozen network",
+      "outcome": "proceed|refuse",
+      "error_code": "unauthenticated|forbidden|not-found|network-frozen"
+    },
+    {
+      "step": 2,
+      "id": "lasting-decider-and-mfa",
+      "condition": "require active membership, lasting reviewer or lasting admin (not break-glass-only admin), and required admin MFA",
+      "outcome": "proceed|refuse",
+      "error_code": "forbidden"
+    },
+    {
+      "step": 3,
+      "id": "credential-recovery-cooldown",
+      "condition": "now < latest_recovery_or_reset_at + 259200000ms (equality ends cooldown)",
+      "outcome": "refuse",
+      "error_code": "forbidden"
+    },
+    {
+      "step": 4,
+      "id": "durable-idempotency",
+      "condition": "apply CPS-002 §7.1 for dispute.resolve or dispute.rereview.decide",
+      "outcome": "replay|proceed|refuse",
+      "error_code": "idempotency-key-required|idempotency-key-reused"
+    },
+    {
+      "step": 5,
+      "id": "load-dispute-and-trade",
+      "condition": "load network-scoped dispute and original trade; for re-review require status==requested",
+      "outcome": "proceed|refuse",
+      "error_code": "not-found|invalid-transaction-state"
+    },
+    {
+      "step": 6,
+      "id": "decider-and-resetter-independence",
+      "condition": "exclude any trade party, proposer, accepter, author of any prior reversal (complete history search), opener, and (for re-review) original reviewer; also exclude if any past credential resetter of the decider has those conflicts (plus requester on re-review)",
+      "outcome": "proceed|refuse",
+      "error_code": "forbidden"
+    },
+    {
+      "step": 7,
+      "id": "rationale-and-response-gate",
+      "condition": "validate trimmed non-empty rationale (<=2000 runes before trim); on initial resolve require submitted response, now >= ResponseDeadline (from opening PolicyVersion), or explicit waive_reason (1..500 runes)",
+      "outcome": "proceed|refuse",
+      "error_code": "validation-failed|invalid-transaction-state"
+    },
+    {
+      "step": 8,
+      "id": "outcome-amount-and-commit-boundary",
+      "condition": "validate outcome/amount table against remaining R = orig.Amount - orig.ReversedTotal; on initial resolve LED-5 refusal commits posting_pending; on re-review LED-5 or live-dispute refusal rolls back entirely",
+      "outcome": "resolved|posting_pending|decided|refuse",
+      "error_code": "validation-failed|invalid-transaction-state|insufficient-available-credit"
+    }
+  ],
+  "rules": [
+    {
+      "id": "DISP-01",
+      "title": "Immutable Opening Policy Binding",
+      "predicate": "dispute opened at time T under PolicyVersion V",
+      "effect": "ResponseDeadline and ReReviewCloses are computed strictly from PolicyVersion V; later policy edits never alter them (GOV-001, DAT-051)."
+    },
+    {
+      "id": "DISP-02",
+      "title": "Outcome-Amount Matrix",
+      "predicate": "R = orig.Amount - orig.ReversedTotal",
+      "effect": "dismissed/confirmed require input 0 (reversal 0); upheld accepts input 0 or R (reversal R); partially_upheld requires 1 <= input <= R (reversal input); any other value returns validation-failed.",
+      "error_code": "validation-failed"
+    },
+    {
+      "id": "DISP-03",
+      "title": "Resetter Conflict Non-Disclosure",
+      "predicate": "any admin who ever reset the decider's credentials is conflicted on the dispute or re-review",
+      "effect": "Refuse with forbidden even after 72h cooldown expires, without disclosing resetter identities to the caller (AUD4-F02).",
+      "error_code": "forbidden"
+    },
+    {
+      "id": "DISP-04",
+      "title": "Re-Review Isolation Under Concurrent Live Dispute",
+      "predicate": "re-review reversal amount > 0 && trade.Status == disputed",
+      "effect": "Refuse with invalid-transaction-state and preserve re-review as requested so an active newer dispute is never stranded (A1-03, DEC-052).",
+      "error_code": "invalid-transaction-state"
+    }
+  ],
+  "invariants": [
+    "All authority, conflict, cooldown, policy, and ledger checks execute inside one serialized write transaction",
+    "Reversal, transaction status transition, dispute decision, notifications, separate reversal audit, and idempotency record commit atomically",
+    "An initial resolve blocked by LED-5 writes zero entries, leaves the trade disputed, and persists dispute status=posting_pending",
+    "A failed re-review reversal writes zero changes and leaves the re-review in status=requested"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "DEC-012",
+      "status": "owner-decision-pending",
+      "summary": "Owner sign-off on default dispute response and appeal timeline lengths"
+    },
+    {
+      "id": "DEC-077",
+      "status": "owner-decision-pending",
+      "summary": "Whether reviewer identity is disclosed to parties (API includes reviewer_id; web omits it)"
+    },
+    {
+      "id": "D6-CPS012",
+      "status": "owner-decision-pending",
+      "summary": "Clarification on initial upheld resolution when remaining reversible amount R == 0"
+    },
+    {
+      "id": "OPEN-SEMANTICS-4",
+      "status": "owner-decision-pending",
+      "summary": "2026-12-16 open semantics #4: threshold defining high-impact disputes requiring two independent reviewers"
+    }
+  ]
+}

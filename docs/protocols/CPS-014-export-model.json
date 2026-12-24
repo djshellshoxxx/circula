@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-014",
+  "title": "Authorized Exports, Dual-Phase Snapshot Recheck, Quota, and Projections",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "authority_citations": [
+    {
+      "id": "FR-090..095",
+      "source": "docs/specs/04-functional-requirements.md",
+      "status": "implemented-as-built",
+      "summary": "Scoped exports (mine, ledger, members, audit, full), consistent snapshot manifest/reconciliation, and bounded byte/duration limits (32 MiB, 30s)"
+    },
+    {
+      "id": "SEC-026",
+      "source": "docs/DECISIONS.md#section-5",
+      "status": "approved-in-decisions",
+      "summary": "Activity signals exported only in admin full scope, omitting signals naming the non-system viewer; never in mine scope"
+    },
+    {
+      "id": "SA-11-SA2-17",
+      "source": "internal/service/export.go",
+      "status": "implemented-as-built",
+      "summary": "Hourly per-member export quota (default 30/h), live re-authorization before snapshot creation and download, and erasure revocation of mine export"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/service/export.go",
+      "symbols": [
+        "ExportSchemaVersion",
+        "DefaultExportMaxBytes",
+        "DefaultExportMaxDuration",
+        "AuthorizeExportDownload",
+        "authorizeExport",
+        "Export"
+      ]
+    },
+    {
+      "file": "internal/service/export_write.go",
+      "symbols": [
+        "writeExport"
+      ]
+    },
+    {
+      "file": "internal/store/sqlite_export.go",
+      "symbols": [
+        "ExportRows"
+      ]
+    },
+    {
+      "file": "internal/api/h_export.go",
+      "symbols": [
+        "exportCreate",
+        "exportDownload"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "export-vectors.json"
+  ],
+  "constants": {
+    "export_schema_version": 1,
+    "default_exports_per_hour": 30,
+    "quota_window_ms": 3600000,
+    "default_export_max_bytes": 33554432,
+    "default_export_max_duration_ms": 30000,
+    "scopes": [
+      "mine",
+      "ledger",
+      "members",
+      "audit",
+      "full"
+    ],
+    "formats": [
+      "csv",
+      "json"
+    ]
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "validate-scope-and-format",
+      "condition": "scope not in {mine, ledger, members, audit, full} OR (action == create && format not in {csv, json})",
+      "outcome": "refuse",
+      "error_code": "validation-failed"
+    },
+    {
+      "step": 2,
+      "id": "network-and-scope-read",
+      "condition": "require ScopeRead (unless System), network existence, matching token network scope, authenticated person, and network membership",
+      "outcome": "proceed|refuse",
+      "error_code": "forbidden|unauthenticated|not-found",
+      "notes": "Uses ScopeRead so frozen, suspended, or closed networks remain exportable."
+    },
+    {
+      "step": 3,
+      "id": "mine-scope-eligibility",
+      "condition": "scope == mine && (System actor || member absent || member.Status == pending || member_erasures exists)",
+      "outcome": "refuse",
+      "error_code": "forbidden",
+      "notes": "Active, suspended, and departed non-erased members may export their own history."
+    },
+    {
+      "step": 4,
+      "id": "network-wide-admin-authority",
+      "condition": "scope in {ledger, members, audit, full} && !System && !(active member && effective admin && !mfa_missing)",
+      "outcome": "refuse",
+      "error_code": "forbidden"
+    },
+    {
+      "step": 5,
+      "id": "report-subject-conflict-guard",
+      "condition": "scope in {audit, full} && !System && viewer is subject of any report (open or closed) or any report subject is unresolved",
+      "outcome": "refuse",
+      "error_code": "forbidden",
+      "notes": "Fails closed without disclosing conflict or reporter details."
+    },
+    {
+      "step": 6,
+      "id": "creation-quota-audit-and-snapshot-recheck",
+      "condition": "for create: enforce per-member hourly export.created quota (inclusive cutoff now-1h, System exempt), commit export.created audit event, then re-run steps 2..5 inside the single read snapshot before creating any file",
+      "outcome": "allow|refuse",
+      "error_code": "rate-limited|forbidden|not-found|unauthenticated",
+      "notes": "If snapshot recheck fails, admission audit stays committed and zero files are emitted."
+    }
+  ],
+  "rules": [
+    {
+      "id": "EXP-01",
+      "title": "Scope Projections",
+      "predicate": "authorized export creation",
+      "effect": "mine: own transactions & own entries; ledger: accounts, transactions, status_events, entries; members: members, roles; audit: audit_events; full: all above plus listings, disputes, policies, and activity_signals (omitting signals naming non-system viewer)."
+    },
+    {
+      "id": "EXP-02",
+      "title": "Secret Exclusion and CSV Formula Neutralization",
+      "predicate": "every exported row and format",
+      "effect": "Credentials, password hashes, session/API tokens, MFA seeds, and recovery codes are unreachable by column allowlists; CSV text cells starting with formula triggers are neutralized."
+    },
+    {
+      "id": "EXP-03",
+      "title": "Retained Download Reauthorization",
+      "predicate": "AuthorizeExportDownload on retained artifact bound to (person, network, recorded scope)",
+      "effect": "Re-evaluates live steps 1..5 in read-only view without consuming creation quota or writing a second export.created audit event (SA2-17)."
+    }
+  ],
+  "invariants": [
+    "All exported tables and the manifest ledger_seq and reconciliation summary come from one consistent read-only snapshot (DAT-037)",
+    "Trading availability (suspended, frozen, closing, closed) never blocks authorized read-only exports",
+    "Credentials, session/API tokens, MFA material, and recovery codes never appear in any export scope",
+    "Activity signals naming the non-system viewer as either member of a pair are omitted from full exports (SEC-026)"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "SEC-026-COUNSEL-EXPORT",
+      "status": "owner-decision-pending",
+      "summary": "Counsel review on whether data-access law requires including abuse signals in a data subject's own export (excluded until answered)"
+    },
+    {
+      "id": "OQ-FR-3",
+      "status": "owner-decision-pending",
+      "summary": "Operator-tunable export byte and duration bounds (defaults 32 MiB and 30s implemented)"
+    }
+  ]
+}

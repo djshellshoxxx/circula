@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/checkpoint-v1.schema.json",
+  "title": "Circula External Signed Checkpoint v1 Schema and Conformance Vectors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "status",
+    "baseline",
+    "schema_version",
+    "domain_prefix",
+    "domain_prefix_hex",
+    "signers",
+    "preimage_vectors",
+    "public_key_vectors",
+    "single_signer_vectors",
+    "quorum_vectors",
+    "progression_vectors",
+    "open_owner_decisions"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "CPS-013"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "recovered-not-approved",
+        "owner-approved"
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "circula.checkpoint.v1"
+    },
+    "domain_prefix": {
+      "type": "string",
+      "const": "circula.checkpoint.v1\n"
+    },
+    "domain_prefix_hex": {
+      "type": "string",
+      "const": "63697263756c612e636865636b706f696e742e76310a"
+    },
+    "signers": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/TestSigner"
+      }
+    },
+    "preimage_vectors": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/PreimageVector"
+      }
+    },
+    "public_key_vectors": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/PublicKeyVector"
+      }
+    },
+    "single_signer_vectors": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/SingleSignerVector"
+      }
+    },
+    "quorum_vectors": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/QuorumVector"
+      }
+    },
+    "progression_vectors": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "$ref": "#/$defs/ProgressionVector"
+      }
+    },
+    "open_owner_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "const": "owner-decision-pending"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "CheckpointPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "audit_seq",
+        "audit_hash",
+        "ledger_seq",
+        "backup_seq",
+        "created_at_ms"
+      ],
+      "properties": {
+        "network_id": {
+          "type": "string"
+        },
+        "audit_seq": {
+          "type": "integer"
+        },
+        "audit_hash": {
+          "type": "string"
+        },
+        "ledger_seq": {
+          "type": "integer"
+        },
+        "backup_seq": {
+          "type": "integer"
+        },
+        "created_at_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "ValidCheckpointPayload": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CheckpointPayload"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "audit_seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ledger_seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "backup_seq": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "audit_seq": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "audit_hash": {
+                "const": ""
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "audit_hash": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SignedCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "signer_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/CheckpointPayload"
+        },
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "CheckpointAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signer_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "QuorumCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "attestations"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/CheckpointPayload"
+        },
+        "attestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CheckpointAttestation"
+          }
+        }
+      }
+    },
+    "TestSigner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signer_id",
+        "trusted",
+        "seed_hex",
+        "public_key_hex"
+      ],
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted": {
+          "type": "boolean"
+        },
+        "seed_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "public_key_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "PreimageVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "payload",
+        "canonical_preimage_hex"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "$ref": "#/$defs/CheckpointPayload"
+        },
+        "canonical_preimage_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]+$"
+        }
+      }
+    },
+    "PublicKeyVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "public_key_hex",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_key_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidPublicKey"
+          ]
+        }
+      }
+    },
+    "SingleSignerVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "checkpoint",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/SignedCheckpoint"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidSignature",
+            "UnknownSigner",
+            "SignerIdMismatch",
+            "InvalidSignatureEncoding"
+          ]
+        }
+      }
+    },
+    "QuorumVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "threshold",
+        "checkpoint",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/QuorumCheckpoint"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_verified_signers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "DuplicateSigner",
+            "UnknownSigner",
+            "InvalidSignature",
+            "InsufficientQuorum"
+          ]
+        }
+      }
+    },
+    "ProgressionVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "trusted_signers",
+        "previous",
+        "candidate",
+        "expected_valid",
+        "expected_error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_signers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "previous": {
+          "$ref": "#/$defs/SignedCheckpoint"
+        },
+        "candidate": {
+          "$ref": "#/$defs/SignedCheckpoint"
+        },
+        "expected_valid": {
+          "type": "boolean"
+        },
+        "expected_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "InvalidPreviousSignature",
+            "InvalidCandidateSignature",
+            "NegativeSequence",
+            "InvalidAuditHashState",
+            "NetworkIdMismatch",
+            "AuditSeqRollback",
+            "LedgerSeqRollback",
+            "BackupSeqRollback",
+            "AuditHashEquivocation"
+          ]
+        }
+      }
+    }
+  }
+}
