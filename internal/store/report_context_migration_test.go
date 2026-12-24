@@ -177,6 +177,23 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d erasure deferral supersessions", supersessions)
 		}
 		delete(after.Tables, "erasure_deferral_supersessions")
+		// Migration 35 (community governance) adds seven tables; the upgrade must leave them empty.
+		for _, tbl := range []string{
+			"policy_objections",
+			"governance_proposals",
+			"governance_proposal_reviews",
+			"governance_proposal_objections",
+			"reviewer_recusals",
+			"reviewer_nominations",
+			"reviewer_nomination_objections",
+		} {
+			var rows int
+			tu.Must(0, upgraded.DB().QueryRow("SELECT COUNT(*) FROM "+tbl).Scan(&rows))
+			if rows != 0 {
+				t.Fatalf("upgrade invented %d rows in %s", rows, tbl)
+			}
+			delete(after.Tables, tbl)
+		}
 		if !reflect.DeepEqual(noticesBefore, historicalNotifications(t, upgraded.DB())) {
 			t.Fatal("context migration/reopen changed historical notification values")
 		}
