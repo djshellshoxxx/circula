@@ -51,12 +51,13 @@
       "id": "swarm-c",
       "branch": "feat/trading-marketplace-workflows",
       "worktree": "/home/antigravity/circula-worktrees/swarm-c",
-      "head_sha": "82a70bb785bea2742a2e542e512559b897513d41",
+      "head_sha": "9f70b204fc07f6c306aed1d9a41f774bf59ed5f2",
       "original_merge_sha": "c7423ae4c3519137263dd4daa89159adc5dd5f9a",
       "scope": "Trading/marketplace workflows and E13 API listing price filter; relocated en.json keys alongside listing.*/trade.* sections in 3fc8432 for conflict-free merge with swarm-e",
       "owned_files": [
         "docs/TRACEABILITY.md",
         "docs/api/openapi.yaml",
+        "e2e/pages.js",
         "internal/api/h_listings.go",
         "internal/api/listing_price_filter_test.go",
         "internal/api/testdata/route_authz.txt",
@@ -96,9 +97,10 @@
       "id": "swarm-e",
       "branch": "feat/member-ux-accessibility",
       "worktree": "/home/antigravity/circula-worktrees/swarm-e",
-      "head_sha": "8fee558ccbed314e76ef8461f452f226a4593e1d",
+      "head_sha": "c8e5c5733129ce0615a7ae9cd5f18491326c7b66",
       "scope": "Member experience, plain-language mutual-credit clarity, and accessibility improvements",
       "owned_files": [
+        "e2e/tests/contrast.spec.js",
         "internal/web/h_auth.go",
         "internal/web/h_gov.go",
         "internal/web/h_home.go",
@@ -144,17 +146,56 @@
       "docs/TRACEABILITY.md"
     ],
     "commands": [
-      { "cmd": "CGO_ENABLED=1 go test -count=1 -race ./internal/econ/... ./internal/domain/... ./internal/protocolcheck/...", "result": "pass", "detail": "econ 10.866s (re-run 6.270s after composite_test.go comment cleanup), sim 7.470s (seed=2026122401), domain 7.364s, protocolcheck 2.137s" },
-      { "cmd": "go test -count=1 ./internal/contract/...", "result": "pass", "detail": "19.216s" },
-      { "cmd": "go test -count=1 ./internal/api/...", "result": "pass", "detail": "88.189s" },
-      { "cmd": "go test -count=1 ./internal/web/...", "result": "pass", "detail": "internal/web 156.336s, internal/web/messages 0.180s" },
-      { "cmd": "go test -count=1 ./internal/web/... (on swarm-c 3fc8432)", "result": "pass", "detail": "internal/web 119.381s, internal/web/messages 0.083s" },
-      { "cmd": "go vet ./...", "result": "pass" },
-      { "cmd": "make fmt-check", "result": "pass" },
-      { "cmd": "make hygiene", "result": "pass" },
-      { "cmd": "make actions-check", "result": "pass" },
-      { "cmd": "make traceability-check", "result": "pass", "detail": "after make traceability refreshed docs/TRACEABILITY.md (6 insertions, 6 deletions)" },
-      { "cmd": "CGO_ENABLED=0 go build -trimpath ./cmd/circula", "result": "pass" }
+      {
+        "cmd": "CGO_ENABLED=1 go test -count=1 -race ./internal/econ/... ./internal/domain/... ./internal/protocolcheck/...",
+        "result": "pass",
+        "detail": "econ 10.866s (re-run 6.270s after composite_test.go comment cleanup), sim 7.470s (seed=2026122401), domain 7.364s, protocolcheck 2.137s"
+      },
+      {
+        "cmd": "go test -count=1 ./internal/contract/...",
+        "result": "pass",
+        "detail": "19.216s"
+      },
+      {
+        "cmd": "go test -count=1 ./internal/api/...",
+        "result": "pass",
+        "detail": "88.189s"
+      },
+      {
+        "cmd": "go test -count=1 ./internal/web/...",
+        "result": "pass",
+        "detail": "internal/web 156.336s, internal/web/messages 0.180s"
+      },
+      {
+        "cmd": "go test -count=1 ./internal/web/... (on swarm-c 3fc8432)",
+        "result": "pass",
+        "detail": "internal/web 119.381s, internal/web/messages 0.083s"
+      },
+      {
+        "cmd": "go vet ./...",
+        "result": "pass"
+      },
+      {
+        "cmd": "make fmt-check",
+        "result": "pass"
+      },
+      {
+        "cmd": "make hygiene",
+        "result": "pass"
+      },
+      {
+        "cmd": "make actions-check",
+        "result": "pass"
+      },
+      {
+        "cmd": "make traceability-check",
+        "result": "pass",
+        "detail": "after make traceability refreshed docs/TRACEABILITY.md (6 insertions, 6 deletions)"
+      },
+      {
+        "cmd": "CGO_ENABLED=0 go build -trimpath ./cmd/circula",
+        "result": "pass"
+      }
     ]
   }
 }
