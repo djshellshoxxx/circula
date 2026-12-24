@@ -1,0 +1,60 @@
+{{define "content"}}
+<p>{{msg "admin.challenges.intro"}}</p>
+<p class="notice" role="note">{{msg "admin.challenges.independence"}}</p>
+{{with .D}}
+<section aria-labelledby="ch-open-h">
+  <h2 id="ch-open-h">{{msg "admin.challenges.open_heading"}}</h2>
+  {{if .Open}}
+  <ul class="rows">
+  {{range .Open}}<li>
+    <p><strong>{{.Kind}}</strong> &middot; <span class="tag">{{.Status}}</span> &middot; {{msg "admin.challenges.by_member" .MemberName}}</p>
+    <p>{{$sub := msgAround "challenges.submitted_at"}}{{$sub.Before}}{{.Submitted}}{{$sub.After}}{{if .SubjectID}} &middot; {{msg "admin.challenges.subject" .SubjectID}}{{end}}</p>
+    <p>{{msg "admin.challenges.reason" .Reason}}</p>
+    <p class="gov-actions"><a href="/n/{{$.Slug}}/challenges/{{.ID}}">{{msg "challenges.view_detail"}}</a></p>
+    {{if .Eligible}}
+    {{$ok := printf "outcome-%s" .ID}}{{$rk := printf "rationale-%s" .ID}}
+    <form method="post" action="/n/{{$.Slug}}/admin/challenges/{{.ID}}/decide" novalidate>
+      {{template "csrf" $}}{{template "idem" $}}
+      <div class="field{{if $.Err $ok}} has-error{{end}}">
+        <label for="f-{{$ok}}">{{msg "admin.challenges.outcome_label"}}</label>
+        {{with $.Err $ok}}<p class="error" id="e-{{$ok}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+        <select id="f-{{$ok}}" name="outcome"{{if $.Err $ok}} aria-invalid="true" aria-describedby="e-{{$ok}}"{{end}}>
+          <option value="">{{msg "admin.challenges.outcome_choose"}}</option>
+          <option value="upheld"{{if and .Failed (eq ($.Val "outcome") "upheld")}} selected{{end}}>{{msg "admin.challenges.outcome_upheld_opt"}}</option>
+          <option value="rejected"{{if and .Failed (eq ($.Val "outcome") "rejected")}} selected{{end}}>{{msg "admin.challenges.outcome_rejected_opt"}}</option>
+        </select>
+      </div>
+      <div class="field{{if $.Err $rk}} has-error{{end}}">
+        <label for="f-{{$rk}}">{{msg "admin.challenges.rationale_label"}}</label>
+        <p class="hint" id="h-{{$rk}}">{{msg "admin.challenges.rationale_hint"}}</p>
+        {{with $.Err $rk}}<p class="error" id="e-{{$rk}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+        <textarea id="f-{{$rk}}" name="rationale" rows="3" maxlength="2000"{{if $.Err $rk}} aria-invalid="true"{{end}} aria-describedby="h-{{$rk}}{{if $.Err $rk}} e-{{$rk}}{{end}}" required>{{if .Failed}}{{$.Val "rationale"}}{{end}}</textarea>
+      </div>
+      <div class="actions"><button type="submit">{{msg "admin.challenges.submit"}}</button></div>
+    </form>
+    {{else}}
+    <p class="hint">{{.IneligibleReason}}</p>
+    {{end}}
+  </li>{{end}}
+  </ul>
+  {{template "pager" dict "Next" .OpenNext "Href" (printf "/n/%s/admin/challenges?open_after=" $.Slug)}}
+  {{else}}<p>{{msg "admin.challenges.open_empty"}}</p>{{end}}
+</section>
+<section aria-labelledby="ch-decided-h">
+  <h2 id="ch-decided-h">{{msg "admin.challenges.decided_heading"}}</h2>
+  {{if .Decided}}
+  <ul class="rows">
+  {{range .Decided}}<li>
+    <p><strong>{{.Kind}}</strong> &middot; <span class="tag">{{.Outcome}}</span> &middot; {{msg "admin.challenges.by_member" .MemberName}}</p>
+    <p>{{$sub := msgAround "challenges.submitted_at"}}{{$sub.Before}}{{.Submitted}}{{$sub.After}}{{if .DecidedAt}} &middot; {{$dec := msgAround "challenges.decided_at"}}{{$dec.Before}}{{.DecidedAt}}{{$dec.After}}{{end}}{{if .DeciderName}} &middot; {{msg "admin.challenges.decided_by" .DeciderName}}{{end}}</p>
+    <p>{{msg "admin.challenges.reason" .Reason}}</p>
+    {{if .Rationale}}<p>{{msg "challenges.rationale_prefix" .Rationale}}</p>{{end}}
+    <p class="gov-actions"><a href="/n/{{$.Slug}}/challenges/{{.ID}}">{{msg "challenges.view_detail"}}</a></p>
+  </li>{{end}}
+  </ul>
+  {{template "pager" dict "Next" .DecidedNext "Href" (printf "/n/%s/admin/challenges?decided_after=" $.Slug)}}
+  {{else}}<p>{{msg "admin.challenges.decided_empty"}}</p>{{end}}
+</section>
+{{end}}
+<p class="gov-actions"><a href="/n/{{.Slug}}/review">{{msg "admin.challenges.back_review"}}</a></p>
+{{end}}

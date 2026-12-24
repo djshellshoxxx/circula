@@ -160,6 +160,8 @@ web  POST   /n/{slug}/admin/announcements                admin
 web  POST   /n/{slug}/admin/announcements/{id}/delete    admin
 web  GET    /n/{slug}/admin/audit                        admin
 web  GET    /n/{slug}/admin/break-glass                  admin
+web  GET    /n/{slug}/admin/challenges                   reviewer
+web  POST   /n/{slug}/admin/challenges/{id}/decide       reviewer
 web  POST   /n/{slug}/admin/check                        admin
 web  GET    /n/{slug}/admin/exports                      admin
 web  POST   /n/{slug}/admin/exports                      admin
@@ -191,6 +193,9 @@ web  GET    /n/{slug}/admin/terms                        admin
 web  POST   /n/{slug}/admin/terms                        admin
 web  GET    /n/{slug}/about                              member
 web  GET    /n/{slug}/audit                              member
+web  GET    /n/{slug}/challenges                         member
+web  POST   /n/{slug}/challenges                         member
+web  GET    /n/{slug}/challenges/{id}                    member
 web  GET    /n/{slug}/directory                          member
 web  GET    /n/{slug}/disputes                           member
 web  GET    /n/{slug}/disputes/{id}                      member
@@ -199,6 +204,7 @@ web  POST   /n/{slug}/disputes/{id}/{act}                member
 web  GET    /n/{slug}/erase-my-data                      member
 web  POST   /n/{slug}/erase-my-data                      member
 web  POST   /n/{slug}/export                             member
+web  GET    /n/{slug}/governance                         member
 web  GET    /n/{slug}/history                            member
 web  GET    /n/{slug}/inbox                              member
 web  POST   /n/{slug}/inbox/read                         member

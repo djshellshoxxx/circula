@@ -29,6 +29,7 @@
   {{template "field" dict "P" . "Name" "default_credit_limit" "Label" (msg "admin.policy.default_credit_limit") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
   {{template "field" dict "P" . "Name" "max_tx_amount" "Label" (msg "admin.policy.max_tx_amount") "Hint" (msg "admin.policy.amount_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
   {{template "field" dict "P" . "Name" "signup_grant" "Label" (msg "admin.policy.signup_grant") "Hint" (msg "admin.policy.grant_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
+  {{template "field" dict "P" . "Name" "dual_control_threshold" "Label" (msg "admin.policy.dual_control_threshold") "Hint" (msg "admin.policy.dual_control_hint" .Dec (unit .Unit 0 .Dec)) "Mode" "decimal" "Req" true}}
   {{template "field" dict "P" . "Name" "proposal_expiry_days" "Label" (msg "admin.policy.proposal_expiry_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "dispute_window_days" "Label" (msg "admin.policy.dispute_window_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "limit_warning_days" "Label" (msg "admin.policy.limit_warning_days") "Mode" "numeric" "Req" true}}
@@ -36,13 +37,15 @@
   {{template "field" dict "P" . "Name" "re_review_window_days" "Label" (msg "admin.policy.re_review_window_days") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "limit_warning_percent" "Label" (msg "admin.policy.limit_warning_percent") "Hint" (msg "admin.policy.percent_hint") "Mode" "numeric" "Req" true}}
   {{template "field" dict "P" . "Name" "inactivity_days" "Label" (msg "admin.policy.inactivity_days") "Hint" (msg "admin.policy.inactivity_hint") "Mode" "numeric"}}
-  <div class="field"><label for="f-join_mode">{{msg "admin.policy.join_mode"}}</label>
-  <select id="f-join_mode" name="join_mode">
+  <div class="field{{if .Err "join_mode"}} has-error{{end}}"><label for="f-join_mode">{{msg "admin.policy.join_mode"}}</label>
+  {{with .Err "join_mode"}}<p class="error" id="e-join_mode"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+  <select id="f-join_mode" name="join_mode"{{if .Err "join_mode"}} aria-invalid="true" aria-describedby="e-join_mode"{{end}}>
     <option value="invite"{{if eq (.Val "join_mode") "invite"}} selected{{end}}>{{msg "admin.policy.join_invite"}}</option>
     <option value="approval"{{if eq (.Val "join_mode") "approval"}} selected{{end}}>{{msg "admin.policy.join_approval"}}</option>
     <option value="open"{{if eq (.Val "join_mode") "open"}} selected{{end}}>{{msg "admin.policy.join_open"}}</option></select></div>
-  <div class="field"><label for="f-departure_rule">{{msg "admin.policy.departure_rule"}}</label>
-  <select id="f-departure_rule" name="departure_rule">
+  <div class="field{{if .Err "departure_rule"}} has-error{{end}}"><label for="f-departure_rule">{{msg "admin.policy.departure_rule"}}</label>
+  {{with .Err "departure_rule"}}<p class="error" id="e-departure_rule"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+  <select id="f-departure_rule" name="departure_rule"{{if .Err "departure_rule"}} aria-invalid="true" aria-describedby="e-departure_rule"{{end}}>
     <option value="retain"{{if eq (.Val "departure_rule") "retain"}} selected{{end}}>{{msg "admin.policy.departure_retain"}}</option>
     <option value="settle-to-zero"{{if eq (.Val "departure_rule") "settle-to-zero"}} selected{{end}}>{{msg "admin.policy.departure_settle"}}</option></select></div>
   <div class="field{{if .Err "confirm_open_grant_risk"}} has-error{{end}}">

@@ -1,0 +1,118 @@
+{{define "content"}}
+<p>{{msg "governance.intro"}}</p>
+{{with .D}}
+<section aria-labelledby="gov-status-h" class="card">
+  <h2 id="gov-status-h">{{msg "governance.status_heading"}}</h2>
+  <dl class="kv">
+    <dt>{{msg "governance.network_status_label"}}</dt><dd>{{.NetworkStatus}}</dd>
+    <dt>{{msg "governance.decision_method_label"}}</dt><dd>{{msg "governance.decision_method_value"}}</dd>
+    <dt>{{msg "governance.dual_control_label"}}</dt><dd>{{.DualControlStatus}}</dd>
+    <dt>{{msg "governance.policy_version_label"}}</dt><dd>{{msg "governance.policy_version_value" .PolicyVersion}}</dd>
+    <dt>{{msg "governance.your_role_label"}}</dt><dd>{{.YourRole}}</dd>
+  </dl>
+</section>
+
+<section aria-labelledby="gov-links-h">
+  <h2 id="gov-links-h">{{msg "governance.links_heading"}}</h2>
+  <ul class="rows gov-actions">
+    <li><a href="/n/{{$.Slug}}/policy">{{msg "governance.link.policy"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/terms">{{msg "governance.link.terms"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/challenges">{{msg "governance.link.challenges"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin-recovery">{{msg "governance.link.admin_recovery"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/audit">{{msg "governance.link.audit"}}</a></li>
+    {{if .IsReviewer}}
+    <li><a href="/n/{{$.Slug}}/review">{{msg "governance.link.review"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/challenges">{{msg "governance.link.admin_challenges"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/review/activity-signals">{{msg "governance.link.signals"}}</a></li>
+    {{end}}
+    {{if .IsAdmin}}
+    <li><a href="/n/{{$.Slug}}/admin/policy">{{msg "governance.link.admin_policy"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/adjustments/pending">{{msg "governance.link.pending_adjustments"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/break-glass">{{msg "governance.link.break_glass"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/network">{{msg "governance.link.admin_network"}}</a></li>
+    <li><a href="/n/{{$.Slug}}/admin/audit">{{msg "governance.link.admin_audit"}}</a></li>
+    {{end}}
+  </ul>
+</section>
+
+<section aria-labelledby="gov-roles-h">
+  <h2 id="gov-roles-h">{{msg "governance.roles_heading"}}</h2>
+  <div class="scroll" role="region" aria-label="{{msg "governance.roles_table_label"}}" tabindex="0">
+  <table class="stack">
+    <caption>{{msg "governance.roles_caption"}}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{{msg "governance.roles.col_role"}}</th>
+        <th scope="col">{{msg "governance.roles.col_can"}}</th>
+        <th scope="col">{{msg "governance.roles.col_cannot"}}</th>
+        <th scope="col">{{msg "governance.roles.col_limits"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row" data-label="{{msg "governance.roles.col_role"}}">{{msg "governance.role.member.name"}}</th>
+        <td data-label="{{msg "governance.roles.col_can"}}">{{msg "governance.role.member.can"}}</td>
+        <td data-label="{{msg "governance.roles.col_cannot"}}">{{msg "governance.role.member.cannot"}}</td>
+        <td data-label="{{msg "governance.roles.col_limits"}}">{{msg "governance.role.member.limits"}}</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="{{msg "governance.roles.col_role"}}">{{msg "governance.role.reviewer.name"}}</th>
+        <td data-label="{{msg "governance.roles.col_can"}}">{{msg "governance.role.reviewer.can"}}</td>
+        <td data-label="{{msg "governance.roles.col_cannot"}}">{{msg "governance.role.reviewer.cannot"}}</td>
+        <td data-label="{{msg "governance.roles.col_limits"}}">{{msg "governance.role.reviewer.limits"}}</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="{{msg "governance.roles.col_role"}}">{{msg "governance.role.admin.name"}}</th>
+        <td data-label="{{msg "governance.roles.col_can"}}">{{msg "governance.role.admin.can"}}</td>
+        <td data-label="{{msg "governance.roles.col_cannot"}}">{{msg "governance.role.admin.cannot"}}</td>
+        <td data-label="{{msg "governance.roles.col_limits"}}">{{msg "governance.role.admin.limits"}}</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="{{msg "governance.roles.col_role"}}">{{msg "governance.role.recovery_admin.name"}}</th>
+        <td data-label="{{msg "governance.roles.col_can"}}">{{msg "governance.role.recovery_admin.can"}}</td>
+        <td data-label="{{msg "governance.roles.col_cannot"}}">{{msg "governance.role.recovery_admin.cannot"}}</td>
+        <td data-label="{{msg "governance.roles.col_limits"}}">{{msg "governance.role.recovery_admin.limits"}}</td>
+      </tr>
+      <tr>
+        <th scope="row" data-label="{{msg "governance.roles.col_role"}}">{{msg "governance.role.break_glass.name"}}</th>
+        <td data-label="{{msg "governance.roles.col_can"}}">{{msg "governance.role.break_glass.can"}}</td>
+        <td data-label="{{msg "governance.roles.col_cannot"}}">{{msg "governance.role.break_glass.cannot"}}</td>
+        <td data-label="{{msg "governance.roles.col_limits"}}">{{msg "governance.role.break_glass.limits"}}</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="gov-hist-h">
+  <h2 id="gov-hist-h">{{msg "governance.history_heading"}}</h2>
+  <p>{{msg "governance.history_intro"}}</p>
+
+  <h3>{{msg "governance.history_policy_heading"}}</h3>
+  {{if .RecentPolicy}}
+  <ul class="rows">
+  {{range .RecentPolicy}}<li>
+    <p><strong>{{msg "rules.version" (printf "%d" .Version)}}</strong>{{if .Pending}} <span class="tag">{{msg "rules.scheduled"}}</span>{{end}}{{if .Withdrawn}} <span class="tag">{{msg "rules.withdrawn"}}</span>{{end}}</p>
+    {{if .Init}}<p>{{msg "rules.initial"}}</p>{{else}}
+    <p>{{if .Pending}}{{if .NoticeDays}}{{$times := msgAroundTwoCount "rules.announced_scheduled_notice" .NoticeDays}}{{$times.Before}}{{.Announced}}{{$times.Between}}{{.Effective}}{{$times.After}}{{else}}{{$times := msgAroundTwo "rules.announced_scheduled"}}{{$times.Before}}{{.Announced}}{{$times.Between}}{{.Effective}}{{$times.After}}{{end}}{{else if .Withdrawn}}{{$announced := msgAround "rules.announced"}}{{$announced.Before}}{{.Announced}}{{$announced.After}}{{else}}{{$times := msgAroundTwo "rules.in_force"}}{{$times.Before}}{{.Announced}}{{$times.Between}}{{.Effective}}{{$times.After}}{{end}}</p>
+    {{if .Lines}}<ul>{{range .Lines}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>{{msg "governance.history_no_field_changes"}}</p>{{end}}
+    {{if .Reason}}<p>{{msg "rules.reason" .Reason}}</p>{{end}}
+    {{if .NoticeReason}}<p>{{msg "rules.shorter_notice" .NoticeReason}}</p>{{end}}{{end}}
+  </li>{{end}}
+  </ul>
+  <p class="gov-actions"><a href="/n/{{$.Slug}}/policy">{{msg "governance.history_policy_all"}}</a></p>
+  {{else}}<p>{{msg "governance.history_policy_empty"}}</p>{{end}}
+
+  <h3>{{msg "governance.history_recovery_heading"}}</h3>
+  {{if .RecentRecovery}}
+  <div class="scroll" role="region" aria-label="{{msg "admin_recovery.history_caption"}}" tabindex="0">
+  <table class="stack">
+    <caption>{{msg "admin_recovery.history_caption"}}</caption>
+    <thead><tr><th scope="col">{{msg "admin_recovery.col_when"}}</th><th scope="col">{{msg "admin_recovery.col_step"}}</th><th scope="col">{{msg "admin_recovery.col_by"}}</th></tr></thead>
+    <tbody>{{range .RecentRecovery}}<tr><th scope="row" data-label="{{msg "admin_recovery.col_when"}}">{{.When}}</th><td data-label="{{msg "admin_recovery.col_step"}}">{{.Step}}</td><td data-label="{{msg "admin_recovery.col_by"}}">{{.By}}</td></tr>{{end}}</tbody>
+  </table></div>
+  <p class="gov-actions"><a href="/n/{{$.Slug}}/admin-recovery">{{msg "governance.history_recovery_all"}}</a></p>
+  {{else}}<p>{{msg "governance.history_recovery_empty"}}</p>{{end}}
+</section>
+{{end}}
+{{end}}
