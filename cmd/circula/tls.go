@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -90,6 +91,28 @@ func (r *certReloader) reloadOnSIGHUP(logger *slog.Logger) (stop func()) {
 		}
 	}()
 	return func() { signal.Stop(ch); close(done) }
+}
+
+// checkServeFiles validates the files that serve settings name, so that
+// -check-config reports them and serve refuses before it opens or migrates the
+// database (OPS-007). It creates and changes nothing.
+func checkServeFiles(cfg *Config) error {
+	var errs []error
+	if useTLS, err := tlsEnabled(cfg); err != nil {
+		errs = append(errs, &settingError{key: "tls-cert-file", msg: err.Error()})
+	} else if useTLS {
+		if _, err := newCertReloader(cfg.TLSCertFile, cfg.TLSKeyFile); err != nil {
+			errs = append(errs, &settingError{key: "tls-cert-file", msg: err.Error()})
+		}
+	}
+	if p := cfg.AuditMirrorFile; p != "" {
+		if fi, err := os.Stat(filepath.Dir(p)); err != nil || !fi.IsDir() {
+			errs = append(errs, &settingError{key: "audit-mirror-file", msg: fmt.Sprintf("directory %s does not exist", filepath.Dir(p))})
+		} else if fi, err := os.Stat(p); err == nil && fi.IsDir() {
+			errs = append(errs, &settingError{key: "audit-mirror-file", msg: p + " is a directory"})
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // tlsEnabled validates the tls-* settings: both or neither, and an https
