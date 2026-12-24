@@ -4,6 +4,7 @@ package main
 
 import (
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"strconv"
@@ -25,9 +26,9 @@ func fsStats(path string) volumeStats {
 		res.Error = "invalid filesystem block size"
 		return res
 	}
-	bsize := uint64(st.Bsize)
+	bsize := uint64(st.Bsize) //nolint:gosec // G115: checked positive above
 	total := st.Blocks * bsize
-	avail := uint64(st.Bavail) * bsize
+	avail := st.Bavail * bsize
 	if avail > total {
 		avail = total
 	}
@@ -79,7 +80,7 @@ func probeLock(path string) lockProbeResult {
 		if errors.Is(err, syscall.EWOULDBLOCK) {
 			res.Held = true
 			res.State = "locked"
-			if b, rerr := os.ReadFile(path); rerr == nil {
+			if b, rerr := io.ReadAll(io.LimitReader(f, 64)); rerr == nil {
 				if pid, perr := strconv.Atoi(strings.TrimSpace(string(b))); perr == nil && pid > 0 {
 					res.HolderPID = pid
 				}

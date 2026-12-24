@@ -22,10 +22,10 @@ func TestDoctorHealthyInstanceJSONAndText(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	encSecret := "enc-key-material-very-secret-0123456789"
-	signSecret := "sign-key-material-very-secret-9876543210"
-	anchorSecret := "anchor-key-material-very-secret-55555555"
-	metricsSecret := "metrics-bearer-secret-token-77777777"
+	encSecret := strings.Repeat("e", 32)
+	signSecret := strings.Repeat("s", 32)
+	anchorSecret := strings.Repeat("a", 32)
+	metricsSecret := strings.Repeat("m", 32)
 	encFile := writeSecret(t, encSecret, 0o600)
 	signFile := writeSecret(t, signSecret, 0o600)
 	anchorFile := writeSecret(t, anchorSecret, 0o600)

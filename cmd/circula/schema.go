@@ -40,25 +40,9 @@ func inspectSchema(ctx context.Context, path string) (schemaState, error) {
 	return store.InspectSchema(ctx, path)
 }
 
-// inspectSchemaReadOnly reads schema state via OpenReadOnly without migrating
-// or checkpointing WAL.
-func inspectSchemaReadOnly(ctx context.Context, path string) (schemaState, error) {
-	if err := checkInterruptedRestore(ctx, path); err != nil {
-		return schemaState{}, err
-	}
-	return store.InspectSchemaReadOnly(ctx, path)
-}
-
-// inspectDBHealth reads database integrity, pragmas, page counts and aggregate
-// non-PII operational counts without writing, checkpointing WAL, or migrating.
-func inspectDBHealth(ctx context.Context, path string) (*dbHealthReport, error) {
-	if err := checkInterruptedRestore(ctx, path); err != nil {
-		return nil, err
-	}
-	return store.InspectDBHealth(ctx, path)
-}
-
-// inspectDBHealthAt is inspectDBHealth evaluated at a caller-supplied UTC time.
+// inspectDBHealthAt reads database integrity, pragmas, page counts and
+// aggregate non-PII operational counts at a caller-supplied UTC time without
+// writing, checkpointing WAL, or migrating.
 func inspectDBHealthAt(ctx context.Context, path string, now time.Time) (*dbHealthReport, error) {
 	if err := checkInterruptedRestore(ctx, path); err != nil {
 		return nil, err
