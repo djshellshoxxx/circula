@@ -19,9 +19,10 @@
       "id": "swarm-a",
       "branch": "feat/econ-engine-credit-circulation",
       "worktree": "/home/antigravity/circula-worktrees/swarm-a",
-      "head_sha": "ff24a76eb7354cdf2aa53d9d90b07f0c289c99d4",
+      "head_sha": "25a26c20acf50aee1c2f81f0a03e272ec2f511c7",
       "scope": "Pure credit policy, probation, trust score (CPS-009 draft), and circulation metrics (CPS-005 draft)",
       "owned_files": [
+        "docs/TRACEABILITY.md",
         "docs/dev/econ-engine-credit-circulation.md",
         "internal/econ/circulation.go",
         "internal/econ/circulation_test.go",
@@ -50,10 +51,11 @@
       "id": "swarm-c",
       "branch": "feat/trading-marketplace-workflows",
       "worktree": "/home/antigravity/circula-worktrees/swarm-c",
-      "head_sha": "3fc84323d2585c4ba555bd3c0198a9ea04d5b163",
+      "head_sha": "82a70bb785bea2742a2e542e512559b897513d41",
       "original_merge_sha": "c7423ae4c3519137263dd4daa89159adc5dd5f9a",
       "scope": "Trading/marketplace workflows and E13 API listing price filter; relocated en.json keys alongside listing.*/trade.* sections in 3fc8432 for conflict-free merge with swarm-e",
       "owned_files": [
+        "docs/TRACEABILITY.md",
         "docs/api/openapi.yaml",
         "internal/api/h_listings.go",
         "internal/api/listing_price_filter_test.go",
@@ -94,7 +96,7 @@
       "id": "swarm-e",
       "branch": "feat/member-ux-accessibility",
       "worktree": "/home/antigravity/circula-worktrees/swarm-e",
-      "head_sha": "e0e18bb5d2d46e9fb384948b1f8dba473fec85d8",
+      "head_sha": "8fee558ccbed314e76ef8461f452f226a4593e1d",
       "scope": "Member experience, plain-language mutual-credit clarity, and accessibility improvements",
       "owned_files": [
         "internal/web/h_auth.go",
