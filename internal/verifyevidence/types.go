@@ -35,7 +35,7 @@ const (
 	ErrDoubleEntryViolation       FailureCode = "E_DOUBLE_ENTRY_VIOLATION"
 	ErrConservationViolation      FailureCode = "E_CONSERVATION_VIOLATION"
 	ErrReversalMismatch           FailureCode = "E_REVERSAL_MISMATCH"
-	ErrCreditLimitViolation       FailureCode = "E_CREDIT_LIMIT_VIOLATION"
+	ErrCreditLimitViolation       FailureCode = "E_CREDIT_LIMIT_VIOLATION" //nolint:gosec // G101 false positive: failure code enum constant, not a credential
 	ErrCreditWitnessInvalid       FailureCode = "E_CREDIT_WITNESS_INVALID"
 	ErrLedgerSeqViolation         FailureCode = "E_LEDGER_SEQ_VIOLATION"
 	ErrSystemAccountViolation     FailureCode = "E_SYSTEM_ACCOUNT_VIOLATION"

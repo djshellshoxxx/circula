@@ -170,7 +170,9 @@ func VerifySelectiveInclusionWithVerifier(
 		res.addResidualRisk("without a signed external checkpoint, an operator could fabricate a tree containing the disclosed leaf and supply its matching committed_root")
 	}
 
-	res.Stats["tree_size"] = int64(bundle.TreeSize)
+	if bundle.TreeSize <= math.MaxInt64 {
+		res.Stats["tree_size"] = int64(bundle.TreeSize)
+	}
 	res.Stats["audit_path_len"] = int64(len(bundle.AuditPath))
 	res.Stats["unrelated_rows_required"] = 0
 
