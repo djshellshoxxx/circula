@@ -3,6 +3,11 @@
 //! Wire format matches Go `cmd/circula/backupcrypt.go` byte-for-byte:
 //! - `header  = magic "CIRCBK1" (7) | kdf (1) | chunk_size (4, BE) | salt (16) | nonce_prefix (8)`
 //! - `chunk i = AES-256-GCM(key, nonce = prefix | i (4, BE), aad = header | i (8, BE) | final (1))`
+//!
+//! Zeroization is best effort. Heap buffers, the AES key schedule and Argon2
+//! memory are scrubbed on drop. Not covered: stack and register copies, HKDF and
+//! SHA-256 internal state, and the GHASH key on x86 and x86-64, where the
+//! `polyval` 0.6 runtime-detected type does not scrub itself.
 
 use crate::secret::{SecretBytes, SecretKey32};
 use aes_gcm::aead::{Aead, KeyInit, Payload};
@@ -366,6 +371,14 @@ fn build_header(
 ///
 /// Passing `chunk_size == 0` selects [`DEFAULT_CHUNK_SIZE`]. Values exceeding
 /// [`MAX_CHUNK_SIZE`] are rejected with [`BackupError::InvalidHeader`].
+///
+/// # Security
+///
+/// `salt` and `nonce_prefix` must both be fresh output of a cryptographically
+/// secure random generator on every call, as Go `newEncryptWriter` does. This
+/// function cannot detect reuse. Repeating both under the same `secret` reuses
+/// AES-GCM nonces under one key, which reveals the XOR of the plaintexts and
+/// allows forged containers. Never hardcode, derive or retry with old values.
 pub fn encrypt_backup(
     plaintext: &[u8],
     secret: &[u8],
