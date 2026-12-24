@@ -1,0 +1,741 @@
+{
+  "protocol": "CPS-013",
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "schema_version": "circula.checkpoint.v1",
+  "domain_prefix": "circula.checkpoint.v1\n",
+  "domain_prefix_hex": "63697263756c612e636865636b706f696e742e76310a",
+  "signers": [
+    {
+      "signer_id": "witness-01",
+      "trusted": true,
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "public_key_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+    },
+    {
+      "signer_id": "witness-02",
+      "trusted": true,
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "public_key_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+    },
+    {
+      "signer_id": "witness-03",
+      "trusted": true,
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "public_key_hex": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+    },
+    {
+      "signer_id": "rogue-witness",
+      "trusted": false,
+      "seed_hex": "9999999999999999999999999999999999999999999999999999999999999999",
+      "public_key_hex": "332ebe8d27cb7323b3a401c1c13b5dd64bccc0e10ecda1c2b5d11a03779a85e5"
+    }
+  ],
+  "preimage_vectors": [
+    {
+      "id": "preimage-genesis-network",
+      "description": "Genesis network checkpoint (audit_seq=0, audit_hash=\"\", ledger_seq=0, backup_seq=0)",
+      "payload": {
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audit_seq": 0,
+        "audit_hash": "",
+        "ledger_seq": 0,
+        "backup_seq": 0,
+        "created_at_ms": 1765843200000
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e76310a000000000000002430313935303030302d303030302d373030302d383030302d30303030303030303030313000000000000000000000000000000000000000000000000000000000000000000000019b2474e800"
+    },
+    {
+      "id": "preimage-network-seq42",
+      "description": "Active network scope checkpoint at audit_seq=42, ledger_seq=17, backup_seq=12",
+      "payload": {
+        "network_id": "01950000-0000-7000-8000-000000000010",
+        "audit_seq": 42,
+        "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+        "ledger_seq": 17,
+        "backup_seq": 12,
+        "created_at_ms": 1765886400000
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e76310a000000000000002430313935303030302d303030302d373030302d383030302d303030303030303030303130000000000000002a0000000000000040333463653864393866623338623831643532376237343537393461353635373662653265616637376234653233636539333936316231333239313137636532630000000000000011000000000000000c0000019b27081600"
+    },
+    {
+      "id": "preimage-platform-scope",
+      "description": "Platform scope checkpoint (network_id=\"\", audit_seq=5, ledger_seq=0, backup_seq=3)",
+      "payload": {
+        "network_id": "",
+        "audit_seq": 5,
+        "audit_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "ledger_seq": 0,
+        "backup_seq": 3,
+        "created_at_ms": 1765886500000
+      },
+      "canonical_preimage_hex": "63697263756c612e636865636b706f696e742e76310a00000000000000000000000000000005000000000000004031313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131313131000000000000000000000000000000030000019b27099ca0"
+    }
+  ],
+  "public_key_vectors": [
+    {
+      "id": "pubkey-valid-canonical-y3",
+      "description": "Valid canonical non-weak Edwards25519 point with y=3 (y < 2^255-19)",
+      "public_key_hex": "0300000000000000000000000000000000000000000000000000000000000000",
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "pubkey-reject-identity-point",
+      "description": "Small-order identity point (0x01 || 0x00*31) MUST be rejected",
+      "public_key_hex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "expected_valid": false,
+      "expected_error": "InvalidPublicKey"
+    },
+    {
+      "id": "pubkey-reject-order8-torsion",
+      "description": "Small-order torsion point of exact order 8 MUST be rejected",
+      "public_key_hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+      "expected_valid": false,
+      "expected_error": "InvalidPublicKey"
+    },
+    {
+      "id": "pubkey-reject-noncanonical-y-ge-p",
+      "description": "Non-canonical encoding y + (2^255 - 19) for y=3 MUST be rejected to prevent quorum key aliasing",
+      "public_key_hex": "f0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "expected_valid": false,
+      "expected_error": "InvalidPublicKey"
+    }
+  ],
+  "single_signer_vectors": [
+    {
+      "id": "single-valid-net42",
+      "description": "Valid RFC 8032 Ed25519 single-signer checkpoint by witness-01 at audit_seq=42",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "single-valid-genesis",
+      "description": "Valid genesis single-signer checkpoint (audit_seq=0, audit_hash=\"\")",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 0,
+          "audit_hash": "",
+          "ledger_seq": 0,
+          "backup_seq": 0,
+          "created_at_ms": 1765843200000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "9bdb37b1b43dd950f90c48534235aab1ff1311df738439cb69743e51f98f8174c24bfc1159e9ac327c25095faa04831503f8f5a37803f82ae716b6fae2cb6703"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "single-valid-platform",
+      "description": "Valid platform-scope single-signer checkpoint (network_id=\"\")",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "",
+          "audit_seq": 5,
+          "audit_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "ledger_seq": 0,
+          "backup_seq": 3,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "4fd0e38d4349f266f081556eda963889591c8273acc2be71d07b1aedfa6b165fdd927e4accc3bc73062d0d11cbd764615a44856125fa4f9d79f21f6a9d86860a"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "single-reject-bad-signature-byte-flip",
+      "description": "Single bit flip in byte 0 of signature MUST fail verification",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "abb0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    },
+    {
+      "id": "single-reject-malleable-s-plus-l",
+      "description": "Non-canonical malleable signature with scalar S + L >= L MUST be rejected under strict RFC 8032",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce4ef8baf7fd1faf43ba37d784bfcd8410ad367a3d2012b1c91961a3eeace81719"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    },
+    {
+      "id": "single-reject-unknown-signer",
+      "description": "Valid signature produced by untrusted rogue-witness MUST fail with UnknownSigner",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "rogue-witness",
+        "signature_hex": "f58b4957ad555ae9870ae2f47e6bf9770f391af89d2855a4d42b89c78ad0e63ca70a13c64be37d276f203e7a9c7488aafca56ab4167873bec8fb6d497df40e0f"
+      },
+      "expected_valid": false,
+      "expected_error": "UnknownSigner"
+    }
+  ],
+  "quorum_vectors": [
+    {
+      "id": "quorum-valid-2-of-3",
+      "description": "Valid 2-of-3 threshold quorum attested by witness-01 and witness-03",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+          },
+          {
+            "signer_id": "witness-03",
+            "signature_hex": "dabfd0e526ba32491c1ca31bf84a1541532649bc91ec5a073c959b4224cac31a6fd51144a741a1d166434ed7c7ff337460e49314f417f0251b932ac54851aa04"
+          }
+        ]
+      },
+      "expected_valid": true,
+      "expected_verified_signers": [
+        "witness-01",
+        "witness-03"
+      ],
+      "expected_error": null
+    },
+    {
+      "id": "quorum-reject-duplicate-signer",
+      "description": "Duplicate attestation from witness-01 attempting to satisfy 2-of-3 quorum MUST fail with DuplicateSigner",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+          },
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "DuplicateSigner"
+    },
+    {
+      "id": "quorum-reject-insufficient-1-of-2",
+      "description": "Only 1 valid attestation when threshold is 2 MUST fail with InsufficientQuorum",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-02",
+            "signature_hex": "a73abf050e3e589f7e77eecd6a759fc55ea597f96d19078c802ede9ef52f8b3c0aaa4f1a14c1cadeb6277c604e8b42c9676f5267c50a8aab36dfc0db5ce9780f"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InsufficientQuorum"
+    },
+    {
+      "id": "quorum-reject-unknown-signer",
+      "description": "Quorum bundle containing an untrusted signer MUST fail with UnknownSigner",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+          },
+          {
+            "signer_id": "rogue-witness",
+            "signature_hex": "f58b4957ad555ae9870ae2f47e6bf9770f391af89d2855a4d42b89c78ad0e63ca70a13c64be37d276f203e7a9c7488aafca56ab4167873bec8fb6d497df40e0f"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "UnknownSigner"
+    },
+    {
+      "id": "quorum-reject-forged-third-sig",
+      "description": "2 valid attestations plus 1 forged attestation MUST still fail with InvalidSignature (no silent skipping)",
+      "trusted_signers": [
+        "witness-01",
+        "witness-02",
+        "witness-03"
+      ],
+      "threshold": 2,
+      "checkpoint": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "attestations": [
+          {
+            "signer_id": "witness-01",
+            "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+          },
+          {
+            "signer_id": "witness-02",
+            "signature_hex": "a73abf050e3e589f7e77eecd6a759fc55ea597f96d19078c802ede9ef52f8b3c0aaa4f1a14c1cadeb6277c604e8b42c9676f5267c50a8aab36dfc0db5ce9780f"
+          },
+          {
+            "signer_id": "witness-03",
+            "signature_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidSignature"
+    }
+  ],
+  "progression_vectors": [
+    {
+      "id": "prog-valid-advance-all-sequences",
+      "description": "Valid monotonic progression advancing audit_seq, ledger_seq, and backup_seq despite minor negative clock skew",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 43,
+          "audit_hash": "4a38299574b6f455f1d98277a2417a89132cfe4d000000000000000000000043",
+          "ledger_seq": 18,
+          "backup_seq": 13,
+          "created_at_ms": 1765886399500
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "14a1ba3e6b301bc07b9847beffc42b72ae78bfbf0c9a327532764f29fcea5596583f4decd69ec4fcca94aa81565b5564481c3b88b9eca9e2f5fff9f667aef609"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "prog-valid-same-audit-seq-matching-hash",
+      "description": "Valid monotonic progression where backup_seq advances and audit_seq stays equal with identical audit_hash",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886410000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "f450d09671d03702ae89977c92d7142d294964674167828faeb801dbadf9e552f0db063ac087bca15c596f25861b4de19f09f53468cba28a49a0d36dd5d06201"
+      },
+      "expected_valid": true,
+      "expected_error": null
+    },
+    {
+      "id": "prog-reject-audit-seq-rollback",
+      "description": "Candidate audit_seq=41 regresses below previous audit_seq=42",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 41,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "c6c090e61bac9806e7394c27919ed69ff1f3e20b6c55fe9485dabdca3d8695580e06e32c93cd2c6ceb8328ec8bf9c1495fdde408e33828b89125146069bce506"
+      },
+      "expected_valid": false,
+      "expected_error": "AuditSeqRollback"
+    },
+    {
+      "id": "prog-reject-ledger-seq-rollback",
+      "description": "Candidate ledger_seq=16 regresses below previous ledger_seq=17",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 16,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "663d68695047c62e4e112dd6d215c806b4a2bac153f8d1fcaddc83a0689cac5dbdd81d6334bff35dd31d815afad37d995b3001162972c10039684f10460aa10f"
+      },
+      "expected_valid": false,
+      "expected_error": "LedgerSeqRollback"
+    },
+    {
+      "id": "prog-reject-backup-seq-rollback",
+      "description": "Candidate backup_seq=11 regresses below previous backup_seq=12",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 11,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "3b5805f5415f9b06a51b92659aa7f1f35e6a17ea68458eac9c59bf22cc8764b24923966c0b1d27b4f39588b6545b998f82f4980827db5de901d5818e8325380c"
+      },
+      "expected_valid": false,
+      "expected_error": "BackupSeqRollback"
+    },
+    {
+      "id": "prog-reject-audit-hash-equivocation",
+      "description": "Equal audit_seq=42 with conflicting audit_hash MUST trigger AuditHashEquivocation",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "4ec982eca75c5709b0b4e7c7511eb7c29b2f6ccccf7e72711b7ea4f0fceacbf2e3396a83d3c9717c6d20af7014ebab37f0e8985cfc462d918e5b0347b6904c06"
+      },
+      "expected_valid": false,
+      "expected_error": "AuditHashEquivocation"
+    },
+    {
+      "id": "prog-reject-cross-network-mismatch",
+      "description": "Candidate checkpoint targeting a different network_id MUST fail with NetworkIdMismatch",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000099",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "73af2ac23897cca76f2889e5aedf3d67552392eabf65acfb34d56cd4d290eb3c3b4eaed46c26526630f400db76f2c599b9b9b5612ba826316cc10d23741c140b"
+      },
+      "expected_valid": false,
+      "expected_error": "NetworkIdMismatch"
+    },
+    {
+      "id": "prog-reject-negative-sequence",
+      "description": "Candidate with negative audit_seq=-1 MUST fail with NegativeSequence",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": -1,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "60d8bd104402540217eb14bd4ada270834397da22878636fdee3410fe4750efaf7eb706c8a2961064b873ca8ab6a05011c41cefb40c54f1159a29f36795e1004"
+      },
+      "expected_valid": false,
+      "expected_error": "NegativeSequence"
+    },
+    {
+      "id": "prog-reject-nonempty-hash-at-genesis",
+      "description": "Candidate with audit_seq=0 and non-empty audit_hash MUST fail with InvalidAuditHashState",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 0,
+          "audit_hash": "",
+          "ledger_seq": 0,
+          "backup_seq": 0,
+          "created_at_ms": 1765843200000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "9bdb37b1b43dd950f90c48534235aab1ff1311df738439cb69743e51f98f8174c24bfc1159e9ac327c25095faa04831503f8f5a37803f82ae716b6fae2cb6703"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 0,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 0,
+          "backup_seq": 1,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "d2c0aa561943547924b4d6c959849d39b431a855e42dc7d7d1c7d1bdeeb5feb2021dba5f911bc153a77fe16488115553f95fdd6aa4dd07e1e27753a49ea05e07"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidAuditHashState"
+    },
+    {
+      "id": "prog-reject-empty-hash-at-nonzero-seq",
+      "description": "Candidate with audit_seq=42 and empty audit_hash MUST fail with InvalidAuditHashState",
+      "trusted_signers": [
+        "witness-01"
+      ],
+      "previous": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "34ce8d98fb38b81d527b745794a56576be2eaf77b4e23ce93961b1329117ce2c",
+          "ledger_seq": 17,
+          "backup_seq": 12,
+          "created_at_ms": 1765886400000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "aab0462c562fad019da17984a8736045eb591e82bc7cd1f9e80882f089e463ce6124c59ae3bc9cebe39adfe1e0d3a5fbac367a3d2012b1c91961a3eeace81709"
+      },
+      "candidate": {
+        "payload": {
+          "network_id": "01950000-0000-7000-8000-000000000010",
+          "audit_seq": 42,
+          "audit_hash": "",
+          "ledger_seq": 17,
+          "backup_seq": 13,
+          "created_at_ms": 1765886500000
+        },
+        "signer_id": "witness-01",
+        "signature_hex": "b7c71f8fabe1ab4e4c2fe8e7e234a250b3dafdfccfae55c22dc09f9e375cdf6968cc79ca64f6b827c185289a6c9900560de3e0b2a4f3afe823e024c94346b005"
+      },
+      "expected_valid": false,
+      "expected_error": "InvalidAuditHashState"
+    }
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D3",
+      "status": "owner-decision-pending",
+      "summary": "CPS-013 §6.2 requires 64-hex audit_hash when audit_seq>0 and ledger_seq=0 for platform scope, whereas §6.4 and circula-crypto validate_payload_invariants check only non-emptiness; Go runtime wiring also awaits owner decision."
+    }
+  ]
+}

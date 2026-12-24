@@ -1,0 +1,141 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "schema_version": "circula.protocol-model.v1",
+  "volume": "CPS-015",
+  "title": "Network Access Preflight, Tenant Isolation, and Read-Only Frozen Investigation",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "authority_citations": [
+    {
+      "id": "SEC-008",
+      "source": "internal/domain/audit_recovery.go",
+      "status": "implemented-as-built",
+      "summary": "Pending forced password change blocks all write-scope operations with password-change-required (HTTP 403) while reads and ChangePassword/Logout remain reachable"
+    },
+    {
+      "id": "API-017",
+      "source": "internal/service/principal.go",
+      "status": "implemented-as-built",
+      "summary": "Foreign token network binding, unknown network ID, and non-membership collapse to indistinguishable not-found (HTTP 404)"
+    },
+    {
+      "id": "CMD-07-OPS-033",
+      "source": "internal/service/freeze.go",
+      "status": "implemented-as-built",
+      "summary": "Frozen networks refuse ScopeWrite with network-frozen (HTTP 423) ONLY after membership is established; ScopeRead and GetNetworkAccess stay open for read-only investigation"
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "internal/service/principal.go",
+      "symbols": [
+        "open",
+        "openAny"
+      ]
+    },
+    {
+      "file": "internal/service/network_access.go",
+      "symbols": [
+        "NetworkAccess",
+        "GetNetworkAccess",
+        "AuthorizeAdminRead"
+      ]
+    },
+    {
+      "file": "internal/service/freeze.go",
+      "symbols": [
+        "IsFrozen",
+        "checkNotFrozen",
+        "NetworkFreezeStatus"
+      ]
+    },
+    {
+      "file": "internal/domain/audit.go",
+      "symbols": [
+        "Actor",
+        "ScopeRead",
+        "ScopeWrite",
+        "Can"
+      ]
+    }
+  ],
+  "related_vectors": [
+    "network-scope-vectors.json"
+  ],
+  "constants": {
+    "scopes": [
+      "read",
+      "write"
+    ],
+    "network_id_comparison": "exact-byte-equality"
+  },
+  "decision_precedence": [
+    {
+      "step": 1,
+      "id": "forced-password-change-write-block",
+      "condition": "actor.MustChangePassword == true && requested_scope == write",
+      "outcome": "refuse",
+      "error_code": "password-change-required",
+      "notes": "Checked before network lookup or membership so forced-reset accounts cannot mutate any state."
+    },
+    {
+      "step": 2,
+      "id": "token-scope-check",
+      "condition": "!actor.Can(requested_scope)",
+      "outcome": "refuse",
+      "error_code": "forbidden",
+      "notes": "read and write scopes are independent (write does not imply read, read does not imply write)."
+    },
+    {
+      "step": 3,
+      "id": "network-binding-and-membership-isolation",
+      "condition": "(actor.NetworkScope != \"\" && actor.NetworkScope != target_network_id) || network absent || (!actor.System && actor.PersonID != \"\" && no membership in target_network_id)",
+      "outcome": "refuse",
+      "error_code": "not-found",
+      "notes": "Unauthenticated non-system caller with empty PersonID fails with unauthenticated before membership lookup. All tenant boundary misses collapse to identical not-found (API-017)."
+    },
+    {
+      "step": 4,
+      "id": "frozen-network-write-gate",
+      "condition": "requested_scope == write && service.IsFrozen(target_network_id)",
+      "outcome": "refuse",
+      "error_code": "network-frozen",
+      "notes": "Evaluated AFTER membership verification so outsiders learn nothing. ScopeRead, GetNetworkAccess, AuthorizeAdminRead, and VerifyLedger remain permitted under frozen networks."
+    }
+  ],
+  "rules": [
+    {
+      "id": "NET-01",
+      "title": "Opaque Exact Network ID Comparison",
+      "predicate": "actor.NetworkScope != \"\"",
+      "effect": "Compare actor.NetworkScope and target network ID using exact byte-for-byte equality; mismatch returns not-found.",
+      "error_code": "not-found"
+    },
+    {
+      "id": "NET-02",
+      "title": "Independent Read and Write Scopes",
+      "predicate": "actor presents API token with explicit scope set",
+      "effect": "ScopeRead and ScopeWrite are checked independently without implicit hierarchy; missing scope returns forbidden.",
+      "error_code": "forbidden"
+    },
+    {
+      "id": "NET-03",
+      "title": "Read-Only Investigation Under Frozen Network",
+      "predicate": "service.IsFrozen(netID) == true && requested_scope == read",
+      "effect": "Allow read-scoped snapshot resolution (GetNetworkAccess, AuthorizeAdminRead, NetworkFreezeStatus, exports, VerifyLedger) while blocking all write-scoped operations with network-frozen."
+    }
+  ],
+  "invariants": [
+    "Tenant existence and membership are never leaked across network boundaries (foreign token scope, unknown network, and non-member all yield not-found)",
+    "A frozen network never leaks freeze status to non-members because membership resolution precedes checkNotFrozen",
+    "Preflight passing grants zero role, active-membership, MFA, or command-specific authority",
+    "NetworkAccess capability flags (CanAdmin, CanReview) incorporate live break-glass grants, recovery term expiry, membership status, and admin MFA enforcement in one read snapshot"
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "DEC-076",
+      "status": "owner-decision-pending",
+      "summary": "Owner confirmation of per-network startup freeze (implemented via applyFreeze in cmd/circula/serve.go) vs whole-instance startup refusal"
+    }
+  ]
+}

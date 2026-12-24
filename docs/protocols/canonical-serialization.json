@@ -1,0 +1,672 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "schema_version": "circula.canonical-serialization.v1",
+  "encodings": [
+    {
+      "id": "audit_hash_v1",
+      "title": "Audit Event Hash Chain Frame (AuditHash v1)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-and-rust",
+      "domain_prefix": null,
+      "domain_prefix_hex": null,
+      "wire_format": "16 UTF-8 fields joined by single ASCII 0x1F unit separator bytes with no escaping, no Unicode normalization, and no trailing 0x1F; genesis Seq==1 has empty field 0 so raw bytes begin with 0x1F",
+      "primitive": "SHA-256 lowercase 64-char hex",
+      "source_refs": [
+        "internal/integrity/check.go#AuditHash",
+        "sdk/rust/crates/circula-crypto/src/audit.rs#audit_hash"
+      ],
+      "parameters": {
+        "field_count": 16,
+        "delimiter_byte": 31,
+        "subject_separator_byte": 44,
+        "genesis_seq": 1
+      },
+      "fields": [
+        {"index": 0, "name": "prev_hash", "wire_type": "string", "encoding": "raw UTF-8 (empty string for genesis seq=1, causing byte 0 of frame to be 0x1F)"},
+        {"index": 1, "name": "id", "wire_type": "string", "encoding": "raw UTF-8 UUIDv7"},
+        {"index": 2, "name": "network_id", "wire_type": "string", "encoding": "raw UTF-8 UUIDv7 or empty string for platform scope"},
+        {"index": 3, "name": "seq", "wire_type": "int64", "encoding": "base-10 ASCII decimal"},
+        {"index": 4, "name": "occurred_at_unix_ms", "wire_type": "int64", "encoding": "base-10 ASCII decimal UTC Unix milliseconds"},
+        {"index": 5, "name": "actor_type", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 6, "name": "actor_id", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 7, "name": "action", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 8, "name": "target_type", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 9, "name": "target_id", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 10, "name": "request_id", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 11, "name": "idem_ref", "wire_type": "string", "encoding": "16 lowercase hex chars of SHA-256(key)[:8] or empty"},
+        {"index": 12, "name": "summary_before", "wire_type": "string", "encoding": "compact JSON object string or empty"},
+        {"index": 13, "name": "summary_after", "wire_type": "string", "encoding": "compact JSON object string or empty"},
+        {"index": 14, "name": "reason", "wire_type": "string", "encoding": "raw UTF-8"},
+        {"index": 15, "name": "subject_ids_joined", "wire_type": "string", "encoding": "non-mutating copy of SubjectIDs sorted in ascending UTF-8 byte order and joined by ASCII comma 0x2C"}
+      ],
+      "constraints": [
+        "Input SubjectIDs slice must not be mutated during sorting",
+        "Unkeyed SHA-256 chain detects corruption and partial deletion but does not prevent full-file rewrite without off-host anchoring (DEC-044)",
+        "Open owner decision D6: whether verifiers must reject raw 0x1F inside string fields and wording alignment on genesis leading 0x1F byte"
+      ],
+      "open_decision_ids": [
+        "D6",
+        "DEC-015"
+      ]
+    },
+    {
+      "id": "audit_anchor_v2",
+      "title": "Off-Host Audit Anchor v2 (RB-010)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-and-rust",
+      "domain_prefix": "circula-db-id:",
+      "domain_prefix_hex": "63697263756c612d64622d69643a",
+      "wire_format": "Compact UTF-8 JSON object in exact Go struct field order with mac cleared/omitted; db_id derived as hex(SHA-256('circula-db-id:' || first_audit_event_id)[:8])",
+      "primitive": "HMAC-SHA256 lowercase 64-char hex (constant-time compare)",
+      "source_refs": [
+        "cmd/circula/auditanchor.go#auditAnchor",
+        "cmd/circula/auditanchor.go#anchorMAC",
+        "cmd/circula/auditanchor.go#anchorDBID",
+        "sdk/rust/crates/circula-crypto/src/anchor.rs"
+      ],
+      "parameters": {
+        "version": 2,
+        "max_anchor_bytes": 16777216,
+        "db_id_prefix_bytes": 8
+      },
+      "fields": [
+        {"index": 0, "name": "version", "wire_type": "int", "encoding": "JSON integer (2; legacy v1 omits platform)", "omitempty": false},
+        {"index": 1, "name": "created_at", "wire_type": "string", "encoding": "RFC 3339 UTC timestamp string", "omitempty": false},
+        {"index": 2, "name": "db_id", "wire_type": "string", "encoding": "16 lowercase hex chars of SHA-256('circula-db-id:' || first_id)[:8] or empty when empty DB", "omitempty": false},
+        {"index": 3, "name": "networks", "wire_type": "array", "encoding": "JSON array ordered by network_id ASC", "omitempty": false, "nested_fields": ["network_id", "slug", "seq", "hash"]},
+        {"index": 4, "name": "platform", "wire_type": "object", "encoding": "JSON object required in v2, omitted in legacy v1", "omitempty": true, "nested_fields": ["seq", "hash"]},
+        {"index": 5, "name": "mac", "wire_type": "string", "encoding": "64 lowercase hex HMAC-SHA256", "omitempty": true, "signing_rule": "cleared to empty string and omitted from JSON before MAC computation"}
+      ],
+      "constraints": [
+        "Strict JSON decoding rejects unknown fields and trailing tokens",
+        "Non-empty v2 checkpoints require non-empty db_id",
+        "Open owner decision D1: Go >=1.22 emits \\b/\\f while Rust go_json.rs emits \\u0008/\\u000c, and Go 1.27 jsonv2 alters invalid UTF-8 escaping",
+        "Open owner decision D2: Go and CPS-013 §4.1 fail when key is configured and mac is absent; Rust circula-crypto currently returns Ok(MissingMac)"
+      ],
+      "open_decision_ids": [
+        "D1",
+        "D2"
+      ]
+    },
+    {
+      "id": "backup_manifest_hmac_v2",
+      "title": "Backup Manifest HMAC-v2 (OPS-017, SA-07, SEC-028)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-and-rust",
+      "domain_prefix": "circula-backup-v2\n",
+      "domain_prefix_hex": "63697263756c612d6261636b75702d76320a",
+      "wire_format": "Raw prefix 'circula-backup-v2\\n' concatenated with compact Go-struct-order JSON (19 fields) where file is forced to \"\" (present) and hmac_sha256 is omitted",
+      "primitive": "HMAC-SHA256 lowercase 64-char hex (constant-time compare)",
+      "source_refs": [
+        "cmd/circula/snapshot.go#Manifest",
+        "cmd/circula/snapshot.go#LedgerSummary",
+        "cmd/circula/snapshot.go#manifestMAC",
+        "sdk/rust/crates/circula-crypto/src/manifest.rs"
+      ],
+      "parameters": {
+        "format": 1,
+        "hmac_version": 2,
+        "struct_field_count": 19
+      },
+      "fields": [
+        {"index": 0, "name": "format", "wire_type": "int", "encoding": "JSON integer (1)", "omitempty": false},
+        {"index": 1, "name": "created_at", "wire_type": "string", "encoding": "RFC 3339 nano UTC (normalized via .UTC())", "omitempty": false},
+        {"index": 2, "name": "reason", "wire_type": "string", "encoding": "JSON string", "omitempty": false},
+        {"index": 3, "name": "app_version", "wire_type": "string", "encoding": "JSON string", "omitempty": false},
+        {"index": 4, "name": "schema_version", "wire_type": "int", "encoding": "JSON integer", "omitempty": false},
+        {"index": 5, "name": "file", "wire_type": "string", "encoding": "JSON string", "omitempty": false, "signing_rule": "MUST be cleared to \"\" and serialized as \"file\":\"\" so renamed backup files still verify"},
+        {"index": 6, "name": "bytes", "wire_type": "int64", "encoding": "JSON integer", "omitempty": false},
+        {"index": 7, "name": "sha256", "wire_type": "string", "encoding": "64 lowercase hex", "omitempty": false},
+        {"index": 8, "name": "integrity_check", "wire_type": "string", "encoding": "JSON string", "omitempty": false},
+        {"index": 9, "name": "ledger_verification", "wire_type": "object", "encoding": "LedgerSummary compact JSON object", "omitempty": false, "nested_fields": ["status", "networks", "failing_networks", "reason", "platform_audit", "historical_limit_coverage"]},
+        {"index": 10, "name": "encrypted", "wire_type": "bool", "encoding": "JSON boolean", "omitempty": false},
+        {"index": 11, "name": "cipher", "wire_type": "string", "encoding": "JSON string (aes-256-gcm-chunked-v1 when encrypted)", "omitempty": true},
+        {"index": 12, "name": "plaintext_bytes", "wire_type": "int64", "encoding": "JSON integer", "omitempty": true},
+        {"index": 13, "name": "plaintext_sha256", "wire_type": "string", "encoding": "64 lowercase hex", "omitempty": true},
+        {"index": 14, "name": "hmac_version", "wire_type": "int", "encoding": "JSON integer (2)", "omitempty": true},
+        {"index": 15, "name": "hmac_sha256", "wire_type": "string", "encoding": "64 lowercase hex", "omitempty": true, "signing_rule": "MUST be cleared to empty string and omitted from JSON before MAC computation"},
+        {"index": 16, "name": "plaintext", "wire_type": "bool", "encoding": "JSON boolean (true only under SEC-028 synthetic opt-in)", "omitempty": true},
+        {"index": 17, "name": "purpose", "wire_type": "string", "encoding": "JSON string ('synthetic-dev-test' when plaintext==true)", "omitempty": true},
+        {"index": 18, "name": "backup_seq", "wire_type": "int64", "encoding": "JSON integer (omitted when 0)", "omitempty": true}
+      ],
+      "constraints": [
+        "Only hmac_version 0 (legacy v1) and 2 (v2) are accepted; all other values fail closed",
+        "Nested historical_limit_coverage field order: status, checked_debits, system_debits, legacy_unverified_debits, unverifiable_debits",
+        "Open owner decision D1 applies to Go encoding/json string escaping of \\b/\\f and Go 1.27 jsonv2 invalid UTF-8"
+      ],
+      "open_decision_ids": [
+        "D1"
+      ]
+    },
+    {
+      "id": "backup_manifest_hmac_v1_legacy",
+      "title": "Backup Manifest Legacy HMAC-v1 (Verify-Only)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-verify-only",
+      "domain_prefix": "circula-backup-v1\n",
+      "domain_prefix_hex": "63697263756c612d6261636b75702d76310a",
+      "wire_format": "Line-oriented key=value UTF-8 text prefixed with 'circula-backup-v1\\n' when hmac_version==0/omitted; verify-only for historical backups",
+      "primitive": "HMAC-SHA256 lowercase 64-char hex",
+      "source_refs": [
+        "cmd/circula/snapshot.go#manifestMAC"
+      ],
+      "parameters": {
+        "hmac_version": 0
+      },
+      "fields": [
+        {"index": 0, "name": "format", "wire_type": "int", "encoding": "format=<int>\\n"},
+        {"index": 1, "name": "created", "wire_type": "string", "encoding": "created=<CreatedAt.UTC().Format(RFC3339)>\\n"},
+        {"index": 2, "name": "schema", "wire_type": "int", "encoding": "schema=<int>\\n"},
+        {"index": 3, "name": "bytes", "wire_type": "int64", "encoding": "bytes=<int64>\\n"},
+        {"index": 4, "name": "sha256", "wire_type": "string", "encoding": "sha256=<64-hex>\\n"},
+        {"index": 5, "name": "encrypted_block", "wire_type": "string", "encoding": "appended iff encrypted==true: encrypted=true\\ncipher=<Cipher>\\nplain_bytes=<PlaintextBytes>\\nplain_sha256=<PlaintextSHA256>\\n"}
+      ],
+      "constraints": [
+        "Verify-only for historical manifests; new signed manifests always use HMAC-v2",
+        "Distinct prefix 'circula-backup-v1\\n' prevents stripping hmac_version from a v2 manifest to downgrade verification",
+        "Legacy v1 does not authenticate backup_seq or ledger_verification summaries"
+      ]
+    },
+    {
+      "id": "circbk1_container",
+      "title": "Encrypted Backup Container Format (CIRCBK1 / aes-256-gcm-chunked-v1)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-and-rust",
+      "domain_prefix": "CIRCBK1",
+      "domain_prefix_hex": "43495243424b31",
+      "wire_format": "36-byte fixed binary header followed by sequence of AES-256-GCM chunks (each chunk ciphertext + 16-byte tag); 12-byte chunk nonce = nonce_prefix || BE32(idx); 45-byte AAD = header || BE64(idx) || final_byte",
+      "primitive": "AES-256-GCM with HKDF-SHA256 (kdf=1) or Argon2id (kdf=2)",
+      "source_refs": [
+        "cmd/circula/backupcrypt.go#newEncryptWriter",
+        "cmd/circula/backupcrypt.go#newDecryptReader",
+        "cmd/circula/backupcrypt.go#deriveBackupKeyContext",
+        "sdk/rust/crates/circula-crypto/src/backup.rs"
+      ],
+      "parameters": {
+        "header_bytes": 36,
+        "magic_bytes": 7,
+        "salt_bytes": 16,
+        "nonce_prefix_bytes": 8,
+        "nonce_bytes": 12,
+        "aad_bytes": 45,
+        "gcm_tag_bytes": 16,
+        "default_chunk_bytes": 65536,
+        "max_chunk_bytes": 16777216,
+        "kdf_hkdf_id": 1,
+        "hkdf_info": "circula backup encryption v1",
+        "kdf_argon2id_id": 2,
+        "argon2id_time": 3,
+        "argon2id_memory_kib": 65536,
+        "argon2id_threads": 4,
+        "key_bytes": 32
+      },
+      "fields": [
+        {"index": 0, "name": "magic", "wire_type": "bytes[7]", "encoding": "ASCII 'CIRCBK1'", "byte_length": 7},
+        {"index": 1, "name": "kdf", "wire_type": "uint8", "encoding": "1 = HKDF-SHA256 (32B base64 key, info='circula backup encryption v1'); 2 = Argon2id (t=3, m=65536 KiB, p=4, passphrase)", "byte_length": 1},
+        {"index": 2, "name": "chunk_size", "wire_type": "uint32_be", "encoding": "big-endian unsigned 32-bit plaintext chunk size in [1, 16777216] (default 65536)", "byte_length": 4},
+        {"index": 3, "name": "salt", "wire_type": "bytes[16]", "encoding": "16 random CSPRNG bytes", "byte_length": 16},
+        {"index": 4, "name": "nonce_prefix", "wire_type": "bytes[8]", "encoding": "8 random CSPRNG bytes", "byte_length": 8},
+        {"index": 5, "name": "chunk_nonce", "wire_type": "bytes[12]", "encoding": "nonce_prefix (8B) || BE32(idx)", "byte_length": 12},
+        {"index": 6, "name": "chunk_aad", "wire_type": "bytes[45]", "encoding": "header (36B) || BE64(idx) || final_byte (0x00 non-final, 0x01 final)", "byte_length": 45}
+      ],
+      "constraints": [
+        "Chunk counter idx is uint32 starting at 0 and fails before reaching 0xFFFFFFFF",
+        "Every non-final chunk carries exactly chunk_size plaintext bytes with final_byte=0x00; final chunk carries 0..chunk_size plaintext bytes with final_byte=0x01",
+        "Writer sticky error guard forbids reusing a nonce after a failed chunk write",
+        "Decryptor rejects missing final chunk (truncation), trailing bytes after final chunk, KDF kind mismatch, or GCM tag failure"
+      ]
+    },
+    {
+      "id": "rollback_anchor_v1",
+      "title": "Signed Backup Rollback Anchor v1",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-go-and-rust",
+      "domain_prefix": "circula-rollback-anchor-v1\n",
+      "domain_prefix_hex": "63697263756c612d726f6c6c6261636b2d616e63686f722d76310a",
+      "wire_format": "Raw prefix 'circula-rollback-anchor-v1\\n' concatenated with compact 5-field JSON object (hmac_sha256 omitted)",
+      "primitive": "HMAC-SHA256 lowercase 64-char hex (constant-time compare)",
+      "source_refs": [
+        "cmd/circula/backup_rollback.go#RollbackAnchor",
+        "cmd/circula/backup_rollback.go#rollbackAnchorMAC",
+        "sdk/rust/crates/circula-crypto/src/rollback.rs"
+      ],
+      "parameters": {
+        "version": 1,
+        "max_file_bytes": 65536,
+        "signed_field_count": 5
+      },
+      "fields": [
+        {"index": 0, "name": "version", "wire_type": "int", "encoding": "JSON integer (1)", "omitempty": false},
+        {"index": 1, "name": "backup_seq", "wire_type": "int64", "encoding": "positive JSON integer (> 0)", "omitempty": false},
+        {"index": 2, "name": "created_at", "wire_type": "string", "encoding": "RFC 3339 nano UTC string signed verbatim", "omitempty": false},
+        {"index": 3, "name": "schema_version", "wire_type": "int", "encoding": "non-negative JSON integer", "omitempty": false},
+        {"index": 4, "name": "backup_sha256", "wire_type": "string", "encoding": "on-disk backup SHA-256 digest string", "omitempty": false},
+        {"index": 5, "name": "hmac_sha256", "wire_type": "string", "encoding": "64 lowercase hex HMAC-SHA256", "omitempty": true, "signing_rule": "MUST be cleared to empty string and omitted from JSON before MAC computation"}
+      ],
+      "constraints": [
+        "Loader refuses symlinks, non-regular files, files > 65536 bytes, unknown JSON fields, trailing content, unsigned anchor when key is configured, and signed anchor when key is absent",
+        "Equivocation at equal backup_seq (any change in backup_sha256, schema_version, or UTC created_at instant) fails closed even with allowRollback override"
+      ]
+    },
+    {
+      "id": "checkpoint_v1",
+      "title": "External Signed Checkpoint Wire Preimage (circula.checkpoint.v1)",
+      "cps_volume": "CPS-013",
+      "maturity": "implemented-rust-sdk-only",
+      "domain_prefix": "circula.checkpoint.v1\n",
+      "domain_prefix_hex": "63697263756c612e636865636b706f696e742e76310a",
+      "wire_format": "Raw 22-byte domain prefix (not length-prefixed) followed by big-endian length-prefixed UTF-8 strings (U64_BE len) and fixed 8-byte big-endian signed two's-complement integers (I64_BE)",
+      "primitive": "Strict RFC 8032 Ed25519 (verify_strict; canonical public keys y < 2^255-19, non-weak subgroup, S < L, non-small-order R)",
+      "source_refs": [
+        "docs/protocols/CPS-013-audit-integrity.md#section-6.2",
+        "sdk/rust/crates/circula-crypto/src/checkpoint.rs#canonical_checkpoint_bytes"
+      ],
+      "parameters": {
+        "domain_prefix_bytes": 22,
+        "public_key_bytes": 32,
+        "signature_bytes": 64
+      },
+      "fields": [
+        {"index": 0, "name": "domain_prefix", "wire_type": "bytes[22]", "encoding": "raw ASCII 'circula.checkpoint.v1\\n' (NOT length-prefixed)", "byte_length": 22},
+        {"index": 1, "name": "network_id", "wire_type": "len_prefixed_utf8", "encoding": "U64_BE(len(network_id)) || UTF8(network_id); empty string for platform scope"},
+        {"index": 2, "name": "audit_seq", "wire_type": "int64_be", "encoding": "I64_BE(audit_seq)", "byte_length": 8},
+        {"index": 3, "name": "audit_hash", "wire_type": "len_prefixed_utf8", "encoding": "U64_BE(len(audit_hash)) || UTF8(audit_hash); empty iff audit_seq == 0"},
+        {"index": 4, "name": "ledger_seq", "wire_type": "int64_be", "encoding": "I64_BE(ledger_seq)", "byte_length": 8},
+        {"index": 5, "name": "backup_seq", "wire_type": "int64_be", "encoding": "I64_BE(backup_seq)", "byte_length": 8},
+        {"index": 6, "name": "created_at_ms", "wire_type": "int64_be", "encoding": "I64_BE(created_at_ms)", "byte_length": 8}
+      ],
+      "constraints": [
+        "Public keys must decompress on Edwards25519, re-compress byte-identically (canonical y < 2^255-19), and not lie in the small-order torsion subgroup",
+        "Signatures must satisfy strict RFC 8032 verification rejecting malleable S >= L and small-order R components",
+        "M-of-N quorums reject duplicate trusted public keys, duplicate attestation signer_ids, unknown signers, any invalid attestation, and verified count < M",
+        "Open owner decision D3: CPS-013 §6.2 vs §6.4 audit_hash 64-hex and platform ledger_seq==0 enforcement and Go runtime normative wiring"
+      ],
+      "open_decision_ids": [
+        "D3"
+      ]
+    }
+  ],
+  "service_idempotency_payloads": {
+    "cps_reference": "CPS-002 §7.1",
+    "fingerprint_algorithm": "lowercase_hex(SHA-256(go_encoding_json_marshal(payload_struct)))",
+    "idem_ref_algorithm": "lowercase_hex(SHA-256(utf8(idempotency_key))[:8])",
+    "key_scope": [
+      "network_id",
+      "actor_id",
+      "operation",
+      "key"
+    ],
+    "default_ttl_ms": 604800000,
+    "max_key_bytes": 255,
+    "operations": [
+      {
+        "operation": "tx.propose",
+        "go_struct": "service.ProposeInput",
+        "source_file": "internal/service/transactions.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "CounterpartyID", "go_type": "string", "omitempty": false},
+          {"json_key": "Direction", "go_type": "service.Direction (pay|request)", "omitempty": false},
+          {"json_key": "Amount", "go_type": "int64", "omitempty": false},
+          {"json_key": "ListingID", "go_type": "string", "omitempty": false},
+          {"json_key": "Note", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"CounterpartyID\":\"member-b\",\"Direction\":\"pay\",\"Amount\":60,\"ListingID\":\"\",\"Note\":\"\"}",
+        "example_sha256": "3906c6de664ff7276f5b225100b41d310da24d897e4c8ffdbf23aa5d12faeb19",
+        "notes": "Uses Go PascalCase struct field names with no json tags except IdempotencyKey omitted; Go HTML-escapes <, >, &, U+2028, U+2029."
+      },
+      {
+        "operation": "tx.accept",
+        "go_struct": "service.TxRef",
+        "source_file": "internal/service/transactions.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TxID", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"TxID\":\"tx-000001\"}",
+        "example_sha256": "fff8de89b431d8696d4cae93ddc46280addb148363d5294456b6cbf2fd7aad47"
+      },
+      {
+        "operation": "tx.decline",
+        "go_struct": "anonymous struct { TxRef; Reason string } inside Service.exit",
+        "source_file": "internal/service/transactions.go",
+        "excluded_fields": [
+          "TxRef.IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TxID", "go_type": "string", "omitempty": false, "notes": "promoted from embedded TxRef"},
+          {"json_key": "Reason", "go_type": "string", "omitempty": false, "notes": "always empty string \"\" for DeclineTransaction"}
+        ],
+        "example_canonical_json": "{\"TxID\":\"tx-000001\",\"Reason\":\"\"}",
+        "notes": "DeclineTransaction delegates to Service.exit with reason=\"\", so the hashed JSON object includes \"Reason\":\"\" (unlike tx.accept which hashes TxRef directly)."
+      },
+      {
+        "operation": "tx.cancel",
+        "go_struct": "anonymous struct { TxRef; Reason string } inside Service.exit (structurally identical to service.CancelInput)",
+        "source_file": "internal/service/transactions.go",
+        "excluded_fields": [
+          "TxRef.IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TxID", "go_type": "string", "omitempty": false},
+          {"json_key": "Reason", "go_type": "string", "omitempty": false, "notes": "optional for proposer withdrawal, mandatory for admin cancellation"}
+        ],
+        "example_canonical_json": "{\"TxID\":\"tx-000001\",\"Reason\":\"admin cancel reason\"}"
+      },
+      {
+        "operation": "tx.reverse",
+        "go_struct": "service.ReverseInput",
+        "source_file": "internal/service/reversal.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TxID", "go_type": "string", "omitempty": false},
+          {"json_key": "Amount", "go_type": "int64", "omitempty": false, "notes": "0 requests full remaining reversible amount"},
+          {"json_key": "Reason", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"TxID\":\"tx-000001\",\"Amount\":15,\"Reason\":\"partial\\trefund\"}",
+        "example_sha256": "8893e0990d3e01c36f5a416fec97598952d304a135252eab345eac9f60a15f16"
+      },
+      {
+        "operation": "adjustment.create",
+        "go_struct": "service.AdjustInput",
+        "source_file": "internal/service/adjustments.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "MemberID", "go_type": "string", "omitempty": false},
+          {"json_key": "Amount", "go_type": "int64", "omitempty": false},
+          {"json_key": "Direction", "go_type": "service.AdjustDirection (credit|debit)", "omitempty": false},
+          {"json_key": "Reason", "go_type": "string", "omitempty": false},
+          {"json_key": "RelatedTxID", "go_type": "string", "omitempty": true, "notes": "omitted when empty to preserve legacy fingerprints"}
+        ],
+        "example_canonical_json": "{\"MemberID\":\"mem-1\",\"Amount\":500,\"Direction\":\"credit\",\"Reason\":\"correction\"}"
+      },
+      {
+        "operation": "dispute.open",
+        "go_struct": "service.OpenDisputeInput",
+        "source_file": "internal/service/disputes.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TxID", "go_type": "string", "omitempty": false},
+          {"json_key": "Category", "go_type": "string", "omitempty": false},
+          {"json_key": "Statement", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"TxID\":\"tx-1\",\"Category\":\"not_delivered\",\"Statement\":\"item missing\"}"
+      },
+      {
+        "operation": "dispute.respond",
+        "go_struct": "service.RespondInput",
+        "source_file": "internal/service/disputes_response.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "DisputeID", "go_type": "string", "omitempty": false},
+          {"json_key": "Response", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"DisputeID\":\"disp-1\",\"Response\":\"delivered on Tuesday\"}"
+      },
+      {
+        "operation": "dispute.resolve",
+        "go_struct": "service.ResolveInput",
+        "source_file": "internal/service/disputes_decide.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "DisputeID", "go_type": "string", "omitempty": false},
+          {"json_key": "Outcome", "go_type": "domain.DisputeOutcome", "omitempty": false},
+          {"json_key": "Amount", "go_type": "int64", "omitempty": false},
+          {"json_key": "Rationale", "go_type": "string", "omitempty": false},
+          {"json_key": "WaiveResponse", "go_type": "bool", "omitempty": false},
+          {"json_key": "WaiveReason", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"DisputeID\":\"disp-1\",\"Outcome\":\"dismissed\",\"Amount\":0,\"Rationale\":\"evidence confirms delivery\",\"WaiveResponse\":false,\"WaiveReason\":\"\"}"
+      },
+      {
+        "operation": "dispute.rereview",
+        "go_struct": "service.ReReviewRequestInput",
+        "source_file": "internal/service/disputes_response.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "DisputeID", "go_type": "string", "omitempty": false},
+          {"json_key": "Reason", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"DisputeID\":\"disp-1\",\"Reason\":\"new receipt\"}"
+      },
+      {
+        "operation": "dispute.rereview.decide",
+        "go_struct": "service.ReReviewDecideInput",
+        "source_file": "internal/service/disputes_response.go",
+        "excluded_fields": [
+          "IdempotencyKey (json:\"-\")"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "DisputeID", "go_type": "string", "omitempty": false},
+          {"json_key": "Outcome", "go_type": "string", "omitempty": false},
+          {"json_key": "Amount", "go_type": "int64", "omitempty": false},
+          {"json_key": "Rationale", "go_type": "string", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"DisputeID\":\"disp-1\",\"Outcome\":\"confirmed\",\"Amount\":0,\"Rationale\":\"original decision stands\"}"
+      },
+      {
+        "operation": "invitation.create",
+        "go_struct": "anonymous struct { TTL int64 }",
+        "source_file": "internal/service/join.go",
+        "excluded_fields": [
+          "IdempotencyKey"
+        ],
+        "json_fields_in_order": [
+          {"json_key": "TTL", "go_type": "int64 (nanoseconds)", "omitempty": false}
+        ],
+        "example_canonical_json": "{\"TTL\":604800000000000}"
+      }
+    ]
+  },
+  "domain_separation_tags": [
+    {
+      "tag": "circula-db-id:",
+      "tag_hex": "63697263756c612d64622d69643a",
+      "byte_length": 14,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Database identity hash for off-host audit-anchor v2",
+      "status": "implemented-go-and-rust",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula-backup-v2\n",
+      "tag_hex": "63697263756c612d6261636b75702d76320a",
+      "byte_length": 18,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Backup manifest HMAC-v2 authentication domain",
+      "status": "implemented-go-and-rust",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula-backup-v1\n",
+      "tag_hex": "63697263756c612d6261636b75702d76310a",
+      "byte_length": 18,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Legacy backup manifest HMAC-v1 (verify-only)",
+      "status": "implemented-go-verify-only",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "CIRCBK1",
+      "tag_hex": "43495243424b31",
+      "byte_length": 7,
+      "encoding_kind": "magic-bytes",
+      "purpose": "Encrypted backup container format magic header",
+      "status": "implemented-go-and-rust",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula backup encryption v1",
+      "tag_hex": "63697263756c61206261636b757020656e6372797074696f6e207631",
+      "byte_length": 28,
+      "encoding_kind": "hkdf-info",
+      "purpose": "HKDF-SHA256 info string for CIRCBK1 kdf=1 key derivation",
+      "status": "implemented-go-and-rust",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula-rollback-anchor-v1\n",
+      "tag_hex": "63697263756c612d726f6c6c6261636b2d616e63686f722d76310a",
+      "byte_length": 27,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Signed backup rollback anchor v1 HMAC authentication domain",
+      "status": "implemented-go-and-rust",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula.checkpoint.v1\n",
+      "tag_hex": "63697263756c612e636865636b706f696e742e76310a",
+      "byte_length": 22,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Single-scope externally signed Ed25519 checkpoint preimage",
+      "status": "implemented-rust-sdk-only",
+      "cps_volume": "CPS-013",
+      "open_decision_id": "D3"
+    },
+    {
+      "tag": "circula.checkpoint.bundle.v1\n",
+      "tag_hex": "63697263756c612e636865636b706f696e742e62756e646c652e76310a",
+      "byte_length": 29,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Reserved future multi-scope aggregated witness checkpoint bundle (CPS-013 §6.5)",
+      "status": "reserved-future",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula.state.commitment.v1\n",
+      "tag_hex": "63697263756c612e73746174652e636f6d6d69746d656e742e76310a",
+      "byte_length": 28,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Reserved future cryptographic state commitment envelope",
+      "status": "reserved-future",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula.ledger.transition.v1\n",
+      "tag_hex": "63697263756c612e6c65646765722e7472616e736974696f6e2e76310a",
+      "byte_length": 29,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Reserved future verifiable ledger state transition receipt",
+      "status": "reserved-future",
+      "cps_volume": "CPS-002"
+    },
+    {
+      "tag": "circula.state.checkpoint.v1\n",
+      "tag_hex": "63697263756c612e73746174652e636865636b706f696e742e76310a",
+      "byte_length": 28,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Reserved future full state checkpoint commitment",
+      "status": "reserved-future",
+      "cps_volume": "CPS-013"
+    },
+    {
+      "tag": "circula.disclosure.v1\n",
+      "tag_hex": "63697263756c612e646973636c6f737572652e76310a",
+      "byte_length": 22,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Reserved future selective disclosure proof envelope",
+      "status": "reserved-future",
+      "cps_volume": "CPS-014"
+    },
+    {
+      "tag": "econ.input.v2",
+      "tag_hex": "65636f6e2e696e7075742e7632",
+      "byte_length": 13,
+      "encoding_kind": "length-prefixed-string",
+      "purpose": "Pure unwired adaptive controller canonical replay InputHash (CPS-006)",
+      "status": "pure-unwired",
+      "cps_volume": "CPS-006"
+    },
+    {
+      "tag": "circula.idem.v1\u0000",
+      "tag_hex": "63697263756c612e6964656d2e763100",
+      "byte_length": 16,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Unregistered SDK-only binary idempotency key digest in circula-crypto::replay (not used by Go service)",
+      "status": "owner-decision-pending",
+      "cps_volume": "CPS-002",
+      "open_decision_id": "D5"
+    },
+    {
+      "tag": "circula-csrf-v2\u0000",
+      "tag_hex": "63697263756c612d637372662d763200",
+      "byte_length": 16,
+      "encoding_kind": "raw-prefix",
+      "purpose": "HMAC double-submit CSRF token domain (internal/httpx)",
+      "status": "implemented-go-only",
+      "cps_volume": "CPS-017"
+    },
+    {
+      "tag": "circula-mfa-seal-v1\u0000",
+      "tag_hex": "63697263756c612d6d66612d7365616c2d763100",
+      "byte_length": 20,
+      "encoding_kind": "raw-prefix",
+      "purpose": "AES-256-GCM key derivation domain for TOTP seed sealing at rest",
+      "status": "implemented-go-only",
+      "cps_volume": "CPS-017"
+    },
+    {
+      "tag": "circula/recovery/v1\u0000",
+      "tag_hex": "63697263756c612f7265636f766572792f763100",
+      "byte_length": 20,
+      "encoding_kind": "raw-prefix",
+      "purpose": "Account recovery code hash domain",
+      "status": "implemented-go-only",
+      "cps_volume": "CPS-017"
+    },
+    {
+      "tag": "circula-recovery-v1\u0000",
+      "tag_hex": "63697263756c612d7265636f766572792d763100",
+      "byte_length": 20,
+      "encoding_kind": "raw-prefix",
+      "purpose": "MFA recovery code hash domain",
+      "status": "implemented-go-only",
+      "cps_volume": "CPS-017"
+    }
+  ],
+  "open_owner_decisions": [
+    {
+      "id": "D1",
+      "status": "owner-decision-pending",
+      "summary": "Go >=1.22 encodes U+0008/U+000C as \\b/\\f whereas Rust circula-crypto emits \\u0008/\\u000c (PR #198); Go 1.27 default jsonv2 also changes invalid UTF-8 escaping"
+    },
+    {
+      "id": "D2",
+      "status": "owner-decision-pending",
+      "summary": "Confirm fail-closed rejection in Rust SDK when audit-anchor key is supplied and mac is absent (matching Go and CPS-013 §4.1)"
+    },
+    {
+      "id": "D3",
+      "status": "owner-decision-pending",
+      "summary": "Reconcile CPS-013 §6.2 vs §6.4 on audit_hash 64-hex format and platform ledger_seq==0, and whether circula.checkpoint.v1 is normative for Go runtime"
+    },
+    {
+      "id": "D5",
+      "status": "owner-decision-pending",
+      "summary": "Register or deprecate circula.idem.v1\\x00 in circula-crypto::replay vs Go JSON struct fingerprinting"
+    },
+    {
+      "id": "D6",
+      "status": "owner-decision-pending",
+      "summary": "Clarify whether AuditHash v1 verifiers must reject raw 0x1F bytes inside string fields and align spec prose on genesis leading 0x1F byte"
+    }
+  ]
+}
