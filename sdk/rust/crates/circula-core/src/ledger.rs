@@ -2377,6 +2377,25 @@ mod tests {
         assert!(k.verify_ledger().ok);
     }
 
+    /// A payment is not a request. The proposal path cannot ask this question,
+    /// because a trade's creator is a party and payer and payee always differ.
+    #[test]
+    fn open_requests_ignore_the_creators_own_payments() {
+        let mut k = test_kernel();
+        k.propose_transfer(ProposeTransferRequest {
+            proposer_account_id: "alice".into(),
+            payer_account_id: "alice".into(),
+            payee_account_id: "bob".into(),
+            amount: 30,
+            idempotency_key: "p".into(),
+            now: 1,
+            expires_at: None,
+            note: None,
+        })
+        .unwrap();
+        assert_eq!(k.open_requests("alice", "alice", 1), (0, 0));
+    }
+
     #[derive(Debug, Clone)]
     enum Op {
         ProposeAndAccept {
