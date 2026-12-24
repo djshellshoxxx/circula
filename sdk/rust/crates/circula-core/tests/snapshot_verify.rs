@@ -896,6 +896,67 @@ fn unusable_credit_evidence() {
     }
 }
 
+/// Check 5 holds a system debit to the same prior-balance and override-bound rules as a member
+/// debit. The system witness `e1` is the only debit on `sys`.
+#[test]
+fn system_debits_get_the_member_checks() {
+    for recorded in [-1, 1] {
+        let mut rows = valid();
+        rows.witness(0).balance_before = recorded;
+        let found = CreditProblem::PriorBalanceMismatch {
+            recorded,
+            reconstructed: 0,
+        };
+        assert_eq!(rows.findings(), [credit("e1", found)]);
+    }
+
+    let mut rows = valid();
+    rows.witness(0).limit_override = Some(LimitOverride {
+        limit: MAX_POLICY_AMOUNT + 1,
+        until: None,
+    });
+    rows.witness(0).effective_limit = MAX_POLICY_AMOUNT + 1;
+    let found = CreditProblem::LimitMismatch {
+        recorded: MAX_POLICY_AMOUNT + 1,
+        recomputed: MAX_POLICY_AMOUNT + 1,
+    };
+    let report = rows.verify().unwrap();
+    assert_eq!(report.findings, [credit("e1", found)]);
+    assert!(!report.coverage.is_complete());
+}
+
+/// Check 4 adds up every completed reversal of one original, wherever the rows sit.
+#[test]
+fn several_reversals_of_one_original_accumulate() {
+    let second = || TransactionRow {
+        original_tx_id: Some("t2"),
+        ..tx("t4", TxKind::Reversal, 5)
+    };
+    for second_first in [false, true] {
+        let build = |recorded: i64| {
+            let mut rows = valid();
+            rows.transactions[1].reversed_total = recorded;
+            if second_first {
+                rows.transactions.insert(0, second());
+            } else {
+                rows.transactions.push(second());
+            }
+            rows.entries.push(entry("e7", "t4", "alice", 0, 4));
+            rows.entries.push(entry("e8", "t4", "bob", 0, 4));
+            rows
+        };
+        assert_eq!(build(45).findings(), []);
+        for recorded in [5, 40] {
+            let found = SnapshotFinding::ReversalMismatch {
+                tx_id: "t2",
+                recorded,
+                summed: 45,
+            };
+            assert_eq!(build(recorded).findings(), [found]);
+        }
+    }
+}
+
 #[test]
 fn refuses_ambiguous_or_incomplete_rows() {
     use SnapshotTable::{Accounts, CreditChecks, Entries, Transactions};
