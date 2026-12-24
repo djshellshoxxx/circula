@@ -2,7 +2,8 @@
 //!
 //! Verifies backup manifests, encrypted `CIRCBK1` backup containers, off-host
 //! audit-chain anchors, Ed25519 single-signer and M-of-N quorum checkpoints,
-//! and hash-chained audit event logs using [`circula_crypto`].
+//! and hash-chained audit event logs using [`circula_crypto`]. Also checks
+//! unpacked export packages against their manifest.
 //!
 //! # Security Properties
 //! - `#![forbid(unsafe_code)]` across the entire crate.
@@ -15,6 +16,7 @@
 #![warn(missing_docs)]
 
 pub mod cli;
+mod export;
 pub mod report;
 
 use std::collections::BTreeSet;
@@ -34,6 +36,7 @@ use circula_crypto::secret::{ct_eq_slices, SecretBytes};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
+pub use export::verify_export_files;
 pub use report::VerifyReport;
 
 const KIND_MANIFEST: &str = "manifest";
