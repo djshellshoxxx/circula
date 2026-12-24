@@ -132,6 +132,26 @@ impl EvalResponse {
     }
 }
 
+/// Parses `raw` as a canonical base-10 signed 64-bit integer.
+///
+/// Canonical means the value re-encodes to exactly the same text: no `+` sign,
+/// no leading zeros, no `-0`, no whitespace and no digit grouping. This is the
+/// `signed` profile of `docs/protocols/minor-unit-vectors.json` (CPS-017
+/// section 2.1). `str::parse` alone also accepts `+5`, `007` and `-0`.
+pub(crate) fn canonical_i64(raw: &str) -> Option<i64> {
+    let value = raw.parse::<i64>().ok()?;
+    (value.to_string() == raw).then_some(value)
+}
+
+/// Parses `raw` as a canonical base-10 unsigned 64-bit integer.
+///
+/// Same rule as [`canonical_i64`]: the controller policy version is a canonical
+/// decimal string over `0..=u64::MAX` (`controller-vector.schema.json`).
+pub(crate) fn canonical_u64(raw: &str) -> Option<u64> {
+    let value = raw.parse::<u64>().ok()?;
+    (value.to_string() == raw).then_some(value)
+}
+
 fn de_i64_flexible<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: Deserializer<'de>,
@@ -154,8 +174,7 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            v.parse::<i64>()
-                .map_err(|_| E::custom("invalid i64 decimal string"))
+            canonical_i64(v).ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
         }
     }
 
@@ -172,7 +191,7 @@ where
         type Value = Option<i64>;
 
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            formatter.write_str("null, a signed 64-bit integer, or a decimal string")
+            formatter.write_str("null, a signed 64-bit integer, or a canonical decimal string")
         }
 
         fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
@@ -198,9 +217,9 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            v.parse::<i64>()
+            canonical_i64(v)
                 .map(Some)
-                .map_err(|_| E::custom("invalid i64 decimal string"))
+                .ok_or_else(|| E::custom("invalid canonical i64 decimal string"))
         }
     }
 
@@ -220,7 +239,7 @@ where
         type Value = Vec<i64>;
 
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            formatter.write_str("an array of signed 64-bit integers or decimal strings")
+            formatter.write_str("an array of signed 64-bit integers or canonical decimal strings")
         }
 
         fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -257,8 +276,7 @@ where
         }
 
         fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
-            v.parse::<u64>()
-                .map_err(|_| E::custom("invalid u64 decimal string"))
+            canonical_u64(v).ok_or_else(|| E::custom("invalid canonical u64 decimal string"))
         }
     }
 

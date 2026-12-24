@@ -15,6 +15,10 @@ Not exposed: the CPS-002 ledger kernel, CPS-007 budget accounting, CPS-010 activ
 - `export_preflight` (CPS-014) takes `operation` (`create` or `download`), `scope`, `facts` and, for `create` only, `format`, `snapshot` (`null` reuses `facts`), `hour_limit` and `prior_exports`. An allowed result carries `result`, `audited` and `projection`. A snapshot refusal after a committed admission sets `error.field` to `snapshot` and `error.detail` to `audited`. Both checks bind one fixed identity, so a principal change between them is refused.
 - `network_access_preflight` (CPS-015) takes `scopes`, `must_change_password`, `binding` (`"any"` or `{"only": "<network id>"}`), `network`, `required` and `member`. An allowed result is `{"result": "continue"}`.
 
+## Integer inputs
+
+Signed and unsigned 64-bit integer fields accept a JSON integer or a canonical decimal string: digits only, an optional leading `-` for signed fields, no `+`, no leading zeros and no `-0`. `"+5"`, `"007"` and `"-0"` are rejected with `invalid_request`, matching the `signed` profile of `minor-unit-vectors.json`. Preflight monetary strings follow the same rule and must also be non-negative.
+
 ## Errors
 
 A failure is `{"ok": false, "error": {"code": ..., "message": ...}}`. A request that does not parse or match an operation returns code `invalid_request` with a fixed message, plus a line and column for malformed JSON. The message never quotes the request, so a key or private text sent in the wrong field or type is not echoed into a host log. Messages for `unsupported_format`, `unknown_signer`, `signer_id_mismatch` and `duplicate_network` still quote the caller-supplied manifest format or signer and network identifiers.
