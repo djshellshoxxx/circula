@@ -60,3 +60,10 @@ fn every_ledger_error_has_its_cps017_code() {
         assert_eq!(error.code(), code, "{error:?}");
     }
 }
+
+/// `core::error::Error` is implemented with and without the `std` feature.
+#[test]
+fn ledger_error_is_a_core_error() {
+    let error: &dyn core::error::Error = &LedgerError::SelfTransfer;
+    assert_eq!(error.to_string(), "cannot transfer to the same account");
+}

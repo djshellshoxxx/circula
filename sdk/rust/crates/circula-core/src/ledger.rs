@@ -543,8 +543,7 @@ impl fmt::Display for LedgerError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for LedgerError {}
+impl core::error::Error for LedgerError {}
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct IdemKey {
