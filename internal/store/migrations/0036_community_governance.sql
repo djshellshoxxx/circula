@@ -1,4 +1,4 @@
--- 0035_community_governance: GOV-006/GOV-016 policy objections, non-binding
+-- 0036_community_governance: GOV-006/GOV-016 policy objections, non-binding
 -- community governance proposals, conflict-of-interest self-recusals, and
 -- optional community-nominated reviewers. Forward-only, zero destructive SQL,
 -- Unix millisecond INTEGER timestamps, and append-only/protected triggers.

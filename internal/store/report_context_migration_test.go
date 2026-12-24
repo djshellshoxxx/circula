@@ -177,7 +177,7 @@ func TestReportDisputeContextMigrationPreservesAndRetries(t *testing.T) {
 			t.Fatalf("upgrade invented %d erasure deferral supersessions", supersessions)
 		}
 		delete(after.Tables, "erasure_deferral_supersessions")
-		// Migration 35 (community governance) adds seven tables; the upgrade must leave them empty.
+		// Migration 36 (community governance) adds seven tables; the upgrade must leave them empty.
 		for _, tbl := range []string{
 			"policy_objections",
 			"governance_proposals",

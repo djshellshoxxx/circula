@@ -90,6 +90,11 @@ var sampleValues = map[string]string{
 	"auth-throttle-attempts":        "4",
 	"auth-throttle-global-attempts": "20",
 	"auth-throttle-lock":            "30m",
+
+	"operator-auth-required": "3",
+	"operator-auth-total":    "5",
+	// single-operator-mode=true requires operator-auth-required=1 (enforced by Validate).
+	"single-operator-mode": "true",
 }
 
 // baseEnv returns a lookup that supplies the two required settings and the
@@ -241,6 +246,17 @@ func TestEverySettingAcceptedByEverySource(t *testing.T) {
 			}
 		}
 		base := baseEnv(t, map[string]string{envName(d.key): ""})
+		extraFlags := []string{}
+		fileExtra := ""
+		if d.key == "single-operator-mode" {
+			base = baseEnv(t, map[string]string{
+				envName(d.key):                    "",
+				envName("operator-auth-required"): "1",
+				envName("operator-auth-total"):    "1",
+			})
+			extraFlags = []string{"-operator-auth-required", "1", "-operator-auth-total", "1"}
+			fileExtra = `, "operator-auth-required": "1", "operator-auth-total": "1"`
+		}
 		// Environment source.
 		env := func(k string) (string, bool) {
 			if k == envName(d.key) {
@@ -252,12 +268,12 @@ func TestEverySettingAcceptedByEverySource(t *testing.T) {
 			t.Errorf("env %s: %v", d.key, err)
 		}
 		// Flag source.
-		if _, _, err := resolveWith(t, []string{"-" + d.key, v}, base); err != nil {
+		if _, _, err := resolveWith(t, append([]string{"-" + d.key, v}, extraFlags...), base); err != nil {
 			t.Errorf("flag %s: %v", d.key, err)
 		}
 		// File source.
 		fp := filepath.Join(dir, "f-"+d.key+".json")
-		body := `{"` + d.key + `": "` + strings.ReplaceAll(v, `\`, `/`) + `"}`
+		body := `{"` + d.key + `": "` + strings.ReplaceAll(v, `\`, `/`) + `"` + fileExtra + `}`
 		if err := os.WriteFile(fp, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
