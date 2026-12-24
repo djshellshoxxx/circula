@@ -62,7 +62,7 @@ None.
 - Evaluation logic in `src/eval.rs` is `#![forbid(unsafe_code)]`.
 - The only `unsafe` is the 4-function pointer bridge in `src/ffi.rs`. Each block has a `// SAFETY:` comment.
 - Uses zero floating-point arithmetic in protocol evaluation.
-- Pass HMAC keys as `key_hex` where you can. The module scrubs the key buffers it owns, but it does not promise that no copy remains in linear memory: a `key_utf8` containing JSON escape sequences is decoded through a parser buffer that is freed without scrubbing. Treat the page that hosts the module as able to read freed memory.
+- Pass HMAC keys as `key_hex` where you can. The module scrubs the key buffers it owns, but it does not promise that no copy remains in linear memory. In a scan of linear memory after one `verify_manifest_v2` call, a 2160-byte `key_utf8` containing JSON escape sequences left 1609 of its bytes in freed memory, while the same key sent without escapes or as `key_hex` left only a 48-byte tail. A 51-byte escaped key left no match, so the exposure depends on key length and allocator reuse. Treat the page that hosts the module as able to read freed memory.
 
 ## Minimum Rust version
 
