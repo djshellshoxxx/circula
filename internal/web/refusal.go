@@ -102,6 +102,12 @@ var fieldLabels = map[string]string{
 	"single_operator_mode": messages.Text("validation.label.single_operator_mode"),
 	"consumed_by":          messages.Text("validation.label.consumed_by"),
 	"required_approvals":   messages.Text("validation.label.required_approvals"),
+	// Swarm B community governance field labels.
+	"policy_version":    messages.Text("validation.label.policy_version"),
+	"review_notes":      messages.Text("validation.label.review_notes"),
+	"decision":          messages.Text("validation.label.decision"),
+	"recommendation":    messages.Text("validation.label.recommendation"),
+	"conflict_attested": messages.Text("validation.label.conflict_attested"),
 }
 
 func label(f string) string {
