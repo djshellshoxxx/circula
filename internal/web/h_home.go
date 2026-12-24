@@ -18,7 +18,7 @@ const perPage = 25
 
 func (s *server) homeRoutes() {
 	s.mux.HandleFunc("GET /{$}", s.home)
-	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboard))
+	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboardMemberUX))
 	s.mux.HandleFunc("GET /n/{slug}/about", s.netH(s.aboutNetwork))
 	s.mux.HandleFunc("GET /n/{slug}/history", s.netH(s.history))
 	s.mux.HandleFunc("GET /n/{slug}/audit", s.netH(s.myAuditPage)) // FR-082
@@ -34,7 +34,7 @@ func (s *server) homeRoutes() {
 
 // VIS-002: network information uses the same read boundary as its history.
 func (s *server) aboutNetwork(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name)})
+	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name), D: &aboutData{Rules: buildPolicySummary(c)}})
 }
 
 // netLink is one picker row. Balance and Role are the viewer's own, set only
@@ -71,40 +71,43 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	var links []netLink
+	var active, past []netLink
 	for _, m := range mems {
-		if m.Status == domain.MemberDeparted && len(mems) > 1 {
-			continue
-		}
 		n, err := s.svc.GetNetwork(r.Context(), a, m.NetworkID)
 		if err != nil {
 			continue
 		}
 		link := netLink{Name: n.Name, Slug: n.Slug, Status: string(m.Status)}
-		if len(mems) > 1 && m.Status != domain.MemberDeparted {
+		if m.Status == domain.MemberDeparted {
+			past = append(past, link)
+			continue
+		}
+		if len(mems) > 1 {
 			link.Role = pickerRole(m)
 			if b, err := s.svc.GetBalance(r.Context(), a, m.NetworkID); err == nil { // pending members have no account
 				link.Balance = messages.Text("balance.amount", minus(plainAmt(b.Balance, b.Decimals)), unitFor(n.Policy.CurrencyName, b.Balance, b.Decimals))
 			}
 		}
-		links = append(links, link)
+		active = append(active, link)
 	}
-	if len(links) == 1 {
-		http.Redirect(w, r, "/n/"+links[0].Slug, http.StatusSeeOther)
+	if len(active) == 1 && len(past) == 0 {
+		http.Redirect(w, r, "/n/"+active[0].Slug, http.StatusSeeOther)
 		return
 	}
+	links := append(active, past...)
 	s.render(w, r, nil, "networks", 200, &page{Title: messages.Text("onboarding.networks.title"), D: links})
 }
 
 type dash struct {
-	Card     *balanceCard
-	Needs    []txRow
-	Outgoing []txRow
-	Recent   []txRow
-	Notices  []annRow
-	Activity *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
-	Onboard  *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
-	Err      string
+	Card        *balanceCard
+	CardContext *balanceContext // read-only personal credit limit and restriction notes
+	Needs       []txRow
+	Outgoing    []txRow
+	Recent      []txRow
+	Notices     []annRow
+	Activity    *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
+	Onboard     *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
+	Err         string
 }
 
 // onboardItem is one step of the E03 checklist. Done is read from existing service reads.
@@ -122,16 +125,9 @@ type onboardList struct{ Items []onboardItem }
 // rather than showing a wrong state. act is the 30-day summary, if known.
 func (c *rc) onboarding(act *activitySummary) *onboardList {
 	ctx := c.ctx
-	listed, err := c.s.svc.ListListings(ctx, c.actor, c.netID(), service.ListingQuery{MemberID: c.Me.ID, Page: service.Page{Limit: 50}})
+	hasActive, err := c.hasActiveListing()
 	if err != nil {
 		return nil
-	}
-	hasActive := false
-	for _, l := range listed {
-		if l.Status == domain.ListingActive {
-			hasActive = true
-			break
-		}
 	}
 	traded, err := c.hasTrade(act)
 	if err != nil {
@@ -153,6 +149,30 @@ func (c *rc) onboarding(act *activitySummary) *onboardList {
 		}
 	}
 	return nil
+}
+
+// hasActiveListing reports whether the viewer has at least one active listing,
+// scanning newest first in bounded pages so older active listings are not
+// hidden behind paused or archived ones.
+func (c *rc) hasActiveListing() (bool, error) {
+	const pageLimit = 100
+	after := ""
+	for i := 0; i < activityMaxPages; i++ {
+		listed, err := c.s.svc.ListListings(c.ctx, c.actor, c.netID(), service.ListingQuery{MemberID: c.Me.ID, Page: service.Page{AfterID: after, Limit: pageLimit}})
+		if err != nil {
+			return false, err
+		}
+		for _, l := range listed {
+			after = l.ID
+			if l.Status == domain.ListingActive {
+				return true, nil
+			}
+		}
+		if len(listed) < pageLimit {
+			break
+		}
+	}
+	return false, nil
 }
 
 // hasTrade reports whether the viewer ever completed a trade on this network. A
@@ -331,6 +351,7 @@ type historyData struct {
 }
 
 func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
+	const pageSize = 50
 	f := r.URL.Query().Get("status")
 	var st []domain.TxStatus
 	for _, x := range domain.AllTxStatuses {
@@ -338,7 +359,7 @@ func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
 			st = []domain.TxStatus{x}
 		}
 	}
-	txs, err := s.svc.ListTransactions(r.Context(), c.actor, c.netID(), st, service.Page{AfterID: r.URL.Query().Get("after"), Limit: 50})
+	txs, err := s.svc.ListTransactions(r.Context(), c.actor, c.netID(), st, service.Page{AfterID: r.URL.Query().Get("after"), Limit: pageSize + 1})
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -353,6 +374,10 @@ func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
 	}
 	n := c.memberNames()
 	h := &historyData{Filter: f, HistBal: hb}
+	if len(txs) > pageSize {
+		h.Next = txs[pageSize-1].ID
+		txs = txs[:pageSize]
+	}
 	for _, t := range txs {
 		row := c.row(t, n)
 		if row.Pending {
@@ -361,9 +386,6 @@ func (s *server) history(w http.ResponseWriter, r *http.Request, c *rc) {
 			row.ReversedBy = n.reversedBy(t, c.Net.Policy.CurrencyName, c.Net.Policy.Decimals) // UX-017
 			h.Done = append(h.Done, row)
 		}
-	}
-	if len(txs) == 50 {
-		h.Next = txs[len(txs)-1].ID
 	}
 	s.render(w, r, c, "history", 200, &page{Title: messages.Text("trade.history.title"), D: h, V: map[string]string{"status": f}})
 }
@@ -466,16 +488,18 @@ func (s *server) profile(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 type listingsData struct {
-	Items []listingRow
-	Mine  bool
-	Next  string
+	Items     []listingRow
+	Mine      bool
+	HasFilter bool
+	Next      string
 }
 
 type listingRow struct {
 	*domain.Listing
-	Owner string
-	Price string
-	Own   bool
+	Owner    string
+	Price    string
+	Own      bool
+	Archived bool
 }
 
 func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -484,19 +508,56 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 	in := service.ListingQuery{Type: domain.ListingType(q.Get("type")), Query: strings.TrimSpace(q.Get("q")),
 		Page: service.Page{AfterID: q.Get("after"), Limit: pageSize + 1}}
 	mine := q.Get("mine") == "1"
+	var statusFilter domain.ListingStatus
 	var errs []fieldErr
 	if mine {
 		in.MemberID = c.Me.ID
+		switch domain.ListingStatus(q.Get("status")) {
+		case domain.ListingActive, domain.ListingPaused, domain.ListingArchived:
+			statusFilter = domain.ListingStatus(q.Get("status"))
+		}
 	} else {
 		in.MinPrice, in.MaxPrice, errs = listingPriceBounds(q.Get("min_price"), q.Get("max_price"), c.Net.Policy.Decimals)
 	}
-	ls, err := s.svc.ListListings(r.Context(), c.actor, c.netID(), in)
+	var ls []*domain.Listing
+	var err error
+	if mine && statusFilter != "" {
+		const batchSize = 100
+		const maxBatches = 50
+		after := q.Get("after")
+		for round := 0; round < maxBatches && len(ls) <= pageSize; round++ {
+			batchQuery := in
+			batchQuery.Page = service.Page{AfterID: after, Limit: batchSize}
+			batch, berr := s.svc.ListListings(r.Context(), c.actor, c.netID(), batchQuery)
+			if berr != nil {
+				err = berr
+				break
+			}
+			for _, l := range batch {
+				after = l.ID
+				if l.Status == statusFilter {
+					ls = append(ls, l)
+					if len(ls) > pageSize {
+						break
+					}
+				}
+			}
+			if len(batch) < batchSize {
+				break
+			}
+		}
+	} else {
+		ls, err = s.svc.ListListings(r.Context(), c.actor, c.netID(), in)
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	n := c.memberNames()
-	d := &listingsData{Mine: mine}
+	d := &listingsData{
+		Mine:      mine,
+		HasFilter: in.Type != "" || in.Query != "" || statusFilter != "" || in.MinPrice != nil || in.MaxPrice != nil,
+	}
 	if len(ls) > pageSize {
 		// Preserve the selected view across every page. In particular, mine
 		// uses the same value as the request parser, and query text is encoded
@@ -507,6 +568,9 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 		}
 		if in.Type != "" {
 			next.Set("type", string(in.Type))
+		}
+		if statusFilter != "" {
+			next.Set("status", string(statusFilter))
 		}
 		if in.Query != "" {
 			next.Set("q", in.Query)
@@ -523,14 +587,14 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request, c *rc) {
 		ls = ls[:pageSize]
 	}
 	for _, l := range ls {
-		row := listingRow{Listing: l, Owner: n.of(l.MemberID), Own: l.MemberID == c.Me.ID}
+		row := listingRow{Listing: l, Owner: n.of(l.MemberID), Own: l.MemberID == c.Me.ID, Archived: l.Status == domain.ListingArchived}
 		if l.Price != nil {
 			row.Price = domain.FormatAmount(*l.Price, c.Net.Policy.Decimals)
 		}
 		d.Items = append(d.Items, row)
 	}
 	s.render(w, r, c, "listings", 200, &page{Title: messages.Text("listing.title"), D: d, Errors: errs,
-		V: map[string]string{"type": q.Get("type"), "q": in.Query,
+		V: map[string]string{"type": q.Get("type"), "status": string(statusFilter), "q": in.Query,
 			"min_price": strings.TrimSpace(q.Get("min_price")), "max_price": strings.TrimSpace(q.Get("max_price"))}})
 }
 
@@ -636,7 +700,16 @@ func (s *server) listingEditForm(w http.ResponseWriter, r *http.Request, c *rc) 
 		s.fail(w, r, err)
 		return
 	}
-	v := map[string]string{"type": string(l.Type), "title": l.Title, "description": l.Description, "status": string(l.Status)}
+	v := map[string]string{
+		"type":        string(l.Type),
+		"title":       l.Title,
+		"description": l.Description,
+		"status":      string(l.Status),
+		"rev":         service.ListingRevision(l),
+	}
+	if l.Status == domain.ListingArchived {
+		v["archived"] = "1"
+	}
 	if l.Price != nil {
 		v["price"] = domain.FormatAmount(*l.Price, c.Net.Policy.Decimals)
 	}
@@ -661,7 +734,13 @@ func (s *server) listingEdit(w http.ResponseWriter, r *http.Request, c *rc) {
 	p := &page{Title: messages.Text("listing.edit_title"), V: v, D: id}
 	st := domain.ListingStatus(v["status"])
 	title, desc := v["title"], v["description"]
-	up := service.ListingUpdate{ListingID: id, Title: &title, Description: &desc, Status: &st}
+	up := service.ListingUpdate{
+		ListingID:        id,
+		Title:            &title,
+		Description:      &desc,
+		Status:           &st,
+		ExpectedRevision: strings.TrimSpace(v["rev"]),
+	}
 	if strings.TrimSpace(v["price"]) == "" {
 		up.ClearPrice = true
 	} else {
@@ -675,6 +754,17 @@ func (s *server) listingEdit(w http.ResponseWriter, r *http.Request, c *rc) {
 		up.Price = &pr
 	}
 	if _, err := s.svc.UpdateListing(r.Context(), c.actor, c.netID(), up); err != nil {
+		if isListingChanged(err) {
+			if cur, curErr := c.myListing(id); curErr == nil && cur.Status == domain.ListingArchived {
+				v["archived"] = "1"
+			}
+			p.Summary = messages.Text("listing.status_action_conflict")
+			s.render(w, r, c, "listing_edit", http.StatusConflict, p)
+			return
+		}
+		if cur, curErr := c.myListing(id); curErr == nil && cur.Status == domain.ListingArchived {
+			v["archived"] = "1"
+		}
 		s.formFail(w, r, c, "listing_edit", p, err)
 		return
 	}

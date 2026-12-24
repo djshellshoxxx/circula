@@ -1,6 +1,11 @@
 {{define "content"}}
+{{if eq (.Val "archived") "1"}}
+<div class="notice" role="note"><p>{{msg "listing.archived_notice"}}</p></div>
+<p><a class="btn secondary" href="/n/{{.Slug}}/listings/{{.D}}">{{msg "listing.detail.view"}}</a> <a class="btn secondary" href="/n/{{.Slug}}/listings?mine=1">{{msg "listing.detail.back_mine"}}</a></p>
+{{else}}
 <form method="post" action="/n/{{.Slug}}/listings/{{.D}}/edit" novalidate>
   {{template "csrf" .}}
+  <input type="hidden" name="rev" value="{{.Val "rev"}}">
   <p>{{msg "listing.kind_prefix"}} <strong>{{if eq (.Val "type") "offer"}}{{msg "listing.offer"}}{{else}}{{msg "listing.request"}}{{end}}</strong></p>
   {{template "field" dict "P" . "Name" "title" "Label" (msg "listing.field_title") "Max" 120 "Req" true}}
   {{template "field" dict "P" . "Name" "description" "Label" (msg "listing.field_description") "Type" "textarea" "Max" 2000}}
@@ -14,4 +19,5 @@
   </select></div>
   <div class="actions"><button type="submit">{{msg "listing.save"}}</button> <a class="btn secondary" href="/n/{{.Slug}}/listings?mine=1">{{msg "listing.cancel"}}</a></div>
 </form>
+{{end}}
 {{end}}

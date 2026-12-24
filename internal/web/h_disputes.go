@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -131,13 +132,15 @@ func (s *server) reviewQueue(w http.ResponseWriter, r *http.Request, c *rc) {
 }
 
 type disputeForm struct {
-	TxID string
-	Cats []option
-	Row  txRow
+	TxID     string
+	TxStatus domain.TxStatus
+	Cats     []option
+	Row      txRow
 	// Deadline is the dispute deadline stored when the trade completed
 	// (DOM-017), formatted for display; empty for a trade not completed.
 	Deadline     template.HTML
 	DeadlineText string
+	DeadlineAt   *time.Time
 	Confirm      bool
 }
 
@@ -150,10 +153,11 @@ func (s *server) disputeFormData(r *http.Request, c *rc) (*disputeForm, error) {
 		return nil, domain.NotFound("trade")
 	}
 	row := c.row(v.Tx, c.memberNames())
-	d := &disputeForm{TxID: v.Tx.ID, Cats: categories, Row: row}
+	d := &disputeForm{TxID: v.Tx.ID, TxStatus: v.Tx.Status, Cats: categories, Row: row}
 	if dl := v.Tx.DisputeDeadlineAt; dl != nil {
 		at := c.at(*dl)
-		d.Deadline, d.DeadlineText = fmtTime(at), messages.DateTime(at)
+		t := *dl
+		d.Deadline, d.DeadlineText, d.DeadlineAt = fmtTime(at), messages.DateTime(at), &t
 	}
 	return d, nil
 }
@@ -218,9 +222,19 @@ func (s *server) disputePost(w http.ResponseWriter, r *http.Request, c *rc) {
 		if sum, fe, ok := c.refuse(err); ok {
 			p.Summary, p.Errors = sum, fe
 			if domain.CodeOf(err) == domain.CodeForbidden || domain.CodeOf(err) == domain.CodeInvalidState {
-				p.Summary = messages.Text("dispute.not_eligible")
-				if d.DeadlineText != "" {
+				switch {
+				case strings.Contains(err.Error(), "network is suspended"):
+					// Keep validation.refusal.suspended returned by c.refuse.
+				case d.DeadlineAt != nil && s.opts.Clock.Now().After(*d.DeadlineAt) && d.DeadlineText != "":
 					p.Summary = messages.Text("dispute.not_eligible_deadline", d.DeadlineText)
+				case d.TxStatus == domain.TxDisputed || strings.Contains(err.Error(), "already open"):
+					p.Summary = messages.Text("status.explanation_6")
+				default:
+					if fresh, ferr := s.svc.GetTransaction(r.Context(), c.actor, c.netID(), d.TxID); ferr == nil && fresh.Tx.Status == domain.TxDisputed {
+						p.Summary = messages.Text("status.explanation_6")
+					} else {
+						p.Summary = messages.Text("dispute.not_eligible")
+					}
 				}
 			}
 			s.render(w, r, c, "dispute_form", 422, p)

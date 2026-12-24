@@ -6,11 +6,13 @@
   <dt>{{msg "trade.payer"}}</dt><dd>{{.Payer}}</dd>
   <dt>{{msg "trade.payee"}}</dt><dd>{{.Payee}}</dd>
   <dt>{{msg "trade.amount"}}</dt><dd>{{msg "trade.amount_value" (plain .Tx.Amount $.Dec) (unit $.Unit .Tx.Amount $.Dec)}}</dd>
+  {{if .ListingID}}<dt>{{msg "trade.detail.listing"}}</dt><dd><strong>{{if eq (printf "%s" .ListingType) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> <a href="/n/{{$.Slug}}/listings/{{.ListingID}}">{{.ListingTitle}}</a></dd>{{end}}
   {{if .Tx.Note}}<dt>{{msg "trade.note"}}</dt><dd>{{.Tx.Note}}</dd>{{end}}
   {{if .Tx.Reason}}<dt>{{msg "trade.reason"}}</dt><dd>{{.Tx.Reason}}</dd>{{end}}
   <dt>{{msg "trade.history.proposed"}}</dt><dd>{{.Proposed}}</dd>
   {{if .Tx.ExpiresAt}}{{if eq (printf "%s" .Tx.Status) "proposed"}}<dt>{{msg "trade.expires"}}</dt><dd>{{.Expires}}</dd>{{end}}{{end}}
   {{if .Tx.CompletedAt}}<dt>{{msg "trade.posted"}}</dt><dd>{{.Posted}}</dd>{{end}}
+  {{if .DisputeDeadline}}<dt>{{msg "trade.detail.dispute_window"}}</dt><dd>{{.DisputeDeadline}}</dd>{{end}}
   {{if .Row.Ledger}}<dt>{{msg "trade.ledger_reference"}}</dt><dd>{{.Tx.LedgerSeq}}</dd>{{end}}
   {{if .Tx.OriginalTxID}}<dt>{{msg "trade.reverses"}}</dt><dd><a href="/n/{{$.Slug}}/trades/{{.Tx.OriginalTxID}}">{{msg "trade.original_entry"}}</a></dd>{{end}}
   {{if .Tx.RelatedTxID}}<dt>{{msg "trade.adjusts"}}</dt><dd><a href="/n/{{$.Slug}}/trades/{{.Tx.RelatedTxID}}">{{msg "trade.original_entry"}}</a></dd>{{end}}
