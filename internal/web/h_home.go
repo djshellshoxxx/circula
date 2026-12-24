@@ -18,7 +18,7 @@ const perPage = 25
 
 func (s *server) homeRoutes() {
 	s.mux.HandleFunc("GET /{$}", s.home)
-	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboard))
+	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboardMemberUX))
 	s.mux.HandleFunc("GET /n/{slug}/about", s.netH(s.aboutNetwork))
 	s.mux.HandleFunc("GET /n/{slug}/history", s.netH(s.history))
 	s.mux.HandleFunc("GET /n/{slug}/audit", s.netH(s.myAuditPage)) // FR-082
@@ -34,7 +34,7 @@ func (s *server) homeRoutes() {
 
 // VIS-002: network information uses the same read boundary as its history.
 func (s *server) aboutNetwork(w http.ResponseWriter, r *http.Request, c *rc) {
-	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name)})
+	s.render(w, r, c, "about", 200, &page{Title: messages.Text("about.title", c.Net.Name), D: &aboutData{Rules: buildPolicySummary(c)}})
 }
 
 // netLink is one picker row. Balance and Role are the viewer's own, set only
@@ -71,40 +71,43 @@ func (s *server) home(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	var links []netLink
+	var active, past []netLink
 	for _, m := range mems {
-		if m.Status == domain.MemberDeparted && len(mems) > 1 {
-			continue
-		}
 		n, err := s.svc.GetNetwork(r.Context(), a, m.NetworkID)
 		if err != nil {
 			continue
 		}
 		link := netLink{Name: n.Name, Slug: n.Slug, Status: string(m.Status)}
-		if len(mems) > 1 && m.Status != domain.MemberDeparted {
+		if m.Status == domain.MemberDeparted {
+			past = append(past, link)
+			continue
+		}
+		if len(mems) > 1 {
 			link.Role = pickerRole(m)
 			if b, err := s.svc.GetBalance(r.Context(), a, m.NetworkID); err == nil { // pending members have no account
 				link.Balance = messages.Text("balance.amount", minus(plainAmt(b.Balance, b.Decimals)), unitFor(n.Policy.CurrencyName, b.Balance, b.Decimals))
 			}
 		}
-		links = append(links, link)
+		active = append(active, link)
 	}
-	if len(links) == 1 {
-		http.Redirect(w, r, "/n/"+links[0].Slug, http.StatusSeeOther)
+	if len(active) == 1 && len(past) == 0 {
+		http.Redirect(w, r, "/n/"+active[0].Slug, http.StatusSeeOther)
 		return
 	}
+	links := append(active, past...)
 	s.render(w, r, nil, "networks", 200, &page{Title: messages.Text("onboarding.networks.title"), D: links})
 }
 
 type dash struct {
-	Card     *balanceCard
-	Needs    []txRow
-	Outgoing []txRow
-	Recent   []txRow
-	Notices  []annRow
-	Activity *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
-	Onboard  *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
-	Err      string
+	Card        *balanceCard
+	CardContext *balanceContext // read-only personal credit limit and restriction notes
+	Needs       []txRow
+	Outgoing    []txRow
+	Recent      []txRow
+	Notices     []annRow
+	Activity    *activitySummary // the viewing member's own last-30-days trades; nil when unavailable
+	Onboard     *onboardList     // E03 "Get started" checklist; nil once every step is done or unknown
+	Err         string
 }
 
 // onboardItem is one step of the E03 checklist. Done is read from existing service reads.

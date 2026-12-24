@@ -15,7 +15,13 @@
   </dl>
   {{if .Card.InDebt}}<p>{{.Card.Used}}</p>
   {{if .Card.UsedPct}}<meter class="meter" min="0" max="100" value="{{.Card.UsedPct}}" aria-label="{{msg "dashboard.used"}}">{{msg "dashboard.meter_percentage" .Card.UsedPct}}</meter>{{end}}{{end}}
-  <p>{{msg "dashboard.explain"}} <a href="/help">{{msg "dashboard.help"}}</a></p>
+  {{with .CardContext}}
+  {{if .HasLimitOverride}}<p class="context-note"><strong>{{msg "dashboard.limit_override_lead"}}</strong> {{msg "dashboard.limit_override_detail"}} <strong>{{.DefaultLimit}}</strong>. {{msg "dashboard.limit_override_contact"}}</p>{{end}}
+  {{if .DefaultFlag}}<p class="context-note"><strong>{{msg "dashboard.restriction.default_flag_label"}}</strong> {{if .DefaultFlagBlocksPayer}}{{msg "dashboard.restriction.default_flag_blocks"}}{{else}}{{msg "dashboard.restriction.default_flag_open"}}{{end}}</p>{{end}}
+  {{if .Suspended}}<p class="context-note"><strong>{{msg "dashboard.restriction.suspended_label"}}</strong> {{msg "dashboard.restriction.suspended_detail"}}</p>{{end}}
+  {{if .Departed}}<p class="context-note"><strong>{{msg "dashboard.restriction.departed_label"}}</strong> {{msg "dashboard.restriction.departed_detail"}} <a href="/n/{{$.Slug}}/privacy">{{msg "footer.privacy"}}</a>.</p>{{end}}
+  {{end}}
+  <p>{{msg "dashboard.explain"}} <a href="/help">{{msg "dashboard.help"}}</a>{{if $.Slug}} &middot; <a href="/n/{{$.Slug}}/about">{{msg "dashboard.explain_rules"}}</a>{{end}}</p>
 </section>
 <div class="actions">{{if not $.ReadOnly}}<a class="btn" href="/n/{{$.Slug}}/trades/new">{{msg "dashboard.propose"}}</a> {{end}}<a class="btn secondary" href="/n/{{$.Slug}}/history">{{msg "dashboard.history"}}</a></div>
 {{with .Onboard}}<section class="card" aria-labelledby="onb-h">
