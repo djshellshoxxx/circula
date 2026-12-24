@@ -1501,7 +1501,7 @@ fn invalid_request_error(err: &serde_json::Error) -> EvalError {
 /// `input_too_large` error. Never panics on malformed JSON or invalid protocol inputs.
 ///
 /// A request that fails to deserialize returns the `invalid_request` code with a
-/// fixed message that never quotes the request (see [`invalid_request_error`]).
+/// fixed message that never quotes the request.
 pub fn eval_json(input: &str) -> String {
     if input.len() > crate::ffi::MAX_FFI_BYTES {
         let response = EvalResponse::failure(EvalError::new(

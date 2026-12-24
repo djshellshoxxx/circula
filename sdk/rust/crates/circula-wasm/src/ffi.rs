@@ -19,6 +19,10 @@ pub const MAX_FFI_BYTES: usize = 16 * 1024 * 1024;
 
 const _: () = assert!(MAX_FFI_BYTES <= isize::MAX as usize);
 
+/// Response used by [`eval_with_panic_guard`] when `catch_unwind` catches a panic.
+///
+/// Only reachable on targets that unwind. `wasm32-unknown-unknown` is built with
+/// `panic=abort`, so the shipped module never produces this payload.
 const INTERNAL_PANIC_JSON: &str =
     r#"{"ok":false,"error":{"code":"internal_panic","message":"unexpected internal panic"}}"#;
 
@@ -68,6 +72,14 @@ fn alloc_response(response: &str) -> *mut u8 {
     out_ptr
 }
 
+/// Runs `f` and writes its response into a fresh linear-memory buffer.
+///
+/// On a target that unwinds (native builds and the unit tests) a panic in `f`
+/// is caught and replaced by `internal_panic` JSON, so no panic crosses the C
+/// ABI. On `wasm32-unknown-unknown` the target default is `panic=abort`: a panic
+/// there traps the instance before `catch_unwind` can return, this guard never
+/// runs, and the host sees a `WebAssembly.RuntimeError` instead of a response.
+/// Hosts must not rely on `internal_panic` as a wasm-side contract.
 fn eval_with_panic_guard<F: FnOnce() -> String>(f: F) -> *mut u8 {
     let response = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
         .unwrap_or_else(|_| INTERNAL_PANIC_JSON.to_string());
@@ -136,9 +148,13 @@ pub extern "C" fn circula_last_len() -> usize {
 /// the output buffer's byte length, read the UTF-8 JSON bytes from linear memory,
 /// and free the output buffer with [`circula_dealloc`].
 ///
-/// Never unwinds across the C ABI boundary; any unexpected panic returns a
-/// structured `internal_panic` JSON error payload. Inputs exceeding
-/// [`MAX_FFI_BYTES`] are rejected with `input_too_large` before dereferencing `ptr`.
+/// Never unwinds across the C ABI boundary. On targets that unwind, an
+/// unexpected panic is caught and returns a structured `internal_panic` JSON
+/// error payload. On `wasm32-unknown-unknown` (`panic=abort`) that guard is
+/// inert: a panic traps the instance and the host receives a trap, not a JSON
+/// response. No reachable panic is known, but a host must handle a trap.
+/// Inputs exceeding [`MAX_FFI_BYTES`] are rejected with `input_too_large`
+/// before dereferencing `ptr`.
 ///
 /// # Safety
 /// When `0 < len <= MAX_FFI_BYTES` and `ptr` is non-null, `ptr` must be valid for
@@ -286,6 +302,8 @@ mod tests {
         );
     }
 
+    // Host-only: this test unwinds. On `wasm32-unknown-unknown` (`panic=abort`)
+    // the guard cannot run, so this is not evidence about the shipped module.
     #[test]
     fn ffi_panic_guard_returns_structured_internal_panic_json() {
         let out_ptr = eval_with_panic_guard(|| panic!("simulated FFI internal panic"));
