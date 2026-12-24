@@ -21,7 +21,7 @@ Status as of the last update of this file. "Review" is the independent review ve
 |---|---|---|---|---|
 | #194 | `claude-web/sdk/kat-crypto` | RFC 8032, 4231, 5869, 9106 and AES-GCM known-answer tests (test file only) | approved | merged |
 | #195 | `claude-web/sdk/sdk-facade` | new `circula-sdk` facade crate, 3 examples | approved after body fix | merged |
-| #196 | `claude-web/sdk/portability-matrix` | `sdk/rust/scripts/portability-matrix.sh` (no_std, wasm32, i686, s390x, MSRV, duplicate-crate and determinism checks) | approved after script fix | open, CI re-running after a merge of main into the branch |
+| #196 | `claude-web/sdk/portability-matrix` | `sdk/rust/scripts/portability-matrix.sh` (no_std, wasm32, i686, s390x, MSRV, duplicate-crate and determinism checks) | approved after script fix | merged |
 | #197 | `claude-web/sdk/wasm-coverage` | wasm `export_preflight` (CPS-014) and `network_access_preflight` (CPS-015) | approved | merged |
 | #198 | `claude-web/sdk/go-json-differential` | Rust versus Go canonical JSON differential, fixture and generator; defects pinned as `known_defect_*` | approved | merged |
 | #199 | `claude-web/sdk/dedupe-core-crypto` | canonical JSON, constant-time compare and length-prefix framing consolidated in `circula-crypto` | approved after body fix | merged |
@@ -39,7 +39,7 @@ Status as of the last update of this file. "Review" is the independent review ve
 3. Features: #205, #203, #197 then #204 (retarget #204 to `main` after #197 merges), #195.
 4. #202 last, because it edits `Cargo.lock` as #195 does. If both change `Cargo.lock`, take either side, run `cargo check --workspace` without `--locked` so cargo re-adds only the missing edges, and confirm `git diff` shows no version or checksum change.
 
-Merges followed the order above where order mattered (#197 before #204, #195 before #202) and otherwise went in as each PR's CI finished, since the PRs do not conflict. #196 was slower than the rest: its first CI run failed on a Go timing test (`TestFR095WebExportDurationLimitAbortsCleanly`) that the other instance had already fixed on `main`, so `main` was merged into its branch and CI re-ran. A trial merge of all 12 heads is recorded in `ownership.json` under `trial_merge`: no conflicts, 384 tests pass, and the CI gate commands (fmt, clippy, no_std check, licence check, protocol conformance with Rust) pass on the merged tree. The same gate was run again on `main` after the eleven merges: 384 tests passed, 0 failed.
+Merges followed the order above where order mattered (#197 before #204, #195 before #202) and otherwise went in as each PR's CI finished, since the PRs do not conflict. #196 was merged last: its first CI run failed on a Go timing test (`TestFR095WebExportDurationLimitAbortsCleanly`) that the other instance had already fixed on `main`, so `main` was merged into its branch and CI re-ran green. A trial merge of all 12 heads is recorded in `ownership.json` under `trial_merge`: no conflicts, 384 tests pass, and the CI gate commands (fmt, clippy, no_std check, licence check, protocol conformance with Rust) pass on the merged tree. The same gate was run again on `main` after the first eleven merges: 384 tests passed, 0 failed. #196 only adds a shell script, so it does not change that result.
 
 ## Handoffs to the other Claude Code instance (files they hold)
 

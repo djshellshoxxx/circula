@@ -123,9 +123,9 @@
       "head_sha": "5a1fbf93b85c825466a395b4d7914427bb66e7b3",
       "base_branch": "main",
       "base_sha_when_started": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
-      "state": "draft",
-      "merged": false,
-      "merge_commit": null,
+      "state": "merged",
+      "merged": true,
+      "merge_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "summary": "portability matrix script",
       "owned_files": [
         "sdk/rust/scripts/portability-matrix.sh"
@@ -369,6 +369,18 @@
       "classification": "implemented"
     }
   ],
+  "trial_merge": {
+    "base_sha_for_check": "main after 11 of 12 merges (8f6cfcfe); PR 196 (script only) merged afterwards",
+    "checks_passed": [
+      "cargo fmt --check",
+      "cargo clippy --locked --workspace --all-targets -D warnings",
+      "cargo test --locked --workspace (384 passed, 0 failed)",
+      "no_std check core/econ/crypto",
+      "scripts/rust-licenses.py --check",
+      "scripts/run-protocol-conformance.sh --with-rust"
+    ],
+    "earlier_trial_merge": "all 12 swarm heads onto main 14270aee: no conflicts, same gate passed before any merge"
+  },
   "merge_authorized": true,
   "merge_authorization_note": "Owner authorized merging the swarm PRs in the suggested order on 2026-12-24. PR 207 (this coordination PR) was not covered.",
   "deferred_qualification": [
@@ -379,17 +391,5 @@
     "scrub measurement off x86-64",
     "snapshot verifier against a real database",
     "wasm in a browser"
-  ],
-  "trial_merge": {
-    "base_sha_for_check": "main after 11 of 12 merges (8f6cfcfe)",
-    "checks_passed": [
-      "cargo fmt --check",
-      "cargo clippy --locked --workspace --all-targets -D warnings",
-      "cargo test --locked --workspace (384 passed, 0 failed)",
-      "no_std check core/econ/crypto",
-      "scripts/rust-licenses.py --check",
-      "scripts/run-protocol-conformance.sh --with-rust"
-    ],
-    "earlier_trial_merge": "all 12 swarm heads onto main 14270aee: no conflicts, same gate passed before any merge"
-  }
+  ]
 }
