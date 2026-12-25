@@ -40,11 +40,13 @@ type metrics struct {
 	exportDurCount      map[string]uint64     // bounded scope
 	exportBytes         map[string]uint64     // bounded scope
 
-	ledgerOK        int          // 1 pass, 0 fail, -1 not yet run
-	ledgerFailing   int          // networks failing at the last run
-	ledgerCheckedAt float64      // unix seconds of the last run
-	backupOKAt      float64      // unix seconds of the last successful backup
-	auditMirror     *auditMirror // fixed during startup; its counters are atomic
+	ledgerOK                int          // 1 pass, 0 fail, -1 not yet run
+	ledgerFailing           int          // networks failing at the last run
+	ledgerCheckedAt         float64      // unix seconds of the last run
+	backupOKAt              float64      // unix seconds of the last successful backup
+	backupIntervalSec       float64      // configured backup-interval in seconds (0 when disabled)
+	backupStaleThresholdSec float64      // derived backup staleness threshold in seconds (0 when disabled)
+	auditMirror             *auditMirror // fixed during startup; its counters are atomic
 }
 
 func newMetrics(now time.Time) *metrics {
@@ -180,6 +182,30 @@ func (m *metrics) backupSucceeded(at time.Time) {
 	m.backupOKAt = float64(at.Unix())
 }
 
+// backupStaleThreshold derives the backup staleness threshold from the
+// configured backup-interval (OPS-015, OPS-018). When scheduled backups are
+// disabled (interval <= 0), it returns 0. Otherwise it adds a bounded grace
+// window of min(2h, max(15m, interval)), yielding 26h for the 24h default.
+func backupStaleThreshold(interval time.Duration) time.Duration {
+	if interval <= 0 {
+		return 0
+	}
+	grace := min(2*time.Hour, max(15*time.Minute, interval))
+	return interval + grace
+}
+
+func (m *metrics) setBackupSchedule(interval time.Duration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if interval <= 0 {
+		m.backupIntervalSec = 0
+		m.backupStaleThresholdSec = 0
+		return
+	}
+	m.backupIntervalSec = interval.Seconds()
+	m.backupStaleThresholdSec = backupStaleThreshold(interval).Seconds()
+}
+
 // dynamicMetrics are read at scrape time.
 type dynamicMetrics struct {
 	version    string
@@ -311,6 +337,8 @@ func (m *metrics) write(w io.Writer, dyn dynamicMetrics) {
 	gauge("circula_ledger_verification_failing_networks", "Networks that failed the last ledger verification.", m.ledgerFailing)
 	gauge("circula_ledger_verification_timestamp_seconds", "Unix time of the last ledger verification.", m.ledgerCheckedAt)
 	gauge("circula_backup_last_success_timestamp_seconds", "Unix time of the last successful backup; 0 if none.", m.backupOKAt)
+	gauge("circula_backup_interval_seconds", "Configured scheduled backup interval in seconds; 0 when disabled.", m.backupIntervalSec)
+	gauge("circula_backup_stale_threshold_seconds", "Backup staleness alert threshold in seconds derived from backup-interval; 0 when disabled.", m.backupStaleThresholdSec)
 
 	_, _ = io.WriteString(w, b.String())
 }

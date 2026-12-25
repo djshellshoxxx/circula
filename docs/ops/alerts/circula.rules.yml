@@ -86,24 +86,29 @@ groups:
           runbook_url: "docs/ops/upgrade.md"
 
       - alert: CirculaBackupStale
-        # 26 hours is the recommended default for the daily backup-interval.
+        # Threshold is derived from backup-interval via
+        # circula_backup_stale_threshold_seconds (26 hours for the 24h default;
+        # 0 when scheduled backups are disabled, which silences this alert).
         # The gauge counts backups taken by this serve process; it is 0 after a
         # restart until the next one, so uptime covers that case. Backups taken
         # only with the `circula backup` command are not seen here.
         expr: |
-          (
-            circula_backup_last_success_timestamp_seconds > 0
-              and (time() - circula_backup_last_success_timestamp_seconds) > 26 * 3600
-          )
-          or
-          (
-            circula_backup_last_success_timestamp_seconds == 0
-              and circula_uptime_seconds > 26 * 3600
-          )
+          circula_backup_stale_threshold_seconds > 0
+            and (
+              (
+                circula_backup_last_success_timestamp_seconds > 0
+                  and (time() - circula_backup_last_success_timestamp_seconds) > circula_backup_stale_threshold_seconds
+              )
+              or
+              (
+                circula_backup_last_success_timestamp_seconds == 0
+                  and circula_uptime_seconds > circula_backup_stale_threshold_seconds
+              )
+            )
         labels:
           severity: warning
         annotations:
-          summary: "No successful backup on {{ $labels.instance }} for more than 26 hours."
+          summary: "No successful backup on {{ $labels.instance }} within the configured backup staleness threshold."
           incident_level: high
           owner_role: "Platform operator"
           first_response: "Follow SEC-030 (docs/ops/incident-response.md) at level high. Check backup-interval, the disk and the backup job errors in the logs; run circula backup manually."

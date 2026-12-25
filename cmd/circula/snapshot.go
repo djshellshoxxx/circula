@@ -411,12 +411,37 @@ func snapshotWith(ctx context.Context, db *sql.DB, dest, reason string, now time
 		m.HMACVersion = manifestHMACVersion
 		m.HMAC = manifestMAC(m, key)
 	}
+	cleanupDest := func(withManifest bool) error {
+		var cerrs []error
+		if withManifest {
+			if rerr := os.Remove(dest + ".manifest.json"); rerr != nil && !errors.Is(rerr, fs.ErrNotExist) {
+				cerrs = append(cerrs, fmt.Errorf("remove manifest: %w", rerr))
+			}
+		}
+		if encrypting {
+			if rerr := os.Remove(dest); rerr != nil && !errors.Is(rerr, fs.ErrNotExist) {
+				cerrs = append(cerrs, fmt.Errorf("remove backup: %w", rerr))
+			}
+		} else {
+			secureRemoveDB(dest)
+			if _, serr := os.Lstat(dest); serr == nil {
+				cerrs = append(cerrs, fmt.Errorf("remove backup %s: still present", dest))
+			}
+		}
+		return errors.Join(cerrs...)
+	}
 	if err := writeManifest(dest+".manifest.json", m); err != nil {
-		return nil, fmt.Errorf("backup %s written but manifest failed: %w", dest, err)
+		if cerr := cleanupDest(false); cerr != nil {
+			return nil, fmt.Errorf("backup %s manifest failed and incomplete backup cleanup failed (%v): %w", dest, cerr, err)
+		}
+		return nil, fmt.Errorf("backup %s manifest failed (incomplete backup removed): %w", dest, err)
 	}
 	if keys.RollbackAnchorPath != "" {
 		if _, err := AdvanceRollbackAnchor(keys.RollbackAnchorPath, m, key); err != nil {
-			return nil, fmt.Errorf("backup %s written but rollback anchor update failed: %w", dest, err)
+			if cerr := cleanupDest(true); cerr != nil {
+				return nil, fmt.Errorf("backup %s rollback anchor update failed and incomplete backup cleanup failed (%v): %w", dest, cerr, err)
+			}
+			return nil, fmt.Errorf("backup %s rollback anchor update failed (incomplete backup removed): %w", dest, err)
 		}
 	}
 	return m, nil
@@ -608,46 +633,8 @@ func pruneBackups(dir string, keepDaily, keepMonthly int) ([]string, error) {
 
 // pruneBackupsAt is pruneBackups evaluated at now (OPS-018).
 func pruneBackupsAt(dir string, keepDaily, keepMonthly int, now time.Time) ([]string, error) {
-	entries, err := listBackups(dir)
-	if err != nil {
-		return nil, err
-	}
-	keep := map[string]bool{}
-	var past []backupEntry
-	for _, e := range entries {
-		// A backup named after now (the clock ran ahead when it was written,
-		// or a misplaced file) is kept, but it takes no daily or monthly slot,
-		// so it cannot push real backups out early. Scheduling ignores it in
-		// the same way (untilNextBackupAt).
-		if e.at.After(now) {
-			keep[e.path] = true
-			continue
-		}
-		past = append(past, e)
-	}
-	for i, e := range past {
-		if i < keepDaily {
-			keep[e.path] = true
-		}
-	}
-	months := map[string]bool{}
-	for _, e := range past {
-		key := e.at.Format("2006-01")
-		if months[key] || len(months) >= keepMonthly {
-			continue
-		}
-		months[key] = true
-		keep[e.path] = true
-	}
-	var removed []string
-	for _, e := range entries {
-		if keep[e.path] {
-			continue
-		}
-		removeDBFiles(e.path)
-		_ = os.Remove(e.path + ".manifest.json")
-		_ = os.Remove(e.path + ".anchor.json")
-		removed = append(removed, filepath.Base(e.path))
-	}
-	return removed, nil
+	return pruneBackupsWithPolicyAt(dir, retentionPolicy{
+		Daily:   keepDaily,
+		Monthly: keepMonthly,
+	}, now)
 }

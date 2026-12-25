@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/djshellshoxxx/circula/internal/store"
 )
@@ -36,7 +37,9 @@ var sampleValues = map[string]string{
 	"database":              "", // filled per test: a file in a temp dir
 	"backup-dir":            "", // filled per test
 	"backup-interval":       "12h",
+	"backup-retain-hourly":  "24",
 	"backup-retain-daily":   "7",
+	"backup-retain-weekly":  "4",
 	"backup-retain-monthly": "3",
 	"migrate-mode":          "auto",
 	"session-idle":          "1h",
@@ -398,5 +401,44 @@ func TestCheckConfigDoesNotCreateDatabase(t *testing.T) {
 	}
 	if _, err := os.Stat(db); err == nil {
 		t.Fatal("check-config created the database")
+	}
+}
+
+func TestBackupRetentionConfigValidation(t *testing.T) {
+	cfg, _, err := resolveWith(t, nil, baseEnv(t, nil))
+	if err != nil {
+		t.Fatalf("defaults: %v", err)
+	}
+	if cfg.BackupInterval != 24*time.Hour || cfg.BackupRetainDaily != 30 || cfg.BackupRetainMonthly != 12 {
+		t.Fatalf("approved defaults changed: interval=%s daily=%d monthly=%d", cfg.BackupInterval, cfg.BackupRetainDaily, cfg.BackupRetainMonthly)
+	}
+	if cfg.BackupRetainHourly != 0 || cfg.BackupRetainWeekly != 0 {
+		t.Fatalf("hourly/weekly defaults = %d/%d, want 0/0", cfg.BackupRetainHourly, cfg.BackupRetainWeekly)
+	}
+
+	// Valid boundary values.
+	cfg, _, err = resolveWith(t, []string{"-backup-retain-hourly", "8760", "-backup-retain-weekly", "520"}, baseEnv(t, nil))
+	if err != nil || cfg.BackupRetainHourly != 8760 || cfg.BackupRetainWeekly != 520 {
+		t.Fatalf("upper bounds: cfg=%+v err=%v", cfg, err)
+	}
+	cfg, _, err = resolveWith(t, []string{"-backup-retain-hourly", "0", "-backup-retain-weekly", "0"}, baseEnv(t, nil))
+	if err != nil || cfg.BackupRetainHourly != 0 || cfg.BackupRetainWeekly != 0 {
+		t.Fatalf("lower bounds: cfg=%+v err=%v", cfg, err)
+	}
+
+	// Out-of-range values rejected.
+	for _, tc := range []struct {
+		flag, val string
+	}{
+		{"-backup-retain-hourly", "-1"},
+		{"-backup-retain-hourly", "8761"},
+		{"-backup-retain-hourly", "abc"},
+		{"-backup-retain-weekly", "-1"},
+		{"-backup-retain-weekly", "521"},
+		{"-backup-retain-weekly", "abc"},
+	} {
+		if _, _, err := resolveWith(t, []string{tc.flag, tc.val}, baseEnv(t, nil)); err == nil {
+			t.Errorf("%s=%s accepted, want error", tc.flag, tc.val)
+		}
 	}
 }
