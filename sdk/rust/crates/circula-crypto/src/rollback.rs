@@ -1,6 +1,39 @@
 //! Read-only verification of Go's signed backup rollback anchor v1.
 //! The caller must supply a trusted, independently retained anchor. Replacing
 //! both backup and anchor with older authentic copies cannot be detected here.
+//!
+//! # Examples
+//!
+//! ```
+//! use circula_crypto::manifest::{parse_manifest_json, sign_manifest_v2};
+//! use circula_crypto::rollback::{verify_anchored_manifest, RollbackError};
+//! use circula_crypto::secret::SecretBytes;
+//!
+//! let signing_key = SecretBytes::new(b"test-rollback-signing-key");
+//! let manifest_json = br#"{
+//!     "format": 1,
+//!     "created_at": "2026-12-20T00:00:00Z",
+//!     "reason": "scheduled",
+//!     "app_version": "0.1.0",
+//!     "schema_version": 34,
+//!     "file": "backup.db.enc",
+//!     "bytes": 1024,
+//!     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+//!     "integrity_check": "ok",
+//!     "ledger_verification": {"status": "ok", "networks": 1, "failing_networks": 0},
+//!     "encrypted": true,
+//!     "hmac_version": 2,
+//!     "backup_seq": 5
+//! }"#;
+//! let mut manifest = parse_manifest_json(manifest_json).expect("manifest");
+//! sign_manifest_v2(&mut manifest, &signing_key).expect("sign");
+//!
+//! // Malformed or unauthenticated anchors are rejected with RollbackError::InvalidAnchor.
+//! assert_eq!(
+//!     verify_anchored_manifest(&manifest, b"{}", &signing_key),
+//!     Err(RollbackError::InvalidAnchor)
+//! );
+//! ```
 
 use crate::go_json::to_go_json_vec;
 use crate::manifest::{
@@ -27,7 +60,7 @@ struct Anchor {
 }
 
 /// Signed backup freshness check failures.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RollbackError {
     /// A signed v2 manifest with valid metadata is required.
     InvalidManifest,
@@ -166,5 +199,15 @@ mod tests {
         assert_eq!(check(same.clone()), Ok(()));
         same.created_at = "2026-12-18T23:59:59.12345679Z".into();
         assert_eq!(check(same), Err(Equivocation));
+    }
+
+    #[test]
+    fn rollback_error_derives_clone_and_copy() {
+        fn assert_copy_clone<T: Copy + Clone>() {}
+        assert_copy_clone::<RollbackError>();
+        let err = RollbackError::Equivocation;
+        let copied = err;
+        let cloned = err;
+        assert_eq!(copied, cloned);
     }
 }
