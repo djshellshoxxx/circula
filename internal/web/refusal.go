@@ -120,6 +120,9 @@ var fieldLabels = map[string]string{
 	"notify_delay_condition": messages.Text("validation.label.notify_delay_condition"),
 	"total_operators":        messages.Text("validation.label.total_operators"),
 	"session_id":             messages.Text("validation.label.session_id"),
+	// PR #217 operator export validation fields.
+	"sink":    messages.Text("validation.label.sink"),
+	"network": messages.Text("validation.label.network"),
 }
 
 func label(f string) string {

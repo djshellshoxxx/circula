@@ -502,7 +502,7 @@ func (s *Service) OpenBreakGlass(ctx context.Context, actor domain.Actor, in Ope
 		}
 		if bErr != nil {
 			blockErr = bErr
-			return nil // commit break_glass.abuse_blocked audit record
+			return nil //nolint:nilerr // intentional: commit break_glass.abuse_blocked audit record before returning blockErr
 		}
 		if authReqID != "" {
 			paramsHash, err := domain.HashOperatorAuthParams(BreakGlassOpenAuthParams(in))

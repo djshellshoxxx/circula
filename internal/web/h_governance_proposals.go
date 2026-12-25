@@ -3,6 +3,7 @@ package web
 import (
 	"html/template"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -404,7 +405,7 @@ func (s *server) govProposalReviewPost(w http.ResponseWriter, r *http.Request, c
 		})
 		return
 	}
-	_, err := s.svc.ReviewGovernanceProposal(r.Context(), c.actor, c.netID(), id, service.GovernanceProposalReviewInput{
+	rev, err := s.svc.ReviewGovernanceProposal(r.Context(), c.actor, c.netID(), id, service.GovernanceProposalReviewInput{
 		Recommendation:   rec,
 		Rationale:        rationale,
 		ConflictAttested: attested,
@@ -433,7 +434,7 @@ func (s *server) govProposalReviewPost(w http.ResponseWriter, r *http.Request, c
 		return
 	}
 	s.setFlash(w, r, messages.Text("gov_proposals.reviewed_flash"))
-	http.Redirect(w, r, c.base()+"/governance/proposals/"+id, http.StatusSeeOther)
+	http.Redirect(w, r, c.base()+"/governance/proposals/"+url.PathEscape(rev.ProposalID), http.StatusSeeOther)
 }
 
 func (s *server) govProposalOpenObjectionPost(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -442,7 +443,8 @@ func (s *server) govProposalOpenObjectionPost(w http.ResponseWriter, r *http.Req
 		return
 	}
 	id := r.PathValue("id")
-	if _, err := s.svc.OpenProposalObjectionPeriod(r.Context(), c.actor, c.netID(), id); err != nil {
+	prop, err := s.svc.OpenProposalObjectionPeriod(r.Context(), c.actor, c.netID(), id)
+	if err != nil {
 		if domain.CodeOf(err) == domain.CodeNotFound {
 			s.fail(w, r, err)
 			return
@@ -459,7 +461,7 @@ func (s *server) govProposalOpenObjectionPost(w http.ResponseWriter, r *http.Req
 		return
 	}
 	s.setFlash(w, r, messages.Text("gov_proposals.open_obj_flash"))
-	http.Redirect(w, r, c.base()+"/governance/proposals/"+id, http.StatusSeeOther)
+	http.Redirect(w, r, c.base()+"/governance/proposals/"+url.PathEscape(prop.ID), http.StatusSeeOther)
 }
 
 func (s *server) govProposalObjectPost(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -474,7 +476,8 @@ func (s *server) govProposalObjectPost(w http.ResponseWriter, r *http.Request, c
 		})
 		return
 	}
-	if _, err := s.svc.ObjectGovernanceProposal(r.Context(), c.actor, c.netID(), id, reason); err != nil {
+	obj, err := s.svc.ObjectGovernanceProposal(r.Context(), c.actor, c.netID(), id, reason)
+	if err != nil {
 		if domain.CodeOf(err) == domain.CodeNotFound || domain.CodeOf(err) == domain.CodeForbidden {
 			s.fail(w, r, err)
 			return
@@ -491,7 +494,7 @@ func (s *server) govProposalObjectPost(w http.ResponseWriter, r *http.Request, c
 		return
 	}
 	s.setFlash(w, r, messages.Text("gov_proposals.obj_flash"))
-	http.Redirect(w, r, c.base()+"/governance/proposals/"+id, http.StatusSeeOther)
+	http.Redirect(w, r, c.base()+"/governance/proposals/"+url.PathEscape(obj.ProposalID), http.StatusSeeOther)
 }
 
 func (s *server) govProposalFinalizePost(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -515,7 +518,8 @@ func (s *server) govProposalFinalizePost(w http.ResponseWriter, r *http.Request,
 		})
 		return
 	}
-	if _, err := s.svc.FinalizeGovernanceProposal(r.Context(), c.actor, c.netID(), id, decision, rationale); err != nil {
+	prop, err := s.svc.FinalizeGovernanceProposal(r.Context(), c.actor, c.netID(), id, decision, rationale)
+	if err != nil {
 		if domain.CodeOf(err) == domain.CodeNotFound {
 			s.fail(w, r, err)
 			return
@@ -536,12 +540,13 @@ func (s *server) govProposalFinalizePost(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	s.setFlash(w, r, messages.Text("gov_proposals.finalized_flash"))
-	http.Redirect(w, r, c.base()+"/governance/proposals/"+id, http.StatusSeeOther)
+	http.Redirect(w, r, c.base()+"/governance/proposals/"+url.PathEscape(prop.ID), http.StatusSeeOther)
 }
 
 func (s *server) govProposalWithdrawPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	id := r.PathValue("id")
-	if _, err := s.svc.WithdrawGovernanceProposal(r.Context(), c.actor, c.netID(), id); err != nil {
+	prop, err := s.svc.WithdrawGovernanceProposal(r.Context(), c.actor, c.netID(), id)
+	if err != nil {
 		if domain.CodeOf(err) == domain.CodeNotFound || domain.CodeOf(err) == domain.CodeForbidden {
 			s.fail(w, r, err)
 			return
@@ -554,5 +559,5 @@ func (s *server) govProposalWithdrawPost(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	s.setFlash(w, r, messages.Text("gov_proposals.withdrawn_flash"))
-	http.Redirect(w, r, c.base()+"/governance/proposals/"+id, http.StatusSeeOther)
+	http.Redirect(w, r, c.base()+"/governance/proposals/"+url.PathEscape(prop.ID), http.StatusSeeOther)
 }
