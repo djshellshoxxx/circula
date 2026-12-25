@@ -97,6 +97,10 @@ type Config struct {
 	// role a member may not yet approve or reject a dual-control adjustment
 	// (A3-01). Zero selects 24 hours; negative disables the wait.
 	NewAdminApprovalDelay time.Duration
+	// OperatorAuth configures multi-party operator authorization thresholds
+	// (DEC-014, SEC-013, ARC-008, docs/DECISIONS.md section 6). The zero value
+	// selects domain.DefaultOperatorAuthPolicy (2-of-3, 24h TTL).
+	OperatorAuth domain.OperatorAuthPolicy
 	// OnMemberErased, when set, runs after a member's anonymisation committed
 	// (SA2-17). Adapters use it to drop what they keep in memory for that
 	// person: export artefacts and cached idempotent responses. personID is
@@ -180,6 +184,14 @@ func New(st store.Store, cfg Config) (*Service, error) {
 	}
 	if cfg.NewAdminApprovalDelay == 0 {
 		cfg.NewAdminApprovalDelay = DefaultNewAdminApprovalDelay
+	}
+	if cfg.OperatorAuth == (domain.OperatorAuthPolicy{}) {
+		cfg.OperatorAuth = domain.DefaultOperatorAuthPolicy()
+	} else if cfg.OperatorAuth.RequestTTL == 0 {
+		cfg.OperatorAuth.RequestTTL = domain.DefaultOperatorAuthTTL
+	}
+	if err := cfg.OperatorAuth.Validate(); err != nil {
+		return nil, err
 	}
 	s := &Service{st: st, cfg: cfg}
 	work, err := cfg.PasswordWork.Acquire(context.Background())

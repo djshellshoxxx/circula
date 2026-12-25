@@ -102,6 +102,9 @@ var settingDefs = []settingDef{
 	{key: "tls-key-file", help: "PEM private key for tls-cert-file; must not be readable by group or others"},
 	{key: "audit-mirror-file", help: "bounded best-effort JSONL mirror of committed audit metadata (RB-012); point it at a path the service cannot rewrite"},
 	{key: "backup-key-file", help: "file holding the key that signs backup manifests and is required to restore them (SA-07); or env " + envPrefix + "BACKUP_KEY"},
+	{key: "operator-auth-required", def: strconv.Itoa(domain.DefaultOperatorAuthRequired), help: "distinct operator approvals required for sensitive operator actions (1 to 15; 1 requires single-operator-mode=true)"},
+	{key: "operator-auth-total", def: strconv.Itoa(domain.DefaultOperatorAuthTotal), help: "total operators in the authorization quorum (1 to 15; default 3 for 2-of-3)"},
+	{key: "single-operator-mode", def: "false", help: "explicitly permit 1-of-N unilateral operator authorization for self-hosted deployments accepting single-operator trust (cannot be combined with operator-auth-required > 1)"},
 }
 
 // secretDefs are secrets that are never accepted as flags or as keys of the
@@ -192,6 +195,9 @@ type Config struct {
 	// PasswordDenylistFile is the checked path of the offline breached-password
 	// list (SEC-002), or "" when none is configured.
 	PasswordDenylistFile string
+
+	// OperatorAuth configures multi-party operator authorization thresholds.
+	OperatorAuth domain.OperatorAuthPolicy
 }
 
 // resolved is one effective setting value and where it came from.
@@ -552,6 +558,29 @@ func buildConfig(vals map[string]resolved, forServe bool) (*Config, error) {
 	}
 	cfg.ExportMaxBytes = int64(parseInt(get("export-max-bytes"), "export-max-bytes", fail, 65536, 64<<20))
 	cfg.ExportMaxDuration = parseDuration(get("export-max-duration"), "export-max-duration", fail, time.Second, 10*time.Minute)
+
+	opReq := parseInt(get("operator-auth-required"), "operator-auth-required", fail, 1, domain.MaxOperatorAuthTotal)
+	opTot := parseInt(get("operator-auth-total"), "operator-auth-total", fail, 1, domain.MaxOperatorAuthTotal)
+	opSingle := false
+	if b, err := strconv.ParseBool(get("single-operator-mode")); err != nil {
+		fail("single-operator-mode", "must be true or false")
+	} else {
+		opSingle = b
+	}
+	opPolicy := domain.OperatorAuthPolicy{
+		RequiredApprovals:  opReq,
+		TotalOperators:     opTot,
+		SingleOperatorMode: opSingle,
+		RequestTTL:         domain.DefaultOperatorAuthTTL,
+	}
+	if opReq >= 1 && opTot >= 1 {
+		if opSingle && opReq > 1 {
+			fail("single-operator-mode", "cannot be true when operator-auth-required > 1")
+		} else if err := opPolicy.Validate(); err != nil {
+			fail("operator-auth-required", "%v", err)
+		}
+	}
+	cfg.OperatorAuth = opPolicy
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

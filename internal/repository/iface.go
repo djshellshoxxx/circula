@@ -45,6 +45,7 @@ type Tx interface {
 	InactivityRepo
 	ClosureRepo
 	AdminRecoveryRepo
+	AuthorityRepo
 	SignalRepo
 }
 
