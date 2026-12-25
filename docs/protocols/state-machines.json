@@ -1,0 +1,1141 @@
+{
+  "version": "1.0.0",
+  "status": "recovered-not-approved",
+  "baseline": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+  "schema_version": "circula.state-machines.v1",
+  "machines": [
+    {
+      "id": "member_lifecycle",
+      "title": "Membership Lifecycle and Derived Account State (DOM-003, DOM-004, DEC-038, SEC-018)",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-003"
+      ],
+      "requirements": [
+        "DOM-002",
+        "DOM-003",
+        "DOM-004",
+        "DOM-024",
+        "DOM-039",
+        "DEC-038",
+        "DEC-049",
+        "FR-011",
+        "FR-014",
+        "FR-015",
+        "GOV-011",
+        "SEC-018"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/statemachine.go",
+          "symbols": [
+            "AllMemberStatuses",
+            "CheckMemberTransition",
+            "AccountState",
+            "AccountStateFor"
+          ]
+        },
+        {
+          "file": "internal/domain/types.go",
+          "symbols": [
+            "MemberStatus",
+            "MemberPending",
+            "MemberActive",
+            "MemberSuspended",
+            "MemberDeparted"
+          ]
+        },
+        {
+          "file": "internal/service/join.go",
+          "symbols": [
+            "RedeemInvitationTerms",
+            "JoinNetworkTerms",
+            "DecideMembership",
+            "existingMembership"
+          ]
+        },
+        {
+          "file": "internal/service/membership.go",
+          "symbols": [
+            "UpdateMemberStatus",
+            "SuspendMember",
+            "RestoreMember"
+          ]
+        },
+        {
+          "file": "internal/service/departure.go",
+          "symbols": [
+            "DepartMember",
+            "departBlockers"
+          ]
+        },
+        {
+          "file": "internal/service/erasure.go",
+          "symbols": [
+            "AnonymiseMember",
+            "EraseMyData",
+            "erasureBlockers"
+          ]
+        }
+      ],
+      "states": [
+        "none",
+        "pending",
+        "active",
+        "suspended",
+        "departed",
+        "denied",
+        "erased"
+      ],
+      "initial": "none",
+      "terminal": [
+        "erased"
+      ],
+      "domain_binding": {
+        "persisted_statuses": [
+          "pending",
+          "active",
+          "suspended",
+          "departed"
+        ],
+        "conceptual_status_mapping": {
+          "denied": {
+            "persisted_status": "departed",
+            "distinguished_by": "DecideMembership(approve=false) sets members.status='departed' with departed_at and emits audit action member.denied"
+          },
+          "erased": {
+            "persisted_status": "departed",
+            "distinguished_by": "AnonymiseMember/EraseMyData keeps members.status='departed', inserts immutable member_erasures row, and emits audit action member.anonymised"
+          }
+        },
+        "domain_transition_matrix": {
+          "pending": [
+            "active",
+            "departed"
+          ],
+          "active": [
+            "suspended",
+            "departed"
+          ],
+          "suspended": [
+            "active",
+            "departed"
+          ],
+          "departed": []
+        },
+        "account_state_for": {
+          "pending": "closed",
+          "active": "active",
+          "suspended": "frozen",
+          "departed": "closed",
+          "denied": "closed",
+          "erased": "closed"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "command": "join_approval",
+          "to": "pending",
+          "guards": [
+            "authenticated full-scope person without pending forced password change",
+            "network is active, unfrozen, not suspended, not admin_required",
+            "network policy join_mode == approval",
+            "person has no existing membership in network (UNIQUE network_id, person_id)",
+            "current network terms accepted if published",
+            "network join limit not exceeded"
+          ],
+          "effect": "insert member with status=pending and zero-balance account; no signup grant posted yet",
+          "audit_action": "member.requested"
+        },
+        {
+          "from": "none",
+          "command": "join_open_or_invite",
+          "to": "active",
+          "guards": [
+            "authenticated full-scope person without pending forced password change",
+            "network is active, unfrozen, not suspended, not admin_required",
+            "valid unused unrevoked unexpired invitation token OR join_mode == open",
+            "person has no existing membership in network (pending/active returns idempotently; suspended/departed returns forbidden)",
+            "current network terms accepted if published",
+            "network join limit not exceeded"
+          ],
+          "effect": "insert member with status=active, zero-balance account, and optional capped signup grant from system account",
+          "audit_action": "invitation.redeemed|member.joined"
+        },
+        {
+          "from": "pending",
+          "command": "approve_join",
+          "to": "active",
+          "guards": [
+            "actor is active lasting admin (not break-glass, not self)",
+            "network is active, unfrozen, not suspended, not admin_required",
+            "optional ExpectedRevision matches",
+            "CheckMemberTransition(pending, active) == nil"
+          ],
+          "effect": "set status=active and post optional capped signup grant from system account",
+          "audit_action": "member.approved"
+        },
+        {
+          "from": "pending",
+          "command": "deny_join",
+          "to": "denied",
+          "guards": [
+            "actor is active lasting admin (not break-glass, not self)",
+            "network is unfrozen",
+            "optional ExpectedRevision matches",
+            "CheckMemberTransition(pending, departed) == nil"
+          ],
+          "effect": "persist status=departed with departed_at timestamp; no rejoin permitted (DEC-038)",
+          "audit_action": "member.denied"
+        },
+        {
+          "from": "pending",
+          "command": "closure_mark_departed",
+          "to": "departed",
+          "guards": [
+            "system actor executing EraseClosedNetworks after network closed and read-only period ended"
+          ],
+          "effect": "persist status=departed without settlement prior to anonymisation",
+          "audit_action": "member.departed"
+        },
+        {
+          "from": "active",
+          "command": "suspend",
+          "to": "suspended",
+          "guards": [
+            "actor is active lasting admin (not self; temporary recovery admin cannot suspend an admin)",
+            "mandatory reason supplied",
+            "optional ExpectedRevision matches",
+            "CheckMemberTransition(active, suspended) == nil",
+            "target is not the last active administrator (lastAdminGuard)"
+          ],
+          "effect": "set status=suspended (account state frozen); balances and history untouched; member can still decline/withdraw proposals, respond to disputes, and export own history",
+          "audit_action": "member.suspended"
+        },
+        {
+          "from": "active",
+          "command": "depart",
+          "to": "departed",
+          "guards": [
+            "voluntary self-departure OR active lasting admin removal with documented GOV-011 reason_code and conflict-of-interest independence check",
+            "temporary recovery admin cannot remove an admin",
+            "no departure blockers (no disputed transactions, not last active administrator)",
+            "if policy departure_rule == settle-to-zero and balance != 0: network active and admin removal settlement <= dual_control_threshold",
+            "CheckMemberTransition(active, departed) == nil"
+          ],
+          "effect": "auto-cancel open proposals, apply departure_rule (retain or settle-to-zero), revoke roles, set status=departed and departed_at; no rejoin permitted (DEC-038)",
+          "audit_action": "member.departed"
+        },
+        {
+          "from": "suspended",
+          "command": "reinstate",
+          "to": "active",
+          "guards": [
+            "actor is active admin (not self; temporary recovery admin cannot reinstate an admin; reinstating an admin or reviewer requires lasting admin, not break-glass)",
+            "mandatory reason supplied",
+            "optional ExpectedRevision matches",
+            "CheckMemberTransition(suspended, active) == nil"
+          ],
+          "effect": "set status=active (account state active)",
+          "audit_action": "member.restored"
+        },
+        {
+          "from": "suspended",
+          "command": "depart",
+          "to": "departed",
+          "guards": [
+            "voluntary self-departure OR active lasting admin removal with documented GOV-011 reason_code and conflict-of-interest independence check",
+            "no departure blockers (no disputed transactions, not last active administrator)",
+            "if policy departure_rule == settle-to-zero and balance != 0: network active and admin removal settlement <= dual_control_threshold",
+            "CheckMemberTransition(suspended, departed) == nil"
+          ],
+          "effect": "auto-cancel open proposals, apply departure_rule, revoke roles, set status=departed and departed_at",
+          "audit_action": "member.departed"
+        },
+        {
+          "from": "departed",
+          "command": "anonymise",
+          "to": "erased",
+          "guards": [
+            "actor is departed member via EraseMyData with password step-up, OR active lasting admin, OR System actor",
+            "member has no existing member_erasures record",
+            "no erasure blockers (no proposed/disputed transactions and no open/under_review/posting_pending disputes; open dispute records erasure deferral instead)"
+          ],
+          "effect": "irreversibly replace display_name with 'Former member <short id>', anonymise listings, redact memos/dispute statements/notifications, delete activity signals, drop idempotency keys, insert member_erasures row, and erase unused person login iff self or system (never admin, A3-05); ledger entries and audit chain remain intact",
+          "audit_action": "member.anonymised"
+        },
+        {
+          "from": "denied",
+          "command": "anonymise",
+          "to": "erased",
+          "guards": [
+            "denied membership is persisted as status=departed",
+            "actor is member via EraseMyData with password step-up, OR active lasting admin, OR System actor",
+            "member has no existing member_erasures record and no erasure blockers"
+          ],
+          "effect": "irreversibly pseudonymise personal data and insert member_erasures row while keeping immutable audit chain intact",
+          "audit_action": "member.anonymised"
+        }
+      ],
+      "invariants": [
+        "CheckMemberTransition in internal/domain/statemachine.go permits exactly 6 pairs over the 4 persisted MemberStatus values: pending->{active,departed}, active->{suspended,departed}, suspended->{active,departed}",
+        "departed has zero outgoing MemberStatus transitions; suspended or departed members cannot rejoin via JoinNetwork or RedeemInvitation (DEC-038)",
+        "AccountStateFor maps active->active, suspended->frozen, and pending|departed->closed (DOM-004)",
+        "Anonymisation never modifies accounts, balances, entries, transaction amounts, or audit hashes (SEC-018)"
+      ],
+      "open_owner_decisions": [
+        {
+          "id": "DEC-010",
+          "status": "owner-decision-pending",
+          "summary": "Counsel review on residual balance treatment on departure (retain default and settle-to-zero are built)"
+        },
+        {
+          "id": "DIR-2026-12-16-MEMBERSHIP",
+          "status": "owner-decision-pending",
+          "summary": "2026-12-16 recorded direction (not yet built): 0.5x reference trade initial negative allowance, 30-day probation, optional guarantees disabled by default"
+        }
+      ]
+    },
+    {
+      "id": "dispute_lifecycle",
+      "title": "Dispute Decision and Re-Review Lifecycle (CPS-012, DOM-018, DEC-039, FR-076, FR-078, AUD4-F02)",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-012"
+      ],
+      "requirements": [
+        "DOM-017",
+        "DOM-018",
+        "DOM-021",
+        "DOM-038",
+        "DEC-039",
+        "DEC-014",
+        "FR-070",
+        "FR-072",
+        "FR-073",
+        "FR-074",
+        "FR-075",
+        "FR-076",
+        "FR-078",
+        "AUD4-F02"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/statemachine.go",
+          "symbols": [
+            "DisputeStatus",
+            "AllDisputeStatuses",
+            "DisputeCommand",
+            "AllDisputeCommands",
+            "DisputeOutcome",
+            "NextDisputeStatus"
+          ]
+        },
+        {
+          "file": "internal/domain/closure.go",
+          "symbols": [
+            "DecisionTargetDays",
+            "DeadlinesOf",
+            "ReReviewCloses"
+          ]
+        },
+        {
+          "file": "internal/service/disputes.go",
+          "symbols": [
+            "OpenDispute",
+            "StartDisputeReview",
+            "WithdrawDispute",
+            "independent"
+          ]
+        },
+        {
+          "file": "internal/service/disputes_decide.go",
+          "symbols": [
+            "ResolveDispute",
+            "RetryDisputePosting",
+            "responseGate"
+          ]
+        },
+        {
+          "file": "internal/service/disputes_response.go",
+          "symbols": [
+            "RespondToDispute",
+            "RequestReReview",
+            "DecideReReview",
+            "ReReviewConfirmed"
+          ]
+        }
+      ],
+      "states": [
+        "open",
+        "under_review",
+        "posting_pending",
+        "resolved",
+        "withdrawn"
+      ],
+      "initial": "open",
+      "terminal": [
+        "resolved",
+        "withdrawn"
+      ],
+      "aliases": {
+        "decided": "resolved"
+      },
+      "constants": {
+        "decision_target_days": 14,
+        "credential_recovery_cooldown_ms": 259200000,
+        "max_rationale_runes": 2000,
+        "max_waive_reason_runes": 500
+      },
+      "domain_binding": {
+        "persisted_statuses": [
+          "open",
+          "under_review",
+          "posting_pending",
+          "resolved",
+          "withdrawn"
+        ],
+        "go_status_method": "domain.NextDisputeStatus"
+      },
+      "transitions": [
+        {
+          "from": "open",
+          "command": "start_review",
+          "to": "under_review",
+          "guards": [
+            "actor is active reviewer or admin with required MFA",
+            "actor is independent of transaction (not party, creator, acceptor, or author of any reversal, DOM-038)"
+          ],
+          "effect": "assign ReviewerID to actor and set dispute status=under_review",
+          "audit_action": "dispute.under_review"
+        },
+        {
+          "from": "open",
+          "command": "withdraw",
+          "to": "withdrawn",
+          "guards": [
+            "actor is active or suspended member (DOM-039) and actor.ID == dispute.OpenedBy"
+          ],
+          "effect": "transition trade disputed->completed via CmdCloseDispute, set dispute status=withdrawn; zero ledger entries created",
+          "audit_action": "dispute.withdrawn"
+        },
+        {
+          "from": "open",
+          "command": "resolve",
+          "to": "resolved",
+          "guards": [
+            "actor is active lasting reviewer or lasting admin (break-glass-only admin refused, A3-F02) with required MFA",
+            "72h credential recovery cooldown elapsed (AUD4-F02)",
+            "actor independent of trade, != OpenedBy, and no credential resetter of actor has a trade/opener conflict",
+            "rationale non-empty after trim and <= 2000 runes before trim",
+            "FR-076 response gate satisfied (response submitted, now >= ResponseDeadline under opening PolicyVersion, or explicit waive_reason 1..500 runes)",
+            "valid outcome (dismissed|upheld|partially_upheld) and amount within [0, remaining]",
+            "if reversal amount > 0: network active and LED-5 check succeeds"
+          ],
+          "effect": "record outcome/rationale/DecidedAt; if amount > 0 post reversal (full reversal transitions trade to reversed, partial/dismissed transitions trade to completed); set dispute status=resolved",
+          "audit_action": "dispute.resolved"
+        },
+        {
+          "from": "open",
+          "command": "block",
+          "to": "posting_pending",
+          "guards": [
+            "all resolve guards satisfied with outcome upheld or partially_upheld (amount > 0)",
+            "reversal debit blocked by LED-5 insufficient-available-credit on original payee"
+          ],
+          "effect": "record outcome/ReversalAmount/rationale/DecidedAt, write zero ledger entries, keep trade status=disputed, set dispute status=posting_pending (DOM-021, DEC-039)",
+          "audit_action": "dispute.posting_pending"
+        },
+        {
+          "from": "under_review",
+          "command": "withdraw",
+          "to": "withdrawn",
+          "guards": [
+            "actor is active or suspended member (DOM-039) and actor.ID == dispute.OpenedBy"
+          ],
+          "effect": "transition trade disputed->completed via CmdCloseDispute, set dispute status=withdrawn; zero ledger entries created",
+          "audit_action": "dispute.withdrawn"
+        },
+        {
+          "from": "under_review",
+          "command": "resolve",
+          "to": "resolved",
+          "guards": [
+            "same authority, independence, cooldown, resetter, rationale, response-gate, amount, and LED-5 guards as open --resolve--> resolved"
+          ],
+          "effect": "record decision and post any reversal atomically; set dispute status=resolved",
+          "audit_action": "dispute.resolved"
+        },
+        {
+          "from": "under_review",
+          "command": "block",
+          "to": "posting_pending",
+          "guards": [
+            "same resolve guards with amount > 0 where reversal debit is blocked by LED-5"
+          ],
+          "effect": "record decision without entries, keep trade disputed, set dispute status=posting_pending",
+          "audit_action": "dispute.posting_pending"
+        },
+        {
+          "from": "posting_pending",
+          "command": "retry_post",
+          "to": "resolved",
+          "guards": [
+            "actor is active lasting reviewer or lasting admin with required MFA",
+            "72h credential recovery cooldown elapsed and no resetter conflict (AUD4-F02)",
+            "actor independent of trade (DOM-038)",
+            "network active and LED-5 check now succeeds for recorded ReversalAmount (via balance recovery or audited time-limited credit-limit override)"
+          ],
+          "effect": "post recorded ReversalAmount, transition trade (reversed on full, completed on partial), set dispute status=resolved",
+          "audit_action": "dispute.resolved"
+        }
+      ],
+      "submachines": [
+        {
+          "id": "dispute_re_review",
+          "description": "Single-shot re-review record attached to a resolved dispute (FR-078); original dispute row is never mutated.",
+          "states": [
+            "none",
+            "requested",
+            "decided"
+          ],
+          "initial": "none",
+          "terminal": [
+            "decided"
+          ],
+          "transitions": [
+            {
+              "from": "none",
+              "command": "request_re_review",
+              "to": "requested",
+              "guards": [
+                "actor is active party to disputed trade",
+                "network active and unfrozen",
+                "dispute.Status == resolved and dispute.DecidedAt != nil",
+                "now <= ReReviewCloses(dispute, policy_at_open)",
+                "no prior re-review exists for this dispute (max 1)",
+                "mandatory reason supplied"
+              ],
+              "effect": "insert ReReview with status=requested; original dispute decision untouched",
+              "audit_action": "dispute.rereview_requested"
+            },
+            {
+              "from": "requested",
+              "command": "decide_re_review",
+              "to": "decided",
+              "guards": [
+                "actor is active lasting reviewer or lasting admin with required MFA",
+                "72h credential recovery cooldown elapsed (AUD4-F02)",
+                "actor independent of trade AND actor.ID != dispute.ReviewerID",
+                "no credential resetter of actor has a conflict with trade, opener, requester, or original reviewer",
+                "mandatory rationale (<= 2000 runes) and valid outcome (confirmed|upheld|partially_upheld)",
+                "if outcome != confirmed: remaining > 0, network active, trade.Status != disputed (no other live dispute, A1-03), and LED-5 passes (failure rolls back without posting_pending)"
+              ],
+              "effect": "set ReReview status=decided and post any further reversal atomically",
+              "audit_action": "dispute.rereview_decided"
+            }
+          ]
+        }
+      ],
+      "invariants": [
+        "NextDisputeStatus permits exactly 8 of 25 (DisputeStatus, DisputeCommand) pairs; all other 17 pairs return CodeInvalidState without mutating state",
+        "Withdrawal is allowed only before a decision (from open or under_review), never from posting_pending or resolved",
+        "Dispute response period and re-review window are permanently bound to Dispute.PolicyVersion at dispute opening (GOV-001, DAT-051)",
+        "A failed re-review reversal rolls back entirely and leaves the re-review in status=requested (no posting_pending state on re-review)"
+      ],
+      "open_owner_decisions": [
+        {
+          "id": "DEC-012",
+          "status": "owner-decision-pending",
+          "summary": "Owner sign-off on dispute and appeal timeline defaults"
+        },
+        {
+          "id": "DEC-077",
+          "status": "owner-decision-pending",
+          "summary": "Whether reviewer identity is shown to parties (API returns reviewer_id; web omits)"
+        },
+        {
+          "id": "D6-CPS012",
+          "status": "owner-decision-pending",
+          "summary": "Clarification on initial upheld resolution when remaining reversible amount is already 0"
+        },
+        {
+          "id": "OPEN-SEMANTICS-4",
+          "status": "owner-decision-pending",
+          "summary": "2026-12-16 open semantics #4: threshold defining high-impact disputes requiring two independent reviewers"
+        }
+      ]
+    },
+    {
+      "id": "pending_adjustment_lifecycle",
+      "title": "Dual-Control Pending Adjustment Lifecycle (CPS-011, SEC-011, DEC-013, A3-01, A3-F02)",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-011"
+      ],
+      "requirements": [
+        "SEC-010",
+        "SEC-011",
+        "DEC-013",
+        "DEC-014",
+        "DOM-022",
+        "DOM-037",
+        "A3-01",
+        "A3-F02"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/pending_adjustment.go",
+          "symbols": [
+            "PendingStatus",
+            "PendingOpen",
+            "PendingApproved",
+            "PendingRejected",
+            "PendingExpired",
+            "PendingCancelled",
+            "PendingAdjustment"
+          ]
+        },
+        {
+          "file": "internal/service/adjustments.go",
+          "symbols": [
+            "CreateAdjustment",
+            "CreateAdjustmentRequest",
+            "proposeAdjustment"
+          ]
+        },
+        {
+          "file": "internal/service/dualcontrol.go",
+          "symbols": [
+            "DefaultNewAdminApprovalDelay",
+            "requireIndependentApprover",
+            "ApproveAdjustment",
+            "RejectAdjustment",
+            "CancelAdjustment",
+            "ExpirePendingAdjustments"
+          ]
+        },
+        {
+          "file": "internal/service/dualcontrol_totals.go",
+          "symbols": [
+            "rollingCapWindow",
+            "dualControlActive",
+            "overRollingCap",
+            "adjustmentNeedsApproval"
+          ]
+        }
+      ],
+      "states": [
+        "pending",
+        "approved",
+        "rejected",
+        "expired",
+        "cancelled"
+      ],
+      "initial": "pending",
+      "terminal": [
+        "approved",
+        "rejected",
+        "expired",
+        "cancelled"
+      ],
+      "constants": {
+        "rolling_cap_window_ms": 86400000,
+        "default_new_admin_approval_delay_ms": 86400000,
+        "default_pending_adjustment_ttl_ms": 604800000,
+        "max_grant_chain": 32,
+        "max_policy_amount": "1125899906842624"
+      },
+      "domain_binding": {
+        "persisted_statuses": [
+          "pending",
+          "approved",
+          "rejected",
+          "expired",
+          "cancelled"
+        ]
+      },
+      "transitions": [
+        {
+          "from": "pending",
+          "command": "approve",
+          "to": "approved",
+          "guards": [
+            "actor is active lasting member admin (not System, not break-glass, A3-F02) with required MFA",
+            "request is unexpired (now < ExpiresAt); otherwise lazily transitions to expired and commits closure without posting",
+            "approver != Proposer (SEC-010) and approver != Target (DOM-037)",
+            "approver grant chain is independent of Proposer (within maxGrantChain=32, not descending from Proposer) and role tenure >= NewAdminApprovalDelay (default 24h; founder creation grant exempt, A3-01)",
+            "network is active, unfrozen, not suspended, not admin_required",
+            "Proposer still holds active lasting admin role (expired recovery terms stripped; break-glass grants excluded)",
+            "Target is active or suspended, optional RelatedTxID is posted trade involving Target, and LED-5 check passes for debits"
+          ],
+          "effect": "atomically post adjustment transaction against system account, set status=approved with DecidedBy/DecidedAt/TxID, and emit both adjustment.approved and adjustment.posted audit events; same approver replay returns original transaction idempotently",
+          "audit_action": "adjustment.approved"
+        },
+        {
+          "from": "pending",
+          "command": "reject",
+          "to": "rejected",
+          "guards": [
+            "actor is active lasting member admin (not System, not break-glass) with required MFA",
+            "request is unexpired (now < ExpiresAt); otherwise lazily closes as expired",
+            "rejecter != Proposer and rejecter != Target",
+            "requireIndependentApprover passes (grant chain independence + 24h tenure, A3-01)"
+          ],
+          "effect": "set status=rejected with DecidedBy/DecidedAt and empty TxID; zero ledger entries posted; same rejecter replay is idempotent",
+          "audit_action": "adjustment.rejected"
+        },
+        {
+          "from": "pending",
+          "command": "cancel",
+          "to": "cancelled",
+          "guards": [
+            "actor is active member admin with required MFA",
+            "request is unexpired (now < ExpiresAt); otherwise lazily closes as expired",
+            "actor.ID == Proposer"
+          ],
+          "effect": "set status=cancelled with DecidedBy/DecidedAt and empty TxID; zero ledger entries posted; same proposer replay is idempotent",
+          "audit_action": "adjustment.cancelled"
+        },
+        {
+          "from": "pending",
+          "command": "expire",
+          "to": "expired",
+          "guards": [
+            "now >= ExpiresAt",
+            "triggered either lazily inside Approve/Reject/Cancel (commits expiry closure then returns invalid-transaction-state) or by System job ExpirePendingAdjustments (skipping frozen networks)"
+          ],
+          "effect": "set status=expired with empty DecidedBy and empty TxID; zero ledger entries posted",
+          "audit_action": "adjustment.expired"
+        }
+      ],
+      "invariants": [
+        "Entry into pending occurs via CreateAdjustmentRequest when DualControlThreshold > 0, CountActiveAdmins >= 2, lasting non-break-glass admin proposer, and either amount > DualControlThreshold (D1) or 24h rolling absolute sum of proposer direct adjustments + adjustment reversals > DualControlThreshold - amount (option C)",
+        "Nothing is posted to the ledger while a request is pending, rejected, expired, or cancelled",
+        "Every non-pending status (approved, rejected, expired, cancelled) is final and cannot transition further",
+        "Approving a pending adjustment re-validates proposer lasting admin authority, target state, network availability, and LED-5 at approval time"
+      ],
+      "open_owner_decisions": [
+        {
+          "id": "SEC-011-B2",
+          "status": "owner-decision-pending",
+          "summary": "Optional future pending workflow for credit-limit raises (option B.2) if networks request multi-step cumulative limit controls beyond option B.1"
+        }
+      ]
+    },
+    {
+      "id": "break_glass_lifecycle",
+      "title": "Platform Operator Break-Glass Session Lifecycle (SEC-013, DEC-014, A3-F02, ARC-009)",
+      "cps_volumes": [
+        "CPS-011",
+        "CPS-013"
+      ],
+      "requirements": [
+        "SEC-013",
+        "DEC-014",
+        "A3-F02",
+        "ARC-009",
+        "TA-5"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/audit_breakglass.go",
+          "symbols": [
+            "BreakGlassMaxTTL",
+            "BreakGlassDefaultTTL",
+            "BreakGlassSession",
+            "LiveAt",
+            "Status",
+            "BreakGlassGrant"
+          ]
+        },
+        {
+          "file": "internal/service/breakglass.go",
+          "symbols": [
+            "OpenBreakGlass",
+            "CloseBreakGlass",
+            "ExpireBreakGlass",
+            "GrantBreakGlassAdmin",
+            "RequireBreakGlass",
+            "applyBreakGlassRoles"
+          ]
+        },
+        {
+          "file": "internal/service/principal.go",
+          "symbols": [
+            "requireLasting",
+            "requireLastingDecider"
+          ]
+        }
+      ],
+      "states": [
+        "open",
+        "closed",
+        "expired"
+      ],
+      "initial": "open",
+      "terminal": [
+        "closed",
+        "expired"
+      ],
+      "aliases": {
+        "active": "open"
+      },
+      "constants": {
+        "max_ttl_ms": 14400000,
+        "default_ttl_ms": 14400000,
+        "max_operator_label_runes": 80
+      },
+      "domain_binding": {
+        "persisted_statuses": [
+          "open",
+          "closed",
+          "expired"
+        ],
+        "go_status_method": "BreakGlassSession.Status(t)"
+      },
+      "transitions": [
+        {
+          "from": "open",
+          "command": "close",
+          "to": "closed",
+          "guards": [
+            "actor is System (operator CLI only)",
+            "session is live (ClosedAt == nil and now < ExpiresAt; already expired sessions are first lazily closed as expired and then refused with invalid-transaction-state)",
+            "optional reason within maxReasonLen"
+          ],
+          "effect": "set ClosedAt=now and ClosedReason='closed by operator'; all linked BreakGlassGrant temporary roles immediately stop applying; emit break_glass.closed audit at platform and network scopes and notify network admins",
+          "audit_action": "break_glass.closed"
+        },
+        {
+          "from": "open",
+          "command": "expire",
+          "to": "expired",
+          "guards": [
+            "now >= ExpiresAt (at the exact boundary LiveAt(ExpiresAt) == false)",
+            "recorded persistently by closeExpired (lazy on Open/Close/Grant) or ExpireBreakGlass job (System actor)"
+          ],
+          "effect": "set ClosedAt=ExpiresAt and ClosedReason='expired'; temporary roles already ceased at ExpiresAt via LiveAt; emit break_glass.expired at platform and network scopes and notify network admins",
+          "audit_action": "break_glass.expired"
+        }
+      ],
+      "invariants": [
+        "Opening requires System actor, non-empty operator label (<=80 runes, no control chars), case-insensitively distinct second_operator label, and mandatory reason; TTL is clamped to BreakGlassMaxTTL (4h)",
+        "LiveAt(t) requires ClosedAt == nil AND t < ExpiresAt; grants expire immediately at ExpiresAt without waiting for background jobs",
+        "Break-glass-only admin authority is strictly read-and-stabilise only (A3-F02, DEC-014): requireLasting() and requireLastingDecider() refuse value-moving paths (adjustments, reversals, credit limits, dispute resolve/retry/re-review, join approval/denial, member removal), credential paths (invitations, password resets, MFA), and lasting governance paths (roles, policy, closure, anonymisation)",
+        "Every open, grant, close, and expiry event is written to BOTH platform and network audit scopes and notifies network administrators"
+      ],
+      "open_owner_decisions": [
+        {
+          "id": "DEC-014-COUNSEL",
+          "status": "owner-decision-pending",
+          "summary": "Counsel review on withholding break-glass notice 'where legally permitted' (currently unconditional) and technical two-person enforcement before hosted launch"
+        },
+        {
+          "id": "DIR-2026-12-16-OPERATOR-AUTH",
+          "status": "owner-decision-pending",
+          "summary": "2026-12-16 recorded direction (not yet built): 2-of-3 operator authorization, 120-minute emergency session, 24h/72h notification delay policy"
+        }
+      ]
+    },
+    {
+      "id": "network_lifecycle",
+      "title": "Network Lifecycle, Integrity Freeze, and Scheduled Closure (DOM-001, FR-004, GOV-025, CMD-07, OPS-033, CPS-015)",
+      "cps_volumes": [
+        "CPS-002",
+        "CPS-015"
+      ],
+      "requirements": [
+        "DOM-001",
+        "FR-004",
+        "FR-068",
+        "GOV-020",
+        "GOV-023",
+        "GOV-024",
+        "GOV-025",
+        "CMD-07",
+        "OPS-033",
+        "DEC-025",
+        "DEC-076"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/types.go",
+          "symbols": [
+            "NetworkStatus",
+            "NetworkSetup",
+            "NetworkActive",
+            "NetworkClosed",
+            "Network",
+            "Suspension"
+          ]
+        },
+        {
+          "file": "internal/domain/closure.go",
+          "symbols": [
+            "NetworkClosing",
+            "MinClosureNoticeDays",
+            "MaxClosureNoticeDays",
+            "ClosureReadOnlyDays",
+            "Closure"
+          ]
+        },
+        {
+          "file": "internal/service/freeze.go",
+          "symbols": [
+            "FreezeNetwork",
+            "UnfreezeNetwork",
+            "IsFrozen",
+            "checkNotFrozen",
+            "NetworkFreezeStatus"
+          ]
+        },
+        {
+          "file": "internal/service/closure_schedule.go",
+          "symbols": [
+            "lifecycle",
+            "ScheduleClosure",
+            "CancelClosure",
+            "FinaliseClosures",
+            "EraseClosedNetworks"
+          ]
+        },
+        {
+          "file": "internal/service/network_access.go",
+          "symbols": [
+            "GetNetworkAccess",
+            "AuthorizeAdminRead"
+          ]
+        },
+        {
+          "file": "internal/service/principal.go",
+          "symbols": [
+            "open",
+            "openAny",
+            "networkOpenErr"
+          ]
+        }
+      ],
+      "states": [
+        "setup",
+        "active",
+        "frozen",
+        "closing",
+        "closed"
+      ],
+      "initial": "setup",
+      "terminal": [
+        "closed"
+      ],
+      "constants": {
+        "min_closure_notice_days": 30,
+        "max_closure_notice_days": 365,
+        "closure_read_only_days": 90
+      },
+      "domain_binding": {
+        "persisted_statuses": [
+          "setup",
+          "active",
+          "closed"
+        ],
+        "derived_statuses": [
+          "closing"
+        ],
+        "in_memory_overlays": [
+          "frozen"
+        ],
+        "orthogonal_read_only_flags": [
+          "suspensions (GOV-023 admin / GOV-024 platform)",
+          "admin_required (GOV-020 zero active admins)"
+        ]
+      },
+      "transitions": [
+        {
+          "from": "setup",
+          "command": "activate",
+          "to": "active",
+          "guards": [
+            "actor is active lasting admin",
+            "network status == setup and at least one active administrator exists"
+          ],
+          "effect": "persist status=active and post optional capped signup grant to founder",
+          "audit_action": "network.activated"
+        },
+        {
+          "from": "active",
+          "command": "freeze",
+          "to": "frozen",
+          "guards": [
+            "ledger verification (VerifyLedger / applyFreeze) reports >= 1 finding for this network (CMD-07, OPS-033)"
+          ],
+          "effect": "add network ID to process-memory frozenSet; every ScopeWrite open, member creation, proposal expiry, and closure finalisation for this network refuses writes with network-frozen (HTTP 423) after membership verification; ScopeRead, GetNetworkAccess, AuthorizeAdminRead, and VerifyLedger remain open for read-only investigation (CPS-015); other networks remain unaffected",
+          "audit_action": ""
+        },
+        {
+          "from": "frozen",
+          "command": "unfreeze",
+          "to": "active",
+          "guards": [
+            "subsequent ledger verification passes with zero findings after operator repair or restore (UnfreezeNetwork / applyFreeze)"
+          ],
+          "effect": "remove network ID from process-memory frozenSet; normal write operations resume subject to persisted status and orthogonal pause flags",
+          "audit_action": ""
+        },
+        {
+          "from": "active",
+          "command": "reach_closure_date",
+          "to": "closing",
+          "guards": [
+            "ScheduleClosure recorded an open closure (30..365 days notice, zero disputed transactions at scheduling) and was not cancelled via CancelClosure",
+            "server clock satisfies now >= Closure.ClosingAt (derived in Service.lifecycle without requiring a job)"
+          ],
+          "effect": "network status derives as NetworkClosing; proposals, acceptances, postings, joins, and closure cancellation are refused; dispute resolution remains possible until disputes clear",
+          "audit_action": ""
+        },
+        {
+          "from": "closing",
+          "command": "finalise_closure",
+          "to": "closed",
+          "guards": [
+            "System actor executing FinaliseClosures",
+            "network is not frozen and Closure.Due(now) == true",
+            "zero remaining disputed transactions after cancelling all open proposals"
+          ],
+          "effect": "cancel open proposals with notices, persist status=closed and Closure.ClosedAt, record FinalExportVersion=1 manifest checksum; read and export continue for ClosureReadOnlyDays (90) before EraseClosedNetworks anonymises members",
+          "audit_action": "network.closed"
+        }
+      ],
+      "invariants": [
+        "Under frozen (CMD-07, OPS-033), tenant isolation runs before the freeze check so non-members still receive not-found rather than network-frozen",
+        "Under frozen, read-only investigation (GetNetworkAccess, AuthorizeAdminRead, VerifyLedger, ScopeRead endpoints) stays open per CPS-015",
+        "closed is permanently terminal: no ledger postings, joins, or reactivation are permitted",
+        "Suspensions (admin/platform) and AdminRequired are orthogonal read-only gates on active networks that preserve reads and exports"
+      ],
+      "open_owner_decisions": [
+        {
+          "id": "DEC-076",
+          "status": "owner-decision-pending",
+          "summary": "Owner confirmation of startup verification freeze scope (cmd/circula/serve.go applies per-network applyFreeze on startup, while DEC-076 text still records option (a) vs (b) as open)"
+        },
+        {
+          "id": "DEC-025",
+          "status": "owner-decision-pending",
+          "summary": "Owner sign-off on closure notice period (30 days) and adverse policy notice period (14 days)"
+        }
+      ]
+    },
+    {
+      "id": "erasure_deferral_lifecycle",
+      "title": "Deferred Erasure Lifecycle (SEC-018, Migration 0032 and 0034)",
+      "cps_volumes": [
+        "CPS-013",
+        "CPS-014"
+      ],
+      "requirements": [
+        "SEC-018",
+        "A3-05",
+        "SA2-17"
+      ],
+      "source_refs": [
+        {
+          "file": "internal/domain/erasure_deferred.go",
+          "symbols": [
+            "ActErasureDeferred",
+            "ActErasureDeferralDone",
+            "ActErasureDeferralSuperseded",
+            "DeferralOpenDispute",
+            "DeferralRequestedBySelf",
+            "DeferralRequestedByAdmin",
+            "DeferralRequestedBySystem",
+            "ErasureDeferral"
+          ]
+        },
+        {
+          "file": "internal/service/erasure_deferred.go",
+          "symbols": [
+            "recordErasureDeferral",
+            "ProcessDeferredErasures"
+          ]
+        },
+        {
+          "file": "internal/service/erasure.go",
+          "symbols": [
+            "AnonymiseMember",
+            "EraseMyData",
+            "anonymise"
+          ]
+        },
+        {
+          "file": "internal/store/sqlite_erasure_deferred.go",
+          "symbols": [
+            "InsertErasureDeferral",
+            "GetPendingErasureDeferral",
+            "SupersedeErasureDeferral",
+            "MarkErasureDeferralDone"
+          ]
+        }
+      ],
+      "states": [
+        "deferred",
+        "superseded",
+        "completed"
+      ],
+      "initial": "deferred",
+      "terminal": [
+        "completed"
+      ],
+      "domain_binding": {
+        "persisted_statuses": [
+          "deferred",
+          "superseded",
+          "completed"
+        ]
+      },
+      "transitions": [
+        {
+          "from": "deferred",
+          "command": "supersede_by_self",
+          "to": "superseded",
+          "guards": [
+            "existing pending deferral has requested_by in {'admin', 'system'}",
+            "departed member invokes EraseMyData passing password step-up while open_dispute blocker still holds",
+            "no existing row in erasure_deferral_supersessions (superseded at most once; admin/system cannot downgrade self)"
+          ],
+          "effect": "insert append-only row into erasure_deferral_supersessions(superseded_by='self') upgrading effective requester kind to self, notify member, and emit erasure.deferral_superseded; erasure_deferrals row itself is never mutated",
+          "audit_action": "erasure.deferral_superseded"
+        },
+        {
+          "from": "deferred",
+          "command": "complete",
+          "to": "completed",
+          "guards": [
+            "member status == departed and member not yet anonymised",
+            "all transaction and dispute blockers have cleared",
+            "invoked by ProcessDeferredErasures (System actor) or direct AnonymiseMember/EraseMyData"
+          ],
+          "effect": "run full SEC-018 anonymisation (erasing unused person login iff effective requested_by != admin per A3-05), insert append-only erasure_deferral_outcomes(outcome='done'), emit erasure.deferral_done and member.anonymised",
+          "audit_action": "erasure.deferral_done"
+        },
+        {
+          "from": "superseded",
+          "command": "complete",
+          "to": "completed",
+          "guards": [
+            "member status == departed and member not yet anonymised",
+            "all transaction and dispute blockers have cleared",
+            "invoked by ProcessDeferredErasures (System actor) or direct AnonymiseMember/EraseMyData"
+          ],
+          "effect": "run full SEC-018 anonymisation with self semantics (erasing unused person login and clearing recgen throttle), insert append-only erasure_deferral_outcomes(outcome='done'), emit erasure.deferral_done and member.anonymised",
+          "audit_action": "erasure.deferral_done"
+        }
+      ],
+      "invariants": [
+        "All three tables (erasure_deferrals, erasure_deferral_supersessions, erasure_deferral_outcomes) are strictly append-only with BEFORE UPDATE and BEFORE DELETE abort triggers",
+        "At most one deferral exists per (network_id, member_id) and holds zero free-text personal data (fixed reason_code='open_dispute')",
+        "Only 'self' may supersede an 'admin' or 'system' deferral; a subsequent admin request never downgrades a self deferral",
+        "Dispute resolution never runs erasure automatically; completion executes through ProcessDeferredErasures or a subsequent erasure call re-checking all blockers"
+      ]
+    }
+  ]
+}
