@@ -147,3 +147,84 @@ fn verify_module_agrees_with_crypto_module() {
 fn client_module_exposes_the_api_prefix() {
     assert_eq!(circula_sdk::client::API_V1_PREFIX, "/api/v1");
 }
+
+#[cfg(feature = "argon2")]
+#[test]
+fn argon2_passphrase_backup_roundtrip() {
+    use circula_sdk::crypto::backup::{
+        decrypt_backup, encrypt_backup, parse_backup_header, verify_backup_digest, BackupError,
+        KDF_ARGON2,
+    };
+
+    let phrase = ["demo", "argon2", "backup", "phrase"].join("-");
+    let wrong_phrase = ["other", "argon2", "backup", "phrase"].join("-");
+    let plaintext = b"synthetic circula backup payload for argon2 roundtrip verification";
+    let salt = [0x11u8; 16];
+    let nonce_prefix = [0x22u8; 8];
+
+    let container = encrypt_backup(plaintext, phrase.as_bytes(), 32, salt, nonce_prefix)
+        .expect("argon2 encryption succeeds");
+
+    let header = parse_backup_header(&container).expect("header parses");
+    assert_eq!(header.kdf, KDF_ARGON2);
+    assert_eq!(header.chunk_size, 32);
+    assert_eq!(header.salt, salt);
+    assert_eq!(header.nonce_prefix, nonce_prefix);
+
+    let (verified_len, digest) =
+        verify_backup_digest(&container, phrase.as_bytes()).expect("digest verifies");
+    assert_eq!(verified_len, plaintext.len() as u64);
+    assert_ne!(digest, [0u8; 32]);
+
+    let decrypted = decrypt_backup(&container, phrase.as_bytes()).expect("decryption succeeds");
+    assert_eq!(decrypted, plaintext);
+
+    assert_eq!(
+        decrypt_backup(&container, wrong_phrase.as_bytes()),
+        Err(BackupError::WrongKey)
+    );
+}
+
+#[test]
+fn protocol_econ_and_crypto_errors_implement_core_error() {
+    fn assert_core_error<E: core::error::Error>(err: &E) {
+        assert!(!err.to_string().is_empty());
+        let dyn_err: &dyn core::error::Error = err;
+        assert!(!dyn_err.to_string().is_empty());
+    }
+
+    // protocol (`circula-core`) errors
+    assert_core_error(&MoneyError::TooManyDecimalPlaces);
+    assert_core_error(&VersionError::InvalidFormat);
+    assert_core_error(&circula_sdk::protocol::StateError::InvalidTxTransition {
+        from: circula_sdk::protocol::TxStatus::Reversed,
+        cmd: circula_sdk::protocol::TxCommand::Accept,
+    });
+    assert_core_error(&circula_sdk::protocol::CapacityError::NonPositiveAmount);
+    assert_core_error(&circula_sdk::protocol::dual_control::InvalidAmount::Command);
+    assert_core_error(&circula_sdk::protocol::dispute::DecisionError::Forbidden);
+    assert_core_error(&circula_sdk::protocol::export::ExportError::Forbidden);
+    assert_core_error(&circula_sdk::protocol::network_access::Refusal::NotFound);
+
+    // econ (`circula-econ`) errors
+    assert_core_error(&circula_sdk::econ::ControllerError::InvalidPolicy);
+    assert_core_error(&circula_sdk::econ::RewardError::Input);
+    assert_core_error(&circula_sdk::econ::BudgetError::Exhausted);
+    assert_core_error(&circula_sdk::econ::signal::Error::Policy);
+    assert_core_error(&circula_sdk::econ::ActivityPolicyError {
+        field: "Version",
+        reason: "is empty",
+    });
+    assert_core_error(&circula_sdk::econ::ActivityError::Overflow);
+
+    // crypto (`circula-crypto`) errors
+    assert_core_error(&circula_sdk::crypto::secret::SecretKeyError::InvalidHex);
+    assert_core_error(&circula_sdk::crypto::backup::BackupError::NotEncrypted);
+    assert_core_error(&circula_sdk::crypto::manifest::ManifestError::InvalidSignature);
+    assert_core_error(&circula_sdk::crypto::rollback::RollbackError::Rollback);
+    assert_core_error(&circula_sdk::crypto::checkpoint::CheckpointError::InvalidSignature);
+    assert_core_error(&circula_sdk::crypto::checkpoint::RollbackError::InvalidAuditHashState);
+    assert_core_error(&circula_sdk::crypto::checkpoint::QuorumError::EmptySignerId);
+    assert_core_error(&circula_sdk::crypto::anchor::AnchorError::UnsupportedVersion(99));
+    assert_core_error(&circula_sdk::crypto::replay::ReplayError::EmptyKey);
+}

@@ -10,9 +10,9 @@
 //!
 //! | Module | Crate | Availability |
 //! |---|---|---|
-//! | [`protocol`] | `circula-core` (CPS-001..004: money, state machines, capacity, ledger kernel, versioning) | always |
-//! | [`econ`] | `circula-econ` (CPS-005..007, CPS-010: controller, rewards, budget, activity weighting) | always |
-//! | [`crypto`] | `circula-crypto` (CPS-013: audit chain, manifests, anchors, backups, checkpoints, replay fingerprints) | always |
+//! | [`protocol`] | `circula-core` (CPS-001..004, CPS-011, CPS-012, CPS-014, CPS-015: money, state machines, capacity, ledger kernel, versioning, preflight guards) | always |
+//! | [`econ`] | `circula-econ` (CPS-005..007, CPS-010: controller, rewards, budget, signal preflight, activity weighting) | always |
+//! | [`crypto`] | `circula-crypto` (CPS-013: audit chain, manifests, anchors, backups, checkpoints, rollback verification, replay fingerprints) | always |
 //! | `verify` | `circula-verify` (offline verifier library and report types) | feature `verify` |
 //! | `client` | `circula-client` (typed `/api/v1` client, CPS-017) | feature `client` |
 //!
@@ -23,13 +23,20 @@
 //!
 //! | Feature | Default | Effect |
 //! |---|---|---|
-//! | `std` | yes | Forwards `std` to core, econ and crypto (`std::error::Error` impls and `std` hashing/serde back ends). |
-//! | `argon2` | no | Forwards to `circula-crypto/argon2` (passphrase-derived backup containers). |
+//! | `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto`, `std::error::Error` on [`protocol::LedgerError`], and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
+//! | `argon2` | no | Forwards to `circula-crypto/argon2` (passphrase-derived `CIRCBK1` backup containers). |
 //! | `verify` | no | Adds the `verify` module. Implies `std`. |
 //! | `client` | no | Adds the `client` module. Implies `std`. |
 //!
-//! With `default-features = false` the crate is `no_std` + `alloc` and exposes
-//! only [`protocol`], [`econ`] and [`crypto`].
+//! With `default-features = false` the crate is `#![no_std]` + `alloc` and exposes
+//! [`protocol`], [`econ`], and [`crypto`]. Error types across [`protocol`], [`econ`],
+//! and [`crypto`] implement [`core::error::Error`] unconditionally (except
+//! [`protocol::LedgerError`], which currently requires `std`).
+//!
+//! Verified feature and target combinations include default (`std`),
+//! `--no-default-features` (`wasm32-unknown-unknown`, `aarch64-unknown-linux-gnu`,
+//! `x86_64-pc-windows-gnu`, `aarch64-apple-darwin`), `--features argon2`,
+//! `--features verify`, `--features client`, and `--all-features`.
 //!
 //! # Versions
 //!
@@ -99,6 +106,18 @@
 //! assert_eq!(kernel.account("bob").unwrap().balance, 2_550);
 //! assert!(kernel.verify_ledger().ok);
 //! ```
+//!
+//! # Runnable Examples
+//!
+//! Offline runnable examples live in `examples/` (`cargo run --locked -p circula-sdk --example <name>`):
+//!
+//! - `money_roundtrip`: exact `i64` minor-unit parsing, formatting, and overflow-safe arithmetic (CPS-001).
+//! - `ledger_transfer`: mutual-credit propose/accept, idempotent replay, and ledger verification (CPS-002).
+//! - `audit_chain_verify`: hash-chained audit verification, tamper detection, and truncation checks (CPS-013).
+//! - `encrypted_backup_roundtrip`: HKDF `CIRCBK1` backup encryption, header inspection, digest verification, v2 manifest authentication, and rollback anchor checks (CPS-013 / OPS-017 / OPS-019).
+//! - `checkpoint_quorum_rollback`: 2-of-3 Ed25519 quorum checkpoint signing, monotonic progression, and rollback/equivocation detection.
+//! - `econ_controller_reward`: adaptive controller step and `econ.input.v2` hash, reward cap precedence, budget transitions, and activity scoring (CPS-005..007).
+//! - `preflight_guards`: capacity, dual-control routing, dispute decisions, export admission, network access, and SEC-026 signal preflight guards (CPS-004, CPS-010..012, CPS-014, CPS-015).
 //!
 //! # Stability
 //!

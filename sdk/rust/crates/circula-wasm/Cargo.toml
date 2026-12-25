@@ -6,9 +6,15 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["wasm", "webassembly", "protocol", "json", "deterministic"]
 categories = ["wasm", "finance"]
+exclude = [
+    "tests/canonical_integers.rs",
+    "tests/expanded_ops.rs",
+    "tests/wasm_node_smoke.mjs",
+]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -20,3 +26,13 @@ circula-crypto = { workspace = true, features = ["std"] }
 serde = { workspace = true, features = ["std"] }
 serde_json = { workspace = true, features = ["std"] }
 zeroize = { workspace = true }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

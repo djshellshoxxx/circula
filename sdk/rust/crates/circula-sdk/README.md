@@ -6,11 +6,11 @@ One crate to depend on for Circula application code. It re-exports the other SDK
 
 | Module | Re-exports | Needs |
 |---|---|---|
-| `circula_sdk::protocol` | `circula-core`: exact integer money, versioning, state machines, capacity checks, `LedgerKernel` | always on |
-| `circula_sdk::econ` | `circula-econ`: controller, reward and budget math, signal preflight, activity weighting | always on |
-| `circula_sdk::crypto` | `circula-crypto`: audit chain, manifests, anchors, backups, checkpoints, replay fingerprints | always on |
+| `circula_sdk::protocol` | `circula-core` (CPS-001..004, CPS-011, CPS-012, CPS-014, CPS-015): exact integer money, versioning, state machines, capacity checks, governance/access preflight guards, `LedgerKernel` | always on |
+| `circula_sdk::econ` | `circula-econ` (CPS-005..007, CPS-010): controller, reward and budget math, signal preflight, activity weighting | always on |
+| `circula_sdk::crypto` | `circula-crypto` (CPS-013 and related): audit chain, manifests, anchors, backups, checkpoints, rollback verification, replay fingerprints | always on |
 | `circula_sdk::verify` | `circula-verify`: offline verifier library and report types | feature `verify` |
-| `circula_sdk::client` | `circula-client`: typed `/api/v1` client | feature `client` |
+| `circula_sdk::client` | `circula-client` (CPS-017): typed `/api/v1` client | feature `client` |
 
 Whole crates are re-exported, so new public items in those crates show up here without a change to this one. `circula_sdk::prelude` is a short list of the most used `protocol` items (money parse and format, `ProtocolVersion`, the ledger kernel and its request types, error types). Anything else stays behind its module path.
 
@@ -20,17 +20,19 @@ Whole crates are re-exported, so new public items in those crates show up here w
 
 | Feature | Default | Effect |
 |---|---|---|
-| `std` | yes | Forwards `std` to core, econ and crypto. Adds `std::error::Error` impls. |
-| `argon2` | no | Forwards to `circula-crypto/argon2` for passphrase-derived backup containers. |
+| `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto`, `std::error::Error` on `LedgerError`, and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
+| `argon2` | no | Forwards to `circula-crypto/argon2` for passphrase-derived `CIRCBK1` backup containers. |
 | `verify` | no | Adds `verify`. Implies `std`. |
 | `client` | no | Adds `client`. Implies `std`. |
 
-| Build | Modules |
-|---|---|
-| default | `protocol`, `econ`, `crypto` |
-| `--no-default-features` | `protocol`, `econ`, `crypto` |
-| `--features verify` | adds `verify` |
-| `--features client` | adds `client` |
+| Build | Modules / Capabilities | Verified Targets |
+|---|---|---|
+| default (`std`) | `protocol`, `econ`, `crypto` + streaming backup verifiers | host |
+| `--no-default-features` | `no_std` + `alloc` (`protocol`, `econ`, `crypto`) | `wasm32-unknown-unknown`, `aarch64-unknown-linux-gnu`, `x86_64-pc-windows-gnu`, `aarch64-apple-darwin` |
+| `--features argon2` | adds Argon2id passphrase KDF in `crypto::backup` | host |
+| `--features verify` | adds `verify` (implies `std`) | host |
+| `--features client` | adds `client` (implies `std`) | host |
+| `--all-features` | `std`, `argon2`, `verify`, `client` | host |
 
 ## Dependency
 
@@ -54,7 +56,7 @@ assert_eq!(format_amount(1234, 2), "12.34");
 
 ## no_std
 
-With `default-features = false` the crate is `#![no_std]` and uses `alloc` only. It then exposes `protocol`, `econ` and `crypto`. `verify` and `client` need `std`, so enabling either one turns `std` back on. Without `std` the error types do not implement `std::error::Error`.
+With `default-features = false` the crate is `#![no_std]` and uses `alloc` only. It exposes `protocol`, `econ`, and `crypto`. Error types across `protocol`, `econ`, and `crypto` implement `core::error::Error` unconditionally (except `protocol::LedgerError`, which currently implements `std::error::Error` under `std`). Disabling `std` omits streaming `std::io::Read` backup verifiers and `std` crate back ends. `verify` and `client` require `std`, so enabling either turns `std` back on.
 
 ```toml
 circula-sdk = { path = "../circula/sdk/rust/crates/circula-sdk", default-features = false }
@@ -66,13 +68,21 @@ Run these from `sdk/rust`. They use synthetic data only and need `std`.
 
 ```sh
 cargo run --locked -p circula-sdk --example audit_chain_verify
+cargo run --locked -p circula-sdk --example checkpoint_quorum_rollback
+cargo run --locked -p circula-sdk --example econ_controller_reward
+cargo run --locked -p circula-sdk --example encrypted_backup_roundtrip
 cargo run --locked -p circula-sdk --example ledger_transfer
 cargo run --locked -p circula-sdk --example money_roundtrip
+cargo run --locked -p circula-sdk --example preflight_guards
 ```
 
 - `audit_chain_verify`: builds a small audit chain, verifies it offline with `circula-crypto`, then shows the findings for an edited event and a truncated tail.
+- `checkpoint_quorum_rollback`: signs and verifies 2-of-3 Ed25519 quorum checkpoints, checks monotonic progression, and demonstrates rollback and equivocation detection.
+- `econ_controller_reward`: runs the adaptive controller step and `econ.input.v2` hash, checks reward cap precedence (`member -> category -> budget`), exercises `Budget` transitions, and scores member activity.
+- `encrypted_backup_roundtrip`: encrypts a `CIRCBK1` HKDF backup container, inspects its header, verifies its digest, decrypts it, signs and verifies a v2 manifest, and runs `verify_anchored_manifest` rollback and equivocation checks.
 - `ledger_transfer`: a mutual-credit propose and accept on `LedgerKernel`, idempotent replay, and ledger verification.
 - `money_roundtrip`: exact `i64` minor-unit parsing and formatting, rejection codes and overflow-safe helpers.
+- `preflight_guards`: exercises capacity, dual-control adjustment routing, dispute decision planning, export admission and snapshot reauthorization, network access preflight, and SEC-026 activity signal preflight.
 
 ## Minimum Rust version
 
