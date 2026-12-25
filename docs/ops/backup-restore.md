@@ -23,6 +23,8 @@ Each backup is two files:
   - `encrypted`, `cipher`, `plaintext_bytes`, `plaintext_sha256`: present on encrypted backups (see below). `bytes` and
     `sha256` then describe the ciphertext file on disk
   - `hmac_sha256`: present when `backup-key` is configured (see below). It also covers the encryption fields
+  - `backup_seq`: monotonic positive backup sequence number stamped when rollback tracking is active (omitted on older
+    manifests so historical signatures remain valid; covered by HMAC v2)
 
 Each snapshot is verified before it is named: it must pass the integrity check and, when its schema matches this binary,
 the ledger verification. A backup is written under a `.partial` name first and renamed only after every check passed.
@@ -160,7 +162,27 @@ It does not decrypt the backup, and it does not replace a restore drill (OPS-021
 
 ## Verifying a backup
 
-Run this on a copy, or on the same host with `serve` stopped or running:
+`circula backup-verify` verifies backup integrity, manifest signatures, rollback anchors, encryption policy, schema
+compatibility, and recoverability without modifying any file or opening the live database:
+
+```sh
+# deep verification of one backup file (default: decrypts to a private temp copy and runs SQLite + ledger checks)
+circula backup-verify -config /etc/circula/circula.json /var/backups/circula/circula-20261020T030000Z.db.enc
+
+# shallow inventory verification of every backup and incomplete artifact in backup-dir (add -deep to decrypt & verify all)
+circula backup-verify -config /etc/circula/circula.json -all [-deep] [-max-age D] [-json]
+```
+
+Flags: `-all` (verify every backup and scan `backup-dir` for incomplete artifacts), `-deep` (decrypt and run SQLite
+integrity and ledger/audit-chain checks; defaults to `true` for a single file and `false` for `-all`), `-max-age D`
+(freshness threshold; default derived from `backup-interval`, or `26h` when scheduled backups are disabled),
+`-allow-unsigned`, `-allow-plaintext-legacy-restore`, `-allow-rollback` (same fail-closed rules as `restore`: tampered
+or equivocating rollback anchors and invalid signatures under a configured key always fail), and `-json`. Exit codes:
+`0` ok, `1` verification/freshness/policy failure, `2` usage/config error, `3` ledger or audit-chain verification failed.
+Local checks confirm backup file, manifest, and internal chain integrity only — proving absence of host-level compromise
+still requires off-host `circula audit-anchor verify` (RB-010).
+
+You can also verify a plaintext copy manually:
 
 ```sh
 sha256sum -c <(printf '%s  %s\n' "$(jq -r .sha256 circula-X.db.manifest.json)" circula-X.db)
@@ -169,9 +191,45 @@ circula verify-ledger -database /path/to/a/copy.db
 
 `restore` checks the checksum and the size against the manifest before it changes anything.
 
+## Tiered retention and pruning
+
+When both `backup-retain-hourly` (`0`) and `backup-retain-weekly` (`0`) are disabled (the default), retention keeps the
+historical count-based newest `backup-retain-daily` (default `30`) backups plus the newest backup per month for
+`backup-retain-monthly` (default `12`) months. Setting either `backup-retain-hourly` (`0..8760`, newest backup per
+distinct UTC hour) or `backup-retain-weekly` (`0..520`, newest backup per distinct ISO week) above `0` activates
+calendar-tiered GFS retention across UTC hours, distinct UTC calendar days (`backup-retain-daily`), ISO weeks, and UTC
+months; in tiered mode `pre-restore` snapshots do not displace regular hourly/daily/weekly/monthly slots.
+
+To preview or apply retention manually against `backup-dir`:
+
+```sh
+# dry-run preview (default; modifies nothing)
+circula backup-prune -config /etc/circula/circula.json [-keep-hourly N] [-keep-daily N] [-keep-weekly N] [-keep-monthly N] [-json]
+
+# delete backups selected for pruning
+circula backup-prune -config /etc/circula/circula.json -apply [-json]
+```
+
+Safety guards built into `backup-prune`: dry-run by default (deletes only with `-apply`), **last-healthy safeguard**
+(promotes and keeps at least one healthy backup so pruning never leaves zero restorable snapshots), symlink refusal,
+best-effort overwrite of pruned plaintext backups before unlinking, and an **interrupted-restore gate** that refuses to
+prune while `<database>.restore-in-progress` or `.pre-restore-swap*` remnants exist. Exit codes: `0` ok, `1` failure or
+safety refusal, `2` usage/config error.
+
 ## Restoring
 
-Restores go into a stopped instance or a new instance, never over a running one (OPS-020).
+Restores go into a stopped instance or a new instance, never over a running one (OPS-020). To rehearse and check restore
+readiness without touching the target database directory or taking a `pre-restore` backup, pass `-dry-run`:
+
+```sh
+circula restore -dry-run -config /etc/circula/circula.json [-overwrite] /var/backups/circula/circula-20261020T030000Z.db.enc
+```
+
+`-dry-run` validates the manifest, encryption policy, signature, rollback anchor, schema compatibility, target
+readiness, and embedded SQLite/ledger integrity non-destructively (exits `0` ready, `1` blocker found, `2` usage/config
+error, `3` ledger check failed).
+
+To perform the actual restore:
 
 ```sh
 systemctl stop circula                         # or stop the process
@@ -211,13 +269,23 @@ key is never bypassed: an unsigned or wrongly signed manifest is refused even wi
 with write access to the backup directory substitutes a plaintext database and a matching manifest. `serve` logs a
 warning at start when scheduled backups run without `backup-key`.
 
-Rollback (replay of an older, genuine backup). The signature covers the creation time, schema version, size and digest,
-so a backup cannot be given a newer date. It does not stop an attacker from swapping in an older, validly signed backup
-(for example one from before a password change or before a member was removed). The manifest carries no sequence number
-or "latest" pointer, so `restore` cannot tell. Controls: restore prints the backup's `created_at` and the window of data
-that will be missing; check it against the restore record (`restore-<time>.json`) and your off-host copies, keep the
-backup directory write-protected from the service account, and after restoring any backup older than you expected make
-everyone change their password and re-check roles. A signed monotonic counter is a possible future change.
+Rollback (replay of an older, genuine backup). When `backup-key` is configured (or when a rollback anchor already exists
+in the destination directory), manual, scheduled and `pre-migration` backups stamp a monotonic `backup_seq` into the
+signed manifest and atomically advance `circula-rollback-anchor.json` (`0600`, signed with an HMAC-SHA-256 under
+`backup-key` with domain separation `circula-rollback-anchor-v1\n`, binding `backup_seq`, `created_at`, `schema_version`
+and `backup_sha256`). `pre-restore` backups do not advance the anchor. Before taking a `pre-restore` backup or changing
+the database, `restore` verifies the rollback anchor in both the configured `backup-dir` (defeating sidecar-directory
+bypasses where an older backup is copied into another directory) and the sidecar directory beside the backup file when
+distinct. Restoring a backup with a lower `backup_seq` or earlier `created_at` than the anchor is refused by default;
+for a deliberate rollback, pass `-allow-rollback`, which prints a warning and records `"allow_rollback": true` in
+`restore-<time>.json`. Equivocation (a different digest, schema version or timestamp claiming the anchored `backup_seq`),
+tampered or wrong-key anchors, unsigned anchors when `backup-key` is configured, signed anchors when no `backup-key` is
+configured, symlinks (including dangling symlinks) and malformed or oversized anchor files always fail closed and cannot
+be overridden with `-allow-rollback` or `-allow-unsigned`. Legacy backup directories with no `circula-rollback-anchor.json`
+remain restorable for backward compatibility. Because local backup storage can still be modified by a host compromise,
+copy `circula-rollback-anchor.json` off-host alongside your backups, verify the printed `created_at` and restore record
+(`restore-<time>.json`) against your off-host copies, and after restoring any backup older than expected make everyone
+change their password and re-check roles.
 
 Control. Set `CIRCULA_BACKUP_KEY` (or `backup-key-file`), a secret kept outside the backup location, on the host that
 takes and restores backups. Then every manifest carries an HMAC-SHA-256 over its format, time, schema version, size and
@@ -249,8 +317,12 @@ year for self-hosted deployments. Use a separate host or a separate directory:
 
 `scripts/restore-drill.sh <backup> [drill-log]` runs steps 2 and 3 in a scratch directory: it restores, runs
 `verify-ledger` on the copy, times both and appends one JSON line (date, backup, restore result, ledger result,
-seconds) to the drill log (default `restore-drills.jsonl`). Set `CIRCULA_BIN` to the binary under test. Keep the log
-with the release evidence. Checklist per drill:
+seconds) to the drill log (default `restore-drills.jsonl`). Set `CIRCULA_BIN` to the binary under test; the script
+inherits `CIRCULA_CONFIG`, `CIRCULA_BACKUP_KEY*` and `CIRCULA_BACKUP_ENCRYPTION_KEY*` from the environment and runs
+standard `restore` rollback-anchor checks (so point it at the newest healthy backup). For an end-to-end backup, restore
+and verification drill that emits a release-gate JSON record under `docs/qa/evidence/`, run
+`scripts/restore-drill-full.sh [-s SOURCE_DB] [-o RECORD_DIR]` (or `make restore-drill`; with `-s SOURCE_DB`, export the
+production backup key environment variables first). Keep the log with the release evidence. Checklist per drill:
 
 - [ ] backup chosen has `ledger_verification.status` ok and, if configured, a valid signature
 - [ ] script exit status 0; log line has `"restore":"ok"` and `"ledger":"ok"`
@@ -276,6 +348,18 @@ operator roles that need them. Hosted deployments keep one copy outside the prim
 itself be encrypted.
 
 ## Interrupted restore recovery
+
+To inspect the database directory and `backup-dir` for interrupted restore markers, swap remnants, orphan staging files,
+incomplete backups, orphan manifests, rollback anchor health, and stale `.circula-bk-*` work directories, run:
+
+```sh
+circula recovery-check -config /etc/circula/circula.json [-cleanup-stale-work] [-json]
+```
+
+`recovery-check` is read-only by default (exits `0` clean, `1` artifacts/issues found, `2` usage/config error) and
+**never** deletes `.restore-in-progress` markers or `.pre-restore-swap*` files. Passing `-cleanup-stale-work` sweeps
+stale unleased `.circula-bk-*` work directories inside private parent directories **only** when no interrupted restore
+is present.
 
 A restore writes `<database>.restore-in-progress` before moving the existing database or its WAL files.
 The marker is flushed to disk; directory renames are synced on Unix. Windows uses file flushing and
