@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE27-currentmain-preservation-20261225",
+  "owner": "circula-currentmain-preservation-root-20261225",
+  "status": "active_read_only_preservation_review",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225",
+  "scope": "One isolated read-only reconciliation of releasedCore27 aid against actualDec25main and newownership/PRcensus. Own reconciliation evidence only; no productcode/ref/PR/CI/integration takeover or held-governance/future activation. Determine adoptedcomponents and residualcurrent-preimage map; preserve newerdocs and sourceworkers. No native runtime/closedprofile rerun or lostRAW reconstruction.",
+  "acceptance": "Exact published old27 patch/source anchors versus currentmainblob hashes and preimage/currentowner map; independent adopted/partial/unique review with no stale qualification transfer. Fullpaginatedcensus/PRcounts/ownership and actualmainCI metadata limits explicit.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-25-currentmain-preservation/README.md"
+},
+{
   "task_id": "CORE27-composed-runtime-qualification-20261220",
   "owner": "circula-core27-runtime-root-20261220",
   "status": "released_combined_normal_and_selected_race_node_runtime_complete",
