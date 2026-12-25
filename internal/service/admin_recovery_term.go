@@ -122,3 +122,46 @@ func (s *Service) endTerm(tx store.Tx, actor domain.Actor, term *domain.AdminRec
 	}
 	return true, nil
 }
+
+// ActiveRecoveryTermView describes a running (unexpired, unrevoked) 14-day
+// temporary administrator appointment (GOV-021) so administrators, members and
+// UI can always distinguish temporary authority from permanent authority.
+type ActiveRecoveryTermView struct {
+	MemberID          string
+	RequestID         string
+	AppliedAt         time.Time
+	TermEndsAt        time.Time
+	RemainingDuration time.Duration
+}
+
+// ListActiveRecoveryTerms returns all active (unexpired, unrevoked) 14-day
+// temporary administrator terms for netID at the service clock.
+func (s *Service) ListActiveRecoveryTerms(ctx context.Context, actor domain.Actor, netID string) ([]ActiveRecoveryTermView, error) {
+	var out []ActiveRecoveryTermView
+	err := s.view(ctx, func(tx store.Tx) error {
+		p, err := s.open(tx, actor, netID, domain.ScopeRead)
+		if err != nil {
+			return err
+		}
+		if !p.actor.System && (p.member == nil || p.member.Status == domain.MemberPending) {
+			return domain.Forbidden("no access to administrator recovery terms")
+		}
+		now := s.now()
+		ts, err := tx.ListActiveAdminRecoveryTerms(netID, now)
+		if err != nil {
+			return err
+		}
+		out = make([]ActiveRecoveryTermView, 0, len(ts))
+		for _, t := range ts {
+			out = append(out, ActiveRecoveryTermView{
+				MemberID:          t.MemberID,
+				RequestID:         t.RequestID,
+				AppliedAt:         t.AppliedAt,
+				TermEndsAt:        t.TermEndsAt,
+				RemainingDuration: t.TermEndsAt.Sub(now),
+			})
+		}
+		return nil
+	})
+	return out, err
+}

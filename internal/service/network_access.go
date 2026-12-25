@@ -15,6 +15,8 @@ type NetworkAccess struct {
 	Member    *domain.Member
 	CanAdmin  bool
 	CanReview bool
+	BGAdmin   bool
+	TempAdmin bool
 }
 
 // GetNetworkAccess resolves the caller's current authority in one snapshot.
@@ -28,7 +30,7 @@ func (s *Service) GetNetworkAccess(ctx context.Context, actor domain.Actor, netI
 			return err
 		}
 		out = &NetworkAccess{Network: p.net, Member: p.member, CanAdmin: p.requireAdmin() == nil,
-			CanReview: p.requireDecider() == nil}
+			CanReview: p.requireDecider() == nil, BGAdmin: p.bgAdmin, TempAdmin: p.tempAdmin}
 		return nil
 	})
 	return out, err

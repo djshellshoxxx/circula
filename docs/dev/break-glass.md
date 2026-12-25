@@ -14,17 +14,32 @@ All take the usual `-config`/`-database` flags and the single-writer lock, so st
 `admin create-operator`).
 
 ```sh
-circula break-glass open  -network SLUG -operator "Olga" -second-operator "Sam" -reason "ticket 42: lost admin" [-ttl 2h]
+circula break-glass open  -network SLUG -operator "Olga" -second-operator "Sam" -reason "ticket 42: lost admin" [-ttl 120m] [-notify-delay DUR] [-notify-delay-condition COND] [-escalation-operator NAME -escalation-reason TEXT]
 circula break-glass list  -network SLUG
 circula break-glass grant-admin -network SLUG -login member@example.org -reason "ticket 42" [-session ID] [-operator "Olga"]
 circula break-glass close -session ID [-reason TEXT] [-operator "Olga"]
+circula break-glass report -session ID -author "Olga" -actions TEXT -data-accessed TEXT -remediation resolved|monitoring|follow_up_required [-follow-up TEXT]
+circula break-glass review -session ID -reviewer "Ravi" -outcome compliant|concerns_noted|escalation_required -findings TEXT
+circula break-glass deliver-notices
 ```
 
-* `-ttl` defaults to 4h and is capped at 4h: `-ttl 99h` opens a 4 h session.
+* `-ttl` defaults to 120m and is capped at 120m: `-ttl 99h` opens a 120m session. Pre-existing historical rows keep
+  their stored timestamps; a `BEFORE INSERT` trigger (`0035_emergency_accountability.sql`) enforces the 120-minute cap
+  for all new sessions.
 * `-second-operator` is required: the colleague who approved the session. It must differ from `-operator`. It is kept in
   the `break_glass.opened` audit payloads and shown by `list` (DEC-014 b).
 * Every active administrator of the network gets an inbox notice when the session opens and when it closes or expires
-  (operators, reason, times; DEC-014 c).
+  (operators, reason, times; DEC-014 c). `-notify-delay` defaults to `0` (immediate delivery); it may defer delivery up
+  to 24h without a condition or up to 72h only with a documented `-notify-delay-condition`. Delays above 72h are refused.
+  Deferred notices are delivered automatically by the expiry job (`serve.go`) or via `break-glass deliver-notices`.
+* Post-emergency accountability: after a session closes or expires, submit one immutable report within 24h (`report`).
+  An independent operator distinct from the session operator, second operator, and report author records a review
+  (`review`); lasting active network administrators may also record independent reviews via
+  `Service.RecordAdminBreakGlassReview`.
+* Repeated abuse protection: opening a session is blocked and audited (`break_glass.abuse_blocked`) if the network has
+  an overdue unreported session (>24h past close/expiry without a report), reaches the rolling 24h session cap
+  (default 3), or is within a configured cooldown, unless a distinct third `-escalation-operator` supplies
+  `-escalation-reason` (with a 2× hard ceiling in 24h that cannot be bypassed).
 * `grant-admin` needs an open session of that network, an existing person who is an active member, and a reason. Pass
   `-session ID` when more than one live session exists for the network (omitting `-session` fails closed when ambiguous).
   The member holds the admin role until the session closes or expires, whichever is first. Nothing else is needed to take it away.
@@ -42,8 +57,14 @@ circula break-glass close -session ID [-reason TEXT] [-operator "Olga"]
 | close | `break_glass.closed` | both |
 | expiry noticed (next operator call or job) | `break_glass.expired` | both |
 | grant-admin | `break_glass.role_granted` (subject = the member, so they see it in their own audit view) | both |
+| notice deferred | `break_glass.notice_deferred` | platform scope |
+| deferred notice delivered | `break_glass.notice_delivered` | both |
+| accountability report submitted | `break_glass.report_submitted` | both |
+| independent operator review | `break_glass.reviewed` | both |
+| network admin independent review | `break_glass.admin_reviewed` | both |
+| repeated abuse guard blocked open | `break_glass.abuse_blocked` | both |
 
-Actor type is `platform_operator`; the operator label is in the event summary.
+Actor type is `platform_operator` (or `network_administrator` for `break_glass.admin_reviewed`); the operator label is in the event summary.
 
 ## For developers
 
@@ -57,8 +78,9 @@ Actor type is `platform_operator`; the operator label is in the event summary.
 * Role expiry lives in one place: `applyBreakGlassRoles`, called from `service.open` (`principal.go`). It adds the roles
   of grants whose session is live *now* to the in-memory member. Permanent roles (`role_assignments`) are unchanged, and
   `CountActiveAdmins` / last-administrator guards do not count break-glass admins.
-* `Service.ExpireBreakGlass` is called from the job runner's expiry job (`cmd/circula/serve.go`). It is idempotent.
-* Tables: `break_glass_sessions` (CHECK: at most 4 h; trigger: only a single close), `break_glass_grants` (append only).
+* `Service.ExpireBreakGlass` and `Service.DeliverDueBreakGlassNotices` are called from the job runner's expiry job (`cmd/circula/serve.go`). Both are idempotent.
+* Tables: `break_glass_sessions` (insert trigger: at most 120 m; update trigger: only a single close), `break_glass_grants` (append only),
+  `break_glass_notifications` (no delete, delivered once, CHECK ≤ 24h default / ≤ 72h with condition), `break_glass_reports` (append only, UNIQUE per session), `break_glass_reviews` (append only).
 * Adapters: CLI `cmd/circula/breakglass.go`; page `/n/{slug}/admin/break-glass` (`internal/web/h_breakglass.go`), read only.
 
 ## Not covered

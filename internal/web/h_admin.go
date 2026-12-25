@@ -37,9 +37,10 @@ func (s *server) adminHome(w http.ResponseWriter, r *http.Request, c *rc) {
 
 type memberRow struct {
 	*domain.Member
-	StatusLabel string
-	Roles       []string
-	Actions     []option
+	StatusLabel   string
+	Roles         []string
+	Actions       []option
+	TempAdminEnds string
 }
 
 func memberStatusLabel(status domain.MemberStatus) string {
@@ -156,9 +157,24 @@ func (s *server) adminMembers(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
+	terms, err := s.svc.ListActiveRecoveryTerms(r.Context(), c.actor, c.netID())
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	tempByMember := make(map[string]service.ActiveRecoveryTermView, len(terms))
+	for _, tm := range terms {
+		if prev, ok := tempByMember[tm.MemberID]; !ok || tm.TermEndsAt.After(prev.TermEndsAt) {
+			tempByMember[tm.MemberID] = tm
+		}
+	}
 	var rows []memberRow
 	for _, m := range pg.Members {
-		rows = append(rows, newMemberRow(m))
+		row := newMemberRow(m)
+		if tm, ok := tempByMember[m.ID]; ok {
+			row.TempAdminEnds = messages.DateTime(c.at(tm.TermEndsAt))
+		}
+		rows = append(rows, row)
 	}
 	base := c.base() + "/admin/members?" + url.Values{"status": {f}}.Encode()
 	pn := pageNav{Total: total}

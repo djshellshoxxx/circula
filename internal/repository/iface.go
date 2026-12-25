@@ -38,6 +38,7 @@ type Tx interface {
 	RecoveryRepo
 	PendingAdjustmentRepo
 	BreakGlassRepo
+	EmergencyRepo
 	ErasureRepo
 	ErasureDeferralRepo
 	SetupStateRepo
@@ -45,7 +46,9 @@ type Tx interface {
 	InactivityRepo
 	ClosureRepo
 	AdminRecoveryRepo
+	AuthorityRepo
 	SignalRepo
+	GovernanceRepo
 }
 
 // NetworkRepo covers networks, versioned policies and the ledger counter.

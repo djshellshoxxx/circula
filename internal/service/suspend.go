@@ -120,10 +120,33 @@ func (s *Service) ResumeNetwork(ctx context.Context, actor domain.Actor, netID, 
 
 // PlatformSuspendInput is an operator suspension (GOV-024).
 type PlatformSuspendInput struct {
-	Network  string // slug or id
-	Operator string // operator label
-	Category string // one of domain.SuspensionCategories
-	Reason   string
+	Network        string // slug or id
+	Operator       string // operator label
+	SecondOperator string // optional approving second operator; must differ from Operator
+	Category       string // one of domain.SuspensionCategories
+	Reason         string
+}
+
+// PlatformResumeInput lifts a platform suspension (GOV-024).
+type PlatformResumeInput struct {
+	Network        string // slug or id
+	Operator       string // operator label
+	SecondOperator string // optional approving second operator; must differ from Operator
+	Reason         string
+}
+
+func validateOptionalSecondOperator(op, raw string) (string, error) {
+	if strings.TrimSpace(raw) == "" {
+		return "", nil
+	}
+	second, err := cleanLabel("second_operator", raw, 80)
+	if err != nil {
+		return "", err
+	}
+	if strings.EqualFold(op, second) {
+		return "", domain.Invalid("second_operator", "must name a second person, not the operator")
+	}
+	return second, nil
 }
 
 // PlatformSuspendNetwork suspends a network at platform level. Operator CLI
@@ -150,6 +173,10 @@ func (s *Service) PlatformSuspendNetwork(ctx context.Context, actor domain.Actor
 	if err != nil {
 		return err
 	}
+	second, err := validateOptionalSecondOperator(op, in.SecondOperator)
+	if err != nil {
+		return err
+	}
 	reason := strings.TrimSpace(in.Reason)
 	return s.update(ctx, func(tx store.Tx) error {
 		net, err := resolveNetwork(tx, in.Network)
@@ -166,8 +193,12 @@ func (s *Service) PlatformSuspendNetwork(ctx context.Context, actor domain.Actor
 		if !ok {
 			return domain.InvalidState("network is already suspended by the platform")
 		}
+		after := map[string]any{"category": cat, "operator": op}
+		if second != "" {
+			after["second_operator"] = second
+		}
 		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActNetworkPlatformSuspended, TargetType: "network",
-			TargetID: net.ID, Reason: reason, After: map[string]any{"category": cat, "operator": op}}); err != nil {
+			TargetID: net.ID, Reason: reason, After: after}); err != nil {
 			return err
 		}
 		return s.notifyMembers(tx, net.ID, true, inboxNotice(NotifNetworkSuspended, "The platform has suspended this network",
@@ -177,19 +208,33 @@ func (s *Service) PlatformSuspendNetwork(ctx context.Context, actor domain.Actor
 
 // PlatformResumeNetwork lifts a platform suspension (operator CLI only).
 func (s *Service) PlatformResumeNetwork(ctx context.Context, actor domain.Actor, network, operator, reason string) error {
+	return s.PlatformResumeNetworkWithApproval(ctx, actor, PlatformResumeInput{
+		Network:  network,
+		Operator: operator,
+		Reason:   reason,
+	})
+}
+
+// PlatformResumeNetworkWithApproval lifts a platform suspension with optional
+// second-operator approval attribution (operator CLI only).
+func (s *Service) PlatformResumeNetworkWithApproval(ctx context.Context, actor domain.Actor, in PlatformResumeInput) error {
 	if err := requireSystem(actor); err != nil {
 		return err
 	}
-	if err := requireReason(reason); err != nil {
+	if err := requireReason(in.Reason); err != nil {
 		return err
 	}
-	op, err := cleanLabel("operator", operator, 80)
+	op, err := cleanLabel("operator", in.Operator, 80)
 	if err != nil {
 		return err
 	}
-	reason = strings.TrimSpace(reason)
+	second, err := validateOptionalSecondOperator(op, in.SecondOperator)
+	if err != nil {
+		return err
+	}
+	reason := strings.TrimSpace(in.Reason)
 	return s.update(ctx, func(tx store.Tx) error {
-		net, err := resolveNetwork(tx, network)
+		net, err := resolveNetwork(tx, in.Network)
 		if err != nil {
 			return err
 		}
@@ -200,8 +245,12 @@ func (s *Service) PlatformResumeNetwork(ctx context.Context, actor domain.Actor,
 		if !ok {
 			return domain.InvalidState("network is not suspended by the platform")
 		}
+		after := map[string]any{"operator": op}
+		if second != "" {
+			after["second_operator"] = second
+		}
 		if err := s.auditBreakGlass(tx, actor, net.ID, auditEntry{Action: domain.ActNetworkPlatformResumed, TargetType: "network",
-			TargetID: net.ID, Reason: reason, After: map[string]any{"operator": op}}); err != nil {
+			TargetID: net.ID, Reason: reason, After: after}); err != nil {
 			return err
 		}
 		if net.SuspensionOf(domain.SuspendedByAdmin) != nil {

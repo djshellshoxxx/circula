@@ -1,9 +1,9 @@
 # Platform operator access policy
 
-Version: 1.1-draft
-Date: 2026-12-03
+Version: 1.2-draft
+Date: 2026-12-24
 Status: draft for counsel review (RSK-027). Not in force until the platform operator publishes it with a launch date.
-Specification: GOV-026, SEC-013 (decisions in [addenda/SEC-013.md](../specs/addenda/SEC-013.md)), DEC-014.
+Specification: GOV-026, SEC-013 (decisions in [addenda/SEC-013.md](../specs/addenda/SEC-013.md)), DEC-014, DECISIONS §6.
 Applies to hosted deployments only. Self-hosted operators write their own equivalents.
 
 ## In short
@@ -29,20 +29,26 @@ support requests (GOV-027).
 1. **Write down the reason.** It is recorded and shown to you.
 2. **Name a second staff member.** A different person from the one opening the session, recorded on the session. The
    software records the name; it cannot prove that the second person really took part, so that is a duty of staff.
-3. **Accept a time limit.** A session lasts at most 4 hours and ends by itself. Staff can close it earlier. Longer work
-   needs a new session, with a new reason, and you are told again.
+3. **Accept a time limit.** A session lasts at most 120 minutes (2 hours) and ends by itself. Staff can close it earlier.
+   Longer work needs a new session, with a new reason, and you are told again. Repeated sessions beyond the rolling
+   24-hour cap (default 3) or while an accountability report is overdue (>24 hours after close/expiry) require escalation
+   by a distinct third operator.
 
 ## What you will see
 
 - **An inbox notice when a session opens,** naming the operator, the second operator, the reason and the expiry, and
   **another when it closes or expires.** Every administrator of the network gets them. Ordinary members do not.
+  Immediate delivery is the default. Notification may be deferred by at most 24 hours, or up to 72 hours only under a
+  documented approved condition (such as legal hold or active incident containment); deferral beyond 72 hours is
+  technically refused and every deferral is audited at platform scope.
+- **Post-emergency accountability report and independent review.** Within 24 hours after a session closes or expires,
+  staff must file an immutable accountability report summarising actions taken, data accessed, and remediation status.
+  An independent operator (distinct from the opening operator, second operator, and report author) reviews it, and
+  lasting network administrators may record an independent review as well.
 - **The "Operator access" page** (administration menu, `/n/<name>/admin/break-glass`): every session with operator,
   second operator, status, times and reasons.
-- **Audit entries** for opening, closing, expiry and any role lent during the session. They cannot be changed or hidden.
-
-Notice is currently always sent. The draft allows withholding it "where legally permitted" (for example under a
-confidentiality order); whether and how that works is awaiting counsel review (DEC-014). Until then there is no way to
-withhold it.
+- **Audit entries** for opening, closing, expiry, deferred/delivered notices, accountability reports, independent
+  reviews, abuse-guard blocks, and any role lent during the session. They cannot be changed or hidden.
 
 ## What break-glass access cannot do
 

@@ -1,0 +1,101 @@
+{{define "content"}}
+<p>{{msg "gov_reviewers.intro"}}</p>
+{{with .D}}
+{{if .CanNominate}}
+<section aria-labelledby="gr-nom-h">
+  <h2 id="gr-nom-h">{{msg "gov_reviewers.nominate_heading"}}</h2>
+  <form method="post" action="/n/{{$.Slug}}/governance/reviewers/nominate" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "nominee_id" "Label" (msg "gov_reviewers.nominee_label") "Opts" .NomineeOptions}}
+    {{template "field" dict "P" $ "Name" "rationale" "Label" (msg "gov_reviewers.rationale_label") "Hint" (msg "gov_reviewers.rationale_hint") "Type" "textarea" "Max" 1000 "Req" true}}
+    <div class="actions"><button type="submit">{{msg "gov_reviewers.nominate_submit"}}</button></div>
+  </form>
+</section>
+{{else}}
+<p class="hint">{{msg "gov_reviewers.active_only"}}</p>
+{{end}}
+
+<section aria-labelledby="gr-list-h">
+  <h2 id="gr-list-h">{{msg "gov_reviewers.list_heading"}}</h2>
+  {{if .Nominations}}
+  <ul class="rows">
+    {{range .Nominations}}<li>
+      <p><strong>{{msg "gov_reviewers.nominee_heading" .NomineeName}}</strong> &middot; <span class="tag">{{.StatusLabel}}</span></p>
+      <p>{{.NominatorLabel}} &middot; {{$sub := msgAround "gov_reviewers.created_at"}}{{$sub.Before}}{{.Created}}{{$sub.After}}</p>
+      {{if .ObjectionEnds}}<p>{{$oe := msgAround "gov_reviewers.objection_ends_at"}}{{$oe.Before}}{{.ObjectionEnds}}{{$oe.After}}</p>{{end}}
+      <p>{{.Rationale}}</p>
+      <p>{{.ObjectionCountText}}</p>
+      {{if .Objections}}
+      <ul>
+        {{range .Objections}}<li><strong>{{.AuthorLabel}}</strong> ({{.Created}}): {{.Reason}}</li>{{end}}
+      </ul>
+      {{end}}
+      {{if .CanRespond}}
+      <p class="hint">{{msg "gov_reviewers.respond_note"}}</p>
+      <form method="post" action="/n/{{$.Slug}}/governance/reviewers/nominations/{{.ID}}/respond">
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="actions">
+          <button type="submit" name="decision" value="accept">{{msg "gov_reviewers.accept_submit"}}</button>
+          <button type="submit" name="decision" value="decline" class="secondary">{{msg "gov_reviewers.decline_submit"}}</button>
+        </div>
+      </form>
+      {{end}}
+      {{if .CanObject}}{{$fk := printf "nom-reason-%s" .ID}}
+      <form method="post" action="/n/{{$.Slug}}/governance/reviewers/nominations/{{.ID}}/object" novalidate>
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="field{{if $.Err $fk}} has-error{{end}}">
+          <label for="f-{{$fk}}">{{msg "gov_reviewers.obj_reason_label"}}</label>
+          <p class="hint" id="h-{{$fk}}">{{msg "gov_reviewers.obj_reason_hint"}}</p>
+          {{with $.Err $fk}}<p class="error" id="e-{{$fk}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+          <textarea id="f-{{$fk}}" name="reason" rows="2" maxlength="1000"{{if $.Err $fk}} aria-invalid="true"{{end}} aria-describedby="h-{{$fk}}{{if $.Err $fk}} e-{{$fk}}{{end}}" required>{{if .FailedObj}}{{$.Val "reason"}}{{end}}</textarea>
+        </div>
+        <div class="actions"><button type="submit" class="secondary">{{msg "gov_reviewers.obj_submit"}}</button></div>
+      </form>
+      {{else if .ShowObjIneligible}}<p class="hint">{{msg "gov_reviewers.obj_ineligible"}}</p>{{end}}
+      {{if .CanConfirm}}
+      <form method="post" action="/n/{{$.Slug}}/governance/reviewers/nominations/{{.ID}}/confirm">
+        {{template "csrf" $}}{{template "idem" $}}
+        <div class="actions"><button type="submit">{{msg "gov_reviewers.confirm_submit"}}</button></div>
+      </form>
+      {{else if .ShowConfirmBGNote}}<p class="hint">{{msg "gov_reviewers.confirm_bg_note"}}</p>
+      {{else if .ShowConfirmTempNote}}<p class="hint">{{msg "gov_reviewers.confirm_temp_note"}}</p>
+      {{else if .ShowConfirmSelfNote}}<p class="hint">{{msg "gov_reviewers.confirm_self_note"}}</p>
+      {{else if .ShowConfirmWaiting}}<p class="hint">{{msg "gov_reviewers.confirm_waiting"}}</p>{{end}}
+    </li>{{end}}
+  </ul>
+  {{template "pager" dict "Next" .Next "Href" (printf "/n/%s/governance/reviewers?after=" $.Slug)}}
+  {{else}}<p>{{msg "gov_reviewers.empty"}}</p>{{end}}
+</section>
+
+{{if .IsDecider}}
+<section aria-labelledby="gr-rec-h">
+  <h2 id="gr-rec-h">{{msg "gov_reviewers.recusal_heading"}}</h2>
+  <p>{{msg "gov_reviewers.recusal_intro"}}</p>
+  <form method="post" action="/n/{{$.Slug}}/governance/reviewers/recuse" novalidate>
+    {{template "csrf" $}}{{template "idem" $}}
+    {{template "select" dict "P" $ "Name" "target_type" "Label" (msg "gov_reviewers.recusal_target_type_label") "Opts" .RecusalTypes}}
+    {{template "field" dict "P" $ "Name" "target_id" "Label" (msg "gov_reviewers.recusal_target_id_label") "Hint" (msg "gov_reviewers.recusal_target_id_hint") "Max" 64 "Req" true}}
+    {{template "field" dict "P" $ "Name" "reason" "Label" (msg "gov_reviewers.recusal_reason_label") "Hint" (msg "gov_reviewers.recusal_reason_hint") "Type" "textarea" "Max" 1000}}
+    <div class="actions"><button type="submit">{{msg "gov_reviewers.recusal_submit"}}</button></div>
+  </form>
+
+  <h3>{{msg "gov_reviewers.recusals_list_heading"}}</h3>
+  {{if .Recusals}}
+  <div class="scroll" role="region" aria-label="{{msg "gov_reviewers.recusal_caption"}}" tabindex="0">
+  <table class="stack">
+    <caption>{{msg "gov_reviewers.recusal_caption"}}</caption>
+    <thead><tr><th scope="col">{{msg "gov_reviewers.recusal_col_who"}}</th><th scope="col">{{msg "gov_reviewers.recusal_col_type"}}</th><th scope="col">{{msg "gov_reviewers.recusal_col_target"}}</th><th scope="col">{{msg "gov_reviewers.recusal_col_reason"}}</th><th scope="col">{{msg "gov_reviewers.recusal_col_when"}}</th></tr></thead>
+    <tbody>{{range .Recusals}}<tr>
+      <th scope="row" data-label="{{msg "gov_reviewers.recusal_col_who"}}">{{.WhoLabel}}</th>
+      <td data-label="{{msg "gov_reviewers.recusal_col_type"}}">{{.TargetType}}</td>
+      <td data-label="{{msg "gov_reviewers.recusal_col_target"}}"><code>{{.TargetID}}</code></td>
+      <td data-label="{{msg "gov_reviewers.recusal_col_reason"}}">{{.Reason}}</td>
+      <td data-label="{{msg "gov_reviewers.recusal_col_when"}}">{{.Created}}</td>
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{else}}<p>{{msg "gov_reviewers.recusals_empty"}}</p>{{end}}
+</section>
+{{end}}
+{{end}}
+<p class="gov-actions"><a href="/n/{{.Slug}}/governance">{{msg "gov_reviewers.back_hub"}}</a></p>
+{{end}}
