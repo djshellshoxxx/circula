@@ -10,12 +10,12 @@
 {
   "task_id": "CORE27-currentmain-preservation-20261225",
   "owner": "circula-currentmain-preservation-root-20261225",
-  "status": "active_read_only_preservation_review",
+  "status": "active_current_seed_guard_repair",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225",
-  "scope": "One isolated read-only reconciliation of releasedCore27 aid against actualDec25main and newownership/PRcensus. Own reconciliation evidence only; no productcode/ref/PR/CI/integration takeover or held-governance/future activation. Determine adoptedcomponents and residualcurrent-preimage map; preserve newerdocs and sourceworkers. No native runtime/closedprofile rerun or lostRAW reconstruction.",
-  "acceptance": "Exact published old27 patch/source anchors versus currentmainblob hashes and preimage/currentowner map; independent adopted/partial/unique review with no stale qualification transfer. Fullpaginatedcensus/PRcounts/ownership and actualmainCI metadata limits explicit.",
+  "scope": "One isolated read-only reconciliation of releasedCore27 aid against actualDec25main and newownership/PRcensus. Own reconciliation evidence only; no productcode/ref/PR/CI/integration takeover or held-governance/future activation. Determine adoptedcomponents and residualcurrent-preimage map; preserve newerdocs and sourceworkers. No native runtime/closedprofile rerun or lostRAW reconstruction. Extend sameQA041scope to one newlyobserved currentmaintained seed_report_test.go false-negative repair: all independent PCGseed arguments mustreport data inputs, not conversion/function identifiers. Onlyisolated derived1filecode+generatedTRACE aid; own new requestworkflow/reconciliation. All31openPRfilelists have no targetoverlap; currentSDK/app manifests exclude thispath; previousQA041ownwritersreleased. No productbranch/ref/PR/merge/globalintegration takeover. NativeGo1.26.12 baseline-controlsRED then fulltestutil normal/race/currentrepo scan/fmt/vet/stampedCLI qualification with independentreview; no standardE2E/heldactivation.",
+  "acceptance": "Currentmain preservation/adoptionmap and precise1filedetector repair, meaningfulnewREDcontrols/current14controls preserved/candidateGREENnormal-race/source-trees moduleGitstamping/controller resourceguards and independentreview. Retain lexical/dataflow/constant/dot-import limits. Fullcandidate/platform/formal gates separate.",
   "workers_finished": false,
   "reviewer_finished": false,
   "handoff": "reconciliation/2026-12-25-currentmain-preservation/README.md"
