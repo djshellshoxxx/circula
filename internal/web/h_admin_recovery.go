@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
@@ -78,6 +79,7 @@ func (s *server) adminRecoveryRender(w http.ResponseWriter, r *http.Request, c *
 	}
 	d := &adminRecoveryData{AdminRequired: c.Net.Status == domain.NetworkActive && c.Net.AdminRequired, CanRequest: can}
 	names := c.memberNames()
+	objectable := map[string]bool{}
 	for _, v := range views {
 		row := adminRecoveryRow{Requester: names.of(v.RequesterID), Status: messages.Text("admin_recovery.status." + string(v.Status)),
 			Requested: c.when(v.RequestedAt), Expires: c.when(v.ExpiresAt), Mine: v.Mine}
@@ -94,10 +96,26 @@ func (s *server) adminRecoveryRender(w http.ResponseWriter, r *http.Request, c *
 			row.Objection, row.HasObjection = c.when(*v.ObjectionEndsAt), true
 		}
 		row.ID, row.CanObject = v.ID, v.CanObject
+		if v.CanObject {
+			objectable[v.ID] = true
+		}
 		if v.Status == domain.AdminRecoveryObjectionPeriod {
 			d.HasObjectionOpen = true
 		}
 		d.Rows = append(d.Rows, row)
+	}
+	if len(p.Errors) > 0 {
+		kept := p.Errors[:0]
+		for _, fe := range p.Errors {
+			if fe.Field == "confirm" && !d.CanRequest {
+				continue
+			}
+			if id, ok := strings.CutPrefix(fe.Field, "objection-"); ok && !objectable[id] {
+				continue
+			}
+			kept = append(kept, fe)
+		}
+		p.Errors = kept
 	}
 	for _, e := range evs {
 		by := messages.Text("admin_recovery.by_member")
@@ -125,12 +143,13 @@ func (s *server) adminRecoveryRender(w http.ResponseWriter, r *http.Request, c *
 // for everyone, so the page only says whether the objection was recorded.
 func (s *server) adminRecoveryObjectPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	v := formValues(r)
+	id := r.PathValue("id")
 	if v["confirm"] != "1" {
 		s.adminRecoveryRender(w, r, c, http.StatusUnprocessableEntity, &page{V: v, Summary: messages.Text("admin_recovery.not_confirmed"),
-			Errors: []fieldErr{{"confirm", messages.Text("admin_recovery.confirm_error")}}})
+			Errors: []fieldErr{{"objection-" + id, messages.Text("admin_recovery.confirm_error")}}})
 		return
 	}
-	if _, err := s.svc.ObjectAdminRecovery(r.Context(), c.actor, c.netID(), r.PathValue("id"), service.AdminRecoveryInput{IdempotencyKey: idemKey(r)}); err != nil {
+	if _, err := s.svc.ObjectAdminRecovery(r.Context(), c.actor, c.netID(), id, service.AdminRecoveryInput{IdempotencyKey: idemKey(r)}); err != nil {
 		sum, fe, ok := c.refuse(err)
 		if !ok {
 			s.fail(w, r, err)

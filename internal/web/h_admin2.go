@@ -24,7 +24,8 @@ func policyValues(p domain.Policy) map[string]string {
 	v := map[string]string{
 		"currency_name": p.CurrencyName, "default_credit_limit": domain.FormatAmount(p.DefaultCreditLimit, d),
 		"max_tx_amount": domain.FormatAmount(p.MaxTxAmount, d), "signup_grant": domain.FormatAmount(p.SignupGrant, d),
-		"proposal_expiry_days": itoa(p.ProposalExpiryDays), "dispute_window_days": itoa(p.DisputeWindowDays),
+		"dual_control_threshold": domain.FormatAmount(p.DualControlThreshold, d),
+		"proposal_expiry_days":   itoa(p.ProposalExpiryDays), "dispute_window_days": itoa(p.DisputeWindowDays),
 		"limit_warning_days": itoa(p.LimitWarningDays), "response_period_days": itoa(p.ResponsePeriodDays),
 		"re_review_window_days": itoa(p.ReReviewWindowDays), "limit_warning_percent": itoa(p.LimitWarningPercent), "inactivity_days": itoa(p.InactivityDays), "join_mode": string(p.JoinMode), "departure_rule": string(p.DepartureRule),
 	}
@@ -128,6 +129,16 @@ func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		}
 		*dst[f] = n
 	}
+	if r.PostForm.Has("dual_control_threshold") {
+		n, err := domain.ParseAmount(v["dual_control_threshold"], dec)
+		if err != nil {
+			fe = append(fe, fieldErr{"dual_control_threshold", messages.Text("admin.policy.amount_invalid", dec, label("dual_control_threshold"), domain.FormatAmount(1250, dec))})
+		} else {
+			pol.DualControlThreshold = n
+		}
+	} else {
+		v["dual_control_threshold"] = domain.FormatAmount(pol.DualControlThreshold, dec)
+	}
 	days := map[string]*int{"proposal_expiry_days": &pol.ProposalExpiryDays, "dispute_window_days": &pol.DisputeWindowDays, "limit_warning_days": &pol.LimitWarningDays,
 		"response_period_days": &pol.ResponsePeriodDays, "re_review_window_days": &pol.ReReviewWindowDays, "limit_warning_percent": &pol.LimitWarningPercent, "inactivity_days": &pol.InactivityDays}
 	for f, d := range days {
@@ -174,6 +185,12 @@ func (s *server) policyPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		NoticeDays: notice, NoticeReason: strings.TrimSpace(v["notice_reason"]), IdempotencyKey: idemKey(r),
 		ConfirmOpenGrantRisk: v["confirm_open_grant_risk"] == "1"})
 	if err != nil {
+		if domain.CodeOf(err) == domain.CodeForbidden && strings.Contains(err.Error(), "dual control") {
+			p.Summary = messages.Text("admin.policy.dual_control_operator_summary")
+			p.Errors = append(p.Errors, fieldErr{"dual_control_threshold", messages.Text("admin.policy.dual_control_operator_field")})
+			s.render(w, r, c, "admin_policy", http.StatusForbidden, p)
+			return
+		}
 		s.formFail(w, r, c, "admin_policy", p, err)
 		return
 	}

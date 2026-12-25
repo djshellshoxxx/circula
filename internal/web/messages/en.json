@@ -5174,5 +5174,515 @@
   },
   "health.back": {
     "other": "Back to the administrator overview"
+  },
+  "navigation.governance": {
+    "other": "Governance"
+  },
+  "validation.label.subject_id": {
+    "other": "Listing reference"
+  },
+  "validation.choice.kind": {
+    "other": "Choose one of the listed decision types."
+  },
+  "overview.link_governance": {
+    "other": "Governance hub"
+  },
+  "overview.manage_governance": {
+    "other": "%[1]s: decision methods, role authorities, dual-control status, and recent governance history"
+  },
+  "overview.link_challenges": {
+    "other": "Decision challenges"
+  },
+  "overview.manage_challenges": {
+    "other": "%[1]s: independent review of member challenges to administrator decisions"
+  },
+  "admin.policy.dual_control_threshold": {
+    "other": "Dual-control threshold"
+  },
+  "admin.policy.dual_control_hint": {
+    "one": "Enter 0 to disable dual control, or an amount in %[2]s with up to %[1]d decimal place. Enabling requires at least two active administrators. Adjustments above the threshold, and 24-hour rolling totals above it, need a second independent administrator. Loosening or disabling an active threshold requires the operator CLI (circula dual-control).",
+    "other": "Enter 0 to disable dual control, or an amount in %[2]s with up to %[1]d decimal places. Enabling requires at least two active administrators. Adjustments above the threshold, and 24-hour rolling totals above it, need a second independent administrator. Loosening or disabling an active threshold requires the operator CLI (circula dual-control)."
+  },
+  "admin.policy.dual_control_operator_summary": {
+    "other": "Not saved. Loosening or disabling an active dual-control threshold requires the platform operator CLI (circula dual-control). Nothing changed."
+  },
+  "admin.policy.dual_control_operator_field": {
+    "other": "Dual-control threshold: cannot be loosened or disabled from this form. Keep or lower the active threshold, or ask the platform operator to use circula dual-control."
+  },
+  "admin.break_glass.limits": {
+    "other": "Break-glass sessions allow read-and-stabilise operations only. They grant no authority to move balances, post trades or adjustments, or change member credentials. Every session is time-limited and audited at both platform and network scope."
+  },
+  "admin_recovery.cancel": {
+    "other": "Cancel"
+  },
+  "challenges.title": {
+    "other": "Challenge a decision"
+  },
+  "challenges.intro": {
+    "other": "Members can challenge three kinds of administrator decisions: membership removal or suspension, a credit-limit reduction, or the removal of their listing. An independent reviewer or administrator who was not involved in the original decision decides with written reasons."
+  },
+  "challenges.upheld_effect": {
+    "other": "An upheld challenge instructs administrators to reverse the decision (reinstate membership, restore the credit limit, or restore the listing) through ordinary audited actions. A rejected challenge leaves the original decision in place."
+  },
+  "challenges.disputes_note": {
+    "other": "To contest the outcome of a trade dispute, request a re-review on the %[1]s page instead."
+  },
+  "challenges.disputes_link": {
+    "other": "disputes"
+  },
+  "challenges.queue_link": {
+    "other": "Open the challenge review queue"
+  },
+  "challenges.mine_heading": {
+    "other": "Your challenges"
+  },
+  "challenges.mine_empty": {
+    "other": "You have not submitted any challenges in this network."
+  },
+  "challenges.new_heading": {
+    "other": "Submit a challenge"
+  },
+  "challenges.kind_label": {
+    "other": "Decision to challenge"
+  },
+  "challenges.kind_hint": {
+    "other": "Choose which administrator decision you want an independent reviewer to examine."
+  },
+  "challenges.kind_choose": {
+    "other": "Choose a decision type"
+  },
+  "challenges.kind.removal": {
+    "other": "Membership removal or suspension"
+  },
+  "challenges.kind.credit_limit": {
+    "other": "Credit-limit reduction"
+  },
+  "challenges.kind.listing_removal": {
+    "other": "Listing removal"
+  },
+  "challenges.subject_label": {
+    "other": "Listing reference (optional)"
+  },
+  "challenges.subject_hint": {
+    "other": "Optional. Needed only if you are challenging a listing removal; leave empty for membership or credit-limit challenges."
+  },
+  "challenges.reason_label": {
+    "other": "Why you are challenging this decision"
+  },
+  "challenges.reason_hint": {
+    "other": "Required, up to 2,000 characters. Explain what happened and why the decision should be reversed."
+  },
+  "challenges.submit": {
+    "other": "Submit challenge"
+  },
+  "challenges.submitted_flash": {
+    "other": "Your challenge was submitted. Independent reviewers and administrators have been notified."
+  },
+  "challenges.invalid": {
+    "other": "Challenge not submitted. Fix the problems below. Nothing changed."
+  },
+  "challenges.kind_required": {
+    "other": "Decision to challenge: choose one of the listed decision types."
+  },
+  "challenges.reason_required": {
+    "other": "Reason: required. Explain why you are challenging this decision."
+  },
+  "challenges.subject_not_found": {
+    "other": "Listing reference: no matching listing of yours was found. Enter the identifier of the removed listing."
+  },
+  "challenges.not_removed_or_suspended": {
+    "other": "Challenge not submitted. Only a removed or suspended membership can be challenged as a membership removal. Nothing changed."
+  },
+  "challenges.no_decision_found": {
+    "other": "Challenge not submitted. No administrator decision of this kind was found on your record to challenge. Nothing changed."
+  },
+  "challenges.status.requested": {
+    "other": "Awaiting decision"
+  },
+  "challenges.status.decided": {
+    "other": "Decided"
+  },
+  "challenges.outcome.upheld": {
+    "other": "Upheld"
+  },
+  "challenges.outcome.rejected": {
+    "other": "Rejected"
+  },
+  "challenges.submitted_at": {
+    "other": "Submitted %[1]s"
+  },
+  "challenges.decided_at": {
+    "other": "Decided %[1]s"
+  },
+  "challenges.reason_prefix": {
+    "other": "Your reason: %[1]s"
+  },
+  "challenges.rationale_prefix": {
+    "other": "Decision rationale: %[1]s"
+  },
+  "challenges.view_detail": {
+    "other": "View challenge details"
+  },
+  "challenges.detail.title": {
+    "other": "Challenge details"
+  },
+  "challenges.detail.status": {
+    "other": "Status"
+  },
+  "challenges.detail.kind": {
+    "other": "Decision challenged"
+  },
+  "challenges.detail.member": {
+    "other": "Submitted by"
+  },
+  "challenges.detail.you": {
+    "other": "You"
+  },
+  "challenges.detail.subject": {
+    "other": "Listing reference"
+  },
+  "challenges.detail.submitted": {
+    "other": "Submitted"
+  },
+  "challenges.detail.reason": {
+    "other": "Member reason"
+  },
+  "challenges.detail.outcome": {
+    "other": "Outcome"
+  },
+  "challenges.detail.decided_by": {
+    "other": "Decided by"
+  },
+  "challenges.detail.decided_by_independent": {
+    "other": "An independent reviewer or administrator"
+  },
+  "challenges.detail.decided_at": {
+    "other": "Decided"
+  },
+  "challenges.detail.rationale": {
+    "other": "Written rationale"
+  },
+  "challenges.detail.waiting_note": {
+    "other": "This challenge is waiting for an independent reviewer or administrator who was not involved in the original decision."
+  },
+  "challenges.detail.upheld_note": {
+    "other": "This challenge was upheld. Administrators are instructed to reverse the original decision through ordinary audited actions."
+  },
+  "challenges.detail.rejected_note": {
+    "other": "This challenge was rejected. The original decision stands."
+  },
+  "challenges.detail.back": {
+    "other": "Back to your challenges"
+  },
+  "admin.challenges.title": {
+    "other": "Challenge review queue"
+  },
+  "admin.challenges.intro": {
+    "other": "Review member challenges to administrator decisions. Every decision requires a written rationale, writes an audit event, and notifies the member."
+  },
+  "admin.challenges.independence": {
+    "other": "Independence rules: a challenge must be decided by a reviewer or administrator who is neither the challenger nor the person who took the original decision. Under AUD4-F02, an account whose credential was recovered or reset within the last 72 hours cannot decide until the cooldown ends, and anyone whose credential was reset by an involved party is permanently excluded from deciding that challenge."
+  },
+  "admin.challenges.open_heading": {
+    "other": "Open challenges awaiting a decision"
+  },
+  "admin.challenges.open_empty": {
+    "other": "No open challenges are waiting for a decision."
+  },
+  "admin.challenges.decided_heading": {
+    "other": "Decided challenges"
+  },
+  "admin.challenges.decided_empty": {
+    "other": "No challenges have been decided yet."
+  },
+  "admin.challenges.by_member": {
+    "other": "Member: %[1]s"
+  },
+  "admin.challenges.subject": {
+    "other": "Listing reference: %[1]s"
+  },
+  "admin.challenges.reason": {
+    "other": "Member reason: %[1]s"
+  },
+  "admin.challenges.decided_by": {
+    "other": "Decided by %[1]s"
+  },
+  "admin.challenges.ineligible_self": {
+    "other": "You cannot decide this challenge because you submitted it. Another independent reviewer or administrator must decide."
+  },
+  "admin.challenges.ineligible_involved": {
+    "other": "You cannot decide this challenge because you took the original decision. Another independent reviewer or administrator must decide."
+  },
+  "admin.challenges.outcome_label": {
+    "other": "Outcome"
+  },
+  "admin.challenges.outcome_choose": {
+    "other": "Choose an outcome"
+  },
+  "admin.challenges.outcome_upheld_opt": {
+    "other": "Uphold challenge (instruct administrators to reverse the decision)"
+  },
+  "admin.challenges.outcome_rejected_opt": {
+    "other": "Reject challenge (original decision stands)"
+  },
+  "admin.challenges.rationale_label": {
+    "other": "Written rationale"
+  },
+  "admin.challenges.rationale_hint": {
+    "other": "Required, up to 2,000 characters. Shared with the member and recorded in the audit log."
+  },
+  "admin.challenges.submit": {
+    "other": "Record decision"
+  },
+  "admin.challenges.upheld_flash": {
+    "other": "Challenge upheld. The member was notified; use the ordinary administrator actions to reverse the original decision."
+  },
+  "admin.challenges.rejected_flash": {
+    "other": "Challenge rejected. The member was notified with your written rationale."
+  },
+  "admin.challenges.refused_cooldown": {
+    "other": "Decision not recorded. Your credential was recovered or reset within the last 72 hours, so you cannot decide challenges until the cooldown ends. Nothing changed."
+  },
+  "admin.challenges.refused_conflict": {
+    "other": "Decision not recorded. Conflict-of-interest rules prevent you from deciding this challenge because you were involved or had a credential reset by an involved party. Nothing changed."
+  },
+  "admin.challenges.refused_already_decided": {
+    "other": "Decision not recorded. This challenge has already been decided. Nothing changed."
+  },
+  "admin.challenges.refused_forbidden": {
+    "other": "Decision not recorded. You are not permitted to decide this challenge. Nothing changed."
+  },
+  "admin.challenges.back_review": {
+    "other": "Back to the dispute review queue"
+  },
+  "governance.title": {
+    "other": "Governance"
+  },
+  "governance.intro": {
+    "other": "How this network makes decisions, what each role can and cannot do, and recent governance records."
+  },
+  "governance.status_heading": {
+    "other": "Governance status and trust disclosure"
+  },
+  "governance.decision_method_label": {
+    "other": "Decision method"
+  },
+  "governance.decision_method_value": {
+    "other": "Administrators set network rules and act on memberships and accounts. Adverse rule changes require advance notice (GOV-003), every rule version is published in the change log (GOV-002), and members can challenge removal, credit-limit, or listing-removal decisions through independent review (GOV-016)."
+  },
+  "governance.network_status_label": {
+    "other": "Network status"
+  },
+  "governance.network_status.active": {
+    "other": "Active (trading open)"
+  },
+  "governance.network_status.setup": {
+    "other": "In setup (not yet active)"
+  },
+  "governance.network_status.suspended": {
+    "other": "Trading paused (reads, history, and exports remain available)"
+  },
+  "governance.network_status.closing": {
+    "other": "Closure scheduled for %[1]s (trading continues until then; reads and exports continue afterwards)"
+  },
+  "governance.network_status.closed": {
+    "other": "Closed (history and exports remain readable)"
+  },
+  "governance.network_status.admin_required": {
+    "other": "Active, with no active administrator (administrator recovery is needed under GOV-021)"
+  },
+  "governance.network_status.frozen": {
+    "other": "Read-only while the ledger consistency check is resolved"
+  },
+  "governance.dual_control_label": {
+    "other": "Dual control for adjustments"
+  },
+  "governance.dual_control.disabled": {
+    "other": "Disabled (threshold is 0). A single administrator can post balance adjustments without a second administrator's approval. Dual control requires at least two active administrators before it can be enabled."
+  },
+  "governance.dual_control.disabled_single_admin": {
+    "other": "Disabled (threshold is 0), and this network currently has only one active administrator. One administrator can act unilaterally on adjustments and rules until a second active administrator is appointed and dual control is enabled."
+  },
+  "governance.dual_control.disabled_multi_admin": {
+    "one": "Disabled (threshold is 0), although this network has %[1]d active administrator. Any single administrator can still post balance adjustments without a second approval until a dual-control threshold is set.",
+    "other": "Disabled (threshold is 0), although this network has %[1]d active administrators. Any single administrator can still post balance adjustments without a second approval until a dual-control threshold is set."
+  },
+  "governance.dual_control.active_admin_count": {
+    "one": "Active above %[2]s %[3]s (%[1]d active administrator). Adjustments above the threshold, and 24-hour rolling totals above it, require approval from a second independent administrator.",
+    "other": "Active above %[2]s %[3]s (%[1]d active administrators). Adjustments above the threshold, and 24-hour rolling totals above it, require approval from a second independent administrator."
+  },
+  "governance.dual_control.configured_single_admin": {
+    "other": "Configured above %[1]s %[2]s, but this network currently has only one active administrator. Above-threshold adjustments are refused until a second active administrator is appointed; below-threshold adjustments still post under single-administrator authority."
+  },
+  "governance.dual_control.configured_member": {
+    "other": "Configured above %[1]s %[2]s. When two or more active administrators exist, adjustments above the threshold and 24-hour rolling totals require a second independent administrator. If only one active administrator remains, above-threshold adjustments are refused while single-administrator authority still covers below-threshold actions."
+  },
+  "governance.your_role_label": {
+    "other": "Your role and status"
+  },
+  "governance.your_role_value": {
+    "other": "%[1]s (%[2]s)"
+  },
+  "governance.policy_version_label": {
+    "other": "Current policy version"
+  },
+  "governance.policy_version_value": {
+    "other": "Version %[1]s"
+  },
+  "governance.roles_heading": {
+    "other": "Authority, permissions, and limits by role"
+  },
+  "governance.roles_caption": {
+    "other": "What each role in this network can do, cannot do, and how it is held accountable"
+  },
+  "governance.roles_table_label": {
+    "other": "Role authorities and limits"
+  },
+  "governance.roles.col_role": {
+    "other": "Role"
+  },
+  "governance.roles.col_can": {
+    "other": "Can do"
+  },
+  "governance.roles.col_cannot": {
+    "other": "Cannot do"
+  },
+  "governance.roles.col_limits": {
+    "other": "Limits and consequences"
+  },
+  "governance.role.member.name": {
+    "other": "Member"
+  },
+  "governance.role.member.can": {
+    "other": "Trade when active, post listings, read rules and change log, export own data, open disputes and request re-reviews, challenge administrator decisions (GOV-016), object to or request administrator recovery (GOV-021), and inspect own audit trail."
+  },
+  "governance.role.member.cannot": {
+    "other": "Read other members' balances or private records, change network policy, decide disputes or challenges, or manage other memberships."
+  },
+  "governance.role.member.limits": {
+    "other": "Trades require both parties' agreement. Suspended and departed members keep read access, export access, and challenge rights."
+  },
+  "governance.role.reviewer.name": {
+    "other": "Dispute reviewer"
+  },
+  "governance.role.reviewer.can": {
+    "other": "Review and decide open trade disputes and re-reviews, decide member challenges (GOV-016), and inspect and resolve activity signals."
+  },
+  "governance.role.reviewer.cannot": {
+    "other": "Decide any dispute or challenge they took part in, change network rules, post arbitrary balance adjustments, or manage memberships."
+  },
+  "governance.role.reviewer.limits": {
+    "other": "Written rationales are required and audited. Accounts with a credential recovery or reset in the last 72 hours cannot decide (AUD4-F02)."
+  },
+  "governance.role.admin.name": {
+    "other": "Lasting network administrator"
+  },
+  "governance.role.admin.can": {
+    "other": "Manage memberships, roles, invitations, and credit limits; publish policy and terms updates; post adjustments and reversals; review disputes, challenges, reports, and network audit logs; pause or schedule network closure."
+  },
+  "governance.role.admin.cannot": {
+    "other": "Act on their own membership or account, bypass dual control above the configured threshold, loosen or disable an active dual-control threshold, or silently edit past ledger or audit records."
+  },
+  "governance.role.admin.limits": {
+    "other": "All actions are written to the hash-chained audit log, adverse rule changes require advance notice, and decisions can be challenged by members."
+  },
+  "governance.role.recovery_admin.name": {
+    "other": "Temporary 14-day recovery administrator (GOV-021)"
+  },
+  "governance.role.recovery_admin.can": {
+    "other": "Appointed only when a network has no active administrator, after two independent operator approvals and a 48-hour member objection period. Runs day-to-day operations and appoints lasting administrators during a 14-day term."
+  },
+  "governance.role.recovery_admin.cannot": {
+    "other": "Change network policy, publish new terms, close the network, or extend their own 14-day term."
+  },
+  "governance.role.recovery_admin.limits": {
+    "other": "Expires automatically after 14 days. Every request, operator approval, member objection, and appointment is audited and shown on the Administrator Recovery page."
+  },
+  "governance.role.break_glass.name": {
+    "other": "Platform operator break-glass"
+  },
+  "governance.role.break_glass.can": {
+    "other": "Read-and-stabilise operations only during emergencies via the operator CLI (ledger checks, lifting platform pauses, loosening dual-control thresholds via circula dual-control, or completing administrator recovery)."
+  },
+  "governance.role.break_glass.cannot": {
+    "other": "Move balances, post trades or adjustments, approve memberships, change member credentials arbitrarily, or act through any web route."
+  },
+  "governance.role.break_glass.limits": {
+    "other": "Requires two named staff members and a documented reason, lasts at most four hours, and is audited at both platform and network scope."
+  },
+  "governance.links_heading": {
+    "other": "Governance tools and records"
+  },
+  "governance.link.policy": {
+    "other": "Rules and policy change log"
+  },
+  "governance.link.terms": {
+    "other": "Network terms"
+  },
+  "governance.link.challenges": {
+    "other": "Challenge an administrator decision"
+  },
+  "governance.link.admin_recovery": {
+    "other": "Administrator recovery"
+  },
+  "governance.link.audit": {
+    "other": "Your account activity and audit trail"
+  },
+  "governance.link.review": {
+    "other": "Dispute review queue"
+  },
+  "governance.link.admin_challenges": {
+    "other": "Challenge review queue"
+  },
+  "governance.link.signals": {
+    "other": "Activity signals"
+  },
+  "governance.link.pending_adjustments": {
+    "other": "Pending adjustments (dual control)"
+  },
+  "governance.link.break_glass": {
+    "other": "Operator access (break-glass history)"
+  },
+  "governance.link.admin_policy": {
+    "other": "Edit policy settings"
+  },
+  "governance.link.admin_network": {
+    "other": "Pause or close the network"
+  },
+  "governance.link.admin_audit": {
+    "other": "Full network audit log"
+  },
+  "governance.history_heading": {
+    "other": "Recent governance decision history"
+  },
+  "governance.history_intro": {
+    "other": "Recent policy versions and administrator recovery events recorded for this network. Other members' private identities and operator notes are omitted."
+  },
+  "governance.history_policy_heading": {
+    "other": "Recent policy changes"
+  },
+  "governance.history_policy_empty": {
+    "other": "No policy changes are recorded yet."
+  },
+  "governance.history_policy_all": {
+    "other": "View full policy change log"
+  },
+  "governance.history_no_field_changes": {
+    "other": "No individual setting values changed in this entry."
+  },
+  "governance.history_recovery_heading": {
+    "other": "Recent administrator recovery events"
+  },
+  "governance.history_recovery_empty": {
+    "other": "No administrator recovery events have been recorded for this network."
+  },
+  "governance.history_recovery_all": {
+    "other": "View full administrator recovery history"
+  },
+  "signals.invalid": {
+    "other": "Signal not resolved. Fix the problems below. Nothing changed."
+  },
+  "signals.conflict": {
+    "other": "Signal not resolved. This signal has already been resolved or is no longer open. Nothing changed."
   }
 }

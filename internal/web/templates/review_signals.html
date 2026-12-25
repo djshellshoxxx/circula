@@ -18,14 +18,15 @@
 {{range .Rows}}<li>
   <p><span class="tag">{{.Kind}}</span> {{.Text}}</p>
   <p>{{msg "signals.raised"}} {{.Raised}}</p>
-  {{if .Open}}
-  <form method="post" action="/n/{{$.Slug}}/review/activity-signals/{{.ID}}/resolve">
+  {{if .Open}}{{$ok := printf "outcome-%s" .ID}}{{$rk := printf "reason-%s" .ID}}
+  <form method="post" action="/n/{{$.Slug}}/review/activity-signals/{{.ID}}/resolve" novalidate>
     {{template "csrf" $}}{{template "idem" $}}
-    <fieldset><legend>{{msg "signals.outcome_label"}}</legend>
-      <div class="field radio"><label><input type="radio" name="outcome" value="no-action" required> {{msg "signals.outcome_no_action"}}</label></div>
-      <div class="field radio"><label><input type="radio" name="outcome" value="action-taken" required> {{msg "signals.outcome_action_taken"}}</label></div>
+    <fieldset{{if $.Err $ok}} class="has-error"{{end}}><legend>{{msg "signals.outcome_label"}}</legend>
+      {{with $.Err $ok}}<p class="error" id="e-{{$ok}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}
+      <div class="field radio"><label><input type="radio" id="f-{{$ok}}"{{if and .Failed (eq ($.Val "outcome") "no-action")}} checked{{end}}{{if $.Err $ok}} aria-invalid="true" aria-describedby="e-{{$ok}}"{{end}} name="outcome" value="no-action" required> {{msg "signals.outcome_no_action"}}</label></div>
+      <div class="field radio"><label><input type="radio"{{if and .Failed (eq ($.Val "outcome") "action-taken")}} checked{{end}}{{if $.Err $ok}} aria-invalid="true" aria-describedby="e-{{$ok}}"{{end}} name="outcome" value="action-taken" required> {{msg "signals.outcome_action_taken"}}</label></div>
     </fieldset>
-    <div class="field"><label for="r-{{.ID}}">{{msg "signals.reason_label"}}</label><input id="r-{{.ID}}" name="reason" maxlength="500" required></div>
+    <div class="field{{if $.Err $rk}} has-error{{end}}"><label for="f-{{$rk}}">{{msg "signals.reason_label"}}</label>{{with $.Err $rk}}<p class="error" id="e-{{$rk}}"><span class="sr">{{msg "form.error_prefix"}}</span>{{.}}</p>{{end}}<input id="f-{{$rk}}"{{if .Failed}} value="{{$.Val "reason"}}"{{end}}{{if $.Err $rk}} aria-invalid="true" aria-describedby="e-{{$rk}}"{{end}} name="reason" maxlength="500" required></div>
     <div class="actions"><button type="submit">{{msg "signals.resolve"}}</button></div>
   </form>
   {{else}}<p>{{.Resolution}}</p>{{end}}
