@@ -1,9 +1,11 @@
 {
   "schema": "circula-antigravity-ownership/1",
-  "generated_at": "2026-12-25T03:27:00Z",
+  "generated_at": "2026-12-25T04:12:00Z",
   "repo": "djshellshoxxx/circula",
   "main_sha": "92e00eb4",
   "base_consolidation_branch": "antigravity/base-consolidation",
+  "base_consolidation_sha": "c569850e",
+  "consolidation_branch": "antigravity/consolidation",
   "preserved_donor_stacks": [
     {
       "pr": 232,
@@ -65,6 +67,7 @@
       "id": "squad-1-verifiable-state-ledger",
       "missions": ["A", "B"],
       "branch": "antigravity/verifiable-state-ledger",
+      "head_sha": "1557aa15",
       "worktree": "/home/antigravity/circula-ag-worktrees/squad-1-state-ledger",
       "owned_paths": [
         "internal/statebridge/**",
@@ -76,6 +79,7 @@
       "id": "squad-2-econ-sponsorship-engine",
       "missions": ["A", "C", "D"],
       "branch": "antigravity/econ-sponsorship-engine",
+      "head_sha": "1ae9b9c2",
       "worktree": "/home/antigravity/circula-ag-worktrees/squad-2-econ-app",
       "owned_paths": [
         "internal/econapp/**",
@@ -87,6 +91,7 @@
       "id": "squad-3-privacy-selective-disclosure",
       "missions": ["G"],
       "branch": "antigravity/privacy-selective-disclosure",
+      "head_sha": "7453f0fb",
       "worktree": "/home/antigravity/circula-ag-worktrees/squad-3-privacy",
       "owned_paths": [
         "internal/privacyapp/**",
@@ -98,6 +103,7 @@
       "id": "squad-4-recovery-governance-ops",
       "missions": ["E", "F", "H"],
       "branch": "antigravity/recovery-governance-ops",
+      "head_sha": "708b711a",
       "worktree": "/home/antigravity/circula-ag-worktrees/squad-4-recovery-ops",
       "owned_paths": [
         "internal/recoveryapp/**",
@@ -109,6 +115,7 @@
       "id": "squad-5-protocol-sdk-interop",
       "missions": ["I", "K"],
       "branch": "antigravity/protocol-sdk-interop",
+      "head_sha": "6fbc91ec",
       "worktree": "/home/antigravity/circula-ag-worktrees/squad-5-sdk-interop",
       "owned_paths": [
         "internal/sdkbridge/**",
@@ -119,12 +126,15 @@
       ]
     },
     {
-      "id": "squad-6-live-browser-workflows",
-      "missions": ["J"],
+      "id": "squad-6-live-browser-and-consolidation",
+      "missions": ["J", "K", "L"],
       "branch": "antigravity/consolidation",
-      "worktree": "/home/antigravity/circula-ag-worktrees/base-consolidation",
+      "worktree": "/home/antigravity/circula-ag-worktrees/consolidation",
       "owned_paths": [
-        "live browser e2e verification + workflow verification evidence"
+        "cmd/circula/ag_full_integration_test.go",
+        "e2e/tests/ag-member-workflows.spec.js",
+        "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+        "internal/protocolcheck/extended_conformance_test.go (reconciled BreakGlassMaxTTL 120m between #230 and #232)"
       ]
     }
   ]

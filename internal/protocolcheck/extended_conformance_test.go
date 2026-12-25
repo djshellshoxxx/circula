@@ -290,8 +290,8 @@ func TestExtendedStateMachinesAgainstDomain(t *testing.T) {
 		if openSess.LiveAt(exp) {
 			t.Error("BreakGlassSession.LiveAt(ExpiresAt) = true, want false at exact boundary")
 		}
-		if domain.BreakGlassMaxTTL != 4*time.Hour {
-			t.Errorf("BreakGlassMaxTTL = %v, want 4h", domain.BreakGlassMaxTTL)
+		if domain.BreakGlassMaxTTL != 120*time.Minute {
+			t.Errorf("BreakGlassMaxTTL = %v, want 120m (approved 2026-12-16 parameter, DECISIONS.md §6)", domain.BreakGlassMaxTTL)
 		}
 	})
 
