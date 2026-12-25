@@ -174,6 +174,39 @@ const SAMPLES = {
       },
     },
   },
+  inspect_verification_result: {
+    schema_version: "circula.verification.result.v1",
+    ok: true,
+    guarantee_level: "hmac_anchored",
+    failure_summary: {},
+    failures: [],
+    checks_executed: [
+      "bundle.schema_and_sections",
+      "anchor_v2.mac_and_db_id",
+      "audit.chain_and_head",
+    ],
+    trust_assumptions: [
+      "offline verification evaluates only the supplied evidence artifacts under fail-closed protocol rules",
+      "HMAC-SHA256 verification assumes the anchor key is kept separate from database storage",
+    ],
+    residual_risks: [
+      "symmetric HMAC anchor defends against a storage-only attacker without the key, but does not prevent a key-holding operator from rewriting history and forging a new anchor",
+    ],
+  },
+  inspect_state_commitment: {
+    protocol_version: "1.0.0",
+    instance_id: "inst-demo-01",
+    network_id: "net-1",
+    ledger_seq: 12,
+    audit_seq: 42,
+    audit_hash: "39abfbcb54ec10c2dde61f0b41228ed367053efde0187230a74ca20d05627d5e",
+    account_count: 3,
+    entry_count: 24,
+    accounts_root: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    entries_root: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    audit_root: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    commitment_hash: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  },
 };
 
 function readStoredTheme() {
@@ -278,10 +311,39 @@ function clearElement(el) {
   }
 }
 
-function renderResult(container, { ok, label, data }) {
+const GUARANTEE_BADGE_MAP = {
+  failed: { className: "badge-failed", label: "failed" },
+  self_consistent_only: { className: "badge-self-consistent", label: "self_consistent_only" },
+  hmac_anchored: { className: "badge-hmac", label: "hmac_anchored" },
+  externally_checkpointed: {
+    className: "badge-checkpointed",
+    label: "externally_checkpointed",
+  },
+  quorum_attested: { className: "badge-quorum", label: "quorum_attested" },
+};
+
+function createGuaranteeBadge(level) {
+  const info = GUARANTEE_BADGE_MAP[level] || {
+    className: "badge-failed",
+    label: String(level || "unknown"),
+  };
+  const badge = document.createElement("span");
+  badge.className = `guarantee-badge ${info.className}`;
+  badge.textContent = info.label;
+  return badge;
+}
+
+function renderResult(container, { ok, tone, label, badge, warningBanner, data }) {
   clearElement(container);
-  container.classList.remove("result-ok", "result-err");
-  container.classList.add(ok ? "result-ok" : "result-err");
+  container.classList.remove("result-ok", "result-err", "result-warn");
+  const resolvedTone = tone || (ok ? "ok" : "err");
+  container.classList.add(
+    resolvedTone === "ok"
+      ? "result-ok"
+      : resolvedTone === "warn"
+      ? "result-warn"
+      : "result-err"
+  );
 
   const meta = document.createElement("div");
   meta.className = "result-meta";
@@ -290,11 +352,22 @@ function renderResult(container, { ok, label, data }) {
   statusSpan.textContent = label || (ok ? "OK" : "Error");
   meta.appendChild(statusSpan);
 
+  if (badge) {
+    meta.appendChild(createGuaranteeBadge(badge));
+  }
+
+  container.appendChild(meta);
+
+  if (warningBanner) {
+    const banner = document.createElement("p");
+    banner.className = "result-warn-banner";
+    banner.textContent = warningBanner;
+    container.appendChild(banner);
+  }
+
   const pre = document.createElement("pre");
   pre.className = "result-pre";
   pre.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
-
-  container.appendChild(meta);
   container.appendChild(pre);
 }
 
@@ -429,6 +502,22 @@ function loadSampleByName(name) {
       document.getElementById("anchor-key-hex").value = SAMPLES.verify_anchor_v2.key_hex;
       break;
     }
+    case "inspect_verification_result": {
+      document.getElementById("inspector-json").value = JSON.stringify(
+        SAMPLES.inspect_verification_result,
+        null,
+        2
+      );
+      break;
+    }
+    case "inspect_state_commitment": {
+      document.getElementById("inspector-json").value = JSON.stringify(
+        SAMPLES.inspect_state_commitment,
+        null,
+        2
+      );
+      break;
+    }
     default:
       break;
   }
@@ -458,6 +547,332 @@ function parseDecimalsField(raw) {
   return value;
 }
 
+const CANONICAL_SIGNED_I64_RE = /^(?:0|-?[1-9][0-9]{0,18})$/;
+const MIN_I64 = -9223372036854775808n;
+const MAX_I64 = 9223372036854775807n;
+const LOWER_HEX_64_RE = /^[0-9a-f]{64}$/;
+const VALID_GUARANTEE_LEVELS = new Set([
+  "failed",
+  "self_consistent_only",
+  "hmac_anchored",
+  "externally_checkpointed",
+  "quorum_attested",
+]);
+
+function validateCanonicalSignedInt64(raw) {
+  if (typeof raw !== "string" || !CANONICAL_SIGNED_I64_RE.test(raw)) {
+    throw new Error(
+      "Amount must be a canonical CPS-017 signed int64 base-10 string (no +, leading zeros, -0, whitespace, decimals, or exponents)."
+    );
+  }
+  const value = BigInt(raw);
+  if (value < MIN_I64 || value > MAX_I64) {
+    throw new Error(
+      "Amount is outside the signed 64-bit integer range [-9223372036854775808, 9223372036854775807]."
+    );
+  }
+  return raw;
+}
+
+function createInspectorSectionList(title, items) {
+  const card = document.createElement("div");
+  card.className = "inspector-card";
+  const heading = document.createElement("h5");
+  heading.textContent = title;
+  card.appendChild(heading);
+
+  if (!items || items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "result-placeholder";
+    empty.textContent = "None reported.";
+    card.appendChild(empty);
+    return card;
+  }
+
+  const list = document.createElement("ul");
+  list.className = "inspector-list";
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.appendChild(li);
+  }
+  card.appendChild(list);
+  return card;
+}
+
+function createInspectorKVCard(title, pairs) {
+  const card = document.createElement("div");
+  card.className = "inspector-card inspector-card-full";
+  const heading = document.createElement("h5");
+  heading.textContent = title;
+  card.appendChild(heading);
+
+  const dl = document.createElement("dl");
+  dl.className = "inspector-kv";
+  for (const [key, val] of pairs) {
+    const dt = document.createElement("dt");
+    dt.textContent = key;
+    const dd = document.createElement("dd");
+    dd.textContent = String(val);
+    dl.appendChild(dt);
+    dl.appendChild(dd);
+  }
+  card.appendChild(dl);
+  return card;
+}
+
+function appendRawJsonDetails(container, obj) {
+  const details = document.createElement("details");
+  details.className = "inspector-details";
+  const summary = document.createElement("summary");
+  summary.textContent = "View raw JSON";
+  const pre = document.createElement("pre");
+  pre.className = "result-pre";
+  pre.textContent = JSON.stringify(obj, null, 2);
+  details.appendChild(summary);
+  details.appendChild(pre);
+  container.appendChild(details);
+}
+
+function isStringArrayUniqueNonEmpty(val, allowEmpty) {
+  if (!Array.isArray(val)) {
+    return false;
+  }
+  if (!allowEmpty && val.length === 0) {
+    return false;
+  }
+  const seen = new Set();
+  for (const item of val) {
+    if (typeof item !== "string" || item.length === 0 || seen.has(item)) {
+      return false;
+    }
+    seen.add(item);
+  }
+  return true;
+}
+
+function inspectVerificationResult(container, obj) {
+  const issues = [];
+  if (obj.schema_version !== "circula.verification.result.v1") {
+    issues.push("schema_version must equal circula.verification.result.v1");
+  }
+  if (typeof obj.ok !== "boolean") {
+    issues.push("ok must be a boolean");
+  }
+  if (!VALID_GUARANTEE_LEVELS.has(obj.guarantee_level)) {
+    issues.push(`unknown guarantee_level: ${String(obj.guarantee_level)}`);
+  }
+  if (!Array.isArray(obj.failures)) {
+    issues.push("failures must be an array");
+  }
+  if (!obj.failure_summary || typeof obj.failure_summary !== "object" || Array.isArray(obj.failure_summary)) {
+    issues.push("failure_summary must be an object");
+  }
+  if (!isStringArrayUniqueNonEmpty(obj.checks_executed, false)) {
+    issues.push("checks_executed must be a non-empty array of unique non-empty strings");
+  }
+  if (!isStringArrayUniqueNonEmpty(obj.trust_assumptions, false)) {
+    issues.push("trust_assumptions must be a non-empty array of unique non-empty strings");
+  }
+  if (!isStringArrayUniqueNonEmpty(obj.residual_risks, true)) {
+    issues.push("residual_risks must be an array of unique non-empty strings");
+  }
+
+  if (obj.ok === true) {
+    if (obj.guarantee_level === "failed") {
+      issues.push("ok=true conflicts with guarantee_level=failed");
+    }
+    if (Array.isArray(obj.failures) && obj.failures.length > 0) {
+      issues.push("ok=true must have zero failures");
+    }
+    if (
+      obj.failure_summary &&
+      typeof obj.failure_summary === "object" &&
+      Object.keys(obj.failure_summary).length > 0
+    ) {
+      issues.push("ok=true must have an empty failure_summary");
+    }
+  } else if (obj.ok === false) {
+    if (obj.guarantee_level !== "failed") {
+      issues.push("ok=false requires guarantee_level=failed");
+    }
+    if (!Array.isArray(obj.failures) || obj.failures.length === 0) {
+      issues.push("ok=false requires at least one failure entry");
+    }
+  }
+
+  if (obj.account_digest !== undefined) {
+    const ad = obj.account_digest;
+    if (
+      !ad ||
+      typeof ad !== "object" ||
+      !Number.isInteger(ad.nonzero) ||
+      ad.nonzero < 0 ||
+      !LOWER_HEX_64_RE.test(String(ad.sha256 || ""))
+    ) {
+      issues.push("account_digest must have non-negative integer nonzero and 64-char lowercase hex sha256");
+    }
+  }
+
+  clearElement(container);
+  container.classList.remove("result-ok", "result-err", "result-warn");
+
+  const valid = issues.length === 0;
+  const level = valid ? obj.guarantee_level : "failed";
+  const tone = !valid || level === "failed"
+    ? "err"
+    : level === "self_consistent_only" || (Array.isArray(obj.residual_risks) && obj.residual_risks.length > 0 && level === "hmac_anchored")
+    ? "warn"
+    : "ok";
+  container.classList.add(
+    tone === "ok" ? "result-ok" : tone === "warn" ? "result-warn" : "result-err"
+  );
+
+  const meta = document.createElement("div");
+  meta.className = "result-meta";
+  const label = document.createElement("span");
+  label.textContent = valid
+    ? obj.ok
+      ? "VerificationResult Schema Valid"
+      : "VerificationResult Reports Failure"
+    : "Invalid VerificationResult Schema";
+  meta.appendChild(label);
+  meta.appendChild(createGuaranteeBadge(level));
+  container.appendChild(meta);
+
+  if (!valid) {
+    const banner = document.createElement("p");
+    banner.className = "result-warn-banner";
+    banner.textContent = `Schema issues: ${issues.join("; ")}`;
+    container.appendChild(banner);
+  } else if (level === "self_consistent_only") {
+    const banner = document.createElement("p");
+    banner.className = "result-warn-banner";
+    banner.textContent =
+      "Self-consistency only: without an HMAC anchor or external signed checkpoint, these checks do NOT prevent operator manipulation or history rewrites.";
+    container.appendChild(banner);
+  } else if (level === "hmac_anchored") {
+    const banner = document.createElement("p");
+    banner.className = "result-warn-banner";
+    banner.textContent =
+      "Symmetric HMAC guarantee: protects against storage-only tampering, but a key-holding operator can still rewrite history and re-sign. Use external checkpoints or M-of-N quorums for stronger resistance.";
+    container.appendChild(banner);
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "inspector-grid";
+  grid.appendChild(
+    createInspectorSectionList(
+      "Trust Assumptions",
+      Array.isArray(obj.trust_assumptions) ? obj.trust_assumptions : []
+    )
+  );
+  grid.appendChild(
+    createInspectorSectionList(
+      "Residual Risks",
+      Array.isArray(obj.residual_risks) ? obj.residual_risks : []
+    )
+  );
+  container.appendChild(grid);
+
+  const checksCard = document.createElement("div");
+  checksCard.className = "inspector-card inspector-card-full";
+  const checksTitle = document.createElement("h5");
+  checksTitle.textContent = "Checks Executed";
+  checksCard.appendChild(checksTitle);
+  const chipList = document.createElement("ul");
+  chipList.className = "inspector-checks";
+  for (const check of Array.isArray(obj.checks_executed) ? obj.checks_executed : []) {
+    const li = document.createElement("li");
+    li.className = "inspector-check-chip";
+    li.textContent = check;
+    chipList.appendChild(li);
+  }
+  checksCard.appendChild(chipList);
+  container.appendChild(checksCard);
+
+  if (Array.isArray(obj.failures) && obj.failures.length > 0) {
+    const failureItems = obj.failures.map(
+      (f) => `${f.code || "ERROR"} [${f.severity || "unknown"}] (${f.scope || "scope"}): ${f.message || ""}`
+    );
+    container.appendChild(createInspectorSectionList("Failures", failureItems));
+  }
+
+  appendRawJsonDetails(container, obj);
+}
+
+function inspectStateCommitment(container, obj) {
+  const issues = [];
+  const requiredStr = ["protocol_version", "instance_id", "network_id"];
+  for (const k of requiredStr) {
+    if (typeof obj[k] !== "string") {
+      issues.push(`${k} must be a string`);
+    }
+  }
+  if (typeof obj.protocol_version === "string" && obj.protocol_version.length === 0) {
+    issues.push("protocol_version must not be empty");
+  }
+  if (typeof obj.instance_id === "string" && obj.instance_id.length === 0) {
+    issues.push("instance_id must not be empty");
+  }
+  for (const k of ["ledger_seq", "audit_seq", "account_count", "entry_count"]) {
+    if (!Number.isInteger(obj[k]) || obj[k] < 0) {
+      issues.push(`${k} must be a non-negative integer`);
+    }
+  }
+  if (obj.audit_seq === 0 && obj.audit_hash !== "") {
+    issues.push("audit_hash must be empty when audit_seq is 0");
+  } else if (Number.isInteger(obj.audit_seq) && obj.audit_seq > 0 && !LOWER_HEX_64_RE.test(String(obj.audit_hash || ""))) {
+    issues.push("audit_hash must be 64 lowercase hex characters when audit_seq > 0");
+  }
+  for (const k of ["accounts_root", "entries_root", "audit_root", "commitment_hash"]) {
+    if (!LOWER_HEX_64_RE.test(String(obj[k] || ""))) {
+      issues.push(`${k} must be 64 lowercase hex characters`);
+    }
+  }
+
+  clearElement(container);
+  container.classList.remove("result-ok", "result-err", "result-warn");
+  const valid = issues.length === 0;
+  container.classList.add(valid ? "result-warn" : "result-err");
+
+  const meta = document.createElement("div");
+  meta.className = "result-meta";
+  const label = document.createElement("span");
+  label.textContent = valid
+    ? "StateCommitment Structure Valid (Unattested Without Checkpoint Signature)"
+    : "Invalid StateCommitment Structure";
+  meta.appendChild(label);
+  meta.appendChild(createGuaranteeBadge(valid ? "self_consistent_only" : "failed"));
+  container.appendChild(meta);
+
+  const banner = document.createElement("p");
+  banner.className = "result-warn-banner";
+  banner.textContent = valid
+    ? "Inspecting a raw StateCommitment verifies field shape only. Verify it against an externally signed Ed25519 checkpoint or M-of-N quorum before trusting state history."
+    : `Validation issues: ${issues.join("; ")}`;
+  container.appendChild(banner);
+
+  container.appendChild(
+    createInspectorKVCard("Commitment Fields", [
+      ["protocol_version", obj.protocol_version],
+      ["instance_id", obj.instance_id],
+      ["network_id", obj.network_id === "" ? "(platform)" : obj.network_id],
+      ["ledger_seq", obj.ledger_seq],
+      ["audit_seq", obj.audit_seq],
+      ["audit_hash", obj.audit_hash === "" ? "(empty)" : obj.audit_hash],
+      ["account_count", obj.account_count],
+      ["entry_count", obj.entry_count],
+      ["accounts_root", obj.accounts_root],
+      ["entries_root", obj.entries_root],
+      ["audit_root", obj.audit_root],
+      ["commitment_hash", obj.commitment_hash],
+    ])
+  );
+
+  appendRawJsonDetails(container, obj);
+}
+
 function wireForms() {
   // 1a. parse_amount
   document.getElementById("form-parse-amount")?.addEventListener("submit", async (ev) => {
@@ -472,12 +887,14 @@ function wireForms() {
     }
   });
 
-  // 1b. format_amount
+  // 1b. format_amount (enforces canonical CPS-017 signed int64 string matching #204 WASM contract)
   document.getElementById("form-format-amount")?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const out = document.getElementById("out-format-amount");
     try {
-      const amount = document.getElementById("format-amount").value.trim();
+      const amount = validateCanonicalSignedInt64(
+        document.getElementById("format-amount").value
+      );
       const decimals = parseDecimalsField(document.getElementById("format-decimals").value);
       await runOp(out, { op: "format_amount", amount, decimals }, "Formatted");
     } catch (err) {
@@ -592,7 +1009,7 @@ function wireForms() {
     await runOp(out, { op: "inspect_circbk1_header", header_hex }, "Header Parsed");
   });
 
-  // 6b. verify_anchor_v2
+  // 6b. verify_anchor_v2 (D2 fix: inspect both request key_hex and response auth_status / mac)
   document.getElementById("form-anchor-v2")?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const out = document.getElementById("out-anchor-v2");
@@ -601,20 +1018,120 @@ function wireForms() {
       if (!anchor) {
         throw new Error("audit anchor JSON must not be empty.");
       }
+      const parsedAnchor = parseJsonField(anchor, "audit anchor JSON");
+      const hasMac =
+        parsedAnchor &&
+        typeof parsedAnchor === "object" &&
+        !Array.isArray(parsedAnchor) &&
+        typeof parsedAnchor.mac === "string" &&
+        parsedAnchor.mac.trim() !== "";
+
       const keyHex = document.getElementById("anchor-key-hex").value.trim();
       const req = { op: "verify_anchor_v2", anchor };
       if (keyHex) {
         req.key_hex = keyHex;
       }
-      await runOp(out, req, "Anchor Verified");
+
+      const resp = await evalCircula(req);
+      if (!resp || resp.ok !== true) {
+        renderResult(out, {
+          ok: false,
+          tone: "err",
+          label: `Rejected (${resp?.error?.code || "error"})`,
+          badge: "failed",
+          data: resp,
+        });
+        return;
+      }
+
+      const authStatus = resp.result?.auth_status;
+      if (keyHex) {
+        if (!hasMac || authStatus === "MissingMac" || authStatus !== "Verified") {
+          renderResult(out, {
+            ok: false,
+            tone: "err",
+            label: "Rejected (E_ANCHOR_MAC_INVALID)",
+            badge: "failed",
+            warningBanner:
+              "An HMAC key was supplied, but this anchor carries no verified mac field. Verification fails closed.",
+            data: {
+              ok: false,
+              error: {
+                code: "E_ANCHOR_MAC_INVALID",
+                message: !hasMac || authStatus === "MissingMac"
+                  ? "anchor carries no MAC while a verification key was provided"
+                  : `anchor authentication did not verify (auth_status=${String(authStatus)})`,
+              },
+              wasm_response: resp,
+            },
+          });
+          return;
+        }
+        renderResult(out, {
+          ok: true,
+          tone: "ok",
+          label: "HMAC Anchor Verified (Authenticated)",
+          badge: "hmac_anchored",
+          warningBanner:
+            "Symmetric HMAC anchor defends against storage-only tampering without the key, but does not prevent a key-holding operator from rewriting history. Pair with external signed checkpoints for stronger resistance.",
+          data: resp,
+        });
+        return;
+      }
+
+      const unauthDetail =
+        authStatus === "KeyMissingForMac" || hasMac
+          ? "Structural checks passed without an HMAC key. This anchor includes a mac field, but it was NOT verified because no key was supplied. Structural checks without a key or external checkpoint do NOT prevent operator manipulation."
+          : "Structural checks passed without an HMAC key. Unkeyed checks do NOT prevent operator manipulation or history rewriting; supply an HMAC key or verify against an external signed checkpoint.";
+      renderResult(out, {
+        ok: true,
+        tone: "warn",
+        label: "Structure Valid — Unauthenticated (No HMAC Key)",
+        badge: "self_consistent_only",
+        warningBanner: unauthDetail,
+        data: resp,
+      });
     } catch (err) {
-      renderClientError(out, err.message);
+      renderClientError(out, err instanceof Error ? err.message : String(err));
+    }
+  });
+
+  // 7. VerificationResult & StateCommitment client-side inspector
+  document.getElementById("form-result-inspector")?.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const out = document.getElementById("out-result-inspector");
+    try {
+      const payload = parseJsonField(
+        document.getElementById("inspector-json").value,
+        "result or commitment JSON"
+      );
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        throw new Error("Expected a JSON object for VerificationResult or StateCommitment.");
+      }
+      if (
+        payload.schema_version === "circula.verification.result.v1" ||
+        "guarantee_level" in payload ||
+        "trust_assumptions" in payload
+      ) {
+        inspectVerificationResult(out, payload);
+      } else if ("commitment_hash" in payload || "accounts_root" in payload) {
+        inspectStateCommitment(out, payload);
+      } else {
+        throw new Error(
+          "Unrecognized JSON object: expected circula.verification.result.v1 or StateCommitment fields."
+        );
+      }
+    } catch (err) {
+      renderClientError(out, err instanceof Error ? err.message : String(err));
     }
   });
 }
 
 function preloadDefaultSamples() {
   for (const key of Object.keys(SAMPLES)) {
+    if (key === "inspect_state_commitment") {
+      continue;
+    }
     loadSampleByName(key);
   }
 }

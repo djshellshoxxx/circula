@@ -159,6 +159,9 @@
           <button id="tab-backup-anchor" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-backup-anchor" tabindex="-1">
             CIRCBK1 &amp; Anchor v2
           </button>
+          <button id="tab-result-inspector" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-result-inspector" tabindex="-1">
+            Result &amp; Commitment
+          </button>
         </div>
 
         <!-- Panel 1: Money -->
@@ -189,8 +192,13 @@
 
             <form id="form-format-amount" class="tool-form" novalidate>
               <h4>Format Minor Units</h4>
-              <label for="format-amount">Minor units (signed 64-bit integer string)</label>
+              <label for="format-amount">Minor units (canonical signed 64-bit integer string)</label>
               <input id="format-amount" name="amount" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. -9223372036854775808">
+              <p class="field-hint">
+                Strict CPS-017 <code>signed</code> profile: base-10 integer string in
+                <code>[-9223372036854775808, 9223372036854775807]</code>; no <code>+</code>,
+                leading zeros, <code>-0</code>, whitespace, decimals, or scientific notation.
+              </p>
               <label for="format-decimals">Decimals (0–4)</label>
               <input id="format-decimals" name="decimals" type="number" min="0" max="4" step="1" value="4">
               <div class="form-actions">
@@ -371,6 +379,9 @@
               <textarea id="anchor-json" rows="10" spellcheck="false" placeholder='{"version": 2, "db_id": "...", "networks": [...], "platform": {...}}'></textarea>
               <label for="anchor-key-hex">Optional HMAC key hex (zeroized after check)</label>
               <input id="anchor-key-hex" type="text" autocomplete="off" spellcheck="false" placeholder="Optional hex-encoded anchor MAC key">
+              <p class="field-hint">
+                Omitting the key runs structural validation only (<code>self_consistent_only</code>) and does not prevent operator manipulation. Supplying a key requires a valid <code>mac</code> field or fails closed with <code>E_ANCHOR_MAC_INVALID</code>.
+              </p>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Verify Anchor v2</button>
                 <button class="btn btn-secondary" type="button" data-sample="verify_anchor_v2">Load Sample</button>
@@ -380,6 +391,32 @@
               </div>
             </form>
           </div>
+        </section>
+
+        <!-- Panel 7: VerificationResult & StateCommitment Inspector -->
+        <section id="panel-result-inspector" class="tab-panel" role="tabpanel" aria-labelledby="tab-result-inspector" tabindex="0" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Verification Result &amp; State Commitment Inspector</h3>
+              <p class="panel-desc">
+                Inspect <code>circula.verification.result.v1</code> reports or <code>StateCommitment</code> snapshots completely client-side (works even without loading WASM). Surfaces guarantee levels, trust assumptions, residual risks, and failures clearly.
+              </p>
+            </div>
+            <span class="op-badge"><code>verification.result.v1</code> · <code>StateCommitment</code></span>
+          </div>
+
+          <form id="form-result-inspector" class="tool-form" novalidate>
+            <label for="inspector-json">JSON payload (<code>circula.verification.result.v1</code> or <code>StateCommitment</code>)</label>
+            <textarea id="inspector-json" rows="13" spellcheck="false" placeholder='{"schema_version": "circula.verification.result.v1", "ok": true, "guarantee_level": "hmac_anchored", ...}'></textarea>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Inspect JSON</button>
+              <button class="btn btn-secondary" type="button" data-sample="inspect_verification_result">Load Result Sample</button>
+              <button class="btn btn-secondary" type="button" data-sample="inspect_state_commitment">Load Commitment Sample</button>
+            </div>
+            <div id="out-result-inspector" class="result-box" role="status" aria-live="polite">
+              <p class="result-placeholder">Submit a <code>circula.verification.result.v1</code> report or <code>StateCommitment</code> object to inspect.</p>
+            </div>
+          </form>
         </section>
       </div>
     </section>
