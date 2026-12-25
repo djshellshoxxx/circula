@@ -1,0 +1,43 @@
+{{define "content"}}
+{{with .D}}
+<p class="big"><strong>{{if eq (printf "%s" .Listing.Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> {{.Listing.Title}} <span class="tag">{{msg (printf "listing.tag.%s" .Listing.Status)}}</span></p>
+<dl class="kv">
+  <dt>{{msg "listing.detail.price"}}</dt><dd>{{if .Price}}{{msg "trade.amount_value" .Price .Unit}}{{else}}{{msg "listing.detail.negotiable"}}{{end}}</dd>
+  <dt>{{msg "listing.detail.owner"}}</dt><dd><a href="/n/{{$.Slug}}/members/{{.Listing.MemberID}}">{{.OwnerName}}</a>{{if .OwnerRef}} {{msg "directory.member_reference" .OwnerRef}}{{end}}</dd>
+  <dt>{{msg "listing.detail.description"}}</dt><dd>{{if .Listing.Description}}{{.Listing.Description}}{{else}}{{msg "listing.detail.no_description"}}{{end}}</dd>
+  <dt>{{msg "listing.detail.created"}}</dt><dd>{{.CreatedAt}}</dd>
+  <dt>{{msg "listing.detail.updated"}}</dt><dd>{{.UpdatedAt}}</dd>
+</dl>
+{{if not $.ReadOnly}}
+{{if not .Own}}
+<div class="actions">
+  <a class="btn" href="/n/{{$.Slug}}/trades/new?to={{.Listing.MemberID}}&amp;listing={{.Listing.ID}}&amp;direction={{.Direction}}">{{msg "listing.detail.propose"}}</a>
+  <a class="btn secondary" href="/n/{{$.Slug}}/report?type=listing&amp;id={{.Listing.ID}}">{{msg "listing.detail.report"}}</a>
+</div>
+{{else if .Archived}}
+<div class="notice" role="note"><p>{{msg "listing.archived_notice"}}</p></div>
+{{else}}
+<div class="actions">
+  <a class="btn" href="/n/{{$.Slug}}/listings/{{.Listing.ID}}/edit">{{msg "listing.detail.edit"}}</a>
+</div>
+<section aria-labelledby="status-action-h">
+  <h2 id="status-action-h">{{msg "listing.detail.status_heading"}}</h2>
+  <p class="hint">{{msg "listing.status_hint"}}</p>
+  <form method="post" action="/n/{{$.Slug}}/listings/{{.Listing.ID}}/status">
+    {{template "csrf" $}}
+    <input type="hidden" name="rev" value="{{.Rev}}">
+    <div class="actions">
+      {{if eq (printf "%s" .Listing.Status) "active"}}
+      <button type="submit" name="status" value="paused" class="secondary">{{msg "listing.status_action_pause"}}</button>
+      {{else}}
+      <button type="submit" name="status" value="active">{{msg "listing.status_action_reactivate"}}</button>
+      {{end}}
+      <button type="submit" name="status" value="archived" class="danger">{{msg "listing.status_action_archive"}}</button>
+    </div>
+  </form>
+</section>
+{{end}}
+{{end}}
+<p><a href="/n/{{$.Slug}}/listings">{{msg "listing.detail.back_all"}}</a>{{if .Own}} &middot; <a href="/n/{{$.Slug}}/listings?mine=1">{{msg "listing.detail.back_mine"}}</a>{{end}}</p>
+{{end}}
+{{end}}

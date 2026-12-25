@@ -26,13 +26,18 @@ const PAIRS = [
   ['fg', 'okbg', TEXT, 'success message text'],
   ['fg', 'note', TEXT, 'notice and session warning text'],
   ['accent', 'note', TEXT, 'links and link-style buttons in notices'],
+  ['fg', 'surface', TEXT, 'card and table-of-contents text'],
+  ['muted', 'surface', TEXT, 'secondary text inside cards'],
+  ['accent', 'surface', TEXT, 'links inside cards and table of contents'],
 
   ['line', 'bg', UI, 'borders of form fields, fieldsets, tables, cards, tags and the meter'],
+  ['line', 'surface', UI, 'dividers inside cards'],
   ['accent', 'bg', UI, 'primary button fill, secondary button border'],
   ['accent', 'note', UI, 'button fill in the session warning'],
   ['bad', 'bg', UI, 'error border of a field and of the error summary, danger button fill'],
   ['ok', 'bg', UI, 'success message border'],
   ['focus', 'bg', UI, 'focus indicator on the page'],
+  ['focus', 'surface', UI, 'focus indicator inside cards'],
   ['focus', 'note', UI, 'focus indicator inside a notice'],
   ['focus', 'badbg', UI, 'focus indicator inside the error summary'],
 ];

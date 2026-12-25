@@ -176,6 +176,7 @@ type policyObjectionSummaryVM struct {
 }
 
 type rulesData struct {
+	Summary            *policySummary
 	Rows               []ruleRow
 	Terms              *domain.Terms
 	CanLeave           bool
@@ -203,6 +204,7 @@ func (s *server) rulesRender(w http.ResponseWriter, r *http.Request, c *rc, stat
 		return
 	}
 	d := &rulesData{
+		Summary:        buildPolicySummary(c),
 		Rows:           c.ruleRows(log, c.Net.Policy.Decimals),
 		Terms:          tv.Current,
 		CanLeave:       c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended,
