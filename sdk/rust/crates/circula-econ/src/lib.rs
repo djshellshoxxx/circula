@@ -13,14 +13,45 @@
 //!   explicit listing cap).
 //!
 //! Zero floating-point arithmetic is used anywhere in this crate.
+//!
+//! # Examples
+//!
+//! ```
+//! use circula_econ::{compute_reward, Binding, Budget, RewardInput};
+//!
+//! let res = compute_reward(RewardInput {
+//!     base: 1_000,
+//!     weight_bp: 10_000,
+//!     privacy_bp: 10_000,
+//!     quality_bp: 10_000,
+//!     member_remaining: 2_000,
+//!     category_remaining: 2_000,
+//!     budget_remaining: 500,
+//! })
+//! .unwrap();
+//! assert_eq!(res.amount, 500);
+//! assert_eq!(res.binding, Binding::Budget);
+//!
+//! let mut budget = Budget::new(500);
+//! budget.reserve(res.amount).unwrap();
+//! budget.settle(res.amount).unwrap();
+//! assert_eq!(budget.remaining(), 0);
+//! ```
+//!
+//! ```
+//! use circula_econ::signal::{preflight, Rule, Trigger};
+//!
+//! let rule = Rule { enabled: true, threshold: 2, window_ms: 60_000 };
+//! let eval = preflight("net-1", 120_050, rule, Trigger::Proposal("mem-a"), &[], &[]).unwrap();
+//! assert_eq!(eval.key.period_start_ms, 120_000);
+//! assert!(!eval.candidate);
+//! ```
 
 #![no_std]
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 extern crate alloc;
-#[cfg(feature = "std")]
-extern crate std;
 
 pub mod activity;
 mod arith;

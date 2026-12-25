@@ -11,7 +11,16 @@
 //! - `budget-traces.json` (CPS-007 6 traces / 22 steps)
 //! - `audit-chain-vectors.json` (CPS-013 23 event hashes + 10 chain checks)
 //! - `activity-vectors.json` (CPS-005 71 valid & invalid vectors)
+//! - `acceptance-vectors.json` (CPS-002 34 serialized trade acceptance/replay steps)
 //! - `mutual-credit-vectors.json` (CPS-002 6 scenarios / 28 steps + 6 snapshots via `LedgerKernel`)
+//! - `minor-unit-vectors.json` (CPS-017 35 wire codec cases × 3 profiles)
+//! - `dispute-vectors.json` (CPS-012 46 dispute decision & re-review guard vectors)
+//! - `dual-control-vectors.json` (CPS-011 34 dual-control routing cases)
+//! - `export-vectors.json` (CPS-014 43 export authorization & snapshot recheck vectors)
+//! - `network-scope-vectors.json` (CPS-015 96 network access preflight cases)
+//! - `signal-vectors.json` (CPS-010 32 velocity & reciprocal signal cases)
+//! - `settlement-compatibility-vectors.json` (CPS-016 schema-23 migration & replay trace)
+//! - `atomicity-vectors.json` (CPS-016 14 fail-after + 1 fail-commit rollback/retry/replay traces)
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -2320,7 +2329,14 @@ pub fn verify_mutual_credit_vectors(protocols_dir: &Path) -> Result<usize, Confo
 }
 
 mod acceptance;
+mod preflight_suites;
+
 pub use acceptance::verify_acceptance_vectors;
+pub use preflight_suites::{
+    verify_atomicity_vectors, verify_dispute_vectors, verify_dual_control_vectors,
+    verify_export_vectors, verify_minor_unit_vectors, verify_network_scope_vectors,
+    verify_settlement_compatibility_vectors, verify_signal_vectors,
+};
 
 /// Runs every Circula Protocol Specification (CPS) conformance suite against `protocols_dir`.
 pub fn run_all_suites(protocols_dir: &Path) -> Result<ConformanceReport, ConformanceError> {
@@ -2368,6 +2384,38 @@ pub fn run_all_suites(protocols_dir: &Path) -> Result<ConformanceReport, Conform
         SuiteSummary {
             name: "mutual-credit-vectors",
             vectors_passed: verify_mutual_credit_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "minor-unit-vectors",
+            vectors_passed: verify_minor_unit_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "dispute-vectors",
+            vectors_passed: verify_dispute_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "dual-control-vectors",
+            vectors_passed: verify_dual_control_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "export-vectors",
+            vectors_passed: verify_export_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "network-scope-vectors",
+            vectors_passed: verify_network_scope_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "signal-vectors",
+            vectors_passed: verify_signal_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "settlement-compatibility-vectors",
+            vectors_passed: verify_settlement_compatibility_vectors(protocols_dir)?,
+        },
+        SuiteSummary {
+            name: "atomicity-vectors",
+            vectors_passed: verify_atomicity_vectors(protocols_dir)?,
         },
     ];
 

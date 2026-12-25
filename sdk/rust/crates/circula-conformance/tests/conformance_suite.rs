@@ -2,9 +2,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use circula_conformance::{
-    run_all_suites, verify_activity_vectors, verify_audit_chain_vectors, verify_budget_traces,
-    verify_capacity_model, verify_controller_vectors, verify_interface_contract,
-    verify_money_model, verify_mutual_credit_vectors, verify_reward_vectors,
+    run_all_suites, verify_acceptance_vectors, verify_activity_vectors, verify_atomicity_vectors,
+    verify_audit_chain_vectors, verify_budget_traces, verify_capacity_model,
+    verify_controller_vectors, verify_dispute_vectors, verify_dual_control_vectors,
+    verify_export_vectors, verify_interface_contract, verify_minor_unit_vectors,
+    verify_money_model, verify_mutual_credit_vectors, verify_network_scope_vectors,
+    verify_reward_vectors, verify_settlement_compatibility_vectors, verify_signal_vectors,
     verify_transaction_model,
 };
 
@@ -76,6 +79,12 @@ fn suite_cps005_activity_vectors() {
 }
 
 #[test]
+fn suite_cps002_acceptance_vectors() {
+    let passed = verify_acceptance_vectors(&protocols_dir()).expect("acceptance vectors");
+    assert_eq!(passed, 34, "expected all 34 acceptance steps");
+}
+
+#[test]
 fn suite_cps002_mutual_credit_vectors() {
     let passed = verify_mutual_credit_vectors(&protocols_dir()).expect("mutual credit vectors");
     assert_eq!(
@@ -85,11 +94,66 @@ fn suite_cps002_mutual_credit_vectors() {
 }
 
 #[test]
+fn suite_cps017_minor_unit_vectors() {
+    let passed = verify_minor_unit_vectors(&protocols_dir()).expect("minor unit vectors");
+    assert_eq!(passed, 105, "expected 35 cases x 3 profiles");
+}
+
+#[test]
+fn suite_cps012_dispute_vectors() {
+    let passed = verify_dispute_vectors(&protocols_dir()).expect("dispute vectors");
+    assert_eq!(passed, 46, "expected all 46 dispute vectors");
+}
+
+#[test]
+fn suite_cps011_dual_control_vectors() {
+    let passed = verify_dual_control_vectors(&protocols_dir()).expect("dual control vectors");
+    assert_eq!(passed, 34, "expected all 34 dual-control cases");
+}
+
+#[test]
+fn suite_cps014_export_vectors() {
+    let passed = verify_export_vectors(&protocols_dir()).expect("export vectors");
+    assert_eq!(passed, 43, "expected all 43 export vectors");
+}
+
+#[test]
+fn suite_cps015_network_scope_vectors() {
+    let passed = verify_network_scope_vectors(&protocols_dir()).expect("network scope vectors");
+    assert_eq!(passed, 96, "expected all 96 network-scope cases");
+}
+
+#[test]
+fn suite_cps010_signal_vectors() {
+    let passed = verify_signal_vectors(&protocols_dir()).expect("signal vectors");
+    assert_eq!(passed, 32, "expected all 32 signal cases");
+}
+
+#[test]
+fn suite_cps016_settlement_compatibility_vectors() {
+    let passed = verify_settlement_compatibility_vectors(&protocols_dir())
+        .expect("settlement compatibility vectors");
+    assert_eq!(
+        passed, 5,
+        "expected migrated, legacy replay/conflict, settled, and forward replay checks"
+    );
+}
+
+#[test]
+fn suite_cps016_atomicity_vectors() {
+    let passed = verify_atomicity_vectors(&protocols_dir()).expect("atomicity vectors");
+    assert_eq!(
+        passed, 15,
+        "expected 14 fail-after fault traces + 1 fail-commit fault trace"
+    );
+}
+
+#[test]
 fn suite_all_protocol_conformance_summary() {
     let report = run_all_suites(&protocols_dir()).expect("full protocol conformance");
     assert_eq!(report.status, "ok");
-    assert_eq!(report.suites, 11);
-    assert_eq!(report.vectors_passed, 386 + 90);
+    assert_eq!(report.suites, 19);
+    assert_eq!(report.vectors_passed, 476 + 376);
 }
 
 #[test]

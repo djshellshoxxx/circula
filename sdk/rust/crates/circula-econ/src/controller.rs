@@ -892,5 +892,99 @@ mod tests {
             }
             prop_assert_eq!(res.next.categories["participation"].weight_bp, d.next_bp);
         }
+
+        #[test]
+        fn prop_step_handles_raise_above_target_and_extreme_prev_error(
+            direction_above in any::<bool>(),
+            value_bp in 0_i64..=MAX_OBSERVED_BP,
+            cohort in 0_i64..=100_i64,
+            prior_weight in 5000_i64..=20000_i64,
+            prev_error in prop_oneof![
+                any::<i64>(),
+                Just(i64::MIN),
+                Just(i64::MAX),
+                -MAX_OBSERVED_BP..=MAX_OBSERVED_BP,
+            ],
+            has_prev in any::<bool>(),
+            windows in 0_i32..=20_i32,
+            paused in any::<bool>(),
+            breached_g in any::<bool>(),
+        ) {
+            let dir = if direction_above {
+                Direction::RaiseAboveTarget
+            } else {
+                Direction::RaiseBelowTarget
+            };
+            let p = one_policy(|p| {
+                p.categories[0].direction = dir;
+                p.categories[0].gain_bp = MAX_GAIN_BP;
+            });
+            let mut cats = BTreeMap::new();
+            cats.insert("participation".into(), CategoryState {
+                weight_bp: prior_weight,
+                prev_error_bp: prev_error,
+                has_prev,
+                windows,
+            });
+            let st = State { policy_version: p.version, categories: cats };
+            let mut s = snap("2026-12-01", value_bp, cohort);
+            s.paused = paused;
+            s.breached.insert("budget".into(), breached_g);
+
+            match step(&p, &st, &s) {
+                Ok(res) => {
+                    let d = &res.decisions[0];
+                    let cat = &p.categories[0];
+                    prop_assert!(d.next_bp >= cat.lower_bp && d.next_bp <= cat.upper_bp);
+                    prop_assert_eq!(d.next_bp - d.prior_bp, d.delta_bp);
+                    let max_step = d.prior_bp * p.tuning.step_cap_bp / BP_SCALE;
+                    prop_assert!(d.delta_bp.abs() <= max_step);
+                    if paused || breached_g {
+                        prop_assert!(d.delta_bp <= 0);
+                    }
+                    if !has_prev && cohort >= p.tuning.min_cohort {
+                        let expected_err = dir.as_i64() * (cat.target_bp - value_bp);
+                        prop_assert_eq!(d.smoothed_error_bp, expected_err);
+                    }
+                }
+                Err(ControllerError::Overflow) => {
+                    // Only possible when extreme prev_error_bp overflows exact EWMA or raw_delta math.
+                    prop_assert!(has_prev && cohort >= p.tuning.min_cohort);
+                }
+                Err(other) => prop_assert!(false, "unexpected error: {other:?}"),
+            }
+        }
+
+        #[test]
+        fn prop_zero_step_cap_always_holds_weight_unchanged(
+            direction_above in any::<bool>(),
+            value_bp in 0_i64..=MAX_OBSERVED_BP,
+            cohort in 20_i64..=100_i64,
+            prior_weight in 5000_i64..=20000_i64,
+            windows in 7_i32..=30_i32,
+        ) {
+            let p = one_policy(|p| {
+                p.tuning.step_cap_bp = 0;
+                p.categories[0].direction = if direction_above {
+                    Direction::RaiseAboveTarget
+                } else {
+                    Direction::RaiseBelowTarget
+                };
+            });
+            let mut cats = BTreeMap::new();
+            cats.insert("participation".into(), CategoryState {
+                weight_bp: prior_weight,
+                prev_error_bp: 0,
+                has_prev: false,
+                windows,
+            });
+            let st = State { policy_version: p.version, categories: cats };
+            let res = step(&p, &st, &snap("2026-12-01", value_bp, cohort))
+                .expect("zero step cap policy must succeed");
+            let d = &res.decisions[0];
+            prop_assert_eq!(d.delta_bp, 0);
+            prop_assert_eq!(d.next_bp, prior_weight);
+            prop_assert_eq!(d.reason, Reason::HeldAtTarget);
+        }
     }
 }

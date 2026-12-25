@@ -7,6 +7,8 @@ use alloc::format;
 use alloc::string::String;
 use core::fmt;
 
+use serde::{Deserialize, Serialize};
+
 /// Maximum permitted decimal places for currency minor units (DOM-005 / OQ-DOM-6).
 pub const MAX_DECIMALS: u8 = 4;
 
@@ -15,6 +17,127 @@ pub const MAX_BALANCE: i64 = 1_i64 << 62;
 
 /// Maximum permitted policy amount (`2^50`).
 pub const MAX_POLICY_AMOUNT: i64 = 1_i64 << 50;
+
+/// Default per-transaction cap for new networks (`100_000_000` minor units, CPS-002 §2.1 / DEC-056).
+pub const DEFAULT_MAX_TX_AMOUNT: i64 = 100_000_000;
+
+/// Derived account balance direction on the `/api/v1` wire (API-007, CPS-017 §2.1).
+///
+/// ```
+/// use circula_core::money::BalanceDirection;
+///
+/// assert_eq!(BalanceDirection::from_minor(250).as_str(), "in_credit");
+/// assert_eq!(BalanceDirection::from_minor(-250).as_str(), "in_debt");
+/// assert_eq!(BalanceDirection::from_minor(0).as_str(), "zero");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BalanceDirection {
+    /// Positive balance (`value > 0`).
+    InCredit,
+    /// Negative balance (`value < 0`).
+    InDebt,
+    /// Zero balance (`value == 0`).
+    Zero,
+}
+
+impl BalanceDirection {
+    /// Derives the balance direction from a signed minor-unit balance.
+    pub const fn from_minor(value: i64) -> Self {
+        if value > 0 {
+            Self::InCredit
+        } else if value < 0 {
+            Self::InDebt
+        } else {
+            Self::Zero
+        }
+    }
+
+    /// Returns the canonical wire label (`"in_credit"`, `"in_debt"`, or `"zero"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::InCredit => "in_credit",
+            Self::InDebt => "in_debt",
+            Self::Zero => "zero",
+        }
+    }
+}
+
+impl fmt::Display for BalanceDirection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Wire acceptance profile for canonical base-10 minor-unit strings (CPS-017 §2.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MinorWireProfile {
+    /// Signed response integer in `i64::MIN..=i64::MAX` (`"0"` or `^-?[1-9][0-9]{0,18}$`).
+    Signed,
+    /// Non-negative request integer in `0..=i64::MAX` (`"0"` or `^[1-9][0-9]{0,18}$`).
+    NonNegative,
+    /// Strictly positive request integer in `1..=i64::MAX` (`^[1-9][0-9]{0,18}$`).
+    Positive,
+}
+
+/// Errors returned by [`parse_minor_wire_profile`], [`parse_minor_wire`], and [`parse_minor_wire_signed`].
+///
+/// Matches CPS-017 §2.1 and `internal/api/decode.go` (`parseMinor`). Never echoes untrusted input.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MinorWireError {
+    /// Input string was empty.
+    Empty,
+    /// Input contained leading, trailing, or embedded whitespace.
+    Whitespace,
+    /// Input contained a disallowed sign, decimal point, exponent, separator, or non-ASCII byte.
+    InvalidSyntax,
+    /// Multi-digit integer started with `'0'` (for example `"00"`, `"01"`, or `"-01"`).
+    LeadingZero,
+    /// Negative zero (`"-0"`) is forbidden; zero has the sole canonical spelling `"0"`.
+    NegativeZero,
+    /// Negative integer was supplied for a [`MinorWireProfile::NonNegative`] or [`MinorWireProfile::Positive`] field.
+    NegativeNotAllowed,
+    /// Zero (`"0"`) was supplied for a [`MinorWireProfile::Positive`] field.
+    ZeroNotAllowed,
+    /// Digit length exceeded 19 digits or the value fell outside `i64::MIN..=i64::MAX`.
+    OutOfRange,
+}
+
+impl MinorWireError {
+    /// Stable machine-readable Circula error code (`"validation-failed"`).
+    pub const fn code(self) -> &'static str {
+        "validation-failed"
+    }
+
+    /// Stable RFC 9457 field validation code (`"invalid-amount"`, CPS-017 §2.1).
+    pub const fn field_code(self) -> &'static str {
+        "invalid-amount"
+    }
+
+    /// Stable English validation detail string without untrusted input.
+    pub const fn detail(self) -> &'static str {
+        match self {
+            Self::Empty => "required: a string of minor units",
+            Self::Whitespace => "whitespace is not allowed",
+            Self::InvalidSyntax => {
+                "must be a canonical base-10 integer string without sign, point, exponent or whitespace"
+            }
+            Self::LeadingZero => "leading zeros are not allowed",
+            Self::NegativeZero => "negative zero is not allowed",
+            Self::NegativeNotAllowed => "negative amounts are not allowed",
+            Self::ZeroNotAllowed => "must be greater than zero",
+            Self::OutOfRange => "does not fit a signed 64-bit integer",
+        }
+    }
+}
+
+impl fmt::Display for MinorWireError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.detail())
+    }
+}
+
+impl core::error::Error for MinorWireError {}
 
 /// Errors returned by [`parse_amount`].
 ///
@@ -206,6 +329,122 @@ pub fn format_amount(v: i64, decimals: u8) -> String {
     }
 }
 
+/// Parses a strict canonical base-10 minor-unit wire string under `profile` (CPS-017 §2.1).
+///
+/// Enforces exact ASCII digits without whitespace, `+`, decimal points, exponents,
+/// separators, leading zeros, or `"-0"`, fitting in `i64`. Every accepted string
+/// roundtrips verbatim through [`format_minor_wire`].
+///
+/// ```
+/// use circula_core::money::{
+///     format_minor_wire, parse_minor_wire_profile, MinorWireError, MinorWireProfile,
+/// };
+///
+/// assert_eq!(parse_minor_wire_profile("-500", MinorWireProfile::Signed), Ok(-500));
+/// assert_eq!(parse_minor_wire_profile("0", MinorWireProfile::NonNegative), Ok(0));
+/// assert_eq!(
+///     parse_minor_wire_profile("0", MinorWireProfile::Positive),
+///     Err(MinorWireError::ZeroNotAllowed)
+/// );
+/// assert_eq!(format_minor_wire(-500), "-500");
+/// ```
+pub fn parse_minor_wire_profile(
+    input: &str,
+    profile: MinorWireProfile,
+) -> Result<i64, MinorWireError> {
+    if input.is_empty() {
+        return Err(MinorWireError::Empty);
+    }
+    if input.chars().any(char::is_whitespace) {
+        return Err(MinorWireError::Whitespace);
+    }
+    let (negative, digits) = match input.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, input),
+    };
+    if digits.is_empty() || !all_ascii_digits(digits) {
+        return Err(MinorWireError::InvalidSyntax);
+    }
+    if digits.len() > 1 && digits.starts_with('0') {
+        return Err(MinorWireError::LeadingZero);
+    }
+    if negative && digits == "0" {
+        return Err(MinorWireError::NegativeZero);
+    }
+    if digits.len() > 19 {
+        return Err(MinorWireError::OutOfRange);
+    }
+    let value = input
+        .parse::<i64>()
+        .map_err(|_| MinorWireError::OutOfRange)?;
+    match profile {
+        MinorWireProfile::Signed => Ok(value),
+        MinorWireProfile::NonNegative => {
+            if value < 0 {
+                Err(MinorWireError::NegativeNotAllowed)
+            } else {
+                Ok(value)
+            }
+        }
+        MinorWireProfile::Positive => {
+            if value < 0 {
+                Err(MinorWireError::NegativeNotAllowed)
+            } else if value == 0 {
+                Err(MinorWireError::ZeroNotAllowed)
+            } else {
+                Ok(value)
+            }
+        }
+    }
+}
+
+/// Parses an inbound request minor-unit wire string (`internal/api/decode.go`: `parseMinor`).
+///
+/// Uses [`MinorWireProfile::NonNegative`] when `allow_zero` is `true`, and
+/// [`MinorWireProfile::Positive`] when `allow_zero` is `false`.
+///
+/// ```
+/// use circula_core::money::{parse_minor_wire, MinorWireError};
+///
+/// assert_eq!(parse_minor_wire("1250", false), Ok(1250));
+/// assert_eq!(parse_minor_wire("0", true), Ok(0));
+/// assert_eq!(parse_minor_wire("01", true), Err(MinorWireError::LeadingZero));
+/// ```
+pub fn parse_minor_wire(input: &str, allow_zero: bool) -> Result<i64, MinorWireError> {
+    let profile = if allow_zero {
+        MinorWireProfile::NonNegative
+    } else {
+        MinorWireProfile::Positive
+    };
+    parse_minor_wire_profile(input, profile)
+}
+
+/// Parses an outbound signed minor-unit wire string (`i64::MIN..=i64::MAX`, CPS-017 §2.1).
+///
+/// ```
+/// use circula_core::money::parse_minor_wire_signed;
+///
+/// assert_eq!(parse_minor_wire_signed("-9223372036854775808"), Ok(i64::MIN));
+/// assert_eq!(parse_minor_wire_signed("0"), Ok(0));
+/// ```
+pub fn parse_minor_wire_signed(input: &str) -> Result<i64, MinorWireError> {
+    parse_minor_wire_profile(input, MinorWireProfile::Signed)
+}
+
+/// Formats any signed 64-bit minor-unit value as a canonical base-10 wire string,
+/// including `i64::MIN` (CPS-017 §2.1, matching Go `strconv.FormatInt(v, 10)`).
+///
+/// ```
+/// use circula_core::money::format_minor_wire;
+///
+/// assert_eq!(format_minor_wire(0), "0");
+/// assert_eq!(format_minor_wire(-500), "-500");
+/// assert_eq!(format_minor_wire(i64::MIN), "-9223372036854775808");
+/// ```
+pub fn format_minor_wire(value: i64) -> String {
+    format!("{value}")
+}
+
 /// Checked signed 64-bit addition returning `None` on overflow.
 pub const fn add_checked(a: i64, b: i64) -> Option<i64> {
     a.checked_add(b)
@@ -261,6 +500,16 @@ mod tests {
             assert!(!dyn_err.to_string().is_empty());
             assert!(dyn_err.source().is_none());
         }
+    }
+
+    #[test]
+    fn minor_wire_error_is_core_error_and_never_echoes_input() {
+        const SECRET: &str = "secret-wire-7f3a";
+        let err = parse_minor_wire(SECRET, true).unwrap_err();
+        assert_eq!(err, MinorWireError::InvalidSyntax);
+        let dyn_err: &dyn core::error::Error = &err;
+        assert!(!dyn_err.to_string().contains(SECRET));
+        assert!(dyn_err.source().is_none());
     }
 
     #[test]
