@@ -6,9 +6,9 @@ import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PIN = "5049513fc8eb943ab861a6fcfe06fbb75f3bdad1"
+PIN = "7f3c9445493242815bfb59a0d2c0d4e823e5f6f8"
 CAP = 1 << 62
-METHODS = ("BalanceMismatches", "TxProblems", "ReversalMismatches")
+METHODS = ("BalanceMismatches", "txProblemsFast", "reversalMismatchesFast")
 
 
 def queries(source):
@@ -19,25 +19,49 @@ def queries(source):
     return [re.search(r"func \(t \*txImpl\) " + name + r"\(.*?t\.query\(`([^`]+)`", text, re.S)[1] for name in METHODS]
 
 
-def observe(db, sql, index, values, cached, status):
+def observe(db, sql, index, values, cached, status, amount=0):
     db.executescript("DELETE FROM accounts; DELETE FROM entries; DELETE FROM transactions;")
     db.executemany("INSERT INTO accounts VALUES (?,?,?)", [("a", "net", cached), ("foreign", "other", 99)])
-    db.executemany("INSERT INTO transactions VALUES (?,?,?,?,?,?,?)", [
-        ("t", "net", status, "trade", None, 0, cached),
-        ("foreign", "other", "completed", "trade", None, 0, 99)])
+    db.executemany("INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?,?,?)", [
+        ("t", "net", status, "trade", "a", "b", None, amount, cached, 1),
+        ("foreign", "other", "completed", "trade", "foreign", "b", None, 0, 99, 1)])
     if index != 2:
-        db.executemany("INSERT INTO entries VALUES (?,?,?,?)", [(str(i), "a", "t", v) for i, v in enumerate(values)] + [("f", "foreign", "foreign", 99)])
+        db.executemany(
+            "INSERT INTO entries VALUES (?,?,?,?,?,?)",
+            [(str(i), "net", "a", "t", v, 1) for i, v in enumerate(values)]
+            + [
+                ("f", "other", "foreign", "foreign", 99, 1),
+                # Cross-network entry sharing account_id/tx_id must be excluded by network_id join guard.
+                ("f_cross", "other", "a", "t", 77, 1),
+            ],
+        )
         expected = [("a", cached, sum(values))] if index == 0 and cached != sum(values) else []
         if index == 1:
-            expected = [("t", status, len(values), sum(values))]
+            payer_legs = sum(1 for v in values if v == -amount)
+            min_seq = 1 if values else None
+            max_seq = 1 if values else None
+            expected = [("t", status, "a", "b", amount, 1, len(values), sum(values), payer_legs, 0, min_seq, max_seq)]
     else:
-        db.executemany("INSERT INTO transactions VALUES (?,?,?,?,?,?,?)", [
-            ("r" + str(i), "net", "completed", "reversal", "t", v, 0) for i, v in enumerate(values)] + [
-            ("ignored1", "net", "proposed", "reversal", "t", 17, 0),
-            ("ignored2", "net", "completed", "trade", "t", 19, 0),
-            ("ignored3", "other", "completed", "reversal", "foreign", 23, 0)])
-        expected = [("t", cached, sum(values))] if cached != sum(values) else []
-        # The non-reversal ignored2 has no completed reversal children and zero reversed_total.
+        db.executemany(
+            "INSERT INTO transactions VALUES (?,?,?,?,?,?,?,?,?,?)",
+            [("r" + str(i), "net", "completed", "reversal", "b", "a", "t", v, 0, 1) for i, v in enumerate(values)]
+            + [
+                ("ignored1", "net", "proposed", "reversal", "b", "a", "t", 17, 0, 1),
+                ("ignored2", "net", "completed", "trade", "a", "b", "t", 19, 0, 1),
+                # Cross-network reversal referencing same original_tx_id must be excluded by network_id guard.
+                ("ignored3", "other", "completed", "reversal", "b", "a", "t", 23, 0, 1),
+            ],
+        )
+        rev_sum = sum(values)
+        flagged = (
+            cached != rev_sum
+            or cached < 0
+            or cached > amount
+            or (amount > 0 and status == "reversed" and cached != amount)
+            or (amount > 0 and status != "reversed" and cached == amount)
+        )
+        expected = [("t", status, amount, cached, rev_sum)] if flagged else []
+        # The non-reversal ignored2 has amount=19, status=completed, reversed_total=0, no reversal children.
     try:
         actual = db.execute(sql, ("net",)).fetchall()
     except sqlite3.OperationalError as exc:
@@ -63,8 +87,8 @@ def run():
     db = sqlite3.connect(":memory:")
     try:
         db.executescript("""CREATE TABLE accounts(id TEXT PRIMARY KEY, network_id TEXT, balance INTEGER);
-CREATE TABLE entries(id TEXT PRIMARY KEY, account_id TEXT, tx_id TEXT, amount INTEGER);
-CREATE TABLE transactions(id TEXT PRIMARY KEY, network_id TEXT, status TEXT, kind TEXT, original_tx_id TEXT, amount INTEGER, reversed_total INTEGER);""")
+CREATE TABLE entries(id TEXT PRIMARY KEY, network_id TEXT, account_id TEXT, tx_id TEXT, amount INTEGER, ledger_seq INTEGER);
+CREATE TABLE transactions(id TEXT PRIMARY KEY, network_id TEXT, status TEXT, kind TEXT, payer_account_id TEXT, payee_account_id TEXT, original_tx_id TEXT, amount INTEGER, reversed_total INTEGER, ledger_seq INTEGER);""")
         for index, sql in enumerate(sqls):
             fixed = [([], 0), ([], 1), ([1, -1], 0), ([2, -1], 0), ([CAP, -CAP], 0)]
             generated = [([rng.randint(0 if index == 2 else -10000, 10000) for _ in range(rng.randrange(9))], rng.randint(-10000, 10000)) for _ in range(1000)]
@@ -72,6 +96,18 @@ CREATE TABLE transactions(id TEXT PRIMARY KEY, network_id TEXT, status TEXT, kin
                 status = ("completed", "disputed", "reversed", "proposed", "cancelled")[i % 5]
                 if observe(db, sql, index, values, cached, status) != "exact":
                     raise AssertionError("unexpected overflow in representable fixture")
+            if index == 2:
+                # Explicitly qualify hardened positive-amount reversal status/range predicates.
+                for st, amt, rt, vals in [
+                    ("reversed", 100, 100, [40, 60]),
+                    ("reversed", 100, 50, [50]),
+                    ("completed", 100, 100, [100]),
+                    ("completed", 100, 50, [50]),
+                    ("completed", 100, -1, [-1]),
+                    ("completed", 100, 101, [101]),
+                ]:
+                    if observe(db, sql, index, vals, rt, st, amount=amt) != "exact":
+                        raise AssertionError("unexpected overflow in reversal predicate fixture")
             if observe(db, sql, index, [CAP, CAP], 0, "completed") != "overflow":
                 raise AssertionError("positive overflow missed")
             if index != 2:

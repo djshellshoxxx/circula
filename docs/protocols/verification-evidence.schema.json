@@ -1,0 +1,1274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circula.protocol/schemas/verification-evidence.v1.schema.json",
+  "title": "Circula Verification Evidence Bundle (v1)",
+  "description": "Canonical offline verification evidence container matching internal/verifyevidence.EvidenceBundle (circula.verification.evidence.v1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "circula.verification.evidence.v1"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/LedgerSnapshot"
+    },
+    "audit_events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AuditEventSnapshot"
+      }
+    },
+    "audit_head": {
+      "$ref": "#/$defs/AuditHeadSnapshot"
+    },
+    "external_anchors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AuditAnchorV2"
+      }
+    },
+    "external_checkpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CheckpointObservation"
+      }
+    },
+    "mirror_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MirrorRecord"
+      }
+    },
+    "admin_evidence": {
+      "$ref": "#/$defs/AdminTransitionEvidence"
+    },
+    "selective_claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SelectiveInclusionBundle"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "snapshot"
+      ]
+    },
+    {
+      "required": [
+        "audit_events"
+      ],
+      "properties": {
+        "audit_events": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "external_anchors"
+      ],
+      "properties": {
+        "external_anchors": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "external_checkpoints"
+      ],
+      "properties": {
+        "external_checkpoints": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "mirror_records"
+      ],
+      "properties": {
+        "mirror_records": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "admin_evidence"
+      ]
+    },
+    {
+      "required": [
+        "selective_claims"
+      ],
+      "properties": {
+        "selective_claims": {
+          "minItems": 1
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Hex64OrEmpty": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "Hex128": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    },
+    "AccountDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonzero",
+        "sha256"
+      ],
+      "properties": {
+        "nonzero": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "PolicySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "decimals",
+        "default_credit_limit"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "default_credit_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tx_amount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "signup_grant": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dual_control_threshold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "AccountSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "is_system",
+        "balance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member_id": {
+          "type": "string"
+        },
+        "is_system": {
+          "type": "boolean"
+        },
+        "balance": {
+          "type": "integer"
+        },
+        "limit_override": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit_override_until_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "TransactionSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "kind",
+        "status",
+        "payer_account_id",
+        "payee_account_id",
+        "amount",
+        "reversed_total",
+        "ledger_seq"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "trade",
+            "reversal",
+            "adjustment",
+            "grant"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "completed",
+            "declined",
+            "cancelled",
+            "expired",
+            "disputed",
+            "reversed"
+          ]
+        },
+        "payer_account_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payee_account_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "original_tx_id": {
+          "type": "string"
+        },
+        "reversed_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ledger_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "EntrySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "tx_id",
+        "account_id",
+        "amount",
+        "ledger_seq",
+        "posted_at_unix_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tx_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "account_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "ledger_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "posted_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "CreditWitnessSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "network_id"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacy_unverified": {
+          "type": "boolean"
+        },
+        "checked_at_unix_ms": {
+          "type": "integer"
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "balance_before": {
+          "type": "integer"
+        },
+        "is_system": {
+          "type": "boolean"
+        },
+        "limit_override": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit_override_until_unix_ms": {
+          "type": "integer"
+        },
+        "effective_limit": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "AuditEventSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "seq",
+        "occurred_at_unix_ms",
+        "actor_type",
+        "actor_id",
+        "action",
+        "target_type",
+        "target_id",
+        "prev_hash",
+        "hash"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurred_at_unix_ms": {
+          "type": "integer"
+        },
+        "actor_type": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_type": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "idem_ref": {
+          "type": "string"
+        },
+        "summary_before": {
+          "type": "string"
+        },
+        "summary_after": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "subject_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "prev_hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        },
+        "hash": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "AuditHeadSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "network_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        }
+      }
+    },
+    "LedgerSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "network_ledger_seq",
+        "policy_version",
+        "policies",
+        "accounts",
+        "transactions",
+        "entries"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "circula.verification.evidence.v1"
+        },
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_ledger_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policies": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/PolicySnapshot"
+          }
+        },
+        "accounts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/AccountSnapshot"
+          }
+        },
+        "transactions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TransactionSnapshot"
+          }
+        },
+        "entries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/EntrySnapshot"
+          }
+        },
+        "credit_witnesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreditWitnessSnapshot"
+          }
+        },
+        "audit_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditEventSnapshot"
+          }
+        },
+        "audit_head": {
+          "$ref": "#/$defs/AuditHeadSnapshot"
+        },
+        "expected_account_digest": {
+          "$ref": "#/$defs/AccountDigest"
+        },
+        "legacy_audit_without_head": {
+          "type": "boolean"
+        },
+        "legacy_credit_limits_without_witness": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AnchorCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        }
+      }
+    },
+    "AnchorNetwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "slug",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "network_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        }
+      }
+    },
+    "AuditAnchorV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "created_at",
+        "db_id",
+        "networks",
+        "platform"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "db_id": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{16})?$"
+        },
+        "networks": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/AnchorNetwork"
+          }
+        },
+        "platform": {
+          "$ref": "#/$defs/AnchorCheckpoint"
+        },
+        "mac": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "CheckpointPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "audit_seq",
+        "audit_hash",
+        "ledger_seq",
+        "backup_seq",
+        "created_at_ms"
+      ],
+      "properties": {
+        "network_id": {
+          "type": "string"
+        },
+        "audit_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audit_hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        },
+        "ledger_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backup_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "CheckpointAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signer_id",
+        "signature_hex"
+      ],
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_hex": {
+          "$ref": "#/$defs/Hex128"
+        }
+      }
+    },
+    "CheckpointObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "observed_at_ms": {
+          "type": "integer"
+        },
+        "payload": {
+          "$ref": "#/$defs/CheckpointPayload"
+        },
+        "signer_id": {
+          "type": "string"
+        },
+        "signature_hex": {
+          "$ref": "#/$defs/Hex128"
+        },
+        "attestations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CheckpointAttestation"
+          }
+        }
+      }
+    },
+    "MirrorRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id",
+        "seq",
+        "prev_hash",
+        "hash"
+      ],
+      "properties": {
+        "network_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string"
+        },
+        "occurred_at": {
+          "type": "string"
+        },
+        "actor_type": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "target_type": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "prev_hash": {
+          "$ref": "#/$defs/Hex64OrEmpty"
+        },
+        "hash": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    },
+    "AdminRoleRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_id",
+        "granted_at_unix_ms"
+      ],
+      "properties": {
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "granted_at_unix_ms": {
+          "type": "integer"
+        },
+        "revoked_at_unix_ms": {
+          "type": "integer"
+        },
+        "is_break_glass": {
+          "type": "boolean"
+        },
+        "is_temporary_recovery": {
+          "type": "boolean"
+        },
+        "member_active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PolicyVersionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective_at_unix_ms",
+        "changed_by",
+        "default_credit_limit",
+        "max_tx_amount",
+        "proposal_expiry_days",
+        "dispute_window_days"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective_at_unix_ms": {
+          "type": "integer"
+        },
+        "changed_by": {
+          "type": "string"
+        },
+        "changed_by_break_glass": {
+          "type": "boolean"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "default_credit_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tx_amount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proposal_expiry_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dispute_window_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "signup_grant": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dual_control_threshold": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "AdjustmentRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tx_id",
+        "kind",
+        "actor_id",
+        "amount",
+        "posted_at_unix_ms"
+      ],
+      "properties": {
+        "tx_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "adjustment",
+            "reversal"
+          ]
+        },
+        "original_kind": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "posted_at_unix_ms": {
+          "type": "integer"
+        },
+        "pending_adjustment_id": {
+          "type": "string"
+        },
+        "dual_control_threshold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_admin_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "via_break_glass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PendingAdjustmentRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "proposer_id",
+        "approver_id",
+        "amount",
+        "status",
+        "proposed_at_unix_ms",
+        "decided_at_unix_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposer_id": {
+          "type": "string"
+        },
+        "approver_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "pending",
+            "rejected",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "proposed_at_unix_ms": {
+          "type": "integer"
+        },
+        "decided_at_unix_ms": {
+          "type": "integer"
+        },
+        "proposer_break_glass": {
+          "type": "boolean"
+        },
+        "approver_break_glass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "BreakGlassRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "network_id",
+        "operator_label",
+        "second_operator",
+        "reason",
+        "opened_at_unix_ms",
+        "expires_at_unix_ms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "operator_label": {
+          "type": "string"
+        },
+        "second_operator": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "opened_at_unix_ms": {
+          "type": "integer"
+        },
+        "expires_at_unix_ms": {
+          "type": "integer"
+        },
+        "closed_at_unix_ms": {
+          "type": "integer"
+        },
+        "actor_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "BreakGlassGrantRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "member_id",
+        "role",
+        "granted_at_unix_ms"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "granted_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "DisputeDecisionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dispute_id",
+        "tx_id",
+        "reviewer_id",
+        "decided_at_unix_ms",
+        "payer_id",
+        "payee_id"
+      ],
+      "properties": {
+        "dispute_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tx_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_person_id": {
+          "type": "string"
+        },
+        "decided_at_unix_ms": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "payer_id": {
+          "type": "string"
+        },
+        "payee_id": {
+          "type": "string"
+        },
+        "proposer_id": {
+          "type": "string"
+        },
+        "acceptor_id": {
+          "type": "string"
+        },
+        "opener_id": {
+          "type": "string"
+        },
+        "prior_reverser_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "original_reviewer_id": {
+          "type": "string"
+        },
+        "is_re_review": {
+          "type": "boolean"
+        },
+        "reviewer_break_glass": {
+          "type": "boolean"
+        },
+        "reviewer_last_recovered_at_unix_ms": {
+          "type": "integer"
+        },
+        "resetter_member_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CredentialResetRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurred_at_unix_ms"
+      ],
+      "properties": {
+        "target_person_id": {
+          "type": "string"
+        },
+        "target_member_id": {
+          "type": "string"
+        },
+        "performed_by_member_id": {
+          "type": "string"
+        },
+        "performed_by_person_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "occurred_at_unix_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "AdminTransitionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "circula.verification.evidence.v1"
+        },
+        "network_id": {
+          "type": "string"
+        },
+        "active_admin_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "admin_grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdminRoleRecord"
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PolicyVersionRecord"
+          }
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdjustmentRecord"
+          }
+        },
+        "pending_adjustments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PendingAdjustmentRecord"
+          }
+        },
+        "break_glass_sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BreakGlassRecord"
+          }
+        },
+        "break_glass_grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BreakGlassGrantRecord"
+          }
+        },
+        "audit_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditEventSnapshot"
+          }
+        },
+        "dispute_decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DisputeDecisionRecord"
+          }
+        },
+        "credential_resets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CredentialResetRecord"
+          }
+        }
+      }
+    },
+    "SelectiveInclusionBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "committed_root",
+        "leaf_index",
+        "tree_size",
+        "leaf_domain",
+        "disclosed_payload",
+        "audit_path"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "circula.verification.evidence.v1"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "committed_root": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "leaf_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tree_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "leaf_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disclosed_payload": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_path": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        },
+        "external_checkpoint": {
+          "$ref": "#/$defs/CheckpointObservation"
+        },
+        "checkpoint_root_hex": {
+          "$ref": "#/$defs/Hex64"
+        }
+      }
+    }
+  }
+}
