@@ -20,7 +20,7 @@ func init() {
 const adminRecoveryUsage = `usage:
   circula admin-recovery list -operator NAME -reason TEXT [-network SLUG] [-all] [-limit N] [-after ID]
   circula admin-recovery approve -network SLUG -request ID -operator NAME -reason TEXT
-    circula admin-recovery refuse  -network SLUG -request ID -operator NAME -reason TEXT
+  circula admin-recovery refuse -network SLUG -request ID -operator NAME -reason TEXT
   circula admin-recovery finalize -network SLUG -request ID -operator NAME -reason TEXT
   circula admin-recovery expire
 A request is made by a member of the network. The first approval only records it; a second

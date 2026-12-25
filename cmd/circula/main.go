@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"sort"
 )
 
 // Set at build time with -ldflags "-X main.version=... -X main.commit=... -X main.date=...".
@@ -91,12 +92,14 @@ commands:
   maintenance on|off|status   toggle maintenance mode of a running instance (503 for web and API)
   setup-reset                 re-arm the one-time setup secret after it created a network (stop serve first)
   keygen                      print a fresh random key for backup-encryption-key
-  admin create-operator       create a person from --login; password from env or stdin
+  admin create-operator       create a person from -login; password from env or stdin
   reset-password              set a temporary password: -login X -reason "why" (audited)
   reset-mfa                   remove a lost second factor: -login X -reason "why" (audited)
   version                     print version information
 `)
-	for _, l := range extraUsage {
+	extra := append([]string(nil), extraUsage...)
+	sort.Strings(extra)
+	for _, l := range extra {
 		fmt.Fprintln(w, l)
 	}
 	fmt.Fprint(w, `
