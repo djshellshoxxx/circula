@@ -15,6 +15,7 @@ const (
 	ActBreakGlassAdminReviewed   = "break_glass.admin_reviewed"
 	ActBreakGlassAbuseBlocked    = "break_glass.abuse_blocked"
 	ActMemberAnonymised          = "member.anonymised"
+	ActOperatorAccountInspected  = "operator.account_inspected"
 
 	BreakGlassMaxTTL                          = 120 * time.Minute // approved maximum (docs/DECISIONS.md §6, SEC-013)
 	BreakGlassDefaultTTL                      = 120 * time.Minute
