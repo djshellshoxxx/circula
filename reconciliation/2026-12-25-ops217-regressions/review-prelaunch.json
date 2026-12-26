@@ -1,0 +1,55 @@
+{
+  "reviewer": "diag_review",
+  "review": "independent bounded diagnostic regression prelaunch source review",
+  "status": "ACCEPTED_FOR_ROOT_CONTROLLED_ISOLATED_LAUNCH",
+  "launch_performed": false,
+  "launch_authorized_by_this_review": false,
+  "request_status_observed": "PREPARED_NOT_OPEN",
+  "request_launch_authorized_observed": false,
+  "repository": "djshellshoxxx/circula",
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "reviewed_sha256": {
+    "diag_privacy_regression_test.go": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+    "qualify.py": "5bfe3dda1d83bddd790fed5e16863c993b864b02c19cba40c18c04b360fc972f",
+    "workflow.yml": "45bfbe245c9a88e9ab9f9ddace0eb275fb598b849f0400c5292e854841724afb",
+    "request.json": "50d435d1fc921f72b83237f304c777e799e97e5443067306f5693cde57629ed5",
+    "notes.md": "829c66a055f516313b5962b0d5fd8794e2dc870717d999e6a9f28ef30d6c49ac"
+  },
+  "blocking_findings": [],
+  "source_review_conclusions": [
+    "The additive package-main overlay uses only standard-library imports, all used. Config fields, dbCheckReport.Exists, storage inventory fields, backupFileName, buildDiagReport and emitDiagReport calls match the pinned cached production source. This is source compatibility review, not a compilation result.",
+    "buildConfigSettingsView safely accepts nil resolved values: it builds a separate map and derives the configured state and spool directories. The nonnil Config reaches real doctor, db-check and storage aggregation without process configuration resolution.",
+    "The missing-database fixture follows runDBCheck's explicit does-not-exist return before health inspection; runStorageReport only opens database health when a regular database exists. The fixture asserts the database remains absent. Missing-lock probing on this Linux path neither creates nor rewrites a lock.",
+    "Each privacy test creates a real regular recognized timestamp-named backup and existing manifest below a distinctive nested private parent. Inventory parses the recognized basename, stats the nonempty payload, and invokes readManifest on the existing sidecar.",
+    "Malformed JSON and unsupported format -217 are separate production readManifest errors that include the full sidecar path. buildDiagReport sanitizes top-level backup fields but omits each item's ManifestError. Its ordinary host path survives the serialized secret/PII gate, supporting the two expected privacy RED outcomes.",
+    "Each test requires real readable one-item inventory, the expected existing-manifest diagnostic, complete doctor/db-check/storage subreports, successful stdout JSON and actual file JSON, equivalent output bytes and Unix mode 0600 before its privacy assertions. Report structures are not injected or mutated.",
+    "The output destination is outside the distinctive private parent, so the documented file acknowledgement cannot produce the intended nested JSON leak marker. An acknowledgement leak is separately forbidden by qualification.",
+    "The configured-secret positive control uses the genuine inventory basename as SetupSecret and verifies that it reaches serialized report data. Both production emission routes must return the category-only configured-secret refusal, echo no configured secret, emit no stdout and leave the output file absent.",
+    "Request admission binds the exact three top-level tests, precisely two failing privacy leaves, a passing gate control and a failing package. Classification requires one package start, exact run events, exact unique terminals, package exit 1, no skips or unexpected test/package events, no stderr and no build/panic failure.",
+    "The strengthened classifier requires each setup/emission completion marker plus both stdout and file privacy markers, and the passing configured-secret marker. It rejects setup, diagnostic-loss, emission, gate and acknowledgement failure markers even if intended privacy markers also occur.",
+    "The workflow is isolated to the new request path, coordinator branch and unique triggering commit message. It checks OPEN authorization, source/input pins, required outcome fields, forbidden marker scope and capacity before source checkout or SDK setup. The controller repeats stricter request admission before launching its own children.",
+    "Resource controls retain 1 GiB disk and 3.5 GiB MemAvailable admission, 512 MiB/2 GiB abort thresholds, 0.2-second capacity sampling, 900-second child and 1800-second root deadlines, whole-process-group termination, GOMEMLIMIT=700MiB, GOMAXPROCS=2 and serial SQLite warmup before the p=2 selected test run.",
+    "Complete child RAW stdout/stderr is directly written, fsynced and hash/byte bound, including expected-RED and failed/interrupted children. Always-upload allowlists only receipt JSON, RAW streams and copied inputs; caches, modules, temporary fixtures and test binaries are excluded.",
+    "Before and after bindings cover exact HEAD/root tree/index, tracked byte/blob/mode manifests, go.mod/go.sum blob/SHA256 pins, Go 1.26.12 Linux/amd64, GOMOD, CGO=1 and six SDK tool hashes. The sole additive untracked test is hash checked and removed in finally. Git stamping remains enabled; no clean-source stamp is claimed during injection."
+  ],
+  "resolved_review_findings": [
+    {
+      "finding": "The initial classifier required only one RED marker per failing privacy test, which did not establish both emission destinations or exclude unrelated failure diagnostics.",
+      "resolution": "The final request pins required setup/emission, both destination leak markers and the positive gate marker. The final controller enforces them and rejects all writer-defined setup/diagnostic/emission/gate/acknowledgement failures. The final workflow admits only requests retaining the forbidden marker scope."
+    }
+  ],
+  "expected_terminal": {
+    "": "fail",
+    "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile": "fail",
+    "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile": "fail",
+    "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": "pass"
+  },
+  "accepted_scope_limits": [
+    "Compilation, formatter status, SDK availability, fixture runtime success and actual expected RED remain unqualified until the single root-authorized isolated run.",
+    "This overlay exercises real inventory/build/emission helpers with a missing database; it does not exercise CLI argument/config resolution, a live or migrated database, snapshot consistency, account/export/governance paths, races or combined PR216 behavior.",
+    "Only hosted Linux/amd64 runtime behavior is in scope. Windows and other platforms are not qualified.",
+    "This review leaves global ownership, future-policy holds, PR177 HOLD, production source/defaults, activation and merge/PR state unchanged."
+  ],
+  "reviewer_actions": "Read and hashed prepared local files and cached pinned source only; read the prior bounded controller source but no prior execution evidence. Wrote only this review JSON. Did not execute repository code, tests, formatter, compiler, installer, controller, workflow or application; did not edit source/caches, refs, PRs, policies, launch gates or any old request."
+}

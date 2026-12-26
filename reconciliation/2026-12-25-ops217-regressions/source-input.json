@@ -1,0 +1,22 @@
+{
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "docs": {
+    "CONTRIBUTING.md": "ea78caa766d80c5553c52bea22ce828c1ec4e8dc",
+    "docs/specs/00-conventions.md": "d7838d6469e862f7bcf6a7bc51ffa7385c5d2433",
+    "HANDOFF.md": "3fa38299a74812156edd66ded18596b8982906c7",
+    "docs/TODO.md": "19eed1f2d752bfbebeb754f4ff8b7221d01af925",
+    "docs/DECISIONS.md": "0664ffa45f021e936beb1f545b4a623c9412e93e"
+  },
+  "modules": {
+    "go.mod": {
+      "blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "go.sum": {
+      "blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    }
+  }
+}
