@@ -1,0 +1,66 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "5ab754376332c0ca38c0925766450594730c73a0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-retention-repair-20261226/complete-eleven.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-retention-repair-20261226/complete-eleven.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-removal-reporting-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-removal-reporting-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "94f4f9add3157576950f1a0110b129baeb25de10\n",
+      "stderr": ""
+    }
+  ],
+  "tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+  "bounds": "Native isolated index only; missing unchanged blob bodies allowed/not full checkout/original ancestry/Go qualification"
+}

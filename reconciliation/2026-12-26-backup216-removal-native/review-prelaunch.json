@@ -1,0 +1,151 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_PRELAUNCH_NO_BLOCKERS_NATIVE_UNEXECUTED",
+  "finished": true,
+  "scope": "Genuinely new source-bound nativeMac profile for unchanged released COMPLETE11+removal supplement94f4; no product/source/integration authority transfer.",
+  "files": {
+    "qualify.py": {
+      "bytes": 47659,
+      "sha256": "e8776ee5b43e340a612626b5a94745b8d3b0980e0940c26c95df508860431007"
+    },
+    "workflow.yml": {
+      "bytes": 3410,
+      "sha256": "1fb3ea70b3e898ad7201218fe9f82ef2b1b3e15fa1699413c44a859802eca73e"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "request.json": {
+      "bytes": 9044,
+      "sha256": "447bee6a852cc5ca6c75aa313a1842b5615696d114ccd72f7e9394f11361deeb"
+    },
+    "test_controller.py": {
+      "bytes": 13187,
+      "sha256": "b77a0e08984c5691b686278c01149f5b03ebe19bbc452b3f5fa90ce401410331"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "notes.md": {
+      "bytes": 5627,
+      "sha256": "ba0911dae640072249f1e721bbf9c4788266217b1e90b63e259a3536fcc93dbd"
+    },
+    "review-source-tree.json": {
+      "bytes": 291580,
+      "sha256": "ca5d1f6eb5e5a345aabbc05e60feba94702068161a0b75f6a145abc0652bc841"
+    },
+    "review-python.stdout": {
+      "bytes": 1181,
+      "sha256": "247a997993ead75381e2d34e031f4d5ef9130c37eb92a6ef9fbe00307225b20b"
+    },
+    "review-python.stderr": {
+      "bytes": 2572,
+      "sha256": "5a24dccb051a0dbcbedb935d5857d28fab23571d68c068c9b4cdc4b43c76d4a5"
+    }
+  },
+  "source_contract": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "tracked_before": 2703,
+    "tracked_after": 2706,
+    "modified": 9,
+    "added": 3,
+    "payloads": 12,
+    "input_pins": 15,
+    "required_inputs": 16,
+    "actual_workflow_separate_archived_input": 1,
+    "original_preimages": 9,
+    "all_preimages_and_module_pins_equal_frozen_PR_baseline": true,
+    "changed_product_payloads_during_preparation": false,
+    "native_helper_byte_equal_frozen48d0": true
+  },
+  "selection_contract": {
+    "roots": 26,
+    "subs": 31,
+    "identities": 57,
+    "package_terminals_per_mode": 1,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "required": "all57identities andpackagePASS;zeroSKIP/fail, unique run/terminal/order; parent-before-child and all descendant terminals before parent",
+    "old39identities_preserved": true,
+    "new18identities_independently_derived": true,
+    "encrypted_suffix": ".db.enc",
+    "actual_Go_discovery_executed": false
+  },
+  "controller_delta": {
+    "functions_changed": [
+      "validate_pass_events",
+      "check_retention_result",
+      "create_candidate",
+      "workflow_admission",
+      "main"
+    ],
+    "runtime_cleanup_resource_source_GOMOD_Git_stamping_SDK_failure_finalization_AST_unchanged": true,
+    "new_functions": [],
+    "strict_readonly_gofmt_l_and_d_preserved": true,
+    "actual_workflow_bound_before_SDK": true
+  },
+  "workflow_review": {
+    "trigger": "coordinator-only newrequest path + exactnewlaunchmessage",
+    "runner": "macos-15-intel",
+    "job_minutes": 40,
+    "contents": "read",
+    "persist_credentials": false,
+    "SDK": "Go1.26.12 darwin/amd64 CGO1; setup-gocachefalse",
+    "actions": "existing fullSHA+release comments",
+    "dispatch_release_deploy_or_write_all": false,
+    "cancellation": false
+  },
+  "executed_local_checks": {
+    "python": "3.12.16 stdlib",
+    "command": "python -B -m unittest -v test_controller test_native_controls",
+    "exit": 0,
+    "methods": 19,
+    "controller_methods": 15,
+    "helper_mock_methods": 4,
+    "negative_GoJSON_mutations": {
+      "old": 14,
+      "new_nested": 4,
+      "duplicate_required_identity_separate": true
+    },
+    "new_nested_event_generator": "recursiveDFS independentlyinspected",
+    "native_source_index": "4 fresh index commands +1metadata read exit0/2706paths/all12payloadgitblobs",
+    "Go_gofmt_compile_runtime_browser": false
+  },
+  "request_transition": {
+    "current_status": "PREPARED",
+    "current_launch_authorized": false,
+    "allowed_without_renewed_source_review": [
+      "status to OPEN",
+      "launch_authorized to true"
+    ],
+    "all_other_data_and_executable_pins_must_remain_exact": true
+  },
+  "bounds": [
+    "Python mocks/source/nativeGitindex are not nativeMac resource/process or Go formatting/compilation/runtime acceptance.",
+    "A first genuineformat/compile/nativefailure must remain failed; no autoformatting, source mutation, assertion waiver or unchangedstatusrerun authorized by this review.",
+    "Native4helpercontrols must pass fresh before source-Go qualification. EPERM and othercleanup errors stillfatal; originalprocessgrouponly/escapingdescendantsnotcontained.",
+    "free+inactive memory heuristic and timeout/output/resource polling are cooperative, nothardRSS-outputcaps/hostreservations/MemAvailable/continuouswholehostaudit. SDKaction notcontinuouslypolled; sourceSDKhashes phaseboundaries/sixSDKfilesonly.",
+    "Archivedsource/SDKmetadata later willnot constitute localrehashunarchivedfullsource/allSDKbytes.",
+    "Selected26roots31subs eachmodeonly, notfullsuite/packagedCLI/authbrowser/formal/protection/intendedmainmerge. Existingglobal/source/integrationowneractive; 233scan separatelyowned andsymlinkrefusalunchanged.",
+    "This is prelaunch local source/mock review; remote object/ref publication and native outcome remain root checks."
+  ],
+  "blockers": [],
+  "documentation_review": {
+    "README.md": {
+      "bytes": 4021,
+      "sha256": "58f90a2503a4c71fd66eea9c83f683a156e70fdb791eb5ab0296fd0a86b7bdb6"
+    },
+    "prelaunch-root.json": {
+      "bytes": 1970,
+      "sha256": "ce2f5c7b306cc7cda1b44c6ed94d6f6125697a66022156b6be2118d9c81c98e3"
+    },
+    "decision": "Prepared/proposed scope and exactsource/fixture/formatfail/resource/sourceSDK/privatecallback/fullgate-ownerhold bounds truthful; root-observed census metadata not semantic-preservation or runtime evidence. No new233scanpolicy orsymlinkguardchange.",
+    "findings": []
+  }
+}

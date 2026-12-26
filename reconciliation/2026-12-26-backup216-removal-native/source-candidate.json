@@ -1,0 +1,93 @@
+{
+  "base_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+  "paths": {
+    "cmd/circula/backup_retention.go": "backup_retention.go",
+    "cmd/circula/zz_retention_remove_errors_test.go": "zz_retention_remove_errors_test.go"
+  },
+  "payload_hashes": {
+    "backup_retention.go": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+    "zz_retention_remove_errors_test.go": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+  },
+  "patch_bytes": 10822,
+  "patch_sha256": "5a1489e9ee8fc326452c274f21790987c174a7193efb1bfeb44b58874840bff0",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout": "7e45bf275fd0448dc570f960d2230304cc8d1fd7\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,7e45bf275fd0448dc570f960d2230304cc8d1fd7,cmd/circula/backup_retention.go"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout": "be0b9b7e72914fe5c3530f794f4b243c28655128\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,be0b9b7e72914fe5c3530f794f4b243c28655128,cmd/circula/zz_retention_remove_errors_test.go"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "94f4f9add3157576950f1a0110b129baeb25de10\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "diff",
+        "--cached",
+        "--no-ext-diff",
+        "--no-color",
+        "--full-index",
+        "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+        "--",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/zz_retention_remove_errors_test.go"
+      ],
+      "exit": 0,
+      "stdout": "diff --git a/cmd/circula/backup_retention.go b/cmd/circula/backup_retention.go\nindex b19fb4fadfb613fd8c920d5dec6c8b3c6d5500bf..7e45bf275fd0448dc570f960d2230304cc8d1fd7 100644\n--- a/cmd/circula/backup_retention.go\n+++ b/cmd/circula/backup_retention.go\n@@ -335,20 +335,86 @@ func applyRetentionPlanWithConfig(ctx context.Context, dir string, plan *retenti\n \tif err := ctx.Err(); err != nil {\n \t\treturn nil, err\n \t}\n+\treturn removeRetentionItems(toPrune, removeRetentionArtifact)\n+}\n+\n+// removeRetentionItems receives only entries admitted by the preflight and\n+// current-keeper checks above. A partial failure is not a completed removal.\n+func removeRetentionItems(items []retentionItem, remove func(string, bool) error) ([]string, error) {\n \tvar removed []string\n-\tfor _, it := range toPrune {\n-\t\tif strings.HasSuffix(it.Path, encryptedSuffix) {\n-\t\t\t_ = os.Remove(it.Path) // #nosec G703 -- verified regular non-symlink encrypted backup under cleanDir.\n-\t\t} else {\n-\t\t\tsecureRemoveDB(it.Path)\n+\tfor _, it := range items {\n+\t\tencrypted := strings.HasSuffix(it.Path, encryptedSuffix)\n+\t\ttype artifact struct {\n+\t\t\tpath string\n+\t\t\twipe bool\n+\t\t}\n+\t\tartifacts := []artifact{}\n+\t\tif !encrypted {\n+\t\t\tartifacts = append(artifacts, artifact{it.Path + \"-wal\", true}, artifact{it.Path + \"-shm\", true})\n+\t\t}\n+\t\tartifacts = append(artifacts, artifact{it.Path, !encrypted}, artifact{it.Path + \".manifest.json\", false}, artifact{it.Path + \".anchor.json\", false})\n+\t\tfor _, artifact := range artifacts {\n+\t\t\tif err := remove(artifact.path, artifact.wipe); err != nil {\n+\t\t\t\treturn removed, retentionArtifactRemovalError(artifact.path, err)\n+\t\t\t}\n \t\t}\n-\t\t_ = os.Remove(it.Path + \".manifest.json\") // #nosec G703 -- verified regular non-symlink sidecar under cleanDir.\n-\t\t_ = os.Remove(it.Path + \".anchor.json\")   // #nosec G703 -- verified regular non-symlink sidecar under cleanDir.\n \t\tremoved = append(removed, filepath.Base(it.Path))\n \t}\n \treturn removed, nil\n }\n \n+func removeRetentionArtifact(path string, wipe bool) error {\n+\treturn removeRetentionArtifactUsing(path, wipe, os.Remove, zeroFile)\n+}\n+\n+// Overwriting remains best effort, as in secureRemove. The checked operation\n+// here is unlinking; this does not promise physical erasure or a filesystem\n+// transaction. The existing private-directory and non-hostile-parent bounds apply.\n+func removeRetentionArtifactUsing(path string, wipe bool, remove func(string) error, overwrite func(string, os.FileInfo)) error {\n+\tfi, err := os.Lstat(path) // #nosec G703 -- retention entry admitted under the configured private backup directory; Lstat does not follow symlinks.\n+\tif errors.Is(err, fs.ErrNotExist) {\n+\t\treturn nil\n+\t}\n+\tif err != nil {\n+\t\treturn retentionArtifactRemovalError(path, err)\n+\t}\n+\tif !fi.Mode().IsRegular() {\n+\t\treturn fmt.Errorf(\"refusing to remove non-regular retention artifact %s\", filepath.Base(path))\n+\t}\n+\tif wipe && singleLink(fi) {\n+\t\toverwrite(path, fi)\n+\t}\n+\tif err := remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {\n+\t\treturn retentionArtifactRemovalError(path, err)\n+\t}\n+\treturn nil\n+}\n+\n+type retentionArtifactRemovalFailure struct {\n+\tfile  string\n+\tcause error\n+}\n+\n+func (e *retentionArtifactRemovalFailure) Error() string {\n+\treturn fmt.Sprintf(\"remove retention artifact %s: %v\", e.file, e.cause)\n+}\n+\n+func (e *retentionArtifactRemovalFailure) Unwrap() error { return e.cause }\n+\n+// Preserve errno matching without exposing the configured parent directory.\n+// An already contextualized error does not acquire a duplicate filename prefix.\n+func retentionArtifactRemovalError(path string, err error) error {\n+\tvar reported *retentionArtifactRemovalFailure\n+\tif errors.As(err, &reported) {\n+\t\treturn reported\n+\t}\n+\tvar pathErr *fs.PathError\n+\tfor errors.As(err, &pathErr) {\n+\t\terr = pathErr.Err\n+\t}\n+\treturn &retentionArtifactRemovalFailure{file: filepath.Base(path), cause: err}\n+}\n+\n // retentionPruneArtifacts mirrors every path the deletion loop can remove.\n func retentionPruneArtifacts(it retentionItem) []string {\n \tpaths := []string{it.Path, it.Path + \".manifest.json\", it.Path + \".anchor.json\"}\ndiff --git a/cmd/circula/zz_retention_remove_errors_test.go b/cmd/circula/zz_retention_remove_errors_test.go\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..be0b9b7e72914fe5c3530f794f4b243c28655128\n--- /dev/null\n+++ b/cmd/circula/zz_retention_remove_errors_test.go\n@@ -0,0 +1,173 @@\n+package main\n+\n+import (\n+\t\"errors\"\n+\t\"fmt\"\n+\t\"io/fs\"\n+\t\"os\"\n+\t\"path/filepath\"\n+\t\"reflect\"\n+\t\"strings\"\n+\t\"testing\"\n+)\n+\n+func TestRetentionRemovalStopsAtEveryArtifactFailure(t *testing.T) {\n+\tfor _, encrypted := range []bool{false, true} {\n+\t\tname := \"plaintext\"\n+\t\tif encrypted {\n+\t\t\tname = \"encrypted\"\n+\t\t}\n+\t\tt.Run(name, func(t *testing.T) {\n+\t\t\tp := filepath.Join(t.TempDir(), \"old.sqlite\")\n+\t\t\tif encrypted {\n+\t\t\t\tp += encryptedSuffix\n+\t\t\t}\n+\t\t\twant := []string{p, p + \".manifest.json\", p + \".anchor.json\"}\n+\t\t\tif !encrypted {\n+\t\t\t\twant = append([]string{p + \"-wal\", p + \"-shm\"}, want...)\n+\t\t\t}\n+\t\t\tfor failAt := range want {\n+\t\t\t\tt.Run(filepath.Base(want[failAt]), func(t *testing.T) {\n+\t\t\t\t\tvar calls []string\n+\t\t\t\t\tremoved, err := removeRetentionItems([]retentionItem{{Path: p}, {Path: p + \"later\"}}, func(path string, wipe bool) error {\n+\t\t\t\t\t\tcalls = append(calls, path)\n+\t\t\t\t\t\tif len(calls)-1 == failAt {\n+\t\t\t\t\t\t\treturn &fs.PathError{Op: \"remove\", Path: path, Err: fs.ErrPermission}\n+\t\t\t\t\t\t}\n+\t\t\t\t\t\treturn nil\n+\t\t\t\t\t})\n+\t\t\t\t\tif !errors.Is(err, fs.ErrPermission) || len(removed) != 0 || !reflect.DeepEqual(calls, want[:failAt+1]) {\n+\t\t\t\t\t\tt.Fatalf(\"failure not propagated/stopped: removed=%v calls=%v err=%v\", removed, calls, err)\n+\t\t\t\t\t}\n+\t\t\t\t\tif strings.Contains(err.Error(), filepath.Dir(p)) {\n+\t\t\t\t\t\tt.Fatalf(\"parent directory exposed: %v\", err)\n+\t\t\t\t\t}\n+\t\t\t\t})\n+\t\t\t}\n+\t\t})\n+\t}\n+}\n+\n+func TestRetentionRemovalCompletedPrefixAndOrder(t *testing.T) {\n+\tfirst := filepath.Join(t.TempDir(), \"first.sqlite\")\n+\tsecond := filepath.Join(filepath.Dir(first), \"second.sqlite\"+encryptedSuffix)\n+\tvar calls []string\n+\tremoved, err := removeRetentionItems([]retentionItem{{Path: first}, {Path: second}}, func(path string, wipe bool) error {\n+\t\tcalls = append(calls, path)\n+\t\twantWipe := path == first || path == first+\"-wal\" || path == first+\"-shm\"\n+\t\tif wipe != wantWipe {\n+\t\t\tt.Fatalf(\"overwrite policy changed for %s\", path)\n+\t\t}\n+\t\tif path == second {\n+\t\t\treturn fs.ErrPermission\n+\t\t}\n+\t\treturn nil\n+\t})\n+\tif !errors.Is(err, fs.ErrPermission) || !reflect.DeepEqual(removed, []string{filepath.Base(first)}) {\n+\t\tt.Fatalf(\"completed prefix lost or failed target counted: removed=%v err=%v\", removed, err)\n+\t}\n+\twant := []string{first + \"-wal\", first + \"-shm\", first, first + \".manifest.json\", first + \".anchor.json\", second}\n+\tif !reflect.DeepEqual(calls, want) {\n+\t\tt.Fatalf(\"deletion order changed: %v\", calls)\n+\t}\n+}\n+\n+func TestRetentionRemovalCheckedHelper(t *testing.T) {\n+\tfor _, wipe := range []bool{false, true} {\n+\t\tt.Run(fmt.Sprint(wipe), func(t *testing.T) {\n+\t\t\tp := filepath.Join(t.TempDir(), \"fixture\")\n+\t\t\tif err := os.WriteFile(p, []byte(\"private synthetic bytes\"), 0o600); err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\tfi, err := os.Lstat(p)\n+\t\t\tif err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\toverwrites := 0\n+\t\t\terr = removeRetentionArtifactUsing(p, wipe, func(path string) error {\n+\t\t\t\treturn &fs.PathError{Op: \"remove\", Path: path, Err: fs.ErrPermission}\n+\t\t\t}, func(path string, want os.FileInfo) {\n+\t\t\t\toverwrites++\n+\t\t\t\tif path != p || !os.SameFile(fi, want) {\n+\t\t\t\t\tt.Fatal(\"overwrite identity changed\")\n+\t\t\t\t}\n+\t\t\t})\n+\t\t\twantOverwrites := 0\n+\t\t\tif wipe && singleLink(fi) {\n+\t\t\t\twantOverwrites = 1\n+\t\t\t}\n+\t\t\tif !errors.Is(err, fs.ErrPermission) || overwrites != wantOverwrites || strings.Contains(err.Error(), filepath.Dir(p)) {\n+\t\t\t\tt.Fatalf(\"checked helper mismatch: overwritten=%d err=%v\", overwrites, err)\n+\t\t\t}\n+\t\t\tif _, err := os.Lstat(p); err != nil {\n+\t\t\t\tt.Fatalf(\"fake denied removal unexpectedly deleted fixture: %v\", err)\n+\t\t\t}\n+\t\t\tif err := removeRetentionArtifact(p, false); err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\tif _, err := os.Lstat(p); !errors.Is(err, fs.ErrNotExist) {\n+\t\t\t\tt.Fatalf(\"positive removal failed: %v\", err)\n+\t\t\t}\n+\t\t\tif err := removeRetentionArtifactUsing(p, true, func(string) error { t.Fatal(\"absent path removed again\"); return nil }, func(string, os.FileInfo) { t.Fatal(\"absent path overwritten\") }); err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t})\n+\t}\n+}\n+\n+func TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite(t *testing.T) {\n+\tdir := t.TempDir()\n+\tregular := filepath.Join(dir, \"regular\")\n+\tif err := os.WriteFile(regular, []byte(\"synthetic target\"), 0o600); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tlink := filepath.Join(dir, \"symlink\")\n+\tif err := os.Symlink(regular, link); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tfor _, p := range []string{dir, link} {\n+\t\terr := removeRetentionArtifactUsing(p, true, func(string) error { t.Fatal(\"nonregular removed\"); return nil }, func(string, os.FileInfo) { t.Fatal(\"nonregular overwritten\") })\n+\t\tif err == nil {\n+\t\t\tt.Fatal(\"nonregular accepted\")\n+\t\t}\n+\t}\n+\thard := filepath.Join(dir, \"hardlink\")\n+\tif err := os.Link(regular, hard); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tif err := removeRetentionArtifactUsing(hard, true, os.Remove, func(string, os.FileInfo) { t.Fatal(\"multiply linked file overwritten\") }); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tif raw, err := os.ReadFile(regular); err != nil || string(raw) != \"synthetic target\" {\n+\t\tt.Fatalf(\"hardlink target changed: %q %v\", raw, err)\n+\t}\n+}\n+\n+func TestRetentionRemovalFullPositiveControl(t *testing.T) {\n+\tp := filepath.Join(t.TempDir(), \"old.sqlite\")\n+\tpaths := []string{p + \"-wal\", p + \"-shm\", p, p + \".manifest.json\", p + \".anchor.json\"}\n+\tfor _, path := range paths {\n+\t\tif err := os.WriteFile(path, []byte(\"synthetic fixture\"), 0o600); err != nil {\n+\t\t\tt.Fatal(err)\n+\t\t}\n+\t}\n+\tremoved, err := removeRetentionItems([]retentionItem{{Path: p}}, removeRetentionArtifact)\n+\tif err != nil || !reflect.DeepEqual(removed, []string{filepath.Base(p)}) {\n+\t\tt.Fatalf(\"complete removal not recorded: %v %v\", removed, err)\n+\t}\n+\tfor _, path := range paths {\n+\t\tif _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {\n+\t\t\tt.Fatalf(\"artifact remains: %s %v\", path, err)\n+\t\t}\n+\t}\n+}\n+\n+func TestRetentionRemovalNestedReportedErrorPrivacy(t *testing.T) {\n+\tpath := filepath.Join(t.TempDir(), \"payload.sqlite\")\n+\treported := retentionArtifactRemovalError(path, &fs.PathError{Op: \"remove\", Path: path, Err: fs.ErrPermission})\n+\twrapped := &fs.PathError{Op: \"outer\", Path: path, Err: reported}\n+\terr := retentionArtifactRemovalError(path, wrapped)\n+\tif !errors.Is(err, fs.ErrPermission) || strings.Contains(err.Error(), filepath.Dir(path)) || strings.Count(err.Error(), \"remove retention artifact\") != 1 {\n+\t\tt.Fatalf(\"nested error privacy or errno changed: %v\", err)\n+\t}\n+}\n",
+      "stderr": ""
+    }
+  ],
+  "qualification": "SOURCE_ONLY_GIT_INDEX; missing unchanged blob bodies allowed/notfullcheckout-originalancestry/Go formatting-compile-runtime"
+}
