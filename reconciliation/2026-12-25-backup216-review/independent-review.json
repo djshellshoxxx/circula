@@ -1,0 +1,56 @@
+{
+  "review_kind": "independent source-only agent safety review; not a formal review or runtime qualification",
+  "repository": "djshellshoxxx/circula",
+  "pull_request": 216,
+  "head_sha": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "comparison_main_sha": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "decision": "hold_for_owner_review",
+  "findings": [
+    {
+      "id": "IR-216-1",
+      "priority": "P1",
+      "severity": "high",
+      "title": "Last-healthy safeguard trusts historical manifest status without checking retained payload",
+      "location": {"path": "cmd/circula/backup_retention.go", "start_line": 126, "end_line": 130},
+      "supporting_locations": ["cmd/circula/backup_retention.go:229-248", "cmd/circula/snapshot.go:498-529"],
+      "source_bound_scenario": "A newer retained regular backup becomes truncated or bit-corrupted after creation while its original manifest still records integrity_check=ok and ledger_verification.status=ok. An older, intact backup falls outside daily/monthly/tier slots. Both are classified Healthy because readManifest only checks structural format/version/sequence fields; no payload checksum, HMAC, or recoverability check is used. keptHealthyPast is positive for the corrupt retained backup, so the actual last intact backup is pruned without promotion.",
+      "impact": "Automatic retention and backup-prune -apply can delete the last usable archive while reporting a kept healthy backup. This is a defect in the newly claimed safety safeguard; legacy retention did not provide such a safeguard.",
+      "existing_test_assessment": "backup_retention_test.go:15-59 writes synthetic payload bytes and sets SHA256 to 64 literal a characters, yet considers those fixtures healthy. TestBackupRetentionLastHealthySafeguard at lines 189-239 only varies manifest ledger status and a manually crafted plan; it cannot catch post-creation payload corruption with an unchanged ok manifest.",
+      "remedy": "Base the safeguard on verified retained candidates before destructive application. At minimum require regular-file presence, checksum/size agreement, and configured manifest authentication; retain a previously verified usable older backup or refuse pruning when no kept candidate passes. Add an intact-older/corrupt-newer fixture with genuine checksums and assert the older backup survives. Label weaker metadata-only observations separately from verified health.",
+      "runtime_status": "not executed"
+    },
+    {
+      "id": "IR-216-2",
+      "priority": "P2",
+      "severity": "medium",
+      "title": "Read-only lock probe truncates existing unlocked lock files",
+      "location": {"path": "cmd/circula/backup_verify.go", "start_line": 536, "end_line": 543},
+      "supporting_locations": ["cmd/circula/backup_verify.go:765", "cmd/circula/backup_verify.go:515-516", "cmd/circula/restore_recovery.go:249", "cmd/circula/lock.go:20-27"],
+      "source_bound_scenario": "restore -dry-run targets a database with an existing regular unlocked <database>.lock. probeLockHeld calls acquireLock; acquireLock calls newDBLock, which truncates the file and writes the current PID before releasing it. Recovery-check without cleanup and backup-verify -all also take this path for an existing unlocked active.lock in a work directory.",
+      "impact": "Commands advertised as read-only mutate target/work-directory evidence and change lock contents and timestamps. The existing lock may misleadingly record the verification process as owner after it has exited. No live database payload mutation was identified from this path.",
+      "existing_test_assessment": "TestRestoreDryRunNonDestructiveAndChecksReadiness checks no files in a fresh target, unchanged database digest, backup-directory entry counts, and an actively held lock. It does not check content/mtime of an existing unlocked lock. Recovery-check stale-work test uses a stale work directory with no active.lock, which avoids the mutation.",
+      "remedy": "Provide a lock-probe implementation that opens an existing regular lock without creation or owner-record rewriting, probes/releases the OS lock, and fails closed on unsafe entries. Test byte-for-byte preservation of existing unlocked database.lock and active.lock during each read-only command.",
+      "runtime_status": "not executed"
+    }
+  ],
+  "inherited_risks": [
+    {
+      "title": "Prune ignores removal failures and reports entries as removed",
+      "head_location": "cmd/circula/backup_retention.go:315-326",
+      "main_location": "cmd/circula/snapshot.go:642-652",
+      "assessment": "Confirmed inherited behavior, not reported as a newly introduced PR216 defect. New applyRetentionPlan ignores encrypted unlink and sidecar failures, uses void best-effort secureRemoveDB for plaintext, then appends the filename unconditionally. Existing main pruneBackupsAt likewise ignores removeDBFiles and sidecar removal errors. Failures can leave plaintext or incomplete restore material despite successful removal reporting; new CLI exposes the same limitation.",
+      "suggested_followup": "Return removal/overwrite errors, preserve sidecars until payload deletion is confirmed, and report partial results accurately. Existing tests cover successful deletion only."
+    }
+  ],
+  "bounded_nonfindings": [
+    "No separate fixed-path traversal finding: apply preflights direct backup paths and regular-file/symlink checks; secureRemove/zeroFile use Lstat, single-link checks, no-follow open flags and opened-file identity checks before overwriting.",
+    "Deep verification creates a separate private temporary directory, copies/decrypts into it, checks schema/integrity/ledger, and schedules cleanup. Source review did not identify a direct live database write in that deep-check path.",
+    "Recovery cleanup preserves marker/pre-restore swap evidence and gates stale-work sweeping on absence of detected interrupted restore, private parent and inactive lease. This is source inspection only."
+  ],
+  "limitations": [
+    "Inspected exact-head cached new source/tests plus exact-head GitHub reads of lock.go, lock_unix.go, lock_windows.go, backup_work.go and backupcrypt.go; compared current-main snapshot.go and backupcrypt.go.",
+    "No repository code executed, no tests or probes run, no dependencies installed, no source changes made, and no PR/ref/review/comment mutations performed.",
+    "Did not establish integration compatibility with main, Windows runtime behavior, cleanup durability, or secure erasure guarantees on the underlying storage.",
+    "PR177 retention decision and global integration owner remain untouched; this artifact grants no merge approval or default changes."
+  ]
+}

@@ -10,15 +10,17 @@
 {
   "task_id": "CORE-backup216-safety-review-20261225",
   "owner": "circula-backup216-review-root-20261225",
-  "status": "active_source_review",
+  "status": "released_source_review_two_findings",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-review-20261225",
   "scope": "One independent read-only consolidation review of separately owned PR216@6e7c999b7c02ff4f3f85256b68235c8f923a921f backup pruning/deep verification/restore preview safety and required evidence. No source edits/takeover, productrefs/PRmutations/merge/activation/defaultretention/policy changes or native test claim.",
   "acceptance": "Source-bound concrete findings or bounded nofinding, checked against tests/specs/currentmain; independent reviewer verification. Preserve PR177 policy hold/globalowner; source review not runtime/formal acceptance.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-25-backup216-review/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-25-backup216-review/README.md",
+  "findings": "P1 newlasthealthy safeguard trusts historicalmanifeststatus, canpruneolderintactbackup after newerpayloadcorruption; P2 read-only probeLockHeld invokes PID-writing/truncating lockacquisition. Root+independentreviewer sourceconfirmed; no runtime tests. Ignoredremovalerrors inheritedmainbehavior, notnewregression.",
+  "pending_next": "Existing PR216 sourceowner repairsinexistingcandidate, executes corruption/lockbyte-preservation regressions andactualcombinedqualification/currentrequiredformal-protectiongates. PreservePR177defaultretentionHOLD/globalowner. No sourceedit/PRmutation/CItrigger/integrationtransfer."
 },
 {
   "task_id": "CORE-UX030-page-restore-20261225",

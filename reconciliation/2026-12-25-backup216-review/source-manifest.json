@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "path": "cmd/circula/alert_rules_test.go",
+      "api_blob": "1c77889cda341979e4d4339fed67f08c831af3ca",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 13764,
+      "sha256": "b4e571b2ad185a06dcee4dfa588631671a67a5ccc1a02b653cdeb4503a901726",
+      "native_git_blob": "1c77889cda341979e4d4339fed67f08c831af3ca"
+    },
+    {
+      "path": "cmd/circula/backup_retention.go",
+      "api_blob": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954",
+      "native_git_blob": "2cd68047fc791967c077c561fb6104a9cf91d1bb"
+    },
+    {
+      "path": "cmd/circula/backup_retention_test.go",
+      "api_blob": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e",
+      "native_git_blob": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8"
+    },
+    {
+      "path": "cmd/circula/backup_schedule_metrics_test.go",
+      "api_blob": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 4251,
+      "sha256": "4ccbe2fce59849420ae83da164337570de6f39cac825070364042a12bea93074",
+      "native_git_blob": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f"
+    },
+    {
+      "path": "cmd/circula/backup_verify.go",
+      "api_blob": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde",
+      "native_git_blob": "41179015a148f1597a7476cb9278d9ff17553bc1"
+    },
+    {
+      "path": "cmd/circula/backup_verify_test.go",
+      "api_blob": "3f67304fe320c602604246aa52262ecb4e5c594d",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 28201,
+      "sha256": "a01d509a5d556db2556cadfce4eb6645a4396c56aacb7dc7c2e374101e713489",
+      "native_git_blob": "3f67304fe320c602604246aa52262ecb4e5c594d"
+    },
+    {
+      "path": "cmd/circula/commands.go",
+      "api_blob": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 30288,
+      "sha256": "184eb3f2d5b9c452eda605be06db2bd0f6eb2ab62b83ab76f3009b9f165962c8",
+      "native_git_blob": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62"
+    },
+    {
+      "path": "cmd/circula/config.go",
+      "api_blob": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 37234,
+      "sha256": "938cb682b715a5f23297470fac86ecc396be42e5903d56adbb7fa9943b81e5fb",
+      "native_git_blob": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77"
+    },
+    {
+      "path": "cmd/circula/config_test.go",
+      "api_blob": "c0cca087587b9ae62e572532cb2397aca913a70e",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 14438,
+      "sha256": "fc4c3bed0317daef19f613ab8ce7fa0d519865427cab53176ee6da1d30b4a1a2",
+      "native_git_blob": "c0cca087587b9ae62e572532cb2397aca913a70e"
+    },
+    {
+      "path": "cmd/circula/metrics.go",
+      "api_blob": "0ab0bd62868b16f4994c18fced73ead4b573e24b",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 16013,
+      "sha256": "6c94f05480b2687b7573befc6b93bf202f586480f2495b036117a196c7e2768d",
+      "native_git_blob": "0ab0bd62868b16f4994c18fced73ead4b573e24b"
+    },
+    {
+      "path": "cmd/circula/restore_recovery.go",
+      "api_blob": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 17273,
+      "sha256": "0e21112df673be843db85cdcfb97ac5b2b76fd3887510bad89df2fb74a828573",
+      "native_git_blob": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34"
+    },
+    {
+      "path": "cmd/circula/restore_recovery_test.go",
+      "api_blob": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 13681,
+      "sha256": "9236f4afefdb2a0ff6a556a687672dee7bba390881f4ea53cb60a4de469746fe",
+      "native_git_blob": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0"
+    },
+    {
+      "path": "cmd/circula/serve.go",
+      "api_blob": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d",
+      "native_git_blob": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "api_blob": "ec8412f9dc1f00f26e172177523a00a64eeb8193",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 23582,
+      "sha256": "204a050860467a3da584075a92f50dd7fd6a6d463d187041b08241dfe9c2d497",
+      "native_git_blob": "ec8412f9dc1f00f26e172177523a00a64eeb8193"
+    },
+    {
+      "path": "cmd/circula/lock.go",
+      "api_blob": "6898e7d874dac7b935bfb245631368b17269b5a0",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 947,
+      "sha256": "8c9d01a6ad98d2668467f8e9028e24746b69a0576058a34ce2d8e9341b5afee3",
+      "native_git_blob": "6898e7d874dac7b935bfb245631368b17269b5a0"
+    },
+    {
+      "path": "cmd/circula/lock_unix.go",
+      "api_blob": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0",
+      "native_git_blob": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    {
+      "path": "cmd/circula/lock_windows.go",
+      "api_blob": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
+      "native_git_blob": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    }
+  ],
+  "scope": "17 full UTF8 exact PR216 head source+test+lock files; full bytes/SHA256/nativeGitblob bound to API. 16changedpaths complete metadata pages16+0, 14Go reviewed; TRACE/alerts content outside bounded review. No Go compilation/runtime/tests."
+}

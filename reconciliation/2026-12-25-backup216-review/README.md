@@ -1,0 +1,29 @@
+# PR216 backup/recovery safety review
+
+December25Pacific. Independent SOURCE-ONLY review complete; own review released after evidence preservation. No source repair, runtime acceptance or formal approval. Separately owned PR216 stays OPEN at6e7c999b7c02ff4f3f85256b68235c8f923a921f; currentmain92e00eb4d805d62d62c84956b86c43b3b71a4350 unchanged. Coordinator NEVER main. Global source/integration owner remains active/workers_finished=false; no ownership transfer.
+
+## Two concrete findings
+
+1. **P1: status-only last-healthy safeguard.** backup_retention.go126-130 sets Healthy from parsed historical integrity/ledger status strings;229-248 counts those labels to decide whether another backup needs preservation. A newer backup can suffer ordinary post-creation corruption while its original manifest remains unchanged. With keep-daily=1/keep-monthly=0, its status label satisfies the safeguard and an older intact backup is selected for pruning. readManifest validates metadata, not current payload bytes/authentication. Existing fixtures15-59 use synthetic payloads with a dummy all-a checksum; the safeguard test189-239 varies status fields rather than corrupting real checksummed data. This is an unfulfilled newly claimed safeguard, not proof main previously offered one or a production loss occurred.
+
+   Owner remedy: before any destructive application, establish a retained usable candidate using current regular-file/checksum/size/authentication and applicable deep recoverability checks; otherwise preserve an older verified candidate or refuse pruning. Keep weaker metadata-only health labeled separately. Regression: genuinely checksummed valid older backup and newest subsequently corrupted payload with unchanged ok manifest; older remains preserved or command refuses. Exercise both automatic retention and backup-prune -apply without changing approved defaults.
+
+2. **P2: read-only probe rewrites existing unlocked lock evidence.** backup_verify.go536-543 calls acquireLock from probeLockHeld. Exact-head lock.go20-27 truncates the file and writes the current PID; both Unix and Windows acquisition paths call newDBLock. restore -dry-run therefore changes an existing unlocked database.lock; recovery-check and backup-verify -all likewise probe existing unlocked active.lock files. This is lock-content/timestamp mutation, not demonstrated live database payload mutation. Current dry-run tests cover fresh targets, DB digest, directory counts and held locks; they miss unlocked-lock content preservation.
+
+   Owner remedy: separate noncreating/nonrewriting OS-lock probing from owner-record acquisition; preserve unsafe-entry refusal. Regression: existing unlocked database.lock and work active.lock retain exact bytes and relevant metadata after each read-only command, while an actively held lease remains correctly detected.
+
+Root independently traced both findings; independent-review.json confirms exact locations, source scenarios, tests and remedies. No repository code or synthetic failure reproduction executed. These are source-established paths with unexecuted regression criteria. No native Go/Windows/SQLite, fullcandidate/security/formal/protection acceptance is claimed.
+
+## Inherited residual, not a new regression
+
+Pruning discards unlink/secure-removal errors and reports filenames removed regardless. Currentmain snapshot.go already did this; new applyRetentionPlan315-326 and CLI preserve/expose that limitation. Do not reclassify it as a newly introduced defect. Source owner should separately return failures and accurate partial outcomes, preserving sidecars until payload deletion is confirmed. Secure erasure across storage media is not established by this review.
+
+## Evidence and bounds
+
+source-manifest.json binds17 full exact-head Go source/test/lock files,293412B, to API blob IDs and independently recomputed local SHA256/native Git blob hashes. All16changedpath metadata enumerated16+0;14changedGo files read, TRACE and alert YAML content outside bounded review. Reviewer additionally read backup_work.go/backupcrypt.go remotely; those additional reads are not included in root's17byte-binding count. Main untruncated tree contains no AGENTS.md. Existing CONTRIBUTING/conventions/handoff/TODO/DECISIONS hashes refreshed unchanged; no stale historical status treated current. LocalPython3.12.16stdlib and Git2.56.1 executed successfully; no Python libraries needed/installed, no Go/runtime readiness or execution claim.
+
+PR216 CI51596351191 API success is metadata only: full job/log/checkout qualification was not inspected. PR prose/trial-merge claims remain unverified here. Three PR comments include failed/incomplete review due usage limits, not product test failure; zero formal/inline reviews. No paid reviewer/retry, PR comment/review posting or CI trigger. Protection prior403 UNKNOWN/not retried.
+
+Fresh full262head pages100+100+62+0 plus targeted final31openPRs/page2empty show main and PR heads/bases unchanged. Broader new-head semantic classification remains incomplete;29 inherited historical dispositions remain uncertain. Prior UI2 and QA0412 aids are untouched/CLOSED; no repeat testing, new product branch/ref, PR mutation/closure/merge, activation or deployment. Global ownership, PR177 retention/default decision HOLD, SEC026/GOV021/reviewer-recovery/future15module and all privacy/policy holds remain.
+
+Next recorded PR216/source owner repairs the two confirmed paths in its existing candidate, adds and executes regression cases, obtains independent/formal review as applicable, and qualifies actual combined main tree/current required gates before ordinary serialized guarded merge plus separate actual-main checks. This review does not authorize default activation or retention-policy selection. Preserve this root/source bytes/manifests/review/inventory/publication and prior roots; no cleanup or lostRAW reconstruction. Core remains unfinished.
