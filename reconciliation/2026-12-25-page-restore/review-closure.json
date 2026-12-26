@@ -1,0 +1,56 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_prepared_own_profile_closure_and_bounded_handoff",
+  "review_complete": true,
+  "scope": "Read-only documentation, selected evidence summary, composition, final inventory and closure workflow review. Only this review-closure.json was written for this final task. No source/controller execution, publication, request closure or ownership mutation by reviewer.",
+  "bindings": {
+    "README_sha256": "ccf963d17cb067a9a597df0bdf07e796568d5c4142d67555f0eb8a3b027f3f90",
+    "evidence_browser_v2_sha256": "8a3c39d1ddfdb54d5175a5e392f2e305f17a0fe88e371bef54b0f1c80be0831c",
+    "evidence_browser_v1_failure_sha256": "5b3c5f1ed0bf73ec9b02b0becab73606ed1347f93b9f38731538b68c837779a1",
+    "composition_sha256": "636b69fab6c622b0d12a4bd56d73447578e90468613cae3de95bdf9937aed3dd",
+    "final_inventory_sha256": "76742e1eeb3295afed8cb6c00f92e8aa168fa78b8f97702d08ccae3e4872fc72",
+    "closed_workflow_sha256": "1d593ac367012d608ce858a5eb048e7960216247f9bc3130fb57f5ae94b63c0c",
+    "unchanged_executed_browser_workflow_sha256": "1752241f60f1c7a09ace8eca0bc98d79861f49e14ac4a9065480e447ca13771b",
+    "unchanged_browser_v2_workflow_sha256": "1752241f60f1c7a09ace8eca0bc98d79861f49e14ac4a9065480e447ca13771b",
+    "unchanged_runtime_controller_sha256": "db2cb62c80a87e80dcd86c9b71b34e9472742d0138dfdf53a6ff0841cea1e454"
+  },
+  "resolved_finding": {
+    "description": "Browser documentation initially said .2-second resource samples while controller line 202 uses time.sleep(0.5).",
+    "resolution": "Root corrected README and evidence-browser-v2.resources.abort to .5 seconds. Reviewer reread both corrected fields and confirmed unchanged controller bytes. Node .2-second sampling remains separate."
+  },
+  "checks": {
+    "README_preserves_selected_synthetic_clock_native_BFCache_bounds": true,
+    "first_run_remains_failed_harness_NOTPASS_with_unproven_BFCache_inference": true,
+    "v2_new_changed_harness_qualification_not_Actions_rerun": true,
+    "v2_six_case_before_after_summaries_exactly_match_accepted_result_JSON": true,
+    "three_baseline_three_candidate_six_native_pairs_twelve_snapshots_counts_match": true,
+    "ten_RAW_11355bytes_and_log_379lines_39658bytes_match": true,
+    "129byte_browser_probe_warning_retained_no_all_stderr_empty_overclaim": true,
+    "ZIP_log_source_driver_controller_request_hashes_match_accepted_evidence": true,
+    "resource_observations_cooperative_guard_limits_and_deadlines_accurate": true,
+    "no_screenshot_claim_no_missing_RAW_reconstruction_promise": true,
+    "Node_profile_reused_as_separate_evidence_not_reexecuted_or_browser_relabelled": true,
+    "composition_only_source_compatibility_no_combined_runtime_acceptance": true,
+    "complete_two_file_patch_and_prior_aid_supersession_bounded_to_existing_candidate_reconciliation": true,
+    "final_31_PR_heads_bases_match_entry_31_metadata": true,
+    "cached_changed_files_total_516": true,
+    "final_inventory_distinguishes_cancelled_main_CI_from_scorecard_pages_success": true,
+    "global_owner_active_workers_false_and_semantic_census_limits_preserved": true,
+    "executed_workflow_snapshots_byte_unchanged": true,
+    "closure_workflow_diff_only_adds_exact_launch_SHA_job_guard": true
+  },
+  "closure_guard": {
+    "required_launch_SHA": "8cd09beadec769426980d41de04131fb86102f0b",
+    "predicate": "github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == '8cd09beadec769426980d41de04131fb86102f0b'",
+    "assessment": "A future CLOSED-request receipt commit has a different commit SHA, so the qualify job is skipped before checkout, dependency installation or controller execution. Original executed workflow snapshots remain retained unchanged.",
+    "limit": "This guards future commits using the closure workflow; it does not disable manual Actions reruns of historical workflow snapshots. No such rerun is authorized or claimed."
+  },
+  "accepted_next_step": "Root may preserve the reviewed evidence, publish the guarded closure workflow, mark only this own request/profile CLOSED and release only its own task record. Root should update pending-review/release lifecycle wording to the observed final state. No global integration ownership or substantive hold transfers.",
+  "limits": [
+    "Final inventory was checked for consistency against retained entry metadata; reviewer performed no new external API census or protection lookup in this closure task.",
+    "Closure source review is not evidence that closure has already been published or that a future job has actually skipped.",
+    "Selected native browser and Node acceptance remain scoped as recorded in prior final reviews.",
+    "No Go embedding, authenticated app/server expiry, device matrix, production CSP, screen-reader, combined candidate/full CI/formal/protection or actual-main acceptance is added.",
+    "Recorded active integration owner retains adoption, shared TRACE reconciliation, intended-composition qualification, guarded merge and separate main verification responsibilities."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "guard2_plus_page_restore2_tree": "55abe3c6c1c283d09ed629ccfa609f302d93cefd",
+  "both_order_commands": [
+    [
+      {
+        "args": [
+          "read-tree",
+          "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/complete-page-restore.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/complete-constant-scope.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "write-tree",
+          "--missing-ok"
+        ],
+        "exit": 0,
+        "stdout": "55abe3c6c1c283d09ed629ccfa609f302d93cefd\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "args": [
+          "read-tree",
+          "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/complete-constant-scope.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/complete-page-restore.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "write-tree",
+          "--missing-ok"
+        ],
+        "exit": 0,
+        "stdout": "55abe3c6c1c283d09ed629ccfa609f302d93cefd\n",
+        "stderr": ""
+      }
+    ]
+  ],
+  "limitation": "SourcecompatibilityONLY, notcombinedGoembedding/TRACEfreshness/fullruntime/platform/formal acceptance. Globalrecordedownerchoosesactualintendedexistingcandidate, regeneratessharedTRACEonce andqualifiescombination. No alternative4filepatch/productrefcreated."
+}

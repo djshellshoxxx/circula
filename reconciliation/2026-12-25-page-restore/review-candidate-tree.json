@@ -1,0 +1,25 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_two_file_source_tree_proof",
+  "scope": "Read-only native Git object/tree/blob inspection and patch review; no branch/commit/index mutation or execution tests",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "candidate_tree": "f967ff6fab4059aa92b96451a23abbcc18b4bf4c",
+  "patch_sha256": "2aa548bfc011711c7664ea1457a6542c8d4aee2fe17f69e4ca05fa81ed8df08f",
+  "checks": {
+    "candidate_metadata_and_complete_patch_read": true,
+    "independent_diff_tree_exact_two_modified_paths": true,
+    "tree_app_mode_100644_blob": "60de179602e6bc62fc6873ee981bae636426fb1a",
+    "tree_test_mode_100644_blob": "fc2c3b6ca5b75a261fe67987f52105724a4738a9",
+    "independent_git_hash_object_matches_both_candidate_blobs": true,
+    "patch_contains_only_app_and_test_paths": true,
+    "patch_includes_existing_oldtimer2_capfix_and_three_controls": true,
+    "patch_includes_reviewed_restore_code_harness_and_four_controls": true,
+    "reviewed_prior_21_test_bodies_and_assertions_preserved": true
+  },
+  "limits": [
+    "Candidate tree is source/index evidence with unchanged missing blobs permitted; it is not a complete checkout or runtime build.",
+    "Root fresh-index apply/check/write-tree receipts were read but not rerun by reviewer.",
+    "No product ref update, integration transfer, Go embedding, authentication or policy acceptance follows from this proof."
+  ]
+}

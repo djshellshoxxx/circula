@@ -1,0 +1,17 @@
+{
+  "schema": "circula-native-session-restore/1",
+  "status": "OPEN",
+  "prefix": "reconciliation/2026-12-25-page-restore",
+  "source_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "source_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "baseline_source": "Provided released timer2 old-final snapshot; source/old-final/internal/web/static/app.js",
+  "baseline_sha256": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+  "candidate_file": "app.js",
+  "candidate_sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+  "package_json_sha256": "c3066c8fe2aa1208f9bc9ed29e94ef66135586902b45ccf2a0ca6c98455cc334",
+  "package_lock_sha256": "609fc797f2fa9f6b3381c63ad04410e09e3c54acc58e6f411fee6d6273e2adbb",
+  "driver_sha256": "9c0ca05e6ffe823b7ae985f1cd2e330847c907b031dda91964e227666db49c38",
+  "controller_sha256": "db2cb62c80a87e80dcd86c9b71b34e9472742d0138dfdf53a6ff0841cea1e454",
+  "playwright_version": "1.63.0",
+  "scope": "Synthetic actual native BFCache presentation; no Go/auth/server/full E2E/device/full UX-030 claim. Unsupported/admission blocked is NOTPASS."
+}

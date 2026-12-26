@@ -1,0 +1,45 @@
+{
+  "reviewer": "restore_review",
+  "status": "source_accepted_pending_independent_execution_and_native_browser_evidence",
+  "scope": "Read-only source review; no Go, Node, browser, publishing or closed-profile execution performed",
+  "bindings": {
+    "app.js_sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+    "test_app_messages.cjs_sha256": "b99c0c92456c61e77745ea7200372d46f3e109e9a62916ab096da161cd021305",
+    "comparison": "../circula-currentmain-preservation-20261225/source/old-final"
+  },
+  "checks": {
+    "oldtimer2_capped_deadline_recheck_preserved": true,
+    "all_prior_21_test_bodies_and_assertions_byte_preserved": true,
+    "shared_window_harness_retains_multiple_listeners": true,
+    "clock_jump_does_not_deliver_timeout_tasks": true,
+    "persisted_only_restore_listener": true,
+    "both_timer_ids_cleared_and_nulled_before_recheck": true,
+    "remaining_nonpositive_ends_synchronously": true,
+    "positive_remaining_within_inclusive_lead_shows_warning": true,
+    "future_remaining_hides_stale_box_and_rearms_capped_schedule": true,
+    "safe_login_return_path_for_immediate_ended_branch": true,
+    "network_path_reference_guard_preserved": true,
+    "existing_extension_request_contract_unchanged": true,
+    "no_new_automatic_request_navigation_or_focus": true,
+    "no_server_authentication_default_policy_or_draft_mutation": true
+  },
+  "finding_resolution": {
+    "R1": "Resolved: over() now calls next(); expired restore test asserts pathname+query return href and rejects a network-path reference."
+  },
+  "new_test_review": {
+    "negative_cases": 3,
+    "positive_cases": 1,
+    "red_expectation": "Against unchanged oldtimer2 app: 22 pass, 3 fail; this is a source-derived expectation, not an execution result.",
+    "green_expectation": "Against candidate app: 25 pass; this is a source-derived expectation, not an execution result.",
+    "optional_coverage": "Exact remaining=0/lead boundaries and restored future>timer-cap are not separately exercised by appended cases; branch predicates and unchanged three long-timer controls cover their implementation at source review level."
+  },
+  "pending": [
+    "Browser fixture prelaunch source review",
+    "Coordinator RED/GREEN receipts bound to reviewed source hashes",
+    "Actual native history restoration proof with pageshow.persisted=true and retained document/draft/focus/request evidence"
+  ],
+  "limits": [
+    "Unit harness dispatches synthetic events and alone cannot prove browser back-forward cache behavior.",
+    "Local source acceptance does not close integration, server expiry, authentication, accessibility or policy holds."
+  ]
+}

@@ -10,15 +10,18 @@
 {
   "task_id": "CORE-UX030-page-restore-20261225",
   "owner": "circula-page-restore-root-20261225",
-  "status": "active_restore_repair",
+  "status": "released_page_restore_selected_native_complete",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225",
   "scope": "One isolated UX030 cached-page absolute-expiry recheck increment preserving releasedtimer2 source and all21Nodecontrols. Only internal/web/static/app.js +scripts/test_app_messages.cjs derivedaid; ownsynthetic Node/browser fixtures/evidence. Current31PRheadsbases same/cachepathlists show no overlap; AGownership excludes target, priorown timerwritersreleasedfinished. No productrefs/PR/merge/globalintegration/standardE2E/setup/heldactivation, noauth/serverexpiry/policychanges or closedprofilestatusrerun.",
   "acceptance": "Newrestore regressions REDagainst exactreleasedtimer2 +newcontrols and GREENnewcombinedsource; fullNodeVMsuite/JSsyntax; realChromium BFCache navigation persistedtrue if runtimeallows, controlledclock/syntheticDOM bounds explicit; no browserdownloads/securitylowering; independent source/evidence review/nativeindex treepreimages proof. If cacheunavailable recordfailed/unsupported acceptance notpass.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-25-page-restore/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-25-page-restore/README.md",
+  "qualification": "Local Node24.24.0: exact releasedtimer2 plus updated25tests22PASS/3expectedFAIL; candidate25PASS/0skip. Firstbrowser run51881145802 failed lifecyclewait harness, retained NOTPASS. Reviewed correcteddriver run51882101668/job160403607693/artifact17886476155 SUCCESS: actual sandboxedChrome158.0.8127.88/Node22.23.5/PW1.63.0,6realtrusted persistedBFCache/3baselineRED+3candidateGREEN/12states/draftfocusretained. SyntheticDOM+controlledDate.now only; noGoembed/auth/device/fullUX030/combinedguard2 qualification.",
+  "candidate": "Twofile currentmain aid complete-page-restore.patch9628B/SHA2562aa548bfc011711c7664ea1457a6542c8d4aee2fe17f69e4ca05fa81ed8df08f/treef967ff6fab4059aa92b96451a23abbcc18b4bf4c, baseline92e00eb4d805d62d62c84956b86c43b3b71a4350. Supersedes oldtimer2 for UI only. No productref/PR/adoption/merge.",
+  "pending_next": "Recorded integration owner reconciles fresh actualmain/heads/preimages and adopts completeUI2 ONCE in intended EXISTINGcandidate. CurrentQA041guard2 stays separate; source-only bothorderscomposition55abe3c6c1c283d09ed629ccfa609f302d93cefd is compatibilityONLY. RegenerateTRACEonce on intendedcombination/fullrequiredCI-native-formal-protections, ordinaryserializedguardedmerge+separateactualmainchecks. No integrationtransfer/holds released. OwnprofileCLOSED/no unchangedreruns."
 },
 {
   "task_id": "CORE-QA041-constant-scope-20261225",

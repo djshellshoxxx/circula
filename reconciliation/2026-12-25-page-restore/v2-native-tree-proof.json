@@ -1,0 +1,20 @@
+{
+  "parent_tree": "27a79761a3bcb211db5d5f9eb5d79594dcc5aba9",
+  "expected_tree": "d256a33942e070a92cdba72e9a2a757b905fa97d",
+  "blobs": {
+    "reconciliation/2026-12-25-page-restore/README.md": "3c20043a086afdffdfba998eef84ec442acb9303",
+    "reconciliation/2026-12-25-page-restore/browser-qualify.cjs": "7bdb4b2aab015653ed5fe7d0dcd3304fd4488c22",
+    "reconciliation/2026-12-25-page-restore/browser-request.json": "acb0748bf59de1ffe6f455aec24ed34581cec7dc",
+    "reconciliation/2026-12-25-page-restore/browser-v1-qualify.cjs": "2ad27ff71b11aa8730e06810c37235f2a2591c71",
+    "reconciliation/2026-12-25-page-restore/browser-v1-request.json": "de5d70804bd4a87f000c9661432262c179c6c2c4",
+    "reconciliation/2026-12-25-page-restore/browser-v1-controller.py": "58cab2fb866d0e3893f6973313d6e47041912d16",
+    "reconciliation/2026-12-25-page-restore/evidence-browser-v1-failure.json": "ae5d65125a3bf9e7c2495f2a61cd7da19d1fff65",
+    "reconciliation/2026-12-25-page-restore/review-browser-v2-prelaunch.json": "b12131e673431e078bad5716cec161435bb21b8b"
+  },
+  "changed_ancestor_trees": {
+    "reconciliation/2026-12-25-page-restore": "fca0155b04109285540a6e5a88da0375ba0ebdd5",
+    "reconciliation": "26b67584608ca599f06e3ca4f5ee52478408d630",
+    "": "d256a33942e070a92cdba72e9a2a757b905fa97d"
+  },
+  "bounds": "Native Git mktree with unchanged missing objects allowed; not full coordinator checkout or independent publication Merkle review."
+}

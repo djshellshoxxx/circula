@@ -1,0 +1,70 @@
+name: Isolated native session restore qualification
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-25-page-restore/browser-request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-native-session-restore-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == '8cd09beadec769426980d41de04131fb86102f0b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Check out the exact locked Playwright project source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 92e00eb4d805d62d62c84956b86c43b3b71a4350
+          path: source
+          persist-credentials: false
+      - name: Verify exact manifests before installing locked project dependencies
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt/reconciliation/2026-12-25-page-restore
+          SOURCE: ${{ github.workspace }}/source
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          folder = Path(os.environ['RECEIPT'])
+          source = Path(os.environ['SOURCE'])
+          request = json.loads((folder / 'browser-request.json').read_text())
+          assert request['status'] == 'OPEN'
+          assert request['source_commit'] == '92e00eb4d805d62d62c84956b86c43b3b71a4350'
+          for filename, key in [('package.json', 'package_json_sha256'), ('package-lock.json', 'package_lock_sha256')]:
+              assert hashlib.sha256((source / 'e2e' / filename).read_bytes()).hexdigest() == request[key]
+          for filename, key in [('browser-controller.py', 'controller_sha256'), ('browser-qualify.cjs', 'driver_sha256')]:
+              assert hashlib.sha256((folder / filename).read_bytes()).hexdigest() == request[key]
+          print('Reviewed request, controller and locked manifests verified.')
+          PY
+      - name: Install only locked project dependencies without scripts or browser downloads
+        working-directory: ${{ github.workspace }}/source/e2e
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run bounded synthetic native BFCache RED and GREEN
+        run: >-
+          python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-25-page-restore/browser-controller.py"
+          --source "${{ github.workspace }}/source"
+          --output "${{ runner.temp }}/circula-native-session-restore-evidence"
+      - name: Retain complete evidence including unsupported or admission failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: isolated-native-session-restore-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/circula-native-session-restore-evidence
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,490 @@
+{
+  "run": 51882101668,
+  "attempt": 1,
+  "job": 160403607693,
+  "artifact": 17886476155,
+  "launched_commit": "8cd09beadec769426980d41de04131fb86102f0b",
+  "status": "PASS_SELECTED_NATIVE_BFCACHE",
+  "actual_browser": "Google Chrome 158.0.8127.88",
+  "node": "v22.23.5",
+  "playwright": "1.63.0",
+  "zip": {
+    "bytes": 15518,
+    "sha256": "763d71711fb4c8aa05c2c2a434700366aecd28e10991efc992424150a7b12349"
+  },
+  "outer_members_crc_exact": 16,
+  "nested_members_crc_exact": 15,
+  "workflow_log": {
+    "bytes": 39658,
+    "sha256": "c08c12ecc987a5473467fe26c4a0c7f06a3fd4b7f9834d5d0e2e2593917deaac",
+    "lines": 379
+  },
+  "RAW": {
+    "files": 10,
+    "bytes": 11355,
+    "complete": true,
+    "driver_stderr_empty": true,
+    "browser_version_stderr": "129B Chrome stable-channel warning retained; not empty stderr for all probes"
+  },
+  "runtime_input_hashes_pre_post_equal": true,
+  "source_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "source_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "app": {
+    "bytes": 7224,
+    "sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc"
+  },
+  "test": {
+    "bytes": 26097,
+    "sha256": "b99c0c92456c61e77745ea7200372d46f3e109e9a62916ab096da161cd021305"
+  },
+  "controller": {
+    "bytes": 11902,
+    "sha256": "db2cb62c80a87e80dcd86c9b71b34e9472742d0138dfdf53a6ff0841cea1e454"
+  },
+  "driver": {
+    "bytes": 12743,
+    "sha256": "9c0ca05e6ffe823b7ae985f1cd2e330847c907b031dda91964e227666db49c38"
+  },
+  "request_open": {
+    "bytes": 1124,
+    "sha256": "029802816e55b4a95dc8bff6abf69da228d5a23a331949310a2c4da087e4f09f"
+  },
+  "summary": {
+    "baseline_expected_stale": 3,
+    "candidate_fixed": 3,
+    "native_BFCache_true": 6,
+    "trusted_persisted_pagehide_pageshow_pairs": 6,
+    "before_after_snapshots": 12,
+    "retained_draft_focus_cases": 6,
+    "pageerrors": 0,
+    "console_messages": 0
+  },
+  "cases": [
+    {
+      "name": "expired",
+      "kind": "baseline",
+      "expected": "hidden",
+      "status": "EXPECTED_BASELINE_RED",
+      "native_BFCache": true,
+      "before": {
+        "instance": "ao6ccitr9jk",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.800000000017462,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 63.20000000001164,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-expired",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-expired&case=expired"
+      },
+      "after": {
+        "instance": "ao6ccitr9jk",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.800000000017462,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 76.40000000002328,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 97.5,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 134,
+        "now": 1798251308000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-expired",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-expired&case=expired"
+      },
+      "browser_request_count": 3
+    },
+    {
+      "name": "expired",
+      "kind": "candidate",
+      "expected": "ended",
+      "status": "CANDIDATE_GREEN",
+      "native_BFCache": true,
+      "before": {
+        "instance": "3opt0ac5dry",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 15.89999999999418,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 61.30000000001746,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: candidate-expired",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-expired&case=expired"
+      },
+      "after": {
+        "instance": "3opt0ac5dry",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 15.89999999999418,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 74.10000000000582,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 105.39999999999418,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 372,
+        "now": 1798251308000,
+        "expires": 1798251248000,
+        "hidden": false,
+        "visible": true,
+        "message": "Your session has ended.",
+        "extendHidden": true,
+        "draft": "Retained unsent draft: candidate-expired",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-expired&case=expired"
+      },
+      "browser_request_count": 3
+    },
+    {
+      "name": "warning-window",
+      "kind": "baseline",
+      "expected": "hidden",
+      "status": "EXPECTED_BASELINE_RED",
+      "native_BFCache": true,
+      "before": {
+        "instance": "7or075ohhcx",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.39999999999418,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 61.39999999999418,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-warning-window",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-warning-window&case=warning-window"
+      },
+      "after": {
+        "instance": "7or075ohhcx",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.39999999999418,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 71,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 96.39999999999418,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 140,
+        "now": 1798251158000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-warning-window",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-warning-window&case=warning-window"
+      },
+      "browser_request_count": 3
+    },
+    {
+      "name": "warning-window",
+      "kind": "candidate",
+      "expected": "warning",
+      "status": "CANDIDATE_GREEN",
+      "native_BFCache": true,
+      "before": {
+        "instance": "qjv6vtgdcxa",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.89999999999418,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 65.59999999997672,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: candidate-warning-window",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-warning-window&case=warning-window"
+      },
+      "after": {
+        "instance": "qjv6vtgdcxa",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 17.89999999999418,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 73.69999999998254,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 98.09999999997672,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 139.69999999998254,
+        "now": 1798251158000,
+        "expires": 1798251248000,
+        "hidden": false,
+        "visible": true,
+        "message": "Session ends at 12:34. Extend it.",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: candidate-warning-window",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-warning-window&case=warning-window"
+      },
+      "browser_request_count": 3
+    },
+    {
+      "name": "future-clears-stale-warning",
+      "kind": "baseline",
+      "expected": "warning",
+      "status": "EXPECTED_BASELINE_RED",
+      "native_BFCache": true,
+      "before": {
+        "instance": "nfahny1wj8",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 26.29999999998836,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 78.29999999998836,
+        "now": 1798251158000,
+        "expires": 1798251248000,
+        "hidden": false,
+        "visible": true,
+        "message": "Session ends at 12:34. Extend it.",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-future-clears-stale-warning",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-future-clears-stale-warning&case=future-clears-stale-warning"
+      },
+      "after": {
+        "instance": "nfahny1wj8",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 26.29999999998836,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 85.10000000000582,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 108.79999999998836,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 155.70000000001164,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": false,
+        "visible": true,
+        "message": "Session ends at 12:34. Extend it.",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: baseline-future-clears-stale-warning",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=baseline&key=baseline-future-clears-stale-warning&case=future-clears-stale-warning"
+      },
+      "browser_request_count": 3
+    },
+    {
+      "name": "future-clears-stale-warning",
+      "kind": "candidate",
+      "expected": "hidden",
+      "status": "CANDIDATE_GREEN",
+      "native_BFCache": true,
+      "before": {
+        "instance": "f47tacjprhf",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 27,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 75,
+        "now": 1798251158000,
+        "expires": 1798251248000,
+        "hidden": false,
+        "visible": true,
+        "message": "Session ends at 12:34. Extend it.",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: candidate-future-clears-stale-warning",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-future-clears-stale-warning&case=future-clears-stale-warning"
+      },
+      "after": {
+        "instance": "f47tacjprhf",
+        "events": [
+          {
+            "type": "pageshow",
+            "persisted": false,
+            "trusted": true,
+            "realPerformance": 27,
+            "visibility": "visible"
+          },
+          {
+            "type": "pagehide",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 84.70000000001164,
+            "visibility": "visible"
+          },
+          {
+            "type": "pageshow",
+            "persisted": true,
+            "trusted": true,
+            "realPerformance": 108.80000000001746,
+            "visibility": "visible"
+          }
+        ],
+        "realPerformance": 153.70000000001164,
+        "now": 1798251068000,
+        "expires": 1798251248000,
+        "hidden": true,
+        "visible": false,
+        "message": "Session ends at 12:34. Extend it.",
+        "extendHidden": false,
+        "draft": "Retained unsent draft: candidate-future-clears-stale-warning",
+        "focus": "draft",
+        "loadingBusy": null,
+        "url": "http://127.0.0.1:33581/a?kind=candidate&key=candidate-future-clears-stale-warning&case=future-clears-stale-warning"
+      },
+      "browser_request_count": 3
+    }
+  ],
+  "resources": {
+    "duration_seconds": 17.754712082999987,
+    "observed_min_output": 94326198272,
+    "observed_min_host_available": 15219687424,
+    "admission": "1GiB output/3.5GiB host plus cgroup headroom if finite",
+    "abort": "512MiB output/2GiB host/.5s samples; 16MiB evidence limit abort NOTPASS",
+    "deadlines": "210s controller child/180s driver/12min Actions job",
+    "limits": "Cooperative guards; no hard RSS/output caps, host reservation or continuous whole-host audit."
+  },
+  "first_failed_attempt": "evidence-browser-v1-failure.json remains FAILED_HARNESS_NOTPASS; no Actions rerun, original sources and RAW preserved. Only V2 harness wait/failurecapture changed after review.",
+  "bounds": [
+    "Actual sandboxed browser and native BFCache; synthetic loopback DOM and controlled Date.now only.",
+    "No Go embedding/authenticated application/server expiry/device/real elapsed session/full UX030/CSP-accessibility or comprehensive network-security acceptance.",
+    "Host controller rehashed source/driver/runtime ELFs pre/post; no independent local rehash of hosted ELF bytes or full source tree.",
+    "Node25 profile is separate reused evidence, not re-executed or relabeled as browser tests.",
+    "No screenshots captured, no standard Playwright config/globalsetup or held activation.",
+    "Commitments are not a promise to reconstruct missing RAW."
+  ]
+}
