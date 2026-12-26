@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-25-snapshot217-regressions",
   "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
   "tree": "7568f5f2631451a041a934134a05055b2e80024e",
@@ -53,5 +53,11 @@
   },
   "forbidden_output_markers": [
     "SNAP217_SETUP_FAILURE"
-  ]
+  ],
+  "closure": {
+    "run": 51914680427,
+    "job": 160507712586,
+    "artifact": 17899610312,
+    "result": "EXPECTED_RED_PRODUCT_FINDING"
+  }
 }

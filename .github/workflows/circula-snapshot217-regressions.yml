@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 missing-source snapshot regressions 20261225'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 missing-source snapshot regressions 20261225' && github.sha == '9b5d87baf6ee44898f3d46b2bd8f9fb3ea448054'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

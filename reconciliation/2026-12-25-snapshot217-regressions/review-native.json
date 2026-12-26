@@ -1,0 +1,86 @@
+{
+  "archive": {
+    "bytes": 948867,
+    "crc_verified": true,
+    "extracted_bytes_match": true,
+    "file": "native-original.zip",
+    "files": 105,
+    "private_file_mode": "0600",
+    "sha256": "ee7263cf71fb9572537fb26075edf2a7b22cacf6f651181d01f4cf5b9b2187df"
+  },
+  "conclusion": "The isolated native helper-level run confirms that snapshotReadOnlyForCheck created a previously absent regular source file of zero bytes, returned nil, and produced a valid 4096-byte SQLite destination. The exact existing-source positive control passed, preserving integer 217 and closed main source bytes. The negative test and package correctly failed; the controller and hosted job correctly accepted only this qualified expected RED.",
+  "documentation_review": {
+    "cached_source_files_checked_against_native_manifest": 4,
+    "closed_request_only_changes": [
+      "status CLOSED",
+      "launch_authorized false",
+      "exact run/job/artifact/result closure metadata"
+    ],
+    "closure_publication": "Reviewed prepared exact-launch guard and CLOSED request. Publishing was outside this independent review.",
+    "evidence_json_all_native_metrics_and_markers_verified": true,
+    "executed_open_request_preserved_in_native_inputs": true,
+    "files": {
+      "README.md": "865784a7138eb6888d96c77ab5eb1bf574dddc00f326ebc795e17f22eec2708b",
+      "closure-workflow.yml": "5d543ded8dd80d7b178c521ce7c03d48e85b980ecd03e7898cb55b96db8d1aa3",
+      "evidence.json": "db42e84e9f6e0ee3f77b46ac51096b19df8fbb365101e5dade99e72371affe5e",
+      "regressions.patch": "9f6c0d31c011212a63fde1bffbda1b57429b1d40375f71d800254f590e8139ad",
+      "request.json": "81f638f95f5f3af348bf4e1c5306cc92c8e6ff576639e0bd2164e729ba544670",
+      "source-manifest.json": "0b06b97c6e16302f11f0fbd66b30b1163e47a71f3e07097fae62b9d6d2ce3f36"
+    },
+    "patch_scope": "One new test file, byte-identical to executed pinned test; no existing owners changed.",
+    "readme_scope": "Helper-level absent-source creation and false success; explicitly does not claim CLI deletion race, live WAL inconsistency, content corruption, production loss, general PR readiness, or independent rehash of unarchived source/SDK. Existing owner adoption and qualification obligations are retained.",
+    "status": "NO_BLOCKERS"
+  },
+  "findings": [],
+  "limits": [
+    "Evidence is for this exact source HEAD/tree and two added helper-level tests only.",
+    "No command-level behavior, WAL consistency, concurrent-writer behavior, race behavior, production state, or general PR qualification is established.",
+    "Source and SDK invariance are reviewed from the complete controller receipts and manifests; SDK binary contents are not included in the artifact.",
+    "Review read artifacts and performed independent standard-library validation only; it did not execute source, controller, tests, applications, or publish actions."
+  ],
+  "review_complete": true,
+  "run": {
+    "artifact_id": 17899610312,
+    "job_id": 160507712586,
+    "launch_commit": "9b5d87baf6ee44898f3d46b2bd8f9fb3ea448054",
+    "run_id": 51914680427
+  },
+  "status": "ACCEPTED_EXPECTED_RED_PRODUCT_FINDING",
+  "verified": {
+    "all_raw_bytes_hashes_verified": true,
+    "closure_workflow_only_change": "job condition additionally requires exact launch commit 9b5d87baf6ee44898f3d46b2bd8f9fb3ea448054",
+    "closure_workflow_sha256": "5d543ded8dd80d7b178c521ce7c03d48e85b980ecd03e7898cb55b96db8d1aa3",
+    "created_source_bytes": 0,
+    "evidence_manifest_entries": 104,
+    "full_log_receipts_equal": true,
+    "go_test_exit": 1,
+    "go_test_receipt": 26,
+    "go_test_stderr_bytes": 0,
+    "input_pins": {
+      "qualify.py": "39adf36063789809a9a64544b0a9ac7379dffd0c4da0b9017e0f80b04d6859b3",
+      "request.json": "2742b3b8a14a287fff4e195dc890091ed232dea8b548d69ea7246ea667b9dd6b",
+      "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+      "workflow.yml": "b216edf106d5952f426519bd3b6f255d196b2d611a656616a5aa47a1bfaa64a5"
+    },
+    "inputs_final_integrity_mismatches": [],
+    "positive_control_closed_source_bytes_unchanged": true,
+    "positive_control_exact_integer": 217,
+    "raw_json_events": 14,
+    "raw_streams": 86,
+    "receipts": 43,
+    "reconstructed_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "sdk_final_integrity_mismatches": [],
+    "sdk_prepost_equal": true,
+    "sdk_tools": 6,
+    "source_api_baseline_blob_mode_equal": true,
+    "source_before_after_equal": true,
+    "source_files": 2718,
+    "source_final_integrity_mismatches": [],
+    "terminal": {
+      "": "fail",
+      "TestOPS217SnapshotExistingSourceControl": "pass",
+      "TestOPS217SnapshotMissingSourceReadOnly": "fail"
+    },
+    "valid_snapshot_bytes": 4096
+  }
+}

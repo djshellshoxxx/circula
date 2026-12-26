@@ -1,0 +1,69 @@
+{
+  "run": 51914680427,
+  "job": 160507712586,
+  "artifact": 17899610312,
+  "result": {
+    "application_started": false,
+    "commands": 43,
+    "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "minimum": {
+      "disk": 89466654720,
+      "memory": 14950133760
+    },
+    "race_run": false,
+    "seconds": 65.439096542,
+    "status": "EXPECTED_RED_PRODUCT_FINDING",
+    "tree": "7568f5f2631451a041a934134a05055b2e80024e"
+  },
+  "zip": {
+    "bytes": 948867,
+    "sha256": "ee7263cf71fb9572537fb26075edf2a7b22cacf6f651181d01f4cf5b9b2187df",
+    "members": 105,
+    "manifest_bindings": 104
+  },
+  "log": {
+    "bytes": 97290,
+    "sha256": "3a331b47c4c4b401665ba1d37bf2dbcf857e7b7e4eee912b9585e0e1cb2035b8",
+    "lines": 779
+  },
+  "raw": {
+    "streams": 86,
+    "bytes": 1123710
+  },
+  "json_events": 14,
+  "terminals": {
+    "TestOPS217SnapshotMissingSourceReadOnly": "fail",
+    "TestOPS217SnapshotExistingSourceControl": "pass",
+    "": "fail"
+  },
+  "goenv": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOOS": "linux",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "source_bindings": 2718,
+  "sdk_bindings": 6,
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-p=2",
+    "-parallel=2",
+    "-timeout=14m",
+    "-run",
+    "^(TestOPS217SnapshotMissingSourceReadOnly|TestOPS217SnapshotExistingSourceControl)$",
+    "./cmd/circula"
+  ],
+  "markers": [
+    "zz_snapshot217_regression_test.go:40: SNAP217_CREATED_SOURCE: helper returned nil and a valid snapshot after creating the previously absent regular source; source_bytes=0 dest_bytes=4096",
+    "zz_snapshot217_regression_test.go:95: SNAP217_CONTROL_OK: synthetic value preserved and closed source bytes unchanged"
+  ],
+  "bounds": "Direct helper missing-source synthetic case, not command-level deletion race, live WAL inconsistency/corruption, fullsuite/race/platform/formal/protection or fix qualification. Host full source/SDK hashing plus independent metadata and archived byte review; not independent rehash of unarchived binaries/all source. RAW commitments not durable reparse promise."
+}

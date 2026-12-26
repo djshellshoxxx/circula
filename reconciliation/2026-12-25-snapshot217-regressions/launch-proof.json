@@ -1,0 +1,60 @@
+{
+  "claim": "d4553dc0873deb84351a421571bcf10b10671ae1",
+  "claimTree": "f6bd22fdcbd2edce865b6f4bad32e68b11af5782",
+  "launch": "9b5d87baf6ee44898f3d46b2bd8f9fb3ea448054",
+  "launchTree": "657c7ecab52c4983a0b9a0d11b04c60c912a6a01",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/README.md",
+      "sha": "ab7090552275cb47237eb664a70debfa83a604ee"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/snapshot_regression_test.go",
+      "sha": "48ab080fccdc8dbd3d9e7eb26a020c6a79e53066"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/qualify.py",
+      "sha": "5049a080e702269c2ea6826ae35f9f1b51372243"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/workflow.yml",
+      "sha": "ac6db335795a515f3bdee23b3be0e6ef6d54ab56"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/request.json",
+      "sha": "1c3da9f8cc8f3f39a65f680ac422240b4f76e610"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/prepared-request.json",
+      "sha": "f0cc57fff8c92a85d5c4eee297ab1823d5028b23"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/notes.md",
+      "sha": "9ffd53ffcbd58a9c3f2eb4981a3054583dd95d2c"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/controller-notes.md",
+      "sha": "aaca1305fa8c66a5cc09cb3cf1cff4cda378ae8d"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/review-prelaunch.json",
+      "sha": "1f5502adf44e361b6c46c6dda93621254e4747af"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/inventory.json",
+      "sha": "f59baaa52c9e6522a7064041a1a1c4d840e3b276"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/regressions.patch",
+      "sha": "5a225ef8ad3a61a201f445550ee7b08f94508f7b"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-regressions/test-candidate.json",
+      "sha": "7999d87b6c3ce4a27d60bce1be0ce3407df94193"
+    },
+    {
+      "path": ".github/workflows/circula-snapshot217-regressions.yml",
+      "sha": "ac6db335795a515f3bdee23b3be0e6ef6d54ab56"
+    }
+  ]
+}

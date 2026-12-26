@@ -1,0 +1,22 @@
+{
+  "cmd/circula/db_check.go": {
+    "git_blob": "c2252e6b3c14680c6f88894585bf58c7aadca9c4",
+    "sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+    "bytes": 13929
+  },
+  "cmd/circula/schema.go": {
+    "git_blob": "d17d356cb0b5041194f3fd0643980462fa254399",
+    "sha256": "ef030f0932fbd003e229c9e0078a417266dca46671ab5206e50e54640f2b9472",
+    "bytes": 4868
+  },
+  "internal/store/inspect.go": {
+    "git_blob": "0521fbbe3013294b0ce3ef4dc3cbc9a40035835e",
+    "sha256": "8554f19b12a293929fc132760a5e08eabe60d85ecfb06bcb80a63da433f73a7f",
+    "bytes": 6403
+  },
+  "cmd/circula/db_check_test.go": {
+    "git_blob": "5d4145405e4699ddf81dea5eb57052edce610132",
+    "sha256": "b183649c2cc27b01fbfc21287c3e82c56bef921eaac315eb430d6f7d48810df8",
+    "bytes": 6643
+  }
+}
