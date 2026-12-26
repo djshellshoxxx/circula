@@ -1,0 +1,65 @@
+{
+  "findings": [],
+  "inputs": {
+    "README.md": "8dca5a95f6956a3581870f5c5672495aac9eba4e16724202134205542fd28210",
+    "candidate-final.index": "0c073bde74a9616d59be1661c36f04dbbadb3084c5105934a01377006c08dcfe",
+    "candidate.json": "f5d6a24ec774f2f72b3ca456f0b9060e67eba5c7fa65d2795cba2689e45d0886",
+    "complete-repair.patch": "29d2021b07fb096f52c1576a35f70e596d1a8cab74289761c7128d581256930b",
+    "controller-notes.md": "1427cf3e311db2fa5f0801bd49201ac093ae896c9a8952c31a6cfa97a1326f12",
+    "db_check.go": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+    "notes.md": "f2fc0bc777ae56fadce6d2728516a12c1aa9189af9bec1330f05a3d37c216359",
+    "prepared-request.json": "39d2113ce6320a4cfa12773b68315c974634a6edca97bc5fb764212b891edd93",
+    "qualify.py": "39c66423ebb852f928b23290610fcab68bfa17a2ee5131bcbd8371f37eeae98b",
+    "request.json": "39d2113ce6320a4cfa12773b68315c974634a6edca97bc5fb764212b891edd93",
+    "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+    "workflow.yml": "5790b427f8d6101de53b57d275ec0fd24a502ddc263a3ec8e62fad51dfb90d35"
+  },
+  "limits": [
+    "Static prelaunch acceptance is not native execution evidence and does not itself authorize opening or publication.",
+    "Candidate tree verification uses the prior native manifest and local index; it does not claim a complete local source checkout or original commit ancestry was reconstructed. Unchanged object contents may be absent locally.",
+    "The positive regression concerns a closed synthetic source main file and exact value 217. Existing db-check acceptance checks selected behavior, including writer-lock and main-file hash controls; no live WAL/SHM immutability, command-level deletion race, concurrency consistency, all failure cleanup, race/full-suite, cross-platform, formal review or general PR readiness is established.",
+    "The runner-local candidate commit is not a production or PR ref mutation and must remain unpublished. Source-owner adoption, trace regeneration, full required gates and separate actual-main qualification remain outside this review."
+  ],
+  "nonblocking_observations": [
+    "Destination cleanup remains an internal caller contract rather than a general arbitrary-path or non-alias guarantee. Passing a pre-existing or aliased destination to this helper is outside the reviewed production caller contract; the notes correctly bound that behavior.",
+    "The source repair deliberately converts unsupported read-only snapshot conditions into errors. These selected tests cannot qualify all read-only-permission, cancellation or live WAL/SHM conditions."
+  ],
+  "request_state": {
+    "launch_authorized": false,
+    "status": "PREPARED_NOT_OPEN"
+  },
+  "review_complete": true,
+  "review_type": "independent static prelaunch review",
+  "reviewed_baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "reviewed_baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "reviewed_candidate_tree": "a5643efd960ef670f8d8b6ed94853d841c21bec5",
+  "source_bindings": {
+    "baseline_db_check_git_blob": "c2252e6b3c14680c6f88894585bf58c7aadca9c4",
+    "baseline_db_check_sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+    "baseline_manifest_entries": 2718,
+    "baseline_tree_independently_reconstructed": true,
+    "candidate_final_index_matches_all_reconstructed_paths_modes_blobs": true,
+    "candidate_index_checksum_verified": true,
+    "candidate_index_entries": 2719,
+    "candidate_index_version": 2,
+    "candidate_tree_independently_reconstructed": true,
+    "derived_db_check_sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+    "derived_helper_bytes_with_single_trailing_newline": 387,
+    "derived_helper_sha256": "31d05ed25a36950e897cb489d3b2cc562fdfedd5685f0193206e57f31ebbf25c",
+    "outside_helper_bytes_identical": true,
+    "unchanged_regression_sha256": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720"
+  },
+  "status": "NO_BLOCKERS",
+  "verified": [
+    "Only snapshotReadOnlyForCheck changes within the derived db_check.go. The prefix and suffix outside that helper exactly match cached API-bound source. Source-writing openRaw and unsynchronized database/WAL/SHM copy fallbacks are absent; read-only open and VACUUM failures retain contextual wrapped errors.",
+    "The immediate read-only-open failure returns without destination cleanup because it has made no snapshot attempt. VACUUM failure retains the existing destination scrub behavior. The sole current caller creates a private temporary directory and passes an absent destination distinct from source; this inherited precondition is stated in the notes and README.",
+    "The prior snapshot regression source is byte-identical. GREEN requires exactly its two named tests and package PASS, exit 0, no subtests, empty stderr, no creation/setup markers, and the named positive-control marker. The missing-source test passes only when source remains absent and helper returns an error; it has no success marker.",
+    "The separate normal existing-db-check command selects exactly the three existing top-level tests. All actual test/subtest identifiers must be under these roots, have unique run and PASS terminal events, and the package must PASS with exit 0 and empty stderr. SKIP, FAIL, missing/duplicate terminals, unexpected identities, build/panic and setup/environment failures cannot qualify.",
+    "Independently reconstructed the exact baseline tree from the prior native 2718-entry source manifest, then reconstructed the candidate tree after changing only the repair blob and adding the verbatim regression blob. Parsed the fresh candidate-final.index, verified its checksum and all 2719 path/mode/blob entries against that reconstructed candidate. This agrees with the recorded four successful native index commands.",
+    "The controller binds detached baseline HEAD/tree/index, complete tracked source blobs/hashes/modes, module pins and repair preimage before writing only the two allowlisted files. It stages only those paths, checks the pinned candidate tree, and makes an ordinary runner-local commit without hook or signing bypass. The dynamic candidate has the exact original baseline as sole parent and a clean index/worktree with build stamping enabled.",
+    "Candidate manifests after construction, snapshot tests, existing-db-check tests and final checks must remain identical. Original source owners and modes beyond the repair are preserved. Runtime, module path, six SDK tool hashes and all five receipt input hashes are bound before/after; failure paths retain direct final-integrity snapshots without diagnostic or cleanup children.",
+    "The controller and workflow retain complete fsynced RAW stdout/stderr, command/exit/hash/duration receipts, process-group termination, capacity admission and monitoring, child/root deadlines, isolated caches and read-only modules. Workflow admission precedes separate source checkout and exact Go setup; artifact retention allowlists RAW, JSON and copied inputs, excluding caches and temporary fixtures.",
+    "The workflow is scoped to the dedicated request path, coordinator branch, repository and unique launch message, with immutable action pins and read-only token permissions. The reviewed request and prepared-request are identical and remain PREPARED_NOT_OPEN with launch_authorized false.",
+    "Controller Python syntax was validated by ast.parse without executing the controller. Review used only cached reads and standard-library static verification; no source, controller, Go, tests, application, publication, policy or activation action was executed by this reviewer."
+  ]
+}

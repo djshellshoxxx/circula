@@ -1,0 +1,51 @@
+{
+  "baseline": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "candidate_tree": "a5643efd960ef670f8d8b6ed94853d841c21bec5",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-snapshot217-repair-20261225/complete-repair.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-snapshot217-repair-20261225/complete-repair.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "a5643efd960ef670f8d8b6ed94853d841c21bec5\n",
+      "stderr": ""
+    }
+  ],
+  "patch_bytes": 7647,
+  "patch_sha256": "29d2021b07fb096f52c1576a35f70e596d1a8cab74289761c7128d581256930b",
+  "preimage_sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+  "db_check_sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+  "preparation": "Earlier missing-preimage-object failure resolved adding exactnativeAPIboundblob; draftsource cleanuprefined BEFOREexecution; missingunchangedobjects permitted notfullcheckout/ancestry."
+}

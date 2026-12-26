@@ -1,0 +1,65 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "launch_authorized": false,
+  "prefix": "reconciliation/2026-12-25-snapshot217-repair",
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "test_path": "cmd/circula/zz_snapshot217_regression_test.go",
+  "test_sha256": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+  "controller_sha256": "39c66423ebb852f928b23290610fcab68bfa17a2ee5131bcbd8371f37eeae98b",
+  "workflow_sha256": "5790b427f8d6101de53b57d275ec0fd24a502ddc263a3ec8e62fad51dfb90d35",
+  "selected_tests": [
+    "TestOPS217SnapshotMissingSourceReadOnly",
+    "TestOPS217SnapshotExistingSourceControl"
+  ],
+  "expected_terminal": {
+    "": "pass",
+    "TestOPS217SnapshotMissingSourceReadOnly": "pass",
+    "TestOPS217SnapshotExistingSourceControl": "pass"
+  },
+  "module_files": {
+    "go.mod": {
+      "blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "go.sum": {
+      "blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    }
+  },
+  "actual_go_required": "go1.26.12 linux/amd64",
+  "cgo_enabled": "1",
+  "race": false,
+  "scope": "ONE isolated hosted Linux GREEN read-only snapshot repair qualification at exact PR217 baseline; runner-local committed two-file candidate with build stamping enabled; exact two snapshot tests and separate exact three existing db-check tests; all PASS/exit 0; no race/full-suite inference",
+  "forbidden": [
+    "application or server launch",
+    "E2E or global setup",
+    "activation",
+    "production state",
+    "existing test owner edits",
+    "old request/profile edits or reruns",
+    "publishing runner-local candidate commit"
+  ],
+  "blockers": [
+    "Root binding and static review of repair/test/preimage/candidate-tree/controller/workflow pins; separate authorization to OPEN"
+  ],
+  "required_output_markers": {
+    "TestOPS217SnapshotExistingSourceControl": [
+      "SNAP217_CONTROL_OK"
+    ]
+  },
+  "forbidden_output_markers": [
+    "SNAP217_CREATED_SOURCE",
+    "SNAP217_SETUP_FAILURE"
+  ],
+  "candidate_tree": "a5643efd960ef670f8d8b6ed94853d841c21bec5",
+  "repair_path": "cmd/circula/db_check.go",
+  "db_check_sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+  "db_check_preimage_sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+  "existing_dbcheck_tests": [
+    "TestDBCheckHealthyAndVerifyLedgerWhileLocked",
+    "TestDBCheckDetectsLedgerFailureExit3",
+    "TestDBCheckErrorAndPendingMigrationCases"
+  ],
+  "existing_dbcheck_scope": "exact three top-level tests; actual subtests permitted; all PASS; package PASS; exit 0; no race/full-suite inference"
+}
