@@ -1,0 +1,49 @@
+{
+  "status": "ACCEPTED_FAILURE_CLASSIFICATION_FIXTURE_EXACT_DACL_RESTORE_NOT_PRODUCT_DEFECT",
+  "reviewer": "independent wsn_review",
+  "run": 51977053046,
+  "job": 160704715049,
+  "artifact": 17922654287,
+  "zip_bytes": 510024,
+  "zip_sha256": "b5cc91aaafb9cc6b797acbc61535f7a7c5039947a99a17b7e4a33f9d64d461a9",
+  "unique_CRC_files": 93,
+  "exact_local0600_extraction": true,
+  "receipts": 22,
+  "RAW_files": 44,
+  "RAW_bytes": 281392,
+  "controller_commands": 18,
+  "controller_commands0_ok": 17,
+  "Go_test_exit1": 1,
+  "native_helper_controls": 4,
+  "helper_positive0": 2,
+  "helper_expected_abort125": 2,
+  "GoJSON_events": 34,
+  "Go_test_sub_PASS": 6,
+  "Go_test_FAIL": 1,
+  "package_FAIL": 1,
+  "SKIP": 0,
+  "terminal_events": 8,
+  "Go_format_compile_reached": true,
+  "bindings_verified": [
+    "candidate599 tree/actualPRsource soleparent/clean beforetest",
+    "baseline2703matchesprior/candidate2706onlynewWinfile50a5",
+    "candidate prepostequal/SDK6prepostequal",
+    "8pins+OPENrequest+actualworkflow/9preimages exact archived"
+  ],
+  "failure_observation": "Directory/NUL/regular-dangling symlink controls pass. ACLroot reaches exactDACL/protection restore assertion and cleanup reports repeated mismatch. Positive os.Open and public probe ACCESS_DENIED assertions passed by control-flow reachability. No original/after ACL hashes or originalprotected flag logged; inheritance-normalization hypothesis not directly proven. gotProtected=false alone does not establish originalprotected=false.",
+  "log_bytes": 37917,
+  "log_sha256": "d20c3adc27a591d5159a91c85c19fe5bf47d65ee80223c70950dc397b57fb1ff",
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow",
+    "https://learn.microsoft.com/en-us/windows/desktop/api/securitybaseapi/nf-securitybaseapi-setfilesecurityw",
+    "https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-getfilesecurityw"
+  ],
+  "repair_recommendation": "Retain original self-relative SD and experiment with DACL-only SetFileSecurityW restore, preserving exact ACL/protection/byte assertions and adding diagnostic protection states/ACL lengths-hashes. Obsolete API is a bounded test-fixture experiment, not a production recommendation/proven fix.",
+  "limits": [
+    "No successful ACLroot/full three-root qualification/productdefect",
+    "No race/fullsuite/nativeMac/formal/protection/integration",
+    "Metadata+archived bytes reviewed, not local rehash unarchived allsource/SDK",
+    "OriginalRAW retained, not future lostRAW reconstruction promise",
+    "Independent local audit first syntax-error command ran no checks; this corrected full audit passes"
+  ]
+}

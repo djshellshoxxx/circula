@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "candidate_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
   "input_sha256": {
@@ -13,5 +13,12 @@
     "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
     "zz_probe_windows_controls_test.go": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297"
   },
-  "scope": "New3roots4subs only nativeWindowsCGO0 normal; zeroSKIP; old18roots notrerun/blankettransferred; publicprobeonly notbackendbranch/junction/pathrace/fullsuite/race/nativeMac/formal/productadoption"
+  "scope": "New3roots4subs only nativeWindowsCGO0 normal; zeroSKIP; old18roots notrerun/blankettransferred; publicprobeonly notbackendbranch/junction/pathrace/fullsuite/race/nativeMac/formal/productadoption",
+  "closure": {
+    "launch": "8ffc320f3eb801e205312df2103519a27b064ebf",
+    "run": 51977053046,
+    "job": 160704715049,
+    "artifact": 17922654287,
+    "classification": "FAILED_EXACT_DACL_RESTORATION_FIXTURE"
+  }
 }

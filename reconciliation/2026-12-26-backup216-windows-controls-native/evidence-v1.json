@@ -1,0 +1,26 @@
+{
+  "status": "FAILED_EXACT_DACL_RESTORATION_FIXTURE",
+  "run": 51977053046,
+  "job": 160704715049,
+  "artifact": 17922654287,
+  "source_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
+  "native_format_and_compile_executed": true,
+  "passed_test_sub_events": 6,
+  "failed_test_events": [
+    "TestWindowsProbePreservesAccessDenied"
+  ],
+  "package_fail": 1,
+  "skip": 0,
+  "receipts": 22,
+  "product_receipts": 18,
+  "product_zero": 17,
+  "product_exit1": 1,
+  "RAW_files": 44,
+  "RAW_bytes": 281392,
+  "zip_bytes": 510024,
+  "zip_sha256": "b5cc91aaafb9cc6b797acbc61535f7a7c5039947a99a17b7e4a33f9d64d461a9",
+  "log_bytes": 37917,
+  "log_sha256": "d20c3adc27a591d5159a91c85c19fe5bf47d65ee80223c70950dc397b57fb1ff",
+  "reason": "actual access denial and probe error gate reached; exact DACL/protection restoration failed; inheritance normalization hypothesis not proven by original byte diagnostics; no product defect claim",
+  "result_json_present": false
+}

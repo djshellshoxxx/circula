@@ -1,0 +1,14 @@
+{
+  "selected_roots": [
+    "TestWindowsProbeRejectsInvalidObjects",
+    "TestWindowsProbeRejectsSymlinkObjects",
+    "TestWindowsProbePreservesAccessDenied"
+  ],
+  "required_subtests": [
+    "TestWindowsProbeRejectsInvalidObjects/directory",
+    "TestWindowsProbeRejectsInvalidObjects/embedded_nul",
+    "TestWindowsProbeRejectsSymlinkObjects/regular_target",
+    "TestWindowsProbeRejectsSymlinkObjects/dangling_target"
+  ],
+  "scope": "ONLY supplemental3roots4subs zeroSKIP normalWindowsCGO0; old18roots19subs notrerun/blankettransferred"
+}

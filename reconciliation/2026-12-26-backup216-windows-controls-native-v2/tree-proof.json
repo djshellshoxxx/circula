@@ -1,0 +1,52 @@
+{
+  "base_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "supplement_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "path": "cmd/circula/zz_probe_windows_controls_test.go",
+  "source_sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+  "source_bytes": 10974,
+  "patch_bytes": 11492,
+  "patch_sha256": "df5cac6b3be7bb1a3a5d60d06c16dde63e6aa1a1c2aa0479425ff3ce12bfe946",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "2eeb7032bc78097306e6d8286a9c1a5065110eb4\n",
+      "stderr": ""
+    }
+  ],
+  "go_executed": false,
+  "bounds": "four native Git index commands bind one additive source file; missing unchanged blobs permitted, not a full checkout/original commit ancestry or Go formatting/compilation/native acceptance"
+}

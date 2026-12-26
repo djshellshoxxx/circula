@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'Qualify isolated Windows probe controls 20261226'
+    if: github.event.head_commit.message == 'Qualify isolated Windows probe controls 20261226' && github.sha == '8ffc320f3eb801e205312df2103519a27b064ebf'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

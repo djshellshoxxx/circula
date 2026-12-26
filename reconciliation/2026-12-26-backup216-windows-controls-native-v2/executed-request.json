@@ -1,0 +1,17 @@
+{
+  "status": "OPEN",
+  "launch_authorized": true,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "input_sha256": {
+    "qualify_windows.py": "225234c963994349c0efb196bede4a7352c4c346286374fdaae439a896b42dba",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "windows_results.py": "b43b5508e947291c0aa6554ed28ce454ba5047688b5c0a7f3a2216e95efdb0bd",
+    "windows-profile.json": "7b699f5542e9aa2aef4e690d958913027ebbd269c2514e70ae0306877147de7d",
+    "candidate.json": "641ed5f953078e6f4f78a52a87607453799685f80f88745389469a64c37de170",
+    "workflow.yml": "5fef5d0c7760bed4e026e04afb2b94e2bf043f7c38a37008cbe51e2d57711aa4",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+    "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+  },
+  "scope": "GenuineV2fixture-source change; all3roots4subsPASSzeroSKIP/no weakenedexactACL/bytes/protection/accessdeniedassertions; noold18root/fullsuite/race/nativeMac/formal/producttransfer"
+}

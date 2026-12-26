@@ -1,0 +1,118 @@
+{
+  "status": "ACCEPTED_V2_PRELAUNCH_SOURCE_ONLY_NO_BLOCKERS",
+  "reviewer": "independent wsn_review",
+  "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "baseline_source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "unchanged_COMPLETE11_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "Go_source_bytes": 10974,
+  "Go_source_sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+  "patch_bytes": 11492,
+  "patch_sha256": "df5cac6b3be7bb1a3a5d60d06c16dde63e6aa1a1c2aa0479425ff3ce12bfe946",
+  "independent_index_commands": [
+    {
+      "args": [
+        "read-tree",
+        "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "2eeb7032bc78097306e6d8286a9c1a5065110eb4\n",
+      "stderr": ""
+    }
+  ],
+  "tree_metadata": {
+    "old_paths": 2705,
+    "new_paths": 2706,
+    "only_added": "cmd/circula/zz_probe_windows_controls_test.go",
+    "unchanged2705entries_exact": true
+  },
+  "source_changes": "V2 saves original self-relative descriptor and restores DACL only via SetFileSecurityW; exact DACL/protection/byte and actual os.Open/publicprobe ERROR_ACCESS_DENIED assertions retained. Adds failure length/hash/protected diagnostics. No product logic edit.",
+  "checks": {
+    "all12payload_hashes_match": true,
+    "eleven_original_payloads_exact_v1": true,
+    "helpers_oracle_profile_unitfiles_exact_v1": true,
+    "all8pins_match_PREPAREDfalse_snapshot": true,
+    "controller_literal_2706_metadata_match": true,
+    "unique_V2workflowpath_prefix_launchmessage": true,
+    "LF_checkout_guards_actualworkflowbinding_cacheexclusion": true,
+    "resource_RAW_native4control_sourceSDK_GOMOD_Gitstamping_guards_preserved": true,
+    "ACL_fixture_privatefile_only_noowner_group_SACL_token_changes": true,
+    "noassertionweakening_or_skips": true
+  },
+  "python_execution": {
+    "independent_methods_PASS": 19,
+    "skip_fail": 0,
+    "command": "python -m unittest -v test_windows_runtime.py test_native_controls.py test_windows_results.py test_qualify_windows.py",
+    "synthetic_mocks_only": true
+  },
+  "input_sha256": {
+    "qualify_windows.py": "225234c963994349c0efb196bede4a7352c4c346286374fdaae439a896b42dba",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "windows_results.py": "b43b5508e947291c0aa6554ed28ce454ba5047688b5c0a7f3a2216e95efdb0bd",
+    "windows-profile.json": "7b699f5542e9aa2aef4e690d958913027ebbd269c2514e70ae0306877147de7d",
+    "candidate.json": "641ed5f953078e6f4f78a52a87607453799685f80f88745389469a64c37de170",
+    "workflow.yml": "5fef5d0c7760bed4e026e04afb2b94e2bf043f7c38a37008cbe51e2d57711aa4",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+    "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+  },
+  "reviewed_hashes": {
+    "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+    "qualify_windows.py": "225234c963994349c0efb196bede4a7352c4c346286374fdaae439a896b42dba",
+    "workflow.yml": "5fef5d0c7760bed4e026e04afb2b94e2bf043f7c38a37008cbe51e2d57711aa4",
+    "candidate.json": "641ed5f953078e6f4f78a52a87607453799685f80f88745389469a64c37de170",
+    "request.json": "6e123a5ea8841dd7c0c8e14f1417f1df7c07c1b0890f332d9d325e2426b491b4",
+    "prepared-request.json": "6e123a5ea8841dd7c0c8e14f1417f1df7c07c1b0890f332d9d325e2426b491b4",
+    "fix-notes.md": "d83342fe4486671c74f5eabd843fd5fd66f8d2f1bc3d60687c9c68ccfc3a6103",
+    "supplement.patch": "df5cac6b3be7bb1a3a5d60d06c16dde63e6aa1a1c2aa0479425ff3ce12bfe946"
+  },
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/desktop/api/securitybaseapi/nf-securitybaseapi-setfilesecurityw",
+    "https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-getfilesecurityw",
+    "https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow"
+  ],
+  "native_Go_executed": false,
+  "formal_approval": false,
+  "publication_reviewed": false,
+  "limitations": [
+    "SetFileSecurityW obsolete API used only in private test fixture; fresh native outcome required before calling fix successful",
+    "V1 inheritance-normalization cause hypothesis, not directly captured ACL difference/originalprotection",
+    "No wholeSD/junction/backendreparse/pathrace/generalACL guarantee",
+    "Exact SD-DACL/protection restoration remains native assertion; no semantic equivalence waiver",
+    "Four metadata commands permit missing unchanged blob bodies, not fullcheckout/originalancestry/Goformatcompile",
+    "Prior scopes retain native proofs only on original source/mode; no fullsuite/race/Mac/formal/protection/integration transfer"
+  ],
+  "launch_conditions": [
+    "Root refreshes ownership/source/main/pins immediately before nonforce expectedhead FF publication",
+    "Native4helpercontrols and strictformatcompile must pass before all7identityPASSzeroSKIP acceptance",
+    "Preserve V1 originalRAW/input snapshots; newsourceV2 qualification is not Actionsrerun"
+  ]
+}
