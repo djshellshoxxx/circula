@@ -1,0 +1,54 @@
+{
+  "status": "ACCEPTED_SOURCE_REVIEW_NATIVE_UNEXECUTED",
+  "reviewer": "independent win_probe_review",
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "base_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "files": {
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 8816,
+      "sha256": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297"
+    },
+    "writer-notes.md": {
+      "bytes": 4838,
+      "sha256": "193f64dfe60485f46d0f0ec4e67194fd583c5395964050dd51efd8497187e818"
+    }
+  },
+  "findings": [],
+  "repaired_before_execution": [
+    "PACL output retained as unsafe.Pointer; uintptr used only for numeric bounds, eliminating stored uintptr-to-pointer reconstruction",
+    "Positive dangling-target absence and regular-target bytes established before public probe as well as after"
+  ],
+  "source_checks": [
+    "Three Windows-only roots/four subtests/seven proposed identities; no skip path",
+    "Directory and embedded-NUL refusal require held=false/non-nil error and unchanged existing bytes",
+    "Both real symlinks positively witnessed by Lstat and Readlink before/after, target bytes or absence preserved",
+    "Access-denied file created under own TempDir only; present non-NULL original DACL bytes/protection captured",
+    "Actual empty non-NULL protected ACL used; os.Open must return ERROR_ACCESS_DENIED before probe",
+    "Probe must retain ERROR_ACCESS_DENIED rather than false-unlocked success",
+    "Cleanup registered before DACL mutation, restores and queries exact ACL bytes/protection, then checks bytes even after Fatal path",
+    "Only DACL/protection selected: no directory, owner, group, SACL, token or privilege edits",
+    "Win32 BOOL/status return conventions, fixed-width outputs, bounded SD ACL pointer/header/slice and KeepAlive inspected against primary Microsoft contracts"
+  ],
+  "api_references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-getfilesecurityw",
+    "https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-getsecuritydescriptordacl",
+    "https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-getsecuritydescriptorcontrol",
+    "https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-acl",
+    "https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls"
+  ],
+  "limits": [
+    "No Go formatter/compiler/test/native Windows execution performed by reviewer",
+    "Public probeLockHeld scope: symlink/nonregular rejected at Lstat; no direct backend reparse-branch or arbitrary junction/tag/pathrace coverage",
+    "ACL restoration checks saved ACL bytes/protection only, not whole security descriptor/every control flag",
+    "Unprotecting may cause inheritance normalization; native equality assertion must fail rather than compare a normalized weaker state",
+    "Empty ACL uses documented eight-byte revision2 header; native API acceptance and positive access-denied witness remain required",
+    "Symlink privileges, DACL mutation/restoration and error mapping unqualified until genuine native run",
+    "Test supplement does not supersede COMPLETE11 or authorize main-alone application/source adoption/merge/formal approval"
+  ],
+  "runtime_executed": false,
+  "gofmt_executed": false,
+  "compile_executed": false,
+  "formal_approval": false,
+  "publication_claim": false
+}

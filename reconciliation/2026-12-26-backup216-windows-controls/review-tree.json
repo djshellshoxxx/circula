@@ -1,0 +1,77 @@
+{
+  "status": "ACCEPTED_EXACT_SUPPLEMENT_TREE_SOURCE_ONLY",
+  "reviewer": "independent win_probe_review",
+  "base_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "supplement_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
+  "base_entries": 2705,
+  "supplement_entries": 2706,
+  "only_added_path": "cmd/circula/zz_probe_windows_controls_test.go",
+  "added_mode": "100644",
+  "added_blob": "84cede90374bef48d2cc063ed0cd9a371a755429",
+  "source_sha256": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297",
+  "source_bytes": 8816,
+  "patch_bytes": 9283,
+  "patch_sha256": "48ce73a48895248d9369bd6380f69a9bc0e14209cb5f5d13ce81ab9efbf00318",
+  "fresh_index": "independent-review.index",
+  "four_index_commands": [
+    {
+      "argv": [
+        "read-tree",
+        "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "599224649024363a0f31c5cdffa622cd6f5486b4\n",
+      "stderr": ""
+    }
+  ],
+  "additional_metadata_checks": [
+    [
+      "ls-tree",
+      "-rz",
+      "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+    ],
+    [
+      "ls-tree",
+      "-rz",
+      "599224649024363a0f31c5cdffa622cd6f5486b4"
+    ],
+    [
+      "cat-file",
+      "blob",
+      "84cede90374bef48d2cc063ed0cd9a371a755429"
+    ]
+  ],
+  "unchanged_entries_equal": true,
+  "go_or_native_executed": false,
+  "bounds": "Native Git index/Merkle metadata proof only. Missing unchanged blob bodies permitted; not full original checkout/ancestry, Go formatting/compilation or Windows runtime acceptance."
+}
