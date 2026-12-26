@@ -1,0 +1,109 @@
+{
+  "status": "FINAL_COMPOSED_SOURCE_PATCH_TREE_CHECKS_PASS_NOT_RUNTIME",
+  "baseline_paths": 2703,
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_paths": 2705,
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "patch_bytes": 46604,
+  "patch_sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443",
+  "bindings": [
+    {
+      "path": "cmd/circula/backup_verify.go",
+      "preimage_blob": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "candidate_blob": "ecc6b449eae28a29cdf0d662b4565412ae17b59f",
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "bytes": 31831
+    },
+    {
+      "path": "cmd/circula/lock_unix.go",
+      "preimage_blob": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "candidate_blob": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3",
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "bytes": 2397
+    },
+    {
+      "path": "cmd/circula/lock_windows.go",
+      "preimage_blob": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "candidate_blob": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969",
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "bytes": 3958
+    },
+    {
+      "path": "cmd/circula/lock_other.go",
+      "preimage_blob": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "candidate_blob": "fc05c51207c466547e209a2748be80992c9a3c32",
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "bytes": 616
+    },
+    {
+      "path": "cmd/circula/backup_retention.go",
+      "preimage_blob": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "candidate_blob": "b19fb4fadfb613fd8c920d5dec6c8b3c6d5500bf",
+      "sha256": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d",
+      "bytes": 24221
+    },
+    {
+      "path": "cmd/circula/serve.go",
+      "preimage_blob": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "candidate_blob": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5",
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "bytes": 28578
+    },
+    {
+      "path": "cmd/circula/backup_retention_test.go",
+      "preimage_blob": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "candidate_blob": "2faaab128c54dde7c5e733161de54618df18cb5e",
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "bytes": 19279
+    },
+    {
+      "path": "cmd/circula/backup_test.go",
+      "preimage_blob": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "candidate_blob": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f",
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "bytes": 15865
+    },
+    {
+      "path": "cmd/circula/backup_rollback_test.go",
+      "preimage_blob": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "candidate_blob": "1dd37a971194059e1f42ac17ba0ee047bf09f34f",
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "bytes": 45183
+    },
+    {
+      "path": "cmd/circula/zz_backup216_safety_regression_test.go",
+      "preimage_blob": null,
+      "candidate_blob": "14ce2828024e611e9bc97aa211945e91674c6df1",
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "bytes": 8504
+    },
+    {
+      "path": "cmd/circula/zz_retention_current_keeper_test.go",
+      "preimage_blob": null,
+      "candidate_blob": "6817cd41c755291c1d1e134b573bc1a2889dfabf",
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "bytes": 11139
+    }
+  ],
+  "prior_five_payloads_verbatim": true,
+  "original_safety_regression_verbatim": true,
+  "original_assertion_message_literals": {
+    "backup_retention_test.go": {
+      "original_message_occurrences": 37,
+      "all_preserved": true
+    },
+    "backup_test.go": {
+      "original_message_occurrences": 38,
+      "all_preserved": true
+    },
+    "backup_rollback_test.go": {
+      "original_message_occurrences": 133,
+      "all_preserved": true
+    }
+  },
+  "new_controls_reviewed": [
+    "valid global rollback anchor before tampering; invalidity explicitly proven before refused apply",
+    "valid global rollback anchor before and after WAL hardlink; all artifact bytes/presence unchanged on refusal"
+  ],
+  "bounds": "Independent standard-library bytes/unified-hunk/API metadata/Merkle/AST checks. Missing unchanged blob bodies allowed; not full checkout/original ancestry, native/runtime/gofmt/compiler/formal/platform/publication qualification."
+}

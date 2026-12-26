@@ -1,0 +1,1221 @@
+--- a/cmd/circula/backup_verify.go
++++ b/cmd/circula/backup_verify.go
+@@ -533,15 +533,34 @@
+ 	if !fi.Mode().IsRegular() {
+ 		return false, fmt.Errorf("lock file %s is not a regular file", filepath.Base(path))
+ 	}
+-	lock, err := acquireLock(path)
+-	if errors.Is(err, ErrLocked) {
+-		return true, nil
+-	}
+-	if err != nil {
+-		return false, err
+-	}
+-	_ = lock.Release()
+-	return false, nil
++	return probeExistingLock(path, fi)
++}
++
++// checkProbedLockFile rejects a changed path or opened object. A probe is only
++// a point-in-time observation; it cannot reserve the path after it returns.
++func checkProbedLockFile(path string, expected os.FileInfo, f *os.File) error {
++	opened, err := f.Stat()
++	if err != nil {
++		return fmt.Errorf("inspect opened lock %s: %w", filepath.Base(path), err)
++	}
++	return checkProbedLockInfo(path, expected, opened)
++}
++
++// checkProbedLockInfo also supports Windows's captured descriptor metadata after
++// its temporary identity handle closes. Windows FileInfo IDs may load lazily;
++// this is a point-in-time consistency check, not an initial-Lstat reservation.
++func checkProbedLockInfo(path string, expected, opened os.FileInfo) error {
++	if !opened.Mode().IsRegular() || !os.SameFile(expected, opened) {
++		return fmt.Errorf("lock file %s changed during probe", filepath.Base(path))
++	}
++	current, err := os.Lstat(path) // #nosec G703 -- operator lock path; do not follow replacement symlinks.
++	if err != nil {
++		return fmt.Errorf("reinspect lock %s: %w", filepath.Base(path), err)
++	}
++	if !current.Mode().IsRegular() || !os.SameFile(opened, current) {
++		return fmt.Errorf("lock file %s changed during probe", filepath.Base(path))
++	}
++	return nil
+ }
+ 
+ func cmdBackupVerify(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+--- a/cmd/circula/lock_unix.go
++++ b/cmd/circula/lock_unix.go
+@@ -33,3 +33,35 @@
+ 	_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+ 	return nil
+ }
++
++// probeExistingLock adapts the read-only PR217 probe primitive to the backup
++// bool/error contract. Unlike acquireLock, it never creates or writes a PID.
++func probeExistingLock(path string, expected os.FileInfo) (held bool, probeErr error) {
++	// NONBLOCK also prevents an intervening FIFO replacement from blocking open;
++	// the descriptor and path must still name the originally inspected file.
++	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0) //nolint:gosec // G703: operator lock path, no-follow plus identity checks below.
++	if err != nil {
++		return false, fmt.Errorf("open existing lock for probe: %w", err)
++	}
++	defer func() {
++		if err := f.Close(); err != nil {
++			probeErr = errors.Join(probeErr, fmt.Errorf("close probed lock: %w", err))
++		}
++	}()
++	if err := checkProbedLockFile(path, expected, f); err != nil {
++		return false, err
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
++		if errors.Is(err, syscall.EWOULDBLOCK) {
++			return true, nil
++		}
++		return false, fmt.Errorf("probe existing lock: %w", err)
++	}
++	if err := checkProbedLockFile(path, expected, f); err != nil {
++		return false, err // closing f releases the acquired advisory lock
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_UN); err != nil {
++		return false, fmt.Errorf("release probed lock: %w", err)
++	}
++	return false, nil
++}
+--- a/cmd/circula/lock_windows.go
++++ b/cmd/circula/lock_windows.go
+@@ -34,3 +34,79 @@
+ func unlockFile(f *os.File) error {
+ 	return nil // closing the handle releases the lock
+ }
++
++// probeExistingLock tests the existing no-sharing writer-lock contract without
++// OPEN_ALWAYS, write access, or newDBLock's truncation/PID write.
++func probeExistingLock(path string, expected os.FileInfo) (held bool, probeErr error) {
++	p, err := syscall.UTF16PtrFromString(path)
++	if err != nil {
++		return false, err
++	}
++	// Win32 flags: open a reparse point itself, and reject it rather than
++	// following it to another file.
++	const openReparsePoint = 0x00200000
++	const attributeReparsePoint = 0x00000400
++	// Capture descriptor metadata, then close before SameFile's lazy file-ID
++	// lookup. A writer's no-sharing handle denies this GENERIC_READ open.
++	readIdentity := func() (info syscall.ByHandleFileInformation, opened os.FileInfo, identityErr error) {
++		h, err := syscall.CreateFile(p, syscall.GENERIC_READ,
++			syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
++			nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL|openReparsePoint, 0)
++		if err != nil {
++			if errors.Is(err, errSharingViolation) {
++				return info, nil, ErrLocked
++			}
++			return info, nil, err
++		}
++		f := os.NewFile(uintptr(h), path)
++		if f == nil {
++			return info, nil, errors.Join(errors.New("invalid existing lock probe handle"), syscall.CloseHandle(h))
++		}
++		defer func() {
++			if err := f.Close(); err != nil {
++				identityErr = errors.Join(identityErr, fmt.Errorf("close lock identity handle: %w", err))
++			}
++		}()
++		if err := syscall.GetFileInformationByHandle(h, &info); err != nil {
++			return info, nil, err
++		}
++		if info.FileAttributes&attributeReparsePoint != 0 {
++			return info, nil, errors.New("lock file must not be a reparse point")
++		}
++		opened, err = f.Stat()
++		return info, opened, err
++	}
++	before, opened, err := readIdentity()
++	if err != nil {
++		if errors.Is(err, ErrLocked) {
++			return true, nil
++		}
++		return false, fmt.Errorf("inspect existing lock for probe: %w", err)
++	}
++	if err := checkProbedLockInfo(path, expected, opened); err != nil {
++		return false, err
++	}
++	h, err := syscall.CreateFile(p, syscall.GENERIC_READ, 0,
++		nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL|openReparsePoint, 0)
++	if err != nil {
++		if errors.Is(err, errSharingViolation) {
++			return true, nil
++		}
++		return false, fmt.Errorf("open existing lock for probe: %w", err)
++	}
++	defer func() {
++		if err := syscall.CloseHandle(h); err != nil {
++			probeErr = errors.Join(probeErr, fmt.Errorf("close probed lock: %w", err))
++		}
++	}()
++	var after syscall.ByHandleFileInformation
++	if err := syscall.GetFileInformationByHandle(h, &after); err != nil {
++		return false, fmt.Errorf("inspect existing lock probe handle: %w", err)
++	}
++	if after.FileAttributes&(attributeReparsePoint|syscall.FILE_ATTRIBUTE_DIRECTORY) != 0 ||
++		before.VolumeSerialNumber != after.VolumeSerialNumber ||
++		before.FileIndexHigh != after.FileIndexHigh || before.FileIndexLow != after.FileIndexLow {
++		return false, errors.New("lock file changed during probe")
++	}
++	return false, nil // closing the read-only handle releases the no-sharing probe
++}
+--- a/cmd/circula/lock_other.go
++++ b/cmd/circula/lock_other.go
+@@ -14,3 +14,8 @@
+ }
+ 
+ func unlockFile(f *os.File) error { return nil }
++
++// Unknown platforms cannot establish that an existing lock is unlocked.
++func probeExistingLock(path string, expected os.FileInfo) (bool, error) {
++	return false, errors.New("read-only lock probing is not implemented on this platform")
++}
+--- a/cmd/circula/backup_retention.go
++++ b/cmd/circula/backup_retention.go
+@@ -274,11 +274,18 @@
+ // all healthy backups unless allowPruneLastHealthy is set, and securely
+ // overwrites plaintext .db backups before unlinking them.
+ func applyRetentionPlan(dir string, plan *retentionPlan, allowPruneLastHealthy bool) ([]string, error) {
++	return applyRetentionPlanWithConfig(context.Background(), dir, plan, allowPruneLastHealthy, nil)
++}
++
++// applyRetentionPlanWithConfig uses current recoverability, not historical
++// manifest flags, before deletion when allowPruneLastHealthy is false. The true
++// value retains the existing explicit internal override; production uses false.
++// A nil cfg is the legacy helper
++// contract: only unsigned plaintext keepers can be verified without key context.
++// Production callers always provide their resolved configuration.
++func applyRetentionPlanWithConfig(ctx context.Context, dir string, plan *retentionPlan, allowPruneLastHealthy bool, cfg *Config) ([]string, error) {
+ 	if plan == nil {
+ 		return nil, errors.New("retention plan is nil")
+-	}
+-	if !allowPruneLastHealthy && plan.HealthyTotal > 0 && plan.HealthyKept == 0 {
+-		return nil, errors.New("refusing to prune the last healthy backup")
+ 	}
+ 	cleanDir := filepath.Clean(dir)
+ 	var toPrune []retentionItem
+@@ -290,10 +297,12 @@
+ 		if p == "" {
+ 			p = filepath.Join(cleanDir, it.File)
+ 		}
+-		if filepath.Dir(filepath.Clean(p)) != cleanDir {
++		p = filepath.Clean(p)
++		if filepath.Dir(p) != cleanDir || filepath.Base(p) != it.File {
+ 			return nil, fmt.Errorf("refusing to prune path outside backup directory: %s", it.File)
+ 		}
+-		for _, candidate := range []string{p, p + ".manifest.json", p + ".anchor.json"} {
++		it.Path = p
++		for _, candidate := range retentionPruneArtifacts(it) {
+ 			fi, err := os.Lstat(candidate) // #nosec G703 -- backup directory entry verified under cleanDir; Lstat does not follow symlinks.
+ 			if errors.Is(err, fs.ErrNotExist) {
+ 				continue
+@@ -312,6 +321,20 @@
+ 		toPrune = append(toPrune, it)
+ 	}
+ 
++	if len(toPrune) == 0 {
++		return nil, nil
++	}
++	if !allowPruneLastHealthy && plan.HealthyTotal > 0 && plan.HealthyKept == 0 {
++		return nil, errors.New("refusing to prune the last healthy backup")
++	}
++	if !allowPruneLastHealthy {
++		if err := requireCurrentRetentionKeeper(ctx, cleanDir, plan, toPrune, cfg); err != nil {
++			return nil, err
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
+ 	var removed []string
+ 	for _, it := range toPrune {
+ 		if strings.HasSuffix(it.Path, encryptedSuffix) {
+@@ -326,13 +349,218 @@
+ 	return removed, nil
+ }
+ 
+-// pruneBackupsWithPolicyAt plans and executes retention at now (OPS-018).
++// retentionPruneArtifacts mirrors every path the deletion loop can remove.
++func retentionPruneArtifacts(it retentionItem) []string {
++	paths := []string{it.Path, it.Path + ".manifest.json", it.Path + ".anchor.json"}
++	if !strings.HasSuffix(it.Path, encryptedSuffix) {
++		paths = append(paths, it.Path+"-wal", it.Path+"-shm")
++	}
++	return paths
++}
++
++type retentionArtifactProof struct {
++	path string
++	info os.FileInfo
++	hash string
++	size int64
++}
++
++func captureRetentionArtifact(path string, required bool) (retentionArtifactProof, error) {
++	proof := retentionArtifactProof{path: path}
++	fi, err := os.Lstat(path) // #nosec G703 -- artifact under the constrained backup directory.
++	if errors.Is(err, fs.ErrNotExist) && !required {
++		return proof, nil
++	}
++	if err != nil {
++		return proof, err
++	}
++	if !fi.Mode().IsRegular() {
++		return proof, errors.New("retained backup artifact is not a regular file")
++	}
++	proof.info = fi
++	proof.hash, proof.size, err = fileSHA256(path)
++	return proof, err
++}
++
++// checkCurrentRetentionKeeper rechecks the selected keeper and rollback context
++// immediately before the destructive loop. It does not reserve paths against a
++// hostile concurrent writer; the existing private-directory precondition remains.
++func checkCurrentRetentionKeeper(ctx context.Context, proof []retentionArtifactProof, toPrune []retentionItem) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	for _, target := range proof {
++		fi, err := os.Lstat(target.path) // #nosec G703 -- captured artifact under backup directory.
++		if target.info == nil {
++			if !errors.Is(err, fs.ErrNotExist) {
++				return errors.New("retained backup verification context changed")
++			}
++			continue
++		}
++		if err != nil || !fi.Mode().IsRegular() || !os.SameFile(fi, target.info) {
++			return errors.New("retained backup verification context changed")
++		}
++		sum, size, err := fileSHA256(target.path)
++		if err != nil || sum != target.hash || size != target.size {
++			return errors.New("retained backup verification context changed")
++		}
++	}
++	// Reject both path collisions and observable inode aliases. This includes
++	// plaintext WAL/SHM files secureRemoveDB overwrites, and rollback anchors.
++	for _, it := range toPrune {
++		for _, path := range retentionPruneArtifacts(it) {
++			fi, err := os.Lstat(path) // #nosec G703 -- preflighted artifact under backup directory.
++			if err != nil && !errors.Is(err, fs.ErrNotExist) {
++				return errors.New("prune artifact changed during verification")
++			}
++			if err == nil && !fi.Mode().IsRegular() {
++				return errors.New("prune artifact changed during verification")
++			}
++			for _, target := range proof {
++				if path == target.path || (err == nil && target.info != nil && os.SameFile(fi, target.info)) {
++					return errors.New("retained backup or verification context overlaps a prune artifact")
++				}
++			}
++		}
++	}
++	return ctx.Err()
++}
++
++func requireCurrentRetentionKeeper(ctx context.Context, dir string, plan *retentionPlan, toPrune []retentionItem, cfg *Config) error {
++	if cfg != nil && filepath.Clean(cfg.BackupDir) != dir {
++		return errors.New("retention configuration does not match backup directory")
++	}
++	legacy := cfg == nil
++	if legacy {
++		// Legacy helpers have no authority to infer keys or policy for a mixed
++		// authenticated/encrypted archive set, including files selected to prune.
++		for _, it := range plan.Items {
++			p := it.Path
++			if p == "" {
++				p = filepath.Join(dir, it.File)
++			}
++			p = filepath.Clean(p)
++			if filepath.Dir(p) != dir || filepath.Base(p) != it.File {
++				continue
++			}
++			fi, err := os.Lstat(p) // #nosec G703 -- constrained archive-set entry; no symlink following.
++			if err != nil || !fi.Mode().IsRegular() {
++				continue
++			}
++			m, err := readManifest(p + ".manifest.json")
++			if err != nil || m.Encrypted || m.HMAC != "" || m.HMACVersion != 0 ||
++				strings.HasSuffix(p, encryptedSuffix) || isEncryptedBackup(p) {
++				return errors.New("retention requires configuration for encrypted, signed, or unreadable archive metadata")
++			}
++		}
++		cfg = &Config{BackupDir: dir, BackupAllowPlaintextSynthetic: true}
++	}
++	if cfg.BackupRequireEncryption && len(cfg.BackupEncryptionKey) == 0 {
++		return errors.New("retention requires the configured backup encryption key")
++	}
++	now := plan.EvaluatedAt.UTC()
++	if now.IsZero() {
++		now = time.Now().UTC()
++	}
++	entries, err := listBackups(dir)
++	if err != nil {
++		return fmt.Errorf("inspect current retention keepers: %w", err)
++	}
++	pastFiles := map[string]bool{}
++	for _, entry := range entries {
++		if !entry.at.After(now) {
++			pastFiles[filepath.Base(entry.path)] = true
++		}
++	}
++	for _, it := range plan.Items {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		if it.Action != "keep" || it.Timestamp.After(now) || it.BackupReason == "pre-restore" || !pastFiles[it.File] {
++			continue
++		}
++		p := it.Path
++		if p == "" {
++			p = filepath.Join(dir, it.File)
++		}
++		p = filepath.Clean(p)
++		if filepath.Dir(p) != dir || filepath.Base(p) != it.File {
++			continue
++		}
++		var proof []retentionArtifactProof
++		valid := true
++		for i, path := range []string{p, p + ".manifest.json", p + ".anchor.json", RollbackAnchorPath(dir)} {
++			artifact, err := captureRetentionArtifact(path, i < 2)
++			if err != nil {
++				valid = false
++				break
++			}
++			proof = append(proof, artifact)
++		}
++		if !valid {
++			continue
++		}
++		m, err := readManifest(p + ".manifest.json")
++		if err != nil || m.File != filepath.Base(p) || m.Reason == "pre-restore" || m.CreatedAt.IsZero() || m.CreatedAt.After(now) ||
++			m.Integrity != "ok" || m.Ledger.Status != "ok" ||
++			proof[0].hash != m.SHA256 || proof[0].size != m.Bytes {
++			continue
++		}
++		if legacy && (m.Encrypted || m.HMAC != "" || m.HMACVersion != 0 || isEncryptedBackup(p)) {
++			continue // no decryption/signing context can be inferred by the legacy helper
++		}
++		if len(cfg.BackupKey) > 0 {
++			if authenticated, err := checkManifestAuth(m, cfg.BackupKey); err != nil || !authenticated {
++				continue
++			}
++		} else if m.HMAC != "" || m.HMACVersion != 0 {
++			continue // an unsigned-synthetic allowance cannot authenticate an existing signature
++		}
++		allowUnsigned := cfg.BackupAllowPlaintextSynthetic && !cfg.BackupRequireEncryption &&
++			len(cfg.BackupKey) == 0 && len(cfg.BackupEncryptionKey) == 0
++		opts := backupVerifyOpts{Deep: true, skipStalenessCheck: true, AllowUnsigned: allowUnsigned}
++		verified := verifyOneBackupAt(ctx, p, cfg, opts, now)
++		if !verified.OK || !verified.DeepVerified || verified.DeepLedger == nil ||
++			verified.DeepLedger.Status != "ok" || verified.DeepLedger.PlatformAudit != "ok" {
++			continue
++		}
++		// Re-evaluate authentication and rollback admission after potentially long
++		// deep verification. The artifact proof below binds the same bytes and
++		// optional-anchor state to the deep result and the destructive boundary.
++		opts.Deep = false
++		if fresh := verifyOneBackupAt(ctx, p, cfg, opts, now); !fresh.OK {
++			continue
++		}
++		if err := checkCurrentRetentionKeeper(ctx, proof, toPrune); err == nil {
++			return nil
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	return errors.New("refusing to prune without a currently verified recoverable retained backup")
++}
++
++// pruneBackupsWithPolicyAt is retained for legacy callers without key context.
+ func pruneBackupsWithPolicyAt(dir string, policy retentionPolicy, now time.Time) ([]string, error) {
+ 	plan, err := planBackupRetention(dir, policy, now)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	return applyRetentionPlan(dir, plan, false)
++}
++
++// pruneBackupsWithPolicyAtConfig carries the production verification policy to
++// the pre-deletion safety gate without changing retention tier selection.
++func pruneBackupsWithPolicyAtConfig(ctx context.Context, cfg *Config, policy retentionPolicy, now time.Time) ([]string, error) {
++	if cfg == nil {
++		return nil, errors.New("retention configuration is required")
++	}
++	plan, err := planBackupRetention(cfg.BackupDir, policy, now)
++	if err != nil {
++		return nil, err
++	}
++	return applyRetentionPlanWithConfig(ctx, cfg.BackupDir, plan, false, cfg)
+ }
+ 
+ type backupPruneJSONOutput struct {
+@@ -414,7 +642,7 @@
+ 
+ 	var removed []string
+ 	if apply {
+-		removed, err = applyRetentionPlan(cfg.BackupDir, plan, false)
++		removed, err = applyRetentionPlanWithConfig(ctx, cfg.BackupDir, plan, false, cfg)
+ 		if err != nil {
+ 			fmt.Fprintf(stderr, "circula: backup-prune failed: %v\n", err)
+ 			return exitFailure
+--- a/cmd/circula/serve.go
++++ b/cmd/circula/serve.go
+@@ -711,7 +711,7 @@
+ 		j.logger.Warn("scheduled backup written in PLAINTEXT for synthetic data only (SEC-028)", "file", filepath.Base(path), "purpose", mf.Purpose)
+ 	}
+ 	j.logger.Info("backup written", "file", filepath.Base(path), "bytes", mf.Bytes, "ledger", mf.Ledger.Status)
+-	removed, err := pruneBackupsWithPolicyAt(j.cfg.BackupDir, retentionPolicy{
++	removed, err := pruneBackupsWithPolicyAtConfig(ctx, j.cfg, retentionPolicy{
+ 		Hourly:  j.cfg.BackupRetainHourly,
+ 		Daily:   j.cfg.BackupRetainDaily,
+ 		Weekly:  j.cfg.BackupRetainWeekly,
+--- a/cmd/circula/backup_retention_test.go
++++ b/cmd/circula/backup_retention_test.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+@@ -59,6 +60,73 @@
+ 	}
+ }
+ 
++// retentionWriteVerifiedPlainFixture replaces only one test-owned payload and
++// manifest with a genuine migrated SQLite snapshot. Planner-only fixtures stay
++// deliberately structural; tests that actually delete need a recoverable keeper.
++func retentionWriteVerifiedPlainFixture(t *testing.T, db, dir string, at time.Time, anchor string) string {
++	t.Helper()
++	path := filepath.Join(dir, backupFileName(at))
++	for _, p := range []string{path, path + ".manifest.json"} {
++		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
++			t.Fatal(err)
++		}
++	}
++	cfg := testConfigFor(db)
++	cfg.BackupDir = dir
++	mf, got, err := backupToWithAnchorAt(context.Background(), cfg, dir, "scheduled", nil, anchor, at)
++	if err != nil {
++		t.Fatalf("create real retention fixture: %v", err)
++	}
++	if got != path {
++		t.Fatalf("fixture path=%s, want %s", got, path)
++	}
++	if err := verifyBackupFile(path, mf); err != nil {
++		t.Fatalf("real fixture payload: %v", err)
++	}
++	return path
++}
++
++// retentionPlainFixtureTemplate creates one verified SQLite payload for count
++// tests with many archive names. Each unsigned fixture copy retains the genuine
++// payload checksum/schema/ledger summary and receives only its own name/time.
++func retentionPlainFixtureTemplate(t *testing.T) ([]byte, Manifest, string) {
++	t.Helper()
++	db := fastSeedVerifyDB(t, t.TempDir())
++	cfg := testConfigFor(db)
++	at := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	mf, path, err := backupToWithAnchorAt(context.Background(), cfg, cfg.BackupDir, "scheduled", nil, "", at)
++	if err != nil {
++		t.Fatal(err)
++	}
++	rep := verifyOneBackupAt(context.Background(), path, cfg, backupVerifyOpts{
++		Deep: true, AllowUnsigned: true, skipStalenessCheck: true,
++	}, at)
++	if !rep.OK || !rep.DeepVerified {
++		t.Fatalf("template must be genuinely recoverable: %+v", rep)
++	}
++	payload, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return payload, *mf, db
++}
++
++func retentionWritePlainFixtureCopy(t *testing.T, dir, name string, at time.Time, payload []byte, template Manifest) {
++	t.Helper()
++	path := filepath.Join(dir, name)
++	if err := os.WriteFile(path, payload, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	template.File = name
++	template.CreatedAt = at.UTC()
++	if err := writeManifest(path+".manifest.json", &template); err != nil {
++		t.Fatal(err)
++	}
++	if err := verifyBackupFile(path, &template); err != nil {
++		t.Fatalf("copied fixture checksum/size mismatch: %v", err)
++	}
++}
++
+ func TestBackupRetentionLegacyModeMatchesExisting(t *testing.T) {
+ 	dir := t.TempDir()
+ 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+@@ -281,14 +349,13 @@
+ 	t1 := time.Date(2025, 1, 10, 10, 0, 0, 0, time.UTC)
+ 	t2 := time.Date(2025, 1, 9, 10, 0, 0, 0, time.UTC)
+ 	t3 := time.Date(2025, 1, 8, 10, 0, 0, 0, time.UTC)
+-	p1 := writeRetentionFixtureBackup(t, bkDir, t1, false, false, healthyRetentionManifest("scheduled"))
+-	p2 := writeRetentionFixtureBackup(t, bkDir, t2, false, false, healthyRetentionManifest("scheduled"))
+-	p3 := writeRetentionFixtureBackup(t, bkDir, t3, false, false, healthyRetentionManifest("scheduled"))
+-	// Also write a rollback anchor and a stale work dir warning.
++	// Build real snapshots oldest first so the valid rollback anchor advances
++	// monotonically to the kept newest archive. All original CLI assertions stay.
+ 	anchorPath := RollbackAnchorPath(bkDir)
+-	if err := os.WriteFile(anchorPath, []byte(`{"version":1}`), 0o600); err != nil {
+-		t.Fatal(err)
+-	}
++	p3 := retentionWriteVerifiedPlainFixture(t, db, bkDir, t3, anchorPath)
++	p2 := retentionWriteVerifiedPlainFixture(t, db, bkDir, t2, anchorPath)
++	p1 := retentionWriteVerifiedPlainFixture(t, db, bkDir, t1, anchorPath)
++	// Also retain the valid rollback anchor and a stale work dir warning.
+ 	staleWork := filepath.Join(bkDir, tempDirPrefix+"stale")
+ 	if err := os.Mkdir(staleWork, 0o700); err != nil {
+ 		t.Fatal(err)
+--- a/cmd/circula/backup_test.go
++++ b/cmd/circula/backup_test.go
+@@ -151,14 +151,9 @@
+ 	}
+ 	times = append(times, time.Date(2026, 3, 5, 3, 0, 0, 0, time.UTC), time.Date(2026, 3, 9, 3, 0, 0, 0, time.UTC))
+ 	times = append(times, time.Date(2025, 12, 1, 3, 0, 0, 0, time.UTC))
++	payload, template, _ := retentionPlainFixtureTemplate(t)
+ 	for _, ts := range times {
+-		name := filepath.Join(dir, backupFileName(ts))
+-		if err := os.WriteFile(name, []byte("x"), 0o600); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := os.WriteFile(name+".manifest.json", []byte("{}"), 0o600); err != nil {
+-			t.Fatal(err)
+-		}
++		retentionWritePlainFixtureCopy(t, dir, backupFileName(ts), ts, payload, template)
+ 	}
+ 	removed, err := pruneBackups(dir, 30, 12)
+ 	if err != nil {
+@@ -230,7 +225,21 @@
+ 	if !entries[0].at.Equal(second) || !entries[1].at.Equal(first) {
+ 		t.Fatal("listing discarded the subsecond timestamp")
+ 	}
+-	removed, err := pruneBackups(dir, 1, 2)
++	// The selected newest archive is encrypted, so deletion must carry its
++	// actual authentication/decryption context rather than the legacy helper.
++	keeperDB := fastSeedVerifyDB(t, t.TempDir())
++	encKey := testKey(t)
++	signKey := rollbackTestKey
++	for _, p := range []string{filepath.Join(dir, names[3]), filepath.Join(dir, names[3]+".manifest.json")} {
++		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
++			t.Fatal(err)
++		}
++	}
++	makeSignedEncryptedBackupAt(t, keeperDB, dir, encKey, signKey, second)
++	pruneCfg := encConfig(keeperDB, encKey)
++	pruneCfg.BackupDir = dir
++	pruneCfg.BackupKey = signKey
++	removed, err := pruneBackupsWithPolicyAtConfig(context.Background(), pruneCfg, retentionPolicy{Daily: 1, Monthly: 2}, time.Now())
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -311,13 +320,20 @@
+ 				future[name] = write(name)
+ 			}
+ 			var wantRemoved []string
++			payload, template, keeperDB := retentionPlainFixtureTemplate(t)
+ 			for _, b := range tc.past {
+ 				write(backupFileName(b.at))
++				retentionWritePlainFixtureCopy(t, dir, backupFileName(b.at), b.at, payload, template)
+ 				if !b.kept {
+ 					wantRemoved = append(wantRemoved, backupFileName(b.at))
+ 				}
+ 			}
+-			removed, err := pruneBackupsAt(dir, tc.daily, tc.monthly, now)
++			// Future opaque artifacts are never used as a recoverable keeper;
++			// carry the explicit synthetic configuration for this mixed directory.
++			pruneCfg := testConfigFor(keeperDB)
++			pruneCfg.BackupDir = dir
++			removed, err := pruneBackupsWithPolicyAtConfig(context.Background(), pruneCfg,
++				retentionPolicy{Daily: tc.daily, Monthly: tc.monthly}, now)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+--- a/cmd/circula/backup_rollback_test.go
++++ b/cmd/circula/backup_rollback_test.go
+@@ -161,7 +161,11 @@
+ 	}
+ 
+ 	// Pruning backups leaves the rollback anchor file intact.
+-	if _, err := pruneBackupsAt(bkDir, 1, 1, rollbackTestBaseTime.Add(4*time.Hour)); err != nil {
++	pruneCfg := *cfg
++	pruneCfg.BackupDir = bkDir
++	pruneCfg.BackupKey = rollbackTestKey
++	pruneCfg.BackupEncryptionKey = encKey
++	if _, err := pruneBackupsWithPolicyAtConfig(context.Background(), &pruneCfg, retentionPolicy{Daily: 1, Monthly: 1}, rollbackTestBaseTime.Add(4*time.Hour)); err != nil {
+ 		t.Fatalf("pruneBackupsAt: %v", err)
+ 	}
+ 	if _, err := LoadRollbackAnchor(anchorPath, rollbackTestKey); err != nil {
+--- /dev/null
++++ b/cmd/circula/zz_backup216_safety_regression_test.go
+@@ -0,0 +1,233 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++// Add this file to cmd/circula at PR #216 head
++// 6e7c999b7c02ff4f3f85256b68235c8f923a921f. It intentionally calls the
++// production planner, applier, and lock probe; it does not model their logic.
++// The corruption and unlocked-lock cases are expected RED at that head.
++
++type backupSafetyArchivePair struct {
++	dir   string
++	older string
++	newer string
++}
++
++func backupSafetyReadFile(t *testing.T, path string) []byte {
++	t.Helper()
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read %s: %v", path, err)
++	}
++	return b
++}
++
++func backupSafetyRequireUnchanged(t *testing.T, path string, want []byte) {
++	t.Helper()
++	if got := backupSafetyReadFile(t, path); !bytes.Equal(got, want) {
++		t.Errorf("%s changed: got %d bytes, want original %d bytes", path, len(got), len(want))
++	}
++}
++
++// Check genuine payload bytes with the standard library, independently of the
++// production checksum verifier. These are real SQLite snapshots of synthetic
++// application data, not arbitrary bytes labelled as healthy databases.
++func backupSafetyRequireMatchingPayload(t *testing.T, path string, mf *Manifest) {
++	t.Helper()
++	payload := backupSafetyReadFile(t, path)
++	sum := sha256.Sum256(payload)
++	if got := hex.EncodeToString(sum[:]); got != mf.SHA256 {
++		t.Fatalf("fixture checksum mismatch for %s: got %s, manifest %s", path, got, mf.SHA256)
++	}
++	if int64(len(payload)) != mf.Bytes || mf.File != filepath.Base(path) {
++		t.Fatalf("fixture metadata mismatch for %s: bytes=%d manifest=%+v", path, len(payload), mf)
++	}
++}
++
++func backupSafetyMakeArchivePair(t *testing.T, now time.Time) backupSafetyArchivePair {
++	t.Helper()
++	root := t.TempDir()
++	db := fastSeedVerifyDB(t, root)
++	cfg := testConfigFor(db)
++	pair := backupSafetyArchivePair{dir: cfg.BackupDir}
++	ctx := context.Background()
++	for _, fixture := range []struct {
++		at   time.Time
++		path *string
++	}{
++		{at: now.Add(-48 * time.Hour), path: &pair.older},
++		{at: now.Add(-time.Hour), path: &pair.newer},
++	} {
++		// No signing key or rollback anchor: this is the existing explicit
++		// synthetic-plaintext test configuration, with production defaults intact.
++		mf, path, err := backupToWithAnchorAt(ctx, cfg, pair.dir, "scheduled", nil, "", fixture.at)
++		if err != nil {
++			t.Fatalf("create verified fixture snapshot: %v", err)
++		}
++		*fixture.path = path
++		backupSafetyRequireMatchingPayload(t, path, mf)
++		onDisk, err := readManifest(path + ".manifest.json")
++		if err != nil {
++			t.Fatalf("fixture manifest is not structurally valid: %v", err)
++		}
++		backupSafetyRequireMatchingPayload(t, path, onDisk)
++		if onDisk.Integrity != "ok" || onDisk.Ledger.Status != "ok" || onDisk.Ledger.PlatformAudit != "ok" {
++			t.Fatalf("fixture did not pass snapshot checks: %+v", onDisk)
++		}
++		report := verifyOneBackupAt(ctx, path, cfg, backupVerifyOpts{
++			Deep: true, MaxAge: 72 * time.Hour, AllowUnsigned: true,
++		}, now)
++		if !report.OK || !report.DeepVerified {
++			t.Fatalf("fixture did not pass real deep verification: %+v", report)
++		}
++	}
++	return pair
++}
++
++func TestBackupSafetyRetentionPreservesLastIntactArchive(t *testing.T) {
++	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
++	pair := backupSafetyMakeArchivePair(t, now)
++	olderBytes := backupSafetyReadFile(t, pair.older)
++	olderManifest := backupSafetyReadFile(t, pair.older+".manifest.json")
++	newerManifest := backupSafetyReadFile(t, pair.newer+".manifest.json")
++	newerBytes := backupSafetyReadFile(t, pair.newer)
++	if len(newerBytes) == 0 {
++		t.Fatal("verified fixture payload unexpectedly empty")
++	}
++
++	// Damage the newest backup after successful creation and deep
++	// verification. Preserve its size and its original 'ok' manifest.
++	corrupted := append([]byte(nil), newerBytes...)
++	corrupted[len(corrupted)/2] ^= 0x80
++	if err := os.WriteFile(pair.newer, corrupted, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	mf, err := readManifest(pair.newer + ".manifest.json")
++	if err != nil {
++		t.Fatalf("unchanged manifest is not structurally valid: %v", err)
++	}
++	sum := sha256.Sum256(backupSafetyReadFile(t, pair.newer))
++	if hex.EncodeToString(sum[:]) == mf.SHA256 || int64(len(corrupted)) != mf.Bytes {
++		t.Fatal("corruption fixture must mismatch the genuine checksum while retaining its size")
++	}
++	if got := backupSafetyReadFile(t, pair.newer+".manifest.json"); !bytes.Equal(got, newerManifest) {
++		t.Fatal("corruption fixture changed the manifest; cannot exercise unchanged-manifest retention")
++	}
++	if mf.Integrity != "ok" || mf.Ledger.Status != "ok" {
++		t.Fatal("corruption fixture must retain the historical successful verification flags")
++	}
++
++	plan, err := planBackupRetention(pair.dir, retentionPolicy{Daily: 1}, now)
++	if err != nil {
++		t.Fatalf("plan retention: %v", err)
++	}
++	removed, applyErr := applyRetentionPlan(pair.dir, plan, false)
++	// Either keeping the intact backup or conservatively refusing
++	// application is safe. An error after deleting it is not safe.
++	if _, err := os.Stat(pair.older); err != nil {
++		if !errors.Is(err, os.ErrNotExist) {
++			t.Fatalf("inspect retained archive: %v", err)
++		}
++		t.Fatalf("last intact archive did not survive retention: stat=%v apply=%v removed=%v plan=%+v", err, applyErr, removed, plan)
++	}
++	backupSafetyRequireUnchanged(t, pair.older, olderBytes)
++	backupSafetyRequireUnchanged(t, pair.older+".manifest.json", olderManifest)
++	if applyErr != nil {
++		t.Logf("retention conservatively refused application and preserved the intact archive: %v", applyErr)
++	}
++}
++
++// Positive control: ordinary retention must still work when the selected
++// newest archive really is intact; always refusing deletion is insufficient.
++func TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify(t *testing.T) {
++	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
++	pair := backupSafetyMakeArchivePair(t, now)
++	newerBytes := backupSafetyReadFile(t, pair.newer)
++	newerManifest := backupSafetyReadFile(t, pair.newer+".manifest.json")
++	plan, err := planBackupRetention(pair.dir, retentionPolicy{Daily: 1}, now)
++	if err != nil {
++		t.Fatal(err)
++	}
++	removed, err := applyRetentionPlan(pair.dir, plan, false)
++	if err != nil {
++		t.Fatalf("apply intact-archive retention: %v", err)
++	}
++	if len(removed) != 1 || removed[0] != filepath.Base(pair.older) {
++		t.Errorf("removed=%v, want only %s", removed, filepath.Base(pair.older))
++	}
++	for _, path := range []string{pair.older, pair.older + ".manifest.json"} {
++		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("old archive artifact still exists or could not be inspected: %s: %v", path, err)
++		}
++	}
++	backupSafetyRequireUnchanged(t, pair.newer, newerBytes)
++	backupSafetyRequireUnchanged(t, pair.newer+".manifest.json", newerManifest)
++}
++
++func TestBackupSafetyProbeLockHeldReadOnly(t *testing.T) {
++	t.Run("unlocked_preserves_bytes", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "circula.db.lock")
++		original := []byte("previous-owner=424242\nretain-exact-lock-evidence\x00\xff\n")
++		if err := os.WriteFile(path, original, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		held, err := probeLockHeld(path)
++		if err != nil || held {
++			t.Fatalf("unlocked regular lock: held=%v err=%v", held, err)
++		}
++		backupSafetyRequireUnchanged(t, path, original)
++		// The probe must release any temporary OS lock it obtained.
++		lock, err := acquireLock(path)
++		if err != nil {
++			t.Fatalf("probe left unlocked file unavailable: %v", err)
++		}
++		if err := lock.Release(); err != nil {
++			t.Fatal(err)
++		}
++	})
++
++	t.Run("absent_does_not_create", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "absent.lock")
++		held, err := probeLockHeld(path)
++		if err != nil || held {
++			t.Fatalf("absent lock: held=%v err=%v", held, err)
++		}
++		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
++			t.Fatalf("probe created absent lock or inspection failed: %v", err)
++		}
++	})
++
++	t.Run("held_is_detected_and_remains_held", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "held.lock")
++		owner, err := acquireLock(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() {
++			if err := owner.Release(); err != nil {
++				t.Errorf("release owner lock: %v", err)
++			}
++		})
++		held, err := probeLockHeld(path)
++		if err != nil || !held {
++			t.Fatalf("held lock: held=%v err=%v", held, err)
++		}
++		other, err := acquireLock(path)
++		if other != nil {
++			_ = other.Release()
++		}
++		if !errors.Is(err, ErrLocked) {
++			t.Fatalf("probe disturbed the owner's lock: subsequent acquire=%v, want ErrLocked", err)
++		}
++	})
++}
+--- /dev/null
++++ b/cmd/circula/zz_retention_current_keeper_test.go
+@@ -0,0 +1,321 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++type retentionCurrentPair struct {
++	cfg   *Config
++	dir   string
++	older string
++	newer string
++	now   time.Time
++}
++
++func retentionCurrentMakePair(t *testing.T, encrypted bool) retentionCurrentPair {
++	t.Helper()
++	root := t.TempDir()
++	db := fastSeedVerifyDB(t, root)
++	cfg := testConfigFor(db)
++	if encrypted {
++		cfg = encConfig(db, testKey(t))
++		cfg.BackupKey = []byte("retention-current-keeper-signing-key-0123456789")
++	}
++	cfg.BackupDir = filepath.Join(root, "backups")
++	if err := ensurePrivateDir(cfg.BackupDir); err != nil {
++		t.Fatal(err)
++	}
++	pair := retentionCurrentPair{cfg: cfg, dir: cfg.BackupDir, now: time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)}
++	for _, fixture := range []struct {
++		at   time.Time
++		path *string
++	}{
++		{pair.now.Add(-48 * time.Hour), &pair.older},
++		{pair.now.Add(-time.Hour), &pair.newer},
++	} {
++		_, path, err := backupToWithAnchorAt(context.Background(), cfg, pair.dir, "scheduled", nil,
++			rollbackAnchorPathForBackup(pair.dir, cfg.BackupKey), fixture.at)
++		if err != nil {
++			t.Fatalf("create real current-keeper fixture: %v", err)
++		}
++		*fixture.path = path
++	}
++	rep := verifyOneBackupAt(context.Background(), pair.newer, cfg, backupVerifyOpts{
++		Deep: true, AllowUnsigned: !encrypted, skipStalenessCheck: true,
++	}, pair.now)
++	if !rep.OK || !rep.DeepVerified || (encrypted && !rep.Authenticated) {
++		t.Fatalf("newest fixture must independently verify before mutation/refusal: %+v", rep)
++	}
++	return pair
++}
++
++// retentionCurrentInstallUnsignedAnchor supplies a valid rollback context for
++// plaintext synthetic fixtures; it is verified before any planned mutation.
++func retentionCurrentInstallUnsignedAnchor(t *testing.T, pair retentionCurrentPair) {
++	t.Helper()
++	mf, err := readManifest(pair.newer + ".manifest.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	anchor := RollbackAnchorPath(pair.dir)
++	if _, err := AdvanceRollbackAnchor(anchor, mf, nil); err != nil {
++		t.Fatal(err)
++	}
++	if err := writeManifest(pair.newer+".manifest.json", mf); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := LoadRollbackAnchor(anchor, nil); err != nil {
++		t.Fatalf("fixture rollback anchor must be valid: %v", err)
++	}
++	rep := verifyOneBackupAt(context.Background(), pair.newer, pair.cfg, backupVerifyOpts{
++		Deep: true, AllowUnsigned: true, skipStalenessCheck: true,
++	}, pair.now)
++	if !rep.OK || !rep.DeepVerified {
++		t.Fatalf("keeper with rollback context must independently verify: %+v", rep)
++	}
++}
++
++func retentionCurrentPlan(t *testing.T, pair retentionCurrentPair) *retentionPlan {
++	t.Helper()
++	plan, err := planBackupRetention(pair.dir, retentionPolicy{Daily: 1}, pair.now)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if plan.PruneCount != 1 || plan.KeepCount != 1 {
++		t.Fatalf("fixture must select exactly one keeper and one prune candidate: %+v", plan)
++	}
++	return plan
++}
++
++func retentionCurrentSnapshot(t *testing.T, dir string) map[string][]byte {
++	t.Helper()
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	files := make(map[string][]byte, len(entries))
++	for _, entry := range entries {
++		if entry.IsDir() {
++			t.Fatalf("unexpected fixture directory: %s", entry.Name())
++		}
++		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
++		if err != nil {
++			t.Fatal(err)
++		}
++		files[entry.Name()] = data
++	}
++	return files
++}
++
++func retentionCurrentRequireUnchanged(t *testing.T, dir string, before map[string][]byte) {
++	t.Helper()
++	after := retentionCurrentSnapshot(t, dir)
++	if len(after) != len(before) {
++		t.Errorf("refused retention changed file count: before=%d after=%d", len(before), len(after))
++	}
++	for name, original := range before {
++		if got, ok := after[name]; !ok || !bytes.Equal(got, original) {
++			t.Errorf("refused retention removed or changed %s", name)
++		}
++	}
++}
++
++func retentionCurrentRequireRefused(t *testing.T, pair retentionCurrentPair, plan *retentionPlan, ctx context.Context, cfg *Config) {
++	t.Helper()
++	before := retentionCurrentSnapshot(t, pair.dir)
++	removed, err := applyRetentionPlanWithConfig(ctx, pair.dir, plan, false, cfg)
++	if err == nil || len(removed) != 0 {
++		t.Errorf("unsafe retention must refuse before deletion: removed=%v err=%v", removed, err)
++	}
++	retentionCurrentRequireUnchanged(t, pair.dir, before)
++}
++
++func TestRetentionCurrentKeeperRevalidatesAfterPlanning(t *testing.T) {
++	t.Run("payload_changed_after_plan", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		plan := retentionCurrentPlan(t, pair)
++		data, err := os.ReadFile(pair.newer)
++		if err != nil || len(data) == 0 {
++			t.Fatalf("read keeper: bytes=%d err=%v", len(data), err)
++		}
++		data[len(data)/2] ^= 0x80
++		if err := os.WriteFile(pair.newer, data, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++	})
++
++	t.Run("matching_checksum_but_unrecoverable_sqlite", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		plan := retentionCurrentPlan(t, pair)
++		if err := os.WriteFile(pair.newer, bytes.Repeat([]byte("not a SQLite database"), 256), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		mf, err := readManifest(pair.newer + ".manifest.json")
++		if err != nil {
++			t.Fatal(err)
++		}
++		mf.SHA256, mf.Bytes, err = fileSHA256(pair.newer)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := writeManifest(pair.newer+".manifest.json", mf); err != nil {
++			t.Fatal(err)
++		}
++		if err := verifyBackupFile(pair.newer, mf); err != nil {
++			t.Fatalf("fixture must pass current checksum/size before deep refusal: %v", err)
++		}
++		retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++	})
++
++	t.Run("cancelled_before_apply", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		plan := retentionCurrentPlan(t, pair)
++		ctx, cancel := context.WithCancel(context.Background())
++		cancel()
++		before := retentionCurrentSnapshot(t, pair.dir)
++		removed, err := applyRetentionPlanWithConfig(ctx, pair.dir, plan, false, pair.cfg)
++		if !errors.Is(err, context.Canceled) || len(removed) != 0 {
++			t.Errorf("cancelled retention must refuse before deletion: removed=%v err=%v", removed, err)
++		}
++		retentionCurrentRequireUnchanged(t, pair.dir, before)
++	})
++
++	t.Run("keeper_path_outside_backup_directory", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		plan := retentionCurrentPlan(t, pair)
++		outside := filepath.Join(t.TempDir(), filepath.Base(pair.newer))
++		for _, suffix := range []string{"", ".manifest.json"} {
++			data, err := os.ReadFile(pair.newer + suffix)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(outside+suffix, data, 0o600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		for i := range plan.Items {
++			if plan.Items[i].Action == "keep" {
++				plan.Items[i].Path = outside
++			}
++		}
++		retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++	})
++	t.Run("global_rollback_anchor_tampered_after_plan", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		retentionCurrentInstallUnsignedAnchor(t, pair)
++		plan := retentionCurrentPlan(t, pair)
++		anchor := RollbackAnchorPath(pair.dir)
++		if err := os.WriteFile(anchor, []byte(`{"version":1}`), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := LoadRollbackAnchor(anchor, nil); err == nil {
++			t.Fatal("tampered rollback context unexpectedly remains valid")
++		}
++		retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++	})
++
++}
++
++func TestRetentionCurrentKeeperRequiresConfiguredTrust(t *testing.T) {
++	for _, tc := range []struct {
++		name   string
++		change func(*Config)
++	}{
++		{"wrong_signing_key_even_with_synthetic_opt_in", func(cfg *Config) {
++			cfg.BackupKey = []byte("wrong-retention-signing-key-9876543210")
++			cfg.BackupAllowPlaintextSynthetic = true
++		}},
++		{"missing_decryption_key", func(cfg *Config) { cfg.BackupEncryptionKey = nil }},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			pair := retentionCurrentMakePair(t, true)
++			plan := retentionCurrentPlan(t, pair)
++			cfg := *pair.cfg
++			tc.change(&cfg)
++			retentionCurrentRequireRefused(t, pair, plan, context.Background(), &cfg)
++		})
++	}
++
++	t.Run("legacy_helper_cannot_infer_signed_encrypted_context", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, true)
++		plan := retentionCurrentPlan(t, pair)
++		before := retentionCurrentSnapshot(t, pair.dir)
++		removed, err := applyRetentionPlan(pair.dir, plan, false)
++		if err == nil || len(removed) != 0 {
++			t.Errorf("legacy helper must refuse unknown trust context: removed=%v err=%v", removed, err)
++		}
++		retentionCurrentRequireUnchanged(t, pair.dir, before)
++	})
++}
++
++func TestRetentionCurrentKeeperSignedEncryptedPositiveControl(t *testing.T) {
++	pair := retentionCurrentMakePair(t, true)
++	plan := retentionCurrentPlan(t, pair)
++	before := retentionCurrentSnapshot(t, pair.dir)
++	removed, err := applyRetentionPlanWithConfig(context.Background(), pair.dir, plan, false, pair.cfg)
++	if err != nil || len(removed) != 1 || removed[0] != filepath.Base(pair.older) {
++		t.Fatalf("valid signed encrypted keeper must permit ordinary pruning: removed=%v err=%v", removed, err)
++	}
++	for _, suffix := range []string{"", ".manifest.json"} {
++		if _, err := os.Lstat(pair.older + suffix); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("old artifact remains or inspection failed: %s: %v", pair.older+suffix, err)
++		}
++	}
++	delete(before, filepath.Base(pair.older))
++	delete(before, filepath.Base(pair.older)+".manifest.json")
++	delete(before, filepath.Base(pair.older)+".anchor.json")
++	retentionCurrentRequireUnchanged(t, pair.dir, before)
++}
++
++func TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases(t *testing.T) {
++	for _, tc := range []struct {
++		name         string
++		pruneSuffix  string
++		keeperSuffix string
++	}{
++		{"payload_to_payload", "", ""},
++		{"payload_to_manifest", "", ".manifest.json"},
++		{"wal_to_payload", "-wal", ""},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			pair := retentionCurrentMakePair(t, false)
++			plan := retentionCurrentPlan(t, pair)
++			alias := pair.older + tc.pruneSuffix
++			if err := os.Remove(alias); err != nil && !errors.Is(err, os.ErrNotExist) {
++				t.Fatal(err)
++			}
++			if err := os.Link(pair.newer+tc.keeperSuffix, alias); err != nil {
++				t.Fatalf("hard links required by this control: %v", err)
++			}
++			mf, err := readManifest(pair.newer + ".manifest.json")
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := verifyBackupFile(pair.newer, mf); err != nil {
++				t.Fatalf("aliased keeper must remain valid before refusal: %v", err)
++			}
++			retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++		})
++	}
++	t.Run("wal_to_valid_global_rollback_anchor", func(t *testing.T) {
++		pair := retentionCurrentMakePair(t, false)
++		retentionCurrentInstallUnsignedAnchor(t, pair)
++		plan := retentionCurrentPlan(t, pair)
++		anchor := RollbackAnchorPath(pair.dir)
++		if err := os.Link(anchor, pair.older+"-wal"); err != nil {
++			t.Fatalf("hard links required by this control: %v", err)
++		}
++		if _, err := LoadRollbackAnchor(anchor, nil); err != nil {
++			t.Fatalf("aliased rollback context must remain valid before application: %v", err)
++		}
++		retentionCurrentRequireRefused(t, pair, plan, context.Background(), pair.cfg)
++	})
++
++}

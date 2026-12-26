@@ -1,0 +1,120 @@
+{
+  "status": "NO_BLOCKERS_PRELAUNCH_STATIC_ONLY",
+  "reviewer": "independent retention_review",
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "findings": [],
+  "inputs": {
+    "request.json": {
+      "bytes": 6075,
+      "sha256": "b70ec07f26f1f57ea49ae470543f48bd44c282e09362ff15638a7c8dc6e78cc9"
+    },
+    "executed-request.json": {
+      "bytes": 6075,
+      "sha256": "b70ec07f26f1f57ea49ae470543f48bd44c282e09362ff15638a7c8dc6e78cc9"
+    },
+    "prepared-request.json": {
+      "bytes": 6089,
+      "sha256": "35faf456046e81b2154a01c292126715f41b63e5c234c0d800b3107f1dcb8f0a"
+    },
+    "qualify.py": {
+      "bytes": 33367,
+      "sha256": "6733de388d8a763885e9b412f5f7c6e39e65555ee798fb2542dd6956880b5ee4"
+    },
+    "workflow.yml": {
+      "bytes": 11319,
+      "sha256": "4022a8df5b1ae5dd7a173c3c1545aa454db33b215acb6d49e824354fd8f5d1d4"
+    },
+    "complete-eleven.patch": {
+      "bytes": 46604,
+      "sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443"
+    },
+    "candidate.json": {
+      "bytes": 3681,
+      "sha256": "6ee47f1713e5a23f1c25c5826c59382076cd9430478f00b56dbd3b98419affed"
+    },
+    "review-source.json": {
+      "bytes": 2738,
+      "sha256": "4ba09999af9425e2ea928d75d2d6af2190a5406e86f6b2e0ad7bc9bff5171922"
+    },
+    "review-composed-final-checks.json": {
+      "bytes": 4588,
+      "sha256": "88820f7b9b9fe282af6090e105801ac7cfe0e3003aef7eeda8606497972e2915"
+    },
+    "source-notes.md": {
+      "bytes": 6617,
+      "sha256": "dea58bf849ac7bac1e2ded855e04b239f096bb3bbd700143384a0065256a2b2f"
+    },
+    "test-notes.md": {
+      "bytes": 6510,
+      "sha256": "47504e30cec063810cc3c1c293ebffa3e4dfe4b8226085a1c7c1c2149fd62f61"
+    },
+    "README.md": {
+      "bytes": 4342,
+      "sha256": "935cfe2ffe18c1dea30ccbf63b4bc6503b541153f709e63f8452c98085df4ad7"
+    }
+  },
+  "source_review": {
+    "production_source_sha256": {
+      "backup_retention.go": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d",
+      "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "prior_complete5_and_original_safety_verbatim": true,
+    "planner_gfs_defaults_preserved": true,
+    "production_cli_job_context_config_false_mode_wiring_reviewed": true,
+    "fresh_payload_size_digest_auth_encryption_deep_sqlite_ledger_audit_rollback_checks_reviewed": true,
+    "fresh_postdeep_shallow_and_all_artifact_identity_digest_absence_alias_context_recheck_reviewed": true,
+    "no_auth_or_rollback_plaintext_override_added": true,
+    "legacy_unsigned_plain_only_and_signed_encrypted_missing_config_refusal_reviewed": true,
+    "normal_false_mode_only_existing_internal_true_override_preserved": true,
+    "inherited_nontransactional_private_directory_and_ignored_deletion_errors_explicit": true
+  },
+  "tests_review": {
+    "existing_assertions_preserved": true,
+    "fixture_upgrades_real_sqlite_manifests_keys_anchors_reviewed": true,
+    "new_top_level_tests": 4,
+    "new_subcases": 12,
+    "new_global_anchor_controls_have_positive_valid_context_before_mutation_or_alias": true,
+    "expected_total_selected_top_level_tests": 20,
+    "anticipated_subtests": 19,
+    "subtest_count_is_static_expectation_runtime_enumeration_authoritative": true,
+    "hardlink_controls_fatal_not_skip": true
+  },
+  "composition_review": {
+    "independent_api_metadata_baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "independent_composed_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+    "exact_11_path_hunk_application_and_9_api_preimages": true,
+    "patch_bytes": 46604,
+    "patch_sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443",
+    "tracked_counts": [
+      2703,
+      2705
+    ],
+    "missing_unchanged_blobs_allowed_not_full_checkout_original_ancestry": true
+  },
+  "profile_review": {
+    "request_and_executed_open_exact": true,
+    "all_14_inputs_and_9_preimages_pinned": true,
+    "controller_and_embedded_workflow_python_ast_parse": true,
+    "two_serial_native_go_scopes_normal_race_exact20roots_all_actual_subtests_pass_no_skip_fail": true,
+    "original_three_probe_leaves_required": true,
+    "windows_full_cmd_test_binary_crosscompile_only_cgo0_no_execute_or_archive": true,
+    "ordinary_clean_runner_local_candidate_exact_sole_parent_tree_no_hook_signing_bypass": true,
+    "explicit_gomod_git_dir_work_tree_index_buildvcs_true_readonly_modules": true,
+    "baseline_candidate_phase_final_input_source_sdk_hash_receipts_reviewed": true,
+    "workflow_exact_branch_message_read_contents_no_persisted_credentials_no_cancel_full_sha_actions": true,
+    "presdk_and_fresh_controller_admission_1GiB_output_3_5GiB_host": true,
+    "child_poll_0_2s_abort_512MiB_output_2GiB_host_child900_root1800_job40min": true,
+    "complete_stdout_stderr_raw_fsync_receipts_and_allowlist_artifact_excludes_cache_modules_tmp_db_binary": true,
+    "no_controller_or_native_execution_by_reviewer": true
+  },
+  "limitations": [
+    "Static/source/byte/AST/Merkle review only; zero Go/gofmt/compiler/runtime/native evidence yet.",
+    "Resource limits cooperative; no hard RSS/output cap or host reservation/continuous SDK rehash.",
+    "Synthetic in-process CLI/service/DB/account/network fixtures may execute; not separate packaged CLI/server/browser/device/E2E/globalsetup/held activation/production data.",
+    "Expected native scope is selected Linux normal/race plus Windows crosscompile only, not native Windows/macOS/fullsuite/wholePR/formal/protection/actual-main qualification.",
+    "No source or integration authority transfer, product adoption/ref/PR mutation, merge, deployment or hold changes.",
+    "Original nontransactional private directory and existing internal allow=true/deletion error behavior remain outside normalfalse safety claim."
+  ]
+}
