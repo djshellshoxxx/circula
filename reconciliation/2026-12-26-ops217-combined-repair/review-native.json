@@ -1,0 +1,157 @@
+{
+  "accepted_result": "QUALIFIED_GREEN_OPS217_COMBINED_REPAIR",
+  "artifact": 17902930971,
+  "artifact_verification": {
+    "all_extracted_file_modes": "0600",
+    "all_manifest_bytes_and_sha256_verified": true,
+    "all_members_exactly_equal_extracted_bytes": true,
+    "all_raw_receipt_byte_hash_bindings_verified": true,
+    "all_receipt_commands_exit_zero": true,
+    "all_receipt_stderr_empty": true,
+    "artifact_id_and_size_confirmed_in_log": true,
+    "complete_log_bytes": 128514,
+    "complete_log_lines": 848,
+    "evidence_manifest_bindings": 229,
+    "log_no_warning_or_error_records": true,
+    "log_receipt_records_exactly_equal_all_98_receipts": true,
+    "raw_bytes": 2823336,
+    "raw_streams": 196,
+    "receipts": 98,
+    "zip_bytes": 2571362,
+    "zip_crc_valid": true,
+    "zip_members": 230
+  },
+  "bindings": {
+    "all_final_integrity_mismatch_lists_empty": true,
+    "all_raw_HEAD_tree_index_module_bindings_match": true,
+    "all_raw_ls_tree_entries_match_manifests": true,
+    "archived_production_preimage_bytes_verified": 2,
+    "baseline_paths": 2718,
+    "candidate_all_before_after_final_manifests_identical": true,
+    "candidate_clean_stamping_enabled": true,
+    "candidate_original_baseline_sole_parent": true,
+    "candidate_paths": 2720,
+    "changed_production_paths": [
+      "cmd/circula/db_check.go",
+      "cmd/circula/diag_report.go"
+    ],
+    "controller_workflow_source_and_complete_patch_unchanged_since_prelaunch_review": true,
+    "independent_artifact_manifest_tree_reconstructions_match": true,
+    "new_test_paths": [
+      "cmd/circula/zz_diag_privacy_regression_test.go",
+      "cmd/circula/zz_snapshot217_regression_test.go"
+    ],
+    "receipt_input_hashes_before_after_equal": 7,
+    "sdk_tool_hashes_before_after_equal": 6,
+    "unchanged_baseline_owners_byte_hash_blob_mode_metadata_preserved": true
+  },
+  "closure_review": {
+    "closure_artifact": 17902930971,
+    "closure_job": 160536389026,
+    "closure_run": 51923591958,
+    "exact_launch_sha_guard": "5b7fc9a4b0fb6033bb6638ffc2042e72bdd50673",
+    "launch_authorized": false,
+    "publication_performed_by_reviewer": false,
+    "request_status": "CLOSED",
+    "workflow_only_delta_is_exact_launch_sha_job_guard": true
+  },
+  "findings": [],
+  "job": 160536389026,
+  "limits": [
+    "Host source/SDK hashing, complete manifests and independently verified archived inputs/preimages are evidence; this reviewer did not independently rehash unarchived complete source contents or SDK binaries on the hosted runner.",
+    "The synthetic direct-helper normal Go result covers the exact composed candidate and selected tests only. It does not establish packaged CLI/config resolution, live/WAL/SHM consistency, arbitrary destination/non-alias safety, all cleanup/race paths, real data, application/server/authenticated flows, full suite, race, non-Linux platforms, formal review, branch protection, whole-PR or actual-main readiness.",
+    "Unrelated network/sink-label CI remains unresolved. Existing source/integration ownership, held policy/privacy/activation work, PR177 and prior closed-profile source/mode bounds remain unchanged. Source-owner adoption and shared trace regeneration require reconciliation on the intended product combination and all current required gates.",
+    "The exact guarded CLOSED receipt is reviewed for publication by root; this review performed no publication, dispatch, source/controller/Go execution or product activation. Durable full RAW retention is required; hashes alone are not a promise to reconstruct or reparse missing RAW."
+  ],
+  "review_complete": true,
+  "review_type": "independent complete native artifact, final documentation and bounded closure review",
+  "reviewed_baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "reviewed_baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "reviewed_candidate_head": "aa66e7581312a034799d41db2d451b291a9c21ff",
+  "reviewed_candidate_tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0",
+  "reviewed_sha256": {
+    "README.md": "84fbf86243d08379d07387f025cc68f1667c810e176d6c8040377428de6166a5",
+    "candidate.json": "7a772a34dba6fac6cd99f443c14539d07b3c402c3e458a0ad36d9e22c921b901",
+    "closure-workflow.yml": "b1fdd0deb981c65d34ddd6935318deeec4b428f5e662a156bdde0475b7d560c3",
+    "complete-combined.patch": "72a925bbf4439423f7471affdb80a94ff75f0693539241bca1da9e0401fdd314",
+    "db_check.go": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+    "diag_privacy_regression_test.go": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+    "diag_report.go": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+    "evidence.json": "365e304deee0d1de19e88b9522abd7a43d5d18bb7f988eb3651aaa036fd4faa2",
+    "executed-request.json": "9fa57e4bea291a4257a6f391527c7fef852d3bb3a3f0ee77dc7eda8b09244282",
+    "launch-proof.json": "35f4e81ae89cd70f5d38b7a3535175acd1240c3a123355f2e8f648e28c331373",
+    "native-original.zip": "4e8dd04b745aa4868d44ee0a744fa1aa3a22e03fedff58d020d901cb2532dad2",
+    "native-private.log": "328dcf192dce653c6a5529046bea8c9bcfa27e007ca26f5d1c72e576de73719b",
+    "prepared-request.json": "2cadc336c41ddbaae0bdaaecdf8d10c043a3e31d0402a90a9a15036af4af303b",
+    "qualify.py": "7eeadb065c4139be8031266c7d848112c0654b7effe8a2bcb8e89db3de9fe2a9",
+    "request.json": "cdf98ebc92bb6f9996c2b0e5ca7bf237be4b4084f1e5e4fb164b802ef22eb21b",
+    "review-prelaunch.json": "ee9b6f6e028b9c668673dda3f9df338635a59d8cf585d0d264ff528055abd6f2",
+    "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+    "workflow.yml": "06c7fba94579b66312cca8db9fda25a736b1dd57b8bdd5bcb280cca6916bb23d"
+  },
+  "reviewer_actions": "Only cached-file reads, standard-library independent parsing/hash/tree verification, and own review JSON writes during native review. Prior prelaunch native Git proof used a fresh private index and additive shared objects. No repository/controller/Go/application execution and no external writes.",
+  "run": 51923591958,
+  "status": "NO_BLOCKERS",
+  "tests": [
+    {
+      "events": 13,
+      "fail": 0,
+      "package_pass": 1,
+      "receipt": 46,
+      "scope": "exact two snapshot regressions",
+      "skip": 0,
+      "subtest_pass": 0,
+      "top_level_pass": 2
+    },
+    {
+      "events": 16,
+      "fail": 0,
+      "package_pass": 1,
+      "receipt": 57,
+      "scope": "exact three existing db-check roots",
+      "skip": 0,
+      "subtest_pass": 0,
+      "top_level_pass": 3
+    },
+    {
+      "events": 19,
+      "fail": 0,
+      "package_pass": 1,
+      "receipt": 67,
+      "scope": "exact three diagnostic privacy/gate regressions",
+      "skip": 0,
+      "subtest_pass": 0,
+      "top_level_pass": 3
+    },
+    {
+      "events": 52,
+      "fail": 0,
+      "package_pass": 1,
+      "receipt": 77,
+      "scope": "exact two existing diagnostic roots and ten actual subtests",
+      "skip": 0,
+      "subtest_pass": 10,
+      "top_level_pass": 2
+    }
+  ],
+  "totals": {
+    "fail": 0,
+    "package_pass": 4,
+    "package_pass_events_are_additional_tests": false,
+    "skip": 0,
+    "subtest_pass": 10,
+    "top_level_test_pass": 10
+  },
+  "verified": [
+    "Read the complete original ZIP, all extracted members, every RAW stream, all command receipts and the entire 848-line job log. ZIP CRC, safe unique member inventory, extracted bytes/modes, all 229 evidence-manifest entries and all 196 RAW byte/hash records agree. Every JSON receipt printed in the complete log exactly matches its corresponding artifact command receipt.",
+    "All 98 commands exited zero with no recorded error/abort reason and empty stderr. The four selected Go commands are exactly the reviewed anchored regexes and normal flags. Independently parsed every JSON event without importing or executing the controller; package identities, unique starts/runs/PASS terminals, allowed subtest scope, required markers and forbidden outcomes all agree with the four summaries.",
+    "Both malformed/unsupported manifest privacy regressions reach their stdout/file setup-emission markers while retaining diagnostic categories, then PASS without privacy leaks. The configured-secret refusal control reaches its marker and PASS. Snapshot missing-source and value-217 positive control pass, with required SNAP217_CONTROL_OK. Existing diagnostic refusal roots have exactly ten passing actual subtests. Four package PASS events are not counted as extra tests.",
+    "The full native baseline manifest equals the prior 2718-entry baseline. Independent reconstruction of baseline and final candidate trees returns the pinned trees. Exactly two production files differ and two new mapped test paths are added; every other original path/blob/hash/byte count/mode remains unchanged. All construction/post-test/final candidate manifests and every raw ls-tree match.",
+    "Archived production preimage bytes match their exact baseline blob/SHA256 pins. All seven executed input copies and workflow/controller/final input hash maps agree; prepared-to-OPEN transition changed only status and launch_authorized. Source payloads, controller, workflow and complete four-file patch retain their prelaunch hashes. Both prior regression files and snapshot production repair retain their verified byte identity.",
+    "Raw Git receipts establish the dynamic candidate HEAD, exact candidate tree and index, original baseline as sole parent, all module blobs and clean status before compilation and through final completion. The ordinary local commit uses no hook/signing bypass; buildvcs stays enabled. This candidate is runner-local and is not a product-ref adoption.",
+    "Six host SDK hashes and exact Go runtime/module/CGO/GOFLAGS maps are equal before/after. Final source/input/tool integrity snapshots contain no mismatches. Both admissions and observed minimum capacity exceed reviewed thresholds; no capacity/deadline failure appears. Complete RAW and copied inputs are retained without caches, modules, fixture databases or temporary build state.",
+    "Root evidence.json matches independently verified result, candidate, ZIP/log hashes and sizes, RAW total, source counts and per-group test counts. Final README accurately limits this outcome to selected normal Linux composition, explicitly keeps network/sink-label CI unresolved, and requires owner reconciliation/trace/current full gates and separate actual-main qualification.",
+    "The proposed CLOSED request preserves all execution pins and scopes, changes only status/authorization and adds the exact run/job/artifact/result closure record. The closure workflow is byte-identical to the executed workflow except for one additional job condition binding github.sha to exact launch 5b7fc9a4b0fb6033bb6638ffc2042e72bdd50673. Original executed OPEN input snapshots remain preserved.",
+    "The closure guard restricts later push-triggered qualification and does not claim to revoke historical manual reruns. A skipped closure run would provide zero new execution evidence. Review does not publish, dispatch, mutate product refs, rerun old profiles or transfer ownership."
+  ]
+}

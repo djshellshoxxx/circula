@@ -1,0 +1,111 @@
+{
+  "run": 51923591958,
+  "job": 160536389026,
+  "artifact": 17902930971,
+  "result": {
+    "application_started": false,
+    "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "candidate_head": "aa66e7581312a034799d41db2d451b291a9c21ff",
+    "candidate_tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0",
+    "commands": 98,
+    "minimum": {
+      "disk": 89466605568,
+      "memory": 15003271168
+    },
+    "published": false,
+    "race_run": false,
+    "runner_local_only": true,
+    "seconds": 100.316096217,
+    "status": "QUALIFIED_GREEN_OPS217_COMBINED_REPAIR"
+  },
+  "candidate_commit": {
+    "buildvcs": true,
+    "head": "aa66e7581312a034799d41db2d451b291a9c21ff",
+    "parent": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "published": false,
+    "runner_local_only": true,
+    "source_clean": true,
+    "tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0"
+  },
+  "zip": {
+    "bytes": 2571362,
+    "sha256": "4e8dd04b745aa4868d44ee0a744fa1aa3a22e03fedff58d020d901cb2532dad2",
+    "members": 230,
+    "manifest_bindings": 229
+  },
+  "log": {
+    "bytes": 128514,
+    "sha256": "328dcf192dce653c6a5529046bea8c9bcfa27e007ca26f5d1c72e576de73719b",
+    "lines": 848
+  },
+  "raw": {
+    "streams": 196,
+    "bytes": 2823336
+  },
+  "commands": 98,
+  "all_exit0": true,
+  "source": {
+    "baseline_api_bindings": 2718,
+    "candidate_bindings": 2720,
+    "only_changed": [
+      "cmd/circula/db_check.go",
+      "cmd/circula/diag_report.go",
+      "cmd/circula/zz_diag_privacy_regression_test.go",
+      "cmd/circula/zz_snapshot217_regression_test.go"
+    ],
+    "candidate_pre_after_final_equal": true
+  },
+  "sdk6_equal": true,
+  "seven_inputs_stable": true,
+  "tests": [
+    {
+      "receipt": 46,
+      "events": 13,
+      "top_pass": 2,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 57,
+      "events": 16,
+      "top_pass": 3,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 67,
+      "events": 19,
+      "top_pass": 3,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 77,
+      "events": 52,
+      "top_pass": 2,
+      "sub_pass": 10,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "goenv": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOOS": "linux",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "bounds": "Selected normal Go composition, not fullPR/race/fullsuite/platform/CLI-server/authapp/formal/protection acceptance. Host sourceSDK hashing +independent metadata/archivedinput review, not independent rehash unarchivedSDK/allsource. Commitments not durable RAW reparse promise."
+}

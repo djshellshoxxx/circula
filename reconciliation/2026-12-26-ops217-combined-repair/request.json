@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-ops217-combined-repair",
   "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
   "tree": "7568f5f2631451a041a934134a05055b2e80024e",
@@ -98,5 +98,11 @@
     "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": [
       "OPS217_GATE_OK configured-secret blocked before stdout and file creation"
     ]
+  },
+  "closure": {
+    "run": 51923591958,
+    "job": 160536389026,
+    "artifact": 17902930971,
+    "result": "QUALIFIED_GREEN_OPS217_COMBINED_REPAIR"
   }
 }

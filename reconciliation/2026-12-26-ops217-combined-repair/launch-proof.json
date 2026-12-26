@@ -1,0 +1,76 @@
+{
+  "claim": "a03e38717484c7a93b4ccf0ac50efce87284e369",
+  "claimTree": "ea47bdbe84cbaaf7a8a68f03e8078ddf2598cb81",
+  "launch": "5b7fc9a4b0fb6033bb6638ffc2042e72bdd50673",
+  "launchTree": "729faecb2c522e5a729b6dc3b4e759b378a25553",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/README.md",
+      "sha": "43e2869b6f24b957eec5e274b39e7b99f2a4db96"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/db_check.go",
+      "sha": "44b560468bc07027efa12a22290b8f27cc32550a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/diag_report.go",
+      "sha": "4da1226ac43212ff517735f60c5c07edfe572af4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/snapshot_regression_test.go",
+      "sha": "48ab080fccdc8dbd3d9e7eb26a020c6a79e53066"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/diag_privacy_regression_test.go",
+      "sha": "a9f46c9081fb74769bc45fbb6e391defce05658e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/qualify.py",
+      "sha": "f1b505acadfb0a37744b0bf9f432918ba11f0a12"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/workflow.yml",
+      "sha": "dcfefbb18ce23591c16b6e1098e906872697ea17"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/request.json",
+      "sha": "7159efde7f4b0460bdc82985bf2ad21c97dc5d88"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/prepared-request.json",
+      "sha": "77cebd5657ab1204a044cc3cc2448d1306a80822"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/notes.md",
+      "sha": "ddcd3bccf03f2fe5c00853139d1cf6b2e74b067a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/controller-notes.md",
+      "sha": "1e0e8d1ef27ed8e4bddee40a2cc24d836e8ad67a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/review-prelaunch.json",
+      "sha": "3cfd54daecb893fd6c92be38d86084245d2b738a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/inventory.json",
+      "sha": "a530dfd71d37361ccbb022455e6eedc2c0ec37ce"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/complete-combined.patch",
+      "sha": "ad5b16f0ccf77ca2563ee951f53f0f630e9724ec"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/candidate.json",
+      "sha": "8896d43a718d8ada704e67b8b6e4982435fec6ff"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-combined-repair/head-delta.json",
+      "sha": "b9248f2007ffbabca90c283e76c03a2656bc9e46"
+    },
+    {
+      "path": ".github/workflows/circula-ops217-combined-repair.yml",
+      "sha": "dcfefbb18ce23591c16b6e1098e906872697ea17"
+    }
+  ]
+}
