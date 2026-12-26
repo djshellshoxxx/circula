@@ -1,0 +1,23 @@
+{
+  "launch": "1b82e2474c0308a989103a3720dd54a994bfda98",
+  "parent": "d4d2f6022f1bee4e64c634564fa8e77791030df1",
+  "tree": "f3c62c761c2f0ba6b46b1a76c7f8dd33f9716f3d",
+  "fulltext_native_git_blob_readbacks": 67,
+  "changed_paths": 40,
+  "exact_api_pathset": true,
+  "foreign_raw_preserved": true,
+  "expected_head_force": false,
+  "post_whole_state_verified": true,
+  "prior_profile_closure": {
+    "run": 52007916114,
+    "job": 160803188706,
+    "conclusion": "skipped",
+    "runner": null,
+    "steps": [],
+    "executed": false,
+    "guard_launch": "d4d2f6022f1bee4e64c634564fa8e77791030df1",
+    "closure_commit": "1b82e2474c0308a989103a3720dd54a994bfda98",
+    "bounds": "Metadata-onlyclosure; not secondnativequalification. Guarddoesnotauthorize/revokehistoricalmanualreruns."
+  },
+  "bounds": "No complete-native-publication Merkle or independent-publication-root claim."
+}

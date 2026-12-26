@@ -1,0 +1,359 @@
+{
+  "scope": "Bounded read-only consolidation review; no execution, qualification transfer or integration authority",
+  "repository": "djshellshoxxx/circula",
+  "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "actual_main_url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/main",
+  "records": [
+    {
+      "pr": 188,
+      "title": "build(deps): bump golang.org/x/crypto from 0.61.0 to 0.62.0",
+      "head": "4026424750f6dc458b015be9986f391e6f741bb3",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_ref": "dependabot/go_modules/golang.org/x/crypto-0.62.0",
+      "base_ref": "main",
+      "run": 51464633871,
+      "runhead": "4026424750f6dc458b015be9986f391e6f741bb3",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "run_prs": [
+        {
+          "number": 188,
+          "head": "4026424750f6dc458b015be9986f391e6f741bb3",
+          "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+        }
+      ],
+      "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464633871",
+      "run_head_matches_current_pr_head": true,
+      "run_base_matches_reported_pr_base": true,
+      "executed_merge_sha": "7f2eb95639faa5c807c0b134c21b1f12b6fffe6f",
+      "executed_base_is_current_main": false,
+      "job_pages": [
+        9,
+        0
+      ],
+      "jobs_total": 9,
+      "jobs": [
+        {
+          "id": 159038355997,
+          "name": "fuzz smoke (RB-017)",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356250,
+          "name": "reproducible build (two builds, same sha256)",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356315,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356358,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "conclusion": "failure",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356360,
+          "name": "build release targets",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356478,
+          "name": "API contract and load smoke",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356520,
+          "name": "test (ubuntu-24.04)",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038356701,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "conclusion": "success",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        },
+        {
+          "id": 159038358050,
+          "name": "test (${{ matrix.os }})",
+          "conclusion": "skipped",
+          "head_sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+        }
+      ],
+      "failed_job": {
+        "id": 159038356358,
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464633871/job/159038356358",
+        "failed_steps": [
+          "Dependency licences against the approved list (ARC-024)"
+        ],
+        "full_decoded_log": "pr188-failed-job-full.log",
+        "returned_characters": 24553,
+        "returned_splitline_elements": 322,
+        "saved_bytes": 24555,
+        "saved_sha256": "06077c5270f0bbc63ee7507b4045cd85c070d47dedb31ad05b440bfab561ebdf"
+      },
+      "finding": "Concrete generated dependency inventory drift: scripts/licenses.sh --check reports docs/legal/DEPENDENCIES.md out of date and exits 1. The log does not establish dependency incompatibility, a disallowed licence or a need for licence selection.",
+      "reviewed_scope": "Only selected failing-job full decoded log plus complete jobs metadata; other job success/skip states are API metadata only; artifacts not read."
+    },
+    {
+      "pr": 189,
+      "title": "build(deps): bump modernc.org/libc from 1.83.2 to 1.83.3",
+      "head": "6b1c165255010a1798ab37db3feedd0433007083",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_ref": "dependabot/go_modules/modernc.org/libc-1.83.3",
+      "base_ref": "main",
+      "run": 51464647682,
+      "runhead": "6b1c165255010a1798ab37db3feedd0433007083",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "run_prs": [
+        {
+          "number": 189,
+          "head": "6b1c165255010a1798ab37db3feedd0433007083",
+          "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+        }
+      ],
+      "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464647682",
+      "run_head_matches_current_pr_head": true,
+      "run_base_matches_reported_pr_base": true,
+      "executed_merge_sha": "24999d9f83c5630cf941e9a449c9d60be139e899",
+      "executed_base_is_current_main": false,
+      "job_pages": [
+        9,
+        0
+      ],
+      "jobs_total": 9,
+      "jobs": [
+        {
+          "id": 159038399429,
+          "name": "API contract and load smoke",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399665,
+          "name": "build release targets",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399667,
+          "name": "reproducible build (two builds, same sha256)",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399675,
+          "name": "fuzz smoke (RB-017)",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399760,
+          "name": "test (ubuntu-24.04)",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399881,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "conclusion": "failure",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038399896,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038400006,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "conclusion": "success",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        },
+        {
+          "id": 159038402350,
+          "name": "test (${{ matrix.os }})",
+          "conclusion": "skipped",
+          "head_sha": "6b1c165255010a1798ab37db3feedd0433007083"
+        }
+      ],
+      "failed_job": {
+        "id": 159038399881,
+        "name": "vet, gofmt, golangci-lint, govulncheck",
+        "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464647682/job/159038399881",
+        "failed_steps": [
+          "Dependency licences against the approved list (ARC-024)"
+        ],
+        "full_decoded_log": "pr189-failed-job-full.log",
+        "returned_characters": 24560,
+        "returned_splitline_elements": 322,
+        "saved_bytes": 24562,
+        "saved_sha256": "ed3f69302b49379632279094e5d81f537e8f9cc6255a7ec74b5754bdbcd41007"
+      },
+      "finding": "Concrete generated dependency inventory drift: scripts/licenses.sh --check reports docs/legal/DEPENDENCIES.md out of date and exits 1. The log does not establish dependency incompatibility, a disallowed licence or a need for licence selection.",
+      "reviewed_scope": "Only selected failing-job full decoded log plus complete jobs metadata; other job success/skip states are API metadata only; artifacts not read."
+    },
+    {
+      "pr": 190,
+      "title": "build(deps): bump the actions group with 2 updates",
+      "head": "3681b48b2fa0bb47f871b721d353559c1d669280",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_ref": "dependabot/github_actions/actions-9da9c21e66",
+      "base_ref": "main",
+      "run": 51464701369,
+      "runhead": "3681b48b2fa0bb47f871b721d353559c1d669280",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "run_prs": [
+        {
+          "number": 190,
+          "head": "3681b48b2fa0bb47f871b721d353559c1d669280",
+          "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+        }
+      ],
+      "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464701369",
+      "run_head_matches_current_pr_head": true,
+      "run_base_matches_reported_pr_base": true,
+      "executed_merge_sha": "89725577929a40e4a6e49d55ed1f8e3487e838e7",
+      "executed_base_is_current_main": false,
+      "job_pages": [
+        9,
+        0
+      ],
+      "jobs_total": 9,
+      "jobs": [
+        {
+          "id": 159038581693,
+          "name": "test (ubuntu-24.04)",
+          "conclusion": "failure",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582078,
+          "name": "API contract and load smoke",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582095,
+          "name": "e2e (Playwright, axe, keyboard)",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582107,
+          "name": "reproducible build (two builds, same sha256)",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582170,
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582199,
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582216,
+          "name": "build release targets",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038582272,
+          "name": "fuzz smoke (RB-017)",
+          "conclusion": "success",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        },
+        {
+          "id": 159038584758,
+          "name": "test (${{ matrix.os }})",
+          "conclusion": "skipped",
+          "head_sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+        }
+      ],
+      "failed_job": {
+        "id": 159038581693,
+        "name": "test (ubuntu-24.04)",
+        "url": "https://github.com/djshellshoxxx/circula/actions/runs/51464701369/job/159038581693",
+        "failed_steps": [
+          "test with race detector"
+        ],
+        "full_decoded_log": "pr190-failed-job-full.log",
+        "returned_characters": 26237,
+        "returned_splitline_elements": 323,
+        "saved_bytes": 26239,
+        "saved_sha256": "55ec9e1e33df552271569024acab505cadfdb6fbeefb25e3844d76c3d816bf12"
+      },
+      "finding": "Concrete historical test assertion failure in Linux race wrapper: expected ErrAbortHandler on mid-stream duration breach, got nil (status 503); test name TestFR095WebExportDurationLimitAbortsCleanly at fr095_export_bounds_test.go:145. Root cause, flakiness, effect of action updates and current-main behavior are unproved.",
+      "reviewed_scope": "Only selected failing-job full decoded log plus complete jobs metadata; other job success/skip states are API metadata only; artifacts not read."
+    }
+  ],
+  "coverage": {
+    "prs": 3,
+    "run_metadata": 3,
+    "job_pages": 6,
+    "jobs": 27,
+    "failed_job_full_logs": 3,
+    "other_job_logs_read": 0,
+    "artifacts_read": 0
+  },
+  "bounds": [
+    "All runs bind unchanged current PR heads, while each log checks out a historical PR merge ref into 45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6; actual main92e is newer. These are historical failure classifications, not current-main or current-combination qualification.",
+    "Skipped matrix jobs are not passes. Seven API-success jobs per run are not independent log/test acceptance evidence.",
+    "No code/source/ref/PR changes, reruns, cancellations, closures, merges, paid workers, local token/environment reads or policy-held work.",
+    "Existing source/integration owner remains ACTIVE; no authority transfer or protection/formal-review conclusion."
+  ],
+  "method": [
+    "get_pr_info for188/189/190; GET individual run metadata",
+    "GET jobs?per_page=100&page=1 and page=2, all three empty second pages",
+    "fetch_workflow_job_logs only each one failing job; complete decoded returned strings retained private0600",
+    "GET main git/ref/heads/main"
+  ],
+  "retrieval_incident": "Initial direct tool output was oversized and truncated in chat; stored full structured results were parsed and logs were subsequently retrieved/inspected from complete tool objects. No absent/truncated text reconstructed.",
+  "final_refresh": [
+    {
+      "pr": 188,
+      "head": "4026424750f6dc458b015be9986f391e6f741bb3",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_equal": true,
+      "base_equal": true,
+      "state": "open"
+    },
+    {
+      "pr": 189,
+      "head": "6b1c165255010a1798ab37db3feedd0433007083",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_equal": true,
+      "base_equal": true,
+      "state": "open"
+    },
+    {
+      "pr": 190,
+      "head": "3681b48b2fa0bb47f871b721d353559c1d669280",
+      "base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6",
+      "head_equal": true,
+      "base_equal": true,
+      "state": "open"
+    }
+  ]
+}

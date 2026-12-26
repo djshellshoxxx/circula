@@ -1,0 +1,28 @@
+{
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "coordinator": "1b82e2474c0308a989103a3720dd54a994bfda98",
+  "PR216": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "PR217": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "PR234": {
+    "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+    "state": "open",
+    "merged": false,
+    "draft": true
+  },
+  "PR_count": 33,
+  "PR_second_page_count": 0,
+  "PR_head_base_changes": [],
+  "whole_state_unchanged": true,
+  "CI": {
+    "active": 1,
+    "queued": 0,
+    "scope": "first100each/external234ci,notforeigntermination"
+  },
+  "coverage": "Targetedfinalrefreshnotthirdfullbranchcensus;fullsecondmetadata264heads100+100+64+0,33PR+emptysecondpage;broadersemanticincomplete29historicaluncertain",
+  "native": {
+    "run": 52007916149,
+    "job": 160803186104,
+    "conclusion": "success"
+  },
+  "ownership": "GlobalACTIVE/workers_finishedfalse/unreconciled;ownscopeonly"
+}

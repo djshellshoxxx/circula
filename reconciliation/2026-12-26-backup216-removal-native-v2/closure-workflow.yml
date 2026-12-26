@@ -1,0 +1,75 @@
+name: PR 216 isolated native macOS retention and lock qualification
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-26-backup216-removal-native-v2/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup216-removal-native-v2-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.sha == '1b82e2474c0308a989103a3720dd54a994bfda98' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 removal native V2 20261226'
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Admit reviewed request and native capacity before source checkout or SDK setup
+        shell: bash
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import json, os, runpy
+          from pathlib import Path
+          os.umask(0o077)
+          out = Path(os.environ['RUNNER_TEMP']) / 'backup216-removal-native-v2-evidence'
+          folder = Path(os.environ['RECEIPT']) / 'reconciliation/2026-12-26-backup216-removal-native-v2'
+          try:
+              module = runpy.run_path(str(folder / 'qualify.py'), run_name='circula_macos_admission')
+              module['workflow_admission'](folder, out, Path(os.environ['RECEIPT']) / '.github/workflows/circula-backup216-removal-native-v2.yml')
+          except BaseException as exc:
+              out.mkdir(parents=True, exist_ok=True)
+              (out / 'workflow-blocked.json').write_text(json.dumps({'status': 'BLOCKED_BEFORE_SOURCE_CHECKOUT', 'error': repr(exc)}, indent=2) + '\n')
+              raise
+          PY
+      - name: Check out exact PR216 source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 6e7c999b7c02ff4f3f85256b68235c8f923a921f
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+      - name: Set up exact native Go SDK
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Qualify native process-group controls then exact selected macOS normal and race tests
+        working-directory: ${{ github.workspace }}/source
+        shell: bash
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-26-backup216-removal-native-v2/qualify.py"
+      - name: Retain complete RAW and receipts even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-removal-native-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/backup216-removal-native-v2-evidence/*.json
+            ${{ runner.temp }}/backup216-removal-native-v2-evidence/*.jsonl
+            ${{ runner.temp }}/backup216-removal-native-v2-evidence/*.stdout
+            ${{ runner.temp }}/backup216-removal-native-v2-evidence/*.stderr
+            ${{ runner.temp }}/backup216-removal-native-v2-evidence/inputs
+          if-no-files-found: warn
+          retention-days: 14

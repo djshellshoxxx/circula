@@ -1,0 +1,97 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_MACOS_REMOVAL_NORMAL_RACE_ARTIFACT_REVIEW",
+  "finished_artifact_review": true,
+  "pending_final_doc_closure_review": true,
+  "run": 52007916149,
+  "job": 160803186104,
+  "artifact": 17935462741,
+  "attempt": 1,
+  "checks": {
+    "file": "review-native-checks.json",
+    "bytes": 3567,
+    "sha256": "1b738b4f5d34a62ac05910fc06cb05fe1bd51a5e20da85a916c371091f4ebdc0"
+  },
+  "native_scope": {
+    "os": "macOS15.8.3Intel",
+    "go": "go1.26.12 darwin/amd64",
+    "cgo": "1",
+    "python": "3.14.7 explicitlycaptured",
+    "tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "source_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "runner_local_commit": "27e7fb5526bf7d150ad19b349230764f935824a6",
+    "published_product_commit": false,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "tests_per_mode": {
+      "root_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip": 0,
+      "fail": 0,
+      "GoJSONevents": 233
+    },
+    "same_test_sub_identities_each_mode": 57,
+    "test_sub_outcomes_both_modes": 114,
+    "package_outcomes": 2,
+    "terminal_events_both_modes": 116,
+    "terminal_events_are_not_independent_test_count": true
+  },
+  "runtime_controls": {
+    "product_commands_exit0_ok": 78,
+    "helper_positive_exit0_ok": 2,
+    "helper_negative_expected_exit_minus15_okfalse": 2,
+    "receipts": 82,
+    "complete_RAW_streams": 164,
+    "RAW_bytes": 2110202,
+    "stderr_bytes": 0,
+    "cleanup_entries": 820,
+    "proved_absence_skipKILL": 82,
+    "KILL_commands": 0,
+    "OS_errors": 0,
+    "observation": "All original process groups were proved absent; direct children reaped. Original orphan-descendant heartbeat fixture passed with original assertions. The native KILL branch was not exercised in this V2 run; mocked expiry/KILL path passed prelaunch.",
+    "causality": "V2 observed pass does not establish why V1 final probe returned EPERM."
+  },
+  "source_integrity": {
+    "baseline_paths": 2703,
+    "candidate_paths": 2706,
+    "changed_paths": 12,
+    "modified_originals": 9,
+    "added_tests": 3,
+    "metadata_equality": "Full baseline map equals frozen Linux baseline; candidate map equals frozen a46 map except exact new backup_retention.go and additive removal test; all other2704metadata unchanged. Before/after-normal/after-race/final maps equal.",
+    "archived_executed_inputs": 17,
+    "archived_original_preimages": 9,
+    "SDK_pre_post_hashes": 6,
+    "actual_workflow_bound_beforeSDK": true,
+    "explicit_module_GitDir_WorkTree_Index": true,
+    "stamping_enabled": true,
+    "readonly_modules": true,
+    "RAW_parent_tree_GoList_clean_status_verified": true,
+    "encoded_test_binary_buildinfo_separately_extracted": false,
+    "independent_rehash_scope": "All archived bytes, payloads and preimages locally rehashed; host-hashed full source/SDK metadata equality verified. Unarchived fullsource/allSDK bodies were not locally rehashed."
+  },
+  "resources": {
+    "runtime_seconds": 358.87306284,
+    "minimum_disk_observed_bytes": 110164140032,
+    "minimum_free_plus_inactive_heuristic_bytes": 4986273792,
+    "capacity_observations": 1400,
+    "max_vmstat_query_observed_seconds": 0.1433532350000064,
+    "bounds": "Observations only, not reservations, MemAvailable or immediately available-memory guarantees. Same cooperative1GiB/3.5GiBadmission,512MiB/2GiBabort,.2spoll with query bound2s,128MiBpolled/finaloutput,900schild1800sroot40minjob/Go700MiBsoftp2. No hard RSS/output caps, wholehostaudit or continuous sourceSDK hashing. Original process groups only; escaping descendants not contained."
+  },
+  "reviewer_checker_correction": {
+    "first_attempt": "Overstrict reviewer assertion incorrectly required the intentional pre-staging overlay status to be empty.",
+    "repair": "Require exactly one overlay with the nine modified and three added allowlisted paths, all other status receipts empty and final status empty.",
+    "product_or_native_failure": false,
+    "source_controller_assertions_weakened": false
+  },
+  "acceptance_bounds": [
+    "Selected callback failure seams exercise removal-error stop/prefix/order/privacy behavior; not actual OS-denial or full packaged-CLI acceptance.",
+    "Existing keeper/positive pruning/trust/hardlink/rollback/lock/Unix symlink controls passed on the same94f4 tree.",
+    "Windows addon absent; old Windows/a46 Linux results retain original tree/mode bounds.",
+    "No fullsuite, hostileFS/atomicity/physicalerasure guarantee, formal approval, protection clearance, source/integration transfer, adoption, main merge or deployment.",
+    "All held activation/privacy/policy/future-module scopes remain untouched.",
+    "Original failure archive/RAW/log retained; no Actions rerun/cancel or unchanged retry."
+  ]
+}

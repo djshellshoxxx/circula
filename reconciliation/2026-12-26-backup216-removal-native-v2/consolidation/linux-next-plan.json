@@ -1,0 +1,204 @@
+{
+  "status": "READ_ONLY_PLAN_NOT_IMPLEMENTED_NOT_CLAIMED",
+  "objective": "After releasing the current scope and fresh coordinator/ownership/head checks, qualify unchanged removal-reporting candidate94f4 on native Linux normal and race. No current Linux acceptance is asserted.",
+  "source": {
+    "pr": 216,
+    "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "baseline_paths": 2703,
+    "candidate_paths": 2706,
+    "modified_paths": 9,
+    "added_paths": 3,
+    "payloads": {
+      "cmd/circula/backup_verify.go": {
+        "input": "backup_verify.go",
+        "bytes": 31831,
+        "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+      },
+      "cmd/circula/lock_unix.go": {
+        "input": "lock_unix.go",
+        "bytes": 2397,
+        "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+      },
+      "cmd/circula/lock_windows.go": {
+        "input": "lock_windows.go",
+        "bytes": 3958,
+        "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+      },
+      "cmd/circula/lock_other.go": {
+        "input": "lock_other.go",
+        "bytes": 616,
+        "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+      },
+      "cmd/circula/backup_retention.go": {
+        "input": "backup_retention.go",
+        "bytes": 26589,
+        "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+      },
+      "cmd/circula/serve.go": {
+        "input": "serve.go",
+        "bytes": 28578,
+        "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+      },
+      "cmd/circula/backup_retention_test.go": {
+        "input": "backup_retention_test.go",
+        "bytes": 19279,
+        "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+      },
+      "cmd/circula/backup_test.go": {
+        "input": "backup_test.go",
+        "bytes": 15865,
+        "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+      },
+      "cmd/circula/backup_rollback_test.go": {
+        "input": "backup_rollback_test.go",
+        "bytes": 45183,
+        "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+      },
+      "cmd/circula/zz_backup216_safety_regression_test.go": {
+        "input": "backup_safety_regression_test.go",
+        "bytes": 8504,
+        "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+      },
+      "cmd/circula/zz_retention_current_keeper_test.go": {
+        "input": "zz_retention_current_keeper_test.go",
+        "bytes": 11139,
+        "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+      },
+      "cmd/circula/zz_retention_remove_errors_test.go": {
+        "input": "zz_retention_remove_errors_test.go",
+        "bytes": 6243,
+        "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+      }
+    },
+    "windows_only_addon_present": false,
+    "preimages": "Nine original PR6e7 preimages from frozen request; do not substitute COMPLETE11 intermediate retention preimage."
+  },
+  "inspected_controllers": {
+    "historical_linux": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-retention-repair-20261226/qualify.py",
+      "bytes": 33367,
+      "sha256": "6733de388d8a763885e9b412f5f7c6e39e65555ee798fb2542dd6956880b5ee4",
+      "source_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+      "original_mode": "Go1.26.12 Linuxamd64 CGO1 selected normal/race plus Windows crosscompile"
+    },
+    "current_mac_v2": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-native-v2-20261226/qualify.py",
+      "bytes": 48863,
+      "sha256": "833f777bc42bde52342213f3b31484fafcba3727ea62b435339616252f79f690",
+      "executed_request_sha256": "28fba04513629c320f8bb1e5695906afeed5d5b9b769a61d303aad43e1e33654",
+      "workflow_sha256": "bbd27e1f67c834883d88cefc5c743905c31184b93dd0661221a078a2f5713d08",
+      "runtime_status": "Native Mac job outcome owned by root; this plan does not inspect or infer it."
+    },
+    "native_helper": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-native-v2-20261226/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+      "reuse": "Source is POSIX-only and can remain byte exact; native Linux four-control execution still required."
+    }
+  },
+  "smallest_defensible_adaptation": [
+    "Base a future NEW profile on the current V2 controller, strict57-identity oracle and twelve-payload source contract, rather than reviving the historical eleven-payload Linux controller. Keep all old profiles/source/OPEN snapshots immutable.",
+    "Change only future platform/profile binding: new claimed prefix/workflow/message/evidence paths; native platform gate linux plus x86_64/amd64; workflow ubuntu-24.04, exact Go1.26.12, CGO1; Go version/env and pkg/tool/linux_amd64 tool paths. Preserve explicit GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE, GOMOD and -buildvcs=true.",
+    "Replace Darwin vm_stat parser/query with read-only native Linux /proc/meminfo MemAvailable parsing and disk_usage. Require one valid positive integer kB MemAvailable field; absent/duplicate/malformed/incorrect-unit/read errors fail admission. Save bounded capacity observations without a subprocess or broad host audit; retain fsync/append/error details. This is Linux MemAvailable, not Darwin free+inactive heuristic or a reservation.",
+    "Retain current V2 bounded TERM/reap/group-drain/KILL/final-reap/absence sequence and every EPERM fatal. Preserve four original helper fixtures/markers, orphan heartbeat drain check and negative deadline/output receipts. Verify on native Linux; neither Darwin proof nor old Linux immediate TERM/KILL behavior qualifies it.",
+    "Reuse exact twelve source payloads and nine baseline preimages. Strict read-only gofmt -l/-d before candidate creation; any failure remains recorded and stops. Exact native candidate tree94f4/2706 and one ordinary runner-local sole-parent commit only; no product publication.",
+    "Preserve serial go mod download/verify and SQLite warm build -p=1 before p=2 normal/race selection; preserve full RAW/input/source/SDK pre/post hashes/final-integrity and exact-workflow binding. No crosscompile phase is needed for this focused Linux scope; do not carry the old Windows crosscompile command or claim native Windows acceptance."
+  ],
+  "native_go_list_contract": {
+    "command": [
+      "go",
+      "list",
+      "-json",
+      "./cmd/circula"
+    ],
+    "ImportPath": "github.com/djshellshoxxx/circula/cmd/circula",
+    "Dir": "exact isolated SOURCE/cmd/circula",
+    "GoFiles_require": [
+      "lock_unix.go"
+    ],
+    "GoFiles_exclude": [
+      "lock_windows.go",
+      "lock_other.go"
+    ],
+    "TestGoFiles_require": [
+      "lock_symlink_unix_test.go",
+      "backup_retention_test.go",
+      "backup_test.go",
+      "backup_rollback_test.go",
+      "zz_backup216_safety_regression_test.go",
+      "zz_retention_current_keeper_test.go",
+      "zz_retention_remove_errors_test.go"
+    ],
+    "new_test_must_be_explicitly_bound": true
+  },
+  "runtime_and_resources": {
+    "actual_go_required": "go version go1.26.12 linux/amd64",
+    "CGO_ENABLED": "1",
+    "sdk_six_files": [
+      "bin/go",
+      "bin/gofmt",
+      "pkg/tool/linux_amd64/compile",
+      "pkg/tool/linux_amd64/link",
+      "pkg/tool/linux_amd64/asm",
+      "pkg/tool/linux_amd64/cgo"
+    ],
+    "host_metadata": [
+      "explicit sys.version",
+      "platform.platform",
+      "machine",
+      "native Linux platform gate",
+      "actual Go env/version"
+    ],
+    "admission_disk_bytes": 1073741824,
+    "admission_memory_bytes": 3758096384,
+    "abort_disk_bytes": 536870912,
+    "abort_memory_bytes": 2147483648,
+    "poll_seconds": 0.2,
+    "output_budget_bytes": 134217728,
+    "child_timeout_seconds": 900,
+    "root_timeout_seconds": 1800,
+    "workflow_timeout_minutes": 40,
+    "go_soft_memory": "700MiB",
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "selected_parallel": 2,
+    "serial_sqlite_build_p": 1,
+    "cleanup_seconds": {
+      "term_reap": 0.5,
+      "pre_kill_absence_grace": 0.5,
+      "initial_settle_poll": 0.05,
+      "final_reap": 5,
+      "final_absence": 5
+    },
+    "limits": "Cooperative polling and soft limits; no hard RSS/output cap, reservation, whole-host audit, continuous SDK/source monitor or containment of escaping descendants. Native setup-go action outside continuous resource polling."
+  },
+  "acceptance_source_expectation_only": {
+    "roots": 26,
+    "subtests": 31,
+    "required_test_identities": 57,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "required_skip_fail": 0,
+    "package_pass_each_mode": 1,
+    "potential_test_sub_outcomes_if_passed": 114,
+    "potential_package_inclusive_terminals_if_passed": 116,
+    "note": "Not discovered or executed for future Linux; actual identities/results must be checked on host. Do not call116 independent tests."
+  },
+  "mocks_required_before_any_launch": [
+    "Import stays passive on local host; non-Linux/non-amd64 platform gates fail before setup/capacity/product child.",
+    "Linux meminfo parser: positive MemAvailable, exact kB unit, missing/duplicate/malformed/negative/zero values, unreadable file and low-memory admission/abort; disk minima preserved; no vm_stat subprocess permitted.",
+    "Retain current strict57 event oracle, fourteen generic mutations, duplicate-required-ID rejection and four nested-removal ordering/missing/duplicate mutations; missing package or skip/fail never passes.",
+    "Retain six EPERM stage controls, no probe retry after EPERM, grace-drain/no-KILL, grace-expiry/one-KILL and final bounded-timeout fail-closed cases; do not infer native Linux process semantics from mocks.",
+    "Retain exact helper command/output/deadline/setup-marker/group-empty acceptance, final output budget check, PREPAREDfalse admission, source/preimage/tree/pin and Linux nativeGoList binding negative controls."
+  ],
+  "reuse_limits": [
+    "Old run51952203458 Linux normal/race proof is exacta46 only; removal production body changed and new reporting tests are unexecuted on Linux. Reuse immutable byte/hash history for ten unchanged payloads, never old runtime acceptance for94f4.",
+    "Current MacV2 source94f4 contracts and mocks are design/source reuse only for future Linux. No other platform result, helper runtime or qualification transfers.",
+    "Source94f4 has no Windows-only C4 addon. A future composed tree with that addon or any other product change requires its actual intended qualification, not separately green proofs.",
+    "No current scope claim, workflow/profile/source edit, SDK/wrapper probe/download, Go/gofmt/build/test, launch or publication occurred for this plan. Claim next scope only after current release plus fresh coordinator/head/main/preimage/ownership checks and applicable independent review."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_MACOS_REMOVAL_NORMAL_RACE",
+  "zip": {
+    "bytes": 2072424,
+    "sha256": "db6e5bc044ee04e2aafe7dab0f9f24bab36b03f6c5211d8234566636a17538dc",
+    "crc_unique_safe_members": 213
+  },
+  "log": {
+    "bytes": 220046,
+    "sha256": "2b507ba721aba83d715b1e58a364564483d2523a5934a3283870db031682e53d",
+    "lines": 799,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 212,
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2110202,
+  "stderr_bytes": 0,
+  "tests": [
+    {
+      "events": 233,
+      "top_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": false
+    },
+    {
+      "events": 233,
+      "top_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": true
+    }
+  ],
+  "controller_result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "27e7fb5526bf7d150ad19b349230764f935824a6",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "commands": 82,
+    "minimum": {
+      "disk": 110164140032,
+      "memory": 4986273792
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 2,
+    "native_go_test_events_started": true,
+    "native_go_test_started_events": 114,
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": true,
+    "runner_local_only": true,
+    "seconds": 358.87306284,
+    "status": "QUALIFIED_SELECTED_NATIVE_MACOS_RETENTION_LOCK_REMOVAL_NORMAL_RACE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "source_counts": [
+    2703,
+    2706
+  ],
+  "only_twelve_changed_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backup_retention_test.go",
+    "cmd/circula/backup_rollback_test.go",
+    "cmd/circula/backup_test.go",
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/serve.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go",
+    "cmd/circula/zz_retention_current_keeper_test.go",
+    "cmd/circula/zz_retention_remove_errors_test.go"
+  ],
+  "inputs": 17,
+  "preimages": 9,
+  "SDK_boundary_hashes": 6,
+  "native_host": {
+    "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "machine": "x86_64",
+    "host_platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+    "mac_ver": [
+      "15.8.3",
+      [
+        "",
+        "",
+        ""
+      ],
+      "x86_64"
+    ]
+  },
+  "cleanup": {
+    "entries": 820,
+    "absence_skip_kill": 82,
+    "justified_kill": 0
+  },
+  "capacity_observations": 1400,
+  "bounds": [
+    "V1 retained cleanup EPERM failure is not reclassified; its exact signal-stage/cause is not established by V2 outcome.",
+    "Archived byte rehash, complete RAW/ZIP/log and metadata equality review; source/SDK host-hashed metadata is not an independent local rehash of unarchived full source or all SDK bytes.",
+    "Selected same57identities normal/race on94f4 only; not fullsuite/formal/protection/product integration/main qualification, Windows addon absent.",
+    "Four observed native helper controls only; process groups do not contain escaping descendants. Memory free+inactive heuristic/polled output/time limits and boundary hashes are cooperative observations, no reservations, hard caps or continuous wholehost audit."
+  ]
+}

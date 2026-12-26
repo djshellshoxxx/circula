@@ -10,14 +10,14 @@
     {
       "id": "CORE-backup216-removal-native-20261226",
       "owner": "circula-backup216-removal-native-root-20261226",
-      "status": "active_revised_native_mac_normal_race_qualifying",
+      "status": "released_selected_native_mac_removal_normal_race_pass",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-native-v2-20261226",
       "scope": "One genuinely new source-bound native Mac normal/race qualification of released removal-reporting supplement+COMPLETE11. Existing26roots31subs proposed; strict format/compile/sourceSDK/GOMOD/Gitstamping/resource/nativeprocess gates. No production/sourceowner takeover/PR/productref/oldprofile changes/activation. New233scan separatelyowned, no symlinkpolicy change.",
       "acceptance": "Exact changed tree/preimages/pins, all applicableselectednormal/race tests PASS/no skip/fail, completeRAW, independent prelaunch/artifact review. Sourcechanges only if strictformatting finds defect and reviewed changed-source profile; preserve failures/oldprofiles immutable.",
-      "workers_finished": false,
+      "workers_finished": true,
       "claimed_at": "2026-12-26 20:36:20 UTC",
       "writer_finished": true,
       "prelaunch_reviewer_finished": true,
@@ -25,7 +25,7 @@
       "workflow": ".github/workflows/circula-backup216-removal-native-v2.yml",
       "controller_sha256": "833f777bc42bde52342213f3b31484fafcba3727ea62b435339616252f79f690",
       "prelaunch_review_sha256": "466017b11c4aafb3a06f4c55398a898f97055ea7cf884b41a1995770cee38f5b",
-      "next": "New reviewed bounded group-drain controller profile only; all12sourcepayloads unchanged94f4; strictgofmt/compile/57identitiesnormal-race/noSKIP required. IfsimilarMacfailure stoptimingexperiments/preserveblocker. NoActionsrerun/oldprofile/sourceowner/productref/activationchanges.",
+      "next": "FreshownershipclaimforgenuinelynewLinux94f4normal-racequalification;read-onlyplanpreserved/noLinuxprofileexecution. Existingownerretainsfullintendedcomposition/TRACE/fullCI-native/formal/protection/serializedintegration/actualmain. Alloldclosedprofiles/sourceRAW/cachepreserved.",
       "previous_profile": {
         "profile": "reconciliation/2026-12-26-backup216-removal-native/request.json",
         "launch": "d4d2f6022f1bee4e64c634564fa8e77791030df1",
@@ -36,7 +36,21 @@
         "cause": "unproved",
         "request_status": "CLOSED",
         "launch_guard_closed_same_commit": true
-      }
+      },
+      "reviewer_finished": true,
+      "hosted_terminal": true,
+      "profile_status": "CLOSED",
+      "workflow_exact_launch_guard": "1b82e2474c0308a989103a3720dd54a994bfda98",
+      "native_run": 52007916149,
+      "native_job": 160803186104,
+      "native_artifact": 17935462741,
+      "result": "SELECTED_NATIVE_MACOS_INTEL_CGO1_NORMAL_RACE_REMOVAL_PASS",
+      "source_adopted": false,
+      "product_refs_changed": false,
+      "integration_authority": false,
+      "handoff": "reconciliation/2026-12-26-backup216-removal-native-v2/README.md",
+      "artifact_review_sha256": "6f151f4d16ac7f9ceda9ef2d992cc405dd6d6b2141f6b80074d8bb55d29ed45b",
+      "final_closure_review_sha256": "bad01e09344acdbbc874994c8fca01c9c2daf4eb56709388807918f904b65491"
     },
     {
       "id": "CORE-backup216-removal-reporting-20261226",

@@ -1,0 +1,31 @@
+{
+  "normal": {
+    "events": 233,
+    "roots": 26,
+    "subs": 31,
+    "test_sub_pass": 57,
+    "package_pass": 1,
+    "skip_fail": 0
+  },
+  "race": {
+    "events": 233,
+    "roots": 26,
+    "subs": 31,
+    "test_sub_pass": 57,
+    "package_pass": 1,
+    "skip_fail": 0
+  },
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2110202,
+  "cleanup_entries": 820,
+  "cleanup_results": {
+    "group_absent": 243,
+    "direct_child_reaped": 164,
+    "bounded_group_drain_started": 164,
+    "group_drained": 164,
+    "skip_sigkill_group_demonstrably_absent": 82,
+    "signal_delivered": 3
+  },
+  "raw_binding_all": true
+}

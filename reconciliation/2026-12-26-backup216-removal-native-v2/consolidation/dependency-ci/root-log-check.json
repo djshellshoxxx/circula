@@ -1,0 +1,27 @@
+{
+  "status": "ROOT_READBACK_HASH_AND_FAILURE_WITNESSES_CHECKED",
+  "records": [
+    {
+      "pr": 188,
+      "full_log_sha_match": true,
+      "bytes": 24555,
+      "run_head_equals_PR_head": true,
+      "old_base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+    },
+    {
+      "pr": 189,
+      "full_log_sha_match": true,
+      "bytes": 24562,
+      "run_head_equals_PR_head": true,
+      "old_base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+    },
+    {
+      "pr": 190,
+      "full_log_sha_match": true,
+      "bytes": 26239,
+      "run_head_equals_PR_head": true,
+      "old_base": "45a55ab6a9a20b5ea3d5286eef5f8e791deb34b6"
+    }
+  ],
+  "bounds": "Root read complete saved failing logs and required witnesses. API metadata and other job conclusions are delegated report; no new native execution or current-main cause/qualification inferred."
+}
