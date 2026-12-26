@@ -1,0 +1,16 @@
+{
+  "status": "OPEN",
+  "launch_authorized": true,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "input_sha256": {
+    "qualify_windows.py": "39fb24e1bc04b98e767d5f1ce9bfefc4e8e6fe8577edf19a48ece8a86e443427",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "windows_results.py": "d748a34bb62b9a00ef1a5172900f0f261f07bb7c6242abcecb52878ec4a2f6dd",
+    "windows-profile.json": "6688ad64dc6fb8fb7139e15ac73af392aa37df28f341e196b8df5dacf5603605",
+    "candidate.json": "6ee47f1713e5a23f1c25c5826c59382076cd9430478f00b56dbd3b98419affed",
+    "workflow.yml": "6a164f1e153e1c426fe390f8bb561f8aef5e66c55c888b82c8c3953cc143bca9",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+  },
+  "scope": "Windows amd64 CGO0 normal selected18roots19subs+1explicitSkip1Unixexcluded; native runtime4controls must pass before Go; no fullsuite/race/dedicatedreparse-error/nativeMac/productadoption acceptance"
+}

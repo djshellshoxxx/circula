@@ -1,0 +1,115 @@
+{
+  "status": "ACCEPTED_PRELAUNCH_SOURCE_ONLY_NO_BLOCKERS",
+  "reviewer": "independent win_controller_review explicitly finished",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "complete11_source_unchanged": true,
+  "files": {
+    "qualify_windows.py": {
+      "bytes": 9240,
+      "sha256": "39fb24e1bc04b98e767d5f1ce9bfefc4e8e6fe8577edf19a48ece8a86e443427"
+    },
+    "windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "windows_results.py": {
+      "bytes": 3956,
+      "sha256": "d748a34bb62b9a00ef1a5172900f0f261f07bb7c6242abcecb52878ec4a2f6dd"
+    },
+    "windows-profile.json": {
+      "bytes": 3365,
+      "sha256": "6688ad64dc6fb8fb7139e15ac73af392aa37df28f341e196b8df5dacf5603605"
+    },
+    "candidate.json": {
+      "bytes": 3681,
+      "sha256": "6ee47f1713e5a23f1c25c5826c59382076cd9430478f00b56dbd3b98419affed"
+    },
+    "workflow.yml": {
+      "bytes": 2479,
+      "sha256": "6a164f1e153e1c426fe390f8bb561f8aef5e66c55c888b82c8c3953cc143bca9"
+    },
+    "native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "test_windows_runtime.py": {
+      "bytes": 7893,
+      "sha256": "345342f84b670cfb506b8f7d302f2ca8231b65acb1b1855ba23d4836172f92cc"
+    },
+    "test_qualify_windows.py": {
+      "bytes": 2277,
+      "sha256": "a59eed5765a4916a9e7fe79bebdd7c8ff6ba514c81c69aa6dcfb049dee72d931"
+    },
+    "test_native_controls.py": {
+      "bytes": 2548,
+      "sha256": "90d7e0e36dbaf1a57d4497d2107188dc2681afe88d1378471ad61b18900f0be4"
+    },
+    "request.json": {
+      "bytes": 1073,
+      "sha256": "7033a8ba3044a404d69cae9ea16c7c0dbd1d448f48fd3945a2fa7cb1e4c280ff"
+    },
+    "prepared-request.json": {
+      "bytes": 1073,
+      "sha256": "7033a8ba3044a404d69cae9ea16c7c0dbd1d448f48fd3945a2fa7cb1e4c280ff"
+    },
+    "runtime-notes.md": {
+      "bytes": 5406,
+      "sha256": "a2e03736c131b4ddf59e2bfac126b803288d64aa8c16cb46a66bf9ac45704553"
+    }
+  },
+  "request_status": "PREPARED_NOT_OPEN",
+  "seven_input_pins_match": true,
+  "prepared_request_equals_current_request": true,
+  "findings": [],
+  "resolved_before_launch": [
+    "RAW basename resolved relative to its command output directory",
+    "receipt ok flag required in addition to zero child exit",
+    "checkout core.autocrlf=false before both checkouts; exact preimage hashes preserved",
+    "native normal/descendant/timeout/output controls gate Go execution",
+    "artifact excludes compiler/module cache while retaining complete RAW/receipts/inputs/preimages",
+    "baseline/candidate/SDK manifests persisted before Go, final manifests captured when test command fails",
+    "native-control timing comment retains spawn-to-assignment limitation",
+    "all seven final input pins refreshed and verified"
+  ],
+  "review_scope": [
+    "Windows fixed-width ctypes layouts/signatures/JobObject class1+9 inspected against primary Microsoft documentation",
+    "kill-on-close plus explicit termination, query-empty and child reap; assignment/cleanup errors fail closed",
+    "native64 Windows refusal before process launch on other hosts; explicit environment, no shell or breakaway",
+    "resource admission, cooperative polling/deadline/output bounds and complete untruncated RAW hashes",
+    "source/checkout/tree/preimages/payloads/ordinary local commit parent/GOMOD/VCS stamping/SDK pins and pre-post hashes",
+    "reviewed Windows oracle requires18 applicable roots+19 subs, records1 explicit skip and1 Unix build exclusion",
+    "read-only permission, pinned Actions, exact launch-message condition and no cancellation of other runs"
+  ],
+  "independent_tests": {
+    "command": "python -m unittest -v",
+    "python": "3.12.16",
+    "top_level_tests": 17,
+    "failures": 0,
+    "skips": 0,
+    "exit": 0,
+    "scope": "Linux host Python stdlib; Windows API/Popen/containment controls are synthetic mocks; no native Windows or Go execution"
+  },
+  "native_execution": false,
+  "native_on_run_gates_required": [
+    "positive child complete RAW/assigned-empty job",
+    "descendant readiness/heartbeat and job drain",
+    "expected timeout refusal",
+    "expected output-budget refusal; budget restored"
+  ],
+  "remaining_limits": [
+    "spawn-to-assignment window remains; unassigned direct-parent cleanup does not prove escaped children reaped",
+    "cooperative polling permits overshoot; no hard RSS/output cap, host reservation, whole-host audit or universal termination guarantee",
+    "Python creation/API/hash/filesystem calls not forcibly interruptible by polling timeout",
+    "no Windows directory fsync/private ACL/Unix0600 claim from mode bits",
+    "SDK six-file hashes are boundary samples, not independent rehash of an archived complete SDK",
+    "no native Windows result until terminal receipts/artifact checked; no race/fullsuite/Mac/dedicated reparse-error/product/formal/protection acceptance"
+  ],
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-queryinformationjobobject"
+  ],
+  "publication_performed_by_reviewer": false,
+  "scope_condition": "Root may open only this exact reviewed source/profile after fresh ownership/head guards and replacing PREPAREDfalse with explicitly OPENtrue while preserving pins; this review is not native success or formal approval."
+}
