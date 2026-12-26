@@ -1,0 +1,142 @@
+{
+  "status": "ROOT_ARTIFACT_CHECKS_PASS_EXPECTED_RED_ONLY",
+  "run_id": 51904915308,
+  "job_id": 160476685879,
+  "artifact_id": 17894174438,
+  "zip": {
+    "bytes": 950279,
+    "sha256": "975b223bf6b2cbba77318ff8626d413ff475fca8c05e7149fcf1ebb57d1a50bc",
+    "unique_crc_members": 105,
+    "manifest_bindings": 104
+  },
+  "log": {
+    "bytes": 96813,
+    "sha256": "346a9f66867f74f660da0507b84bdac199a2b36acb053d58e84b904a543ce91f",
+    "utf8_lines": 776
+  },
+  "raw": {
+    "streams": 86,
+    "bytes": 1126371,
+    "all_stderr_empty": true
+  },
+  "commands": {
+    "total": 43,
+    "exit0": 42,
+    "expected_exit1": 1,
+    "selected_test_command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-p=2",
+      "-parallel=2",
+      "-timeout=14m",
+      "-run",
+      "^(TestOPS217DiagMalformedManifestPrivacyStdoutAndFile|TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile|TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile)$",
+      "./cmd/circula"
+    ]
+  },
+  "native_json": {
+    "events": 23,
+    "terminal": {
+      "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile": "fail",
+      "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile": "fail",
+      "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": "pass",
+      "": "fail"
+    },
+    "all_required_markers_present": true,
+    "forbidden_markers_absent": true
+  },
+  "source": {
+    "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "api_mode_blob_bindings": 2718,
+    "before_after_equal": true,
+    "final_source_inputs_sdk_mismatches": 0,
+    "sdk6_before_after_equal": true
+  },
+  "test_aid": {
+    "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "test_aid_tree": "acde042239358cd7a73e0e77d79b67afefbbdd5c",
+    "only_path": "cmd/circula/zz_diag_privacy_regression_test.go",
+    "patch_bytes": 8459,
+    "patch_sha256": "dba658471d1179bcff7274702f8067defd9c1cdbdb20e3ed7e4dd5087eccb38d",
+    "commands": [
+      {
+        "argv": [
+          "read-tree",
+          "7568f5f2631451a041a934134a05055b2e80024e"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "apply",
+          "--cached",
+          "--check",
+          "/workspace/scratch/7b1543290b2c/circula-ops217-regressions-20261225/regressions.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "apply",
+          "--cached",
+          "/workspace/scratch/7b1543290b2c/circula-ops217-regressions-20261225/regressions.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "write-tree",
+          "--missing-ok"
+        ],
+        "exit": 0,
+        "stdout": "acde042239358cd7a73e0e77d79b67afefbbdd5c\n",
+        "stderr": ""
+      }
+    ],
+    "bounds": "Native metadata/isolated index addition with missing unchanged blob contents permitted, not full local checkout or original commit ancestry."
+  },
+  "runtime": {
+    "application_started": false,
+    "commands": 43,
+    "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "minimum": {
+      "disk": 89467142144,
+      "memory": 14972772352
+    },
+    "race_run": false,
+    "seconds": 75.50255797099999,
+    "status": "EXPECTED_RED_PRODUCT_FINDING",
+    "tree": "7568f5f2631451a041a934134a05055b2e80024e"
+  },
+  "environment": {
+    "goenv": {
+      "CGO_ENABLED": "1",
+      "GOARCH": "amd64",
+      "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+      "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+      "GOOS": "linux",
+      "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+      "GOTOOLCHAIN": "local",
+      "GOVERSION": "go1.26.12"
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "bounds": [
+    "Direct inventory/buildDiagReport/emitDiagReport Go unit tests, not packaged CLI flag parsing or app server",
+    "Synthetic nonempty payload is not valid SQLite; no real user data or real exposure demonstrated",
+    "2 privacy test failures +1 gate PASS +1 failed package =4 terminal events, not4 independent tests",
+    "Controller source/SDK byte hashing plus root metadata/archived-input checks; not independent local rehash of unarchived SDK/all source",
+    "No production repair/green candidate/race/fullsuite/Windows/macOS/formal/protection qualification",
+    "Complete private RAW/log retained; commitments are not a durable RAW reparse promise"
+  ]
+}

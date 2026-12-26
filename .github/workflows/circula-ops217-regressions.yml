@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 diagnostic privacy regressions 20261225'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 diagnostic privacy regressions 20261225' && github.sha == 'f5caeae9818f18a6220e0a71a07a388d5a31302c'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

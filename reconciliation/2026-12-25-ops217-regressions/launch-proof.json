@@ -1,0 +1,54 @@
+{
+  "commit": "f5caeae9818f18a6220e0a71a07a388d5a31302c",
+  "parent": "f3dd16c8a4922f3a8eef65b3c9f1bc01290dbbde",
+  "tree": "0e004e7b9897d79de3f69d7a09aa162636652c14",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/README.md",
+      "sha": "35440b703990e227e417293e06e1c0b145225cbb"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/source-input.json",
+      "sha": "b06a325ad2dce9fc146223d3148b40e500a7febc"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/diag_privacy_regression_test.go",
+      "sha": "a9f46c9081fb74769bc45fbb6e391defce05658e"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/notes.md",
+      "sha": "b70e499831827dd5773ee6090a33aaf26522169c"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/qualify.py",
+      "sha": "689cc4f79c4b92f1d614ccb8caf95a6e2375fab5"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/workflow.yml",
+      "sha": "00b20b30c896cb0b4d2e7c9b626740b3fc90d61e"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/request.json",
+      "sha": "8382d11094fc720397e458813e1166b22a49fb8f"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/prepared-request.json",
+      "sha": "9f640ccfdea4ac6f8e9578e5c3eea3df0aad05a1"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/controller-notes.md",
+      "sha": "bab3d81b8682dda787db5a5b5df934a7d67795ba"
+    },
+    {
+      "path": "reconciliation/2026-12-25-ops217-regressions/review-prelaunch.json",
+      "sha": "9b47847d109797480e720fdadcd35382cb00816e"
+    },
+    {
+      "path": ".github/workflows/circula-ops217-regressions.yml",
+      "sha": "00b20b30c896cb0b4d2e7c9b626740b3fc90d61e"
+    }
+  ],
+  "exactAPIpaths": true,
+  "postWholeStateUnchanged": true,
+  "expectedHeadForceFalse": true
+}

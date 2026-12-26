@@ -1,0 +1,89 @@
+{
+  "reviewer": "diag_review",
+  "review": "independent complete downloaded artifact and RAW review",
+  "status": "ACCEPTED_EXPECTED_RED_PRODUCT_FINDING",
+  "blocking_findings": [],
+  "repository": "djshellshoxxx/circula",
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "run_id": 51904915308,
+  "job_id": 160476685879,
+  "artifact_id": 17894174438,
+  "launch_commit": "f5caeae9818f18a6220e0a71a07a388d5a31302c",
+  "launch_parent": "f3dd16c8a4922f3a8eef65b3c9f1bc01290dbbde",
+  "launch_tree": "0e004e7b9897d79de3f69d7a09aa162636652c14",
+  "artifact_validation": {
+    "original_zip_bytes": 950279,
+    "original_zip_sha256": "975b223bf6b2cbba77318ff8626d413ff475fca8c05e7149fcf1ebb57d1a50bc",
+    "members": 105,
+    "crc": "all passed",
+    "duplicate_members": false,
+    "extracted_members": "every member byte-equal to original ZIP and mode 0600",
+    "manifest_entries": 104,
+    "manifest_validation": "every byte count and SHA256 verified; exact coverage of all extracted files except the self-excluded evidence manifest",
+    "raw_streams": 86,
+    "receipts": 43,
+    "receipt_validation": "all argv/exit/error/reason/duration and numbered stdout/stderr byte counts and SHA256 checked; all 43 complete receipt records exactly equal the records in the hosted log",
+    "stderr": "all 43 complete stderr files are empty",
+    "private_log_bytes": 96813,
+    "private_log_sha256": "346a9f66867f74f660da0507b84bdac199a2b36acb053d58e84b904a543ce91f",
+    "hosted_log_binding": "log checks out the exact launch receipt and exact PR head, sets up Go 1.26.12, and reports artifact ID 17894174438, size 950279 and the same original ZIP SHA256",
+    "private_files": "original ZIP and complete hosted log are mode 0600"
+  },
+  "input_validation": {
+    "test_sha256": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+    "controller_sha256": "5bfe3dda1d83bddd790fed5e16863c993b864b02c19cba40c18c04b360fc972f",
+    "workflow_sha256": "45bfbe245c9a88e9ab9f9ddace0eb275fb598b849f0400c5292e854841724afb",
+    "prepared_request_sha256": "50d435d1fc921f72b83237f304c777e799e97e5443067306f5693cde57629ed5",
+    "executed_request_sha256": "acad34600aa4abe3d8a9b66f6188fc07cc07ee032577b9a121405b3f05665815",
+    "result": "artifact copied inputs, controller input hashes, workflow input hashes, tools-after inputs and local preserved executed inputs all agree; the executed request differs from the reviewed prepared request only by OPEN status, launch_authorized true and cleared blockers"
+  },
+  "native_observation": {
+    "profile_status": "EXPECTED_RED_PRODUCT_FINDING",
+    "controller_seconds": 75.50255797099999,
+    "test_receipt": 26,
+    "test_receipt_seconds": 24.061,
+    "test_exit": 1,
+    "test_json_events": 23,
+    "terminal_events": 4,
+    "terminal": {
+      "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile": "fail",
+      "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile": "fail",
+      "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": "pass",
+      "": "fail"
+    },
+    "evidence": [
+      "The one selected go test invocation exactly matches the reviewed three-test anchored pattern, -count=1, -p=2, -parallel=2 and -timeout=14m on ./cmd/circula.",
+      "The complete 26.stdout has one package start, each selected test run exactly once, exactly the pinned terminal map and no extra tests, skips, panic, compiler or fatal-runtime output.",
+      "Both malformed-json and unsupported-format cases emit their setup-and-both-destinations completion marker before the privacy assertions, then each reports both the stdout and file private-parent leak marker exactly once.",
+      "The configured-secret control passes and emits its gate-success marker exactly once. No setup, diagnostic-loss, emission, gate or acknowledgement failure marker appears.",
+      "With the independently reviewed unchanged overlay, these results reproduce the private parent path remaining in the real built and emitted diagnostic JSON for both existing damaged-manifest categories. They also show the existing configured-secret gate refuses both routes before stdout or file creation.",
+      "The four terminal events represent three top-level tests plus package failure. Hosted/profile success means that the precisely expected product defects were reproduced; it does not mean the product is GREEN."
+    ]
+  },
+  "provenance_and_integrity": [
+    "All 2718 tracked source entries have identical pre/post manifests and the same path/blob/mode mapping as root's exact-head API baseline. Each of the four complete raw git ls-tree receipts independently matches that entire API mapping. All 17 cached reviewed source files also hash to those API blobs.",
+    "Raw Git receipts repeatedly bind HEAD 3cf876c014c01e33fabee83490677ed7951fe46a and both committed/index tree 7568f5f2631451a041a934134a05055b2e80024e. Status is clean before injection and after removal; during qualification the sole untracked path is cmd/circula/zz_diag_privacy_regression_test.go.",
+    "go.mod blob 5942e2d56d896cc7817dd279f6fddc0a7099be9b and SHA256 480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23, and go.sum blob ff574081e81bd4a2e954be6e6309a2abdf261ae7 and SHA256 06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330 agree with request and source manifests before and after.",
+    "Both actual go version receipts say go1.26.12 linux/amd64. Before/after go env is identical: CGO_ENABLED=1, GOTOOLCHAIN=local, correct isolated GOMOD, GOFLAGS=-buildvcs=true -mod=readonly -p=2, Linux/amd64 and the same GOROOT.",
+    "All six recorded SDK tool hashes match before/after and direct final integrity. Explicit source GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE remain recorded; Git stamping stays enabled. No clean-source stamp is claimed during injection.",
+    "Dependency download, module verification, serial SQLite dependency build and gofmt -l finish exit 0 with complete RAW. Module verification says all modules verified; formatter output is empty. All commands except the intentionally RED test exit 0.",
+    "Direct final-integrity source/input/tool mismatch lists are empty. Every direct final source SHA256, byte count and executable flag agrees with the source manifest.",
+    "Recorded admission and minimum resources exceed all reviewed thresholds: workflow admission disk 90975436800/memory 15775657984 bytes; controller admission disk 90212708352/memory 15528693760; minimum disk 89467142144/memory 14972772352. No child reports timeout, resource abort, launch error or other abort reason."
+  ],
+  "candidate_and_closure_review": {
+    "patch_bytes": 8459,
+    "patch_sha256": "dba658471d1179bcff7274702f8067defd9c1cdbdb20e3ed7e4dd5087eccb38d",
+    "test_aid_tree": "acde042239358cd7a73e0e77d79b67afefbbdd5c",
+    "candidate": "patch contains only the new cmd/circula/zz_diag_privacy_regression_test.go addition and its complete added bytes equal the reviewed/executed test. Root's four successful isolated-index command receipts bind its test-aid tree; missing unchanged blob contents were explicitly permitted. This reviewer did not rerun those commands or treat the metadata-only local index as a full local checkout.",
+    "closure_workflow_sha256": "334cb3bb43004be1f9e3d5008d59ea2e8515d2914bad46805140ec0953e5ba7b",
+    "closure_workflow_review": "accepted for root-controlled closure publication; byte comparison confirms its only change from the reviewed executed workflow is the extra exact github.sha == f5caeae9818f18a6220e0a71a07a388d5a31302c job guard. Future closure or request pushes cannot satisfy that old launch SHA. This reviewer has not published or executed it."
+  },
+  "limits": [
+    "This is direct inventory/builder/emitter unit coverage on exact PR217 head with synthetic recognized payloads and an intentionally absent database. It is not packaged CLI, flag resolution, real-user database or server acceptance.",
+    "No repair was introduced or tested; no current-main, full-suite, race, Windows/macOS, combined-branch, snapshot-consistency, account/export/governance or production-default qualification follows from this evidence.",
+    "Run/job terminal success and IDs were supplied by the root; this reviewer independently validated the complete downloaded artifact and hosted log, not a second live GitHub API query.",
+    "No PR state, product branch/ref, global owner, policy/default, activation, PR177 or future holds were changed by this review. Any broader completion or merge acceptance remains outside this review."
+  ],
+  "reviewer_actions": "Read full preserved RAW and hosted log, hashed and parsed downloaded evidence with Python standard library, checked cached source/API bindings, candidate patch and closure workflow. Wrote only review-native.json after the prior owned review-prelaunch.json. Did not execute repository code, Go tools, tests, formatter, installer, controller or workflow; did not fetch in-progress logs, publish, or mutate source/caches/SDK, refs, PRs or launch gates."
+}

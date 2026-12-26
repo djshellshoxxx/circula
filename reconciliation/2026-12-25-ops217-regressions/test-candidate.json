@@ -1,0 +1,50 @@
+{
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "test_aid_tree": "acde042239358cd7a73e0e77d79b67afefbbdd5c",
+  "only_path": "cmd/circula/zz_diag_privacy_regression_test.go",
+  "patch_bytes": 8459,
+  "patch_sha256": "dba658471d1179bcff7274702f8067defd9c1cdbdb20e3ed7e4dd5087eccb38d",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "acde042239358cd7a73e0e77d79b67afefbbdd5c\n",
+      "stderr": ""
+    }
+  ],
+  "bounds": "Native metadata/isolated index addition with missing unchanged blob contents permitted, not full local checkout or original commit ancestry."
+}

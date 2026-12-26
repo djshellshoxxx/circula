@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-25-ops217-regressions",
   "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
   "tree": "7568f5f2631451a041a934134a05055b2e80024e",
@@ -68,5 +68,13 @@
     "OPS217_GATE_SETUP_FAILURE",
     "OPS217_GATE_FAILURE",
     "destination=acknowledgement"
-  ]
+  ],
+  "closure": {
+    "run_id": 51904915308,
+    "job_id": 160476685879,
+    "artifact_id": 17894174438,
+    "result": "EXPECTED_RED_PRODUCT_FINDING",
+    "launch_sha": "f5caeae9818f18a6220e0a71a07a388d5a31302c",
+    "reason": "Selected profile completed; full root and independent native artifact review accepted; no status reruns."
+  }
 }
