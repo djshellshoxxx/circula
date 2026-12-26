@@ -1,0 +1,91 @@
+{
+  "status": "ACCEPTED_NO_BLOCKERS_SELECTED_NATIVE_WINDOWS_COMBINED_BACKUP_NORMAL_ONLY",
+  "reviewer": "independent wcombo_review explicitly finished native/full-artifact/final-doc/local-closure review",
+  "findings": [],
+  "run": 51984574014,
+  "job": 160728588812,
+  "artifact": {
+    "zip_bytes": 772704,
+    "zip_sha256": "c003d3e926f22d83663ebf887c62bdada51d7eb4908ce79cb34b9492483f7dee",
+    "log_bytes": 36394,
+    "log_sha256": "7d70a01589903a77f00117a1d6a17f9e98d21e7f251336e7d502cf290cd5f7f9",
+    "receipts": 23,
+    "RAW_files": 46,
+    "RAW_bytes": 317129,
+    "stderr_bytes": 1510
+  },
+  "api_observed": {
+    "run_status": "completed",
+    "run_conclusion": "success",
+    "run_head": "48ac435e899471ddd6b90d0ba2f754da31d183d8",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "artifact_size": 772704
+  },
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "runner_local_commit": "1a0763f614c2a2b092945ce441af66950bbc7c3a",
+  "runner_commit_published": false,
+  "native": {
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "Go": "1.26.12 windows/amd64",
+    "CGO_ENABLED": "0",
+    "normal_only": true,
+    "top_pass": 21,
+    "sub_pass": 23,
+    "test_sub_PASS_identities": 44,
+    "package_PASS": 1,
+    "explicit_existing_SKIP": "TestBackupRetentionRefusesSymlinks",
+    "unix_build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "GoJSONevents": 186,
+    "terminal_events": 46,
+    "failed_events": 0
+  },
+  "verified": [
+    "All97 ZIP members unique CRCvalid and exact0600 local extraction",
+    "19product/controller commands exit0/ok,4nativehelpercontrols2positive0/2expectedabort125 assigned-empty/cleanupclean",
+    "All46 RAW size/SHA references and19summary receipt objects exact; stderr1510B consists solely of Git-add LF-to-CRLF future-touch warnings; full candidate SHA pre/post/native tree prove no executed source-byte conversion, no false zero-stderr claim",
+    "Exact source-bound all44PASS identities together with original skip reason/Unix-excluded absence on same2eeb tree",
+    "All2703 baseline SHA values match prior source-bound Linux metadata;2706 candidate SHA values exact qualifiedV2, pre/post equal",
+    "All12 local payload bytes/specSHA/nativecandidate map equal; all8pins+OPENrequest+actualworkflow10archivedinputs and9preimages exact",
+    "SDK six files pre/post equal; native version/GOMOD/target/CGO and ordinary sole-parent/tree/clean Git receipts exact",
+    "Review of finalREADME/evidence and localCLOSEDrequest+onlyexact48ac launch guard delta; executedOPENrequest/source/controller/workflow unchanged"
+  ],
+  "refs": {
+    "review-prelaunch.json": {
+      "bytes": 4784,
+      "sha256": "bb135716ffc291d8f65df957b6670f3ba6f1e1c0e4d6e305d566afb07fd0b3fe"
+    },
+    "review-native-checks.json": {
+      "bytes": 1259,
+      "sha256": "f4becba11a679928684d060acc723793b5306fe7f59a897ba9b27358b1cbf173"
+    },
+    "README.md": {
+      "bytes": 5110,
+      "sha256": "b8dff701bfbad301c1e94496b9e807f07b858caf4225a7e1fab965c118cc5f3c"
+    },
+    "evidence.json": {
+      "bytes": 1442,
+      "sha256": "ec7dcc15ac9394b0d0544ad4756eb2a80d5c5a1cc643f0e60544a6eac0558922"
+    },
+    "request.json": {
+      "bytes": 1331,
+      "sha256": "ea80614dd9b3410c49f81f4b6e0aa305df7d6a1ec348db3dcf0d690dbf9b43d0"
+    },
+    "closure-workflow.yml": {
+      "bytes": 2595,
+      "sha256": "4e18707adb28ecff8eb370deb67201022e946038b6873751f4b707fdc89f7b30"
+    }
+  },
+  "audit_history": "Initial reviewer audit assertion did not complete; explicit indexed receipt checks and corrected full independent audit subsequently passed. No product/Go rerun or assertion change.",
+  "limits": [
+    "Windows normal CGO0 focused combined selection only; not fullsuite/race/macOS/formal/protection/actual-main merge acceptance",
+    "Only public probe helper behavior; no backend reparse branch/junction/pathrace/general ACL or V1 normalization-cause guarantee",
+    "Source/SDK metadata and archivedbytes/RAW independently reviewed, not local rehash of unarchived fullsource/allSDK; SDK scope six files",
+    "HostPythonversion not explicitly captured; no inference from path. Stamping enabled with explicit Git binding, encodedtestbinarybuildinfo not separately extracted",
+    "Popen-to-assignment window uncontained/cooperative resource polling, not hardcaps/reservations/wholehostaudit; SDKaction outsidecontinuouspolling/sourceSDKboundaryhashing only",
+    "OriginalRAW retained, commitments not future lost-RAW reconstruction/reparse promise",
+    "Remote closure publication/job not observed by this review; root must verify publication readbacks/parent/pathset/state/closurezeroexec. No independent publication Merkle claim or ownership transfer"
+  ]
+}

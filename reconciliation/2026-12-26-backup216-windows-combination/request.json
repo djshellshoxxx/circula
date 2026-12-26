@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
   "input_sha256": {
@@ -13,5 +13,12 @@
     "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
     "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
   },
-  "scope": "NEW same2eebtree combinedselection21top23subPASS+oneexistingWindowsSKIP/oneUnixexclusion, notfullsuite/race/Mac/formal/protection/mainmerge"
+  "scope": "NEW same2eebtree combinedselection21top23subPASS+oneexistingWindowsSKIP/oneUnixexclusion, notfullsuite/race/Mac/formal/protection/mainmerge",
+  "closure": {
+    "launch": "48ac435e899471ddd6b90d0ba2f754da31d183d8",
+    "run": 51984574014,
+    "job": 160728588812,
+    "artifact": 17925259922,
+    "classification": "PASS_COMBINED_WINDOWS_BACKUP_SELECTION"
+  }
 }

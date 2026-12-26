@@ -1,0 +1,30 @@
+{
+  "status": "PASS_INDEPENDENT_ARTIFACT_CHECKS",
+  "checks": {
+    "zip97_crc_unique_exact_local0600": true,
+    "receipts23_raw46_complete_binding": true,
+    "native4controls_and_budget_restoration": true,
+    "GoJSON186_all44pass_exactSkip_exclusion_package": true,
+    "inputs10_preimages9_archived_exact": true,
+    "source2703_2706_sameV2_prepost_SDK6_stable": true,
+    "native_version_CGO_GOMOD_parent_tree_clean_bindings": true,
+    "closed_request_only_exact_launch_workflow_guard_delta": true
+  },
+  "zip_bytes": 772704,
+  "zip_sha256": "c003d3e926f22d83663ebf887c62bdada51d7eb4908ce79cb34b9492483f7dee",
+  "log_bytes": 36394,
+  "log_sha256": "7d70a01589903a77f00117a1d6a17f9e98d21e7f251336e7d502cf290cd5f7f9",
+  "receipts": 23,
+  "RAW_files": 46,
+  "RAW_bytes": 317129,
+  "stderr_bytes": 1510,
+  "GoJSONevents": 186,
+  "test_sub_pass": 44,
+  "package_pass": 1,
+  "explicit_skip": 1,
+  "unix_excluded": 1,
+  "terminal_events": 46,
+  "runner_local_commit": "1a0763f614c2a2b092945ce441af66950bbc7c3a",
+  "seconds": 81.594,
+  "limits": "Metadata/archivedbytes/RAW review; not independent local rehash unarchived full source/allSDK; no fullsuite/race/Mac/formal/protection/mainmerge or generalACL/backendreparse/junction/pathrace/V1causality claim"
+}
