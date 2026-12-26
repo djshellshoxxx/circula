@@ -1,0 +1,13 @@
+{
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "coordinator": "2c44c011dbd9e6566e39ee6336cf5ae146cbbebb",
+  "open_prs": 31,
+  "page2": 0,
+  "all31_exact_heads_bases_equal_entry": true,
+  "active_first100": 0,
+  "queued_first100": 0,
+  "coverage": "Targeted prepublication refresh only; not second full branch census. Entry262 metadata100+100+62+0/semantic incomplete/29historicaluncertain. Quiet CI not foreignworker termination.",
+  "product_ref_mutations": 0,
+  "own_product_branches": 0,
+  "PR_mutations_closures_merges": 0
+}

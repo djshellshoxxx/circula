@@ -1,0 +1,77 @@
+{
+  "reviewer": "/root/mac_preflight",
+  "status": "ACCEPTED_SELECTED_NATIVE_MACOS_V2_NORMAL_RACE_ARTIFACT_FINAL_DOCS_LOCAL_CLOSURE_NO_BLOCKERS",
+  "artifact_review_finished": true,
+  "final_documentation_review_finished": true,
+  "overall_independently_finished": true,
+  "run": 51994376367,
+  "job": 160759721627,
+  "artifact": 17930302900,
+  "checks_file": "review-native-checks.json",
+  "checks_SHA256": "b2d4febb53d97bccba98bba420f2121ac74bf9260e3079308ca0240c12fa538d",
+  "scope": "Exact unchanged COMPLETE11 a46 native macOS15.8.3 Intel/Go1.26.12/CGO1 selected normal and race; same20top19sub each allPASS/zeroSkipFail. 78testsubPASS+2packagePASS=80terminals, not80independenttests.",
+  "native_helpers": "Four native controls passed separately:2positive exit0,2expectednegative signal exits withokfalse/accepted_expected_controltrue. All494 cleanupjournal entries checked;81 proven-absent groups skipKILL;one justifiedKILL in descendant fixture after group-present observation, all82finalgroupsabsent/reaped, zeroOSerrors. V2 behavior does not prove V1 EPERM cause.",
+  "full_evidence": "212CRCunique safeZIPmembers/private0600exactbytes/211bindings/16inputs9preimages/82receipts164completeRAW2068203B/allstderr0/full789line174385B originalLOG/allprintedreceipts exact/source2703\u21922705 exactlymatches frozenLinuxmaps/only11changes/6SDKpreposthashes/no finalmismatches.",
+  "native_metadata": {
+    "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "machine": "x86_64",
+    "host_platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+    "mac_ver": [
+      "15.8.3",
+      [
+        "",
+        "",
+        ""
+      ],
+      "x86_64"
+    ]
+  },
+  "review_note": "Initial additional review assumption that all82 groups skippedSIGKILL was rejected by actualjournal; fullinspection showed one correctly justified descendant escalation. Original independentchecker already enforced justified escalation and passed. This was not a native/product failure or assertion change.",
+  "bounds": [
+    "V1 retained cleanup EPERM failure is not reclassified; its exact signal-stage/cause is not established by V2 outcome.",
+    "Archived byte rehash, complete RAW/ZIP/log and metadata equality review; source/SDK host-hashed metadata is not an independent local rehash of unarchived full source or all SDK bytes.",
+    "Selected same39identities normal/race on a46 only; not fullsuite/formal/protection/product integration/main qualification, Windows addon absent.",
+    "Four observed native helper controls only; process groups do not contain escaping descendants. Memory free+inactive heuristic/polled output/time limits and boundary hashes are cooperative observations, no reservations, hard caps or continuous wholehost audit.",
+    "Encoded test-binary buildinfo was not separately extracted. Go CGO1/race evidence and Python3.14.7 build compiler string do not separately establish a particular C compiler version.",
+    "Review covers local closure plan; no independent full-publication native Merkle/root verification or future skipped-run outcome is claimed."
+  ],
+  "blockers": [],
+  "next": "Root may preserve/release this isolated qualified scope with fresh ownership/head/state guards and verify actual closure metadata separately. Product adoption/integration/fullCI/formal/protection/main checks remain existing-owner work.",
+  "finished": true,
+  "final_documentation_review": {
+    "sources": {
+      "README.md": {
+        "bytes": 9987,
+        "sha256": "bb805c9636d75d84f2c4d769911c61c27389fd115c8bb69b986927483355ea7c"
+      },
+      "evidence.json": {
+        "bytes": 4797,
+        "sha256": "09b8b211b4e56bd1af0681243abdee35b4ad727a06c716956dcf86682e09f5db"
+      },
+      "request.json": {
+        "bytes": 7635,
+        "sha256": "a7c94ba4077a4938730d80d2da762c6cb79ea28801c87472d90f391fa64d0814"
+      },
+      "executed-request.json": {
+        "bytes": 7497,
+        "sha256": "e4ddc9f4780efdd8785a3bed6d1172c732ce95e8b9a6b1f7e8c08e86c229bca7"
+      },
+      "workflow.yml": {
+        "bytes": 3423,
+        "sha256": "b32134c955cf90894e9c0f77ac66ea4b7cf003a2516e01077fcb062d309567d6"
+      },
+      "closure-workflow.yml": {
+        "bytes": 3483,
+        "sha256": "5513a8b343f2dfeae89f3fd2d21b8cff5ef7c219d239ff87b034466379a5d20f"
+      },
+      "final-refresh.json": {
+        "bytes": 540,
+        "sha256": "0fefe04dfdb1cad67d815fa9dab56eee98f28a135cc15253ed75cfd2a129d2ad"
+      }
+    },
+    "findings": [],
+    "accepted": "Counts/source/native platform-and-mode/candidate/RAW/ZIP/log/resource/494cleanupentry/81skip1justifiedKILL/V1unknowncause/holds/ownership/noadoption/fullgate bounds accurately match evidence. CLOSEDrequest+exactlaunchguard plan verified without mutating executedOPENinputs.",
+    "unexecuted_future": "Remote release publication and actual closure metadata are future root checks, not independently observed outcomes of this review.",
+    "targeted_refresh_scope": "Reviewed root metadata record for31PRs+empty2/exactheads-bases/main92e/0active0queued; not independent remote API refresh or second branch census; no foreignworker termination inference."
+  }
+}

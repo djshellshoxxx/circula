@@ -1,0 +1,152 @@
+{
+  "reviewer": "/root/mac_preflight",
+  "status": "ACCEPTED_SELECTED_NATIVE_MACOS_V2_NORMAL_RACE",
+  "zip": {
+    "bytes": 2051086,
+    "sha256": "0809e0dc7daccf0f33f3c20b3f1d34f8d6f7c00ab1e883c821dc521f65ab8708",
+    "crc_unique_safe_members": 212
+  },
+  "log": {
+    "bytes": 174385,
+    "sha256": "03d77e20c7d1627cb2685a0c0bdd994751335fee1bdc1aaec427cf1693e03c19",
+    "lines": 789,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 211,
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2068203,
+  "stderr_bytes": 0,
+  "tests": [
+    {
+      "events": 161,
+      "top_pass": 20,
+      "sub_pass": 19,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": false
+    },
+    {
+      "events": 161,
+      "top_pass": 20,
+      "sub_pass": 19,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": true
+    }
+  ],
+  "controller_result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "98b26a3c8bf7de11279d6480eaefe2a9ece9fd61",
+    "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+    "commands": 82,
+    "minimum": {
+      "disk": 110203224064,
+      "memory": 5142446080
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 2,
+    "native_go_test_events_started": true,
+    "native_go_test_started_events": 78,
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": true,
+    "runner_local_only": true,
+    "seconds": 291.717919235,
+    "status": "QUALIFIED_SELECTED_NATIVE_MACOS_RETENTION_LOCK_NORMAL_RACE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "source_counts": [
+    2703,
+    2705
+  ],
+  "only_eleven_changed_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backup_retention_test.go",
+    "cmd/circula/backup_rollback_test.go",
+    "cmd/circula/backup_test.go",
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/serve.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go",
+    "cmd/circula/zz_retention_current_keeper_test.go"
+  ],
+  "inputs": 16,
+  "preimages": 9,
+  "SDK_boundary_hashes": 6,
+  "native_host": {
+    "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "machine": "x86_64",
+    "host_platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+    "mac_ver": [
+      "15.8.3",
+      [
+        "",
+        "",
+        ""
+      ],
+      "x86_64"
+    ]
+  },
+  "bounds": [
+    "V1 retained cleanup EPERM failure is not reclassified; its exact signal-stage/cause is not established by V2 outcome.",
+    "Archived byte rehash, complete RAW/ZIP/log and metadata equality review; source/SDK host-hashed metadata is not an independent local rehash of unarchived full source or all SDK bytes.",
+    "Selected same39identities normal/race on a46 only; not fullsuite/formal/protection/product integration/main qualification, Windows addon absent.",
+    "Four observed native helper controls only; process groups do not contain escaping descendants. Memory free+inactive heuristic/polled output/time limits and boundary hashes are cooperative observations, no reservations, hard caps or continuous wholehost audit."
+  ],
+  "native_cleanup_journal": {
+    "entries": 494,
+    "all82_final_group_absent_and_reaped": true,
+    "sigkill_skipped_after_proven_absence": 81,
+    "SIGKILL_calls": 1,
+    "SIGKILL_control": "descendant; group_present after TERM/directchildreap justified escalation; finalgroupabsent",
+    "OS_errors": 0,
+    "stage_counts": {
+      "escalation_decision / sigkill_required_absence_not_proven": 1,
+      "escalation_decision / skip_sigkill_group_demonstrably_absent": 81,
+      "final_group_probe / group_absent": 82,
+      "final_group_probe / group_present": 1,
+      "final_reap / direct_child_reaped": 82,
+      "probe_after_reap / group_absent": 81,
+      "probe_after_reap / group_present": 1,
+      "reap_after_sigterm / direct_child_reaped": 82,
+      "send_sigkill / signal_delivered": 1,
+      "send_sigterm / group_absent": 79,
+      "send_sigterm / signal_delivered": 3
+    }
+  },
+  "ordinary_commit_RAW_proof": {
+    "parent_RAW_events": 5,
+    "head_RAW_events": 8,
+    "write_tree_RAW_events": 8,
+    "native_actual_go_version_RAW_events": 2,
+    "candidate_head": "98b26a3c8bf7de11279d6480eaefe2a9ece9fd61",
+    "source_sole_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "final_index_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+    "final_status_clean": true
+  },
+  "product_commands_exit0": 78,
+  "helper_commands": {
+    "positive_exit0": 2,
+    "expected_negative_signal_exit": 2
+  },
+  "all_commands_exit0_claim": false,
+  "final_documentation_and_local_closure": {
+    "status": "PASS",
+    "resource_observations_reparsed": 1243,
+    "named_memory_heuristic_minimum_recomputed": 5142446080,
+    "Darwin_import_build_tags_from_complete_RAW": true,
+    "closed_request_changes_only": [
+      "status",
+      "launch_authorized",
+      "closure"
+    ],
+    "exact_launch_SHA_guard_only_workflow_diff": true,
+    "executed_OPEN_request_and_executable_bytes_immutable": true,
+    "future_remote_closure_outcome": "Not yet observed by this local review; root must record actual postpublication skipped-job/runner/steps proof separately."
+  }
+}

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 native macOS v2 20261226'
+    if: github.sha == '2c44c011dbd9e6566e39ee6336cf5ae146cbbebb' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 native macOS v2 20261226'
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:

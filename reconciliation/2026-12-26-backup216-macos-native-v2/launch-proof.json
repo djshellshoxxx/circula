@@ -1,0 +1,12 @@
+{
+  "launch": "2c44c011dbd9e6566e39ee6336cf5ae146cbbebb",
+  "parent": "a7f3905903507c70fc9e1d39fd2e289b7f1d4479",
+  "tree": "c9f4c606f77b04bef6d1e7e75ac4fff0873db0c0",
+  "full_utf_readback_native_blob_matches": 37,
+  "exact_api_pathset_soleparent": true,
+  "post_whole_state_verified": true,
+  "expected_head_force": false,
+  "v1_closed_same_commit": true,
+  "prior_executed_inputs_unchanged": true,
+  "bounds": "No complete native publication Merkle or independent publication root claim."
+}

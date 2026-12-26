@@ -1,0 +1,145 @@
+{
+  "status": "ROOT_NATIVE_ARTIFACT_PASS",
+  "members": 212,
+  "manifest_bindings": 211,
+  "receipts": 82,
+  "raw_files": 164,
+  "raw_bytes": 2068203,
+  "stderr_bytes": 0,
+  "modes": [
+    {
+      "race": false,
+      "events": 161,
+      "top": 20,
+      "sub": 19,
+      "package": "pass"
+    },
+    {
+      "race": true,
+      "events": 161,
+      "top": 20,
+      "sub": 19,
+      "package": "pass"
+    }
+  ],
+  "native_result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "98b26a3c8bf7de11279d6480eaefe2a9ece9fd61",
+    "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+    "commands": 82,
+    "minimum": {
+      "disk": 110203224064,
+      "memory": 5142446080
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 2,
+    "native_go_test_events_started": true,
+    "native_go_test_started_events": 78,
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": true,
+    "runner_local_only": true,
+    "seconds": 291.717919235,
+    "status": "QUALIFIED_SELECTED_NATIVE_MACOS_RETENTION_LOCK_NORMAL_RACE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "runtime": {
+    "controller_sha256": "113e5fee5584c3af5e2f104e54463fecf3ea84a38df171901edfe77dfe9ca6bf",
+    "goenv": {
+      "CGO_ENABLED": "1",
+      "GOARCH": "amd64",
+      "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+      "GOMOD": "/Users/runner/work/circula/circula/source/go.mod",
+      "GOOS": "darwin",
+      "GOROOT": "/Users/runner/hostedtoolcache/go/1.26.12/x64",
+      "GOTOOLCHAIN": "local",
+      "GOVERSION": "go1.26.12"
+    },
+    "host_platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+    "mac_ver": [
+      "15.8.3",
+      [
+        "",
+        "",
+        ""
+      ],
+      "x86_64"
+    ],
+    "machine": "x86_64",
+    "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "sdk": {
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/bin/go": "a14d28ff0dcfd9f3ae35f4b496f02bfc1a7790d521ca5b84c75a53d3c768094a",
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "a9110d1b0090c325a708837793ab0b4103248f2757ff3f347f1faed5ff92176c",
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/pkg/tool/darwin_amd64/asm": "d6b3a9053c824e8a75b37d76dc03efa2b42f7210c29c160fe6f0eb5aec3ca877",
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/pkg/tool/darwin_amd64/cgo": "2d7fc8259085f861ffea4ed45fac6125f3cbc23629726831bad2bad29ab89f78",
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/pkg/tool/darwin_amd64/compile": "942f647080971cad43f3874441ffa5c14e21d5101e4ead4a8791a856c6754bad",
+      "/Users/runner/hostedtoolcache/go/1.26.12/x64/pkg/tool/darwin_amd64/link": "5cdc17c93f40cd787234bc2e6946c9043ea46e64b82dc23d5601e5a9c09f1a04"
+    }
+  },
+  "bounds": "Full archived bytes/RAW/manifests checked; SDK/source body hashes outside archive are host observations, not local rehashes.",
+  "run": 51994376367,
+  "job": 160759721627,
+  "artifact": 17930302900,
+  "attempt": 1,
+  "launch": "2c44c011dbd9e6566e39ee6336cf5ae146cbbebb",
+  "zip_bytes": 2051086,
+  "zip_sha256": "0809e0dc7daccf0f33f3c20b3f1d34f8d6f7c00ab1e883c821dc521f65ab8708",
+  "log_bytes": 174385,
+  "log_sha256": "03d77e20c7d1627cb2685a0c0bdd994751335fee1bdc1aaec427cf1693e03c19",
+  "log_lines": 789,
+  "all_printed_receipts_match": true,
+  "required_inputs": 15,
+  "archived_inputs_including_actual_workflow": 16,
+  "archived_preimages": 9,
+  "source_paths_before": 2703,
+  "source_paths_candidate": 2705,
+  "source_payloads_changed": 11,
+  "source_payloads_changed_this_round": false,
+  "normal_race_unique_identities": 39,
+  "test_subtest_pass_outcomes": 78,
+  "package_pass_events": 2,
+  "terminal_events": 80,
+  "native_helpers": {
+    "positive": {
+      "exit": 0
+    },
+    "descendant": {
+      "exit": 0,
+      "sigkill_escalation_observed": true
+    },
+    "deadline": {
+      "exit": -15,
+      "expected_abort": true
+    },
+    "output": {
+      "exit": -15,
+      "expected_abort": true
+    }
+  },
+  "source_commands_exit0": 78,
+  "helper_commands": 4,
+  "all_source_and_sdk_boundaries_equal": true,
+  "resource_observations": 1243,
+  "cleanup_decisions": {
+    "skip_sigkill_after_proven_absence": 81,
+    "justified_sigkill_descendant_helper": 1
+  },
+  "prior_v1": {
+    "run": 51993149178,
+    "job": 160755826682,
+    "artifact": 17929408889,
+    "outcome": "FAILED_NATIVE_CONTROLLER_CLEANUP_BEFORE_CONTROLLER_GO",
+    "specific_eperm_stage_and_cause_proven": false
+  },
+  "v1_closure": {
+    "run": 51994376190,
+    "job": 160759723239,
+    "status": "completed",
+    "conclusion": "skipped",
+    "runner_name": null,
+    "steps": [],
+    "execution": false
+  }
+}
