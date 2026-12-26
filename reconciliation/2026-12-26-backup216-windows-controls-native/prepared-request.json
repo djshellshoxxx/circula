@@ -1,0 +1,17 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "launch_authorized": false,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
+  "input_sha256": {
+    "qualify_windows.py": "563c167700221f3ce8da29e72f8e32a9d22aa44f3f87a6d308fcb323a9696409",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "windows_results.py": "b43b5508e947291c0aa6554ed28ce454ba5047688b5c0a7f3a2216e95efdb0bd",
+    "windows-profile.json": "7b699f5542e9aa2aef4e690d958913027ebbd269c2514e70ae0306877147de7d",
+    "candidate.json": "af99291eea5f7dd391b3c7707bac1fcec08ec8cb38db5dffb39195516253ced8",
+    "workflow.yml": "9db1247c9bed3d180645559ee4a659bc63b7e6ee7e4f4d4cbfddda73dfd3b7e5",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+    "zz_probe_windows_controls_test.go": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297"
+  },
+  "scope": "New3roots4subs only nativeWindowsCGO0 normal; zeroSKIP; old18roots notrerun/blankettransferred; publicprobeonly notbackendbranch/junction/pathrace/fullsuite/race/nativeMac/formal/productadoption"
+}

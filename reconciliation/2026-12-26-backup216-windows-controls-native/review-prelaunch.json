@@ -1,0 +1,81 @@
+{
+  "status": "ACCEPTED_PRELAUNCH_SOURCE_ONLY_NO_BLOCKERS",
+  "reviewer": "independent wsn_review",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
+  "baseline_paths": 2703,
+  "candidate_paths": 2706,
+  "scope": "ONLY three new roots/four subtests/seven proposed identities normalWindowsCGO0/zeroSKIP; no original18roots rerun or blanket qualification transfer",
+  "findings": [],
+  "checks": {
+    "all12payloads_equal_frozen_COMPLETE11_plus_supplement": true,
+    "runtime_native_controls_tests_notes5_exact_prior_qualified_bytes": true,
+    "seven_identity_oracle_requires_all_PASS_no_SKIP": true,
+    "oracle8negative_cases_pass": true,
+    "explicitLF_both_checkouts": true,
+    "actualworkflow_duplicate_binding_beforeSDK": true,
+    "newworkflow_prefix_launchmessage_and_actualpath": true,
+    "permissions_contents_read_persistcredentials_false": true,
+    "unique_perSHA_concurrency_no_cancel": true,
+    "baseline_preimages9_and_exact_candidate_tree": true,
+    "tracked_before_after_and_sdk6_manifests_persisted": true,
+    "GOMOD_GIT_DIR_GIT_WORK_TREE_GIT_INDEX_FILE_and_buildvcs_enabled": true,
+    "native4helpercontrols_gate_producttests": true,
+    "receipt_ok_required_and_RAW_hash_complete": true,
+    "cache_excluded_from_artifact": true,
+    "source_ACL_witness_and_DACL_protection_restore_assertions_privateTempDir_only": true,
+    "source_pointer_provenance_matches_frozen50a5": true,
+    "request_PREPAREDfalse_and_snapshot_equal": true,
+    "all8pins_match": true,
+    "three_orchestration_gates_PASS": true
+  },
+  "python_execution": {
+    "reviewer_executed": true,
+    "command": "python -m unittest -v test_windows_runtime.py test_native_controls.py test_windows_results.py test_qualify_windows.py",
+    "methods_pass": 19,
+    "skip_fail": 0,
+    "oracle_mutation_subcases": 8,
+    "synthetic_mocks_only": true
+  },
+  "input_sha256": {
+    "qualify_windows.py": "563c167700221f3ce8da29e72f8e32a9d22aa44f3f87a6d308fcb323a9696409",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "windows_results.py": "b43b5508e947291c0aa6554ed28ce454ba5047688b5c0a7f3a2216e95efdb0bd",
+    "windows-profile.json": "7b699f5542e9aa2aef4e690d958913027ebbd269c2514e70ae0306877147de7d",
+    "candidate.json": "af99291eea5f7dd391b3c7707bac1fcec08ec8cb38db5dffb39195516253ced8",
+    "workflow.yml": "9db1247c9bed3d180645559ee4a659bc63b7e6ee7e4f4d4cbfddda73dfd3b7e5",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+    "zz_probe_windows_controls_test.go": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297"
+  },
+  "reviewed_file_sha256": {
+    "qualify_windows.py": "563c167700221f3ce8da29e72f8e32a9d22aa44f3f87a6d308fcb323a9696409",
+    "workflow.yml": "9db1247c9bed3d180645559ee4a659bc63b7e6ee7e4f4d4cbfddda73dfd3b7e5",
+    "windows_results.py": "b43b5508e947291c0aa6554ed28ce454ba5047688b5c0a7f3a2216e95efdb0bd",
+    "windows-profile.json": "7b699f5542e9aa2aef4e690d958913027ebbd269c2514e70ae0306877147de7d",
+    "candidate.json": "af99291eea5f7dd391b3c7707bac1fcec08ec8cb38db5dffb39195516253ced8",
+    "zz_probe_windows_controls_test.go": "50a5ff51afef9134208e80377f3f5bd5b2f968b54fcf58b6447b52a84ffbf297",
+    "test_windows_results.py": "1f51e11b255ec13da2099b70e9ef1b42272a58a715551efd318383a41ea47cc3",
+    "request.json": "5dac1de439f161f07df4c00ca9668acdc3dc40f51a31280eca3c5ed3c3fd9aa3",
+    "prepared-request.json": "5dac1de439f161f07df4c00ca9668acdc3dc40f51a31280eca3c5ed3c3fd9aa3",
+    "README.md": "576e9d23df03c1b16f8339ec7dbb6783942d757893c2a25a19c2db624fe80b93",
+    "test_qualify_windows.py": "37ca7d18cdcee11f4ff9352c4d1837e558aec2c6dfe544c8729fcd2f6c60ab0e"
+  },
+  "native_windows_executed": false,
+  "Go_executed": false,
+  "formal_approval": false,
+  "publication_reviewed": false,
+  "launch_conditions": [
+    "Root refreshes coordinator ownership/source/main and exact pins immediately before expected-head force=false FF publication",
+    "Native4helpercontrols must actually pass before Go",
+    "Gofmt/compile/selected native witnesses must pass; unsupported fixture is failure not skipped acceptance"
+  ],
+  "limits": [
+    "Source/prelaunch review only; no Go format/compile/native evidence",
+    "Public probe helper only; no backend reparse-branch/junction/pathrace/general ACL guarantee",
+    "DACL/protection restoration not whole security descriptor; exact inheritance normalization assertions preserved",
+    "Popen-to-JobObject assignment gap remains; cooperative resources not hard caps/reservations; SDK action not continuously polled",
+    "SDK six files boundary hashes only; testbinary encoded buildinfo not separately extracted",
+    "All old closed profiles unchanged; no source/integration/approval transfer"
+  ]
+}
