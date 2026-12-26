@@ -1,0 +1,406 @@
+{
+  "status": "PASS_INDEPENDENT_ARTIFACT_BINDINGS",
+  "zip": {
+    "bytes": 768480,
+    "sha256": "45e16e70a7aa303c46f26819332a685c050677d7f16641602baf4958e9203f58",
+    "unique_crc_valid_members": 96,
+    "exact_0600_extraction": true
+  },
+  "log": {
+    "bytes": 36327,
+    "sha256": "76dfc7013095bb8ee5dd8365930636a50b3eaec6c06adf1b4bf12d389348e4d7",
+    "utf8_lines": 396
+  },
+  "raw_files": 46,
+  "raw_bytes": 311058,
+  "raw_hash_bindings": 46,
+  "additional_input_preimage_bindings": 17,
+  "commands": 19,
+  "native_helper_controls": 4,
+  "native_helper_positive": 2,
+  "native_helper_expected_abort": 2,
+  "source_baseline_files": 2703,
+  "source_candidate_files": 2705,
+  "same_as_prior_linux_source_hashes": true,
+  "changed_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backup_retention_test.go",
+    "cmd/circula/backup_rollback_test.go",
+    "cmd/circula/backup_test.go",
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/serve.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go",
+    "cmd/circula/zz_retention_current_keeper_test.go"
+  ],
+  "sdk_files_stable": 6,
+  "go_json_events": 158,
+  "go_top_pass": 18,
+  "go_subtest_pass": 19,
+  "go_explicit_skip": 1,
+  "go_build_excluded": 1,
+  "go_package_pass": 1,
+  "go_terminal_events": 39,
+  "summary": {
+    "applicable_top_pass": 18,
+    "explicit_platform_skip": "TestBackupRetentionRefusesSymlinks",
+    "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "subtest_pass": 19,
+    "package_pass": 1,
+    "native_execution_claim": false
+  },
+  "runner_local_commit": "3addcae287f28df1492b81af99475d278950929a",
+  "result_seconds": 59.375,
+  "minima": {
+    "disk": 235010351104,
+    "memory": 13289246720
+  },
+  "receipt_summaries": [
+    {
+      "path": "command-000/receipt.json",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-001/receipt.json",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20300000000003138
+    },
+    {
+      "path": "command-002/receipt.json",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.40699999999998226
+    },
+    {
+      "path": "command-003/receipt.json",
+      "argv": [
+        "git",
+        "ls-files"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-004/receipt.json",
+      "argv": [
+        "gofmt",
+        "-l",
+        "cmd/circula/backup_verify.go",
+        "cmd/circula/lock_unix.go",
+        "cmd/circula/lock_windows.go",
+        "cmd/circula/lock_other.go",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/serve.go",
+        "cmd/circula/backup_retention_test.go",
+        "cmd/circula/backup_test.go",
+        "cmd/circula/backup_rollback_test.go",
+        "cmd/circula/zz_backup216_safety_regression_test.go",
+        "cmd/circula/zz_retention_current_keeper_test.go"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.4219999999999686
+    },
+    {
+      "path": "command-005/receipt.json",
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "cmd/circula/backup_verify.go",
+        "cmd/circula/lock_unix.go",
+        "cmd/circula/lock_windows.go",
+        "cmd/circula/lock_other.go",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/serve.go",
+        "cmd/circula/backup_retention_test.go",
+        "cmd/circula/backup_test.go",
+        "cmd/circula/backup_rollback_test.go",
+        "cmd/circula/zz_backup216_safety_regression_test.go",
+        "cmd/circula/zz_retention_current_keeper_test.go"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 1372,
+      "seconds": 0.4060000000000059
+    },
+    {
+      "path": "command-006/receipt.json",
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20300000000003138
+    },
+    {
+      "path": "command-007/receipt.json",
+      "argv": [
+        "git",
+        "config",
+        "user.name",
+        "Circula Qualification"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-008/receipt.json",
+      "argv": [
+        "git",
+        "config",
+        "user.email",
+        "circula-qualification@users.noreply.github.com"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20300000000003138
+    },
+    {
+      "path": "command-009/receipt.json",
+      "argv": [
+        "git",
+        "commit",
+        "-m",
+        "Qualify unchanged COMPLETE11 on native Windows"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-010/receipt.json",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20400000000000773
+    },
+    {
+      "path": "command-011/receipt.json",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-012/receipt.json",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20300000000003138
+    },
+    {
+      "path": "command-013/receipt.json",
+      "argv": [
+        "git",
+        "ls-files"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-014/receipt.json",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOMOD",
+        "GOROOT",
+        "GOOS",
+        "GOARCH",
+        "CGO_ENABLED"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "command-015/receipt.json",
+      "argv": [
+        "go",
+        "version"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20300000000003138
+    },
+    {
+      "path": "command-016/receipt.json",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 3.2339999999999804
+    },
+    {
+      "path": "command-017/receipt.json",
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=10m",
+        "-run",
+        "^(TestBackupSafetyRetentionPreservesLastIntactArchive|TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify|TestBackupSafetyProbeLockHeldReadOnly|TestBackupRetentionLegacyModeMatchesExisting|TestBackupRetentionTieredGFSMode|TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers|TestBackupRetentionLastHealthySafeguard|TestBackupRetentionRefusesSymlinks|TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate|TestBackupRetentionScheduledJobUsesTieredPolicy|TestPruneKeepsDailyAndNewestPerMonth|TestBackupNamesPreserveSubsecondTimeAndLegacyRetention|TestPruneKeepsFutureDatedBackupsOutOfCounts|TestRollbackAnchorMonotonicSequenceAcrossSnapshots|TestLockRefusesSecondHolder|TestAcquireLockDoesNotFollowSymlink|TestRetentionCurrentKeeperRevalidatesAfterPlanning|TestRetentionCurrentKeeperRequiresConfiguredTrust|TestRetentionCurrentKeeperSignedEncryptedPositiveControl|TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases)$",
+        "./cmd/circula"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 45.46800000000002
+    },
+    {
+      "path": "command-018/receipt.json",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.20299999999997453
+    },
+    {
+      "path": "native-controls/descendant/receipt.json",
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "-u",
+        "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-windows-controller\\native_controls.py",
+        "descendant",
+        "D:\\a\\_temp\\windows216-evidence\\native-controls\\descendant-marker.txt"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 1.218999999999994
+    },
+    {
+      "path": "native-controls/output/receipt.json",
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "-u",
+        "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-windows-controller\\native_controls.py",
+        "output",
+        "D:\\a\\_temp\\windows216-evidence\\native-controls\\descendant-marker.txt"
+      ],
+      "exit": 125,
+      "ok": false,
+      "error": "RuntimeError: combined RAW output budget exceeded",
+      "stderr_bytes": 0,
+      "seconds": 1.0
+    },
+    {
+      "path": "native-controls/positive/receipt.json",
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "-u",
+        "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-windows-controller\\native_controls.py",
+        "positive",
+        "D:\\a\\_temp\\windows216-evidence\\native-controls\\descendant-marker.txt"
+      ],
+      "exit": 0,
+      "ok": true,
+      "error": null,
+      "stderr_bytes": 0,
+      "seconds": 0.6100000000000136
+    },
+    {
+      "path": "native-controls/timeout/receipt.json",
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "-u",
+        "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-windows-controller\\native_controls.py",
+        "timeout",
+        "D:\\a\\_temp\\windows216-evidence\\native-controls\\descendant-marker.txt"
+      ],
+      "exit": 125,
+      "ok": false,
+      "error": "TimeoutError: child deadline exceeded",
+      "stderr_bytes": 0,
+      "seconds": 2.0160000000000196
+    }
+  ],
+  "goenv": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "amd64",
+    "GOMOD": "D:\\a\\circula\\circula\\source\\go.mod",
+    "GOOS": "windows",
+    "GOROOT": "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64"
+  }
+}

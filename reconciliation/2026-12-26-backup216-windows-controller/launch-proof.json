@@ -1,0 +1,110 @@
+{
+  "launch": "07b0b02c2546c1ea2003685e2706ac500e109ced",
+  "parent": "d365da3e5f47305f9d17bc3f35ba36981db9dcce",
+  "tree": "839e4628e6504ce2a6947f2780736a65873c1133",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/README.md",
+      "blob": "e693ed1a7f18511d7d6dea9aa24fa79423f0c667",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/qualify_windows.py",
+      "blob": "c65dd3d87d35c8c53b52ef03f78fb3dddf0ff027",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/windows_runtime.py",
+      "blob": "6f84f47b05d2d472e979a14576028972a4193649",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/test_windows_runtime.py",
+      "blob": "dd95cc08830996b3db94ba1b70ab964de5a6c5f6",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/test_qualify_windows.py",
+      "blob": "91940ec9b69de26cc377f40dda78d6f227b20281",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/test_native_controls.py",
+      "blob": "1aa1f2e4f7fb5fde455b12b5787f7bbe7d30fb4d",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/runtime-notes.md",
+      "blob": "bdc1aef28f91e4ba5c7265a5065c1a6e146b6585",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/windows_results.py",
+      "blob": "8543ab478d57b0b10b61a818de7d7d7d722e4ef6",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/windows-profile.json",
+      "blob": "a84b424e47837b4a30a5e2ef7f5e399f7214ec4d",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/candidate.json",
+      "blob": "960df57b1cd5a6fbefac6961568463a5747aea94",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/workflow.yml",
+      "blob": "f87c3b06a67042daa29b5eee78ab784122af1dab",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/native_controls.py",
+      "blob": "ef7e594df8bd9e8b015cd7ece30d4c01bdf2c5f1",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/request.json",
+      "blob": "d8ff95b32d487e9e17e7cecc91848f74fa42337a",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/prepared-request.json",
+      "blob": "2792c9724b8c18e4d4f4888fd409ed84171ff8cc",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/executed-request.json",
+      "blob": "d8ff95b32d487e9e17e7cecc91848f74fa42337a",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-windows-controller/review-prelaunch.json",
+      "blob": "7ba5b4f03ece9753f854740219979169c438d423",
+      "fulltext": true,
+      "native_blob": true
+    },
+    {
+      "path": ".github/workflows/circula-backup216-windows-native.yml",
+      "blob": "f87c3b06a67042daa29b5eee78ab784122af1dab",
+      "fulltext": true,
+      "native_blob": true
+    }
+  ],
+  "force": false
+}

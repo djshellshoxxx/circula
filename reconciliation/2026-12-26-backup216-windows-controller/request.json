@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
   "input_sha256": {
@@ -12,5 +12,12 @@
     "workflow.yml": "6a164f1e153e1c426fe390f8bb561f8aef5e66c55c888b82c8c3953cc143bca9",
     "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
   },
-  "scope": "Windows amd64 CGO0 normal selected18roots19subs+1explicitSkip1Unixexcluded; native runtime4controls must pass before Go; no fullsuite/race/dedicatedreparse-error/nativeMac/productadoption acceptance"
+  "scope": "Windows amd64 CGO0 normal selected18roots19subs+1explicitSkip1Unixexcluded; native runtime4controls must pass before Go; no fullsuite/race/dedicatedreparse-error/nativeMac/productadoption acceptance",
+  "closure": {
+    "launch": "07b0b02c2546c1ea2003685e2706ac500e109ced",
+    "run": 51964168946,
+    "job": 160663992582,
+    "artifact": 17917598502,
+    "classification": "PASS_SELECTED_WINDOWS_NORMAL_ONLY"
+  }
 }

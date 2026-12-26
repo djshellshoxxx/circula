@@ -1,0 +1,180 @@
+{
+  "status": "ACCEPTED_NO_BLOCKERS_SELECTED_NATIVE_WINDOWS_NORMAL_ONLY",
+  "reviewer": "independent win_controller_review explicitly finished",
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "launch": "07b0b02c2546c1ea2003685e2706ac500e109ced",
+  "run": 51964168946,
+  "job": 160663992582,
+  "artifact": {
+    "bytes": 768480,
+    "sha256": "45e16e70a7aa303c46f26819332a685c050677d7f16641602baf4958e9203f58",
+    "unique_crc_valid_members": 96,
+    "exact_0600_extraction": true
+  },
+  "api_independently_refreshed": {
+    "run_status": "completed",
+    "run_conclusion": "success",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "artifact_size": 768480,
+    "artifact_expired": false
+  },
+  "findings": [],
+  "checks_file": {
+    "bytes": 11095,
+    "sha256": "c42faa82764d8a7c88924d987ea3c10313867763509786911a161bc70a814035"
+  },
+  "files": {
+    "README.md": {
+      "bytes": 8202,
+      "sha256": "a76e4c3405328728be1776758467ffe1ed7e1be99874308b8af28d3f1d5f5e3f"
+    },
+    "evidence.json": {
+      "bytes": 1644,
+      "sha256": "f74fcbf0887fb41b364730395ba06c53f4a29a67f20f96e638c39f598abe2e89"
+    },
+    "review-native-checks.json": {
+      "bytes": 11095,
+      "sha256": "c42faa82764d8a7c88924d987ea3c10313867763509786911a161bc70a814035"
+    },
+    "review-prelaunch.json": {
+      "bytes": 5683,
+      "sha256": "8dbc9bcc49dfb4433c5c0c5a94709c436cff3ec40325a9940180785db7d39e47"
+    },
+    "request.json": {
+      "bytes": 1276,
+      "sha256": "08a937c7e77d92401cf016299e340e7b198b659f5957c25dd9a70fcb25dae8ed"
+    },
+    "prepared-request.json": {
+      "bytes": 1073,
+      "sha256": "7033a8ba3044a404d69cae9ea16c7c0dbd1d448f48fd3945a2fa7cb1e4c280ff"
+    },
+    "executed-request.json": {
+      "bytes": 1059,
+      "sha256": "9b027309bcb3455b8a8b4ac2b9265b21598935dd70c618eea6fdc2feffaf1108"
+    },
+    "workflow.yml": {
+      "bytes": 2479,
+      "sha256": "6a164f1e153e1c426fe390f8bb561f8aef5e66c55c888b82c8c3953cc143bca9"
+    },
+    "closure-workflow.yml": {
+      "bytes": 2539,
+      "sha256": "5cd0fac864627bc5ba75872d835152d0fd941dfba8aab8028b8e3ee40bc9b21b"
+    }
+  },
+  "log": {
+    "bytes": 36327,
+    "sha256": "76dfc7013095bb8ee5dd8365930636a50b3eaec6c06adf1b4bf12d389348e4d7",
+    "utf8_lines": 396
+  },
+  "receipt_scope": {
+    "all_receipts": 23,
+    "product_controller_receipts": 19,
+    "product_commands_exit0_ok": 19,
+    "helper_controls": 4,
+    "helper_positive_exit0_ok": 2,
+    "helper_expected_abort_exit125_okfalse": 2,
+    "raw_files": 46,
+    "raw_bytes": 311058,
+    "all_raw_length_sha256_match": true,
+    "all_jobs_assigned_empty_no_cleanup_error": true,
+    "product_output_budget_restored_128MiB": true
+  },
+  "product_execution": {
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "go": "go1.26.12 windows/amd64",
+    "CGO_ENABLED": "0",
+    "GOMOD": "D:\\a\\circula\\circula\\source\\go.mod",
+    "top_pass": 18,
+    "subtest_pass": 19,
+    "explicit_skip": {
+      "TestBackupRetentionRefusesSymlinks": "symlink privileges vary on Windows"
+    },
+    "build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "package_pass": 1,
+    "go_json_events": 158,
+    "pass_terminal_events_including_package": 38,
+    "all_terminal_events_including_skip_package": 39,
+    "independent_passed_test_subtest_identities": 37,
+    "host_python_version": "not explicitly recorded; not inferred from executable path"
+  },
+  "candidate_commit": {
+    "head": "3addcae287f28df1492b81af99475d278950929a",
+    "sole_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+    "clean_status_raw_verified": true,
+    "runner_local_only": true,
+    "published_product_commit": false,
+    "stamping_enabled_explicit_git_binding": true,
+    "encoded_test_binary_buildinfo_separately_extracted": false
+  },
+  "source_and_inputs": {
+    "baseline_files": 2703,
+    "candidate_files": 2705,
+    "changed_paths": [
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go"
+    ],
+    "all_tracked_source_sha256_values_match_prior_linux_source_bound_manifests": true,
+    "candidate_before_after_and_result_equal": true,
+    "sdk_six_before_after_result_equal": true,
+    "executed_inputs": 9,
+    "pinned_inputs": 7,
+    "archived_request_matches_executed_snapshot": true,
+    "actual_workflow_equals_reviewed_prefix_workflow": true,
+    "archived_preimages": 9,
+    "all_preimage_and_payload_sha256_bindings_checked": true,
+    "all_source_sdk_bodies_independently_rehashed_locally": false,
+    "sdk_source_cache_bodies_archived": false
+  },
+  "tooling_native_controls": {
+    "positive": "exit0/ok, marker, complete RAW, assigned and empty job",
+    "descendant": "readiness marker and unchanged heartbeat observation after assigned-job drain",
+    "timeout": "expected deadline error/exit125/okfalse, complete RAW and empty job",
+    "output": "expected low-budget error/exit125/okfalse, complete RAW and empty job; restored default before product commands",
+    "spawn_assignment_window_not_eliminated": true
+  },
+  "resources": {
+    "controller_seconds": 59.375,
+    "minima_observations": {
+      "disk": 235010351104,
+      "memory": 13289246720
+    },
+    "reservations": false,
+    "cooperative_polling": true,
+    "hard_rss_output_caps": false
+  },
+  "final_docs_and_local_closure": {
+    "readme_evidence_counts_and_bounds_checked": true,
+    "manifest_hash_values_not_serialized_manifest_byte_equality": true,
+    "request_closed_local": true,
+    "executed_open_inputs_unchanged": true,
+    "closure_workflow_only_delta_exact_launch_sha_guard": true,
+    "closure_publication_or_skipped_job_observed_by_this_review": false,
+    "guard_authorizes_or_revokes_historical_manual_reruns": false
+  },
+  "scope_limits": [
+    "selected Windows normal CGO0 only; no race/fullsuite/nativeMac/dedicated reparse-invalid-accessdenied/product/formal/protection acceptance",
+    "37 passed test/subtest identities; package PASS and explicit skip are not extra passed tests",
+    "4 native helper controls are not product tests; 2 expected aborts are not product failures",
+    "source and SDK commitments are boundary samples; SDK scope six files; no independent local rehash of unarchived full SDK/source bytes",
+    "complete original RAW/ZIP/log checked now; commitments are not a future lost-RAW reconstruction promise",
+    "spawn-to-assignment window remains; this descendant observation is not universal process-escape protection",
+    "shared capacity samples are observations, not reservation/hard RSS-output caps/whole-host audit",
+    "local extracted evidence0600 verified; no Windows ACL/Unix0600 guarantee inferred from Windows mode bits",
+    "encoded test binary build info not separately extracted; host Python version not explicitly recorded",
+    "source-owner/global integration authority and all activation/privacy/policy holds remain unchanged; no product source adoption or merge"
+  ],
+  "reviewer_actions": "independent artifact/API/source-hash-map/archived-input/RAW/log/final-doc/local-closure review; wrote only review-native-checks.json and review-native.json; no native test execution or publication by reviewer"
+}

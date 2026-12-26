@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'Qualify isolated COMPLETE11 Windows normal 20261226'
+    if: github.event.head_commit.message == 'Qualify isolated COMPLETE11 Windows normal 20261226' && github.sha == '07b0b02c2546c1ea2003685e2706ac500e109ced'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

@@ -1,0 +1,61 @@
+name: Isolated COMPLETE11 Windows normal qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-26-backup216-windows-controller/**
+      - .github/workflows/circula-backup216-windows-native.yml
+permissions:
+  contents: read
+concurrency:
+  group: isolated-backup216-windows-native-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'Qualify isolated COMPLETE11 Windows normal 20261226' && github.sha == '07b0b02c2546c1ea2003685e2706ac500e109ced'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+          path: tools
+      - name: Admit reviewed inputs and capacity before SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/reconciliation/2026-12-26-backup216-windows-controller/qualify_windows.py --admit "$env:RUNNER_TEMP/windows216-evidence"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+          ref: 6e7c999b7c02ff4f3f85256b68235c8f923a921f
+          path: source
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: source/go.mod
+          cache: false
+      - name: Execute exact native normal selection
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/reconciliation/2026-12-26-backup216-windows-controller/qualify_windows.py source tools/reconciliation/2026-12-26-backup216-retention-repair "$env:RUNNER_TEMP/windows216-evidence"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve complete command receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-windows-native-evidence
+          path: |
+            ${{ runner.temp }}/windows216-evidence
+            !${{ runner.temp }}/windows216-evidence/cache/**
+          if-no-files-found: warn
+          retention-days: 14
