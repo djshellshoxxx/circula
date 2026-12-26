@@ -1,0 +1,76 @@
+{
+  "reviewer": "/root/mac_standards_review",
+  "status": "ACCEPTED_NO_BLOCKERS_PRELAUNCH_SOURCE_MOCK_SCOPE_ONLY",
+  "independent_review_finished": true,
+  "fixed_point": "Copied original Linux COMPLETE11 controller/workflow/request; frozen a46 production candidate unchanged.",
+  "files_sha256": {
+    "qualify.py": "d7447b190ea02fd1caadcc1db929140a9404051a39484c111fd2e8ab03fd9063",
+    "workflow.yml": "3d8789beccd583656f2469ac3be3f8cf211a8dc62891af578aa350ebc43fdbf5",
+    "native_controls.py": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_retention.go": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d",
+    "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+    "backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+    "backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+    "backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+    "request.json": "750c3ab7d95b4dab847ad9c9be19a5754c2753b640846f49359b9747365f13dd",
+    "test_controller.py": "8b58f636f6748a998dec6a1696551a83de99c0443534e6157c4b88c4e9715a1d",
+    "test_native_controls.py": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00",
+    "controller-notes.md": "3c49c15526c17b57a7fdcbe77d390982f852b0db457fec0e1211d64bdf0d2c8f"
+  },
+  "standards_sources": [
+    "docs/CONTRIBUTING.md",
+    "docs/docs/specs/00-conventions.md"
+  ],
+  "findings": [],
+  "repaired_before_freeze": [
+    "Fast-exit child output could escape polling-only output guard; final fully retained RAW size is now checked and negative-tested.",
+    "Duplicate vm_stat page-size headers could be accepted; exact-one header check and negative control added.",
+    "Process-group cleanup/resource descriptions now avoid entire-session containment or guaranteed available-memory claims."
+  ],
+  "observations": [
+    "Workflow restricted to coordinator request-path pushes and exact repository/ref/launch-message; pinned existing actions, contents read only, no persisted checkout credentials, no dispatch/deployment/cancellation.",
+    "PREPARED request fails before native capacity/product child; native Darwin Intel gate precedes initialization. Input/controller/workflow/payload/preimage pins and exact a46 candidate scope are checked.",
+    "Explicit GOMOD/GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE and buildvcs=true retained; ordinary runner-local sole-parent commit, no hook/signing bypass or product ref writes.",
+    "Only original eleven payloads written/staged; all other tracked source entries, full content manifests and six SDK files checked at boundaries.",
+    "Product children require exit0/no error/no abort reason/confirmed original group absence/no cleanup errors. Only exact pinned helper commands may accept expected negative deadline/output aborts.",
+    "Private synthetic fixtures and selected20roots19subs normal/race only; no E2E/global setup or held policy/module activation added.",
+    "No actionable documented-standard violation or non-tooling code-smell blocker found. Duplication against frozen Linux controller is intentional platform isolation; no shared old-profile mutation required."
+  ],
+  "python_validation": {
+    "command": "python -m unittest -v test_controller.py test_native_controls.py",
+    "exit": 0,
+    "methods_passed": 15,
+    "controller_methods": 11,
+    "mock_native_control_methods": 4,
+    "oracle_negative_stream_mutations": 14,
+    "duplicate_required_identity_control": true,
+    "actual_child_or_Go_execution": false,
+    "prior_writer_mock_setup_failure": "Writer reported initial mock omitted OUT and raised TypeError; corrected before final15 pass. Reviewer independently ran final15 successfully; no native/product failure or assertion weakening inferred."
+  },
+  "pending_native_gates": [
+    "Actual Darwin vm_stat, O_DIRECTORY/fsync, process-group positive/descendant/expected-abort controls must pass on native host before product tests.",
+    "Actual Go1.26.12 Darwin amd64 CGO1 formatting/compilation and exact39identity normal/race results remain unexecuted in this review.",
+    "At launch require unchanged frozen pins and only PREPAREDfalse to OPENtrue two-field authorization transition; preserve original prepared and executed OPEN request snapshots. Four native controls remain mandatory inside job before Go/source qualification.",
+    "Closure must combine CLOSED request with exact launch-SHA workflow guard in same commit and preserve executed OPEN/source/controller/workflow snapshots."
+  ],
+  "limits": [
+    "Free+inactive pages are a named heuristic, not MemAvailable, immediate availability, reservation or hard cap. vm_stat subprocess outside product process-group tracking; timeout cannot guarantee instantaneous spawn.",
+    "POSIX original process group only; escaping descendants not contained. Output/polling/RSS bounds cooperative; SDK action outside continuous resource polling.",
+    "This review is not native macOS/Go acceptance, full-suite/formal/protection/whole-PR approval or source/integration ownership transfer."
+  ],
+  "request_record_precision": {
+    "original_prepared_snapshot": "prepared-request-original.json",
+    "original_sha256": "365eb6cad79db7bb06660c7bf63ab4799163718a4ea66b2d5d94242f03e862c1",
+    "only_changed_field": "blockers",
+    "reviewed_text": [
+      "Root and independent prelaunch source/mock review required before OPEN; four native process controls must PASS inside the authorized job before Go/source qualification. Native controls remain unexecuted at preparation."
+    ],
+    "allowed_launch_transition": "status PREPARED to OPEN and launch_authorized false to true only; all pins/scope/other fields unchanged"
+  }
+}

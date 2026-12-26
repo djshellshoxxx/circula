@@ -1,0 +1,111 @@
+{
+  "reviewer": "/root/mac_preflight",
+  "role": "independent specification and qualification review",
+  "status": "ACCEPTED_PRELAUNCH_NO_BLOCKERS_NATIVE_UNEXECUTED",
+  "finished": true,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "frozen_inputs": {
+    "qualify.py": {
+      "bytes": 44125,
+      "sha256": "d7447b190ea02fd1caadcc1db929140a9404051a39484c111fd2e8ab03fd9063"
+    },
+    "workflow.yml": {
+      "bytes": 3384,
+      "sha256": "3d8789beccd583656f2469ac3be3f8cf211a8dc62891af578aa350ebc43fdbf5"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "request.json": {
+      "bytes": 7629,
+      "sha256": "750c3ab7d95b4dab847ad9c9be19a5754c2753b640846f49359b9747365f13dd"
+    },
+    "test_controller.py": {
+      "bytes": 8511,
+      "sha256": "8b58f636f6748a998dec6a1696551a83de99c0443534e6157c4b88c4e9715a1d"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "controller-notes.md": {
+      "bytes": 5431,
+      "sha256": "3c49c15526c17b57a7fdcbe77d390982f852b0db457fec0e1211d64bdf0d2c8f"
+    },
+    "tree-proof.json": {
+      "bytes": 2284,
+      "sha256": "19d9b28193f4858ad7f839cbf8170ce5fbdad237bafcefd6c282f8941760eeeb"
+    },
+    "candidate.json": {
+      "bytes": 3681,
+      "sha256": "6ee47f1713e5a23f1c25c5826c59382076cd9430478f00b56dbd3b98419affed"
+    },
+    "complete-eleven.patch": {
+      "bytes": 46604,
+      "sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443"
+    }
+  },
+  "request_state": {
+    "status": "PREPARED",
+    "launch_authorized": false,
+    "accepted_future_transition": "Only status PREPARED->OPEN and launch_authorized false->true; every other request field/data and all executable inputs unchanged; root must reverify before publication."
+  },
+  "standards_sources": [
+    "docs/CONTRIBUTING.md:5-9,19-38",
+    "docs/docs/specs/11-deployment-operations.md:OPS-018/019/020/021",
+    "docs/docs/ops/backup-restore.md:99-109",
+    "PROTOCOL.md",
+    "User activation/ownership/security and execution-evidence constraints"
+  ],
+  "independent_checks": {
+    "all_eleven_payloads_byte_identical_to_frozen_COMPLETE11": true,
+    "full_patch_identical_to_frozen_COMPLETE11": true,
+    "all_fifteen_archived_input_hash_bindings": true,
+    "exact_twenty_roots_nineteen_subtests_equal_frozen_Linux_set": true,
+    "source_tree_proof_read": "Four root native Git index commands exit0 reconstruct a46; reviewer independently checked payload/patch byte hashes, not an independent native-index reconstruction or full checkout.",
+    "Darwin_build_tag_binding": "lock_unix.go and lock_symlink_unix_test.go required by actual go-list; Windows/other backends excluded; original symlink fixture skip is rejected, not waived.",
+    "strict_oracle": "Requires all39 exact unique identities plus package PASS in order, zero skip/fail/buildfail/missing/duplicate/unknown identities or early parent/package terminals.",
+    "resource_process_scope": "Named conservative free+inactive heuristic, preSDK/freshcontroller admission, per-child abort/polled budget plus final-byte guard, fixed vm_stat with bounded query and private observation journal, native four helper controls before product; process groups only, escaping descendants uncontained.",
+    "binding_preservation": "Exact source/preimage/pathset/tree/clean sole-parent ordinary runner-local commit; GOMOD/GitDir/WorkTree/Index explicit, stamping on, readonly modules, six SDK hash boundaries, complete RAW and failure snapshots; actual workflow hash checked before SDK.",
+    "holds": "No product source change/adoption/sourceowner transfer, no old closed profile changes, held policy/default/activation/futuremodules unchanged; no standard E2E/globalsetup or deployed data."
+  },
+  "executed_checks": [
+    {
+      "command": "python -B -m unittest -v test_controller test_native_controls",
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-backup216-macos-native-20261226",
+      "exit": 0,
+      "methods": 15,
+      "controller_methods": 11,
+      "mock_native_orchestration_methods": 4,
+      "oracle_negative_stream_subcases": 14,
+      "duplicate_required_identity_control": true,
+      "scope": "Python stdlib synthetic/mock contracts only; no native macOS, Go, browser or actual process containment execution."
+    },
+    {
+      "command": "Independent Python hash/input/payload/patch/identity-set assertions",
+      "exit": 0
+    }
+  ],
+  "resolved_review_findings": [
+    {
+      "finding": "Fast-completing child could exceed output budget between polls",
+      "repair": "Final fully retained RAW byte total checked after reaping; synthetic fast-exit overflow negative test PASS."
+    },
+    {
+      "finding": "Workflow fallback could precede restrictive umask",
+      "repair": "Inline workflow Python sets umask077 before runpy, retaining private failure evidence."
+    }
+  ],
+  "blockers": [],
+  "qualification_limits": [
+    "Native macOS helper controls, Go formatting/compilation/normal/race acceptance remain unexecuted as of this review; source and Python review are not native acceptance.",
+    "Free+inactive is a resource heuristic, not OS guaranteed available memory, reservation or hard cap; vm_stat query/signal/polling time is bounded cooperatively and SDK setup is not continuously polled.",
+    "Original process-group cleanup does not contain escaping descendants; source and six-SDK hashes are boundary checks, not continuous monitors or all-SDK rehash.",
+    "Qualification targets a46 COMPLETE11 only; Windows-only addon2eeb is absent and this is not final intended integration/fullsuite/formal/protection/main qualification.",
+    "Selected private SQL/keys/accounts/network/in-processCLI/loopback fixtures are permitted; no deployed app, browser, global E2E or real userdata proof.",
+    "No claim of independent whole-source rehash/full native publication root, protected branch permission, formal review or product integration authority."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "ROOT_PRELAUNCH_SOURCE_AND_PYTHON_PASS_NATIVE_UNEXECUTED",
+  "files": {
+    "qualify.py": {
+      "bytes": 44125,
+      "sha256": "d7447b190ea02fd1caadcc1db929140a9404051a39484c111fd2e8ab03fd9063"
+    },
+    "workflow.yml": {
+      "bytes": 3384,
+      "sha256": "3d8789beccd583656f2469ac3be3f8cf211a8dc62891af578aa350ebc43fdbf5"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "request.json": {
+      "bytes": 7629,
+      "sha256": "750c3ab7d95b4dab847ad9c9be19a5754c2753b640846f49359b9747365f13dd"
+    },
+    "test_controller.py": {
+      "bytes": 8511,
+      "sha256": "8b58f636f6748a998dec6a1696551a83de99c0443534e6157c4b88c4e9715a1d"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "controller-notes.md": {
+      "bytes": 5431,
+      "sha256": "3c49c15526c17b57a7fdcbe77d390982f852b0db457fec0e1211d64bdf0d2c8f"
+    }
+  },
+  "required_executed_inputs": 15,
+  "local_unit_command": "python -m unittest -v test_controller.py test_native_controls.py",
+  "local_unit_methods": 15,
+  "local_unit_exit": 0,
+  "expected_mac_roots": 20,
+  "expected_mac_subtests": 19,
+  "native_execution": false,
+  "product_payloads_unchanged": true,
+  "prepared_to_open_transition_only": [
+    "status",
+    "launch_authorized"
+  ],
+  "bounds": "Synthetic mocked stdlib contracts; not native Mac/Go/resource/process acceptance.",
+  "request_record_clarification": "Native controls run inside OPEN job before Go qualification, not before opening; executable pins unchanged."
+}

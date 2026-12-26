@@ -1,0 +1,17 @@
+{
+  "status": "ACCEPTED_PRELAUNCH_SOURCE_MOCK_ONLY_NATIVE_UNEXECUTED",
+  "writer_finished": true,
+  "reviewers_finished": true,
+  "review_spec_sha256": "1f8a4adecdca7664bcd6d7fdba81726f2521eb9950f4ae5fde7c50945c433a01",
+  "review_standards_sha256": "2e18215cf51ea2539a6644c696f1d3dbc53e475bac4c7c73e7bb7d3b4f308fa1",
+  "prepared_request_sha256": "750c3ab7d95b4dab847ad9c9be19a5754c2753b640846f49359b9747365f13dd",
+  "open_request_sha256": "2d0abce370204d75b8fd6a722c000d029d1371463f4abc17722828c4ab4abe2c",
+  "only_request_transition": [
+    "status: PREPARED to OPEN",
+    "launch_authorized: false to true"
+  ],
+  "executable_source_changed_after_review": false,
+  "python_methods_per_run": 15,
+  "mock_tests_not_native_acceptance": true,
+  "full_product_formal_review": false
+}
