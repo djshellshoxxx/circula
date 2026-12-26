@@ -1,0 +1,97 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_FINAL_LINUX_DOCS_AND_LOCAL_CLOSURE_NO_BLOCKERS",
+  "finished": true,
+  "reviewed_files": {
+    "README.md": {
+      "bytes": 8685,
+      "sha256": "ab312290deb32fc3f2f1e926702c40bdb50063deea06aea9f250bb1b43f3a7ea"
+    },
+    "notes.md": {
+      "bytes": 1506,
+      "sha256": "e75dd85f2295fd074c5a21402acfdfcd9b8523085bbfa20898291f25f036d15a"
+    },
+    "evidence.json": {
+      "bytes": 3542,
+      "sha256": "b34d3a6eada8a90dc911de5cdf65e7bc6c100efd482652ca4501912df7e3f033"
+    },
+    "root-native-checks.json": {
+      "bytes": 754,
+      "sha256": "658fe563faf18b155241c69af74fbcd050e5ae6a59f2f4af7b125907ae7032e6"
+    },
+    "request.json": {
+      "bytes": 9072,
+      "sha256": "00e918dc1915ca4a19c3c8276876f59384104116e523a994683b553f7bd61016"
+    },
+    "executed-request.json": {
+      "bytes": 9069,
+      "sha256": "3886a25bedd537961d97ab7e1bfe74fd55cb1ba6bbb451b50bd84ed90a894b73"
+    },
+    "workflow.yml": {
+      "bytes": 3486,
+      "sha256": "7ca35613109511db70b16b75c8b434b5067b18400a9c32541b1456cdcdd45443"
+    },
+    "closure-workflow.yml": {
+      "bytes": 3546,
+      "sha256": "1611db5b98512789e368add52b0a10d897c5fa6de1dfb66dd7b5906fff9ebbf4"
+    },
+    "review-native.json": {
+      "bytes": 4928,
+      "sha256": "e685575bae81f8c6c89981a8f7cbba3e077f7e13394008263fbcf46968405d02"
+    },
+    "review-native-checks.json": {
+      "bytes": 3640,
+      "sha256": "d22299dd99f3fde4703bed6d4a25e0ba32db890992bb416f80d1c59e9486b400"
+    },
+    "consolidation/pr234-review.json": {
+      "bytes": 9473,
+      "sha256": "f18a350ed85ea2051de47d78b5278509563602332552455a41cec31b8072514b"
+    },
+    "consolidation/root-pr234-check.json": {
+      "bytes": 313,
+      "sha256": "ea8f04d5e0419c468bdc39ddc0e9eb178c4771cc2e8f9e76010374abf68fe268"
+    },
+    "consolidation/windows-next-plan.json": {
+      "bytes": 21940,
+      "sha256": "f0376d162936233e3e1443970fb2bbd6950192e732d3fd1dafec53849830977b"
+    },
+    "consolidation/pr234-head-delta.json": {
+      "bytes": 1619,
+      "sha256": "f3b882cc37312d7cc4215a6d0d6a4f3948a6a94f49ecf0525f506823163adcef"
+    }
+  },
+  "checks": [
+    "Final README/evidence/rootcheck counts, same57normal/race identity scope and ZIP/fullLOG/RAW/source/SDK bindings agree with independent full artifact proof.",
+    "Original fulljob log confirms Ubuntu24.04.5 image; native sourceGo env Linuxamd64/CGO1/Go1.26.12 and Python3.12.3 explicitlycaptured.",
+    "All17archived executed inputs still byteexact immutable executedOPEN/controller/helper/workflow/source snapshots; nineoriginalpreimages preserved.",
+    "Current request differs from executedOPEN only statusCLOSED and launch_authorizedfalse.",
+    "Closure workflow differs only exact launchSHAa8fd85d2a79bf6b4bfee40f9ddefb8a42537af45 job guard; local snapshot is prepared for samecommit closure publication.",
+    "Selected26roots31subs eachmode means114testsuboutcomes+2package116terminals, not116independenttests. NativeKILLbranch unexecuted, synthetic callback/mock coverage remains distinct.",
+    "1287complete boundedmeminfo records/minima and observed timings remain observations/kernel estimates, not guarantees or reservations.",
+    "V1Mac EPERM failure and originalRAW retained with unproved cause. Source94f4Linux acceptance does not blanketqualify Windows/newtree/fullPR/main.",
+    "No authority transfer/formal/protection/activation/privacy/futuremodule hold inferred. Current sourceowner adopts coherent aids once after fresh reconciliation/fullintendedgates.",
+    "ConsolidationPR234 report and prospectiveWindowsplan remain explicitly readonly/noexecution/noownershipclaim; priorPR/platform results not transferred.",
+    "Final small document delta accepted: complete264head census scoped to the completed census snapshot; subsequent targeted PR234eec\u21926ad external head movement acknowledged. Historicaleec TRACE failure not transferred to6ad, currentCI52011724477 remains pending in saved observation, VM source assertions are source review only. Native evidence platform clarified to actualUbuntu24.04.5, no inputs/closure/tests changed."
+  ],
+  "not_independently_reperformed": [
+    "Fresh API census/PR234 completeCI/source review and nextWindows metadata proof remain assigned reviewer/root evidence, not independently rerun by this final-doc lane.",
+    "Shared release publication/ref-tree and resulting zeroexecution closure not yet observed; only local prepared closure accepted."
+  ],
+  "boundaries": [
+    "No product refs/adoption/merge/deploy/fullPR/main/formal/protection orsource-integrationtransfer.",
+    "OriginalPOSIXgroups only; nativezeroKILL doesnotqualifyKILLbranch; escapingdescendantsuncontained.",
+    "Cooperative resource/output/timeout/boundaryhash controls remain without hardcaps/reservations/continuous wholehostaudit orunarchivedfullsource/allSDKlocalrehash.",
+    "Alloldprofiles/source/OPENsnapshots/RAW/cache preserved; exactclosureguard doesnotauthorize-revokehistoricalmanualreruns."
+  ],
+  "findings": [],
+  "delta_review": {
+    "previous_final_review_sha256": "1aa4ea9be68cd5f1a22d3a78043634d3d930585bc2340cb42b2847f6a89f81d5",
+    "changed": "README wording, evidence platform patch version and additional read-only PR234 head-delta report.",
+    "finding_fixed_before_release": "Opening census wording initially implied no subsequent head changes; now explicitly snapshot-scoped and acknowledges later external movement.",
+    "source_observation": "Saved API compare reports one normal child commit relocating tests into existing NodeVM harness, appfix unchanged and assertions retained/expanded. This review inspected report/document scope, not fresh external code execution.",
+    "CI_scope": "Old failure bound only to eec; saved new6ad CI observation pending, no runtime acceptance transferred.",
+    "new_tests_rerun": false,
+    "reason": "Native inputs/source/proof/closure unchanged; document-only delta.",
+    "finished": true
+  }
+}

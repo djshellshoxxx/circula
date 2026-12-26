@@ -1,0 +1,105 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_LINUX_REMOVAL_NORMAL_RACE",
+  "zip": {
+    "bytes": 2094369,
+    "sha256": "a6def240df55d01c5314c2f21d0edbd2558b5595b89d477cac11216c94c2c3a0",
+    "crc_unique_safe_members": 213
+  },
+  "log": {
+    "bytes": 218986,
+    "sha256": "510f351af0b873411685e1fc56d1657c8f5f9d9c43412fa84ffff312ccdc3103",
+    "lines": 795,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 212,
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2151755,
+  "stderr_bytes": 0,
+  "tests": [
+    {
+      "events": 233,
+      "top_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": false
+    },
+    {
+      "events": 233,
+      "top_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": true
+    }
+  ],
+  "controller_result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "4614c95a60ef3bb1f175892e82af47c58f90bd8f",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "commands": 82,
+    "minimum": {
+      "disk": 88970010624,
+      "memory": 14771900416
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 2,
+    "native_go_test_events_started": true,
+    "native_go_test_started_events": 114,
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": true,
+    "runner_local_only": true,
+    "seconds": 253.02277596399998,
+    "status": "QUALIFIED_SELECTED_NATIVE_LINUX_RETENTION_LOCK_REMOVAL_NORMAL_RACE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "source_counts": [
+    2703,
+    2706
+  ],
+  "only_twelve_changed_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backup_retention_test.go",
+    "cmd/circula/backup_rollback_test.go",
+    "cmd/circula/backup_test.go",
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/serve.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go",
+    "cmd/circula/zz_retention_current_keeper_test.go",
+    "cmd/circula/zz_retention_remove_errors_test.go"
+  ],
+  "inputs": 17,
+  "preimages": 9,
+  "SDK_boundary_hashes": 6,
+  "native_host": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "machine": "x86_64",
+    "host_platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "system": "Linux"
+  },
+  "cleanup": {
+    "entries": 820,
+    "absence_skip_kill": 82,
+    "justified_kill": 0
+  },
+  "capacity_observations": 1287,
+  "capacity_minima_all_observed": {
+    "disk": 88970010624,
+    "MemAvailable": 14771900416
+  },
+  "capacity_read_max_observed_seconds": 0.0003135840000254575,
+  "bounds": [
+    "V1 retained cleanup EPERM failure is not reclassified; its exact signal-stage/cause is not established by V2 outcome.",
+    "Archived byte rehash, complete RAW/ZIP/log and metadata equality review; source/SDK host-hashed metadata is not an independent local rehash of unarchived full source or all SDK bytes.",
+    "Selected same57identities normal/race on94f4 only; not fullsuite/formal/protection/product integration/main qualification, Windows addon absent.",
+    "Four observed native helper controls only; process groups do not contain escaping descendants. Linux MemAvailable kernel estimate/polled output/time limits and boundary hashes are cooperative observations, no reservations, hard caps or continuous wholehost audit."
+  ]
+}

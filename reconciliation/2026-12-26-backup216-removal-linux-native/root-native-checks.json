@@ -1,0 +1,35 @@
+{
+  "normal": {
+    "events": 233,
+    "roots_pass": 26,
+    "subs_pass": 31,
+    "package_pass": 1,
+    "skip_fail": 0
+  },
+  "race": {
+    "events": 233,
+    "roots_pass": 26,
+    "subs_pass": 31,
+    "package_pass": 1,
+    "skip_fail": 0
+  },
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2151755,
+  "stderr_bytes": 0,
+  "cleanup_entries": 820,
+  "cleanup_results": {
+    "group_absent": 243,
+    "direct_child_reaped": 164,
+    "bounded_group_drain_started": 164,
+    "group_drained": 164,
+    "skip_sigkill_group_demonstrably_absent": 82,
+    "signal_delivered": 3
+  },
+  "capacity_observations": 1287,
+  "log": {
+    "bytes": 218986,
+    "sha256": "510f351af0b873411685e1fc56d1657c8f5f9d9c43412fa84ffff312ccdc3103",
+    "lines": 795
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "old_head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+  "new_head": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "comparison_status": "ahead",
+  "ahead": 1,
+  "changed": [
+    {
+      "path": "e2e/tests/session-extend-csp.spec.js",
+      "sha": "326edd495d7fd0ba83278669c850450eb5bc9617"
+    },
+    {
+      "path": "scripts/test_app_messages.cjs",
+      "sha": "ad8e6ecc8d0ede1cec24dc3f6bed948e56d2a7f3"
+    }
+  ],
+  "source_observation": "ExternalownerrelocatedlongtimerVMtestfromE2Efiletoexistingscripts/test_app_messages.cjs harness;one-lineappfixunchanged. Source-levelclockboundary/expiryassertionsretainedanddraftretentionassertadded;notruntimeproof.",
+  "old_CI_failure_bound_to_old_head": true,
+  "new_CI": {
+    "run": 52011724477,
+    "status": "in_progress",
+    "qualification": "pending"
+  },
+  "workflow_ci_sha": "0bdecf50fd5a88e592230d13e66dcb8f4802cccd",
+  "node_gate_lines": [
+    {
+      "line": 80,
+      "text": "        run: node --test scripts/test_app_messages.cjs scripts/test_e2e_kbd.cjs"
+    },
+    {
+      "line": 272,
+      "text": "    name: e2e (Playwright, axe, keyboard)"
+    },
+    {
+      "line": 286,
+      "text": "          npm ci"
+    },
+    {
+      "line": 287,
+      "text": "          npx playwright install --with-deps chromium"
+    },
+    {
+      "line": 300,
+      "text": "    name: protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)"
+    }
+  ],
+  "bounds": "No source/PR/refmutationsorE2Eexecution;newheadpreserved;oldfailuredoesnotqualifyordisqualifynewhead;VMnotauthbrowser/device/real30days."
+}

@@ -1,0 +1,91 @@
+{
+  "status": "SELECTED_NATIVE_LINUX_AMD64_CGO1_NORMAL_RACE_REMOVAL_PASS",
+  "launch": "a8fd85d2a79bf6b4bfee40f9ddefb8a42537af45",
+  "run": 52010816888,
+  "job": 160812509066,
+  "artifact": 17935234969,
+  "attempt": 1,
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+  "candidate_paths": 2706,
+  "runner_local_commit": "4614c95a60ef3bb1f175892e82af47c58f90bd8f",
+  "published_product_commit": false,
+  "platform": "Ubuntu24.04.5/Linux7.0.0-1020-azure/x86_64/Go1.26.12linuxamd64/CGO1/Python3.12.3",
+  "per_mode": {
+    "events": 233,
+    "roots_pass": 26,
+    "subtests_pass": 31,
+    "package_pass": 1,
+    "skip": 0,
+    "fail": 0
+  },
+  "both_modes": {
+    "same_test_sub_identities": 57,
+    "test_sub_outcomes": 114,
+    "package_pass": 2,
+    "terminals": 116,
+    "bounds": "Not116independenttests"
+  },
+  "receipts": {
+    "all": 82,
+    "product_controller_exit0": 78,
+    "native_controls": 4,
+    "positive_exit0": 2,
+    "expected_abort_exit_minus15": 2,
+    "complete_RAW_streams": 164,
+    "RAW_bytes": 2151755,
+    "stderr_bytes": 0
+  },
+  "zip": {
+    "bytes": 2094369,
+    "sha256": "a6def240df55d01c5314c2f21d0edbd2558b5595b89d477cac11216c94c2c3a0",
+    "unique_CRC_members": 213,
+    "manifest_bindings": 212,
+    "exact_private0600_extraction": true
+  },
+  "full_log": {
+    "bytes": 218986,
+    "characters": 218984,
+    "lines": 795,
+    "sha256": "510f351af0b873411685e1fc56d1657c8f5f9d9c43412fa84ffff312ccdc3103",
+    "all_printed_receipts_match": true
+  },
+  "source_binding": {
+    "baseline_files": 2703,
+    "candidate_files": 2706,
+    "modified": 9,
+    "added": 3,
+    "all_candidate_SHA_values_equal_frozen_Mac94f4": true,
+    "archived_inputs": 17,
+    "original_preimages": 9,
+    "SDK_before_after_files": 6,
+    "readonly_gofmt_clean": true,
+    "explicit_GOMOD_GitDir_WorkTree_Index": true,
+    "VCS_stamping": true,
+    "encoded_testbinary_buildinfo_extracted": false,
+    "bounds": "Hostfulltrackedsource/SDK6hashes;independentmetadata+archivedbytes+RAWreview/notlocalrehashunarchivedfullsource/allSDK;nofullcheckoutoriginalancestryclaimfrominheritedmetadataproofs"
+  },
+  "cleanup": {
+    "entries": 820,
+    "proven_absence_skip_KILL": 82,
+    "KILL": 0,
+    "OS_errors": 0,
+    "bounds": "NativeKILLnotexercised;mockedexpiryKILL/sixEPERMstagenegativesdistinct;originalPOSIXgrouponly/escapingdescendantsuncontained"
+  },
+  "resources": {
+    "runtime_seconds": 253.02277596399998,
+    "minimum_disk_bytes": 88970010624,
+    "minimum_MemAvailable_bytes": 14771900416,
+    "observations": 1287,
+    "max_observed_read_seconds": 0.000313584,
+    "bounds": "Kernelestimateobservations/notreservation/immediateavailability/hardcaps/continuoussourceSDKmonitor;SDKactionoutsidecontrollerpolling"
+  },
+  "independent_review": {
+    "status": "ACCEPTED_SELECTED_NATIVE_LINUX_REMOVAL_NORMAL_RACE_ARTIFACT_REVIEW",
+    "review_sha256": "e685575bae81f8c6c89981a8f7cbba3e077f7e13394008263fbcf46968405d02",
+    "checks_sha256": "d22299dd99f3fde4703bed6d4a25e0ba32db890992bb416f80d1c59e9486b400"
+  },
+  "scope": "PrivatesyntheticSQLkeysaccountsnetworkloopback/inprocessCLI/callbackremovalfailures;notactualOSdenial/packagedCLI/fullsuite/authbrowser/realdata/hostileFS/fullPR/formal/protection/mainmerge",
+  "next": "Existingownerfullintendedcomposition/TRACEonce/fullcurrentgates;futureWindowschangedsourcequalificationrequiresfreshclaim/newprofile,old2eebproofnottransferred"
+}

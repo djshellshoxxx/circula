@@ -1,0 +1,99 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_LINUX_REMOVAL_NORMAL_RACE_ARTIFACT_REVIEW",
+  "finished_artifact_review": true,
+  "pending_final_doc_closure_review": true,
+  "run": 52010816888,
+  "job": 160812509066,
+  "artifact": 17935234969,
+  "attempt": 1,
+  "checks": {
+    "file": "review-native-checks.json",
+    "bytes": 3640,
+    "sha256": "d22299dd99f3fde4703bed6d4a25e0ba32db890992bb416f80d1c59e9486b400"
+  },
+  "native_scope": {
+    "host": "Linux7.0.0-1020-azurex86_64/glibc2.39",
+    "go": "go1.26.12 linux/amd64",
+    "cgo": "1",
+    "hostPython": "3.12.3 explicitlycaptured",
+    "source_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "runner_local_commit": "4614c95a60ef3bb1f175892e82af47c58f90bd8f",
+    "published_product_commit": false,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "each_mode": {
+      "root_pass": 26,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip": 0,
+      "fail": 0,
+      "GoJSONevents": 233
+    },
+    "same_test_sub_identities_each_mode": 57,
+    "both_mode_test_sub_outcomes": 114,
+    "package_outcomes": 2,
+    "terminal_events": 116,
+    "terminal_events_are_not_independent_tests": true
+  },
+  "runtime_controls": {
+    "product_controller_exit0_ok": 78,
+    "helper_positive_exit0_ok": 2,
+    "helper_expected_abort_exit_minus15_okfalse": 2,
+    "expected_reasons": [
+      "deadline_abort",
+      "output_budget_abort"
+    ],
+    "receipts": 82,
+    "RAW_streams": 164,
+    "RAW_bytes": 2151755,
+    "stderr_bytes": 0,
+    "cleanup_entries": 820,
+    "proved_absence_skipKILL": 82,
+    "KILL": 0,
+    "OS_errors": 0,
+    "observations": "Original orphan-descendant fixture/setup markers/heartbeat drain and direct-child reap/groupabsence gates passed. Native KILL path unexecuted; sixEPERM/expiry-KILL contracts remain prelaunch mock coverage, not native branch acceptance. No universal group escape or timing guarantee."
+  },
+  "source_integrity": {
+    "baseline_files": 2703,
+    "candidate_files": 2706,
+    "modified_originals": 9,
+    "added_tests": 3,
+    "all2706metadata_match_frozen_same94f4_Mac_source": true,
+    "only12changed_paths_from_PR_baseline": true,
+    "all_other2704entries_match_old_a46_map": true,
+    "four_phase_candidate_maps_equal": true,
+    "final_integrity_mismatches": [],
+    "archived_executed_inputs": 17,
+    "archived_original_preimages": 9,
+    "SDK6before_after_equal": true,
+    "actual_workflow_verified_beforeSDK": true,
+    "GOMOD_GitDir_WorkTree_Index_explicit": true,
+    "readonly_modules": true,
+    "VCSstamping_enabled": true,
+    "RAW_parent_tree_index_status_GoList_verified": true,
+    "strict_readonly_gofmt_all12_clean": true,
+    "encoded_testbinary_buildinfo_extracted": false,
+    "rehash_scope": "Every archived byte/payload/preimage locally rehashed. Host-hashed fulltrackedsource/SDK6 metadata compared; unarchived fullsource/allSDK bytes not locally rehashed."
+  },
+  "resources": {
+    "runtime_seconds": 253.02277596399998,
+    "minimum_disk_bytes": 88970010624,
+    "minimum_MemAvailable_kernel_estimate_bytes": 14771900416,
+    "raw_capacity_observations": 1287,
+    "max_read_seconds_observed": 0.0003135840000254575,
+    "independent_capacity_checks": "All1287boundedraw /proc/meminfo records independently ASCII-parsed, exactly one positive kB MemAvailable, parsedmemory/disk/timing/error correspond; root minima reproduced separately from preSDK admission. No capacity subprocess.",
+    "bounds": "Read size max65537/accepted65536 bytes; no read-time guarantee or reservation/immediateavailable-memory/hardRSS-outputcap/wholehostaudit/continuous sourceSDK hashes. Samecooperative1GiB/3.5GiBadmission,512MiB/2GiBabort,.2spoll/128MiBpolled+finaloutput/900schild1800sroot40minjob/Go700MiBsoftp2/serialSQLite. SDKaction outsidecontinuouspolling; original process groups only, escaping descendants uncontained."
+  },
+  "review_result": "Independent complete artifact checker passed first execution for this Linux artifact. All printed receipts equal full log. OriginalZIP/extraction and full log private0600.",
+  "acceptance_bounds": [
+    "Selected synthetic callback unlink failures validate stop/order/prefix/privacy behavior, not actualOSdenial or fullpackagedCLI acceptance.",
+    "Keeper/currenttrust/intact-signed-encryptedpositiveprune/lastintact/hardlink/rollback/inprocessCLI/lock/Unixsymlink controls passed together on94f4.",
+    "Macnative same94f4 proof retains its ownplatform scope; older a46Linux and2eebWindows proofs do not blanketqualify changed source or optional Windowsaddon combination.",
+    "No fullsuite/formal/protection/sourceowner-integrationtransfer/adoption/mainmerge/deployment/heldactivation or realuserdata/browser acceptance.",
+    "Original MacV1failure/RAW/source snapshots remain preserved; Linux success does not establish Mac EPERM causality."
+  ]
+}

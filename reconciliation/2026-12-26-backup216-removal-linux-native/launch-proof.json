@@ -1,0 +1,15 @@
+{
+  "claim": "acc01eaae5a82da989f3328f772e89dfbe51e28a",
+  "launch": "a8fd85d2a79bf6b4bfee40f9ddefb8a42537af45",
+  "tree": "a9b02e81aed8fec78d62015f16c37cf6d88153ce",
+  "run": 52010816888,
+  "job": 160812509066,
+  "fulltext_native_git_blob_readbacks": 31,
+  "exact_api_pathset": 31,
+  "force": false,
+  "sole_parent": true,
+  "fresh_owner_head_main_source_whole_state": true,
+  "foreign_raw_preserved": true,
+  "post_whole_state_head_verified": true,
+  "bounds": "Runningstatusisnotterminalqualification;no productrefs/PR/adoption/merge/activation/deploy;no complete native publicationMerkleclaim"
+}

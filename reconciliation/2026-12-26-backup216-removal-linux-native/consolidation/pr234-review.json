@@ -1,0 +1,231 @@
+{
+  "scope": "Bounded read-only review of external Dot-owned draft PR234; no source/integration ownership transfer",
+  "pr": {
+    "number": 234,
+    "url": "https://github.com/djshellshoxxx/circula/pull/234",
+    "title": "fix: recheck long session warning timers before displaying",
+    "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+    "head_ref": "fix/duetscan-long-session-warning-20261226",
+    "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "base_ref": "main",
+    "draft": true,
+    "state": "open"
+  },
+  "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "run": {
+    "id": 52006054229,
+    "url": "https://github.com/djshellshoxxx/circula/actions/runs/52006054229",
+    "event": "pull_request",
+    "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "head_matches_pr": true,
+    "base_matches_main": true,
+    "executed_merge_sha": "48628cb9f4013c5d23bc40733f1243056f3713c2",
+    "checkout_evidence": "Full failing log explicitly checks out PR234 merge of eec443f into92e"
+  },
+  "pagination": {
+    "job_pages": [
+      9,
+      0
+    ],
+    "check_pages": [
+      10,
+      0
+    ]
+  },
+  "jobs": [
+    {
+      "id": 160797188915,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189113,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189153,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189199,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189216,
+      "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189239,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189267,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189284,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797190426,
+      "name": "test (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    }
+  ],
+  "check_metadata": [
+    {
+      "id": 160797190426,
+      "name": "test (${{ matrix.os }})",
+      "status": "completed",
+      "conclusion": "skipped",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189284,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189267,
+      "name": "API contract and load smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189239,
+      "name": "test (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189216,
+      "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189199,
+      "name": "reproducible build (two builds, same sha256)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189153,
+      "name": "build release targets",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797189113,
+      "name": "fuzz smoke (RB-017)",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797188915,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    },
+    {
+      "id": 160797181267,
+      "name": "Mergify Merge Queue",
+      "status": "completed",
+      "conclusion": "neutral",
+      "head_sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    }
+  ],
+  "failed_job_review": {
+    "id": 160797188915,
+    "name": "vet, gofmt, golangci-lint, govulncheck",
+    "url": "https://github.com/djshellshoxxx/circula/actions/runs/52006054229/job/160797188915",
+    "log_file": "pr234-failed-job160797188915-full.log",
+    "returned_characters": 31886,
+    "returned_splitline_elements": 430,
+    "failure_step": "Requirement traceability is current",
+    "command": "make traceability-check",
+    "diagnostic": "traceability: docs/TRACEABILITY.md is out of date (first difference at line 439, expected UX-030 row); run make traceability",
+    "exit": 2,
+    "classification": "Concrete generated traceability freshness failure after added UX-030 citation; not an infrastructure-only failure and not a failing product assertion in this inspected log.",
+    "limits": "Only this failing job log read; seven job-success states and E2E success are API metadata, not independent test-result/log acceptance; artifacts not read.",
+    "saved_bytes": 31888,
+    "saved_sha256": "368a5568120337d2a99077e0801db5ae7795bf6d1883147ad98825893d00c718"
+  },
+  "source_review": {
+    "files": [
+      "e2e/tests/session-extend-csp.spec.js",
+      "internal/web/static/app.js"
+    ],
+    "production_change": "One callback changes setTimeout(show, clamp) to setTimeout(schedule, clamp), re-evaluating absolute expiry before showing warning after capped delay.",
+    "finding": "Source logic addresses premature warning after a maximum-delay chunk for long sessions. No new blocking source finding in this one-line scope; static review is not execution.",
+    "added_test": "Playwright-registered synchronous Node VM test uses synthetic document elements, FakeDate.now and setTimeout Map. Advances the clock from0 through2147483647ms, duration-120000 and duration; asserts hidden/visible warning and ended presentation.",
+    "test_limits": "VM test does not drive the browser, authenticate against Go app, wait30real days, validate device behavior, BFCache restoration or full UX-030. Owner body reports local red/green/syntax checks; this reviewer did not rerun them. Existing green E2E job not log-reviewed.",
+    "UI2_overlap": "Historical unadopted UI2 complete-page-restore.patch already contains recursive setTimeout(schedule, capped remaining-lead) plus broader absolute-expiry/over, endTimer clearing, cached pageshow/clock rollback/draft-focus preservation. PR234 overlaps that callback behavior but does not preserve the entire broader UI2 change. Its separately located new VM test is unique source work; no redundant closure is proven.",
+    "UI2_reference": "https://github.com/djshellshoxxx/circula/blob/f9528653194226065376c7b0de2c36865cc1307f/reconciliation/2026-12-25-page-restore/README.md",
+    "UI2_local": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225",
+    "recommendation": "External owner reconciles intended timer/UI2 composition, preserves unique tests and broader requirements, regenerates shared TRACE once after composition and satisfies current required gates. No refresh patch, rerun, comment, ownership claim or permission request made here.",
+    "UI2_inspected_source_hashes": {
+      "app.js": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+      "complete-page-restore.patch": "2aa548bfc011711c7664ea1457a6542c8d4aee2fe17f69e4ca05fa81ed8df08f"
+    },
+    "exact_head_fetched_text_hashes": {
+      "internal/web/static/app.js": {
+        "bytes": 6781,
+        "sha256": "708e86fdbf886b4f490e0eee40f10503d88fa5160495771662b82d02c234b830"
+      },
+      "e2e/tests/session-extend-csp.spec.js": {
+        "bytes": 6890,
+        "sha256": "d37b257cfea68491ac7fa6a24803ebf889085dcd9d4612ae6b41a1c171e97a52"
+      }
+    }
+  },
+  "final_refresh": {
+    "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+    "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "draft": true,
+    "state": "open",
+    "unchanged": true
+  },
+  "bounds": [
+    "External Dot/scan PR233 ownership preserved; global source/integration owner remains ACTIVE.",
+    "No local JS/Go tests, standard E2E setup, product/profile/ref/PR mutation, rerun/cancel, paid review or source publishing.",
+    "No protection/formal approval or native/authapp/device/30day acceptance inferred."
+  ]
+}
