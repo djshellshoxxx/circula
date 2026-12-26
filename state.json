@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-QA041-constant-scope-20261225",
+  "owner": "circula-constant-scope-root-20261225",
+  "status": "active_constant_scope_review",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225",
+  "scope": "One isolated current QA041 constant-name scope false-negative investigation/repair preserving released per-argument fix. Only seed_report_test.go plus generatedTRACE aid and own new qualification request if source accepted. No productrefs/PR/globalintegration/heldactivation or completed-profile rerun. Fresh262heads unchanged exceptcoord;31PRs unchanged; priorownworkersfinished/target ownership exclusions retained.",
+  "acceptance": "Concrete new scope counterexamples; maintainable bounded fix preserving existing22controls/previousqualifiedcode; new regressions RED against qualifiedpriorguard then exactcandidate normal/race/currentrepo scans/gofmt/vet/TRACEonce/cleanCLI and independent review. If not maintainable, preserve counterexamples/source handoff without unexecuted pass claims.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-25-constant-scope/README.md"
+},
+{
   "task_id": "CORE27-currentmain-preservation-20261225",
   "owner": "circula-currentmain-preservation-root-20261225",
   "status": "released_current_guard_selected_native_complete",
