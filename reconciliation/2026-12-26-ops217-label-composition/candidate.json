@@ -1,0 +1,49 @@
+{
+  "baseline": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "candidate_tree": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-label-composition-20261226/complete-six.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-label-composition-20261226/complete-six.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04\n",
+      "stderr": ""
+    }
+  ],
+  "patch_bytes": 19020,
+  "patch_sha256": "1e9d1df17fe186c0454ca9d2ac96f032249c02f30cd2075afd7a7cd73fba8aa7",
+  "bounds": "Native isolatedindex metadata proof/missingunchangedblobs permitted/notfullcheckout ororiginalcommitancestry."
+}

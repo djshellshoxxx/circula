@@ -1,0 +1,471 @@
+diff --git a/cmd/circula/db_check.go b/cmd/circula/db_check.go
+--- a/cmd/circula/db_check.go
++++ b/cmd/circula/db_check.go
+@@ -314,37 +314,15 @@
+ }
+ 
+ func snapshotReadOnlyForCheck(ctx context.Context, src, dest string) error {
+-	// First attempt a read-only VACUUM INTO snapshot (reads WAL consistently
+-	// without writing to src).
+-	if ro, err := openReadOnly(src); err == nil {
+-		vErr := vacuumInto(ctx, ro, dest)
+-		_ = ro.Close()
+-		if vErr == nil {
+-			return nil
+-		}
++	ro, err := openReadOnly(src)
++	if err != nil {
++		return fmt.Errorf("open snapshot source read-only: %w", err)
++	}
++	defer func() { _ = ro.Close() }()
++
++	if err := vacuumInto(ctx, ro, dest); err != nil {
+ 		secureRemoveDB(dest)
+-	}
+-	// Fallback: online VACUUM INTO via openRaw (consistent SQLite snapshot
+-	// without taking <database>.lock, matching cmdBackup).
+-	if raw, err := openRaw(src); err == nil {
+-		vErr := vacuumInto(ctx, raw, dest)
+-		_ = raw.Close()
+-		if vErr == nil {
+-			return nil
+-		}
+-		secureRemoveDB(dest)
+-	}
+-	// Final fallback for read-only filesystem/permissions (e.g. chmod 0400):
+-	// copy database and WAL sidecars into the private temp dir.
+-	if err := copyFileSync(src, dest); err != nil {
+-		return fmt.Errorf("snapshot copy failed: %w", err)
+-	}
+-	for _, suf := range []string{"-wal", "-shm"} {
+-		if _, err := os.Stat(src + suf); err == nil {
+-			if err := copyFileSync(src+suf, dest+suf); err != nil {
+-				return fmt.Errorf("snapshot copy %s failed: %w", suf, err)
+-			}
+-		}
++		return fmt.Errorf("snapshot read-only VACUUM INTO failed: %w", err)
+ 	}
+ 	return nil
+ }
+diff --git a/cmd/circula/diag_report.go b/cmd/circula/diag_report.go
+--- a/cmd/circula/diag_report.go
++++ b/cmd/circula/diag_report.go
+@@ -177,6 +177,9 @@
+ 	sto.Volumes.BackupDir.Path = redactPathSummary(sto.Volumes.BackupDir.Path)
+ 	sto.Backups.Dir = redactPathSummary(sto.Backups.Dir)
+ 	sto.Backups.Error = sanitizePathsInString(sto.Backups.Error, sensitivePaths...)
++	for i := range sto.Backups.Items {
++		sto.Backups.Items[i].ManifestError = sanitizePathsInString(sto.Backups.Items[i].ManifestError, sensitivePaths...)
++	}
+ 	for i := range sto.Warnings {
+ 		sto.Warnings[i] = sanitizePathsInString(sto.Warnings[i], sensitivePaths...)
+ 	}
+diff --git a/internal/web/refusal.go b/internal/web/refusal.go
+--- a/internal/web/refusal.go
++++ b/internal/web/refusal.go
+@@ -86,6 +86,8 @@
+ 	"limits":                 messages.Text("validation.label.limits"),
+ 	"directory_visibility":   messages.Text("validation.label.directory_visibility"),
+ 	"ids":                    messages.Text("validation.label.ids"),
++	"network":                messages.Text("validation.label.network"),
++	"sink":                   messages.Text("validation.label.sink"),
+ 	// SEC-026 activity signal settings.
+ 	"activity_signals_enabled":       messages.Text("policy.signals_enabled"),
+ 	"velocity_signal_proposals":      messages.Text("policy.velocity_proposals"),
+@@ -119,6 +121,8 @@
+ 	"terms_version":           messages.Text("validation.choice.terms_version"),
+ 	"reason_code":             messages.Text("validation.choice.reason_code"),
+ 	"confirm_open_grant_risk": messages.Text("validation.choice.confirm_open_grant_risk"),
++	"network":                messages.Text("validation.choice.network"),
++	"sink":                   messages.Text("validation.choice.sink"),
+ }
+ 
+ // machineChoices matches a service detail that lists a choice field's stored values
+diff --git a/internal/web/messages/en.json b/internal/web/messages/en.json
+--- a/internal/web/messages/en.json
++++ b/internal/web/messages/en.json
+@@ -1239,6 +1239,12 @@
+   "validation.label.ids": {
+     "other": "Notices"
+   },
++  "validation.label.network": {
++    "other": "Network"
++  },
++  "validation.label.sink": {
++    "other": "Export destination"
++  },
+   "validation.choice.counterparty_id": {
+     "other": "Choose another active member from the list."
+   },
+@@ -1277,6 +1283,12 @@
+   },
+   "validation.choice.confirm_open_grant_risk": {
+     "other": "Tick the box to confirm the risk, or choose another join mode or no sign-up grant, then try again."
++  },
++  "validation.choice.network": {
++    "other": "Choose the network to export and try again."
++  },
++  "validation.choice.sink": {
++    "other": "Choose where to save the export and try again."
+   },
+   "validation.detail.choice_required": {
+     "other": "nothing was chosen"
+diff --git a/cmd/circula/zz_diag_privacy_regression_test.go b/cmd/circula/zz_diag_privacy_regression_test.go
+new file mode 100644
+--- /dev/null
++++ b/cmd/circula/zz_diag_privacy_regression_test.go
+@@ -0,0 +1,186 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"testing"
++	"time"
++)
++
++// Additive regression overlay for PR217 head
++// 3cf876c014c01e33fabee83490677ed7951fe46a, tree
++// 7568f5f2631451a041a934134a05055b2e80024e. These tests exercise the
++// real inventory -> buildDiagReport -> emitDiagReport path without a database
++// fixture, application server, environment lookup, or report-struct injection.
++
++const ops217PrivateParentMarker = "ops217-private-parent-canary"
++
++func TestOPS217DiagMalformedManifestPrivacyStdoutAndFile(t *testing.T) {
++	ops217AssertManifestPrivacy(t, "malformed-json", `{"format":`, "not valid JSON")
++}
++
++func TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile(t *testing.T) {
++	ops217AssertManifestPrivacy(t, "unsupported-format", `{"format":-217}`, "unsupported format -217")
++}
++
++func ops217ManifestFixture(t *testing.T, manifest string) (*Config, string, string, time.Time) {
++	t.Helper()
++	root := t.TempDir()
++	privateParent := filepath.Join(root, ops217PrivateParentMarker, "operator-home")
++	backupDir := filepath.Join(privateParent, "backups")
++	if err := os.MkdirAll(backupDir, 0o700); err != nil {
++		t.Fatalf("OPS217_SETUP_FAILURE create private backup directory: %v", err)
++	}
++	now := time.Date(2026, time.December, 25, 12, 0, 0, 0, time.UTC)
++	name := backupFileName(now.Add(-time.Hour))
++	backupPath := filepath.Join(backupDir, name)
++	// Inventory recognizes timestamp names and only stats the backup payload;
++	// it does not open this small synthetic file as a database.
++	if err := os.WriteFile(backupPath, []byte("ops217 synthetic inventory payload\n"), 0o600); err != nil {
++		t.Fatalf("OPS217_SETUP_FAILURE write recognized backup: %v", err)
++	}
++	if err := os.WriteFile(backupPath+".manifest.json", []byte(manifest), 0o600); err != nil {
++		t.Fatalf("OPS217_SETUP_FAILURE write existing manifest: %v", err)
++	}
++	cfg := &Config{
++		Database:       filepath.Join(root, "missing.db"),
++		BackupDir:      backupDir,
++		StateDir:       filepath.Join(root, "state"),
++		ExportSpoolDir: filepath.Join(root, "export-spool"),
++	}
++	return cfg, name, root, now
++}
++
++func ops217AssertManifestDiagnostic(t *testing.T, rep *diagReport, name, diagnostic string) {
++	t.Helper()
++	if rep == nil || rep.Doctor == nil || rep.DBCheck == nil || rep.Storage == nil {
++		t.Fatal("OPS217_SETUP_FAILURE buildDiagReport omitted a subreport")
++	}
++	if rep.DBCheck.Exists || !strings.Contains(rep.DBCheck.Error, "does not exist") {
++		t.Fatal("OPS217_SETUP_FAILURE expected bounded missing-database diagnostic")
++	}
++	backups := rep.Storage.Backups
++	if !backups.Exists || !backups.Readable || backups.Error != "" {
++		t.Fatal("OPS217_SETUP_FAILURE backup inventory did not read fixture directory")
++	}
++	if backups.Summary.TotalCount != 1 || len(backups.Items) != 1 {
++		t.Fatalf("OPS217_SETUP_FAILURE recognized inventory count=%d items=%d, want 1 each", backups.Summary.TotalCount, len(backups.Items))
++	}
++	item := backups.Items[0]
++	if item.Name != name || !item.ManifestPresent || item.Bytes == 0 {
++		t.Fatal("OPS217_SETUP_FAILURE recognized backup or existing manifest missing from inventory")
++	}
++	if !strings.Contains(item.ManifestError, diagnostic) {
++		t.Fatalf("OPS217_DIAGNOSTIC_LOST expected manifest diagnostic %q", diagnostic)
++	}
++}
++
++func ops217AssertManifestPrivacy(t *testing.T, caseName, manifest, diagnostic string) {
++	t.Helper()
++	cfg, name, root, now := ops217ManifestFixture(t, manifest)
++	rep := buildDiagReport(context.Background(), cfg, nil, false, now)
++	ops217AssertManifestDiagnostic(t, rep, name, diagnostic)
++
++	var stdout bytes.Buffer
++	if err := emitDiagReport(rep, cfg, "", &stdout); err != nil {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s destination=stdout: %v", caseName, err)
++	}
++	var stdoutReport diagReport
++	if err := json.Unmarshal(stdout.Bytes(), &stdoutReport); err != nil {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s stdout is not JSON: %v", caseName, err)
++	}
++	ops217AssertManifestDiagnostic(t, &stdoutReport, name, diagnostic)
++
++	// The destination deliberately sits outside the distinctive private parent:
++	// the documented file-output acknowledgement may contain its own path.
++	outPath := filepath.Join(root, "diagnostic.json")
++	var acknowledgement bytes.Buffer
++	if err := emitDiagReport(rep, cfg, outPath, &acknowledgement); err != nil {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s destination=file: %v", caseName, err)
++	}
++	fileJSON, err := os.ReadFile(outPath)
++	if err != nil {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s read output file: %v", caseName, err)
++	}
++	var fileReport diagReport
++	if err := json.Unmarshal(fileJSON, &fileReport); err != nil {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s file is not JSON: %v", caseName, err)
++	}
++	ops217AssertManifestDiagnostic(t, &fileReport, name, diagnostic)
++	if !bytes.Equal(stdout.Bytes(), fileJSON) {
++		t.Fatalf("OPS217_EMISSION_FAILURE case=%s stdout and file JSON differ", caseName)
++	}
++	if runtime.GOOS != "windows" {
++		info, err := os.Stat(outPath)
++		if err != nil {
++			t.Fatalf("OPS217_EMISSION_FAILURE case=%s stat output: %v", caseName, err)
++		}
++		if info.Mode().Perm() != 0o600 {
++			t.Fatalf("OPS217_EMISSION_FAILURE case=%s output permissions=%04o, want 0600", caseName, info.Mode().Perm())
++		}
++	}
++	if _, err := os.Lstat(cfg.Database); !os.IsNotExist(err) {
++		t.Fatalf("OPS217_SETUP_FAILURE missing database was created or inaccessible: %v", err)
++	}
++	// Every setup, inventory, diagnostic-retention, encoding and write check
++	// above must pass before either intended regression assertion can fail.
++	t.Logf("OPS217_SETUP_AND_EMISSION_OK case=%s destinations=stdout,file diagnostic-retained=true", caseName)
++	if strings.Contains(stdout.String(), ops217PrivateParentMarker) {
++		t.Errorf("OPS217_PRIVACY_LEAK case=%s destination=stdout private parent marker retained", caseName)
++	}
++	if bytes.Contains(fileJSON, []byte(ops217PrivateParentMarker)) {
++		t.Errorf("OPS217_PRIVACY_LEAK case=%s destination=file private parent marker retained", caseName)
++	}
++	if strings.Contains(acknowledgement.String(), ops217PrivateParentMarker) {
++		t.Errorf("OPS217_PRIVACY_LEAK case=%s destination=acknowledgement private parent marker retained", caseName)
++	}
++}
++
++func TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile(t *testing.T) {
++	cfg, name, root, now := ops217ManifestFixture(t, `{"format":`)
++	// A real inventory field contains this configured secret. Using the backup
++	// basename avoids synthetic report mutation and unrelated PII patterns.
++	cfg.SetupSecret = name
++	rep := buildDiagReport(context.Background(), cfg, nil, false, now)
++	ops217AssertManifestDiagnostic(t, rep, name, "not valid JSON")
++	serialized, err := json.Marshal(rep)
++	if err != nil {
++		t.Fatalf("OPS217_GATE_SETUP_FAILURE serialize built report: %v", err)
++	}
++	if !bytes.Contains(serialized, []byte(cfg.SetupSecret)) {
++		t.Fatal("OPS217_GATE_SETUP_FAILURE configured secret did not reach real inventory report")
++	}
++
++	assertBlocked := func(destination string, err error, out *bytes.Buffer) {
++		t.Helper()
++		if err == nil {
++			t.Fatalf("OPS217_GATE_FAILURE destination=%s configured secret accepted", destination)
++		}
++		if !strings.Contains(err.Error(), `configured secret "setup-secret"`) {
++			t.Fatalf("OPS217_GATE_FAILURE destination=%s wrong refusal category: %v", destination, err)
++		}
++		if strings.Contains(err.Error(), cfg.SetupSecret) {
++			t.Errorf("OPS217_GATE_FAILURE destination=%s refusal echoed configured secret", destination)
++		}
++		if out.Len() != 0 {
++			t.Errorf("OPS217_GATE_FAILURE destination=%s wrote stdout before refusal", destination)
++		}
++	}
++	var stdout bytes.Buffer
++	assertBlocked("stdout", emitDiagReport(rep, cfg, "", &stdout), &stdout)
++	outPath := filepath.Join(root, "blocked-diagnostic.json")
++	if _, err := os.Lstat(outPath); !os.IsNotExist(err) {
++		t.Fatalf("OPS217_GATE_SETUP_FAILURE output target should not exist: %v", err)
++	}
++	var acknowledgement bytes.Buffer
++	assertBlocked("file", emitDiagReport(rep, cfg, outPath, &acknowledgement), &acknowledgement)
++	if _, err := os.Lstat(outPath); !os.IsNotExist(err) {
++		t.Fatalf("OPS217_GATE_FAILURE output file created before refusal: %v", err)
++	}
++	t.Log("OPS217_GATE_OK configured-secret blocked before stdout and file creation")
++}
+diff --git a/cmd/circula/zz_snapshot217_regression_test.go b/cmd/circula/zz_snapshot217_regression_test.go
+new file mode 100644
+--- /dev/null
++++ b/cmd/circula/zz_snapshot217_regression_test.go
+@@ -0,0 +1,163 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestOPS217SnapshotMissingSourceReadOnly asserts that a snapshot helper advertised
++// as read-only cannot turn a missing input into a successful empty database.
++func TestOPS217SnapshotMissingSourceReadOnly(t *testing.T) {
++	ctx := context.Background()
++	dir := snap217TempDir(t)
++	src := filepath.Join(dir, "missing-source.db")
++	dest := filepath.Join(dir, "snapshot.db")
++	snap217RequireAbsent(t, src)
++	snap217RequireAbsent(t, dest)
++
++	snapshotErr := snapshotReadOnlyForCheck(ctx, src, dest)
++	info, statErr := os.Lstat(src)
++	if errors.Is(statErr, os.ErrNotExist) {
++		if snapshotErr == nil {
++			t.Fatal("SNAP217_SETUP_FAILURE: missing source remained absent but snapshot helper returned nil")
++		}
++		return
++	}
++	if statErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: inspect source after snapshot: %v", statErr)
++	}
++	if !info.Mode().IsRegular() {
++		t.Fatalf("SNAP217_SETUP_FAILURE: newly created source is not a regular file: %v", info.Mode())
++	}
++	if snapshotErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: source was created but helper returned an error: %v", snapshotErr)
++	}
++	destBytes := snap217RequireValidSQLite(t, ctx, dest)
++	t.Fatalf("SNAP217_CREATED_SOURCE: helper returned nil and a valid snapshot after creating the previously absent regular source; source_bytes=%d dest_bytes=%d", info.Size(), destBytes)
++}
++
++// TestOPS217SnapshotExistingSourceControl demonstrates that the same snapshot
++// helper can preserve a real synthetic value without changing its source bytes.
++func TestOPS217SnapshotExistingSourceControl(t *testing.T) {
++	ctx := context.Background()
++	dir := snap217TempDir(t)
++	src := filepath.Join(dir, "source.db")
++	dest := filepath.Join(dir, "snapshot.db")
++	snap217RequireAbsent(t, src)
++	snap217RequireAbsent(t, dest)
++
++	db, err := openRaw(src)
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: open synthetic source: %v", err)
++	}
++	if _, err := db.ExecContext(ctx, "CREATE TABLE snap217_control (value INTEGER NOT NULL)"); err != nil {
++		_ = db.Close()
++		t.Fatalf("SNAP217_SETUP_FAILURE: create synthetic table: %v", err)
++	}
++	const want = 217
++	if _, err := db.ExecContext(ctx, "INSERT INTO snap217_control (value) VALUES (?)", want); err != nil {
++		_ = db.Close()
++		t.Fatalf("SNAP217_SETUP_FAILURE: insert synthetic value: %v", err)
++	}
++	if err := db.Close(); err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: close synthetic source before baseline: %v", err)
++	}
++	before := snap217SQLiteBytes(t, src)
++
++	if err := snapshotReadOnlyForCheck(ctx, src, dest); err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: snapshot existing synthetic source: %v", err)
++	}
++	snap217RequireValidSQLite(t, ctx, dest)
++	snapshot, err := openReadOnly(dest)
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: open control snapshot read-only: %v", err)
++	}
++	var got int
++	queryErr := snapshot.QueryRowContext(ctx, "SELECT value FROM snap217_control").Scan(&got)
++	closeErr := snapshot.Close()
++	if queryErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: query synthetic value from snapshot: %v", queryErr)
++	}
++	if closeErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: close control snapshot: %v", closeErr)
++	}
++	if got != want {
++		t.Fatalf("SNAP217_SETUP_FAILURE: snapshot value = %d; want %d", got, want)
++	}
++	after := snap217SQLiteBytes(t, src)
++	if !bytes.Equal(before, after) {
++		t.Fatal("SNAP217_SETUP_FAILURE: snapshot changed existing source bytes")
++	}
++	t.Log("SNAP217_CONTROL_OK: synthetic value preserved and closed source bytes unchanged")
++}
++
++func snap217TempDir(t *testing.T) string {
++	t.Helper()
++	dir, err := os.MkdirTemp("", "circula-snap217-")
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: create temporary fixture directory: %v", err)
++	}
++	t.Cleanup(func() {
++		if err := os.RemoveAll(dir); err != nil {
++			t.Fatalf("SNAP217_SETUP_FAILURE: remove temporary fixtures: %v", err)
++		}
++	})
++	return dir
++}
++
++func snap217RequireAbsent(t *testing.T, path string) {
++	t.Helper()
++	if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("SNAP217_SETUP_FAILURE: expected absent fixture %q; stat error = %v", path, err)
++	}
++}
++
++func snap217SQLiteBytes(t *testing.T, path string) []byte {
++	t.Helper()
++	info, err := os.Lstat(path)
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: inspect SQLite fixture %q: %v", path, err)
++	}
++	if !info.Mode().IsRegular() {
++		t.Fatalf("SNAP217_SETUP_FAILURE: SQLite fixture %q is not a regular file", path)
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: read SQLite fixture %q: %v", path, err)
++	}
++	if !bytes.HasPrefix(data, []byte("SQLite format 3\x00")) {
++		t.Fatalf("SNAP217_SETUP_FAILURE: fixture %q has %d bytes and lacks the SQLite header", path, len(data))
++	}
++	return data
++}
++
++func snap217RequireValidSQLite(t *testing.T, ctx context.Context, path string) int {
++	t.Helper()
++	data := snap217SQLiteBytes(t, path)
++	db, err := openReadOnly(path)
++	if err != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: open snapshot read-only for integrity check: %v", err)
++	}
++	var result string
++	queryErr := db.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&result)
++	var schemaObjects int
++	schemaErr := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_schema").Scan(&schemaObjects)
++	closeErr := db.Close()
++	if queryErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: snapshot integrity check: %v", queryErr)
++	}
++	if closeErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: close snapshot integrity check: %v", closeErr)
++	}
++	if schemaErr != nil {
++		t.Fatalf("SNAP217_SETUP_FAILURE: read snapshot schema: %v", schemaErr)
++	}
++	if result != "ok" {
++		t.Fatalf("SNAP217_SETUP_FAILURE: snapshot integrity check = %q; want ok", result)
++	}
++	return len(data)
++}

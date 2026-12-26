@@ -1,0 +1,101 @@
+{
+  "cached_source_inputs": {
+    "en.json": "a36c5d3dccfb00c6c83c7d49079295e52f6339991973ef45f6b9456d6007e80f",
+    "flow_test.go": "2b6f7801e5f5c9c2c306a8c4f54960b6ab7df5765623bd316be9938b8f6224fb",
+    "helpers_test.go": "d72cf170c9718f61098756153648fffa98b22a1a97997ca8ef1d21548fc5217a",
+    "messages_test.go": "bdd32ee98617e4d53582d62ee0dfd06e79e991b047a2d53e4c1b9a5edc70fa0e",
+    "operator_export.go": "60a426b8e30358c25288a49bbe32cb48738afc445367524630a7544df306a34a",
+    "refusal.go": "9a1085155f66be410b4b60173b4ca3d74f467eaa22c5efd7c94e1e210c31198e",
+    "testutil.go": "3e6c19d3b4765b20f5be77287b277fc4bb03e9b09a2243458b3df2323f0a5728",
+    "ux021_refusal_test.go": "b465916a526382353e9b2db95cfc713a80f8b9f2d2b69cc432cd0f9840d6b97c",
+    "validation_test.go": "2cc63aa4abac43e61e0e368eab7d1b28de1bba7b1c09098d58c9f2edef611cee"
+  },
+  "findings": [],
+  "inputs": {
+    "README.md": "4aea7c343908ce7157f6e7538b94bc59edf36ee66fc90b55e49013c23f0447c1",
+    "candidate.index": "47462c4e0854c221cf582ab29faad9d21618966b83280262327a90ebb2c04a2e",
+    "candidate.json": "48405038ee2825b750fc299a47ca38bc8fac325f593d16d4d99933075739ac99",
+    "complete-six.patch": "1e9d1df17fe186c0454ca9d2ac96f032249c02f30cd2075afd7a7cd73fba8aa7",
+    "controller-notes.md": "45d44b7c2c7a72ca45cc9efa8e23d590e18fe9b1a7aa51c7410cccfb2c05aadf",
+    "db_check.go": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+    "diag_privacy_regression_test.go": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+    "diag_report.go": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+    "en.json": "c2d34fe2831f34c305bf67f8603dfbf42e44bc33eb2dc5eaf7417c2474de4d3f",
+    "notes.md": "2bf92445366c64f593d40dc20d0004d5c1858faf10ed29ed4ac28339d233b1e1",
+    "prepared-request.json": "d2122476f67e8a3bd5cd23efe82c51bce7068d6bc4f0603cac427ce1b9b7173a",
+    "qualify.py": "155322dc9b86d216777ae43f019b44a71b3cc57e69a4624ddb4862d2a10bb8c0",
+    "refusal.go": "77b743b50bd8ac2fa20e7428cff210459e9825917a6e2e5d73e8480bc057e083",
+    "request.json": "d2122476f67e8a3bd5cd23efe82c51bce7068d6bc4f0603cac427ce1b9b7173a",
+    "reviewer-candidate.index": "47462c4e0854c221cf582ab29faad9d21618966b83280262327a90ebb2c04a2e",
+    "reviewer-candidate.json": "f9b38a15b3ee5f87d65626dc7979608bf9df5937215b556deb7345374ae6aea3",
+    "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+    "workflow.yml": "fb2c334a247da872e3abe114089f2c457f00b3ccc62bdee8eed4c8563ca7648d"
+  },
+  "limits": [
+    "NO_BLOCKERS is static prelaunch acceptance only, not native execution evidence or authorization to open, publish, deploy or activate. Native artifact review awaits a separately root-controlled authorized run.",
+    "This reviewer executed cached reads, standard-library byte/JSON/AST/metadata work and isolated Git index commands only. No controller, Go, formatter, tests, packaged application or deployed server was executed.",
+    "Tree reconstruction and --missing-ok native index proof permit absent unchanged object contents and do not establish a complete local checkout or original commit ancestry.",
+    "Selected synthetic normal Go fixtures do not establish packaged CLI/config resolution, deployed application, real data, E2E/global setup, held module/policy/production activation, full suite, race, cross-platform behavior, formal review, protection acceptance, whole-PR/current-main readiness or source-owner adoption.",
+    "Snapshot destination cleanup retains its private absent distinct caller precondition; no arbitrary-path/nonalias/live-WAL-SHM/deletion-race/corruption guarantee is inferred. Synthetic test account/network activation and low-Argon test-only settings remain unchanged and do not authorize held activation or production changes.",
+    "Runner-local ordinary candidate commit must remain unpublished. Existing global source/integration ownership, PR177/future-policy/privacy holds and separate current required CI/native/formal/protection/source-owner gates remain outside this review."
+  ],
+  "request_state": {
+    "blockers": [],
+    "launch_authorized": false,
+    "request_equals_prepared_request": true,
+    "status": "PREPARED_NOT_OPEN"
+  },
+  "resolved_review_findings": [
+    {
+      "finding": "notes.md table initially used non-zz repository test destinations.",
+      "resolution": "Both cells now name the exact zz_snapshot217_regression_test.go and zz_diag_privacy_regression_test.go destinations."
+    },
+    {
+      "finding": "Initial request retained root-binding placeholders and a preparation blocker after source freeze.",
+      "resolution": "All six payload, controller/workflow, candidate tree and four preimage pins are resolved and verified; blockers is empty, and the identical prepared snapshot remains PREPARED_NOT_OPEN/false."
+    },
+    {
+      "finding": "Initial README apply-once sentence had ambiguous concatenated wording.",
+      "resolution": "The final README explicitly says to apply once to an appropriate existing PR217 candidate."
+    }
+  ],
+  "review_complete": true,
+  "review_type": "independent static prelaunch review of composed six-path OPS217 repair",
+  "reviewed_baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "reviewed_baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "reviewed_candidate_tree": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04",
+  "source_bindings": {
+    "all_prior_four_payloads_byte_equal": true,
+    "baseline_entries": 2718,
+    "both_new_payloads_reverse_subtraction_restores_baselines_byte_equal": true,
+    "cached_service_guard_catalogue_and_fixture_sources_match_baseline_manifest": true,
+    "candidate_entries": 2720,
+    "four_production_preimages_match_baseline_manifest": true,
+    "fresh_private_native_index_all_paths_modes_blobs_match_reconstruction": true,
+    "fresh_private_native_index_commands_exit_zero": [
+      "read-tree",
+      "apply --cached --check",
+      "apply --cached",
+      "write-tree --missing-ok",
+      "ls-files --stage -z"
+    ],
+    "independent_baseline_and_candidate_tree_reconstruction": true,
+    "patch_bytes": 19020,
+    "patch_sha256": "1e9d1df17fe186c0454ca9d2ac96f032249c02f30cd2075afd7a7cd73fba8aa7"
+  },
+  "status": "NO_BLOCKERS",
+  "verified": [
+    "The only new production changes are four refusal.go map entries and four en.json catalogue entries. Both exact baseline files are recovered by removing those entries. Existing labels, catalogue bytes/order, fallback behavior, machine-choice expression, service fields, business rules, authentication, permissions, export scopes and assertions remain unchanged.",
+    "OperatorExport supplies required network and sink validation errors. New catalogue-backed Network and Export destination labels provide export-specific correction text through the existing architecture. The original field coverage guard still scans all actual unchanged service/domain sources in the complete candidate checkout.",
+    "The previous db_check.go snapshot repair, diag_report.go nested ManifestError sanitization repair, and both additive regression overlays are byte-identical to the prior combined aid, retaining positive-control/privacy/configured-secret assertions and pre-existing helper/caller bounds.",
+    "All eight cached baseline reference sources match baseline manifest bytes/SHA256/Git blob/mode. NewWorld creates deterministic synthetic accounts and a network over a private temporary SQLite database, activates that synthetic network, and opens httptest.NewServer with cleanup. This is permitted normal Go fixture behavior; no zero-network/accounts/server claim is made.",
+    "The unchanged catalogue tests retain exact validation sentence/argument checks and whole-catalogue formatting. Actual TestValidationMessages subtests, including Go-disambiguated duplicate names, are permitted and counted by their selected root. TestEveryCatalogueEntryFormats loops all entries without requiring a fabricated catalogue size or per-entry subtest count.",
+    "Independently reconstructed exact baseline and six-path candidate trees. A fresh reviewer-owned native Git index applied the complete patch, returned cd9e1a843f2e38a72e4b3ff3f792324348dc4f04 and matched every one of the 2720 paths, modes and blobs. Root proof, patch size/hash and independent metadata proof agree.",
+    "Final request/controller/workflow scope and input hashes agree. Both controller and embedded workflow admission Python parse with ast.parse without executing either. Request equals prepared-request and remains PREPARED_NOT_OPEN with launch_authorized false and no blockers.",
+    "Controller/workflow bind nine exact receipt inputs and four production preimages, require isolated clean detached baseline source and exact module/runtime pins, write only the six allowlisted paths, create an ordinary clean runner-local candidate commit with the original baseline as sole parent, and retain build stamping enabled.",
+    "Exactly six serial normal Go test commands select prior snapshot2/db-check3/diagnostic3/existing-diagnostic2 roots, one unchanged web validation guard and two catalogue roots. Shared package-aware classification retains exact roots, uniquely matching run/terminal identities, all actual allowed subtests PASS, package PASS, exit 0 and empty stderr; rejects SKIP, unexpected, duplicate, missing, build/panic, setup/privacy/emission/gate and environment outcomes. All six summaries are required.",
+    "Prior required positive-control and diagnostic setup/emission/refusal markers remain under their named events; forbidden markers apply to all six commands. Full source manifests and SDK/input/runtime/module bindings are checked around construction, preparation, each group and completion.",
+    "Complete direct RAW stdout/stderr files are fsynced with command/exit/hash/byte/duration receipts; admission, capacity sampling, process-group termination, 900-second child and 1800-second root limits, isolated caches and read-only modules remain. Final integrity snapshots launch no cleanup/diagnostic children and artifact uploads allowlist receipts/RAW/copied inputs including preimages.",
+    "Workflow admission precedes exact source checkout and SDK setup; dedicated request path/repository/coordinator/message restrictions, immutable Actions revisions and read-only token permissions remain. No previous closed profile or source owner branch is mutated by these static preparations."
+  ]
+}

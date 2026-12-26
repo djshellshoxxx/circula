@@ -1,0 +1,123 @@
+name: PR 217 isolated label composition repair
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-26-ops217-label-composition/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops217-label-composition-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 label composition repair 20261226'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Admit the isolated request before source checkout or Go setup
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os, re, shutil
+          from pathlib import Path
+          out = Path(os.environ['RUNNER_TEMP']) / 'ops217-label-composition-evidence'
+          out.mkdir(mode=0o700, exist_ok=True)
+          prefix = 'reconciliation/2026-12-26-ops217-label-composition'
+          folder = Path(os.environ['RECEIPT']) / prefix
+          inputs = out / 'inputs'
+          inputs.mkdir(mode=0o700, exist_ok=True)
+          try:
+              for name in ('request.json', 'qualify.py', 'workflow.yml', 'db_check.go', 'diag_report.go', 'snapshot_regression_test.go', 'diag_privacy_regression_test.go', 'refusal.go', 'en.json'):
+                  if (folder / name).is_file():
+                      shutil.copyfile(folder / name, inputs / name)
+              hashes = {name: hashlib.sha256((inputs / name).read_bytes()).hexdigest()
+                        for name in ('request.json', 'qualify.py', 'workflow.yml', 'db_check.go', 'diag_report.go', 'snapshot_regression_test.go', 'diag_privacy_regression_test.go', 'refusal.go', 'en.json')
+                        if (inputs / name).is_file()}
+              (out / 'workflow-input-hashes.json').write_text(json.dumps(hashes, indent=2) + '\n')
+              assert set(hashes) == {'request.json', 'qualify.py', 'workflow.yml', 'db_check.go', 'diag_report.go', 'snapshot_regression_test.go', 'diag_privacy_regression_test.go', 'refusal.go', 'en.json'}, 'exact nine receipt inputs required'
+              request = json.loads((folder / 'request.json').read_text())
+              assert request['status'] == 'OPEN' and request['launch_authorized'] is True, 'PREPARED_NOT_OPEN: no launch authorized'
+              assert request['prefix'] == prefix
+              assert request['head'] == '3cf876c014c01e33fabee83490677ed7951fe46a'
+              assert request['tree'] == '7568f5f2631451a041a934134a05055b2e80024e'
+              assert request['repair_path'] == 'cmd/circula/db_check.go'
+              assert request['diag_repair_path'] == 'cmd/circula/diag_report.go'
+              assert request['diag_test_path'] == 'cmd/circula/zz_diag_privacy_regression_test.go'
+              assert request['refusal_path'] == 'internal/web/refusal.go'
+              assert request['en_json_path'] == 'internal/web/messages/en.json'
+              assert re.fullmatch('[0-9a-f]{40}', request['candidate_tree']) and request['candidate_tree'] != request['tree'], 'unresolved or unchanged candidate tree pin'
+              assert re.fullmatch('[0-9a-f]{64}', request['db_check_preimage_sha256']), 'unresolved baseline db_check.go preimage pin'
+              assert re.fullmatch('[0-9a-f]{64}', request['diag_report_preimage_sha256']), 'unresolved baseline diag_report.go preimage pin'
+              assert re.fullmatch('[0-9a-f]{64}', request['refusal_preimage_sha256']), 'unresolved baseline refusal.go preimage pin'
+              assert re.fullmatch('[0-9a-f]{64}', request['en_json_preimage_sha256']), 'unresolved baseline en.json preimage pin'
+              assert request['test_path'] == 'cmd/circula/zz_snapshot217_regression_test.go'
+              assert request['race'] is False
+              for name, key in (('qualify.py', 'controller_sha256'), ('workflow.yml', 'workflow_sha256'), ('db_check.go', 'db_check_sha256'), ('diag_report.go', 'diag_report_sha256'), ('snapshot_regression_test.go', 'test_sha256'), ('diag_privacy_regression_test.go', 'diag_test_sha256'), ('refusal.go', 'refusal_sha256'), ('en.json', 'en_json_sha256')):
+                  assert re.fullmatch('[0-9a-f]{64}', request[key]), 'unresolved pin: ' + key
+                  assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == request[key], name + ' binding mismatch'
+              assert request['selected_tests'] == ['TestOPS217SnapshotMissingSourceReadOnly', 'TestOPS217SnapshotExistingSourceControl'], 'exact selected snapshot tests mismatch'
+              assert request['expected_terminal'] == {'': 'pass', 'TestOPS217SnapshotMissingSourceReadOnly': 'pass', 'TestOPS217SnapshotExistingSourceControl': 'pass'}, 'exact snapshot GREEN terminal map mismatch'
+              assert request['required_output_markers'] == {'TestOPS217SnapshotExistingSourceControl': ['SNAP217_CONTROL_OK']}, 'exact snapshot control marker mismatch'
+              assert request['forbidden_output_markers'] == ['SNAP217_CREATED_SOURCE', 'SNAP217_SETUP_FAILURE', 'OPS217_PRIVACY_LEAK', 'OPS217_SETUP_FAILURE', 'OPS217_DIAGNOSTIC_LOST', 'OPS217_EMISSION_FAILURE', 'OPS217_GATE_SETUP_FAILURE', 'OPS217_GATE_FAILURE', 'destination=acknowledgement'], 'forbidden marker scope mismatch'
+              assert request['existing_dbcheck_tests'] == ['TestDBCheckHealthyAndVerifyLedgerWhileLocked', 'TestDBCheckDetectsLedgerFailureExit3', 'TestDBCheckErrorAndPendingMigrationCases'], 'existing db-check selected names mismatch'
+              assert request['existing_dbcheck_scope'] == 'exact three top-level tests; actual subtests permitted; all PASS; package PASS; exit 0; no race/full-suite inference', 'existing db-check acceptance scope mismatch'
+              assert request['diagnostic_tests'] == ['TestOPS217DiagMalformedManifestPrivacyStdoutAndFile', 'TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile', 'TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile'], 'exact diagnostic_tests scope mismatch'
+              assert request['diagnostic_expected_terminal'] == {'': 'pass', 'TestOPS217DiagMalformedManifestPrivacyStdoutAndFile': 'pass', 'TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile': 'pass', 'TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile': 'pass'}, 'exact diagnostic_expected_terminal scope mismatch'
+              assert request['diagnostic_required_output_markers'] == {'TestOPS217DiagMalformedManifestPrivacyStdoutAndFile': ['OPS217_SETUP_AND_EMISSION_OK case=malformed-json destinations=stdout,file diagnostic-retained=true'], 'TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile': ['OPS217_SETUP_AND_EMISSION_OK case=unsupported-format destinations=stdout,file diagnostic-retained=true'], 'TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile': ['OPS217_GATE_OK configured-secret blocked before stdout and file creation']}, 'exact diagnostic_required_output_markers scope mismatch'
+              assert request['existing_diagnostic_tests'] == ['TestDiagReportStdoutAndOutFilePrivacy', 'TestDiagReportFailClosedRedactionGate'], 'exact existing_diagnostic_tests scope mismatch'
+              assert request['existing_diagnostic_scope'] == 'exact two top-level tests; actual subtests permitted; all PASS; package PASS; exit 0; no race/full-suite inference', 'exact existing_diagnostic_scope scope mismatch'
+              assert request['web_guard_tests'] == ['TestValidationMessagesNameFieldAndFix'], 'exact web guard test mismatch'
+              assert request['web_guard_scope'] == 'exact one top-level test; actual subtests permitted; all PASS; package PASS; exit 0; real unchanged service/domain scan; no race/full-suite inference', 'exact web guard scope mismatch'
+              assert request['web_package'] == 'github.com/djshellshoxxx/circula/internal/web', 'web package mismatch'
+              assert request['catalogue_tests'] == ['TestValidationMessages', 'TestEveryCatalogueEntryFormats'], 'exact catalogue tests mismatch'
+              assert request['catalogue_scope'] == 'exact two top-level tests; actual subtests permitted and counted; all PASS; package PASS; exit 0; no race/full-suite inference', 'exact catalogue scope mismatch'
+              assert request['catalogue_package'] == 'github.com/djshellshoxxx/circula/internal/web/messages', 'catalogue package mismatch'
+              assert request['test_fixture_scope'] == 'standard Go synthetic test fixtures permitted, including loopback httptest server; no packaged CLI, deployed application/server, E2E/global setup or held activation', 'fixture boundary mismatch'
+              assert request['actual_go_required'] == 'go1.26.12 linux/amd64' and request['cgo_enabled'] == '1', 'runtime scope mismatch'
+              memory = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))) * 1024
+              admission = {'disk': shutil.disk_usage(out).free, 'memory': memory}
+              (out / 'workflow-admission.json').write_text(json.dumps(admission, indent=2) + '\n')
+              assert admission['disk'] >= 1 << 30 and memory >= 7 << 29, 'insufficient admission capacity; no source checkout or Go child'
+          except BaseException as exc:
+              (out / 'workflow-blocked.json').write_text(json.dumps({'status': 'BLOCKED_BEFORE_SOURCE_CHECKOUT', 'error': repr(exc)}, indent=2) + '\n')
+              raise
+          PY
+      - name: Check out complete exact PR 217 baseline source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3cf876c014c01e33fabee83490677ed7951fe46a
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+      - name: Set up exact Go SDK
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Qualify runner-local committed repair with six separate selected test commands
+        working-directory: ${{ github.workspace }}/source
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-26-ops217-label-composition/qualify.py"
+      - name: Retain complete RAW and receipt evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ops217-label-composition-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ops217-label-composition-evidence/*.json
+            ${{ runner.temp }}/ops217-label-composition-evidence/*.stdout
+            ${{ runner.temp }}/ops217-label-composition-evidence/*.stderr
+            ${{ runner.temp }}/ops217-label-composition-evidence/inputs
+          if-no-files-found: warn
+          retention-days: 14
