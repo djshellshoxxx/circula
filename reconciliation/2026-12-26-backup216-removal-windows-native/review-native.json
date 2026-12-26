@@ -1,0 +1,99 @@
+{
+  "reviewer": "/root/windows_removal_review",
+  "reviewer_finished": true,
+  "formal_approval": false,
+  "zip": {
+    "bytes": 975724,
+    "sha256": "916eeb083a1cd22234be3e63c2016e2630c904a5b964bff810badcd135d9e800",
+    "safe_crc_members": 131
+  },
+  "log": {
+    "bytes": 39163,
+    "sha256": "74a89c463f141ffaf2d9c963e711cf0923553f8d4a393a82b0b81bfe7313db75",
+    "lines": 407,
+    "characters_without_BOM": 39160
+  },
+  "receipts": 27,
+  "raw_streams": 54,
+  "raw_bytes": 348901,
+  "stderr_bytes": 1649,
+  "bounds": [
+    "Archived bytes and runtime evidence review only; no local Go/SDK/native execution.",
+    "ZIP CRC and SHA commitments do not promise reconstruction of lost original RAW.",
+    "Host full-source/SDK hashes are observations, not local rehashes of unarchived source/allSDK.",
+    "JobObject assignment follows Popen; spawn window remains uncontained. Resource polling is cooperative.",
+    "Selected Windows normal CGO0 only; no race/fullsuite/fullPR/formal/protection/main merge or activation.",
+    "C4 public-helper refusal is not backend reparse/junction/pathrace/general ACL behavior; callback unlink denial remains synthetic.",
+    "Global source/integration owner remains ACTIVE/workers_finished=false/unreconciled."
+  ],
+  "status": "ACCEPTED_RETAINED_WINDOWS_NATIVE_FAILURE_NOT_QUALIFIED",
+  "native_accepted": false,
+  "run_id": 52020117019,
+  "job_id": 160842269191,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "runner_local_commit": "11254f4a0d702f9937cd245f03c954ab0e23f130",
+  "command_count": 23,
+  "native_helpers": 4,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "go_events": 259,
+  "pass_root_identities": 26,
+  "pass_sub_identities": 35,
+  "pass_test_identities": 61,
+  "skip_identities": 1,
+  "failed_root": "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+  "package_result": "FAIL",
+  "reached": [
+    "preSDK input/workflow/capacity",
+    "four native JobObject helpers",
+    "baseline source map/preimages",
+    "SDK6/Goenv",
+    "readonly formatting13",
+    "ordinary clean soleparent exacttree candidate",
+    "readonly modules/serialized SQLite warm build",
+    "native GoList",
+    "test binary compilation",
+    "selected normal native test",
+    "failure-final source/SDK snapshot"
+  ],
+  "missing": [
+    "strict acceptance oracle invocation",
+    "normal-summary.json",
+    "result.json",
+    "post-test Goenv/version/clean/head/tree/final snapshot gates"
+  ],
+  "root_cause": {
+    "proved": "Original Windows-compiled fileident_other.go singleLink returns true; wipe=true admits overwrite callback for established hardlink fixture, whose t.Fatal stops at line138. Source callback predicate mismatch is established.",
+    "not_proved": "The failing callback performs no overwrite; actual fixture corruption/OS unlink denial or universal alias/race behavior is not established."
+  },
+  "closure_review": {
+    "accepted": true,
+    "only_closed_request_two_fields": true,
+    "only_exact_launch_SHA_workflow_guard": true,
+    "publication_reviewed": false
+  },
+  "findings": [],
+  "stderr_classification": {
+    "command-007": "1649 bytes of Git LF-to-CRLF future-touch warnings; command exits0 and all observed source phase SHA maps remain exact. All other command/helper stderr streams empty."
+  },
+  "source_fallback_readback": {
+    "file": "review-readback-fileident_other.go",
+    "bytes": 764,
+    "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c",
+    "binding": "Equal baseline and candidate full-source hash maps; native GoList compiles original nonUnix helper."
+  },
+  "final_docs_review": {
+    "accepted": true,
+    "readme_sha256": "4f070104ddb56a886cd363411528434a71de77c6725938b29a524ef573b237e7",
+    "request_sha256": "7561bfc09bf15f1d48441e8690684ef58ea7046cf02a6e2a920e3f941035b3b1",
+    "closure_workflow_sha256": "7f5190bcdef8b8fb775309adb0262d5e7833098b10ed7645cef89e111011bb71",
+    "scope": "Local closure documents and exact two-field/one-guard deltas only; publication not reviewed."
+  },
+  "checks_sha256": "5ee16aeafde6fb577cf83359755d07a97fdd3601bc7406f3212299f224597199"
+}

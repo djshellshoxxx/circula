@@ -1,0 +1,841 @@
+{
+  "reviewer": "/root/windows_removal_review",
+  "reviewer_finished": true,
+  "formal_approval": false,
+  "zip": {
+    "bytes": 975724,
+    "sha256": "916eeb083a1cd22234be3e63c2016e2630c904a5b964bff810badcd135d9e800",
+    "safe_crc_members": 131
+  },
+  "log": {
+    "bytes": 39163,
+    "sha256": "74a89c463f141ffaf2d9c963e711cf0923553f8d4a393a82b0b81bfe7313db75",
+    "lines": 407,
+    "characters_without_BOM": 39160
+  },
+  "archive_member_bindings": {
+    "admission.json": {
+      "bytes": 594,
+      "sha256": "092458474d4e41b0e8c1143bf156f4b67e3a39881d8f23df5f8a07c02da91c26"
+    },
+    "baseline-after-sdk-sdk.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    "baseline-after-sdk-manifest.json": {
+      "bytes": 335307,
+      "sha256": "7b7513a784e0db908802f8050e4394b3e6c58fa6b72cfdd474aa4118169346c5"
+    },
+    "baseline-manifest.json": {
+      "bytes": 335307,
+      "sha256": "7b7513a784e0db908802f8050e4394b3e6c58fa6b72cfdd474aa4118169346c5"
+    },
+    "candidate-after-compile-manifest.json": {
+      "bytes": 335795,
+      "sha256": "653e899ae2ceae81ae81358da71f31930034bf2a5a47b12ff16a439adb4024c5"
+    },
+    "candidate-after-compile-sdk.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    "candidate-after-manifest.json": {
+      "bytes": 335795,
+      "sha256": "653e899ae2ceae81ae81358da71f31930034bf2a5a47b12ff16a439adb4024c5"
+    },
+    "candidate-after-modules-manifest.json": {
+      "bytes": 335795,
+      "sha256": "653e899ae2ceae81ae81358da71f31930034bf2a5a47b12ff16a439adb4024c5"
+    },
+    "candidate-after-modules-sdk.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    "candidate-after-sdk.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    "candidate-before-manifest.json": {
+      "bytes": 335795,
+      "sha256": "653e899ae2ceae81ae81358da71f31930034bf2a5a47b12ff16a439adb4024c5"
+    },
+    "candidate-before-sdk.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    "command-000/receipt.json": {
+      "bytes": 876,
+      "sha256": "1c6b60b1d01d39b6f75591378f06ececed9753edb3db0f28d3a346b6535b8205"
+    },
+    "command-000/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-000/stdout.raw": {
+      "bytes": 41,
+      "sha256": "821c4732248e61e6bec178de7597efc48c986c6b0016b467d0741bdfdf37b65c"
+    },
+    "command-001/receipt.json": {
+      "bytes": 883,
+      "sha256": "0ad7fe8afb498780ad014769fd8d62ea81d7426d67e6f1d84160ecac4eaf9d1f"
+    },
+    "command-001/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-001/stdout.raw": {
+      "bytes": 41,
+      "sha256": "c7e9dd1144cdeb9775c70b51af20185e3530d89d0efc15954a62436f04fe7533"
+    },
+    "command-002/receipt.json": {
+      "bytes": 881,
+      "sha256": "53a2759ef3e220f6b8c58ab1e573d8f7486bfba581ab4d58e292675fa5f11a63"
+    },
+    "command-002/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-002/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-003/receipt.json": {
+      "bytes": 877,
+      "sha256": "fd87bfe81d3c73436e3de0cc0dbecb1c78c8ee296a79795a7043eabbbd12fa1c"
+    },
+    "command-003/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-003/stdout.raw": {
+      "bytes": 135282,
+      "sha256": "3b406e84258fa1d7243940d333b2c9502247906e047d24678cca2c5acccd77de"
+    },
+    "command-004/receipt.json": {
+      "bytes": 861,
+      "sha256": "008d1cbadcc92f5136bb5ad32c510e41f12dce5abfdf2cf1d5f2ced737e0771d"
+    },
+    "command-004/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-004/stdout.raw": {
+      "bytes": 35,
+      "sha256": "daedf85fbf3be15b36852c9f3afbb37b45d04136becc56d1fff5ce78143195ef"
+    },
+    "command-005/receipt.json": {
+      "bytes": 1058,
+      "sha256": "51d741dce3c466532237ce5b259ff01837a5502b766186ff83936f4a3459ebe3"
+    },
+    "command-005/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-005/stdout.raw": {
+      "bytes": 435,
+      "sha256": "f0eccffe4f49b4fb83f60bf7d9d2a7dd37abde9bb89b8824339437174996a110"
+    },
+    "command-006/receipt.json": {
+      "bytes": 2506,
+      "sha256": "b182af139b3d603da7b360f9a892ca8947ebdc409a8062382e9a5edf24aba557"
+    },
+    "command-006/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-006/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-007/receipt.json": {
+      "bytes": 1400,
+      "sha256": "4ce1d0cca528cf11a0cc1d07d7ee4fea658545132391ec5ae9d2cf87ff14593f"
+    },
+    "command-007/stderr.raw": {
+      "bytes": 1649,
+      "sha256": "688a16b99b246fe523271114b87fc59f8e5d41f3fd7594c86a1da236462a13c9"
+    },
+    "command-007/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-008/receipt.json": {
+      "bytes": 865,
+      "sha256": "7b70b1ec415bc149e34a0b0cb35f4faab25fea010a27e9a849b9725fa47c5002"
+    },
+    "command-008/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-008/stdout.raw": {
+      "bytes": 41,
+      "sha256": "155664b1cab1e0f176282fa000c74ba6d96782126b1dcdd79f5cd7e7f8a60e08"
+    },
+    "command-009/receipt.json": {
+      "bytes": 906,
+      "sha256": "d7752dbf334040b6dfd17e8efc8539ff20114b18ec43f90937503470f58c82fb"
+    },
+    "command-009/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-009/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-010/receipt.json": {
+      "bytes": 932,
+      "sha256": "4e64f43873dc2672045c6098fb9e0ffa7c43d24ca4f054d4ea566c16f66611ce"
+    },
+    "command-010/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-010/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-011/receipt.json": {
+      "bytes": 934,
+      "sha256": "c17fa761df079432384115e4903188e4592eab7dc3b32bf8f215eb2252595534"
+    },
+    "command-011/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-011/stdout.raw": {
+      "bytes": 406,
+      "sha256": "59e98a5934f4d2c1ea9c7d37709549271cef6e131c89809a1ccfbe406ce0ee30"
+    },
+    "command-012/receipt.json": {
+      "bytes": 876,
+      "sha256": "ac9e45cec309343e8b97a20e6a21b48f1f34e540cc92231fe09b424efe589ffb"
+    },
+    "command-012/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-012/stdout.raw": {
+      "bytes": 41,
+      "sha256": "f07bdb59fc667958692affff743af284742fdbf4c4d23a1f7d4abcf39e064d5e"
+    },
+    "command-013/receipt.json": {
+      "bytes": 911,
+      "sha256": "7fbd563e3215b918ca714c5d785db949931350b5978e032c31cfcf4f72cea080"
+    },
+    "command-013/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-013/stdout.raw": {
+      "bytes": 82,
+      "sha256": "ed3a21f03e3f2693f8e2381e0b38d3badb5cb15efa91b4231ed285f45ae945a7"
+    },
+    "command-014/receipt.json": {
+      "bytes": 883,
+      "sha256": "a0cf47c3b8c528565761af849dd698ae2d9cbb33c6eeb6583b3fd23a9378c403"
+    },
+    "command-014/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-014/stdout.raw": {
+      "bytes": 41,
+      "sha256": "155664b1cab1e0f176282fa000c74ba6d96782126b1dcdd79f5cd7e7f8a60e08"
+    },
+    "command-015/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-015/receipt.json": {
+      "bytes": 882,
+      "sha256": "8e0e676af837bc5c44ec4df9c8fb350479089724924c184df5162b3e03cc3c2f"
+    },
+    "command-015/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-016/receipt.json": {
+      "bytes": 876,
+      "sha256": "e9e37d76261de414199ccc8526aea41e8a52182c23190844740fb4df9c3c0567"
+    },
+    "command-016/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-016/stdout.raw": {
+      "bytes": 135474,
+      "sha256": "65f448b8d05bcb681aa1ef1b8171012970af775e3f44bd5fd37a5b08fe33ea58"
+    },
+    "command-017/receipt.json": {
+      "bytes": 915,
+      "sha256": "ef10339339017f43c1c29a1b1f4723b37fb4888d0e278a7780cb509fb4b3c99d"
+    },
+    "command-017/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-017/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-018/receipt.json": {
+      "bytes": 927,
+      "sha256": "3f15eb96e522720aa0a18a9bd4eb5aad9d39b90e983f710c217fcab653fe31d9"
+    },
+    "command-018/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-018/stdout.raw": {
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    "command-019/receipt.json": {
+      "bytes": 952,
+      "sha256": "3d603a1f2b6867fb76e0a042286080c9699c3e880d8e81a93fa436e2d2d0b39b"
+    },
+    "command-019/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-019/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-020/receipt.json": {
+      "bytes": 951,
+      "sha256": "86d7b358325000ba9b3e804afcb9bfea40913462e3f9256a52932171ee6a6995"
+    },
+    "command-020/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-020/stdout.raw": {
+      "bytes": 14242,
+      "sha256": "57b1c6868f0c1c398bbf2b102be3f4ccdb761d55b4e4abd2f49422fb2de24e84"
+    },
+    "command-021/receipt.json": {
+      "bytes": 1030,
+      "sha256": "c83846a7646f1c1890799148b38e667cbcb16f4a67a14362b03af589258f0e65"
+    },
+    "command-021/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-021/stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-022/receipt.json": {
+      "bytes": 2342,
+      "sha256": "57cc6f498d92691a4013bc5c914e9e646b561c2d9ca91e78762cbf690a3e5dbc"
+    },
+    "command-022/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "command-022/stdout.raw": {
+      "bytes": 59660,
+      "sha256": "c667c4c8b5b5fba6383d9242b16aab04c3d26b0987784f1d3ca80ddcb26626fa"
+    },
+    "goenv-before.json": {
+      "bytes": 459,
+      "sha256": "2e9a21204527f7af2ab19e55be8d0c34fbc6bb9cdfab43ff74a62ec7901246c7"
+    },
+    "host.json": {
+      "bytes": 284,
+      "sha256": "0477d6bd519a4ef90a1ffc968546a70688ff32dc2dd516470e9fcc0ebfcb8205"
+    },
+    "inputs/actual-workflow.yml": {
+      "bytes": 2559,
+      "sha256": "4b4f7832557e9c9025e550ae4126827793ae242fb01b9caf51b3016f44e59c54"
+    },
+    "inputs/backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    },
+    "inputs/backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "inputs/backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "inputs/backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "inputs/backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "inputs/backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "inputs/candidate.json": {
+      "bytes": 3193,
+      "sha256": "d85e14522e29037ca5096701d5f53aff20fdb7986186829a3ffda695285dba58"
+    },
+    "inputs/lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "inputs/lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "inputs/lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "inputs/native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "inputs/qualify_windows.py": {
+      "bytes": 18086,
+      "sha256": "62346a175809ac7dddf5955dc4f1af2ca10bf975abeb591d855f0097d491ba2a"
+    },
+    "inputs/request.json": {
+      "bytes": 2762,
+      "sha256": "ce458b4eeaa6503119e59e940f958a76acf3d05f26c82b5d969a4aa360bcedc4"
+    },
+    "inputs/serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "inputs/windows-profile.json": {
+      "bytes": 6152,
+      "sha256": "3c0de83beb4e81211cbb6594219e65fa4e51a56dcb5f2cc18be80b7aabcf42fd"
+    },
+    "inputs/windows_results.py": {
+      "bytes": 5348,
+      "sha256": "dbeaba24a1a1fa50a5b5e2b52ec0f7255d82d77a93e7abcb4b399b1320f89bf8"
+    },
+    "inputs/windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "inputs/workflow.yml": {
+      "bytes": 2559,
+      "sha256": "4b4f7832557e9c9025e550ae4126827793ae242fb01b9caf51b3016f44e59c54"
+    },
+    "inputs/zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "inputs/zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "native-controls/controls.json": {
+      "bytes": 5159,
+      "sha256": "9ff4569c9772d8427cd9e0339519a2e41c91afb272c7a17ad9a268737ec57801"
+    },
+    "inputs/zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    },
+    "native-controls/descendant/receipt.json": {
+      "bytes": 1141,
+      "sha256": "940a54e5365f9f57af85a34501ba80d1b350f4651fa9cc58dca4eb5ab7e8042b"
+    },
+    "native-controls/descendant/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-controls/descendant/stdout.raw": {
+      "bytes": 44,
+      "sha256": "0520428ed80658b4272fb85a5959fdd06819a8b2024113904f76aa1cc52e7a44"
+    },
+    "native-controls/descendant-marker.txt": {
+      "bytes": 7,
+      "sha256": "9dac7729ee9e3f3e2a56c49bb4e0a2a48878b35fcf0ac26a34dd58abb66760b3"
+    },
+    "native-controls/output/receipt.json": {
+      "bytes": 1169,
+      "sha256": "aadf5d80831e940d7b21e074a11a3919bbee3e5220cb0f155eb2a49aed0f0ea6"
+    },
+    "native-controls/output/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-controls/output/stdout.raw": {
+      "bytes": 1322,
+      "sha256": "8b5328d901d43f7921f0611141f337847e651aa4f334a478c0a362f493d90b19"
+    },
+    "native-controls/positive/receipt.json": {
+      "bytes": 1139,
+      "sha256": "a9107a36e3d0cd82da10402a210df2bf555e9ebc84dd4593544409fad4e1f0d3"
+    },
+    "native-controls/positive/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-controls/positive/stdout.raw": {
+      "bytes": 22,
+      "sha256": "e88acfcc6439db8d141fbee9da47b26337080debf9f1756f1a1b541c378910fe"
+    },
+    "native-controls/timeout/receipt.json": {
+      "bytes": 1176,
+      "sha256": "1d648a2291fb1f9efeb9b0acc064448772a095a2ac6b5c588495eab3ef3cc06f"
+    },
+    "native-controls/timeout/stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-controls/timeout/stdout.raw": {
+      "bytes": 22,
+      "sha256": "e88acfcc6439db8d141fbee9da47b26337080debf9f1756f1a1b541c378910fe"
+    },
+    "native-go-list.json": {
+      "bytes": 15917,
+      "sha256": "f7e06d96de7293b89c3be7d923d3d8e1fe7338e06d772a77651de7510f520d66"
+    },
+    "preimages/backup_retention.go": {
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preimages/backup_retention_test.go": {
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preimages/backup_rollback_test.go": {
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "preimages/backup_test.go": {
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preimages/backup_verify.go": {
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preimages/lock_other.go": {
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preimages/lock_unix.go": {
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preimages/lock_windows.go": {
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preimages/serve.go": {
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "receipts.json": {
+      "bytes": 27328,
+      "sha256": "cfecfe2c72b437f443a7d4f1783ec913820e9fea4d4b5567e0177285635dd862"
+    },
+    "sdk-before.json": {
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    }
+  },
+  "receipts": 27,
+  "raw_streams": 54,
+  "raw_bytes": 348901,
+  "stderr_bytes": 1649,
+  "bounds": [
+    "Archived bytes and runtime evidence review only; no local Go/SDK/native execution.",
+    "ZIP CRC and SHA commitments do not promise reconstruction of lost original RAW.",
+    "Host full-source/SDK hashes are observations, not local rehashes of unarchived source/allSDK.",
+    "JobObject assignment follows Popen; spawn window remains uncontained. Resource polling is cooperative.",
+    "Selected Windows normal CGO0 only; no race/fullsuite/fullPR/formal/protection/main merge or activation.",
+    "C4 public-helper refusal is not backend reparse/junction/pathrace/general ACL behavior; callback unlink denial remains synthetic.",
+    "Global source/integration owner remains ACTIVE/workers_finished=false/unreconciled."
+  ],
+  "status": "ACCEPTED_RETAINED_WINDOWS_NATIVE_FAILURE_NOT_QUALIFIED",
+  "native_accepted": false,
+  "commands": [
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1"
+    ],
+    [
+      "git",
+      "ls-files",
+      "-z"
+    ],
+    [
+      "go",
+      "version"
+    ],
+    [
+      "go",
+      "env",
+      "-json",
+      "GOMOD",
+      "GOROOT",
+      "GOOS",
+      "GOARCH",
+      "GOHOSTOS",
+      "GOHOSTARCH",
+      "CGO_ENABLED",
+      "GOVERSION",
+      "GOTOOLCHAIN",
+      "GOFLAGS",
+      "GOTOOLDIR",
+      "GOWORK"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\gofmt.exe",
+      "-l",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_retention.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_retention_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_rollback_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_safety_regression_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\backup_verify.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\lock_other.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\lock_unix.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\lock_windows.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\serve.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\zz_probe_windows_controls_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\zz_retention_current_keeper_test.go",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\zz_retention_remove_errors_test.go"
+    ],
+    [
+      "git",
+      "add",
+      "--",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go",
+      "cmd/circula/zz_retention_remove_errors_test.go",
+      "cmd/circula/zz_probe_windows_controls_test.go"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "config",
+      "user.name",
+      "Circula Qualification"
+    ],
+    [
+      "git",
+      "config",
+      "user.email",
+      "circula-qualification@users.noreply.github.com"
+    ],
+    [
+      "git",
+      "commit",
+      "-m",
+      "Qualify isolated PR216 removal Windows native 20261226"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-list",
+      "--parents",
+      "-n",
+      "1",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1"
+    ],
+    [
+      "git",
+      "ls-files",
+      "-z"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "mod",
+      "download"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "mod",
+      "verify"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "build",
+      "-p=1",
+      "modernc.org/sqlite"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "list",
+      "-json",
+      "./cmd/circula"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "test",
+      "-c",
+      "-o",
+      "D:\\a\\_temp\\windows216-removal-evidence\\cache\\qualified.test.exe",
+      "./cmd/circula"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\bin\\go.exe",
+      "test",
+      "-json",
+      "-count=1",
+      "-parallel=2",
+      "-timeout=10m",
+      "-run",
+      "^(TestBackupSafetyRetentionPreservesLastIntactArchive|TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify|TestBackupSafetyProbeLockHeldReadOnly|TestBackupRetentionLegacyModeMatchesExisting|TestBackupRetentionTieredGFSMode|TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers|TestBackupRetentionLastHealthySafeguard|TestBackupRetentionRefusesSymlinks|TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate|TestBackupRetentionScheduledJobUsesTieredPolicy|TestPruneKeepsDailyAndNewestPerMonth|TestBackupNamesPreserveSubsecondTimeAndLegacyRetention|TestPruneKeepsFutureDatedBackupsOutOfCounts|TestRollbackAnchorMonotonicSequenceAcrossSnapshots|TestLockRefusesSecondHolder|TestAcquireLockDoesNotFollowSymlink|TestRetentionCurrentKeeperRevalidatesAfterPlanning|TestRetentionCurrentKeeperRequiresConfiguredTrust|TestRetentionCurrentKeeperSignedEncryptedPositiveControl|TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases|TestWindowsProbeRejectsInvalidObjects|TestWindowsProbeRejectsSymlinkObjects|TestWindowsProbePreservesAccessDenied|TestRetentionRemovalStopsAtEveryArtifactFailure|TestRetentionRemovalCompletedPrefixAndOrder|TestRetentionRemovalCheckedHelper|TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite|TestRetentionRemovalFullPositiveControl|TestRetentionRemovalNestedReportedErrorPrivacy)$",
+      "./cmd/circula"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+      "-u",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\native_controls.py",
+      "descendant",
+      "D:\\a\\_temp\\windows216-removal-evidence\\native-controls\\descendant-marker.txt"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+      "-u",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\native_controls.py",
+      "output",
+      "D:\\a\\_temp\\windows216-removal-evidence\\native-controls\\descendant-marker.txt"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+      "-u",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\native_controls.py",
+      "positive",
+      "D:\\a\\_temp\\windows216-removal-evidence\\native-controls\\descendant-marker.txt"
+    ],
+    [
+      "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+      "-u",
+      "D:\\a\\circula\\circula\\tools\\reconciliation\\2026-12-26-backup216-removal-windows-native\\native_controls.py",
+      "timeout",
+      "D:\\a\\_temp\\windows216-removal-evidence\\native-controls\\descendant-marker.txt"
+    ]
+  ],
+  "errors": [
+    {
+      "path": "native-controls/output/receipt.json",
+      "error": "RuntimeError: combined RAW output budget exceeded",
+      "cleanup_errors": []
+    },
+    {
+      "path": "native-controls/timeout/receipt.json",
+      "error": "TimeoutError: child deadline exceeded",
+      "cleanup_errors": []
+    }
+  ],
+  "run_id": 52020117019,
+  "job_id": 160842269191,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "runner_local_commit": "11254f4a0d702f9937cd245f03c954ab0e23f130",
+  "command_count": 23,
+  "native_helpers": 4,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "go_events": 259,
+  "pass_root_identities": 26,
+  "pass_sub_identities": 35,
+  "pass_test_identities": 61,
+  "skip_identities": 1,
+  "failed_root": "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+  "package_result": "FAIL",
+  "sdk6_failure_boundary_unchanged": {
+    "VERSION": "6930ec308b7355a45486f56baa9c39723ce10ce50584aa03667755b074770db4",
+    "go.env": "98fcab78e155e9fa0c36b18874add30724d04c2452078117c78618107ebfbc9e",
+    "bin/go.exe": "a8fad7a4f4d426b19d6b2e6def4f2b244f1829aabfc68c80ea315e59f6210665",
+    "bin/gofmt.exe": "ede1d9f615183dea72531c425651158320b0a592e85c5b0b397995cc1b6dddf1",
+    "pkg/tool/windows_amd64/compile.exe": "c0c76505f2b1b0b93e1bf09c566e0734f383fc6f8b220877bbcf08136806e98c",
+    "pkg/tool/windows_amd64/link.exe": "6c00864e1e6075605822bae099e27877456cbeaf359fa51392fcc62a4adacab7"
+  },
+  "reached": [
+    "preSDK input/workflow/capacity",
+    "four native JobObject helpers",
+    "baseline source map/preimages",
+    "SDK6/Goenv",
+    "readonly formatting13",
+    "ordinary clean soleparent exacttree candidate",
+    "readonly modules/serialized SQLite warm build",
+    "native GoList",
+    "test binary compilation",
+    "selected normal native test",
+    "failure-final source/SDK snapshot"
+  ],
+  "missing": [
+    "strict acceptance oracle invocation",
+    "normal-summary.json",
+    "result.json",
+    "post-test Goenv/version/clean/head/tree/final snapshot gates"
+  ],
+  "root_cause": {
+    "proved": "Original Windows-compiled fileident_other.go singleLink returns true; wipe=true admits overwrite callback for established hardlink fixture, whose t.Fatal stops at line138. Source callback predicate mismatch is established.",
+    "not_proved": "The failing callback performs no overwrite; actual fixture corruption/OS unlink denial or universal alias/race behavior is not established."
+  },
+  "closure_review": {
+    "accepted": true,
+    "only_closed_request_two_fields": true,
+    "only_exact_launch_SHA_workflow_guard": true,
+    "publication_reviewed": false
+  },
+  "findings": [],
+  "stderr_classification": {
+    "command-007": "1649 bytes of Git LF-to-CRLF future-touch warnings; command exits0 and all observed source phase SHA maps remain exact. All other command/helper stderr streams empty."
+  },
+  "source_fallback_readback": {
+    "file": "review-readback-fileident_other.go",
+    "bytes": 764,
+    "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c",
+    "binding": "Equal baseline and candidate full-source hash maps; native GoList compiles original nonUnix helper."
+  },
+  "final_docs_review": {
+    "accepted": true,
+    "readme_sha256": "4f070104ddb56a886cd363411528434a71de77c6725938b29a524ef573b237e7",
+    "request_sha256": "7561bfc09bf15f1d48441e8690684ef58ea7046cf02a6e2a920e3f941035b3b1",
+    "closure_workflow_sha256": "7f5190bcdef8b8fb775309adb0262d5e7833098b10ed7645cef89e111011bb71",
+    "scope": "Local closure documents and exact two-field/one-guard deltas only; publication not reviewed."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "head": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "draft": true,
+  "state": "open",
+  "merged": false,
+  "run": 52011724477,
+  "status": "completed",
+  "conclusion": "success",
+  "job_pages": [
+    9,
+    0
+  ],
+  "jobs": [
+    {
+      "id": 160815427037,
+      "name": "fuzz smoke (RB-017)",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427288,
+      "name": "test (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427314,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427315,
+      "name": "reproducible build (two builds, same sha256)",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427345,
+      "name": "build release targets",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427406,
+      "name": "API contract and load smoke",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427413,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815427455,
+      "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+      "conclusion": "success"
+    },
+    {
+      "id": 160815428844,
+      "name": "test (${{ matrix.os }})",
+      "conclusion": "skipped"
+    }
+  ],
+  "bounds": "API-onlycurrentheadCIresult;nootherjoblog/artifactread/formal/protection/fullUI2/device/authbrowserclearance/integrationtransfer. Oldeecfailurehistoricalonly;externalownerworkpreserved."
+}

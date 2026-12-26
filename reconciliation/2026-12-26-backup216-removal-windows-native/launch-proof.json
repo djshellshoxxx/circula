@@ -1,0 +1,13 @@
+{
+  "launch": "d66c20d69aa1af6c82bc25937c04283c14d4da59",
+  "parent": "b4a4d3adf4926ed168a3238552164cc96ad20a04",
+  "tree": "fbe0fb3d2154e92af6b8edb86329c8f1b699e349",
+  "fulltext_native_blob_readbacks": 47,
+  "exact_pathset": 47,
+  "sole_parent": true,
+  "foreign_state_raw_preserved": true,
+  "force": false,
+  "post_whole_state_verified": true,
+  "run": 52020117019,
+  "bounds": "No complete native publicationMerkle/independentpublicationrootclaim;runningnotpass;originalsourcesunchanged."
+}

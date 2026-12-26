@@ -1,0 +1,12 @@
+{
+  "status": "SOURCE_BOUND_WINDOWS_HARDLINK_ADMISSION_FAILURE",
+  "run": 52020117019,
+  "job": 160842269191,
+  "artifact": 17940128596,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "mechanism": "Compiled !unix fileident_other.go returns true from singleLink; wipe&&singleLink admits callback for hardlink fixture. Assertion stops callback; no actual byte corruption proved.",
+  "next": "Freshsourcefixscope: require confirmed single-link identity or conservatively skip overwrite for unknown link count; preserve unlink/order/keeper/trust/privacy and unchanged hardlink assertion; review/source-tree/affectednativegates/newprofile, no unchanged retry.",
+  "workers": "Prelaunchwriterexplicitfinished; laterreadonlydiagnostic followup pending_init interrupted before execution; rootmechanism uses completed independentnative/source review.",
+  "holds": "GlobalACTIVE/unreconciled unchanged;no source/PR/ref/main adoption or integrationauthoritytransfer."
+}
