@@ -1,0 +1,32 @@
+{
+  "reviewer": "restore_review",
+  "status": "in_progress",
+  "scope": "Read-only UX-030 candidate review; no Go, Node, browser, publishing, profile reruns, or runtime success claims",
+  "baseline": {
+    "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "comparison_app": "../circula-currentmain-preservation-20261225/source/old-final/internal/web/static/app.js",
+    "comparison_tests": "../circula-currentmain-preservation-20261225/source/old-final/scripts/test_app_messages.cjs",
+    "oldtimer2_cap_fix": "schedule callback recursion retained"
+  },
+  "observations": [
+    "Candidate schedule clears both warning and ending timers, nulls timer IDs, recomputes absolute remaining time, immediately ends remaining<=0, shows positive remaining<=lead, and hides/rearms a future warning with the signed-32-bit cap.",
+    "New listener is restricted to pageshow.persisted; PER-022 pageshow handling is preserved.",
+    "Initial test diff changes only the shared window listener map to arrays and adds clock-only jump support before appending restore controls; the prior 21 test bodies/assertions remain unchanged.",
+    "No authentication, server expiry, policy, defaults, automatic fetch/navigation, focus, or draft mutations are introduced by the inspected app diff."
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "medium",
+      "state": "reported_to_writer_and_coordinator",
+      "description": "The new immediate over() branch bypasses next(), previously called by show(), so a page restored after expiry before its warning ran leaves the login href as /login rather than the safe pathname+search return link.",
+      "suggestion": "Call next() from over() or before the immediate-ended branch and add safe return-link coverage for expired-before-warning restoration, retaining the network-path guard."
+    }
+  ],
+  "pending": [
+    "Final writer source and regression notes",
+    "Browser fixture source review before launch",
+    "Actual browser evidence proving native persisted=true restoration",
+    "Coordinator runtime test evidence"
+  ]
+}

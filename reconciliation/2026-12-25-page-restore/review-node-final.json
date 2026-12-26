@@ -1,0 +1,53 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_native_Node_VM_RED_GREEN_evidence",
+  "scope": "Independent read-only review of root-produced native-node evidence; reviewer ran no Node, browser, Go or qualification controller",
+  "bindings": {
+    "Node_binary_sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+    "controller_sha256": "91050582732f2dd0265313cc4197c147dc6d6de81904ccc49b55e6236f5bbc9b",
+    "app_sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+    "updated_test_sha256": "b99c0c92456c61e77745ea7200372d46f3e109e9a62916ab096da161cd021305",
+    "oldtimer2_app_sha256": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+    "prior_21_test_file_sha256": "23e9ba88fb650ec10565e4d1e821b8ccca3a1ee341b8bf55d63d908275be1a8d",
+    "result_json_sha256": "6d26df656fabf2858c69cf732f75c98050efe452762f36fbb14292dc518dd369",
+    "inputs_json_sha256": "6ec5b0f967ef60c56b03c451f3d6dff17d41afffb4724ef44b4ef8250a445388",
+    "RED_stdout_sha256": "a3bfcaecdc51d1e71fb6a0dfee7de9cb30dfaf596d32e1f676511668d4eec707",
+    "GREEN_stdout_sha256": "f14c9e47d14e8451b15a56d382998f6d96b7a4cc332fa01c6ca89d297141d68c"
+  },
+  "checks": {
+    "all_five_command_receipts_read": true,
+    "all_ten_RAW_file_sizes_and_hashes_independently_match": true,
+    "five_stderr_files_empty": true,
+    "version_stdout_exact_v24_24_0": true,
+    "RED_exit_one_with_only_exact_three_new_negative_assertion_failures": true,
+    "RED_original_21_and_new_positive_pass": true,
+    "RED_25tests_22pass_3fail_0cancel_0skip_0todo": true,
+    "GREEN_25_named_cases_all_pass_0cancel_0skip_0todo": true,
+    "both_candidate_syntax_commands_exit_zero_with_empty_streams": true,
+    "current_SDK_controller_and_four_source_hashes_match_inputs_json": true,
+    "both_isolated_staged_app_and_test_hashes_match_reviewed_inputs": true,
+    "controller_asserts_source_SDK_controller_unchanged_before_success_result": true,
+    "prior_21_bodies_assertions_preserved_by_source_diff": true,
+    "no_receipt_error_or_resource_or_timeout_abort": true
+  },
+  "observed": {
+    "commands": 5,
+    "elapsed_seconds": 2.399265985999591,
+    "minimum_disk_free_bytes": 12734320640,
+    "minimum_host_available_memory_bytes": 7518724096,
+    "RED_failure_names": [
+      "persisted pageshow immediately shows the warning after a frozen page enters the warning window",
+      "persisted pageshow immediately ends a session restored beyond its absolute expiry",
+      "persisted pageshow hides a stale warning after a clock reversal and cancels its old expiry timer"
+    ],
+    "RED_failure_diagnostics": "Strict assertion mismatches at the intended restore presentation checks: true!==false, true!==false, false!==true. No compilation or environment failure."
+  },
+  "pending": [
+    "Native actual BFCache browser evidence after fixed controller prelaunch review",
+    "Coordinator two-file candidate/tree source proof and any separately authorized integration"
+  ],
+  "limits": [
+    "Accepted evidence proves synthetic Node VM behavior only; pageshow events in these unit tests are dispatched by the harness.",
+    "No actual BFCache, browser layout, server expiry, authentication, Go embedding, accessibility or substantive policy hold is closed."
+  ]
+}

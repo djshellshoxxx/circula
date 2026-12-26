@@ -1,0 +1,199 @@
+diff --git a/internal/web/static/app.js b/internal/web/static/app.js
+index 7df6980fa1e14e6c281361270b48f4256387c854..60de179602e6bc62fc6873ee981bae636426fb1a 100644
+--- a/internal/web/static/app.js
++++ b/internal/web/static/app.js
+@@ -114,14 +114,24 @@
+     endTimer = setTimeout(over, Math.max(0, expires - Date.now()));
+   }
+   function over() {
++    next();
+     extend.hidden = true;
+     msg.textContent = box.getAttribute('data-ended-message');
+     box.hidden = false;
+   }
+   function schedule() {
+     clearTimeout(warnTimer);
+-    var ms = expires - Date.now() - lead;
+-    if (ms <= 0) { show(); } else { warnTimer = setTimeout(show, Math.min(ms, 2147483647)); }
++    clearTimeout(endTimer);
++    warnTimer = null; endTimer = null;
++    var remaining = expires - Date.now();
++    // A capped timer may fire days before a long-lived session is due. Check
++    // the deadline again, including after a saved page or its clock returns.
++    if (remaining <= 0) { over(); }
++    else if (remaining <= lead) { show(); }
++    else {
++      box.hidden = true;
++      warnTimer = setTimeout(schedule, Math.min(remaining - lead, 2147483647));
++    }
+   }
+   function token() {
+     var i = document.querySelector('input[name=csrf]');
+@@ -140,5 +150,8 @@
+       .catch(function () { msg.textContent = box.getAttribute('data-failed-message'); extend.hidden = true; });
+   });
+   document.getElementById('session-dismiss').addEventListener('click', function () { box.hidden = true; });
++  window.addEventListener('pageshow', function (event) {
++    if (event.persisted) { schedule(); }
++  });
+   schedule();
+ })();
+diff --git a/scripts/test_app_messages.cjs b/scripts/test_app_messages.cjs
+index 9519b3b426d26dac4825335bcd68bff3ee7f572b..fc2c3b6ca5b75a261fe67987f52105724a4738a9 100644
+--- a/scripts/test_app_messages.cjs
++++ b/scripts/test_app_messages.cjs
+@@ -56,7 +56,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+     elements['session-login'] = element({ href: '/login' });
+   }
+   const window = {
+-    addEventListener(name, callback) { events.set(name, callback); },
++    addEventListener(name, callback) { events.set(name, [...(events.get(name) || []), callback]); },
+   };
+   const location = { pathname, search: '?member=Zo%C3%AB&keep=1' };
+   Object.defineProperty(window, 'location', {
+@@ -83,7 +83,10 @@ function run({ online = true, session = false, extendable = true, remaining = 18
+   }, { filename: 'app.js' });
+   return {
+     elements, requests, draft, location, timers,
+-    dispatch(name, event = {}) { events.get(name)?.(event); },
++    dispatch(name, event = {}) {
++      for (const callback of events.get(name) || []) callback(event);
++    },
++    jumpClock(ms) { current += ms; },
+     fireTimer(delay) {
+       const matches = [...timers].filter(([, timer]) => timer.delay === delay);
+       assert.equal(matches.length, 1, `expected one timer after ${delay} ms`);
+@@ -100,6 +103,40 @@ function clock(time) {
+   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+ }
+ 
++for (const days of [30, 90]) {
++  test(`long session warning waits through capped timers (${days} days)`, () => {
++    const remaining = days * 24 * 60 * 60 * 1000;
++    const cap = 2147483647;
++    const app = run({ session: true, remaining });
++    let untilWarning = remaining - 120000;
++    while (untilWarning > cap) {
++      app.fireTimer(cap);
++      untilWarning -= cap;
++      assert.equal(app.elements['session-warning'].hidden, true);
++      assert.equal(app.elements['session-msg'].textContent, '');
++      assert.equal(app.requests.length, 0);
++    }
++    app.fireTimer(untilWarning);
++    assert.equal(app.elements['session-warning'].hidden, false);
++    assert.equal(app.elements['session-extend'].hidden, false);
++    app.fireTimer(120000);
++    assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++    assertDraftRetained(app);
++  });
++}
++
++test('long session warning handles a whole-second deadline just beyond the timer cap', () => {
++  const app = run({ session: true, remaining: 2147483647 + 120000 + 353 });
++  // Server timestamps have whole-second precision, as in run()'s data-expires.
++  app.fireTimer(2147483647);
++  assert.equal(app.elements['session-warning'].hidden, true);
++  app.fireTimer(353);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  app.fireTimer(120000);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assertDraftRetained(app);
++});
++
+ function assertDraftRetained(app) {
+   assert.equal(app.draft.value, 'Unsent form values <stay> $&');
+   assert.equal(app.location.pathname, '/n/one/trades/new');
+@@ -440,3 +477,92 @@ test('extension replaces the visible expiry with the new server-formatted select
+   assert.equal(app.elements['session-extend'].hidden, true);
+   assertDraftRetained(app);
+ });
++
++// UX-030: browser-history restoration resumes from the absolute deadline.
++// Moving only the clock models a frozen page without delivering timeout tasks.
++test('persisted pageshow immediately shows the warning after a frozen page enters the warning window', () => {
++  const app = run({ session: true });
++  const oldWarnTimer = [...app.timers.keys()][0];
++  app.jumpClock(90000);
++  assert.equal(app.elements['session-warning'].hidden, true);
++  app.dispatch('pageshow', { persisted: true });
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, false);
++  assert.equal(app.elements['session-msg'].textContent, `Continue before ${clock(now + 180000)}; use the stay button.`);
++  assert.equal(app.timers.has(oldWarnTimer), false);
++  assert.equal(app.timers.size, 1);
++  assert.equal([...app.timers.values()][0].delay, 90000);
++  assert.equal(app.elements['figure-stale'].textContent, `History catalogue sentence: ${snapshot}`);
++  assert.equal(app.requests.length, 0);
++  assertDraftRetained(app);
++  app.fireTimer(90000);
++  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++});
++
++test('persisted pageshow immediately ends a session restored beyond its absolute expiry', () => {
++  const app = run({ session: true });
++  app.jumpClock(181000);
++  assert.equal(app.elements['session-warning'].hidden, true);
++  app.dispatch('pageshow', { persisted: true });
++  // No timeout task is delivered before these assertions.
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, true);
++  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assert.equal(app.elements['session-login'].getAttribute('href'), '/login?next=' + encodeURIComponent('/n/one/trades/new?member=Zo%C3%AB&keep=1'));
++  assert.equal(app.timers.size, 0);
++  assert.equal(app.elements['figure-stale'].textContent, `History catalogue sentence: ${snapshot}`);
++  assert.equal(app.requests.length, 0);
++  assertDraftRetained(app);
++  const unsafePath = run({ session: true, pathname: '//other.example/path' });
++  unsafePath.jumpClock(181000);
++  unsafePath.dispatch('pageshow', { persisted: true });
++  assert.equal(unsafePath.elements['session-login'].getAttribute('href'), '/login');
++  assert.equal(unsafePath.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++});
++
++test('persisted pageshow hides a stale warning after a clock reversal and cancels its old expiry timer', () => {
++  const app = run({ session: true });
++  app.fireTimer(60000);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  const oldEndTimer = [...app.timers.keys()][0];
++  app.jumpClock(-180000);
++  app.dispatch('pageshow', { persisted: true });
++  assert.equal(app.elements['session-warning'].hidden, true);
++  assert.equal(app.timers.has(oldEndTimer), false);
++  assert.equal(app.timers.size, 1);
++  assert.equal([...app.timers.values()][0].delay, 180000);
++  assert.equal(app.elements['figure-stale'].textContent, `History catalogue sentence: ${snapshot}`);
++  assert.equal(app.requests.length, 0);
++  assertDraftRetained(app);
++  app.fireTimer(180000);
++  assert.equal(app.elements['session-warning'].hidden, false);
++  assert.equal(app.elements['session-extend'].hidden, false);
++  assert.equal(app.timers.size, 1);
++  app.fireTimer(120000);
++  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
++  assertDraftRetained(app);
++});
++
++test('nonpersisted pageshow leaves session warning state and timer identities unchanged', () => {
++  for (const shown of [false, true]) {
++    const app = run({ session: true });
++    if (shown) app.fireTimer(60000);
++    const timers = [...app.timers];
++    const state = {
++      hidden: app.elements['session-warning'].hidden,
++      message: app.elements['session-msg'].textContent,
++      extendHidden: app.elements['session-extend'].hidden,
++      login: app.elements['session-login'].getAttribute('href'),
++    };
++    app.jumpClock(181000);
++    app.dispatch('pageshow', { persisted: false });
++    assert.deepEqual([...app.timers], timers);
++    assert.equal(app.elements['session-warning'].hidden, state.hidden);
++    assert.equal(app.elements['session-msg'].textContent, state.message);
++    assert.equal(app.elements['session-extend'].hidden, state.extendHidden);
++    assert.equal(app.elements['session-login'].getAttribute('href'), state.login);
++    assert.equal(app.elements['figure-stale'].hidden, true);
++    assert.equal(app.requests.length, 0);
++    assertDraftRetained(app);
++  }
++});

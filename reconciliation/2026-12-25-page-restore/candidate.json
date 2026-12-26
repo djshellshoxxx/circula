@@ -1,0 +1,65 @@
+{
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "candidate_tree": "f967ff6fab4059aa92b96451a23abbcc18b4bf4c",
+  "paths": [
+    "internal/web/static/app.js",
+    "scripts/test_app_messages.cjs"
+  ],
+  "patch_bytes": 9628,
+  "patch_sha256": "2aa548bfc011711c7664ea1457a6542c8d4aee2fe17f69e4ca05fa81ed8df08f",
+  "source": {
+    "internal/web/static/app.js": {
+      "bytes": 7224,
+      "sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+      "blob": "60de179602e6bc62fc6873ee981bae636426fb1a"
+    },
+    "scripts/test_app_messages.cjs": {
+      "bytes": 26097,
+      "sha256": "b99c0c92456c61e77745ea7200372d46f3e109e9a62916ab096da161cd021305",
+      "blob": "fc2c3b6ca5b75a261fe67987f52105724a4738a9"
+    }
+  },
+  "four_fresh_index_commands": [
+    {
+      "argv": [
+        "read-tree",
+        "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/complete-page-restore.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/complete-page-restore.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "f967ff6fab4059aa92b96451a23abbcc18b4bf4c\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "Source/index proof only, unchangedmissingblobsallowed notfullcheckout/Goembed/ancestry/runtimeproof"
+}

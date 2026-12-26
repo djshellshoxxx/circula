@@ -1,0 +1,208 @@
+{
+  "result": {
+    "status": "pass",
+    "node": "v24.24.0",
+    "commands": 5,
+    "baseline_pass": 22,
+    "baseline_expected_fail": 3,
+    "candidate_pass": 25,
+    "skip": 0,
+    "minimum": {
+      "disk": 12734320640,
+      "memory": 7518724096
+    },
+    "seconds": 2.399265985999591,
+    "scope": "Synthetic Node VM, not browser/BFCache/Go-embedding/auth acceptance"
+  },
+  "receipts": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--version"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225",
+      "exit": 0,
+      "expected": 0,
+      "error": null,
+      "reason": null,
+      "seconds": 0.3023039460003929,
+      "stdout": {
+        "file": "00.stdout",
+        "bytes": 9,
+        "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+      },
+      "stderr": {
+        "file": "00.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=64",
+        "--test",
+        "--test-reporter=tap",
+        "scripts/test_app_messages.cjs"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/native-node/baseline",
+      "exit": 1,
+      "expected": 1,
+      "error": null,
+      "reason": null,
+      "seconds": 0.3020383599996421,
+      "stdout": {
+        "file": "01.stdout",
+        "bytes": 8541,
+        "sha256": "a3bfcaecdc51d1e71fb6a0dfee7de9cb30dfaf596d32e1f676511668d4eec707"
+      },
+      "stderr": {
+        "file": "01.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--check",
+        "internal/web/static/app.js"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/native-node/candidate",
+      "exit": 0,
+      "expected": 0,
+      "error": null,
+      "reason": null,
+      "seconds": 0.30264313600127934,
+      "stdout": {
+        "file": "02.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "02.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--check",
+        "scripts/test_app_messages.cjs"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/native-node/candidate",
+      "exit": 0,
+      "expected": 0,
+      "error": null,
+      "reason": null,
+      "seconds": 0.3035974170015834,
+      "stdout": {
+        "file": "03.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "03.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--max-old-space-size=64",
+        "--test",
+        "--test-reporter=tap",
+        "scripts/test_app_messages.cjs"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/native-node/candidate",
+      "exit": 0,
+      "expected": 0,
+      "error": null,
+      "reason": null,
+      "seconds": 0.3029401570001937,
+      "stdout": {
+        "file": "04.stdout",
+        "bytes": 5822,
+        "sha256": "f14c9e47d14e8451b15a56d382998f6d96b7a4cc332fa01c6ca89d297141d68c"
+      },
+      "stderr": {
+        "file": "04.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "raw": [
+    {
+      "path": "00.stdout",
+      "file": "00.stdout",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "00.stderr",
+      "file": "00.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "01.stdout",
+      "file": "01.stdout",
+      "bytes": 8541,
+      "sha256": "a3bfcaecdc51d1e71fb6a0dfee7de9cb30dfaf596d32e1f676511668d4eec707"
+    },
+    {
+      "path": "01.stderr",
+      "file": "01.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "02.stdout",
+      "file": "02.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "02.stderr",
+      "file": "02.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "03.stdout",
+      "file": "03.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "03.stderr",
+      "file": "03.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "04.stdout",
+      "file": "04.stdout",
+      "bytes": 5822,
+      "sha256": "f14c9e47d14e8451b15a56d382998f6d96b7a4cc332fa01c6ca89d297141d68c"
+    },
+    {
+      "path": "04.stderr",
+      "file": "04.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_inputs": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+    "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/qualify-node.py": "91050582732f2dd0265313cc4197c147dc6d6de81904ccc49b55e6236f5bbc9b",
+    "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/app.js": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+    "/workspace/scratch/7b1543290b2c/circula-page-restore-20261225/test_app_messages.cjs": "b99c0c92456c61e77745ea7200372d46f3e109e9a62916ab096da161cd021305",
+    "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/source/old-final/internal/web/static/app.js": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+    "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/source/old-final/scripts/test_app_messages.cjs": "23e9ba88fb650ec10565e4d1e821b8ccca3a1ee341b8bf55d63d908275be1a8d"
+  },
+  "limits": "SyntheticNodeVM only; no browser/Goembedding/auth/device proof"
+}

@@ -1,0 +1,66 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_for_one_isolated_native_BFCache_presentation_qualification",
+  "supersedes": "review-browser-prelaunch.json",
+  "scope": "Complete frozen driver/workflow/request review plus final root controller delta reread. Reviewer did not run Node, browser, Go, controller, package installation or publication.",
+  "bindings": {
+    "driver_sha256": "659c4a4f15bbf851ef6700b67f8865564b47c008a2677da2f813d91fd120db17",
+    "controller_sha256": "db2cb62c80a87e80dcd86c9b71b34e9472742d0138dfdf53a6ff0841cea1e454",
+    "workflow_sha256": "1752241f60f1c7a09ace8eca0bc98d79861f49e14ac4a9065480e447ca13771b",
+    "PREPARED_request_sha256": "838c17ff32a3a0ba13df87f0dc905191cdf8a23ee37120de7e5f559585bb3437",
+    "candidate_sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc",
+    "baseline_sha256": "93904c2651a03da617eee5dcfcfc5eba83796a1d7436799fa7cd3cf034c69315",
+    "package_json_sha256": "c3066c8fe2aa1208f9bc9ed29e94ef66135586902b45ccf2a0ca6c98455cc334",
+    "package_lock_sha256": "609fc797f2fa9f6b3381c63ad04410e09e3c54acc58e6f411fee6d6273e2adbb"
+  },
+  "checks": {
+    "request_all_pins_match_reviewed_files": true,
+    "source_HEAD_and_tree_checked": true,
+    "streamed_source_request_driver_controller_Node_browser_input_hashes_before_and_after_PASS": true,
+    "installed_Node_at_least_22_version_admission": true,
+    "known_path_real_browser_ELF_version_check_no_download_or_wrapper_retry": true,
+    "exact_project_Playwright_1_63_0_locked_manifests": true,
+    "private_umask_077_and_clean_PATH_HOME_LANG_environment": true,
+    "admission_output_1GiB_host_memory_3_5GiB": true,
+    "runtime_abort_output_512MiB_host_memory_2GiB": true,
+    "bounded_cgroup_headroom_1GiB": true,
+    "probe_nonzero_timeout_and_OSError_RAW_facts_captured_and_fsynced": true,
+    "SIGTERM_SIGINT_unwind_through_protected_cleanup": true,
+    "TERM_then_KILL_and_child_wait": true,
+    "driver_RAW_fsync_inventory_and_ZIP": true,
+    "driver_180s_outer_210s_job_12minute_limits": true,
+    "observed_over_16MiB_evidence_NOTPASS": true,
+    "sandbox_enabled_no_route_or_CDP_cache_controls": true,
+    "nonce_scoped_synthetic_fixture_CSP": true,
+    "real_A_to_B_to_goBack_traversal": true,
+    "requires_trusted_persisted_true_pageshow_and_pagehide": true,
+    "requires_same_document_marker_draft_and_focus": true,
+    "no_fake_pageshow_reload_or_forced_timers": true,
+    "six_baseline_candidate_branch_cases_and_unsupported_NOTPASS": true,
+    "workflow_exact_receipt_and_source_checkouts_no_persisted_credentials": true,
+    "workflow_action_pins_with_version_comments_no_setup_node": true,
+    "workflow_locked_npm_ci_ignore_scripts_and_no_browser_download": true,
+    "workflow_always_retains_available_evidence": true
+  },
+  "resolved_findings": [
+    "SIGTERM cleanup bypass fixed.",
+    "Root admission/runtime resource floors corrected.",
+    "Environment whitelist and umask 077 added.",
+    "Probe failed-exit, timeout and startup OSError records retained as complete RAW.",
+    "All probe RAW fsynced; streaming hashing and before/after exact input guards added.",
+    "Nonce fixture replaces unsafe-inline; setup-node omitted and remaining action pin comments present."
+  ],
+  "accepted_next_step": "Root may change only request status PREPARED_NOT_OPEN to OPEN, preserving all reviewed pins, and invoke one isolated qualification on its authorized receipt branch. Source acceptance is not execution evidence.",
+  "runtime_acceptance_still_required": [
+    "Executed receipt revision must bind final reviewed driver/controller/workflow/request inputs.",
+    "All six cases must contain trusted native pageshow.persisted=true and pagehide.persisted=true plus identical before/after document marker.",
+    "Inspect presentation, retained draft/focus, request and exception records, RAW and ZIP/inventory hashes.",
+    "Unsupported BFCache, resource/admission/deadline failure or missing evidence remains NOTPASS."
+  ],
+  "limits": [
+    "The absolute Date.now presentation clock is intentionally moved through localStorage while native BFCache navigation/timers/events remain real.",
+    "Fixture excludes PER-022/UX-028 element interactions; unchanged unit controls and source preservation cover that coexistence.",
+    "No production CSP, server expiry, authentication, Go embedding, device matrix, screen reader or full UX-030 acceptance claim.",
+    "No product ref update, ownership transfer or substantive hold is authorized by this review."
+  ]
+}

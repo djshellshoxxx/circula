@@ -1,0 +1,41 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_for_one_isolated_local_node_qualification",
+  "scope": "Read-only controller review; reviewer did not execute Python controller, Node, Go, browser or application",
+  "controller_sha256": "91050582732f2dd0265313cc4197c147dc6d6de81904ccc49b55e6236f5bbc9b",
+  "checks": {
+    "new_scope_output_directory_must_not_exist": true,
+    "local_absolute_Node_path_no_download": true,
+    "exact_Node_version": "v24.24.0",
+    "SDK_controller_and_four_source_hashes_before_after": true,
+    "isolated_baseline_and_candidate_staging": true,
+    "both_runs_use_identical_updated_test_file": true,
+    "all_staged_copies_hash_checked_after": true,
+    "RED_exact_three_failure_names": true,
+    "RED_25tests_22pass_3fail_zero_cancel_skip_todo": true,
+    "GREEN_25tests_25pass_0fail_zero_cancel_skip_todo": true,
+    "candidate_app_and_test_syntax_checks": true,
+    "private_umask_077_raw_streams_with_fsync_and_hash_receipts": true,
+    "per_child_new_session_and_TERM_then_KILL_cleanup": true,
+    "SIGTERM_and_SIGINT_handler_and_failure_result": true,
+    "per_child_60s_root_180s_limits": true,
+    "poll_interval_seconds": 0.2,
+    "Node_test_old_space_MiB": 64,
+    "admission_disk_GiB": 1,
+    "admission_memory_GiB": 3.5,
+    "abort_disk_MiB": 512,
+    "abort_memory_GiB": 2,
+    "no_application_start_server_Go_profile_or_publishing": true
+  },
+  "runtime_followups": [
+    "Check inputs.json against reviewed app/test/controller and baseline hashes before accepting results.",
+    "Inspect every stderr receipt: controller captures/hashes stderr but does not itself require empty stderr.",
+    "Inspect raw RED diagnostics and all expected original/new test names; source review is not a runtime pass.",
+    "Actual native BFCache browser proof remains separate."
+  ],
+  "limitations": [
+    "Cleanup relies on normal OS process-group signaling semantics.",
+    "Unit VM test dispatch cannot establish native browser restoration.",
+    "This acceptance changes no global ownership, auth/server expiry/policy or substantive holds."
+  ]
+}
