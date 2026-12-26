@@ -1,0 +1,12 @@
+{
+  "claim": "acc01eaae5a82da989f3328f772e89dfbe51e28a",
+  "parent": "5f5df33d954ce5f5dc3655dac6aa1b755c471d1f",
+  "tree": "46785a10f0f09ce6d0cb6d82e9fa4aec7ffe0fcb",
+  "state_blob": "3bcc9d768f8ac4a39743da6d4f340d73d537a18d",
+  "only_state_path": true,
+  "sole_parent": true,
+  "whole_state_fulltext_readback_and_native_blob": true,
+  "expected_head_force": false,
+  "post_whole_state_verified": true,
+  "scope": "OneisolatednativeLinux94f4normalraceprofile;previousMacscopeexplicitreleased/allworkersfinished/hostedterminal;globalACTIVEunchanged;noauthoritytransfer"
+}

@@ -1,0 +1,22 @@
+{
+  "branch_count": 264,
+  "pages": [
+    100,
+    100,
+    64,
+    0
+  ],
+  "new": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "was": "d4d2f6022f1bee4e64c634564fa8e77791030df1",
+      "now": "acc01eaae5a82da989f3328f772e89dfbe51e28a"
+    }
+  ],
+  "removed": [],
+  "PRs": 33,
+  "PR_page2": 0,
+  "PR_head_base_delta": [],
+  "coverage": "Metadataonly/fullpagination;classificationsreusedincrementallyforunchangedheads;29historicalsemanticuncertain/notnewlyproved."
+}

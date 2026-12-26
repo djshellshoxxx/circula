@@ -1,0 +1,155 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_PRELAUNCH_LINUX_ADAPTATION_NATIVE_UNEXECUTED",
+  "finished": true,
+  "files": {
+    "qualify.py": {
+      "bytes": 47807,
+      "sha256": "0c67f0e9c0ce7e4cdddd20807e358786f227b6be7582bed9854815068f9f6fa2"
+    },
+    "workflow.yml": {
+      "bytes": 3486,
+      "sha256": "7ca35613109511db70b16b75c8b434b5067b18400a9c32541b1456cdcdd45443"
+    },
+    "request.json": {
+      "bytes": 9074,
+      "sha256": "24cd01fca661f81cfa645e3a74bf60ae01ed61366ce067eb2b43f9f804add4a4"
+    },
+    "test_controller.py": {
+      "bytes": 20022,
+      "sha256": "ae19e1b35dd453161fce670d5e407c9f49d8cb3c216c3279a159307ab6b65947"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "README.md": {
+      "bytes": 4308,
+      "sha256": "fb7085935959d603608720a949c513d2c4351cafc8d2a63cb2c93cb448209795"
+    },
+    "notes.md": {
+      "bytes": 1506,
+      "sha256": "e75dd85f2295fd074c5a21402acfdfcd9b8523085bbfa20898291f25f036d15a"
+    },
+    "writer-checks.json": {
+      "bytes": 6097,
+      "sha256": "bd3817d5bed37cbcfba36b3b0804f8f69828f1b4afbd05fb6545e318e0889b9b"
+    },
+    "review-python.stdout": {
+      "bytes": 3172,
+      "sha256": "17c07569f07e4cca924512263c7f0d19f203b2fab23d55f09d943e1e4f1b2832"
+    },
+    "review-python.stderr": {
+      "bytes": 3281,
+      "sha256": "bd66044f2ddc47378a4754948a25fb1b8b8e8a9af39aca485cd419aa13e74432"
+    }
+  },
+  "independent_execution": {
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_controller",
+      "test_native_controls"
+    ],
+    "exit": 0,
+    "methods_pass": 24,
+    "controller_methods": 20,
+    "helper_mock_methods": 4,
+    "native_Linux_Go_or_product_execution": false
+  },
+  "diff_review": {
+    "added_function": "parse_meminfo",
+    "removed_function": "parse_vm_stat",
+    "changed_functions": [
+      "initialize",
+      "workflow_admission",
+      "main",
+      "validate_pass_events",
+      "execute",
+      "sample_capacity",
+      "check_retention_result"
+    ],
+    "unchanged_runtime_functions": [
+      "cleanup_process_group",
+      "run",
+      "capacity",
+      "create_candidate",
+      "source_binding",
+      "source_manifest",
+      "input_sdk_binding",
+      "native_go_execution",
+      "observed_retention_run"
+    ],
+    "scope": "Linux resource/provider/platform/SDK/host-capture and classification labels; changed oracle function only changes platform wording. All same57 identity contracts unchanged.",
+    "source12payloads_helper_and_helpertests_byte_exact_MacV2": true
+  },
+  "capacity_review": {
+    "file": "/proc/meminfo",
+    "read_only_bytes_bound": 65537,
+    "accepted_raw_max_bytes": 65536,
+    "required_field": "Exactly one positive integer MemAvailable in exact kB units, ASCII, multiplied by1024.",
+    "no_capacity_subprocess": true,
+    "observations": "Complete bounded raw, parsed metric/disk, timing and errors appended/fsynced to capacity-observations.jsonl; failures stop admission.",
+    "mock_controls": [
+      "Positive estimate and exact bounded65537 read; no subprocess.",
+      "Ten missing/duplicate/zero/negative/unit/malformed/oversize/nonASCII controls.",
+      "Read denial records error/raw/memoryabsence and fails.",
+      "Wrong arch rejected before opening capacity source.",
+      "Lowdisk or lowmemory rejects preSDK admission.",
+      "Lowdisk or lowmemory aborts before Popen."
+    ],
+    "limits": "Linux kernel MemAvailable estimate, not reservation or immediate availability guarantee. Read is size-bounded but no new read-time guarantee is claimed."
+  },
+  "source_runtime_binding": {
+    "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "tracked_files": [
+      2703,
+      2706
+    ],
+    "payloads": 12,
+    "modified": 9,
+    "added": 3,
+    "all15input_pins_verified": true,
+    "required_inputs": 16,
+    "additional_actual_workflow_archived_beforeSDK": true,
+    "all_nine_original_preimage_pins_equal_MacV2": true,
+    "modulepins_equal_MacV2": true,
+    "roots": 26,
+    "subtests": 31,
+    "required_identities_per_mode": 57,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "required_package_terminal": true,
+    "skip_fail_allowed": false,
+    "SDK": "ExactGo1.26.12linux/amd64,CGO1, matching linux_amd64 compile/link/asm/cgo plus bin/go,gofmt; require PATH matches hashedSDK.",
+    "GoList": "Exact import and isolated Dir; lock_unix present, lock_windows/other absent; Unix symlink and new removal test explicit.",
+    "checkout": "Separate source and receipt; explicit GOMOD/GitDir/WorkTree/Index, readonly modules, enabled VCS stamping, ordinary runner-local exact sole-parent commit and clean source.",
+    "formatter": "Strict readonly -l all12; -d RAW on nonempty then fail; no formatting write or waiver."
+  },
+  "workflow_review": [
+    "New coordinator-only requestpath/exact commitmessage guard, ubuntu24.04/40min.",
+    "Pinned existing actions, contentsreadonly, no persisted credentials, cachefalse/cancel-in-progressfalse, no dispatch/deploy/release.",
+    "Native platform and capacity admission plus actual workflow byte binding precede sourcecheckout/SDK setup.",
+    "All completeRAW/json/jsonl/inputs retained on failure; no fullSDK/cache/sourcebody archive claim."
+  ],
+  "launch_transition": "Only request statusPREPARED\u2192OPEN and launch_authorizedfalse\u2192true may change after this frozen review. Native readiness/format/compilation/tests remain unexecuted until authorized hosted job succeeds.",
+  "preserved_bounds": [
+    "Four fresh native Linux helper controls required; Mac runtime/helper outcomes do not qualify Linux.",
+    "Every cleanup PermissionError/OSError remains fatal; native branch observations must be reported rather than assumed.",
+    "Samecooperative1GiB/3.5GiBadmission,512MiB/2GiBabort,.2spoll,128MiBpolled/finaloutput,900schild1800sroot40minjob,Go700MiBsoftp2/serialSQLite. No hardcaps/reservation/wholehostaudit/continuous sourceSDK hash/processescapecontainment.",
+    "Source tree proof is reused immutable source identity plus byte equality; fresh hosted exacttree/source/raw/preimages/SDK proofs still required.",
+    "No source/integrationauthority transfer, fullPR/main/formal/protection/adoption/deployment claim; allheldactivation/privacy/policy/futuremodules preserved."
+  ],
+  "findings": []
+}

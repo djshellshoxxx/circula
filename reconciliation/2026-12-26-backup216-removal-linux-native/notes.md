@@ -1,0 +1,7 @@
+# Adoption and evidence scope
+
+Product source remains unchanged94f4, source supplement40d1339fba7bfa11651d702eaa599e488211931d. Its patch10822B/SHA5a1489e9ee8fc326452c274f21790987c174a7193efb1bfeb44b58874840bff0 applies once AFTER COMPLETE11a46, never main alone/draft1/old complete-aid stacking. backup_retention.go55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f and zz_retention_remove_errors_test.go494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871 are the two supplement payloads. All original keeper/trust and best-effort overwrite caveats remain.
+
+Use current reviewed V2 controller as the adaptation base, not historical Linux eleven-payload controller. The read-only plan in the Mac checkpoint was prepared before this fresh Linux claim; its historical NOT_CLAIMED status is not current ownership. Do not modify that frozen plan/profile or transfer its source-mode evidence. Linux tests and native controls require real execution before acceptance. Claims of full source/SDK hashing are host observations, with independent metadata/archivedbytes/RAW review; unarchived full source/allSDK are not locally rehashed.
+
+The prior Mac controller failure final-probe EPERM remains retained with cause unproved. The revised bounded-drain runtime passed Mac native selection with82skipKILL/0KILL. Its KILL branch has mock coverage only in that profile; new Linux native evidence must record its own observations, without asserting universal containment or causal resolution.

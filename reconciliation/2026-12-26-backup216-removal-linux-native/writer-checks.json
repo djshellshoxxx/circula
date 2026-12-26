@@ -1,0 +1,148 @@
+{
+  "scope": "Prepared claimed Linux controller adaptation; no native/Go execution or publication",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "python_command": "python -m unittest -v test_controller test_native_controls",
+  "python_result": {
+    "exit": 0,
+    "methods": 24,
+    "controller_methods": 20,
+    "native_control_mock_methods": 4,
+    "reported_seconds": 0.16
+  },
+  "runtime_dependencies": "Python stdlib only; imports/mocks executed successfully, no extra libraries required or installed",
+  "changed_controller_functions": [
+    "check_retention_result",
+    "execute",
+    "initialize",
+    "main",
+    "sample_capacity",
+    "validate_pass_events",
+    "workflow_admission"
+  ],
+  "new_function": "parse_meminfo",
+  "removed_function": "parse_vm_stat",
+  "runtime_differences": [
+    "Linux amd64 platform gate; exact Go1.26.12linuxamd64 CGO1 and SDK linux_amd64 paths",
+    "Bounded65537-byte MemAvailable read, strict positive kB parser, saved capacity observations, no observation subprocess",
+    "Native Linux classification/metadata and new prefix/workflow/message; no Windows crosscompile"
+  ],
+  "preserved_semantics": [
+    "cleanup_process_group and run function AST equal to MacV2",
+    "create_candidate/source_binding/source_manifest AST equal",
+    "Twelve product payloads/native helper/helper mock file byte equal to MacV2",
+    "57 identity/order/noSkipFail oracle preserved except native platform label",
+    "Native GoList explicitly requires Unixsymlink and new removal-reporting test"
+  ],
+  "parser_controls": [
+    "positive boundedread/no-subprocess",
+    "10 malformed byte stream inputs",
+    "read PermissionError preserved in observation",
+    "wrong architecture rejected before read"
+  ],
+  "capacity_gate_controls": [
+    "lowdisk and lowmemory workflow admission before SDK/child",
+    "lowdisk and lowmemory childabort before Popen"
+  ],
+  "cleanup_error_controls": "Six fatal EPERM stages, no probe retry after EPERM; grace-drain/noKILL, expiry/oneKILL and bounded final timeout retained",
+  "pins": {
+    "qualify.py": {
+      "bytes": 47807,
+      "sha256": "0c67f0e9c0ce7e4cdddd20807e358786f227b6be7582bed9854815068f9f6fa2",
+      "request_key": "controller_sha256"
+    },
+    "workflow.yml": {
+      "bytes": 3486,
+      "sha256": "7ca35613109511db70b16b75c8b434b5067b18400a9c32541b1456cdcdd45443",
+      "request_key": "workflow_sha256"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+      "request_key": "native_controls_sha256"
+    },
+    "backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "request_key": "backup_verify_sha256"
+    },
+    "lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "request_key": "lock_unix_sha256"
+    },
+    "lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "request_key": "lock_windows_sha256"
+    },
+    "lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "request_key": "lock_other_sha256"
+    },
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "request_key": "backup_retention_sha256"
+    },
+    "serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "request_key": "serve_sha256"
+    },
+    "backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "request_key": "backup_retention_test_sha256"
+    },
+    "backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "request_key": "backup_test_sha256"
+    },
+    "backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "request_key": "backup_rollback_test_sha256"
+    },
+    "backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "request_key": "test_sha256"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "request_key": "zz_retention_current_keeper_test_sha256"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "request_key": "zz_retention_remove_errors_test_sha256"
+    }
+  },
+  "request": {
+    "bytes": 9074,
+    "sha256": "24cd01fca661f81cfa645e3a74bf60ae01ed61366ce067eb2b43f9f804add4a4",
+    "status": "PREPARED",
+    "launch_authorized": false
+  },
+  "test_controller": {
+    "bytes": 20022,
+    "sha256": "ae19e1b35dd453161fce670d5e407c9f49d8cb3c216c3279a159307ab6b65947"
+  },
+  "test_native_controls": {
+    "bytes": 2940,
+    "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+  },
+  "limits": [
+    "Synthetic Python controls, not native Linux/Go/gofmt/compile acceptance",
+    "No extra deps, SDK/wrapper probes, download/build, product source edits, oldroot edits or shared publication",
+    "Host MemAvailable estimate is not reservation; cooperative resource bounds and original process group only"
+  ],
+  "local_incidents": [
+    "Initial unittest command ran from workspace parent after file preparation and failed module imports before tests; exact-newroot rerun22 methods PASS",
+    "Added lowcapacity admission/child mocks; final24 methods PASS",
+    "Initial static audit expected list omitted execute platform-message-only changes and failed before output write; corrected audit list, no source change or product/native failure"
+  ]
+}
