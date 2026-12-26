@@ -1,0 +1,115 @@
+{
+  "reviewer": "/root/remove_review",
+  "status": "NO_SOURCE_BLOCKERS_NATIVE_UNEXECUTED",
+  "finished": true,
+  "scope": "Supplement only above frozen COMPLETE11 a46; backup_retention.go and additive zz_retention_remove_errors_test.go, no source-owner/product-ref/integration transfer.",
+  "sources": {
+    "before.go": {
+      "bytes": 24221,
+      "sha256": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d"
+    },
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    },
+    "notes.md": {
+      "bytes": 4256,
+      "sha256": "bcf33e58aee60c365d4472a46a12aaa543b8b869e71ae7245df223fd0d20b2ab"
+    },
+    "supplement.patch": {
+      "bytes": 10822,
+      "sha256": "5a1489e9ee8fc326452c274f21790987c174a7193efb1bfeb44b58874840bff0"
+    },
+    "review-tree-proof.json": {
+      "bytes": 39205,
+      "sha256": "10c0f908c982203b2e5a9469f16662deb96ab7b4cca4576655e381cd0ef9a29b"
+    }
+  },
+  "preservation_checks": {
+    "original_functions": 11,
+    "only_original_function_changed": "applyRetentionPlanWithConfig",
+    "complete_pre_deletion_gate_and_context_prefix_byte_equal": true,
+    "other_ten_original_function_bodies_byte_equal": true,
+    "keeper_trust_alias_policy_counts_override_unchanged": true,
+    "existing_backupcrypt_snapshot_helpers_untouched": true
+  },
+  "behavior_review": [
+    "Plaintext order remains WAL, SHM, payload, manifest, anchor; encrypted order remains payload, manifest, anchor with no overwrite.",
+    "First removal failure stops later artifacts and targets; only completely cleaned targets enter returned list; already-completed prefix returned with error.",
+    "Absent artifacts and ErrNotExist unlink treated idempotently. Final-component symlinks/nonregular objects refused.",
+    "Plaintext overwrite delegates existing zeroFile only when singleLink admits; overwrite remains best effort and unreported, not physical erasure.",
+    "Callbacks are private function parameters, no shared mutable injection globals.",
+    "Filesystem PathError paths are stripped while errno remains unwrap-matchable. Typed contextual error avoids repeated prefixes; reviewed privacy fix returns the typed reported error instead of an outer PathError wrapper."
+  ],
+  "repaired_finding": {
+    "finding": "Draft already-contextualized branch returned original outer err; outer fs.PathError wrapping sanitized error could retain a private parent path.",
+    "severity_scope": "Source helper edge; current production callgraph did not establish an observed native leak.",
+    "repair": "Return reported typed sanitized failure and add TestRetentionRemovalNestedReportedErrorPrivacy; sixth proposed root preserves errors.Is and one prefix.",
+    "native_failure_or_assertion_waiver": false
+  },
+  "test_review": {
+    "proposed_roots": [
+      "TestRetentionRemovalStopsAtEveryArtifactFailure",
+      "TestRetentionRemovalCompletedPrefixAndOrder",
+      "TestRetentionRemovalCheckedHelper",
+      "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+      "TestRetentionRemovalFullPositiveControl",
+      "TestRetentionRemovalNestedReportedErrorPrivacy"
+    ],
+    "proposed_subtests": 12,
+    "identity_source": "Source-derived dynamic table/t.Run inventory, not Go discovery or execution.",
+    "coverage": "Eight plaintext/encrypted artifact failure positions, fail-fast/no metadata or later-target calls after failure, completed prefix/order/wipe flags, checked helper privacy/error paths, absent/ordinary positive controls, directory/symlink refusal, hardlink no-overwrite, complete real-temp-file cleanup, nested error privacy.",
+    "native_os_denial_witness": false,
+    "full_CLI_or_normal_keeper_gate_executed": false,
+    "fixtures": "Private temporary files plus deterministic callbacks; symlink/hardlink setup unavailable is fatal, not a passing skip."
+  },
+  "independent_tree_proof": {
+    "file": "review-tree-proof.json",
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "index_commands_exit0": 4,
+    "metadata_and_blob_read_commands_exit0": 5,
+    "paths_before": 2705,
+    "paths_after": 2706,
+    "only_changed_original": "cmd/circula/backup_retention.go",
+    "only_added": "cmd/circula/zz_retention_remove_errors_test.go",
+    "all_other_existing_metadata_entries_equal": 2704,
+    "base_preimage_exact_native_blob_readback": true
+  },
+  "runtime": {
+    "Python_stdlib_source_hash_and_native_Git_checks_executed": true,
+    "Go": false,
+    "gofmt": false,
+    "compile": false,
+    "Go_tests": false,
+    "race": false,
+    "native_platforms": false,
+    "formal_approval": false
+  },
+  "limits": [
+    "Source review can miss compilation, formatting and native behavior defects. All changed-tree Go gates remain unexecuted; no historical qualification transfers to this changed tree.",
+    "Operation is not transactional. Earlier artifacts/targets may already be overwritten or removed when a later error occurs; a failed unlink can leave an already overwritten prune target.",
+    "The returned removed prefix is only fully completed targets. Existing CLI error branch emits failure rather than its partial returned list; it does not claim applied success, but does not expose that partial list.",
+    "Existing private-directory/non-hostile-parent/path-race bounds remain; no universal filesystem transaction/race/timestamp/secure-erasure guarantee.",
+    "Existing owner adopts supplement once above COMPLETE11 after fresh source/head/preimage/reconciliation; not main alone or an alternate complete aid. Full intended-combination/native/formal/protection/integration gates remain owner work."
+  ],
+  "blockers": [],
+  "final_documentation_review": {
+    "accepted_source_scope": true,
+    "files": {
+      "README.md": {
+        "bytes": 5873,
+        "sha256": "3205837e5b38c84969c42457d752423d75f8294bb12e7722b9f1a5c3ac623c70"
+      },
+      "notes.md": {
+        "bytes": 4256,
+        "sha256": "bcf33e58aee60c365d4472a46a12aaa543b8b869e71ae7245df223fd0d20b2ab"
+      }
+    },
+    "findings": [],
+    "bounds": "Source-only supplement, unexecuted6proposedroots12subs, partial/deletion/overwrite/keeper-gate/ownership/old-proof-nontransfer bounds match inspected source. Root dependency-observations metadata is explicitly outside this independent source-review scope; no dependency logs or native CI independently reviewed here."
+  }
+}

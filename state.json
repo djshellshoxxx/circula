@@ -10,15 +10,24 @@
     {
       "id": "CORE-backup216-removal-reporting-20261226",
       "owner": "circula-backup216-removal-root-20261226",
-      "status": "active_isolated_source_repair",
+      "status": "released_source_review_accepted_native_unexecuted",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "base_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-reporting-20261226",
       "scope": "One isolated supplemental removal-error reporting repair above unchanged COMPLETE11; backup_retention.go plus additive deterministic regression tests only. Preserve keeper/trust/alias/policy/overwrite behavior, all old helpers and source-owner authority. No productrefs/PR/integration/oldprofile changes/activation.",
       "acceptance": "Propagate removal failures; stop subsequent artifact deletion; only fully cleaned targets enter removed list; preserve completed prefix and absent idempotence; no raw parent-path errors. Independent source/tests/tree review. Native Go unexecuted until genuinely new qualified profile; do not transfer old runtime proof to changed source.",
-      "workers_finished": false,
-      "claimed_at": "2026-12-26 19:43:08 UTC"
+      "workers_finished": true,
+      "claimed_at": "2026-12-26 19:43:08 UTC",
+      "writer_finished": true,
+      "reviewer_finished": true,
+      "checkpoint": "reconciliation/2026-12-26-backup216-removal-reporting/README.md",
+      "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+      "patch_sha256": "5a1489e9ee8fc326452c274f21790987c174a7193efb1bfeb44b58874840bff0",
+      "review_sha256": "0e0a547b4f50d36216284551d176018d813f12ab01837cf2520b904a193cadd1",
+      "result": "NO_SOURCE_BLOCKERS_NATIVE_UNEXECUTED;6proposedroots12subs;noGoformatter-compile-runtime-race/platformexecution",
+      "next": "Owner may adopt supplement ONCE above COMPLETE11 afterfreshownership/head/main/preimages/newerwork; NOTmainalone/draft1. Genuinely new source-bound qualification must first gofmt/compile then new tests+existingkeeper-positivepruning-lock regressions/intendedcomposition/fullnativeformalprotectiongates. Old a46/2eeb runtimeproofs doNOTqualify changed94f4tree. Alloldclosedprofiles unchanged; no newworkflow/job/rerun/cancel/productref/PR/merge/activation.",
+      "released_at": "2026-12-26 19:51:36 UTC"
     },
     {
       "id": "CORE-backup216-macos-native-20261226",
