@@ -1,0 +1,11 @@
+{
+  "baseline_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "prepared_tree": "262997e4e0362c0e822a5356316479aaf86d93d7",
+  "materialized_blob": "target only; missing unchanged blob contents permitted by mktree --missing/write-tree --missing-ok",
+  "corrections": [
+    "Initial root assertion compared tree endpoint commit SHA; separate commit metadata binds actual tree, all subtrees matched. No source/index mutation before assertion.",
+    "Initial write-tree omitted --missing-ok and rejected an unmaterialized unchanged blob. Explicit missing-object tree construction corrected after evidence; no full checkout claim."
+  ],
+  "limitation": "Native metadata-tree reconstruction; no original native commit or full checkout/ancestry proof"
+}

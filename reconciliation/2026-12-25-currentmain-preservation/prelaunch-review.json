@@ -1,0 +1,102 @@
+{
+  "reviewer": "independent preservation_review agent",
+  "scope": "Source-only prelaunch review; no Go execution, workflow dispatch, publication, product ref mutation, E2E, or runtime pass claim",
+  "status": "accepted_for_one_isolated_hosted_qualification",
+  "controller": {
+    "file": "repair/qualify.py",
+    "bytes": 20886,
+    "sha256": "56affa36a0be7b45e0a7b522d1ee7bb1b5b50081420601326458ba0940c5d071",
+    "python_ast_parse": true
+  },
+  "workflow": {
+    "file": "repair/workflow.yml",
+    "bytes": 3231,
+    "sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249",
+    "binding": "Workflow is selected by triggering GitHub receipt commit; request separately binds executed controller and inputs."
+  },
+  "source_binding": {
+    "baseline_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "prepared_tree_independently_recomputed": "262997e4e0362c0e822a5356316479aaf86d93d7",
+    "candidate_git_blob": "b5cfc66254e995f23aead66bcda836caa1fe8d96",
+    "commit_tree_metadata_reviewed": "main-commit.json confirms baseline tree; all 182 subtree IDs and 25 cached current blobs previously checked independently.",
+    "baseline_tree_symlinks": 0,
+    "baseline_tree_gitlinks": 0
+  },
+  "checks": {
+    "exact_baseline_commit_root_target_blob_and_sha256": true,
+    "source_and_receipt_separate_checkouts": true,
+    "isolated_environment_no_git_credentials_in_child_env": true,
+    "controller_candidate_fragment_patch_hash_binding": true,
+    "old_14_controls_byte_preserved": true,
+    "baseline_plus_fragment_hash_binding": true,
+    "red_exit_one_only_with_exact_six_negative_fail_and_two_positive_pass": true,
+    "red_exact_assertion_diagnostics_no_compilation_environment_stderr": true,
+    "red_finally_restores_original_full_source_manifest": true,
+    "normal_and_race_full_testutil_package_count_one_no_skips": true,
+    "green_requires_old_14_new_8_and_module_seed_scan": true,
+    "native_target_gofmt_go_vet": true,
+    "exact_sdk_go12612_hash_before_and_after": true,
+    "full_before_and_final_git_blob_sha256_source_manifests": true,
+    "only_target_and_generated_trace_final_mutation": true,
+    "generate_trace_once_then_check_recorded_head": true,
+    "clean_cli_build_exact_revision_and_vcs_modified_false_cgo_true": true,
+    "private_temp_umask077_raw_streams_fsync_hash_receipts": true,
+    "all_child_sessions_sigterm_then_sigkill_on_success_abort_timeout": true,
+    "root_2400s_child_900s_go_test_600s_limits": true,
+    "resource_admission_1GiB_disk_35GiB_mem_and_floor_512MiB_disk_2GiB_mem": true,
+    "failure_result_and_always_upload_evidence": true,
+    "no_application_start_e2e_push_or_product_ref_update": true
+  },
+  "traceability_check_review": {
+    "file": "traceability-main.go",
+    "finding": "-check reads Input header through headLineRe and assigns o.head before generate; it correctly checks the generated baseline-head inventory after local qualification commits.",
+    "provenance_limit": "Generated TRACE inventory is citation-only and not requirement closure or a tested-build claim."
+  },
+  "derived_formatting_limit": "Prepared tree binds raw candidate; gofmt may derive target bytes. Final formatted target is separately copied into final-source and exact final Git/SHA256 manifest, and must be assessed from hosted evidence.",
+  "pending": [],
+  "limitations": [
+    "Source review does not establish hosted runtime outcomes.",
+    "Cleanup is bounded by normal OS process-group signal semantics; hosted job timeout is a secondary outer bound.",
+    "Evidence artifact privacy follows repository/GitHub access; filesystem evidence is owner-only via umask 077.",
+    "Current seed guard retains lexical AST limits documented in independent-review.json."
+  ],
+  "final_request_seen": {
+    "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "prepared_tree": "262997e4e0362c0e822a5356316479aaf86d93d7",
+    "path": "internal/testutil/seed_report_test.go",
+    "source_blob": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+    "source_sha256": "88eec87aca65e19171583b7d7dc0b97d35d5b71f6c79e0320fc2c4a140592f7f",
+    "candidate_sha256": "8f158b89638031d70fbce781eeeae8ac058e25054fe2bae61624e98103978e31",
+    "controls_sha256": "255f275e39a3c8000e281bd54286d506e139047e4c689ed47b99a8bd7fba92db",
+    "baseline_controls_sha256": "334106b06cd6a5213e56b9cf1c7c9e9a10a222afd0dfb5d0f5e52b6a1855f87c",
+    "patch_sha256": "f94e2a902ba1dd631293cbb7b8df1662bf2803c22ba0bac79c040e4415e1862e",
+    "patch_bytes": 4997,
+    "status": "OPEN",
+    "prefix": "reconciliation/2026-12-25-currentmain-preservation/repair",
+    "controller_sha256": "56affa36a0be7b45e0a7b522d1ee7bb1b5b50081420601326458ba0940c5d071",
+    "workflow_sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249"
+  },
+  "final_request_sha256": "a38da4ff8ed9986e00e5449a3e45b930090c8a15403aecad9072e5bc9b8de55e",
+  "final_request_readback_checks": {
+    "open": true,
+    "prefix": true,
+    "baseline": true,
+    "baseline_tree": true,
+    "prepared_tree": true,
+    "target": true,
+    "original_blob": true,
+    "original_sha256": true,
+    "candidate_sha256": true,
+    "controls_sha256": true,
+    "red_source_sha256": true,
+    "patch_sha256": true,
+    "patch_bytes": true,
+    "controller_sha256": true,
+    "workflow_sha256": true,
+    "candidate_exact_fragment_suffix": true,
+    "original_control_block_preserved": true
+  },
+  "accepted_scope": "One isolated current-main QA-041 guard qualification on coordinator receipt trigger; local source commits only target and generated TRACE, no product ref update or app start. Acceptance is a prelaunch source review, not execution evidence."
+}

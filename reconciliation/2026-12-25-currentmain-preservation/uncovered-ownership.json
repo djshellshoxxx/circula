@@ -1,0 +1,408 @@
+{
+  "trees": [
+    {
+      "name": "antigravity/base-consolidation",
+      "sha": "c569850eedc3f200bdfb84be9fd7281e4555998c",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/consolidation",
+      "sha": "ab01305a62752c0060669a67bf5569373741c5de",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "41473fab4a156b73c22ea1bfd88f0f88b2342594"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/econ-sponsorship-engine",
+      "sha": "1ae9b9c279835b8efc3579fd3c77144eb6c077d2",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/privacy-selective-disclosure",
+      "sha": "7453f0fb86579632a65a59dd96ff9f2726dcdcf0",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/protocol-sdk-interop",
+      "sha": "6fbc91ec499a345f7cef479b20fbce001463f182",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/recovery-governance-ops",
+      "sha": "708b711a26c88835c16b953d6ccc28d2fd473070",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    },
+    {
+      "name": "antigravity/verifiable-state-ledger",
+      "sha": "1557aa15f474ef90004fcaaa21bdf3f770954a1b",
+      "truncated": false,
+      "target": {
+        "path": "internal/testutil/seed_report_test.go",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+        "size": 7878,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs/ad8cad9e38949d2533bde4c896be590ad1f9fa73"
+      },
+      "ownership": [
+        {
+          "path": "HANDOFF.md",
+          "sha": "3fa38299a74812156edd66ded18596b8982906c7"
+        },
+        {
+          "path": "docs/audits/read-only-security-2026-11-19/WORKER_HANDOFF.md",
+          "sha": "7c2b42fb8014e589925fccf7d482e70f8560ebdf"
+        },
+        {
+          "path": "docs/consolidation/HANDOFF.md",
+          "sha": "396145f3d6b8a2ca15917759d837edc60b32c45b"
+        },
+        {
+          "path": "docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+          "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a"
+        },
+        {
+          "path": "docs/econ/OWNERSHIP_MANIFEST.json",
+          "sha": "c0054a0b9e760dcd3f5a7ee474e946a462f84bbd"
+        },
+        {
+          "path": "docs/governance/OWNERSHIP-AND-HANDOFF.md",
+          "sha": "ce90fdc6c3484c14dcefc8e567b9c187cb10b63c"
+        },
+        {
+          "path": "docs/ops/coordination/HANDOFF.md",
+          "sha": "61f9f5c00de632249bd94d77d2a8da1f67922252"
+        },
+        {
+          "path": "docs/ops/coordination/ownership.json",
+          "sha": "507b0640079cb54ba0718213b9fb96a54a6e4b5e"
+        },
+        {
+          "path": "docs/protocols/PROTOCOL-OWNERSHIP.json",
+          "sha": "360d1e7f1561103f8f65a29f634946da57435d73"
+        },
+        {
+          "path": "docs/protocols/SDK-INTERFACE-HANDOFF.md",
+          "sha": "2e8ca4e113cfe7e7982157fb8499c0ead43993ab"
+        }
+      ]
+    }
+  ],
+  "manifests": [
+    {
+      "ref": "c569850eedc3f200bdfb84be9fd7281e4555998c",
+      "content": "{\n  \"schema\": \"circula-antigravity-ownership/1\",\n  \"generated_at\": \"2026-12-25T03:27:00Z\",\n  \"repo\": \"djshellshoxxx/circula\",\n  \"main_sha\": \"92e00eb4\",\n  \"base_consolidation_branch\": \"antigravity/base-consolidation\",\n  \"preserved_donor_stacks\": [\n    {\n      \"pr\": 232,\n      \"branch\": \"proto/protocol-integrity-consolidation\",\n      \"head_sha\": \"c4994ad\",\n      \"role\": \"Protocol integrity, verifiable state, offline verification, selective disclosure\"\n    },\n    {\n      \"pr\": 230,\n      \"branch\": \"feat/gov-round2-ui-consolidation\",\n      \"head_sha\": \"df54156\",\n      \"role\": \"Distributed 2-of-3 operator auth, delegations, policy objections, proposals, reviewer governance, 120m break-glass, governance UI\"\n    },\n    {\n      \"pr\": 213,\n      \"branch\": \"feat/econ-trading-ux-consolidation\",\n      \"head_sha\": \"e991277\",\n      \"role\": \"Pure economic engine composition, sponsorship credit, ABU-001, trading workflows, member UX/accessibility\"\n    },\n    {\n      \"pr\": 216,\n      \"branch\": \"ops/swarm-a-backup-dr\",\n      \"head_sha\": \"6e7c999\",\n      \"role\": \"Tiered backup retention, deep backup-verify, restore -dry-run, recovery-check\"\n    },\n    {\n      \"pr\": 217,\n      \"branch\": \"ops/swarm-b-admin-cli\",\n      \"head_sha\": \"3cf876c\",\n      \"role\": \"Modular admin CLI diagnostics, db-check, config-tool, storage-report, account-status, diag-report, breakglass-export\"\n    },\n    {\n      \"pr\": 218,\n      \"branch\": \"ops/swarm-c-consolidation\",\n      \"head_sha\": \"d19a747\",\n      \"role\": \"Deterministic CLI help, operational runbooks, branch audit\"\n    }\n  ],\n  \"respected_claude_code_occupied_paths\": [\n    \"sdk/rust/**\",\n    \"sdk/coordination/**\",\n    \"docs/protocols/interface-contract.json\",\n    \"internal/statecommit/**\",\n    \"internal/verifyevidence/**\",\n    \"internal/disclosure/**\",\n    \"internal/econ/credit_policy.go\",\n    \"internal/econ/trust.go\",\n    \"internal/econ/circulation.go\",\n    \"internal/econ/sponsorship.go\",\n    \"internal/econ/promo_grant.go\",\n    \"internal/econ/participation.go\",\n    \"internal/econ/abuse.go\",\n    \"internal/econ/composite.go\",\n    \"go.mod\",\n    \"go.sum\"\n  ],\n  \"antigravity_squads\": [\n    {\n      \"id\": \"squad-1-verifiable-state-ledger\",\n      \"missions\": [\"A\", \"B\"],\n      \"branch\": \"antigravity/verifiable-state-ledger\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-1-state-ledger\",\n      \"owned_paths\": [\n        \"internal/statebridge/**\",\n        \"cmd/circula/ag_state_commit.go\",\n        \"cmd/circula/ag_state_commit_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-2-econ-sponsorship-engine\",\n      \"missions\": [\"A\", \"C\", \"D\"],\n      \"branch\": \"antigravity/econ-sponsorship-engine\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-2-econ-app\",\n      \"owned_paths\": [\n        \"internal/econapp/**\",\n        \"cmd/circula/ag_econ.go\",\n        \"cmd/circula/ag_econ_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-3-privacy-selective-disclosure\",\n      \"missions\": [\"G\"],\n      \"branch\": \"antigravity/privacy-selective-disclosure\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-3-privacy\",\n      \"owned_paths\": [\n        \"internal/privacyapp/**\",\n        \"cmd/circula/ag_privacy.go\",\n        \"cmd/circula/ag_privacy_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-4-recovery-governance-ops\",\n      \"missions\": [\"E\", \"F\", \"H\"],\n      \"branch\": \"antigravity/recovery-governance-ops\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-4-recovery-ops\",\n      \"owned_paths\": [\n        \"internal/recoveryapp/**\",\n        \"cmd/circula/ag_recovery_ops.go\",\n        \"cmd/circula/ag_recovery_ops_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-5-protocol-sdk-interop\",\n      \"missions\": [\"I\", \"K\"],\n      \"branch\": \"antigravity/protocol-sdk-interop\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-5-sdk-interop\",\n      \"owned_paths\": [\n        \"internal/sdkbridge/**\",\n        \"internal/protocolcheck/ag_interop_test.go\",\n        \"site/app.js\",\n        \"site/index.html\",\n        \"site/styles.css\"\n      ]\n    },\n    {\n      \"id\": \"squad-6-live-browser-workflows\",\n      \"missions\": [\"J\"],\n      \"branch\": \"antigravity/consolidation\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/base-consolidation\",\n      \"owned_paths\": [\n        \"live browser e2e verification + workflow verification evidence\"\n      ]\n    }\n  ]\n}\n",
+      "encoding": "utf-8",
+      "sha": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a",
+      "display_url": "https://github.com/djshellshoxxx/circula/blob/c569850eedc3f200bdfb84be9fd7281e4555998c/docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+      "display_title": "ANTIGRAVITY-OWNERSHIP.json"
+    },
+    {
+      "ref": "ab01305a62752c0060669a67bf5569373741c5de",
+      "content": "{\n  \"schema\": \"circula-antigravity-ownership/1\",\n  \"generated_at\": \"2026-12-25T04:12:00Z\",\n  \"repo\": \"djshellshoxxx/circula\",\n  \"main_sha\": \"92e00eb4\",\n  \"base_consolidation_branch\": \"antigravity/base-consolidation\",\n  \"base_consolidation_sha\": \"c569850e\",\n  \"consolidation_branch\": \"antigravity/consolidation\",\n  \"preserved_donor_stacks\": [\n    {\n      \"pr\": 232,\n      \"branch\": \"proto/protocol-integrity-consolidation\",\n      \"head_sha\": \"c4994ad\",\n      \"role\": \"Protocol integrity, verifiable state, offline verification, selective disclosure\"\n    },\n    {\n      \"pr\": 230,\n      \"branch\": \"feat/gov-round2-ui-consolidation\",\n      \"head_sha\": \"df54156\",\n      \"role\": \"Distributed 2-of-3 operator auth, delegations, policy objections, proposals, reviewer governance, 120m break-glass, governance UI\"\n    },\n    {\n      \"pr\": 213,\n      \"branch\": \"feat/econ-trading-ux-consolidation\",\n      \"head_sha\": \"e991277\",\n      \"role\": \"Pure economic engine composition, sponsorship credit, ABU-001, trading workflows, member UX/accessibility\"\n    },\n    {\n      \"pr\": 216,\n      \"branch\": \"ops/swarm-a-backup-dr\",\n      \"head_sha\": \"6e7c999\",\n      \"role\": \"Tiered backup retention, deep backup-verify, restore -dry-run, recovery-check\"\n    },\n    {\n      \"pr\": 217,\n      \"branch\": \"ops/swarm-b-admin-cli\",\n      \"head_sha\": \"3cf876c\",\n      \"role\": \"Modular admin CLI diagnostics, db-check, config-tool, storage-report, account-status, diag-report, breakglass-export\"\n    },\n    {\n      \"pr\": 218,\n      \"branch\": \"ops/swarm-c-consolidation\",\n      \"head_sha\": \"d19a747\",\n      \"role\": \"Deterministic CLI help, operational runbooks, branch audit\"\n    }\n  ],\n  \"respected_claude_code_occupied_paths\": [\n    \"sdk/rust/**\",\n    \"sdk/coordination/**\",\n    \"docs/protocols/interface-contract.json\",\n    \"internal/statecommit/**\",\n    \"internal/verifyevidence/**\",\n    \"internal/disclosure/**\",\n    \"internal/econ/credit_policy.go\",\n    \"internal/econ/trust.go\",\n    \"internal/econ/circulation.go\",\n    \"internal/econ/sponsorship.go\",\n    \"internal/econ/promo_grant.go\",\n    \"internal/econ/participation.go\",\n    \"internal/econ/abuse.go\",\n    \"internal/econ/composite.go\",\n    \"go.mod\",\n    \"go.sum\"\n  ],\n  \"antigravity_squads\": [\n    {\n      \"id\": \"squad-1-verifiable-state-ledger\",\n      \"missions\": [\"A\", \"B\"],\n      \"branch\": \"antigravity/verifiable-state-ledger\",\n      \"head_sha\": \"1557aa15\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-1-state-ledger\",\n      \"owned_paths\": [\n        \"internal/statebridge/**\",\n        \"cmd/circula/ag_state_commit.go\",\n        \"cmd/circula/ag_state_commit_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-2-econ-sponsorship-engine\",\n      \"missions\": [\"A\", \"C\", \"D\"],\n      \"branch\": \"antigravity/econ-sponsorship-engine\",\n      \"head_sha\": \"1ae9b9c2\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-2-econ-app\",\n      \"owned_paths\": [\n        \"internal/econapp/**\",\n        \"cmd/circula/ag_econ.go\",\n        \"cmd/circula/ag_econ_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-3-privacy-selective-disclosure\",\n      \"missions\": [\"G\"],\n      \"branch\": \"antigravity/privacy-selective-disclosure\",\n      \"head_sha\": \"7453f0fb\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-3-privacy\",\n      \"owned_paths\": [\n        \"internal/privacyapp/**\",\n        \"cmd/circula/ag_privacy.go\",\n        \"cmd/circula/ag_privacy_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-4-recovery-governance-ops\",\n      \"missions\": [\"E\", \"F\", \"H\"],\n      \"branch\": \"antigravity/recovery-governance-ops\",\n      \"head_sha\": \"708b711a\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-4-recovery-ops\",\n      \"owned_paths\": [\n        \"internal/recoveryapp/**\",\n        \"cmd/circula/ag_recovery_ops.go\",\n        \"cmd/circula/ag_recovery_ops_test.go\"\n      ]\n    },\n    {\n      \"id\": \"squad-5-protocol-sdk-interop\",\n      \"missions\": [\"I\", \"K\"],\n      \"branch\": \"antigravity/protocol-sdk-interop\",\n      \"head_sha\": \"6fbc91ec\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/squad-5-sdk-interop\",\n      \"owned_paths\": [\n        \"internal/sdkbridge/**\",\n        \"internal/protocolcheck/ag_interop_test.go\",\n        \"site/app.js\",\n        \"site/index.html\",\n        \"site/styles.css\"\n      ]\n    },\n    {\n      \"id\": \"squad-6-live-browser-and-consolidation\",\n      \"missions\": [\"J\", \"K\", \"L\"],\n      \"branch\": \"antigravity/consolidation\",\n      \"worktree\": \"/home/antigravity/circula-ag-worktrees/consolidation\",\n      \"owned_paths\": [\n        \"cmd/circula/ag_full_integration_test.go\",\n        \"e2e/tests/ag-member-workflows.spec.js\",\n        \"docs/coordination/ANTIGRAVITY-OWNERSHIP.json\",\n        \"internal/protocolcheck/extended_conformance_test.go (reconciled BreakGlassMaxTTL 120m between #230 and #232)\"\n      ]\n    }\n  ]\n}\n",
+      "encoding": "utf-8",
+      "sha": "41473fab4a156b73c22ea1bfd88f0f88b2342594",
+      "display_url": "https://github.com/djshellshoxxx/circula/blob/ab01305a62752c0060669a67bf5569373741c5de/docs/coordination/ANTIGRAVITY-OWNERSHIP.json",
+      "display_title": "ANTIGRAVITY-OWNERSHIP.json"
+    }
+  ],
+  "scope": "Seven newly uncovered non-PR Antigravity trees untruncated; target blob equals main; two distinct ownership manifests read in full and exclude target. Owner activity never inferred ended. No broad branch/runtime equivalence claim."
+}

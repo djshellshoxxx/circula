@@ -1,0 +1,290 @@
+[
+  {
+    "label": "base",
+    "path": "docs/TODO.md",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "46e497b694cc594a6ad11616ed5ee9083aa7e2f5"
+  },
+  {
+    "label": "base",
+    "path": "docs/TRACEABILITY.md",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "b0953e5d30e31a05b8b64605846acab47967c32a"
+  },
+  {
+    "label": "base",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "6b760c2d32716ec2fc818e23aef09fbf33d9a6b8"
+  },
+  {
+    "label": "base",
+    "path": "docs/specs/12-quality-test-plan.md",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "e78df3d7429a5e6ff018988934ad6679e8c27fd1"
+  },
+  {
+    "label": "base",
+    "path": "go.mod",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "c0093b5ada9d577969c76ff938465002108ce6e5"
+  },
+  {
+    "label": "base",
+    "path": "go.sum",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "a04870f49dcca399319150954019d3839ab90b18"
+  },
+  {
+    "label": "base",
+    "path": "internal/api/export_memory_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9"
+  },
+  {
+    "label": "base",
+    "path": "internal/api/export_parallel_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "2f4227795289b1fa30516544dc0f44be632cd630"
+  },
+  {
+    "label": "base",
+    "path": "internal/domain/domain_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "090a42f9a1d469744898bee72116759dcf9e76bd"
+  },
+  {
+    "label": "base",
+    "path": "internal/econ/activity_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "b1eb4617f2ecae4137bc66b7293fa0b9ab7299ca"
+  },
+  {
+    "label": "base",
+    "path": "internal/econ/controller_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "b13064c4665909747ca1b233db6a951b608461fd"
+  },
+  {
+    "label": "base",
+    "path": "internal/econ/reward_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "8944b495363e8d406eac9ed776782469fdb19eb5"
+  },
+  {
+    "label": "base",
+    "path": "internal/pwlist/pwlist_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "544b45bbd1059484ef78000baa4ced7b709ae70a"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/export_reconcile_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "691d2046290e488924ee14da067057a9055972cb"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/ledger_prop_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "7b3cf51edd90f3c7fc8b6cbfa7d0b2e72e553fbc"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/ledger_property_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "66c5923f55b0bd0f88f2094de99888e85935cead"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/loadtest_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "d255f6527ea7a143cc21073644e4f1d31fa5c586"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/property_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "1cc76e25d2acb2d6ef12feb0980ab2026dee2cc9"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/qa001_sequences_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "28cb49510fe9f43c5469b7a97ce934efb87f8f0a"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/qa007_oversubscription_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "6ef0a644e352940df25ca42ab7f88ad220b4520a"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/stress_hotspot_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "4813c2fcd754a6c362017d885893f393a59f97e2"
+  },
+  {
+    "label": "base",
+    "path": "internal/service/stress_test.go",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "ed5f475dd869004ab4163ab20ce7a1c00cea3ed0"
+  },
+  {
+    "label": "base",
+    "path": "internal/web/static/app.js",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "7df6980fa1e14e6c281361270b48f4256387c854"
+  },
+  {
+    "label": "base",
+    "path": "scripts/test_app_messages.cjs",
+    "ref": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+    "sha": "9519b3b426d26dac4825335bcd68bff3ee7f572b"
+  },
+  {
+    "label": "current",
+    "path": "docs/TODO.md",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "19eed1f2d752bfbebeb754f4ff8b7221d01af925"
+  },
+  {
+    "label": "current",
+    "path": "docs/TRACEABILITY.md",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "a17cc1660840c8a16b7cbe5ac7cec20511698079"
+  },
+  {
+    "label": "current",
+    "path": "docs/legal/DEPENDENCIES.md",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "976fe3763ba024f20377fbea3fc7aec4ef7545ec"
+  },
+  {
+    "label": "current",
+    "path": "docs/specs/12-quality-test-plan.md",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "9db99d0ee2432a912ea5a1f49348f386d022160b"
+  },
+  {
+    "label": "current",
+    "path": "go.mod",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "5942e2d56d896cc7817dd279f6fddc0a7099be9b"
+  },
+  {
+    "label": "current",
+    "path": "go.sum",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "ff574081e81bd4a2e954be6e6309a2abdf261ae7"
+  },
+  {
+    "label": "current",
+    "path": "internal/api/export_memory_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9"
+  },
+  {
+    "label": "current",
+    "path": "internal/api/export_parallel_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "2f4227795289b1fa30516544dc0f44be632cd630"
+  },
+  {
+    "label": "current",
+    "path": "internal/domain/domain_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "090a42f9a1d469744898bee72116759dcf9e76bd"
+  },
+  {
+    "label": "current",
+    "path": "internal/econ/activity_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "b1eb4617f2ecae4137bc66b7293fa0b9ab7299ca"
+  },
+  {
+    "label": "current",
+    "path": "internal/econ/controller_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "b13064c4665909747ca1b233db6a951b608461fd"
+  },
+  {
+    "label": "current",
+    "path": "internal/econ/reward_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "8944b495363e8d406eac9ed776782469fdb19eb5"
+  },
+  {
+    "label": "current",
+    "path": "internal/pwlist/pwlist_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "544b45bbd1059484ef78000baa4ced7b709ae70a"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/export_reconcile_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "405d3414ced7087cceccf904216f2107fdc6497a"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/ledger_prop_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "50603fef8d75056bdd7831ef4c08084b6138b490"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/ledger_property_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "6bea770b4dd88aa2bb78d90cee312ca41fff2f84"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/loadtest_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "680ce0af8a116e28044530b90e10a1d734c3bc91"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/property_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "1cc76e25d2acb2d6ef12feb0980ab2026dee2cc9"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/qa001_sequences_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "8c1644b2688a10c028482e79897f7eebca2e9a19"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/qa007_oversubscription_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "ef919e5e2674fca381b6280bf5f14da765665127"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/stress_hotspot_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "2330b18baa0bfe8a3f7a4903359b688d41bca122"
+  },
+  {
+    "label": "current",
+    "path": "internal/service/stress_test.go",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "76ac2efcfba80e9f479eec4171ac2445c084f848"
+  },
+  {
+    "label": "current",
+    "path": "internal/web/static/app.js",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "7df6980fa1e14e6c281361270b48f4256387c854"
+  },
+  {
+    "label": "current",
+    "path": "scripts/test_app_messages.cjs",
+    "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "sha": "9519b3b426d26dac4825335bcd68bff3ee7f572b"
+  }
+]

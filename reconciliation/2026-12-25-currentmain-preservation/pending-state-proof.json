@@ -1,0 +1,7 @@
+{
+  "foreign_prefix_bytes_unchanged": 343,
+  "foreign_suffix_bytes_unchanged": 320822,
+  "only_owned_task_changed": true,
+  "old_status": "active_current_seed_guard_repair",
+  "new_status": "waiting_hosted_runner"
+}

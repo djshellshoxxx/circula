@@ -1,0 +1,482 @@
+{
+  "reviewer": "independent preservation_review agent",
+  "scope": "Read-only source preservation review; no runtime, native Go, product tests, branch closure, original RAW reconstruction, or historical semantic rerun",
+  "baseline": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+  "current_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "patch": {
+    "bytes": 62713,
+    "sha256": "b6cd5a00727b02a4918fb4ce345f07fd6e40d197a8e5d55aede98512d7534264",
+    "expected_match": true
+  },
+  "verification_method": "Python standard-library SHA256 and native Git blob-format SHA1; independent in-memory exact unified-hunk application to cached source, no Go executed",
+  "all_source_checks_pass": true,
+  "class_counts": {
+    "differing_from_base_and_old_final": 11,
+    "identical_to_old_final": 3,
+    "identical_to_old_base": 10,
+    "absent": 3
+  },
+  "source_checks": [
+    {
+      "path": "docs/TODO.md",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "docs/TRACEABILITY.md",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "docs/legal/DEPENDENCIES.md",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "docs/specs/12-quality-test-plan.md",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "go.mod",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "go.sum",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/api/export_memory_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/api/export_parallel_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/domain/domain_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/econ/activity_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/econ/controller_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/econ/reward_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/pwlist/pwlist_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/export_reconcile_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/ledger_prop_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/ledger_property_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/loadtest_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/property_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/qa001_sequences_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/qa007_oversubscription_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/stress_hotspot_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/service/stress_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/testutil/testrand/import_guard_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/testutil/testrand/testrand.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/testutil/testrand/testrand_test.go",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "internal/web/static/app.js",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    },
+    {
+      "path": "scripts/test_app_messages.cjs",
+      "old_index_match": true,
+      "new_index_match": true,
+      "patch_recovery_match": true,
+      "classification_match": true,
+      "old_final_metadata_match": true,
+      "current_metadata_match": true
+    }
+  ],
+  "preservation_findings": [
+    "All eight differing service files independently diffed against old base; current versions implement alternate seed logging. Their present implementation must be retained.",
+    "Three current dependency files already match old-final exactly.",
+    "Three old helper paths are absent, but current internal/testutil/seed_report_test.go provides an alternate AST guard; absent helper is not evidence of absent seed enforcement.",
+    "Three differing documentation files must not be wholesale replaced. Current TODO records existing seed guard; spec/TRACE QA-041 remaining-text is conservative/stale and does not establish QA-041 closure.",
+    "Two JavaScript target files are exact old-base preimages and carry remaining timer changes; current one-file QA-041 guard scope must not silently include them."
+  ],
+  "current_guard": {
+    "sha256": "88eec87aca65e19171583b7d7dc0b97d35d5b71f6c79e0320fc2c4a140592f7f",
+    "bytes": 7878,
+    "source_findings": [
+      {
+        "id": "seed-all-inputs",
+        "severity": "high",
+        "example": "rand.NewPCG(seed, stream) with only seed logged",
+        "finding": "Any one common identifier marks the whole site reported, allowing an unreported second dynamic seed input."
+      },
+      {
+        "id": "non-value-identifiers",
+        "severity": "high",
+        "example": "rand.NewSource(int64(seed)) plus t.Logf(\"other=%d\", int64(other))",
+        "finding": "Conversion/helper identifier int64 is collected from both expressions and can incorrectly mark unlogged seed reported."
+      },
+      {
+        "id": "const-shadowing",
+        "severity": "medium",
+        "example": "file-level const seed = 1 followed by f(seed int64) using rand.NewSource(seed)",
+        "finding": "File-wide const-name collection ignores scope and can exempt nonconstant shadowing parameters."
+      },
+      {
+        "id": "method-name-receivers",
+        "severity": "medium",
+        "finding": "Any selector with Logf/Error/etc is credited without establishing testing receiver; rand import aliases are also matched by name without shadow scope."
+      }
+    ]
+  },
+  "limitations": [
+    "This review validates cached content and patch internal consistency. Immutable API/tree binding depends on separate root evidence, not these hash checks alone.",
+    "Only source deductions of false-negative examples; none were executed with Go.",
+    "No original local RAW roots are available and no historical runtime qualification was repeated.",
+    "Current CI metadata is not a product pass."
+  ],
+  "next_review": "Await complete hosted artifact/logs for run 51868758258; do not poll or retrigger.",
+  "current_tree_review": {
+    "source_file": "main-tree.json",
+    "entries": 2893,
+    "truncated": false,
+    "independently_computed_root_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "subtree_ids_checked": 182,
+    "subtree_mismatches": 0,
+    "cached_current_file_blob_bindings_checked": 25,
+    "missing_paths": 0,
+    "blob_mismatches": 0,
+    "binding_limit": "Tree JSON top-level sha is current commit ID; separate immutable commit-to-root-tree metadata must establish root tree binding.",
+    "commit_to_tree_binding": "Independently read main-commit.json: exact current commit 92e00eb4d805d62d62c84956b86c43b3b71a4350 tree is 4257381893b828d1a0e14989bb2c81bd3ca9cfcd, matching independently computed root/subtrees and 25 cached file blobs."
+  },
+  "repair_source_review": {
+    "file": "repair/seed_report_test.go",
+    "bytes": 10172,
+    "sha256": "8f158b89638031d70fbce781eeeae8ac058e25054fe2bae61624e98103978e31",
+    "original_14_controls_and_test_function_identical": true,
+    "new_test_function_count": 1,
+    "new_controls": 8,
+    "new_negative_controls": 6,
+    "new_positive_controls": 2,
+    "regression_controls_exact_new_block_match": true,
+    "regression_controls_sha256": "255f275e39a3c8000e281bd54286d506e139047e4c689ed47b99a8bd7fba92db",
+    "baseline_red_source_prediction": {
+      "not_executed": true,
+      "expected_exact_failing_subcases": [
+        "PCG only first seed logged",
+        "PCG only second seed logged",
+        "PCG converted only first seed logged",
+        "PCG called only first seed logged",
+        "NewSource unrelated converted value logged",
+        "NewSource unrelated called value logged"
+      ],
+      "baseline_expected_got": 0,
+      "each_case_wants": 1,
+      "explanation": "Old site-wide any-identifier intersection accepts one logged seed or shared conversion/helper call target; all six planted gaps are therefore falsely accepted by old logic."
+    },
+    "fix_assessment": [
+      "Each nonconstant constructor argument now gets a separate input-name map; all maps need a logged identifier.",
+      "collectIdents recursively inspects call arguments while excluding the entire call target, preventing shared conversion/helper identifiers from standing in for seed inputs.",
+      "Constant arguments remain exempt, and both compliant new cases retain a matching logged input for each dynamic argument.",
+      "Original imports, constructors, scanning rules, constant handling, method-name logging recognition, and existing controls are retained."
+    ],
+    "limits": [
+      "Within one compound argument, only one collected input need match, so complete expression/value reporting is not proved.",
+      "Constant and import identity are still name based; lexical shadowing and dot imports remain outside fix.",
+      "Log/Error/Fatal receiver identity is not type checked.",
+      "Logging is aggregated across a top-level function; control flow, execution order, closure scope and interprocedural seed replay are not proved.",
+      "No Go parser/compiler/test execution performed by independent reviewer; expected RED and GREEN remain source predictions until hosted evidence."
+    ],
+    "source_level_blockers": [],
+    "status": "Source-level review complete; await controller prelaunch and hosted final evidence."
+  },
+  "prepared_tree_review": {
+    "independent_git_serialization_root": "262997e4e0362c0e822a5356316479aaf86d93d7",
+    "target_git_blob": "b5cfc66254e995f23aead66bcda836caa1fe8d96",
+    "only_target_changed": true,
+    "native_git_readonly_checks": [
+      {
+        "argv": [
+          "git",
+          "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+          "diff",
+          "--cached",
+          "--check",
+          "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+        ],
+        "git_index_file": "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/repair/verify.index",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "git",
+          "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+          "diff",
+          "--cached",
+          "--raw",
+          "--no-abbrev",
+          "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+        ],
+        "git_index_file": "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/repair/verify.index",
+        "exit": 0,
+        "stdout": ":100644 100644 ad8cad9e38949d2533bde4c896be590ad1f9fa73 b5cfc66254e995f23aead66bcda836caa1fe8d96 M\tinternal/testutil/seed_report_test.go\n",
+        "stderr": ""
+      }
+    ],
+    "limitation": "Native metadata object database with unchanged blob contents intentionally missing; this is not a full checkout or locally reconstructed original commit."
+  },
+  "prelaunch_review": {
+    "file": "prelaunch-review.json",
+    "sha256": "ac78b8f1a1befada95df791d2a2812cc04b2698a7b9d79c5861cd6b78748fd8a",
+    "status": "accepted_for_one_isolated_hosted_qualification",
+    "request_sha256": "a38da4ff8ed9986e00e5449a3e45b930090c8a15403aecad9072e5bc9b8de55e",
+    "controller_sha256": "56affa36a0be7b45e0a7b522d1ee7bb1b5b50081420601326458ba0940c5d071",
+    "workflow_sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249",
+    "runtime_claim": false
+  },
+  "census_and_ownership_review": {
+    "scope": "Independent cached metadata/source-binding consistency only; no ancestry, takeover, owner-inactivity, whole-branch semantic preservation, cryptographic analysis, or runtime equivalence claim.",
+    "source_sha256": {
+      "old-inventory.json": "f514d7e9a9eec59f04ca5a6783ebb6f3f2c1dacf714d04eff64199333b9ec245",
+      "current-inventory.json": "ede605bc67ebc303db6904758121e61b73987050f0a9ddae24f7beac91e3e041",
+      "census-delta.json": "94da366cc737d68be64b9d99427ba48fac5e2d8b1ae04c04cea60e4c4e3f12b7",
+      "head-coverage.json": "8b5a09c77449903f71f8e78137764481684a65ff11d1601a3f23de50937384a3",
+      "pr-file-coverage.json": "c140d6fa064299c7343d5baf957d595b3d58bf2ff1bad989ebcd5c632b6bebb2",
+      "uncovered-ownership.json": "2cc37182a390b1e781a016b1ffb9cf3382114856b01f19ed1416a4302d35aac9",
+      "README.md": "8cf5353519a9b8dd18434baf7ac004009d3236d8e8ec90ac930961c01960b6af"
+    },
+    "historical_unique_heads": 213,
+    "current_unique_heads": 262,
+    "head_pages": [
+      100,
+      100,
+      62,
+      0
+    ],
+    "exact_recomputed_delta": {
+      "added": 53,
+      "removed": 4,
+      "changed_common": 7
+    },
+    "all_delta_name_sha_pairs_match": true,
+    "head_coverage_exact_all_added_changed": 60,
+    "all_head_coverage_metadata_only": true,
+    "all_open_pr_links_exact_current_pr_ids": 31,
+    "pr_path_lists_exact_current_pr_ids": 31,
+    "pr_total_path_entries": 516,
+    "pr_paths_unique_within_each_list": true,
+    "guard_overlap_paths": 0,
+    "seven_antigravity_review": {
+      "exact_new_heads_without_open_pr": 7,
+      "all_snapshot_head_shas_match": true,
+      "all_reported_untruncated": true,
+      "all_target_blob": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+      "all_target_bytes": 7878,
+      "all_seven_manifest_blob_references_covered_by_two_full_contents": true,
+      "manifest_checks": [
+        {
+          "ref": "c569850eedc3f200bdfb84be9fd7281e4555998c",
+          "git_blob": "bb33bee29372b8e6e31014f7e7bb4b09f7a0b52a",
+          "declared_blob_match": true,
+          "patterns_checked": 34,
+          "target_matches": []
+        },
+        {
+          "ref": "ab01305a62752c0060669a67bf5569373741c5de",
+          "git_blob": "41473fab4a156b73c22ea1bfd88f0f88b2342594",
+          "declared_blob_match": true,
+          "patterns_checked": 37,
+          "target_matches": []
+        }
+      ],
+      "ownership_exclusions_match": true
+    },
+    "global_owner_status": "active with workers_finished false; no activity-ended inference. source_workers_finished true does not close integration ownership.",
+    "readme_review": "Counts, 27-path categories, current-main 2711-blob inventory, preserved alternative logging, selected timer uniqueness, lexical detector limits, pending runtime status and no whole-branch/29-disposition closure claims are consistent with cached evidence.",
+    "limitations": [
+      "PR cache contains resulting path lists but no individual page receipts or total changed_files fields; independent reviewer verifies supplied 31-list coverage and overlap, not fresh pagination completeness.",
+      "Seven branch tree summaries expose target/ownership metadata, not complete branch contents. Their reported untruncated status and exact target match do not establish ancestry or semantic equivalence.",
+      "Recent-closed coverage is explicitly first100 sorted-updated ending 2026-11-20, not complete historical acceptance.",
+      "Census is a snapshot taken before this round coordinator receipt commits; coordinator has advanced afterward without changing product refs.",
+      "Queued hosted job is unexecuted until actual run evidence is reviewed."
+    ]
+  },
+  "closure_advice": {
+    "hazard": "Changing request OPEN to CLOSED matches existing push-path trigger; unguarded workflow would start validation and fail OPEN assertion. No closure mutation has occurred.",
+    "recommended_minimal_guard": "On closure commit, retain repository/ref job conditions and add exact github.sha equality to original launched coordinator commit a7605b37e5c679d6738cca2ca8b075104ddf9502.",
+    "reason": "Exact immutable launch ID cannot be matched by a later closure or same-message future commit. Original queued workflow remains unchanged.",
+    "timing": "Close only after original hosted run is terminal and reviewed; if handing off queued work, leave OPEN and report pending.",
+    "expected_accounting": "One qualification execution; closure push can create one metadata-only skipped job/run with zero Go/runner execution. Read back exact closure mutation and skipped metadata.",
+    "status": "Advice only; reviewer made no workflow/request changes or publication."
+  }
+}

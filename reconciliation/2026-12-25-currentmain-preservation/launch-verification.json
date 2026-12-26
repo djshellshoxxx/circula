@@ -1,0 +1,65 @@
+{
+  "commit": "a7605b37e5c679d6738cca2ca8b075104ddf9502",
+  "parent": "0e4874aac3244fcfd4d66446fbecff31c1398dbc",
+  "tree": "13aa007fb2f059c7ea344a76266174fba0f25f82",
+  "paths": [
+    ".github/workflows/circula-qa041-current-guard.yml",
+    "reconciliation/2026-12-25-currentmain-preservation/README.md",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/qualify.py",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/regression-controls.txt",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/repair.patch",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/request.json",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/seed_report_test.go",
+    "reconciliation/2026-12-25-currentmain-preservation/repair/workflow.yml"
+  ],
+  "stateUnchanged": true,
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/README.md",
+      "sha": "1cec0227325151ed6da087eb8c093edb511742e7",
+      "chars": 5600
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/qualify.py",
+      "sha": "c8287cfd84312e688aaa26f82e945363d237abe4",
+      "chars": 20886
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/request.json",
+      "sha": "084361e339e67d9ca18da6ee7e06158352b0d0ca",
+      "chars": 1045
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/repair.patch",
+      "sha": "f9c3efa509589fc9011fc777f2244abfd9fd5fb9",
+      "chars": 4997
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/seed_report_test.go",
+      "sha": "b5cfc66254e995f23aead66bcda836caa1fe8d96",
+      "chars": 10172
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/regression-controls.txt",
+      "sha": "c7da522d6572d4f5b91dc5cba0622df3121f40fc",
+      "chars": 1894
+    },
+    {
+      "path": "reconciliation/2026-12-25-currentmain-preservation/repair/workflow.yml",
+      "sha": "029f2686cd390877279bd9b1730c128174ba4973",
+      "chars": 3231
+    },
+    {
+      "path": ".github/workflows/circula-qa041-current-guard.yml",
+      "sha": "029f2686cd390877279bd9b1730c128174ba4973",
+      "chars": 3231
+    }
+  ],
+  "post_ref": "a7605b37e5c679d6738cca2ca8b075104ddf9502",
+  "post_whole_state_unchanged": true,
+  "expected_head": "0e4874aac3244fcfd4d66446fbecff31c1398dbc",
+  "force": false,
+  "run": 51868758258,
+  "job": 160360573508,
+  "prelaunch_review": "accepted; source-only"
+}

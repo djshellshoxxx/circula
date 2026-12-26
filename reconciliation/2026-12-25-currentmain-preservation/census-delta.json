@@ -1,0 +1,280 @@
+{
+  "before": 213,
+  "now": 262,
+  "pages": [
+    100,
+    100,
+    62,
+    0
+  ],
+  "added": [
+    {
+      "name": "antigravity/base-consolidation",
+      "sha": "c569850eedc3f200bdfb84be9fd7281e4555998c"
+    },
+    {
+      "name": "antigravity/consolidation",
+      "sha": "ab01305a62752c0060669a67bf5569373741c5de"
+    },
+    {
+      "name": "antigravity/econ-sponsorship-engine",
+      "sha": "1ae9b9c279835b8efc3579fd3c77144eb6c077d2"
+    },
+    {
+      "name": "antigravity/privacy-selective-disclosure",
+      "sha": "7453f0fb86579632a65a59dd96ff9f2726dcdcf0"
+    },
+    {
+      "name": "antigravity/protocol-sdk-interop",
+      "sha": "6fbc91ec499a345f7cef479b20fbce001463f182"
+    },
+    {
+      "name": "antigravity/recovery-governance-ops",
+      "sha": "708b711a26c88835c16b953d6ccc28d2fd473070"
+    },
+    {
+      "name": "antigravity/verifiable-state-ledger",
+      "sha": "1557aa15f474ef90004fcaaa21bdf3f770954a1b"
+    },
+    {
+      "name": "claude-web/sdk/cps013-pins",
+      "sha": "ed9fe98335b64c00f63a7b91ed418019a2e74d72"
+    },
+    {
+      "name": "claude-web/sdk/dedupe-core-crypto",
+      "sha": "bd2287421d4a0460c5936dea5c83c8c5cc203a8a"
+    },
+    {
+      "name": "claude-web/sdk/error-surface",
+      "sha": "38649bf6ed8029c85a9d1ac0173a96112f30bd8e"
+    },
+    {
+      "name": "claude-web/sdk/go-json-differential",
+      "sha": "53626a658d650faf1b06f72b1978bb48a1b0a2de"
+    },
+    {
+      "name": "claude-web/sdk/kat-crypto",
+      "sha": "0c81b1c9e173f1248de419761369441e8591448f"
+    },
+    {
+      "name": "claude-web/sdk/ledger-spec-gaps",
+      "sha": "db80d9b6c6c553c0ef585bc52b92fdc1706027ea"
+    },
+    {
+      "name": "claude-web/sdk/portability-matrix",
+      "sha": "5a1fbf93b85c825466a395b4d7914427bb66e7b3"
+    },
+    {
+      "name": "claude-web/sdk/sdk-facade",
+      "sha": "841fcb260aa8ef759471618e5f54f098cef4043c"
+    },
+    {
+      "name": "claude-web/sdk/secrets-hygiene",
+      "sha": "8596727269d91e728bfac36ce2d1ffc9e374e584"
+    },
+    {
+      "name": "claude-web/sdk/snapshot-verifier",
+      "sha": "a8de9f2cbd3f1d1543c1aa009e8f26a81a167b03"
+    },
+    {
+      "name": "claude-web/sdk/wasm-coverage",
+      "sha": "830363f65a3311aac04a403015d6af339b5c4744"
+    },
+    {
+      "name": "claude-web/sdk/wasm-hardening",
+      "sha": "471b6775675592239c2e4b50d58540b238c7b3e6"
+    },
+    {
+      "name": "claude/app-ops-readiness",
+      "sha": "60e3422b0d712f328df26e1f29801b04d05ccee0"
+    },
+    {
+      "name": "claude/backup-status-unsigned",
+      "sha": "bd4204df69b5af09a1827bdeb463b00e1b6d86ad"
+    },
+    {
+      "name": "claude/gifted-mayer-ofyjnw",
+      "sha": "8236f48e81f8ae8b5fc85335493660036739c116"
+    },
+    {
+      "name": "claude/sdk-open-items",
+      "sha": "63f6e6cd37c0279c69a0283db7b871fd0e2de0a7"
+    },
+    {
+      "name": "claude/upbeat-lovelace-ptksrl",
+      "sha": "b7bc5af85bfbaecf1b568219502c8e0bbbe5193a"
+    },
+    {
+      "name": "dependabot/github_actions/actions-9da9c21e66",
+      "sha": "3681b48b2fa0bb47f871b721d353559c1d669280"
+    },
+    {
+      "name": "dependabot/go_modules/golang.org/x/crypto-0.62.0",
+      "sha": "4026424750f6dc458b015be9986f391e6f741bb3"
+    },
+    {
+      "name": "dependabot/go_modules/modernc.org/libc-1.83.3",
+      "sha": "6b1c165255010a1798ab37db3feedd0433007083"
+    },
+    {
+      "name": "feat/econ-engine-credit-circulation",
+      "sha": "25a26c20acf50aee1c2f81f0a03e272ec2f511c7"
+    },
+    {
+      "name": "feat/econ-genuine-participation",
+      "sha": "f22fc2b68d54f01f6e97923ce0c7812535105128"
+    },
+    {
+      "name": "feat/econ-sponsorship-credit",
+      "sha": "68d9e29d45e6f2ec4c229a5e0bb2d2ce5c71cd0f"
+    },
+    {
+      "name": "feat/econ-trading-ux-consolidation",
+      "sha": "e9912775438721c07989229c11c787658fcc871f"
+    },
+    {
+      "name": "feat/gov-a-distributed-authority",
+      "sha": "ae7e9ba83d7606124a090f2afa3876a384e918cb"
+    },
+    {
+      "name": "feat/gov-b-community-governance",
+      "sha": "16cc4b1dc15e7a0ef384e2f1f7806db34b027812"
+    },
+    {
+      "name": "feat/gov-c-emergency-authority",
+      "sha": "b094a16ded8cea26c870789425eaf8a5b35af153"
+    },
+    {
+      "name": "feat/gov-d-governance-ui",
+      "sha": "88ea8a578e3af5994bea4312ecb0c5edebcfe277"
+    },
+    {
+      "name": "feat/gov-round2-ui-consolidation",
+      "sha": "df54156ba2515fa20f44263c547889aa9dfa65a5"
+    },
+    {
+      "name": "feat/member-ux-accessibility",
+      "sha": "c8e5c5733129ce0615a7ae9cd5f18491326c7b66"
+    },
+    {
+      "name": "feat/trading-marketplace-workflows",
+      "sha": "9f70b204fc07f6c306aed1d9a41f774bf59ed5f2"
+    },
+    {
+      "name": "nodata/wizardly-mendel-ucp0kv",
+      "sha": "117d4592fce9f44a1e339470b7649576848bb20d"
+    },
+    {
+      "name": "ops/swarm-a-backup-dr",
+      "sha": "6e7c999b7c02ff4f3f85256b68235c8f923a921f"
+    },
+    {
+      "name": "ops/swarm-b-admin-cli",
+      "sha": "3cf876c014c01e33fabee83490677ed7951fe46a"
+    },
+    {
+      "name": "ops/swarm-c-consolidation",
+      "sha": "d19a747a1f25edc3a6759fe336e3d96cc2a04ec8"
+    },
+    {
+      "name": "proto/protocol-integrity-consolidation",
+      "sha": "c4994adba252711660751641f3c960b33a187175"
+    },
+    {
+      "name": "proto/swarm-a-verifiable-state",
+      "sha": "ce0765cc7e7ce9c6780dcf81889887c6e7ca270e"
+    },
+    {
+      "name": "sdk/coordination-round2-refresh",
+      "sha": "19cee8b54172c8446ed89250947e79bbb68057ea"
+    },
+    {
+      "name": "sdk/core-wire-codes-conformance",
+      "sha": "c4a35cdfc7e2a38db31fba94b8f0df90b054569e"
+    },
+    {
+      "name": "sdk/crypto-sa13-crosschecks-ct",
+      "sha": "ec4aae13da8ff375c08846915d19acd6fdedc9cf"
+    },
+    {
+      "name": "sdk/portability-dx-examples-lints",
+      "sha": "b6bcf1a68f10bc9ec5e6f3fd68da98a3f03c8c68"
+    },
+    {
+      "name": "sdk/repair-196-portability-matrix",
+      "sha": "370cadf45ebdb1a11268532d4e290a5092979268"
+    },
+    {
+      "name": "sdk/repair-202-backup-hardening",
+      "sha": "ea868e15114d5425db13c1f7a05beff303aac443"
+    },
+    {
+      "name": "sdk/repair-203-snapshot-nostd",
+      "sha": "3e3e2d5041b0a4ac6c8619c8db37cf47f45957a4"
+    },
+    {
+      "name": "sdk/repair-205-ledger-hardening",
+      "sha": "564c6b0c9997d4313289c8ec49dbe0452cd0b904"
+    },
+    {
+      "name": "sdk/wasm-expanded-ops",
+      "sha": "2e61aeda5659250b401ba56eb21d7a4021e0a44a"
+    }
+  ],
+  "removed": [
+    {
+      "name": "dependabot/github_actions/actions-ddab5156e4",
+      "sha": "f2c2c0610493bcbfbf3795a8ef93e67c1fede4bc"
+    },
+    {
+      "name": "dependabot/go_modules/golang.org/x/crypto-0.61.0",
+      "sha": "c36d2744202163f387240d8f55cef2c18f33a3ee"
+    },
+    {
+      "name": "dependabot/go_modules/modernc.org/libc-1.83.2",
+      "sha": "e508d11a9e9bd31b26934a0341e8699442a3805e"
+    },
+    {
+      "name": "feat/fr095-arc016-pr174-completion",
+      "sha": "8a007b4a8b34a410ed9aaadfe11fdffed3743fcb"
+    }
+  ],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "old": "a175c82d32423230b92c548013cf4bb806cfddb4",
+      "new": "bbd01f0441c6a90ab46d268400a5b0ac1a39560b"
+    },
+    {
+      "name": "claude/held-owner-decisions-179749604827470",
+      "old": "145e6cec868723775290d796204ab621c32efd3d",
+      "new": "6500007d5104ba4fc2eac5a93a4e9b5903239244"
+    },
+    {
+      "name": "dependabot/go_modules/github.com/getkin/kin-openapi-0.154.0",
+      "old": "437350b9be3064133d5b5d438b590e2f5b67de4a",
+      "new": "457d7142aeef84e88d6583b2517b23d45f398c55"
+    },
+    {
+      "name": "docs/expanded-engineering-specifications",
+      "old": "67900e8a81454b74a8becabc88406aaab08da251",
+      "new": "2198d29829f605be05be0e896cc3641ce2f94520"
+    },
+    {
+      "name": "docs/future-feature-roadmap-2026-12-18",
+      "old": "4fa5f908deb2abc972d0a83d2e387eee325cfdf9",
+      "new": "941c4787fc1572d74a955beabfc9d69e64197b2b"
+    },
+    {
+      "name": "docs/protocol-specification-formalization",
+      "old": "4a1e58a8a421b297892bc59306d70876bfe79b16",
+      "new": "cae030fcb4014316b5fbf34a7ff5a12a20f84894"
+    },
+    {
+      "name": "main",
+      "old": "182e85be48125684be6547b01c29f5e36cbe0f7f",
+      "new": "92e00eb4d805d62d62c84956b86c43b3b71a4350"
+    }
+  ],
+  "coverage": "Full head-name/SHA metadata census; new/changed/unresolved content classification incomplete beyond selected27-path main preservation and31openPR path overlap. 29 inherited historical semantic dispositions remain uncertain."
+}
