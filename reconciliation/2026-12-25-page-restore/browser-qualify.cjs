@@ -122,7 +122,7 @@ async function main() {
       await page.waitForFunction(() => window.clockMoved === true, null, { timeout: 5000 });
       result.bClock = await page.evaluate(key => Number(localStorage.getItem(key)), key);
       await page.goBack({ waitUntil: 'commit', timeout: 15000 });
-      await page.waitForURL(a, { timeout: 10000 });
+      await page.waitForFunction(expected => location.href === expected, a, { timeout: 10000 });
       await page.waitForFunction(() => Array.isArray(window.nativePageEvents) && nativePageEvents.some(e => e.type === 'pageshow'), null, { timeout: 5000 });
       // Give restored handlers one rendering turn; elapsed real time is logged.
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -139,7 +139,19 @@ async function main() {
       if (result.pageErrors.length) throw new Error('page JavaScript errors');
       if (result.requests.some(r => !r.url.startsWith(origin + '/') || r.method !== 'GET' || !['/a', '/b', '/app.js', '/favicon.ico'].includes(new URL(r.url).pathname))) throw new Error('unexpected browser request');
       result.status = kind === 'baseline' ? 'EXPECTED_BASELINE_RED' : 'CANDIDATE_GREEN';
-    } catch (error) { result.error = String(error.stack || error); result.status = 'NOTPASS'; }
+    } catch (error) {
+      result.error = String(error.stack || error); result.status = 'NOTPASS';
+      try { result.failureURL = page.url(); }
+      catch (urlError) { result.failureURLError = String(urlError); }
+      let captureTimer;
+      try {
+        result.failureSnapshot = await Promise.race([
+          snapshot(page),
+          new Promise((_, reject) => { captureTimer = setTimeout(() => reject(new Error('failure snapshot timed out')), 2000); }),
+        ]);
+      } catch (snapshotError) { result.failureSnapshotError = String(snapshotError); }
+      finally { clearTimeout(captureTimer); }
+    }
     finally { await context.close(); activeContext = undefined; json('cases.json', state.cases); }
   }
   state.status = state.cases.length === 6 && state.cases.every(c => ['EXPECTED_BASELINE_RED', 'CANDIDATE_GREEN'].includes(c.status)) ? 'PASS' : 'NOTPASS';

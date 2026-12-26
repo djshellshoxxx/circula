@@ -1,0 +1,61 @@
+{
+  "run": 51881145802,
+  "job": 160400515241,
+  "artifact": 17885693405,
+  "status": "FAILED_HARNESS_NOTPASS",
+  "zip": {
+    "bytes": 15820,
+    "sha256": "dd9f677d38a411ec81f68d7a37f5e3576ee02e4547f1a368a997bc90960cd305"
+  },
+  "zip_members_crc_valid": 16,
+  "workflow_log": {
+    "bytes": 45172,
+    "sha256": "250a0b9ccd88c590cba1b8cb9f6ebf55685483692b7be2cd5eb68a8a25db490c"
+  },
+  "browser_version": "158.0.8127.88",
+  "node_version": "v22.23.5",
+  "playwright_version": "1.63.0",
+  "cases": [
+    {
+      "name": "expired",
+      "kind": "baseline",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    },
+    {
+      "name": "expired",
+      "kind": "candidate",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    },
+    {
+      "name": "warning-window",
+      "kind": "baseline",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    },
+    {
+      "name": "warning-window",
+      "kind": "candidate",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    },
+    {
+      "name": "future-clears-stale-warning",
+      "kind": "baseline",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    },
+    {
+      "name": "future-clears-stale-warning",
+      "kind": "candidate",
+      "status": "NOTPASS",
+      "error": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\n  \"networkidle\" event fired\n============================================================\n    at main (/home/runner/work/circula/circula/receipt/reconciliation/2026-12-25-page-restore/browser-qualify.cjs:125:18)"
+    }
+  ],
+  "diagnosis": "All six cases completed goBack(commit) then timed out in default-load waitForURL. No after snapshot/native BFCache acceptance was captured. V2 changes only URL wait and bounded failure snapshot capture; same source and all native acceptance predicates. Original artifact preserved; new changed-harness qualification, no Actions rerun.",
+  "runtime_seconds": 67.506929729,
+  "bounds": "Actual browser sandbox launched; failed harness is not product acceptance. No security guarantee lowered or assertion removed.",
+  "observed_min_output_bytes": 90886504448,
+  "observed_min_host_available_bytes": 15505838080
+}

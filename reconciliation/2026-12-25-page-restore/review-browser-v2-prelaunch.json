@@ -1,0 +1,53 @@
+{
+  "reviewer": "restore_review",
+  "status": "accepted_one_changed_harness_v2_qualification_not_Actions_rerun",
+  "scope": "Read-only first failure evidence and v1/v2 driver diff review; no Node/browser/controller execution, installation or publication by reviewer",
+  "first_execution": {
+    "run_id": "51881145802",
+    "attempt": 1,
+    "receipt_commit": "c9f7c7c1a20450f56244f769d9d04c54b644c077",
+    "artifact_id": "17885693405",
+    "original_artifact_sha256": "dd9f677d38a411ec81f68d7a37f5e3576ee02e4547f1a368a997bc90960cd305",
+    "private_log_sha256": "250a0b9ccd88c590cba1b8cb9f6ebf55685483692b7be2cd5eb68a8a25db490c",
+    "result_sha256": "6582901dab4fca1b7c7b9dd2ac05ec1655ec0d78e2efefda6284bb548c137454",
+    "cases_sha256": "0deb1073932c640226de7a46cef483ad7927a8b4f23cb9ce2cefd3fdcd141a87",
+    "controller_receipt_sha256": "b49277901e12490968930acf29ac4561f66bfe6be204299bd67cfe7c7828a26b",
+    "classification": "NOTPASS, harness lifecycle synchronization failure before native assertion evaluation",
+    "observed": "All six cases reached B with expected synthetic clock and then failed at page.waitForURL(a) with a 10000 ms timeout after goBack(waitUntil=commit). No after snapshot or nativeBFCache acceptance field exists in any case. Browser pageErrors and console arrays are empty; server/browser request records contain only expected GET A/script/B traffic.",
+    "diagnosis_limit": "The timeout at the default-load URL wait is established. BFCache actually succeeding during the failed wait is an inference and remains unproven by this first artifact.",
+    "browser": "Google Chrome 158.0.8127.88",
+    "node": "v22.23.5",
+    "duration_seconds": 67.506929729,
+    "archive_review": "Original 16-member artifact and nested 15-member evidence ZIP both pass unzip integrity checks. Extracted inventory hashes independently match all listed files. Original artifact hash matches private upload log. No file is replaced by v2.",
+    "RAW_review": "Driver stderr empty; browser --version stderr contains a channel-stable warning. Git/tree/Node probes succeed with expected values. Full failure result, cases, requests and controller data remain retained."
+  },
+  "v2_bindings": {
+    "v1_preserved_driver_sha256": "659c4a4f15bbf851ef6700b67f8865564b47c008a2677da2f813d91fd120db17",
+    "v2_driver_sha256": "9c0ca05e6ffe823b7ae985f1cd2e330847c907b031dda91964e227666db49c38",
+    "unchanged_controller_sha256": "db2cb62c80a87e80dcd86c9b71b34e9472742d0138dfdf53a6ff0841cea1e454",
+    "PREPARED_request_sha256": "68f8b2c34883ee6c7112f51a167c220787adae34950172c3752fe8ea59ea956e",
+    "unchanged_candidate_sha256": "ce18a4ef103a4469aae20e4919c9e9736b35fd47abf318f81bf20a70c37aeedc"
+  },
+  "v2_diff_review": {
+    "change_one": "Replace default-load page.waitForURL(a) with bounded location.href===expected predicate after the existing goBack(commit). This waits for actual A URL without requiring a new load lifecycle event.",
+    "change_two": "On failure, retain page.url() and race a snapshot against a 2000 ms capture deadline before existing context cleanup.",
+    "native_acceptance_predicates_byte_unchanged": true,
+    "all_six_expected_baseline_candidate_presentations_unchanged": true,
+    "trusted_persisted_true_pageshow_pagehide_and_same_document_marker_required": true,
+    "draft_focus_request_exception_assertions_unchanged": true,
+    "no_reload_fake_pageshow_timer_forcing_sandbox_or_CSP_change": true,
+    "controller_resources_deadlines_RAW_and_hash_guards_unchanged": true,
+    "application_and_test_source_unchanged": true
+  },
+  "accepted_next_step": "Root may OPEN the v2 request while preserving reviewed pins and create one new receipt-triggered qualification for the changed driver. Do not rerun the original Actions attempt or convert its NOTPASS status into a pass.",
+  "pending": [
+    "Bind new launched receipt to v2 driver and OPEN request.",
+    "Review new complete six-case evidence; require real trusted persisted=true events and unchanged document/draft/focus.",
+    "Keep first run original ZIP, log, RAW and source driver available."
+  ],
+  "limits": [
+    "v2 source review establishes no native runtime result.",
+    "Node VM evidence remains accepted separately and cannot substitute for BFCache evidence.",
+    "No full UX-030, authentication, server expiry, Go embedding, production CSP, device matrix, policy, integration ownership or product ref acceptance."
+  ]
+}
