@@ -1,0 +1,84 @@
+{
+  "launch": "64cab8144a6b43651989bba8d762bc7134c84842",
+  "parent": "a165ffe94c2277d3344c8c689856a7a5ad556201",
+  "tree": "755c25381ed7d60ce7a666fd06ab6f0efc1eb403",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/README.md",
+      "blob": "3d0571562d18fe5ba328fea49c27437c424e63e2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/backup_verify.go",
+      "blob": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/lock_unix.go",
+      "blob": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/lock_windows.go",
+      "blob": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/lock_other.go",
+      "blob": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/backup_safety_regression_test.go",
+      "blob": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/qualify.py",
+      "blob": "ae0ab497076e32059cce0408ea6a12b84d8013c5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/workflow.yml",
+      "blob": "e991390e04ce13e2b041aa8f920dc6abec3c6638"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/request.json",
+      "blob": "77f4807df1bb967564454306ec2b04616dc564be"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/prepared-request.json",
+      "blob": "902227ba81f065ea27f32410dcf3f7d7be020359"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/executed-request.json",
+      "blob": "77f4807df1bb967564454306ec2b04616dc564be"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/controller-notes.md",
+      "blob": "c6004fb859f32d524f2dac8d73ada1f0c505937d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/review-prelaunch.json",
+      "blob": "0035f552ff863efb0e62e0dcc45c005fc1fdc748"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/inventory.json",
+      "blob": "213afd53685b9d1b5b3359c95ca5160cc22513e4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/candidate.json",
+      "blob": "7b888289b502f3b407bb3e837ffbb6bf39a97c08"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/complete-five.patch",
+      "blob": "6f6406e74a4b540fb4535eafaf8a969e19625f75"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-probe-native/main-ci-review.json",
+      "blob": "3928a5389be120c66a374eb9d5b9a58a7a950bb9"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-probe-native.yml",
+      "blob": "e991390e04ce13e2b041aa8f920dc6abec3c6638"
+    }
+  ],
+  "exact_pathset": true,
+  "sole_parent": true,
+  "expected_head_force_false": true,
+  "fresh_ownership_state_exact": true,
+  "source_head_main_unchanged": true
+}

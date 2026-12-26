@@ -1,0 +1,215 @@
+{
+  "status": "NO_BLOCKERS_SELECTED_NATIVE_ACCEPTED",
+  "review_complete": true,
+  "review_type": "Independent full native ZIP/RAW/log/source-runtime metadata and local closure/final-document review",
+  "run": 51943768344,
+  "job": 160600013776,
+  "artifact": 17910631993,
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "runner_local_candidate_head": "51a90a240ad8afb5a7886289e6beda601c2e764c",
+  "qualification": "SELECTED_LINUX_NORMAL_AND_RACE_LOCK_TESTS_PASS_WINDOWS_CROSSCOMPILE_ONLY",
+  "inputs": {
+    "README.md": "8ed07ea7175a73bb8a5fcaf0b5d28441523486f0988f5f40b03bb222e87b4084",
+    "evidence.json": "353e44ec94d6fac6473c7c02ecc00bcf245afc927bb80f88c184b226174e2c4a",
+    "request.json": "6bec3d7b1158b59d0160d2c73ee4d0e38461d61b2578bfb09f6844586c7ea99a",
+    "executed-request.json": "904f659735a9665ee1cd4447ac49e432e896f414e8bc2b763e279a6adb32b482",
+    "prepared-request.json": "2e9e2939df6d5c552a6636e1f6aa22e0b2a25d19eb4b42f24f170054795dca3b",
+    "qualify.py": "ea0cb8bbd0c66ec7a3fa82d88de7b9ebe504f5e3418666666aa4f55a9b13c263",
+    "workflow.yml": "66ab116e72cc0db82f3416f47bf6217248112cbc124473477ce33d4fc7b6500e",
+    "closure-workflow.yml": "6023c3bd2cdae0e8a7278a9f51486594c04c9176bb140add9a6879ec3a853798",
+    "controller-notes.md": "182ffca866158c075b4ddd28396690115b82ab3c418da6c83707f7c121712c0d",
+    "complete-five.patch": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+    "candidate.json": "670e6bd197b2250dd6c77e35c5ad8bed5107de81c958f8d90d539019c23548fb",
+    "source-manifest.json": "c8befaa5ade7cbb48dbd8aeea88c5e7185dd472323869441987ee3ec802114f1",
+    "review-prelaunch.json": "3be016f8960260ab78774c9084aaa4c94dc45793b848711d936f86f54324176b",
+    "review-source-checks.json": "8fbbdc034d15e5a0bc863485e0c4521677fc6e0c4e3f293ca7f6009e1495931b",
+    "review-native-checks.json": "177ba180e2f1cfbac439aed801d587cbffc0556f95efe7d92fcea1bdf014cccc",
+    "review-closure-checks.json": "b55f7411fe0cea1df8e6c392ea5dcd01c5a509807c5f7b17f3b3bbcd18656bf6",
+    "launch-proof.json": "f2f4ff85094c5e212c29e372c1a32e10f63f473af319dcfe1e441db0f7c19589",
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+  },
+  "native_evidence": {
+    "zip": {
+      "bytes": 2175507,
+      "sha256": "e623623167cdf4e7614b98cad159e2600c738d5861ced025eff710891ed51507",
+      "CRC_unique_members": 213,
+      "all_exact_extracted_private0600": true
+    },
+    "manifest_bindings": 212,
+    "commands": 89,
+    "all_exit0_empty_stderr": true,
+    "raw_streams": 178,
+    "raw_bytes": 2258027,
+    "log": {
+      "bytes": 124798,
+      "sha256": "aa82864c9d6b9190ea3e0afffeb6ef9ed15a608bca1943504297b25ba2fd352d",
+      "utf8_lines": 831,
+      "all_printed_receipts_match": true
+    },
+    "groups": [
+      {
+        "receipt": 46,
+        "race": false,
+        "events": 28,
+        "top_pass": 3,
+        "sub_pass": 3,
+        "package_pass": 1,
+        "skip_fail": 0,
+        "test_ids": [
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestLockRefusesSecondHolder"
+        ]
+      },
+      {
+        "receipt": 56,
+        "race": true,
+        "events": 28,
+        "top_pass": 3,
+        "sub_pass": 3,
+        "package_pass": 1,
+        "skip_fail": 0,
+        "test_ids": [
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestLockRefusesSecondHolder"
+        ]
+      }
+    ],
+    "unique_test_subtest_ids": 6,
+    "pass_test_subtest_outcomes_two_modes": 12,
+    "package_pass": 2,
+    "all_pass_terminals": 14,
+    "native_ls_tree_maps": 8,
+    "native_soleparent_checks": 6,
+    "native_status_checks": 9,
+    "source": {
+      "baseline": 2703,
+      "candidate": 2704,
+      "only5changes": true,
+      "equal_candidate_manifests": 5
+    },
+    "inputs": 8,
+    "preimages": 4,
+    "sdk": 6,
+    "crosscompile_summary": {
+      "bytes": 33857536,
+      "sha256": "63d8eab3ca1bfda498e0d041593fb4644c164efd7676f3280c220adac41816a9",
+      "executed": false,
+      "archived": false
+    },
+    "commit": {
+      "buildvcs": true,
+      "head": "51a90a240ad8afb5a7886289e6beda601c2e764c",
+      "parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "published": false,
+      "runner_local_only": true,
+      "source_clean": true,
+      "tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c"
+    },
+    "result": {
+      "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+      "candidate_head": "51a90a240ad8afb5a7886289e6beda601c2e764c",
+      "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+      "commands": 89,
+      "minimum": {
+        "disk": 88860520448,
+        "memory": 14664073216
+      },
+      "packaged_application_started": false,
+      "published": false,
+      "race_requested": true,
+      "retention_tests_executed": false,
+      "runner_local_only": true,
+      "seconds": 186.4367722699999,
+      "status": "QUALIFIED_SELECTED_LINUX_LOCK_PROBE_AND_WINDOWS_CROSSCOMPILE",
+      "test_fixtures_may_use_loopback": false,
+      "windows_native_executed": false
+    },
+    "bounds": "Linuxnormal/race selectedsame6identities/12outcomes; WindowscrosscompileONLY. No nativeWindows/macOS/fullsuite/retention acceptance; unarchivedsourceSDK/binary bodies not independently locally rehashed."
+  },
+  "independent_source_tree": {
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+    "baseline_paths": 2703,
+    "candidate_paths": 2704,
+    "changed": {
+      "cmd/circula/backup_verify.go": [
+        "100644",
+        "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+      ],
+      "cmd/circula/lock_unix.go": [
+        "100644",
+        "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+      ],
+      "cmd/circula/lock_windows.go": [
+        "100644",
+        "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+      ],
+      "cmd/circula/lock_other.go": [
+        "100644",
+        "fc05c51207c466547e209a2748be80992c9a3c32"
+      ],
+      "cmd/circula/zz_backup216_safety_regression_test.go": [
+        "100644",
+        "14ce2828024e611e9bc97aa211945e91674c6df1"
+      ]
+    },
+    "prior_payloads_verbatim": true
+  },
+  "closure_guard": {
+    "original_workflow_sha256": "66ab116e72cc0db82f3416f47bf6217248112cbc124473477ce33d4fc7b6500e",
+    "closure_workflow_sha256": "6023c3bd2cdae0e8a7278a9f51486594c04c9176bb140add9a6879ec3a853798",
+    "exact_only_change": "additional exact github.sha equality on original job guard",
+    "launch_sha": "64cab8144a6b43651989bba8d762bc7134c84842",
+    "review_scope": "Prepared localworkflow guard only; original immutable. Not remotepublication or native secondqualification; historical manualreruns not authorized/revoked by guard."
+  },
+  "closure_request": {
+    "status": "CLOSED",
+    "launch_authorized": false,
+    "only_changes_from_executed_OPEN": [
+      "status",
+      "launch_authorized",
+      "closure"
+    ],
+    "exact_launch_sha": "64cab8144a6b43651989bba8d762bc7134c84842",
+    "reviewed_locally_only": true,
+    "remote_publication_not_verified_by_reviewer": true
+  },
+  "findings": [],
+  "verified": [
+    "Original ZIP2175507B/SHAe623623167cdf4e7614b98cad159e2600c738d5861ced025eff710891ed51507 has213 unique relative-path CRC-valid members, exactly byte-matching private0600 extraction. All212 manifest bindings match full bytes/hashes; extracted pathset has no extras beyond evidence-manifest itself.",
+    "All89 archived receipts independently match178 complete RAW files totaling2258027B, every child exit0 with no launch/abort error and empty stderr. All89 JSON receipt lines in the full private UTF8 job log match archived receipts exactly and in order. Log is124798 UTF8bytes/831lines/SHAaa82864c9d6b9190ea3e0afffeb6ef9ed15a608bca1943504297b25ba2fd352d; BOM accounts for earlier character/byte-count distinction.",
+    "Independent complete RAW JSON parsing verifies exactly selected3tops+3subtests in normal and race commands, identical6 test identities across modes.12test/subtestPASS outcomes plus2packagePASS=14terminals, not14independenttests. Unique package start/run/PASS terminal identities, strict regex arguments, no skip/fail/build/panic/unexpected/missing output, required original3 probe control leaves and empty stderr all hold. Generated summaries match independent counts and RAW identities.",
+    "Baseline2703 native manifest matches full API path/mode/blob/size map. Independent Merkle reconstruction derives exactbaseline5ab754 and candidate d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c/2704paths. Exactly4 original production files changed and1 regression file added; all5 payload bodies match current frozen inputs and candidate nativeblob/hash/byte/mode records;4 archived production preimages independently match baseline blobs/hashes/bytes. Original regression is verbatim prior source aid.",
+    "All5 candidate before/after-normal/after-race/after-crosscompile/final manifests are equal. Final-integrity has no source/input/tool mismatches and matches candidate hashes/bytes/executable modes; every unchanged baseline owner retains exact blob/hash/byte/mode metadata. All8 complete native RAW ls-tree maps match correct baseline/candidate stages,6 parent checks retain actualsource soleparent,9 native status checks are clean apart from exact intended5path construction.",
+    "The ordinary runner-local commit command supplies only explicit user identity and message, with no hook/signing bypass. Candidate51a90a240ad8afb5a7886289e6beda601c2e764c retains originalsource soleparent/exact tree and remains unpublished. No remote source/product Git mutation or destructive Git command occurs among controller receipts.",
+    "Eight copied inputs match workflow-admission/controller maps, immutable executed OPENrequest and frozen local payload/controller/workflow bytes. Four archived preimages agree with baseline and request pins. Six SDK hashes, exact Go1.26.12Linuxamd64/CGO1/module/GOTOOLCHAINlocal/readonlymodules/stamping-enabled flags and explicit GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE agree before/after and finalintegrity. Native gofmt-l output is empty for all5 payloads.",
+    "Windows target environment is exactlyGOOSwindows/GOARCHamd64/CGO0 with same boundmodule/SDK/stamping flags. Target GoFiles selects lock_windows.go and excludes lock_unix.go/lock_other.go; TestGoFiles includes original regression. The only third go test invocation is -c to private OUT/tmp. It exits0 with empty output/stderr; reviewed host-controller checks require a produced MZ-prefixed33857536B binary, records SHA63d8eab3ca1bfda498e0d041593fb4644c164efd7676f3280c220adac41816a9, and never executes/archives it. No nativeWindows test outcome is inferred.",
+    "Both preSDK and controller admissions exceed1GiBoutput/3.5GiBhost; child/root durations and recorded minima satisfy reviewed cooperative thresholds. All children remain serialized, SQLite dependency warmbuild p1, Go memory setting700MiBsoft/p2. No failed native attempt, assertion weakening, historical profile rerun or cancellation is substituted for this execution.",
+    "Final README/evidence.json agree with independent source/runtime/count/ZIP/RAW/log/crosscompile/parent-tree checks and selected acceptance limits. Local CLOSEDrequest differs from immutable executed OPEN only in status,launch_authorized,closure naming exact run/job/artifact/result/launch. Closure workflow differs from original only by extra exactlaunchSHA64cab8144a6b43651989bba8d762bc7134c84842 job equality, verified against launchproof.",
+    "This reviewer performed standard-library bytes/JSON/metadata/Merkle/RAW inspection and Python AST parsing only. No Go/compiler/formatter/controller/test/install/application/server/publication/activation was executed by this reviewer."
+  ],
+  "limits": [
+    "Acceptance covers only exact selectedLinuxnormal/race tests and Windowscrosscompile on this candidate. It is not wholePR/currentmain/fullsuite/nativeWindows/macOS/commandlevel/CLI/server/browser/device/E2E/formal/protection qualification or source-owner adoption. Existing-main CI and remote census/ownership metadata cited by root are outside this independent native review, with no qualification transfer.",
+    "Retention tests are compiled into the Windows test binary but never executed by this profile. Last-intact-retention corruption defect remains unresolved/knownRED; no retention/default/PR177/policy approval is implied. Invalid/error/unsupported/path-race and broader caller/nativeplatform acceptance remain pending.",
+    "Host-computed full source/SDK hashes and complete RAW/metadata/archived inputs were independently checked, but unarchived SDK/fullsource and Windows binary bodies cannot be independently rehashed locally. Windows PE prefix/hash/size are reviewed host assertions/receipts, not an independent local binary-body audit or native execution. Build stamping is evidenced enabled through flags/clean source, not independent inspection of embedded binary build info.",
+    "Capacity observations are not reservations/hard RSS-output caps/wholehost audit or continuous source/Python integrity monitoring. Hashes bind stated boundaries. Launch journal is not ongoing liveness, terminal receipts establish this execution. Complete RAW retention is not a future durable reconstruction promise.",
+    "Independent native Git tree proof permits absent unchanged blob bodies and is not a full local checkout/original commit ancestry proof. This review accepts local closure payload/guard only, not remote release publication/whole-state preservation/skipped closure workflow/Merkle publication root. A zero-execution closure would not be second qualification; guard does not authorize/revoke historical manual reruns.",
+    "All existing global/source/integration ownership, SEC026/GOV021/reviewer-recovery/future15/privacy/PR177/practicalmail/CPS activation and substantive policy holds remain. No productref/PR/merge/activation/deployment approval inferred."
+  ],
+  "allowed_final_README_edit": "Root may replace pending-independent-review wording with accepted scoped result and append this exact review hash; this does not extend qualified scope or establish independently reviewed remote publication."
+}

@@ -1,0 +1,7 @@
+{
+  "original_workflow_sha256": "66ab116e72cc0db82f3416f47bf6217248112cbc124473477ce33d4fc7b6500e",
+  "closure_workflow_sha256": "6023c3bd2cdae0e8a7278a9f51486594c04c9176bb140add9a6879ec3a853798",
+  "exact_only_change": "additional exact github.sha equality on original job guard",
+  "launch_sha": "64cab8144a6b43651989bba8d762bc7134c84842",
+  "review_scope": "Prepared localworkflow guard only; original immutable. Not remotepublication or native secondqualification; historical manualreruns not authorized/revoked by guard."
+}

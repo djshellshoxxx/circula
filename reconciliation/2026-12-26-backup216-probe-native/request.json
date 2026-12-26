@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-backup216-probe-native",
   "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "tree": "5ab754376332c0ca38c0925766450594730c73a0",
@@ -57,5 +57,12 @@
   "lock_windows_preimage_sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
   "lock_other_sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
   "lock_other_preimage_sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4",
-  "test_sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+  "test_sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+  "closure": {
+    "run": 51943768344,
+    "job": 160600013776,
+    "artifact": 17910631993,
+    "launch": "64cab8144a6b43651989bba8d762bc7134c84842",
+    "result": "QUALIFIED_SELECTED_LINUX_LOCK_PROBE_AND_WINDOWS_CROSSCOMPILE"
+  }
 }

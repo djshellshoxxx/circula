@@ -1,0 +1,107 @@
+{
+  "zip": {
+    "bytes": 2175507,
+    "sha256": "e623623167cdf4e7614b98cad159e2600c738d5861ced025eff710891ed51507",
+    "CRC_unique_members": 213,
+    "all_exact_extracted_private0600": true
+  },
+  "manifest_bindings": 212,
+  "commands": 89,
+  "all_exit0_empty_stderr": true,
+  "raw_streams": 178,
+  "raw_bytes": 2258027,
+  "log": {
+    "bytes": 124798,
+    "sha256": "aa82864c9d6b9190ea3e0afffeb6ef9ed15a608bca1943504297b25ba2fd352d",
+    "utf8_lines": 831,
+    "all_printed_receipts_match": true
+  },
+  "groups": [
+    {
+      "receipt": 46,
+      "race": false,
+      "events": 28,
+      "top_pass": 3,
+      "sub_pass": 3,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "test_ids": [
+        "TestAcquireLockDoesNotFollowSymlink",
+        "TestBackupSafetyProbeLockHeldReadOnly",
+        "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+        "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+        "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+        "TestLockRefusesSecondHolder"
+      ]
+    },
+    {
+      "receipt": 56,
+      "race": true,
+      "events": 28,
+      "top_pass": 3,
+      "sub_pass": 3,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "test_ids": [
+        "TestAcquireLockDoesNotFollowSymlink",
+        "TestBackupSafetyProbeLockHeldReadOnly",
+        "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+        "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+        "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+        "TestLockRefusesSecondHolder"
+      ]
+    }
+  ],
+  "unique_test_subtest_ids": 6,
+  "pass_test_subtest_outcomes_two_modes": 12,
+  "package_pass": 2,
+  "all_pass_terminals": 14,
+  "native_ls_tree_maps": 8,
+  "native_soleparent_checks": 6,
+  "native_status_checks": 9,
+  "source": {
+    "baseline": 2703,
+    "candidate": 2704,
+    "only5changes": true,
+    "equal_candidate_manifests": 5
+  },
+  "inputs": 8,
+  "preimages": 4,
+  "sdk": 6,
+  "crosscompile_summary": {
+    "bytes": 33857536,
+    "sha256": "63d8eab3ca1bfda498e0d041593fb4644c164efd7676f3280c220adac41816a9",
+    "executed": false,
+    "archived": false
+  },
+  "commit": {
+    "buildvcs": true,
+    "head": "51a90a240ad8afb5a7886289e6beda601c2e764c",
+    "parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "published": false,
+    "runner_local_only": true,
+    "source_clean": true,
+    "tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c"
+  },
+  "result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "51a90a240ad8afb5a7886289e6beda601c2e764c",
+    "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+    "commands": 89,
+    "minimum": {
+      "disk": 88860520448,
+      "memory": 14664073216
+    },
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": false,
+    "runner_local_only": true,
+    "seconds": 186.4367722699999,
+    "status": "QUALIFIED_SELECTED_LINUX_LOCK_PROBE_AND_WINDOWS_CROSSCOMPILE",
+    "test_fixtures_may_use_loopback": false,
+    "windows_native_executed": false
+  },
+  "bounds": "Linuxnormal/race selectedsame6identities/12outcomes; WindowscrosscompileONLY. No nativeWindows/macOS/fullsuite/retention acceptance; unarchivedsourceSDK/binary bodies not independently locally rehashed."
+}
