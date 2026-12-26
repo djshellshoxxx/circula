@@ -1,0 +1,88 @@
+{
+  "run": 51917846155,
+  "job": 160517828657,
+  "artifact": 17899787861,
+  "result": {
+    "application_started": false,
+    "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "candidate_head": "e7225a35b3ee91aca132551b4a87bbde52b4c8fd",
+    "candidate_tree": "a5643efd960ef670f8d8b6ed94853d841c21bec5",
+    "commands": 78,
+    "minimum": {
+      "disk": 89464999936,
+      "memory": 14779043840
+    },
+    "published": false,
+    "race_run": false,
+    "runner_local_only": true,
+    "seconds": 89.65154115700001,
+    "status": "QUALIFIED_GREEN_SNAPSHOT_REPAIR"
+  },
+  "candidate_commit": {
+    "buildvcs": true,
+    "head": "e7225a35b3ee91aca132551b4a87bbde52b4c8fd",
+    "parent": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "published": false,
+    "runner_local_only": true,
+    "source_clean": true,
+    "tree": "a5643efd960ef670f8d8b6ed94853d841c21bec5"
+  },
+  "zip": {
+    "bytes": 1953883,
+    "sha256": "4e68c9f9839744b9f2e58a26af7de84897a5e508930feef3d39f22642b4725ff",
+    "members": 183,
+    "manifest_bindings": 182
+  },
+  "log": {
+    "bytes": 115452,
+    "sha256": "677958a4a3d975e6db049497ffd6c480474c915cdb838b735fd02f1a463aa184",
+    "lines": 819
+  },
+  "raw": {
+    "streams": 156,
+    "bytes": 2247018
+  },
+  "commands": 78,
+  "all_exit0": true,
+  "source": {
+    "baseline_bindings": 2718,
+    "candidate_bindings": 2719,
+    "only_changed": [
+      "cmd/circula/db_check.go",
+      "cmd/circula/zz_snapshot217_regression_test.go"
+    ],
+    "candidate_pre_after_final_equal": true
+  },
+  "sdk6_equal": true,
+  "tests": [
+    {
+      "receipt": 46,
+      "events": 13,
+      "test_passes": 2,
+      "package_passes": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 57,
+      "events": 16,
+      "test_passes": 3,
+      "package_passes": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "goenv": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOOS": "linux",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "bounds": "Selected normal tests only. Not wholePR/fullsuite/race/platform/CLI/server/formal/protection qualification. Host source/SDK hashing +independent metadata/archivedbytes review, not local rehash of unarchivedSDK/allsource; no durableRAWreparsepromise."
+}

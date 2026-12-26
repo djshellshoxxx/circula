@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 read-only snapshot repair 20261225'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 read-only snapshot repair 20261225' && github.sha == '337beb8083d7cddfac419b43aacfabd4c91f5755'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

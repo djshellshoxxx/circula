@@ -1,0 +1,64 @@
+{
+  "claim": "9ea77372d25301685027d46402bc429fe9f10133",
+  "claimTree": "159c33ca8f3418fa419ba8b0505ed5a4fd907ed1",
+  "launch": "337beb8083d7cddfac419b43aacfabd4c91f5755",
+  "launchTree": "f144b6077fa1e22413d8e4f7d9ed2eed51bb60f3",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/README.md",
+      "sha": "307acff428b282d367623525d57ee833127ad084"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/db_check.go",
+      "sha": "44b560468bc07027efa12a22290b8f27cc32550a"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/snapshot_regression_test.go",
+      "sha": "48ab080fccdc8dbd3d9e7eb26a020c6a79e53066"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/qualify.py",
+      "sha": "509d6f7ac002da10444ba8a5832e84fd01e82fe8"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/workflow.yml",
+      "sha": "c03dcbbec70d383587acf7777d8d4d452e8827e3"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/request.json",
+      "sha": "679e4df901802da88e9548e3d586b762407c8d62"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/prepared-request.json",
+      "sha": "9e27ee1519aefa8b1789934c177df0e7a756cbc3"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/notes.md",
+      "sha": "97461926cee766cd05b72b91455132dadad6104a"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/controller-notes.md",
+      "sha": "4c4f5c686fd903a6cb59355872f5d5e732df2153"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/review-prelaunch.json",
+      "sha": "6266abc2520c9debc6ba7b471da698fa2502e40b"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/inventory.json",
+      "sha": "d75709eec8c0854297939e98226a0d25d2c2c970"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/complete-repair.patch",
+      "sha": "85f779c0acd5240a3736bb5fa30698bf8f4f22d5"
+    },
+    {
+      "path": "reconciliation/2026-12-25-snapshot217-repair/candidate.json",
+      "sha": "638ca612ee1253e1a6e5a91eace26c2d5efa2ec4"
+    },
+    {
+      "path": ".github/workflows/circula-snapshot217-repair.yml",
+      "sha": "c03dcbbec70d383587acf7777d8d4d452e8827e3"
+    }
+  ]
+}
