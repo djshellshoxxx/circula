@@ -1,0 +1,246 @@
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index a17cc1660840c8a16b7cbe5ac7cec20511698079..b193fcf1088ac4423dfadbbf420f84c5a4c5ad02 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head "$(git rev-parse --short HEAD)" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.
+ 
+-Input: git HEAD `14270aee` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
++Input: git HEAD `92e00eb` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.
+ 
+ Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.
+ 
+@@ -632,7 +632,7 @@ Source: [12-quality-test-plan.md](specs/12-quality-test-plan.md) · IDs: 46 · b
+ | QA-038 | P0 | Integration gate (branch merged to the release line) | partial | `.github/workflows/ci.yml` † | - | - | not recorded | Status refresh 2026-12-03: the CI `e2e` job runs the Playwright suite (axe, keyboard, no-script, contrast); QA-017 to QA-026 are covered by Go service, HTTP and API tests, not as browser scenarios. Remaining: the browser scenario set, a CI record on the merged commit and a list of skipped scenarios are not recorded |
+ | QA-039 | P0 | Release gate | partial | `scripts/check-release-notes.sh`<br>`scripts/release-gate.sh` | - | - | not recorded | Status refresh 2026-12-03: `scripts/release-gate.sh` (`make release-gate`) runs fmt, vet, race, lint, contract, golden migration, e2e, load, vuln, pins, hygiene, restore drill, defects and threshold checks and writes an evidence file; manual items print as MANUAL and never auto-pass (docs/qa/RELEASE-GATE.md); `scripts/check-release-notes.sh` checks the release record. Remaining: no complete gate evidence (no manual accessibility or screen-reader record, no SEC-033 independent review, no per-target smoke runs, no performance results on recorded reference hardware, DEC-023 unconfirmed) and no release record. The owner's sign-off on every release (DECISIONS section 5) names the approver and is not evidence for any of these |
+ | QA-040 | P0 | Quality thresholds | partial | `scripts/check_thresholds.py`<br>`scripts/release-gate.sh`<br>`scripts/test_check_thresholds.py` | `internal/service/enum_timing_test.go:TestLoginTimingStatistical` | service | not recorded | Status refresh 2026-12-03: The threshold table is in docs/qa/THRESHOLDS.md and `scripts/check_thresholds.py` (tested by `scripts/test_check_thresholds.py`, run in CI) lets the release gate report any unconfirmed value as blocking; the absolute thresholds hold. Remaining: DEC-023 is open, so every non-absolute value is UNCONFIRMED and the release record cannot yet list decision references |
+-| QA-041 | P0 | Test determinism | partial | `internal/netimport/types.go` (ImportOptions)<br>`internal/testutil/testutil.go` (Stopwatch) | `cmd/circula/backup_plaintext_policy_test.go:policyTestNow`<br>`internal/service/qa011_posting_contention_test.go:TestQA011PostingReturnsRetryableAndLeavesNoPartialState`<br>`internal/testutil/determinism_test.go:TestQA041DetectorSeesPlantedUses`<br>`internal/testutil/determinism_test.go:TestQA041NoNewDirectTimeNowInTests`<br>`internal/testutil/determinism_test.go:TestQA041RatchetRefusesNewAndRisingUses`<br>`internal/testutil/seed_report_test.go:TestQA041RandomisedTestsReportSeed`<br>+1 more | CLI, service, testutil | not recorded | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Remaining: no static check verifies that every randomised test reports its seed. |
++| QA-041 | P0 | Test determinism | partial | `internal/netimport/types.go` (ImportOptions)<br>`internal/testutil/testutil.go` (Stopwatch) | `cmd/circula/backup_plaintext_policy_test.go:policyTestNow`<br>`internal/service/qa011_posting_contention_test.go:TestQA011PostingReturnsRetryableAndLeavesNoPartialState`<br>`internal/testutil/determinism_test.go:TestQA041DetectorSeesPlantedUses`<br>`internal/testutil/determinism_test.go:TestQA041NoNewDirectTimeNowInTests`<br>`internal/testutil/determinism_test.go:TestQA041RatchetRefusesNewAndRisingUses`<br>`internal/testutil/seed_report_test.go:TestQA041RandomisedTestsReportSeed`<br>+3 more | CLI, service, testutil | not recorded | Status refresh 2026-12-20: All 41 baseline `*_test.go` files have been migrated off direct `time.Now` calls (`internal/testutil/testdata/time_now_baseline.txt` is now empty; `TestQA041NoNewDirectTimeNowInTests` forbids any new or rising direct use; `testutil.Stopwatch` wraps elapsed-time checks). Remaining: no static check verifies that every randomised test reports its seed. |
+ | QA-042 | P0 | Traceability matrix | partial | - | `scripts/traceability/evidence_test.go:TestEvidenceRecorderRejectsSourceChangeDuringRun`<br>`scripts/traceability/evidence_test.go:TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`<br>`scripts/traceability/evidence_test.go:TestTerminalEventsRejectMalformedAndRepeatedResults`<br>`scripts/traceability/main_test.go:TestGenerateIsDeterministicAndFlags` | tooling | not recorded | Status refresh 2026-12-03: `make traceability` generates the citation inventory (`docs/TRACEABILITY.md`) with source and test identifiers and layer, and `make traceability-check` (CI lint job) rejects a stale inventory. `-record-results` captures actual uncached Go test events with UTC time, HEAD and source fingerprint, and `-evidence` renders a runtime report only when provenance matches (`TestGenerateIsDeterministicAndFlags`, `TestTerminalEventsRejectMalformedAndRepeatedResults`, `TestEvidenceRecorderUsesActualResultsAndRejectsStaleTree`, `TestEvidenceRecorderRejectsSourceChangeDuringRun`). Remaining: the matrix's last-result column reads `not recorded` because no recorded run is committed; citation-only and inspection-only rows stay unqualified; regeneration per release is a release check |
+ | QA-043 | P0 | Test data | partial | `scripts/check-hygiene.sh`<br>`scripts/scan-release.sh`<br>`scripts/test-check-hygiene.sh`<br>`internal/testutil/testutil.go` † | `cmd/circula/ops004_staging_refresh_pii_test.go:TestOPS004PersonalDataScannerSelfTest` | CLI | not recorded | Status refresh 2026-12-03: Fixtures are synthetic, and `scripts/check-hygiene.sh` (CI lint job; passes at this head) scans e2e scripts, `internal/**/*_test.go`, `internal/testutil` and `docs/qa` for e-mail addresses outside reserved domains and phone-number patterns. Update 2026-12-11: the scan also covers `cmd/` tests, `scripts/*_test.go`, `scripts/test_*` and `scripts/testdata` (`scripts/test-*.sh` are excluded because `test-scan-release.sh` plants personal-data-like strings on purpose), and `scripts/test-check-hygiene.sh` (CI lint job) shows it reports a planted address and phone number. Remaining: only e-mail and phone patterns are checked, and fixture directories outside the listed paths are not scanned |
+ | QA-044 | P0 | Evidence retention | partial | `scripts/check-release-notes.sh` | - | - | not recorded | Status refresh 2026-12-03: The retention process is defined in `docs/qa/EVIDENCE.md`: versioned gate, drill, traceability and external-review records linked from release notes and kept for the supported lifetime plus the proposed year; CI artifacts expire after 7 or 14 days and must be archived into that record. `scripts/check-release-notes.sh` requires an Evidence section linking `docs/qa/evidence/<version>/` and fails if the directory is missing. Remaining: DEC-023 confirmation, and no release record exists yet, so no release links its evidence |
+diff --git a/internal/testutil/seed_report_test.go b/internal/testutil/seed_report_test.go
+index ad8cad9e38949d2533bde4c896be590ad1f9fa73..4c99790937f83e1b85f32c3bfc942fc9d4373c54 100644
+--- a/internal/testutil/seed_report_test.go
++++ b/internal/testutil/seed_report_test.go
+@@ -5,6 +5,7 @@ import (
+ 	"go/ast"
+ 	"go/parser"
+ 	"go/token"
++	"go/types"
+ 	"io/fs"
+ 	"path/filepath"
+ 	"strconv"
+@@ -34,30 +35,39 @@ var seedBasicTypes = map[string]bool{
+ }
+ 
+ // isConstExpr reports whether e is a compile-time constant as far as a
+-// syntactic check can tell: literals, file-local const names, and basic-type
+-// conversions, operators and parentheses over them.
+-func isConstExpr(e ast.Expr, consts map[string]bool) bool {
++// syntactic check can tell: literals, names bound to const declarations in
++// their lexical scope, and basic-type conversions, operators and parentheses
++// over them.
++func isConstExpr(e ast.Expr, uses map[*ast.Ident]types.Object) bool {
+ 	switch x := e.(type) {
+ 	case *ast.BasicLit:
+ 		return true
+ 	case *ast.ParenExpr:
+-		return isConstExpr(x.X, consts)
++		return isConstExpr(x.X, uses)
+ 	case *ast.UnaryExpr:
+-		return isConstExpr(x.X, consts)
++		return isConstExpr(x.X, uses)
+ 	case *ast.BinaryExpr:
+-		return isConstExpr(x.X, consts) && isConstExpr(x.Y, consts)
++		return isConstExpr(x.X, uses) && isConstExpr(x.Y, uses)
+ 	case *ast.Ident:
+-		return consts[x.Name]
++		_, ok := uses[x].(*types.Const)
++		return ok
+ 	case *ast.CallExpr:
+ 		id, ok := x.Fun.(*ast.Ident)
+-		return ok && seedBasicTypes[id.Name] && len(x.Args) == 1 && isConstExpr(x.Args[0], consts)
++		return ok && seedBasicTypes[id.Name] && len(x.Args) == 1 && isConstExpr(x.Args[0], uses)
+ 	}
+ 	return false
+ }
+ 
+-// collectIdents records every identifier name under e.
++// collectIdents records input identifier names under e. Call targets are
++// excluded so conversion and function names cannot stand in for seed inputs.
+ func collectIdents(e ast.Expr, into map[string]bool) {
+ 	ast.Inspect(e, func(n ast.Node) bool {
++		if call, ok := n.(*ast.CallExpr); ok {
++			for _, a := range call.Args {
++				collectIdents(a, into)
++			}
++			return false
++		}
+ 		if id, ok := n.(*ast.Ident); ok {
+ 			into[id.Name] = true
+ 		}
+@@ -65,9 +75,9 @@ func collectIdents(e ast.Expr, into map[string]bool) {
+ 	})
+ }
+ 
+-// seedViolations returns one message per function that seeds math/rand from a
+-// non-constant value without logging that value. src may be nil to read the
+-// file at filename.
++// seedViolations returns one message per math/rand seeding call with a
++// non-constant argument lacking a logged input identifier. src may be nil to
++// read the file at filename.
+ func seedViolations(filename string, src any) ([]string, error) {
+ 	fset := token.NewFileSet()
+ 	f, err := parser.ParseFile(fset, filename, src, parser.SkipObjectResolution)
+@@ -95,22 +105,13 @@ func seedViolations(filename string, src any) ([]string, error) {
+ 	if len(locals) == 0 {
+ 		return nil, nil
+ 	}
+-	consts := map[string]bool{}
+-	ast.Inspect(f, func(n ast.Node) bool {
+-		gd, ok := n.(*ast.GenDecl)
+-		if !ok || gd.Tok != token.CONST {
+-			return true
+-		}
+-		for _, s := range gd.Specs {
+-			if vs, ok := s.(*ast.ValueSpec); ok {
+-				for _, id := range vs.Names {
+-					consts[id.Name] = true
+-				}
+-			}
+-		}
+-		return true
+-	})
+-
++	// Collect partial bindings from this file without an importer. Missing
++	// fixture/package symbols are expected. Only positive *types.Const bindings
++	// exempt names; missing uses remain nonconstant. Ignoring Check errors here
++	// does not establish full Go source validity.
++	info := types.Info{Uses: map[*ast.Ident]types.Object{}}
++	conf := types.Config{Error: func(error) {}}
++	_, _ = conf.Check("seedcheck", fset, []*ast.File{f}, &info)
+ 	var msgs []string
+ 	for _, decl := range f.Decls {
+ 		fn, ok := decl.(*ast.FuncDecl)
+@@ -119,7 +120,7 @@ func seedViolations(filename string, src any) ([]string, error) {
+ 		}
+ 		type site struct {
+ 			pos    token.Pos
+-			idents map[string]bool
++			inputs []map[string]bool
+ 		}
+ 		var sites []site
+ 		logged := map[string]bool{}
+@@ -133,15 +134,16 @@ func seedViolations(filename string, src any) ([]string, error) {
+ 				return true
+ 			}
+ 			if id, ok := sel.X.(*ast.Ident); ok && locals[id.Name] && seedConstructors[sel.Sel.Name] {
+-				s := site{pos: call.Pos(), idents: map[string]bool{}}
+-				nonConst := false
++				s := site{pos: call.Pos()}
+ 				for _, a := range call.Args {
+-					if !isConstExpr(a, consts) {
+-						nonConst = true
++					if isConstExpr(a, info.Uses) {
++						continue
+ 					}
+-					collectIdents(a, s.idents)
++					idents := map[string]bool{}
++					collectIdents(a, idents)
++					s.inputs = append(s.inputs, idents)
+ 				}
+-				if nonConst {
++				if len(s.inputs) > 0 {
+ 					sites = append(sites, s)
+ 				}
+ 			}
+@@ -153,10 +155,17 @@ func seedViolations(filename string, src any) ([]string, error) {
+ 			return true
+ 		})
+ 		for _, s := range sites {
+-			reported := false
+-			for name := range s.idents {
+-				if logged[name] {
+-					reported = true
++			reported := true
++			for _, idents := range s.inputs {
++				argumentReported := false
++				for name := range idents {
++					if logged[name] {
++						argumentReported = true
++						break
++					}
++				}
++				if !argumentReported {
++					reported = false
+ 					break
+ 				}
+ 			}
+@@ -241,3 +250,65 @@ func TestQA041SeedDetectorSeesPlantedViolations(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// Independent non-constant arguments each need a logged input identifier;
++// conversion and function names shared by arguments are not seed inputs.
++func TestQA041SeedDetectorRequiresEachNonconstantArgument(t *testing.T) {
++	const pre = "package p\nimport \"math/rand/v2\"\n"
++	const pre1 = "package p\nimport \"math/rand\"\n"
++	cases := []struct {
++		name, src string
++		want      int
++	}{
++		{"PCG only first seed logged", pre + "func f(t tb, a, b uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, b) }\n", 1},
++		{"PCG only second seed logged", pre + "func f(t tb, a, b uint64) { t.Logf(\"b=%d\", b); _ = rand.NewPCG(a, b) }\n", 1},
++		{"PCG converted only first seed logged", pre + "func f(t tb, a, b int) { t.Logf(\"a=%d\", uint64(a)); _ = rand.NewPCG(uint64(a), uint64(b)) }\n", 1},
++		{"PCG called only first seed logged", pre + "func input(s uint64) uint64 { return s }\nfunc f(t tb, a, b uint64) { t.Logf(\"a=%d\", input(a)); _ = rand.NewPCG(input(a), input(b)) }\n", 1},
++		{"NewSource unrelated converted value logged", pre1 + "func f(t tb, seed, other int) { t.Logf(\"other=%d\", int64(other)); _ = rand.NewSource(int64(seed)) }\n", 1},
++		{"NewSource unrelated called value logged", pre1 + "func derive(s int64) int64 { return s }\nfunc f(t tb, seed, other int64) { t.Logf(\"other=%d\", derive(other)); _ = rand.NewSource(derive(seed)) }\n", 1},
++		{"PCG both converted seeds logged", pre + "func f(t tb, a, b int) { t.Logf(\"a=%d b=%d\", uint64(a), uint64(b)); _ = rand.NewPCG(uint64(a), uint64(b)) }\n", 0},
++		{"PCG first seed logged second constant", pre + "func f(t tb, a uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, 42) }\n", 0},
++	}
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			got, err := seedViolations("x_test.go", c.src)
++			if err != nil || len(got) != c.want {
++				t.Fatalf("got %d violations (%v), want %d: %v", len(got), err, c.want, got)
++			}
++		})
++	}
++}
++
++// Constant exemptions follow lexical bindings, including shadowing and closures.
++func TestQA041SeedDetectorRespectsConstantScope(t *testing.T) {
++	const pre = "package p\nimport \"math/rand\"\n"
++	const pre2 = "package p\nimport \"math/rand/v2\"\n"
++	cases := []struct {
++		name, src string
++		want      int
++	}{
++		{"unrelated function constant", pre + "func other() { const seed = 7; _ = seed }\nfunc f(seed int64) { _ = rand.NewSource(seed) }\n", 1},
++		{"expired nested block constant", pre + "func f(seed int64) { { const seed = 7; _ = seed }; _ = rand.NewSource(seed) }\n", 1},
++		{"package constant shadowed by parameter", pre + "const seed = 7\nfunc f(seed int64) { _ = rand.NewSource(seed) }\n", 1},
++		{"package constant shadowed by short declaration", pre + "const seed = 7\nfunc f(input int64) { seed := input; _ = rand.NewSource(seed) }\n", 1},
++		{"package constant shadowed by var declaration", pre + "const seed = 7\nfunc f(input int64) { var seed = input; _ = rand.NewSource(seed) }\n", 1},
++		{"package constant shadowed by range variable", pre + "const seed = 7\nfunc f(seeds []int64) { for _, seed := range seeds { _ = rand.NewSource(seed) } }\n", 1},
++		{"package constant shadowed by closure parameter", pre + "const seed = 7\nfunc f() { func(seed int64) { _ = rand.NewSource(seed) }(9) }\n", 1},
++		{"PCG second argument masked by constant", pre2 + "const b = 7\nfunc f(t tb, a, b uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, b) }\n", 1},
++		{"package constant declared after function", pre + "func f() { _ = rand.NewSource(seed) }\nconst seed = 7\n", 0},
++		{"local constant", pre + "func f() { const seed = 7; _ = rand.NewSource(seed) }\n", 0},
++		{"nested block constant within scope", pre + "func f() { { const seed = 7; _ = rand.NewSource(seed) } }\n", 0},
++		{"captured local constant", pre + "func f() { const seed = 7; func() { _ = rand.NewSource(seed) }() }\n", 0},
++		{"constant conversion arithmetic", pre + "const seed = 7\nfunc f() { _ = rand.NewSource(int64((seed + 3) * 2)) }\n", 0},
++		{"logged shadowing parameter", pre + "const seed = 7\nfunc f(t tb, seed int64) { t.Logf(\"seed=%d\", seed); _ = rand.NewSource(seed) }\n", 0},
++		{"PCG first argument logged second named constant", pre2 + "const b = 7\nfunc f(t tb, a uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, b) }\n", 0},
++	}
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			got, err := seedViolations("x_test.go", c.src)
++			if err != nil || len(got) != c.want {
++				t.Fatalf("got %d violations (%v), want %d: %v", len(got), err, c.want, got)
++			}
++		})
++	}
++}

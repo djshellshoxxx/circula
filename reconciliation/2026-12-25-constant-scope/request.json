@@ -1,5 +1,5 @@
 {
-  "status": "OPEN",
+  "status": "CLOSED",
   "prefix": "reconciliation/2026-12-25-constant-scope",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
@@ -14,5 +14,12 @@
   "patch_sha256": "c262cec7c308bb221cefa1252370ebbade35f641c63edcc6a8858bedaf722377",
   "patch_bytes": 9935,
   "controller_sha256": "b617fbe962550b86a7ee410d9003108f60e869c36cb288c2526eb5adfcfddab7",
-  "workflow_sha256": "ae3e358b94559f152551430eca66a97583a277b145752f3b48d1a484aab290b2"
+  "workflow_sha256": "ae3e358b94559f152551430eca66a97583a277b145752f3b48d1a484aab290b2",
+  "closure": {
+    "run": 51872682103,
+    "job": 160373366096,
+    "artifact": 17883425182,
+    "result": "success",
+    "qualified_tree": "81fce1f0ec312c76481d3fbd5ca0c10c39963719"
+  }
 }

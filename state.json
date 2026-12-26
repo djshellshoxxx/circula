@@ -10,26 +10,41 @@
 {
   "task_id": "CORE-QA041-constant-scope-20261225",
   "owner": "circula-constant-scope-root-20261225",
-  "status": "waiting_hosted_constant_scope",
+  "status": "released_constant_scope_selected_native_complete",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225",
-  "scope": "One isolated current QA041 constant-name scope false-negative investigation/repair preserving released per-argument fix. Only seed_report_test.go plus generatedTRACE aid and own new qualification request if source accepted. No productrefs/PR/globalintegration/heldactivation or completed-profile rerun. Fresh262heads unchanged exceptcoord;31PRs unchanged; priorownworkersfinished/target ownership exclusions retained.",
-  "acceptance": "Concrete new scope counterexamples; maintainable bounded fix preserving existing22controls/previousqualifiedcode; new regressions RED against qualifiedpriorguard then exactcandidate normal/race/currentrepo scans/gofmt/vet/TRACEonce/cleanCLI and independent review. If not maintainable, preserve counterexamples/source handoff without unexecuted pass claims.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-25-constant-scope/README.md; supportedgo/types candidate/prelaunch accepted, runtimequeued. Observe existingjob; noduplicate/closedprofilereruns/globalownershiptransfer.",
+  "scope": "One isolated QA041 constantbinding correction preserving priorperarg/calltarget fix; onlyguard+generatedTRACE aid, ownprofile/evidence. Supportedgo/types sparse bindings, no deprecatedASTadoption/lintwaivers. Preserve allforeignowners/holds, no productref/PR/globalintegration takeover.",
+  "acceptance": "Actual priorguard+controls RED8negativechildFAIL7positivePASS, combinedcandidate fulltestutil normal/race each7top44sub51PASS0skip/all37seedcontrols/reposeed-time scans/modules/fmt/vet/TRACEonce-check/cleanVCSCLI. Completeartifact/source/tree/patch/closure independentreview ACCEPTED, no blockers. SelectedLinux notfullrepo/platform/formal/pinnedlint/protectionacceptance.",
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-25-constant-scope/README.md; selectednativecomplete/allworkersfinished afterindependent review. Ownrequestclosed/profileCLOSED no statusrerun. Globalowneractive; source/integration owneradoptsqualifiedcomplete2 once/currentmain92e and31PRunchanged; formal/protection/fullcandidategates remain.",
   "source_workers_finished": true,
   "prelaunch_reviewer_finished": true,
   "hosted": {
     "run": 51872682103,
     "job": 160373366096,
-    "status": "queued",
-    "steps": 0,
+    "artifact": 17883425182,
+    "status": "completed_success",
+    "commands": 43,
+    "zero_exit": 42,
+    "expected_red_exit1": 1,
+    "normal_pass": 51,
+    "race_pass": 51,
+    "skips": 0,
     "launch_commit": "f37360d7128358d7bc15eb1f03523f9a0e76c763",
-    "request": "OPEN",
-    "rerun": false
-  }
+    "request": "CLOSED in release"
+  },
+  "candidate": {
+    "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "tree": "81fce1f0ec312c76481d3fbd5ca0c10c39963719",
+    "patch": "reconciliation/2026-12-25-constant-scope/complete-constant-scope.patch",
+    "bytes": 18208,
+    "sha256": "8afb1fa996b832ee57e80dfb433ab416bd761858e7a2bdadff94264e5e635bef",
+    "paths": 2,
+    "adoption": "Unadopted; supersedes priorperarg2aid FORADOPTION preservingbothfixes; neverstackprepared1/old2/old27/3/24/alternateTRACE. Sourceownerreconcilesintendedexistingcandidate andfullrequiredgates; no globalauthoritytransfer."
+  },
+  "released_at": "2026-12-25 Pacific after terminal native and independent review"
 },
 {
   "task_id": "CORE27-currentmain-preservation-20261225",

@@ -1,0 +1,54 @@
+{
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "tree": "81fce1f0ec312c76481d3fbd5ca0c10c39963719",
+  "runner": "c98ee349504686efefddbf3989ca1a8a6a616613",
+  "patch_bytes": 18208,
+  "patch_sha256": "8afb1fa996b832ee57e80dfb433ab416bd761858e7a2bdadff94264e5e635bef",
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "internal/testutil/seed_report_test.go"
+  ],
+  "fresh_index_commands": [
+    {
+      "args": [
+        "read-tree",
+        "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/complete-constant-scope.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/complete-constant-scope.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "81fce1f0ec312c76481d3fbd5ca0c10c39963719\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "metadata nativeindex; unchangedmissingblobsallowed; nofull localcheckout/ancestryclaim"
+}

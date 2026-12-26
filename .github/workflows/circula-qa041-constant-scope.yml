@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated QA-041 constant scope'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == 'f37360d7128358d7bc15eb1f03523f9a0e76c763'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
