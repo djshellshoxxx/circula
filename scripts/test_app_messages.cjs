@@ -152,6 +152,22 @@ test('session warning appears two minutes before expiry and uses the supplied ti
   assertDraftRetained(app);
 });
 
+test('long session warning rechecks the clock instead of warning at the timer limit', () => {
+  const remaining = 30 * 24 * 60 * 60 * 1000;
+  const maxTimer = 2147483647;
+  const app = run({ session: true, remaining, expiryText: 'later' });
+  assert.equal(app.elements['session-warning'].hidden, true);
+  app.fireTimer(maxTimer);
+  assert.equal(app.elements['session-warning'].hidden, true, 'timer clamp must not show an early warning');
+  app.fireTimer(remaining - maxTimer - 120000);
+  assert.equal(app.elements['session-warning'].hidden, false);
+  assert.equal(app.elements['session-msg'].textContent, 'Continue before later; use the stay button.');
+  app.fireTimer(120000);
+  assert.equal(app.elements['session-extend'].hidden, true);
+  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
+  assertDraftRetained(app);
+});
+
 test('fixed sessions hide extension and retain the draft when they expire', () => {
   const app = run({ session: true, extendable: false, remaining: 30000 });
   assert.equal(app.elements['session-extend'].hidden, true);

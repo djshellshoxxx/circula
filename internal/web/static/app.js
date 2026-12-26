@@ -121,7 +121,7 @@
   function schedule() {
     clearTimeout(warnTimer);
     var ms = expires - Date.now() - lead;
-    if (ms <= 0) { show(); } else { warnTimer = setTimeout(show, Math.min(ms, 2147483647)); }
+    if (ms <= 0) { show(); } else { warnTimer = setTimeout(schedule, Math.min(ms, 2147483647)); }
   }
   function token() {
     var i = document.querySelector('input[name=csrf]');
