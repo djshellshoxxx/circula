@@ -1,0 +1,69 @@
+{
+  "reviewer": "ops217_review",
+  "review_type": "bounded independent read-only source review",
+  "repository": "djshellshoxxx/circula",
+  "pull_request": 217,
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "scope": "15 cached diagnostic/config/storage/doctor/db-check/read-only-store source and test files; exact-head supporting internal/store/inspect.go, internal/store/sqlite.go, cmd/circula/snapshot.go read through GitHub",
+  "findings": [
+    {
+      "id": "OPS217-PRIV-1",
+      "priority": "P2",
+      "confidence": "high; source-confirmed, not executed",
+      "title": "Redact nested manifest errors before emitting diagnostic bundles",
+      "path": "cmd/circula/diag_report.go",
+      "line_start": 178,
+      "line_end": 184,
+      "trigger": "A recognized backup file has an existing malformed or unsupported-format manifest beneath an absolute backup directory such as /home/alice/private/backups. Invoke diag-report with that backup directory and otherwise valid configuration.",
+      "observed_source_behavior": "inspectBackupInventory copies readManifest(mfPath).Error() verbatim into storage.backups.items[].manifest_error. readManifest includes the full mfPath in malformed-JSON and unsupported-format errors. buildDiagReport sanitizes Backups.Dir, Backups.Error, Warnings and Errors, but never each item's ManifestError. The serialized-output gate checks configured secrets and selected credential/PII patterns, not ordinary absolute paths, so a normal path containing a username can be emitted unchanged in the support bundle.",
+      "impact": "The command's deliberate host-layout and username redaction is bypassed on the damaged-backup diagnostic path, exposing the full private directory layout in a bundle advertised as privacy-preserving.",
+      "supporting_locations": [
+        "cmd/circula/storage_report.go:338-342 copies the path-bearing error into ManifestError",
+        "cmd/circula/storage_report.go:79 serializes ManifestError as manifest_error",
+        "cmd/circula/diag_report.go:151-152 states the path/username privacy purpose",
+        "cmd/circula/diag_report.go:178-184 omits nested backup item errors",
+        "cmd/circula/diag_report.go:220-266 gate has no ordinary host-path rejection",
+        "cmd/circula/snapshot.go exact-head readManifest returns path-bearing errors for malformed JSON and unsupported format"
+      ],
+      "baseline_validation": "GitHub fetch of cmd/circula/diag_report.go at exact main 92e00eb4d805d62d62c84956b86c43b3b71a4350 returned NOT_FOUND. This diagnostic aggregation/redaction surface is introduced by the reviewed head.",
+      "existing_test_gap": "TestDiagReportStdoutAndOutFilePrivacy creates an empty backup directory and checks secret/member canaries; it does not include malformed backup manifests or assert removal of absolute directory prefixes. Storage inventory tests only exercise valid manifests and top-level unreadable/symlink backup-directory failures.",
+      "remedy": "Before constructing the diagnostic report, sanitize every sto.Backups.Items[i].ManifestError with the configured sensitive paths, or use a dedicated diagnostic inventory projection that exposes only bounded error categories and basenames.",
+      "acceptance_test": "Create a recognized timestamp-named backup and malformed manifest under a distinctive nested absolute backup directory. Build and emit the diagnostic report through stdout and -out FILE. Assert the manifest failure remains represented while no parent-directory prefix or username is present anywhere in the JSON. Include an unsupported manifest-format case. Retain gate failure/no-partial-output checks.",
+      "execution_status": "Not executed; no claimed runtime reproduction or test pass."
+    }
+  ],
+  "bounded_no_additional_confirmed_findings": [
+    "Configured secret values are represented by set/unset status maps in the reviewed direct report construction paths; the diagnostic gate checks both literal and JSON-escaped configured secret strings before writing output.",
+    "The Unix probeLock implementation uses a preexisting regular file, O_RDONLY|O_NOFOLLOW, nonblocking flock, and no creation flag; no source-level persistent lock-file mutation was identified in this bounded path.",
+    "The read-only operational-count queries return aggregate counts and foreign-key violation counts rather than member names, logins, balances, row identifiers, or transaction payloads.",
+    "No additional concrete data-loss or configured-secret-disclosure finding was established from the reviewed files and source-only checks. This is not approval or a claim that all runtime/platform paths are safe."
+  ],
+  "followups_not_promoted_to_findings": [
+    {
+      "path": "cmd/circula/db_check.go:snapshotReadOnlyForCheck",
+      "issue": "After any failed read-only VACUUM attempt, the code attempts openRaw(src), whose exact-head implementation has default read-write/create semantics. This weakens the read-only source boundary. The final database/WAL/SHM byte-copy fallback also lacks an explicitly consistent live snapshot boundary under concurrent writes.",
+      "qualification": "No native failure trigger or actual live DB/WAL mutation was verified in this review; do not present this as a second confirmed finding.",
+      "recommended_validation": "Force each snapshot fallback with an active WAL writer and assert source DB/WAL hashes and sidecar existence remain unchanged; require either a consistent snapshot or explicit failure. Do not use immutable=1 as a blanket fix for a live WAL database."
+    },
+    {
+      "path": "cmd/circula/fsstats_other.go:probeLock",
+      "issue": "Windows fallback classifies every os.Open error as locked; unsupported non-Unix platforms return unsupported. Any shared lock-probe extraction or PR216 composition needs explicit result/error semantics and platform regressions.",
+      "qualification": "Source composition advice only; no native Windows test, combined-branch execution, or plug-compatibility claim."
+    }
+  ],
+  "source_only_composition_action_map": {
+    "target": "PR216 P2 lock-probe integration follow-up",
+    "donor": "PR217 cmd/circula/fsstats_unix.go:probeLock",
+    "available_behavior": "Read-only open of a preexisting regular lock file with O_NOFOLLOW, nonblocking flock, and no lock-file creation.",
+    "owner_action": "The source owner can adapt this existing probe and reconcile result/error semantics instead of introducing a competing third probe.",
+    "qualification": "Recommendation from source inspection only. No Windows, platform-wide, standalone, plug-compatible, or combined-branch acceptance is claimed."
+  },
+  "limits": [
+    "No repository code, native tests, package installation, build, database fixture, or runtime repro was executed.",
+    "No source/cache modifications, Git refs, PR state/comments/reviews, policies, exports, accounts, or global ownership were changed.",
+    "Only this independent-review.json artifact was written.",
+    "Supporting GitHub reads were pinned to the exact head; the missing main diagnostic file was checked at the supplied exact main.",
+    "Account/export/governance implementation and general branch ownership were outside scope."
+  ]
+}

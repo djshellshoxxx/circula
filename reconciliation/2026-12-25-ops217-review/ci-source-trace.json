@@ -1,0 +1,46 @@
+{
+  "run": 51596369531,
+  "job": 159473987933,
+  "testedMerge": "c960d9836384e8a92edd75e6ebe29f0b66dcae3d",
+  "parents": [
+    "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+    "3cf876c014c01e33fabee83490677ed7951fe46a"
+  ],
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "source": {
+    "path": "internal/service/operator_export.go",
+    "api_blob": "c52e30a997309960a5336b3195f31d6d6f9e9b07",
+    "newValidationIdentifiers": [
+      {
+        "line": 75,
+        "text": "\t\treturn nil, domain.Invalid(\"network\", \"required\")"
+      },
+      {
+        "line": 88,
+        "text": "\t\treturn nil, domain.Invalid(\"sink\", \"required\")"
+      }
+    ],
+    "scope": "Only validation identifier additions traced; export authorization/governance policy implementation not reviewed or adopted."
+  },
+  "test": {
+    "path": "internal/web/ux021_refusal_test.go",
+    "blob": "f0c420b21bd32a6b8d93925bc3d410184d89abf7",
+    "expression": "var validationField = regexp.MustCompile(`(?:Invalid|boundedText|cleanListingText|cleanLabel|add)\\(\"([a-z_]+)\"`)",
+    "scan": "Glob ../service/*.go and ../domain/*.go excluding _test.go, collect literal validation field names and require fieldLabels entries."
+  },
+  "webTreeUnchangedFromBase": true,
+  "moduleFilesUnchangedFromBase": true,
+  "classification": "New service validation keys meet existing cross-source label guard and are the same keys reported failing in the historical Linux run. No data race or privacy runtime repro; not evidence against currentmain or blanket native qualification.",
+  "log": {
+    "bytes": 26474,
+    "sha256": "71c8b1167e9a3f659ecd35f8f4372d43e1d9abff834c26b1f11d193c8329045c",
+    "lines": 325
+  },
+  "current_main_label_source": {
+    "path": "internal/web/refusal.go",
+    "head_blob": "e236ff14f1274375e0a7d9d48f90cd667391e1d8",
+    "current_main_blob": "e236ff14f1274375e0a7d9d48f90cd667391e1d8",
+    "same_bytes_by_blob": true,
+    "network_and_sink_plain_label_entries": "absent in inspected map; current-main runtime/combined qualification not executed"
+  }
+}

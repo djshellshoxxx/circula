@@ -1,0 +1,53 @@
+{
+  "reviewer": "ops217_review",
+  "scope": "Classification of the existing private PR217 Linux CI log only; no rerun or new test execution",
+  "run_id": 51596369531,
+  "job_id": 159473987933,
+  "job_name": "test (ubuntu-24.04)",
+  "log": "pr217-linux-private.log",
+  "classification": "Existing Linux full-suite race step failed in an internal/web validation-message assertion; cause not diagnosed",
+  "checkout": {
+    "commit": "c960d9836384e8a92edd75e6ebe29f0b66dcae3d",
+    "log_evidence_lines": [102, 111, 129, 132],
+    "base": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+    "pr_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "parent_binding": "The log states merge of the specified head into the specified old base; root additionally reports API verification of both parents.",
+    "current_main_not_tested_by_this_checkout": "92e00eb4d805d62d62c84956b86c43b3b71a4350"
+  },
+  "observed_log_results": {
+    "focused_race_checks": {
+      "lines": [245, 246, 251, 252],
+      "result": "The selected catalogue/proposal/terms/rules tests returned ok for internal/web/messages and internal/web."
+    },
+    "full_suite_step": {
+      "lines": [253, 254, 260, 261, 262, 263, 264, 265, 266, 267, 268],
+      "command": "go run ./scripts/traceability -record-results ... -- -race -timeout 60m ./...",
+      "failed_test": "TestValidationMessagesNameFieldAndFix",
+      "source_reported_by_test": "ux021_refusal_test.go:253",
+      "assertions": [
+        "field sink has no plain label; the message would show sink",
+        "field network has no plain label; the message would show network"
+      ],
+      "package": "github.com/djshellshoxxx/circula/internal/web",
+      "reported_test_duration_seconds": 2.17,
+      "reported_package_duration_seconds": 708.044,
+      "result": "go test exited 1; traceability wrapper reported exit status 2; CI step completed with exit code 1.",
+      "race_detector_status": "The shown failure is an assertion failure during a -race invocation, not a demonstrated data-race report."
+    },
+    "evidence_upload": {
+      "result": "The log records successful upload of test-evidence-ubuntu-24.04 artifact 17786229375 after the failed step.",
+      "qualification": "No artifact contents were downloaded or inspected during this follow-up. Successful evidence upload does not turn the test failure into a pass."
+    }
+  },
+  "root_supplied_api_evidence_not_independently_requeried": {
+    "other_job_statuses": "Seven other jobs passed; one non-Linux matrix job was skipped. Their logs were not reviewed.",
+    "source_comparison": "Root reports identical internal/web subtree, ux021 test blob, and go.mod/go.sum between the PR head and supplied comparison base.",
+    "qualification": "Unmodified web source/dependency manifests do not establish why this test failed and do not establish acceptance against current main."
+  },
+  "conclusions": [
+    "The recorded Linux CI result is failing for the historical merge checkout; do not report this as a green full suite.",
+    "This log does not reproduce, test, or invalidate the separate source-confirmed diagnostic nested-manifest-path privacy finding.",
+    "No root cause, flakiness, preexisting failure, PR causation, runtime privacy reproduction, or current-main acceptance is established by this classification.",
+    "No rerun, new execution, source expansion, publishing, or repository mutation was performed. Only ci-review.json was written in this follow-up."
+  ]
+}

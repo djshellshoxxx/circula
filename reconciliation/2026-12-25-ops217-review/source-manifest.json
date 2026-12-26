@@ -1,0 +1,142 @@
+{
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "files": [
+    {
+      "path": "cmd/circula/config_tool.go",
+      "api_blob": "ff7ebb17d10486e090af647497b59c20d5e5c1ab",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 13978,
+      "sha256": "1d8ac6aa09640b5ed5c1c435ce94d9bcf163dda644b25bae852633e0721d980e",
+      "native_git_blob": "ff7ebb17d10486e090af647497b59c20d5e5c1ab"
+    },
+    {
+      "path": "cmd/circula/config_tool_test.go",
+      "api_blob": "ae3bd3d13bd8637ab64b832b92996d9888f60da6",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 9370,
+      "sha256": "54565ec7e954703417085589d113d98316e6c77a9221698a581145bb68003b2a",
+      "native_git_blob": "ae3bd3d13bd8637ab64b832b92996d9888f60da6"
+    },
+    {
+      "path": "cmd/circula/db_check.go",
+      "api_blob": "c2252e6b3c14680c6f88894585bf58c7aadca9c4",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 13929,
+      "sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+      "native_git_blob": "c2252e6b3c14680c6f88894585bf58c7aadca9c4"
+    },
+    {
+      "path": "cmd/circula/db_check_test.go",
+      "api_blob": "5d4145405e4699ddf81dea5eb57052edce610132",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 6643,
+      "sha256": "b183649c2cc27b01fbfc21287c3e82c56bef921eaac315eb430d6f7d48810df8",
+      "native_git_blob": "5d4145405e4699ddf81dea5eb57052edce610132"
+    },
+    {
+      "path": "cmd/circula/diag_report.go",
+      "api_blob": "f0d4b24bc4b645cb374161ac7f4bbf674f4b97ca",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 11610,
+      "sha256": "c7864ac431171780575d4e8e1e49a2c7421c0ee1d936d12608901e15181fc326",
+      "native_git_blob": "f0d4b24bc4b645cb374161ac7f4bbf674f4b97ca"
+    },
+    {
+      "path": "cmd/circula/diag_report_test.go",
+      "api_blob": "7e6e36e9330bdecb7eac77d826ce9c9452a18cc2",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 6928,
+      "sha256": "fa0561b47adb461bd662666df547565a5e438e924d12c58d26784561749b13de",
+      "native_git_blob": "7e6e36e9330bdecb7eac77d826ce9c9452a18cc2"
+    },
+    {
+      "path": "cmd/circula/doctor.go",
+      "api_blob": "316ebd37332e87aea6711f28565e8b8a7fcde7c0",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 17204,
+      "sha256": "b8e612168c92111ebd655578e12f70446aad1270188f918e51e278eb2b905d92",
+      "native_git_blob": "316ebd37332e87aea6711f28565e8b8a7fcde7c0"
+    },
+    {
+      "path": "cmd/circula/doctor_test.go",
+      "api_blob": "a3331631ac8d7038ffc632554d27f62521fbe525",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 8339,
+      "sha256": "f3fb09362d6e4c7034427e840a94b9a40dc832a185e24a2df2fe24f7ea6f202a",
+      "native_git_blob": "a3331631ac8d7038ffc632554d27f62521fbe525"
+    },
+    {
+      "path": "cmd/circula/fsstats_other.go",
+      "api_blob": "6e809655c8f85c5fd901392f89cd74e7c7b641bb",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 1776,
+      "sha256": "82ea31e5d4da17bc50b807a200bb063c99d2b3e6f0c17f81e334fc4ee082bfd3",
+      "native_git_blob": "6e809655c8f85c5fd901392f89cd74e7c7b641bb"
+    },
+    {
+      "path": "cmd/circula/fsstats_unix.go",
+      "api_blob": "d061608ed1c639d87483ad0ea13be1ac23537f31",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 2536,
+      "sha256": "7e58c636f391c29844df324a591b7750e20c96317c42e3b2df7421c48ffb85f5",
+      "native_git_blob": "d061608ed1c639d87483ad0ea13be1ac23537f31"
+    },
+    {
+      "path": "cmd/circula/schema.go",
+      "api_blob": "d17d356cb0b5041194f3fd0643980462fa254399",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 4868,
+      "sha256": "ef030f0932fbd003e229c9e0078a417266dca46671ab5206e50e54640f2b9472",
+      "native_git_blob": "d17d356cb0b5041194f3fd0643980462fa254399"
+    },
+    {
+      "path": "cmd/circula/storage_report.go",
+      "api_blob": "23bcf6f3d454391bb7407e88cdd3f474283a0ef2",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 14999,
+      "sha256": "ab1ff2c4d85721118d30696e93eda3dac15476fcb9dd9c535ba219baf6cf15c8",
+      "native_git_blob": "23bcf6f3d454391bb7407e88cdd3f474283a0ef2"
+    },
+    {
+      "path": "cmd/circula/storage_report_test.go",
+      "api_blob": "38225bbc1aee1a105065d792db9cc4014fb8af50",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 8698,
+      "sha256": "253e9990bc74934b2ec9a62ba0633efb0b06927e29e2de368d2b3f12533ecc15",
+      "native_git_blob": "38225bbc1aee1a105065d792db9cc4014fb8af50"
+    },
+    {
+      "path": "internal/store/inspect_ops.go",
+      "api_blob": "358130dc21965ed368eda07ca1948b9ffa9407f7",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 10159,
+      "sha256": "313c057e330f343991d9c176176098032a751510a128e4ee2439b13b61665b27",
+      "native_git_blob": "358130dc21965ed368eda07ca1948b9ffa9407f7"
+    },
+    {
+      "path": "internal/store/inspect_ops_test.go",
+      "api_blob": "511876069945254abaab2dfa4ac82bb824b5229a",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 10235,
+      "sha256": "3bfe3bc3cd97d1a390cbdfdec41be651b5e8c71ff8fdf3faf033fa910b742255",
+      "native_git_blob": "511876069945254abaab2dfa4ac82bb824b5229a"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "api_blob": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 23493,
+      "sha256": "54e2f6b9a21965c91e754c788c797c5c9cba79ccc6d8ca4faae92d21a001a952",
+      "native_git_blob": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e"
+    },
+    {
+      "path": "internal/store/inspect.go",
+      "api_blob": "0521fbbe3013294b0ce3ef4dc3cbc9a40035835e",
+      "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+      "bytes": 6403,
+      "sha256": "8554f19b12a293929fc132760a5e08eabe60d85ecfb06bcb80a63da433f73a7f",
+      "native_git_blob": "0521fbbe3013294b0ce3ef4dc3cbc9a40035835e"
+    }
+  ],
+  "scope": "17 exact-head cached source/test files individually rehashed/nativeGitblob-bound to API; no native code/compiler/tests. Additional independent remote supporting reads retain separate review bounds."
+}
