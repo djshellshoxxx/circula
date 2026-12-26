@@ -1,0 +1,87 @@
+{
+  "status": "ROOT_NATIVE_METADATA_COMPOSITION_PROOF_PASS_ONLY",
+  "baseline": "94f4f9add3157576950f1a0110b129baeb25de10",
+  "candidate": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "before": 2706,
+  "after": 2707,
+  "only_addition": "cmd/circula/zz_probe_windows_controls_test.go",
+  "addon_blob": "5cd6845893e24e01af818480a6762b48b2566c1e",
+  "all2706existing_metadata_exact": true,
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "94f4f9add3157576950f1a0110b129baeb25de10"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/zz_probe_windows_controls_test.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "28b69e10c31ed98b499dc5a3339be55a54ef4cfdb3645df59818351a101985b1",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,5cd6845893e24e01af818480a6762b48b2566c1e,cmd/circula/zz_probe_windows_controls_test.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "155664b1cab1e0f176282fa000c74ba6d96782126b1dcdd79f5cd7e7f8a60e08",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "94f4f9add3157576950f1a0110b129baeb25de10"
+      ],
+      "exit": 0,
+      "stdout_bytes": 278846,
+      "stdout_sha256": "deb7a2e62358a2d7b18e230d36fe1e4daf1a71e5256755bc0c95fb4bfb7ee4f5",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "3ca60340cae46d5f64b56d809b5afcd09981a906"
+      ],
+      "exit": 0,
+      "stdout_bytes": 278945,
+      "stdout_sha256": "3368cf6a5a87e2b5ae4710494f2f700802a53c755dc81a47b35b4366b902b4a2",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "full_raw_receipts_retained_locally": true,
+  "bounds": "Missingunchangedblobcontentspermitted;notfullcheckout/originalancestry/allsourcebodyrehash/Goformatcompile/nativeWindowsacceptance. Additiveobjects/freshindex/norefs."
+}

@@ -1,0 +1,309 @@
+{
+  "status": "INDEPENDENT_PRELAUNCH_REVIEW_ACCEPTED_FROZEN_PREPARED_INPUTS_ONLY",
+  "reviewer_finished": true,
+  "native_review_finished": false,
+  "formal_approval": false,
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "python_extra_packages_required": [],
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "paths": 2707,
+  "hashes": {
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    },
+    "backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "candidate.json": {
+      "bytes": 3193,
+      "sha256": "d85e14522e29037ca5096701d5f53aff20fdb7986186829a3ffda695285dba58"
+    },
+    "lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "qualify_windows.py": {
+      "bytes": 18086,
+      "sha256": "62346a175809ac7dddf5955dc4f1af2ca10bf975abeb591d855f0097d491ba2a"
+    },
+    "request.json": {
+      "bytes": 2776,
+      "sha256": "f4075e40e8ec922ee6cf304143dc2cdaf869f755ceb458fef298bb474ba76f44"
+    },
+    "review_check_prelaunch.py": {
+      "bytes": 9993,
+      "sha256": "0ace06690bd5eaf6636ecf9925d34a6b1a8ffc6e5b5140016fb15a19a0dc68c0"
+    },
+    "review_test_bindings.py": {
+      "bytes": 5924,
+      "sha256": "331d4817cf56279f17f276d6ca38517f096e3764ebc2e9dcc754b39c13d4c9a1"
+    },
+    "review_test_oracle.py": {
+      "bytes": 7887,
+      "sha256": "75d88236fd2cb9e63251abe82809579d3653dcf2ad63ca3658cab1860c4f7308"
+    },
+    "serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "test_native_controls.py": {
+      "bytes": 2548,
+      "sha256": "90d7e0e36dbaf1a57d4497d2107188dc2681afe88d1378471ad61b18900f0be4"
+    },
+    "test_qualify_windows.py": {
+      "bytes": 16803,
+      "sha256": "dc58355d032a814cab1f97b9d19d36943606a89d83c4596dbf930958f0321246"
+    },
+    "test_windows_results.py": {
+      "bytes": 7964,
+      "sha256": "d7f6feb26d62a8664e8612f721961d41722094f3620bec015c9641ed45ea3730"
+    },
+    "test_windows_runtime.py": {
+      "bytes": 7893,
+      "sha256": "345342f84b670cfb506b8f7d302f2ca8231b65acb1b1855ba23d4836172f92cc"
+    },
+    "windows-profile.json": {
+      "bytes": 6152,
+      "sha256": "3c0de83beb4e81211cbb6594219e65fa4e51a56dcb5f2cc18be80b7aabcf42fd"
+    },
+    "windows_results.py": {
+      "bytes": 5348,
+      "sha256": "dbeaba24a1a1fa50a5b5e2b52ec0f7255d82d77a93e7abcb4b399b1320f89bf8"
+    },
+    "windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "workflow.yml": {
+      "bytes": 2559,
+      "sha256": "4b4f7832557e9c9025e550ae4126827793ae242fb01b9caf51b3016f44e59c54"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    }
+  },
+  "source_payloads": {
+    "backup_verify.go": {
+      "destination": "cmd/circula/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "lock_unix.go": {
+      "destination": "cmd/circula/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "lock_windows.go": {
+      "destination": "cmd/circula/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "lock_other.go": {
+      "destination": "cmd/circula/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "backup_retention.go": {
+      "destination": "cmd/circula/backup_retention.go",
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    },
+    "serve.go": {
+      "destination": "cmd/circula/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "backup_retention_test.go": {
+      "destination": "cmd/circula/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "backup_test.go": {
+      "destination": "cmd/circula/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "backup_rollback_test.go": {
+      "destination": "cmd/circula/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "backup_safety_regression_test.go": {
+      "destination": "cmd/circula/zz_backup216_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "destination": "cmd/circula/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "destination": "cmd/circula/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "destination": "cmd/circula/zz_retention_remove_errors_test.go",
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    }
+  },
+  "preimages": {
+    "backup_verify.go": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde",
+    "lock_unix.go": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0",
+    "lock_windows.go": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
+    "lock_other.go": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4",
+    "backup_retention.go": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954",
+    "serve.go": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d",
+    "backup_retention_test.go": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e",
+    "backup_test.go": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
+    "backup_rollback_test.go": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+  },
+  "source_original_public_readbacks_verified": {
+    "go.mod": {
+      "git_blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "bytes": 863,
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "go.sum": {
+      "git_blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "bytes": 6211,
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    },
+    "cmd/circula/lock_symlink_unix_test.go": {
+      "git_blob": "d7b31e97d08fd1ad85f36fae1d8f803fa38f9f9c",
+      "bytes": 1365,
+      "sha256": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b"
+    }
+  },
+  "metadata_proof": {
+    "commands": 6,
+    "complete_streams_verified": 12,
+    "old_entries": 2706,
+    "new_entries": 2707,
+    "all_existing_metadata_exact": true,
+    "only_addition": "cmd/circula/zz_probe_windows_controls_test.go"
+  },
+  "source_identity_expectation": {
+    "selected_roots": 29,
+    "pass_roots": 27,
+    "pass_subtests": 35,
+    "pass_test_identities": 62,
+    "package_pass": 1,
+    "explicit_skip": 1,
+    "terminal_events": 64
+  },
+  "frozen_runtime_helper_files_byte_identical": [
+    "windows_runtime.py",
+    "native_controls.py",
+    "test_windows_runtime.py",
+    "test_native_controls.py"
+  ],
+  "tests": [
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_windows_runtime",
+        "test_native_controls",
+        "test_windows_results",
+        "test_qualify_windows"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-windows-native-20261226",
+      "exit": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 4678,
+        "sha256": "ae9688eabdb6260421d584109dd31235b8c4e5be0fa69f6aa2e1c19214006912"
+      },
+      "output_summary": [
+        "Ran 33 tests in 2.430s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "-v",
+        "review_test_oracle",
+        "review_test_bindings"
+      ],
+      "cwd": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-windows-native-20261226",
+      "exit": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 1102,
+        "sha256": "f5b7c5b99173287a488b31af39ab5941aff6ce891a7eaf2a274896a95c57ea91"
+      },
+      "output_summary": [
+        "Ran 8 tests in 0.026s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "findings": [],
+  "bounds": [
+    "Python stdlib mocks and static byte/source/metadata review only; no Go, SDK, native Windows, wrapper, browser, CI or publication action.",
+    "Prepared request remains launch_authorized=false. Only root may authorize/publish/launch after final refreshed source and ownership checks.",
+    "Actual .github workflow path is runtime-gated before SDK against reviewed workflow.yml; installed publication bytes are not yet reviewed here.",
+    "Metadata comparison allows missing unchanged blob bodies; no full checkout/original ancestry/full-source-body rehash claim.",
+    "Frozen Windows Popen-to-JobObject assignment window remains uncontained; available-memory/disk/output polling is cooperative with output overshoot possible.",
+    "Native four controls, source/SDK/GoList/result and original complete artifact/RAW/log evidence need fresh execution and independent review.",
+    "Selected normal CGO0 expected identities only; no fullsuite/fullPR/race/formal/protection/merge/activation/general reparse-junction-pathrace-ACL or real unlink-denial acceptance.",
+    "Global/source/integration owner remains ACTIVE/workers_finished=false/unreconciled; this reviewer transfers no source/product/publication authority."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "branches": 264,
+  "pages": [
+    100,
+    100,
+    64,
+    0
+  ],
+  "new": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "was": "acc01eaae5a82da989f3328f772e89dfbe51e28a",
+      "now": "b4a4d3adf4926ed168a3238552164cc96ad20a04"
+    },
+    {
+      "name": "fix/duetscan-long-session-warning-20261226",
+      "was": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+      "now": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a"
+    }
+  ],
+  "PRs": 33,
+  "PR_page2": 0,
+  "PR_head_base_delta": [
+    {
+      "number": 234,
+      "head": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350"
+    }
+  ],
+  "coverage": "Metadatafullpagination;semanticclassificationreusedunchangedheads/incomplete29historicaluncertain;external234headmovementpreserved/noauthoritytransfer"
+}

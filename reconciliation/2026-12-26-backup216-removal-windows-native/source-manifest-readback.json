@@ -1,0 +1,30 @@
+{
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "public_source_readbacks": [
+    {
+      "path": "go.mod",
+      "sha": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "characters": 863,
+      "bytes": 863,
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23",
+      "native_Git_blob_match": true
+    },
+    {
+      "path": "go.sum",
+      "sha": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "characters": 6211,
+      "bytes": 6211,
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330",
+      "native_Git_blob_match": true
+    },
+    {
+      "path": "cmd/circula/lock_symlink_unix_test.go",
+      "sha": "d7b31e97d08fd1ad85f36fae1d8f803fa38f9f9c",
+      "characters": 1365,
+      "bytes": 1365,
+      "sha256": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b",
+      "native_Git_blob_match": true
+    }
+  ],
+  "bounds": "Authorizedpublicsourcebodiesverified/nativeGitblob;notlostRAWreconstruction/GoSDKreadiness/runtimeorfullsourcecheckout."
+}

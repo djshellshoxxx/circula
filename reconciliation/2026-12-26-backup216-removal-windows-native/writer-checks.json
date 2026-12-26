@@ -1,0 +1,417 @@
+{
+  "status": "FROZEN_PREPARED_NATIVE_WINDOWS_UNEXECUTED",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "root": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-windows-native-20261226",
+  "plan": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/consolidation/windows-next-plan.json",
+  "plan_sha256": "f0376d162936233e3e1443970fb2bbd6950192e732d3fd1dafec53849830977b",
+  "source": {
+    "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+    "tracked_paths": 2707,
+    "payloads": 13,
+    "modified": 9,
+    "added": 4
+  },
+  "payload_verbatim_proof": {
+    "cmd/circula/backup_verify.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_verify.go",
+      "local_name": "backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "verbatim": true
+    },
+    "cmd/circula/lock_unix.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/lock_unix.go",
+      "local_name": "lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "verbatim": true
+    },
+    "cmd/circula/lock_windows.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/lock_windows.go",
+      "local_name": "lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "verbatim": true
+    },
+    "cmd/circula/lock_other.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/lock_other.go",
+      "local_name": "lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "verbatim": true
+    },
+    "cmd/circula/backup_retention.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_retention.go",
+      "local_name": "backup_retention.go",
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "verbatim": true
+    },
+    "cmd/circula/serve.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/serve.go",
+      "local_name": "serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "verbatim": true
+    },
+    "cmd/circula/backup_retention_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_retention_test.go",
+      "local_name": "backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "verbatim": true
+    },
+    "cmd/circula/backup_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_test.go",
+      "local_name": "backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "verbatim": true
+    },
+    "cmd/circula/backup_rollback_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_rollback_test.go",
+      "local_name": "backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "verbatim": true
+    },
+    "cmd/circula/zz_backup216_safety_regression_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/backup_safety_regression_test.go",
+      "local_name": "backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "verbatim": true
+    },
+    "cmd/circula/zz_retention_current_keeper_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/zz_retention_current_keeper_test.go",
+      "local_name": "zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "verbatim": true
+    },
+    "cmd/circula/zz_retention_remove_errors_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226/zz_retention_remove_errors_test.go",
+      "local_name": "zz_retention_remove_errors_test.go",
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "verbatim": true
+    },
+    "cmd/circula/zz_probe_windows_controls_test.go": {
+      "input": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-v2-20261226/zz_probe_windows_controls_test.go",
+      "local_name": "zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+      "verbatim": true
+    }
+  },
+  "frozen_windows_runtime_helpers_tests": {
+    "windows_runtime.py": {
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+      "verbatim": true
+    },
+    "native_controls.py": {
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+      "verbatim": true
+    },
+    "test_windows_runtime.py": {
+      "sha256": "345342f84b670cfb506b8f7d302f2ca8231b65acb1b1855ba23d4836172f92cc",
+      "verbatim": true
+    },
+    "test_native_controls.py": {
+      "sha256": "90d7e0e36dbaf1a57d4497d2107188dc2681afe88d1378471ad61b18900f0be4",
+      "verbatim": true
+    }
+  },
+  "function_diff_audit": {
+    "qualify_windows.py": {
+      "unchanged_functions": [
+        "digest",
+        "require"
+      ],
+      "changed_functions": [
+        "file_manifest",
+        "input_gate",
+        "main"
+      ],
+      "added_functions": [
+        "metadata_gate",
+        "validate_go_list",
+        "validate_goenv",
+        "workflow_gate"
+      ],
+      "removed_functions": [],
+      "old_sha256": "ee1b4af501566a6767db5108f4b4e23f51f275cafdfe586ec82d3c02643d6d22",
+      "new_sha256": "62346a175809ac7dddf5955dc4f1af2ca10bf975abeb591d855f0097d491ba2a",
+      "new_function_sha256": {
+        "digest": "54a64936a4cb8b99d56a6f2639b6092899c54b5133f80e087d530988d91602aa",
+        "require": "bcff74528b014bca76f7b5d65a8b39730912add58e7cf926b18ed5bed308d327",
+        "metadata_gate": "62fa149c7ca87ce144d5407ad154f6944c8a264b6650f8ef6a3ff2ca9c587767",
+        "input_gate": "b7c631f0b0ed8039a3f7a45af6c10339c6c015b58e55bb3fafeb26c0615a9a05",
+        "workflow_gate": "f5811c2eb8950591378d9ea0bb300a732e1b237edff5a3567ceaa7170c7a6adf",
+        "file_manifest": "804b99b4e7b6f8e2a80a0ec7272b26061c43db4d4fc22705262a3e22a566dce1",
+        "validate_goenv": "0175978cfd1bf39215ce480a8d80359ad00f8eada8006d98cbf868e4635c2d7d",
+        "validate_go_list": "57f700b24bb11727cc32fc3faf32d220aad71e7f2fb5a7335edc38cf2fd7a779",
+        "main": "e332882cd8741f2324a740a36ef5f421d49f5d36b814d7ea31bf3b671273ccd4"
+      }
+    },
+    "windows_results.py": {
+      "unchanged_functions": [],
+      "changed_functions": [
+        "validate"
+      ],
+      "added_functions": [],
+      "removed_functions": [],
+      "old_sha256": "d2dd8abd2a49d4a1a8b6c5c5e511b7d9656499066da6e50ab97b8d833a1f20ce",
+      "new_sha256": "dbeaba24a1a1fa50a5b5e2b52ec0f7255d82d77a93e7abcb4b399b1320f89bf8",
+      "new_function_sha256": {
+        "validate": "ebebd819d7b8a0f37919931e540393d4da66a3b159b390f7b853e999c2a02712"
+      }
+    }
+  },
+  "controller_changes": [
+    "Exact13 request pins before SDK; actual workflow equals pinned workflow; source/head/tree/prefix/message bound.",
+    "Source/profile metadata shape and independent29/27/35/62/64 accounting validated.",
+    "Nativehost Go1.26.12windowsamd64CGO0/compiler-tool-dir/GOMOD/stamping/read-only modules bound.",
+    "Readonly gofmt-l and diagnostic-d on all13 inputs before ordinary local sole-PR-parent candidate creation.",
+    "Wholetracked-source manifest and SDK6/input/request/workflow hashes at boundaries;9 original preimages archived.",
+    "Sequential moddownload/modverify/SQLite-p1warmbuild/GoList/compile/one selected normal JSON execution.",
+    "Full native Windows GoList module/Dir/GoMod/source/test/build-exclusion contract; no race mode.",
+    "Host Python/platform archived; frozen2positive+2abort native helper modes rerun by new profile.",
+    "Strict oracle immediate-parent lifecycle plus active output/pause/cont, exact identities and package ordering.",
+    "Preserved Popen-to-assignment window and cooperative resource/deadline/output/JobObject limitations."
+  ],
+  "source_derived_identity_accounting": {
+    "selected_roots": 29,
+    "applicable_roots_found_in_exact_payload_source": 28,
+    "unix_build_excluded_original_source_confirmed": "TestAcquireLockDoesNotFollowSymlink",
+    "original_source_readbacks_verified": {
+      "go.mod": {
+        "filename": "readback-go.mod",
+        "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23",
+        "git_blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b"
+      },
+      "go.sum": {
+        "filename": "readback-go.sum",
+        "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330",
+        "git_blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7"
+      },
+      "cmd/circula/lock_symlink_unix_test.go": {
+        "filename": "readback-cmd__circula__lock_symlink_unix_test.go",
+        "sha256": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b",
+        "git_blob": "d7b31e97d08fd1ad85f36fae1d8f803fa38f9f9c"
+      }
+    },
+    "original_explicit_windows_skip_found_in_exact_source": "TestBackupRetentionRefusesSymlinks",
+    "pass_roots": 27,
+    "pass_subtests": 35,
+    "pass_test_identities": 62,
+    "package_pass": 1,
+    "original_skip": 1,
+    "terminal_events": 64,
+    "removal_subtests": 12,
+    "removal_intermediate_or_bool_subtests": 4,
+    "removal_artifact_grandchildren": 8,
+    "source_bound_subtests_by_root": {
+      "TestBackupSafetyProbeLockHeldReadOnly": [
+        "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+        "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+        "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes"
+      ],
+      "TestPruneKeepsFutureDatedBackupsOutOfCounts": [
+        "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+        "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+        "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+        "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files"
+      ],
+      "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases": [
+        "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+        "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+        "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+        "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor"
+      ],
+      "TestRetentionCurrentKeeperRequiresConfiguredTrust": [
+        "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+        "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+        "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in"
+      ],
+      "TestRetentionCurrentKeeperRevalidatesAfterPlanning": [
+        "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+        "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+        "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+        "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+        "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan"
+      ],
+      "TestWindowsProbeRejectsInvalidObjects": [
+        "TestWindowsProbeRejectsInvalidObjects/directory",
+        "TestWindowsProbeRejectsInvalidObjects/embedded_nul"
+      ],
+      "TestWindowsProbeRejectsSymlinkObjects": [
+        "TestWindowsProbeRejectsSymlinkObjects/regular_target",
+        "TestWindowsProbeRejectsSymlinkObjects/dangling_target"
+      ],
+      "TestRetentionRemovalStopsAtEveryArtifactFailure": [
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+        "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json"
+      ],
+      "TestRetentionRemovalCheckedHelper": [
+        "TestRetentionRemovalCheckedHelper/false",
+        "TestRetentionRemovalCheckedHelper/true"
+      ]
+    },
+    "bounds": "Source derivation plus synthetic fixture/oracle counts; native GoList/discovery/runtime still pending."
+  },
+  "tests": {
+    "command": "python -m unittest -v test_windows_results test_qualify_windows test_windows_runtime test_native_controls",
+    "cwd": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-windows-native-20261226",
+    "exit": 0,
+    "tests": 33,
+    "seconds": 2.597,
+    "stdout_file": "writer-unittest.stdout.txt",
+    "stderr_file": "writer-unittest.stderr.txt",
+    "bounds": "Python stdlib mocks only; no Go/SDK/gofmt/native Windows execution or subprocess in mocked controller."
+  },
+  "failed_approaches": [
+    "Initial read-only Linux candidate.json lookup failed because this file does not exist; used frozen Windows candidate plus exact plan instead.",
+    "One aggregate read of historical Linux request/claim evidence produced truncated tool display; no evidence reconstructed or altered; exact bounded source reads used afterward.",
+    "Inspected preserved native-original.zip filenames for baseline lock tests/go.mod; no matching entries, no extraction or mutation.",
+    "Read-only sparse Git show for baseline cmd/circula/lock_test.go returned nonexistent path; lock_symlink_unix_test.go and go.mod returned missing bodies. No fetch/reconstruction/ref/index changes; available13payload source used, then root supplied verified original go.mod/go.sum/Unix-test readbacks; all3bodySHA256/nativeGitblob independently rechecked."
+  ],
+  "preservation": {
+    "old_roots_modified": false,
+    "product_code_modified": false,
+    "refs_modified": false,
+    "sdk_go_native_execution": false,
+    "published": false,
+    "launch_authorized": false,
+    "claim_state_modified_by_writer": false,
+    "new_pycache_preserved": true
+  },
+  "files": {
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    },
+    "backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "candidate.json": {
+      "bytes": 3193,
+      "sha256": "d85e14522e29037ca5096701d5f53aff20fdb7986186829a3ffda695285dba58"
+    },
+    "lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "prepared-request.json": {
+      "bytes": 2776,
+      "sha256": "f4075e40e8ec922ee6cf304143dc2cdaf869f755ceb458fef298bb474ba76f44"
+    },
+    "qualify_windows.py": {
+      "bytes": 18086,
+      "sha256": "62346a175809ac7dddf5955dc4f1af2ca10bf975abeb591d855f0097d491ba2a"
+    },
+    "request.json": {
+      "bytes": 2776,
+      "sha256": "f4075e40e8ec922ee6cf304143dc2cdaf869f755ceb458fef298bb474ba76f44"
+    },
+    "serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "test_native_controls.py": {
+      "bytes": 2548,
+      "sha256": "90d7e0e36dbaf1a57d4497d2107188dc2681afe88d1378471ad61b18900f0be4"
+    },
+    "test_qualify_windows.py": {
+      "bytes": 16803,
+      "sha256": "dc58355d032a814cab1f97b9d19d36943606a89d83c4596dbf930958f0321246"
+    },
+    "test_windows_results.py": {
+      "bytes": 7964,
+      "sha256": "d7f6feb26d62a8664e8612f721961d41722094f3620bec015c9641ed45ea3730"
+    },
+    "test_windows_runtime.py": {
+      "bytes": 7893,
+      "sha256": "345342f84b670cfb506b8f7d302f2ca8231b65acb1b1855ba23d4836172f92cc"
+    },
+    "windows-profile.json": {
+      "bytes": 6152,
+      "sha256": "3c0de83beb4e81211cbb6594219e65fa4e51a56dcb5f2cc18be80b7aabcf42fd"
+    },
+    "windows_results.py": {
+      "bytes": 5348,
+      "sha256": "dbeaba24a1a1fa50a5b5e2b52ec0f7255d82d77a93e7abcb4b399b1320f89bf8"
+    },
+    "windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "workflow.yml": {
+      "bytes": 2559,
+      "sha256": "4b4f7832557e9c9025e550ae4126827793ae242fb01b9caf51b3016f44e59c54"
+    },
+    "writer-checks.py": {
+      "bytes": 10415,
+      "sha256": "a019619209fdc47b783f459b830544ec4371101630d0c4aef515ac43f03554f2"
+    },
+    "writer-unittest.stderr.txt": {
+      "bytes": 4678,
+      "sha256": "cf50b04609129d8629bca4eef1506930498594b89fbb5c31d3d0229f31b3f474"
+    },
+    "writer-unittest.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    }
+  }
+}

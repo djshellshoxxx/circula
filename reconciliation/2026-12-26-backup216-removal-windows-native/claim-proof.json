@@ -1,0 +1,12 @@
+{
+  "claim": "b4a4d3adf4926ed168a3238552164cc96ad20a04",
+  "parent": "b2cf642dde78f8b31a511295ab87d73382d95174",
+  "tree": "55148510d0342a4331b0f99d0fc8aafd911bed91",
+  "state_blob": "eacf7422f6663aa9f35c50819df3b906bdc69c47",
+  "sole_parent": true,
+  "only_state_path": true,
+  "whole_state_readback_native_blob": true,
+  "force": false,
+  "post_whole_state_and_head_verified": true,
+  "scope": "ONEisolatednewWindows13payloadprofile;priorLinuxexplicitreleased/allworkersfinished/hostedterminal;globalACTIVEunchanged/nointegrationtransfer"
+}

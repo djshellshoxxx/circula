@@ -1,0 +1,33 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "launch_authorized": false,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "prefix": "reconciliation/2026-12-26-backup216-removal-windows-native",
+  "workflow": ".github/workflows/circula-backup216-removal-windows-native.yml",
+  "launch_message": "Qualify isolated PR216 removal Windows native 20261226",
+  "input_sha256": {
+    "backup_retention.go": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+    "backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+    "backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "candidate.json": "d85e14522e29037ca5096701d5f53aff20fdb7986186829a3ffda695285dba58",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+    "qualify_windows.py": "62346a175809ac7dddf5955dc4f1af2ca10bf975abeb591d855f0097d491ba2a",
+    "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+    "windows-profile.json": "3c0de83beb4e81211cbb6594219e65fa4e51a56dcb5f2cc18be80b7aabcf42fd",
+    "windows_results.py": "dbeaba24a1a1fa50a5b5e2b52ec0f7255d82d77a93e7abcb4b399b1320f89bf8",
+    "windows_runtime.py": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+    "workflow.yml": "4b4f7832557e9c9025e550ae4126827793ae242fb01b9caf51b3016f44e59c54",
+    "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+    "zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+    "zz_retention_remove_errors_test.go": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+  },
+  "scope": "NEW exact3ca6034/2707 native Windows Go1.26.12windowsamd64CGO0 NORMAL ONLY;29selected roots minus1Unix build-exclusion and1original Windows skip=27PASS roots+35PASS subtests=62PASS identities; plus packagePASS+originalSKIP=64terminal events. Not fullsuite/race/backendreparse/junction/pathrace/arbitraryACL/fullPR/formal/protection/mainmerge."
+}

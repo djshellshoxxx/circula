@@ -1,0 +1,52 @@
+{
+  "baseline": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "modified": [
+    "backup_verify.go",
+    "lock_unix.go",
+    "lock_windows.go",
+    "lock_other.go",
+    "backup_retention.go",
+    "serve.go",
+    "backup_retention_test.go",
+    "backup_test.go",
+    "backup_rollback_test.go"
+  ],
+  "added": {
+    "backup_safety_regression_test.go": "zz_backup216_safety_regression_test.go",
+    "zz_retention_current_keeper_test.go": "zz_retention_current_keeper_test.go",
+    "zz_probe_windows_controls_test.go": "zz_probe_windows_controls_test.go",
+    "zz_retention_remove_errors_test.go": "zz_retention_remove_errors_test.go"
+  },
+  "payloads": {
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_retention.go": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+    "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+    "backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+    "backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+    "backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+    "zz_retention_remove_errors_test.go": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+    "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+  },
+  "preimages": {
+    "backup_verify.go": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde",
+    "lock_unix.go": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0",
+    "lock_windows.go": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
+    "lock_other.go": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4",
+    "backup_retention.go": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954",
+    "serve.go": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d",
+    "backup_retention_test.go": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e",
+    "backup_test.go": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
+    "backup_rollback_test.go": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+  },
+  "bounds": "Exact frozen COMPLETE11 plus removal supplement94f4 plus unchanged latestC4 Windows public probe test. Source-only metadata composition; native qualification pending. No product refs or main merge.",
+  "tracked_paths": 2707,
+  "baseline_tracked_paths": 2703,
+  "payload_count": 13
+}
