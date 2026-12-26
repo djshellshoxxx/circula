@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-windows-controls-20261226",
+      "owner": "circula-backup216-windows-controls-root-20261226",
+      "status": "active_isolated_windows_test_preparation",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "base_candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-20261226",
+      "scope": "Supplemental Windows-only defensive probe reparse/dangling/directory/invalid/access-denied tests over unchanged COMPLETE11; no production/sourceowner takeover, no alternative product aid, no old closed profiles modified.",
+      "acceptance": "Positive fixture witnesses and unchanged target bytes/absence; errors never false-unlocked. Independent source review and exact supplemental Git tree/patch proof. Native execution only after fresh reviewed profile; source review not acceptance.",
+      "workers_finished": false,
+      "handoff": "reconciliation/2026-12-26-backup216-windows-controls/README.md"
+    },
+    {
       "id": "CORE-backup216-windows-controller-20261226",
       "owner": "circula-backup216-windows-controller-root-20261226",
       "status": "released_selected_native_windows_normal_pass",
