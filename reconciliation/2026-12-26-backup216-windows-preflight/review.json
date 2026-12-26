@@ -1,0 +1,29 @@
+{
+  "status": "ACCEPTED_NO_BLOCKERS_PREPARED_SOURCE_ONLY_ORACLE",
+  "reviewer": "independent windows_preflight explicitly finished",
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "files": {
+    "windows_results.py": "d748a34bb62b9a00ef1a5172900f0f261f07bb7c6242abcecb52878ec4a2f6dd",
+    "windows-profile.json": "6688ad64dc6fb8fb7139e15ac73af392aa37df28f341e196b8df5dacf5603605",
+    "test_windows_results.py": "43bbe61a9e35259f3ff0dd404459db312c955701c4a3d0a0a5ede8f5d72910e4"
+  },
+  "source_findings": [
+    "Unix-only acquisition root absent on Windows",
+    "Windows symlink-retention root unconditionally skipped",
+    "Linux controller requires native Windows replacement",
+    "Remaining18 roots/19subtests source-applicable, not executed",
+    "Hardlinks fail rather than skip; same-volume identity needs native evidence"
+  ],
+  "oracle_initial_findings_repaired": [
+    "premature package completion and parent lifecycle",
+    "duplicate required identities"
+  ],
+  "source_inspected": true,
+  "reviewer_executed_tests": false,
+  "root_python_tests": 3,
+  "root_mutation_subcases": 14,
+  "native_windows_executed": false,
+  "native_controller_ready": false,
+  "formal_approval": false
+}
