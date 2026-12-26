@@ -1,0 +1,60 @@
+{
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "candidate_tree": "7fc14f4b38343d0842702c1747f13928d15f97bb",
+  "entries": 2720,
+  "all_paths_modes_blobs_equal_reconstruction": true,
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-label-composition-20261226/complete-six.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-label-composition-20261226/complete-six.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "7fc14f4b38343d0842702c1747f13928d15f97bb\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "exit": 0,
+      "stdout": "full stage records independently validated",
+      "stderr": ""
+    }
+  ],
+  "patch_bytes": 19022,
+  "patch_sha256": "db65b93b7730a781fb2520c78609266989baf9c540e0cebfc49b8575dd9c9781",
+  "bounds": "Git metadata only; absent unchanged blob bodies permitted; not complete source checkout or ancestry proof."
+}

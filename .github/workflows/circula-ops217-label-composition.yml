@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 label composition repair 20261226'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR217 label composition repair 20261226' && github.sha == '8451aa720f53e860bb7ad09128e089031015a2a6'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

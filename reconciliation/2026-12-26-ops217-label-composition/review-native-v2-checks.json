@@ -1,0 +1,170 @@
+{
+  "SDK_bindings": 6,
+  "all_receipts_exit0_empty_stderr": true,
+  "baseline_entries": 2718,
+  "candidate_entries": 2720,
+  "candidate_manifests_equal": 8,
+  "closed_request": {
+    "closure": {
+      "artifact": 17905443678,
+      "job": 160562103236,
+      "launch": "8451aa720f53e860bb7ad09128e089031015a2a6",
+      "result": "QUALIFIED_GREEN_OPS217_LABEL_COMPOSITION",
+      "run": 51931747337
+    },
+    "launch_authorized": false,
+    "locally_prepared": true,
+    "only_changes_from_executed_request": [
+      "status",
+      "launch_authorized",
+      "closure"
+    ],
+    "remote_closure_publication_not_performed_or_verified_by_this_reviewer": true,
+    "status": "CLOSED"
+  },
+  "closure_guard": {
+    "exact_only_change_to_executed_workflow": "additional github.sha equality on existing job if",
+    "executed_workflow_unmodified": true,
+    "launch_sha": "8451aa720f53e860bb7ad09128e089031015a2a6",
+    "reviewed": true
+  },
+  "final_integrity_all_equal": true,
+  "git_native_bindings": {
+    "all_raw_ls_tree_maps_equal": 12,
+    "baseline_tree_reconstructed": true,
+    "candidate_parent_checks": 9,
+    "candidate_tree_reconstructed": true,
+    "native_gofmt_stdout_empty": true,
+    "no_publish_or_destructive_git_command": true,
+    "ordinary_single_parent_clean_commit": true,
+    "raw_status_checks": 12
+  },
+  "input_bindings": 9,
+  "log": {
+    "all_118_printed_receipts_equal_archive": true,
+    "bytes": 140591,
+    "sha256": "468357c61559339151177cfd5695fb4e8d4717cbf43a88f8fdbce1027f020e88",
+    "utf8_lines": 879
+  },
+  "manifest_bindings": 277,
+  "operational_checks": {
+    "V1ZIP_log_review_and_V2prelaunch_records_unmodified": true,
+    "all_child_durations_below900": true,
+    "artifact_contains_only_allowlisted_receipts_RAW_and_inputs": true,
+    "controller_admission": {
+      "disk": 90210619392,
+      "memory": 15419904000
+    },
+    "minimum_available_above_abort_thresholds": true,
+    "root_duration_below1800": true,
+    "workflow_admission": {
+      "disk": 90973474816,
+      "memory": 15710740480
+    }
+  },
+  "preimage_bindings": 4,
+  "raw_bytes": 3406185,
+  "raw_files": 236,
+  "receipts": 118,
+  "result": {
+    "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "candidate_head": "08e36dc8d724b05f334f872b3419d924ab22fafc",
+    "candidate_tree": "7fc14f4b38343d0842702c1747f13928d15f97bb",
+    "commands": 118,
+    "minimum": {
+      "disk": 89463328768,
+      "memory": 14832779264
+    },
+    "packaged_application_started": false,
+    "published": false,
+    "race_run": false,
+    "runner_local_only": true,
+    "seconds": 92.70267759299999,
+    "status": "QUALIFIED_GREEN_OPS217_LABEL_COMPOSITION",
+    "test_fixtures_may_use_loopback": true
+  },
+  "test_groups": [
+    {
+      "events": 13,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "package_pass": 1,
+      "receipt_index": 46,
+      "skip_fail": 0,
+      "sub": 0,
+      "summary": "normal-summary.json",
+      "terminal_pass": 3,
+      "test_pass": 2,
+      "top": 2
+    },
+    {
+      "events": 16,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "package_pass": 1,
+      "receipt_index": 57,
+      "skip_fail": 0,
+      "sub": 0,
+      "summary": "dbcheck-summary.json",
+      "terminal_pass": 4,
+      "test_pass": 3,
+      "top": 3
+    },
+    {
+      "events": 19,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "package_pass": 1,
+      "receipt_index": 67,
+      "skip_fail": 0,
+      "sub": 0,
+      "summary": "diagnostic-summary.json",
+      "terminal_pass": 4,
+      "test_pass": 3,
+      "top": 3
+    },
+    {
+      "events": 52,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "package_pass": 1,
+      "receipt_index": 77,
+      "skip_fail": 0,
+      "sub": 10,
+      "summary": "existing-diagnostic-summary.json",
+      "terminal_pass": 13,
+      "test_pass": 12,
+      "top": 2
+    },
+    {
+      "events": 8,
+      "package": "github.com/djshellshoxxx/circula/internal/web",
+      "package_pass": 1,
+      "receipt_index": 87,
+      "skip_fail": 0,
+      "sub": 0,
+      "summary": "web-guard-summary.json",
+      "terminal_pass": 2,
+      "test_pass": 1,
+      "top": 1
+    },
+    {
+      "events": 92,
+      "package": "github.com/djshellshoxxx/circula/internal/web/messages",
+      "package_pass": 1,
+      "receipt_index": 97,
+      "skip_fail": 0,
+      "sub": 20,
+      "summary": "catalogue-summary.json",
+      "terminal_pass": 23,
+      "test_pass": 22,
+      "top": 2
+    }
+  ],
+  "zip": {
+    "CRC_and_extracted_bytes_modes_match": true,
+    "bytes": 3250782,
+    "files": 278,
+    "member_paths_relative_without_traversal": true,
+    "members": 278,
+    "sha256": "8cf1cec0c1e1805874af9c5e4e9bd1975d465e804a1abfaf316bcc3d3470a902",
+    "unique_members": true
+  }
+}

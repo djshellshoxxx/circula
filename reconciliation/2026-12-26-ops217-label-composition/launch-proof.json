@@ -1,0 +1,80 @@
+{
+  "claim": "8b83e66cfe402639b9d424db45b62198df6089b5",
+  "claimTree": "6598a381944c2f7782da880e464de0f4b291cedc",
+  "launch": "55974400c10aa98a6ddecd7a95dd1ea1f07fd987",
+  "launchTree": "2630dabdf1aaadee098328533d6a4ed7ce551290",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/README.md",
+      "sha": "63fd44dfbf930335f77c8b2aedf70618a94311ac"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/db_check.go",
+      "sha": "44b560468bc07027efa12a22290b8f27cc32550a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/diag_report.go",
+      "sha": "4da1226ac43212ff517735f60c5c07edfe572af4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/snapshot_regression_test.go",
+      "sha": "48ab080fccdc8dbd3d9e7eb26a020c6a79e53066"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/diag_privacy_regression_test.go",
+      "sha": "a9f46c9081fb74769bc45fbb6e391defce05658e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/refusal.go",
+      "sha": "839b14f612e0e3e6db5eefa6d0522a9d11442267"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/en.json",
+      "sha": "df76700bf2a44874e995eee9cb12636fac283be3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/qualify.py",
+      "sha": "9e49793b10445d2dcd85163da507a8492e533c31"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/workflow.yml",
+      "sha": "6eb387a2b6ebadd6d0675a7a53c32b210c37a0b2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/request.json",
+      "sha": "e8e9a784490ea8d636b083375299d715423bfaae"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/prepared-request.json",
+      "sha": "f6b606fbc13edaf14d50b2728f88919f65d8510b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/notes.md",
+      "sha": "0564927f26ca3922ac69a3c85c019276235df4c0"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/controller-notes.md",
+      "sha": "8941a529889411a7394a840ea75e3f78f7218b5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/review-prelaunch.json",
+      "sha": "0c01d4c4987b5df7ad4dcdcbcb2463f8d89ed9f2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/inventory.json",
+      "sha": "5d4c1a9f9e9ed00ae2b9316412d9f0325835ddb5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/complete-six.patch",
+      "sha": "67b2a43ad132ba365cbeac2e01c3b4f52dd6cc6f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-ops217-label-composition/candidate.json",
+      "sha": "865df0b9eb4b24645b4313f22b7f6dda9e7f8f58"
+    },
+    {
+      "path": ".github/workflows/circula-ops217-label-composition.yml",
+      "sha": "6eb387a2b6ebadd6d0675a7a53c32b210c37a0b2"
+    }
+  ]
+}

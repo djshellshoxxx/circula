@@ -1,0 +1,138 @@
+{
+  "run": 51931747337,
+  "job": 160562103236,
+  "artifact": 17905443678,
+  "result": {
+    "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+    "candidate_head": "08e36dc8d724b05f334f872b3419d924ab22fafc",
+    "candidate_tree": "7fc14f4b38343d0842702c1747f13928d15f97bb",
+    "commands": 118,
+    "minimum": {
+      "disk": 89463328768,
+      "memory": 14832779264
+    },
+    "packaged_application_started": false,
+    "published": false,
+    "race_run": false,
+    "runner_local_only": true,
+    "seconds": 92.70267759299999,
+    "status": "QUALIFIED_GREEN_OPS217_LABEL_COMPOSITION",
+    "test_fixtures_may_use_loopback": true
+  },
+  "candidate_commit": {
+    "buildvcs": true,
+    "head": "08e36dc8d724b05f334f872b3419d924ab22fafc",
+    "parent": "3cf876c014c01e33fabee83490677ed7951fe46a",
+    "published": false,
+    "runner_local_only": true,
+    "source_clean": true,
+    "tree": "7fc14f4b38343d0842702c1747f13928d15f97bb"
+  },
+  "zip": {
+    "bytes": 3250782,
+    "sha256": "8cf1cec0c1e1805874af9c5e4e9bd1975d465e804a1abfaf316bcc3d3470a902",
+    "members": 278,
+    "manifest_bindings": 277
+  },
+  "log": {
+    "bytes": 140591,
+    "sha256": "468357c61559339151177cfd5695fb4e8d4717cbf43a88f8fdbce1027f020e88",
+    "lines": 879
+  },
+  "raw": {
+    "streams": 236,
+    "bytes": 3406185
+  },
+  "commands": 118,
+  "all_exit0": true,
+  "source": {
+    "baseline_api_bindings": 2718,
+    "candidate_bindings": 2720,
+    "only_changed": [
+      "cmd/circula/db_check.go",
+      "cmd/circula/diag_report.go",
+      "internal/web/refusal.go",
+      "internal/web/messages/en.json",
+      "cmd/circula/zz_diag_privacy_regression_test.go",
+      "cmd/circula/zz_snapshot217_regression_test.go"
+    ],
+    "candidate_pre_after_final_equal": true
+  },
+  "nine_inputs_stable": true,
+  "sdk6_equal": true,
+  "tests": [
+    {
+      "receipt": 46,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "events": 13,
+      "top_pass": 2,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 57,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "events": 16,
+      "top_pass": 3,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 67,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "events": 19,
+      "top_pass": 3,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 77,
+      "package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "events": 52,
+      "top_pass": 2,
+      "sub_pass": 10,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 87,
+      "package": "github.com/djshellshoxxx/circula/internal/web",
+      "events": 8,
+      "top_pass": 1,
+      "sub_pass": 0,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "receipt": 97,
+      "package": "github.com/djshellshoxxx/circula/internal/web/messages",
+      "events": 92,
+      "top_pass": 2,
+      "sub_pass": 20,
+      "package_pass": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "goenv": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOOS": "linux",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "bounds": "Selected normalGo only; syntheticaccounts/network/loopbackhttptestfixture notpackagedCLI/deployedapp/browser/E2Eglobalsetup/heldactivation. NOTfullsuite/race/nativeplatform/formal/protection acceptance. HostsourceSDKhashing+independentmetadata/archivedbytes, not localrehashunarchivedSDK/allsource; no durableRAWreparsepromise. V1failure preserved NOTpass."
+}

@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-ops217-label-composition",
   "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
   "tree": "7568f5f2631451a041a934134a05055b2e80024e",
@@ -116,5 +116,12 @@
   ],
   "catalogue_scope": "exact two top-level tests; actual subtests permitted and counted; all PASS; package PASS; exit 0; no race/full-suite inference",
   "catalogue_package": "github.com/djshellshoxxx/circula/internal/web/messages",
-  "test_fixture_scope": "standard Go synthetic test fixtures permitted, including loopback httptest server; no packaged CLI, deployed application/server, E2E/global setup or held activation"
+  "test_fixture_scope": "standard Go synthetic test fixtures permitted, including loopback httptest server; no packaged CLI, deployed application/server, E2E/global setup or held activation",
+  "closure": {
+    "run": 51931747337,
+    "job": 160562103236,
+    "artifact": 17905443678,
+    "result": "QUALIFIED_GREEN_OPS217_LABEL_COMPOSITION",
+    "launch": "8451aa720f53e860bb7ad09128e089031015a2a6"
+  }
 }
