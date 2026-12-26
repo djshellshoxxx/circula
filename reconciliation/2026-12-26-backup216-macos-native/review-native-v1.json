@@ -1,0 +1,24 @@
+{
+  "status": "ACCEPTED_FAILURE_CLASSIFICATION_NOT_NATIVE_GO_QUALIFIED",
+  "reviewer": "/root/mac_preflight",
+  "independently_finished": true,
+  "decision": "Preserve V1 as failed native controller/runtime qualification. No product or selected native Go qualification. Cleanup error remains a failure despite eventual group absence.",
+  "checks_file": "review-native-v1-checks.json",
+  "checks_SHA256": "6568dc53c46ee3f7f29456b762532eaab2a6ecbd2812d6dd87dd866b41b3e193",
+  "independent_actions": [
+    "Read all33 original ZIPmembers with CRC/unique-safe regularpath and exact0600 extracted-byte checks.",
+    "Rehashed all32 evidence-manifest bindings,15 executable/request inputs plus actualworkflow, six complete RAW streams and full793line job log.",
+    "Matched all three printed native-helper receipts to artifact records; checked failure phase, missing Go/source/SDK/candidate manifests and zero product test attempts.",
+    "Verified PREPARED->OPEN twofield-only transition and actualworkflow/executedinput/prepost hash bindings."
+  ],
+  "blocking_observation": "Deadline fixture exit-15/deadline_abort/groupabsence true, but cleanup_errors contains PermissionError(1); accepted_expected_control=false and workflow failed. Output helper never executed.",
+  "repair_review_boundary": "A genuinely changed controller can avoid unnecessary termination signals after direct-child reaping/group absence, but must preserve actual EPERM as fatal and retain groupabsence/error assertions. This is a proposed new qualification, not permission to relabel/rerun V1.",
+  "limits": [
+    "The setup-go action did execute/report native go version; ZERO refers to controller Go/source-binding commands and all product formatting/build/tests, not literal whole-job zero Go invocation.",
+    "Native deadline aborted as intended but recorded cleanup EPERM correctly rejected the run; no outputcontrol, no four-control acceptance, no product native pass.",
+    "EPERM recorded without precise signal-stage diagnostics. Which termination signal generated it and why remain unknown; a zombie/redundant-signal explanation is a hypothesis only.",
+    "Source/SDK manifests, GOMOD runtime check and runner-local candidate commit were not reached. Intended a46 input payloads remain pinned but no executed Go/source-tree acceptance follows from their presence.",
+    "HostPython executable path is observed; full Python version was not captured before failure and must not be inferred.",
+    "Complete original failure ZIP, full log, all six complete RAW streams and executed OPEN inputs preserved; no assertion/error waiver, native rerun/cancel or product ref change by reviewer."
+  ]
+}

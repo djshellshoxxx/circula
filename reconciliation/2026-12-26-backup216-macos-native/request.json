@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-backup216-macos-native",
   "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "tree": "5ab754376332c0ca38c0925766450594730c73a0",
@@ -122,5 +122,6 @@
   "backup_test_preimage_sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
   "backup_rollback_test_preimage_sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f",
   "workflow_path": ".github/workflows/circula-backup216-macos-native.yml",
-  "native_controls_sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+  "native_controls_sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+  "closure": "Native controller cleanup control failed before controller Go/source/test commands; original OPEN request and inputs retained. No Actions rerun. A genuinely changed V2 controller is prepared separately."
 }

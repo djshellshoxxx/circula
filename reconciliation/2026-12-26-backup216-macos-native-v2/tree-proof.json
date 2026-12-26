@@ -1,0 +1,60 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "5ab754376332c0ca38c0925766450594730c73a0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-macos-native-20261226/complete-eleven.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-macos-native-20261226/complete-eleven.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "a46db0f93863a2ce9fbd6239d4698453a22f21bf\n",
+      "stderr": ""
+    }
+  ],
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "unchanged_payloads": {
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_retention.go": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d",
+    "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+    "backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+    "backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+    "backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+  },
+  "patch_sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443",
+  "bounds": "Fresh native index, missing unchanged blob bodies allowed; not full checkout/original commit ancestry or native Go proof."
+}

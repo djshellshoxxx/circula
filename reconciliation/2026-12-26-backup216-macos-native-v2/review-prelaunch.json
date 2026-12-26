@@ -1,0 +1,72 @@
+{
+  "reviewer": "/root/mac_standards_review",
+  "status": "ACCEPTED_NO_BLOCKERS_CHANGED_CONTROLLER_PRELAUNCH_ONLY",
+  "independent_review_finished": true,
+  "baseline": "Actual archived V1 native/inputs/controller/workflow/request/helper; no reliance on reconstructed or lost RAW.",
+  "v1_failure_classification": {
+    "observed": "Native deadline control exited-15/deadline_abort/group_emptytrue but recorded PermissionError(1) cleanup error; correctly failed. Positive child and descendant controls passed; output control and controller Go qualification never reached.",
+    "cause": "Exact failing V1 syscall stage unlogged; zombie/second-signal explanation remains hypothesis. Setup-go action printed actualGo1.26.12darwinamd64; whole job was not zero Go execution."
+  },
+  "files_sha256": {
+    "qualify.py": "113e5fee5584c3af5e2f104e54463fecf3ea84a38df171901edfe77dfe9ca6bf",
+    "workflow.yml": "b32134c955cf90894e9c0f77ac66ea4b7cf003a2516e01077fcb062d309567d6",
+    "request.json": "94113c89d8798ed1341a4dd47aef73cdc2c32c71990a1b56ae307870f7e46423",
+    "native_controls.py": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+    "test_controller.py": "57dcf6ddbfa7d3136bd3497622a68ef0b784b4b7bab54036ccbba5e15ef47330",
+    "test_native_controls.py": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00",
+    "controller-notes.md": "b9d969dbf3947b749324ea985321875424b4887b16192fb81dd2b9c40102770a"
+  },
+  "input_pins_verified": 14,
+  "unchanged_go_payloads": {
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_retention.go": "092db4a646268564105ae0460cf787faa08b74819bf634ca0d7961c46fad893d",
+    "serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+    "backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+    "backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+    "backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+  },
+  "delta_review": {
+    "ast_functions_changed": [
+      "run"
+    ],
+    "ast_functions_added": [
+      "cleanup_process_group"
+    ],
+    "other_controller_functions_ast_equal_to_executed_v1": true,
+    "scope": "Cleanup sequencing/stage journal; new profile identifiers/pins/mock tests/docs only. All eleven Go payloads, native helper fixtures, original39identity oracle, resources, sourceSDKGOMODVCSstamping gates unchanged.",
+    "sequence": "SIGTERM originalgroup; bounded0.5s direct-child grace reap; probegroup; skipSIGKILL only on demonstrated ESRCHabsence; otherwiseSIGKILL; bounded final reap and group-absence proof.",
+    "permission_errors": "All OSError/PermissionError values at signal/reap/probe stages append fatal cleanup errors with stage+errno. No permission-error suppression or broad success exception added. Later group absence cannot erase an earlier error.",
+    "grace_timeout": "Nonterminal0.5s grace timeout records still_running_at_grace_end and permits escalation; final reap timeout remains fatal.",
+    "gate": "Both product ok and accepted expected-negative control still require no cleanup_errors plus confirmed groupabsence. Product success additionally requires exit0/noerror/noabortreason. Helper expected negative exits remain separate ok=false controls."
+  },
+  "standards_and_spec_findings": [],
+  "workflow_review": "Same coordinator-only request-path push/repository/ref/exactmessage guard, macos15intel40m, read-onlycontents/pinnedactions/no persistedcredentials/no deployment/dispatch/cancel. Names/prefix/evidencepaths alone change for distinctV2 profile. Close V1 with CLOSEDrequest+exactoldlaunch guard while preserving executed OPENsnapshots; root owns publication.",
+  "python_validation": {
+    "command": "python -m unittest -v test_controller.py test_native_controls.py",
+    "exit": 0,
+    "methods_passed": 18,
+    "controller_methods": 14,
+    "mock_helper_methods": 4,
+    "added_cleanup_methods": 3,
+    "permission_stage_subcases": 6,
+    "oracle_negative_stream_mutations": 14,
+    "duplicate_required_identity_control": true,
+    "actual_native_or_Go_processes_executed_by_reviewer": false
+  },
+  "launch_condition": "Only PREPARED->OPEN status and launch_authorizedfalse->true may change after this review; executable pins, scope, resource/oracle/source gates and all other request fields remain frozen. Reviewed prepared request SHA94113c89d8798ed1341a4dd47aef73cdc2c32c71990a1b56ae307870f7e46423.",
+  "pending_native_acceptance": [
+    "Actual changed-controller four native process controls; preserve any repeated native failure without waiver or unchanged retry.",
+    "Actual Go1.26.12Darwinamd64CGO1 formatter/compiler and exact20root19sub normal+race product results; no skips/failures.",
+    "Independent resulting artifact/RAW/input/sourceSDK integrity review and closure proof."
+  ],
+  "limits": [
+    "This is a genuine controller-source change, not an Actions rerun or proof of V1 causality.",
+    "POSIX originalprocessgroup only; descendants changing group/session not contained. Native resource heuristic/polling/output bounds remain cooperative, not reservations/hardcaps.",
+    "Prelaunch source/mock review is not native acceptance/fullsuite/formal/protection/wholePR approval or product/source/integration authority transfer."
+  ]
+}
