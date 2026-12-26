@@ -1,0 +1,90 @@
+name: PR 216 isolated backup safety regressions
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-25-backup216-regressions/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup216-safety-regressions-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 backup safety regressions 20261225'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Admit the isolated request before source checkout or Go setup
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os, re, shutil
+          from pathlib import Path
+          out = Path(os.environ['RUNNER_TEMP']) / 'backup216-regressions-evidence'
+          out.mkdir(mode=0o700, exist_ok=True)
+          prefix = 'reconciliation/2026-12-25-backup216-regressions'
+          folder = Path(os.environ['RECEIPT']) / prefix
+          inputs = out / 'inputs'
+          inputs.mkdir(mode=0o700, exist_ok=True)
+          try:
+              for name in ('request.json', 'qualify.py', 'workflow.yml', 'backup_safety_regression_test.go'):
+                  if (folder / name).is_file():
+                      shutil.copyfile(folder / name, inputs / name)
+              request = json.loads((folder / 'request.json').read_text())
+              assert request['status'] == 'OPEN' and request['launch_authorized'] is True, 'PREPARED_NOT_OPEN: no launch authorized'
+              assert request['prefix'] == prefix
+              assert request['head'] == '6e7c999b7c02ff4f3f85256b68235c8f923a921f'
+              assert request['tree'] == '5ab754376332c0ca38c0925766450594730c73a0'
+              assert request['test_path'] == 'cmd/circula/zz_backup216_safety_regression_test.go'
+              assert request['race'] is False
+              for name, key in (('qualify.py', 'controller_sha256'), ('workflow.yml', 'workflow_sha256'), ('backup_safety_regression_test.go', 'test_sha256')):
+                  assert re.fullmatch('[0-9a-f]{64}', request[key]), 'unresolved pin: ' + key
+                  assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == request[key], name + ' binding mismatch'
+              assert request['expected_terminal'] and request['expected_red_markers'] and request['selected_tests'], 'test outcome pins are unresolved'
+              memory = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))) * 1024
+              admission = {'disk': shutil.disk_usage(out).free, 'memory': memory}
+              (out / 'workflow-admission.json').write_text(json.dumps(admission, indent=2) + '\n')
+              assert admission['disk'] >= 1 << 30 and memory >= 7 << 29, 'insufficient admission capacity; no source checkout or Go child'
+          except BaseException as exc:
+              (out / 'workflow-blocked.json').write_text(json.dumps({'status': 'BLOCKED_BEFORE_SOURCE_CHECKOUT', 'error': repr(exc)}, indent=2) + '\n')
+              raise
+          PY
+      - name: Check out complete exact PR 216 source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 6e7c999b7c02ff4f3f85256b68235c8f923a921f
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+      - name: Set up exact Go SDK
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Run only selected added backup safety regression tests
+        working-directory: ${{ github.workspace }}/source
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-25-backup216-regressions/qualify.py"
+      - name: Retain complete RAW and receipt evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-safety-regressions-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/backup216-regressions-evidence/*.json
+            ${{ runner.temp }}/backup216-regressions-evidence/*.stdout
+            ${{ runner.temp }}/backup216-regressions-evidence/*.stderr
+            ${{ runner.temp }}/backup216-regressions-evidence/inputs
+          if-no-files-found: warn
+          retention-days: 14
