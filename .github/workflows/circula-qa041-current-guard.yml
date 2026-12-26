@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == 'a7605b37e5c679d6738cca2ca8b075104ddf9502'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:

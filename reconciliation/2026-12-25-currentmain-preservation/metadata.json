@@ -4,5 +4,24 @@
   "historical_roots": "PriorDec20roots unavailable in this executor; published source patch recovered only, not original RAW/cache/SDK histories",
   "preserve": "All new root sources/patches/indices/controllers/manifests/private future hosted artifact; no deletion",
   "global_owner": "ACTIVE/workers_finished=false; no integration transfer or held policy activation",
-  "publication": "Own coordinator expected-head forcefalse;8UTFpaths full readback/nativeblobs/soleparenttree/exactpathset/state preserved/postref checked. No independent publication Merkle claim."
+  "publication": "Own coordinator expected-head forcefalse;8UTFpaths full readback/nativeblobs/soleparenttree/exactpathset/state preserved/postref checked. No independent publication Merkle claim.",
+  "hosted": {
+    "run": 51868758258,
+    "job": 160360573508,
+    "artifact": 17880822995,
+    "status": "success",
+    "commands": 43,
+    "exit0": 42,
+    "expected_red_exit1": 1,
+    "normal": "6 top+29 sub PASS, 0skip",
+    "race": "6 top+29 sub PASS, 0skip",
+    "go": "go1.26.12 linux/amd64 CGO1",
+    "python": "3.12.3",
+    "seconds": 86.70517468300001,
+    "minimum_output_bytes": 89276178432,
+    "minimum_host_available_bytes": 14794235904,
+    "bounds": "observations, not reservations; initial1GiBoutput/3.5GiBhost;abort512MiB/2GiB sampled.2s;900s perchild/2400sroot/50minjob;GOMEMLIMIT700MiBsoft/p2; nohardRSS/outputcaps/wholeSDK audit"
+  },
+  "qualification": "Selected complete current testutil package Linux normal/race, full repo static guard scans, vet/format/TRACEcheck/cleanVCS CLI. Not fullrepository suite/runtime/nativeplatform/browser/device/protocol/fullQA041/formal/protection acceptance.",
+  "closure": "After final review: close own request and exact-launchSHAguard workflow together; at most metadata-only skipped closure run; leave executed snapshots immutable."
 }

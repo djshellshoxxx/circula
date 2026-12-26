@@ -1,0 +1,54 @@
+{
+  "baseline_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "qualified_tree": "ea6444e79f6bedc09ffc4fcc181e921c13eb6c68",
+  "runner_commit": "bde5bb7df8d80ca9801cea1ed127fb252a4f966b",
+  "paths": [
+    "docs/TRACEABILITY.md",
+    "internal/testutil/seed_report_test.go"
+  ],
+  "patch_bytes": 13270,
+  "patch_sha256": "6ae6be70625412bd6cd27861b28b14d696d74bcdcf6af3536721684168bf51c3",
+  "fresh_index_commands": [
+    {
+      "argv": [
+        "read-tree",
+        "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/complete-current-guard.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/complete-current-guard.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "ea6444e79f6bedc09ffc4fcc181e921c13eb6c68\n",
+      "stderr": ""
+    }
+  ],
+  "limitations": "Native metadata-tree/isolated-index proof with unchanged missing blob contents; host full checkout alone ran Go and clean VCS build. Runner-local history is not a published product commit."
+}

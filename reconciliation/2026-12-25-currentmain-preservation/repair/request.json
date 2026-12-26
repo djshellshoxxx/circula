@@ -10,8 +10,16 @@
   "baseline_controls_sha256": "334106b06cd6a5213e56b9cf1c7c9e9a10a222afd0dfb5d0f5e52b6a1855f87c",
   "patch_sha256": "f94e2a902ba1dd631293cbb7b8df1662bf2803c22ba0bac79c040e4415e1862e",
   "patch_bytes": 4997,
-  "status": "OPEN",
+  "status": "CLOSED",
   "prefix": "reconciliation/2026-12-25-currentmain-preservation/repair",
   "controller_sha256": "56affa36a0be7b45e0a7b522d1ee7bb1b5b50081420601326458ba0940c5d071",
-  "workflow_sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249"
+  "workflow_sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249",
+  "closure": {
+    "run": 51868758258,
+    "job": 160360573508,
+    "artifact": 17880822995,
+    "result": "success",
+    "qualified_tree": "ea6444e79f6bedc09ffc4fcc181e921c13eb6c68",
+    "native_scope": "full testutil Linux normal/race; 35 test/subtest PASS each; no product integration claim"
+  }
 }

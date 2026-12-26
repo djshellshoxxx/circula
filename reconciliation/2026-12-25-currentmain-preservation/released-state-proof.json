@@ -1,0 +1,8 @@
+{
+  "only_own_record_updated": true,
+  "foreign_raw_prefix_bytes": 343,
+  "foreign_raw_suffix_bytes": 320822,
+  "workers_source_review_host_terminal": true,
+  "global_state_unchanged": true,
+  "integration_authority_transfer": false
+}
