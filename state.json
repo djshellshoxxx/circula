@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-ops217-diagnostic-regressions-20261225",
+  "owner": "circula-ops217-regression-root-20261225",
+  "status": "active_isolated_regressions",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-ops217-regressions-20261225",
+  "scope": "One isolated additive diagnostic path privacy regression aid on exactPR217@3cf876c014c01e33fabee83490677ed7951fe46a plus own new bounded native profile/evidence. No sourcePR/productrefs/productionfix/takeover/policy/default/activation/merge; priorclosedprofiles untouched.",
+  "acceptance": "Independent frozen source/controller review before native execution. Actual expected privacy RED +positivegatecontrols precisely classified, completeRAW/moduleSDKsourcebinding and terminal review. Otherwise prepared/notexecuted explicitly. Globalowner/PR177/allholds retained.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-25-ops217-regressions/README.md"
+},
+{
   "task_id": "CORE-ops217-diagnostic-review-20261225",
   "owner": "circula-ops217-review-root-20261225",
   "status": "released_source_privacy_review_and_existing_ci_classified",
