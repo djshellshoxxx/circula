@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-backup216-retention-repair-20261226",
+  "owner": "circula-backup216-retention-root-20261226",
+  "status": "active_isolated_retention_repair_aid",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-retention-repair-20261226",
+  "scope": "One isolated safety repair aid for PR216 last-intact retention defect, composed with released COMPLETE5 lock repair. Preserve policy/count/GFS/default/activation holds and source-owner authority; no productref/sourcePR/integration takeover. Existing gate/tests assertions unchanged; improve only invalid synthetic fixtures when necessary.",
+  "acceptance": "Before deletion validate a currently recoverable retained archive under configured checksum/size/auth/encryption/deep/anchor requirements, or fail closed before deleting any candidate. Preserve intact pair positive pruning; unchanged original safety regressions + relevant existing tests normal/race and independent review; native acceptance only when actually executed. Old closed profiles untouched.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-26-backup216-retention-repair/README.md"
+},
+{
   "task_id": "CORE-backup216-probe-native-20261226",
   "owner": "circula-backup216-native-root-20261226",
   "status": "released_selected_linux_normal_race_windows_crosscompile",
