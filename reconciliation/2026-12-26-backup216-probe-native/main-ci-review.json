@@ -1,0 +1,284 @@
+{
+  "run": {
+    "id": 51930689187,
+    "url": "https://github.com/djshellshoxxx/circula/actions/runs/51930689187",
+    "event": "schedule",
+    "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "head_branch": "main",
+    "status": "completed",
+    "conclusion": "success",
+    "attempt": 1,
+    "created_at": "2026-12-26T09:51:10Z",
+    "updated_at": "2026-12-26T11:05:45Z",
+    "head_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+  },
+  "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "pagination": {
+    "per_page": 100,
+    "page1_count": 10,
+    "page2_count": 0,
+    "total_count": 10
+  },
+  "jobs": [
+    {
+      "id": 160558774464,
+      "name": "reproducible build (two builds, same sha256)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:14Z",
+      "completed_at": "2026-12-26T09:53:10Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774677,
+      "name": "test (windows-2022)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "windows-2022"
+      ],
+      "started_at": "2026-12-26T09:51:13Z",
+      "completed_at": "2026-12-26T10:02:23Z",
+      "log_reviewed": true,
+      "steps": [
+        {
+          "name": "test with race detector (macOS Intel, bounded parallelism)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 160558774730,
+      "name": "fuzz smoke (RB-017)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:14Z",
+      "completed_at": "2026-12-26T09:53:10Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774769,
+      "name": "build release targets",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:13Z",
+      "completed_at": "2026-12-26T09:53:04Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774791,
+      "name": "test (ubuntu-24.04)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:14Z",
+      "completed_at": "2026-12-26T10:27:11Z",
+      "log_reviewed": true,
+      "steps": [
+        {
+          "name": "UI message catalogue regressions",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "test with race detector",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Match requirement citations to recorded test results",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload test evidence and property failure fixtures",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 160558774792,
+      "name": "test (macos-15-intel)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "started_at": "2026-12-26T09:51:16Z",
+      "completed_at": "2026-12-26T11:05:45Z",
+      "log_reviewed": true,
+      "steps": [
+        {
+          "name": "test with race detector (macOS Intel, bounded parallelism)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 160558774800,
+      "name": "e2e (Playwright, axe, keyboard)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:13Z",
+      "completed_at": "2026-12-26T10:03:06Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774847,
+      "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:14Z",
+      "completed_at": "2026-12-26T09:53:33Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774857,
+      "name": "vet, gofmt, golangci-lint, govulncheck",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:14Z",
+      "completed_at": "2026-12-26T09:53:38Z",
+      "log_reviewed": false
+    },
+    {
+      "id": 160558774899,
+      "name": "API contract and load smoke",
+      "head": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "started_at": "2026-12-26T09:51:15Z",
+      "completed_at": "2026-12-26T09:52:02Z",
+      "log_reviewed": false
+    }
+  ],
+  "test_logs": [
+    {
+      "job": 160558774791,
+      "path": "private-main-ci-160558774791.log",
+      "bytes": 25560,
+      "sha256": "97baf2831ed14add650f4208ede2e687eb007cc050925b9cf876a442c9975cf8",
+      "utf8_lines": 311,
+      "mode": "0600",
+      "platform": "linux/amd64",
+      "go_version": "go1.26.12",
+      "cgo_enabled": "1",
+      "checkout_head_bound": true,
+      "commands": [
+        "go test -race -count=1 -timeout=5m -run '^(TestEveryCatalogueEntryFormats|TestProposalMessageIsPlainText|TestTermsRulesLeaveMessages|TestRulesCatalogueRowsAndStates)$' ./internal/web/messages ./internal/web",
+        "go run ./scripts/traceability -record-results \"$RUNNER_TEMP/traceability-results.json\" -- -race -timeout 60m ./..."
+      ],
+      "package_ok_lines": 2,
+      "no_test_files_lines": 0,
+      "visible_data_race_warning": false,
+      "visible_FAIL_terminal": false
+    },
+    {
+      "job": 160558774677,
+      "path": "private-main-ci-160558774677.log",
+      "bytes": 22713,
+      "sha256": "3819708835130e8430860a161aec67a9676c637e26582135d8784d1e73e0c7ee",
+      "utf8_lines": 260,
+      "mode": "0600",
+      "platform": "windows/amd64",
+      "go_version": "go1.26.12",
+      "cgo_enabled": "1",
+      "checkout_head_bound": true,
+      "commands": [
+        "go test -count=1 -timeout=20m ./..."
+      ],
+      "package_ok_lines": 23,
+      "no_test_files_lines": 1,
+      "visible_data_race_warning": false,
+      "visible_FAIL_terminal": false
+    },
+    {
+      "job": 160558774792,
+      "path": "private-main-ci-160558774792.log",
+      "bytes": 23509,
+      "sha256": "5632b6046938a8950969047e14ada1e44466bf5a7a05b49e57b1df6722eb6228",
+      "utf8_lines": 279,
+      "mode": "0600",
+      "platform": "darwin/amd64",
+      "go_version": "go1.26.12",
+      "cgo_enabled": "1",
+      "checkout_head_bound": true,
+      "commands": [
+        "go test -race -count=1 -p 2 -timeout=75m ./..."
+      ],
+      "package_ok_lines": 23,
+      "no_test_files_lines": 1,
+      "visible_data_race_warning": false,
+      "visible_FAIL_terminal": false
+    }
+  ],
+  "linux_evidence": {
+    "full_race_command": "go run ./scripts/traceability -record-results \"$RUNNER_TEMP/traceability-results.json\" -- -race -timeout 60m ./...",
+    "reported_terminal_results": 4940,
+    "individual_result_artifact_not_read": true,
+    "artifact_id": 17906318921,
+    "artifact_upload_does_not_itself_prove_tests_pass": true,
+    "additional_targeted_catalogue_race_commands": 1
+  },
+  "findings": [
+    "Actual main scheduled run is now completed SUCCESS at the unchanged current main SHA, superseding the previously pending-macOS API state.",
+    "All10 current jobs are completed SUCCESS; jobs pagination100+0covers total10.",
+    "Full decoded logs independently show Go1.26.12 CGO1 native Linux/Windows/macOS amd64 test execution at exact main92e. Windows executes non-race full ./... tests; macOS executes race full ./... with p2; Linux executes targeted catalogue race tests and full race traceability recording.",
+    "The conditional skipped alternative test steps on Windows/macOS are distinct from job success and from the executed platform-specific test steps.",
+    "Other7jobs are API/steps metadata only; their log/artifact bodies were not read."
+  ],
+  "limits": [
+    "Existing actual-main evidence only, not PR216/PR217 or either repair candidate qualification; no blanket transfer across changed heads/bases/trees.",
+    "Native main execution does not establish formal approval, readable protection configuration, owner/source/integration transfer, release readiness, deployment or policy/activation authorization.",
+    "Logs are complete decoded UTF8 tool responses retained private0600; these are not independent network-byte archives or SDK/source rehashes.",
+    "Linux log reports4940 terminal results, not4940 independently counted passes; traceability JSON/artifact bodies not read. Windows/macOS non-verbose logs expose23package OK lines each and1no-test-files line, not individual test/subtest/skip counts. Absence of visible FAIL/race warnings plus successful test steps is not an independently enumerated zero-skip proof.",
+    "Existing foreign E2E success is API-only and does not authorize new global setup/held-module activation in this lane. No workflow was triggered, rerun, cancelled or otherwise mutated."
+  ],
+  "status": "ACCEPTED_EXISTING_ACTUAL_MAIN_CI_WITH_STATED_LOG_BOUNDS",
+  "review_complete": true
+}

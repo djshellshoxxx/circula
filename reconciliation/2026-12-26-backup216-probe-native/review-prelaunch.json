@@ -1,0 +1,47 @@
+{
+  "status": "NO_BLOCKERS_PRELAUNCH_STATIC_ONLY",
+  "review_complete": true,
+  "review_type": "Independent source/controller/workflow/request static prelaunch review",
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "inputs": {
+    "qualify.py": "ea0cb8bbd0c66ec7a3fa82d88de7b9ebe504f5e3418666666aa4f55a9b13c263",
+    "workflow.yml": "66ab116e72cc0db82f3416f47bf6217248112cbc124473477ce33d4fc7b6500e",
+    "request.json": "904f659735a9665ee1cd4447ac49e432e896f414e8bc2b763e279a6adb32b482",
+    "prepared-request.json": "2e9e2939df6d5c552a6636e1f6aa22e0b2a25d19eb4b42f24f170054795dca3b",
+    "executed-request.json": "904f659735a9665ee1cd4447ac49e432e896f414e8bc2b763e279a6adb32b482",
+    "controller-notes.md": "182ffca866158c075b4ddd28396690115b82ab3c418da6c83707f7c121712c0d",
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "complete-five.patch": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+    "candidate.json": "670e6bd197b2250dd6c77e35c5ad8bed5107de81c958f8d90d539019c23548fb",
+    "source-manifest.json": "c8befaa5ade7cbb48dbd8aeea88c5e7185dd472323869441987ee3ec802114f1",
+    "review-source-checks.json": "8fbbdc034d15e5a0bc863485e0c4521677fc6e0c4e3f293ca7f6009e1495931b",
+    "pinned-backup_test.go.txt": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
+    "pinned-lock_symlink_unix_test.go.txt": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b",
+    "pinned-go.mod.txt": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23",
+    "pinned-go.sum.txt": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+  },
+  "findings": [],
+  "verified": [
+    "Independent Git Merkle reconstruction of all2703baseline mode/blob/path entries and current five payloads gives exact baseline5ab754 and candidate d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c/2704paths. All five current payloads equal the prior released source aid verbatim.",
+    "Exact3tops/3requiredsubtests inspected against cached exact-head source: native normal and race paths exercise existing unchanged lock fixtures only. Original retention cases remain compiled but are not selected or claimed GREEN.",
+    "Request OPEN true with resolved candidate/controller/workflow/fivepayload/fourpreimage/module pins and blockers[]. Immutable executed OPEN snapshot equals request; PREPARED false snapshot retained. Every current hash and module nativeblob pin matches.",
+    "Workflow only new request-prefix coordinator push/exact launch message/read-only permissions/pinned actions/no persist credentials/no cancellation. PreSDK/source capacity/input admission and separate exact baseline checkout precede controller.",
+    "Controller source isolation/explicit GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE/GOMOD/stamping/readonlymodules, complete baseline/candidate path-mode-blob-hash, fourpreimages/eightinputs/sixSDK tools pre/post/final, ordinary clean soleparent candidate commit, nohook-sign bypass or candidate publication remain enforced.",
+    "Strict JSON classifier requires exactselectedtops, allactualsubtests plus unchanged3requiredleaves, unique run/terminal events, packagePASS/exit0/empty stderr/no skip/fail/panic. Normal and race commands are separate and serialized; source remains exact before/after both.",
+    "Windows override onlyGOOSwindows/GOARCHamd64/CGO0. Targetmodule/runtime/stamping/GoFiles/TestGoFiles binding, go test -c to private OUT/tmp, exit0/empty output, PEprefix/bytes/hash, clean candidate afterward. No binary execution/archive/nativeWindows assertion.",
+    "Resource deadlines900schild/1800sroot/40minjob, admission1GiBoutput3.5GiBhost/abort512MiB2GiB/.2spolling, Go700MiBsoft/p2, serial SQLite warmbuild, complete fsynced RAW/receipts/direct final integrity/allowlisted artifact paths preserved.",
+    "No controller/Go/compiler/formatter/test/install or publication executed by this reviewer. Python AST parsing and standard-library metadata/bytes inspection only."
+  ],
+  "limits": [
+    "Static prelaunch acceptance is not native qualification, formatter acceptance, independent pinned-SDK body review, wholePR/currentmain/fullsuite/race beyond selectedscope/platform/formal/protection acceptance or source-owner adoption.",
+    "Windows crosscompile cannot prove Windows runtime sharing/identity semantics; macOS and unsupported/error/path controls remain pending. Retention defect remains unresolved.",
+    "Capacity is cooperative, not hard RSS/output cap or host reservation; source/SDK hashes are checked at stated boundaries, not continuous process-wide integrity proof. Complete RAW retention is not a promise of future reconstruction.",
+    "Source fixture tests use synthetic TempDir locks/symlinks only; no packaged CLI/server/E2E/globalsetup/heldactivation/realuserdata. Existing global/source/integration ownership and allholds remain."
+  ]
+}

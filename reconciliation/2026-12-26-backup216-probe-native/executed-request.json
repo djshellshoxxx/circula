@@ -1,0 +1,61 @@
+{
+  "status": "OPEN",
+  "launch_authorized": true,
+  "prefix": "reconciliation/2026-12-26-backup216-probe-native",
+  "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "controller_sha256": "ea0cb8bbd0c66ec7a3fa82d88de7b9ebe504f5e3418666666aa4f55a9b13c263",
+  "workflow_sha256": "66ab116e72cc0db82f3416f47bf6217248112cbc124473477ce33d4fc7b6500e",
+  "candidate_paths": [
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go"
+  ],
+  "selected_tests": [
+    "TestBackupSafetyProbeLockHeldReadOnly",
+    "TestLockRefusesSecondHolder",
+    "TestAcquireLockDoesNotFollowSymlink"
+  ],
+  "required_subtests": [
+    "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+    "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+    "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held"
+  ],
+  "test_scope": "exact three lock top-level tests normal and race; every actual subtest and package PASS; zero skip/fail; original three read-only regression subtests required; retention tests not executed",
+  "forbidden_output_markers": [
+    "last intact archive did not survive retention"
+  ],
+  "windows_crosscompile_environment": {
+    "GOOS": "windows",
+    "GOARCH": "amd64",
+    "CGO_ENABLED": "0"
+  },
+  "windows_native_execution": false,
+  "test_fixture_scope": "standard synthetic Go lock fixtures only; no packaged CLI/server, E2E/global setup, held activation, production state or retention test execution",
+  "module_files": {
+    "go.mod": {
+      "blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "go.sum": {
+      "blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    }
+  },
+  "actual_go_required": "go1.26.12 linux/amd64",
+  "cgo_enabled": "1",
+  "race": true,
+  "blockers": [],
+  "backup_verify_sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+  "backup_verify_preimage_sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde",
+  "lock_unix_sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+  "lock_unix_preimage_sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0",
+  "lock_windows_sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+  "lock_windows_preimage_sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
+  "lock_other_sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+  "lock_other_preimage_sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4",
+  "test_sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+}

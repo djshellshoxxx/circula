@@ -1,0 +1,413 @@
+--- a/cmd/circula/backup_verify.go
++++ b/cmd/circula/backup_verify.go
+@@ -533,15 +533,34 @@
+ 	if !fi.Mode().IsRegular() {
+ 		return false, fmt.Errorf("lock file %s is not a regular file", filepath.Base(path))
+ 	}
+-	lock, err := acquireLock(path)
+-	if errors.Is(err, ErrLocked) {
+-		return true, nil
+-	}
+-	if err != nil {
+-		return false, err
+-	}
+-	_ = lock.Release()
+-	return false, nil
++	return probeExistingLock(path, fi)
++}
++
++// checkProbedLockFile rejects a changed path or opened object. A probe is only
++// a point-in-time observation; it cannot reserve the path after it returns.
++func checkProbedLockFile(path string, expected os.FileInfo, f *os.File) error {
++	opened, err := f.Stat()
++	if err != nil {
++		return fmt.Errorf("inspect opened lock %s: %w", filepath.Base(path), err)
++	}
++	return checkProbedLockInfo(path, expected, opened)
++}
++
++// checkProbedLockInfo also supports Windows's captured descriptor metadata after
++// its temporary identity handle closes. Windows FileInfo IDs may load lazily;
++// this is a point-in-time consistency check, not an initial-Lstat reservation.
++func checkProbedLockInfo(path string, expected, opened os.FileInfo) error {
++	if !opened.Mode().IsRegular() || !os.SameFile(expected, opened) {
++		return fmt.Errorf("lock file %s changed during probe", filepath.Base(path))
++	}
++	current, err := os.Lstat(path) // #nosec G703 -- operator lock path; do not follow replacement symlinks.
++	if err != nil {
++		return fmt.Errorf("reinspect lock %s: %w", filepath.Base(path), err)
++	}
++	if !current.Mode().IsRegular() || !os.SameFile(opened, current) {
++		return fmt.Errorf("lock file %s changed during probe", filepath.Base(path))
++	}
++	return nil
+ }
+ 
+ func cmdBackupVerify(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+--- a/cmd/circula/lock_unix.go
++++ b/cmd/circula/lock_unix.go
+@@ -33,3 +33,35 @@
+ 	_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+ 	return nil
+ }
++
++// probeExistingLock adapts the read-only PR217 probe primitive to the backup
++// bool/error contract. Unlike acquireLock, it never creates or writes a PID.
++func probeExistingLock(path string, expected os.FileInfo) (held bool, probeErr error) {
++	// NONBLOCK also prevents an intervening FIFO replacement from blocking open;
++	// the descriptor and path must still name the originally inspected file.
++	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0) //nolint:gosec // G703: operator lock path, no-follow plus identity checks below.
++	if err != nil {
++		return false, fmt.Errorf("open existing lock for probe: %w", err)
++	}
++	defer func() {
++		if err := f.Close(); err != nil {
++			probeErr = errors.Join(probeErr, fmt.Errorf("close probed lock: %w", err))
++		}
++	}()
++	if err := checkProbedLockFile(path, expected, f); err != nil {
++		return false, err
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
++		if errors.Is(err, syscall.EWOULDBLOCK) {
++			return true, nil
++		}
++		return false, fmt.Errorf("probe existing lock: %w", err)
++	}
++	if err := checkProbedLockFile(path, expected, f); err != nil {
++		return false, err // closing f releases the acquired advisory lock
++	}
++	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_UN); err != nil {
++		return false, fmt.Errorf("release probed lock: %w", err)
++	}
++	return false, nil
++}
+--- a/cmd/circula/lock_windows.go
++++ b/cmd/circula/lock_windows.go
+@@ -34,3 +34,79 @@
+ func unlockFile(f *os.File) error {
+ 	return nil // closing the handle releases the lock
+ }
++
++// probeExistingLock tests the existing no-sharing writer-lock contract without
++// OPEN_ALWAYS, write access, or newDBLock's truncation/PID write.
++func probeExistingLock(path string, expected os.FileInfo) (held bool, probeErr error) {
++	p, err := syscall.UTF16PtrFromString(path)
++	if err != nil {
++		return false, err
++	}
++	// Win32 flags: open a reparse point itself, and reject it rather than
++	// following it to another file.
++	const openReparsePoint = 0x00200000
++	const attributeReparsePoint = 0x00000400
++	// Capture descriptor metadata, then close before SameFile's lazy file-ID
++	// lookup. A writer's no-sharing handle denies this GENERIC_READ open.
++	readIdentity := func() (info syscall.ByHandleFileInformation, opened os.FileInfo, identityErr error) {
++		h, err := syscall.CreateFile(p, syscall.GENERIC_READ,
++			syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
++			nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL|openReparsePoint, 0)
++		if err != nil {
++			if errors.Is(err, errSharingViolation) {
++				return info, nil, ErrLocked
++			}
++			return info, nil, err
++		}
++		f := os.NewFile(uintptr(h), path)
++		if f == nil {
++			return info, nil, errors.Join(errors.New("invalid existing lock probe handle"), syscall.CloseHandle(h))
++		}
++		defer func() {
++			if err := f.Close(); err != nil {
++				identityErr = errors.Join(identityErr, fmt.Errorf("close lock identity handle: %w", err))
++			}
++		}()
++		if err := syscall.GetFileInformationByHandle(h, &info); err != nil {
++			return info, nil, err
++		}
++		if info.FileAttributes&attributeReparsePoint != 0 {
++			return info, nil, errors.New("lock file must not be a reparse point")
++		}
++		opened, err = f.Stat()
++		return info, opened, err
++	}
++	before, opened, err := readIdentity()
++	if err != nil {
++		if errors.Is(err, ErrLocked) {
++			return true, nil
++		}
++		return false, fmt.Errorf("inspect existing lock for probe: %w", err)
++	}
++	if err := checkProbedLockInfo(path, expected, opened); err != nil {
++		return false, err
++	}
++	h, err := syscall.CreateFile(p, syscall.GENERIC_READ, 0,
++		nil, syscall.OPEN_EXISTING, syscall.FILE_ATTRIBUTE_NORMAL|openReparsePoint, 0)
++	if err != nil {
++		if errors.Is(err, errSharingViolation) {
++			return true, nil
++		}
++		return false, fmt.Errorf("open existing lock for probe: %w", err)
++	}
++	defer func() {
++		if err := syscall.CloseHandle(h); err != nil {
++			probeErr = errors.Join(probeErr, fmt.Errorf("close probed lock: %w", err))
++		}
++	}()
++	var after syscall.ByHandleFileInformation
++	if err := syscall.GetFileInformationByHandle(h, &after); err != nil {
++		return false, fmt.Errorf("inspect existing lock probe handle: %w", err)
++	}
++	if after.FileAttributes&(attributeReparsePoint|syscall.FILE_ATTRIBUTE_DIRECTORY) != 0 ||
++		before.VolumeSerialNumber != after.VolumeSerialNumber ||
++		before.FileIndexHigh != after.FileIndexHigh || before.FileIndexLow != after.FileIndexLow {
++		return false, errors.New("lock file changed during probe")
++	}
++	return false, nil // closing the read-only handle releases the no-sharing probe
++}
+--- a/cmd/circula/lock_other.go
++++ b/cmd/circula/lock_other.go
+@@ -14,3 +14,8 @@
+ }
+ 
+ func unlockFile(f *os.File) error { return nil }
++
++// Unknown platforms cannot establish that an existing lock is unlocked.
++func probeExistingLock(path string, expected os.FileInfo) (bool, error) {
++	return false, errors.New("read-only lock probing is not implemented on this platform")
++}
+--- /dev/null
++++ b/cmd/circula/zz_backup216_safety_regression_test.go
+@@ -0,0 +1,233 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++// Add this file to cmd/circula at PR #216 head
++// 6e7c999b7c02ff4f3f85256b68235c8f923a921f. It intentionally calls the
++// production planner, applier, and lock probe; it does not model their logic.
++// The corruption and unlocked-lock cases are expected RED at that head.
++
++type backupSafetyArchivePair struct {
++	dir   string
++	older string
++	newer string
++}
++
++func backupSafetyReadFile(t *testing.T, path string) []byte {
++	t.Helper()
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read %s: %v", path, err)
++	}
++	return b
++}
++
++func backupSafetyRequireUnchanged(t *testing.T, path string, want []byte) {
++	t.Helper()
++	if got := backupSafetyReadFile(t, path); !bytes.Equal(got, want) {
++		t.Errorf("%s changed: got %d bytes, want original %d bytes", path, len(got), len(want))
++	}
++}
++
++// Check genuine payload bytes with the standard library, independently of the
++// production checksum verifier. These are real SQLite snapshots of synthetic
++// application data, not arbitrary bytes labelled as healthy databases.
++func backupSafetyRequireMatchingPayload(t *testing.T, path string, mf *Manifest) {
++	t.Helper()
++	payload := backupSafetyReadFile(t, path)
++	sum := sha256.Sum256(payload)
++	if got := hex.EncodeToString(sum[:]); got != mf.SHA256 {
++		t.Fatalf("fixture checksum mismatch for %s: got %s, manifest %s", path, got, mf.SHA256)
++	}
++	if int64(len(payload)) != mf.Bytes || mf.File != filepath.Base(path) {
++		t.Fatalf("fixture metadata mismatch for %s: bytes=%d manifest=%+v", path, len(payload), mf)
++	}
++}
++
++func backupSafetyMakeArchivePair(t *testing.T, now time.Time) backupSafetyArchivePair {
++	t.Helper()
++	root := t.TempDir()
++	db := fastSeedVerifyDB(t, root)
++	cfg := testConfigFor(db)
++	pair := backupSafetyArchivePair{dir: cfg.BackupDir}
++	ctx := context.Background()
++	for _, fixture := range []struct {
++		at   time.Time
++		path *string
++	}{
++		{at: now.Add(-48 * time.Hour), path: &pair.older},
++		{at: now.Add(-time.Hour), path: &pair.newer},
++	} {
++		// No signing key or rollback anchor: this is the existing explicit
++		// synthetic-plaintext test configuration, with production defaults intact.
++		mf, path, err := backupToWithAnchorAt(ctx, cfg, pair.dir, "scheduled", nil, "", fixture.at)
++		if err != nil {
++			t.Fatalf("create verified fixture snapshot: %v", err)
++		}
++		*fixture.path = path
++		backupSafetyRequireMatchingPayload(t, path, mf)
++		onDisk, err := readManifest(path + ".manifest.json")
++		if err != nil {
++			t.Fatalf("fixture manifest is not structurally valid: %v", err)
++		}
++		backupSafetyRequireMatchingPayload(t, path, onDisk)
++		if onDisk.Integrity != "ok" || onDisk.Ledger.Status != "ok" || onDisk.Ledger.PlatformAudit != "ok" {
++			t.Fatalf("fixture did not pass snapshot checks: %+v", onDisk)
++		}
++		report := verifyOneBackupAt(ctx, path, cfg, backupVerifyOpts{
++			Deep: true, MaxAge: 72 * time.Hour, AllowUnsigned: true,
++		}, now)
++		if !report.OK || !report.DeepVerified {
++			t.Fatalf("fixture did not pass real deep verification: %+v", report)
++		}
++	}
++	return pair
++}
++
++func TestBackupSafetyRetentionPreservesLastIntactArchive(t *testing.T) {
++	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
++	pair := backupSafetyMakeArchivePair(t, now)
++	olderBytes := backupSafetyReadFile(t, pair.older)
++	olderManifest := backupSafetyReadFile(t, pair.older+".manifest.json")
++	newerManifest := backupSafetyReadFile(t, pair.newer+".manifest.json")
++	newerBytes := backupSafetyReadFile(t, pair.newer)
++	if len(newerBytes) == 0 {
++		t.Fatal("verified fixture payload unexpectedly empty")
++	}
++
++	// Damage the newest backup after successful creation and deep
++	// verification. Preserve its size and its original 'ok' manifest.
++	corrupted := append([]byte(nil), newerBytes...)
++	corrupted[len(corrupted)/2] ^= 0x80
++	if err := os.WriteFile(pair.newer, corrupted, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	mf, err := readManifest(pair.newer + ".manifest.json")
++	if err != nil {
++		t.Fatalf("unchanged manifest is not structurally valid: %v", err)
++	}
++	sum := sha256.Sum256(backupSafetyReadFile(t, pair.newer))
++	if hex.EncodeToString(sum[:]) == mf.SHA256 || int64(len(corrupted)) != mf.Bytes {
++		t.Fatal("corruption fixture must mismatch the genuine checksum while retaining its size")
++	}
++	if got := backupSafetyReadFile(t, pair.newer+".manifest.json"); !bytes.Equal(got, newerManifest) {
++		t.Fatal("corruption fixture changed the manifest; cannot exercise unchanged-manifest retention")
++	}
++	if mf.Integrity != "ok" || mf.Ledger.Status != "ok" {
++		t.Fatal("corruption fixture must retain the historical successful verification flags")
++	}
++
++	plan, err := planBackupRetention(pair.dir, retentionPolicy{Daily: 1}, now)
++	if err != nil {
++		t.Fatalf("plan retention: %v", err)
++	}
++	removed, applyErr := applyRetentionPlan(pair.dir, plan, false)
++	// Either keeping the intact backup or conservatively refusing
++	// application is safe. An error after deleting it is not safe.
++	if _, err := os.Stat(pair.older); err != nil {
++		if !errors.Is(err, os.ErrNotExist) {
++			t.Fatalf("inspect retained archive: %v", err)
++		}
++		t.Fatalf("last intact archive did not survive retention: stat=%v apply=%v removed=%v plan=%+v", err, applyErr, removed, plan)
++	}
++	backupSafetyRequireUnchanged(t, pair.older, olderBytes)
++	backupSafetyRequireUnchanged(t, pair.older+".manifest.json", olderManifest)
++	if applyErr != nil {
++		t.Logf("retention conservatively refused application and preserved the intact archive: %v", applyErr)
++	}
++}
++
++// Positive control: ordinary retention must still work when the selected
++// newest archive really is intact; always refusing deletion is insufficient.
++func TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify(t *testing.T) {
++	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
++	pair := backupSafetyMakeArchivePair(t, now)
++	newerBytes := backupSafetyReadFile(t, pair.newer)
++	newerManifest := backupSafetyReadFile(t, pair.newer+".manifest.json")
++	plan, err := planBackupRetention(pair.dir, retentionPolicy{Daily: 1}, now)
++	if err != nil {
++		t.Fatal(err)
++	}
++	removed, err := applyRetentionPlan(pair.dir, plan, false)
++	if err != nil {
++		t.Fatalf("apply intact-archive retention: %v", err)
++	}
++	if len(removed) != 1 || removed[0] != filepath.Base(pair.older) {
++		t.Errorf("removed=%v, want only %s", removed, filepath.Base(pair.older))
++	}
++	for _, path := range []string{pair.older, pair.older + ".manifest.json"} {
++		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("old archive artifact still exists or could not be inspected: %s: %v", path, err)
++		}
++	}
++	backupSafetyRequireUnchanged(t, pair.newer, newerBytes)
++	backupSafetyRequireUnchanged(t, pair.newer+".manifest.json", newerManifest)
++}
++
++func TestBackupSafetyProbeLockHeldReadOnly(t *testing.T) {
++	t.Run("unlocked_preserves_bytes", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "circula.db.lock")
++		original := []byte("previous-owner=424242\nretain-exact-lock-evidence\x00\xff\n")
++		if err := os.WriteFile(path, original, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		held, err := probeLockHeld(path)
++		if err != nil || held {
++			t.Fatalf("unlocked regular lock: held=%v err=%v", held, err)
++		}
++		backupSafetyRequireUnchanged(t, path, original)
++		// The probe must release any temporary OS lock it obtained.
++		lock, err := acquireLock(path)
++		if err != nil {
++			t.Fatalf("probe left unlocked file unavailable: %v", err)
++		}
++		if err := lock.Release(); err != nil {
++			t.Fatal(err)
++		}
++	})
++
++	t.Run("absent_does_not_create", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "absent.lock")
++		held, err := probeLockHeld(path)
++		if err != nil || held {
++			t.Fatalf("absent lock: held=%v err=%v", held, err)
++		}
++		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
++			t.Fatalf("probe created absent lock or inspection failed: %v", err)
++		}
++	})
++
++	t.Run("held_is_detected_and_remains_held", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), "held.lock")
++		owner, err := acquireLock(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() {
++			if err := owner.Release(); err != nil {
++				t.Errorf("release owner lock: %v", err)
++			}
++		})
++		held, err := probeLockHeld(path)
++		if err != nil || !held {
++			t.Fatalf("held lock: held=%v err=%v", held, err)
++		}
++		other, err := acquireLock(path)
++		if other != nil {
++			_ = other.Release()
++		}
++		if !errors.Is(err, ErrLocked) {
++			t.Fatalf("probe disturbed the owner's lock: subsequent acquire=%v, want ErrLocked", err)
++		}
++	})
++}
