@@ -1,0 +1,80 @@
+{
+  "artifact": 17905032762,
+  "attempted_candidate_tree": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04",
+  "baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "candidate_commit_created": false,
+  "candidate_constructed": false,
+  "classification": "SOURCE_HYGIENE_GOFMT_NONEMPTY_STDOUT",
+  "evidence": {
+    "all_child_exits": 0,
+    "all_child_stderr_empty": true,
+    "archived_executed_request_sha256": "e5ce0de9961a00d53ea0036febd2adb120231e2eba793a88d463a52bd1739cdf",
+    "evidence_manifest_sha256": "6db613c2598ec7bcf14e7ddcdb3c5e4e3c39b6573315120c35204dc29b777f86",
+    "final_integrity_sha256": "7cd207722f08a075a8c79e08bce9645ee48afbb48d789728acc95ac4a706e39a",
+    "log": {
+      "bytes": 89250,
+      "file": "native-v1-private.log",
+      "sha256": "59be283d00859018b8491440a8c3784d0e45edd8dc3ce066d6a328c848657442",
+      "utf8_lines": 780
+    },
+    "manifest_bindings": 42,
+    "raw_bytes": 280395,
+    "raw_files": 22,
+    "receipts": 11,
+    "receipts_sha256": "8cb2c4d5adf62f50f3a126d1bfa9da920149b04008a36f430236b7944cbef195",
+    "result_sha256": "5bcb54006b28b0a47d54889335000b116bc6e1862ec714fec09c0bb5b4845ce4",
+    "zip": {
+      "all_extracted_bytes_match": true,
+      "all_extracted_file_modes": "0600",
+      "all_members_regular_files": true,
+      "bytes": 513537,
+      "crc_valid_members": 43,
+      "file": "native-v1-original.zip",
+      "sha256": "73f00437668222a92c589da0f774dd4d19a6c53dacc8aff547f34458572ba8cd"
+    }
+  },
+  "findings": [],
+  "go_test_commands": 0,
+  "job": 160560013590,
+  "limits": [
+    "Artifact hashes and host-recorded source/SDK final-integrity metadata were independently validated locally; unarchived full source and SDK tool bodies cannot be independently rehashed locally.",
+    "Observed capacity is not a reservation or hard process/output cap. V1 does not qualify source behavior, tests, whole PR/current main, full suite, race, cross-platform, formal/protection/source-owner adoption, deployment or held activation.",
+    "This reviewer ran only standard-library evidence inspection and metadata checks. No Go, formatter, controller, packaged application/server, source candidate, publication or activation was executed by the reviewer."
+  ],
+  "passed_tests": 0,
+  "qualification": "NOT_QUALIFIED",
+  "review_complete": true,
+  "review_type": "independent native artifact review of OPS217 label composition V1 failed preparation",
+  "run": 51931077253,
+  "runtime_observations": {
+    "controller_seconds": 4.765626096000005,
+    "goenv": {
+      "CGO_ENABLED": "1",
+      "GOARCH": "amd64",
+      "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+      "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+      "GOOS": "linux",
+      "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+      "GOTOOLCHAIN": "local",
+      "GOVERSION": "go1.26.12"
+    },
+    "minimum_available": {
+      "disk": 90209824768,
+      "memory": 15494701056
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "static_review_limit_observed": "The initial static NO_BLOCKERS review did not establish formatter cleanliness. The native gofmt guard detected the alignment issue and stopped the attempt before candidate construction; no guard or assertion is weakened for V2.",
+  "status": "EVIDENCE_ACCEPTED_CLASSIFIED_FAILURE",
+  "verified": [
+    "All 43 ZIP members pass CRC, match the private extracted bytes and have mode 0600. All 42 evidence manifest entries match complete local files, with no unmanifested extracted file except the manifest itself. All 22 RAW files match receipt bytes and hashes.",
+    "Exactly 11 children exit 0 with no stderr, abort reason or launch error. The controller fails its own source-hygiene condition after gofmt -l, whose complete stdout contains only the archived refusal.go input path. A zero gofmt exit does not satisfy the required empty stdout condition.",
+    "Result records BLOCKED_OR_UNEXPECTED_FAILURE with RuntimeError repair/test input is not gofmt clean. Its final launch journal is a completed gofmt receipt, not evidence of current liveness.",
+    "Controller order and command receipts establish failure before create_candidate, dependency preparation, candidate commit, build or any Go test command. No test summaries or candidate commit artifact exist. This attempt provides zero test pass evidence and is not a failing regression assertion.",
+    "The full 2718-entry baseline manifest equals the prior bound baseline manifest. RAW git ls-tree paths/modes/blobs match it exactly. Native final source hashes/bytes/modes match every baseline entry, and source/input/SDK mismatch arrays are empty.",
+    "All nine copied inputs hash-match both workflow/controller input maps and the immutable v1-executed payload archive. The executed request is OPEN/true and binds the attempted V1 tree and prior refusal SHA. The six SDK hashes, Go1.26.12 Linux/amd64, CGO1, explicit GOMOD and buildvcs=true before bindings are present and final hashes remain equal.",
+    "The concrete alignment mismatch is limited to the two new choiceFixes entries. V2 adds one space to each of those lines to match the existing messages.Text column; fieldLabels formatting and all string contents remain unchanged.",
+    "The V1 controller, request, payloads, patch, prelaunch review, RAW, original ZIP and private log are retained. V1 is classified as a failed source-hygiene attempt; it is not silently replaced by V2 or described as GREEN."
+  ]
+}

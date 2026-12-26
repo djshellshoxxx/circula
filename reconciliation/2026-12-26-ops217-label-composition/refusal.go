@@ -121,8 +121,8 @@ var choiceFixes = map[string]string{
 	"terms_version":           messages.Text("validation.choice.terms_version"),
 	"reason_code":             messages.Text("validation.choice.reason_code"),
 	"confirm_open_grant_risk": messages.Text("validation.choice.confirm_open_grant_risk"),
-	"network":                messages.Text("validation.choice.network"),
-	"sink":                   messages.Text("validation.choice.sink"),
+	"network":                 messages.Text("validation.choice.network"),
+	"sink":                    messages.Text("validation.choice.sink"),
 }
 
 // machineChoices matches a service detail that lists a choice field's stored values

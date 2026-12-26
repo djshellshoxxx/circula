@@ -1,7 +1,7 @@
 {
   "baseline": "3cf876c014c01e33fabee83490677ed7951fe46a",
   "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
-  "candidate_tree": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04",
+  "candidate_tree": "7fc14f4b38343d0842702c1747f13928d15f97bb",
   "commands": [
     {
       "argv": [
@@ -39,11 +39,11 @@
         "--missing-ok"
       ],
       "exit": 0,
-      "stdout": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04\n",
+      "stdout": "7fc14f4b38343d0842702c1747f13928d15f97bb\n",
       "stderr": ""
     }
   ],
-  "patch_bytes": 19020,
-  "patch_sha256": "1e9d1df17fe186c0454ca9d2ac96f032249c02f30cd2075afd7a7cd73fba8aa7",
-  "bounds": "Native isolatedindex metadata proof/missingunchangedblobs permitted/notfullcheckout ororiginalcommitancestry."
+  "patch_bytes": 19022,
+  "patch_sha256": "db65b93b7730a781fb2520c78609266989baf9c540e0cebfc49b8575dd9c9781",
+  "bounds": "Native isolatedindex withmissingunchangedblobcontentspermitted/notfullcheckout/ancestry. V2two-space formattingcorrection, V1 retained."
 }

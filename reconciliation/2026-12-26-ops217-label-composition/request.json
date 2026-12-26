@@ -57,7 +57,7 @@
     "OPS217_GATE_FAILURE",
     "destination=acknowledgement"
   ],
-  "candidate_tree": "cd9e1a843f2e38a72e4b3ff3f792324348dc4f04",
+  "candidate_tree": "7fc14f4b38343d0842702c1747f13928d15f97bb",
   "repair_path": "cmd/circula/db_check.go",
   "db_check_sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
   "db_check_preimage_sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
@@ -100,7 +100,7 @@
     ]
   },
   "refusal_path": "internal/web/refusal.go",
-  "refusal_sha256": "77b743b50bd8ac2fa20e7428cff210459e9825917a6e2e5d73e8480bc057e083",
+  "refusal_sha256": "8d60b3608aafb9cba84e55e1fbb44d9d58709d507a17c46fcd22cd46ebe22b1e",
   "refusal_preimage_sha256": "9a1085155f66be410b4b60173b4ca3d74f467eaa22c5efd7c94e1e210c31198e",
   "en_json_path": "internal/web/messages/en.json",
   "en_json_sha256": "c2d34fe2831f34c305bf67f8603dfbf42e44bc33eb2dc5eaf7417c2474de4d3f",

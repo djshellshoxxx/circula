@@ -1,0 +1,30 @@
+{
+  "run": 51931077253,
+  "job": 160560013590,
+  "artifact": 17905032762,
+  "classification": "FAILED_SOURCE_HYGIENE_BEFORE_TESTS_NOT_PASS",
+  "result": {
+    "commands": 11,
+    "error": "RuntimeError('repair/test input is not gofmt clean')",
+    "minimum": {
+      "disk": 90209824768,
+      "memory": 15494701056
+    },
+    "packaged_application_started": false,
+    "race_run": false,
+    "seconds": 4.765626096000005,
+    "status": "BLOCKED_OR_UNEXPECTED_FAILURE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "zip": {
+    "bytes": 513537,
+    "sha256": "73f00437668222a92c589da0f774dd4d19a6c53dacc8aff547f34458572ba8cd",
+    "members": 43
+  },
+  "log": {
+    "bytes": 89250,
+    "sha256": "59be283d00859018b8491440a8c3784d0e45edd8dc3ce066d6a328c848657442"
+  },
+  "gofmt_stdout": "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-ops217-label-composition/refusal.go\n",
+  "correction": "Onlytwo spaces alignnewchoiceFixes entriescol28; GoFMTguard andallassertionsunchanged. Newsourcequalification, notActionsrerun."
+}

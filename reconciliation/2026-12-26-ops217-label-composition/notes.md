@@ -48,7 +48,9 @@ This writer performed source inspection and standard-library byte/JSON checks on
 | `diag_report.go` | `8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801` |
 | `snapshot_regression_test.go` | `96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720` |
 | `diag_privacy_regression_test.go` | `e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a` |
-| `refusal.go` | `77b743b50bd8ac2fa20e7428cff210459e9825917a6e2e5d73e8480bc057e083` |
+| `refusal.go` | `8d60b3608aafb9cba84e55e1fbb44d9d58709d507a17c46fcd22cd46ebe22b1e` |
 | `en.json` | `c2d34fe2831f34c305bf67f8603dfbf42e44bc33eb2dc5eaf7417c2474de4d3f` |
 
 The cached label baselines have SHA-256 `9a1085155f66be410b4b60173b4ca3d74f467eaa22c5efd7c94e1e210c31198e` (`refusal.go`) and `a36c5d3dccfb00c6c83c7d49079295e52f6339991973ef45f6b9456d6007e80f` (`en.json`). The read-only service and guard references have SHA-256 `60a426b8e30358c25288a49bbe32cb48738afc445367524630a7544df306a34a` (`operator_export.go`) and `b465916a526382353e9b2db95cfc713a80f8b9f2d2b69cc432cd0f9840d6b97c` (`ux021_refusal_test.go`).
+
+V1run51931077253/job160560013590/artifact17905032762 FAILED_SOURCE_HYGIENE, notpass:11commands0 thenstrictgofmtoutputguardrejectsrefusal.go. NoGo tests/candidatecommit. V1ZIP/log/RAW/inputs/v1-executed snapshots preserved. V2changesONLYtwochoiceFixesalignmentspaces; controller/workflow/testscopes/guardsunchanged. Newsourcequalification NOTActionsrerun.
