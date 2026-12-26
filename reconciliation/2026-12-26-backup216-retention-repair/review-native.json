@@ -1,0 +1,177 @@
+{
+  "status": "ACCEPTED_NO_BLOCKERS_SELECTED_LINUX_NORMAL_RACE_WINDOWS_COMPILE_ONLY",
+  "reviewer": "independent retention_review",
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "candidate_commit": {
+    "buildvcs": true,
+    "head": "4d6974bb98ae726017b7873d0f992c4d9e3408ec",
+    "parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "published": false,
+    "runner_local_only": true,
+    "source_clean": true,
+    "tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf"
+  },
+  "findings": [],
+  "references": {
+    "review-source.json": {
+      "bytes": 2738,
+      "sha256": "4ba09999af9425e2ea928d75d2d6af2190a5406e86f6b2e0ad7bc9bff5171922"
+    },
+    "review-composed-final-checks.json": {
+      "bytes": 4588,
+      "sha256": "88820f7b9b9fe282af6090e105801ac7cfe0e3003aef7eeda8606497972e2915"
+    },
+    "review-prelaunch.json": {
+      "bytes": 5936,
+      "sha256": "80d277d06992ad8c584403f9626eb02b8cc37b70c06fbb91c3ae295af13e0a6b"
+    },
+    "review-native-checks.json": {
+      "bytes": 7961,
+      "sha256": "7d792d7ebf70dfcf4ef6beac0be3256fff350a9575c306c6cacae75a73c7b90c"
+    },
+    "README.md": {
+      "bytes": 7361,
+      "sha256": "4a48d7a869fa5dccefadba3aa422b232b4dc5b64c428c0fd5c72544aad1a5d35"
+    },
+    "evidence.json": {
+      "bytes": 9158,
+      "sha256": "c62c0d27b5e18206fcb7d943a256ffee34715f2b8464673909c859f534547994"
+    },
+    "request.json": {
+      "bytes": 6315,
+      "sha256": "1f295966c75df853958e76f046f86051a9f16a3e006a4c6bd3f45c626fd3dad8"
+    },
+    "executed-request.json": {
+      "bytes": 6075,
+      "sha256": "b70ec07f26f1f57ea49ae470543f48bd44c282e09362ff15638a7c8dc6e78cc9"
+    },
+    "closure-workflow.yml": {
+      "bytes": 11379,
+      "sha256": "5c01c41c3a015618ff4893ceb5202c581e0b54e5322cf8f1ad39b39651880cf9"
+    },
+    "source-notes.md": {
+      "bytes": 6617,
+      "sha256": "dea58bf849ac7bac1e2ded855e04b239f096bb3bbd700143384a0065256a2b2f"
+    },
+    "test-notes.md": {
+      "bytes": 6510,
+      "sha256": "47504e30cec063810cc3c1c293ebffa3e4dfe4b8226085a1c7c1c2149fd62f61"
+    }
+  },
+  "native_evidence": {
+    "run": 51952203458,
+    "job": 160626390562,
+    "artifact": 17912729641,
+    "zip": {
+      "bytes": 2263551,
+      "sha256": "e671ee5778a694c4d22fba8e739b89e2c36537059671a60309dc73a7bd8540e3",
+      "members": 225,
+      "unique_crc_valid": true,
+      "extraction_all0600_exact": true,
+      "manifest_bindings": 224
+    },
+    "log": {
+      "bytes": 131564,
+      "characters": 131562,
+      "lines": 841,
+      "utf8_bom": true,
+      "sha256": "6f10cb9883974cc86495236560602d7c11d1cfb8cf76f9a431c22bb5cb0aba13",
+      "all_printed_receipts_equal": 89
+    },
+    "receipts": {
+      "commands": 89,
+      "all_exit0": true,
+      "raw_streams": 178,
+      "raw_bytes": 2323280,
+      "all_hashes_lengths_match": true,
+      "all_stderr_empty": true
+    },
+    "source": {
+      "baseline_api_mode_blob_paths": 2703,
+      "candidate_paths": 2705,
+      "exact_changed_paths": 11,
+      "independent_metadata_merkle_trees": true,
+      "native_ls_tree_raw_manifests_rederived": 8,
+      "candidate_phase_manifests_equal": 5,
+      "archived_exact_payloads": 11,
+      "archived_exact_api_preimages": 9,
+      "archived_stable_inputs": 14,
+      "sdk_hashes_host_pre_after_final_stable": 6,
+      "final_integrity_all_mismatches_empty": true,
+      "explicit_gomod_git_stamping_readonly_binding": true,
+      "sole_parent_exact_and_clean_candidate": true
+    },
+    "tests": {
+      "normal": {
+        "events": 161,
+        "top_level_pass": 20,
+        "subtest_pass": 19,
+        "package_pass": 1,
+        "skip": 0,
+        "fail": 0
+      },
+      "race": {
+        "events": 161,
+        "top_level_pass": 20,
+        "subtest_pass": 19,
+        "package_pass": 1,
+        "skip": 0,
+        "fail": 0
+      },
+      "same39_ids_each_mode": true,
+      "combined_test_and_subtest_pass_outcomes": 78,
+      "combined_package_pass_events": 2,
+      "combined_terminal_events": 80,
+      "full_suite_executed": false
+    },
+    "runtime_seconds": 237.120339534,
+    "minimum_observed": {
+      "disk": 88861556736,
+      "memory": 14600712192
+    }
+  },
+  "accepted_behavior": [
+    "Original last-intact archive corruption regression and intact-pair positive pruning pass on same eleven-file composition; blanket refusal cannot pass positive control.",
+    "Fresh keeper payload/checksum/size/auth/encryption/deep SQLite-ledger-platform-audit/rollback checks, postdeep currentness/identity/hash/absence/cancellation and pruning-artifact aliases protect normalfalse retention paths under actual CLI/job context/config.",
+    "Configured signed/encrypted positive pruning plus stale payload/global rollback anchor, checksum-matching nonSQLite, wrong auth/missing decryption, cfgless trust refusal, cancellation, outside path and destructive hardlink controls all PASS normal/race.",
+    "Prior five lock repair payloads and original entire safety regression remain verbatim; original readonly-lock and holder/symlink controls PASS in same composition.",
+    "Existing planner/GFS/count/default/owner holds and production security configuration preserved; existing internal allow=true override and inherited deletion-error behavior explicitly bounded."
+  ],
+  "windows": {
+    "classification": "CROSSCOMPILE_ONLY_NOT_NATIVE_WINDOWS",
+    "bytes": 33925632,
+    "sha256": "7be7849e27c15ec43f52da8f7e96a118f95fc5a5ceefe2b771f1b30a8ae94527",
+    "executed": false,
+    "archived": false,
+    "host_target_files_and_MZ_receipt_checked": true
+  },
+  "local_closure_review": {
+    "closed_request_changes_only_status_launch_authorized_closure": true,
+    "closed_request_bound_exact_launch_run_job_artifact_result": true,
+    "executed_open_request_controller_workflow_and_payloads_immutable": true,
+    "closure_workflow_only_exact_launch_SHA_guard_addition": true,
+    "closure_workflow_sha256": "5c01c41c3a015618ff4893ceb5202c581e0b54e5322cf8f1ad39b39651880cf9",
+    "remote_closure_execution_not_yet_observed_by_reviewer": true,
+    "guard_not_historical_manual_rerun_authority_or_revocation": true
+  },
+  "final_docs_review": {
+    "README_evidence_source_test_notes_reviewed": true,
+    "counts_bytes_hashes_native_bounds_accurate": true,
+    "README_pending_independent_review_phrase_may_be_replaced_with_this_acceptance": true,
+    "frozen_writer_test_notes_preserve_their_preexecution_worker_bounds_final_README_supersedes_native_pending_status": true,
+    "no_new_feature_activation_policy_or_product_ref_approval_inferred": true
+  },
+  "limitations": [
+    "Allsource/SDK bytehashes computed onhost; reviewer independently checked API/blob/mode/Merkle/archived bytes/complete RAW metadata, not unarchived SDK/allsource rehash.",
+    "Binary hash/MZ generated by hostcontroller; Windows binary not archived or executed, no nativeWindows/macOS acceptance.",
+    "Selected synthetic in-process CLI/job/DB/account/network/lock fixtures only, not packagedbinary/server/browser/E2E/productiondata/fullsuite or arbitrary concurrent-filesystem transaction guarantee.",
+    "Agent review does not replace formal approval, protections, full intended-combination/current actual-main gates or source/integration ownership.",
+    "Complete private RAW retained; commitments do not promise future reparsing if unavailable.",
+    "This review does not independently verify remote closure publication Merkle root, current foreign-worker termination, integration transfer or current protection configuration.",
+    "Local closure guard/request reviewed; any resulting skipped closure job is metadata-only zero execution, not a second native qualification.",
+    "Current main/census final refresh is parent-owned and not a fresh independent semantic classification by this reviewer."
+  ],
+  "reviewer_work_finished": true
+}

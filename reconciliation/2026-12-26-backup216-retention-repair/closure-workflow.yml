@@ -1,0 +1,114 @@
+name: PR 216 isolated retention repair native qualification
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-26-backup216-retention-repair/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup216-retention-repair-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 retention repair 20261226' && github.sha == '003324a28a1555e1442bd39bbfbad17e79b8197e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Admit request before source checkout or SDK setup
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os, re, shutil
+          from pathlib import Path
+          os.umask(0o077)
+          out = Path(os.environ['RUNNER_TEMP']) / 'backup216-retention-repair-evidence'
+          out.mkdir(mode=0o700, exist_ok=True)
+          prefix = 'reconciliation/2026-12-26-backup216-retention-repair'
+          folder = Path(os.environ['RECEIPT']) / prefix
+          inputs = out / 'inputs'
+          inputs.mkdir(mode=0o700, exist_ok=True)
+          try:
+              required = ('request.json', 'qualify.py', 'workflow.yml', 'backup_verify.go', 'lock_unix.go', 'lock_windows.go', 'lock_other.go', 'backup_retention.go', 'serve.go', 'backup_retention_test.go', 'backup_test.go', 'backup_rollback_test.go', 'backup_safety_regression_test.go', 'zz_retention_current_keeper_test.go')
+              for name in required:
+                  if (folder / name).is_file() and not (folder / name).is_symlink():
+                      shutil.copyfile(folder / name, inputs / name)
+              hashes = {name: hashlib.sha256((inputs / name).read_bytes()).hexdigest() for name in required if (inputs / name).is_file()}
+              (out / 'workflow-input-hashes.json').write_text(json.dumps(hashes, indent=2) + '\n')
+              assert set(hashes) == set(required), 'exact fourteen receipt inputs required'
+              request = json.loads((folder / 'request.json').read_text())
+              assert request['workflow_path'] == '.github/workflows/circula-backup216-retention-repair.yml', 'exact workflow path mismatch'
+              executed_workflow = Path(os.environ['RECEIPT']) / request['workflow_path']
+              assert executed_workflow.is_file() and not executed_workflow.is_symlink(), 'executed workflow must be a regular receipt file'
+              executed_hash = hashlib.sha256(executed_workflow.read_bytes()).hexdigest()
+              assert executed_hash == hashes['workflow.yml'], 'executed workflow differs from reviewed input'
+              (out / 'workflow-executed-binding.json').write_text(json.dumps({'path': request['workflow_path'], 'sha256': executed_hash}, indent=2) + '\n')
+              assert request['status'] == 'OPEN' and request['launch_authorized'] is True, 'PREPARED_NOT_OPEN: no launch authorized'
+              assert request['prefix'] == prefix and request['head'] == '6e7c999b7c02ff4f3f85256b68235c8f923a921f' and request['tree'] == '5ab754376332c0ca38c0925766450594730c73a0', 'baseline mismatch'
+              assert re.fullmatch('[0-9a-f]{40}', request['candidate_tree']) and request['candidate_tree'] != request['tree'], 'unresolved candidate tree'
+              for name, key in (('qualify.py', 'controller_sha256'), ('workflow.yml', 'workflow_sha256'), ('backup_verify.go', 'backup_verify_sha256'), ('lock_unix.go', 'lock_unix_sha256'), ('lock_windows.go', 'lock_windows_sha256'), ('lock_other.go', 'lock_other_sha256'), ('backup_retention.go', 'backup_retention_sha256'), ('serve.go', 'serve_sha256'), ('backup_retention_test.go', 'backup_retention_test_sha256'), ('backup_test.go', 'backup_test_sha256'), ('backup_rollback_test.go', 'backup_rollback_test_sha256'), ('backup_safety_regression_test.go', 'test_sha256'), ('zz_retention_current_keeper_test.go', 'zz_retention_current_keeper_test_sha256')):
+                  assert re.fullmatch('[0-9a-f]{64}', request[key]), 'unresolved pin: ' + key
+                  assert hashes[name] == request[key], name + ' binding mismatch'
+              for name in ('backup_verify', 'lock_unix', 'lock_windows', 'lock_other', 'backup_retention', 'serve', 'backup_retention_test', 'backup_test', 'backup_rollback_test'):
+                  assert re.fullmatch('[0-9a-f]{64}', request[name + '_preimage_sha256']), 'unresolved preimage: ' + name
+              assert request['candidate_paths'] == ['cmd/circula/backup_verify.go', 'cmd/circula/lock_unix.go', 'cmd/circula/lock_windows.go', 'cmd/circula/lock_other.go', 'cmd/circula/backup_retention.go', 'cmd/circula/serve.go', 'cmd/circula/backup_retention_test.go', 'cmd/circula/backup_test.go', 'cmd/circula/backup_rollback_test.go', 'cmd/circula/zz_backup216_safety_regression_test.go', 'cmd/circula/zz_retention_current_keeper_test.go'], 'exact candidate_paths mismatch'
+              assert request['selected_tests'] == ['TestBackupSafetyRetentionPreservesLastIntactArchive', 'TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify', 'TestBackupSafetyProbeLockHeldReadOnly', 'TestBackupRetentionLegacyModeMatchesExisting', 'TestBackupRetentionTieredGFSMode', 'TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers', 'TestBackupRetentionLastHealthySafeguard', 'TestBackupRetentionRefusesSymlinks', 'TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate', 'TestBackupRetentionScheduledJobUsesTieredPolicy', 'TestPruneKeepsDailyAndNewestPerMonth', 'TestBackupNamesPreserveSubsecondTimeAndLegacyRetention', 'TestPruneKeepsFutureDatedBackupsOutOfCounts', 'TestRollbackAnchorMonotonicSequenceAcrossSnapshots', 'TestLockRefusesSecondHolder', 'TestAcquireLockDoesNotFollowSymlink', 'TestRetentionCurrentKeeperRevalidatesAfterPlanning', 'TestRetentionCurrentKeeperRequiresConfiguredTrust', 'TestRetentionCurrentKeeperSignedEncryptedPositiveControl', 'TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases'], 'exact selected_tests mismatch'
+              assert request['required_subtests'] == ['TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes', 'TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create', 'TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held'], 'exact required_subtests mismatch'
+              assert request['test_scope'] == 'exact twenty retention and lock top-level tests normal and race; every actual subtest and package PASS; zero skip/fail; original three read-only probe subtests required; retention tests executed; full suite not executed', 'exact test_scope mismatch'
+              assert request['forbidden_output_markers'] == ['last intact archive did not survive retention'], 'exact forbidden_output_markers mismatch'
+              assert request['windows_crosscompile_environment'] == {'GOOS': 'windows', 'GOARCH': 'amd64', 'CGO_ENABLED': '0'}, 'exact windows_crosscompile_environment mismatch'
+              assert request['windows_native_execution'] == False, 'exact windows_native_execution mismatch'
+              assert request['test_fixture_scope'] == 'private synthetic SQL/data/key/lock/account/network fixtures, in-process CLI run/backupNow and loopback test fixtures permitted; no separate packaged binary/server, E2E/global setup, held activation or production state', 'exact test_fixture_scope mismatch'
+              assert request['actual_go_required'] == 'go1.26.12 linux/amd64', 'exact actual_go_required mismatch'
+              assert request['cgo_enabled'] == '1', 'exact cgo_enabled mismatch'
+              assert request['race'] == True, 'exact race mismatch'
+              assert request['modified_paths'] == ['cmd/circula/backup_verify.go', 'cmd/circula/lock_unix.go', 'cmd/circula/lock_windows.go', 'cmd/circula/lock_other.go', 'cmd/circula/backup_retention.go', 'cmd/circula/serve.go', 'cmd/circula/backup_retention_test.go', 'cmd/circula/backup_test.go', 'cmd/circula/backup_rollback_test.go'] and request['added_paths'] == ['cmd/circula/zz_backup216_safety_regression_test.go', 'cmd/circula/zz_retention_current_keeper_test.go'], 'exact nine modified/two added paths mismatch'
+              assert request['baseline_tracked_files'] == 2703 and request['candidate_tracked_files'] == 2705, 'exact tracked file counts mismatch'
+              assert request['test_sha256'] == '485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e', 'entire original safety file must remain verbatim'
+              assert re.findall(r'^func (Test\w+)\(t \*testing\.T\)', (folder / 'zz_retention_current_keeper_test.go').read_text(), re.M) == ['TestRetentionCurrentKeeperRevalidatesAfterPlanning', 'TestRetentionCurrentKeeperRequiresConfiguredTrust', 'TestRetentionCurrentKeeperSignedEncryptedPositiveControl', 'TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases'], 'exact current-keeper roots mismatch'
+              memory = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))) * 1024
+              admission = {'disk': shutil.disk_usage(out).free, 'memory': memory}
+              (out / 'workflow-admission.json').write_text(json.dumps(admission, indent=2) + '\n')
+              assert admission['disk'] >= 1 << 30 and memory >= 7 << 29, 'insufficient admission; no source checkout or Go child'
+          except BaseException as exc:
+              (out / 'workflow-blocked.json').write_text(json.dumps({'status':'BLOCKED_BEFORE_SOURCE_CHECKOUT', 'error':repr(exc)}, indent=2) + '\n')
+              raise
+          PY
+      - name: Check out complete exact PR 216 baseline source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 6e7c999b7c02ff4f3f85256b68235c8f923a921f
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+      - name: Set up exact Go SDK
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Qualify selected Linux retention and lock normal/race tests then Windows crosscompile only
+        working-directory: ${{ github.workspace }}/source
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-26-backup216-retention-repair/qualify.py"
+      - name: Retain complete RAW and receipts even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-retention-repair-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/backup216-retention-repair-evidence/*.json
+            ${{ runner.temp }}/backup216-retention-repair-evidence/*.stdout
+            ${{ runner.temp }}/backup216-retention-repair-evidence/*.stderr
+            ${{ runner.temp }}/backup216-retention-repair-evidence/inputs
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,125 @@
+{
+  "launch": "003324a28a1555e1442bd39bbfbad17e79b8197e",
+  "parent": "be832a2644a2d7597132df818ae3efee02872183",
+  "tree": "e4734be054f3e5aee5e4fd707a77a1915950e6e2",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/README.md",
+      "blob": "490a27ae523aba8a06fb258235f9499cebeb9180"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_verify.go",
+      "blob": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/lock_unix.go",
+      "blob": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/lock_windows.go",
+      "blob": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/lock_other.go",
+      "blob": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_retention.go",
+      "blob": "b19fb4fadfb613fd8c920d5dec6c8b3c6d5500bf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/serve.go",
+      "blob": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_retention_test.go",
+      "blob": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_test.go",
+      "blob": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_rollback_test.go",
+      "blob": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/backup_safety_regression_test.go",
+      "blob": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/zz_retention_current_keeper_test.go",
+      "blob": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/qualify.py",
+      "blob": "3fb78d283944efc7e1f30a7373ab256dfa62c317"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/workflow.yml",
+      "blob": "f116638d7e8248205df74bdfa56994f33d997a8f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/request.json",
+      "blob": "c71739f3afbd9472f5f332ccd16f328098073564"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/prepared-request.json",
+      "blob": "84df942c5373e28fdecca9c3e21d560290bd9b95"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/executed-request.json",
+      "blob": "c71739f3afbd9472f5f332ccd16f328098073564"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/controller-notes.md",
+      "blob": "fe0924677d914af43a0e7b119dee0bb09227f7d1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/source-notes.md",
+      "blob": "6889c9f8e590ab9c0407e941d5cfcdce65b535e2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/test-notes.md",
+      "blob": "7aab01a2a6e36cb2d76c30b4e2ff1a35a6b9d905"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/review-source.json",
+      "blob": "dae40cfcd35d72ad9cfd26950037f078b51b9d5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/review-composed-final-checks.json",
+      "blob": "8c212fe4908611e20f947a63a240a3f74ae8c3e5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/review-prelaunch.json",
+      "blob": "2aa8be0e380b466b08ed7f298a466a376ab49c6d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/inventory.json",
+      "blob": "8b1a3591cacc9f1d34d50b43528ad4a7159034ff"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/head-delta.json",
+      "blob": "e5505344a3e925ae70757d23958811bc5e7f90f0"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/candidate.json",
+      "blob": "960df57b1cd5a6fbefac6961568463a5747aea94"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-retention-repair/complete-eleven.patch",
+      "blob": "27b0abdd518494db0b4dd7dc2c97b170cf962631"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-retention-repair.yml",
+      "blob": "f116638d7e8248205df74bdfa56994f33d997a8f"
+    }
+  ],
+  "fulltext_nativeblob": true,
+  "soleparent": true,
+  "exactpathset": true,
+  "expected_head_force_false": true,
+  "freshownership_state_exact": true,
+  "source_head_main_unchanged": true
+}

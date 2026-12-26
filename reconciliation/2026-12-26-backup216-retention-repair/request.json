@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-backup216-retention-repair",
   "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "tree": "5ab754376332c0ca38c0925766450594730c73a0",
@@ -109,5 +109,12 @@
   "backup_retention_test_preimage_sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e",
   "backup_test_preimage_sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
   "backup_rollback_test_preimage_sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f",
-  "workflow_path": ".github/workflows/circula-backup216-retention-repair.yml"
+  "workflow_path": ".github/workflows/circula-backup216-retention-repair.yml",
+  "closure": {
+    "run": 51952203458,
+    "job": 160626390562,
+    "artifact": 17912729641,
+    "launch": "003324a28a1555e1442bd39bbfbad17e79b8197e",
+    "result": "QUALIFIED_SELECTED_LINUX_RETENTION_LOCK_AND_WINDOWS_CROSSCOMPILE"
+  }
 }

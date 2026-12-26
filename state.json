@@ -10,15 +10,36 @@
 {
   "task_id": "CORE-backup216-retention-repair-20261226",
   "owner": "circula-backup216-retention-root-20261226",
-  "status": "active_isolated_retention_repair_aid",
+  "status": "released_selected_linux_retention_lock_native_green",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-retention-repair-20261226",
   "scope": "One isolated safety repair aid for PR216 last-intact retention defect, composed with released COMPLETE5 lock repair. Preserve policy/count/GFS/default/activation holds and source-owner authority; no productref/sourcePR/integration takeover. Existing gate/tests assertions unchanged; improve only invalid synthetic fixtures when necessary.",
   "acceptance": "Before deletion validate a currently recoverable retained archive under configured checksum/size/auth/encryption/deep/anchor requirements, or fail closed before deleting any candidate. Preserve intact pair positive pruning; unchanged original safety regressions + relevant existing tests normal/race and independent review; native acceptance only when actually executed. Old closed profiles untouched.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-26-backup216-retention-repair/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-26-backup216-retention-repair/README.md",
+  "result": "SELECTED_LINUX_NORMAL_RACE_RETENTION_LOCK_PASS_WINDOWS_CROSSCOMPILE_ONLY",
+  "candidate_tree": "a46db0f93863a2ce9fbd6239d4698453a22f21bf",
+  "patch_sha256": "80adcbeb77184e72acf953e9578163617d8dd10e5b6db91a0d8e2de36c1e6443",
+  "evidence": {
+    "run": 51952203458,
+    "job": 160626390562,
+    "artifact": 17912729641,
+    "commands_all_exit0": 89,
+    "test_ids": 39,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "top_pass_per_mode": 20,
+    "sub_pass_per_mode": 19,
+    "test_pass_events": 78,
+    "package_pass_events": 2,
+    "skip_fail": 0,
+    "windows_native_executed": false
+  },
+  "next": "Existing PR216 sourceowner adopts COMPLETE11 once (supersedes COMPLETE5+oldtest-only for adoption) after freshownership/head/main/preimages; original P1/P2 assertions selectednativeGREEN on same tree. Full intendedcomposition/TRACEonce/currentrequiredfullCI/nativeWindows-macOS/formal/protections/ordinaryserializedguardedmerge+SEPARATEactualmain checks pending. Internal allowtrueoverride retained; normalfalse guarantee bounded/no hostilefilesystematomicity/inheritedremovalerror fix claim. No source/integration transfer."
 },
 {
   "task_id": "CORE-backup216-probe-native-20261226",

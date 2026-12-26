@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 retention repair 20261226'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 retention repair 20261226' && github.sha == '003324a28a1555e1442bd39bbfbad17e79b8197e'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
