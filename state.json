@@ -10,15 +10,39 @@
 {
   "task_id": "CORE-backup216-regression-preparation-20261225",
   "owner": "circula-backup216-regression-root-20261225",
-  "status": "active_isolated_regressions",
+  "status": "released_native_expected_red_confirmed",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-regressions-20261225",
   "scope": "Isolated regression aid for released PR216 safety findings on exact6e7c999b head. New test source plus own bounded hosted profile/evidence only; no ownedsource edits/sourcePR/productref/takeover/retention-default/policy/activation/merge. Priorclosedprofiles untouched.",
   "acceptance": "Independent review of exact-source regression assertions and bounded controller before launch. Native expectedfailure counts only if compiled/executed, controls explicit; preserve completeRAW/terminaloutcomes. Otherwise sourceprepared/notexecuted. Retain PR177/globalownership holds.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-25-backup216-regressions/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-25-backup216-regressions/README.md",
+  "hosted": {
+    "run": 51893148179,
+    "job": 160439044630,
+    "artifact": 17890503276,
+    "status": "expected_red_findings_confirmed_not_green_candidate",
+    "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "commands": 43,
+    "exit0": 42,
+    "expected_test_exit1": 1,
+    "failed_safety_leaves": 2,
+    "passed_controls": 3,
+    "failed_parent_and_package": 2,
+    "skips": 0,
+    "profile": "CLOSED no statusrerun"
+  },
+  "candidate": {
+    "patch": "reconciliation/2026-12-25-backup216-regressions/regressions.patch",
+    "bytes": 8826,
+    "sha256": "1c94efe14233b084b02ab1dd8e2dd8e5996004953110175d764caa09fceaeecc",
+    "test_sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "tree": "16c6a03708dce5225f9c6652263f484ccd6f8a7a",
+    "scope": "ONEaddedtest path; actualproductioncodeunchanged; missingunchangednativeblobcontentspermitted. TestaidnotstandalonegreenPR."
+  },
+  "pending_next": "Existing PR216/source owner repairs status-only lasthealthy safeguard and readonlyPIDtruncating lockprobe in existing candidate; add regressionaid ONCE/executeGREEN+relevantcoverage/fullintendedcombination/currentrequirednative-formal-protectiongates, serializedguardedmerge+separatemainchecks. PR177/default/policyholds unchanged, nointegrationtransfer; profilesclosed absentgenuinenewsource/mode."
 },
 {
   "task_id": "CORE-backup216-safety-review-20261225",

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 backup safety regressions 20261225'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 backup safety regressions 20261225' && github.sha == 'b7414c21018962010a4163b2051512cc66df8ea4'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

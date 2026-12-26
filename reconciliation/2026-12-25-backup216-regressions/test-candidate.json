@@ -1,0 +1,49 @@
+{
+  "baseline": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "test_aid_tree": "16c6a03708dce5225f9c6652263f484ccd6f8a7a",
+  "patch_bytes": 8826,
+  "patch_sha256": "1c94efe14233b084b02ab1dd8e2dd8e5996004953110175d764caa09fceaeecc",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "5ab754376332c0ca38c0925766450594730c73a0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "16c6a03708dce5225f9c6652263f484ccd6f8a7a\n",
+      "stderr": ""
+    }
+  ],
+  "bounds": "Native metadata reconstruction and isolated index addition only, unchanged missing blob contents permitted. Not complete local checkout or native sourcecommit ancestry; runtime on separate hosted checkout only if executed."
+}

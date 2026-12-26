@@ -1,0 +1,130 @@
+{
+  "review": "independent terminal native artifact, RAW, source binding, candidate and closure review",
+  "status": "ACCEPTED_EXPECTED_RED_PRODUCT_FINDINGS",
+  "blocking_findings": [],
+  "run_id": "51893148179",
+  "job_id": "160439044630",
+  "artifact_id": "17890503276",
+  "launch_commit": "b7414c21018962010a4163b2051512cc66df8ea4",
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "artifact": {
+    "file": "native-original.zip",
+    "bytes": 944722,
+    "sha256": "2fe9122cd9d75994c4d16e1a4cf256f2e213129e22e1d2f50f201519d5bd9b88",
+    "members": 104,
+    "unique_names": true,
+    "crc_check": "all members passed",
+    "extracted_bytes_equal_zip_bytes": true,
+    "evidence_manifest_entries": 103,
+    "manifest_byte_counts_and_sha256": "all matched; manifest covers every member except itself"
+  },
+  "raw_review": {
+    "commands": 43,
+    "complete_stdout_stderr_pairs": 43,
+    "all_stream_hashes_and_byte_counts": "matched receipts",
+    "nonempty_stderr_files": 0,
+    "unexpected_command_failures": 0,
+    "command_errors_or_abort_reasons": 0,
+    "selected_test_receipt": 26,
+    "selected_test_exit": 1,
+    "selected_test_stdout_bytes": 8448,
+    "selected_test_stdout_sha256": "db1b14697ec453efa4ab305d866e0aa6ac0b6595644563810a7ba4f3a164d5a3",
+    "selected_test_json_events": 31,
+    "terminal_events": 7,
+    "passing_controls": 3,
+    "failing_safety_leaves": 2,
+    "other_expected_failures": "probe parent and package",
+    "request_expected_terminal_exact_match": true,
+    "request_expected_red_markers_present": true,
+    "compile_fixture_panic_or_environment_failure_observed": false
+  },
+  "observed_findings": [
+    {
+      "test": "TestBackupSafetyRetentionPreservesLastIntactArchive",
+      "result": "fail",
+      "evidence": "After the real SQLite fixture setup and deep-verification gates succeeded, retention returned apply=nil, reported the older 2026-12-23 archive removed, and os.Stat returned no such file. The printed legacy Daily:1 plan kept the damaged newer 2026-12-25 archive as Healthy:true, pruned the intact older archive as Healthy:true, and reported HealthyTotal:2 / HealthyKept:1."
+    },
+    {
+      "test": "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+      "result": "fail",
+      "evidence": "The unlocked regular lock was reported unheld without error, but its 51-byte sentinel became 5 bytes. The subsequent acquire/release did not produce a failure."
+    }
+  ],
+  "passing_controls": [
+    "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+    "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+    "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held"
+  ],
+  "integrity_review": {
+    "api_bound_tracked_source_blobs": 2703,
+    "source_before_equals_after": true,
+    "all_source_git_blob_and_mode_pairs_equal_api_baseline": true,
+    "raw_ls_tree_receipts_compared_in_full": [6, 18, 33, 40],
+    "raw_ls_tree_equals_api_baseline": true,
+    "head_tree_index_checks": "all bind the exact head/tree before preparation, before tests, after tests and after injection removal",
+    "untracked_changes": "only the injected zz_backup216_safety_regression_test.go during tests; final git status clean",
+    "module_blob_and_sha256_bindings": "matched executed request and source snapshots",
+    "sdk_tools_hashed_before_and_after": 6,
+    "sdk_tool_hashes_changed": 0,
+    "goenv_before_equals_after": true,
+    "actual_go": "go1.26.12 linux/amd64",
+    "actual_gomod": "/home/runner/work/circula/circula/source/go.mod",
+    "toolchain_policy": "GOTOOLCHAIN=local; GOWORK/GOENV off; explicit source Git directory/work tree/index; GOFLAGS=-buildvcs=true -mod=readonly -p=2; CGO_ENABLED=1",
+    "input_files_unchanged": 4,
+    "executed_request_equals_artifact_input": true,
+    "executed_request_gate": "OPEN and launch_authorized=true",
+    "test_sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "controller_sha256": "8d6e51607cbc6de6345a753416384c56bcb859d9fb0291b146e52a565cc542b3",
+    "workflow_sha256": "8e5076657e45fd5935cbc9688f30f11a34119a309bea2e12fe4da652ca9230d9",
+    "executed_request_sha256": "56e905ceac3e73c3e25a9d18a61ef4af90e390454c2b29264eea337a999539c1",
+    "final_integrity_mismatches": {"source": 0, "tools": 0, "inputs": 0}
+  },
+  "workflow_log_review": {
+    "file": "native-private.log",
+    "bytes": 96050,
+    "lines": 771,
+    "sha256": "4b63d5da6f2ea12a9776f348e653992fb9cbadeca7d869007c41666f833efb9a",
+    "all_43_logged_receipts_equal_artifact_receipts": true,
+    "error_or_warning_markers": 0,
+    "observed_order": "receipt checkout at launch commit; request/hash/capacity admission; exact source checkout; exact SDK setup; isolated controller; successful artifact upload",
+    "artifact_upload_binding": "log identifies run 51893148179 attempt 1 artifact 17890503276 with 944722 final bytes",
+    "workflow_admission": {"disk": 90970505216, "memory": 15772311552},
+    "controller_admission": {"disk": 90207911936, "memory": 15576256512},
+    "recorded_minimum": {"disk": 89458524160, "memory": 14864371712},
+    "controller_seconds": 76.04034303700001
+  },
+  "test_candidate_review": {
+    "status": "ACCEPTED_ADDITIVE_METADATA_CANDIDATE",
+    "native_receipt_commands": 4,
+    "all_native_receipt_exits": 0,
+    "patch_bytes": 8826,
+    "patch_sha256": "1c94efe14233b084b02ab1dd8e2dd8e5996004953110175d764caa09fceaeecc",
+    "only_path": "cmd/circula/zz_backup216_safety_regression_test.go",
+    "added_lines": 233,
+    "reconstructed_added_bytes_equal_executed_test_input": true,
+    "test_git_blob": "14ce2828024e611e9bc97aa211945e91674c6df1",
+    "baseline_tree_independently_reconstructed_from_api_blob_modes": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree_independently_reconstructed_with_only_added_test": "16c6a03708dce5225f9c6652263f484ccd6f8a7a",
+    "scope": "Metadata reconstruction and isolated index addition permit missing unchanged blob contents; this does not establish original local commit ancestry or a complete local source checkout. Runtime qualification belongs to the separate exact-head hosted checkout."
+  },
+  "closure_workflow_review": {
+    "status": "ACCEPTED_FOR_ROOT_CLOSURE",
+    "file": "closure-workflow.yml",
+    "sha256": "c9388b871261b07144d73bf7e980ecf2780982882f47c98c82e956f22c3a42d9",
+    "sole_delta_from_executed_workflow": "Appends github.sha == b7414c21018962010a4163b2051512cc66df8ea4 to the existing repository/ref/message job guard.",
+    "effect": "Future push commits, including the closure commit, cannot satisfy the launch-SHA job guard. This does not revoke a provider-supported manual rerun of the historical launch revision."
+  },
+  "final_docs_review": {
+    "status": "ACCEPTED_NATIVE_EVIDENCE_AND_SCOPE_STATEMENTS",
+    "readme_sha256_at_review": "eeba0c58b19f67a1ac5670037e609586ccd772052de4b07125f9a3cad6f9c49d",
+    "evidence_json_sha256_at_review": "a7bae978635af4e4168b72e6e75b45f2e2c8d5399723dac217838b3787bcb281",
+    "corroborated": "43 receipts / 86 full RAW files / 1124380 RAW bytes; 42 zero exits plus one expected test exit 1; exact seven terminals, two failing safety leaves and three passing controls; ZIP/log hashes; 2703 source bindings; six stable SDK hashes; Go environment; resource observations and bounded test coverage.",
+    "host_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "host_python_source": "native/tools-before.json python field; independently compared with evidence.json host_python",
+    "interpretation": "README and evidence distinguish expected-RED profile success from product acceptance or a repair, and accurately describe service code inside synthetic fixtures, the host-controller versus local-byte-audit boundary, metadata-only candidate reconstruction and excluded coverage.",
+    "review_boundary": "Broader repository-wide API refresh/foreign-state claims are outside this independent artifact review and remain the root's separate responsibility. Closure execution has not yet occurred; this review accepts the prepared exact-launch-SHA guard only."
+  },
+  "conclusion": "The isolated native Linux evidence reproduces both intended product safety findings and passes all three controls. Workflow/profile success means expected RED was captured and verified; the product tests exited 1 and are not green. No evidence supports extending this result to unselected flows, other platforms, encrypted/authenticated archives, race runs, merge approval or activation.",
+  "reviewer_actions": "Read all artifact member bytes, RAW pairs, full native workflow log and metadata; independently verified counts, hashes, source/API bindings, event outcomes and candidate trees using Python standard-library inspection only. Did not execute repository code, tests, controller, workflow, toolchain, patch application or application; did not mutate source, refs, requests or publish. Wrote only review-native.json."
+}

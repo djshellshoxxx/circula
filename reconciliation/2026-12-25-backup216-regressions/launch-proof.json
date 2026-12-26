@@ -1,0 +1,54 @@
+{
+  "commit": "b7414c21018962010a4163b2051512cc66df8ea4",
+  "parent": "a8c36a0de17964293db869974cc70d1af40e3e02",
+  "tree": "39e6cc60ceddb4c2bb2061b2bfa41b27fa286004",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/README.md",
+      "sha": "077b4cea5846e92c8a08a24a7602e6696128ea4a"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/source-input.json",
+      "sha": "0fee10db8e7909abeb697e22f26d15ffecdb89ab"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/notes.md",
+      "sha": "8e9faae6095571ba090ae3ae9868da1f0999abca"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/qualify.py",
+      "sha": "8f199e1d51866cba901b12560d4b12ece3f7767f"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/workflow.yml",
+      "sha": "e3bb69bf3b208cfc68c86220d696b1975368a765"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/request.json",
+      "sha": "097909e8574978b084e09a7e4a65648262b1e1d9"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/prepared-request.json",
+      "sha": "d1310a3879fc27c807b47d92d738d29d9137ddec"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/controller-notes.md",
+      "sha": "5f0da4a7413800104a6e9f11e93fbc1e2292117d"
+    },
+    {
+      "path": "reconciliation/2026-12-25-backup216-regressions/review-regression-prelaunch.json",
+      "sha": "aaa089a6a919589edcd6275fb3137feb78f3af80"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-regressions.yml",
+      "sha": "e3bb69bf3b208cfc68c86220d696b1975368a765"
+    }
+  ],
+  "exactPathSet": true,
+  "expectedHeadForceFalse": true,
+  "postWholeStateUnchanged": true
+}

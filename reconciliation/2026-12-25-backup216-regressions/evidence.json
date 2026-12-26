@@ -1,0 +1,71 @@
+{
+  "run": 51893148179,
+  "job": 160439044630,
+  "artifact": 17890503276,
+  "launch": "b7414c21018962010a4163b2051512cc66df8ea4",
+  "status": "EXPECTED_RED_PRODUCT_FINDINGS_NOT_GREEN_CANDIDATE",
+  "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "commands": 43,
+  "exit0": 42,
+  "expected_test_exit1": 1,
+  "compile_or_environment_failures": 0,
+  "terminal": {
+    "": "fail",
+    "TestBackupSafetyProbeLockHeldReadOnly": "fail",
+    "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create": "pass",
+    "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held": "pass",
+    "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes": "fail",
+    "TestBackupSafetyRetentionPreservesLastIntactArchive": "fail",
+    "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify": "pass"
+  },
+  "failed_safety_leaves": 2,
+  "passed_controls": 3,
+  "parent_and_package_failures": 2,
+  "skips": 0,
+  "zip": {
+    "bytes": 944722,
+    "sha256": "2fe9122cd9d75994c4d16e1a4cf256f2e213129e22e1d2f50f201519d5bd9b88"
+  },
+  "zip_members_crc_exact": 104,
+  "workflow_log": {
+    "bytes": 96050,
+    "sha256": "4b63d5da6f2ea12a9776f348e653992fb9cbadeca7d869007c41666f833efb9a",
+    "lines": 771
+  },
+  "raw": {
+    "files": 86,
+    "bytes": 1124380,
+    "complete_hashes_verified": true
+  },
+  "source2703_api_mode_blob_bindings": 2703,
+  "source_before_after_equal": true,
+  "SDK6_before_after_equal": 6,
+  "goenv": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/circula/circula/source/go.mod",
+    "GOOS": "linux",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "host_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "resources": {
+    "seconds": 76.04034303700001,
+    "observed_min_output": 89458524160,
+    "observed_min_host_available": 14864371712,
+    "admission": "1GiB output/3.5GiB host beforeSDK and beforecontrollerchild",
+    "abort": "512MiB output/2GiB host/.2s childpolls",
+    "deadlines": "900s child/1800s root/40minjob",
+    "limits": "Go700MiBsoft/p2 cooperative, no hardRSS/outputcaps/reservations/continuousPythonhashmonitoring"
+  },
+  "bounds": [
+    "Selected Linux normal tests only, not fullsuite/race/Windows/macOS/GFS/commandlevel/cryptoarchive/HMAC/rollback/fullcandidate/formal/protection acceptance.",
+    "Real SQLite synthetic fixtures/checksums/deep verification and direct planner/applier/probe calls; no production source repair or ownership transfer.",
+    "No productCLI/server/E2E/globalsetup/activation. Fixture application code executes during Go tests.",
+    "API2703mode/blobmetadata independently matched; hostcontroller sourcebyte/SDK rehash not independent localbyteaudit of unarchivedbinaries/allunchangedfiles.",
+    "No cached modules/Go buildcache/tempDB in artifact; Go syntheticfixtures cleanedup normally, no lostRAWreconstructionpromise."
+  ]
+}
