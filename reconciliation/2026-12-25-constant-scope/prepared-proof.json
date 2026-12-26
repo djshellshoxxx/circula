@@ -1,0 +1,45 @@
+{
+  "commands": [
+    {
+      "args": [
+        "read-tree",
+        "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/repair.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225/repair.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "21b67fa2caf4e5dfd0202d49739032ef1e62bad1\n",
+      "stderr": ""
+    }
+  ],
+  "prepared_tree": "21b67fa2caf4e5dfd0202d49739032ef1e62bad1",
+  "scope": "Native metadata index proof; missing unchanged blobs allowed, no fullcheckout/ancestry/Go execution"
+}

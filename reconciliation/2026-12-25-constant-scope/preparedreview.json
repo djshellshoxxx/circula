@@ -1,0 +1,47 @@
+{
+  "baseline_commit": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "baseline_tree_objects_independently_verified": 183,
+  "candidate_sha256": "3e906502b7b2d9166ded2ff6ad184b33a7da21c6bd10960191d11993a1a4418e",
+  "changed_ancestor_trees": {
+    "/": {
+      "after": "21b67fa2caf4e5dfd0202d49739032ef1e62bad1",
+      "before": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+    },
+    "internal": {
+      "after": "088186dcd7911783c18ceb21b19b7ce74123ec53",
+      "before": "2419fdab8942eb999478bc2864e9a32ca8c13941"
+    },
+    "internal/testutil": {
+      "after": "b67e2353e29928e7f20e4322b00fb9157c941e65",
+      "before": "fa54476511f112fc9652d60ae14488ef24f78368"
+    }
+  },
+  "complete_manifest_not_truncated": true,
+  "execution_scope": "Python standard-library in-memory functional Git object hashing; no Go, job polling, workflow trigger, ref mutation, source/index write, or application execution.",
+  "inputs": {
+    "previousroot/main-commit.json": {
+      "bytes": 2726,
+      "sha256": "1de5eeaa84ef561fb2ae8b77f23d5f2007135f51d216e4ef46ae37182dddc610"
+    },
+    "previousroot/main-tree.json": {
+      "bytes": 401860,
+      "sha256": "8eb852a4c82eebc4fa0f72c129878effe775fba8dbd5c3a564c70748a906d74c"
+    },
+    "request.json": {
+      "bytes": 1114,
+      "sha256": "c944705112a28dbdb7dc3819e7e3d77f4b49b538ed4f0638ec0343c6550e291a"
+    }
+  },
+  "manifest_entry_count": 2893,
+  "matches_request_prepared_tree": true,
+  "method": "Rebuilt binary Git tree objects bottom-up from saved complete recursive main-tree manifest, first verified every baseline subtree SHA, then replaced exactly the target blob and rebuilt its ancestor trees.",
+  "prepared_tree": "21b67fa2caf4e5dfd0202d49739032ef1e62bad1",
+  "runtime_qualification": "PENDING_HOSTED_RESULT",
+  "sole_blob_replacement": true,
+  "status": "PASS_INDEPENDENT_PREPARED_TREE_RECOMPUTATION",
+  "target": "internal/testutil/seed_report_test.go",
+  "target_after_blob": "4c99790937f83e1b85f32c3bfc942fc9d4373c54",
+  "target_before_blob": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+  "target_mode_preserved": "100644"
+}

@@ -1,0 +1,17 @@
+{
+  "coord": "f37360d7128358d7bc15eb1f03523f9a0e76c763",
+  "claim": "76a598b37a57581fb718dc89b5e624dc1e570767",
+  "run": 51872682103,
+  "state": "queued/notpass",
+  "root": "/workspace/scratch/7b1543290b2c/circula-constant-scope-20261225",
+  "source_review": "accepted; runtimepending",
+  "whole_state_after_launch": "unchanged/freshownedrecordactive",
+  "publication": "11fulltext/nativeblob bindings/exactAPIpaths/soleparent-tree/expectedheadforcefalseFF/postrefwholestateverified",
+  "product_ref_changes": 0,
+  "PRmutations": 0,
+  "merges": 0,
+  "prior_closed_profiles": "untouched",
+  "environment": "Python3.12.16stdlib/Git2.56.1; no Pythoninstallationneeded/localGoSDKunavailable",
+  "scope": "one current QA041 constbindingfix preservingprior22controls/15new",
+  "job": 160373366096
+}
