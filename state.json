@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-windows-controls-native-20261226",
+      "owner": "circula-backup216-windows-controls-native-root-20261226",
+      "status": "active_isolated_native_qualification",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "candidate_tree": "599224649024363a0f31c5cdffa622cd6f5486b4",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-controls-native-20261226",
+      "scope": "Genuinely new native Windows profile for supplemental3roots4subs over unchanged COMPLETE11, no production rewrite/oldprofile mutation/source-integration takeover.",
+      "acceptance": "Pinned12filetree/source/SDK/GOMOD/Gitstamping/resource-controls/RAW/strictall7PASSzeroSKIP; native format/compile gates; independent prelaunch and fullartifact review; repair findings without weakened assertions; source review not native acceptance.",
+      "workers_finished": false,
+      "handoff": "reconciliation/2026-12-26-backup216-windows-controls-native/README.md"
+    },
+    {
       "id": "CORE-backup216-windows-controls-20261226",
       "owner": "circula-backup216-windows-controls-root-20261226",
       "status": "released_source_review_accepted_native_unexecuted",
