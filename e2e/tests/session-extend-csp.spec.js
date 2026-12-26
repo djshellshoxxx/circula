@@ -91,3 +91,51 @@ test('UX-026: timer-triggered session warning announces without moving focus', a
     await context.close();
   }
 });
+
+test('UX-030: a long idle session is warned only at the actual lead time', () => {
+  const assert = require('node:assert/strict');
+  const { readFileSync } = require('node:fs');
+  const { runInNewContext } = require('node:vm');
+  const path = require('node:path');
+  const duration = 30 * 24 * 60 * 60 * 1000;
+  const maxTimer = 2147483647;
+  let now = 0, id = 0;
+  const timers = new Map();
+  const attrs = {
+    'data-expires': String(duration / 1000), 'data-extendable': 'true',
+    'data-expires-text': 'later', 'data-extendable-message': 'Ends at {time}',
+    'data-fixed-message': 'Ends at {time}', 'data-ended-message': 'Session ended',
+  };
+  const box = { hidden: true, getAttribute: name => attrs[name] ?? null };
+  const msg = { textContent: '' };
+  const extend = { hidden: false, addEventListener() {} };
+  const login = { setAttribute() {} };
+  const nodes = { 'session-warning': box, 'session-msg': msg, 'session-extend': extend,
+    'session-login': login, 'session-dismiss': { addEventListener() {} } };
+  class FakeDate extends Date { static now() { return now; } }
+  runInNewContext(readFileSync(path.join(__dirname, '../../internal/web/static/app.js'), 'utf8'), {
+    document: { getElementById: key => nodes[key] ?? null },
+    window: { location: { pathname: '/', search: '' } },
+    Date: FakeDate,
+    setTimeout(fn, delay) { assert.ok(delay >= 0 && delay <= maxTimer); timers.set(++id, { fn, due: now + delay }); return id; },
+    clearTimeout(key) { timers.delete(key); },
+  });
+  const fireNext = () => {
+    const [key, entry] = [...timers.entries()].sort((a, b) => a[1].due - b[1].due)[0];
+    timers.delete(key);
+    now = entry.due;
+    entry.fn();
+  };
+  assert.equal(box.hidden, true);
+  fireNext();
+  assert.equal(now, maxTimer);
+  assert.equal(box.hidden, true, 'timer clamp must not show an early warning');
+  fireNext();
+  assert.equal(now, duration - 120000);
+  assert.equal(box.hidden, false);
+  assert.equal(msg.textContent, 'Ends at later');
+  fireNext();
+  assert.equal(now, duration);
+  assert.equal(extend.hidden, true);
+  assert.equal(msg.textContent, 'Session ended');
+});
