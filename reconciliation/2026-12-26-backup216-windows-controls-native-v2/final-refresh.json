@@ -1,0 +1,11 @@
+{
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "coordinator": "990444524222565aad3c269681608ed863669b59",
+  "prs_before": 31,
+  "prs_after": 31,
+  "page2empty": true,
+  "heads_bases_unchanged": true,
+  "active_first100": 0,
+  "queued_first100": 0,
+  "scope": "TargetedrefreshNOTsecondfullcensus/quietCInotforeigntermination"
+}

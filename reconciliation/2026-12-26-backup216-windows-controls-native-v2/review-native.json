@@ -1,0 +1,74 @@
+{
+  "status": "ACCEPTED_NO_BLOCKERS_SELECTED_NATIVE_WINDOWS_PUBLIC_PROBE_CONTROLS_V2_NORMAL_ONLY",
+  "reviewer": "independent wsn_review explicitly finished",
+  "run": 51978289210,
+  "job": 160708619300,
+  "artifact": 17922674749,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "Go_source_sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+  "runner_local_commit": "2202d7f015f53fa31c9a0412c9a7132ee3a0f99e",
+  "runner_commit_published": false,
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "Go": "go1.26.12 windows/amd64",
+  "CGO": 0,
+  "host_python_version": "not explicitly captured; not inferred from path",
+  "results": {
+    "native_Go_test_identities_pass": 7,
+    "top": 3,
+    "subs": 4,
+    "package_pass": 1,
+    "terminals_including_package": 8,
+    "skip_fail": 0,
+    "product_controller_commands_exit0": 19,
+    "native_tool_controls_pass": 4,
+    "tool_expected_abort_exit125": 2,
+    "race": false,
+    "fullsuite": false
+  },
+  "findings": [],
+  "native_witnesses": [
+    "Existing directory child and NUL-prefix bytes preserved after refused public probe",
+    "Actual regular-target and dangling Windows symlinks positively witnessed and preserved; no fixture skip",
+    "Genuine os.Open ERROR_ACCESS_DENIED witness precedes public probe; same category preserved and held=false",
+    "Original saved DACL bytes and protected state reread equal after SetFileSecurityW restore; fixture bytes equal and cleanup completes for this execution"
+  ],
+  "V1_history": {
+    "run": 51977053046,
+    "classification": "FAILED_EXACT_DACL_RESTORATION_FIXTURE_NOT_PRODUCT_DEFECT",
+    "original_sixPASS_ACLroot_packageFAIL_retained": true,
+    "normalization_cause": "hypothesis; V1 originalACL/protection hashes not logged",
+    "closure_run": 51978289160,
+    "closure_job": 160709266562,
+    "independent_API_skipped_runnernull_steps_empty": true,
+    "closure_qualification": false,
+    "V2_changed_source_not_Actions_rerun": true
+  },
+  "independent_review": {
+    "full_original_ZIP_RAW_and_receipts": true,
+    "source_SDK_input_metadata_and_archived_bytes": true,
+    "API_run_job_artifact_success_refreshed": true,
+    "final_README_evidence_and_localclosure": true,
+    "all19_Python_tests_independently_PASS_prelaunch": true,
+    "checks_sha256": "e4c16993ae6c862799869185cb1d451173fe537c39e430aa8973788b0c606964",
+    "prelaunch_sha256": "ff7d65d308715453f281c27551c7d4f124c4a9caa17f921f644a9c5ff5d25ee1",
+    "V1_review_sha256": "4a7e7533f13bbf3b1956fe2d4b3556b94f994e0ac38191d34469926f307f6afd"
+  },
+  "resource_and_capture_bounds": [
+    "65.14000000000001s and observed minima are observations, not reservations",
+    "Cooperative resource/output polling, no hard RSS/output limits, Popen-to-job-assignment escape window remains",
+    "SDK action not continuously polled; source/SDK six-file hashes at boundaries",
+    "OriginalRAW retained; commitments not durable future lostRAW reconstruction guarantee",
+    "Metadata plus archived inputs/preimages inspected, not local rehash unarchived fullsource/SDK"
+  ],
+  "acceptance_bounds": [
+    "Selected normalWindowsCGO0 only; no race/fullsuite/nativeMac/formal/protection/fullPR/productadoption",
+    "Public probe helper only; not backend reparse branch/junction/pathrace/general arbitraryACL guarantee",
+    "Legacy SetFileSecurityW fixture success only on this host/fixture; not proof of V1 normalization causality or production API recommendation",
+    "DACL/protection+bytes assertion, not whole-security-descriptor identity",
+    "No blanket transfer of prior18root19subtest proof to this changed combination",
+    "Stamping enabled via explicitGit binding; encodedtestbinarybuildinfo not separately extracted",
+    "Remote V2closing publication/zero-execution closure not yet independently observed; root must guard/readback",
+    "No source/integration/policy/activation ownership transfer"
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
   "input_sha256": {
@@ -13,5 +13,12 @@
     "native_controls.py": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
     "zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
   },
-  "scope": "GenuineV2fixture-source change; all3roots4subsPASSzeroSKIP/no weakenedexactACL/bytes/protection/accessdeniedassertions; noold18root/fullsuite/race/nativeMac/formal/producttransfer"
+  "scope": "GenuineV2fixture-source change; all3roots4subsPASSzeroSKIP/no weakenedexactACL/bytes/protection/accessdeniedassertions; noold18root/fullsuite/race/nativeMac/formal/producttransfer",
+  "closure": {
+    "launch": "990444524222565aad3c269681608ed863669b59",
+    "run": 51978289210,
+    "job": 160708619300,
+    "artifact": 17922674749,
+    "classification": "PASS_NEW_WINDOWS_PUBLIC_PROBE_CONTROLS"
+  }
 }

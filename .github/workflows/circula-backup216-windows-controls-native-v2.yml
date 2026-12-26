@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'Qualify repaired Windows probe fixture 20261226'
+    if: github.event.head_commit.message == 'Qualify repaired Windows probe fixture 20261226' && github.sha == '990444524222565aad3c269681608ed863669b59'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

@@ -1,0 +1,62 @@
+{
+  "status": "PASS_COMPLETE_ORIGINAL_ARTIFACT_AND_LOCAL_CLOSURE_CHECKS",
+  "ZIP": {
+    "bytes": 767440,
+    "sha256": "1b3c5c3d9e6a283b07d8e20e03e8f05b13cfe2a71700251a00cd03ba9c802d31",
+    "members": 97,
+    "unique_CRCvalid": true,
+    "byte_exact_local0600": true
+  },
+  "RAW": {
+    "receipts": 23,
+    "streams": 46,
+    "bytes": 280762,
+    "all_stream_lengths_SHA256_match": true,
+    "all19_summary_receipts_equal_individual": true
+  },
+  "commands": {
+    "product_controller": 19,
+    "exit0_ok": 19,
+    "native_helpers": 4,
+    "positive0": 2,
+    "expected_abort125": 2,
+    "all_job_assigned_empty_no_cleanup_errors": true
+  },
+  "GoJSON": {
+    "events": 32,
+    "top_pass": 3,
+    "sub_pass": 4,
+    "package_pass": 1,
+    "skip_fail": 0,
+    "terminals": 8,
+    "all7_pinned_test_identities_match": true
+  },
+  "source_bindings": {
+    "baseline2703_matches_prior_sourceSHA": true,
+    "candidate2706_only_new_c4efefile_above_original11": true,
+    "candidate_prepost_equal": true,
+    "SDK6prepost_equal": true,
+    "inputs10_exact": true,
+    "preimages9_exact": true,
+    "gofmt_stdout_empty": true,
+    "GOMODnativeWindowsCGO0_Go1_26_12_checked": true,
+    "Git_tree2eeb_parent6e7_clean_before_after_checked": true
+  },
+  "local_closure": {
+    "CLOSEDrequest": true,
+    "exact990launchguard_only_workflow_delta": true,
+    "executedOPENrequest_and_originalworkflow_preserved": true,
+    "remote_closing_publication_not_yet_observed": true
+  },
+  "log": {
+    "bytes": 36409,
+    "sha256": "566a9aa9b8896b84cd53d4dc1ded44a83b2e3dd3ccb3710cff29e5f2778fb701"
+  },
+  "final_doc_hashes": {
+    "README.md": "80598503c6744596e953402785e4e0483560322655c9d686e5586ec955e8b1d9",
+    "evidence-v2.json": "9dd6ce683921406d171633016c7a4602af949d43eb9cc481292a1642873cd274",
+    "request.json": "6cf9e43f00a00fc57a0782802a90eb77985be2ba562ce8cb7846ee2921fcb380",
+    "closure-workflow.yml": "e5146ce785ae7f0be1b346ebe37103c9c3607505f333d3463b71a0cd786522e0",
+    "fix-notes.md": "d83342fe4486671c74f5eabd843fd5fd66f8d2f1bc3d60687c9c68ccfc3a6103"
+  }
+}
