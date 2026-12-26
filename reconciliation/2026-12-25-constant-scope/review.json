@@ -1,0 +1,122 @@
+{
+  "actions_performed": [
+    "Read-onlysourceandcontrollerreview",
+    "Pythonstandard-librarybyte/hash/assertionchecks",
+    "Wroteonlyreview.json"
+  ],
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "blocking_findings": [],
+  "byte_preservation": {
+    "candidate_ends_with_exact_new_fragment": true,
+    "collectIdents_function_verbatim": true,
+    "original14_control_function_verbatim": true,
+    "prior8_control_function_verbatim": true,
+    "prior_guard_sha256": "8f158b89638031d70fbce781eeeae8ac058e25054fe2bae61624e98103978e31",
+    "red_prior_plus_fragment_sha256": "77a1998ae7a3f996b3293a511c1c352608528d3b0038c1d33929a1742205d94f",
+    "seed_analysis_loop_only_change": "isConstExpr(a, consts) becomes isConstExpr(a, info.Uses)"
+  },
+  "control_review": {
+    "green_expectation": "All14original+8prior+15new controls pass, module seed scan passes, no skipped tests.",
+    "negative_specificity": "All8 are masked by the prior file-wide const name map; PCG control also preserves the already-qualified per-argument obligation.",
+    "new_negative_expected_one_violation": [
+      "unrelated_function_constant",
+      "expired_nested_block_constant",
+      "package_constant_shadowed_by_parameter",
+      "package_constant_shadowed_by_short_declaration",
+      "package_constant_shadowed_by_var_declaration",
+      "package_constant_shadowed_by_range_variable",
+      "package_constant_shadowed_by_closure_parameter",
+      "PCG_second_argument_masked_by_constant"
+    ],
+    "new_positive_expected_zero_violations": [
+      "package_constant_declared_after_function",
+      "local_constant",
+      "nested_block_constant_within_scope",
+      "captured_local_constant",
+      "constant_conversion_arithmetic",
+      "logged_shadowing_parameter",
+      "PCG_first_argument_logged_second_named_constant"
+    ],
+    "red_expectation": "Exactly8newnegative assertion failures with got0/want1 and7newpositive passes; no compile/environment diagnostic.",
+    "red_reference": "Exact qualified prior8f158 source plus exact new fragment, not the original union-bug baseline."
+  },
+  "controller_workflow_review": {
+    "checkout_isolation": "Triggering receipt SHA and fixed92e baseline are separate checkouts with credentials not persisted.",
+    "evidence": "Rawstdout/stderr, JSONtest events, source manifests, SDK hashes, input hashes, expected failures and final status retained.",
+    "hosted_sdk": "ExactGo1.26.12 checks and tool hashes are implemented, not executed by reviewer.",
+    "no_application_start": "Controller builds CLI but does not execute application.",
+    "planned_checks": [
+      "REDnewcontrols",
+      "normaltestutilGREEN",
+      "racetestutilGREEN",
+      "module_seed_scan",
+      "go_vet_testutil",
+      "nativegofmt",
+      "traceabilitygenerationandcheck",
+      "CGOCLIbuildwithcleanVCSstamp"
+    ],
+    "prior_candidate_fragment_hash_bindings": "Finalized OPEN request hashes and patch byte count all match reviewed inputs; exact patch reconstructed to candidate in memory.",
+    "red_source_restoration": "finally restores original exact baseline; clean/full manifest check follows."
+  },
+  "limitations": [
+    "No nativeGo, gofmt, compiler, test, race, vet, CLIbuild, or pinned integration linter executed in this review.",
+    "Partial single-file type information can be incomplete; unknownbindings produce conservative extra obligations. Hosted controls and module scan remain required.",
+    "Imported/cross-file constants, conversion-name shadowing, name-based log matches, receiver validation, dataflow/mutation/timing remain outside this increment.",
+    "Static review does not certify hostedaction/SDKavailability or qualify runtime behavior.",
+    "No formal/globalseed-reporting claim and no branch/ref/PR mutations."
+  ],
+  "request_and_patch_binding": {
+    "all_request_input_hashes_and_patch_size_verified": true,
+    "baseline_source_blob_and_sha256_verified": true,
+    "candidate_git_blob": "4c99790937f83e1b85f32c3bfc942fc9d4373c54",
+    "patch_has_exactly_one_target_path": true,
+    "patch_reconstruction_from_exact_main92e_source_equals_candidate": true,
+    "prepared_tree": "21b67fa2caf4e5dfd0202d49739032ef1e62bad1",
+    "prepared_tree_verification_limit": "Matches coordinator-supplied value; full Git tree reconstruction not independently performed in this review.",
+    "red_uses_exact_prior_plus_fragment": true,
+    "status_OPEN": true
+  },
+  "reviewed_inputs": {
+    "prior-seed_report_test.go": {
+      "bytes": 10172,
+      "sha256": "8f158b89638031d70fbce781eeeae8ac058e25054fe2bae61624e98103978e31"
+    },
+    "qualify.py": {
+      "bytes": 22549,
+      "sha256": "b617fbe962550b86a7ee410d9003108f60e869c36cb288c2526eb5adfcfddab7"
+    },
+    "regression-controls.txt": {
+      "bytes": 2561,
+      "sha256": "5191d98ef680e3be1256fdf87452e7bf5c8545d52b26cdee6f7c6fee88e073d3"
+    },
+    "repair.patch": {
+      "bytes": 9935,
+      "sha256": "c262cec7c308bb221cefa1252370ebbade35f641c63edcc6a8858bedaf722377"
+    },
+    "request.json": {
+      "bytes": 1114,
+      "sha256": "c944705112a28dbdb7dc3819e7e3d77f4b49b538ed4f0638ec0343c6550e291a"
+    },
+    "seed_report_test.go": {
+      "bytes": 12926,
+      "sha256": "3e906502b7b2d9166ded2ff6ad184b33a7da21c6bd10960191d11993a1a4418e"
+    },
+    "workflow.yml": {
+      "bytes": 3495,
+      "sha256": "ae3e358b94559f152551430eca66a97583a277b145752f3b48d1a484aab290b2"
+    }
+  },
+  "reviewer": "const_scope_review",
+  "runtime_qualification": "PENDING",
+  "scope": "QA-041 constant binding increment and isolated qualification drafts; not merge readiness or global seed-reporting proof",
+  "source_review": {
+    "comment_present": "Partial bindings do not validate source; omitted imports and ignored type errors are explicit.",
+    "constant_exemption": "Only successfully bound *types.Const identifiers are exempt; missing bindings remain nonconstant.",
+    "deprecated_ast_object_field_uses": false,
+    "literal_operator_parenthesis_conversion_behavior": "Preserved; existing basic-conversion name whitelist remains syntactic.",
+    "per_argument_and_call_target_logic_preserved": true,
+    "source_diff_scope": "go/types import, constant helper binding lookup, removal of file-wide name collection, partial binding setup, one external helper call, appended15controls",
+    "supported_binding_method": "go/types.Info.Uses with Config.Error continuation, nil Importer, and parser.SkipObjectResolution"
+  },
+  "status": "ACCEPTED_PRELAUNCH_STATIC_REVIEW"
+}

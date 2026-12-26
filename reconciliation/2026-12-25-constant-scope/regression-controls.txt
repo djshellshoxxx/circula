@@ -1,0 +1,34 @@
+
+// Constant exemptions follow lexical bindings, including shadowing and closures.
+func TestQA041SeedDetectorRespectsConstantScope(t *testing.T) {
+	const pre = "package p\nimport \"math/rand\"\n"
+	const pre2 = "package p\nimport \"math/rand/v2\"\n"
+	cases := []struct {
+		name, src string
+		want      int
+	}{
+		{"unrelated function constant", pre + "func other() { const seed = 7; _ = seed }\nfunc f(seed int64) { _ = rand.NewSource(seed) }\n", 1},
+		{"expired nested block constant", pre + "func f(seed int64) { { const seed = 7; _ = seed }; _ = rand.NewSource(seed) }\n", 1},
+		{"package constant shadowed by parameter", pre + "const seed = 7\nfunc f(seed int64) { _ = rand.NewSource(seed) }\n", 1},
+		{"package constant shadowed by short declaration", pre + "const seed = 7\nfunc f(input int64) { seed := input; _ = rand.NewSource(seed) }\n", 1},
+		{"package constant shadowed by var declaration", pre + "const seed = 7\nfunc f(input int64) { var seed = input; _ = rand.NewSource(seed) }\n", 1},
+		{"package constant shadowed by range variable", pre + "const seed = 7\nfunc f(seeds []int64) { for _, seed := range seeds { _ = rand.NewSource(seed) } }\n", 1},
+		{"package constant shadowed by closure parameter", pre + "const seed = 7\nfunc f() { func(seed int64) { _ = rand.NewSource(seed) }(9) }\n", 1},
+		{"PCG second argument masked by constant", pre2 + "const b = 7\nfunc f(t tb, a, b uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, b) }\n", 1},
+		{"package constant declared after function", pre + "func f() { _ = rand.NewSource(seed) }\nconst seed = 7\n", 0},
+		{"local constant", pre + "func f() { const seed = 7; _ = rand.NewSource(seed) }\n", 0},
+		{"nested block constant within scope", pre + "func f() { { const seed = 7; _ = rand.NewSource(seed) } }\n", 0},
+		{"captured local constant", pre + "func f() { const seed = 7; func() { _ = rand.NewSource(seed) }() }\n", 0},
+		{"constant conversion arithmetic", pre + "const seed = 7\nfunc f() { _ = rand.NewSource(int64((seed + 3) * 2)) }\n", 0},
+		{"logged shadowing parameter", pre + "const seed = 7\nfunc f(t tb, seed int64) { t.Logf(\"seed=%d\", seed); _ = rand.NewSource(seed) }\n", 0},
+		{"PCG first argument logged second named constant", pre2 + "const b = 7\nfunc f(t tb, a uint64) { t.Logf(\"a=%d\", a); _ = rand.NewPCG(a, b) }\n", 0},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := seedViolations("x_test.go", c.src)
+			if err != nil || len(got) != c.want {
+				t.Fatalf("got %d violations (%v), want %d: %v", len(got), err, c.want, got)
+			}
+		})
+	}
+}
