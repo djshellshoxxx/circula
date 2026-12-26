@@ -8,6 +8,19 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
 {
+  "task_id": "CORE-backup216-regression-preparation-20261225",
+  "owner": "circula-backup216-regression-root-20261225",
+  "status": "active_isolated_regressions",
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "branch": "automation/circula-coordinator",
+  "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-regressions-20261225",
+  "scope": "Isolated regression aid for released PR216 safety findings on exact6e7c999b head. New test source plus own bounded hosted profile/evidence only; no ownedsource edits/sourcePR/productref/takeover/retention-default/policy/activation/merge. Priorclosedprofiles untouched.",
+  "acceptance": "Independent review of exact-source regression assertions and bounded controller before launch. Native expectedfailure counts only if compiled/executed, controls explicit; preserve completeRAW/terminaloutcomes. Otherwise sourceprepared/notexecuted. Retain PR177/globalownership holds.",
+  "workers_finished": false,
+  "reviewer_finished": false,
+  "handoff": "reconciliation/2026-12-25-backup216-regressions/README.md"
+},
+{
   "task_id": "CORE-backup216-safety-review-20261225",
   "owner": "circula-backup216-review-root-20261225",
   "status": "released_source_review_two_findings",
