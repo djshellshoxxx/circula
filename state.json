@@ -8,6 +8,22 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-removal-linux-native-20261226",
+      "owner": "circula-backup216-removal-linux-native-root-20261226",
+      "status": "active_preparing_isolated_native_linux_qualification",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+      "branch": "automation/circula-coordinator",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-removal-linux-native-20261226",
+      "scope": "ONE isolated new native Linuxamd64CGO1 normal/race profile for unchanged94f4 COMPLETE11+removal-reporting source,12payloads/57requiredtest-subidentities. Reuse reviewedV2POSIXruntime/orphanhelper, strictlyadaptLinuxMemAvailable/platform/SDK/GoList. No production/sourceowner/PR/productref/oldprofile/activation changes. Prior Mac scope explicitlyreleased/hostedterminal; globalowner ACTIVE unchanged.",
+      "acceptance": "Independentcontroller/mock/prelaunchreview, nativeLinuxfourhelpercontrols, explicitGOMODGitDirWorkTreeIndex/stampingON/readonlymodules/nativeSDK-source-hash-tree-preimages, strictgofmt/compile/57sameidentitiesPASSnormalANDrace/zeroSKIPfail/completeRAW/independentartifactreview. No wholePR/main/formal/protectiontransfer.",
+      "workers_finished": false,
+      "claimed_at": "2026-12-26 21:17:05 UTC",
+      "handoff": "PreviousMacselectedproof5f5df33d954ce5f5dc3655dac6aa1b755c471d1f/reconciliation/2026-12-26-backup216-removal-native-v2/README.md; read-onlyLinuxplan there; notLinuxexecution/readiness.",
+      "next": "PrepareisolatedLinuxcontrollerfromfrozenMacV2withstrictLinuxresourceparser/mocks;reviewbeforeOPEN. SerialowncoldSQLitebuilds;existingexternal234CIpreserved."
+    },
+    {
       "id": "CORE-backup216-removal-native-20261226",
       "owner": "circula-backup216-removal-native-root-20261226",
       "status": "released_selected_native_mac_removal_normal_race_pass",
