@@ -1,0 +1,36 @@
+{
+  "branch_count_before": 263,
+  "branch_count_now": 264,
+  "added_branches": [
+    {
+      "name": "fix/duetscan-long-session-warning-20261226",
+      "sha": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4"
+    }
+  ],
+  "removed_branches": [],
+  "changed_branches": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "40d1339fba7bfa11651d702eaa599e488211931d",
+      "now": "d4d2f6022f1bee4e64c634564fa8e77791030df1"
+    }
+  ],
+  "prs_before": 32,
+  "prs_now": 33,
+  "new_prs": [
+    {
+      "number": 234,
+      "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350"
+    }
+  ],
+  "existing_pr_changes": [],
+  "bounds": "Complete second metadata pagination264=100+100+64+0;33PR+emptysecondpage. Not semantic proof or foreign ownership transfer. PR234 external dot draft partialUI2 timer fix, runtime claims inPRbody not independently executed here.",
+  "PR234": {
+    "head": "eec443f9caf8d5d8f71bc679212e4b62793cdaa4",
+    "draft": true,
+    "source_review": "one-line recursive schedule callback plus synthetic VM regression; intersects older unadopted UI2 timer aid; no source/test execution here",
+    "ownership": "external worker; no edits/adoption/merge",
+    "CI": "active at targeted observation; no pass inferred"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "RETAINED_NATIVE_CONTROLLER_FAILURE_NO_PRODUCT_QUALIFICATION",
+  "run": 52006100607,
+  "job": 160797336698,
+  "artifact": 17934288745,
+  "launch": "d4d2f6022f1bee4e64c634564fa8e77791030df1",
+  "product_tests_executed": false,
+  "controller_go_commands": 0,
+  "format_executed": false,
+  "candidate_commit_created": false,
+  "cause": "unproved",
+  "private_original_zip": "native-original.zip",
+  "private_full_log": "native-full.log"
+}

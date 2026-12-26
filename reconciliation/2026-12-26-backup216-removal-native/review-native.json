@@ -1,0 +1,57 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_RETAINED_CONTROLLER_FAILURE_NO_PRODUCT_QUALIFICATION",
+  "finished": true,
+  "source_payloads_changed": false,
+  "run": 52006100607,
+  "job": 160797336698,
+  "artifact": 17934288745,
+  "checks": {
+    "file": "review-native-checks.json",
+    "bytes": 5502,
+    "sha256": "d3f94220d5b4d9b8f53fd77f6a388be2d10b7086318333095857e4111b4dd354"
+  },
+  "observed_failure": {
+    "phase": "native_process_group_controls",
+    "helper": "descendant",
+    "direct_child_exit": 0,
+    "positive_helper_passed": true,
+    "failed_helper_group_empty": false,
+    "fatal_stage": "final_group_probe",
+    "errno": 1,
+    "earlier_journal": [
+      "SIGTERM delivered",
+      "direct child exit0 reaped",
+      "group present",
+      "absence unproved so SIGKILL delivered",
+      "direct child exit0 reaped"
+    ],
+    "deadline_output_helpers_executed": false,
+    "controller_go_commands": 0,
+    "native_go_test_commands": 0,
+    "test_run_events": 0,
+    "formatter_executed": false,
+    "candidate_commit_created": false,
+    "source_sdk_manifests_created": false
+  },
+  "classification": "Native controller cleanup failure before any controller Go, formatting, product source qualification or test execution. The final killpg(group,0) EPERM is recorded and remains fatal. The earlier setup-go action separately printed Go version; zero controller Go commands is not zero Go execution in the entire hosted job.",
+  "causality": "The recorded stage is known. Why the final group probe returned EPERM is not established. Zombie/reparenting/timing explanations remain hypotheses.",
+  "repair_recommendation": {
+    "change": "Boundedly observe original process-group drainage after SIGTERM and direct-child reaping before deciding whether SIGKILL is required.",
+    "invariants": [
+      "Every PermissionError/OSError remains fatal and recorded at its actual stage.",
+      "Only proven group absence permits skipping SIGKILL; still-present group at grace expiry escalates.",
+      "Final child reap and final group absence remain required.",
+      "Preserve actual orphan-descendant heartbeat fixture and all four native helper acceptance requirements.",
+      "Mocks should cover group transitions, grace expiry and EPERM at each new probe.",
+      "A genuine new immutable profile/source is required for another native attempt; retain this failure unchanged."
+    ]
+  },
+  "bounds": [
+    "Review rehashed archived bytes, original ZIP, complete RAW and full log; no local Go/browser execution.",
+    "Sixteen archived inputs plus actual workflow matched frozen reviewed bytes; no nine preimages or candidate/source/SDK manifests existed yet.",
+    "Product payloads remain unchanged94f4 and unexecuted in this job; old a46 successes do not qualify changed94f4.",
+    "No product/source/integration ownership transfer, formal approval, protection clearance, adoption, merge or deployment.",
+    "Original process group only; escaping descendants are not contained. Cooperative resource/output bounds are not hard caps or reservations."
+  ]
+}

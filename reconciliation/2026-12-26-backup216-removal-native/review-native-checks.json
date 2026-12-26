@@ -1,0 +1,122 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_RETAINED_NATIVE_FAILURE_NOT_QUALIFIED",
+  "zip": {
+    "bytes": 89438,
+    "sha256": "9c737063076e03fd0280940f2a461887c99aa975c1c2bf4e7a97087e5d826398",
+    "crc_unique_safe_members": 32
+  },
+  "log": {
+    "bytes": 85981,
+    "sha256": "24e0fd22d921d66516a3bebbfef47e72d5cdb8540c48d7f4997d899610fd2038",
+    "lines": 813,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 31,
+  "receipts": 2,
+  "raw_streams": 4,
+  "raw_bytes": 51,
+  "stderr_bytes": 0,
+  "controller_result": {
+    "commands": 2,
+    "error": "RuntimeError('child_or_environment_failure: {\"command\": [\"/usr/local/opt/python@3.14/bin/python3.14\", \"-I\", \"/Users/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-removal-native/native_controls.py\", \"--fixture\", \"descendant\", \"/Users/runner/work/_temp/backup216-removal-native-evidence/tmp/native-controls\"], \"cwd\": \"/Users/runner/work/circula/circula/source\", \"exit\": 0, \"allowed_exits\": [0], \"error\": null, \"reason\": null, \"control\": \"descendant\", \"output_budget\": 134217728, \"group_empty_confirmed\": false, \"cleanup_errors\": [\"final_group_probe: PermissionError(1, \\'Operation not permitted\\')\", \"process group not confirmed absent after bounded cleanup\"], \"cleanup_journal\": [{\"stage\": \"send_sigterm\", \"pid\": 1709, \"signal\": 15, \"result\": \"signal_delivered\"}, {\"stage\": \"reap_after_sigterm\", \"pid\": 1709, \"result\": \"direct_child_reaped\", \"exit\": 0}, {\"stage\": \"probe_after_reap\", \"pid\": 1709, \"result\": \"group_present\"}, {\"stage\": \"escalation_decision\", \"pid\": 1709, \"result\": \"sigkill_required_absence_not_proven\"}, {\"stage\": \"send_sigkill\", \"pid\": 1709, \"signal\": 9, \"result\": \"signal_delivered\"}, {\"stage\": \"final_reap\", \"pid\": 1709, \"result\": \"direct_child_reaped\", \"exit\": 0}, {\"stage\": \"final_group_probe\", \"pid\": 1709, \"result\": \"os_error\", \"error\": \"PermissionError(1, \\'Operation not permitted\\')\", \"errno\": 1}], \"ok\": false, \"accepted_expected_control\": false, \"environment_overrides\": {}, \"seconds\": 0.26369752200000107, \"stdout\": {\"file\": \"01.stdout\", \"bytes\": 29, \"sha256\": \"4e972b04a2fbea17745bad7826ddd6a11b083ffda46469a70dc7f2f1feca7fdc\"}, \"stderr\": {\"file\": \"01.stderr\", \"bytes\": 0, \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}')",
+    "minimum": {
+      "disk": 111880585216,
+      "memory": 8205258752
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 0,
+    "native_go_test_events_started": false,
+    "native_go_test_started_events": 0,
+    "native_macos_selected_tests_started": false,
+    "packaged_application_started": false,
+    "phase": "native_process_group_controls",
+    "race_requested": true,
+    "retention_normal_passed": false,
+    "retention_race_passed": false,
+    "retention_tests_executed": false,
+    "seconds": 0.5669588279999971,
+    "status": "BLOCKED_OR_UNEXPECTED_FAILURE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "go_test_commands_attempted": 0,
+  "actual_run_events": [],
+  "normal_summary_present": false,
+  "race_summary_present": false,
+  "candidate_commit_present": false,
+  "cleanup_errors": [
+    {
+      "receipt": 1,
+      "errors": [
+        "final_group_probe: PermissionError(1, 'Operation not permitted')",
+        "process group not confirmed absent after bounded cleanup"
+      ],
+      "group_empty": false,
+      "journal": [
+        {
+          "pid": 1709,
+          "result": "signal_delivered",
+          "signal": 15,
+          "stage": "send_sigterm"
+        },
+        {
+          "exit": 0,
+          "pid": 1709,
+          "result": "direct_child_reaped",
+          "stage": "reap_after_sigterm"
+        },
+        {
+          "pid": 1709,
+          "result": "group_present",
+          "stage": "probe_after_reap"
+        },
+        {
+          "pid": 1709,
+          "result": "sigkill_required_absence_not_proven",
+          "stage": "escalation_decision"
+        },
+        {
+          "pid": 1709,
+          "result": "signal_delivered",
+          "signal": 9,
+          "stage": "send_sigkill"
+        },
+        {
+          "exit": 0,
+          "pid": 1709,
+          "result": "direct_child_reaped",
+          "stage": "final_reap"
+        },
+        {
+          "errno": 1,
+          "error": "PermissionError(1, 'Operation not permitted')",
+          "pid": 1709,
+          "result": "os_error",
+          "stage": "final_group_probe"
+        }
+      ]
+    }
+  ],
+  "actual_commands": [
+    [
+      "/usr/local/opt/python@3.14/bin/python3.14",
+      "-I",
+      "/Users/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-removal-native/native_controls.py",
+      "--fixture",
+      "positive",
+      "/Users/runner/work/_temp/backup216-removal-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/local/opt/python@3.14/bin/python3.14",
+      "-I",
+      "/Users/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-removal-native/native_controls.py",
+      "--fixture",
+      "descendant",
+      "/Users/runner/work/_temp/backup216-removal-native-evidence/tmp/native-controls"
+    ]
+  ],
+  "bounds": [
+    "Retained terminal failure is not selected Go acceptance; no missing phase is inferred executed.",
+    "Archive bytes/RAW/log and metadata review only; no local native Go execution."
+  ]
+}

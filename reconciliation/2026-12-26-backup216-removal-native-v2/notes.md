@@ -1,0 +1,9 @@
+# Scope and adoption boundaries
+
+The intended product tree is unchanged94f4f9add3157576950f1a0110b129baeb25de10. Controller changes do not alter the production removal supplement. New source-bound acceptance is required; a46 Linux/Mac and2eeb Windows results retain their original source/mode bounds.
+
+The removal helper checks unlink errors, stops at first failure and reports only the fully completed target prefix. Plaintext WAL/SHM/payload/manifest/anchor order, encrypted no-overwrite behavior, previous keeper/trust/alias/context checks and other original functions remain unchanged. Best-effort overwrite is not physical erasure or transactional rollback; a failed unlink may leave an overwritten payload. Callback-injected failures are synthetic and do not establish actual OS denial or whole-CLI RED. Error parent-path sanitization preserves errors.Is errno categories.
+
+COMPLETE11 remains the coherent production repair, not replaced by the two-path supplement. Existing owner may apply COMPLETE11 once then the latest supplement once after fresh ownership/head/main/preimages/newer-work reconciliation. Never apply to main alone or stack old complete aids/draft1. Windows test addon is separate and absent from this profile. PR177 retention/default policy HOLD remains unchanged. No scope, activation, privacy or governance decision is inferred.
+
+The controller's bounded drainage change addresses an observed immediate-escalation sequence; it does not establish why V1 returned EPERM. All OS/permission errors remain fatal. Do not retry unchanged profiles, waive native controls or claim product qualification for a controller-only failure. Original launch/source/controller/OPEN snapshots remain immutable. Closing a request and exact-launch job guard in one commit records current closure; it neither authorizes nor revokes historical manual reruns.

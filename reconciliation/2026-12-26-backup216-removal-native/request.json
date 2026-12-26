@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-backup216-removal-native",
   "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "tree": "5ab754376332c0ca38c0925766450594730c73a0",

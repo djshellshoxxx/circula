@@ -1,0 +1,146 @@
+{
+  "scope": "Prepared V2 controller only; native execution pending independent review and root authorization",
+  "python_command": "python -m unittest -v test_controller test_native_controls",
+  "python_result": {
+    "exit": 0,
+    "methods": 21,
+    "controller_methods": 17,
+    "native_control_mock_methods": 4,
+    "seconds_reported": 0.137
+  },
+  "new_cleanup_mocks": [
+    "group drains during grace without SIGKILL",
+    "grace expires then exactly one SIGKILL",
+    "both absence grace timeouts bounded and fail closed"
+  ],
+  "preserved_cleanup_error_controls": {
+    "stages": [
+      "send_sigterm",
+      "reap_after_sigterm",
+      "probe_after_reap",
+      "send_sigkill",
+      "final_reap",
+      "final_group_probe"
+    ],
+    "errno": 1,
+    "all_fatal": true,
+    "probe_error_retried": false
+  },
+  "changed_controller_functions": [
+    "cleanup_process_group"
+  ],
+  "cleanup_bounds_seconds": {
+    "pre_escalation_absence": 0.5,
+    "initial_settle_and_poll": 0.05,
+    "final_reap": 5,
+    "final_absence": 5
+  },
+  "product_candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+  "source_payloads_equal_v1": 12,
+  "native_helper_and_helper_tests_byte_equal_v1": true,
+  "request_status": "PREPARED",
+  "launch_authorized": false,
+  "required_input_count": 16,
+  "request_pin_count": 15,
+  "pins": {
+    "qualify.py": {
+      "sha256": "833f777bc42bde52342213f3b31484fafcba3727ea62b435339616252f79f690",
+      "bytes": 48863,
+      "request_key": "controller_sha256"
+    },
+    "workflow.yml": {
+      "sha256": "bbd27e1f67c834883d88cefc5c743905c31184b93dd0661221a078a2f5713d08",
+      "bytes": 3449,
+      "request_key": "workflow_sha256"
+    },
+    "native_controls.py": {
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+      "bytes": 3571,
+      "request_key": "native_controls_sha256"
+    },
+    "backup_verify.go": {
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "bytes": 31831,
+      "request_key": "backup_verify_sha256"
+    },
+    "lock_unix.go": {
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "bytes": 2397,
+      "request_key": "lock_unix_sha256"
+    },
+    "lock_windows.go": {
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "bytes": 3958,
+      "request_key": "lock_windows_sha256"
+    },
+    "lock_other.go": {
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "bytes": 616,
+      "request_key": "lock_other_sha256"
+    },
+    "backup_retention.go": {
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "bytes": 26589,
+      "request_key": "backup_retention_sha256"
+    },
+    "serve.go": {
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "bytes": 28578,
+      "request_key": "serve_sha256"
+    },
+    "backup_retention_test.go": {
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "bytes": 19279,
+      "request_key": "backup_retention_test_sha256"
+    },
+    "backup_test.go": {
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "bytes": 15865,
+      "request_key": "backup_test_sha256"
+    },
+    "backup_rollback_test.go": {
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "bytes": 45183,
+      "request_key": "backup_rollback_test_sha256"
+    },
+    "backup_safety_regression_test.go": {
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "bytes": 8504,
+      "request_key": "test_sha256"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "bytes": 11139,
+      "request_key": "zz_retention_current_keeper_test_sha256"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "bytes": 6243,
+      "request_key": "zz_retention_remove_errors_test_sha256"
+    }
+  },
+  "test_controller": {
+    "bytes": 16602,
+    "sha256": "1b7776f533aa3865e0a05acd3675a2d94c0f6be341c94d648623ce340d6b4b92"
+  },
+  "request": {
+    "bytes": 9070,
+    "sha256": "f6db4842624b6701935e63bd6cd53188e1d203b28c3eb48a232223a52c00b320"
+  },
+  "prepared_source_expectation": {
+    "roots": 26,
+    "subtests": 31,
+    "identities": 57,
+    "skip_fail_allowed": false
+  },
+  "limits": [
+    "Python mocks are synthetic; no native V2/Go/gofmt/compile run",
+    "All cleanup OS errors remain fatal; no causal V1 EPERM conclusion",
+    "Only original process group targeted; escaping descendants remain uncontained"
+  ],
+  "local_incidents": [
+    "Initial exec using not-yet-created V2 cwd failed before dispatch; created fresh V2 from existing workspace",
+    "Initial 19-method run had two obsolete grace mocks; updated fixtures keep group present until SIGKILL, final 21 methods pass",
+    "First read-only diff audit used relative Path parent and failed before reading V1; corrected with Path.cwd()"
+  ]
+}

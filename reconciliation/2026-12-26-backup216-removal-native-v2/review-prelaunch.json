@@ -1,0 +1,126 @@
+{
+  "reviewer": "/root/rem_native_review",
+  "status": "ACCEPTED_PRELAUNCH_REVISED_CONTROLLER_NATIVE_UNEXECUTED",
+  "finished": true,
+  "frozen_files": {
+    "qualify.py": {
+      "bytes": 48863,
+      "sha256": "833f777bc42bde52342213f3b31484fafcba3727ea62b435339616252f79f690"
+    },
+    "workflow.yml": {
+      "bytes": 3449,
+      "sha256": "bbd27e1f67c834883d88cefc5c743905c31184b93dd0661221a078a2f5713d08"
+    },
+    "request.json": {
+      "bytes": 9070,
+      "sha256": "f6db4842624b6701935e63bd6cd53188e1d203b28c3eb48a232223a52c00b320"
+    },
+    "test_controller.py": {
+      "bytes": 16602,
+      "sha256": "1b7776f533aa3865e0a05acd3675a2d94c0f6be341c94d648623ce340d6b4b92"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "README.md": {
+      "bytes": 4220,
+      "sha256": "f37c06509cd97f85f14e4790551c7c179496b00be8d897b3847a5ec0be07c400"
+    },
+    "notes.md": {
+      "bytes": 1864,
+      "sha256": "85b934bf238a5bc897c0e3b83574cfab23527f354ef35be0d5255848eb497aa5"
+    },
+    "writer-checks.json": {
+      "bytes": 5154,
+      "sha256": "6cf47aac4fb30425ebbc33e50fc8fd16f04b676f75ce8c69603e7f7b67c27e52"
+    },
+    "review-python.stdout": {
+      "bytes": 1732,
+      "sha256": "b79eca858c1dd843ff54c2b0a38e637c7b990a34d9c5100ba06f58c1bc1a8d9d"
+    },
+    "review-python.stderr": {
+      "bytes": 2854,
+      "sha256": "b122e435d94337cf7520ef9e106b79c934e6c0ac808d79ff11597747c5d5ccb0"
+    }
+  },
+  "independent_execution": {
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_controller",
+      "test_native_controls"
+    ],
+    "exit": 0,
+    "methods_pass": 21,
+    "controller_methods": 17,
+    "helper_methods": 4,
+    "native_product_or_mac_execution": false
+  },
+  "source_binding": {
+    "candidate_tree": "94f4f9add3157576950f1a0110b129baeb25de10",
+    "parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "original_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "payloads": 12,
+    "modified": 9,
+    "added": 3,
+    "tracked_paths": 2706,
+    "all_payload_bytes_equal_v1": true,
+    "source_tree_proof": "Unchanged source identity reuses our independent V1 four-command index proof and frozen supplement hashes; no new full checkout or ancestry claim.",
+    "helper_and_helper_tests_byte_equal_v1": true,
+    "roots": 26,
+    "subtests": 31,
+    "identities_per_mode": 57,
+    "normal_race_required": true,
+    "input_pins_verified": 15,
+    "required_inputs": 16,
+    "actual_workflow_additional_archived_input_required": true
+  },
+  "minimal_diff": {
+    "changed_function_AST": [
+      "cleanup_process_group"
+    ],
+    "all_other_function_AST_equal_v1": true,
+    "change": "Bounded0.5s group-drain grace follows SIGTERM/direct-child reap; first observation settles0.05s and ordinary group-presence observations poll0.05s. Final5s absence observation remains after final reap.",
+    "new_mock_contracts": [
+      "Ordinary group drains during grace without KILL.",
+      "Group remaining through grace receives exactly one KILL at grace expiry.",
+      "Final still-present group is bounded and fails.",
+      "Each of six signal/reap/probe EPERM stages is recorded and remains fatal; each probe-stage EPERM is observed once, not retried to green."
+    ],
+    "invariants": [
+      "Existing original orphan-descendant fixture and heartbeat drain assertion remain byte exact.",
+      "Permission and other OS errors always remain in cleanup_errors and fail the receipt even if a later cleanup stage observes absence.",
+      "Only proved absence permits skipping escalation.",
+      "Final child reap and original process-group absence remain mandatory.",
+      "Strict Go JSON identity oracle, readonly formatter gate and all old assertion contracts remain unchanged."
+    ]
+  },
+  "workflow_review": [
+    "New isolated V2 request path and new commit-message guard on coordinator only; macos-15-intel40min.",
+    "Contents read only, pinned existing actions, checkout exact triggering receipt and PR source, no persisted credentials, cachefalse, no cancellation/dispatch/deploy/release path.",
+    "Actual workflow bytes are hash-bound to reviewed workflow before SDK/source setup and archived.",
+    "PREPARED request is rejected before capacity/product child; only status and launch_authorized may transition to OPEN/true after review."
+  ],
+  "doc_review": {
+    "v1_final_failure_docs_accepted": true,
+    "v2_prelaunch_docs_accepted": true,
+    "new_external_pr_census": "Read coordinator-provided metadata documentation; not independently paginated in this review lane.",
+    "v1_cause_unproved": true,
+    "stop_on_repeated_class": "If this failure class repeats, stop further Mac timing experiments and retain blocker."
+  },
+  "boundaries": [
+    "No native Mac/Go/formatting/compilation/product tests executed in this review; synthetic stdlib mocks are not native acceptance.",
+    "The50ms settle and bounded drain grace are observation choices, not V1 causal proof or universal timing guarantee.",
+    "All57 identities must pass on the same94f4 tree in both modes with zero skip/failure plus package PASS and four fresh native helper controls.",
+    "No guarantee for escaping descendants, hard RSS/output caps, reservation, immediate memory availability, hostile filesystem or continuous source/SDK audit.",
+    "Existing owner retains source/adoption/integration; no product ref/PR/merge/deploy, activation, formal approval or protection inference."
+  ]
+}
