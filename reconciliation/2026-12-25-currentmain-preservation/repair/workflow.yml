@@ -1,0 +1,71 @@
+name: QA-041 isolated current-main guard
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-25-currentmain-preservation/repair/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa041-current-main-guard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Check out only the triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Validate the isolated request and controller
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          prefix = 'reconciliation/2026-12-25-currentmain-preservation/repair'
+          folder = Path(os.environ['RECEIPT']) / prefix
+          request = json.loads((folder / 'request.json').read_text())
+          assert request['status'] == 'OPEN'
+          assert request['prefix'] == prefix
+          assert request['baseline'] == '92e00eb4d805d62d62c84956b86c43b3b71a4350'
+          assert request['baseline_tree'] == '4257381893b828d1a0e14989bb2c81bd3ca9cfcd'
+          assert request['path'] == 'internal/testutil/seed_report_test.go'
+          assert hashlib.sha256((folder / 'qualify.py').read_bytes()).hexdigest() == request['controller_sha256']
+          assert hashlib.sha256((folder / 'repair.patch').read_bytes()).hexdigest() == request['patch_sha256']
+          assert hashlib.sha256((folder / 'seed_report_test.go').read_bytes()).hexdigest() == request['candidate_sha256']
+          assert hashlib.sha256((folder / 'regression-controls.txt').read_bytes()).hexdigest() == request['controls_sha256']
+          print('Isolated OPEN request and controller verified.')
+          PY
+      - name: Check out the complete exact baseline source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 92e00eb4d805d62d62c84956b86c43b3b71a4350
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+      - name: Set up the exact Go SDK
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Qualify guard RED and GREEN in the isolated source checkout
+        working-directory: ${{ github.workspace }}/source
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-25-currentmain-preservation/repair/qualify.py"
+      - name: Retain complete evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa041-current-guard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qa041-current-guard-evidence
+          if-no-files-found: warn
+          retention-days: 14

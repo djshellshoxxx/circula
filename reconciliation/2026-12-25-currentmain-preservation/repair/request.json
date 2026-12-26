@@ -1,0 +1,17 @@
+{
+  "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "baseline_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+  "prepared_tree": "262997e4e0362c0e822a5356316479aaf86d93d7",
+  "path": "internal/testutil/seed_report_test.go",
+  "source_blob": "ad8cad9e38949d2533bde4c896be590ad1f9fa73",
+  "source_sha256": "88eec87aca65e19171583b7d7dc0b97d35d5b71f6c79e0320fc2c4a140592f7f",
+  "candidate_sha256": "8f158b89638031d70fbce781eeeae8ac058e25054fe2bae61624e98103978e31",
+  "controls_sha256": "255f275e39a3c8000e281bd54286d506e139047e4c689ed47b99a8bd7fba92db",
+  "baseline_controls_sha256": "334106b06cd6a5213e56b9cf1c7c9e9a10a222afd0dfb5d0f5e52b6a1855f87c",
+  "patch_sha256": "f94e2a902ba1dd631293cbb7b8df1662bf2803c22ba0bac79c040e4415e1862e",
+  "patch_bytes": 4997,
+  "status": "OPEN",
+  "prefix": "reconciliation/2026-12-25-currentmain-preservation/repair",
+  "controller_sha256": "56affa36a0be7b45e0a7b522d1ee7bb1b5b50081420601326458ba0940c5d071",
+  "workflow_sha256": "c8d60febc665f830f7d43679708711ced751e3fa59cea49d418bb02767320249"
+}
