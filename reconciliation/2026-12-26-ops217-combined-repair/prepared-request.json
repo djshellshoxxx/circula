@@ -1,0 +1,102 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "launch_authorized": false,
+  "prefix": "reconciliation/2026-12-26-ops217-combined-repair",
+  "head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "test_path": "cmd/circula/zz_snapshot217_regression_test.go",
+  "test_sha256": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+  "controller_sha256": "7eeadb065c4139be8031266c7d848112c0654b7effe8a2bcb8e89db3de9fe2a9",
+  "workflow_sha256": "06c7fba94579b66312cca8db9fda25a736b1dd57b8bdd5bcb280cca6916bb23d",
+  "selected_tests": [
+    "TestOPS217SnapshotMissingSourceReadOnly",
+    "TestOPS217SnapshotExistingSourceControl"
+  ],
+  "expected_terminal": {
+    "": "pass",
+    "TestOPS217SnapshotMissingSourceReadOnly": "pass",
+    "TestOPS217SnapshotExistingSourceControl": "pass"
+  },
+  "module_files": {
+    "go.mod": {
+      "blob": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "go.sum": {
+      "blob": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    }
+  },
+  "actual_go_required": "go1.26.12 linux/amd64",
+  "cgo_enabled": "1",
+  "race": false,
+  "scope": "ONE isolated hosted Linux GREEN composed privacy repair qualification at exact PR217 baseline; runner-local committed four-file candidate with build stamping enabled; four separate exact test commands (two snapshot regressions, three existing db-check tests, three diagnostic privacy regressions, two existing diagnostic tests); all PASS/package PASS/exit 0; no race/full-suite inference",
+  "forbidden": [
+    "application or server launch",
+    "E2E or global setup",
+    "activation",
+    "production state",
+    "existing test owner edits",
+    "old request/profile edits or reruns",
+    "publishing runner-local candidate commit"
+  ],
+  "blockers": [],
+  "required_output_markers": {
+    "TestOPS217SnapshotExistingSourceControl": [
+      "SNAP217_CONTROL_OK"
+    ]
+  },
+  "forbidden_output_markers": [
+    "SNAP217_CREATED_SOURCE",
+    "SNAP217_SETUP_FAILURE",
+    "OPS217_PRIVACY_LEAK",
+    "OPS217_SETUP_FAILURE",
+    "OPS217_DIAGNOSTIC_LOST",
+    "OPS217_EMISSION_FAILURE",
+    "OPS217_GATE_SETUP_FAILURE",
+    "OPS217_GATE_FAILURE",
+    "destination=acknowledgement"
+  ],
+  "candidate_tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0",
+  "repair_path": "cmd/circula/db_check.go",
+  "db_check_sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+  "db_check_preimage_sha256": "fa43f3ace76faf58cfec9b3e80856f86282a40801f8cae63a9dd74b6c848c343",
+  "existing_dbcheck_tests": [
+    "TestDBCheckHealthyAndVerifyLedgerWhileLocked",
+    "TestDBCheckDetectsLedgerFailureExit3",
+    "TestDBCheckErrorAndPendingMigrationCases"
+  ],
+  "existing_dbcheck_scope": "exact three top-level tests; actual subtests permitted; all PASS; package PASS; exit 0; no race/full-suite inference",
+  "diag_repair_path": "cmd/circula/diag_report.go",
+  "diag_report_sha256": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+  "diag_report_preimage_sha256": "c7864ac431171780575d4e8e1e49a2c7421c0ee1d936d12608901e15181fc326",
+  "diag_test_path": "cmd/circula/zz_diag_privacy_regression_test.go",
+  "diag_test_sha256": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+  "diagnostic_tests": [
+    "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile",
+    "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile",
+    "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile"
+  ],
+  "existing_diagnostic_tests": [
+    "TestDiagReportStdoutAndOutFilePrivacy",
+    "TestDiagReportFailClosedRedactionGate"
+  ],
+  "existing_diagnostic_scope": "exact two top-level tests; actual subtests permitted; all PASS; package PASS; exit 0; no race/full-suite inference",
+  "diagnostic_expected_terminal": {
+    "": "pass",
+    "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile": "pass",
+    "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile": "pass",
+    "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": "pass"
+  },
+  "diagnostic_required_output_markers": {
+    "TestOPS217DiagMalformedManifestPrivacyStdoutAndFile": [
+      "OPS217_SETUP_AND_EMISSION_OK case=malformed-json destinations=stdout,file diagnostic-retained=true"
+    ],
+    "TestOPS217DiagUnsupportedManifestPrivacyStdoutAndFile": [
+      "OPS217_SETUP_AND_EMISSION_OK case=unsupported-format destinations=stdout,file diagnostic-retained=true"
+    ],
+    "TestOPS217DiagConfiguredSecretGateBeforeStdoutAndFile": [
+      "OPS217_GATE_OK configured-secret blocked before stdout and file creation"
+    ]
+  }
+}

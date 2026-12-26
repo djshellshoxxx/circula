@@ -1,0 +1,67 @@
+{
+  "baseline": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "candidate_tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-combined-repair-20261226/complete-combined.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-ops217-combined-repair-20261226/complete-combined.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "653f0e4600cb931c6e1cf30588f812980ae9e2b0\n",
+      "stderr": ""
+    }
+  ],
+  "patch_bytes": 16878,
+  "patch_sha256": "72a925bbf4439423f7471affdb80a94ff75f0693539241bca1da9e0401fdd314",
+  "source_inputs": {
+    "db_check.go": {
+      "sha256": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+      "bytes": 13195
+    },
+    "diag_report.go": {
+      "sha256": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+      "bytes": 11765
+    },
+    "diag_privacy_regression_test.go": {
+      "sha256": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+      "bytes": 8188
+    },
+    "snapshot_regression_test.go": {
+      "sha256": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+      "bytes": 5688
+    }
+  },
+  "bounds": "Native isolated-index metadata proof; missing unchanged blobs permitted, not fullcheckout/originalcommitancestry."
+}

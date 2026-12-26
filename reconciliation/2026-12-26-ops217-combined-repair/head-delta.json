@@ -1,0 +1,19 @@
+{
+  "pages": [
+    100,
+    100,
+    62,
+    0
+  ],
+  "heads": 262,
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "old": "9ea77372d25301685027d46402bc429fe9f10133",
+      "new": "a03e38717484c7a93b4ccf0ac50efce87284e369"
+    }
+  ],
+  "bounds": "Metadata only; broader semantic classification incomplete,29 inherited uncertain; current target refresh not second fullcensus."
+}

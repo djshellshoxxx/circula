@@ -1,0 +1,77 @@
+{
+  "findings": [],
+  "inputs": {
+    "README.md": "ede324d6bfb968719cbbe60695a1d073a7f2e75d2e386aef04b6e1fb0fa5ca4e",
+    "candidate.index": "964d618a02576924db65925dcd756ead169115c790a7b26d9ee21c7455f13e86",
+    "candidate.json": "7a772a34dba6fac6cd99f443c14539d07b3c402c3e458a0ad36d9e22c921b901",
+    "complete-combined.patch": "72a925bbf4439423f7471affdb80a94ff75f0693539241bca1da9e0401fdd314",
+    "controller-notes.md": "fa7382b38d6a57c7e21cb272a5134af80616f134f63c7e1524f1b4c7ae315624",
+    "db_check.go": "f57421f35ee47fd079e6b7697c00c7973b4e1fa029ab3280581c41b298bd14cd",
+    "diag_privacy_regression_test.go": "e80f58889182c535b7124258701a1aa40b3c2f664d05771cb5b92e05e596156a",
+    "diag_report.go": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+    "notes.md": "eee2c42cd5b5e1766211c9722768d83edf56601571f9996dae84011ebae2cf57",
+    "prepared-request.json": "2cadc336c41ddbaae0bdaaecdf8d10c043a3e31d0402a90a9a15036af4af303b",
+    "qualify.py": "7eeadb065c4139be8031266c7d848112c0654b7effe8a2bcb8e89db3de9fe2a9",
+    "request.json": "2cadc336c41ddbaae0bdaaecdf8d10c043a3e31d0402a90a9a15036af4af303b",
+    "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+    "workflow.yml": "06c7fba94579b66312cca8db9fda25a736b1dd57b8bdd5bcb280cca6916bb23d"
+  },
+  "limits": [
+    "Static acceptance is not native execution evidence and does not authorize opening or publication. Native artifact review is pending a separately root-controlled authorized run.",
+    "Tree reconstruction and native --missing-ok index proof do not establish a complete local source checkout or original commit ancestry; unchanged object contents may be absent locally.",
+    "Selected synthetic helper tests do not establish packaged CLI/config resolution, real/live data, live WAL/SHM preservation, deletion races, all failure cleanup, concurrency, full suite, race, non-Linux platforms, formal review, protections, whole-PR readiness or actual-main qualification.",
+    "The runner-local candidate commit must remain unpublished. Existing source ownership, global integration ownership, PR177 and future-policy/activation holds, unresolved unrelated CI and separate source-owner adoption/trace/full required gates remain outside this review."
+  ],
+  "request_state": {
+    "launch_authorized": false,
+    "request_equals_prepared_request": true,
+    "status": "PREPARED_NOT_OPEN"
+  },
+  "resolved_review_findings": [
+    {
+      "finding": "Initial combined notes described only the new diagnostic production change although the composed candidate also carries the prior db_check.go repair.",
+      "resolution": "Final notes and controller documentation explicitly describe both modified production files and both verbatim additive regression overlays."
+    }
+  ],
+  "review_complete": true,
+  "review_type": "independent static prelaunch review of composed four-file OPS217 repair",
+  "reviewed_baseline_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "reviewed_baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "reviewed_candidate_tree": "653f0e4600cb931c6e1cf30588f812980ae9e2b0",
+  "source_bindings": {
+    "baseline_diag_report_git_blob": "f0d4b24bc4b645cb374161ac7f4bbf674f4b97ca",
+    "baseline_diag_report_sha256": "c7864ac431171780575d4e8e1e49a2c7421c0ee1d936d12608901e15181fc326",
+    "baseline_manifest_entries": 2718,
+    "candidate_entries": 2720,
+    "db_check_byte_equal_prior_snapshot_repair": true,
+    "derived_diag_report_sha256": "8498bd963d95337525611e9245bc0252bf4e7c66b72eb70fd71392ef5699b801",
+    "diag_regression_byte_equal_prior_ops217_regressions": true,
+    "diag_report_only_change": "three-line loop sanitizing each sto.Backups.Items[i].ManifestError immediately after sto.Backups.Error",
+    "fresh_private_native_index_all_paths_modes_blobs_match_reconstruction": true,
+    "fresh_private_native_index_commands_exit_zero": [
+      "read-tree",
+      "apply --cached --check",
+      "apply --cached",
+      "write-tree --missing-ok",
+      "ls-files --stage -z"
+    ],
+    "independent_baseline_tree_reconstruction": true,
+    "independent_candidate_tree_reconstruction": true,
+    "snapshot_regression_byte_equal_prior_snapshot_repair": true
+  },
+  "status": "NO_BLOCKERS",
+  "verified": [
+    "The exact cached diagnostic preimage is API/blob-bound. Its only derived change is the intended three-line nested ManifestError loop. The same existing sanitizer and unchanged sensitivePaths list operate before report serialization; imports, output schema, inventory names, error categories, configured secrets and redaction gate are unchanged.",
+    "The malformed and unsupported-format manifest errors include the sidecar path, inventory retains them in ManifestError, and the new loop applies the established path-summary replacement while retaining diagnostic categories. The configured-secret control can still observe its real inventory basename and exercise the unchanged fail-closed gate.",
+    "Both prior regression source files and prior db_check.go repair are byte-identical to their respective donor source files. The snapshot helper stays read-only-open/VACUUM-only with wrapped errors and existing destination cleanup behavior. The current caller passes an absent distinct path in a private temporary directory; documentation states that precondition and limits.",
+    "Independently reconstructed the exact 2718-entry baseline tree from the prior native manifest and the 2720-entry composed candidate with only two modified production paths and two new mapped test paths. A separate fresh native Git index applied the complete patch and returned the pinned candidate tree; every resulting path, mode and blob matched the independent reconstruction.",
+    "Request/controller/workflow and all four source payload SHA256 pins agree. The candidate tree and both production preimages are resolved. request.json equals prepared-request.json and remains PREPARED_NOT_OPEN with launch_authorized false.",
+    "The controller binds clean detached baseline HEAD/tree/index, all tracked bytes/blobs/modes and module pins before writing only the four allowlisted paths. It checks exact unstaged/staged maps and candidate tree, creates an ordinary runner-local commit without hook/signing bypass, and requires original baseline as sole parent with clean stamping enabled.",
+    "Exactly four serial normal Go test commands select snapshot2, existing-db3, diagnostic3 and existing-diag2 roots. Regression groups forbid subtests; existing groups enumerate actual subtests. Qualification requires exactly one package start, unique matching run/terminal identities, all PASS including package, exit 0, empty stderr and no skipped, unexpected, duplicate, setup, privacy, emission, gate, build/panic or environment outcomes.",
+    "Snapshot positive-control, both diagnostic setup/emission/retained-category markers and configured-secret refusal marker are required under their named test output events. Every forbidden marker applies to all four commands. All four summaries and exactly four test commands are required before GREEN.",
+    "Complete source manifests must remain identical after construction, dependency preparation, each test group and final checks. The exact Go runtime, GOMOD, CGO, six SDK hashes and all seven receipt input hashes are bound before/after. Direct final failure-integrity snapshots start no cleanup/diagnostic children.",
+    "RAW stdout/stderr is written directly and fsynced with complete command/exit/hash/byte/duration receipts. Capacity admission/monitoring, process-group termination, 900-second child and 1800-second root deadlines, isolated caches and read-only module settings remain. Artifact upload allows only receipt JSON/RAW/copied inputs including baseline preimages.",
+    "Workflow admission precedes separate exact source checkout and SDK setup, requires OPEN authorization and exact seven inputs/scopes/capacity, and is restricted to the dedicated request path, repository, coordinator branch and unique commit message. Actions use immutable revisions and token permissions are read-only.",
+    "Controller syntax was checked with ast.parse without executing it. This reviewer performed cached reads, hashes, independent standard-library metadata reconstruction and isolated native Git index operations only; no controller, Go, tests, application, publication or activation was executed."
+  ]
+}
