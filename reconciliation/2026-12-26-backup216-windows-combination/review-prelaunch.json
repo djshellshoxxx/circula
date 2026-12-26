@@ -1,0 +1,109 @@
+{
+  "status": "ACCEPTED_PRELAUNCH_SOURCE_ONLY_NO_BLOCKERS",
+  "reviewer": "independent wcombo_review explicitly finished prelaunch source review",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "2eeb7032bc78097306e6d8286a9c1a5065110eb4",
+  "files": {
+    "qualify_windows.py": {
+      "bytes": 9453,
+      "sha256": "ee1b4af501566a6767db5108f4b4e23f51f275cafdfe586ec82d3c02643d6d22"
+    },
+    "workflow.yml": {
+      "bytes": 2535,
+      "sha256": "728552a11cb0ce8918de438b0088de62a28ccabc8ee786609328251909a02c3c"
+    },
+    "windows_results.py": {
+      "bytes": 3956,
+      "sha256": "d2dd8abd2a49d4a1a8b6c5c5e511b7d9656499066da6e50ab97b8d833a1f20ce"
+    },
+    "windows-profile.json": {
+      "bytes": 3657,
+      "sha256": "3f8e179e991e6144ab31aed6919ef12c5eca73b6a8014e34bce46eada49ae9f9"
+    },
+    "candidate.json": {
+      "bytes": 2894,
+      "sha256": "641ed5f953078e6f4f78a52a87607453799685f80f88745389469a64c37de170"
+    },
+    "windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "test_windows_results.py": {
+      "bytes": 3362,
+      "sha256": "d5b7ab6b39a9f53f99888908111e4902bdbfff346aecfaf37295e3b868b064d8"
+    },
+    "test_windows_runtime.py": {
+      "bytes": 7893,
+      "sha256": "345342f84b670cfb506b8f7d302f2ca8231b65acb1b1855ba23d4836172f92cc"
+    },
+    "test_native_controls.py": {
+      "bytes": 2548,
+      "sha256": "90d7e0e36dbaf1a57d4497d2107188dc2681afe88d1378471ad61b18900f0be4"
+    },
+    "test_qualify_windows.py": {
+      "bytes": 2314,
+      "sha256": "37ca7d18cdcee11f4ff9352c4d1837e558aec2c6dfe544c8729fcd2f6c60ab0e"
+    },
+    "request.json": {
+      "bytes": 1123,
+      "sha256": "da2f09b7fb8cd3504fd5124bc3f8fab871d99ff05e6e61b9c8234ee471cf583d"
+    },
+    "prepared-request.json": {
+      "bytes": 1123,
+      "sha256": "da2f09b7fb8cd3504fd5124bc3f8fab871d99ff05e6e61b9c8234ee471cf583d"
+    },
+    "README.md": {
+      "bytes": 2444,
+      "sha256": "8fa8a16b58dba7e3d38d7d300a68b72f61d42481e4453783a638f341462d133c"
+    }
+  },
+  "checks": {
+    "all8request_pins_match": true,
+    "request_prepared_false_snapshot_exact": true,
+    "selected_roots_exact_old20_plus_new3_union": true,
+    "required_subtests_exact_old19_plus_new4_union": true,
+    "unique_selected_roots": 23,
+    "unique_required_subtests": 23,
+    "expected_applicable_top_pass": 21,
+    "expected_sub_pass": 23,
+    "existing_skip": "TestBackupRetentionRefusesSymlinks",
+    "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "all12payloads_equal_frozenV2_and_spec_SHA": true,
+    "runtime_control5files_equal_frozenV2": true,
+    "strict_missing_unexpected_skip_failure_lifecycle_oracle": true,
+    "LF_checkouts_actual_workflow_pin_source_tree_preimages_manifest_SDK6_GOMOD_explicitGit_VCS_flags_RAW_native4controls_cache_exclusion_preserved": true,
+    "newworkflow_prefix_and_launch_message": true
+  },
+  "independent_tests": {
+    "command": "python -m unittest -v test_windows_results.py test_windows_runtime.py test_native_controls.py test_qualify_windows.py",
+    "methods": 20,
+    "result": "PASS",
+    "skip_fail": 0,
+    "oracle_mutation_subcases": 14,
+    "duplicate_required_identity_negative_control": true,
+    "scope": "Python stdlib mock/gate/oracle tests only, not Go or native Windows"
+  },
+  "findings": [],
+  "required_on_run": [
+    "Fresh expected coordinator/head/main/whole-state ownership guard before non-force publication",
+    "Native4runtime controls demonstrate assigned/empty jobs and expected positive/abort outcomes",
+    "Strict gofmt/compile and same-tree native21top23subPASS, exact original oneWindowsSkip/oneUnix exclusion, no other skips/failures",
+    "All input/source/SDK boundary and explicit GOMOD/Git/VCS/RAW gates"
+  ],
+  "limits": [
+    "Native Windows/Go not executed in prelaunch review",
+    "Same-tree focused combination only, not fullsuite/race/macOS/formal/protection/actual-main merge qualification",
+    "Public probe fixture only; not backend reparse branch/junction/pathrace/general ACL compatibility or V1 normalization causality",
+    "Spawn-to-assignment window remains uncontained; cooperative resource polls not hard caps or reservations; SDK action outside continuous polling; source/SDK boundary hashing only",
+    "Reviewer not publication coordinator; no ref/PR/source ownership transfer or oldprofile edits"
+  ]
+}
