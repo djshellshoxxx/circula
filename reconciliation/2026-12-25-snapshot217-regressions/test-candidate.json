@@ -1,0 +1,50 @@
+{
+  "baseline": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "baseline_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "tree": "c6495f05f9eba8bdc245906c293e3d2e8d2ccecc",
+  "test_sha256": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+  "patch_bytes": 6063,
+  "patch_sha256": "9f6c0d31c011212a63fde1bffbda1b57429b1d40375f71d800254f590e8139ad",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "7568f5f2631451a041a934134a05055b2e80024e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-snapshot217-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-snapshot217-regressions-20261225/regressions.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "c6495f05f9eba8bdc245906c293e3d2e8d2ccecc\n",
+      "stderr": ""
+    }
+  ],
+  "bounds": "Native isolated-index metadata proof with missing unchanged blobs permitted; not full checkout/original commit ancestry."
+}

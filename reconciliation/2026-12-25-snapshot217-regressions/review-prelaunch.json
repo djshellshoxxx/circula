@@ -1,0 +1,32 @@
+{
+  "status": "NO_BLOCKERS",
+  "review_type": "independent static prelaunch review",
+  "reviewed_head": "3cf876c014c01e33fabee83490677ed7951fe46a",
+  "reviewed_tree": "7568f5f2631451a041a934134a05055b2e80024e",
+  "inputs": {
+    "snapshot_regression_test.go": "96aae69bf11caa9c2f827c996f6b7e80964049554b679f2806f7295049689720",
+    "qualify.py": "39adf36063789809a9a64544b0a9ac7379dffd0c4da0b9017e0f80b04d6859b3",
+    "workflow.yml": "b216edf106d5952f426519bd3b6f255d196b2d611a656616a5aa47a1bfaa64a5",
+    "request.json": "4f3333ab99a85165d50c87f8cf26618263078259a18765266b5377d459c1ee6d"
+  },
+  "source_blob_bindings": {
+    "cmd/circula/db_check.go": "c2252e6b3c14680c6f88894585bf58c7aadca9c4",
+    "cmd/circula/schema.go": "d17d356cb0b5041194f3fd0643980462fa254399",
+    "internal/store/inspect.go": "0521fbbe3013294b0ce3ef4dc3cbc9a40035835e"
+  },
+  "findings": [],
+  "verified": [
+    "The negative test proves source absence before invoking the real snapshotReadOnlyForCheck helper. SNAP217_CREATED_SOURCE is emitted only after Lstat proves a newly present regular source, the helper returned nil, and the destination has a SQLite header, read-only integrity_check result ok, and a readable SQLite schema.",
+    "A zero-byte newly created source satisfies the source-creation finding. No nonempty-source assumption is present; source_bytes is diagnostic only. If the source stays absent and the helper returns an error, the negative test passes.",
+    "The negative failure is conditional on observed helper behavior, rather than an unconditional expected-failure assertion. Setup, filesystem, helper-error, and destination-validity failures use SNAP217_SETUP_FAILURE and cannot be accepted as product evidence.",
+    "The positive test creates and closes an isolated synthetic SQLite source, snapshots it through the same real helper, reads the exact integer 217 from the destination, and requires exact equality of closed source bytes before emitting SNAP217_CONTROL_OK.",
+    "Controller and workflow pin exactly the two named tests, negative FAIL, positive PASS, package FAIL, and their per-test markers. Controller also requires exit 1, unique terminals and run events, no stderr, no setup marker, and no build or panic classification.",
+    "Compared with the prior ops217-regressions profile, process-group cleanup, complete raw capture, capacity admission and monitoring, deadlines, source/index/module/runtime/tool bindings, injected-test cleanup, after-state integrity, and artifact retention are retained. Changes are scoped to this profile and its exact regression/control outcomes.",
+    "The reviewed request remains PREPARED_NOT_OPEN with launch_authorized false. Static review did not execute the controller, source, tests, application, or publish actions. Root authorization and request opening remain separate from this review."
+  ],
+  "limits": [
+    "This acceptance is for preparation and the specified isolated helper-level regression run; it is not native execution evidence.",
+    "No command-level behavior, WAL consistency, concurrent writer behavior, race behavior, production state, or broader PR qualification is established by these two tests.",
+    "The positive preservation claim concerns a closed synthetic source's main database bytes only."
+  ]
+}
