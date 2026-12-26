@@ -10,15 +10,19 @@
 {
   "task_id": "CORE-backup216-readonly-probe-repair-20261226",
   "owner": "circula-backup216-probe-root-20261226",
-  "status": "active_isolated_source_repair_aid",
+  "status": "released_source_repair_native_pending",
   "baseline": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "branch": "automation/circula-coordinator",
   "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-probe-repair-20261226",
   "scope": "One isolated source repair aid for PR216 read-only lock probe; adapt PR217 Unix donor with bool/error fail-closed semantics, retain prior regression source. No productrefs/sourcePR/retention/default/policy/activation/integration takeover; prior closed native profiles untouched.",
   "acceptance": "Noncreating nonrewriting probe source across supported Unix/Windows; invalid/error/unsupported not false-unlocked; exact baseline/donor bindings, complete coherent patch, independent source review. Native acceptance explicitly pending, no old RED rerun.",
-  "workers_finished": false,
-  "reviewer_finished": false,
-  "handoff": "reconciliation/2026-12-26-backup216-probe-repair/README.md"
+  "workers_finished": true,
+  "reviewer_finished": true,
+  "handoff": "reconciliation/2026-12-26-backup216-probe-repair/README.md",
+  "result": "SOURCE_REVIEW_ACCEPTED_NATIVE_UNEXECUTED",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "patch_sha256": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+  "next": "Existing source owner qualifies COMPLETE5 once on intended PR216 source; included prior regression replaces separate test-only adoption. Native Go/gofmt/Unix-Windows-macOS/error/path controls pending; retention defect UNFIXED/known RED. No source/integration transfer; all holds remain."
 },
 {
   "task_id": "CORE-ops217-label-composition-20261226",

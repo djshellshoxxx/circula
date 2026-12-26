@@ -1,0 +1,17 @@
+# PR216 read-only lock-probe repair aid
+
+Isolated, unadopted SOURCE-ONLY repair aid at PR216 head6e7c999b7c02ff4f3f85256b68235c8f923a921f/tree5ab754376332c0ca38c0925766450594730c73a0; main92e00eb4d805d62d62c84956b86c43b3b71a4350. Coordinator NEVERmain; global/source owner remains ACTIVE/workers_finished=false, no transfer. Product PR/ref untouched.
+
+Prior native regression proved probeLockHeld rewrote a51-byte unlocked sentinel to a five-byte PID. Frozen evidence: https://github.com/djshellshoxxx/circula/blob/0cdca7447fd415a184c53094ef9fe37a854421c5/reconciliation/2026-12-25-backup216-regressions/README.md . Original run remains expectedRED, not this repair's result. Repair adapts PR217 Unix read-only primitive to PR216 bool/error semantics with platform-specific existing-file handling. See notes.md/review.json for design and bounds.
+
+Complete aid contains four production replacements +prior regression file VERBATIM: backup_verify.go,lock_unix.go,lock_windows.go,lock_other.go,zz_backup216_safety_regression_test.go under cmd/circula. Adopt once in existing source owner's intended candidate after fresh ownership/head/main/preimages. Included regression supersedes separate adoption of old test-only aid; do not duplicate. Retention implementation and PR177/default/policy untouched. Last-intact-backup retention defect remains UNFIXED; complete suite must NOT be described GREEN.
+
+No local/hosted Go compilation,gofmt,runtime/race/platform test or packagedCLI/server/browser/E2E/globalsetup/activation/deploy executed for this aid. Source review/nativeGit tree proof are not runtime qualification. Existing owner next qualifies unchanged lock regressions on Linux/Windows/macOS plus invalid/symlink/error/unsupported paths/callers, repairs retention, then intendedcomposition/TRACEonce/currentrequired fullCI/formalprotections/serialized guardedmerge/separateactualmain checks. Previous CLOSEDprofiles untouched; genuinely changed source merits new qualification, never oldRED/statusrerun.
+
+Python3.12.16stdlib/Git2.56.1 executed/noextraPythonlibs needed-installed. LocalGo/browser wrappers not reprobed/readiness. Preserve this root +ALLpriorroots/RAW/source/SDK/cache; additiveobjects/no cleanup/secret-envreads/lostRAWreconstruction.
+
+Full262head metadata pages100+100+62+0; only coordinator changed vs prior/no names addedremoved.31openPRs/page2empty; broader semantics incomplete/29historicaluncertain. Actualmain scheduledCI51930689187 entry:9jobs API success/macOS in_progress; logs/artifacts not examined/no fullrun or candidatequalification/foreigntermination. ForeignCI preserved. Prior403protectionUNKNOWN/notretried/agentreviewNOTformal. All SEC026/GOV021/reviewer-recovery/future15/privacy/practicalmail/CPS holds retained. Core unfinished.
+
+Candidate tree d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c; complete-five.patch 15819B/SHA256467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe. Four fresh native isolated-index commands exit0; missingunchangedblob bodies permitted/notfullcheckout/originalancestry. Windows draft sharing issues corrected before runtime; drafts preserved locally, not product test failures.
+
+Independent source/patch/tree/finaldoc review explicitly finished: NO_SOURCE_BLOCKERS_NOT_RUNTIME_QUALIFIED; review.json SHA256b6d51ef2a24168e29cab70f5da0a9ed997a5a6ae05778abbdb04b9aba1bf323c. Baseline2703 to candidate2704 exact five changed paths independently reconstructed. No native/platform/gofmt/formal/publication acceptance inferred.

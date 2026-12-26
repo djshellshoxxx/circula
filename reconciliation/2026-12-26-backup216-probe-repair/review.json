@@ -1,0 +1,63 @@
+{
+  "status": "NO_SOURCE_BLOCKERS_NOT_RUNTIME_QUALIFIED",
+  "review_complete": true,
+  "scope": "Independent source, exact diff/patch, baseline bindings and complete metadata-tree review of isolated PR216 read-only probe repair aid. Not formal PR approval, publication review or runtime/platform acceptance.",
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "patch_bytes": 15819,
+  "patch_sha256": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+  "inputs_sha256": {
+    "README.md": "036055aff356fcf69b11b67d78a9281336a871f9b55427e62d55012a3af7bb16",
+    "notes.md": "b43cde46d35cae5531045b1e2cc18fac4af476367010e682b051a2326c6a3110",
+    "candidate.json": "670e6bd197b2250dd6c77e35c5ad8bed5107de81c958f8d90d539019c23548fb",
+    "complete-five.patch": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+    "source-manifest.json": "c8befaa5ade7cbb48dbd8aeea88c5e7185dd472323869441987ee3ec802114f1",
+    "review-notes.json": "fa93758c07e9f65ae636a5cc4538cbaec55829944b43831f04af4cae08abcf13"
+  },
+  "findings": [],
+  "resolved_draft_findings": [
+    "Ignored descriptor close failures now join into named error returns; Unix explicit unlock failures also remain errors.",
+    "Windows draft lazy SameFile identity lookups conflicted with open GENERIC_READ handles. Final identity handle captures f.Stat/native IDs and closes before lazy lookups; held writer is detected by sharing violation on that temporary read access; final no-sharing handle compares raw native IDs.",
+    "Windows lazy identity bounds now state point-in-time metadata comparison rather than universal initial-Lstat identity reservation."
+  ],
+  "verified": [
+    "All four original source bodies match their exact API-manifest Git blob identities.",
+    "Independent standard-library Git-tree serialization reconstructs all2703 baseline entries to5ab754376332c0ca38c0925766450594730c73a0 and all2704 candidate entries to d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c; only4 production modifications and1 additive zz regression file.",
+    "Independent exact unified-patch parsing checks every preimage/context line and produces all5 current payload bodies. Root four successful native Git-index commands name the same tree; these are not Go tests.",
+    "Original acquisition/unlock platform file prefixes remain byte-identical; backup_verify outside the probe/helper region remains byte-identical; retention implementation unchanged.",
+    "Prior regression source retained verbatim at SHA256485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e, including known retention failure and original lock controls/assertions.",
+    "Unix donor adaptation opens read-only/noncreating/no-follow/nonblocking, rejects nonregular/identity changes, takes nonblocking flock, distinguishes contention from errors, checks identity after acquiring exclusion, and propagates unlock/close failures.",
+    "Windows only OPEN_EXISTING and read access; temporary fully shared read handle rejects reparse points, captures info and closes before SameFile; second no-sharing read handle compares native volume/index IDs and attributes. Only sharing violations classify held, unrelated failures remain errors.",
+    "Initial missing path semantics preserved; existing unsupported-platform probe returns error; no acquireLock/newDBLock/PID write remains on probe path.",
+    "README/notes consistently label SOURCE_ONLY/unadopted, preserve native expected-RED bounds, require fresh owner/intended-combination qualification and explicitly retain unresolved retention finding/holds."
+  ],
+  "remaining_acceptance": [
+    "No Go compilation, formatter, dependency preparation, controller, native lock tests, race, Linux/macOS/Windows/platform or filesystem acceptance executed for this aid.",
+    "Existing owner must run unchanged lock regressions plus symlink/nonregular/reparse/open-error/identity/close/unlock/unsupported controls, including genuine held Windows writer and healthy unlocked Windows file, then required full intended-combination gates.",
+    "Last-intact archive retention defect remains unrepaired; complete aid or whole PR must not be called GREEN. Prior native RED evidence is not new repair qualification.",
+    "Point-in-time probe does not reserve path after return or guarantee arbitrary mutable-parent hierarchy/timestamp preservation. Lazy Windows Lstat identity is not universal initial-object reservation.",
+    "Metadata-tree proof permits absent unchanged blob bodies; not independent local rehash of entire source/SDK or original local commit ancestry.",
+    "Existing source/integration owner, activation/privacy/policy holds, full CI/formal protections/serialized merge/separate actual-main checks remain unchanged."
+  ],
+  "primary_api_reasoning_sources": [
+    {
+      "url": "https://go.dev/src/os/stat_windows.go",
+      "scope": "Current official source describes attribute-based Lstat FileInfo with deferred path-based identity."
+    },
+    {
+      "url": "https://go.dev/src/os/types_windows.go",
+      "scope": "Current official source uses no-sharing CreateFile for lazy file-ID materialization; File.Stat native IDs are already populated."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "scope": "Official API documents existing-only opens and bidirectional access/share compatibility. Consulted for source reasoning, not native repro or pinned-SDK byte qualification."
+    }
+  ],
+  "reviewer_execution": "Python standard-library read/byte/hash/JSON/diff/tree serialization only. No Go/compiler/formatter/controller/test/product/server/publication/deployment/activation executed."
+}

@@ -1,0 +1,15 @@
+{
+  "pages": [
+    100,
+    100,
+    62,
+    0
+  ],
+  "heads": 262,
+  "added": [],
+  "removed": [],
+  "changed": [
+    "automation/circula-coordinator"
+  ],
+  "bounds": "Metadataonly/semanticsincomplete/29historicaluncertain. BrancheswithoutPRincluded."
+}

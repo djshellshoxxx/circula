@@ -1,0 +1,56 @@
+{
+  "baseline": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c",
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "5ab754376332c0ca38c0925766450594730c73a0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "--check",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-probe-repair-20261226/complete-five.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "apply",
+        "--cached",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-probe-repair-20261226/complete-five.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout": "d48d9efd9eacc3d5aa3efa220e9a307c2ebc301c\n",
+      "stderr": ""
+    }
+  ],
+  "patch_bytes": 15819,
+  "patch_sha256": "467ce108af3be7ddda436d77b2a4a76389e30e65085303a9a3d8521532a6f5fe",
+  "payloads": {
+    "backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+    "lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+    "lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+    "lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+    "backup_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+  },
+  "bounds": "SOURCE_ONLY/nativeGit not Go compile/gofmt/tests; missingunchangedblob bodies permitted/notfullcheckout/originalancestry. Retention unresolved."
+}
