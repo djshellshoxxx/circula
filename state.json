@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-main-combination-macos-20261227",
       "owner": "circula-main-combination-macos-root-20261227",
-      "status": "active_original_terminal_evidence_capture_and_independent_review",
+      "status": "active_original_native_review_pass_closing_exact_profile_pending_zeroexec",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
@@ -24,7 +24,7 @@
       "acceptance": "Fresh independent source+guardedprelaunch beforeOPEN; exactMAIN2711+33overlays15preimages/preserved28main-only/TRACEreuse0generation1readonly/final7112729; nativeMacIntelGo1.26.12CGO1/ROOTGOMOD-GitDirWorkTreeIndex/stamps/ordinaryGitconfig; strict32Goformat/modules/GoList, two retainedMachO compiles+nativego-version-m/passivedecode/list/packagecwd normal+race selected31roots31subs62uniquePASS+pkg each/0skipfail. Actualsupportedbuiltinformatterdiscovery/source/hash/MachO/readiness0product; originalRAW/resource-process/sourceSDK/finals/fullarchivecoverage; output exclusionsTOPLEVELonly. Independentactualreview/terminalCLOSEDexactlaunchguard/zeroexecverify/preserve/release. No fullsuite/formal/protection/main/adoption claims.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227",
-      "next": "Capture SAME original terminal52120568543/job161164240625/art17981502358 full API/archive/log/RAW; independently review before acceptance. Preserve executed source/OPEN/workflow until reviewedterminalclosure; no rerun/cancel/duplicate/productadoption/globalownertransfer.",
+      "next": "Verify original closure job on new exact guarded workflow completesSKIPPED/nullrunner/steps[]/emptyjobs2/zeroexec; finish independent finaldoc binding/preserve durable originalnativecapsule/release. No originalnative rerun/cancel/sourceadoption/integrationtransfer.",
       "previous_Windows_release": "5c45a87dc017444e8336aa813be411a37053b0c1",
       "previous_Windows_closure": {
         "run": 52114800940,
@@ -46,7 +46,7 @@
         "MachO_sha256": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
         "workflow_sha256": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9",
         "pins": 92,
-        "status": "ORIGINAL_COMPLETED_SUCCESS_NATIVE_EVIDENCE_UNREVIEWED",
+        "status": "CLOSED_ORIGINAL_SELECTED_NATIVE_MAC_NORMAL_RACE_PASS_PENDING_CLOSURE_ZEROEXEC",
         "mode": "nativeMacIntelGo1.26.12CGO1normalAND race selected62IDs+pkg each not124distinct",
         "launch": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
         "launch_tree": "7923de503d82e27bf55f1c396edd3c031ea6e797",
@@ -54,9 +54,69 @@
         "job": 161164240625,
         "attempt": 1,
         "observed_runner_id": 1000156694,
-        "observed_steps": [],
+        "observed_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Admit reviewed inputs and cooperative capacity before SDK",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Execute retained Intel macOS CGO1 normal and race selection",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preserve original evidence and retained MachO executables even after failure",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
         "jobs_page2": [],
-        "artifact": 17981502358
+        "artifact": 17981502358,
+        "CLOSED_sha256": "5796ae840905c18b783ac8d0464cb4a51fb130bffb003eff48421959f980cea0",
+        "closure_workflow_sha256": "14adc10c3adcf19a8eec889b260389ae592da79728cb8fe1588869940e0093eb",
+        "OPEN": false,
+        "CLOSED": true
       },
       "handoff": "reconciliation/2026-12-27-backup216-main-combination-macos/README.md",
       "passive_native_verifier_preparation_worker_finished": true,
@@ -71,7 +131,7 @@
         "shared_parser_implementation_limit": true,
         "native_evidence_verified": false
       },
-      "result": "Original attempt1 API completedSUCCESS at exact04bblaunch; no native acceptance claimed until full original evidence review. Released AIeditingworkers reconciled; fresh own evidencecapture claim, globalownerunchanged.",
+      "result": "OriginalMac52120568543/job161164240625/art17981502358 attempt1SUCCESS actual711CGO1normalAND race each62uniquePASS+pkg252events0skipfail. Primary14gates/rootfull4161coverage/consolidation16573PASS. OnlyrequestCLOSED+exactlaunchworkflowguard edited; immutableexecutedOPEN/controller/source unchanged; closure zeroexec still pending.",
       "metrics": {
         "branches_metadata": 266,
         "branch_pages": [
@@ -92,6 +152,19 @@
         "activation": 0,
         "deployment": 0,
         "semantic_coverage": "incomplete/29 historical uncertain"
+      },
+      "actual_native_review": {
+        "status": "PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE",
+        "gates": 14,
+        "attempt": "003",
+        "report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+        "consolidation_checks": 16573,
+        "consolidation_report_sha256": "0db74547de7c01b59b27db37c5ebd8dfd7fdd92e1497aa961a4b25e8f3751f1a",
+        "native_manifest_complete": true,
+        "archive_files": 4161,
+        "nonself_files": 4160,
+        "source_product_unchanged": true,
+        "agent_review_is_formal": false
       }
     },
     {

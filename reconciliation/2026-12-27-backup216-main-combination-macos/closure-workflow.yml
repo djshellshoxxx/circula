@@ -1,0 +1,54 @@
+name: Actual-main PR216 Mac retained normal and race qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-27-backup216-main-combination-macos/profile/**
+      - .github/workflows/circula-backup216-main-combination-macos.yml
+permissions:
+  contents: read
+concurrency:
+  group: backup216-main-combination-macos-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == '04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95' && github.event.head_commit.message == 'Qualify actual-main PR216 Mac retained combination 20261227'
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.sha }}
+          path: tools
+      - name: Admit reviewed inputs and cooperative capacity before SDK
+        shell: bash
+        run: |
+          python3 tools/reconciliation/2026-12-27-backup216-main-combination-macos/profile/qualify_macos.py --admit "$RUNNER_TEMP/backup216-main-combination-macos-evidence"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 92e00eb4d805d62d62c84956b86c43b3b71a4350
+          path: source
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Execute retained Intel macOS CGO1 normal and race selection
+        shell: bash
+        run: |
+          python3 tools/reconciliation/2026-12-27-backup216-main-combination-macos/profile/qualify_macos.py source tools/reconciliation/2026-12-27-backup216-main-combination-macos/profile "$RUNNER_TEMP/backup216-main-combination-macos-evidence"
+      - name: Preserve original evidence and retained MachO executables even after failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-main-combination-macos-evidence
+          path: |
+            ${{ runner.temp }}/backup216-main-combination-macos-evidence
+            !${{ runner.temp }}/backup216-main-combination-macos-evidence/cache/**
+            !${{ runner.temp }}/backup216-main-combination-macos-evidence/modules/**
+            !${{ runner.temp }}/backup216-main-combination-macos-evidence/tmp/**
+          if-no-files-found: warn
+          retention-days: 14

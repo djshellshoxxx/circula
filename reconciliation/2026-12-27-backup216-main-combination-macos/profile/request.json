@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "independent_review_sha256": "f13d84a38d502c5a3abbb3b8adf2fd3c68f0c2739225141f67db356e37fe4cfb",
   "prefix": "reconciliation/2026-12-27-backup216-main-combination-macos/profile",
   "workflow_path": ".github/workflows/circula-backup216-main-combination-macos.yml",

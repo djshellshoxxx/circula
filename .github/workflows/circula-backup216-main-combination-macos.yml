@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify actual-main PR216 Mac retained combination 20261227'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.sha == '04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95' && github.event.head_commit.message == 'Qualify actual-main PR216 Mac retained combination 20261227'
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
