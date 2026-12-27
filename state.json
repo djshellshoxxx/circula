@@ -8,6 +8,23 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-main-composition-review-20261226",
+      "owner": "circula-main-composition-review-root-20261226",
+      "status": "active_isolated_source_composition_review",
+      "workers_finished": false,
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "merge_base": "fa291037c5cbb1d76d8f19ba80466a812760d45c",
+      "scope": "ONE new isolated read-only source/leafmap/three-way composition assessment vs actualmain/actualmergebase, existingPR216 destination. Owned new reconciliation prefix/localroot ONLY. No product source/ref/PR/adoption/integrationtransfer/heldscope/closedprofile changes. Preserve prior newerwork/RAW. Globalsource/integrationowner stillactive.",
+      "owned_paths": [
+        "reconciliation/2026-12-26-backup216-main-composition-review",
+        "local circula-backup216-main-composition-review-20261226"
+      ],
+      "acceptance": "Fresh heads/mergebase/complete leafmetadata, exactcandidateaid origins; native bounded Git three-way text checks for all sourcechanged paths, explicit structural/contentconflicts/newer-main behavior to preserve; independent review/reproduce; no Go/native/fullcombinedqualification or sourceadoption claim. Preserve result and release.",
+      "next": "Prepare/read exact mergebase/main/candidate paths, classify compatibility/conflicts without editing product or choosing owner policy."
+    },
+    {
       "id": "CORE-backup216-unknown-links-wasm-20261226",
       "owner": "circula-unknown-links-wasm-root-20261226",
       "status": "released_source_slice_js_wasm_fallback_normal_cgo0_pass",
