@@ -1,0 +1,155 @@
+"""Read-only Linux source/pin/runtime audit; writes this profile's proof only."""
+import ast
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT.parent
+OLD = SOURCE.parent / 'circula-backup216-removal-linux-native-20261226'
+WINDOWS = SOURCE / 'native-profile'
+spec = importlib.util.spec_from_file_location('linux_profile_static_audit', ROOT / 'qualify.py')
+q = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(q)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def functions(path):
+    text = path.read_text()
+    return {n.name: ast.get_source_segment(text, n) for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)}
+
+
+def main():
+    request = json.loads((ROOT / 'request.json').read_text())
+    candidate = json.loads((ROOT / 'candidate.json').read_text())
+    old_request = json.loads((OLD / 'prepared-request.json').read_text())
+    tree = json.loads((SOURCE / 'tree-proof.json').read_text())
+    assert request['status'] == 'PREPARED_NOT_OPEN' and request['launch_authorized'] is False
+    assert request == json.loads((ROOT / 'prepared-request.json').read_text())
+    assert (request['head'], request['tree'], request['candidate_tree'], request['main_observed']) == (q.HEAD, q.TREE, q.CANDIDATE, q.MAIN)
+    assert (request['prefix'], request['workflow_path'], request['launch_message']) == (q.PREFIX, q.WORKFLOW_PATH, q.MESSAGE)
+    assert q.CANDIDATE == tree['candidate_tree'] == candidate['candidate_tree']
+    assert tree['candidate_files'] == request['candidate_tracked_files'] == candidate['tracked_paths'] == 2710
+    assert request['baseline_tracked_files'] == candidate['baseline_tracked_paths'] == 2703
+    assert (ROOT / 'candidate.json').read_bytes() == (WINDOWS / 'candidate.json').read_bytes()
+    assert len(q.PAYLOADS) == 17 and len(q.REPAIR_PATHS) == 10 and len(q.TEST_PATHS) == 7
+    assert len(q.REQUIRED_INPUTS) == 21 and len(q.INPUT_PINS) == 20
+    assert request['candidate_paths'] == list(q.CANDIDATE_PATHS)
+    assert request['modified_paths'] == list(q.REPAIR_PATHS)
+    assert request['added_paths'] == list(q.TEST_PATHS)
+    assert request['selected_tests'] == list(q.SELECTED_TESTS)
+    assert request['required_subtests'] == list(q.REQUIRED_SUBTESTS)
+    assert request['test_scope'] == q.TEST_SCOPE and request['test_fixture_scope'] == q.FIXTURE_SCOPE
+    assert request['actual_go_required'] == 'go1.26.12 linux/amd64' and request['cgo_enabled'] == '1' and request['race'] is True
+    assert request['forbidden_output_markers'] == list(q.FORBIDDEN_MARKERS)
+    assert all(sha(ROOT / name) == request[key] for name, key in q.INPUT_PINS)
+
+    source = {f['path']: f for f in json.loads((SOURCE / 'audit/source-go.json').read_text())['files']}
+    payloads, preimages, witnesses = {}, {}, {}
+    test_functions = set()
+    for path, name, key in q.PAYLOADS:
+        assert sha(ROOT / name) == candidate['payloads'][name] == sha(WINDOWS / name) == request[key]
+        assert candidate['added'].get(name, name) == path.removeprefix('cmd/circula/')
+        assert b'\r\n' not in (ROOT / name).read_bytes()
+        payloads[path] = {'file': name, 'bytes': (ROOT / name).stat().st_size,
+                         'sha256': request[key], 'same_frozen_windows_payload': True}
+        test_functions.update(re.findall(r'^func (Test\w+)\(', (ROOT / name).read_text(), re.M))
+    for path, name, _ in q.PAYLOADS[:10]:
+        raw = source[path]['content'].encode()
+        expected = request[name.removesuffix('.go') + '_preimage_sha256']
+        assert raw == (ROOT / 'preimages' / name).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == expected == candidate['preimages'][name]
+        preimages[path] = {'sha256': expected, 'git_blob': source[path]['sha'], 'bytes': len(raw), 'original_6e7': True}
+    assert preimages['cmd/circula/backup_retention.go']['sha256'] == '3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954'
+    assert preimages['cmd/circula/backupcrypt.go']['git_blob'] == '991ac009c05cc7b6f0e77b6b39d7215ab5158901'
+    for name in ['backup_path_hardening_test.go', 'fileident_unix.go', 'fileident_other.go', 'lock_symlink_unix_test.go']:
+        path = 'cmd/circula/' + name
+        local = ROOT / ('readback-cmd__circula__' + name)
+        raw = local.read_bytes()
+        assert raw == source[path]['content'].encode()
+        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        assert blob == source[path]['sha']
+        witnesses[path] = {'sha256': sha(local), 'git_blob': blob, 'bytes': len(raw)}
+    positive = (ROOT / 'readback-cmd__circula__backup_path_hardening_test.go').read_text()
+    assert 'func TestZeroFileRefusesReplacedName(' in positive and 'the inspected file was not overwritten' in positive
+    test_functions.update(re.findall(r'^func (Test\w+)\(', positive, re.M))
+    test_functions.update(re.findall(r'^func (Test\w+)\(', (ROOT / 'readback-cmd__circula__lock_symlink_unix_test.go').read_text(), re.M))
+    assert set(q.SELECTED_TESTS) <= test_functions
+    assert list(q.SELECTED_TESTS[:26]) == old_request['selected_tests']
+    assert q.SELECTED_TESTS[26:] == ('TestZeroFileRefusesReplacedName',)
+    assert list(q.REQUIRED_SUBTESTS) == old_request['required_subtests']
+    assert len(q.SELECTED_TESTS) == len(set(q.SELECTED_TESTS)) == 27
+    assert len(q.REQUIRED_SUBTESTS) == len(set(q.REQUIRED_SUBTESTS)) == 31
+    assert len(set(q.SELECTED_TESTS) | set(q.REQUIRED_SUBTESTS)) == 58
+    assert len(set(q.SELECTED_TESTS) | set(q.REQUIRED_SUBTESTS) | {''}) == 59
+    for name in ['go.mod', 'go.sum']:
+        assert (ROOT / ('readback-' + name)).read_bytes() == (WINDOWS / ('readback-' + name)).read_bytes()
+        assert sha(ROOT / ('readback-' + name)) == request['module_files'][name]['sha256']
+
+    old_functions, new_functions = functions(OLD / 'qualify.py'), functions(ROOT / 'qualify.py')
+    changed = sorted(name for name in old_functions if old_functions[name] != new_functions[name])
+    unchanged = sorted(name for name in old_functions if old_functions[name] == new_functions[name])
+    assert changed == ['create_candidate', 'main', 'validate_pass_events', 'workflow_admission']
+    assert set(new_functions) - set(old_functions) == {'validate_go_list'}
+    assert not set(old_functions) - set(new_functions)
+    normalized_oracle = old_functions['validate_pass_events'].replace('len(selected) == 26 and len(set(selected)) == 26',
+        'len(selected) == 27 and len(set(selected)) == 27').replace('len(required) == 57', 'len(required) == 58').replace('unique26root31sub', 'unique27root31sub').replace('exact57identities', 'exact58identities')
+    assert normalized_oracle == new_functions['validate_pass_events']
+    frozen = {}
+    for name in ['native_controls.py', 'test_native_controls.py']:
+        assert (ROOT / name).read_bytes() == (OLD / name).read_bytes()
+        frozen[name] = {'sha256': sha(ROOT / name), 'verbatim': True}
+    assert json.loads((OLD / 'request.json').read_text())['status'] == 'CLOSED'
+    assert sha(OLD / 'request.json') == '00e918dc1915ca4a19c3c8276876f59384104116e523a994683b553f7bd61016'
+    assert (ROOT / 'writer-unittest.stderr.txt').read_text().endswith('\nOK\n')
+    assert 'Ran 29 tests' in (ROOT / 'writer-unittest.stderr.txt').read_text()
+    workflow = (ROOT / 'workflow.yml').read_text()
+    assert "github.event.head_commit.message == '" + q.MESSAGE + "'" in workflow
+    assert q.PREFIX + '/request.json' in workflow and q.WORKFLOW_PATH in workflow
+    assert 'runs-on: ubuntu-24.04' in workflow and 'ref: ' + q.HEAD in workflow
+    assert workflow.index("module['workflow_admission']") < workflow.index('actions/setup-go@')
+    assert 'cancel-in-progress: false' in workflow and 'persist-credentials: false' in workflow
+    files = sorted(set(q.REQUIRED_INPUTS) | {'prepared-request.json', 'candidate.json', 'test_controller.py',
+        'test_native_controls.py', 'test_profile_bindings.py', 'writer-checks.py', 'writer-unittest.stdout.txt', 'writer-unittest.stderr.txt'})
+    proof = {'status': 'FROZEN_PREPARED_LINUX_NATIVE_UNEXECUTED', 'writer_finished': True,
+        'root': str(ROOT), 'python': sys.version, 'source': q.HEAD, 'source_tree': q.TREE,
+        'candidate_tree': q.CANDIDATE, 'main_observed': q.MAIN,
+        'tracked_paths': 2710, 'payload_count': 17, 'modified': 10, 'added': 7,
+        'payload_verbatim_proof': payloads, 'original_6e7_preimages': preimages, 'source_witnesses': witnesses,
+        'runtime_function_preservation': {'unchanged': unchanged, 'changed': changed,
+            'added': ['validate_go_list'], 'oracle_only_counts_changed': True,
+            'old_controller_sha256': sha(OLD / 'qualify.py'), 'new_controller_sha256': sha(ROOT / 'qualify.py')},
+        'frozen_native_controls': frozen,
+        'source_derived_accounting_per_mode': {'old_roots_preserved': 26, 'new_original_positive_root': 'TestZeroFileRefusesReplacedName',
+            'roots': 27, 'subtests': 31, 'pass_identities': 58, 'package_pass': 1, 'terminals': 59,
+            'skip': 0, 'fail': 0, 'modes': ['normal', 'race'], 'cgo_enabled': '1',
+            'bounds': 'Source-derived counts and mocked event streams only; native discovery/runtime pending.'},
+        'go_list_binding': {'GoFiles_required': ['lock_unix.go', 'backupcrypt.go', 'fileident_unix.go', 'fileident_link_other.go'],
+            'TestGoFiles_required_original': ['lock_symlink_unix_test.go', 'backup_path_hardening_test.go'],
+            'Windows_files_ignored': ['lock_windows.go', 'lock_other.go', 'fileident_other.go', 'fileident_link_windows.go',
+                'zz_probe_windows_controls_test.go', 'zz_singlelink_windows_test.go']},
+        'tests': {'command': 'python3 -m unittest -v test_controller.py test_native_controls.py test_profile_bindings.py',
+            'methods': 29, 'exit': 0, 'scope': 'Python stdlib mocks only; no Go/SDK/native/controller launch.'},
+        'preservation': {'request_prepared_false': True, 'old_request_closed_unchanged': True,
+            'frozen_windows_profile_modified': False, 'top_source_and_patch_modified': False,
+            'refs_modified': False, 'published': False, 'native_executed': False, 'formal_approval': False},
+        'bounds': ['Root owns the next claim, authorization, publication and launch. This profile is local PREPARED_NOT_OPEN/false only.',
+            'Original Linux process-group cleanup, complete RAW writes, capacity/deadline/output budgets, SDK hashes, source manifests, VCS stamping and final integrity functions remain byte exact.',
+            'Normal and race must independently meet 27roots/31subs/58PASSidentities/packagePASS/zeroSkipFail on exact942eb3 tree.',
+            'Windows helper and Windows-only tests are present in the same17payload tree but must be ignored on Linux; no Windows result is inferred here.',
+            'Process-group containment excludes escaped descendants; resource observations are cooperative estimates, not reservations.',
+            'No fullsuite, packaged app, E2E/globalsetup, production data, held activation or physical erasure guarantee.'],
+        'files': {name: {'bytes': (ROOT / name).stat().st_size, 'sha256': sha(ROOT / name)} for name in files}}
+    (ROOT / 'writer-checks.json').write_text(json.dumps(proof, indent=2) + '\n')
+    print(json.dumps({'status': proof['status'], 'inputs': 21, 'payloads': 17, 'mocks': 29,
+        'request_sha256': sha(ROOT / 'request.json'), 'writer_checks_sha256': sha(ROOT / 'writer-checks.json')}, indent=2))
+
+
+if __name__ == '__main__':
+    main()
