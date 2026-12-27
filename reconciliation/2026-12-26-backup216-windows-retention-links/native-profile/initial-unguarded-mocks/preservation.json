@@ -1,0 +1,26 @@
+{
+  "status": "INITIAL_UNGUARDED_MOCK_RUN_PRESERVED",
+  "bounds": "Initial mock suite used stubbed Go/native runtime; host platform metadata may invoke uname -p. Initial claims of no subprocess were too broad. This is not guarded no-subprocess evidence.",
+  "files": {
+    "writer-unittest.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "writer-unittest.stderr.txt": {
+      "sha256": "01b9cde455d41857219696cb548284f2d2563c60bbd473426e16742b9a7e4b0b",
+      "bytes": 5079
+    },
+    "writer-checks.json": {
+      "sha256": "c8a2658f9ec3becf681a3ba78410b0b4926d890d266ab7fddb6c1e74ab846d73",
+      "bytes": 17953
+    },
+    "test_qualify_windows.py": {
+      "sha256": "9e3171684cd7a07d9de706cc9b6f66bfd5d10fe5804e5fdc7e4e8056bf9a23b7",
+      "bytes": 17689
+    },
+    "writer-checks.py": {
+      "sha256": "a539c05f6982dcafaffeb3582df87a4bbd03892532c4cfb6cf43443802958ee3",
+      "bytes": 10808
+    }
+  }
+}

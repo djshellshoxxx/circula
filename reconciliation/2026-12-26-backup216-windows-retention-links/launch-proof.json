@@ -1,0 +1,20 @@
+{
+  "status": "LAUNCH_PREPARED_NATIVE_UNEXECUTED",
+  "source_review_sha256": "a8ead64e97c04bc47969376f547ae2998deb7f165acd35053d67f19383b092b1",
+  "prelaunch_review_sha256": "7dedfa502336edddc143f7bef27b2d6a2310db98f55ab19c2e811ddcb1ba6cbb",
+  "source_go_sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533",
+  "open_request_sha256": "bdd88559f3345967a9e1a4fd4ca6f6fc3ab1bb9e81559afdc13ba6436daa1498",
+  "open_delta": [
+    "status:PREPARED_NOT_OPEN -> OPEN",
+    "launch_authorized:false -> true"
+  ],
+  "input_pins_unchanged": 25,
+  "candidate": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "prepublication_coord": "7781c26d3fc0c7af99a23cbd500111e77dd4e993",
+  "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "pr216_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "pr216_base": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34",
+  "whole_state_unchanged_before_prepare": true,
+  "active_queued_first100_each": 0,
+  "scope": "One new source-bound Windows NORMAL CGO0 selection only; no productrefs/adoption/integration/activation/deployment/formal approval."
+}

@@ -1,0 +1,56 @@
+{
+  "status": "SOURCE_DERIVED_EXPECTATIONS_ONLY_NOT_RUNTIME_RESULTS",
+  "baseline_candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "additive_path": "cmd/circula/zz_retention_windows_links_test.go",
+  "go_file_sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533",
+  "build_constraint": "windows",
+  "expected_new_root_ids": [
+    "TestRetentionWindowsRefusesRealSymlinks"
+  ],
+  "expected_new_subtest_ids": [
+    "TestRetentionWindowsRefusesRealSymlinks/real_regular_target",
+    "TestRetentionWindowsRefusesRealSymlinks/dangling_target"
+  ],
+  "expected_new_all_ids": [
+    "TestRetentionWindowsRefusesRealSymlinks",
+    "TestRetentionWindowsRefusesRealSymlinks/real_regular_target",
+    "TestRetentionWindowsRefusesRealSymlinks/dangling_target"
+  ],
+  "expected_new_counts": {
+    "roots": 1,
+    "subtests": 2,
+    "all_ids": 3,
+    "setup_skips": 0
+  },
+  "required_new_outcome_for_future_windows_qualification": {
+    "pass_exactly": [
+      "TestRetentionWindowsRefusesRealSymlinks",
+      "TestRetentionWindowsRefusesRealSymlinks/real_regular_target",
+      "TestRetentionWindowsRefusesRealSymlinks/dangling_target"
+    ],
+    "fail": [],
+    "skip": []
+  },
+  "preserved_original_windows_skip": {
+    "id": "TestBackupRetentionRefusesSymlinks",
+    "reason": "symlink privileges vary on Windows",
+    "source_file_sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+  },
+  "baseline_tests": "All 2710 baseline candidate entries, including existing source and test bodies, remain unchanged; existing native profile ID/accounting rules are preserved.",
+  "cannot_qualify_from": [
+    "Source inspection or Python assertions",
+    "Old Windows run or old profile",
+    "Non-Windows run excluding the build-constrained file",
+    "Generic applier refusal, unrelated keeper refusal, setup skip, missing symlink witness, or partial removed result"
+  ],
+  "future_profile_requirements": [
+    "Genuinely new reviewed Windows profile must pin the root-owned additive candidate tree and this exact file hash",
+    "Run actual source with real symlink fixture creation available; fixture inability is a failure",
+    "Require exactly all three new IDs to pass and neither subcase to skip; preserve existing expected baseline accounting and original Windows skip",
+    "Profile controller must establish actual emitted Go JSON outcomes; this file contains no observed Go result"
+  ],
+  "executed_native_tests": false,
+  "gofmt_executed": false,
+  "compiled": false,
+  "qualified": false
+}

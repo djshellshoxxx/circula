@@ -1,0 +1,91 @@
+{
+  "baseline_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "baseline_paths": 2710,
+  "candidate_paths": 2711,
+  "added_path": "cmd/circula/zz_retention_windows_links_test.go",
+  "blob": "3900e8b5aab6ac625a137e5b354bbde7cf27bdfd",
+  "bytes": 6742,
+  "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533",
+  "unchanged_entries": 2710,
+  "native_git_commands": [
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-r",
+        "942eb30bec25c5a236aaeb8d6af31b91702f837a"
+      ],
+      "exit": 0,
+      "stdout_sha256": "de2c8db71137582aa3506a6a244e2f7dda57dec34a55c3e7130bd9ee787786ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "read-tree",
+        "942eb30bec25c5a236aaeb8d6af31b91702f837a"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout_sha256": "88c5e82c8d92217341965b14e081e494d41250b53cd54ffed41b5867b443107f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,3900e8b5aab6ac625a137e5b354bbde7cf27bdfd,cmd/circula/zz_retention_windows_links_test.go"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout_sha256": "46960f06c82bbdb1d8657b23bb533d4a60b27102d3aa76a12e7556ab25541655",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-r",
+        "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de"
+      ],
+      "exit": 0,
+      "stdout_sha256": "51383876f34d5be5052929df25bf67e91568e32ed6ecd088f3b1e692dd06d452",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "bounds": "Gitmetadata+newblob proof only;missing unchangedblob bodies allowed;notfullcheckout/originalancestry/Goformatcompile/nativeexecution"
+}

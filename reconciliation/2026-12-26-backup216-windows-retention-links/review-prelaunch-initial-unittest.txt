@@ -1,0 +1,216 @@
+test_abort_boundaries_preserve_raw (test_windows_runtime.RuntimeTests.test_abort_boundaries_preserve_raw) ... ok
+test_admission_boundaries (test_windows_runtime.RuntimeTests.test_admission_boundaries) ... ok
+test_assignment_failure_never_qualifies (test_windows_runtime.RuntimeTests.test_assignment_failure_never_qualifies) ... ok
+test_cleanup_failures_never_qualify (test_windows_runtime.RuntimeTests.test_cleanup_failures_never_qualify) ... ok
+test_complete_raw_receipt_and_cleanup (test_windows_runtime.RuntimeTests.test_complete_raw_receipt_and_cleanup) ... ok
+test_non_windows_refuses_before_creation_or_spawn (test_windows_runtime.RuntimeTests.test_non_windows_refuses_before_creation_or_spawn) ... ok
+test_nonzero_exit_is_receipted (test_windows_runtime.RuntimeTests.test_nonzero_exit_is_receipted) ... ok
+test_output_budget_aborts_without_truncation (test_windows_runtime.RuntimeTests.test_output_budget_aborts_without_truncation) ... ok
+test_timeout_is_receipted (test_windows_runtime.RuntimeTests.test_timeout_is_receipted) ... ok
+test_windows_abi_layout_fixed_widths (test_windows_runtime.RuntimeTests.test_windows_abi_layout_fixed_widths) ... ok
+test_budget_restored_on_exception (test_native_controls.Controls.test_budget_restored_on_exception) ... ok
+test_non_windows_refuses (test_native_controls.Controls.test_non_windows_refuses) ... ok
+test_setup_failure_rejected (test_native_controls.Controls.test_setup_failure_rejected) ... ok
+test_synthetic_expected_controls (test_native_controls.Controls.test_synthetic_expected_controls) ... ok
+test_identity_contract_rejects_duplicate_and_missing_intermediate_parent (test_windows_results.OracleTests.test_identity_contract_rejects_duplicate_and_missing_intermediate_parent) ... ok
+test_missing_duplicate_unknown_and_platform_events (test_windows_results.OracleTests.test_missing_duplicate_unknown_and_platform_events) ... ok
+test_nested_child_requires_started_immediate_parent (test_windows_results.OracleTests.test_nested_child_requires_started_immediate_parent) ... ok
+test_nested_child_requires_unterminated_immediate_parent (test_windows_results.OracleTests.test_nested_child_requires_unterminated_immediate_parent) ... ok
+test_nested_parent_cannot_end_with_active_leaf (test_windows_results.OracleTests.test_nested_parent_cannot_end_with_active_leaf) ... ok
+test_output_pause_cont_require_active_lifecycle (test_windows_results.OracleTests.test_output_pause_cont_require_active_lifecycle) ... ok
+test_positive_recursive_stream_and_independent_accounting (test_windows_results.OracleTests.test_positive_recursive_stream_and_independent_accounting) ... ok
+test_retention_link_identities_are_required_and_cannot_skip_or_duplicate (test_windows_results.OracleTests.test_retention_link_identities_are_required_and_cannot_skip_or_duplicate) ... ok
+test_valid_pause_cont_and_output_in_active_lifecycle (test_windows_results.OracleTests.test_valid_pause_cont_and_output_in_active_lifecycle) ... ok
+test_go_list_rejects_wrong_module_paths_compiler_tags_and_missing_tests (test_qualify_windows.Gates.test_go_list_rejects_wrong_module_paths_compiler_tags_and_missing_tests) ... ok
+test_input_binding_positive_and_mutations (test_qualify_windows.Gates.test_input_binding_positive_and_mutations) ... ok
+test_native_goenv_rejects_cross_target_compiler_module_and_stamp_changes (test_qualify_windows.Gates.test_native_goenv_rejects_cross_target_compiler_module_and_stamp_changes) ... ok
+test_non_windows_refuses_before_runtime_import (test_qualify_windows.Gates.test_non_windows_refuses_before_runtime_import) ... ok
+test_pre_sdk_admission_refuses_prepared_request_and_workflow_mutation (test_qualify_windows.Gates.test_pre_sdk_admission_refuses_prepared_request_and_workflow_mutation) ... ok
+test_source_hash_is_sensitive_and_rejects_path_escape (test_qualify_windows.Gates.test_source_hash_is_sensitive_and_rejects_path_escape) ... ok
+test_workflow_binding_is_actual_executed_path (test_qualify_windows.Gates.test_workflow_binding_is_actual_executed_path) ... ok
+test_workflow_preserves_both_lf_checkout_and_serial_normal_selection (test_qualify_windows.Gates.test_workflow_preserves_both_lf_checkout_and_serial_normal_selection) ... ok
+test_complete_orchestration_uses_serial_sqlite_compile_then_exact_normal_json (test_qualify_windows.MockNativeController.test_complete_orchestration_uses_serial_sqlite_compile_then_exact_normal_json) ... FAIL
+test_go_list_missing_removal_test_prevents_compile_and_selected_execution (test_qualify_windows.MockNativeController.test_go_list_missing_removal_test_prevents_compile_and_selected_execution) ... FAIL
+test_go_list_missing_retention_link_test_prevents_compile_and_selected_execution (test_qualify_windows.MockNativeController.test_go_list_missing_retention_link_test_prevents_compile_and_selected_execution) ... FAIL
+test_readonly_gofmt_failure_prevents_candidate_and_go_build (test_qualify_windows.MockNativeController.test_readonly_gofmt_failure_prevents_candidate_and_go_build) ... FAIL
+
+======================================================================
+FAIL: test_complete_orchestration_uses_serial_sqlite_compile_then_exact_normal_json (test_qualify_windows.MockNativeController.test_complete_orchestration_uses_serial_sqlite_compile_then_exact_normal_json)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 271, in test_complete_orchestration_uses_serial_sqlite_compile_then_exact_normal_json
+    calls, output, error = self.execute()
+                           ^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 265, in execute
+    q.main()
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/qualify_windows.py", line 202, in main
+    'platform': platform.platform(), 'system': platform.system(),
+                ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 1245, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 865, in __iter__
+    (self.processor,)
+     ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 860, in processor
+    return _unknown_as_blank(_Processor.get())
+                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 800, in get
+    return func() or ''
+           ^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 828, in from_subprocess
+    return subprocess.check_output(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-prelaunch.py", line 24, in forbid_process
+    raise AssertionError("Review forbids native child execution: " + event)
+AssertionError: Review forbids native child execution: subprocess.Popen
+
+======================================================================
+FAIL: test_go_list_missing_removal_test_prevents_compile_and_selected_execution (test_qualify_windows.MockNativeController.test_go_list_missing_removal_test_prevents_compile_and_selected_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 307, in test_go_list_missing_removal_test_prevents_compile_and_selected_execution
+    calls, output, error = self.execute(fail_list=True)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 265, in execute
+    q.main()
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/qualify_windows.py", line 202, in main
+    'platform': platform.platform(), 'system': platform.system(),
+                ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 1245, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 865, in __iter__
+    (self.processor,)
+     ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 860, in processor
+    return _unknown_as_blank(_Processor.get())
+                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 800, in get
+    return func() or ''
+           ^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 828, in from_subprocess
+    return subprocess.check_output(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-prelaunch.py", line 24, in forbid_process
+    raise AssertionError("Review forbids native child execution: " + event)
+AssertionError: Review forbids native child execution: subprocess.Popen
+
+======================================================================
+FAIL: test_go_list_missing_retention_link_test_prevents_compile_and_selected_execution (test_qualify_windows.MockNativeController.test_go_list_missing_retention_link_test_prevents_compile_and_selected_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 300, in test_go_list_missing_retention_link_test_prevents_compile_and_selected_execution
+    calls, output, error = self.execute(fail_list='zz_retention_windows_links_test.go')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 265, in execute
+    q.main()
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/qualify_windows.py", line 202, in main
+    'platform': platform.platform(), 'system': platform.system(),
+                ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 1245, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 865, in __iter__
+    (self.processor,)
+     ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 860, in processor
+    return _unknown_as_blank(_Processor.get())
+                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 800, in get
+    return func() or ''
+           ^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 828, in from_subprocess
+    return subprocess.check_output(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-prelaunch.py", line 24, in forbid_process
+    raise AssertionError("Review forbids native child execution: " + event)
+AssertionError: Review forbids native child execution: subprocess.Popen
+
+======================================================================
+FAIL: test_readonly_gofmt_failure_prevents_candidate_and_go_build (test_qualify_windows.MockNativeController.test_readonly_gofmt_failure_prevents_candidate_and_go_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 293, in test_readonly_gofmt_failure_prevents_candidate_and_go_build
+    calls, output, error = self.execute(formatting='bad.go\n')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/test_qualify_windows.py", line 265, in execute
+    q.main()
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/qualify_windows.py", line 202, in main
+    'platform': platform.platform(), 'system': platform.system(),
+                ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 1245, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 865, in __iter__
+    (self.processor,)
+     ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/functools.py", line 998, in __get__
+    val = self.func(instance)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 860, in processor
+    return _unknown_as_blank(_Processor.get())
+                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 800, in get
+    return func() or ''
+           ^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/platform.py", line 828, in from_subprocess
+    return subprocess.check_output(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-prelaunch.py", line 24, in forbid_process
+    raise AssertionError("Review forbids native child execution: " + event)
+AssertionError: Review forbids native child execution: subprocess.Popen
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.588s
+
+FAILED (failures=4)
