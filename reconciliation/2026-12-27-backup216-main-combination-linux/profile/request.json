@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "independent_review_sha256": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23",
   "prefix": "reconciliation/2026-12-27-backup216-main-combination-linux/profile",
   "workflow_path": ".github/workflows/circula-backup216-main-combination-linux.yml",

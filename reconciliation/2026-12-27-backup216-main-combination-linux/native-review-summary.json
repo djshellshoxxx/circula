@@ -1,0 +1,371 @@
+{
+  "SDK_boundaries": {
+    "completed_phase_count": 3,
+    "completed_phase_files": [
+      {
+        "bytes": 8840,
+        "path": "native/phase-binding-01-before-combination.json",
+        "sha256": "3e8b5de912db28348f5a0c8e54fb668be2a0c28776ec54eb5e2719c83a926dc4"
+      },
+      {
+        "bytes": 8840,
+        "path": "native/phase-binding-02-final-tree-before-tests.json",
+        "sha256": "3e8b5de912db28348f5a0c8e54fb668be2a0c28776ec54eb5e2719c83a926dc4"
+      },
+      {
+        "bytes": 8840,
+        "path": "native/phase-binding-03-normal-before-runtime.json",
+        "sha256": "3e8b5de912db28348f5a0c8e54fb668be2a0c28776ec54eb5e2719c83a926dc4"
+      }
+    ],
+    "final_mismatches": [],
+    "limits": "Six tool hashes at phase/failure boundaries; not full SDK/GCC/system audit, continuous audit, or separate hash of implicit builtin test2json formatter.",
+    "six_tools": {
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/go": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/asm": "cb4db46653709a50471bae36a138072474946b3bfe368d9c234d34bfd4d44328",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/cgo": "5b340d71cef954147e6ed93d8604217a6c1f22de0194724f60219d6e07713a11",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/compile": "b4a8564fd701e5974dc7d9caf27f6aa2f22102c0f256c2eab7869f409983b50e",
+      "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/link": "70ef3588237a483723d7956a71cb0cb33054b85373c5717e2fd01e418194d89d"
+    }
+  },
+  "actual_outcomes": {
+    "Git_commands": 31,
+    "controller_commands": 48,
+    "native_helpers": {
+      "deadline": -15,
+      "descendant": 0,
+      "output": -15,
+      "positive": 0
+    },
+    "normal_event_count": 253,
+    "normal_package_conclusion": "FAIL",
+    "normal_retained_binary_bytes": 33750482,
+    "normal_retained_binary_sha256": "aa957016c5fedef3dc18b9246f68b12c1d2f023ef1e0e4a494c46176925f57a9",
+    "normal_root_PASS_ids": 30,
+    "normal_root_runs": 31,
+    "normal_skip": 0,
+    "normal_subtest_PASS_ids": 31,
+    "normal_subtest_runs": 31,
+    "normal_test_FAIL_ids": [
+      "TestMigratePreflight"
+    ],
+    "normal_unique_run_ids": 62,
+    "normal_unique_test_PASS_ids": 61,
+    "race_compilations": 0,
+    "race_runtime_commands": 0,
+    "race_test_body_runs": 0
+  },
+  "authority_limits": "No product ref/PR/adoption/integration/main/activation/deployment or fullsuite/otherplatform/browser/packagedCLI/realdata/fullCI/formal/protection qualification. Coordinator NEVER main. All global ownership/worker-finished/xSync/source-integration authority and SEC026/GOV021/reviewer-recovery/177/fifteenfuture/SDK-econ-gov-AG/CPS/practicalmail/privacy holds remain. Root owns publication and independent new-profile continuation.",
+  "controls_and_capacity": {
+    "bounds": "1GiBdisk/3.5GiBMemAvailable admission;512MiB/2GiB abort;.2s polling;128MiB product polled-output;900s child/1800s controller/40min job;Go700MiB soft/p2/serial builds. Checkout/SDK setup outside continuous controller polling.",
+    "capacity_observations": 421,
+    "controller_seconds": 82.77623533600001,
+    "limits": "Cooperative observations/soft bounds; no resource reservations/hard RSS-outputcaps/whole-host audit/universal KILL-or-EPERM proof/escaping-descendant containment. Boundary hashes not continuous source/SDK audit.",
+    "minimum_MemAvailable_bytes": 14947409920,
+    "minimum_disk_bytes": 89414467584,
+    "native_helpers": "positive/descendant exit0; deadline/output accepted expected abort exit-15. All4 group-empty and cleanup-errorfree. Helpers are not product tests.",
+    "output_fixture_observed_bytes": 77863,
+    "output_fixture_threshold_bytes": 1024
+  },
+  "executed_inputs": {
+    "actual_executed_workflow": {
+      "bytes": 4060,
+      "path": "native/inputs/actual-workflow.yml",
+      "sha256": "1d6a3a9205875fee2dd3c098c586ab9830bc6fe9145c5bf01f68502ae4bd9672"
+    },
+    "boundary": "All72 archived inputs exact at execution and final direct hashes. OPEN changed exactly status/launch_authorized/independent_review_sha256 from immutable PREPARED.",
+    "controller": {
+      "bytes": 30014,
+      "path": "native/inputs/qualify.py",
+      "sha256": "d8274612ed3f221f4fbc2c87f3225fb2c9c56879cc65a9e85df307689382d671"
+    },
+    "controls": {
+      "bytes": 3571,
+      "path": "native/inputs/native_controls.py",
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "immutable_PREPARED_request": {
+      "bytes": 14907,
+      "path": "profile/prepared-request.json",
+      "sha256": "403b2197f46f5f24aaf68e1f348cba277d44a318f4ef49b8df424d7e8314096d"
+    },
+    "input_hashes": {
+      "bytes": 7875,
+      "path": "native/input-hashes.json",
+      "sha256": "1e0d02541958253704a6b2a55f2e94fe0961581d98ea287d4c780bf0d79f1876"
+    },
+    "request": {
+      "bytes": 14957,
+      "path": "native/inputs/request.json",
+      "sha256": "2f7f58fc0eb90c26eaeaa0e550f65f1938fe7f546110311b59dcd4eeaefe0faf"
+    },
+    "request_plus_pins": 72,
+    "runtime": {
+      "bytes": 51473,
+      "path": "native/inputs/runtime.py",
+      "sha256": "3b240ab6a7ffdbfb14f07f30382b6fc5116e0d72c1901833bb1818e853527349"
+    },
+    "static_pins": 71
+  },
+  "execution": "Python stdlib passive file parsing only. No artifact/controller/native binaries/Go/SDK/Node/browser/wrapper execution, no preparation check rerun, no publication or subagents. Only native-review-* files written.",
+  "failure_cause": {
+    "Go_primary": {
+      "bytes": 81656,
+      "git_blob": "1eb7905413a0d04337d574ce65591af0c14fb81e",
+      "path": "src/cmd/go/internal/test/test.go",
+      "sha256": "3dfaccd644f4ac97129b3112834018216eba50fd8359d831b103633656e2314c"
+    },
+    "RAW_error": "ops_readiness_test.go:34: open ../../internal/store/migrations/0001_init.sql: no such file or directory",
+    "action": "Close this immutable failed request; any package-cwd repair/reuse belongs to a new reviewed profile. Preserve all assertions. Do not rerun unchanged OPEN profile.",
+    "actual_cwd": "/home/runner/work/circula/circula/source",
+    "classification": "Concrete qualification-controller working-directory defect; no selected native acceptance or product/missing-migration failure established.",
+    "correct_path_from_package_cwd": "/home/runner/work/circula/circula/source/internal/store/migrations/0001_init.sql",
+    "failed_root": "TestMigratePreflight",
+    "helper": {
+      "bytes": 7315,
+      "git_blob": "a073edde4a677b0da6662b99a90f579a7a41be2c",
+      "path": "cmd/circula/upgrade_test.go",
+      "sha256": "f87faf996477423bcb1981d6ae7557b6b783dd7710a677b8b3fe534637b8444b"
+    },
+    "path_from_actual_cwd": "/home/runner/work/circula/internal/store/migrations/0001_init.sql",
+    "proof": "Exact-main ops root calls seedV1Database; exact-main upgrade_test.go25 reads ../../internal/store/migrations/0001_init.sql. Migration is present/unchanged in native baseline/failure hash boundaries. Retained Go1.26.12 primary cmd/go/internal/test/test.go1663 sets cmd.Dir=a.Package.Dir. Failure occurs in fixture setup before product preflight command.",
+    "standard_package_cwd": "/home/runner/work/circula/circula/source/cmd/circula"
+  },
+  "native_execution": {
+    "artifact": 17966528348,
+    "artifact_digest": "sha256:9e8d04f7fa6539befe4fe228774f7e53319b07d631eca84364e01bb68279fd98",
+    "artifact_name": "backup216-main-combination-linux-52085645187-1",
+    "job": 161052355775,
+    "launch": "5079e17ef27c04697084cd4565932338b31b8f8d",
+    "launch_parent": "039305b51bead719fe095225f80abd71a7f49f33",
+    "launch_tree": "5e5afdc3b91506bf260df05f858e0604436dfc3c",
+    "run": 52085645187,
+    "run_attempt": 1,
+    "terminal_run_job": "completed/failure"
+  },
+  "normal_binary": {
+    "actual_GoList": {
+      "bytes": 15267,
+      "path": "native/native-go-list.json",
+      "sha256": "622a1ea2e1f4189f470f083be67d71a4a1637e89264f4f6c20744d554cab10f9"
+    },
+    "actual_discovery": {
+      "bytes": 1512,
+      "path": "native/normal-test-list.json",
+      "sha256": "56aca0bb19eb15ff0098b926faa879bf8278c81751911f982f8a533fba2cce02"
+    },
+    "bytes": 33750482,
+    "metadata": {
+      "-buildmode": "exe",
+      "-compiler": "gc",
+      "CGO_CFLAGS": "",
+      "CGO_CPPFLAGS": "",
+      "CGO_CXXFLAGS": "",
+      "CGO_ENABLED": "1",
+      "CGO_LDFLAGS": "",
+      "GOAMD64": "v1",
+      "GOARCH": "amd64",
+      "GOOS": "linux",
+      "vcs": "git",
+      "vcs.modified": "false",
+      "vcs.revision": "7ec37bab7936752aeb90f3ce1da8c0c81ecffb74",
+      "vcs.time": "2026-12-27T09:10:34Z"
+    },
+    "passive_ELF_review": "Original ZIP ELF64 little-endian x86-64 .go.buildinfo independently decoded without execution and agrees exactly with actual go version -m RAW: go1.26.12/Linuxamd64/CGO1/Git/private7ec37 revision/clean/no-race.",
+    "path": "native/qualified-normal.test",
+    "race": "No race compilation, binary, discovery, runtime, or result. No strict normal PASS summary or final success result/manifest.",
+    "record": {
+      "bytes": 506,
+      "path": "native/normal-binary.json",
+      "sha256": "8f57431d56074d33f208899e43d10d6f3ba344445f2c87e367d77dcb1a25fc5f"
+    },
+    "selection": "Actual GoList binds current-main readiness/helper sources and all active Linux aid sources;31 exact roots listed by retained binary. Runtime strict lifecycle accounts62 unique IDs, package FAIL.",
+    "sha256": "aa957016c5fedef3dc18b9246f68b12c1d2f023ef1e0e4a494c46176925f57a9"
+  },
+  "original_retention": {
+    "API_pages": [
+      {
+        "bytes": 13885,
+        "path": "native-api-0.json",
+        "sha256": "a6e0d04cbb48337adb11030da057029d3bb771869e992dfbc6e0640f6a93bbca"
+      },
+      {
+        "bytes": 4249,
+        "path": "native-api-1.json",
+        "sha256": "9fc7ad4a7c5eb8e3d65a596939c5aeb282c28755bf8a3a7fb659c018c1b13144"
+      },
+      {
+        "bytes": 37,
+        "path": "native-api-2.json",
+        "sha256": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144"
+      },
+      {
+        "bytes": 952,
+        "path": "native-api-3.json",
+        "sha256": "1e13b4c4a2b34c487d81d544961410e54e783a1e604ff131b8496d56032bd0e9"
+      },
+      {
+        "bytes": 42,
+        "path": "native-api-4.json",
+        "sha256": "590e8354490b7027afb061e88b2ec736a1fa304e53c7f0615f2ef9f8139ae4fa"
+      }
+    ],
+    "API_scope": "One terminal run page plus complete jobs page1+empty page2 and artifacts page1+empty page2. Root-retained snapshots, not reviewer fresh remote API census.",
+    "Git_metadata_commands": 31,
+    "RAW_bytes": 1562514,
+    "RAW_streams": 96,
+    "ZIP": {
+      "CRC_entries": 193,
+      "bytes": 19163764,
+      "exact_extraction_files": 193,
+      "path": "native-original.zip",
+      "private_file_mode": "0600",
+      "sha256": "9e8d04f7fa6539befe4fe228774f7e53319b07d631eca84364e01bb68279fd98",
+      "unique_entries": 193
+    },
+    "controller_commands": 48,
+    "full_UTF8_BOM_log": {
+      "bytes": 172151,
+      "lines": 785,
+      "path": "native-job.log",
+      "sha256": "686668b13a0dd91c9b78d65a52c9a9a88a1896384a45fe05849a48c4dbde1b51"
+    },
+    "manifest": {
+      "bytes": 25997,
+      "path": "native/evidence-manifest.json",
+      "sha256": "28357541fedf3e7d49e634057657d321510f868b2a21a12ab004a149faa7ce42"
+    },
+    "private_full_bodies": "Full RAW, original ZIP, retained normal ELF binary, complete manifests/reports/caches and all attempts remain preserved privately. Public metadata is not a claim that full private bytes are published or recoverable from hashes.",
+    "receipts": {
+      "bytes": 122417,
+      "path": "native/receipts.json",
+      "sha256": "11fb7df5167d6dde62a04a84a77e536724256c6b0055344805b7a61324df1031"
+    },
+    "stderr_bytes": 203,
+    "stderr_classification": "Only TRACE write154B and freshness49B diagnostics; native helpers/test runtime stderr0."
+  },
+  "prepared_closure": {
+    "CLOSED_request": {
+      "bytes": 14960,
+      "path": "closed-request.json",
+      "sha256": "f0209319222f18643feb33b8fc64d0d412e36e72b85f5e37c5eef77502cf8619"
+    },
+    "README": {
+      "bytes": 3411,
+      "path": "README.md",
+      "sha256": "3296ef03f30a8a4d8dac3c19c48fac7718205f7f6d7649fdb6b350b5f8913212"
+    },
+    "guarded_workflow": {
+      "bytes": 4120,
+      "path": "closure-workflow.yml",
+      "sha256": "cacd6dcb9c85077a65cf0726e240e024fe81e6c25aa893378ffb84a82b4ac02d"
+    },
+    "pre_native_README": {
+      "bytes": 5858,
+      "path": "README.pre-native.md",
+      "sha256": "a68acca838a5ca218972f8bdcb068e377d08a9cc8829b1a8eb08bec11781f005"
+    },
+    "verified": "CLOSED changes exactly status and launch_authorized(false); immutable OPEN/preparation/static files preserved. Workflow differs only github.sha==exact original5079 launch guard. Different closure commit cannot execute guarded native job. Root must separately publish with ownership guards and census closure workflows."
+  },
+  "review_records": {
+    "full_artifact": {
+      "assertions": 12378,
+      "bytes": 1587073,
+      "failed_assertions": 0,
+      "path": "native-review-003-failure-report.json",
+      "sha256": "168a837f9e8b15514dd7521650f1061dca01d9cc38d070981a4a62de47a6c4d5",
+      "visibility": "Full report retained privately at the available local path; complete published body is not asserted."
+    },
+    "prepared_closure": {
+      "assertions": 90,
+      "bytes": 13135,
+      "failed_assertions": 0,
+      "path": "native-review-006-final.json",
+      "sha256": "6b796d10305edbaf2ab1a2c946a414f36198f82a1f4c4ac7f9909d8c6b8c434a"
+    },
+    "source_context": {
+      "assertions": 45,
+      "bytes": 9898,
+      "failed_assertions": 0,
+      "path": "native-review-005-context-report.json",
+      "sha256": "42d5ff8cf1bf837ab29eba60122eab73fed167cec316ae8a89d452ec1b62294d"
+    }
+  },
+  "reviewer": "main_combo_native_review_20261227",
+  "reviewer_attempts": "001 unexecuted success-oriented draft.002 retained reviewer TRACE reconstruction metadata mismatch corrected003.004 retained expected-log-colon mismatch corrected005.006 final docs/closure passed.007 summarizes existing reviews only. All unique scripts/stdout/stderr/reports retained; no product assertion waiver.",
+  "reviewer_finished": true,
+  "scope": "Exact actual-main92e00eb4+full33 unadopted PR216-aid selected Linux attempt1. Failure evidence/source-context/failure docs/prepared CLOSED request and exact original launch guard reviewed. No future V2 approval, root publication, or postpublication zero-execution census.",
+  "source_and_TRACE": {
+    "Merkle_reconstruction": "Independent stdlib Git tree reconstruction matches main/preTRACE/final all-leaf metadata. Retained Git RAW and full manifests agree.",
+    "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "actual_main_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "added_entries": 18,
+    "baseline_leaves": 2711,
+    "baseline_manifest": {
+      "bytes": 672644,
+      "path": "native/baseline-before-manifest.json",
+      "sha256": "234f3771f42d8c24a940246bb0b3a82325f5f44251a6f5940682d7353ca11dec"
+    },
+    "candidate": {
+      "buildvcs": true,
+      "head": "7ec37bab7936752aeb90f3ce1da8c0c81ecffb74",
+      "parent": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "published": false,
+      "runner_local_only": true,
+      "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c"
+    },
+    "failure_boundary": "After full staging all2729 expected source entries have final direct SHA256/size/executable observations matching intended final source; no post-runtime final Git-clean/tree/source_binding or final Goenv/version success step. Before full stage limited to baseline/intended/touched paths, not all uncreated/type/lstat state.",
+    "failure_final_groups": {
+      "inputs": {
+        "direct_paths": 72,
+        "mismatches": 0
+      },
+      "source": {
+        "direct_paths": 2729,
+        "mismatches": 0
+      },
+      "tools": {
+        "direct_paths": 6,
+        "mismatches": 0
+      }
+    },
+    "failure_final_integrity": {
+      "bytes": 580461,
+      "path": "native/final-integrity.json",
+      "sha256": "956361c399631da5b47ce0519e507ceed88292631141b3e7cf39940e5f893286"
+    },
+    "final_observed": {
+      "freshness_commands": 1,
+      "generated_trace_blob": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+      "generated_trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67",
+      "generator_write_commands": 1,
+      "head_argument": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "leaves": 2729,
+      "pretrace_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+      "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "unchanged_nontrace": 2728
+    },
+    "generated_TRACE": {
+      "bytes": 332920,
+      "path": "native/generated/TRACEABILITY.md",
+      "sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+    },
+    "generator_write_commands": 1,
+    "modified_preimages": 15,
+    "newer_main_only_preserved": 28,
+    "payload_entries": 33,
+    "preTRACE_manifest": {
+      "bytes": 676938,
+      "path": "native/pretrace-manifest.json",
+      "sha256": "aee5d998e5ec7a7a87aa19404b6227b2008ee9744fcc695f63e3b7d9068a7d16"
+    },
+    "preTRACE_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "readonly_same_explicit_main_freshness_commands": 1,
+    "reuse_limit": "Exact archived generated TRACE bytes may be inputs to a separately reviewed repair with byte pin/full source equality/same-main read-only freshness, without another generation. No future profile native acceptance granted.",
+    "unadopted_aid_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+    "unchanged_nonTRACE_fullbyte_mode_entries": 2728
+  },
+  "status": "V1_NATIVE_FAILURE_REVIEW_FINISHED_NO_QUALIFICATION",
+  "summary_script_sha256": "7fd1f9b5e4e5e6d031d7d5419db23dfa772582e95bd13cf899cf0693d3917797"
+}

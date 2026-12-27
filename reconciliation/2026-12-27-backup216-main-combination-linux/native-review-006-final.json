@@ -1,0 +1,384 @@
+{
+  "accepted_bounded_observations": "OriginalZIP CRC/hash/exact193files; full UTF8BOM785line log and five API pages bound;48receipts96RAW;4helper controls(2exit0/2accepted-15);actualmain2711+33delta/15preimages18additions/28newermain;TRACEwriteonce/checkonce;final2729tree711dad all2728nonTRACE exact;ordinary private7ec37 sole-parentMAIN;normalELFGo1.26.12/linuxamd64/CGO1/cleanGitvcs independenthead;actual binary31roots/62runtimeIDs;all2729 failure-final content/mode hashes/input72/SDK6 zero mismatches. All remain failure-only facts, not green acceptance.",
+  "assertions": 90,
+  "bindings": {
+    "README.md": "3296ef03f30a8a4d8dac3c19c48fac7718205f7f6d7649fdb6b350b5f8913212",
+    "README.pre-native.md": "a68acca838a5ca218972f8bdcb068e377d08a9cc8829b1a8eb08bec11781f005",
+    "closed-request.json": "f0209319222f18643feb33b8fc64d0d412e36e72b85f5e37c5eef77502cf8619",
+    "closure-workflow.yml": "cacd6dcb9c85077a65cf0726e240e024fe81e6c25aa893378ffb84a82b4ac02d",
+    "executed-request.json": "2f7f58fc0eb90c26eaeaa0e550f65f1938fe7f546110311b59dcd4eeaefe0faf",
+    "native-job.log": "686668b13a0dd91c9b78d65a52c9a9a88a1896384a45fe05849a48c4dbde1b51",
+    "native-original.zip": "9e8d04f7fa6539befe4fe228774f7e53319b07d631eca84364e01bb68279fd98",
+    "native-review-003-failure-report.json": "168a837f9e8b15514dd7521650f1061dca01d9cc38d070981a4a62de47a6c4d5",
+    "native-review-005-context-report.json": "42d5ff8cf1bf837ab29eba60122eab73fed167cec316ae8a89d452ec1b62294d"
+  },
+  "checks": [
+    {
+      "name": "CLOSED changes only two OPEN fields",
+      "pass": true
+    },
+    {
+      "name": "CLOSED false retains exact independent preparation witness",
+      "pass": true
+    },
+    {
+      "name": "original local profile and executed OPEN immutable",
+      "pass": true
+    },
+    {
+      "name": "immutable original PREPARED copy",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact Go-primary/LICENSE",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact Go-primary/src/cmd/go/internal/load/pkg.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact Go-primary/src/cmd/go/internal/load/test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact Go-primary/src/debug/buildinfo/buildinfo.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/Makefile",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/cmd/circula/backup_status.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/cmd/circula/ops_readiness_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/go.mod",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/go.sum",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-inputs/scripts/traceability/main.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact main-tree.json",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact native_controls.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact path-matrix.json",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/alert_rules_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_path_hardening_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_retention.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_retention_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_rollback_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_schedule_metrics_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_verify.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backup_verify_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/backupcrypt.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/commands.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/config.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/config_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/fileident_link_other.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/fileident_link_unknown.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/fileident_link_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/lock_other.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/lock_unix.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/lock_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/metrics.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/restore_recovery.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/restore_recovery_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/serve.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/snapshot.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_backup216_safety_regression_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_probe_windows_controls_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_retention_current_keeper_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_retention_remove_errors_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_retention_windows_links_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_singlelink_supported_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_singlelink_unknown_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/cmd/circula/zz_singlelink_windows_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact payloads/docs/ops/alerts/circula.rules.yml",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/alert_rules_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/backup_path_hardening_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/backup_rollback_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/backup_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/backupcrypt.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/commands.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/config.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/config_test.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/lock_other.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/lock_unix.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/lock_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/metrics.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/serve.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/cmd/circula/snapshot.go",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact preimages/docs/ops/alerts/circula.rules.yml",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact qualify.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact run_guarded_mocks.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact run_private_git_fixture.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact runtime.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact selection.json",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact source-feasibility.json",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact union-proof.json",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact workflow.yml",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact writer-tests/test_controller.py",
+      "pass": true
+    },
+    {
+      "name": "original71 pin remains exact writer-tests/test_native_controls.py",
+      "pass": true
+    },
+    {
+      "name": "prepared workflow differs only exact original launchSHA job guard",
+      "pass": true
+    },
+    {
+      "name": "exactlaunch guard blocks different closureSHA and retains read permission",
+      "pass": true
+    },
+    {
+      "name": "immutable pre-native README matches published launch Git blob",
+      "pass": true
+    },
+    {
+      "name": "reviewed failure README exact3411B version",
+      "pass": true
+    },
+    {
+      "name": "docs accurately deny native success/race acceptance",
+      "pass": true
+    },
+    {
+      "name": "docs classify concrete runner cwd defect without product-test waiver",
+      "pass": true
+    },
+    {
+      "name": "docs exact unique normal outcomes",
+      "pass": true
+    },
+    {
+      "name": "docs all48receipts96RAW bytecounts203stderr exact",
+      "pass": true
+    },
+    {
+      "name": "docs full retained generated TRACE bytes hash",
+      "pass": true
+    },
+    {
+      "name": "docs generatedTRACE bounded reuse and no repeated generation",
+      "pass": true
+    },
+    {
+      "name": "docs exact independent report reference native-review-003-failure-report.json",
+      "pass": true
+    },
+    {
+      "name": "docs exact independent report reference native-review-005-context-report.json",
+      "pass": true
+    },
+    {
+      "name": "docs retain original resource/authority/privacy/policy limitations",
+      "pass": true
+    },
+    {
+      "name": "docs preserve closure before independently reviewed V2",
+      "pass": true
+    },
+    {
+      "name": "all unique reviewer drafts and attempts retained",
+      "pass": true
+    }
+  ],
+  "failed_assertions": [],
+  "limits": "No final success source_binding/Goenv/GoVersion/7phase completion after runtime failure; source/SDK hash boundaries not continuous or local full-source/SDK rehash; native helper/output1024B fixture cooperative overshoot/group containment limits; checkout/SDK setup outside polling; no reservations/hardRSS-outputcap/wholehostaudit/escaping descendant containment; no fullsuite/otherplatform/browser/packagedCLI/realdata/fullCI/formal/protection/producthead/main/adoption/activation. All ownership/privacy/policy/future-module holds unchanged.",
+  "native_result": "V1 NOT QUALIFIED: concrete controller cwd defect. Normal31roots31subtests62run61PASS1TestMigratePreflightFAIL+packageFAIL0skip; race unattempted. No product/missing-migration failure or assertion waiver.",
+  "review_execution": "Python stdlib passive file parsing only. Zero artifact/controller/Go/SDK/Node/browser/wrapper execution and zero preparation re-execution. Only native-review-* files created.",
+  "review_script_sha256": "dc4b3a9b22e9244fdf2e325dfcc75af2772df3f41574fb6d8f07fb4aeba3e7e3",
+  "reviewer_state": "EXPLICITLY_FINISHED for V1 failure artifact/source-context/docs/prepared CLOSED request and exact original launch guard. No root publication or postpublication zero-execution census performed; root owns those separate actions. Future V2 requires its own source/preparation/native review.",
+  "status": "FINISHED_FAILURE_ARTIFACT_SOURCE_DOCS_AND_PREPARED_CLOSURE_REVIEW"
+}

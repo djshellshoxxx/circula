@@ -1,0 +1,272 @@
+{
+  "acceptance": "NO_NATIVE_ACCEPTANCE. Normal package FAIL, no strict normal PASS summary, no race attempt, no final success manifest/result. Positive helper/source/TRACE/compile/61pass facts remain bounded evidence only.",
+  "api_pages": {
+    "native-api-0.json": {
+      "bytes": 13885,
+      "sha256": "a6e0d04cbb48337adb11030da057029d3bb771869e992dfbc6e0640f6a93bbca"
+    },
+    "native-api-1.json": {
+      "bytes": 4249,
+      "sha256": "9fc7ad4a7c5eb8e3d65a596939c5aeb282c28755bf8a3a7fb659c018c1b13144"
+    },
+    "native-api-2.json": {
+      "bytes": 37,
+      "sha256": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144"
+    },
+    "native-api-3.json": {
+      "bytes": 952,
+      "sha256": "1e13b4c4a2b34c487d81d544961410e54e783a1e604ff131b8496d56032bd0e9"
+    },
+    "native-api-4.json": {
+      "bytes": 42,
+      "sha256": "590e8354490b7027afb061e88b2ec736a1fa304e53c7f0615f2ef9f8139ae4fa"
+    }
+  },
+  "artifact": 17966528348,
+  "artifact_review_report": "native-review-003-failure-report.json",
+  "artifact_review_report_sha256": "168a837f9e8b15514dd7521650f1061dca01d9cc38d070981a4a62de47a6c4d5",
+  "assertions": 45,
+  "checks": [
+    {
+      "name": "API exact launch run/attempt1/coordinator",
+      "pass": true
+    },
+    {
+      "name": "API terminal failure push",
+      "pass": true
+    },
+    {
+      "name": "API executed workflow and launch tree",
+      "pass": true
+    },
+    {
+      "name": "API exact guarded launch message",
+      "pass": true
+    },
+    {
+      "name": "API complete two jobs pages",
+      "pass": true
+    },
+    {
+      "name": "API exact failed native job",
+      "pass": true
+    },
+    {
+      "name": "API admission/checkouts/SDK success native stepfailure artifact uploadsuccess",
+      "pass": true
+    },
+    {
+      "name": "API complete two artifacts pages",
+      "pass": true
+    },
+    {
+      "name": "API exact originalZIP artifact ID/name/size/digest",
+      "pass": true
+    },
+    {
+      "name": "API artifact exact workflow-run binding",
+      "pass": true
+    },
+    {
+      "name": "full hosted log785lines172151B raw-byte hash",
+      "pass": true
+    },
+    {
+      "name": "hosted log beginning/end retained",
+      "pass": true
+    },
+    {
+      "name": "all48 hosted log receipts equal artifact receipts in order",
+      "pass": true
+    },
+    {
+      "name": "hosted checkout and uploaded artifact ID binding",
+      "pass": true
+    },
+    {
+      "name": "hosted upload originalZIP digest binding",
+      "pass": true
+    },
+    {
+      "name": "hosted failure exit1 retained",
+      "pass": true
+    },
+    {
+      "name": "actual GoList all Linux-active aid files and proper platform exclusions",
+      "pass": true
+    },
+    {
+      "name": "actual package source/module/GOMOD binding",
+      "pass": true
+    },
+    {
+      "name": "actual current-main ops and fixture helper source discovery",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names GoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names TestGoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names CgoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names XTestGoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names IgnoredGoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names SFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names HFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names CFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names CXXFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names MFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names FFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names SysoFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names SwigFiles",
+      "pass": true
+    },
+    {
+      "name": "actual GoList unique bound names SwigCXXFiles",
+      "pass": true
+    },
+    {
+      "name": "exact-main seedV1Database helper Git blob",
+      "pass": true
+    },
+    {
+      "name": "helper fullbytehash equals baseline and failure final direct hash",
+      "pass": true
+    },
+    {
+      "name": "fixture helper concrete package-relative migration read",
+      "pass": true
+    },
+    {
+      "name": "failed exact ops root calls fixture helper",
+      "pass": true
+    },
+    {
+      "name": "migration present and unchanged in exact source baseline/failure boundary",
+      "pass": true
+    },
+    {
+      "name": "same fixture relative path resolves wrongly from repo root correctly from packageDir",
+      "pass": true
+    },
+    {
+      "name": "actual retained direct test invocation uses repository-root cwd",
+      "pass": true
+    },
+    {
+      "name": "retained Go1.26.12 primary standard go-test runner packageDir assignment",
+      "pass": true
+    },
+    {
+      "name": "only named test failure is current-main migration preflight",
+      "pass": true
+    },
+    {
+      "name": "exact RAW cwd-related fixture open failure",
+      "pass": true
+    },
+    {
+      "name": "only nonempty stderr are native TRACE generator/freshness diagnostics",
+      "pass": true
+    },
+    {
+      "name": "full artifact passive review12378 assertions passed",
+      "pass": true
+    }
+  ],
+  "classification": "Concrete qualification-controller defect: retained direct test binary is launched from repository root, while exact current-main helper reads migration relative to cmd/circula and standard Go test runner uses package.Dir. No product source patch, missing migration, assertion waiver, or selected normal/race acceptance established. Fix must be a new reviewed profile; do not rerun unchanged OPEN request.",
+  "job": 161052355775,
+  "limits": [
+    "Review executes only Python standard-library passive file parsing, zero artifact/Go/Node/SDK/browser/wrapper children and zero preparation re-execution.",
+    "API/log are root-retained snapshots; reviewer made no independent remote API census. Go primary source body provenance is root-retained exact Git blob; source helper additionally matches native baseline/final hashes.",
+    "Source/SDK boundary hashes are not continuous audit or local rehash of unarchived full source/SDK. Six SDK tools exclude implicit builtin test2json/full SDK/GCC/system audit.",
+    "Checkout/SDK setup occur outside controller continuous polling. Cooperative capacity/deadline/output/group limits provide no reservations/hard RSS/output caps/whole-host audit/escaping-descendant containment.",
+    "Native helper output threshold is1024B; polled actual overshoot77863B. Two controls exit0 and two acceptedexpectedabort exit-15; no universal KILL/EPERM proof.",
+    "No product ref/adoption/integration/main/fullsuite/otherplatform/browser/packagedCLI/realdata/fullCI/protection/formal qualification; all ownership/privacy/policy/future-module holds remain."
+  ],
+  "observed": {
+    "Git_commands": 31,
+    "controller_commands": 48,
+    "native_helpers": {
+      "deadline": -15,
+      "descendant": 0,
+      "output": -15,
+      "positive": 0
+    },
+    "normal_event_count": 253,
+    "normal_package_conclusion": "FAIL",
+    "normal_retained_binary_bytes": 33750482,
+    "normal_retained_binary_sha256": "aa957016c5fedef3dc18b9246f68b12c1d2f023ef1e0e4a494c46176925f57a9",
+    "normal_root_PASS_ids": 30,
+    "normal_root_runs": 31,
+    "normal_skip": 0,
+    "normal_subtest_PASS_ids": 31,
+    "normal_subtest_runs": 31,
+    "normal_test_FAIL_ids": [
+      "TestMigratePreflight"
+    ],
+    "normal_unique_run_ids": 62,
+    "normal_unique_test_PASS_ids": 61,
+    "race_compilations": 0,
+    "race_runtime_commands": 0,
+    "race_test_body_runs": 0
+  },
+  "review_script_sha256": "bd0b52c6f2ffb09637fd6c602694407399808c2bb1169a72fc3608d951edcb55",
+  "reviewer_attempts": "001 unexecuted success-oriented draft.002 retained reviewer-only TRACE metadata reconstruction mismatch;003 corrected reconstruction and passed all12378 assertions. 004 retained reviewer log-substring formatting mismatch (expected colon absent in actual upload line);005 corrects exact literal. All scripts/RAW/reports preserved; no product assertion waiver.",
+  "run": 52085645187,
+  "run_attempt": 1,
+  "source_boundary": "Original193-entry artifact validates actualmain2711/full33delta/15preimages/18additions/28newermain/preTRACE479486/full2729 final711dadb7 (only full generated TRACE differs from union), ordinary private7ec37 sole-parentMAIN, normal clean VCS stamp, binary discovery and final source/input/sixSDK zero mismatches. Failure final direct content/mode hashes cover all2729 expected paths; no final Git clean/tree/source_binding or final Go environment/version step after runtime failure.",
+  "source_proof": {
+    "actual_cwd": "/home/runner/work/circula/circula/source",
+    "erroneous_resolution": "/home/runner/work/circula/internal/store/migrations/0001_init.sql",
+    "expected_resolution": "/home/runner/work/circula/circula/source/internal/store/migrations/0001_init.sql",
+    "go_primary": {
+      "bytes": 81656,
+      "git_blob": "1eb7905413a0d04337d574ce65591af0c14fb81e",
+      "path": "src/cmd/go/internal/test/test.go",
+      "sha256": "3dfaccd644f4ac97129b3112834018216eba50fd8359d831b103633656e2314c"
+    },
+    "main_helper": {
+      "bytes": 7315,
+      "git_blob": "a073edde4a677b0da6662b99a90f579a7a41be2c",
+      "path": "cmd/circula/upgrade_test.go",
+      "sha256": "f87faf996477423bcb1981d6ae7557b6b783dd7710a677b8b3fe534637b8444b"
+    },
+    "standard_package_cwd": "/home/runner/work/circula/circula/source/cmd/circula"
+  },
+  "status": "CONFIRMED_CONTROLLER_CWD_DEFECT_NATIVE_V1_NOT_QUALIFIED"
+}
