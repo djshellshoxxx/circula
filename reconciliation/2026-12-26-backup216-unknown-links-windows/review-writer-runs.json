@@ -1,0 +1,87 @@
+{
+  "decision": "PASS_RECORDED_WRITER_PREPARATION_RAW_AND_LATEST_SNAPSHOT",
+  "runs": [
+    {
+      "run": "001",
+      "guarded_methods": 35,
+      "process_creation_attempts": [],
+      "raw_bound": true,
+      "snapshot_files": [
+        "guarded-mocks.json",
+        "prepared-request.json",
+        "qualify_windows.py",
+        "request.json",
+        "run_guarded_mocks.py",
+        "test_qualify_windows.py",
+        "windows-profile.json",
+        "writer-unittest.stderr.txt",
+        "writer-unittest.stdout.txt"
+      ]
+    },
+    {
+      "run": "002",
+      "guarded_methods": 35,
+      "process_creation_attempts": [],
+      "raw_bound": true,
+      "snapshot_files": [
+        "candidate.json",
+        "guarded-mocks.json",
+        "prepared-request.json",
+        "qualify_windows.py",
+        "request.json",
+        "run_guarded_mocks.py",
+        "test_qualify_windows.py",
+        "windows-profile.json",
+        "writer-unittest.stderr.txt",
+        "writer-unittest.stdout.txt"
+      ]
+    },
+    {
+      "run": "003",
+      "guarded_methods": 35,
+      "process_creation_attempts": [],
+      "raw_bound": true,
+      "snapshot_files": [
+        "backup_path_hardening_test.go",
+        "backup_retention.go",
+        "backup_retention_test.go",
+        "backup_rollback_test.go",
+        "backup_safety_regression_test.go",
+        "backup_test.go",
+        "backup_verify.go",
+        "backupcrypt.go",
+        "candidate.json",
+        "fileident_link_other.go",
+        "fileident_link_unknown.go",
+        "fileident_link_windows.go",
+        "guarded-mocks.json",
+        "lock_other.go",
+        "lock_unix.go",
+        "lock_windows.go",
+        "native_controls.py",
+        "prepared-request.json",
+        "qualify_windows.py",
+        "request.json",
+        "run_guarded_mocks.py",
+        "serve.go",
+        "test_qualify_windows.py",
+        "windows-profile.json",
+        "windows_results.py",
+        "windows_runtime.py",
+        "workflow.yml",
+        "writer-unittest.stderr.txt",
+        "writer-unittest.stdout.txt",
+        "zz_probe_windows_controls_test.go",
+        "zz_retention_current_keeper_test.go",
+        "zz_retention_remove_errors_test.go",
+        "zz_retention_windows_links_test.go",
+        "zz_singlelink_supported_test.go",
+        "zz_singlelink_unknown_test.go",
+        "zz_singlelink_windows_test.go"
+      ]
+    }
+  ],
+  "latest003_all29inputpins_exact": true,
+  "latest003_prepared_request_exact": true,
+  "limits": "001/002 retain their listed smaller snapshot sets, not claimed full29input byte archives. All three complete captured mock RAW streams retained; source-only models, no Go/native execution. Separate from reviewer first138check metadata/log retention limit."
+}

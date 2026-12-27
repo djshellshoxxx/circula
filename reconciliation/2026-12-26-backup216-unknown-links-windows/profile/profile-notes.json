@@ -1,0 +1,91 @@
+{
+  "status": "FROZEN_SOURCE_PROFILE_PREPARED_NATIVE_UNEXECUTED",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "paths": 2714,
+  "payloads": 22,
+  "modified": 11,
+  "added": 11,
+  "original_preimages": 11,
+  "input_pins": 29,
+  "archived_inputs_plus_request_actualworkflow": 31,
+  "total_archivebindings_withpreimages": 42,
+  "selection": {
+    "PASS_roots": 30,
+    "PASS_subtests": 37,
+    "PASS_identities": 67,
+    "package_PASS": 1,
+    "original_SKIP": 1,
+    "terminal_events": 69,
+    "Unix_build_exclusions": 1,
+    "mode": "Windows2022 Go1.26.12windowsamd64CGO0 NORMALONLY"
+  },
+  "guarded_stdlib_methods": 35,
+  "mock_runs": 3,
+  "each_run_process_creation_attempts": [],
+  "mock_runs_allpassed": true,
+  "mock_runs_allRAW_retained": true,
+  "latest_mock_snapshot": "preparation-runs/003",
+  "nativeGoWindowsSDK_executed": false,
+  "controller_changes": [
+    "metadata_gate",
+    "validate_go_list",
+    "main",
+    "constants/sourcepathmap"
+  ],
+  "runtime_oracle_helpers_unchanged": true,
+  "candidate_metadata_advisory_only_correction": "additivebaseline942/2710->5a955/2711; original6e7baseline/full801b composition remains. FullcandidateJSONnotbyteexactoldLinuxmetadata, all22Go+11preimagesbyteexact.",
+  "preparation_corrections": "OnlyadvisoryGoListmetadata arrays andadditionalunknownGoListnegativecontrols correctedbeforefreeze; runs001/002/003 allpassed andfullRAW/snapshotspreserved, no failednative/originalRAWloss.",
+  "writer_source_Git_checks": 148,
+  "native_Git_metadata_commands": 59,
+  "pins": {
+    "qualify_windows.py": {
+      "bytes": 19238,
+      "sha256": "3c745d648cf050c635b87f03308d175ca04e458cac1320713970583f43742f43"
+    },
+    "windows-profile.json": {
+      "bytes": 7081,
+      "sha256": "585191849474ab8af2c8fe0d50031eb1345b520144b420c8ba69995768dae122"
+    },
+    "windows_results.py": {
+      "bytes": 5348,
+      "sha256": "5db5217e32e7b917dcb0bfc6411534fdfd4f9a87f02daf1f0a8332a3e1f84a26"
+    },
+    "windows_runtime.py": {
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    "native_controls.py": {
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    "candidate.json": {
+      "bytes": 5037,
+      "sha256": "5d5011f54d68e66b01148d30038a05301173c0890be827324e3d3ae058c9798e"
+    },
+    "workflow.yml": {
+      "bytes": 2639,
+      "sha256": "eb6b8c7f88394537fc4ed451297fffa634fb9904c9fa2c0055fe6025e5ec0d86"
+    },
+    "request.json": {
+      "bytes": 3721,
+      "sha256": "51916e36de6fc38d993d5f4e90f983300ba780d9884a4c943b71cdc39cdd6746"
+    },
+    "prepared-request.json": {
+      "bytes": 3721,
+      "sha256": "51916e36de6fc38d993d5f4e90f983300ba780d9884a4c943b71cdc39cdd6746"
+    },
+    "writer-checks.json": {
+      "bytes": 26988,
+      "sha256": "c0faff48c1c1134d08839011bf527c8efcb6e15fa9f52a031c1f4ab3be242bc0"
+    },
+    "guarded-mocks.json": {
+      "bytes": 948,
+      "sha256": "6d06ddfb1d1b20a484469e711ff466efddd16e9072742c129fd625e8625030f4"
+    },
+    "test_qualify_windows.py": {
+      "bytes": 18098,
+      "sha256": "efe5b30bd78834a9e64ee1f1f55e6b3cd934b91002d0ca80d237f00116852f5c"
+    }
+  },
+  "scope": "Source/preparationonly; sparseGitmetadata withmissingunchangedblobcontentsallowed NOTfullcheckout-originalancestry/Goformat-parse-compile-test/nativeacceptance. Rootaloneopens/publishes afterindependentreview/freshguards; immutable801bsource; no productref/oldprofile edits/sourceownertransfer. Unknownfallbackignored/notqualified; no race/Mac/fullsuite/formal/protection/main."
+}

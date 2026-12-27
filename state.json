@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-windows-20261226",
       "owner": "circula-unknown-links-windows-root-20261226",
-      "status": "active_profile_preparation",
+      "status": "active_native_windows_qualification",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -19,7 +19,8 @@
       "scope": "ONE genuinelynew801b WindowsnativeCGO0normal qualification profile/newworkflow only. Immutable22payloads/11preimages, original67PASS IDs+originalWindowsSKIP+Unixexclusion. Strictformatall22/compile/GoList-supportedhelper/sourceSDK-Git-stamping/RAW/nativeprocesscontrols. No source/productrefs/oldprofile edits/activation/integrationtransfer.",
       "acceptance": "Windows2022native Go1.26.12 CGO0 NORMAL ONLY current801b/2714 passes67testsubIDs+pkg+origskip69term, supportedtesthelperincluded/unknownUnixignored. Independentprelaunch/artifact/finalreview. Notunknownfallback/Mac/race/fullsuite/formal/protection/main/adoption.",
       "workers_finished": false,
-      "next": "Prepare reviewednewprofile fromfrozenretention-linksWindowscontroller; no localGo-SDK-browser-wrapperprobes. Rootonlypublishes afterfreshguards, preservesfullRAW/immutableexecutedOPEN, closesguard/releasesownrecord."
+      "next": "Execute newlyreviewedWindowsqualificationonly; preservealloriginalZIP/log/RAW/independentartifactreview thencloseexactlaunchguard/releaseownrecord.",
+      "prelaunch_review": "334checks/35guardedmocks/nochild/APPROVED_PRELAUNCH_SOURCE_ONLY1c1c102a5c7f72aa1073db0c925d8f74378cb06182d6a03307f9df723e610358"
     },
     {
       "id": "CORE-backup216-unknown-links-linux-20261226",
