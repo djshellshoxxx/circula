@@ -1,0 +1,51 @@
+{
+  "status": "FAILED_CONTROLLER_GIT_PRESENTATION_ORDER_BEFORE_STAGING_NO_GO_TESTS",
+  "run": 52030912097,
+  "job": 160876897821,
+  "artifact": 17943898372,
+  "launch": "d089940243a96ba99a2ef2e720387856a4cdc9d6",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "intended_candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "candidate_tree_natively_committed": false,
+  "original_artifact": {
+    "artifact": 17943898372,
+    "bytes": 692638,
+    "sha256": "1e1d86097ea982f53dcf858983e048057e59a80c9bf8c11f89eecb6ac22533be",
+    "members": 95,
+    "safe_unique_crc_exact_private": true
+  },
+  "full_log": {
+    "bytes": 119506,
+    "sha256": "7e3b6fb53aaf6403d53c933b2b95347e04805f6b44d2e063cf1f194de34120cb",
+    "lines": 750
+  },
+  "receipts": 24,
+  "raw_files": 48,
+  "raw_bytes": 632295,
+  "stderr_bytes": 0,
+  "four_native_helpers": "2positive0+2expectedSIGTERM-15/deadline_output;allgroupempty/noOSerrors",
+  "controller_commands_other_than_helpers": 20,
+  "Go_formatting_17_payloads_passed": true,
+  "Go_test_commands_events": 0,
+  "normal_race_acceptance": false,
+  "cause": {
+    "native_raw": "23.stdout",
+    "bytes": 647,
+    "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+    "all_exact_expected_status_path_entries": 17,
+    "raw_order_equals_global_path_order": false,
+    "canonical_full_line_sort_equals_expected": true,
+    "native_observed_order": "trackedchanges_then_untracked",
+    "old_zz_only_additions_masked_order_difference": true
+  },
+  "final_integrity_bounds": {
+    "tracked_source_paths": 2703,
+    "expected_candidate_overwrites_in_baseline_comparison": 10,
+    "added_untracked_files_not_in_final_tracked_manifest": 7,
+    "input_mismatches": 0,
+    "SDK6_mismatches": 0,
+    "no_final2710_candidate_map_or_commit_or_compile_or_GoList": true
+  },
+  "repair": "NewV2controllercanonicalizesactualfullporcelainlines only, preservingstatus/path/multiplicity;nativeGitfixture+missing_duplicate_status_rogue_mutations required. No product/source/assertionchange;Macunexecuteddraftsamebugfixedbeforelaunch.",
+  "bounds": "Native helper/format/GOMOD partialgates only; no selected Go test/runtime/race/fullPR/nativecandidatecommit acceptance. Source942 Windowsproof stays originalbounds. OldexecutedLinuxprofile/OPEN/source/workflow/RAW preserved; only localCLOSED request and exactlaunch guard next. NoActionsrerun-cancel/unchangedretry."
+}

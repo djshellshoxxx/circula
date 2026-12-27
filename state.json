@@ -10,17 +10,27 @@
     {
       "id": "CORE-backup216-singlelink-linux-native-20261226",
       "owner": "circula-backup216-singlelink-linux-root-20261226",
-      "status": "active_native_qualification",
+      "status": "active_native_controller_repair",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/linux-profile",
       "branch": "automation/circula-coordinator",
-      "scope": "ONE isolated NEW exact942/2710 Linuxnormal+race qualification of frozen17payloadsource;ownedlinux-profile/newworkflowonly, oldprofiles/Win/sourcefivefilesimmutable. No productrefs/adoption/activation/integrationtransfer.",
+      "scope": "ONE isolated NEW exact942/2710 Linuxnormal+race qualification of frozen17payloadsource;ownedlinux-profile/newworkflowonly, oldprofiles/Win/sourcefivefilesimmutable. No productrefs/adoption/activation/integrationtransfer. NEWlinux-profile-v2/newV2workflow authorized only for actualfullinventory canonicalsorting repair; fullpath/status/multiplicity and stagedchecks retained, privateGitfixture/strictmutations;oldexecutedV1source/controller immutable exceptCLOSEDrequest/exactlaunchguard.",
       "acceptance": "Original6e7preimages10/all17payloadbytes exact;readonlygofmt/nativeCGO1Go1.26.12linuxamd64/GOMODGitDirWorkTreeIndex/stampingenabled/SDK6sourceboundary/fourPOSIXhelpercontrols/GoList Unixhelper+originalzeroingpositive andWindowsignored;27roots31subs58testsubPASS+pkg59term EACHnormalrace,zeroSkipFail;fulloriginalRAW/log/artifactandindependentreview. Prior94f4proofnottransferred.",
       "workers_finished": false,
       "claimed_at": "2026-12-26 Pacific",
-      "next": "ReviewedLinux942 normalrace profile OPEN20pinsunchanged;newnativeexecution requires27top31sub58PASSIDs+pkg59term eachmode0skipfail;fullRAW/log/artifact/independentreviewthencloseownprofile. No productadoption/formal/maintransfer."
+      "next": "V1fullRAW/independentfailureclosurepreserved. Prepare/reviewgenuinelynewLinuxV2controller withstrictcanonicalfullinventory andnewnativeGit/negativecontrols;freshguardedlaunchonlyafterpreparedreview. No V1retry/Actionsrerun/cancel/nativepassinference.",
+      "prior_native_failure": {
+        "run": 52030912097,
+        "job": 160876897821,
+        "artifact": 17943898372,
+        "status": "FAILED_CONTROLLER_INVENTORY_ORDER_BEFORE_STAGING",
+        "Go_test_commands": 0,
+        "normal_race_pass": false,
+        "product_source_changed": false
+      },
+      "checkpoint": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/README.md"
     },
     {
       "id": "CORE-backup216-singlelink-repair-20261226",

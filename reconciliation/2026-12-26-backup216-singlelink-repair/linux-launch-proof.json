@@ -1,0 +1,409 @@
+{
+  "commit": "d089940243a96ba99a2ef2e720387856a4cdc9d6",
+  "parent": "e6f1377b02992b9d2531e4f83f5db3d1b3ffa6fc",
+  "tree": "ef3d1b53f6ad1e5d9cbd0c5c34c61125171891a2",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "chars": 26604
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e",
+      "chars": 19279
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f",
+      "chars": 45181
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1",
+      "chars": 8504
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f",
+      "chars": 15865
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f",
+      "chars": 31831
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "chars": 15582
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203",
+      "chars": 283
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "chars": 1807
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32",
+      "chars": 616
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3",
+      "chars": 2397
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969",
+      "chars": 3958
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "chars": 15595
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "chars": 16885
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "chars": 44983
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "chars": 14815
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "chars": 30722
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "chars": 15551
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "chars": 378
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "chars": 1017
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "chars": 944
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "chars": 28577
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5",
+      "chars": 28578
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e",
+      "chars": 10974
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf",
+      "chars": 11139
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128",
+      "chars": 6243
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "chars": 1229
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/README.md",
+      "sha": "8d74c9450ccc84db51da3f80945cdafb7f3736f2",
+      "chars": 2136
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab",
+      "chars": 3997
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/executed-request.json",
+      "sha": "fe919fb0ebaff0a3403fb2878ae5af51c0b84f9f",
+      "chars": 10287
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f",
+      "chars": 3571
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/prepared-request.json",
+      "sha": "8d262074d089e1c22c958c696dc865365a0c1b97",
+      "chars": 10301
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/qualify.py",
+      "sha": "2809b501ac84439d74464511b652ba23b2a3c464",
+      "chars": 49641
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/request.json",
+      "sha": "fe919fb0ebaff0a3403fb2878ae5af51c0b84f9f",
+      "chars": 10287
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_controller.py",
+      "sha": "edf4e19b5110c6256ebbe3f1c19703b270f19c5e",
+      "chars": 20218
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293",
+      "chars": 2940
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_profile_bindings.py",
+      "sha": "9ba98a43ed93ff76456da46c02eea5a97a473f8a",
+      "chars": 8169
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/workflow.yml",
+      "sha": "1f38bed9d4140749ea7b894d4ece866ad1f7edaa",
+      "chars": 3557
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/writer-checks.json",
+      "sha": "9d6b16bb28b4e21ed21049933e4d0f250f7538a2",
+      "chars": 15714
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/writer-checks.py",
+      "sha": "2b576b5a11fcb59c98234d7f807df91cc32ef228",
+      "chars": 11643
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-prelaunch.json",
+      "sha": "9845c8b54431653458e3fef6c25df3a45934331d",
+      "chars": 19368
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-prelaunch-checks.py",
+      "sha": "c7c71227257025e98efd6be1ac6acccc5fabc006",
+      "chars": 18194
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-linux-native.yml",
+      "sha": "1f38bed9d4140749ea7b894d4ece866ad1f7edaa",
+      "chars": 3557
+    },
+    {
+      "path": "state.json",
+      "sha": "5be95343d26c4946583971b37db4f4f45390c4cd",
+      "chars": 376907
+    }
+  ],
+  "nativeGitBlobs": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/README.md",
+      "sha": "8d74c9450ccc84db51da3f80945cdafb7f3736f2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/executed-request.json",
+      "sha": "fe919fb0ebaff0a3403fb2878ae5af51c0b84f9f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/prepared-request.json",
+      "sha": "8d262074d089e1c22c958c696dc865365a0c1b97"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/qualify.py",
+      "sha": "2809b501ac84439d74464511b652ba23b2a3c464"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/request.json",
+      "sha": "fe919fb0ebaff0a3403fb2878ae5af51c0b84f9f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_controller.py",
+      "sha": "edf4e19b5110c6256ebbe3f1c19703b270f19c5e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/test_profile_bindings.py",
+      "sha": "9ba98a43ed93ff76456da46c02eea5a97a473f8a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/workflow.yml",
+      "sha": "1f38bed9d4140749ea7b894d4ece866ad1f7edaa"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/writer-checks.json",
+      "sha": "9d6b16bb28b4e21ed21049933e4d0f250f7538a2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/writer-checks.py",
+      "sha": "2b576b5a11fcb59c98234d7f807df91cc32ef228"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-prelaunch.json",
+      "sha": "9845c8b54431653458e3fef6c25df3a45934331d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-prelaunch-checks.py",
+      "sha": "c7c71227257025e98efd6be1ac6acccc5fabc006"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-linux-native.yml",
+      "sha": "1f38bed9d4140749ea7b894d4ece866ad1f7edaa"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "state.json",
+      "sha": "5be95343d26c4946583971b37db4f4f45390c4cd"
+    }
+  ],
+  "freshStateMainSourceOwnership": true,
+  "postWholeStateExact": true,
+  "normalFF": true,
+  "productAdoption": false
+}

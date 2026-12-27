@@ -1,0 +1,343 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_RETAINED_NATIVE_FAILURE_NOT_QUALIFIED",
+  "zip": {
+    "bytes": 692638,
+    "sha256": "1e1d86097ea982f53dcf858983e048057e59a80c9bf8c11f89eecb6ac22533be",
+    "crc_unique_safe_members": 95
+  },
+  "log": {
+    "bytes": 119506,
+    "sha256": "7e3b6fb53aaf6403d53c933b2b95347e04805f6b44d2e063cf1f194de34120cb",
+    "lines": 750,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 94,
+  "receipts": 24,
+  "raw_streams": 48,
+  "raw_bytes": 632295,
+  "stderr_bytes": 0,
+  "controller_result": {
+    "commands": 24,
+    "error": "RuntimeError('candidate source scope mismatch before staging')",
+    "minimum": {
+      "disk": 93637623808,
+      "memory": 15108616192
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 0,
+    "native_go_test_events_started": false,
+    "native_go_test_started_events": 0,
+    "native_linux_selected_tests_started": false,
+    "packaged_application_started": false,
+    "phase": "candidate_creation",
+    "race_requested": true,
+    "retention_normal_passed": false,
+    "retention_race_passed": false,
+    "retention_tests_executed": false,
+    "seconds": 9.756218204,
+    "status": "BLOCKED_OR_UNEXPECTED_FAILURE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "go_test_commands_attempted": 0,
+  "actual_run_events": [],
+  "normal_summary_present": false,
+  "race_summary_present": false,
+  "candidate_commit_present": false,
+  "cleanup_errors": [],
+  "actual_commands": [
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "positive",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "descendant",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "deadline",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "output",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.mod"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.sum"
+    ],
+    [
+      "git",
+      "ls-tree",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    [
+      "go",
+      "version"
+    ],
+    [
+      "go",
+      "env",
+      "-json",
+      "GOROOT",
+      "GOMOD",
+      "CGO_ENABLED",
+      "GOVERSION",
+      "GOTOOLCHAIN",
+      "GOOS",
+      "GOARCH",
+      "GOFLAGS"
+    ],
+    [
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt",
+      "-l",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_verify.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_unix.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_windows.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_other.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/serve.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_rollback_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backupcrypt.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_safety_regression_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_current_keeper_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_probe_windows_controls_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_remove_errors_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_other.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_windows.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_singlelink_windows_test.go"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.mod"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.sum"
+    ],
+    [
+      "git",
+      "ls-tree",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ]
+  ],
+  "bounds": [
+    "Retained terminal native controller failure is not source942 Linux qualification; zero selected Go test commands/events and no product assertion outcomes.",
+    "Archive/RAW/log/metadata rehash only; unarchived full-source or SDK bytes were not locally rehashed or executed.",
+    "Original2703 baseline source map remains SNAPSHOT source at failure; ten source mismatches are expected overlay writes, not an accepted candidate source proof.",
+    "POSIX groups/cooperative polling/time/output only; escaped descendants not contained, Linux MemAvailable is an estimate not reservation/hard cap.",
+    "No unchanged retry authorized by this review; changed controller scope comparator requires new review and new exact launch.",
+    "No globalowner/integrationauthority/ref/main/formal/protection/adoption/deployment changes or claims."
+  ],
+  "finished_artifact_review": true,
+  "run": 52030912097,
+  "job": 160876897821,
+  "artifact": 17943898372,
+  "attempt": 1,
+  "launch_head": "d089940243a96ba99a2ef2e720387856a4cdc9d6",
+  "terminal_api": {
+    "run": "failure",
+    "job": "failure",
+    "artifact_digest_bound": true
+  },
+  "cause": {
+    "classification": "CONTROLLER_ORDERED_SCOPE_COMPARISON_FAILURE_BEFORE_STAGING",
+    "actual_RAW": {
+      "bytes": 647,
+      "file": "23.stdout",
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "actual_order": [
+      " M cmd/circula/backup_retention.go",
+      " M cmd/circula/backup_retention_test.go",
+      " M cmd/circula/backup_rollback_test.go",
+      " M cmd/circula/backup_test.go",
+      " M cmd/circula/backup_verify.go",
+      " M cmd/circula/backupcrypt.go",
+      " M cmd/circula/lock_other.go",
+      " M cmd/circula/lock_unix.go",
+      " M cmd/circula/lock_windows.go",
+      " M cmd/circula/serve.go",
+      "?? cmd/circula/fileident_link_other.go",
+      "?? cmd/circula/fileident_link_windows.go",
+      "?? cmd/circula/zz_backup216_safety_regression_test.go",
+      "?? cmd/circula/zz_probe_windows_controls_test.go",
+      "?? cmd/circula/zz_retention_current_keeper_test.go",
+      "?? cmd/circula/zz_retention_remove_errors_test.go",
+      "?? cmd/circula/zz_singlelink_windows_test.go"
+    ],
+    "expected_order": [
+      " M cmd/circula/backup_retention.go",
+      " M cmd/circula/backup_retention_test.go",
+      " M cmd/circula/backup_rollback_test.go",
+      " M cmd/circula/backup_test.go",
+      " M cmd/circula/backup_verify.go",
+      " M cmd/circula/backupcrypt.go",
+      "?? cmd/circula/fileident_link_other.go",
+      "?? cmd/circula/fileident_link_windows.go",
+      " M cmd/circula/lock_other.go",
+      " M cmd/circula/lock_unix.go",
+      " M cmd/circula/lock_windows.go",
+      " M cmd/circula/serve.go",
+      "?? cmd/circula/zz_backup216_safety_regression_test.go",
+      "?? cmd/circula/zz_probe_windows_controls_test.go",
+      "?? cmd/circula/zz_retention_current_keeper_test.go",
+      "?? cmd/circula/zz_retention_remove_errors_test.go",
+      "?? cmd/circula/zz_singlelink_windows_test.go"
+    ],
+    "same_exact_17_status_path_tuples": true,
+    "first_difference_index_zero_based": 6,
+    "actual_tracked_then_untracked": true,
+    "expected_globally_sorted_by_path": true,
+    "ordering_only_mismatch": true,
+    "product_assertion_failure_observed": false,
+    "method": "Pure reproduction of archived controller expression and RAW lists; no local Git/native execution."
+  },
+  "reached": [
+    "PreSDK request/workflow20pins/capacity admission",
+    "Four native helper controls",
+    "Exact2703 baseline source binding",
+    "Go1.26.12 linux/amd64 CGO1 environment and SDK6 capture",
+    "Readonly gofmt17 clean",
+    "Second unchanged baseline source binding",
+    "All10 original preimages captured",
+    "All17 candidate payload writes followed by scope comparison"
+  ],
+  "not_reached": [
+    "Candidate staging/index tree proof/runner-local candidate commit",
+    "Dependencies SQLite preparation",
+    "Candidate Go-list/build-tag binding",
+    "Compilation/selected normal and race tests",
+    "Success final SDK/source gates"
+  ],
+  "source_integrity": {
+    "baseline_paths": 2703,
+    "baseline_tree_rebuilt": "5ab754376332c0ca38c0925766450594730c73a0",
+    "archived_original_preimages": 10,
+    "final_original_path_hashes": 2703,
+    "expected_overlay_mismatches": 10,
+    "other_original_entries_unchanged": 2693,
+    "added7_actual_bytes_not_in_final_source_map": "Archived input bytes and exact status names retained; final source snapshot enumerates original baseline paths only because candidate creation did not complete.",
+    "inputs_mismatches": [],
+    "SDK6_failure_final_mismatches": []
+  },
+  "runtime_controls": {
+    "receipts": 24,
+    "positive_exit0_ok": 22,
+    "expected_negative_helpers_exit_minus15": 2,
+    "cleanup_journal_entries": 240,
+    "absence_skipKILL": 24,
+    "KILL": 0,
+    "OS_errors": 0,
+    "four_helper_controls_passed": true,
+    "native_KILL_or_EPERM_branches_executed": false
+  },
+  "native_host": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "machine": "x86_64",
+    "host_platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "system": "Linux"
+  },
+  "resources": {
+    "observations": 61,
+    "minimum_root_disk_bytes": 93637623808,
+    "minimum_root_MemAvailable_estimate_bytes": 15108616192,
+    "controller_seconds": 9.756218204,
+    "formatter17_clean": true
+  },
+  "findings": [
+    {
+      "severity": "BLOCKING_NATIVE_ACCEPTANCE",
+      "location": "archived qualify.py create_candidate ordered unstaged comparison",
+      "detail": "List order differs despite exact17 allowed path/status tuples. Linux V1 stops before staging and selected tests."
+    }
+  ]
+}

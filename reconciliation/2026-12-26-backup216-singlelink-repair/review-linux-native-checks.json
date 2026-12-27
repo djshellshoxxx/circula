@@ -1,0 +1,216 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_RETAINED_NATIVE_FAILURE_NOT_QUALIFIED",
+  "zip": {
+    "bytes": 692638,
+    "sha256": "1e1d86097ea982f53dcf858983e048057e59a80c9bf8c11f89eecb6ac22533be",
+    "crc_unique_safe_members": 95
+  },
+  "log": {
+    "bytes": 119506,
+    "sha256": "7e3b6fb53aaf6403d53c933b2b95347e04805f6b44d2e063cf1f194de34120cb",
+    "lines": 750,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 94,
+  "receipts": 24,
+  "raw_streams": 48,
+  "raw_bytes": 632295,
+  "stderr_bytes": 0,
+  "controller_result": {
+    "commands": 24,
+    "error": "RuntimeError('candidate source scope mismatch before staging')",
+    "minimum": {
+      "disk": 93637623808,
+      "memory": 15108616192
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 0,
+    "native_go_test_events_started": false,
+    "native_go_test_started_events": 0,
+    "native_linux_selected_tests_started": false,
+    "packaged_application_started": false,
+    "phase": "candidate_creation",
+    "race_requested": true,
+    "retention_normal_passed": false,
+    "retention_race_passed": false,
+    "retention_tests_executed": false,
+    "seconds": 9.756218204,
+    "status": "BLOCKED_OR_UNEXPECTED_FAILURE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "go_test_commands_attempted": 0,
+  "actual_run_events": [],
+  "normal_summary_present": false,
+  "race_summary_present": false,
+  "candidate_commit_present": false,
+  "cleanup_errors": [],
+  "actual_commands": [
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "positive",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "descendant",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "deadline",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/native_controls.py",
+      "--fixture",
+      "output",
+      "/home/runner/work/_temp/backup216-singlelink-linux-native-evidence/tmp/native-controls"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.mod"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.sum"
+    ],
+    [
+      "git",
+      "ls-tree",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    [
+      "go",
+      "version"
+    ],
+    [
+      "go",
+      "env",
+      "-json",
+      "GOROOT",
+      "GOMOD",
+      "CGO_ENABLED",
+      "GOVERSION",
+      "GOTOOLCHAIN",
+      "GOOS",
+      "GOARCH",
+      "GOFLAGS"
+    ],
+    [
+      "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt",
+      "-l",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_verify.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_unix.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_windows.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/lock_other.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/serve.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_retention_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_rollback_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backupcrypt.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/backup_safety_regression_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_current_keeper_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_probe_windows_controls_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_retention_remove_errors_test.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_other.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/fileident_link_windows.go",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile/zz_singlelink_windows_test.go"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "--abbrev-ref",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.mod"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD:go.sum"
+    ],
+    [
+      "git",
+      "ls-tree",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ]
+  ],
+  "bounds": [
+    "Retained terminal failure is not selected Go acceptance; no missing phase is inferred executed.",
+    "Archive bytes/RAW/log and metadata review only; no local native Go execution."
+  ]
+}

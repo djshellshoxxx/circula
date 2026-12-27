@@ -1,0 +1,18 @@
+{
+  "scope": "Pure synthetic Go JSON and metadata-only tree reconstruction; no native artifact acceptance, Go, SDK or product execution.",
+  "synthetic_positive": {
+    "events": 118,
+    "top_pass": 27,
+    "sub_pass": 31,
+    "package_pass": 1,
+    "skip_fail": 0
+  },
+  "rejected_mutants": 232,
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "source_entries": [
+    2703,
+    2710
+  ],
+  "checker_sha256": "17878e1108f0661a507a5e59a511c880de5575bf0ae8e8fcc05e26ff9d2d65bf"
+}

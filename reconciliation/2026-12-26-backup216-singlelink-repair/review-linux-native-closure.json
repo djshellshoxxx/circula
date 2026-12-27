@@ -1,0 +1,46 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_LOCAL_V1_FAILURE_CLOSURE_NOT_NATIVE_QUALIFICATION",
+  "finished": true,
+  "run": 52030912097,
+  "job": 160876897821,
+  "artifact": 17943898372,
+  "checks": {
+    "root_failure_evidence_matches_independent_artifact_review": true,
+    "exact_closure_workflow_only_adds_executed_launch_sha_guard": true,
+    "request_only_OPENtrue_to_CLOSEDfalse": true,
+    "executed_OPEN_original_bytes_immutable": true,
+    "native_final_tracked_source_paths": 2703,
+    "expected_source_overlay_mismatches": 10,
+    "new_untracked_absent_from_final_source_map": 7,
+    "stable_inputs21_and_SDK6": true,
+    "native_candidate2710_map_or_commit_or_GoList_compile_tests": false
+  },
+  "pins": {
+    "linux-failure-evidence.json": {
+      "bytes": 2419,
+      "sha256": "af03f7c06717052f3882c829663aa4d171fd2a6bea013135586ee827536d0b87"
+    },
+    "linux-closure-workflow.yml": {
+      "bytes": 3617,
+      "sha256": "a21d51233ea8edcc8d074465bfbc3e3bab985cda4a8f5e495e89d04c04dbecbd"
+    },
+    "linux-profile/request.json": {
+      "bytes": 10290,
+      "sha256": "8133c577492361c777cbbe6b7330d6a25ce8a5631d6b5247ba7d06ddef9d29fd"
+    },
+    "linux-profile/executed-request.json": {
+      "bytes": 10287,
+      "sha256": "7972852a8cb6e20207d81a99bb8b33f89690b9d414afd7a1c1288297d2ad9cb6"
+    },
+    "review-linux-native.json": {
+      "bytes": 12476,
+      "sha256": "a07203e72ace9b6b197b39cd8843d333f2051a9d9f6e55e6a585598bc036c932"
+    }
+  },
+  "bounds": [
+    "Local closure and staged guard reviewed only; no closure publication/ref/action performed or inferred.",
+    "V1 retained failure remains failure; new17 exactscope predicate and new profile review required before any V2 launch.",
+    "No source/globalowner/integrationauthority/main/formal/protection/deployment acceptance claim."
+  ]
+}
