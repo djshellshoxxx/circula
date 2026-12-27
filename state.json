@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-main-combination-windows-feasibility-20261227",
       "owner": "circula-windows-combination-feasibility-root-20261227",
-      "status": "active_source_feasibility_and_admission_contract",
-      "workers_finished": false,
+      "status": "released_source_feasibility_contract_tested_windows_native_unexecuted",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
@@ -21,7 +21,23 @@
         "local circula-backup216-main-windows-feasibility-20261227"
       ],
       "acceptance": "Concrete source-bound compatibility findings and machine-readable admission contract with fail-closed synthetic negative tests and independent source/contract review; retain originals/new attempts. Distinguish feasibility/preparation from native runtime and fullCI/formal approval.",
-      "next": "Finish contract/source comparison, guarded checks, independent review; preserve outputs and release. Native Windows combination remains unexecuted until separately reviewed full profile."
+      "next": "Ownscope released. Implement/review genuine new711Windows nativeprofile/controller (retainedPEbuildinfo/packagecwd/newmaincomposition/TRACEreuse/normalGitconfig/explicitCGO0controls) beforelaunch. No oldprofile reruns/adoption/integrationtransfer; actualownerremainsACTIVE.",
+      "writer": "windows_contract_writer_r2 explicitlyFINISHED;9guardedmethods/no subprocess/native-library attempts;11frozen publicfiles.",
+      "reviewer": "windows_contract_review_r2 explicitlyFINISHED/39independentchecks+49finalbindings/zeroopenfindings/5c4005f8804c807e8f1a24ccebc9e76491a0c437a49d620a6b188dac972fea63; notformal/native.",
+      "result": "Source-pinned declaration contract aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d and purePythonvalidator77ccf41a670411d67a2b71e6d2d7cadb45ff4295c7c4ec7f6a7694fb46ac0d8f implemented/tested; source-derived71PASSIDs+originalskip+pkg73 are unexecuted obligations. Declarationsnotauthenticated/attested; futurecontrollermeasurement/nativegates required.",
+      "handoff": "reconciliation/2026-12-27-backup216-main-windows-feasibility/README.md",
+      "metrics": {
+        "branches": 266,
+        "PR_before": 35,
+        "PR_after": 35,
+        "own_product_branches": 0,
+        "PR_changes": 0,
+        "merges": 0,
+        "native_runs": 0,
+        "Go_commands": 0,
+        "activation": 0,
+        "deployment": 0
+      }
     },
     {
       "id": "CORE-backup216-evidence-storage-binding-20261227",

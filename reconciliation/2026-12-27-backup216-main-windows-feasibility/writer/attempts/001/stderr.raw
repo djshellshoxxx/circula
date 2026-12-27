@@ -1,0 +1,14 @@
+test_benign_config_pointer_allowed (test_admission.AdmissionTests.test_benign_config_pointer_allowed) ... ok
+test_binding_metadata_mutants (test_admission.AdmissionTests.test_binding_metadata_mutants) ... ok
+test_claims_and_boolean_types (test_admission.AdmissionTests.test_claims_and_boolean_types) ... ok
+test_event_disposition_and_diagnostics (test_admission.AdmissionTests.test_event_disposition_and_diagnostics) ... ok
+test_event_loss_duplicate_bad_terminal (test_admission.AdmissionTests.test_event_loss_duplicate_bad_terminal) ... ok
+test_golist_mutants (test_admission.AdmissionTests.test_golist_mutants) ... ok
+test_positive_shape_only (test_admission.AdmissionTests.test_positive_shape_only) ... ok
+test_resource_controls_integrity (test_admission.AdmissionTests.test_resource_controls_integrity) ... ok
+test_source_and_mode_mutants (test_admission.AdmissionTests.test_source_and_mode_mutants) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.019s
+
+OK

@@ -1,0 +1,237 @@
+{
+  "status": "APPROVED_SOURCE_PREPARATION_ONLY_NATIVE_WINDOWS_UNEXECUTED",
+  "findings_open": [],
+  "independent_checks": 39,
+  "final_binding_checks": 49,
+  "final_bindings": [
+    {
+      "check": "39 independent synthetic and reference checks passed",
+      "PASS": true
+    },
+    {
+      "check": "zero forbidden independent process/network attempts",
+      "PASS": true
+    },
+    {
+      "check": "final unchanged independent-reviewed source admission.py",
+      "PASS": true
+    },
+    {
+      "check": "final unchanged independent-reviewed source admission-contract.json",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file admission-contract.json",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file admission.py",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file test_admission.py",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file run_guarded.py",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file README.md",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file source-input-manifest.json",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file reference/source-records.json",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file attempts/001/report.json",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file attempts/001/stdout.raw",
+      "PASS": true
+    },
+    {
+      "check": "frozen public file attempts/001/stderr.raw",
+      "PASS": true
+    },
+    {
+      "check": "source input selection.json",
+      "PASS": true
+    },
+    {
+      "check": "source input main-tree.json",
+      "PASS": true
+    },
+    {
+      "check": "source input path-matrix.json",
+      "PASS": true
+    },
+    {
+      "check": "source input union-proof.json",
+      "PASS": true
+    },
+    {
+      "check": "source input trace-reuse-proof.json",
+      "PASS": true
+    },
+    {
+      "check": "source input request.json",
+      "PASS": true
+    },
+    {
+      "check": "source input generated-TRACEABILITY.md",
+      "PASS": true
+    },
+    {
+      "check": "source input main-inputs/cmd/circula/ops_readiness_test.go",
+      "PASS": true
+    },
+    {
+      "check": "source input main-inputs/cmd/circula/backup_status.go",
+      "PASS": true
+    },
+    {
+      "check": "source input cwd-proof/upgrade_test.go",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-profile-notes.json",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-qualify_windows.py",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-request.json",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-windows-profile.json",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-windows_results.py",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-windows_runtime.py",
+      "PASS": true
+    },
+    {
+      "check": "source input reference/windows-workflow.yml",
+      "PASS": true
+    },
+    {
+      "check": "same archived Linux source identity main",
+      "PASS": true
+    },
+    {
+      "check": "same archived Linux source identity main_tree",
+      "PASS": true
+    },
+    {
+      "check": "same archived Linux source identity aid_tree",
+      "PASS": true
+    },
+    {
+      "check": "same archived Linux source identity pretrace_tree",
+      "PASS": true
+    },
+    {
+      "check": "same archived Linux source identity final_tree",
+      "PASS": true
+    },
+    {
+      "check": "actual recovered original TRACE bound",
+      "PASS": true
+    },
+    {
+      "check": "four new untagged ops roots no literal subtests",
+      "PASS": true
+    },
+    {
+      "check": "specific source build tag fileident_link_windows.go",
+      "PASS": true
+    },
+    {
+      "check": "specific source build tag zz_singlelink_supported_test.go",
+      "PASS": true
+    },
+    {
+      "check": "specific source build tag fileident_link_unknown.go",
+      "PASS": true
+    },
+    {
+      "check": "specific source build tag zz_singlelink_unknown_test.go",
+      "PASS": true
+    },
+    {
+      "check": "writer nine guarded Python methods only",
+      "PASS": true
+    },
+    {
+      "check": "actual guarded input snapshot admission.py",
+      "PASS": true
+    },
+    {
+      "check": "actual guarded input snapshot test_admission.py",
+      "PASS": true
+    },
+    {
+      "check": "actual guarded input snapshot admission-contract.json",
+      "PASS": true
+    },
+    {
+      "check": "actual guarded input snapshot run_guarded.py",
+      "PASS": true
+    },
+    {
+      "check": "source/preparation and mode/new-obligation limits explicit",
+      "PASS": true
+    },
+    {
+      "check": "working-draft and normalized-copy provenance limits explicit",
+      "PASS": true
+    }
+  ],
+  "hashes": {
+    "README.md": "d61cc30d5509b52d7a0b7a506003f7e4bdfd7be3de7fd8c034f331b27346098e",
+    "public-files.json": "1e155bb7673d1a2165b4dc481543302c33b983d66c3b571ad83005f16b668d84",
+    "admission.py": "77ccf41a670411d67a2b71e6d2d7cadb45ff4295c7c4ec7f6a7694fb46ac0d8f",
+    "admission-contract.json": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d",
+    "check-002.py": "94860507ac193e507d956567afd2aafa36ead24ca02b269189f74c7691951982",
+    "review-002-report.json": "9ee3d932c36084a999332206e95b503e1d71deac0b52059e36dff68756a58a1f",
+    "finalizer": "ced7a108360a52d57d1e9ea0e48ff41f4222e55898b868ceba27905733e618da"
+  },
+  "source_facts": {
+    "future_selected_roots": 36,
+    "future_pass_roots": 34,
+    "future_pass_subtests": 37,
+    "future_unique_pass_identities": 71,
+    "unchanged_original_skip": 1,
+    "Unix_build_exclusion": 1,
+    "package_pass_terminal": 1,
+    "future_terminal_events": 73,
+    "target": "711dadb7c09af8cb98a7990173c243b922cebc7c Windows2022 Go1.26.12/windowsamd64/CGO0 normal only"
+  },
+  "review_repairs": "GoList module/error/Name binding, malformed present Test, normal configuration pointers and accumulated runtime diagnostic checks repaired before writer first guarded run. No native/product failure or assertion waiver. Independent check001 fixture omitted newly required Name and failed before positive validation; check002 corrected only reviewer fixture, passed39. Scripts and tool outputs retained; source-read and independent stdout/stderr are in original tool responses, not separately captured filesystem RAW; no reconstruction claimed.",
+  "limits": [
+    "Declaration consistency only; no authenticity, native runtime, Go discovery/parse/compile, dependency portability, environment readiness, fullsuite, CI, formal/protection/main/adoption qualification.",
+    "OldWindows801b source/runtime guarantees cannot transfer to new711 composition; retained PE metadata and cwd obligations are new.",
+    "Expected target counts are source derived, not newly discovered/executed Go tests; package terminal is not a test.",
+    "Contract must be pinned by a separate reviewed future evidence adapter; attacker-selected contracts are not a trust claim.",
+    "Root fresh mainCGO1 baseline CI and actualsource/sourceinput references are separate; intended CGO0 contract refusesCGO1.",
+    "Only one immutable Windows request independently fetched fresh; old reference files bound by its pins and writer original API-text record; recovered Linux input hashes directly verified.",
+    "Old local roots remain inaccessible; no lost RAW/reviews/cache reconstructed, no closed profile edited or rerun.",
+    "JobObject assignment gap and cooperative resource/SDK boundary limits remain unchanged; no process-control execution in review.",
+    "Root publication/final census/ref/ownership guards remain separate."
+  ],
+  "reviewer_explicitly_finished": true
+}

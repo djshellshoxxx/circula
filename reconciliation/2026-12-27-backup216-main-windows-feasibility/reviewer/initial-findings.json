@@ -1,0 +1,12 @@
+{
+  "scope": "Source/preparation review only; no Windows or Go execution",
+  "initial_source_observation": "Read writer/admission.py through exec tool output before freeze. That source-read output is retained in conversation, not a separately captured original filesystem RAW snapshot.",
+  "findings": [
+    {"id": "F1", "problem": "GoList declaration gate omitted Module binding, Error and Incomplete checks present in historical Windows controller.", "required": "Reject missing/wrong/replaced/non-main module and error/incomplete declarations; preserve source/module binding."},
+    {"id": "F2", "problem": "Falsy Test values were treated as package frames, accepting malformed Test:false/0/null package terminal declarations.", "required": "Package events require absent Test; present Test must be a nonempty string."},
+    {"id": "F3", "problem": "Forbidding every GIT_CONFIG_SYSTEM/GLOBAL key also rejects benign normal configuration pointers.", "required": "Distinguish declared suppression from benign pointers without reading configuration contents or secret environment."}
+  ],
+  "writer_notified": true,
+  "native_product_failure_claimed": false,
+  "qualification_or_runtime_claimed": false
+}

@@ -1,0 +1,173 @@
+{
+  "status": "PASS_SOURCE_AND_SYNTHETIC_DECLARATION_REVIEW_ONLY",
+  "checks": [
+    {
+      "check": "independent immutable request pins windows-profile.json",
+      "PASS": true
+    },
+    {
+      "check": "independent immutable request pins qualify_windows.py",
+      "PASS": true
+    },
+    {
+      "check": "independent immutable request pins windows_results.py",
+      "PASS": true
+    },
+    {
+      "check": "independent immutable request pins windows_runtime.py",
+      "PASS": true
+    },
+    {
+      "check": "exact old selection plus four main ops roots",
+      "PASS": true
+    },
+    {
+      "check": "explicit intended CGO0 normal mode",
+      "PASS": true
+    },
+    {
+      "check": "positive synthetic declarations never attest authenticity",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module Main",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module Path",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module Dir",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module GoMod",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module GoVersion",
+      "PASS": true
+    },
+    {
+      "check": "wrong/replaced module Replace",
+      "PASS": true
+    },
+    {
+      "check": "package Error",
+      "PASS": true
+    },
+    {
+      "check": "package Incomplete",
+      "PASS": true
+    },
+    {
+      "check": "malformed package Test False",
+      "PASS": true
+    },
+    {
+      "check": "malformed package Test 0",
+      "PASS": true
+    },
+    {
+      "check": "malformed package Test None",
+      "PASS": true
+    },
+    {
+      "check": "malformed package Test ''",
+      "PASS": true
+    },
+    {
+      "check": "wrong GOOS windows-wrong",
+      "PASS": true
+    },
+    {
+      "check": "wrong GOOS linux",
+      "PASS": true
+    },
+    {
+      "check": "CGO1 is distinct mode",
+      "PASS": true
+    },
+    {
+      "check": "race not this mode",
+      "PASS": true
+    },
+    {
+      "check": "retained runtime ROOT cwd",
+      "PASS": true
+    },
+    {
+      "check": "wrong GOMOD",
+      "PASS": true
+    },
+    {
+      "check": "dirty binary stamp",
+      "PASS": true
+    },
+    {
+      "check": "missing package pass",
+      "PASS": true
+    },
+    {
+      "check": "extra event after terminal",
+      "PASS": true
+    },
+    {
+      "check": "duplicate run",
+      "PASS": true
+    },
+    {
+      "check": "substituted unexpected identity",
+      "PASS": true
+    },
+    {
+      "check": "missing ignore source",
+      "PASS": true
+    },
+    {
+      "check": "skip waived to pass",
+      "PASS": true
+    },
+    {
+      "check": "native claim false integer",
+      "PASS": true
+    },
+    {
+      "check": "boolean exit",
+      "PASS": true
+    },
+    {
+      "check": "regenerated TRACE",
+      "PASS": true
+    },
+    {
+      "check": "diagnostic split across output chunks",
+      "PASS": true
+    },
+    {
+      "check": "benign global config pointer retained",
+      "PASS": true
+    },
+    {
+      "check": "zero forbidden process/network attempts",
+      "PASS": true
+    },
+    {
+      "check": "source unchanged through independent checks",
+      "PASS": true
+    }
+  ],
+  "source_hashes": {
+    "admission.py": "77ccf41a670411d67a2b71e6d2d7cadb45ff4295c7c4ec7f6a7694fb46ac0d8f",
+    "admission-contract.json": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d"
+  },
+  "forbidden_attempts": [],
+  "limits": [
+    "No native Windows, Go, SDK, wrapper, controller, PR/ref or workflow execution.",
+    "Synthetic declarations are shape/consistency controls, not actual evidence measurements or authenticity proof.",
+    "Historical Windows immutable request freshly fetched independently; other source files checked against its pins and supplied recovered inputs.",
+    "Contract must be separately pinned/reviewed by any future controller; passing with an attacker-chosen contract is not a trust claim.",
+    "Initial source findings and writer repairs are preparation defects, not native/product failures."
+  ]
+}

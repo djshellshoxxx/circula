@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "unittest_methods": 9,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "forbidden_process_or_native_library_attempts": [],
+  "input_sha256": {
+    "admission.py": "77ccf41a670411d67a2b71e6d2d7cadb45ff4295c7c4ec7f6a7694fb46ac0d8f",
+    "test_admission.py": "f3d441a7efda0cf1b6f790072be673edf62284803abc27b25f46d9d873ea391c",
+    "admission-contract.json": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d",
+    "run_guarded.py": "e29f81c8ae2391edfde7ecf3a4ae87b90d233b10f92899016ea8bb437db3a6aa"
+  },
+  "native_Windows_Go_tests_executed": 0,
+  "scope": "Synthetic declaration-contract tests only; no actual evidence authenticity, source execution or platform readiness proven."
+}

@@ -1,0 +1,261 @@
+﻿2026-12-27T10:11:27.0881624Z Current runner version: '2.338.2'
+2026-12-27T10:11:27.0914959Z ##[group]Runner Image Provisioner
+2026-12-27T10:11:27.0916023Z Hosted Compute Agent
+2026-12-27T10:11:27.0916813Z Version: 20261207.648
+2026-12-27T10:11:27.0917614Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-27T10:11:27.0919116Z Build Date: 2026-12-07T12:11:09Z
+2026-12-27T10:11:27.0920115Z Worker ID: {fdf246f8-96dc-4b20-a14d-f2121139ec11}
+2026-12-27T10:11:27.0921568Z Region: northcentralus
+2026-12-27T10:11:27.0922315Z Cloud: Azure
+2026-12-27T10:11:27.0923035Z ##[endgroup]
+2026-12-27T10:11:27.0924997Z ##[group]Operating System
+2026-12-27T10:11:27.0925956Z Microsoft Windows Server 2022
+2026-12-27T10:11:27.0926826Z 10.0.20348
+2026-12-27T10:11:27.0927487Z Datacenter
+2026-12-27T10:11:27.0928109Z ##[endgroup]
+2026-12-27T10:11:27.0928865Z ##[group]Runner Image
+2026-12-27T10:11:27.0929612Z Image: windows-2022
+2026-12-27T10:11:27.0930328Z Version: 20261213.394.1
+2026-12-27T10:11:27.0933166Z Included Software: https://github.com/actions/runner-images/blob/win22/20261213.394/images/windows/Windows2022-Readme.md
+2026-12-27T10:11:27.0935345Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261213.394
+2026-12-27T10:11:27.0936579Z ##[endgroup]
+2026-12-27T10:11:27.0938067Z ##[group]GITHUB_TOKEN Permissions
+2026-12-27T10:11:27.0940788Z Contents: read
+2026-12-27T10:11:27.0941532Z Metadata: read
+2026-12-27T10:11:27.0942206Z ##[endgroup]
+2026-12-27T10:11:27.0944948Z Secret source: Actions
+2026-12-27T10:11:27.0946121Z Cache mode: write
+2026-12-27T10:11:27.0947079Z Prepare workflow directory
+2026-12-27T10:11:27.1391001Z Prepare all required actions
+2026-12-27T10:11:27.1445347Z Getting action download info
+2026-12-27T10:11:27.4337253Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-27T10:11:27.5336394Z Download action repository 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' (SHA:d8cbb8045d7f43706b9177cceb36c1f91a6644d5)
+2026-12-27T10:11:28.0353241Z Complete job name: test (windows-2022)
+2026-12-27T10:11:28.2088702Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-27T10:11:28.2090326Z with:
+2026-12-27T10:11:28.2090865Z   persist-credentials: false
+2026-12-27T10:11:28.2091764Z   repository: djshellshoxxx/circula
+2026-12-27T10:11:28.2095971Z   token: ***
+2026-12-27T10:11:28.2096394Z   ssh-strict: true
+2026-12-27T10:11:28.2096860Z   ssh-user: git
+2026-12-27T10:11:28.2097334Z   clean: true
+2026-12-27T10:11:28.2097778Z   sparse-checkout-cone-mode: true
+2026-12-27T10:11:28.2098354Z   fetch-depth: 1
+2026-12-27T10:11:28.2098811Z   fetch-tags: false
+2026-12-27T10:11:28.2099252Z   show-progress: true
+2026-12-27T10:11:28.2099757Z   lfs: false
+2026-12-27T10:11:28.2100204Z   submodules: false
+2026-12-27T10:11:28.2100693Z   set-safe-directory: true
+2026-12-27T10:11:28.2101208Z   allow-unsafe-pr-checkout: false
+2026-12-27T10:11:28.2102034Z ##[endgroup]
+2026-12-27T10:11:28.3574481Z Syncing repository: djshellshoxxx/circula
+2026-12-27T10:11:28.3576467Z ##[group]Getting Git version info
+2026-12-27T10:11:28.3577068Z Working directory is 'D:\a\circula\circula'
+2026-12-27T10:11:28.4436935Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-27T10:11:28.7647888Z git version 2.56.1.windows.2
+2026-12-27T10:11:28.7687114Z ##[endgroup]
+2026-12-27T10:11:28.7702469Z Temporarily overriding HOME='D:\a\_temp\9a932d5b-60bf-4e91-ac01-46d9ce927d32' before making global git config changes
+2026-12-27T10:11:28.7703985Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-27T10:11:28.7712534Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\circula\circula
+2026-12-27T10:11:28.8406091Z Deleting the contents of 'D:\a\circula\circula'
+2026-12-27T10:11:28.8410453Z ##[group]Determining repository object format
+2026-12-27T10:11:28.8412979Z ##[endgroup]
+2026-12-27T10:11:28.8414569Z ##[group]Initializing the repository
+2026-12-27T10:11:28.8424488Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\circula\circula
+2026-12-27T10:11:28.9724071Z Initialized empty Git repository in D:/a/circula/circula/.git/
+2026-12-27T10:11:28.9773380Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/djshellshoxxx/circula
+2026-12-27T10:11:29.0352378Z ##[endgroup]
+2026-12-27T10:11:29.0354778Z ##[group]Disabling automatic garbage collection
+2026-12-27T10:11:29.0361045Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-27T10:11:29.0764463Z ##[endgroup]
+2026-12-27T10:11:29.0766877Z ##[group]Setting up auth
+2026-12-27T10:11:29.0768243Z Removing SSH command configuration
+2026-12-27T10:11:29.0775549Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T10:11:29.1212118Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-27T10:11:30.5281499Z Removing HTTP extra header
+2026-12-27T10:11:30.5291530Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T10:11:30.5624805Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-27T10:11:31.0303043Z Removing includeIf entries pointing to credentials config files
+2026-12-27T10:11:31.0316153Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T10:11:31.0604727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-27T10:11:31.5336141Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-27T10:11:31.5684310Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/circula/circula/.git.path D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:31.5979037Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/circula/circula/.git/worktrees/*.path D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:31.6275494Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:31.6572081Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:31.6853740Z ##[endgroup]
+2026-12-27T10:11:31.6854329Z ##[group]Fetching the repository
+2026-12-27T10:11:31.6864914Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +92e00eb4d805d62d62c84956b86c43b3b71a4350:refs/remotes/origin/main
+2026-12-27T10:11:33.4154631Z From https://github.com/djshellshoxxx/circula
+2026-12-27T10:11:33.4156607Z  * [new ref]         92e00eb4d805d62d62c84956b86c43b3b71a4350 -> origin/main
+2026-12-27T10:11:33.4202241Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-27T10:11:33.4464055Z   origin/main
+2026-12-27T10:11:33.4500982Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-27T10:11:33.4750289Z 92e00eb4d805d62d62c84956b86c43b3b71a4350
+2026-12-27T10:11:33.4776537Z ##[endgroup]
+2026-12-27T10:11:33.4777245Z ##[group]Determining the checkout info
+2026-12-27T10:11:33.4778288Z ##[endgroup]
+2026-12-27T10:11:33.4786484Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-27T10:11:33.5101516Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-27T10:11:33.5382082Z ##[group]Checking out the ref
+2026-12-27T10:11:33.5390089Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-27T10:11:34.1550125Z Switched to a new branch 'main'
+2026-12-27T10:11:34.1559961Z branch 'main' set up to track 'origin/main'.
+2026-12-27T10:11:34.1618875Z ##[endgroup]
+2026-12-27T10:11:34.1948924Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-27T10:11:34.2220738Z 92e00eb4d805d62d62c84956b86c43b3b71a4350
+2026-12-27T10:11:34.2254412Z ##[group]Removing auth
+2026-12-27T10:11:34.2254975Z Removing SSH command configuration
+2026-12-27T10:11:34.2263452Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T10:11:34.2558401Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-27T10:11:34.7188262Z Removing HTTP extra header
+2026-12-27T10:11:34.7196738Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T10:11:34.7487300Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-27T10:11:35.2183373Z Removing includeIf entries pointing to credentials config files
+2026-12-27T10:11:35.2188910Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T10:11:35.2442600Z includeif.gitdir:D:/a/circula/circula/.git.path
+2026-12-27T10:11:35.2443429Z includeif.gitdir:D:/a/circula/circula/.git/worktrees/*.path
+2026-12-27T10:11:35.2446513Z includeif.gitdir:/github/workspace/.git.path
+2026-12-27T10:11:35.2447747Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-27T10:11:35.2478107Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/circula/circula/.git.path
+2026-12-27T10:11:35.2732104Z D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:35.2770162Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/circula/circula/.git.path D\:\\a\\_temp\\git\-credentials\-ca1296e2\-dda7\-4d21\-9f59\-8081f20948fb\.config
+2026-12-27T10:11:35.3057378Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/circula/circula/.git/worktrees/*.path
+2026-12-27T10:11:35.3304054Z D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:35.3340228Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/circula/circula/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-ca1296e2\-dda7\-4d21\-9f59\-8081f20948fb\.config
+2026-12-27T10:11:35.3622329Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-27T10:11:35.3868080Z /github/runner_temp/git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:35.3901691Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ca1296e2\-dda7\-4d21\-9f59\-8081f20948fb\.config
+2026-12-27T10:11:35.4187614Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-27T10:11:35.4436384Z /github/runner_temp/git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config
+2026-12-27T10:11:35.4468591Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ca1296e2\-dda7\-4d21\-9f59\-8081f20948fb\.config
+2026-12-27T10:11:35.4748623Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-27T10:11:35.9741720Z Removing credentials config 'D:\a\_temp\git-credentials-ca1296e2-dda7-4d21-9f59-8081f20948fb.config'
+2026-12-27T10:11:35.9756295Z ##[endgroup]
+2026-12-27T10:11:36.0141597Z ##[group]Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+2026-12-27T10:11:36.0142299Z with:
+2026-12-27T10:11:36.0142612Z   go-version-file: go.mod
+2026-12-27T10:11:36.0142946Z   cache: true
+2026-12-27T10:11:36.0143235Z   check-latest: false
+2026-12-27T10:11:36.0145969Z   token: ***
+2026-12-27T10:11:36.0146260Z ##[endgroup]
+2026-12-27T10:11:36.1574846Z ##[group]Installed version
+2026-12-27T10:11:36.1575436Z Setup go version spec 1.26.12
+2026-12-27T10:11:36.1639642Z Found in cache @ C:\hostedtoolcache\windows\go\1.26.12\x64
+2026-12-27T10:11:36.1642669Z Added go to the path
+2026-12-27T10:11:36.1645196Z Successfully set up Go version 1.26.12
+2026-12-27T10:11:36.1646125Z ##[endgroup]
+2026-12-27T10:11:40.0985077Z [command]C:\hostedtoolcache\windows\go\1.26.12\x64\bin\go.exe env GOMODCACHE
+2026-12-27T10:11:40.1026713Z [command]C:\hostedtoolcache\windows\go\1.26.12\x64\bin\go.exe env GOCACHE
+2026-12-27T10:11:40.1280933Z C:\Users\runneradmin\go\pkg\mod
+2026-12-27T10:11:40.1298725Z C:\Users\runneradmin\AppData\Local\go-build
+2026-12-27T10:11:40.3694179Z Cache hit for: setup-go-Windows-x64-go-1.26.12-4ecfc02683e6cefc2f278086d5f85ee1f0ac0714856a2d94480789c44deac6aa
+2026-12-27T10:11:41.9797519Z Received 134217728 of 176609201 (76.0%), 87.1 MBs/sec
+2026-12-27T10:11:42.3803776Z Received 176609201 of 176609201 (100.0%), 90.0 MBs/sec
+2026-12-27T10:11:42.3806872Z Cache Size: ~168 MB (176609201 B)
+2026-12-27T10:11:42.3847273Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/b6a6f725-427f-4d79-bbe9-ac5254c3a185/cache.tzst -P -C D:/a/circula/circula --force-local --use-compress-program "zstd -d"
+2026-12-27T10:12:06.0535325Z Cache restored successfully
+2026-12-27T10:12:06.0688230Z Cache restored from key: setup-go-Windows-x64-go-1.26.12-4ecfc02683e6cefc2f278086d5f85ee1f0ac0714856a2d94480789c44deac6aa
+2026-12-27T10:12:06.0711621Z go version go1.26.12 windows/amd64
+2026-12-27T10:12:06.0711903Z 
+2026-12-27T10:12:06.0712241Z ##[group]go env
+2026-12-27T10:12:06.1458273Z set AR=ar
+2026-12-27T10:12:06.1458743Z set CC=gcc
+2026-12-27T10:12:06.1459524Z set CGO_CFLAGS=-O2 -g
+2026-12-27T10:12:06.1460068Z set CGO_CPPFLAGS=
+2026-12-27T10:12:06.1460398Z set CGO_CXXFLAGS=-O2 -g
+2026-12-27T10:12:06.1460701Z set CGO_ENABLED=1
+2026-12-27T10:12:06.1460950Z set CGO_FFLAGS=-O2 -g
+2026-12-27T10:12:06.1461261Z set CGO_LDFLAGS=-O2 -g
+2026-12-27T10:12:06.1461569Z set CXX=g++
+2026-12-27T10:12:06.1461812Z set GCCGO=gccgo
+2026-12-27T10:12:06.1462083Z set GO111MODULE=
+2026-12-27T10:12:06.1462350Z set GOAMD64=v1
+2026-12-27T10:12:06.1462635Z set GOARCH=amd64
+2026-12-27T10:12:06.1462936Z set GOAUTH=netrc
+2026-12-27T10:12:06.1463209Z set GOBIN=
+2026-12-27T10:12:06.1463535Z set GOCACHE=C:\Users\runneradmin\AppData\Local\go-build
+2026-12-27T10:12:06.1463910Z set GOCACHEPROG=
+2026-12-27T10:12:06.1464225Z set GODEBUG=
+2026-12-27T10:12:06.1464547Z set GOENV=C:\Users\runneradmin\AppData\Roaming\go\env
+2026-12-27T10:12:06.1464909Z set GOEXE=.exe
+2026-12-27T10:12:06.1465184Z set GOEXPERIMENT=
+2026-12-27T10:12:06.1465487Z set GOFIPS140=off
+2026-12-27T10:12:06.1465763Z set GOFLAGS=
+2026-12-27T10:12:06.1466580Z set GOGCCFLAGS=-m64 -mthreads -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=C:\Users\RUNNER~1\AppData\Local\Temp\go-build3380272598=/tmp/go-build -gno-record-gcc-switches
+2026-12-27T10:12:06.1467362Z set GOHOSTARCH=amd64
+2026-12-27T10:12:06.1467679Z set GOHOSTOS=windows
+2026-12-27T10:12:06.1467957Z set GOINSECURE=
+2026-12-27T10:12:06.1468520Z set GOMOD=D:\a\circula\circula\go.mod
+2026-12-27T10:12:06.1468897Z set GOMODCACHE=C:\Users\runneradmin\go\pkg\mod
+2026-12-27T10:12:06.1469323Z set GONOPROXY=
+2026-12-27T10:12:06.1469648Z set GONOSUMDB=
+2026-12-27T10:12:06.1469909Z set GOOS=windows
+2026-12-27T10:12:06.1470264Z set GOPATH=C:\Users\runneradmin\go
+2026-12-27T10:12:06.1470563Z set GOPRIVATE=
+2026-12-27T10:12:06.1470922Z set GOPROXY=https://proxy.golang.org,direct
+2026-12-27T10:12:06.1471300Z set GOROOT=C:\hostedtoolcache\windows\go\1.26.12\x64
+2026-12-27T10:12:06.1473709Z set GOSUMDB=sum.golang.org
+2026-12-27T10:12:06.1474073Z set GOTELEMETRY=local
+2026-12-27T10:12:06.1474437Z set GOTELEMETRYDIR=C:\Users\runneradmin\AppData\Roaming\go\telemetry
+2026-12-27T10:12:06.1474899Z set GOTMPDIR=
+2026-12-27T10:12:06.1475184Z set GOTOOLCHAIN=local
+2026-12-27T10:12:06.1475585Z set GOTOOLDIR=C:\hostedtoolcache\windows\go\1.26.12\x64\pkg\tool\windows_amd64
+2026-12-27T10:12:06.1476017Z set GOVCS=
+2026-12-27T10:12:06.1476284Z set GOVERSION=go1.26.12
+2026-12-27T10:12:06.1476674Z set GOWORK=
+2026-12-27T10:12:06.1476945Z set PKG_CONFIG=pkg-config
+2026-12-27T10:12:06.1477140Z 
+2026-12-27T10:12:06.1477580Z ##[endgroup]
+2026-12-27T10:12:06.1777938Z ##[group]Run go test -count=1 -timeout=20m ./...
+2026-12-27T10:12:06.1778580Z [36;1mgo test -count=1 -timeout=20m ./...[0m
+2026-12-27T10:12:07.8549377Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-27T10:12:07.8549823Z env:
+2026-12-27T10:12:07.8550153Z   GOTOOLCHAIN: local
+2026-12-27T10:12:07.8550421Z ##[endgroup]
+2026-12-27T10:18:29.8245440Z ok  	github.com/djshellshoxxx/circula/cmd/circula	359.932s
+2026-12-27T10:18:29.8247384Z ok  	github.com/djshellshoxxx/circula/internal/api	250.554s
+2026-12-27T10:18:29.8248117Z ok  	github.com/djshellshoxxx/circula/internal/contract	14.869s
+2026-12-27T10:18:29.8249345Z ok  	github.com/djshellshoxxx/circula/internal/domain	0.198s
+2026-12-27T10:18:29.8250311Z ok  	github.com/djshellshoxxx/circula/internal/econ	0.544s
+2026-12-27T10:18:29.8251256Z ok  	github.com/djshellshoxxx/circula/internal/econ/sim	0.164s
+2026-12-27T10:18:29.8251974Z ok  	github.com/djshellshoxxx/circula/internal/histbal	0.033s
+2026-12-27T10:18:29.8253010Z ok  	github.com/djshellshoxxx/circula/internal/httpx	0.019s
+2026-12-27T10:18:29.8253622Z ok  	github.com/djshellshoxxx/circula/internal/integrity	0.015s
+2026-12-27T10:18:29.8254911Z ok  	github.com/djshellshoxxx/circula/internal/logx	0.018s
+2026-12-27T10:18:29.8255610Z ok  	github.com/djshellshoxxx/circula/internal/netimport	14.666s
+2026-12-27T10:18:29.8256360Z ok  	github.com/djshellshoxxx/circula/internal/passwordwork	0.025s
+2026-12-27T10:18:29.8257116Z ok  	github.com/djshellshoxxx/circula/internal/protocolcheck	0.047s
+2026-12-27T10:18:29.8257918Z ok  	github.com/djshellshoxxx/circula/internal/pwlist	0.642s
+2026-12-27T10:18:29.8258616Z ok  	github.com/djshellshoxxx/circula/internal/repository	1.553s
+2026-12-27T10:26:27.9259261Z ok  	github.com/djshellshoxxx/circula/internal/service	807.865s
+2026-12-27T10:26:27.9260228Z ok  	github.com/djshellshoxxx/circula/internal/store	736.168s
+2026-12-27T10:26:27.9262414Z ?   	github.com/djshellshoxxx/circula/internal/storetest	[no test files]
+2026-12-27T10:26:27.9263167Z ok  	github.com/djshellshoxxx/circula/internal/testutil	0.369s
+2026-12-27T10:26:27.9263855Z ok  	github.com/djshellshoxxx/circula/internal/web	231.047s
+2026-12-27T10:26:27.9264545Z ok  	github.com/djshellshoxxx/circula/internal/web/messages	0.083s
+2026-12-27T10:26:27.9265398Z ok  	github.com/djshellshoxxx/circula/scripts/argon2calibrate	0.211s
+2026-12-27T10:26:27.9266201Z ok  	github.com/djshellshoxxx/circula/scripts/sbom	0.155s
+2026-12-27T10:26:27.9266893Z ok  	github.com/djshellshoxxx/circula/scripts/traceability	8.698s
+2026-12-27T10:26:28.1498985Z Post job cleanup.
+2026-12-27T10:26:28.3802765Z [command]C:\hostedtoolcache\windows\go\1.26.12\x64\bin\go.exe env GOMODCACHE
+2026-12-27T10:26:28.4000604Z [command]C:\hostedtoolcache\windows\go\1.26.12\x64\bin\go.exe env GOCACHE
+2026-12-27T10:26:28.4198444Z C:\Users\runneradmin\go\pkg\mod
+2026-12-27T10:26:28.4315203Z C:\Users\runneradmin\AppData\Local\go-build
+2026-12-27T10:26:28.4339714Z Cache hit occurred on the primary key setup-go-Windows-x64-go-1.26.12-4ecfc02683e6cefc2f278086d5f85ee1f0ac0714856a2d94480789c44deac6aa, not saving cache.
+2026-12-27T10:26:28.4633794Z Post job cleanup.
+2026-12-27T10:26:28.6559605Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-27T10:26:28.6848792Z git version 2.56.1.windows.2
+2026-12-27T10:26:28.6917659Z Temporarily overriding HOME='D:\a\_temp\9b676856-e9f6-45ee-8ed8-342766caa8e8' before making global git config changes
+2026-12-27T10:26:28.6918472Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-27T10:26:28.6928525Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\circula\circula
+2026-12-27T10:26:28.7231360Z Removing SSH command configuration
+2026-12-27T10:26:28.7241273Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-27T10:26:28.7549480Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-27T10:26:29.2927182Z Removing HTTP extra header
+2026-12-27T10:26:29.2937626Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-27T10:26:29.3249072Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-27T10:26:29.8400985Z Removing includeIf entries pointing to credentials config files
+2026-12-27T10:26:29.8412098Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-27T10:26:29.8720789Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-27T10:26:30.4070970Z Cleaning up orphan processes

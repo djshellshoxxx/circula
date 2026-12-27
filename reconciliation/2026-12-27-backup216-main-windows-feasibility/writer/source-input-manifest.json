@@ -1,0 +1,104 @@
+[
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "selection.json",
+    "bytes": 4505,
+    "sha256": "b53f865897a34d8b648e25af245a9371a35d88774a2cf99d41b409934952cf44"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "main-tree.json",
+    "bytes": 919076,
+    "sha256": "d616e8a0de3a649dfdd3507a0d0fa650f20a83e099f5ca6a883763f2c52e8e8c"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "path-matrix.json",
+    "bytes": 11357,
+    "sha256": "2cb8b8322ec332431ac7dd9c8852f2d4167d72d0a99ebb1fa7385881e0f9dd6d"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "union-proof.json",
+    "bytes": 3293,
+    "sha256": "6b656fa5a4e2bafd5bc25ab58aa35d944d12f631ee3d7bf5550d026995edb00e"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "trace-reuse-proof.json",
+    "bytes": 457,
+    "sha256": "d0d95f2d7c5ab0fe0d79fdae6edc0d214077b7ef20b2d8a8ee4a4a7742d46e0f"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "request.json",
+    "bytes": 15549,
+    "sha256": "0c5af87dd60898c8b3c3df92941cf3e0c04b81c68b969d6fd3622813799c0cdf"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "generated-TRACEABILITY.md",
+    "bytes": 332920,
+    "sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "main-inputs/cmd/circula/ops_readiness_test.go",
+    "bytes": 4902,
+    "sha256": "b9d91e52cc6addf98f21b322a22f2e81de65d07357a3ecbf0f514161994a8e40"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "main-inputs/cmd/circula/backup_status.go",
+    "bytes": 4410,
+    "sha256": "2813554dd3ea595679abf7e967e01eceaf35332b465ac3cc0dff2d2974a573aa"
+  },
+  {
+    "origin": "recovered original V2 artifact17968190975 input",
+    "path": "cwd-proof/upgrade_test.go",
+    "bytes": 7315,
+    "sha256": "f87faf996477423bcb1981d6ae7557b6b783dd7710a677b8b3fe534637b8444b"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-profile-notes.json",
+    "bytes": 3604,
+    "sha256": "f3b806ab11c11794542be814c0390aeea9196a167dbc718e1567dd535940b3e4"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-qualify_windows.py",
+    "bytes": 19238,
+    "sha256": "3c745d648cf050c635b87f03308d175ca04e458cac1320713970583f43742f43"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-request.json",
+    "bytes": 3919,
+    "sha256": "297dabd509ace8326a94607d314e2dc9f3702b0fc250aca9d5dc98798e4aa658"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-windows-profile.json",
+    "bytes": 7081,
+    "sha256": "585191849474ab8af2c8fe0d50031eb1345b520144b420c8ba69995768dae122"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-windows_results.py",
+    "bytes": 5348,
+    "sha256": "5db5217e32e7b917dcb0bfc6411534fdfd4f9a87f02daf1f0a8332a3e1f84a26"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-windows_runtime.py",
+    "bytes": 12030,
+    "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+  },
+  {
+    "origin": "immutable public1ecba profile source; original API text preserved separately",
+    "path": "reference/windows-workflow.yml",
+    "bytes": 2639,
+    "sha256": "eb6b8c7f88394537fc4ed451297fffa634fb9904c9fa2c0055fe6025e5ec0d86"
+  }
+]

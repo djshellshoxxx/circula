@@ -1,0 +1,57 @@
+{
+  "allowed_paths": [
+    "admission-contract.json",
+    "admission.py",
+    "test_admission.py",
+    "run_guarded.py",
+    "README.md",
+    "source-input-manifest.json",
+    "reference/source-records.json",
+    "attempts/001/report.json",
+    "attempts/001/stdout.raw",
+    "attempts/001/stderr.raw"
+  ],
+  "files": {
+    "admission-contract.json": {
+      "bytes": 9338,
+      "sha256": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d"
+    },
+    "admission.py": {
+      "bytes": 9033,
+      "sha256": "77ccf41a670411d67a2b71e6d2d7cadb45ff4295c7c4ec7f6a7694fb46ac0d8f"
+    },
+    "test_admission.py": {
+      "bytes": 8493,
+      "sha256": "f3d441a7efda0cf1b6f790072be673edf62284803abc27b25f46d9d873ea391c"
+    },
+    "run_guarded.py": {
+      "bytes": 1965,
+      "sha256": "e29f81c8ae2391edfde7ecf3a4ae87b90d233b10f92899016ea8bb437db3a6aa"
+    },
+    "README.md": {
+      "bytes": 6348,
+      "sha256": "d61cc30d5509b52d7a0b7a506003f7e4bdfd7be3de7fd8c034f331b27346098e"
+    },
+    "source-input-manifest.json": {
+      "bytes": 3914,
+      "sha256": "8ee51184b198cd648cbb67e119767610ce584d436ab3e215642a8723ba4d1e2b"
+    },
+    "reference/source-records.json": {
+      "bytes": 190175,
+      "sha256": "9a69ae226d7f12c80255b122de644c3ee131ae3c2db5d5c9d0da746ed026b38a"
+    },
+    "attempts/001/report.json": {
+      "bytes": 722,
+      "sha256": "a6994e0f9f06f1190e19a29250f6b5aac11b1c10d42083bae40da50e3712653d"
+    },
+    "attempts/001/stdout.raw": {
+      "bytes": 682,
+      "sha256": "ace1f040186835e08b1e918ec7fcf43b6837754fae563ba24bcad5cdcfa5279a"
+    },
+    "attempts/001/stderr.raw": {
+      "bytes": 1009,
+      "sha256": "46ea12e7ac7454c8128bb5dd6470785432638c07c4843ae23cf01481f42e3551"
+    }
+  },
+  "excluded": "Convenient normalized reference copies, original external capsules/RAW, and local preparatory bytecode/cache are not this public subset; no missing older originals reconstructed."
+}
