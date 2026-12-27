@@ -1,0 +1,15 @@
+{
+  "PR": 189,
+  "head": "6b1c165255010a1798ab37db3feedd0433007083",
+  "run": 51464647682,
+  "job": 159038399881,
+  "failed_step": "Dependency licences against the approved list (ARC-024)",
+  "observed_error": "docs/legal/DEPENDENCIES.md is out of date; run scripts/licenses.sh",
+  "other_jobs_API": "Seven success, one skipped native-matrix job; not fresh current-main/candidate/native/formal qualification.",
+  "scope": "Read-only historical log classification only; no licence selection/allowlist changes, rerun, dependency mutation or source/integrationtransfer.",
+  "next": "Existing dependency/integrationowner generates intended combined dependency inventory once and verifies approved list/fullcurrentgates. Observed failure alone does not prove every licence accepted.",
+  "private_full_log": {
+    "bytes": 24562,
+    "sha256": "ed3f69302b49379632279094e5d81f537e8f9cc6255a7ec74b5754bdbcd41007"
+  }
+}

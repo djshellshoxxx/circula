@@ -1,0 +1,9 @@
+{
+  "scope": "Python stdlib mock/source checks only; private real Git fixture excluded",
+  "methods": 36,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "real_process_attempts": [],
+  "native_or_Go_executed": false
+}

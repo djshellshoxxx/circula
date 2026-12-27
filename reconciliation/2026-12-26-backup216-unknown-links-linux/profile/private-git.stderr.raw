@@ -1,0 +1,6 @@
+test_private_real_git_tracked_then_untracked_interleaving_reaches_next_gate (test_candidate_inventory.CandidateInventory.test_private_real_git_tracked_then_untracked_interleaving_reaches_next_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.039s
+
+OK

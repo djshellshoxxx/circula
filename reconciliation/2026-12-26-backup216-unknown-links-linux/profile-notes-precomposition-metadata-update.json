@@ -1,0 +1,43 @@
+{
+  "status": "FROZEN_PREPARED_NOT_OPEN_NATIVE_UNEXECUTED",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "tracked_paths": 2714,
+  "payloads": 22,
+  "modified": 11,
+  "added": 11,
+  "original_preimages": 11,
+  "input_pins": 26,
+  "archived_bindings_on_execution": 39,
+  "archived_bindings_accounting": "26pinned input files +OPENrequest +actualworkflow +11originalpreimages",
+  "compile": "one go test-c private OUT/cache/qualified.test then exactlyone normalJSON andoneraceJSON; buildinfo not separately extracted",
+  "GoList": "requires supportedcapabilitytesthelper; Windows andunknown platformfiles ignored; actualfallback/Windows/Mac notqualified",
+  "mock_checks": {
+    "scope": "Python stdlib mock/source checks only; private real Git fixture excluded",
+    "methods": 36,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "real_process_attempts": [],
+    "native_or_Go_executed": false
+  },
+  "privateGit_methods": 1,
+  "privateGit_children": 7,
+  "composition_nativeGit_commands": 59,
+  "request_sha256": "f26129531b553cd0d735bc4ac378901404bf9961942e697cbb0a6cc81047333a",
+  "prepared_request_equal": true,
+  "controller_sha256": "3b240ab6a7ffdbfb14f07f30382b6fc5116e0d72c1901833bb1818e853527349",
+  "workflow_sha256": "96dd03800fc3c93ca4efd81d261260164e12dd6c0e385668f91c5ba67941bc21",
+  "writer_checks_sha256": "48c717c3e0f056046ff22f1ed84f10a5d20443b4edc6cd1b172056292aa9cbf6",
+  "composition_proof_sha256": "37a5c273fc07f345245d5119bfd35549072effca6576d64142021243f69f5209",
+  "retained_initial_native17RAW_sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+  "old_runtime_and_original_test_controller_byte_exact": true,
+  "historical_inventory_control": "Original17pathRAW immutable/hashbound and refusedfornew22scope. Current22pathinventory is explicitly synthetic; privateGit provescurrenttracked11-untracked11 sequence without signing/hook bypass.",
+  "local_preparation_evidence_limits": "Latest36method guarded andprivateGit completeRAW retained. Earlier passing33method/intermediate36 mock stdout/stderr filenames were overwritten during preparation; no completehistoricalRAWretention claim/reconstruction for those runs. No failedlocalmock/nativeexecution occurred.",
+  "scope_limits": [
+    "No Go/gofmt/compile/test/race/browser/SDK/controller runtime execution locally.",
+    "No actualfallbacktarget readiness, Windows/Mac/fullsuite/formal/protection/main/adoption acceptance.",
+    "Cooperative bounds/root deadlines/sourceSDK boundary hashes/processgroup escape limitations inheritedunchanged.",
+    "Request remainsPREPARED_NOT_OPENfalse; onlyroot may OPEN/publish afterindependentreview/freshguards."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Private local Git fixture; synthetic eleven-file baseline, exact twenty-two candidate payload copies. Stops at pinned-tree gate after strict staged inventory. Not actual source801b tree/native Go qualification.",
+  "fixture_head": "c628ff0f5871a1a2d42a8272731b7cd48af03d0d",
+  "synthetic_current_status_sha256": "ba2ac73bad9a756c181dd7e3109728fc40d30960f14a92853c8af46688c43111",
+  "actual_status_matches_synthetic_current_bytes": true,
+  "controller_runtime_called": false,
+  "controller_calls": [
+    [
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "add",
+      "--",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/backupcrypt.go",
+      "cmd/circula/backup_path_hardening_test.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go",
+      "cmd/circula/zz_probe_windows_controls_test.go",
+      "cmd/circula/zz_retention_remove_errors_test.go",
+      "cmd/circula/fileident_link_other.go",
+      "cmd/circula/fileident_link_windows.go",
+      "cmd/circula/zz_singlelink_windows_test.go",
+      "cmd/circula/zz_retention_windows_links_test.go",
+      "cmd/circula/fileident_link_unknown.go",
+      "cmd/circula/zz_singlelink_unknown_test.go",
+      "cmd/circula/zz_singlelink_supported_test.go"
+    ],
+    [
+      "diff",
+      "--cached",
+      "--name-status",
+      "6e7c999b7c02ff4f3f85256b68235c8f923a921f"
+    ],
+    [
+      "write-tree"
+    ]
+  ]
+}
