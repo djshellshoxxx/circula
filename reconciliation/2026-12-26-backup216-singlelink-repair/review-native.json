@@ -1,0 +1,170 @@
+{
+  "status": "ACCEPTED_SELECTED_WINDOWS_NATIVE_NORMAL_ONLY",
+  "reviewer": "/root/singlelink_review",
+  "reviewer_finished": true,
+  "native_review_finished": true,
+  "formal_approval": false,
+  "native_accepted": true,
+  "run_id": 52029321775,
+  "job_id": 160871685949,
+  "artifact_id": 17943279831,
+  "attempt": 1,
+  "launch": "f80210ce0818ebedb0ce4b4717e75d0284b306fc",
+  "launch_tree": "86dd0b56d98a645bb12f533841270df64b8ad4e7",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "runner_local_commit": "728ba5d2a82f82d6d331a2a0caa027beb153b68f",
+  "scope": "Exact17-payload selected Windows-2022 native Go1.26.12/windows-amd64/CGO0 NORMAL execution only. Source is UNADOPTED; no fullPR/merge/activation/formal approval.",
+  "zip": {
+    "bytes": 1402786,
+    "sha256": "198232dbc24d9084644bedd06cfb67275f6c3f69e5da7d966ab1f3d99015e528",
+    "safe_unique_crc_members": 159,
+    "private_exact_extraction": true
+  },
+  "log": {
+    "bytes": 36467,
+    "sha256": "ba17d8f15dbcf44164bbb3a96c5a67ac79a61108f683e6eec90bb01014ae967d",
+    "UTF8_lines": 396
+  },
+  "checks": {
+    "bytes": 55282,
+    "sha256": "36b051336825f616c8a2e5edfd088bb6f4fe9fb8e012f524750bd23adb4deff0"
+  },
+  "check_script": {
+    "bytes": 28110,
+    "sha256": "e0390ccc8917471adf94be019bd69b6a8301a5f0197640ea736039a97ea805f4"
+  },
+  "api_snapshots": {
+    "review-native-api-run.json": {
+      "bytes": 12554,
+      "sha256": "76e9c141021aa586c64c869e10b5f66d5086b7b25c78096cd13f7d34aad93cc3"
+    },
+    "review-native-api-jobs.json": {
+      "bytes": 3071,
+      "sha256": "cb85e4194af85c8715c300338e7896bdcf841bae892ce414f14c6181f35a476c"
+    },
+    "review-native-api-artifacts.json": {
+      "bytes": 774,
+      "sha256": "7175a154d3d1d644c055a5d01f75e47597a8c396069475cccac404d7798428e1"
+    }
+  },
+  "api_status": "Fresh independent run/job/artifact-collection metadata matches launch, attempt1, completed success, sole successful Windows job and original artifact ID/size/digest.",
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "runtime_seconds": 70.6400000000001,
+  "evidence": {
+    "commands_exit0_ok": 29,
+    "native_helpers": 4,
+    "receipts": 33,
+    "RAW_streams": 66,
+    "RAW_bytes": 487222,
+    "native_helper_dispositions": "positive and descendant exit0/ok; timeout and output expected exit125/okfalse. All assigned jobs empty-confirmed and cleanup-errors empty.",
+    "archived_inputs": 26,
+    "immutable_input_pins": 24,
+    "original6e7_preimages": 10,
+    "baseline_tracked_paths": 2703,
+    "candidate_tracked_paths": 2710,
+    "all17_payloads_exact": true,
+    "original_other2693_entries_equal": true,
+    "all_candidate_source_phase_maps_equal": true,
+    "all_SDK6_boundary_maps_equal": true,
+    "source_GOMOD_and_native_Goenv_before_after_equal": true,
+    "readonly_format17_compile_serialSQLite_modules_gates_pass": true,
+    "GoList_Windows_helper_and_positive_and_new_direct_test_bound": true,
+    "GoList_nonWindows_helper_and_Unix_files_ignored": true,
+    "runner_local_candidate_sole_actual6e7_parent_exact942tree_clean_final": true,
+    "GoJSON_events": 266,
+    "run_test_identities": 65,
+    "PASS_roots": 29,
+    "PASS_subtests": 35,
+    "PASS_test_sub_identities": 64,
+    "package_PASS": 1,
+    "original_SKIP": "TestBackupRetentionRefusesSymlinks",
+    "Unix_build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "terminal_events": 66,
+    "strict_oracle_recomputed_from_complete_RAW_matches_native_summary": true,
+    "required_positive_and_negative_roots": [
+      "TestZeroFileRefusesReplacedName",
+      "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+      "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+      "TestRetentionRemovalCheckedHelper",
+      "TestRetentionRemovalFullPositiveControl",
+      "TestWindowsProbePreservesAccessDenied"
+    ],
+    "sole_nonempty_stderr": "command-007:2160 bytes/17 Git future-touch LF-to-CRLF warnings; all observed pre/post source hashes stay exact.",
+    "ambient_setup_go_env_bound": "Setup-Go log emits ambient CGO1/GOMODNUL before controller. Actual archived controller Goenv before/after is CGO0, exact source GOMOD, buildvcs=true and readonly modules."
+  },
+  "reached": [
+    "preSDK request/workflow/capacity admission",
+    "four native containment controls",
+    "original clean source/preimages",
+    "Goenv/SDK6/readonly formatting17",
+    "ordinary single-parent clean exact candidate",
+    "readonly modules/serialSQLite",
+    "native GoList",
+    "test binary compilation",
+    "selected normal tests and strict oracle",
+    "post-test and final source/SDK/Goenv/Git/input gates"
+  ],
+  "missing_required_profile_gates": [],
+  "old_failure_preserved": "Old Windows52020117019/3ca remains retained RED under original source/mode. Its callback t.Fatal proved unsafe admission, not actual byte corruption. New942 positivezeroing and direct hardlink-byte checks plus unchanged callback assertion PASS are source-specific evidence.",
+  "source_behavior_bounds": [
+    "Only optional overwrite admission changed; required unlink attempts/order/keeper/trust/default-policy and all existing assertions remain intact.",
+    "Windows actual-write-handle countquery and path metadataquery pass these fixtures; unknown/refused metadata still skips optional writes and leaves unlink attempted.",
+    "NonWindowsnonUnix legacy permissiveunknown-count fallback remains UNFIXED. No platformwide hardlink guarantee.",
+    "No atomic protection against later hardlink creation, hostile-parent/path/write-open races, Windows junction/reparse generalbehavior or ReFS/networkfilesystem identity limitations.",
+    "Windows write-open itself retains overwriteOpenFlags0; readonly metadata nofollow does not make write-open universally nofollow. Best-effort overwrite is not physical erasure."
+  ],
+  "artifact_and_runtime_bounds": [
+    "All original ZIP/log/RAW bytes checked and retained; CRC/SHA commitments do not promise reconstruction if original RAW is lost.",
+    "Whole tracked source and SDK6 hashes are host phase observations; unarchived full source/allSDK bodies were not locally rehashed and monitoring is not continuous.",
+    "SDK setup and artifact actions lie outside child polling. Encoded testbinary build information was not separately extracted; stampingON is bound through reviewed controller/env/Git evidence.",
+    "Popen-to-JobObject assignment window remains uncontained; fixture0.5s headroom and observed controls are not universal escape proof.",
+    "Resource polling is cooperative:1GiBdisk/3.5GiBmemory admission,512MiB/2GiB abort,.2spoll,128MiBoutput with overshoot/no separate final-output-limit comparison,900schild/1800sroot/40minjob/Go700MiBsoft/p2. No reservation/hardRSS-outputcap/wholehostaudit.",
+    "Private synthetic Windows fixtures only. C4 helperACCESS_DENIED and public reparse refusal are not arbitraryACL/backendjunction/pathrace/real unlink-denial/realdata/device/browser/30day acceptance.",
+    "No Windowsrace/fullsuite/fullPR/otherplatform942/formal/protection/mainmerge/activation acceptance. Old Linux/Mac94f4 results retain original boundaries and do not qualify changed wrappers."
+  ],
+  "final_local_docs_and_closure": {
+    "accepted": true,
+    "files": {
+      "README.md": {
+        "bytes": 8433,
+        "sha256": "a845fe02bd1c3581f77c3791df88b434afac34977d7308f97c6d29eb46682f82"
+      },
+      "evidence.json": {
+        "bytes": 4810,
+        "sha256": "cea438874f9188e877986928e5ff8992be7479a12249669dc2af4a151aa33dfc"
+      }
+    },
+    "closure": {
+      "only_request_two_fields_changed": true,
+      "executed_OPEN_request": {
+        "bytes": 3331,
+        "sha256": "9061d826e4192b292a0c4a09f490744b07a976963617716b4c327ae2638433a7"
+      },
+      "closed_request": {
+        "bytes": 3334,
+        "sha256": "9625502d8d14986073189b8629690297af4278347c546992218478078704d671"
+      },
+      "only_exact_launch_SHA_workflow_guard_added": true,
+      "closure_workflow": {
+        "bytes": 2683,
+        "sha256": "19db5c81093bf30da1b7b3f4624058c54b75f66d5b7c175cf0d7a6d6d53fbf3c"
+      },
+      "publication_reviewed": false
+    },
+    "README_review": "Selected native PASS and unadopted source,64testsubPASS+package+originalskip accounting, source/preimage/SDK separation, old failure and nonWindows/hostileFS/resource/formal/integration limits accurately stated.",
+    "evidence_review": "Counts, immutable source anchors, hashes and success boundaries agree with independent artifact/API/RAW audit.",
+    "scope": "Local closure only: current request changes only OPEN/true to CLOSED/false; executed-request and artifact OPEN remain9061; only exact f802 launchSHA job guard is added. Frozen workflow9afc remains unchanged.",
+    "historical_rerun_bound": "ExactSHA guard does not revoke historical workflow definitions/manualreruns. No Actions rerun/cancel was performed.",
+    "publication_reviewed": false
+  },
+  "findings": [],
+  "authority_and_holds": "Root solepublisher/coordinator NEVERmain. Global/source/integration owner ACTIVE/workers_finishedfalse/unreconciled; no takeover, formalapproval or productadoption. SEC026/GOV021/reviewer recovery/audit conflict/PR177defaults/15futuremodules/CPS/practicalmail/privacyholds remain. No standardE2Eglobalsetup/realdata/licensing/paidAPI/secret-env/TLSstampingweakening/historyrewrite/refdeletion/oldrootcleanup. Existingowner reconciles aids once/currentTRACE/fullCI-native-formal-protection/serializedmerge/separateactualmain gates."
+}

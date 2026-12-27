@@ -1,0 +1,71 @@
+{
+  "status": "ROOT_ACCEPTED_SELECTED_NATIVE_WINDOWS_NORMAL_ONLY",
+  "run": 52029321775,
+  "job": 160871685949,
+  "artifact": 17943279831,
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "runner_local_commit": "728ba5d2a82f82d6d331a2a0caa027beb153b68f",
+  "source_paths": {
+    "baseline": 2703,
+    "candidate": 2710
+  },
+  "archived_input_bindings": 26,
+  "original_preimages": 10,
+  "stable_sdk_files": 6,
+  "commands_exit0": 29,
+  "native_helpers": 4,
+  "receipts": 33,
+  "complete_RAW_files": 66,
+  "complete_RAW_bytes": 487222,
+  "stderr": [
+    {
+      "path": "command-007/receipt.json",
+      "bytes": 2160,
+      "text": "warning: in the working copy of 'cmd/circula/backup_retention.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_retention_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_rollback_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_verify.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backupcrypt.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_other.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_unix.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_windows.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/serve.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/fileident_link_other.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/fileident_link_windows.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_backup216_safety_regression_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_probe_windows_controls_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_retention_current_keeper_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_retention_remove_errors_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_singlelink_windows_test.go', LF will be replaced by CRLF the next time Git touches it\n"
+    }
+  ],
+  "go_events": 266,
+  "PASS_test_sub_identities": 64,
+  "PASS_roots": 29,
+  "PASS_subtests": 35,
+  "package_PASS": 1,
+  "original_SKIP": [
+    "TestBackupRetentionRefusesSymlinks"
+  ],
+  "Unix_build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+  "terminal_events": 66,
+  "runtime_seconds": 70.6400000000001,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "sdk": "Go1.26.12windowsamd64CGO0normalonly",
+  "formal": false,
+  "adopted": false,
+  "merged": false,
+  "bounds": "Wholehost source manifests/SDK6boundary hashes plus archivedinputs/preimages/RAW, not local fullunarchivedsourceSDK rehash or continuous monitoring; JobObjectspawnwindow uncontained/cooperative resources; no fullsuite/race/otherplatform/hostileFS/universalrace/erasure/fullPR/formal/protection/mainacceptance.",
+  "zip": {
+    "artifact_id": 17943279831,
+    "bytes": 1402786,
+    "sha256": "198232dbc24d9084644bedd06cfb67275f6c3f69e5da7d966ab1f3d99015e528",
+    "members": 159,
+    "unique_crc_safe": true,
+    "exact_private_extraction": true
+  },
+  "log": {
+    "bytes": 36467,
+    "sha256": "ba17d8f15dbcf44164bbb3a96c5a67ac79a61108f683e6eec90bb01014ae967d",
+    "lines": 396
+  },
+  "launch": "f80210ce0818ebedb0ce4b4717e75d0284b306fc",
+  "all_previous_profiles_unchanged": true,
+  "SDKhashscope": "sixfileboundarysamples;no allSDK or continuous monitoring",
+  "local_checker_corrections": [
+    "Exact helper error string includes combined RAW; corrected validator expectation after inspecting archived receipt.",
+    "Called frozenoracle with events,selected,requiredsubs signature; initialadapter had wrongargument shape. No product/assertion/native result changed."
+  ]
+}

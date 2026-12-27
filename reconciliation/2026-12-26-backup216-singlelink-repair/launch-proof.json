@@ -1,0 +1,705 @@
+{
+  "launch": "f80210ce0818ebedb0ce4b4717e75d0284b306fc",
+  "parent": "2baacd47732ee90c459f8632880ad06db0d26511",
+  "tree": "86dd0b56d98a645bb12f533841270df64b8ad4e7",
+  "fulltextReadbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/README.md",
+      "sha": "b4344bb46bb4d8e12752e9570650b01ce8a5dd8f",
+      "chars": 5540,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/supplement.patch",
+      "sha": "28096ff6cdf91488e03dafe2b7988d79146afae6",
+      "chars": 5273,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "chars": 26604,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "chars": 15582,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "chars": 1807,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203",
+      "chars": 283,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "chars": 1229,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/writer-checks.json",
+      "sha": "622d9520b513fe5c49f88e1fb3f8fbaa008b03dd",
+      "chars": 5837,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/writer-notes.json",
+      "sha": "19212c967f3152b4de83da9f24777bfe8540e237",
+      "chars": 5267,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/caller-audit.json",
+      "sha": "20a18e674fb1d6dde1f181268724c0ff17ed0c3b",
+      "chars": 6097,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/source-derived-acceptance.json",
+      "sha": "1115fab5b55284cd55e38f78a7967afe594b0101",
+      "chars": 3941,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/tree-proof.json",
+      "sha": "5c0ec8288bdca4a2f8c1f84f68171178bbce5e1e",
+      "chars": 6360,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review.json",
+      "sha": "ad1c73b22ccc22916241e84e50953cfd24ae1e2b",
+      "chars": 10202,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-source.json",
+      "sha": "8df5deb3a987716e668c52f21ab36442146558cd",
+      "chars": 45244,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-tree.json",
+      "sha": "c7e485321e1adbf4cce79fa68e0c486004acb7f9",
+      "chars": 5512,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-prelaunch.json",
+      "sha": "08dbd99816bde2ccb78b3ef30e5a5e40d05a6d78",
+      "chars": 8862,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-prelaunch-checks.json",
+      "sha": "9baa51724499ec4b031f8eb719afa9fa28986976",
+      "chars": 15633,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_check_prelaunch.py",
+      "sha": "5d3cd2ea369749a9609258c684374b727809dde9",
+      "chars": 12846,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_profile_bindings.py",
+      "sha": "7e6568eb83f62ac51b3c0f743734e0eb193aa0d5",
+      "chars": 6194,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_profile_oracle.py",
+      "sha": "460433ae9a42485ec9f7f729f0ede693453ba523",
+      "chars": 8493,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/inventory.json",
+      "sha": "140f73a3ef1cc5733b96d3e116681b67230f1835",
+      "chars": 41037,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/head-delta.json",
+      "sha": "8d9419d7d2c2c278f5cd4bddd2b55faf700db72b",
+      "chars": 405,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/preimages/backup_retention.go",
+      "sha": "7e45bf275fd0448dc570f960d2230304cc8d1fd7",
+      "chars": 26589,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "chars": 15551,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "chars": 26604,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e",
+      "chars": 19279,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f",
+      "chars": 45181,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1",
+      "chars": 8504,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f",
+      "chars": 15865,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f",
+      "chars": 31831,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "chars": 15582,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab",
+      "chars": 3997,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/executed-request.json",
+      "sha": "ed9227da3d295d56c078d959c889073aa9f6fc8f",
+      "chars": 3331,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203",
+      "chars": 283,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "chars": 1807,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32",
+      "chars": 616,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3",
+      "chars": 2397,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969",
+      "chars": 3958,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/native_controls.py",
+      "sha": "ef7e594df8bd9e8b015cd7ece30d4c01bdf2c5f1",
+      "chars": 3294,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "chars": 15595,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "chars": 16885,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "chars": 44983,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "chars": 14815,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "chars": 30722,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "chars": 15551,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "chars": 378,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "chars": 1017,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "chars": 944,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "chars": 28577,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/prepared-request.json",
+      "sha": "1ccd139640f3f52aa773a905fb5266ec1ebfca70",
+      "chars": 3345,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/qualify_windows.py",
+      "sha": "88022381ea20e4b23879b2fec22c78baa94051cc",
+      "chars": 18767,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/request.json",
+      "sha": "ed9227da3d295d56c078d959c889073aa9f6fc8f",
+      "chars": 3331,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5",
+      "chars": 28578,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_native_controls.py",
+      "sha": "1aa1f2e4f7fb5fde455b12b5787f7bbe7d30fb4d",
+      "chars": 2548,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_qualify_windows.py",
+      "sha": "b4a8b926275cb9f79b014e0461f786a6562cd23d",
+      "chars": 17194,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_windows_results.py",
+      "sha": "418c63c3a2e9f27270df63ede4176ae63357fcc6",
+      "chars": 8426,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_windows_runtime.py",
+      "sha": "dd95cc08830996b3db94ba1b70ab964de5a6c5f6",
+      "chars": 7893,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows-profile.json",
+      "sha": "40330df4e339c2b779752d2987868bac56a0115a",
+      "chars": 6493,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows_results.py",
+      "sha": "8dd4ca52e3046d65a8339e90efc01c47263f5ffa",
+      "chars": 5348,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows_runtime.py",
+      "sha": "6f84f47b05d2d472e979a14576028972a4193649",
+      "chars": 12030,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/workflow.yml",
+      "sha": "ce889bbeac67cb62b85700105fc1732a2a1938b7",
+      "chars": 2623,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/writer-checks.json",
+      "sha": "e64fee7d69ae02aa2c5d27c8c95d87a908087235",
+      "chars": 17548,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/writer-checks.py",
+      "sha": "2d54d438b2e9be1505e2db3d5890bf17ba5431bf",
+      "chars": 11262,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e",
+      "chars": 10974,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf",
+      "chars": 11139,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128",
+      "chars": 6243,
+      "equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "chars": 1229,
+      "equal": true
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-native.yml",
+      "sha": "ce889bbeac67cb62b85700105fc1732a2a1938b7",
+      "chars": 2623,
+      "equal": true
+    },
+    {
+      "path": "state.json",
+      "sha": "42b51792b35b9ff2655ef7f841d31e7e88a2b851",
+      "chars": 374966,
+      "equal": true
+    }
+  ],
+  "nativeGitBlobChecks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/README.md",
+      "sha": "b4344bb46bb4d8e12752e9570650b01ce8a5dd8f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/supplement.patch",
+      "sha": "28096ff6cdf91488e03dafe2b7988d79146afae6"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/writer-checks.json",
+      "sha": "622d9520b513fe5c49f88e1fb3f8fbaa008b03dd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/writer-notes.json",
+      "sha": "19212c967f3152b4de83da9f24777bfe8540e237"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/caller-audit.json",
+      "sha": "20a18e674fb1d6dde1f181268724c0ff17ed0c3b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/source-derived-acceptance.json",
+      "sha": "1115fab5b55284cd55e38f78a7967afe594b0101"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/tree-proof.json",
+      "sha": "5c0ec8288bdca4a2f8c1f84f68171178bbce5e1e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review.json",
+      "sha": "ad1c73b22ccc22916241e84e50953cfd24ae1e2b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-source.json",
+      "sha": "8df5deb3a987716e668c52f21ab36442146558cd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-tree.json",
+      "sha": "c7e485321e1adbf4cce79fa68e0c486004acb7f9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-prelaunch.json",
+      "sha": "08dbd99816bde2ccb78b3ef30e5a5e40d05a6d78"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-prelaunch-checks.json",
+      "sha": "9baa51724499ec4b031f8eb719afa9fa28986976"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_check_prelaunch.py",
+      "sha": "5d3cd2ea369749a9609258c684374b727809dde9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_profile_bindings.py",
+      "sha": "7e6568eb83f62ac51b3c0f743734e0eb193aa0d5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review_profile_oracle.py",
+      "sha": "460433ae9a42485ec9f7f729f0ede693453ba523"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/inventory.json",
+      "sha": "140f73a3ef1cc5733b96d3e116681b67230f1835"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/head-delta.json",
+      "sha": "8d9419d7d2c2c278f5cd4bddd2b55faf700db72b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/preimages/backup_retention.go",
+      "sha": "7e45bf275fd0448dc570f960d2230304cc8d1fd7"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/executed-request.json",
+      "sha": "ed9227da3d295d56c078d959c889073aa9f6fc8f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/native_controls.py",
+      "sha": "ef7e594df8bd9e8b015cd7ece30d4c01bdf2c5f1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/prepared-request.json",
+      "sha": "1ccd139640f3f52aa773a905fb5266ec1ebfca70"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/qualify_windows.py",
+      "sha": "88022381ea20e4b23879b2fec22c78baa94051cc"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/request.json",
+      "sha": "ed9227da3d295d56c078d959c889073aa9f6fc8f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_native_controls.py",
+      "sha": "1aa1f2e4f7fb5fde455b12b5787f7bbe7d30fb4d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_qualify_windows.py",
+      "sha": "b4a8b926275cb9f79b014e0461f786a6562cd23d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_windows_results.py",
+      "sha": "418c63c3a2e9f27270df63ede4176ae63357fcc6"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/test_windows_runtime.py",
+      "sha": "dd95cc08830996b3db94ba1b70ab964de5a6c5f6"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows-profile.json",
+      "sha": "40330df4e339c2b779752d2987868bac56a0115a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows_results.py",
+      "sha": "8dd4ca52e3046d65a8339e90efc01c47263f5ffa"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/windows_runtime.py",
+      "sha": "6f84f47b05d2d472e979a14576028972a4193649"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/workflow.yml",
+      "sha": "ce889bbeac67cb62b85700105fc1732a2a1938b7"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/writer-checks.json",
+      "sha": "e64fee7d69ae02aa2c5d27c8c95d87a908087235"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/writer-checks.py",
+      "sha": "2d54d438b2e9be1505e2db3d5890bf17ba5431bf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/native-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-native.yml",
+      "sha": "ce889bbeac67cb62b85700105fc1732a2a1938b7"
+    },
+    {
+      "path": "state.json",
+      "sha": "42b51792b35b9ff2655ef7f841d31e7e88a2b851"
+    }
+  ],
+  "ownershipStateMainSourceGuards": true,
+  "normalFF": true,
+  "postWholeStateExact": true,
+  "independentPublicationReview": false,
+  "completeNativePublicationMerkle": false,
+  "sourceAidAdopted": false
+}
