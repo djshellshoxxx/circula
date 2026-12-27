@@ -1,0 +1,13 @@
+{
+  "artifact_sha256": "32abecb7dc7324d041c20a4dfc23f6ddc26e8e9ab526fc3fb097511be3ceb428",
+  "synthetic_head": "4c699207469f79bd3eac98ec91889fe6a8cdab1e",
+  "byte_occurrences": {
+    "vcs=git": 1,
+    "vcs.revision=4c699207469f79bd3eac98ec91889fe6a8cdab1e": 1,
+    "vcs.modified=false": 1,
+    "GOOS=js": 1,
+    "GOARCH=wasm": 1,
+    "CGO_ENABLED=0": 1
+  },
+  "scope": "Passive raw-byte corroboration only, not decoded/validated build info or target runtime execution; no weakened requirement."
+}

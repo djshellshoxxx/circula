@@ -1,0 +1,10 @@
+{
+  "actual_workflow_sha256": "ced34a07f6865cd8851f29dde2795561f54aef79b5042b0fa6d4dc4bffb90685",
+  "capacity": {
+    "disk": 1073741824,
+    "memory": 3758096384,
+    "memory_metric": "synthetic admitted values for private ordering fixture only"
+  },
+  "request_sha256": "6973e4194a3c52e50a7e39f12e24de164d929772076d22e57f6ce939c8bf5639",
+  "status": "OPEN_REQUEST_AND_CAPACITY_ADMITTED"
+}

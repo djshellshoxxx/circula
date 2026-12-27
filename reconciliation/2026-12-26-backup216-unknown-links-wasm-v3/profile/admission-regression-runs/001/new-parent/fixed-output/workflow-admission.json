@@ -1,0 +1,9 @@
+{
+  "actual_workflow_sha256": "ced34a07f6865cd8851f29dde2795561f54aef79b5042b0fa6d4dc4bffb90685",
+  "capacity": {
+    "disk": 1073741824,
+    "memory": 3758096384
+  },
+  "request_sha256": "5ad222d9187294f1bf1cf9151b86ed70b1c36bd59217b5315c69afcfefe61155",
+  "status": "OPEN_REQUEST_AND_CAPACITY_ADMITTED"
+}
