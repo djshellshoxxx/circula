@@ -1,0 +1,49 @@
+{
+  "status": "ORIGINAL_CONTROLLER_FAILURE_NO_PRODUCT_QUALIFICATION",
+  "run": 52104475708,
+  "job": 161112866171,
+  "artifact": 17975715245,
+  "phase": "sdk_binding",
+  "failure": "FileNotFoundError opening assumed fixed SDK test2json.exe",
+  "four_native_controls": "2 positive exit0 and2 intentional abort125 accepted",
+  "ordinary_receipts": 8,
+  "candidate_assembled": false,
+  "product_compiles": 0,
+  "product_runtime_commands": 0,
+  "product_test_events": 0,
+  "final_baseline_leaves": 2711,
+  "final_inputs": 80,
+  "complete_final_SDK_entries": 0,
+  "final_binary_entries": 0,
+  "original_ZIP": {
+    "bytes": 1059230,
+    "sha256": "9316470c7c9c496e4d0dc5400e1e7a47e18318e598a3cf686499fe661aa616b3",
+    "unique_CRC_members": 131
+  },
+  "original_decoded_log": {
+    "bytes": 39427,
+    "lines": 431,
+    "sha256": "258add8e6678d89f361ad7b869d4025aa8ed9eb57e306b6b676c02712fa29c76",
+    "UTF8_BOM": true,
+    "CRLF_preserved": true,
+    "wire_bytes_claimed": false
+  },
+  "passive_review": {
+    "checks": 39,
+    "status": "PASS",
+    "REPORT_sha256": "49b45b24d53f991bccf134361a3c61906049b0bb393cb7afdc5cf3de11fa53f2",
+    "agent_FINISHED": true
+  },
+  "closure": {
+    "head": "085cf9bc7c3a57c069a56940ccd5a3232e45eb6c",
+    "run": 52110141070,
+    "job": 161130999938,
+    "conclusion": "skipped",
+    "runner_id": null,
+    "steps": [],
+    "page2_jobs": [],
+    "zero_execution": true
+  },
+  "private_originals_preserved": true,
+  "V2_qualification": false
+}

@@ -1,0 +1,108 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "writer_state": "FINISHED_PREPARED_NOT_OPEN_PENDING_INDEPENDENT_FREEZE",
+  "task": "CORE-backup216-windows-original-evidence-20261227",
+  "profile_owner": "circula-windows-original-evidence-root-20261227",
+  "task_claim_commit": "afdddfafa5771157887e0a2a99914556dd3f8602",
+  "input_pins": 85,
+  "original_profile_untouched": true,
+  "product_payloads": 33,
+  "final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "fixed_SDK_files": 7,
+  "separate_lazy_formatter": true,
+  "formatter_discoveries_required": 3,
+  "formatter_readiness_product_tests": 0,
+  "formatter_readiness_seconds": 15,
+  "native_windows_executed": false,
+  "third_party_packages_installed": [],
+  "open_mutable_authority_fields": [
+    "status",
+    "launch_authorized",
+    "independent_review_sha256"
+  ],
+  "attempts": {
+    "001": {
+      "status": "PASS",
+      "unittest_methods": 21,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "002": {
+      "status": "PASS",
+      "unittest_methods": 21,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "003": {
+      "status": "PASS",
+      "unittest_methods": 21,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "004": {
+      "status": "PASS",
+      "unittest_methods": 22,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "005": {
+      "status": "PASS",
+      "unittest_methods": 22,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "006": {
+      "status": "PASS",
+      "unittest_methods": 22,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "007": {
+      "status": "PASS",
+      "unittest_methods": 22,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    }
+  },
+  "limits": [
+    "Preparation only; root solepublisher/opener after independent review.",
+    "All original product source/assertions/bounds/mode and policy holds unchanged.",
+    "JobObject spawn/assignment gap uncontained; cooperative not hard resource caps.",
+    "Original failed native SDK binding does not qualify product711; no target events in original run."
+  ],
+  "fixed_SDK_executables": 5,
+  "separate_dynamic_formatter_executables": 1,
+  "total_executables": 6,
+  "SDK_metadata_files": [
+    "VERSION",
+    "go.env"
+  ]
+}

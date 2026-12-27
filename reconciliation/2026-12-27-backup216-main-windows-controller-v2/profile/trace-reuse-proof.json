@@ -1,0 +1,11 @@
+{
+  "freshness_commands": 1,
+  "generated_trace_blob": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+  "generated_trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67",
+  "generator_write_commands": 1,
+  "head_argument": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "leaves": 2729,
+  "pretrace_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+  "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "unchanged_nontrace": 2728
+}
