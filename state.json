@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-main-combination-linux-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
-      "status": "active_v2_reviewed_package_cwd_combination_native_qualification",
+      "status": "active_v2_native_accepted_profile_closing",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
@@ -26,7 +26,7 @@
         "local circula-backup216-main-combination-linux-v2-20261227"
       ],
       "acceptance": "Independent source/preparation review beforeOPEN; exactmain2711+33payloads→2729 pretrace479 metadata; all28main-onlypaths preserved; generateTRACEonce/readonlyfreshness; normalGitconfig/GOMOD-explicitGitDirWorkTreeIndex/stampingenabled; selected27retentioncontrols+currentmainreadiness/backup-status/preflight controls normal/race/fullJSONIDs; completeRAW/input/sourceSDK/finalchecks/cooperativebounds/independentnative review. No fullsuite/otherplatform/formal/protection/main/adoption claims.",
-      "next": "V2 sourceprepared/independentapproved; newoneattempt native62IDsnormal-race exact711 source/TRACEreadonlyreuse; inspectoriginalnative evidence independently thenclose/release. No productadoption.",
+      "next": "Nativeaccepted/independentartifactreviewaccepted; closeexactprofile now thenverifySKIPPED/nullrunner/steps[]zeroexecution; finalcurrentdocsreview andnormalguardedrelease afterproof. No productadoption/integrationtransfer.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-linux-20261227",
       "prelaunch_review": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23/3094assertions108ordinaryprivateGit/0SDKchildren; notruntime/formal",
@@ -51,7 +51,23 @@
       "v2_handoff": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md",
       "v2_prelaunch_review": "6eaca31daadbc5fb0a879406051032063df2c8ce9cd1e4c485cc6f478d94134f/553assertions41privateGit/0localSDKcommands; worker explicitlyfinished",
       "v2_request": "PREPARED30fc1388/rootOPEN only3authorizedfields/75exactpins",
-      "v2_writer": "main_combo_profile_20261227 explicitlyfinished/frozen47guarded37Git"
+      "v2_writer": "main_combo_profile_20261227 explicitlyfinished/frozen47guarded37Git",
+      "v2_native": {
+        "launch": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+        "run": 52089049135,
+        "job": 161063205001,
+        "artifact": 17968190975,
+        "attempt": 1,
+        "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+        "private_candidate": "6b1b7f42c0c3cfaf9402b231812072e5fb96aefc",
+        "native_review": "13218+1261assertions/source-and-selected-runtime evidence only",
+        "zip_sha256": "7c4e7c0f52cbfb084307d30e7e69f66cc6fc3f324ac83d778ec2d1cfcc7eaa27",
+        "log_sha256": "75077eb55376dad4d26ec1abf98d72aa4c08104ec11e6a810dde093472a09b56",
+        "receipts": 81,
+        "RAW_streams": 162,
+        "RAW_bytes": 2744768,
+        "stderr_bytes": 49
+      }
     },
     {
       "id": "CORE-backup216-main-composition-review-20261226",
