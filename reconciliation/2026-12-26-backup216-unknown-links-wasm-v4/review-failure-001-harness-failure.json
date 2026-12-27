@@ -1,0 +1,9 @@
+{
+  "status": "PASSIVE_REVIEW_HARNESS_LITERAL_MISMATCH",
+  "script": "review-failure-001.py",
+  "assertion": "source-bound host GOMAXPROCS2 inherited unchanged through official SDKNode environment",
+  "cause": "Reviewer expected os.tmpdir() literal; exact archived official runner uses require(\"os\").tmpdir(). Correct only source-literal expectation in distinct attempt002.",
+  "target_or_SDK_executed_locally": false,
+  "original_traceback_tool_chunk": "f5418e",
+  "native_originals_unchanged": true
+}

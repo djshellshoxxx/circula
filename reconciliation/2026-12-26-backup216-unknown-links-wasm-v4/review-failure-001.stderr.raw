@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v4-20261226/review-failure-001.py", line 91, in <module>
+    ck("GOMAXPROCS='2'" in source and "GOMAXPROCS='1'" not in source and 'go.env = Object.assign({ TMPDIR: os.tmpdir() }, process.env);' in runner and 'exec node ' in shell,'source-bound host GOMAXPROCS2 inherited unchanged through official SDKNode environment')
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v4-20261226/review-failure-001.py", line 16, in ck
+    if not value:raise AssertionError(label)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: source-bound host GOMAXPROCS2 inherited unchanged through official SDKNode environment

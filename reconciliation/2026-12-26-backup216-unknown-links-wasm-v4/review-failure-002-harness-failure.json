@@ -1,0 +1,9 @@
+{
+  "status": "PASSIVE_REVIEW_HARNESS_LOG_COUNT_ASSUMPTION",
+  "script": "review-failure-002.py",
+  "assertion": "all24 full job-log printed receipts match original archive",
+  "cause": "Full job traceback repeats the exact final failed receipt object after all24 command printouts. Observed25 JSON renderings are24 actual command receipts plus one duplicate traceback rendering; require exact first24 and exact repeated final object in attempt003.",
+  "native_originals_unchanged": true,
+  "target_or_SDK_executed_locally": false,
+  "original_traceback_tool_chunk": "246acd"
+}

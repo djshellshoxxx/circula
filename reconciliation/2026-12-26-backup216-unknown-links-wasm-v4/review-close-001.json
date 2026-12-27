@@ -1,0 +1,44 @@
+{
+  "decision": "APPROVED_V4_FAILED_FINAL_DOC_AND_LOCAL_CLOSURE_SOURCE_ONLY",
+  "reviewer": "/root/wasm_v4_independent",
+  "worker_finished": true,
+  "check_count": 72,
+  "files": {
+    "README.md": {
+      "bytes": 3507,
+      "sha256": "98f617e27c622ded553a34dc1c58617e42a5a2bff1b1ccf19d5c0aaf6b31c441"
+    },
+    "closed-request.json": {
+      "bytes": 8562,
+      "sha256": "de9ebe2f9e5d3cbb9c6a02b8823795849c839f0842e42ea778b75f6a23d95c56"
+    },
+    "closure-workflow.yml": {
+      "bytes": 3396,
+      "sha256": "090b77f43f691fd88062180427bbfe06e22159059d99a5b84f50594f7502fee4"
+    },
+    "review-failure-003.json": {
+      "bytes": 48307,
+      "sha256": "5b363314fda87156c69c3f89a0b352e6820429fc42f461230b87a8e08f0e13d7"
+    },
+    "review-close-001.py": {
+      "bytes": 5691,
+      "sha256": "3067b176504615c0e64daaf2ca11f4b3e8210fa4368522509b0bb64d0e03dd8d"
+    }
+  },
+  "original_launch": "9848ecab18c71b6414b7377be4c93fb3cfbdcd77",
+  "original_run": 52071925391,
+  "original_job": 161008520734,
+  "original_artifact": 17961141538,
+  "V4_acceptance": false,
+  "root_sole_publisher": true,
+  "real_child_attempts": [],
+  "unrelated_readonly_listing_tool_session": {
+    "id": 39713,
+    "last_observed": "pending, no termination claimed; original read-only command and authorization retained in review-tool-pending-001.json"
+  },
+  "limits": [
+    "Local final documentation and closure source only. Root must publish by fresh exact-parent guarded fast-forward and independently verify closure API zero execution afterward.",
+    "V4 remains failed with no test identity or metadata acceptance. No V5 preparation/execution approval, source/global integration transfer, product source or policy hold change.",
+    "Reviewer V4 work is finished; all originals and unique passive review attempts remain preserved."
+  ]
+}

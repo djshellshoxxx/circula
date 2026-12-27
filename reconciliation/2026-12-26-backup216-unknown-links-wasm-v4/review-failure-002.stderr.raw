@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v4-20261226/review-failure-002.py", line 110, in <module>
+    ck(printed==rc,'all24 full job-log printed receipts match original archive')
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v4-20261226/review-failure-002.py", line 16, in ck
+    if not value:raise AssertionError(label)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: all24 full job-log printed receipts match original archive
