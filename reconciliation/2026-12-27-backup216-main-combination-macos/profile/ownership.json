@@ -1,0 +1,10 @@
+{
+  "owner": "codex-autonomous-01a2318d-20261201",
+  "global_owner_state": "ACTIVE",
+  "workers_finished": false,
+  "xSync": "UNRECONCILED",
+  "task": "CORE-backup216-main-combination-macos-20261227",
+  "profile_owner": "circula-main-combination-macos-root-20261227",
+  "task_claim_commit": "de938d447cf5b6d99432e5ad1446317fb00d2400",
+  "owner_role": "Existing global integration owner; not owner of this isolated profile"
+}

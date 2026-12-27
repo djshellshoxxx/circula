@@ -1,0 +1,53 @@
+{
+  "all_frozen_bytes_equal_latest_independent_snapshot": true,
+  "forbidden_actions": [],
+  "key_hashes": {
+    "admission-contract.json": {
+      "bytes": 5829,
+      "sha256": "3979105db2c82f5d499e72f751160be16b158d357ca2d35236e4f09580a35bd2"
+    },
+    "admission.py": {
+      "bytes": 3110,
+      "sha256": "4bd902a16dc53b1b7cba51feafa427640cdb9a9bbeaa8ed393d6e7bd9fc48b34"
+    },
+    "macho_buildinfo.py": {
+      "bytes": 4854,
+      "sha256": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1"
+    },
+    "publication-allowlist.json": {
+      "bytes": 10665,
+      "sha256": "c233c3c38449c46e68be68646e9bb9dffe5517761fe59e86d3b5a0d3e25bf439"
+    },
+    "qualify_macos.py": {
+      "bytes": 50189,
+      "sha256": "110853871b5a0b161d92750fa6b874cf7b6cf12e526e1a797834f184405f2379"
+    },
+    "request.json": {
+      "bytes": 17825,
+      "sha256": "bdab369b4d300cb3bbda8555ff2da5631d6e9ce00c275d22ead6bd6f062084ca"
+    },
+    "run_guarded.py": {
+      "bytes": 2113,
+      "sha256": "7ea646b4ab907cbaa60cde315ef08219985eba78bd3961b5c30023e743530a2a"
+    },
+    "runtime.py": {
+      "bytes": 16851,
+      "sha256": "874128288cb670059ab23693713e4859659de853df27ea84ac1a7f766b001aa4"
+    },
+    "test_controller.py": {
+      "bytes": 30852,
+      "sha256": "8a47cab0d87d1011b95c32aa08bbb0ae62ebb7c0ede715c944051236c44e76ce"
+    },
+    "workflow.yml": {
+      "bytes": 2619,
+      "sha256": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9"
+    }
+  },
+  "limits": "No native macOS acceptance, formal/protection or source-integration authority. Root alone handles publication and launch.",
+  "mandatory_pins": 92,
+  "native_executions": 0,
+  "observed_inputs": 93,
+  "publication_paths": 94,
+  "request_authority": "PREPARED_NOT_OPEN/false/null",
+  "status": "PASS_FROZEN_SOURCE_PRELAUNCH_REVIEW_ONLY"
+}

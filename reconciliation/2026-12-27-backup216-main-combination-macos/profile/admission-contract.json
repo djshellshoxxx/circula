@@ -1,0 +1,127 @@
+{
+  "selected_roots": [
+    "TestBackupSafetyRetentionPreservesLastIntactArchive",
+    "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+    "TestBackupSafetyProbeLockHeldReadOnly",
+    "TestBackupRetentionLegacyModeMatchesExisting",
+    "TestBackupRetentionTieredGFSMode",
+    "TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers",
+    "TestBackupRetentionLastHealthySafeguard",
+    "TestBackupRetentionRefusesSymlinks",
+    "TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate",
+    "TestBackupRetentionScheduledJobUsesTieredPolicy",
+    "TestPruneKeepsDailyAndNewestPerMonth",
+    "TestBackupNamesPreserveSubsecondTimeAndLegacyRetention",
+    "TestPruneKeepsFutureDatedBackupsOutOfCounts",
+    "TestRollbackAnchorMonotonicSequenceAcrossSnapshots",
+    "TestLockRefusesSecondHolder",
+    "TestAcquireLockDoesNotFollowSymlink",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning",
+    "TestRetentionCurrentKeeperRequiresConfiguredTrust",
+    "TestRetentionCurrentKeeperSignedEncryptedPositiveControl",
+    "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure",
+    "TestRetentionRemovalCompletedPrefixAndOrder",
+    "TestRetentionRemovalCheckedHelper",
+    "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+    "TestRetentionRemovalFullPositiveControl",
+    "TestRetentionRemovalNestedReportedErrorPrivacy",
+    "TestZeroFileRefusesReplacedName",
+    "TestMigratePreflight",
+    "TestCheckConfigRefusesUnloadableTLS",
+    "TestBackupStatus",
+    "TestBackupStatusUnsignedIsNotHealthy"
+  ],
+  "required_subtests": [
+    "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+    "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+    "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+    "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+    "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+    "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+    "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files",
+    "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+    "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+    "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+    "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor",
+    "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+    "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+    "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+    "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+    "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json",
+    "TestRetentionRemovalCheckedHelper/false",
+    "TestRetentionRemovalCheckedHelper/true"
+  ],
+  "go_list": {
+    "GoFiles": {
+      "require": [
+        "backup_status.go",
+        "lock_unix.go",
+        "fileident_link_other.go",
+        "backupcrypt.go",
+        "fileident_unix.go"
+      ],
+      "exclude": [
+        "lock_windows.go",
+        "lock_other.go",
+        "fileident_link_windows.go",
+        "fileident_link_unknown.go",
+        "zz_probe_windows_controls_test.go",
+        "zz_singlelink_windows_test.go",
+        "zz_retention_windows_links_test.go",
+        "zz_singlelink_unknown_test.go",
+        "fileident_other.go"
+      ]
+    },
+    "TestGoFiles": {
+      "require": [
+        "ops_readiness_test.go",
+        "zz_singlelink_supported_test.go",
+        "lock_symlink_unix_test.go"
+      ],
+      "exclude": [
+        "lock_windows.go",
+        "lock_other.go",
+        "fileident_link_windows.go",
+        "fileident_link_unknown.go",
+        "zz_probe_windows_controls_test.go",
+        "zz_singlelink_windows_test.go",
+        "zz_retention_windows_links_test.go",
+        "zz_singlelink_unknown_test.go"
+      ]
+    },
+    "IgnoredGoFiles": {
+      "require": [
+        "lock_windows.go",
+        "lock_other.go",
+        "fileident_link_windows.go",
+        "fileident_link_unknown.go",
+        "zz_probe_windows_controls_test.go",
+        "zz_singlelink_windows_test.go",
+        "zz_retention_windows_links_test.go",
+        "zz_singlelink_unknown_test.go",
+        "fileident_other.go"
+      ],
+      "exclude": [
+        "lock_unix.go",
+        "fileident_link_other.go",
+        "zz_singlelink_supported_test.go",
+        "fileident_unix.go",
+        "lock_symlink_unix_test.go"
+      ]
+    }
+  }
+}
