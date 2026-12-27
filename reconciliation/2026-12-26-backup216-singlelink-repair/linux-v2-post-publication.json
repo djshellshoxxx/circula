@@ -1,0 +1,203 @@
+{
+  "release": "af5df545dc93df8d6f3de6e830b776560eb94a7f",
+  "parent": "e7a7cd57b199e3e7ffaf9363067c15fa9e1eee6c",
+  "tree": "2b3bcc7ddf7c59caeb06a4c6b7fbcfb4c8a6942e",
+  "fulltextNativeGitChanged": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-evidence.json",
+      "sha": "da235248c8ab8f91ab8f54e30974e140ec173362"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-artifact-download.json",
+      "sha": "0c6e6c74b7dd72d87da21f57c8cf31afe4026b6e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-launch-proof.json",
+      "sha": "488b26f96a73e46076106e1e116bcc0e3e380fef"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-run-api.json",
+      "sha": "b361e98b0a4e9194f509a59a0e9509ebb23120ad"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-jobs-api.json",
+      "sha": "814ebdded778aed5a09bb51e2fda1e02f183c096"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-artifacts-api.json",
+      "sha": "00dda539b4ffd545f026a75e8d785b6086955a1d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/root-posix-artifact-checks.py",
+      "sha": "e1ff591ceb368653e8f4a5b77469424b89f944ff"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/root-linux-v2-artifact-checks.json",
+      "sha": "b98caf76ebce2e930cfe09cdb6bb12d0b492a952"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-closure-workflow.yml",
+      "sha": "8f2cec56ea220747609a14f866d02c05d7a40231"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile-v2/README.md",
+      "sha": "f620ec4b8716e5adc0288d5641ceb566d3c63d8f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile-v2/request.json",
+      "sha": "69b385c382109073a4efb1e8fa191a8cff5f9e9d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-checks.json",
+      "sha": "4f65151da1f420af7c1f1ea014bbf3fa929e80cd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-checks.py",
+      "sha": "973e89849e0dbb15b145db644f17bd0fecba9871"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-closure.json",
+      "sha": "612d40467cd4fbd089298f444f140441a07db340"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-closure.py",
+      "sha": "e9cd0cbd594ac56a7507859ead935eb5da5eaf06"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-finalize.py",
+      "sha": "a38732a57e2db149114bddfb1b442e2f8bd43a24"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-oracle.json",
+      "sha": "53f447f35083ba11561dd2dd95544670d0546c09"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native.json",
+      "sha": "cddf6854c7412af0f3bbec397681398c8ef7cb95"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-linux-native-v2.yml",
+      "sha": "8f2cec56ea220747609a14f866d02c05d7a40231"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-compact.json",
+      "sha": "421a33fa512d6eb378297d0c75302391771fb931"
+    },
+    {
+      "path": "state.json",
+      "sha": "da2f23af00c77deaab1ebfb16183962f9487284e"
+    }
+  ],
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-evidence.json",
+      "sha": "da235248c8ab8f91ab8f54e30974e140ec173362",
+      "chars": 2615
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-artifact-download.json",
+      "sha": "0c6e6c74b7dd72d87da21f57c8cf31afe4026b6e",
+      "chars": 185
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-launch-proof.json",
+      "sha": "488b26f96a73e46076106e1e116bcc0e3e380fef",
+      "chars": 24070
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-run-api.json",
+      "sha": "b361e98b0a4e9194f509a59a0e9509ebb23120ad",
+      "chars": 13897
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-jobs-api.json",
+      "sha": "814ebdded778aed5a09bb51e2fda1e02f183c096",
+      "chars": 4241
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-artifacts-api.json",
+      "sha": "00dda539b4ffd545f026a75e8d785b6086955a1d",
+      "chars": 955
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/root-posix-artifact-checks.py",
+      "sha": "e1ff591ceb368653e8f4a5b77469424b89f944ff",
+      "chars": 5291
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/root-linux-v2-artifact-checks.json",
+      "sha": "b98caf76ebce2e930cfe09cdb6bb12d0b492a952",
+      "chars": 1768
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-v2-closure-workflow.yml",
+      "sha": "8f2cec56ea220747609a14f866d02c05d7a40231",
+      "chars": 3656
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile-v2/README.md",
+      "sha": "f620ec4b8716e5adc0288d5641ceb566d3c63d8f",
+      "chars": 4224
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile-v2/request.json",
+      "sha": "69b385c382109073a4efb1e8fa191a8cff5f9e9d",
+      "chars": 10472
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-checks.json",
+      "sha": "4f65151da1f420af7c1f1ea014bbf3fa929e80cd",
+      "chars": 4758
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-checks.py",
+      "sha": "973e89849e0dbb15b145db644f17bd0fecba9871",
+      "chars": 36024
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-closure.json",
+      "sha": "612d40467cd4fbd089298f444f140441a07db340",
+      "chars": 3206
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-closure.py",
+      "sha": "e9cd0cbd594ac56a7507859ead935eb5da5eaf06",
+      "chars": 8049
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-finalize.py",
+      "sha": "a38732a57e2db149114bddfb1b442e2f8bd43a24",
+      "chars": 8853
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-oracle.json",
+      "sha": "53f447f35083ba11561dd2dd95544670d0546c09",
+      "chars": 565
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native.json",
+      "sha": "cddf6854c7412af0f3bbec397681398c8ef7cb95",
+      "chars": 6205
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-linux-native-v2.yml",
+      "sha": "8f2cec56ea220747609a14f866d02c05d7a40231",
+      "chars": 3656
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-linux-v2-native-compact.json",
+      "sha": "421a33fa512d6eb378297d0c75302391771fb931",
+      "chars": 3105
+    },
+    {
+      "path": "state.json",
+      "sha": "da2f23af00c77deaab1ebfb16183962f9487284e",
+      "chars": 379790
+    }
+  ],
+  "postWholeStateExact": true,
+  "foreignRawPreserved": true,
+  "expectedHeadForceFalse": true,
+  "completeNativePublicationMerkle": false,
+  "independentPublication": false
+}

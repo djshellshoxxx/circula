@@ -1,0 +1,38 @@
+{
+  "status": "ACCEPTED_EXACT_FINAL_MAC_DOCS_AND_LOCAL_CLOSURE_ONLY",
+  "files": {
+    "README.md": {
+      "bytes": 8376,
+      "sha256": "7012ffb9681a4084a319d4e3a95a6d0f0a829cdf3a7396610f36f7287de57670"
+    },
+    "macos-profile/README.md": {
+      "bytes": 4063,
+      "sha256": "d52895988c8072b931ea5ca8f8b0f8ef487ea7bdd6f45f3e0f9d19eccbf82773"
+    },
+    "macos-evidence.json": {
+      "bytes": 2670,
+      "sha256": "6a44799c8f28b59cedebf87f8faf18f47741d9f5e73396eab0656acd11939487"
+    }
+  },
+  "closed_request": {
+    "bytes": 10484,
+    "sha256": "f3aafecf470cf56cec70735f5882cd72adcf05de99448f8735f0da5fb2f93213"
+  },
+  "executed_OPEN_request": {
+    "bytes": 10481,
+    "sha256": "4aa2871010f160d34e53530c1d294ff5a363e79e802a6785d5be7d2d310c8907"
+  },
+  "closure_workflow": {
+    "bytes": 3619,
+    "sha256": "5ae1676506c9003764e5e46061da3302c47288eda7ba3d731245a152fb34643a"
+  },
+  "only_request_status_and_boolean_changed": true,
+  "only_exact_e7a7_launchSHA_workflow_guard_added": true,
+  "all20executed_pins_controller_workflow_payloads_unchanged": true,
+  "Mac_specific_selected_native_claims_and_bounds_match_independent_evidence": true,
+  "cumulative_checkpoint_scope": "Mac-specific and previously reviewed Windows/source facts checked. Other-profile publication/census/quota/currentownership assertions belong root and cumulative checkpoint reviewer; no new qualification is inferred from this document review.",
+  "publication_reviewed": false,
+  "metadata_only_closure_CI_is_not_new_native_qualification": true,
+  "historical_manual_rerun_revocation_claimed": false,
+  "formal_approval": false
+}

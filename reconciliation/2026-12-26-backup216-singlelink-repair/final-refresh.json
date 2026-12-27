@@ -1,0 +1,102 @@
+{
+  "snapshot_coordinator": "af5df545dc93df8d6f3de6e830b776560eb94a7f",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "source216": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "PRs_before": 33,
+  "PRs_terminal_snapshot": 33,
+  "branches_metadata": 264,
+  "coverage": {
+    "branch_pages": [
+      100,
+      100,
+      64,
+      0
+    ],
+    "pr_pages": [
+      33,
+      0
+    ],
+    "semantic": "Incomplete;29inheritedhistoricaldispositionsuncertain"
+  },
+  "semantic_historical_uncertain": 29,
+  "delta": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      "automation/circula-coordinator"
+    ],
+    "PRadded": [],
+    "PRremoved": [],
+    "PRheadbasechanged": []
+  },
+  "formal_reviews_216": 0,
+  "comments_216": [
+    {
+      "id": 8034714271,
+      "author": "chatgpt-codex-connector[bot]",
+      "updated_at": "2026-12-24T13:37:52Z"
+    },
+    {
+      "id": 8034715135,
+      "author": "chatgpt-codex-connector[bot]",
+      "updated_at": "2026-12-24T13:37:54Z"
+    },
+    {
+      "id": 8034728497,
+      "author": "mergify[bot]",
+      "updated_at": "2026-12-24T13:38:24Z"
+    }
+  ],
+  "protections": "Prior403UNKNOWNnotretried",
+  "native_jobs": [
+    {
+      "run": 52029321775,
+      "result": "selectedWindowsnormalPASS"
+    },
+    {
+      "run": 52030912097,
+      "result": "controllerinventoryorderFAILbeforestagingtests"
+    },
+    {
+      "run": 52032341584,
+      "result": "selectedLinuxnormalracePASS"
+    },
+    {
+      "run": 52033321006,
+      "result": "selectedMacnormalracePASS"
+    }
+  ],
+  "closures_verified": [
+    {
+      "run": 52030641870,
+      "job": 160876024615,
+      "runner": null,
+      "steps": [],
+      "execution": 0
+    },
+    {
+      "run": 52031835667,
+      "job": 160879928247,
+      "runner": null,
+      "steps": [],
+      "execution": 0
+    },
+    {
+      "run": 52034474658,
+      "job": 160888491221,
+      "runner": null,
+      "steps": [],
+      "execution": 0
+    }
+  ],
+  "Macclosure": "Pending actualfinalpublication thenmetadataonlyverify",
+  "new_product_branches": 0,
+  "PR_mutations": 0,
+  "PR_closures": 0,
+  "merges": 0,
+  "deploy": 0,
+  "activation": 0,
+  "source_adopted": false,
+  "source_owner": "GlobalACTIVE/workersfalse/unreconciled unchanged; no authoritytransfer",
+  "bounds": "Freshmetadata snapshots notallbranchsemantics,agentreviewnotformal,quietCI/ownrelease notforeigntermination; no completepublicationMerkle/independentpublicationclaim."
+}

@@ -1,0 +1,85 @@
+{
+  "status": "ROOT_ACCEPTED_SELECTED_POSIX_NORMAL_RACE_ONLY",
+  "folder": "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/macos-native",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "runner_local_commit": "8a4e62b77adcd295618c5fe7db43159ac09549c7",
+  "receipts": 82,
+  "product_commands_exit0": 78,
+  "native_helpers": 4,
+  "complete_RAW_files": 164,
+  "complete_RAW_bytes": 2122559,
+  "stderr_bytes": 0,
+  "summaries": [
+    {
+      "mode": "normal",
+      "events": 237,
+      "roots": 27,
+      "subtests": 31,
+      "package_PASS": 1,
+      "oracle": {
+        "validated": true,
+        "events": 237,
+        "terminals": 59,
+        "RAW_sha256": "6e743daa933f57eada23fbf38e4e863528b005f1a00546e65ea0a88a66bd0069"
+      }
+    },
+    {
+      "mode": "race",
+      "events": 237,
+      "roots": 27,
+      "subtests": 31,
+      "package_PASS": 1,
+      "oracle": {
+        "validated": true,
+        "events": 237,
+        "terminals": 59,
+        "RAW_sha256": "dc5c20f144d8714804226a7f8cddb655a2f8fe24cd0de589f63257a72874fbe9"
+      }
+    }
+  ],
+  "baseline_paths": 2703,
+  "candidate_paths": 2710,
+  "archived_inputs_including10preimages": 32,
+  "stable_final_input_files": 21,
+  "stable_SDK6": 6,
+  "seconds": 585.5022139299999,
+  "minimum": {
+    "disk": 110296920064,
+    "memory": 4914982912
+  },
+  "source_adopted": false,
+  "formal": false,
+  "main_merge": false,
+  "bounds": "Selected native mode only; hostsource/SDK6boundarymetadata plus archivedbytes/RAW not localfullunarchivedsource/allSDK/continuousmonitoring. Cooperativepolling/groupcontainment noreservation/hardcap/escapeguarantee. No fullsuite/formal/protection/deployment/adoption.",
+  "run": 52033321006,
+  "job": 160884741688,
+  "artifact": 17945772629,
+  "launch": "e7a7cd57b199e3e7ffaf9363067c15fa9e1eee6c",
+  "original_artifact": {
+    "artifact": 17945772629,
+    "bytes": 2137398,
+    "sha256": "837e9d0dd78414be1344dbb808630d1d1f02ec960db080dfd032327d1f30b6b0",
+    "members": 219,
+    "safeuniqueCRCprivateexact": true
+  },
+  "full_UTF8_log": {
+    "bytes": 226155,
+    "sha256": "15b621f483ba5618e0c64faf1636f3ebb16a7455a0b8e51eee2e4604e6d76bcb",
+    "lines": 873
+  },
+  "independent_artifact_review": "ACCEPTED_SELECTED_NATIVE_NORMAL_RACE_ONLY",
+  "host": {
+    "macOS": "15.8.3 Intel",
+    "Python": "3.14.7",
+    "Go": "1.26.12 darwinamd64 CGO1"
+  },
+  "capacity_observations": 2112,
+  "memory_metric": "macOS free+inactive page heuristic;not MemAvailable/reservation",
+  "cleanup": {
+    "entries": 820,
+    "absence_skipKILL": 82,
+    "nativeKILL": 0,
+    "OSerrors": 0
+  }
+}

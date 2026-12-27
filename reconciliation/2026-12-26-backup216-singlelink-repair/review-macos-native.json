@@ -1,0 +1,211 @@
+{
+  "status": "ACCEPTED_SELECTED_NATIVE_MACOS_NORMAL_RACE_ONLY",
+  "reviewer": "/root/singlelink_review",
+  "reviewer_finished": true,
+  "native_review_finished": true,
+  "native_accepted": true,
+  "formal_approval": false,
+  "run_id": 52033321006,
+  "job_id": 160884741688,
+  "artifact_id": 17945772629,
+  "attempt": 1,
+  "launch": "e7a7cd57b199e3e7ffaf9363067c15fa9e1eee6c",
+  "launch_tree": "0058cd4a8204a18d8723c9c7139ee57be717d1ff",
+  "launch_sole_parent": "ba87176fa8a7757b1467d707295e1ec0a47ccecc",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "runner_local_candidate": "8a4e62b77adcd295618c5fe7db43159ac09549c7",
+  "scope": "Actual macOS15.8.3Intel/nativeGo1.26.12Darwinamd64CGO1, selectednormal andrace each27roots31subs58PASSIDs+package59term,0skipfail. Same58IDs repeated acrossmodes; not116unique tests. SourceUNADOPTED/formalfalse/fullPR-main-unqualified.",
+  "zip": {
+    "bytes": 2137398,
+    "sha256": "837e9d0dd78414be1344dbb808630d1d1f02ec960db080dfd032327d1f30b6b0",
+    "safe_unique_CRC_members": 219,
+    "private_exact_extraction": true
+  },
+  "log": {
+    "bytes": 226155,
+    "sha256": "15b621f483ba5618e0c64faf1636f3ebb16a7455a0b8e51eee2e4604e6d76bcb",
+    "UTF8_lines": 873,
+    "all82_printed_receipts_equal_archive": true
+  },
+  "checks": {
+    "bytes": 57146,
+    "sha256": "0d3324d1940757e2cd12d413595a7ffa2247a59fcdedbaf731ea72e4371b3a3a"
+  },
+  "check_script": {
+    "bytes": 25413,
+    "sha256": "5cacf4e780d1ac9a8fc8ab8e00e31818ccefbe0cf27e0a2491e496d6f674ab4e"
+  },
+  "final_document_review": {
+    "bytes": 1619,
+    "sha256": "c5f0b2842079aabd687d0c350660f4559501e3229bd442f28a62471be3246a7d"
+  },
+  "API_bindings": {
+    "review-macos-native-api-run.json": {
+      "bytes": 12560,
+      "sha256": "6e4067c119d79b46ef8c8a3b9d1812f49586b729a352f4067b4d701f30bf0c53"
+    },
+    "review-macos-native-api-jobs.json": {
+      "bytes": 3024,
+      "sha256": "519f1b7a2d0410430c5d726fc045ce59c415be60376ea16713148094364f88bb"
+    },
+    "review-macos-native-api-artifacts.json": {
+      "bytes": 777,
+      "sha256": "ddf7d36f7f19b8d687372315def9e51da263b883a46ff0d60d3c38aadd09a4e1"
+    },
+    "review-macos-native-api-launch.json": {
+      "bytes": 1203,
+      "sha256": "332a0ede2e5047468bf8555b3a671a4229691c5812b1b0afeed7be4b72ea7d31"
+    }
+  },
+  "API_review": "Fresh independent API snapshots bind completed-success attempt1/solemacos-15-inteljob/allstepssuccess/soleoriginalartifact ID-size-digest to e7a7 launch and0058 tree; Gitcommit API independently confirms ba871 soleparent. Normalized connector JSON, not raw HTTP transport.",
+  "host": {
+    "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "host_platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+    "mac_ver": [
+      "15.8.3",
+      [
+        "",
+        "",
+        ""
+      ],
+      "x86_64"
+    ],
+    "machine": "x86_64"
+  },
+  "runtime_seconds": 585.5022139299999,
+  "minimum_observed": {
+    "disk": 110296920064,
+    "memory": 4914982912
+  },
+  "modes": {
+    "normal": {
+      "events": 237,
+      "PASS_roots": 27,
+      "PASS_subtests": 31,
+      "PASS_test_sub_IDs": 58,
+      "package_PASS": 1,
+      "terminal_events": 59,
+      "skip_fail": 0,
+      "RAW_sha256": "6e743daa933f57eada23fbf38e4e863528b005f1a00546e65ea0a88a66bd0069",
+      "same_original_positive_and_retention_assertions_PASS": true
+    },
+    "race": {
+      "events": 237,
+      "PASS_roots": 27,
+      "PASS_subtests": 31,
+      "PASS_test_sub_IDs": 58,
+      "package_PASS": 1,
+      "terminal_events": 59,
+      "skip_fail": 0,
+      "RAW_sha256": "dc5c20f144d8714804226a7f8cddb655a2f8fe24cd0de589f63257a72874fbe9",
+      "same_original_positive_and_retention_assertions_PASS": true
+    }
+  },
+  "verification": {
+    "safe_unique_CRC_members": 219,
+    "evidence_manifest_all_other218_members_verified": true,
+    "private0600_extract_equal_originalZIP": true,
+    "receipt_count": 82,
+    "ordinary_product_commands_exit0": 78,
+    "native_helpers": 4,
+    "complete_RAW_streams": 164,
+    "complete_RAW_bytes": 2122559,
+    "allstderr_empty": true,
+    "all82joblog_printed_receipts_equal_artifact": true,
+    "archived_input_files_including_baseline10": 32,
+    "native_executed_input_hashes": 21,
+    "request_pins": 20,
+    "source_baseline_paths": 2703,
+    "source_candidate_paths": 2710,
+    "exact17payload10modified7added_composition": true,
+    "original6e7_preimages": 10,
+    "all149_known_originalpackage_bodies_match_baseline": true,
+    "all_candidate_phase_maps_equal": true,
+    "full_leaf_metadata_rebuilds_actual5ab_and942trees": true,
+    "SDK6_before_after_and_final_integrity_equal": true,
+    "input21_and_source2710_finalintegrity_mismatch_lists_empty": true,
+    "ordinary_detached_runner_candidate_actual6e7_single_parent_exact942_clean": true,
+    "sourceGOMOD_GitDirWorkTreeIndex_buildvcs_true_binding": true,
+    "nativeDarwin_GoList_Unix_helpers_and_originalpositive_compiled_Windowshelpers_and_tests_ignored": true,
+    "readonlyformat17_modreadonly_serialSQLite_and_both_exactGoTest_modes_reached": true,
+    "normal_and_race_same58IDset_strict_oracles_recomputed": true,
+    "originalpositive_zeroing_replacedname_Unixsymlink_hardlink_callback_fullpositive_andprivacy_assertions_PASS": true,
+    "actualnative_interleaved_inventory_exact_retainedLinuxV1_SHA": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+    "strictfull17status_inventory_canonicalization_and_stagedscope942_reached": true,
+    "native_capacity_observations": 2112,
+    "allqueries_successful_free_plus_inactive_parsed": true,
+    "minimum_vm_memory_exactly_matches_root_record": true,
+    "cleanup_journal_entries": 820,
+    "absence_skipSIGKILL": 82,
+    "actualSIGKILL": 0,
+    "observed_OS_errors": 0,
+    "native_helper_outcomes": "Positive+descendant exit0; deadline+output expectedSIGTERM-15 with exactaccepted reasons and confirmedempty groups. NativeKILL/EPERM branches not exercised."
+  },
+  "reached": [
+    "pre-source/preSDK workflow/request20pins/nativecapacity admission",
+    "four native process-group controls",
+    "clean detached original source/module/preimages",
+    "Go1.26.12 nativeCGO1/SDK6/readonlyformat17",
+    "actualfull17path inventory and exact stagedscope942 ordinarycandidate creation",
+    "readonlymodules/serialSQLite",
+    "nativeGoList Unixhelper+originalpositive bindings",
+    "selectednormal andrace exact59terminal oracles",
+    "post-normal/post-race/finalsourceSDKinputGoenvGit gates",
+    "completefinalintegrity/evidencemanifest/RAW/log capture"
+  ],
+  "missing_required_profile_gates": [],
+  "preserved_history": "InitialMac54-fileunexecuteddraft and LinuxV1pre-staging orderingfailure stayretained. CorrectedMac699controller executed once on thisfirstMacattempt; no assertionweakening/skip/unchangedretry. OriginalWindowsRED callback provedunsafeadmission, notactualcorruption; olderMac/Linux94f4 proofs keeporiginalbounds.",
+  "final_docs_and_local_closure": {
+    "status": "ACCEPTED_EXACT_FINAL_MAC_DOCS_AND_LOCAL_CLOSURE_ONLY",
+    "files": {
+      "README.md": {
+        "bytes": 8376,
+        "sha256": "7012ffb9681a4084a319d4e3a95a6d0f0a829cdf3a7396610f36f7287de57670"
+      },
+      "macos-profile/README.md": {
+        "bytes": 4063,
+        "sha256": "d52895988c8072b931ea5ca8f8b0f8ef487ea7bdd6f45f3e0f9d19eccbf82773"
+      },
+      "macos-evidence.json": {
+        "bytes": 2670,
+        "sha256": "6a44799c8f28b59cedebf87f8faf18f47741d9f5e73396eab0656acd11939487"
+      }
+    },
+    "closed_request": {
+      "bytes": 10484,
+      "sha256": "f3aafecf470cf56cec70735f5882cd72adcf05de99448f8735f0da5fb2f93213"
+    },
+    "executed_OPEN_request": {
+      "bytes": 10481,
+      "sha256": "4aa2871010f160d34e53530c1d294ff5a363e79e802a6785d5be7d2d310c8907"
+    },
+    "closure_workflow": {
+      "bytes": 3619,
+      "sha256": "5ae1676506c9003764e5e46061da3302c47288eda7ba3d731245a152fb34643a"
+    },
+    "only_request_status_and_boolean_changed": true,
+    "only_exact_e7a7_launchSHA_workflow_guard_added": true,
+    "all20executed_pins_controller_workflow_payloads_unchanged": true,
+    "Mac_specific_selected_native_claims_and_bounds_match_independent_evidence": true,
+    "cumulative_checkpoint_scope": "Mac-specific and previously reviewed Windows/source facts checked. Other-profile publication/census/quota/currentownership assertions belong root and cumulative checkpoint reviewer; no new qualification is inferred from this document review.",
+    "publication_reviewed": false,
+    "metadata_only_closure_CI_is_not_new_native_qualification": true,
+    "historical_manual_rerun_revocation_claimed": false,
+    "formal_approval": false
+  },
+  "bounds": [
+    "This review read originalbytes/metadata/RAW and executedonly frozenpureGoList/oracle/vm_stat parsers locally. No localGo/SDK/nativecontroller/probe/ref/publication actions.",
+    "Native source_manifest recomputed alltracked Gitblobs/modes; independentreview verifies their metadata and archived knownbodies. Unarchivedwhole-source/allSDK/CCcompiler bodies were not rehashedlocally; SDK6/source/input observations arephase boundaries, notcontinuousmonitoring. Encodedtestbinarybuildinfo notseparatelyextracted.",
+    "Macfree+inactive page-count heuristic excludespurgeable/speculative; it is not LinuxMemAvailable/immediateavailability/reservation. Nativevm_stat querytimeout2s/postcapture64KiB guard iscooperative andoutside productgroups.",
+    "Admission1GiBdisk3.5GiBheuristic/abort512MiB2GiB/.2spoll/128MiBpolled+finaloutput/900schild1800sroot40minjob/Go700MiBsoftp2 unchanged. No hardRSS/outputcap/reservation/wholehostaudit. SDKactions outsidechildpolling.",
+    "POSIXprocessgroups excludeescapeddescendants; zeroobservednativeKILL/EPERM here doesnotqualify thosebranches or provehistoricalMacV1cause. Nativehelpercontrols areboundedobservations.",
+    "Private synthetic/inprocessCLI/loopback fixtures only; no packaged/deployed/authbrowser/device/realdata/hostile-parent-pathrace/ReFS-networkFS/universalalias/physicalerasure/transaction guarantee.",
+    "Darwin !windowswrapper delegatesexistingUnixsingleLink. OthernonUnixunknown-countpermissiveness remainsUNFIXED; Windowswriteopen/race limitations remain. MacignoresWindowsdirecttest/C4/helper; Windowsqualification staysseparate.",
+    "No fullsuite/fullPR/formal/protection/merge/actualmain/activation/adoption/integrationauthoritytransfer. Root-localCLOSED metadata andexactlaunchSHAguard are notsecondqualification or revocationofhistoricalmanualreruns; actualclosurepublication not yetreviewed.",
+    "FulloriginalZIP/log/RAW preserved privately; hash/CRC receipts do notpromise reconstruction if originalRAW islost. Cache/wholeSDK archival isnotclaimed."
+  ],
+  "findings": [],
+  "authority_and_holds": "Rootsolepublisher/coordinator NEVERmain. Global/source/integrationowner ACTIVE/workers_finishedfalse/unreconciled; no takeover/formalapproval/productadoption. PreserveSEC026/GOV021/reviewerrecovery/auditconflict/PR177defaults/15futuremodules/CPS/practicalmail/privacyholds andalloldsource/RAW/SDK/cache/drafts/indices. Existingowner reconciles coherent aidsONCE/currentTRACE/fullcurrentCI-native-formal-protection/serializedmerge/separateactualmain; no genericmerge-permissionrequest or paidretry."
+}

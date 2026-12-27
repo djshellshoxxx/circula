@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-singlelink-macos-native-20261226",
       "owner": "circula-backup216-singlelink-macos-root-20261226",
-      "status": "active_native_qualification",
+      "status": "released",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
@@ -18,9 +18,17 @@
       "branch": "automation/circula-coordinator",
       "scope": "ONE isolatedNEW exact942/2710MacIntelnormalrace qualification;ownmacos-profile/newMacworkflowonly. All17sourcepayloads/10original6e7preimages immutable;source5/Win/Linux/oldMacprofilesuntouched. UnpublishedMacdraft1 preserved54files beforeinventorycanonicalization;no productadoption/integrationtransfer.",
       "acceptance": "Afterindependentpreparedreview/rootfreshguard:17samepayload942source,27roots31subs58testsubPASS+pkg59term EACHnativeDarwinamd64CGO1normalrace0skipfail. NativeGOMODGitDirWorkTreeIndex/stampingenabled/GoListUnixhelper+originalzeroingpositiveWindowsignored/SDK6sourceboundaries/readonlyformatcompile/fourPOSIXcontrols/RAW/log/artifactindependentreview. Macvm_statheuristic/cooperativegroupboundsexplicit;EPERMfatal;notLinuxMemAvailable/fullsuite/formal/protection.",
-      "workers_finished": false,
+      "workers_finished": true,
       "claimed_at": "2026-12-26 Pacific",
-      "next": "LinuxV2terminalSUCCESSrun52032341584 beforeMaclaunch;independentMac47methods(root3newregressions)PASS/20pinsfixed/OPEN4aa287...;nativeDarwinamd64CGO1normalrace58testsubPASS+pkg59term each0skipfail/fourhelpers/fullRAW/finalgates+independentreview required. Sameproduction942, sourceUNADOPTED/globalowneractive."
+      "next": "Same942/2710/17payload focusedWindowsnormal64testsubPASS+origSKIP andLinux/Macnormalrace58IDs+pkg each accepted. AllownnativeprofilesCLOSED;oldLinuxV1controllerfailure/RAW preserved;noActionsrerun/cancel. Existingactive source/integrationowner reconciles/adoptsfivefilesupplementONCEabove3caafterfreshheads/preimages/newerwork;TRACEonce/currentfullrequiredCI/formal/protection/ordinaryserializedguardedmerge+separateactualmain remain. Broader264branch/33PRsemanticcoverageincomplete29historicaluncertain;UX047partial;noauthoritytransfer.",
+      "result": "SELECTED_NATIVE_MACOS_INTEL_CGO1_NORMAL_AND_RACE_CONFIRMED_LINK_CALLERS_PASS",
+      "native_run": 52033321006,
+      "native_job": 160884741688,
+      "native_artifact": 17945772629,
+      "source_adopted": false,
+      "formal_approval": false,
+      "checkpoint": "reconciliation/2026-12-26-backup216-singlelink-repair/README.md",
+      "released_at": "2026-12-26 Pacific"
     },
     {
       "id": "CORE-backup216-singlelink-linux-native-20261226",

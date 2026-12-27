@@ -1,0 +1,583 @@
+{
+  "launch": "e7a7cd57b199e3e7ffaf9363067c15fa9e1eee6c",
+  "parent": "ba87176fa8a7757b1467d707295e1ec0a47ccecc",
+  "tree": "0058cd4a8204a18d8723c9c7139ee57be717d1ff",
+  "fulltextReadbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "chars": 26604
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e",
+      "chars": 19279
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f",
+      "chars": 45181
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1",
+      "chars": 8504
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f",
+      "chars": 15865
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f",
+      "chars": 31831
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "chars": 15582
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203",
+      "chars": 283
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "chars": 1807
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32",
+      "chars": 616
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3",
+      "chars": 2397
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969",
+      "chars": 3958
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "chars": 15595
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "chars": 16885
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "chars": 44983
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "chars": 14815
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "chars": 30722
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "chars": 15551
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "chars": 378
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "chars": 1017
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "chars": 944
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "chars": 28577
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5",
+      "chars": 28578
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e",
+      "chars": 10974
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf",
+      "chars": 11139
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128",
+      "chars": 6243
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "chars": 1229
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/README.md",
+      "sha": "1d4d581834e7b3cd028a59e7476736808e0938cc",
+      "chars": 4641
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab",
+      "chars": 3997
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/executed-request.json",
+      "sha": "bc686f11483baf796afd9cd873145e63d6c2166b",
+      "chars": 10481
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f",
+      "chars": 3571
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/prepared-request.json",
+      "sha": "6317701d6a987220db1c16cd31693eff27fe3380",
+      "chars": 10495
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/qualify.py",
+      "sha": "eb504941ecbca0f1d68390c8f1aed77e4688c032",
+      "chars": 50741
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/request.json",
+      "sha": "bc686f11483baf796afd9cd873145e63d6c2166b",
+      "chars": 10481
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/run_mock_tests.py",
+      "sha": "caab7568fd2b7f2e162f867be4c3bb2c01ea39c4",
+      "chars": 594
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_candidate_inventory.py",
+      "sha": "d71de7593edbb51653a370001b405d1e6a9528cd",
+      "chars": 8371
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_controller.py",
+      "sha": "7e3b1779a29d258b77939e28687103fc4328e9ec",
+      "chars": 16602
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293",
+      "chars": 2940
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_profile_bindings.py",
+      "sha": "0f571303c086b4f1bf14706ce7f19d7c202f7046",
+      "chars": 12261
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/workflow.yml",
+      "sha": "4ce648fc12e8e5e6eadde96ebb21469b71421121",
+      "chars": 3559
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/writer-checks.json",
+      "sha": "31049fd17868ce7469d9fbc78988bce1141917cf",
+      "chars": 20478
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/writer-checks.py",
+      "sha": "49f53be4112e2f6f957f62f11c0167b7a66fd8ab",
+      "chars": 15798
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch.json",
+      "sha": "fd90c06cac96b624185ea6670e3e16404536ea0b",
+      "chars": 12300
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch-checks.py",
+      "sha": "1b1ceb0e0f3d5798c706da15021185e25e320378",
+      "chars": 16135
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch-git-replay.json",
+      "sha": "fcc2a37fbe8e769d3ae5b149af4316d3bfc2c02b",
+      "chars": 2464
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/00.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/00.stdout.raw",
+      "sha": "7fe3cab61c093b589460ea04b35ef2cab23ed0ad",
+      "chars": 150
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/01.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/01.stdout.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/02.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/02.stdout.raw",
+      "sha": "81970e4d0ab3ac59d86207b297dbce4b84f774e9",
+      "chars": 587
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/03.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/03.stdout.raw",
+      "sha": "b13b27a33580c385dac6553539480f1ae41d8fd1",
+      "chars": 41
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/04.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/04.stdout.raw",
+      "sha": "9d84f76f25687e5430434355dccc1ade0c4b60c3",
+      "chars": 647
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/05.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/05.stdout.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/06.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "chars": 0
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/06.stdout.raw",
+      "sha": "77b82d4c10c586a37617aa7753767edcd10e1f3e",
+      "chars": 630
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/receipts.json",
+      "sha": "7fac067deb541342c3deb30c1ab72b070f4ca193",
+      "chars": 3791
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/scope.json",
+      "sha": "7dd2f5dfb75243e78c83d81d1e888789c10327d8",
+      "chars": 1527
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-macos-native.yml",
+      "sha": "4ce648fc12e8e5e6eadde96ebb21469b71421121",
+      "chars": 3559
+    },
+    {
+      "path": "state.json",
+      "sha": "4ff55aaa3184d7460b34104deec7e8f4f8265bc9",
+      "chars": 379536
+    }
+  ],
+  "nativeGitBlobMatches": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/README.md",
+      "sha": "1d4d581834e7b3cd028a59e7476736808e0938cc"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/candidate.json",
+      "sha": "209eddb2a60a2ed98da37df8810c813eba3b06ab"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/executed-request.json",
+      "sha": "bc686f11483baf796afd9cd873145e63d6c2166b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/prepared-request.json",
+      "sha": "6317701d6a987220db1c16cd31693eff27fe3380"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/qualify.py",
+      "sha": "eb504941ecbca0f1d68390c8f1aed77e4688c032"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/request.json",
+      "sha": "bc686f11483baf796afd9cd873145e63d6c2166b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/run_mock_tests.py",
+      "sha": "caab7568fd2b7f2e162f867be4c3bb2c01ea39c4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_candidate_inventory.py",
+      "sha": "d71de7593edbb51653a370001b405d1e6a9528cd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_controller.py",
+      "sha": "7e3b1779a29d258b77939e28687103fc4328e9ec"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/test_profile_bindings.py",
+      "sha": "0f571303c086b4f1bf14706ce7f19d7c202f7046"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/workflow.yml",
+      "sha": "4ce648fc12e8e5e6eadde96ebb21469b71421121"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/writer-checks.json",
+      "sha": "31049fd17868ce7469d9fbc78988bce1141917cf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/writer-checks.py",
+      "sha": "49f53be4112e2f6f957f62f11c0167b7a66fd8ab"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch.json",
+      "sha": "fd90c06cac96b624185ea6670e3e16404536ea0b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch-checks.py",
+      "sha": "1b1ceb0e0f3d5798c706da15021185e25e320378"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/review-macos-prelaunch-git-replay.json",
+      "sha": "fcc2a37fbe8e769d3ae5b149af4316d3bfc2c02b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/00.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/00.stdout.raw",
+      "sha": "7fe3cab61c093b589460ea04b35ef2cab23ed0ad"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/01.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/01.stdout.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/02.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/02.stdout.raw",
+      "sha": "81970e4d0ab3ac59d86207b297dbce4b84f774e9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/03.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/03.stdout.raw",
+      "sha": "b13b27a33580c385dac6553539480f1ae41d8fd1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/04.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/04.stdout.raw",
+      "sha": "9d84f76f25687e5430434355dccc1ade0c4b60c3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/05.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/05.stdout.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/06.stderr.raw",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/06.stdout.raw",
+      "sha": "77b82d4c10c586a37617aa7753767edcd10e1f3e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/receipts.json",
+      "sha": "7fac067deb541342c3deb30c1ab72b070f4ca193"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/git-fixture-evidence/scope.json",
+      "sha": "7dd2f5dfb75243e78c83d81d1e888789c10327d8"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-singlelink-macos-native.yml",
+      "sha": "4ce648fc12e8e5e6eadde96ebb21469b71421121"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/fileident_link_other.go",
+      "sha": "2f0975158da09e244296f37963097195b994b203"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_retention.go",
+      "sha": "2cd68047fc791967c077c561fb6104a9cf91d1bb"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_retention_test.go",
+      "sha": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backup_verify.go",
+      "sha": "41179015a148f1597a7476cb9278d9ff17553bc1"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/preimages/serve.go",
+      "sha": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_retention_remove_errors_test.go",
+      "sha": "be0b9b7e72914fe5c3530f794f4b243c28655128"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-singlelink-repair/macos-profile/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "state.json",
+      "sha": "4ff55aaa3184d7460b34104deec7e8f4f8265bc9"
+    }
+  ],
+  "freshOwnerStateMainSource": true,
+  "LinuxTerminalBeforeMac": true,
+  "postWholeStateExact": true,
+  "expectedHeadForceFalse": true,
+  "foreignRawPreserved": true,
+  "completeNativePublicationMerkle": false,
+  "independentPublication": false
+}

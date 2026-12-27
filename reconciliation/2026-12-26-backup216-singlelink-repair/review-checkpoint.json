@@ -1,0 +1,248 @@
+{
+  "status": "ACCEPTED_CUMULATIVE_CHECKPOINT_DOCUMENT_CONSISTENCY_ONLY",
+  "reviewer": "/root/singlelink_checkpoint_review",
+  "reviewer_finished": true,
+  "checkpoint_consistency_accepted": true,
+  "formal_approval": false,
+  "source_adopted": false,
+  "product_publication_or_merge_reviewed": false,
+  "scope": "Independent final cumulative consistency review of exact saved README, source/patch/tree proofs, Windows/Linux/Mac root and independent reports, Linux closure/compaction chain, accepted Mac final docs/local closure, and two separately scoped census snapshots. Passive Python standard-library reads/hash/JSON/in-memory patch/tree checks only.",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "prior_composition": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "saved_actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "current_checkpoint": {
+    "bytes": 8376,
+    "sha256": "7012ffb9681a4084a319d4e3a95a6d0f0a829cdf3a7396610f36f7287de57670"
+  },
+  "reviewed_file_pins": {
+    "README.md": {
+      "bytes": 8376,
+      "sha256": "7012ffb9681a4084a319d4e3a95a6d0f0a829cdf3a7396610f36f7287de57670"
+    },
+    "evidence.json": {
+      "bytes": 4810,
+      "sha256": "cea438874f9188e877986928e5ff8992be7479a12249669dc2af4a151aa33dfc"
+    },
+    "review-native.json": {
+      "bytes": 9843,
+      "sha256": "7015a3e9d7efff7f3586a8a92006c907e26d7f55e073b19ff2a98ffea35bb5d7"
+    },
+    "linux-v2-evidence.json": {
+      "bytes": 2615,
+      "sha256": "508f242ca0ad5e4038ae201516c2353899785228e5595b1152437977e5c692b6"
+    },
+    "review-linux-v2-native.json": {
+      "bytes": 6205,
+      "sha256": "38da728f429266b186a52b054ff10cd02728e6d7fab2452179be216677a1af18"
+    },
+    "review-linux-v2-native-closure.json": {
+      "bytes": 3206,
+      "sha256": "a7c75748f4c4302cdf87b844fe2d105d78f241721a9975e557f6e8cabfe02419"
+    },
+    "review-linux-v2-native-compact.json": {
+      "bytes": 3105,
+      "sha256": "698ce1632019a7621fd47fb85a8d224d57d206b165e4dba0dfd2ec2b9d29b06c"
+    },
+    "macos-profile/README.md": {
+      "bytes": 4063,
+      "sha256": "d52895988c8072b931ea5ca8f8b0f8ef487ea7bdd6f45f3e0f9d19eccbf82773"
+    },
+    "macos-evidence.json": {
+      "bytes": 2670,
+      "sha256": "6a44799c8f28b59cedebf87f8faf18f47741d9f5e73396eab0656acd11939487"
+    },
+    "root-macos-artifact-checks.json": {
+      "bytes": 1764,
+      "sha256": "c672afb80d8b1711e4ab4a107d1d3fe7d5418fdda94c6be978ad6e7d10cece52"
+    },
+    "review-macos-native.json": {
+      "bytes": 11387,
+      "sha256": "33d9a54f7b57f151a6f5d57046d4f0b460a8b2c8bae121c870c210af1ed89796"
+    },
+    "review-macos-native-checks.json": {
+      "bytes": 57146,
+      "sha256": "0d3324d1940757e2cd12d413595a7ffa2247a59fcdedbaf731ea72e4371b3a3a"
+    },
+    "review-macos-native-finaldocs.json": {
+      "bytes": 1619,
+      "sha256": "c5f0b2842079aabd687d0c350660f4559501e3229bd442f28a62471be3246a7d"
+    },
+    "review-source.json": {
+      "bytes": 45244,
+      "sha256": "0e28d0a87cd9c7d07a1e9420708b702016c8a341a3d8f29d69f229187c212521"
+    },
+    "review-tree.json": {
+      "bytes": 5512,
+      "sha256": "efce76e4681f45867d28b8f578a6933af2d497a2eebd40c8d6c3fe1a0b457092"
+    },
+    "tree-proof.json": {
+      "bytes": 6360,
+      "sha256": "3d0ba2638333c6197f752db8218f5149e07364c2f9e76d970cc7f1640949466a"
+    },
+    "supplement.patch": {
+      "bytes": 5273,
+      "sha256": "91023a9d341b8c89f324e056b006974eec9939f6d97af3aeda6f4ec0284c3c0a"
+    },
+    "tree-12.stdout": {
+      "bytes": 278945,
+      "sha256": "3368cf6a5a87e2b5ae4710494f2f700802a53c755dc81a47b35b4366b902b4a2"
+    },
+    "tree-13.stdout": {
+      "bytes": 279220,
+      "sha256": "d24a7566d1ca30d26081f90c1fbf05d4cf8566ca68b32848c96011876ffd5a43"
+    },
+    "final-census.json": {
+      "bytes": 40981,
+      "sha256": "282e66d8301c4545c81dbbe79f2542c3af01405282de79e51be93882f00d1562"
+    },
+    "final-census-delta.json": {
+      "bytes": 155,
+      "sha256": "1f1ae9379bb2c37d522274c2443a6ad07c07831db555617bf8432ad8c77950ec"
+    },
+    "terminal-census.json": {
+      "bytes": 41240,
+      "sha256": "82241f188c1ab594845825512ac74be6ff67a10d27fc0846d1c5b2127b64d0bb"
+    },
+    "terminal-census-delta.json": {
+      "bytes": 155,
+      "sha256": "4030cbd95f6d6176402963ea55b54405b743f90e9c9cc321417853068b72c29d"
+    },
+    "linux-final-state.json": {
+      "bytes": 379800,
+      "sha256": "f43805402bf2de118d4ae0c736c302697a4fbb528e02595f895e78dbeded33ce"
+    }
+  },
+  "checks_script": {
+    "bytes": 12446,
+    "sha256": "f0ce432ae932d85126749f1f481bd1085e13e3396efa325ce3022380720e1854"
+  },
+  "checks_RAW": {
+    "bytes": 8510,
+    "sha256": "5ba4659420b2561731446128b5e2bc36beb677c37b57ef2265175a79fa2c4bb0"
+  },
+  "checks_stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_composition": {
+    "prior_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+    "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+    "prior_paths": 2707,
+    "candidate_paths": 2710,
+    "exact_delta": {
+      "cmd/circula/backupcrypt.go": {
+        "bytes": 15582,
+        "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+        "git_blob": "b57badf380cbb12694f23d998617b484704f8fb4"
+      },
+      "cmd/circula/backup_retention.go": {
+        "bytes": 26604,
+        "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc",
+        "git_blob": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+      },
+      "cmd/circula/fileident_link_other.go": {
+        "bytes": 283,
+        "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f",
+        "git_blob": "2f0975158da09e244296f37963097195b994b203"
+      },
+      "cmd/circula/fileident_link_windows.go": {
+        "bytes": 1807,
+        "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3",
+        "git_blob": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+      },
+      "cmd/circula/zz_singlelink_windows_test.go": {
+        "bytes": 1229,
+        "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+        "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+      }
+    },
+    "patch": {
+      "bytes": 5273,
+      "sha256": "91023a9d341b8c89f324e056b006974eec9939f6d97af3aeda6f4ec0284c3c0a"
+    },
+    "method": "Strict in-memory unified patch replay against two saved preimages; reconstructed Git trees from all saved leaf metadata, without Git or checkout mutation. Added paths already exist in candidate, so applying this addition patch again is inappropriate."
+  },
+  "cross_platform_metadata": {
+    "baseline": 2703,
+    "candidate": 2710,
+    "payload_paths": 17,
+    "modified_originals": 10,
+    "added_paths": 7,
+    "all_baseline_and_candidate_SHA_maps_same": true,
+    "Unix_all_leaf_metadata_same": true,
+    "bounds": "Host manifests and archived payload bodies only; not local full unarchived source/allSDK body rehash or continuous monitoring."
+  },
+  "platform_report_consistency": {
+    "Windows": "selected native normal CGO0 accepted,64testsubPASS+package+originalSKIP=66term;Unix build exclusion retained",
+    "Linux": "selected native normal/race CGO1 accepted;58same identities+package=59term each; closure then representation-only compaction resolve historical pending/pins",
+    "macOS": "Independent final selected native normal/race CGO1 artifact and exact final documentation/local closure accepted; same58 identities+package=59term each,237events0skipfail. Publication/release and any closure-job outcome remain separate.",
+    "native_reexecution": false,
+    "formal": false
+  },
+  "historical_census": {
+    "branches": 264,
+    "PRs": 33,
+    "delta": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "automation/circula-coordinator"
+      ],
+      "PRAdded": [],
+      "PRRemoved": [],
+      "PRHeadBaseChanged": []
+    },
+    "bounds": "Incomplete;29inheritedhistoricaldispositionsuncertain;metadatafullpaginationnotfreshallbranchsemanticpreservation.",
+    "coordinator_at_snapshot": "e7a7cd57b199e3e7ffaf9363067c15fa9e1eee6c",
+    "fresh_ref_query": false
+  },
+  "terminal_census": {
+    "branches": 264,
+    "PRs": 33,
+    "delta_recomputed": true,
+    "observed_coordinator": "af5df545dc93df8d6f3de6e830b776560eb94a7f",
+    "active_queued": 0,
+    "bounds": "Metadata snapshots only; quietCI/ownrelease/elapsedtime notglobalownertermination orfreshsemanticproofallbranches.",
+    "semantic": "Incomplete;29inheritedhistoricaldispositionsuncertain",
+    "fresh_ref_query_by_this_reviewer": false
+  },
+  "ownership_snapshot": {
+    "global_active": true,
+    "global_workers_finished": false,
+    "source_integration_owner": "codex-autonomous-01a2318d-20261201",
+    "Linux_scope": "released",
+    "Mac_scope": "active_native_qualification",
+    "bounds": "Saved whole state only. Accepted Mac review is not a published release or global completion; root must verify fresh state/head/main/source before publication."
+  },
+  "link_review": {
+    "method": "Read exact immutable GitHub URL strings and corresponding local historical checkpoint README bodies; no live URL/ref query. Historical bounds remain historical.",
+    "links": [
+      "https://github.com/djshellshoxxx/circula/blob/9b9048ab5a8240f8d7fc4fd39cb9d67355e12836/reconciliation/2026-12-26-backup216-retention-repair/README.md",
+      "https://github.com/djshellshoxxx/circula/blob/40d1339fba7bfa11651d702eaa599e488211931d/reconciliation/2026-12-26-backup216-removal-reporting/README.md",
+      "https://github.com/djshellshoxxx/circula/blob/f1e9395565726f2e9814e71e21fdd6691ace0b16/reconciliation/2026-12-26-backup216-windows-combination/README.md",
+      "https://github.com/djshellshoxxx/circula/blob/b4f1203012a3c95a1967538f04d4a2eb8601f679/reconciliation/2026-12-26-backup216-removal-windows-native/README.md"
+    ]
+  },
+  "conclusions": [
+    "The exact5273B supplement modifies two existing files and adds two platform helpers plus a direct Windows hardlink test. Strict in-memory replay matches all five saved candidate bodies and all changed tree leaves; complete saved leaf metadata reconstructs prior3ca/2707 and candidate942/2710. Appropriate prior composition is COMPLETE11 + removal reporting + latestC4Windows addon. Apply coherent supplement once after fresh owner/head/main/preimage/newer-work reconciliation; do not stack rejected/four-file/old/test-only aids or apply main alone.",
+    "Windows normalCGO0 report64test/subPASS +packagePASS +originalSKIP=66term and Unixbuildexclusion remain distinct. Linux and Mac normal/race each use58same test/sub identities +package=59term/237events0skipfail. Mode repeats and packages are not independent tests. Windows33receipts66RAW487222B; Linux82/164/2155916B; Mac82/164/2122559B agree with independent reports.",
+    "Windows sole2160Bstderr17Git future-touch warnings and unchanged source hashes remain accurately scoped. Unix reports allstderr0. Expected helper aborts are control outcomes, not product-command failures. Linux/Mac nativeKILL/EPERM branches remain unaccepted.",
+    "LinuxV1 pre-staging inventory ordering failure stays retained and separate from new changed-controller V2 success. Accepted Linux final-doc/closure and representation-only compact reports resolve historical pending-final-doc flag and historical full-evidence pin; no stale pin conflict is inferred.",
+    "Mac independent native final report and exact README/MacREADME/MacEvidence hashes now match accepted wording. Accepted local two-field request closure/exactlaunch guard is not publication or another native qualification. Saved state still records Mac own scope ACTIVE; this review does not mark it RELEASED.",
+    "Windows/Linux/Mac candidate SHA maps equal all2710 paths and baseline maps equal2703, with17payload paths10modified7added. Recomputed source trees and archived patch bodies support exact source composition; host metadata observations do not amount to local rehash of unarchived fullsource/allSDK bodies or continuous monitoring.",
+    "Saved historical and terminal census counts/pages/deltas are internally correct. The only branch head change is coordinator e7a7 to af5; all PR head/base arrays are identical, including PR216 source6e7. Zeroactive/queued metadata does not terminate the global owner or prove semantic preservation of all branches.29historical dispositions remain uncertain.",
+    "UNADOPTED, formalfalse, global source/integration owner ACTIVE/workers_finishedfalse/unreconciled, coordinatorNEVERmain, all stated holds and old source/RAW/SDK/cache/draft preservation remain explicit. No fullsuite/fullPR/protection/actualmain/formal/device/browser/realdata/adoption/activation qualification is inferred."
+  ],
+  "limits": [
+    "This reviewer did not perform source mutation, Git/ref/API/Go/SDK/controller/native/process tests, browser, automation, publication, PR mutation, merge, activation or deployment. Only own review script/RAW/report files were written.",
+    "Native result correctness is supported here by the separately independent artifact reports and passive manifest/report cross-checks; their complete original artifact audits were not rerun by this cumulative reviewer.",
+    "README immutable GitHub URL strings and corresponding local historical checkpoint bodies were read. Live remote URL availability, immutable commit-body binding and current ref state were not freshly queried by this reviewer.",
+    "Quota/incomplete-comment/formal-review-count and prior protection403 assertions remain inherited checkpoint context; no fresh quota/comments/formal/protection query was performed here. This acceptance is not formal approval and does not authorize paid retry.",
+    "Fresh source/head/main/whole-state publication guards, actual publication diff/parent/readback, eventual Mac scope release, metadata-only closure-job outcome and postpublication actual-main/source/state checks belong root and remain unreviewed at this checkpoint.",
+    "No hostile-parent/path/write-open race, ReFS/networkFS/universalalias/physicalerasure/transaction guarantee. OthernonUnix unknown-count permissiveness remains unfixed. Cooperative capacity/polling/group/JobObject controls are observations with documented escape/windows/heuristic/softcap limits, not reservations or universal containment."
+  ],
+  "local_checker_note": "An initial final-check adapter assumed every legacy task used id; corrected to accept task_id as well, then all checks passed. No source, native result, assertion or evidence report changed. Initial own RAW and all prior files retained.",
+  "findings": []
+}
