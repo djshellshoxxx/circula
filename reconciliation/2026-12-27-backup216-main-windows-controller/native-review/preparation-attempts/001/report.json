@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "unittest_methods": 6,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "forbidden_native_process_network_attempts": [],
+  "input_sha256": {
+    "run_guarded_tests.py": "c04e9521b058b2bfdf586ccd4bd4abc30f6dba8a3b5a4f1b64a698d8df1f683d",
+    "run_review.py": "a0fde0c3cc590e4a297052f6e51807e92d5ddda1eb947ce713f3d68258056c67",
+    "test_verifier.py": "14d29d13abbb9ffdd7c0053dadb04c6193b467b7411cd0ae985a82f866013f96",
+    "verify_native.py": "c1bbb25f3109d0c95f4d110ea57d57746136961703ac88ab3cbd500ed2a099f6",
+    "contract.json": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d"
+  },
+  "native_evidence_verified": false,
+  "native_code_executed": false
+}

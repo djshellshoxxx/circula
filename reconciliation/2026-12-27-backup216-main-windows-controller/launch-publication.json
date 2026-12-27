@@ -1,0 +1,14 @@
+{
+  "launch": "5faffc2dca6bb9a51dedee76d7224abb09db1d8c",
+  "parent": "52127525726213a0725b5f5cf853479fa4cc8282",
+  "tree": "366d88c42569336c5998f2d316fb30d09aa1f1b1",
+  "changed_UTFpaths": 93,
+  "fulltextreadbacks": 93,
+  "exactAPIpathset": true,
+  "soleParent": true,
+  "ownedStateMainHeadBaseGuards": true,
+  "foreignRawPreserved": true,
+  "expectedHeadForceFalse": true,
+  "postWholeStateExact": true,
+  "limits": "No complete-publication-nativeMerkle/independentpublication claim; private580file writer and5reviewer attempt snapshots preserved in saved private preparation capsule, not all duplicated in public UTFsubset."
+}

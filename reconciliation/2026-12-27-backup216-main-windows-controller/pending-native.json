@@ -1,0 +1,15 @@
+{
+  "run": 52104475708,
+  "job": 161112866171,
+  "observed_utc": "2026-12-27 12:03:38 UTC",
+  "status": "queued",
+  "conclusion": null,
+  "runner_id": 0,
+  "steps": [],
+  "source_launch": "5faffc2dca6bb9a51dedee76d7224abb09db1d8c",
+  "source_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "native_executed": false,
+  "native_qualified": false,
+  "original_request_remains_authorized_OPEN": true,
+  "no_duplicate_or_cancel": true
+}

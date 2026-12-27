@@ -1,0 +1,19 @@
+{
+  "status": "PREPARED_AWAITING_ORIGINAL_NATIVE_EVIDENCE",
+  "expected_run": 52104475708,
+  "expected_head": "5faffc2dca6bb9a51dedee76d7224abb09db1d8c",
+  "expected_workflow": ".github/workflows/circula-backup216-main-windows-controller.yml",
+  "expected_prelaunch_review_sha256": "df1b9af92b4ffdd90fba10ba2206d52f5c947fc489f01dd8466aee74aec80b6c",
+  "verifier_sha256": "1c228df1669ca763ad1e2946d04d2488c7d3b9482118a208a11496be7fcb9296",
+  "latest_preparation_attempt": "002",
+  "stdlib_unittest_methods": 6,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "forbidden_native_process_network_attempts": [],
+  "native_evidence_verified": false,
+  "native_code_executed": false,
+  "native_qualification_claim": false,
+  "prior_attempts_preserved": true,
+  "root_only_publication_authority": true
+}
