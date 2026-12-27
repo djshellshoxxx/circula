@@ -8,6 +8,22 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-main-combination-windows-feasibility-20261227",
+      "owner": "circula-windows-combination-feasibility-root-20261227",
+      "status": "active_source_feasibility_and_admission_contract",
+      "workers_finished": false,
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "scope": "ONE isolated Windows combined-tree feasibility and executable admission-contract preparation. Own new reconciliation prefix/localroot only. Compare frozen previous Windows801b profile with accepted main+aid711 Linux inputs; derive exact supported source/test inventory, TRACE reuse, module/VCS/cwd/platform/resource obligations and bounded pure-stdlib guarded contract checks. No new workflow/OPEN/native job/Go/SDK/wrapper probes/controller launch/product source/ref/PR/adoption/integration transfer. Previous profiles unchanged.",
+      "owned_paths": [
+        "reconciliation/2026-12-27-backup216-main-windows-feasibility",
+        "local circula-backup216-main-windows-feasibility-20261227"
+      ],
+      "acceptance": "Concrete source-bound compatibility findings and machine-readable admission contract with fail-closed synthetic negative tests and independent source/contract review; retain originals/new attempts. Distinguish feasibility/preparation from native runtime and fullCI/formal approval.",
+      "next": "Finish contract/source comparison, guarded checks, independent review; preserve outputs and release. Native Windows combination remains unexecuted until separately reviewed full profile."
+    },
+    {
       "id": "CORE-backup216-evidence-storage-binding-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
       "status": "released_original_hosted_evidence_recovered_old_roots_inaccessible",
