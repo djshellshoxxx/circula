@@ -1,0 +1,26 @@
+{
+  "all_92_pins_unchanged": true,
+  "errors": 0,
+  "failures": 0,
+  "final_readme_review": "OUTSTANDING",
+  "forbidden_actions": [],
+  "input_sha256": {
+    "actual-review.json": "5791253511d16fae20b65a7069827b294d0a2a64df82b3f4eb396e4c5733644a",
+    "actual-review.md": "3d39592151e52b7921f38b543067120f6205f77a153fdb248a981a876ce7f82c",
+    "closed-request.json": "5796ae840905c18b783ac8d0464cb4a51fb130bffb003eff48421959f980cea0",
+    "closure-jobs.json": "b1ba3dc6e83de85c85d8275e4a8c4e238f20158c23c4a26d1c85103ff6849fe7",
+    "closure-publication.json": "3477d6134db831e67f28644b0fbb270dcfc30c2da5a8b7fe7f884ca98e54acdf",
+    "closure-workflow.yml": "14adc10c3adcf19a8eec889b260389ae592da79728cb8fe1588869940e0093eb",
+    "executed-request.json": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+    "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+    "original-workflow.yml": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9",
+    "preparation.json": "69527d69cfbb1ee42ae4c57fc1f52dc902383e40651add22594534d1c667ccde",
+    "review_published_closure.py": "e574811a0432526bde2b31707829052a99004e2c7d8a6d74045b842625b90b4b"
+  },
+  "native_code_executed": false,
+  "remote_mutations": false,
+  "scope": "Retained publication summary and original closure jobs JSON; no second independent full remote publication Merkle validation or historical manual-rerun authority.",
+  "skips": 0,
+  "status": "PASS",
+  "unittest_methods": 4
+}

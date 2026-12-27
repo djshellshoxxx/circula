@@ -1,0 +1,31 @@
+{
+  "all_92_pins_unchanged": true,
+  "errors": 0,
+  "failures": 0,
+  "forbidden_actions": [],
+  "input_sha256": {
+    "environment.json": "bc93ddf2d067f92d5a008c8eec2a4398ee5f6103950ab25939908d19e92d3ef8",
+    "final-integrity.json": "c3660a6b38c0c48efda6c9c4bad2675265f38963402b76b2f9826c85dccedf58",
+    "formatter-binding.json": "922d22679cb885879daf1777315544089e8b482d9261fe0546be6b1b6a3a96da",
+    "formatter-readiness.json": "68b6d9ec8aa87a0f7e5f68f9fa1abfb7c4e8b98dc7a8f5c150cffe352beb64ad",
+    "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+    "identity.json": "2505fe68a636a047790bca25bffb104552eea458bf17bc2a9090f090b5535cee",
+    "native-evidence.json": "29078867be3c2effe178892f22c197dede2a04df38c388a4fa9edde15c7fe2da",
+    "normal-binary.json": "f8827e8cf3d0aa825b858d4ab65c519d5d9e53afbcd0df48fd1cc260e639e803",
+    "normal-summary.json": "13b4e7deadfde2b993f5c5e28d1440641aa1a31943544ff4b003a3bbb0d1f713",
+    "primary-report.json": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+    "race-binary.json": "54924ce9554a50308b6c1edb25098d293fed187cc1bf6a23068cd85c0a3ba118",
+    "race-summary.json": "13b4e7deadfde2b993f5c5e28d1440641aa1a31943544ff4b003a3bbb0d1f713",
+    "receipts.json": "38dc0ae4ec1e6102c83541a15b902bc819d3162bd90c3d64f455b2f8516d2523",
+    "result.json": "9dae2d7af1852de5aca608102bcaa752783da8472308c411c1e194c6461c943e",
+    "review_native_summary.py": "fb97fb98687e9630b9bad6eea6ca4f07cfaecb3e00af5a93cd60a85533990a7b",
+    "supplemental-report.json": "79d2d11fcf04cce5c1c48b08792e1c7c1eff2043c64c3014c8adb08e3e497f2a"
+  },
+  "native_code_executed": false,
+  "remote_mutations": false,
+  "root_readme_final_review": "OUTSTANDING",
+  "scope": "Summary cross-check, original archive extraction/CRC/hash, event JSON and selected raw accounting; not an independent second full native decoder implementation.",
+  "skips": 0,
+  "status": "PASS",
+  "unittest_methods": 6
+}

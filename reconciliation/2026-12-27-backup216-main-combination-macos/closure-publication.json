@@ -1,0 +1,39 @@
+{
+  "head": "e02cb21511caae3c890cc3d1f1468a9463387582",
+  "parent": "5c83f803a86c01b8a1c9994f02d3437e276d2305",
+  "tree": "4998c6008fd56c8e115e786880de0a4b798923cc",
+  "fullreadbacks": [
+    {
+      "path": "state.json",
+      "sha": "f4185fe73fa24a92a017435eff02baf7a4c06c7c",
+      "fulltext_exact": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-macos/profile/request.json",
+      "sha": "037671533d2ec3383d6818456857198c1f53fcfd",
+      "fulltext_exact": true
+    },
+    {
+      "path": ".github/workflows/circula-backup216-main-combination-macos.yml",
+      "sha": "3d6e9468900db348b6baafa2fa698bb235fb3b2c",
+      "fulltext_exact": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-macos/closed-request.json",
+      "sha": "037671533d2ec3383d6818456857198c1f53fcfd",
+      "fulltext_exact": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-macos/closure-workflow.yml",
+      "sha": "3d6e9468900db348b6baafa2fa698bb235fb3b2c",
+      "fulltext_exact": true
+    }
+  ],
+  "changedpaths_exact": 5,
+  "foreign_state_raw_preserved": true,
+  "whole_state_postexact": true,
+  "expected_head_force_false": true,
+  "main_PR216_headbase_unchanged": true,
+  "nativeGitCLI_completepublicationMerkle": false,
+  "independent_publication_claim": false
+}

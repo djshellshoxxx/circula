@@ -58,7 +58,7 @@ class Verifier(SourceMixin):
         job=jobs['jobs'][0];art=arts['artifacts'][0]
         require(job['id']==i['job_id'] and job['run_id']==run['id'] and job['head_sha']==run['head_sha'] and job['status']=='completed' and job['labels']==['macos-15-intel'],'original terminal Intel Mac job')
         require(art['id']==i['artifact_id'] and art['workflow_run']['id']==run['id'] and art['workflow_run']['head_sha']==run['head_sha'],'original artifact binding')
-        self.api_success=run['conclusion']==job['conclusion']=='success' and any(s['conclusion']=='success' and 'Execute exact' in s['name'] for s in job['steps']) and any(s['conclusion']=='success' and 'Preserve all original' in s['name'] for s in job['steps'])
+        self.api_success=run['conclusion']==job['conclusion']=='success' and all(sum(s['status']=='completed' and s['conclusion']=='success' and s['name']==name for s in job['steps'])==1 for name in ('Execute retained Intel macOS CGO1 normal and race selection','Preserve original evidence and retained MachO executables even after failure'))
         self.artifact=art;return dict(run=run['id'],job=job['id'],artifact=art['id'],conclusion=run['conclusion'])
     def transport(self):
         require(self.archive.stat().st_size<=512<<20,'ZIP bound');raw=self.archive.read_bytes()

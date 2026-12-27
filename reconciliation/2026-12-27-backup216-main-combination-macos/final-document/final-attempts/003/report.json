@@ -1,0 +1,43 @@
+{
+  "all_92_pins_unchanged": true,
+  "errors": 0,
+  "failures": 0,
+  "findings": [],
+  "forbidden_actions": [],
+  "input_sha256": {
+    "README.md": "8a24800e3cc870f93c6d7506840870cb571265cca148aad17738ca5e67306101",
+    "actual-review.json": "5791253511d16fae20b65a7069827b294d0a2a64df82b3f4eb396e4c5733644a",
+    "actual-review.md": "3d39592151e52b7921f38b543067120f6205f77a153fdb248a981a876ce7f82c",
+    "closed-request.json": "5796ae840905c18b783ac8d0464cb4a51fb130bffb003eff48421959f980cea0",
+    "closure-jobs.json": "b1ba3dc6e83de85c85d8275e4a8c4e238f20158c23c4a26d1c85103ff6849fe7",
+    "closure-publication.json": "3477d6134db831e67f28644b0fbb270dcfc30c2da5a8b7fe7f884ca98e54acdf",
+    "closure-workflow.yml": "14adc10c3adcf19a8eec889b260389ae592da79728cb8fe1588869940e0093eb",
+    "consolidate.py": "8335ce38e7fe9442fda55d4bee923ea5317c27cf7dee89549ba4b322a2399450",
+    "consolidation-REPORT.md": "bd8ffbe97376eecc6bb7b6f07f295905162444b7174dcd7ac6377037168834ea",
+    "consolidation-input-hashes.json": "9f8bfad6fdae914b98f1bbf3dbf727af4dce1f120d404678280fa079ef7748c7",
+    "consolidation-report.json": "9e5682085889ac65fcf0e2aa2bd07c6b1fa17f1a8dc3c053aaa869e04f87ca16",
+    "consolidation-summary.json": "d0f4989c6edd21669f8057d6ace1d4e5a7f5e23d9fa989b0b49e044ccdc5d9e6",
+    "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+    "native-evidence.json": "29078867be3c2effe178892f22c197dede2a04df38c388a4fa9edde15c7fe2da",
+    "native-summary-report.json": "609965a28c9dd031a053d443409d96da977105c88677abbda5da4a95fdfeef5d",
+    "primary-report.json": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+    "published-closure-report.json": "e67658e602f1780c86af662d72ec03236ef2d3e0a2bfbdaf6855c3bba0679e1a",
+    "review_final_documents.py": "e11b9b5ec594f073a16b3823704a49e680a1f5eef4985879bfab07cffd95e23f",
+    "source_helpers.py": "7c9bc9ee4c34bae20fea3028bdfd25e5f726a0ba5b357698ed548f525d82f0f6",
+    "supplemental-report.json": "79d2d11fcf04cce5c1c48b08792e1c7c1eff2043c64c3014c8adb08e3e497f2a",
+    "verify_native.py": "89b9f3b20404cb81b43b53bb39b97ba6716408c6732ec852d2254c055af30039"
+  },
+  "limits": [
+    "Final checkpoint publication/post-release report is root work after this review; reviewed closure proof remains summary-bound.",
+    "No second independent complete remote publication/Merkle or historical manual-rerun authority claim.",
+    "External census, protection and main-CI context are root observations; this review checks document scope, not new remote state.",
+    "Native archive/event/summary checks are passive and retain the full-source/SDK historical-byte and shared-parser limitations."
+  ],
+  "native_code_executed": false,
+  "remote_mutations": false,
+  "reviewed_document_bytes_unchanged": true,
+  "root_owns_publication": true,
+  "skips": 0,
+  "status": "FINISHED_PASS_FINAL_DOCUMENT_REVIEW",
+  "unittest_methods": 7
+}

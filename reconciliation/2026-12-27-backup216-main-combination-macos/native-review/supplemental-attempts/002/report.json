@@ -1,0 +1,149 @@
+{
+  "all_cleanup_journals_final_reap_and_group_absent": true,
+  "commands": 118,
+  "controls": [
+    {
+      "exit": 0,
+      "kind": "positive",
+      "reason": null,
+      "receipt": 0,
+      "seconds": 0.41541339599999105,
+      "stdout_bytes": 22
+    },
+    {
+      "exit": 0,
+      "kind": "descendant",
+      "reason": null,
+      "receipt": 1,
+      "seconds": 0.36460081499998864,
+      "stdout_bytes": 29
+    },
+    {
+      "exit": -15,
+      "kind": "deadline",
+      "reason": "deadline_abort",
+      "receipt": 2,
+      "seconds": 2.206588143999994,
+      "stdout_bytes": 22
+    },
+    {
+      "exit": -15,
+      "kind": "output",
+      "reason": "output_budget_abort",
+      "receipt": 3,
+      "seconds": 0.49004071600001,
+      "stdout_bytes": 28699
+    }
+  ],
+  "final_group_counts": {
+    "binary": 2,
+    "formatter": 44,
+    "inputs": 93,
+    "source": 2729,
+    "tools": 7,
+    "vcs": 49,
+    "workflow": 0
+  },
+  "flat_RAW_files": 236,
+  "forbidden_actions": [],
+  "full_log_receipts_equal": true,
+  "host": {
+    "note": "macOS product version comes from original job log; Darwin kernel release comes from original host uname. They are distinct observations.",
+    "original_log_OS": [
+      "macOS",
+      "15.8.3",
+      "24H241"
+    ],
+    "original_log_image": [
+      "Image: macos-15",
+      "Version: 20261215.0925.1"
+    ],
+    "uname": [
+      "Darwin",
+      "iad01-ar513-f787f06c-4918-4b84-9105-3039100f9f07-168F4B230217.local",
+      "24.6.0",
+      "Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64",
+      "x86_64"
+    ]
+  },
+  "native_code_executed": false,
+  "observations": {
+    "abort_disk_bytes": 536870912,
+    "abort_memory_heuristic_bytes": 2147483648,
+    "admission_disk_bytes": 1073741824,
+    "admission_memory_heuristic_bytes": 3758096384,
+    "all_above_abort_thresholds": true,
+    "children": 1872,
+    "max_record_seconds": 0.2871256980000112,
+    "max_stdout_bytes": 1136,
+    "maximum": {
+      "disk": 111999590400,
+      "memory": 8870760448
+    },
+    "min_record_seconds": 0.005287129000009827,
+    "min_stdout_bytes": 1136,
+    "minimum": {
+      "disk": 110365700096,
+      "memory": 5270306816
+    },
+    "page_sizes": [
+      4096
+    ],
+    "runtime_admission": {
+      "disk": 111917944832,
+      "memory": 8280891392,
+      "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+      "page_counts": {
+        "Pages free": 1402226,
+        "Pages inactive": 619476
+      },
+      "page_size": 4096
+    },
+    "stderr_bytes": 0,
+    "stdout_bytes": 2126592,
+    "workflow_admission": {
+      "disk": 111999590400,
+      "memory": 8870760448,
+      "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+      "page_counts": {
+        "Pages free": 1557162,
+        "Pages inactive": 608551
+      },
+      "page_size": 4096
+    }
+  },
+  "phases": 9,
+  "primary_report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+  "products": {
+    "normal": {
+      "PASS": 62,
+      "RUN": 62,
+      "bytes": 34139408,
+      "events": 252,
+      "load_commands": 17,
+      "package_PASS": 1,
+      "runtime_receipt": "69.stdout",
+      "runtime_seconds": 34.08354442399997,
+      "sha256": "ac504a2fc9f3c7651ebe3fab22be284453f06259186cec65fc7a183c4c69759a"
+    },
+    "race": {
+      "PASS": 62,
+      "RUN": 62,
+      "bytes": 49389936,
+      "events": 252,
+      "load_commands": 17,
+      "package_PASS": 1,
+      "runtime_receipt": "94.stdout",
+      "runtime_seconds": 174.73211749300003,
+      "sha256": "19325f895f5887c1062bc4e0f256209cb314c43e382a3472362682d3ca2f1ff6"
+    }
+  },
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "resource_limit": "free+inactive is a heuristic, not immediate availability/MemAvailable/reservation. Runtime900s/root1800s/job40min,0.2s polls,128MiB output/700MiBGo memory and2s vm child timeout/65536-byte postcapture guard are cooperative/source-derived; receipt times include overhead.",
+  "result_seconds": 534.023617395,
+  "script_sha256": "5f7c1a49e04be046dc76bfe509c7418d788eb0fb0faabe8b4b27805c0c36285e",
+  "shared_implementation_limit": "MachO/event/vm parsers remain source-identical passive copies, not independent decoder implementations or hostile-runner attestation.",
+  "status": "PASS_SUPPLEMENTAL_PASSIVE_ORIGINAL_RECONCILIATION",
+  "workflow_final_schema": "mismatches-only; actual workflow bytes retained and phases bind SHA",
+  "writer_pins_unchanged": true
+}

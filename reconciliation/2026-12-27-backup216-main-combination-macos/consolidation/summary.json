@@ -1,0 +1,179 @@
+{
+  "archive": {
+    "bytes": 46237545,
+    "manifest_files": 4160,
+    "members": 4161,
+    "nested_cache_go": [
+      "formatter-sdk-source/src/cmd/go/internal/cache/cache.go",
+      "inputs/Go-primary/src/cmd/go/internal/cache/cache.go"
+    ],
+    "sha256": "b5b3958e21f4685493181f8b11631dc39e46df31e0894cad6408d2f31252d58e"
+  },
+  "assessment": "independent passive byte/record consolidation; not a third full MachO decoder",
+  "capacity": {
+    "admission": {
+      "disk": 111917944832,
+      "memory": 8280891392,
+      "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+      "page_counts": {
+        "Pages free": 1402226,
+        "Pages inactive": 619476
+      },
+      "page_size": 4096
+    },
+    "maximum_disk_bytes": 111999590400,
+    "maximum_memory_heuristic_bytes": 8870760448,
+    "maximum_observation_seconds": 0.2871256980000112,
+    "minimum_disk_bytes": 110365700096,
+    "minimum_memory_heuristic_bytes": 5270306816,
+    "observations": 1872,
+    "workflow_admission": {
+      "capacity": {
+        "disk": 111999590400,
+        "memory": 8870760448,
+        "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+        "page_counts": {
+          "Pages free": 1557162,
+          "Pages inactive": 608551
+        },
+        "page_size": 4096
+      },
+      "request_sha256": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+      "workflow_sha256": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9"
+    }
+  },
+  "distinct_test_identities_across_modes": 62,
+  "final_groups": {
+    "binary": 2,
+    "formatter": 44,
+    "inputs": 93,
+    "source": 2729,
+    "tools": 7,
+    "vcs": 49,
+    "workflow": 0
+  },
+  "forbidden_actions": [],
+  "formatter": {
+    "bytes": 2387600,
+    "product_tests": 0,
+    "readiness_events": 7,
+    "sha256": "94ae772322fcc75b3fc3cefb28a629861fef4cfd90f2c5bb656ecb71ea5d181e",
+    "source_files": 42,
+    "supported_discoveries": [
+      16,
+      68,
+      93,
+      105
+    ]
+  },
+  "golist_file_counts": {
+    "CgoFiles": 0,
+    "GoFiles": 52,
+    "IgnoredGoFiles": 10,
+    "TestGoFiles": 98,
+    "XTestGoFiles": 0
+  },
+  "identity": {
+    "OPEN_request_sha256": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+    "artifact_id": 17981502358,
+    "job_id": 161164240625,
+    "job_log_bytes": 259843,
+    "job_log_sha256": "a9f8e18ff12880230dd7dac28fd2f9644a95528a2c993dd5e60c18e868cb20e4",
+    "launch_head": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
+    "run_id": 52120568543
+  },
+  "input_count": 4179,
+  "limits": [
+    "Independent byte/record assessment; limited separate inline buildinfo extraction is not a third full MachO decoder or segment proof.",
+    "Historical complete source/SDK/cache/Git measurements are controller records; passive host cannot attest historical filesystem, hostile-runner integrity, executable mode, or whole-host process tree.",
+    "Free+inactive page heuristic is not MemAvailable, immediate availability or reservation. Bounds are cooperative: escaping process-group descendants remain uncontained; no hard RSS/output caps or reservation; setup is outside product polling.",
+    "62 distinct test identities repeated in two modes, 124 mode PASS outcomes; readiness counts zero product tests; selected scope does not qualify full suite, main CI, packaged CLI, auth browser/device, real data or formal review.",
+    "No source adoption, PR/ref mutation, merge, deployment, activation, owner transfer, main CI export-memory repair/rerun, or hold changes."
+  ],
+  "mode_test_PASS_outcomes": 124,
+  "passed_checks": 16584,
+  "phase_records": [
+    "phase-binding-01-before-combination.json",
+    "phase-binding-01b-formatter-ready.json",
+    "phase-binding-02-final-tree-before-tests.json",
+    "phase-binding-03-after-modules.json",
+    "phase-binding-04-before-normal-runtime.json",
+    "phase-binding-04-before-race-runtime.json",
+    "phase-binding-05-after-normal-runtime.json",
+    "phase-binding-05-after-race-runtime.json",
+    "phase-binding-06-final.json"
+  ],
+  "prepared_verifier_report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+  "qualification_seconds": 534.023617395,
+  "receipts": {
+    "all_recorded_group_empty": true,
+    "count": 118,
+    "expected_negative_exits": [
+      -15,
+      -15
+    ],
+    "maximum_child_RAW_bytes": 281239,
+    "maximum_child_seconds": 174.73211749300003,
+    "output_control_bytes": 28699
+  },
+  "retained_source_definition_roots": 30,
+  "run": {
+    "completed_at": "2026-12-27T14:36:07Z",
+    "conclusion": "success",
+    "job_steps": 11,
+    "started_at": "2026-12-27T14:26:08Z",
+    "status": "completed"
+  },
+  "source": {
+    "added": 18,
+    "baseline_leaves": 2711,
+    "candidate_head": "c1110f1c31457cb0d59a3b89411fceee48c7cf6e",
+    "committer_epoch": 1798381641,
+    "final_leaves": 2729,
+    "final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+    "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "main_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "modified_with_TRACE": 16,
+    "module_version": "v0.0.0-20261227142721-c1110f1c3145",
+    "overlay_paths": 33,
+    "preserved_main_only": 28,
+    "pretrace_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "trace_bytes": 332920,
+    "trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+  },
+  "status": "FINISHED_PASS_INDEPENDENT_CONSOLIDATION",
+  "tests": {
+    "normal": {
+      "binary_bytes": 34139408,
+      "binary_sha256": "ac504a2fc9f3c7651ebe3fab22be284453f06259186cec65fc7a183c4c69759a",
+      "events": 252,
+      "fail": 0,
+      "package_PASS": 1,
+      "roots": 31,
+      "runtime_seconds": 34.08354442399997,
+      "skip": 0,
+      "subtests": 31,
+      "unique_test_PASS": 62
+    },
+    "race": {
+      "binary_bytes": 49389936,
+      "binary_sha256": "19325f895f5887c1062bc4e0f256209cb314c43e382a3472362682d3ca2f1ff6",
+      "events": 252,
+      "fail": 0,
+      "package_PASS": 1,
+      "roots": 31,
+      "runtime_seconds": 174.73211749300003,
+      "skip": 0,
+      "subtests": 31,
+      "unique_test_PASS": 62
+    }
+  },
+  "unchanged_source_body_unavailable": [
+    "TestAcquireLockDoesNotFollowSymlink"
+  ],
+  "publication": "compact summary; full original report/input map retained privately, not reconstructed",
+  "full_report_bytes": 1902171,
+  "full_report_sha256": "9e5682085889ac65fcf0e2aa2bd07c6b1fa17f1a8dc3c053aaa869e04f87ca16",
+  "input_hashes_sha256": "9f8bfad6fdae914b98f1bbf3dbf727af4dce1f120d404678280fa079ef7748c7",
+  "script_sha256": "8335ce38e7fe9442fda55d4bee923ea5317c27cf7dee89549ba4b322a2399450"
+}

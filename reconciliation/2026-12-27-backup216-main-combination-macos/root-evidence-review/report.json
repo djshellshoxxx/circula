@@ -1,0 +1,46 @@
+{
+  "status": "PASS_ROOT_ORIGINAL_ARCHIVE_MANIFEST_RAW_SELECTED_EVENTS",
+  "archive_files": 4161,
+  "complete_native_manifest_nonself": 4160,
+  "nested_cache_sources_included": 2,
+  "receipts": 118,
+  "receipt_RAW_files": 236,
+  "receipt_RAW_bytes": 2986612,
+  "receipt_stderr_bytes": 49,
+  "cleanup_entries": 1180,
+  "cleanup_results": {
+    "group_absent": 351,
+    "direct_child_reaped": 236,
+    "bounded_group_drain_started": 236,
+    "group_drained": 236,
+    "skip_sigkill_group_demonstrably_absent": 118,
+    "signal_delivered": 3
+  },
+  "runtime": [
+    {
+      "events": 252,
+      "PASS_unique": 62,
+      "seconds": 34.08354442399997,
+      "stdout_bytes": 57303,
+      "stderr_bytes": 0,
+      "exit": 0
+    },
+    {
+      "events": 252,
+      "PASS_unique": 62,
+      "seconds": 174.73211749300003,
+      "stdout_bytes": 57323,
+      "stderr_bytes": 0,
+      "exit": 0
+    }
+  ],
+  "unique_product_testsubIDs_across_modes": 62,
+  "log_bytes": 259843,
+  "log_sha256": "a9f8e18ff12880230dd7dac28fd2f9644a95528a2c993dd5e60c18e868cb20e4",
+  "not_native_execution": true,
+  "limits": [
+    "No local full unarchived checkout/fixedSDK rehash or historical host/process attestation",
+    "Product selected modes only; no fullsuite/CI/formal/protection/main/adoption",
+    "Source-identical parser helpers are shared implementation; this script uses JSON and hashes without importing them"
+  ]
+}

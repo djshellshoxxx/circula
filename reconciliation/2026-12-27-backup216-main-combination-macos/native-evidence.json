@@ -1,0 +1,207 @@
+{
+  "status": "SELECTED_NATIVE_ACTUAL_MAIN_711_MACOS_INTEL_CGO1_NORMAL_RACE_PASS",
+  "original": {
+    "run_id": 52120568543,
+    "launch_head": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
+    "job_id": 161164240625,
+    "artifact_id": 17981502358,
+    "OPEN_request_sha256": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+    "job_log_sha256": "a9f8e18ff12880230dd7dac28fd2f9644a95528a2c993dd5e60c18e868cb20e4",
+    "job_log_bytes": 259843
+  },
+  "archive": {
+    "original_artifact_redownload": true,
+    "not_RAW_reconstruction": true,
+    "archive_bytes": 46237545,
+    "sha256": "b5b3958e21f4685493181f8b11631dc39e46df31e0894cad6408d2f31252d58e",
+    "unique_CRC_members": 4161
+  },
+  "native_manifest": {
+    "complete": true,
+    "nonself_files": 4160,
+    "both_nested_cache_sources_included": true
+  },
+  "environment": {
+    "Python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "uname_system": "Darwin",
+    "uname_release": "24.6.0",
+    "uname_machine": "x86_64",
+    "GOOS": "darwin",
+    "GOARCH": "amd64",
+    "CGO_ENABLED": "1",
+    "Go": "go1.26.12",
+    "os_distribution_and_version": "Observed original job log; Darwin kernel separately observed through uname",
+    "macOS": "15.8.3",
+    "macOS_build": "24H241",
+    "image": "macos-15",
+    "image_version": "20261215.0925.1"
+  },
+  "candidate": {
+    "buildvcs": true,
+    "head": "c1110f1c31457cb0d59a3b89411fceee48c7cf6e",
+    "parent": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "published": false,
+    "runner_local_only": true,
+    "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c"
+  },
+  "modes": {
+    "normal": {
+      "PASS_identities": 62,
+      "PASS_roots": 31,
+      "PASS_subtests": 31,
+      "fail": 0,
+      "full_suite": false,
+      "package_PASS": 1,
+      "skip": 0,
+      "terminals": 63
+    },
+    "race": {
+      "PASS_identities": 62,
+      "PASS_roots": 31,
+      "PASS_subtests": 31,
+      "fail": 0,
+      "full_suite": false,
+      "package_PASS": 1,
+      "skip": 0,
+      "terminals": 63
+    }
+  },
+  "normal_events": 252,
+  "race_events": 252,
+  "unique_testsub_ids_across_modes": 62,
+  "product_compilations": 2,
+  "product_runtime_commands": 2,
+  "formatter_readiness": {
+    "events": 7,
+    "fixture_test_PASS": 1,
+    "package_PASS": 1,
+    "product_tests": 0,
+    "status": "FORMATTER_FUNCTIONAL_READY"
+  },
+  "formatter": {
+    "source_files": 42,
+    "discoveries": 4,
+    "bytes": 2387600,
+    "executable": true,
+    "sha256": "94ae772322fcc75b3fc3cefb28a629861fef4cfd90f2c5bb656ecb71ea5d181e"
+  },
+  "binaries": {
+    "normal": {
+      "bytes": 34139408,
+      "race": false,
+      "retained_executable": "qualified-normal.test",
+      "sha256": "ac504a2fc9f3c7651ebe3fab22be284453f06259186cec65fc7a183c4c69759a"
+    },
+    "race": {
+      "bytes": 49389936,
+      "race": true,
+      "retained_executable": "qualified-race.test",
+      "sha256": "19325f895f5887c1062bc4e0f256209cb314c43e382a3472362682d3ca2f1ff6"
+    }
+  },
+  "receipts": {
+    "count": 118,
+    "ordinary_exit0": 114,
+    "controls": [
+      {
+        "control": "positive",
+        "exit": 0,
+        "accepted_expected_control": false
+      },
+      {
+        "control": "descendant",
+        "exit": 0,
+        "accepted_expected_control": false
+      },
+      {
+        "control": "deadline",
+        "exit": -15,
+        "accepted_expected_control": true
+      },
+      {
+        "control": "output",
+        "exit": -15,
+        "accepted_expected_control": true
+      }
+    ],
+    "RAW_files": 236,
+    "RAW_bytes": 2986612,
+    "stderr_bytes": 49,
+    "cleanup_entries": 1180,
+    "group_empty_confirmed": 118,
+    "skipKILL_proven_absence": 118,
+    "KILL": 0,
+    "OS_cleanup_errors": 0
+  },
+  "capacity": {
+    "observations": 1872,
+    "RAW_files": 3744,
+    "RAW_bytes": 2126592,
+    "minimum": {
+      "disk": 110365700096,
+      "memory": 5270306816
+    },
+    "memory_metric": "free+inactive page-count HEURISTIC; not MemAvailable/immediately available RAM/reservation",
+    "controller_seconds": 534.023617395,
+    "bounded_child_timeout_source_seconds": 2,
+    "child_postcapture_bytes_bound": 65536
+  },
+  "phase_count": 9,
+  "final_group_counts": {
+    "binary": 2,
+    "formatter": 44,
+    "inputs": 93,
+    "source": 2729,
+    "tools": 7,
+    "vcs": 49,
+    "workflow": 0
+  },
+  "native_review": {
+    "attempt": "003",
+    "gates": 14,
+    "report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+    "forbidden_actions": [],
+    "shared_parser_implementation_limit": true,
+    "agent_review_is_formal": false,
+    "actual_review_sha256": "5791253511d16fae20b65a7069827b294d0a2a64df82b3f4eb396e4c5733644a",
+    "actual_prose_sha256": "3d39592151e52b7921f38b543067120f6205f77a153fdb248a981a876ce7f82c",
+    "supplemental_sha256": "79d2d11fcf04cce5c1c48b08792e1c7c1eff2043c64c3014c8adb08e3e497f2a",
+    "current_verifier_sha256": "89b9f3b20404cb81b43b53bb39b97ba6716408c6732ec852d2254c055af30039",
+    "source_helpers_sha256": "7c9bc9ee4c34bae20fea3028bdfd25e5f726a0ba5b357698ed548f525d82f0f6"
+  },
+  "limits": [
+    "Selected normal/race scope only, not fullsuite/fullCI/packagedCLI/authbrowser/device/realdata/formal/protection/currentactualmain/adoption",
+    "Full unarchived source/fixedSDK bodies are runner historical measurements, not independently rehashed local fullcheckout/wholeSDK/system/continuous audit",
+    "Cooperative output/memory/deadline bounds; free+inactive heuristic not reservation; escaping descendants uncontained; setup outside continuous polling",
+    "No KILL/EPERM/terminal-only-overrun/lowcapacity-native-negative qualification from zero KILL/errors",
+    "Source-identical passive MachO/event/vm parsers share implementation; nativeSDK go-version-m separate mechanism, not hostile-runner attestation",
+    "Original decoded UTF8BOM log retained, not raw wire bytes",
+    "Global source/integration owner ACTIVE/unreconciled unchanged; no product source/ref/PR/adoption/merge/activation/deployment"
+  ],
+  "consolidation": {
+    "attempt": "004",
+    "assertions": 16584,
+    "hashed_inputs": 4179,
+    "report_sha256": "9e5682085889ac65fcf0e2aa2bd07c6b1fa17f1a8dc3c053aaa869e04f87ca16",
+    "prose_sha256": "bd8ffbe97376eecc6bb7b6f07f295905162444b7174dcd7ac6377037168834ea",
+    "forbidden_actions": 0
+  },
+  "retained_source_body_limit": "30 of31 selected root definitions in retained changed/main-input bodies; unchanged TestAcquireLockDoesNotFollowSymlink body unarchived, bound through original native GoList/tree/discovery/runtime. Not full independent source-body rehash.",
+  "closure": {
+    "head": "e02cb21511caae3c890cc3d1f1468a9463387582",
+    "parent": "5c83f803a86c01b8a1c9994f02d3437e276d2305",
+    "tree": "4998c6008fd56c8e115e786880de0a4b798923cc",
+    "run": 52125350868,
+    "job": 161179560224,
+    "status": "completed",
+    "conclusion": "skipped",
+    "runner_id": null,
+    "steps": [],
+    "jobs_page2": [],
+    "zero_execution": true,
+    "second_qualification": false,
+    "CLOSED_sha256": "5796ae840905c18b783ac8d0464cb4a51fb130bffb003eff48421959f980cea0",
+    "workflow_sha256": "14adc10c3adcf19a8eec889b260389ae592da79728cb8fe1588869940e0093eb",
+    "guard_exact_original_launch_only": true
+  }
+}

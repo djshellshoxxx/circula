@@ -1,0 +1,683 @@
+{
+  "actual_review_sha256": "3d39592151e52b7921f38b543067120f6205f77a153fdb248a981a876ce7f82c",
+  "forbidden_actions": [],
+  "formal_approval": false,
+  "global_owner": "ACTIVE",
+  "holds_unchanged": true,
+  "native_code_executed": false,
+  "primary": {
+    "checks": [
+      {
+        "name": "api",
+        "ok": true
+      },
+      {
+        "name": "transport",
+        "ok": true
+      },
+      {
+        "name": "manifest",
+        "ok": true
+      },
+      {
+        "name": "inputs",
+        "ok": true
+      },
+      {
+        "name": "receipts",
+        "ok": true
+      },
+      {
+        "name": "observations",
+        "ok": true
+      },
+      {
+        "name": "partial_accounting",
+        "ok": true
+      },
+      {
+        "name": "source",
+        "ok": true
+      },
+      {
+        "name": "vcs",
+        "ok": true
+      },
+      {
+        "name": "sdk",
+        "ok": true
+      },
+      {
+        "name": "golist",
+        "ok": true
+      },
+      {
+        "name": "formatter",
+        "ok": true
+      },
+      {
+        "name": "products",
+        "ok": true
+      },
+      {
+        "name": "finals",
+        "ok": true
+      }
+    ],
+    "facts": {
+      "api": {
+        "artifact": 17981502358,
+        "conclusion": "success",
+        "job": 161164240625,
+        "run": 52120568543
+      },
+      "finals": {
+        "full_source_fixed_SDK_bytes_historical_measurements": true,
+        "selected_normal_race_only": true
+      },
+      "formatter": {
+        "discoveries": 4,
+        "readiness": {
+          "events": 7,
+          "fixture_test_PASS": 1,
+          "package_PASS": 1,
+          "product_tests": 0,
+          "status": "FORMATTER_FUNCTIONAL_READY"
+        },
+        "sha256": "94ae772322fcc75b3fc3cefb28a629861fef4cfd90f2c5bb656ecb71ea5d181e",
+        "source_files": 42
+      },
+      "golist": {
+        "actual_native_module": true,
+        "source_contract_checked": true
+      },
+      "inputs": {
+        "observed_inputs": 93,
+        "pins": 92
+      },
+      "manifest": {
+        "complete": true,
+        "nonself_files": 4160
+      },
+      "observations": {
+        "children": 1872,
+        "memory": "free+inactive heuristic, not MemAvailable or reservation",
+        "postcapture_bound": 65536,
+        "product_tests": 0,
+        "timeout_source_seconds": 2
+      },
+      "partial_accounting": {
+        "compilations": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/qualified-normal.test",
+            "./cmd/circula"
+          ],
+          [
+            "go",
+            "test",
+            "-race",
+            "-c",
+            "-o",
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/qualified-race.test",
+            "./cmd/circula"
+          ]
+        ],
+        "malformed": 0,
+        "not_standalone_qualification": true,
+        "observed_product_PASS": [
+          "TestZeroFileRefusesReplacedName",
+          "TestBackupRetentionLegacyModeMatchesExisting",
+          "TestBackupRetentionTieredGFSMode",
+          "TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers",
+          "TestBackupRetentionLastHealthySafeguard",
+          "TestBackupRetentionRefusesSymlinks",
+          "TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate",
+          "TestBackupRetentionScheduledJobUsesTieredPolicy",
+          "TestRollbackAnchorMonotonicSequenceAcrossSnapshots",
+          "TestPruneKeepsDailyAndNewestPerMonth",
+          "TestBackupNamesPreserveSubsecondTimeAndLegacyRetention",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts",
+          "TestLockRefusesSecondHolder",
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestMigratePreflight",
+          "TestCheckConfigRefusesUnloadableTLS",
+          "TestBackupStatus",
+          "TestBackupStatusUnsignedIsNotHealthy",
+          "TestBackupSafetyRetentionPreservesLastIntactArchive",
+          "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust",
+          "TestRetentionCurrentKeeperSignedEncryptedPositiveControl",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure",
+          "TestRetentionRemovalCompletedPrefixAndOrder",
+          "TestRetentionRemovalCheckedHelper/false",
+          "TestRetentionRemovalCheckedHelper/true",
+          "TestRetentionRemovalCheckedHelper",
+          "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+          "TestRetentionRemovalFullPositiveControl",
+          "TestRetentionRemovalNestedReportedErrorPrivacy",
+          "TestZeroFileRefusesReplacedName",
+          "TestBackupRetentionLegacyModeMatchesExisting",
+          "TestBackupRetentionTieredGFSMode",
+          "TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers",
+          "TestBackupRetentionLastHealthySafeguard",
+          "TestBackupRetentionRefusesSymlinks",
+          "TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate",
+          "TestBackupRetentionScheduledJobUsesTieredPolicy",
+          "TestRollbackAnchorMonotonicSequenceAcrossSnapshots",
+          "TestPruneKeepsDailyAndNewestPerMonth",
+          "TestBackupNamesPreserveSubsecondTimeAndLegacyRetention",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts",
+          "TestLockRefusesSecondHolder",
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestMigratePreflight",
+          "TestCheckConfigRefusesUnloadableTLS",
+          "TestBackupStatus",
+          "TestBackupStatusUnsignedIsNotHealthy",
+          "TestBackupSafetyRetentionPreservesLastIntactArchive",
+          "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust",
+          "TestRetentionCurrentKeeperSignedEncryptedPositiveControl",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure",
+          "TestRetentionRemovalCompletedPrefixAndOrder",
+          "TestRetentionRemovalCheckedHelper/false",
+          "TestRetentionRemovalCheckedHelper/true",
+          "TestRetentionRemovalCheckedHelper",
+          "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+          "TestRetentionRemovalFullPositiveControl",
+          "TestRetentionRemovalNestedReportedErrorPrivacy"
+        ],
+        "observed_product_RUN": [
+          "TestZeroFileRefusesReplacedName",
+          "TestBackupRetentionLegacyModeMatchesExisting",
+          "TestBackupRetentionTieredGFSMode",
+          "TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers",
+          "TestBackupRetentionLastHealthySafeguard",
+          "TestBackupRetentionRefusesSymlinks",
+          "TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate",
+          "TestBackupRetentionScheduledJobUsesTieredPolicy",
+          "TestRollbackAnchorMonotonicSequenceAcrossSnapshots",
+          "TestPruneKeepsDailyAndNewestPerMonth",
+          "TestBackupNamesPreserveSubsecondTimeAndLegacyRetention",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files",
+          "TestLockRefusesSecondHolder",
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestMigratePreflight",
+          "TestCheckConfigRefusesUnloadableTLS",
+          "TestBackupStatus",
+          "TestBackupStatusUnsignedIsNotHealthy",
+          "TestBackupSafetyRetentionPreservesLastIntactArchive",
+          "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+          "TestRetentionCurrentKeeperSignedEncryptedPositiveControl",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json",
+          "TestRetentionRemovalCompletedPrefixAndOrder",
+          "TestRetentionRemovalCheckedHelper",
+          "TestRetentionRemovalCheckedHelper/false",
+          "TestRetentionRemovalCheckedHelper/true",
+          "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+          "TestRetentionRemovalFullPositiveControl",
+          "TestRetentionRemovalNestedReportedErrorPrivacy",
+          "TestZeroFileRefusesReplacedName",
+          "TestBackupRetentionLegacyModeMatchesExisting",
+          "TestBackupRetentionTieredGFSMode",
+          "TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers",
+          "TestBackupRetentionLastHealthySafeguard",
+          "TestBackupRetentionRefusesSymlinks",
+          "TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate",
+          "TestBackupRetentionScheduledJobUsesTieredPolicy",
+          "TestRollbackAnchorMonotonicSequenceAcrossSnapshots",
+          "TestPruneKeepsDailyAndNewestPerMonth",
+          "TestBackupNamesPreserveSubsecondTimeAndLegacyRetention",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/50_years_ahead,_default_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/an_hour_ahead_in_the_current_month",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/backup_at_now_counts",
+          "TestPruneKeepsFutureDatedBackupsOutOfCounts/several_future-dated_files",
+          "TestLockRefusesSecondHolder",
+          "TestAcquireLockDoesNotFollowSymlink",
+          "TestMigratePreflight",
+          "TestCheckConfigRefusesUnloadableTLS",
+          "TestBackupStatus",
+          "TestBackupStatusUnsignedIsNotHealthy",
+          "TestBackupSafetyRetentionPreservesLastIntactArchive",
+          "TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify",
+          "TestBackupSafetyProbeLockHeldReadOnly",
+          "TestBackupSafetyProbeLockHeldReadOnly/unlocked_preserves_bytes",
+          "TestBackupSafetyProbeLockHeldReadOnly/absent_does_not_create",
+          "TestBackupSafetyProbeLockHeldReadOnly/held_is_detected_and_remains_held",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/payload_changed_after_plan",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/matching_checksum_but_unrecoverable_sqlite",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/cancelled_before_apply",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/keeper_path_outside_backup_directory",
+          "TestRetentionCurrentKeeperRevalidatesAfterPlanning/global_rollback_anchor_tampered_after_plan",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/wrong_signing_key_even_with_synthetic_opt_in",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/missing_decryption_key",
+          "TestRetentionCurrentKeeperRequiresConfiguredTrust/legacy_helper_cannot_infer_signed_encrypted_context",
+          "TestRetentionCurrentKeeperSignedEncryptedPositiveControl",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/payload_to_manifest",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_payload",
+          "TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases/wal_to_valid_global_rollback_anchor",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-wal",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite-shm",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/plaintext/old.sqlite.anchor.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.manifest.json",
+          "TestRetentionRemovalStopsAtEveryArtifactFailure/encrypted/old.sqlite.db.enc.anchor.json",
+          "TestRetentionRemovalCompletedPrefixAndOrder",
+          "TestRetentionRemovalCheckedHelper",
+          "TestRetentionRemovalCheckedHelper/false",
+          "TestRetentionRemovalCheckedHelper/true",
+          "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+          "TestRetentionRemovalFullPositiveControl",
+          "TestRetentionRemovalNestedReportedErrorPrivacy"
+        ],
+        "product_runtimes": [
+          [
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/retained-formatter/test2json",
+            "-t",
+            "-p",
+            "github.com/djshellshoxxx/circula/cmd/circula",
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/qualified-normal.test",
+            "-test.v=test2json",
+            "-test.count=1",
+            "-test.parallel=2",
+            "-test.timeout=14m",
+            "-test.run",
+            "^(TestBackupSafetyRetentionPreservesLastIntactArchive|TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify|TestBackupSafetyProbeLockHeldReadOnly|TestBackupRetentionLegacyModeMatchesExisting|TestBackupRetentionTieredGFSMode|TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers|TestBackupRetentionLastHealthySafeguard|TestBackupRetentionRefusesSymlinks|TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate|TestBackupRetentionScheduledJobUsesTieredPolicy|TestPruneKeepsDailyAndNewestPerMonth|TestBackupNamesPreserveSubsecondTimeAndLegacyRetention|TestPruneKeepsFutureDatedBackupsOutOfCounts|TestRollbackAnchorMonotonicSequenceAcrossSnapshots|TestLockRefusesSecondHolder|TestAcquireLockDoesNotFollowSymlink|TestRetentionCurrentKeeperRevalidatesAfterPlanning|TestRetentionCurrentKeeperRequiresConfiguredTrust|TestRetentionCurrentKeeperSignedEncryptedPositiveControl|TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases|TestRetentionRemovalStopsAtEveryArtifactFailure|TestRetentionRemovalCompletedPrefixAndOrder|TestRetentionRemovalCheckedHelper|TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite|TestRetentionRemovalFullPositiveControl|TestRetentionRemovalNestedReportedErrorPrivacy|TestZeroFileRefusesReplacedName|TestMigratePreflight|TestCheckConfigRefusesUnloadableTLS|TestBackupStatus|TestBackupStatusUnsignedIsNotHealthy)$"
+          ],
+          [
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/retained-formatter/test2json",
+            "-t",
+            "-p",
+            "github.com/djshellshoxxx/circula/cmd/circula",
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/qualified-race.test",
+            "-test.v=test2json",
+            "-test.count=1",
+            "-test.parallel=2",
+            "-test.timeout=14m",
+            "-test.run",
+            "^(TestBackupSafetyRetentionPreservesLastIntactArchive|TestBackupSafetyRetentionPrunesOlderWhenBothArchivesVerify|TestBackupSafetyProbeLockHeldReadOnly|TestBackupRetentionLegacyModeMatchesExisting|TestBackupRetentionTieredGFSMode|TestBackupRetentionPreRestoreDoesNotDisplaceRegularTiers|TestBackupRetentionLastHealthySafeguard|TestBackupRetentionRefusesSymlinks|TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate|TestBackupRetentionScheduledJobUsesTieredPolicy|TestPruneKeepsDailyAndNewestPerMonth|TestBackupNamesPreserveSubsecondTimeAndLegacyRetention|TestPruneKeepsFutureDatedBackupsOutOfCounts|TestRollbackAnchorMonotonicSequenceAcrossSnapshots|TestLockRefusesSecondHolder|TestAcquireLockDoesNotFollowSymlink|TestRetentionCurrentKeeperRevalidatesAfterPlanning|TestRetentionCurrentKeeperRequiresConfiguredTrust|TestRetentionCurrentKeeperSignedEncryptedPositiveControl|TestRetentionCurrentKeeperRefusesDestructiveHardlinkAliases|TestRetentionRemovalStopsAtEveryArtifactFailure|TestRetentionRemovalCompletedPrefixAndOrder|TestRetentionRemovalCheckedHelper|TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite|TestRetentionRemovalFullPositiveControl|TestRetentionRemovalNestedReportedErrorPrivacy|TestZeroFileRefusesReplacedName|TestMigratePreflight|TestCheckConfigRefusesUnloadableTLS|TestBackupStatus|TestBackupStatusUnsignedIsNotHealthy)$"
+          ]
+        ],
+        "readiness_runtimes": [
+          [
+            "/Users/runner/work/_temp/backup216-main-combination-macos-evidence/retained-formatter/test2json",
+            "-t",
+            "-p",
+            "qualification/formatter-readiness",
+            "/usr/local/opt/python@3.14/bin/python3.14",
+            "-u",
+            "/Users/runner/work/circula/circula/tools/reconciliation/2026-12-27-backup216-main-combination-macos/profile/formatter_fixture.py"
+          ]
+        ]
+      },
+      "products": {
+        "mode_PASS_outcomes": 124,
+        "modes": {
+          "normal": {
+            "PASS_identities": 62,
+            "PASS_roots": 31,
+            "PASS_subtests": 31,
+            "fail": 0,
+            "full_suite": false,
+            "package_PASS": 1,
+            "skip": 0,
+            "terminals": 63
+          },
+          "race": {
+            "PASS_identities": 62,
+            "PASS_roots": 31,
+            "PASS_subtests": 31,
+            "fail": 0,
+            "full_suite": false,
+            "package_PASS": 1,
+            "skip": 0,
+            "terminals": 63
+          }
+        },
+        "not_124_distinct_tests": true,
+        "unique_identities": 62
+      },
+      "receipts": {
+        "Go_commands": 18,
+        "commands": 118
+      },
+      "sdk": {
+        "CGO_ENABLED": "1",
+        "fixed_files": 7,
+        "target": "darwin/amd64"
+      },
+      "source": {
+        "final_leaves": 2729,
+        "final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+        "full_source_bytes_not_uploaded": "Source byte measurements are controller manifests cross-checked with original Git stdout; verifier rederives Git trees from complete metadata and retained changed/input bytes.",
+        "main_leaves": 2711,
+        "main_only_preserved": 28,
+        "payloads": 33,
+        "preimages": 15,
+        "private_head": "c1110f1c31457cb0d59a3b89411fceee48c7cf6e"
+      },
+      "transport": {
+        "archive_sha256": "b5b3958e21f4685493181f8b11631dc39e46df31e0894cad6408d2f31252d58e",
+        "files": 4161,
+        "log_sha256": "a9f8e18ff12880230dd7dac28fd2f9644a95528a2c993dd5e60c18e868cb20e4"
+      },
+      "vcs": {
+        "files": 49,
+        "head": "c1110f1c31457cb0d59a3b89411fceee48c7cf6e",
+        "module_version": "v0.0.0-20261227142721-c1110f1c3145"
+      }
+    },
+    "forbidden_actions": [],
+    "input_sha256": {
+      "event_oracle.py": "4bd902a16dc53b1b7cba51feafa427640cdb9a9bbeaa8ed393d6e7bd9fc48b34",
+      "expected-request.json": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+      "frozen-contract.json": "28ff4d717cdbd206ba724d9f87201227c73bfa46cbc7451fe20f9b76c601e809",
+      "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+      "identity.json": "2505fe68a636a047790bca25bffb104552eea458bf17bc2a9090f090b5535cee",
+      "native-api-0.json": "3a2eeff1fb3091254593a4e008db9295d69f57002cfc064b84c92722207d484e",
+      "native-api-1.json": "e463322ca33228b23bd1bd61ecfe59af08e7311109a0393bcd42a595718b7884",
+      "native-api-2.json": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144",
+      "native-api-3.json": "86dd9af957a85df80e02a7ffefd7cdca524cd354bde2e7f08791223fa6016520",
+      "native-api-4.json": "590e8354490b7027afb061e88b2ec736a1fa304e53c7f0615f2ef9f8139ae4fa",
+      "original-manifest.json": "67ddb1a19375e43de8f8487dc1a57344e13e64d31c6df41c7660590b34d74bf7",
+      "passive_macho.py": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
+      "run_guarded_tests.py": "766924ed88f6844ef768af7f4aa20ac7eee935d8ed6701544c06de5d1449e090",
+      "run_review.py": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+      "source_helpers.py": "7c9bc9ee4c34bae20fea3028bdfd25e5f726a0ba5b357698ed548f525d82f0f6",
+      "test_verifier.py": "ee58daba3c0f7e7a9b4521609fa4b7a41c532bb8937fe352895accc97f2b79e5",
+      "verify_native.py": "89b9f3b20404cb81b43b53bb39b97ba6716408c6732ec852d2254c055af30039",
+      "vm_oracle.py": "376130233d8f8232ed2d008a6152d6771616b77b0254fca8f3e6603effc7449e"
+    },
+    "limits": "Historical source/fixed SDK/host filesystem measurements; no hostile-runner attestation. Free+inactive heuristic, cooperative caps, escaping process-group descendants uncontained. No integration/source-adoption/ownership/other holds cleared.",
+    "native_code_executed_by_verifier": false,
+    "status": "PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE"
+  },
+  "reports": {
+    "attempts/001/report.json": {
+      "sha256": "447aa2b0f20de41789a9b45d3f14b438d6bf7cd4c8a556d23456ecf565724d00",
+      "status": "NOT_QUALIFIED_ENTRYPOINT_ERROR"
+    },
+    "attempts/002/report.json": {
+      "sha256": "2d978e6d770ecf8b6939397267e3cb9766079ffbd5672a1b69205911a32bab9f",
+      "status": "NOT_QUALIFIED_PARTIAL_OR_FAILED"
+    },
+    "attempts/003/report.json": {
+      "sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+      "status": "PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE"
+    },
+    "preparation-attempts/004/report.json": {
+      "sha256": "33943dd70f20887607537f02949f3f0563b89dad242f587fe8cbe6152cda14b1",
+      "status": "PASS"
+    },
+    "supplemental-attempts/001/report.json": {
+      "sha256": "93b65fe7c6e8358d309800669eed50729835ee28fb21cc5bce82712d59e8a56e",
+      "status": "FAIL_SUPPLEMENTAL_PASSIVE"
+    },
+    "supplemental-attempts/002/report.json": {
+      "sha256": "79d2d11fcf04cce5c1c48b08792e1c7c1eff2043c64c3014c8adb08e3e497f2a",
+      "status": "PASS_SUPPLEMENTAL_PASSIVE_ORIGINAL_RECONCILIATION"
+    }
+  },
+  "root_owns_qualification_publication_closure": true,
+  "status": "FINISHED_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE",
+  "supplemental": {
+    "all_cleanup_journals_final_reap_and_group_absent": true,
+    "commands": 118,
+    "controls": [
+      {
+        "exit": 0,
+        "kind": "positive",
+        "reason": null,
+        "receipt": 0,
+        "seconds": 0.41541339599999105,
+        "stdout_bytes": 22
+      },
+      {
+        "exit": 0,
+        "kind": "descendant",
+        "reason": null,
+        "receipt": 1,
+        "seconds": 0.36460081499998864,
+        "stdout_bytes": 29
+      },
+      {
+        "exit": -15,
+        "kind": "deadline",
+        "reason": "deadline_abort",
+        "receipt": 2,
+        "seconds": 2.206588143999994,
+        "stdout_bytes": 22
+      },
+      {
+        "exit": -15,
+        "kind": "output",
+        "reason": "output_budget_abort",
+        "receipt": 3,
+        "seconds": 0.49004071600001,
+        "stdout_bytes": 28699
+      }
+    ],
+    "final_group_counts": {
+      "binary": 2,
+      "formatter": 44,
+      "inputs": 93,
+      "source": 2729,
+      "tools": 7,
+      "vcs": 49,
+      "workflow": 0
+    },
+    "flat_RAW_files": 236,
+    "forbidden_actions": [],
+    "full_log_receipts_equal": true,
+    "host": {
+      "note": "macOS product version comes from original job log; Darwin kernel release comes from original host uname. They are distinct observations.",
+      "original_log_OS": [
+        "macOS",
+        "15.8.3",
+        "24H241"
+      ],
+      "original_log_image": [
+        "Image: macos-15",
+        "Version: 20261215.0925.1"
+      ],
+      "uname": [
+        "Darwin",
+        "iad01-ar513-f787f06c-4918-4b84-9105-3039100f9f07-168F4B230217.local",
+        "24.6.0",
+        "Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64",
+        "x86_64"
+      ]
+    },
+    "native_code_executed": false,
+    "observations": {
+      "abort_disk_bytes": 536870912,
+      "abort_memory_heuristic_bytes": 2147483648,
+      "admission_disk_bytes": 1073741824,
+      "admission_memory_heuristic_bytes": 3758096384,
+      "all_above_abort_thresholds": true,
+      "children": 1872,
+      "max_record_seconds": 0.2871256980000112,
+      "max_stdout_bytes": 1136,
+      "maximum": {
+        "disk": 111999590400,
+        "memory": 8870760448
+      },
+      "min_record_seconds": 0.005287129000009827,
+      "min_stdout_bytes": 1136,
+      "minimum": {
+        "disk": 110365700096,
+        "memory": 5270306816
+      },
+      "page_sizes": [
+        4096
+      ],
+      "runtime_admission": {
+        "disk": 111917944832,
+        "memory": 8280891392,
+        "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+        "page_counts": {
+          "Pages free": 1402226,
+          "Pages inactive": 619476
+        },
+        "page_size": 4096
+      },
+      "stderr_bytes": 0,
+      "stdout_bytes": 2126592,
+      "workflow_admission": {
+        "disk": 111999590400,
+        "memory": 8870760448,
+        "memory_metric": "free+inactive page-count heuristic; not MemAvailable, immediate availability, or reservation",
+        "page_counts": {
+          "Pages free": 1557162,
+          "Pages inactive": 608551
+        },
+        "page_size": 4096
+      }
+    },
+    "phases": 9,
+    "primary_report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
+    "products": {
+      "normal": {
+        "PASS": 62,
+        "RUN": 62,
+        "bytes": 34139408,
+        "events": 252,
+        "load_commands": 17,
+        "package_PASS": 1,
+        "runtime_receipt": "69.stdout",
+        "runtime_seconds": 34.08354442399997,
+        "sha256": "ac504a2fc9f3c7651ebe3fab22be284453f06259186cec65fc7a183c4c69759a"
+      },
+      "race": {
+        "PASS": 62,
+        "RUN": 62,
+        "bytes": 49389936,
+        "events": 252,
+        "load_commands": 17,
+        "package_PASS": 1,
+        "runtime_receipt": "94.stdout",
+        "runtime_seconds": 174.73211749300003,
+        "sha256": "19325f895f5887c1062bc4e0f256209cb314c43e382a3472362682d3ca2f1ff6"
+      }
+    },
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "resource_limit": "free+inactive is a heuristic, not immediate availability/MemAvailable/reservation. Runtime900s/root1800s/job40min,0.2s polls,128MiB output/700MiBGo memory and2s vm child timeout/65536-byte postcapture guard are cooperative/source-derived; receipt times include overhead.",
+    "result_seconds": 534.023617395,
+    "script_sha256": "5f7c1a49e04be046dc76bfe509c7418d788eb0fb0faabe8b4b27805c0c36285e",
+    "shared_implementation_limit": "MachO/event/vm parsers remain source-identical passive copies, not independent decoder implementations or hostile-runner attestation.",
+    "status": "PASS_SUPPLEMENTAL_PASSIVE_ORIGINAL_RECONCILIATION",
+    "workflow_final_schema": "mismatches-only; actual workflow bytes retained and phases bind SHA",
+    "writer_pins_unchanged": true
+  },
+  "xSync": "UNRECONCILED"
+}

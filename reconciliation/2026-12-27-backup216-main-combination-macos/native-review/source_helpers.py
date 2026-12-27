@@ -1,5 +1,5 @@
 """Passive copied Git-tree byte helpers; no native or artifact imports."""
-import hashlib,json
+import hashlib,json,re
 from pathlib import PurePosixPath,PureWindowsPath
 MAIN="92e00eb4d805d62d62c84956b86c43b3b71a4350"
 MAIN_TREE="4257381893b828d1a0e14989bb2c81bd3ca9cfcd"

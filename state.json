@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-main-combination-macos-20261227",
       "owner": "circula-main-combination-macos-root-20261227",
-      "status": "active_original_native_review_pass_closing_exact_profile_pending_zeroexec",
-      "workers_finished": false,
+      "status": "released_selected_native_actual_main711_macos_intel_cgo1_normal_race_pass",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
@@ -24,7 +24,7 @@
       "acceptance": "Fresh independent source+guardedprelaunch beforeOPEN; exactMAIN2711+33overlays15preimages/preserved28main-only/TRACEreuse0generation1readonly/final7112729; nativeMacIntelGo1.26.12CGO1/ROOTGOMOD-GitDirWorkTreeIndex/stamps/ordinaryGitconfig; strict32Goformat/modules/GoList, two retainedMachO compiles+nativego-version-m/passivedecode/list/packagecwd normal+race selected31roots31subs62uniquePASS+pkg each/0skipfail. Actualsupportedbuiltinformatterdiscovery/source/hash/MachO/readiness0product; originalRAW/resource-process/sourceSDK/finals/fullarchivecoverage; output exclusionsTOPLEVELonly. Independentactualreview/terminalCLOSEDexactlaunchguard/zeroexecverify/preserve/release. No fullsuite/formal/protection/main/adoption claims.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227",
-      "next": "Verify original closure job on new exact guarded workflow completesSKIPPED/nullrunner/steps[]/emptyjobs2/zeroexec; finish independent finaldoc binding/preserve durable originalnativecapsule/release. No originalnative rerun/cancel/sourceadoption/integrationtransfer.",
+      "next": "Own selectednativeMac scope RELEASED/allownAIworkersFINISHED/originalhostedterminal/profileCLOSEDzeroexec. Preserve originals/fullprivate reviews/capsules/allfailedreviewattempts. No blindoldprofile rerun/cancel. Actualsource/integrationowner remainsACTIVE/xSyncUNRECONCILED: adopt coherent711 aidsONCE/correctpreimages/newerwork/fullcurrentCIinclseparateexport-memoryMacfailure/formal/protection/ordinaryserializedmerge+SEPARATEactualmain. SelectedLinux/Windows/Mac modes do not establishfullsuite/fullCI/main/adoption; no genericmergeask/takeover. Ifownershipunclear onlyONEprovedidleunheldnonconflictingisolatedscope; no busywork.",
       "previous_Windows_release": "5c45a87dc017444e8336aa813be411a37053b0c1",
       "previous_Windows_closure": {
         "run": 52114800940,
@@ -46,7 +46,7 @@
         "MachO_sha256": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
         "workflow_sha256": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9",
         "pins": 92,
-        "status": "CLOSED_ORIGINAL_SELECTED_NATIVE_MAC_NORMAL_RACE_PASS_PENDING_CLOSURE_ZEROEXEC",
+        "status": "CLOSED_SELECTED_NATIVE_ACTUAL_MAIN_711_MACOS_INTEL_CGO1_NORMAL_RACE_PASS",
         "mode": "nativeMacIntelGo1.26.12CGO1normalAND race selected62IDs+pkg each not124distinct",
         "launch": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
         "launch_tree": "7923de503d82e27bf55f1c396edd3c031ea6e797",
@@ -116,7 +116,20 @@
         "CLOSED_sha256": "5796ae840905c18b783ac8d0464cb4a51fb130bffb003eff48421959f980cea0",
         "closure_workflow_sha256": "14adc10c3adcf19a8eec889b260389ae592da79728cb8fe1588869940e0093eb",
         "OPEN": false,
-        "CLOSED": true
+        "CLOSED": true,
+        "closure": {
+          "head": "e02cb21511caae3c890cc3d1f1468a9463387582",
+          "tree": "4998c6008fd56c8e115e786880de0a4b798923cc",
+          "run": 52125350868,
+          "job": 161179560224,
+          "status": "completed",
+          "conclusion": "skipped",
+          "runner_id": null,
+          "steps": [],
+          "jobs_page2": [],
+          "zero_execution": true,
+          "second_qualification": false
+        }
       },
       "handoff": "reconciliation/2026-12-27-backup216-main-combination-macos/README.md",
       "passive_native_verifier_preparation_worker_finished": true,
@@ -131,7 +144,7 @@
         "shared_parser_implementation_limit": true,
         "native_evidence_verified": false
       },
-      "result": "OriginalMac52120568543/job161164240625/art17981502358 attempt1SUCCESS actual711CGO1normalAND race each62uniquePASS+pkg252events0skipfail. Primary14gates/rootfull4161coverage/consolidation16573PASS. OnlyrequestCLOSED+exactlaunchworkflowguard edited; immutableexecutedOPEN/controller/source unchanged; closure zeroexec still pending.",
+      "result": "Selectedoriginalactual-main711MacIntelGo1.26.12CGO1normalAND race accepted: SAME62uniqueproductPASS+pkg/252events each0skipfail; two retainedMachO/native-passivemetadata/31-rootdiscovery/packagecwd; full4161ZIP/complete4160nativeManifestinclnestedcache;118receipts236RAW+1872vm_stat3744RAW/finalsallzero mismatches. Primary14+independent16584+finaldoc7PASS; reviewer-onlymethodassumptionrepairsretained/noNativeassertionwaiver. ProfileCLOSEDexact04bbguard/52125350868SKIPPEDnullrunnersteps[]empty2zeroexec. No productsource/ref/PR/adoption/globaltransfer/merge/activation/deploy.",
       "metrics": {
         "branches_metadata": 266,
         "branch_pages": [
@@ -148,23 +161,42 @@
         "PR_closures": 0,
         "merges": 0,
         "native_Mac_original_runs": 1,
-        "native_Mac_execution_observed": false,
+        "native_Mac_execution_observed": true,
+        "native_product_PASS_unique_across_modes": 62,
+        "normal_events": 252,
+        "race_events": 252,
+        "original_SKIP": 0,
         "activation": 0,
         "deployment": 0,
-        "semantic_coverage": "incomplete/29 historical uncertain"
+        "semantic_coverage": "incomplete/29historicaluncertain"
       },
       "actual_native_review": {
-        "status": "PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE",
+        "status": "FINISHED_PASS",
         "gates": 14,
         "attempt": "003",
         "report_sha256": "ed68770fe7465e7cb87a0de0a26cc31761f919c7a485df4ddb806065cf004829",
-        "consolidation_checks": 16573,
-        "consolidation_report_sha256": "0db74547de7c01b59b27db37c5ebd8dfd7fdd92e1497aa961a4b25e8f3751f1a",
+        "actual_prose_sha256": "3d39592151e52b7921f38b543067120f6205f77a153fdb248a981a876ce7f82c",
+        "supplemental_sha256": "79d2d11fcf04cce5c1c48b08792e1c7c1eff2043c64c3014c8adb08e3e497f2a",
+        "consolidation_assertions": 16584,
+        "consolidation_inputs": 4179,
+        "consolidation_report_sha256": "9e5682085889ac65fcf0e2aa2bd07c6b1fa17f1a8dc3c053aaa869e04f87ca16",
         "native_manifest_complete": true,
         "archive_files": 4161,
         "nonself_files": 4160,
         "source_product_unchanged": true,
-        "agent_review_is_formal": false
+        "agent_review_is_formal": false,
+        "shared_parser_implementation_limit": true
+      },
+      "actual_native_review_workers_finished": true,
+      "consolidation_workers_finished": true,
+      "final_document_review_workers_finished": true,
+      "final_document_review": {
+        "status": "FINISHED_PASS",
+        "guarded_methods": 7,
+        "report_sha256": "493f472c8803a133c65e4704d589650bafc0293810a3effe023a2d82a17c1ad2",
+        "README_sha256": "8a24800e3cc870f93c6d7506840870cb571265cca148aad17738ca5e67306101",
+        "native_evidence_sha256": "29078867be3c2effe178892f22c197dede2a04df38c388a4fa9edde15c7fe2da",
+        "final_publication_independently_verified": false
       }
     },
     {
