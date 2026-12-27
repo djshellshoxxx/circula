@@ -1,0 +1,12 @@
+{
+  "launch_sha": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc",
+  "tree": "ecded27fad3545eadd6fcf99feb19a0e8331cdfa",
+  "sole_parent": "7781c26d3fc0c7af99a23cbd500111e77dd4e993",
+  "changed_paths": 88,
+  "full_text_readbacks": 88,
+  "native_git_blob_matches": 87,
+  "state_full_text_exact": true,
+  "fresh_owner_main216headbase_guards": true,
+  "expected_sha_force_false": true,
+  "complete_publication_merkle": false
+}

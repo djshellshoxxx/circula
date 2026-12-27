@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17948069909,
+      "node_id": "MDg6QXJ0aWZhY3QxNzk0ODA2OTkwOQ==",
+      "name": "backup216-retention-links-windows-native-evidence",
+      "size_in_bytes": 1406170,
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17948069909",
+      "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17948069909/zip",
+      "expired": false,
+      "digest": "sha256:b0598d4fda74b2509ef5df3a27b2a5cc4ce621d4937069809c811284d6542165",
+      "created_at": "2026-12-27T02:01:33Z",
+      "updated_at": "2026-12-27T02:01:33Z",
+      "expires_at": "2027-01-10T02:01:32Z",
+      "workflow_run": {
+        "id": 52041319553,
+        "repository_id": 1427759862,
+        "head_repository_id": 1427759862,
+        "head_branch": "automation/circula-coordinator",
+        "head_sha": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "status": "ROOT_ACCEPTED_SELECTED_NATIVE_WINDOWS_NORMAL_ONLY",
+  "run": 52041319553,
+  "job": 160910484540,
+  "artifact": 17948069909,
+  "candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "runner_local_commit": "7089635a46d26a56ff624eb5db26b0aa65bcc762",
+  "source_paths": {
+    "baseline": 2703,
+    "candidate": 2711
+  },
+  "archived_input_bindings": 27,
+  "original_preimages": 10,
+  "stable_sdk_files": 6,
+  "commands_exit0": 29,
+  "native_helpers": 4,
+  "receipts": 33,
+  "complete_RAW_files": 66,
+  "complete_RAW_bytes": 490205,
+  "stderr": [
+    {
+      "path": "command-007/receipt.json",
+      "bytes": 2299,
+      "text": "warning: in the working copy of 'cmd/circula/backup_retention.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_retention_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_rollback_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backup_verify.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/backupcrypt.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_other.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_unix.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/lock_windows.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/serve.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/fileident_link_other.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/fileident_link_windows.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_backup216_safety_regression_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_probe_windows_controls_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_retention_current_keeper_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_retention_remove_errors_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_retention_windows_links_test.go', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'cmd/circula/zz_singlelink_windows_test.go', LF will be replaced by CRLF the next time Git touches it\n"
+    }
+  ],
+  "go_events": 278,
+  "PASS_test_sub_identities": 67,
+  "PASS_roots": 30,
+  "PASS_subtests": 37,
+  "package_PASS": 1,
+  "original_SKIP": [
+    "TestBackupRetentionRefusesSymlinks"
+  ],
+  "Unix_build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+  "terminal_events": 69,
+  "runtime_seconds": 107.06300000000005,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "sdk": "Go1.26.12windowsamd64CGO0normalonly",
+  "formal": false,
+  "adopted": false,
+  "merged": false,
+  "bounds": "Wholehost source manifests/SDK6boundary hashes plus archivedinputs/preimages/RAW, not local fullunarchivedsourceSDK rehash or continuous monitoring; JobObjectspawnwindow uncontained/cooperative resources; no fullsuite/race/otherplatform/hostileFS/universalrace/erasure/fullPR/formal/protection/mainacceptance."
+}

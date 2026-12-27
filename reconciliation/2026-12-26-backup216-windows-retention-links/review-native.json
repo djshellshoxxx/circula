@@ -1,0 +1,1018 @@
+{
+  "decision": "APPROVED_SELECTED_NATIVE_WINDOWS_NORMAL_ATTEMPT1",
+  "formal_acceptance": false,
+  "task": "CORE-backup216-windows-retention-links-20261226",
+  "reviewer": "/root/retention_links_review",
+  "run_id": 52041319553,
+  "job_id": 160910484540,
+  "artifact_id": 17948069909,
+  "attempt": 1,
+  "launch_sha": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc",
+  "launch_tree_reported_by_root": "ecded27fad3545eadd6fcf99feb19a0e8331cdfa",
+  "candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "tracked_paths": 2711,
+  "runner_local_commit": "7089635a46d26a56ff624eb5db26b0aa65bcc762",
+  "archive": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-original.zip",
+    "bytes": 1406170,
+    "sha256": "b0598d4fda74b2509ef5df3a27b2a5cc4ce621d4937069809c811284d6542165"
+  },
+  "job_log": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-job.log",
+    "bytes": 36776,
+    "sha256": "fc1497a2e7e0368aee740b4da9c334897375a0195ef6256c5f262fc760e7d442"
+  },
+  "native_host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "native_go_environment": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "amd64",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "windows",
+    "GOMOD": "D:\\a\\circula\\circula\\source\\go.mod",
+    "GOOS": "windows",
+    "GOROOT": "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64",
+    "GOTOOLCHAIN": "local",
+    "GOTOOLDIR": "C:\\hostedtoolcache\\windows\\go\\1.26.12\\x64\\pkg\\tool\\windows_amd64",
+    "GOVERSION": "go1.26.12",
+    "GOWORK": "off"
+  },
+  "payload_count": 18,
+  "input_pin_count": 25,
+  "original_preimage_count": 10,
+  "source_snapshot_counts": {
+    "baseline": 2703,
+    "candidate": 2711,
+    "unchanged_original_entries": 2693,
+    "modified": 10,
+    "added": 8
+  },
+  "sdk_six_components": {
+    "VERSION": "6930ec308b7355a45486f56baa9c39723ce10ce50584aa03667755b074770db4",
+    "go.env": "98fcab78e155e9fa0c36b18874add30724d04c2452078117c78618107ebfbc9e",
+    "bin/go.exe": "a8fad7a4f4d426b19d6b2e6def4f2b244f1829aabfc68c80ea315e59f6210665",
+    "bin/gofmt.exe": "ede1d9f615183dea72531c425651158320b0a592e85c5b0b397995cc1b6dddf1",
+    "pkg/tool/windows_amd64/compile.exe": "c0c76505f2b1b0b93e1bf09c566e0734f383fc6f8b220877bbcf08136806e98c",
+    "pkg/tool/windows_amd64/link.exe": "6c00864e1e6075605822bae099e27877456cbeaf359fa51392fcc62a4adacab7"
+  },
+  "normal_summary": {
+    "applicable_top_pass": 30,
+    "explicit_platform_skip": "TestBackupRetentionRefusesSymlinks",
+    "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "subtest_pass": 37,
+    "pass_test_identities": 67,
+    "skip_test_identities": 1,
+    "package_pass": 1,
+    "terminal_events": 69,
+    "native_execution_claim": false
+  },
+  "actual_go_json_events": 278,
+  "new_actual_pass_events": [
+    {
+      "Time": "2026-12-27T02:01:24.0824394Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "Test": "TestRetentionWindowsRefusesRealSymlinks/real_regular_target",
+      "Elapsed": 0.89
+    },
+    {
+      "Time": "2026-12-27T02:01:24.9940519Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "Test": "TestRetentionWindowsRefusesRealSymlinks/dangling_target",
+      "Elapsed": 0.91
+    },
+    {
+      "Time": "2026-12-27T02:01:24.9940519Z",
+      "Action": "pass",
+      "Package": "github.com/djshellshoxxx/circula/cmd/circula",
+      "Test": "TestRetentionWindowsRefusesRealSymlinks",
+      "Elapsed": 1.8
+    }
+  ],
+  "old_pass_identities_retained": 64,
+  "native_receipts": {
+    "ordinary_commands": 29,
+    "runtime_controls": 4,
+    "complete_raw_streams": 66,
+    "complete_raw_bytes": 490205,
+    "all_jobs_empty_confirmed": true,
+    "controls": {
+      "positive": {
+        "exit": 0,
+        "ok": true,
+        "error": null,
+        "job_assigned": true,
+        "job_empty_confirmed": true,
+        "cleanup_errors": [],
+        "seconds": 0.625,
+        "output_budget": 134217728
+      },
+      "descendant": {
+        "exit": 0,
+        "ok": true,
+        "error": null,
+        "job_assigned": true,
+        "job_empty_confirmed": true,
+        "cleanup_errors": [],
+        "seconds": 1.2030000000000314,
+        "output_budget": 134217728
+      },
+      "timeout": {
+        "exit": 125,
+        "ok": false,
+        "error": "TimeoutError: child deadline exceeded",
+        "job_assigned": true,
+        "job_empty_confirmed": true,
+        "cleanup_errors": [],
+        "seconds": 2.2029999999999745,
+        "output_budget": 134217728
+      },
+      "output": {
+        "exit": 125,
+        "ok": false,
+        "error": "RuntimeError: combined RAW output budget exceeded",
+        "job_assigned": true,
+        "job_empty_confirmed": true,
+        "cleanup_errors": [],
+        "seconds": 1.0150000000000432,
+        "output_budget": 1024
+      }
+    }
+  },
+  "witness_assessment": [
+    "Exact archived Windows-only test file compiled and selected by native GoList. Its new root and both regular-target/dangling-target subcases each emitted one actual run and PASS with no skip.",
+    "Because this exact source makes fixture creation, Lstat/Readlink, pre-apply SameFile identity, deep recoverable keeper admission, actual planner prune selection, exact symlink refusal, zero removals, target preservation, and keeper/manifest/anchor byte checks fatal on failure, those assertions completed in the actual Windows run. PASS events provide test outcomes; separate per-assertion filesystem telemetry is not archived.",
+    "Existing probe real/dangling symlink, actual access-denied preservation and DACL restoration, hardlink target preservation, removal controls, current-keeper refusal and positive controls remain among the64 actual retained PASS identities.",
+    "All four actual native containment controls are source-bound and hash-complete. Positive/descendant succeeded, descendant readiness marker exists, and expected timeout/output aborts exit125 with JobObject assignment and empty confirmation.",
+    "Git add emitted18 LF-to-CRLF advisory warnings. Native working-tree snapshots and all18 payload hashes remained exact throughout; no formatter rewrite occurred."
+  ],
+  "closure_template": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/closure-workflow.yml",
+    "bytes": 2762,
+    "sha256": "f60044e96d58e23b1baf6d66e30618d76693fec998439ff33b6e90d4923cc2ec"
+  },
+  "files": {
+    "native-run.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-run.json",
+      "bytes": 13909,
+      "sha256": "3976e3351c75494436904c57c31fd4a1705b10a09868fa9ffd2c4d3eb22d54e7"
+    },
+    "native-api-0.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-api-0.json",
+      "bytes": 954,
+      "sha256": "fb4c59b8aa378918fb72583ffdd6da99019af9f51de89ef589f128a6b7e4b34e"
+    },
+    "native-api-1.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-api-1.json",
+      "bytes": 42,
+      "sha256": "590e8354490b7027afb061e88b2ec736a1fa304e53c7f0615f2ef9f8139ae4fa"
+    },
+    "native-api-2.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-api-2.json",
+      "bytes": 4284,
+      "sha256": "758c0560de1847fb0251fc45556f9e48b468311d1ed1df0b51577ea77ee5d5bc"
+    },
+    "native-api-3.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-api-3.json",
+      "bytes": 37,
+      "sha256": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144"
+    },
+    "executed-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/executed-request.json",
+      "bytes": 3519,
+      "sha256": "bdd88559f3345967a9e1a4fd4ca6f6fc3ab1bb9e81559afdc13ba6436daa1498"
+    },
+    "review-source.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-source.json",
+      "bytes": 10216,
+      "sha256": "a8ead64e97c04bc47969376f547ae2998deb7f165acd35053d67f19383b092b1"
+    },
+    "review-prelaunch.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-prelaunch.json",
+      "bytes": 14587,
+      "sha256": "7dedfa502336edddc143f7bef27b2d6a2310db98f55ab19c2e811ddcb1ba6cbb"
+    }
+  },
+  "native_members": [
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/admission.json",
+      "bytes": 594,
+      "sha256": "c815a559f834cab679b34d369cb7f0992e3c2017a8994f93f85aba36d82f73fe"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/baseline-after-sdk-manifest.json",
+      "bytes": 335307,
+      "sha256": "7b7513a784e0db908802f8050e4394b3e6c58fa6b72cfdd474aa4118169346c5"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/baseline-after-sdk-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/baseline-manifest.json",
+      "bytes": 335307,
+      "sha256": "7b7513a784e0db908802f8050e4394b3e6c58fa6b72cfdd474aa4118169346c5"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-compile-manifest.json",
+      "bytes": 336254,
+      "sha256": "97812cbb0db21a4d0dba110190c301b33f94110f508e6b55b751229d30413696"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-compile-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-manifest.json",
+      "bytes": 336254,
+      "sha256": "97812cbb0db21a4d0dba110190c301b33f94110f508e6b55b751229d30413696"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-modules-manifest.json",
+      "bytes": 336254,
+      "sha256": "97812cbb0db21a4d0dba110190c301b33f94110f508e6b55b751229d30413696"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-modules-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-after-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-before-manifest.json",
+      "bytes": 336254,
+      "sha256": "97812cbb0db21a4d0dba110190c301b33f94110f508e6b55b751229d30413696"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-before-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-final-manifest.json",
+      "bytes": 336254,
+      "sha256": "97812cbb0db21a4d0dba110190c301b33f94110f508e6b55b751229d30413696"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/candidate-final-sdk.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-000/receipt.json",
+      "bytes": 876,
+      "sha256": "91c32767a3f3614c11a677a8fe4676da305d348219cce423624c9fa9555944c9"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-000/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-000/stdout.raw",
+      "bytes": 41,
+      "sha256": "821c4732248e61e6bec178de7597efc48c986c6b0016b467d0741bdfdf37b65c"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-001/receipt.json",
+      "bytes": 883,
+      "sha256": "d435c8f037168e16ff82601e490169e45157008221c28aaad2f7494b9691995b"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-001/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-001/stdout.raw",
+      "bytes": 41,
+      "sha256": "c7e9dd1144cdeb9775c70b51af20185e3530d89d0efc15954a62436f04fe7533"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-002/receipt.json",
+      "bytes": 882,
+      "sha256": "3efccc2c4101cf7dadfc733825dd794baa94e2199d2929bf8dc4c2623463af6d"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-002/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-002/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-003/receipt.json",
+      "bytes": 877,
+      "sha256": "d600559e120735d7e32d0072bc762d0690f065208ced167ba07d7862f171f2d9"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-003/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-003/stdout.raw",
+      "bytes": 135282,
+      "sha256": "3b406e84258fa1d7243940d333b2c9502247906e047d24678cca2c5acccd77de"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-004/receipt.json",
+      "bytes": 861,
+      "sha256": "04cca7871fe6b3d82e7c143bfabb3f3558bc0309825d2c16cea51e2877bdb56c"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-004/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-004/stdout.raw",
+      "bytes": 35,
+      "sha256": "daedf85fbf3be15b36852c9f3afbb37b45d04136becc56d1fff5ce78143195ef"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-005/receipt.json",
+      "bytes": 1059,
+      "sha256": "cbc0f0e90937fa94904a52e05c8083e9b934f7faf6a26326906260b66ee514c0"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-005/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-005/stdout.raw",
+      "bytes": 435,
+      "sha256": "f0eccffe4f49b4fb83f60bf7d9d2a7dd37abde9bb89b8824339437174996a110"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-006/receipt.json",
+      "bytes": 3442,
+      "sha256": "ed2c5e1df0881dc736900e6cde810294dd8a5902d8c2144a19d5ecf99b6db7e8"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-006/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-006/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-007/receipt.json",
+      "bytes": 1639,
+      "sha256": "af965e92fc12d0cc775077f6128b93fc5790242700e69a3688760c5bad4e584d"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-007/stderr.raw",
+      "bytes": 2299,
+      "sha256": "f73c92f06c79421c351fa037204ff232b459ad8679feb2053047c9627e420ce7"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-007/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-008/receipt.json",
+      "bytes": 864,
+      "sha256": "0fa314dc1c35b18a316610b950ebd0e9c4161c0590f69f88f538eea3d243b9cb"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-008/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-008/stdout.raw",
+      "bytes": 41,
+      "sha256": "46960f06c82bbdb1d8657b23bb533d4a60b27102d3aa76a12e7556ab25541655"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-009/receipt.json",
+      "bytes": 906,
+      "sha256": "b73877a4ac91a251321f4e869171ed43067e5081e61edbe1515c8fba581deca8"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-009/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-009/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-010/receipt.json",
+      "bytes": 932,
+      "sha256": "42523d157503354f25dd59f1f80fc6228b62c7d4cfa489c30243d633e5d1f853"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-010/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-010/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-011/receipt.json",
+      "bytes": 950,
+      "sha256": "0d1ee22b9c10d80f74c88ee86b19366d19ead755b865841403600a4cc31bd944"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-011/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-011/stdout.raw",
+      "bytes": 665,
+      "sha256": "7a854ed2236672060c2d6a6804b63cf004e19edd38db604d7a2a026c02afe954"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-012/receipt.json",
+      "bytes": 876,
+      "sha256": "4737fcde50535cbc5199a55bbd1a3e27554a783520e87bf66e393ec99cf91d74"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-012/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-012/stdout.raw",
+      "bytes": 41,
+      "sha256": "f7b33d10331d4f49e7954d2b3be5dfc9052658e18396a531ac8a8f00af464455"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-013/receipt.json",
+      "bytes": 911,
+      "sha256": "98cc65b55718fa895a09feb923596591bcd7adb47c4892fb7d5cd0aad7668e5b"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-013/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-013/stdout.raw",
+      "bytes": 82,
+      "sha256": "8abf672bc02a5fb1c8bcb64e25cf998cafb2d213b746407cab6227377b9887ef"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-014/receipt.json",
+      "bytes": 883,
+      "sha256": "dde283cc858a81ab90c94ad8b6fcdbb465f5d39b193ff4304c2b4572eef98255"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-014/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-014/stdout.raw",
+      "bytes": 41,
+      "sha256": "46960f06c82bbdb1d8657b23bb533d4a60b27102d3aa76a12e7556ab25541655"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-015/receipt.json",
+      "bytes": 882,
+      "sha256": "b8b52f129727bc7a2f12af0d5bcbf9172f4700cf82d48849546057e40a6a8251"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-015/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-016/receipt.json",
+      "bytes": 877,
+      "sha256": "5a73c6598c36b3a4c32c1c98438c3a104310a5bca93359da4bfee5a549427c07"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-015/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-016/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-016/stdout.raw",
+      "bytes": 135637,
+      "sha256": "f2e54f90c62a5367af0989c62796a3e8f0964c44d0244570894d5ab0a2fbd050"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-017/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-017/receipt.json",
+      "bytes": 915,
+      "sha256": "ece9b086cd3b3e30337153cf760226e59461009ebf5b689d8628142ad3f7e5e6"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-017/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-018/receipt.json",
+      "bytes": 927,
+      "sha256": "0504439fb0b0689eb9bbbcefb678956b8a21fb0118380bebcca9c0514c49ce36"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-018/stdout.raw",
+      "bytes": 21,
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-018/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-019/receipt.json",
+      "bytes": 952,
+      "sha256": "81e515dd09ac07fbe870ab8e1cb7940eedc0a3744093b8c4641f0fea9c42e5b6"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-019/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-019/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-020/receipt.json",
+      "bytes": 951,
+      "sha256": "d984c275612c2f722eebfd1136eaf5d9c3979f19af186ba1565879fd87d2bd6f"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-020/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-020/stdout.raw",
+      "bytes": 14377,
+      "sha256": "a03bfe9142e88bbd813d8612950f706a3375913856a1ff6b12936d063541abee"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-021/receipt.json",
+      "bytes": 1038,
+      "sha256": "664ec3435e27531d76add3d81ad70dd7ef1281e8ff456798fff39907203f8f6e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-021/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-021/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-022/receipt.json",
+      "bytes": 2471,
+      "sha256": "6796896e7cf7cd261b646f6aae4e7769c8c8dae6ebd7e281ad35e26aa0e49992"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-022/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-022/stdout.raw",
+      "bytes": 63568,
+      "sha256": "eaadf84d3d60fd4032728f03cafe62902d10c1ea6e898abb9ff7ff6ac547b9d9"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-023/receipt.json",
+      "bytes": 1115,
+      "sha256": "d848f3e21cd0272ecaaf1162fa2c08ace7f44dac6801b1e6c2fb5aff08553ebd"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-023/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-023/stdout.raw",
+      "bytes": 435,
+      "sha256": "f0eccffe4f49b4fb83f60bf7d9d2a7dd37abde9bb89b8824339437174996a110"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-024/receipt.json",
+      "bytes": 918,
+      "sha256": "e0a8b869a62751f09c1e0857e7f1edc2ba3383e188960364951c99a124327972"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-024/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-024/stdout.raw",
+      "bytes": 35,
+      "sha256": "daedf85fbf3be15b36852c9f3afbb37b45d04136becc56d1fff5ce78143195ef"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-025/receipt.json",
+      "bytes": 881,
+      "sha256": "d4af3d3223ebf4b705dfb39fdb5960829d3a79aa9bf76fc2d59babc0ea43f39e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-025/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-025/stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-026/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-026/receipt.json",
+      "bytes": 875,
+      "sha256": "715c0c237f450fc1e497c13872b56b4eab67eac4388f06954fc71b2536e5a595"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-026/stdout.raw",
+      "bytes": 41,
+      "sha256": "f7b33d10331d4f49e7954d2b3be5dfc9052658e18396a531ac8a8f00af464455"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-027/receipt.json",
+      "bytes": 883,
+      "sha256": "71df28fadf65a69e06e11184894e49e958645d2e6359f15be75310be3418cf04"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-027/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-027/stdout.raw",
+      "bytes": 41,
+      "sha256": "46960f06c82bbdb1d8657b23bb533d4a60b27102d3aa76a12e7556ab25541655"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-028/receipt.json",
+      "bytes": 876,
+      "sha256": "850fe40a12665ff7189db64829678199746cc7c22801182b1e1333cdef8ec216"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-028/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/command-028/stdout.raw",
+      "bytes": 135637,
+      "sha256": "f2e54f90c62a5367af0989c62796a3e8f0964c44d0244570894d5ab0a2fbd050"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/goenv-after.json",
+      "bytes": 459,
+      "sha256": "2e9a21204527f7af2ab19e55be8d0c34fbc6bb9cdfab43ff74a62ec7901246c7"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/goenv-before.json",
+      "bytes": 459,
+      "sha256": "2e9a21204527f7af2ab19e55be8d0c34fbc6bb9cdfab43ff74a62ec7901246c7"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/actual-workflow.yml",
+      "bytes": 2702,
+      "sha256": "aa72d5212c0a09df4e2fef1a4ce1d42e5d39546ed818e3a6508a39eae1f9ff8a"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/host.json",
+      "bytes": 284,
+      "sha256": "0477d6bd519a4ef90a1ffc968546a70688ff32dc2dd516470e9fcc0ebfcb8205"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/candidate.json",
+      "bytes": 4364,
+      "sha256": "b015a8f611ed382502c62251f48caedc4e64ce9f878cb8682de1c6b315a374ca"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/fileident_link_other.go",
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/native_controls.py",
+      "bytes": 3294,
+      "sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/qualify_windows.py",
+      "bytes": 18937,
+      "sha256": "ca0606c46aee27afb51a8fde5476afd89374791f43ffc528c665bc16460e58ad"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/request.json",
+      "bytes": 3519,
+      "sha256": "bdd88559f3345967a9e1a4fd4ca6f6fc3ab1bb9e81559afdc13ba6436daa1498"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/windows-profile.json",
+      "bytes": 6741,
+      "sha256": "7b6df40d611c13ae89374f574376761a44e325d5f9d8974700574437154d1909"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/windows_results.py",
+      "bytes": 5348,
+      "sha256": "5db5217e32e7b917dcb0bfc6411534fdfd4f9a87f02daf1f0a8332a3e1f84a26"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/windows_runtime.py",
+      "bytes": 12030,
+      "sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/workflow.yml",
+      "bytes": 2702,
+      "sha256": "aa72d5212c0a09df4e2fef1a4ce1d42e5d39546ed818e3a6508a39eae1f9ff8a"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/zz_retention_remove_errors_test.go",
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/inputs/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/controls.json",
+      "bytes": 5261,
+      "sha256": "831e79c822f3fa38fe05e87587249a1e972eca583bcfc414dace478aeacad2e0"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/descendant/receipt.json",
+      "bytes": 1166,
+      "sha256": "7e876a8dcb06e516dd6f2f3def75b55c13552bcaff4cabc2345edf023b78bb03"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/descendant/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/descendant/stdout.raw",
+      "bytes": 44,
+      "sha256": "0520428ed80658b4272fb85a5959fdd06819a8b2024113904f76aa1cc52e7a44"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/descendant-marker.txt",
+      "bytes": 7,
+      "sha256": "21608303368fc9fca0fc11b08d79d9a18b691c102a4f0b94622f7ef351a193f4"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/output/receipt.json",
+      "bytes": 1209,
+      "sha256": "1c7e1cacb440f89290aea4b026156de88e1b9f82798f3808bdff3ac1a79c05ed"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/output/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/output/stdout.raw",
+      "bytes": 1322,
+      "sha256": "8b5328d901d43f7921f0611141f337847e651aa4f334a478c0a362f493d90b19"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/positive/receipt.json",
+      "bytes": 1151,
+      "sha256": "a6073da0433593ca6a287a1c85994f68dba14c967daf592e6dd4320b01ea132a"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/positive/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/positive/stdout.raw",
+      "bytes": 22,
+      "sha256": "e88acfcc6439db8d141fbee9da47b26337080debf9f1756f1a1b541c378910fe"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/timeout/receipt.json",
+      "bytes": 1201,
+      "sha256": "00f9ec245bfcbc3de7924415759e910a07bb57d0d449c05dbe045898ee084a9c"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/timeout/stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-controls/timeout/stdout.raw",
+      "bytes": 22,
+      "sha256": "e88acfcc6439db8d141fbee9da47b26337080debf9f1756f1a1b541c378910fe"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/native-go-list.json",
+      "bytes": 16064,
+      "sha256": "5b82c2785a3611da0d3062ef7e3132430b9fa1d36086de27ccb87c4c6cb7d8b6"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/normal-summary.json",
+      "bytes": 327,
+      "sha256": "95a60ffa16c2442e27c45bc48544996084d3527cd6cf0b8305298cee40d93e60"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/receipts.json",
+      "bytes": 34959,
+      "sha256": "f2b5e2398cfb9cc56e721b23ec5924e1483e00bc26ec21c43a6c5b86680ae204"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/result.json",
+      "bytes": 687978,
+      "sha256": "c7daa3055fddc2a428aeeccccf5fd34ffdb573a4553b553fc245ce4578a0727e"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native/sdk-before.json",
+      "bytes": 554,
+      "sha256": "aa0266b2dd4588830f825cce1e99fbb62b2f52b2fc60d258ac2008be9ce4ce44"
+    }
+  ],
+  "checks_file": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-native-checks.json",
+  "own_script": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-native.py",
+    "bytes": 25672,
+    "sha256": "5f2955e61acf04eca66bfbb3e0dddee7f4ed0e6308206dcf1e2c9f14bc48ca7b"
+  },
+  "limits": [
+    "Reviewer performed offline standard-library evidence inspection only; no new native command, SDK invocation, repository/ref mutation, browser/controller probe, or publication.",
+    "Qualification covers this exact selected normal Windows2022/amd64 Go1.26.12 CGO0 run. No fullsuite/race/E2E/mainmerge/formal/protection or general filesystem/ACL/junction/pathrace claim.",
+    "JobObject assignment follows Popen; the spawn-to-assignment window remains. Capacity/output polling remains cooperative, with overshoot and no reservation/hardRSS guarantee.",
+    "SDK bodies and full unchanged source bodies are represented by source-bound native hash snapshots rather than all being included in the artifact. Their unchanged identities, native checkout/tree/parent receipts, actual compiler/list/test invocation and outcome are verified; no extra independent SDK rebuild is claimed.",
+    "Closure template source is cleared. Actual request/workflow/state closure, fresh owner/main/PR checks, and final guarded publication remain root responsibilities."
+  ]
+}

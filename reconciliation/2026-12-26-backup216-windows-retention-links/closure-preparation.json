@@ -1,0 +1,8 @@
+{
+  "status": "PREPARED_ONLY_NOT_PUBLISHED",
+  "launch": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc",
+  "scope": "Actual workflow exact-launch SHA guard for future closure; executed workflow remains immutable in native-profile/workflow.yml. Does not authorize or revoke historical manual reruns. Latest request closure only after terminal evidence and review.",
+  "closed_workflow_sha256": "f60044e96d58e23b1baf6d66e30618d76693fec998439ff33b6e90d4923cc2ec",
+  "original_workflow_sha256": "aa72d5212c0a09df4e2fef1a4ce1d42e5d39546ed818e3a6508a39eae1f9ff8a",
+  "delta": "one job if expression prepends exact launch SHA"
+}

@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
   "candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
@@ -35,5 +35,8 @@
     "zz_retention_windows_links_test.go": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533",
     "zz_singlelink_windows_test.go": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
   },
-  "scope": "NEW exact5a955b8/2711 native Windows Go1.26.12windowsamd64CGO0 NORMAL ONLY;32selected roots minus1Unix buildexclusion and1original Windows skip =30PASSroots+37PASSsubtests=67PASSidentities; pluspackagePASS+originalSKIP=69terminalevents. Allold64PASSidentities retained; actualretentionapplier real_regular_target and dangling_target newIDs allrequired PASS withzero newskips. Not fullsuite/race/ReFS/networkfilesystem/backendjunction/pathrace/arbitraryACL/fullPR/formal/protection/mainmerge."
+  "scope": "NEW exact5a955b8/2711 native Windows Go1.26.12windowsamd64CGO0 NORMAL ONLY;32selected roots minus1Unix buildexclusion and1original Windows skip =30PASSroots+37PASSsubtests=67PASSidentities; pluspackagePASS+originalSKIP=69terminalevents. Allold64PASSidentities retained; actualretentionapplier real_regular_target and dangling_target newIDs allrequired PASS withzero newskips. Not fullsuite/race/ReFS/networkfilesystem/backendjunction/pathrace/arbitraryACL/fullPR/formal/protection/mainmerge.",
+  "closed_after_run": 52041319553,
+  "closed_after_attempt": 1,
+  "closure_scope": "New source/mode/platform requires a separately reviewed profile. No Actions rerun or cancellation. This latest closure does not authorize or revoke historical manual reruns."
 }

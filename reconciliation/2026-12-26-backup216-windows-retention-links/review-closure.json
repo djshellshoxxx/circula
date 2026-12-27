@@ -1,0 +1,136 @@
+{
+  "decision": "APPROVED_FINAL_LOCAL_DOCUMENTATION_AND_CLOSURE_CONTENT",
+  "worker_finished": true,
+  "no_known_blockers": true,
+  "formal_acceptance": false,
+  "native_qualification": "Selected native Windows normal attempt1 accepted in independently reviewed archive/log evidence.",
+  "closure_publication_status": "NOT_YET_PUBLISHED_BY_REVIEWER; root must perform guarded publication and inspect metadata-only closure outcome separately.",
+  "reviewed": [
+    "Final README full text and bounded claims",
+    "evidence/root-artifact-checks report agreement",
+    "160-entry native-evidence-manifest byte/size/mode agreement",
+    "exact latest CLOSED request delta with immutable executed OPEN request",
+    "exact one-line launch-SHA workflow guard",
+    "inventory and launch metadata claim consistency"
+  ],
+  "counts": {
+    "native_independent_checks": 924,
+    "archive_members": 160,
+    "archived_inputs": 27,
+    "preimages": 10,
+    "receipts": 33,
+    "complete_raw_streams": 66,
+    "complete_raw_bytes": 490205,
+    "go_json_events": 278,
+    "pass_identities": 67,
+    "terminal_events": 69
+  },
+  "documentation_finding": {
+    "status": "resolved",
+    "finding": "Earlier preservation sentence could imply retention of unarchived runner source/SDK/cache bodies.",
+    "resolution": "Final README explicitly distinguishes downloaded original evidence and existing local materials from unarchived runner bodies; it also states per-assertion filesystem telemetry is not archived."
+  },
+  "files": {
+    "README.md": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/README.md",
+      "bytes": 9174,
+      "sha256": "d4131d8d6b449d76e2a6b311f8f0db864eeb48f46d24b30aa089c82fc4942f95"
+    },
+    "evidence.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/evidence.json",
+      "bytes": 3946,
+      "sha256": "d1c9ccd16fff2064241433d8666da96b3a730b52918a185d1d1615411ff337db"
+    },
+    "root-artifact-checks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/root-artifact-checks.py",
+      "bytes": 5996,
+      "sha256": "7b90126755e1756256a168bd23236847e342758e6af29acfdbfc907356b5b024"
+    },
+    "root-artifact-checks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/root-artifact-checks.json",
+      "bytes": 4085,
+      "sha256": "b8da8ba36ac6f089d104e76a97759815134697f3ca3c45ec7b57dea95ffcaeca"
+    },
+    "native-evidence-manifest.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-evidence-manifest.json",
+      "bytes": 27183,
+      "sha256": "06356cf68d7aeaad8db75add44e905059be0671c58b7833a5ccd2a7d797ae07d"
+    },
+    "native-profile/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/request.json",
+      "bytes": 3782,
+      "sha256": "4c7c2b2f39d1ef55faac71037bcb2701c9d9260b2fc7691558f170b3d9e682dd"
+    },
+    "executed-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/executed-request.json",
+      "bytes": 3519,
+      "sha256": "bdd88559f3345967a9e1a4fd4ca6f6fc3ab1bb9e81559afdc13ba6436daa1498"
+    },
+    "closure-workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/closure-workflow.yml",
+      "bytes": 2762,
+      "sha256": "f60044e96d58e23b1baf6d66e30618d76693fec998439ff33b6e90d4923cc2ec"
+    },
+    "closure-preparation.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/closure-preparation.json",
+      "bytes": 618,
+      "sha256": "5c2632b783b05ff7bbea701b45e376e67b87594b8d070324ca8898b65bc9c43a"
+    },
+    "review-native.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-native.py",
+      "bytes": 25672,
+      "sha256": "5f2955e61acf04eca66bfbb3e0dddee7f4ed0e6308206dcf1e2c9f14bc48ca7b"
+    },
+    "review-native.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-native.json",
+      "bytes": 50150,
+      "sha256": "8a1c2a16b91021dc467d3459ca880580c774cd5368a7eb410fc16774e721046c"
+    },
+    "review-native-checks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-native-checks.json",
+      "bytes": 52561,
+      "sha256": "5c7570d9e9e6a0f7b7da23cfdd313bac608fba5174380f8d91393619fd27b839"
+    },
+    "inventory.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/inventory.json",
+      "bytes": 43986,
+      "sha256": "71b70cda5bb964e9e64d6f6ee0f7218cd85aa8ba56b1c1f82bc05d92dfc72cc3"
+    },
+    "head-delta.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/head-delta.json",
+      "bytes": 744,
+      "sha256": "6e5d7b37ac80afa5f4586541cfa4bb815e4256acbd68699a54f5739c88180a9a"
+    },
+    "launch-publication.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/launch-publication.json",
+      "bytes": 418,
+      "sha256": "d62876f961c592c3b985ff7885ab48944dab921b8f30d32388f39ba022777518"
+    },
+    "supplement.patch": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/supplement.patch",
+      "bytes": 7007,
+      "sha256": "cfbc2308924ccc10e53b1e1ea77557dd8b288a2dd872e00fb6a3f5a0420e6ebc"
+    },
+    "release-record.preview.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/release-record.preview.json",
+      "bytes": 2537,
+      "sha256": "63e65f44d05f7123a176bd4665b5478370b46bb04a10010d6aa6ea6b37486f4d"
+    },
+    "final-refresh.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/final-refresh.json",
+      "bytes": 654,
+      "sha256": "c08adabf30674992d424d7b08abacfa621e4452eeef20ea01c9c2436c8253c0e"
+    }
+  },
+  "own_script": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/review-closure.py",
+    "bytes": 11646,
+    "sha256": "f0f5cd7b74843a67e5a5ae6fce00740379e669837e813156af4e3f96204b7d86"
+  },
+  "limits": [
+    "Offline local file review only; no publication, ref mutation, native execution, network/head/owner refresh or controller probe by reviewer.",
+    "Inventory and launch metadata statements were reconciled to saved root evidence; no fresh broad semantic branch classification or independent publication claim.",
+    "Root remains sole publisher and retains responsibility for final fresh owner/state/main/PR guards, exact path-set/readback verification, closing only its own record, and checking the nonqualification closure workflow outcome.",
+    "Source/integration ownership remains ACTIVE with global workers_finished=false and xSync UNRECONCILED. No adoption, product merge, formal approval, protection acceptance or other hold waiver."
+  ]
+}

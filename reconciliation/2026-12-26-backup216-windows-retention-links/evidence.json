@@ -1,0 +1,93 @@
+{
+  "status": "SELECTED_NATIVE_WINDOWS_NORMAL_ATTEMPT1_INDEPENDENT_REVIEW_ACCEPTED",
+  "run": 52041319553,
+  "job": 160910484540,
+  "artifact": 17948069909,
+  "attempt": 1,
+  "launch": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "baseline_candidate": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "candidate": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "local_commit": "7089635a46d26a56ff624eb5db26b0aa65bcc762",
+  "local_commit_published": false,
+  "original_zip": {
+    "bytes": 1406170,
+    "sha256": "b0598d4fda74b2509ef5df3a27b2a5cc4ce621d4937069809c811284d6542165",
+    "members": 160,
+    "unique_crc_valid": true,
+    "exact_private0600_extraction": true
+  },
+  "private_full_utf8_job_log": {
+    "bytes": 36776,
+    "sha256": "fc1497a2e7e0368aee740b4da9c334897375a0195ef6256c5f262fc760e7d442",
+    "lines": 400
+  },
+  "original_complete_raw_retained": true,
+  "raw_files": 66,
+  "raw_bytes": 490205,
+  "commands_exit0": 29,
+  "native_helpers": {
+    "positive_and_descendant_exit0": 2,
+    "timeout_and_output_expected125": 2
+  },
+  "receipt_total": 33,
+  "go_json_events": 278,
+  "passing_test_sub_identities": 67,
+  "passing_roots": 30,
+  "passing_subtests": 37,
+  "package_pass": 1,
+  "original_windows_skip": "TestBackupRetentionRefusesSymlinks",
+  "unix_build_excluded": "TestAcquireLockDoesNotFollowSymlink",
+  "terminal_events": 69,
+  "new_required_identities": [
+    "TestRetentionWindowsRefusesRealSymlinks",
+    "TestRetentionWindowsRefusesRealSymlinks/real_regular_target",
+    "TestRetentionWindowsRefusesRealSymlinks/dangling_target"
+  ],
+  "new_skips": 0,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "machine": "AMD64",
+    "system": "Windows"
+  },
+  "go": "go1.26.12 windows/amd64",
+  "cgo": "0",
+  "mode": "NORMAL ONLY",
+  "source_path_counts": [
+    2703,
+    2711
+  ],
+  "input_bindings": 27,
+  "original_preimages": 10,
+  "sdk_files_stable": 6,
+  "seconds": 107.06300000000005,
+  "stderr": {
+    "bytes": 2299,
+    "lines": 18,
+    "only_source": "command-007 Git add LF-to-CRLF future-touch advisory warnings; all executed source SHA phases and native tree exact"
+  },
+  "resource_min_observations": {
+    "disk_bytes": 156887343104,
+    "memory_bytes": 13716795392,
+    "reservations": false
+  },
+  "bounds": [
+    "Selected native Windows normal CGO0 only, not fullsuite, race, other platforms, packaged CLI, deployed/authenticated browser, device or real user data.",
+    "New actual regular-target/dangling-link retention refusal scope; original skip remains, no general junction/reparse/hostile-parent/pathrace/FS guarantee.",
+    "Host fullsource and SDK6 boundary hashes plus independent archived bytes/metadata/RAW; not local fullunarchivedsource/allSDK rehash, continuous monitoring or cache archive.",
+    "Cooperative resource/output polling; Windows Popen-to-JobObject assignment window uncontained; no hard RSS/output cap, host reservations or wholehost audit.",
+    "Encoded test binary buildinfo not separately extracted; explicit Go module/GitDir/WorkTree/Index stamping enabled.",
+    "Original complete ZIP/log/RAW retained. Commitments do not reconstruct or promise future recovery of lost RAW.",
+    "Source owner/global integration authority unchanged; no adoption/productrefs/PR changes/merge/formal/protection/activation/deployment.",
+    "PASS events bind exact fatal fixture assertions; separate per-assertion filesystem telemetry is not archived. Unarchived runner source/SDK/cache bodies are not claimed retained."
+  ],
+  "independent_review": {
+    "path": "review-native.json",
+    "decision": "APPROVED_SELECTED_NATIVE_WINDOWS_NORMAL_ATTEMPT1",
+    "checks": 924,
+    "native_qualification_only": true,
+    "formal_acceptance": false
+  }
+}

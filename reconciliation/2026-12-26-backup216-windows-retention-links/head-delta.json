@@ -1,0 +1,28 @@
+{
+  "branch_pages": [
+    100,
+    100,
+    64,
+    0
+  ],
+  "pr_pages": [
+    33,
+    0
+  ],
+  "branches_before": 264,
+  "branches_current": 264,
+  "prs_before": 33,
+  "prs_current": 33,
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "7781c26d3fc0c7af99a23cbd500111e77dd4e993",
+      "after": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc"
+    }
+  ],
+  "pr_head_base_changes": [],
+  "semantic_coverage": "Incremental metadata only. Broad semantic classification remains incomplete; 29 inherited historical dispositions remain uncertain. No claims freshly proven by unchanged metadata.",
+  "timing": "Current census during native qualification, not post-release full census."
+}

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'Qualify isolated PR216 native Windows retention link controls 20261226'
+    if: github.sha == 'dfc2efe232630f89fb4d80cb846edf5654a3ecfc' && github.event.head_commit.message == 'Qualify isolated PR216 native Windows retention link controls 20261226'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

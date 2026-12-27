@@ -1,0 +1,650 @@
+{
+  "artifact_id": 17948069909,
+  "bytes": 1406170,
+  "sha256": "b0598d4fda74b2509ef5df3a27b2a5cc4ce621d4937069809c811284d6542165",
+  "members": 160,
+  "unique_crc_valid": true,
+  "exact_private0600_extraction": true,
+  "files": [
+    {
+      "path": "admission.json",
+      "bytes": 594
+    },
+    {
+      "path": "baseline-after-sdk-manifest.json",
+      "bytes": 335307
+    },
+    {
+      "path": "baseline-after-sdk-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "baseline-manifest.json",
+      "bytes": 335307
+    },
+    {
+      "path": "candidate-after-compile-manifest.json",
+      "bytes": 336254
+    },
+    {
+      "path": "candidate-after-compile-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "candidate-after-manifest.json",
+      "bytes": 336254
+    },
+    {
+      "path": "candidate-after-modules-manifest.json",
+      "bytes": 336254
+    },
+    {
+      "path": "candidate-after-modules-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "candidate-after-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "candidate-before-manifest.json",
+      "bytes": 336254
+    },
+    {
+      "path": "candidate-before-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "candidate-final-manifest.json",
+      "bytes": 336254
+    },
+    {
+      "path": "candidate-final-sdk.json",
+      "bytes": 554
+    },
+    {
+      "path": "command-000/receipt.json",
+      "bytes": 876
+    },
+    {
+      "path": "command-000/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-000/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-001/receipt.json",
+      "bytes": 883
+    },
+    {
+      "path": "command-001/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-001/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-002/receipt.json",
+      "bytes": 882
+    },
+    {
+      "path": "command-002/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-002/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-003/receipt.json",
+      "bytes": 877
+    },
+    {
+      "path": "command-003/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-003/stdout.raw",
+      "bytes": 135282
+    },
+    {
+      "path": "command-004/receipt.json",
+      "bytes": 861
+    },
+    {
+      "path": "command-004/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-004/stdout.raw",
+      "bytes": 35
+    },
+    {
+      "path": "command-005/receipt.json",
+      "bytes": 1059
+    },
+    {
+      "path": "command-005/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-005/stdout.raw",
+      "bytes": 435
+    },
+    {
+      "path": "command-006/receipt.json",
+      "bytes": 3442
+    },
+    {
+      "path": "command-006/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-006/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-007/receipt.json",
+      "bytes": 1639
+    },
+    {
+      "path": "command-007/stderr.raw",
+      "bytes": 2299
+    },
+    {
+      "path": "command-007/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-008/receipt.json",
+      "bytes": 864
+    },
+    {
+      "path": "command-008/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-008/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-009/receipt.json",
+      "bytes": 906
+    },
+    {
+      "path": "command-009/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-009/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-010/receipt.json",
+      "bytes": 932
+    },
+    {
+      "path": "command-010/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-010/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-011/receipt.json",
+      "bytes": 950
+    },
+    {
+      "path": "command-011/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-011/stdout.raw",
+      "bytes": 665
+    },
+    {
+      "path": "command-012/receipt.json",
+      "bytes": 876
+    },
+    {
+      "path": "command-012/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-012/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-013/receipt.json",
+      "bytes": 911
+    },
+    {
+      "path": "command-013/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-013/stdout.raw",
+      "bytes": 82
+    },
+    {
+      "path": "command-014/receipt.json",
+      "bytes": 883
+    },
+    {
+      "path": "command-014/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-014/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-015/receipt.json",
+      "bytes": 882
+    },
+    {
+      "path": "command-015/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-016/receipt.json",
+      "bytes": 877
+    },
+    {
+      "path": "command-015/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-016/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-016/stdout.raw",
+      "bytes": 135637
+    },
+    {
+      "path": "command-017/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-017/receipt.json",
+      "bytes": 915
+    },
+    {
+      "path": "command-017/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-018/receipt.json",
+      "bytes": 927
+    },
+    {
+      "path": "command-018/stdout.raw",
+      "bytes": 21
+    },
+    {
+      "path": "command-018/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-019/receipt.json",
+      "bytes": 952
+    },
+    {
+      "path": "command-019/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-019/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-020/receipt.json",
+      "bytes": 951
+    },
+    {
+      "path": "command-020/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-020/stdout.raw",
+      "bytes": 14377
+    },
+    {
+      "path": "command-021/receipt.json",
+      "bytes": 1038
+    },
+    {
+      "path": "command-021/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-021/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-022/receipt.json",
+      "bytes": 2471
+    },
+    {
+      "path": "command-022/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-022/stdout.raw",
+      "bytes": 63568
+    },
+    {
+      "path": "command-023/receipt.json",
+      "bytes": 1115
+    },
+    {
+      "path": "command-023/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-023/stdout.raw",
+      "bytes": 435
+    },
+    {
+      "path": "command-024/receipt.json",
+      "bytes": 918
+    },
+    {
+      "path": "command-024/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-024/stdout.raw",
+      "bytes": 35
+    },
+    {
+      "path": "command-025/receipt.json",
+      "bytes": 881
+    },
+    {
+      "path": "command-025/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-025/stdout.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-026/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-026/receipt.json",
+      "bytes": 875
+    },
+    {
+      "path": "command-026/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-027/receipt.json",
+      "bytes": 883
+    },
+    {
+      "path": "command-027/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-027/stdout.raw",
+      "bytes": 41
+    },
+    {
+      "path": "command-028/receipt.json",
+      "bytes": 876
+    },
+    {
+      "path": "command-028/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "command-028/stdout.raw",
+      "bytes": 135637
+    },
+    {
+      "path": "goenv-after.json",
+      "bytes": 459
+    },
+    {
+      "path": "goenv-before.json",
+      "bytes": 459
+    },
+    {
+      "path": "inputs/actual-workflow.yml",
+      "bytes": 2702
+    },
+    {
+      "path": "host.json",
+      "bytes": 284
+    },
+    {
+      "path": "inputs/backupcrypt.go",
+      "bytes": 15582
+    },
+    {
+      "path": "inputs/backup_retention.go",
+      "bytes": 26604
+    },
+    {
+      "path": "inputs/backup_retention_test.go",
+      "bytes": 19279
+    },
+    {
+      "path": "inputs/backup_rollback_test.go",
+      "bytes": 45183
+    },
+    {
+      "path": "inputs/backup_safety_regression_test.go",
+      "bytes": 8504
+    },
+    {
+      "path": "inputs/backup_test.go",
+      "bytes": 15865
+    },
+    {
+      "path": "inputs/backup_verify.go",
+      "bytes": 31831
+    },
+    {
+      "path": "inputs/candidate.json",
+      "bytes": 4364
+    },
+    {
+      "path": "inputs/fileident_link_other.go",
+      "bytes": 283
+    },
+    {
+      "path": "inputs/fileident_link_windows.go",
+      "bytes": 1807
+    },
+    {
+      "path": "inputs/lock_other.go",
+      "bytes": 616
+    },
+    {
+      "path": "inputs/lock_unix.go",
+      "bytes": 2397
+    },
+    {
+      "path": "inputs/lock_windows.go",
+      "bytes": 3958
+    },
+    {
+      "path": "inputs/native_controls.py",
+      "bytes": 3294
+    },
+    {
+      "path": "inputs/qualify_windows.py",
+      "bytes": 18937
+    },
+    {
+      "path": "inputs/request.json",
+      "bytes": 3519
+    },
+    {
+      "path": "inputs/serve.go",
+      "bytes": 28578
+    },
+    {
+      "path": "inputs/windows-profile.json",
+      "bytes": 6741
+    },
+    {
+      "path": "inputs/windows_results.py",
+      "bytes": 5348
+    },
+    {
+      "path": "inputs/windows_runtime.py",
+      "bytes": 12030
+    },
+    {
+      "path": "inputs/workflow.yml",
+      "bytes": 2702
+    },
+    {
+      "path": "inputs/zz_probe_windows_controls_test.go",
+      "bytes": 10974
+    },
+    {
+      "path": "inputs/zz_retention_current_keeper_test.go",
+      "bytes": 11139
+    },
+    {
+      "path": "inputs/zz_retention_remove_errors_test.go",
+      "bytes": 6243
+    },
+    {
+      "path": "inputs/zz_retention_windows_links_test.go",
+      "bytes": 6742
+    },
+    {
+      "path": "inputs/zz_singlelink_windows_test.go",
+      "bytes": 1229
+    },
+    {
+      "path": "native-controls/controls.json",
+      "bytes": 5261
+    },
+    {
+      "path": "native-controls/descendant/receipt.json",
+      "bytes": 1166
+    },
+    {
+      "path": "native-controls/descendant/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "native-controls/descendant/stdout.raw",
+      "bytes": 44
+    },
+    {
+      "path": "native-controls/descendant-marker.txt",
+      "bytes": 7
+    },
+    {
+      "path": "native-controls/output/receipt.json",
+      "bytes": 1209
+    },
+    {
+      "path": "native-controls/output/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "native-controls/output/stdout.raw",
+      "bytes": 1322
+    },
+    {
+      "path": "native-controls/positive/receipt.json",
+      "bytes": 1151
+    },
+    {
+      "path": "native-controls/positive/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "native-controls/positive/stdout.raw",
+      "bytes": 22
+    },
+    {
+      "path": "native-controls/timeout/receipt.json",
+      "bytes": 1201
+    },
+    {
+      "path": "native-controls/timeout/stderr.raw",
+      "bytes": 0
+    },
+    {
+      "path": "native-controls/timeout/stdout.raw",
+      "bytes": 22
+    },
+    {
+      "path": "native-go-list.json",
+      "bytes": 16064
+    },
+    {
+      "path": "normal-summary.json",
+      "bytes": 327
+    },
+    {
+      "path": "preimages/backupcrypt.go",
+      "bytes": 15551
+    },
+    {
+      "path": "preimages/backup_retention.go",
+      "bytes": 15595
+    },
+    {
+      "path": "preimages/backup_retention_test.go",
+      "bytes": 16885
+    },
+    {
+      "path": "preimages/backup_rollback_test.go",
+      "bytes": 44985
+    },
+    {
+      "path": "preimages/backup_test.go",
+      "bytes": 14815
+    },
+    {
+      "path": "preimages/backup_verify.go",
+      "bytes": 30722
+    },
+    {
+      "path": "preimages/lock_other.go",
+      "bytes": 378
+    },
+    {
+      "path": "preimages/lock_unix.go",
+      "bytes": 1017
+    },
+    {
+      "path": "preimages/lock_windows.go",
+      "bytes": 944
+    },
+    {
+      "path": "preimages/serve.go",
+      "bytes": 28577
+    },
+    {
+      "path": "receipts.json",
+      "bytes": 34959
+    },
+    {
+      "path": "result.json",
+      "bytes": 687978
+    },
+    {
+      "path": "sdk-before.json",
+      "bytes": 554
+    }
+  ]
+}
