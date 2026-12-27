@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-evidence-storage-binding-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
-      "status": "active_original_hosted_evidence_preservation",
-      "workers_finished": false,
+      "status": "released_original_hosted_evidence_recovered_old_roots_inaccessible",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "scope": "ONE idle isolated ownmetadata/storagebinding followup after releasedLinuxscope. Currentexecutorlosesvisibilityofallpriorlocalroots; independentread-onlycheckconfirmsinaccessibilityNOTdeletion/cause. RecoverONLYoriginalhostedV1/V2artifactZIP+decodedlogs with exacthistoricaldigests; no lostRAW reconstruction/reviews regeneration/controllerGo/workflow/product/PR/sourceadoption/integrationtransfer.",
       "owned_paths": [
@@ -20,7 +20,10 @@
         "local circula-backup216-evidence-recovery-20261227T1000Z"
       ],
       "acceptance": "ExactoriginalhostedZIP/logdigests checked, freshprivatecopiesretained inNEWrecoveryroot; missingoldlocalreview/source/preparation/cache roots remaininaccessible/unproven, no retrospectiveoriginalretentionclaim; updatecurrentcheckpoint and release.",
-      "next": "Preserveoriginalhostednative artifacts/logs and disclosecurrentstoragevisibilitylimits; neverreconstructlostRAW orrerunclosedprofiles."
+      "next": "Ownstoragefollowup released. Preservefreshoriginalcapsule/newrecoveryroot; oldrootsareinaccessible, notdeletionproof. ActualsourceintegrationownerACTIVE stillreconcilesexact711/fullcurrentrequiredgates/othernativeplatforms/formal/protection/serializedmerge+separateactualmain. Neverrerunclosedprofiles/reconstructlostRAW.",
+      "result": "ExactoriginalV1/V2ZIP+decodedlogs redownloaded matchinghistoricalfullhashes; freshprivate0600extractions/193+273CRC;1482independentchecksPASS/no findings; durableprivatecapsule saved62402460B/SHA2f93a41e7484ddbde3d23ebfc05073a1423934edbbc6ca89d86f6bccb0c41363. Olderlocalprivatebodies remaininaccessible/causeunknown, notdeleted/reconstructed/claimedretained.",
+      "review": "main_combo_native_review_20261227 explicitlyFINISHED;69a7105e4a428cfcfac0240a41bbee1ff66c02e7a0eb38dd37fca02e2211613a",
+      "handoff": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md"
     },
     {
       "id": "CORE-backup216-main-combination-linux-20261227",
