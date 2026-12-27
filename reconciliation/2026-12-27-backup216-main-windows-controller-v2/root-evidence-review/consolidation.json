@@ -1,0 +1,196 @@
+{
+  "artifact": 17977668181,
+  "attempts": [
+    {
+      "attempt": "001",
+      "checks_passed": 6,
+      "forbidden_actions": [],
+      "report_sha256": "eb5f8a2c671b9186fa049f0de1a468afb43b6b9d26f9ebca7abe280616b47c6a",
+      "status": "FAIL"
+    },
+    {
+      "attempt": "002",
+      "checks_passed": 22,
+      "forbidden_actions": [],
+      "report_sha256": "2358d91946cd103a2a20420996bde1823c760cfa5183fba6db393c63e1c8ffe1",
+      "status": "FAIL"
+    },
+    {
+      "attempt": "003",
+      "checks_passed": 36,
+      "forbidden_actions": [],
+      "report_sha256": "ca9b9a59d92aa2e5aca74630bad7cf8ed2d57d6111b39e4aafee6e1b1b958670",
+      "status": "PASS"
+    }
+  ],
+  "checks_passed": 36,
+  "emitted_native_manifest_complete": false,
+  "forbidden_actions": [],
+  "job": 161136260326,
+  "limits": [
+    "No retained executable, artifact controller, Go/SDK tool, native DLL, subprocess, network or workflow ran during this review. No code from the artifact was imported.",
+    "Full ZIP/extraction bytes independently proved; emitted native manifest remains incomplete by its two retained cache.go omissions, not silently treated as complete.",
+    "Original before/final source and fixed-SDK hashes are consistent runner observations. Entire baseline source and the seven SDK originals are not archived, so this review does not independently rehash those original host files or authenticate a hostile runner.",
+    "Three formatter discoveries and distinct product/formatter PE originals are bound. Readiness fixture PASS/package PASS are separate and count zero product tests.",
+    "Normal selected qualification only: no race, full-suite, other-platform, formal/protection/integration/deployment or main adoption acceptance.",
+    "Four native controls retain cooperative polling and a spawn-to-JobObject assignment gap. Output/disk/memory thresholds are not hard caps/reservations. Successful final RAW/capacity observations do not establish terminal-only oversized-output/low-capacity negative-branch coverage.",
+    "Root retains profile closure/publication authority. Global ownership/workers/xSync and all prior policy/governance/privacy holds are unchanged."
+  ],
+  "observations": {
+    "archive": {
+      "CRC_passed": 391,
+      "additional_manifest_omissions": [
+        "formatter-sdk-source/src/cmd/go/internal/cache/cache.go",
+        "inputs/Go-primary/src/cmd/go/internal/cache/cache.go"
+      ],
+      "emitted_manifest_excludes_itself": true,
+      "full_archive_independently_hash_bound": true,
+      "native_emitted_manifest_entries": 388,
+      "original_extraction_byte_matches": 391,
+      "original_log_bytes": 39565,
+      "original_zip_bytes": 21272072,
+      "zip_members": 391
+    },
+    "capacity": {
+      "admission_disk_bytes": 157619236864,
+      "admission_memory_bytes": 14458269696,
+      "assignment_window_contained": false,
+      "child_deadline_seconds": 900,
+      "limits_are_cooperative": true,
+      "minimum_sampled_available_memory_bytes_all75": 13582114816,
+      "minimum_sampled_disk_bytes_all75": 156857032704,
+      "ordinary_children_final_abort_capacity_passed": 71,
+      "poll_seconds": 0.2,
+      "polled_output_budget_bytes": 134217728,
+      "readiness_child_deadline_seconds": 15,
+      "root_deadline_seconds": 1800
+    },
+    "findings": [
+      {
+        "emitted_entries": 388,
+        "finding": "The emitted native evidence-manifest is not a complete inventory of retained original files. Its broad cache-component exclusion omits two retained official cache.go bodies in addition to the intentional self-exclusion.",
+        "full_original_members": 391,
+        "qualification_assertions_waived": false,
+        "retained_omitted_source_bodies_independently_verified": true,
+        "severity": "coverage_limit"
+      }
+    ],
+    "native_mode": {
+      "CGO_ENABLED": "0",
+      "GOARCH": "amd64",
+      "GOOS": "windows",
+      "Go": "go1.26.12",
+      "fixed_SDK_executables": 5,
+      "fixed_SDK_files": 7,
+      "normal_only": true,
+      "race_executed": false,
+      "root_module_and_Git_environment_preserved": true,
+      "runner": "windows-2022",
+      "strict_gofmt_payloads": 32
+    },
+    "product_events": {
+      "PASS_identities": 71,
+      "PASS_roots": 34,
+      "PASS_subtests": 37,
+      "actions": {
+        "output": 147,
+        "pass": 72,
+        "run": 72,
+        "skip": 1,
+        "start": 1
+      },
+      "events": 293,
+      "original_skip": 1,
+      "package_PASS": 1,
+      "run_identities": 72,
+      "terminals": 73
+    },
+    "receipts": {
+      "control_RAW_bytes": 1410,
+      "job_assigned_and_empty_no_cleanup_errors": 75,
+      "native_controls": 4,
+      "ordinary_commands": 71,
+      "ordinary_exit_zero": 71,
+      "ordinary_nonempty_stderr": [
+        {
+          "bytes": 4178,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 33,
+          "receipt": 13
+        },
+        {
+          "bytes": 113,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 1,
+          "receipt": 17
+        },
+        {
+          "bytes": 49,
+          "category": "TRACE up-to-date notice",
+          "lines": 1,
+          "receipt": 18
+        },
+        {
+          "bytes": 113,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 1,
+          "receipt": 19
+        }
+      ],
+      "ordinary_stderr_bytes": 4453,
+      "ordinary_stdout_bytes": 2339516,
+      "target_runtime_receipt": 53,
+      "target_runtime_stderr_bytes": 0,
+      "target_runtime_stdout_bytes": 66288,
+      "total_original_receipts": 75
+    },
+    "result": {
+      "assignment_gap_contained": false,
+      "controller_execution_seconds": 126.219,
+      "full_suite": false,
+      "hard_resource_caps": false,
+      "native_normal_selection_consistent": true,
+      "race": false,
+      "root_recorded_minimum": {
+        "disk": 156857032704,
+        "memory": 13582114816
+      },
+      "status": "QUALIFIED_SELECTED_ACTUAL_MAIN_PR216_WINDOWS_NORMAL"
+    },
+    "retained_executables": {
+      "distinct_original_PE_bodies": true,
+      "formatter_PE_bytes": 2680320,
+      "formatter_PE_sha256": "22a5b687438cfac01719210f024af2879475a0b12075b75604d756c53c1416ec",
+      "formatter_SDK_source_files": 42,
+      "formatter_final_objects": 44,
+      "product_PE_bytes": 34025472,
+      "product_PE_sha256": "ee3095d4afcda57f45734126cd3d798e0de502037718a1e31a1c63850ad3dad9",
+      "readiness_events": 7,
+      "readiness_fixture_PASS": 1,
+      "readiness_package_PASS": 1,
+      "readiness_product_tests": 0,
+      "three_driver_discoveries_same_origin": true
+    },
+    "source": {
+      "candidate_leaves": 2729,
+      "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "main_leaves": 2711,
+      "native_private_commit": "398e9b285a5780c2207e1f1fc40bd7a91720f5b6",
+      "new_TRACE_generations": 0,
+      "nonTRACE_records_preserved_pre_to_final": 2728,
+      "ordinary_unpublished_sole_MAIN_parent": true,
+      "phase_bindings": 7,
+      "read_only_TRACE_freshness": 1,
+      "source_final_integrity_entries": 2729
+    }
+  },
+  "report": "attempts/003/report.json",
+  "report_sha256": "ca9b9a59d92aa2e5aca74630bad7cf8ed2d57d6111b39e4aafee6e1b1b958670",
+  "reviewer_only_repairs": [
+    "001 normalized original Windows manifest separators before comparison; no retained original bytes changed.",
+    "002 accepted the exact product-package path or its .test form, as frozen native metadata validation already permits; actual PE records product-package path. No native assertion weakened."
+  ],
+  "run": 52111786136,
+  "status": "FINISHED_INDEPENDENT_PASSIVE_NATIVE_EVIDENCE_CONSOLIDATION",
+  "verdict": "Original retained evidence consistently supports the exact selected actual-main PR216 Windows CGO0 normal run; no contradiction found in the reconciled originals."
+}

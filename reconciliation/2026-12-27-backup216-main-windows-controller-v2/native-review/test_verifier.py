@@ -253,5 +253,25 @@ class PassivePreparation(unittest.TestCase):
             changed = copy.deepcopy(result); changed['target_runtime_commands_attempted'][0]['command'] = ['go','tool','test2json']+argv[1:]; save('result.json',changed)
             with self.assertRaises(ValueError): current.runtime()
 
+    def test_exact_native_manifest_cache_source_gap_requires_both_frozen_hashes(self):
+        with self.temporary() as folder:
+            root = Path(folder); current = verifier(root); current.contract = copy.deepcopy(FROZEN)
+            raw = b'synthetic official SDK cache source\n'
+            current.contract['pins']['Go-primary/src/cmd/go/internal/cache/cache.go'] = V.sha(raw)
+            for name in ('inputs/Go-primary/src/cmd/go/internal/cache/cache.go','formatter-sdk-source/src/cmd/go/internal/cache/cache.go'):
+                path = root/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(raw)
+            (root/'evidence-manifest.json').write_text('{}')
+            report = current.manifest(); self.assertFalse(report['native_manifest_complete']); self.assertEqual(len(report['exact_source_derived_omissions_independently_bound']),2)
+            (root/'formatter-sdk-source/src/cmd/go/internal/cache/cache.go').write_bytes(b'mutated')
+            with self.assertRaises(ValueError): current.manifest()
+            (root/'formatter-sdk-source/src/cmd/go/internal/cache/cache.go').write_bytes(raw)
+            path = root/'inputs/other/cache/unbound.go'; path.parent.mkdir(parents=True); path.write_bytes(b'extra unbound omission')
+            with self.assertRaises(ValueError): current.manifest()
+
+    def test_source_tree_state_cannot_shadow_final_verification_method(self):
+        with self.temporary() as folder:
+            current = verifier(Path(folder)); current.final_map = {}
+            self.assertTrue(callable(current.final))
+
 
 if __name__ == '__main__': unittest.main()

@@ -32,7 +32,8 @@ def main():
                'frozen-contract.json':root/'frozen-contract.json','run.api.json':Path(args.run_api),
                'jobs.api.json':Path(args.jobs_api),'jobs-page2.api.json':Path(args.jobs_page2_api),
                'artifacts.api.json':Path(args.artifacts_api),'artifacts-page2.api.json':Path(args.artifacts_page2_api),
-               'expected-request.json':Path(args.expected_request),'identity.json':Path(args.identity)}
+               'expected-request.json':Path(args.expected_request),'identity.json':Path(args.identity),
+               'original-retention-manifest.json':Path(args.archive).parent/'original-manifest.json'}
     hashes = {}; report = {'status':'NOT_QUALIFIED_REVIEW_ENTRYPOINT_FAILURE'}
     with (folder/'stdout.raw').open('x') as stdout, (folder/'stderr.raw').open('x') as stderr, contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
         try:

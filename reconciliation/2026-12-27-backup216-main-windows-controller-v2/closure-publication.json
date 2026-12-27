@@ -1,0 +1,32 @@
+{
+  "sha": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+  "soleparent": "43adc5e2f3f53d9f033adb1994ca9825eacff890",
+  "tree": "4ed0c91d3c34739d8a8748f998992d7671c510e9",
+  "full_UTF_readbacks": [
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/request.json",
+      "sha": "7de30cbddfc9172fd93d04a54a88b464b8631277"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-main-windows-controller-v2.yml",
+      "sha": "ca113c23440d752ef8f97739ffc79714ca03d22c"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/closed-request.json",
+      "sha": "7de30cbddfc9172fd93d04a54a88b464b8631277"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/closure-workflow.yml",
+      "sha": "ca113c23440d752ef8f97739ffc79714ca03d22c"
+    },
+    {
+      "path": "state.json",
+      "sha": "cdda1fa68dd444fc5ee574102e150e97ad8f1405"
+    }
+  ],
+  "exact_API_pathset": 5,
+  "fresh_state_owner_main_PR_guards": true,
+  "foreign_raw_preserved": true,
+  "force": false,
+  "post_whole_state_ref_exact": true
+}

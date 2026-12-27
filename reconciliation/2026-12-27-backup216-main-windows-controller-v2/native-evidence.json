@@ -1,0 +1,277 @@
+{
+  "status": "SELECTED_NATIVE_ACTUAL_MAIN_711_WINDOWS_CGO0_NORMAL_PASS_PROFILE_CLOSED",
+  "run": 52111786136,
+  "job": 161136260326,
+  "artifact": 17977668181,
+  "attempt": 1,
+  "launch_head": "b94c41435027aa0cd5eed33be462275a2f42f5b7",
+  "candidate_head": "398e9b285a5780c2207e1f1fc40bd7a91720f5b6",
+  "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "candidate_leaves": 2729,
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "MAIN_parent": true,
+  "unpublished_candidate": true,
+  "platform": {
+    "Windows": "2022Server-10.0.20348-SP0",
+    "machine": "AMD64",
+    "Python": "3.12.10",
+    "Go": "go1.26.12 windows/amd64",
+    "CGO_ENABLED": "0",
+    "mode": "NORMAL_ONLY"
+  },
+  "product": {
+    "JSON_events": 293,
+    "PASS_identities": 71,
+    "PASS_roots": 34,
+    "PASS_subtests": 37,
+    "exit": 0,
+    "original_skip": 1,
+    "package_PASS": 1,
+    "receipt_directory": "command-053",
+    "seconds": 18.875,
+    "stderr_bytes": 0,
+    "stdout": {
+      "bytes": 66288,
+      "sha256": "635e69572cfd8312f772d937f7871090bc6377abcd8aba599027d03e3c1d31b1"
+    },
+    "terminal_events": 73
+  },
+  "readiness": {
+    "JSON_events": 7,
+    "exit": 0,
+    "fixture_PASS": 1,
+    "package_PASS": 1,
+    "product_tests": 0,
+    "receipt_directory": "command-011",
+    "seconds": 0.20299999999997453,
+    "stderr_bytes": 0,
+    "stdout": {
+      "bytes": 998,
+      "sha256": "34dc896a4af21188c64534d961fb2df9170a7d2ea28b91129f0d95df6248a8ba"
+    }
+  },
+  "retained_product_PE": {
+    "bytes": 34025472,
+    "sha256": "ee3095d4afcda57f45734126cd3d798e0de502037718a1e31a1c63850ad3dad9"
+  },
+  "retained_formatter_PE": {
+    "bytes": 2680320,
+    "sha256": "22a5b687438cfac01719210f024af2879475a0b12075b75604d756c53c1416ec"
+  },
+  "observations": {
+    "archive": {
+      "CRC_passed": 391,
+      "additional_manifest_omissions": [
+        "formatter-sdk-source/src/cmd/go/internal/cache/cache.go",
+        "inputs/Go-primary/src/cmd/go/internal/cache/cache.go"
+      ],
+      "emitted_manifest_excludes_itself": true,
+      "full_archive_independently_hash_bound": true,
+      "native_emitted_manifest_entries": 388,
+      "original_extraction_byte_matches": 391,
+      "original_log_bytes": 39565,
+      "original_zip_bytes": 21272072,
+      "zip_members": 391
+    },
+    "capacity": {
+      "admission_disk_bytes": 157619236864,
+      "admission_memory_bytes": 14458269696,
+      "assignment_window_contained": false,
+      "child_deadline_seconds": 900,
+      "limits_are_cooperative": true,
+      "minimum_sampled_available_memory_bytes_all75": 13582114816,
+      "minimum_sampled_disk_bytes_all75": 156857032704,
+      "ordinary_children_final_abort_capacity_passed": 71,
+      "poll_seconds": 0.2,
+      "polled_output_budget_bytes": 134217728,
+      "readiness_child_deadline_seconds": 15,
+      "root_deadline_seconds": 1800
+    },
+    "findings": [
+      {
+        "emitted_entries": 388,
+        "finding": "The emitted native evidence-manifest is not a complete inventory of retained original files. Its broad cache-component exclusion omits two retained official cache.go bodies in addition to the intentional self-exclusion.",
+        "full_original_members": 391,
+        "qualification_assertions_waived": false,
+        "retained_omitted_source_bodies_independently_verified": true,
+        "severity": "coverage_limit"
+      }
+    ],
+    "native_mode": {
+      "CGO_ENABLED": "0",
+      "GOARCH": "amd64",
+      "GOOS": "windows",
+      "Go": "go1.26.12",
+      "fixed_SDK_executables": 5,
+      "fixed_SDK_files": 7,
+      "normal_only": true,
+      "race_executed": false,
+      "root_module_and_Git_environment_preserved": true,
+      "runner": "windows-2022",
+      "strict_gofmt_payloads": 32
+    },
+    "product_events": {
+      "PASS_identities": 71,
+      "PASS_roots": 34,
+      "PASS_subtests": 37,
+      "actions": {
+        "output": 147,
+        "pass": 72,
+        "run": 72,
+        "skip": 1,
+        "start": 1
+      },
+      "events": 293,
+      "original_skip": 1,
+      "package_PASS": 1,
+      "run_identities": 72,
+      "terminals": 73
+    },
+    "receipts": {
+      "control_RAW_bytes": 1410,
+      "job_assigned_and_empty_no_cleanup_errors": 75,
+      "native_controls": 4,
+      "ordinary_commands": 71,
+      "ordinary_exit_zero": 71,
+      "ordinary_nonempty_stderr": [
+        {
+          "bytes": 4178,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 33,
+          "receipt": 13
+        },
+        {
+          "bytes": 113,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 1,
+          "receipt": 17
+        },
+        {
+          "bytes": 49,
+          "category": "TRACE up-to-date notice",
+          "lines": 1,
+          "receipt": 18
+        },
+        {
+          "bytes": 113,
+          "category": "Git LF-to-CRLF notice",
+          "lines": 1,
+          "receipt": 19
+        }
+      ],
+      "ordinary_stderr_bytes": 4453,
+      "ordinary_stdout_bytes": 2339516,
+      "target_runtime_receipt": 53,
+      "target_runtime_stderr_bytes": 0,
+      "target_runtime_stdout_bytes": 66288,
+      "total_original_receipts": 75
+    },
+    "result": {
+      "assignment_gap_contained": false,
+      "controller_execution_seconds": 126.219,
+      "full_suite": false,
+      "hard_resource_caps": false,
+      "native_normal_selection_consistent": true,
+      "race": false,
+      "root_recorded_minimum": {
+        "disk": 156857032704,
+        "memory": 13582114816
+      },
+      "status": "QUALIFIED_SELECTED_ACTUAL_MAIN_PR216_WINDOWS_NORMAL"
+    },
+    "retained_executables": {
+      "distinct_original_PE_bodies": true,
+      "formatter_PE_bytes": 2680320,
+      "formatter_PE_sha256": "22a5b687438cfac01719210f024af2879475a0b12075b75604d756c53c1416ec",
+      "formatter_SDK_source_files": 42,
+      "formatter_final_objects": 44,
+      "product_PE_bytes": 34025472,
+      "product_PE_sha256": "ee3095d4afcda57f45734126cd3d798e0de502037718a1e31a1c63850ad3dad9",
+      "readiness_events": 7,
+      "readiness_fixture_PASS": 1,
+      "readiness_package_PASS": 1,
+      "readiness_product_tests": 0,
+      "three_driver_discoveries_same_origin": true
+    },
+    "source": {
+      "candidate_leaves": 2729,
+      "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "main_leaves": 2711,
+      "native_private_commit": "398e9b285a5780c2207e1f1fc40bd7a91720f5b6",
+      "new_TRACE_generations": 0,
+      "nonTRACE_records_preserved_pre_to_final": 2728,
+      "ordinary_unpublished_sole_MAIN_parent": true,
+      "phase_bindings": 7,
+      "read_only_TRACE_freshness": 1,
+      "source_final_integrity_entries": 2729
+    }
+  },
+  "RAW_streams": 150,
+  "RAW_total_bytes": 2345379,
+  "all_75_cleanup_receipts_assigned_empty_without_errors": true,
+  "native_manifest": {
+    "exact_source_derived_omissions_independently_bound": {
+      "formatter-sdk-source/src/cmd/go/internal/cache/cache.go": {
+        "bytes": 24074,
+        "sha256": "22da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2"
+      },
+      "inputs/Go-primary/src/cmd/go/internal/cache/cache.go": {
+        "bytes": 24074,
+        "sha256": "22da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2"
+      }
+    },
+    "native_manifest_complete": false,
+    "original_native_manifest_files": 388,
+    "reviewer_complete_inventory_and_original_ZIP_cover_all_files": true,
+    "sha256": "3754ebf53374b3fb27950cee1e0c7d8c1b5ba8486f07f630a98d705a066897e5",
+    "total_retained_files_including_manifest": 391
+  },
+  "original_archive": {
+    "bytes": 21272072,
+    "sha256": "2d8610912292a917d2462f1bdc9bcf5c777ac7b5c2e1822c657fb60d084d5416",
+    "unique_CRC_members": 391
+  },
+  "original_log": {
+    "bytes": 39565,
+    "SHA256": "08d68391c7143dfeb07aec8bef1d9e0359a2a1de522ebb9cfca0c54cda69f397",
+    "UTF8_BOM": true,
+    "lines": 448,
+    "wire_bytes_claimed": false
+  },
+  "independent_review": {
+    "strict_gates": 16,
+    "report_sha256": "b5c8ebadf3d8c275991421ef9d12cd291a5e53fd165d59a2b94dc36c73a15301",
+    "report_document_sha256": "6f930e8f7ebfe28ec58537e5e195edd9e42d253c6fd820d8b7a64288ef724703",
+    "full_original391_hashes_sha256": "963fd64265e6265cba75c8c010596728a77df51650e57c5d4047252898d3f6cb",
+    "consolidation_checks": 36,
+    "consolidation_sha256": "413bddd0a9c79a2f309fd19e9ef0ac82357c2f16226ef933b80848489d0b107c",
+    "workers_FINISHED": true,
+    "agent_review_is_formal": false
+  },
+  "closure": {
+    "run": 52114800940,
+    "job": 161145820466,
+    "head": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+    "status": "completed",
+    "conclusion": "skipped",
+    "runner_id": null,
+    "steps": [],
+    "page2_jobs": [],
+    "zero_execution": true,
+    "original_run_qualification": false
+  },
+  "limits": [
+    "No retained/native/controller/SDK code executes. No rerun or external action occurs.",
+    "Fixed SDK/full source byte observations remain controller measurements; complete fixed SDK and full source contents are not uploaded. Changed source and actual formatter source/PE bytes are independently rehashed.",
+    "Windows regular/nonreparse and original cache existence are original controller observations; the passive host cannot re-attest the historical Windows filesystem.",
+    "Readiness proves only formatter protocol functionality with a tiny synthetic fixture; its PASS never contributes to the 71 product PASS identities or 73 product terminals.",
+    "JobObject assignment window remains uncontained. Limits are cooperative, not hard resource reservations or whole-host isolation.",
+    "All source integration/ownership/governance/privacy holds remain; selected evidence is not full-suite, E2E, formal, protection, deployment or main integration acceptance.",
+    "Native evidence-manifest covers388 of390 nonself files because the frozen controller excludes any cache path component. Exactly two cache.go source files are omitted; each24074B/SHA25622da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2 is independently bound to the frozen official pin, actual SDK source inventory and full391-file transport/retention manifest. Native manifest is not complete."
+  ],
+  "source_adoption": false,
+  "PR_changes": 0,
+  "merges": 0,
+  "activation": false,
+  "deployment": false
+}

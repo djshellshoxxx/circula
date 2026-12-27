@@ -1,0 +1,28 @@
+{
+  "README_bytes": 12477,
+  "README_sha256": "42e0abfbcb6eb5ca1eb897982480b7c8c50895c55e10f422f6b1643c65580609",
+  "checks_passed": 26,
+  "closure": {
+    "conclusion": "skipped",
+    "head": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+    "job": 161145820466,
+    "page2_jobs": [],
+    "run": 52114800940,
+    "runner_id": null,
+    "steps": [],
+    "zero_execution": true
+  },
+  "final_attempt": "002",
+  "forbidden_actions": [],
+  "limits": "No source, RAW, profile or workflow edits; no artifact/controller/Go/SDK/native/process/network execution; no independent publication or formal approval. Historical root census/CI/ownership context is carried context outside this native/closure binding, not freshly re-attested.",
+  "native_archive_nonself_files": 390,
+  "native_evidence_sha256": "c6426096aa49590ca5f1bd7d89316eac9f56b7c9051ab03cfd115a35afff0528",
+  "native_manifest_complete": false,
+  "native_manifest_declared": 388,
+  "original_archive_files": 391,
+  "release_wording": "Intended root publication state; owned-state release is subsequent root responsibility.",
+  "report_sha256": "c18e697b46b2219b59354e0392b52e94d9863fa506a958453a0dc5451354f4ec",
+  "retained_fixture_failure": "Attempt001 accidentally compared strict verifier report hash against its later summary wrapper path. Attempt002 binds native-review/attempts/003/report.json, matching the source summary and published hash; no document/original/native assertion changed.",
+  "status": "FINISHED_FINAL_DOCUMENT_CLOSURE_BINDING",
+  "verdict": "No material discrepancy found in the exact intended final native-evidence documents and saved closure proof."
+}

@@ -1,0 +1,66 @@
+{
+  "attempts/001/inputs/consolidate.py": {
+    "bytes": 31544,
+    "sha256": "c2b8deabcab329d494f1c23fbf08cc4710312991ded426acfd3c6b79ed22e8fb"
+  },
+  "attempts/001/report.json": {
+    "bytes": 67942,
+    "sha256": "eb5f8a2c671b9186fa049f0de1a468afb43b6b9d26f9ebca7abe280616b47c6a"
+  },
+  "attempts/001/stderr.raw": {
+    "bytes": 1028,
+    "sha256": "abb2892702062df362bed95181637b27335f23a148def2c0eb3b84d62936f44d"
+  },
+  "attempts/001/stdout.raw": {
+    "bytes": 64,
+    "sha256": "ea5d8b8154e7188e84281a94bba6eb79bb1874a2017a574b41d9bd0c2d92819f"
+  },
+  "attempts/002/inputs/consolidate.py": {
+    "bytes": 31712,
+    "sha256": "d6a1c022d17f7b901f85f9a09ea8c8c10132b8cb190eedf0c25b06d7c4b85fab"
+  },
+  "attempts/002/report.json": {
+    "bytes": 71469,
+    "sha256": "2358d91946cd103a2a20420996bde1823c760cfa5183fba6db393c63e1c8ffe1"
+  },
+  "attempts/002/stderr.raw": {
+    "bytes": 1678,
+    "sha256": "8526ecef5e4e4ebe303e86fa604e364d816d5de636284d1bfc970e8b6229d87e"
+  },
+  "attempts/002/stdout.raw": {
+    "bytes": 65,
+    "sha256": "edef5c29dc970200a3d9dd81df13a24587c8d05c338fb32427a478ab82f5826c"
+  },
+  "attempts/003/inputs/consolidate.py": {
+    "bytes": 31767,
+    "sha256": "76cd1600d991d8ed2b4a0ee2b5e833283defaebf25b6c733f15cd7c1cdd56da8"
+  },
+  "attempts/003/report.json": {
+    "bytes": 74786,
+    "sha256": "ca9b9a59d92aa2e5aca74630bad7cf8ed2d57d6111b39e4aafee6e1b1b958670"
+  },
+  "attempts/003/stderr.raw": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "attempts/003/stdout.raw": {
+    "bytes": 65,
+    "sha256": "065822f12b5cdd58caeb17c800765d60c1073d64568d42a5233216b01c4b123c"
+  },
+  "consolidate.py": {
+    "bytes": 31767,
+    "sha256": "76cd1600d991d8ed2b4a0ee2b5e833283defaebf25b6c733f15cd7c1cdd56da8"
+  },
+  "consolidation.json": {
+    "bytes": 7820,
+    "sha256": "413bddd0a9c79a2f309fd19e9ef0ac82357c2f16226ef933b80848489d0b107c"
+  },
+  "consolidation.md": {
+    "bytes": 5318,
+    "sha256": "fc1f6b40fb79acb254c26068b695cdf10569e691bfc53e0300b19067d1e5c4ff"
+  },
+  "finalize.py": {
+    "bytes": 9075,
+    "sha256": "50cd449cb54f374b90000cc0381ec1d72d07ee18bf9a6dedebea6590f3a8082c"
+  }
+}

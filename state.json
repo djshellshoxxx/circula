@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-windows-original-evidence-20261227",
       "owner": "circula-windows-original-evidence-root-20261227",
-      "status": "active_v2_selected_native_accepted_profile_closing",
-      "workers_finished": false,
+      "status": "released_selected_native_actual_main711_windows_cgo0_normal_pass",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "scope": "ONE explicitly released metadata/evidence follow-up for SAMEoriginal52104475708/job161112866171, nowAPIterminalFAILURE. Captureoriginalartifact17975715245/full decodedlog/API; independentpassivefailure review; closeONLYnewprofile exactlaunchguard andverifyzeroexecutionclosure. No rerun/cancel/duplicate/sourceadoption/globalintegrationtransfer. Repairpreparation only afterconcretefailurediagnosis/newownednamespace if warranted. Extend ONLY new reconciliation/2026-12-27-backup216-main-windows-controller-v2 and matchingnewworkflow/localroot AFTERoriginalterminalfailure+CLOSEDzeroexecverified. Concretefix removesfalsefixedtest2json.exe SDKpath assumption: actualbounded go tool -n test2json resolution, validatedcachedPE/hash/source+functionalreadiness beforetarget, sevenfixedSDKfiles/twometadata+fiveexe andseparatelyderivedformatter=sixexeoverall. Preserve33payloads/711/allassertions/mode/processbounds; no oldprofile edits or unchangedretry.",
       "owned_paths": [
@@ -23,7 +23,7 @@
         "local circula-backup216-main-windows-controller-v2-20261227"
       ],
       "acceptance": "OriginalZIP1059230B/SHA9316470c7c9c496e4d0dc5400e1e7a47e18318e598a3cf686499fe661aa616b3/log/API retained exact and independentlyreviewed; distinguishactualphase/testexecution/failurecause; no passfrompartial/result-only; profileCLOSEDguard/actualzeroexecclosure verified; preservealloriginals/checkpointrelease.",
-      "next": "OriginalV2selectedWindowsCGO0normalaccepted independently16gates+36checks; publishCLOSEDrequest/exactb94launchSHAguard thenverifyactualclosureSKIPPED/nullrunner/zeroexec, preservefulloriginalcapsule and release. Native manifest388/390 explicitlyincomplete; full391independentcoverage separate. No productadoption/merge/globaltransfer.",
+      "next": "OwnWindowsqualification/evidence scope RELEASED. Preserve originals/capsules/reviewerfailedattempts/manifestlimitation; neverrerunclosedprofiles. NexteligibleONEisolatedgenuinenewplatformscope: exactactual-main711 Maccombination preparation/qualification afterfreshownership/main/head/preimages/runtimefeasibility; old801bMacnot711. Actualglobal/source/integrationowner remainsACTIVE; fullcurrentCI/formal/protection/serializedmerge+separateactualmain separatelyrequired.",
       "native_failure": {
         "run": 52104475708,
         "job": 161112866171,
@@ -66,7 +66,21 @@
         "native_product_PASS": 71,
         "original_SKIP": 1,
         "package_PASS": 1,
-        "product_JSON_events": 293
+        "product_JSON_events": 293,
+        "profile_OPEN": false,
+        "profile_CLOSED": true,
+        "closure": {
+          "run": 52114800940,
+          "job": 161145820466,
+          "head": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runner_id": null,
+          "steps": [],
+          "page2_jobs": [],
+          "zero_execution": true,
+          "original_run_qualification": false
+        }
       },
       "handoff": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/README.md",
       "editing_workers_finished": true,
@@ -82,7 +96,7 @@
         "contract_sha256": "3f2955e39128dd1981d503cd3fcdb0e001ff056c34dcb33c32a7c611b6220bfa",
         "native_evidence_accepted": false
       },
-      "result": "OriginalfailedstaticSDKpath beforeproductwork captured+independent39checks+CLOSEDzeroexec; new V2exact711formatterrepair writer22/reviewer26guardedPASS/frozen85pins/published109UTFreadbacks+108PythonstandardGitblobmatches. SAMEneworiginalqueuednativeattempt preserved; no productqualification/fullCI/formal/adoption/merge. AllAIworkersFINISHED; hostednonterminal so workers_finishedFALSE.",
+      "result": "OriginalV2 actual Windows2022Go1.26.12amd64CGO0normal retainedPE/formatter passes exact711:71uniqueproductPASS+originalSKIP+pkg73term/293events; readiness7events0product;75receipts150RAW; no mismatch across2729source86inputs7fixedSDK44formatter1productPE. Native emittedmanifest388/390 INCOMPLETE/two retained officialcache.go omissions explicitlybound; full391originalZIP/extraction/retention independentcoverage separate. Allnative/prep/docworkersFINISHED; V1/V2profilesCLOSED/zeroexecclosures verified. No fullsuite/race/Mac711/fullCI/formal/protection/main/adoption/merge.",
       "metrics": {
         "branches_metadata": 266,
         "branch_pages": [
@@ -99,10 +113,13 @@
         "PR_closures": 0,
         "merges": 0,
         "native_v2_runs": 1,
-        "native_v2_execution_observed": false,
+        "native_v2_execution_observed": true,
         "activation": 0,
         "deployment": 0,
-        "semantic_census": "incomplete/29 historical dispositions uncertain"
+        "semantic_census": "incomplete/29 historical dispositions uncertain",
+        "native_product_PASS_unique": 71,
+        "native_product_original_SKIP": 1,
+        "native_product_JSON_events": 293
       },
       "actual_native_review": {
         "status": "FINISHED",
@@ -116,7 +133,14 @@
         "all_original_archive_files_independently_verified": 391,
         "exact_cache_source_omissions": 2
       },
-      "actual_native_review_workers_finished": true
+      "actual_native_review_workers_finished": true,
+      "final_document_review": {
+        "status": "FINISHED",
+        "checks": 26,
+        "report_sha256": "0d924e988aefbc8b3eef5171fb6b4bf49f1b15067d224d27e0ac98343a12dc05",
+        "README_sha256": "42e0abfbcb6eb5ca1eb897982480b7c8c50895c55e10f422f6b1643c65580609",
+        "native_evidence_sha256": "c6426096aa49590ca5f1bd7d89316eac9f56b7c9051ab03cfd115a35afff0528"
+      }
     },
     {
       "id": "CORE-backup216-main-combination-windows-controller-20261227",

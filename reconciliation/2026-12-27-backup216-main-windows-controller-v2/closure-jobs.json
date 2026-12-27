@@ -1,0 +1,50 @@
+{
+  "proof": {
+    "run": 52114800940,
+    "job": 161145820466,
+    "head": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+    "status": "completed",
+    "conclusion": "skipped",
+    "runner_id": null,
+    "steps": [],
+    "page2_jobs": [],
+    "zero_execution": true,
+    "original_run_qualification": false
+  },
+  "jobs": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 161145820466,
+        "run_id": 52114800940,
+        "workflow_name": "Actual-main PR216 Windows retained candidate qualification",
+        "head_branch": "automation/circula-coordinator",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52114800940",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAlhQoVMg",
+        "head_sha": "e9087fad7b61bc1bf640c0e2a4e1f39a71dc274f",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/161145820466",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52114800940/job/161145820466",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-12-27T13:21:25Z",
+        "started_at": "2026-12-27T13:21:25Z",
+        "completed_at": "2026-12-27T13:21:24Z",
+        "name": "qualify",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/161145820466",
+        "labels": [
+          "windows-2022"
+        ],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      }
+    ]
+  },
+  "empty_page2": {
+    "total_count": 1,
+    "jobs": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "FULL_ORIGINAL_ARCHIVE_BYTES_RECONCILED_SEPARATE_FROM_NATIVE_MANIFEST",
+  "original_ZIP_members": 391,
+  "native_manifest_entries": 388,
+  "nonself_original_files": 390,
+  "native_manifest_omissions": [
+    "formatter-sdk-source/src/cmd/go/internal/cache/cache.go",
+    "inputs/Go-primary/src/cmd/go/internal/cache/cache.go"
+  ],
+  "both_source_sha256": "22da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2",
+  "all_archive_members_exact_original_extraction": true,
+  "all_declared_native_manifest_entries_exact": true,
+  "native_manifest_complete": false,
+  "native_source_or_assertion_mutation": false,
+  "qualification_claim": false
+}

@@ -306,7 +306,7 @@ class BaseVerifier:
         require(all(after[n] == before[n] for n in main if n not in changed), 'all outside-delta observed byte hashes preserved')
         candidate = self.data('candidate-commit.json')
         require(candidate['tree'] == FINAL and candidate['parent'] == MAIN and candidate['published'] is False and re.fullmatch('[0-9a-f]{40}',candidate['head']), 'private MAIN child commit')
-        self.head = candidate['head']; self.final = final
+        self.head = candidate['head']; self.final_map = final
         rawmaps = []
         for row in self.commands_matching(['git','ls-tree','-r','-z']):
             entries = {}
@@ -435,6 +435,14 @@ class Verifier(BaseVerifier):
             require(archive.testzip() is None, 'original ZIP member CRC')
             require(set(names) == {str(p.relative_to(self.root)).replace('\\','/') for p in self.root.rglob('*') if p.is_file()}, 'original ZIP exact extraction inventory')
             require(all(archive.read(e) == self.read(normalized(e.filename)) for e in entries), 'original ZIP exact extracted bytes')
+        retention_path = self.archive.parent/'original-manifest.json'
+        require(retention_path.is_file() and retention_path.stat().st_size <= 4 << 20, 'bounded original retention manifest')
+        retention_raw = retention_path.read_bytes(); retention = json.loads(retention_raw)
+        require(retention['original_artifact_redownload'] is True and retention['not_RAW_reconstruction'] is True and retention['archive_bytes'] == len(raw) and retention['sha256'] == sha(raw) and retention['unique_CRC_members'] == len(names), 'original retention archive identity')
+        retained = {normalized(e['path']):{k:e[k] for k in ('bytes','sha256')} for e in retention['files']}
+        require(len(retention['files']) == len(retained) == len(names) and set(retained) == set(names), 'complete original retention manifest inventory')
+        for name,value in retained.items():
+            member = self.read(name); require(value == {'bytes':len(member),'sha256':sha(member)}, 'all original retention file hashes/bytes')
         require(self.log.is_file() and self.log.stat().st_size <= 16 << 20, 'bounded original job log')
         lograw = self.log.read_bytes()
         require(sha(lograw) == self.identity['job_log_sha256'] and len(lograw) == self.identity['job_log_bytes'], 'original job log exact expected identity')
@@ -442,17 +450,33 @@ class Verifier(BaseVerifier):
         require(any('qualify_windows.py source tools/' + self.expected['prefix'] in line for line in lines), 'log literal V2 controller invocation')
         require(any('go version go1.26.12 windows/amd64' in line for line in lines), 'log actual setup Go version')
         require(any('successfully finalized. Artifact ID ' + str(self.identity['artifact_id']) in line for line in lines), 'log original artifact finalization')
-        return {'archive_sha256':sha(raw),'archive_bytes':len(raw),'members':len(names),'log_sha256':sha(lograw),'log_bytes':len(lograw),'log_lines':len(lines),'full_RAW_log_published':False}
+        return {'archive_sha256':sha(raw),'archive_bytes':len(raw),'members':len(names),'original_retention_manifest_sha256':sha(retention_raw),'original_retention_manifest_files':len(retained),'all_ZIP_extraction_retention_bytes_independently_hashed':True,'log_sha256':sha(lograw),'log_bytes':len(lograw),'log_lines':len(lines),'full_RAW_log_published':False}
 
     def manifest(self):
         value = self.data('evidence-manifest.json')
         observed = {normalized(n):v for n,v in value.items()}
         require(len(observed) == len(value), 'normalized manifest unique')
         actual = {str(p.relative_to(self.root)).replace('\\','/') for p in self.root.rglob('*') if p.is_file()} - {'evidence-manifest.json'}
-        require(set(observed) == actual and not any(any(p in ('cache','modules','tmp') for p in n.split('/')) for n in actual), 'complete archive manifest, no excluded directories')
+        # The frozen controller excludes ANY path component named cache/modules/tmp,
+        # not just the large output-root directories. Two legitimate source records
+        # are therefore omitted from its native manifest although retained in ZIP.
+        # Permit only those exact known paths, and independently bind BOTH bytes to
+        # the frozen official input pin; do not silently ignore other omissions.
+        omitted = {'inputs/Go-primary/src/cmd/go/internal/cache/cache.go',
+                   'formatter-sdk-source/src/cmd/go/internal/cache/cache.go'}
+        require(actual - set(observed) == omitted and not set(observed) - actual, 'exact original native-manifest two-cache-source omission policy')
+        require(not any(n.split('/')[0] in ('cache','modules','tmp') for n in actual), 'excluded output-root directories absent')
+        official = self.contract['pins']['Go-primary/src/cmd/go/internal/cache/cache.go']
+        supplemental = {}
+        for name in sorted(omitted):
+            raw = self.read(name); require(sha(raw) == official, 'independent frozen official hash for omitted SDK cache source')
+            supplemental[name] = {'bytes':len(raw),'sha256':sha(raw)}
         for name, item in observed.items():
             raw = self.read(name); require(item == {'bytes':len(raw),'sha256':sha(raw)}, 'native manifest exact bytes/hash: '+name)
-        return {'files':len(observed),'sha256':sha(self.read('evidence-manifest.json'))}
+        return {'original_native_manifest_files':len(observed),'sha256':sha(self.read('evidence-manifest.json')),
+                'total_retained_files_including_manifest':len(actual)+1,'native_manifest_complete':False,
+                'exact_source_derived_omissions_independently_bound':supplemental,
+                'reviewer_complete_inventory_and_original_ZIP_cover_all_files':True}
 
     def inputs(self):
         require(self.read('inputs/request.json') == self.expected_bytes, 'exact executed OPEN request bytes')
@@ -501,7 +525,7 @@ class Verifier(BaseVerifier):
         contract = self.data('inputs/admission-contract.json')
         for field in ('GoFiles','TestGoFiles','CgoFiles','XTestGoFiles','IgnoredGoFiles','SFiles','HFiles','CFiles','CXXFiles','MFiles','FFiles','SysoFiles','SwigFiles','SwigCXXFiles'):
             values = package.get(field,[])
-            require(type(values) is list and len(values) == len(set(values)) and all(type(v) is str and v and '/' not in v and '\\' not in v and 'cmd/circula/'+v in self.final for v in values), 'GoList actual bound source names')
+            require(type(values) is list and len(values) == len(set(values)) and all(type(v) is str and v and '/' not in v and '\\' not in v and 'cmd/circula/'+v in self.final_map for v in values), 'GoList actual bound source names')
             if field in contract['go_list']:
                 rule = contract['go_list'][field]; require(set(rule['require']) <= set(values) and not set(rule['exclude']) & set(values), 'GoList Windows selection '+field)
         require(not package.get('CgoFiles') and not package.get('XTestGoFiles'), 'GoList CGO0 source scope')

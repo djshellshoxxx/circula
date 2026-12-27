@@ -1,0 +1,176 @@
+{
+  "actual_formatter_source_files": 42,
+  "actual_fullhashes_sha256": "963fd64265e6265cba75c8c010596728a77df51650e57c5d4047252898d3f6cb",
+  "actual_review_attempts": {
+    "001": "NOT_QUALIFIED: inherited method shadowing plus native-manifest source-policy coverage mismatch; preserved unchanged",
+    "002": "PASS16: reviewer method renamed and exact two cache source omissions independently bound",
+    "003": "PASS16: all391 original retention file hashes independently verified and retention manifest input retained"
+  },
+  "artifact": 17977668181,
+  "candidate_head": "398e9b285a5780c2207e1f1fc40bd7a91720f5b6",
+  "candidate_leaves": 2729,
+  "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "controller_Go_commands": 15,
+  "controller_receipts": 71,
+  "final_integrity": {
+    "binary": {
+      "actual_entries": 1,
+      "mismatches": []
+    },
+    "formatter": {
+      "actual_entries": 44,
+      "mismatches": []
+    },
+    "inputs": {
+      "actual_entries": 86,
+      "mismatches": []
+    },
+    "source": {
+      "actual_entries": 2729,
+      "mismatches": []
+    },
+    "tools": {
+      "actual_entries": 7,
+      "mismatches": []
+    },
+    "workflow": {
+      "actual_entries": 0,
+      "mismatches": []
+    }
+  },
+  "forbidden_actions": [],
+  "formatter_discoveries": 3,
+  "four_native_controls": true,
+  "guarded_preparation_after_repairs": {
+    "attempts": [
+      "007",
+      "008"
+    ],
+    "errors": 0,
+    "failures": 0,
+    "methods": 19,
+    "skips": 0
+  },
+  "job": 161136260326,
+  "launch_head": "b94c41435027aa0cd5eed33be462275a2f42f5b7",
+  "limitations": [
+    "No retained/native/controller/SDK code executes. No rerun or external action occurs.",
+    "Fixed SDK/full source byte observations remain controller measurements; complete fixed SDK and full source contents are not uploaded. Changed source and actual formatter source/PE bytes are independently rehashed.",
+    "Windows regular/nonreparse and original cache existence are original controller observations; the passive host cannot re-attest the historical Windows filesystem.",
+    "Readiness proves only formatter protocol functionality with a tiny synthetic fixture; its PASS never contributes to the 71 product PASS identities or 73 product terminals.",
+    "JobObject assignment window remains uncontained. Limits are cooperative, not hard resource reservations or whole-host isolation.",
+    "All source integration/ownership/governance/privacy holds remain; selected evidence is not full-suite, E2E, formal, protection, deployment or main integration acceptance.",
+    "Native evidence-manifest covers388 of390 nonself files because the frozen controller excludes any cache path component. Exactly two cache.go source files are omitted; each24074B/SHA25622da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2 is independently bound to the frozen official pin, actual SDK source inventory and full391-file transport/retention manifest. Native manifest is not complete."
+  ],
+  "native_code_executed_by_reviewer": false,
+  "native_evidence_manifest": {
+    "exact_source_derived_omissions_independently_bound": {
+      "formatter-sdk-source/src/cmd/go/internal/cache/cache.go": {
+        "bytes": 24074,
+        "sha256": "22da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2"
+      },
+      "inputs/Go-primary/src/cmd/go/internal/cache/cache.go": {
+        "bytes": 24074,
+        "sha256": "22da4896758772a443d90dd148719866d20e811bfefd3668597eae083b6f39b2"
+      }
+    },
+    "native_manifest_complete": false,
+    "original_native_manifest_files": 388,
+    "reviewer_complete_inventory_and_original_ZIP_cover_all_files": true,
+    "sha256": "3754ebf53374b3fb27950cee1e0c7d8c1b5ba8486f07f630a98d705a066897e5",
+    "total_retained_files_including_manifest": 391
+  },
+  "original_capture_identities": {
+    "executed-request.json": {
+      "bytes": 17640,
+      "sha256": "3984ffc48c0a29083ac5b756ec9f9ca9e6aa4aef9523b596ed4e61edf168a5a5"
+    },
+    "identity.json": {
+      "bytes": 358,
+      "sha256": "7e6a1551212c28f49b35203ba6d90058e0513d22a651dd06f92f296b3b22e0e7"
+    },
+    "native-api-0.json": {
+      "bytes": 13875,
+      "sha256": "bdd2631161efc75b3050636b1225c428c310546f2bf6471c18b4dbb54227c853"
+    },
+    "native-api-1.json": {
+      "bytes": 4348,
+      "sha256": "4cfd81a4e77753b69ac62a43011d9c179327a03b45767a1eb4e9e713c492e25a"
+    },
+    "native-api-2.json": {
+      "bytes": 37,
+      "sha256": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144"
+    },
+    "native-api-3.json": {
+      "bytes": 951,
+      "sha256": "cbd11cb6b347f56e94fd1855c82ce10ea3ffa5766e4a1a85d6d0c1b6b44b33d8"
+    },
+    "native-api-4.json": {
+      "bytes": 42,
+      "sha256": "590e8354490b7027afb061e88b2ec736a1fa304e53c7f0615f2ef9f8139ae4fa"
+    },
+    "original-job.log": {
+      "bytes": 39565,
+      "sha256": "08d68391c7143dfeb07aec8bef1d9e0359a2a1de522ebb9cfca0c54cda69f397"
+    },
+    "original-manifest.json": {
+      "bytes": 65218,
+      "sha256": "ea32b467ccade42c97ecfcf79835aa32466a1b626647f83fa01330eec9c5cd3d"
+    },
+    "original-original.zip": {
+      "bytes": 21272072,
+      "sha256": "2d8610912292a917d2462f1bdc9bcf5c777ac7b5c2e1822c657fb60d084d5416"
+    }
+  },
+  "original_closure": "SEPARATE_ROOT_SUPPLIED_PROVENANCE_NOT_TRANSFERRED_QUALIFICATION",
+  "original_full_inventory_files": 391,
+  "product": {
+    "JSON_events": 293,
+    "PASS_identities": 71,
+    "PASS_roots": 34,
+    "PASS_subtests": 37,
+    "exit": 0,
+    "original_skip": 1,
+    "package_PASS": 1,
+    "receipt_directory": "command-053",
+    "seconds": 18.875,
+    "stderr_bytes": 0,
+    "stdout": {
+      "bytes": 66288,
+      "sha256": "635e69572cfd8312f772d937f7871090bc6377abcd8aba599027d03e3c1d31b1"
+    },
+    "terminal_events": 73
+  },
+  "readiness": {
+    "JSON_events": 7,
+    "exit": 0,
+    "fixture_PASS": 1,
+    "package_PASS": 1,
+    "product_tests": 0,
+    "receipt_directory": "command-011",
+    "seconds": 0.20299999999997453,
+    "stderr_bytes": 0,
+    "stdout": {
+      "bytes": 998,
+      "sha256": "34dc896a4af21188c64534d961fb2df9170a7d2ea28b91129f0d95df6248a8ba"
+    }
+  },
+  "retained_formatter_PE": {
+    "bytes": 2680320,
+    "sha256": "22a5b687438cfac01719210f024af2879475a0b12075b75604d756c53c1416ec"
+  },
+  "retained_product_PE": {
+    "bytes": 34025472,
+    "sha256": "ee3095d4afcda57f45734126cd3d798e0de502037718a1e31a1c63850ad3dad9"
+  },
+  "reviewer_independent_hashes_match_original_retention_manifest": true,
+  "run": 52111786136,
+  "run_attempt": 1,
+  "source_adoption_integration_or_external_publication_authorized_by_review": false,
+  "status": "FINISHED_ORIGINAL_V2_SELECTED_NATIVE_EVIDENCE_REVIEW",
+  "strict_verifier_attempt": "003",
+  "strict_verifier_checks": 16,
+  "strict_verifier_report_sha256": "b5c8ebadf3d8c275991421ef9d12cd291a5e53fd165d59a2b94dc36c73a15301",
+  "strict_verifier_sha256": "8b945b4f1e9d48708b2d8e8897fe87c15b578b13dca87f5ae263df95286d6c1a",
+  "strict_verifier_status": "PASS_INDEPENDENT_PASSIVE_SELECTED_NATIVE_V2_EVIDENCE"
+}
