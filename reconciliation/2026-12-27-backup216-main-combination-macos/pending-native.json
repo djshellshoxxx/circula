@@ -1,0 +1,32 @@
+{
+  "status": "RELEASED_EDITING_METADATA_ORIGINAL_MAC_HOSTED_JOB_PENDING",
+  "run": 52120568543,
+  "job": 161164240625,
+  "attempt": 1,
+  "launch": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
+  "launch_tree": "7923de503d82e27bf55f1c396edd3c031ea6e797",
+  "soleparent": "de938d447cf5b6d99432e5ad1446317fb00d2400",
+  "observed_UTC": "2026-12-27 14:14:31 UTC",
+  "status_at_observation": "queued",
+  "conclusion": null,
+  "runner_id": 0,
+  "steps": [],
+  "jobs_page2": [],
+  "source_workers_finished": true,
+  "prelaunch_review_workers_finished": true,
+  "passive_native_preparation_worker_finished": true,
+  "hosted_worker_terminal": false,
+  "workers_finished": false,
+  "native_evidence_qualified": false,
+  "passive_verifier_preparation": {
+    "status": "FINISHED_PREPARATION_ONLY",
+    "final_attempt": "003",
+    "synthetic_methods": 12,
+    "forbidden_actions": 0,
+    "verify_native_sha256": "9b0e86cdec0e5e6cea1dfef85eb346533990261cfba14c27a3c2a1bd266cf267",
+    "frozen_contract_sha256": "28ff4d717cdbd206ba724d9f87201227c73bfa46cbc7451fe20f9b76c601e809",
+    "manifest_sha256": "a5efc7499a5f247769678a1dbf7b0caa0ea89cecfee3f114ae054557555f9c9a",
+    "shared_parser_implementation_limit": true
+  },
+  "next": "Read LIVE PROTOCOL/state and SAMEoriginaljob first. No duplicate/rerun/cancel/profile/source/workflow mutation while nonterminal. Afterterminal claim fresh guarded child, retain originalcompleteAPI/ZIP/log/RAW, independentactualreview, closeONLYnewprofile/exactlaunchSHA guard+verifyactualzeroexecclosure, preserve/release. No global/sourceintegrationtransfer."
+}

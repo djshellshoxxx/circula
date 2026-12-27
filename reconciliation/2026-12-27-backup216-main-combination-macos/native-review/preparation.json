@@ -1,0 +1,101 @@
+{
+  "attempts": {
+    "001": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_actions": [],
+      "input_sha256": {
+        "event_oracle.py": "4bd902a16dc53b1b7cba51feafa427640cdb9a9bbeaa8ed393d6e7bd9fc48b34",
+        "frozen-contract.json": "d93831a18cf694f78204d9012558fe86fe9a4036bcabf7d193dcfe744785e6c2",
+        "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+        "passive_macho.py": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
+        "product-contract.json": "3979105db2c82f5d499e72f751160be16b158d357ca2d35236e4f09580a35bd2",
+        "run_guarded_tests.py": "766924ed88f6844ef768af7f4aa20ac7eee935d8ed6701544c06de5d1449e090",
+        "run_review.py": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+        "source_helpers.py": "60e10acad0696b205f641d75aa97360274d47c38bf27d85a71d278d8e69e0a8e",
+        "test_verifier.py": "9621958430ce5dfc815da487bc4906bde8ccce9b570776a126bdbf6c1eba668c",
+        "verify_native.py": "7753cfd1584f4a1a5b7380db41efd4b9c11c8b7a863da1ba307ef62a018c1aa3",
+        "vm_oracle.py": "376130233d8f8232ed2d008a6152d6771616b77b0254fca8f3e6603effc7449e"
+      },
+      "native_code_executed": false,
+      "native_evidence_verified": false,
+      "skips": 0,
+      "status": "PASS",
+      "synthetic_only": true,
+      "unittest_methods": 9,
+      "writer_pins_unchanged": true
+    },
+    "002": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_actions": [],
+      "input_sha256": {
+        "event_oracle.py": "4bd902a16dc53b1b7cba51feafa427640cdb9a9bbeaa8ed393d6e7bd9fc48b34",
+        "frozen-contract.json": "28ff4d717cdbd206ba724d9f87201227c73bfa46cbc7451fe20f9b76c601e809",
+        "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+        "passive_macho.py": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
+        "product-contract.json": "3979105db2c82f5d499e72f751160be16b158d357ca2d35236e4f09580a35bd2",
+        "run_guarded_tests.py": "766924ed88f6844ef768af7f4aa20ac7eee935d8ed6701544c06de5d1449e090",
+        "run_review.py": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+        "source_helpers.py": "60e10acad0696b205f641d75aa97360274d47c38bf27d85a71d278d8e69e0a8e",
+        "test_verifier.py": "9621958430ce5dfc815da487bc4906bde8ccce9b570776a126bdbf6c1eba668c",
+        "verify_native.py": "14ac75603e6d6c7f266e8c0321c27542fa21e56d4e939038b6e29a079e5bce0d",
+        "vm_oracle.py": "376130233d8f8232ed2d008a6152d6771616b77b0254fca8f3e6603effc7449e"
+      },
+      "native_code_executed": false,
+      "native_evidence_verified": false,
+      "skips": 0,
+      "status": "PASS",
+      "synthetic_only": true,
+      "unittest_methods": 9,
+      "writer_pins_unchanged": true
+    },
+    "003": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_actions": [],
+      "input_sha256": {
+        "event_oracle.py": "4bd902a16dc53b1b7cba51feafa427640cdb9a9bbeaa8ed393d6e7bd9fc48b34",
+        "frozen-contract.json": "28ff4d717cdbd206ba724d9f87201227c73bfa46cbc7451fe20f9b76c601e809",
+        "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+        "passive_macho.py": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
+        "product-contract.json": "3979105db2c82f5d499e72f751160be16b158d357ca2d35236e4f09580a35bd2",
+        "run_guarded_tests.py": "766924ed88f6844ef768af7f4aa20ac7eee935d8ed6701544c06de5d1449e090",
+        "run_review.py": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+        "source_helpers.py": "60e10acad0696b205f641d75aa97360274d47c38bf27d85a71d278d8e69e0a8e",
+        "test_verifier.py": "ee58daba3c0f7e7a9b4521609fa4b7a41c532bb8937fe352895accc97f2b79e5",
+        "verify_native.py": "9b0e86cdec0e5e6cea1dfef85eb346533990261cfba14c27a3c2a1bd266cf267",
+        "vm_oracle.py": "376130233d8f8232ed2d008a6152d6771616b77b0254fca8f3e6603effc7449e"
+      },
+      "native_code_executed": false,
+      "native_evidence_verified": false,
+      "skips": 0,
+      "status": "PASS",
+      "synthetic_only": true,
+      "unittest_methods": 12,
+      "writer_pins_unchanged": true
+    }
+  },
+  "errors": 0,
+  "failures": 0,
+  "final_attempt": "003",
+  "forbidden_actions": [],
+  "limits": [
+    "Original terminal artifact/API/log not supplied; no native acceptance.",
+    "Reviewed pure decoder/event/vm parsers copied as passive code, shared implementation limitation.",
+    "Full source/fixed SDK historical hashes; no hostile-runner attestation.",
+    "Process-group escaping descendants uncontained; cooperative bounds; free+inactive memory heuristic.",
+    "Root retains actual review/publication/closure; all holds unchanged."
+  ],
+  "native_code_executed": false,
+  "native_evidence_verified": false,
+  "queued_API_qualification_attempted": false,
+  "root_supplied_OPEN_sha256": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
+  "root_supplied_launch": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
+  "root_supplied_original_run": 52120568543,
+  "skips": 0,
+  "status": "FINISHED_PASSIVE_MAC711_PREPARATION_NATIVE_OUTSTANDING",
+  "synthetic_methods": 12,
+  "writer_pins": 92,
+  "writer_pins_unchanged": true
+}
