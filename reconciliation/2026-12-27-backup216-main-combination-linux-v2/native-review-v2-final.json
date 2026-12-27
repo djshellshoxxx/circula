@@ -1,0 +1,273 @@
+{
+  "acceptance_limits": "Only isolated exact711 combined selected Linux normal/race evidence. No productref/PR/adoption/integration/main/fullsuite/otherplatform/browser/packagedCLI/realdata/fullCI/formal/protection/heldactivation/deployment. Coordinator NEVER main;global ACTIVE/workersfalse/xSyncUNRECONCILED/sourceintegrationowner and all SEC026/GOV021/reviewerrecovery/177/fifteenfuture/SDK-econ-gov-AG/CPS/practicalmail/privacy holds unchanged.",
+  "actual_native": "Run52089049135/job161063205001/art17968190975/launch9f9921/private6b1b7/known711. Eachnormal/race252events/31roots31subs62unique namedPASSIDs pluspackagePASS63terminals/exit0/stderr0/zero skipfail.81receipts59Git162RAW2744768B/stderr49TRACEdiagnostic. Full source/TRACE/retainedELF/SDK/input/final preservation evidence and V2 actual13218artifact+1261context checks remain in exact full private reports; current final pass does not rerun native audits.",
+  "assertions": 44,
+  "bindings": {
+    "README.md": {
+      "bytes": 10271,
+      "path": "README.md",
+      "sha256": "5ed1b4d97583ad851603f14f6913ba4dcfab532a533031df488b58ab2cc0c458"
+    },
+    "README.pre-closure.md": {
+      "bytes": 9464,
+      "path": "README.pre-closure.md",
+      "sha256": "4f6d22d11d17ceb3f8b54579b2a47ddff536926760c1ce39eb9edb11ed425330"
+    },
+    "close-publication.json": {
+      "bytes": 697,
+      "path": "close-publication.json",
+      "sha256": "7ccae39c6475c7646602cbc3360f8be2050231429daabea55413123752752657"
+    },
+    "closed-request.json": {
+      "bytes": 15552,
+      "path": "closed-request.json",
+      "sha256": "23bba59d254077c55f842af49ef22d53f1be7c98ba1d8ac07cecb05e3cd042e7"
+    },
+    "closure-api-0.json": {
+      "bytes": 13899,
+      "path": "closure-api-0.json",
+      "sha256": "b990ec2fb1c397bd1453c8d2999e097dbded1f6ffb444255844372afc51b07ce"
+    },
+    "closure-api-1.json": {
+      "bytes": 1193,
+      "path": "closure-api-1.json",
+      "sha256": "59ae8ecf3542f1b6e59fd6183f9288f519fceb3ad4c115f924c85b83e49a33ab"
+    },
+    "closure-api-2.json": {
+      "bytes": 37,
+      "path": "closure-api-2.json",
+      "sha256": "038fcfa2697f7b23a5cede3caf0900335cce7c947f4b9e4d55afa33a6028f144"
+    },
+    "closure-jobs.json": {
+      "bytes": 451,
+      "path": "closure-jobs.json",
+      "sha256": "cd8fe34473e5733f5e10126cdd67302c73a3d147e555d1ffd11c3c30d806660b"
+    },
+    "closure-workflow.yml": {
+      "bytes": 4180,
+      "path": "closure-workflow.yml",
+      "sha256": "6f64a4026f01dbb9d075765c99afcfd1b71663b6d9d4184b222facc2424f0e67"
+    },
+    "evidence.json": {
+      "bytes": 2909,
+      "path": "evidence.json",
+      "sha256": "1e5bfaef4f0e87e517247f05c1a877c48960d6d3094e74730b37013631e4903f"
+    },
+    "native-job.log": {
+      "bytes": 191720,
+      "path": "native-job.log",
+      "sha256": "75077eb55376dad4d26ec1abf98d72aa4c08104ec11e6a810dde093472a09b56"
+    },
+    "native-original.zip": {
+      "bytes": 42796510,
+      "path": "native-original.zip",
+      "sha256": "7c4e7c0f52cbfb084307d30e7e69f66cc6fc3f324ac83d778ec2d1cfcc7eaa27"
+    },
+    "native-review-v2-002-context-report.json": {
+      "bytes": 141487,
+      "path": "native-review-v2-002-context-report.json",
+      "sha256": "2eebe21b4d0507fda4b3889fa9017baf7cd2287189d18cba77fd44bbf19ec65d"
+    },
+    "native-review-v2-003-report.json": {
+      "bytes": 1517165,
+      "path": "native-review-v2-003-report.json",
+      "sha256": "46ef8643c4c65de1abe8145152b60d1218b872d21a3c87e95b6333cb499a5d60"
+    },
+    "native-review-v2-007-prepared-report.json": {
+      "bytes": 19325,
+      "path": "native-review-v2-007-prepared-report.json",
+      "sha256": "ddda9366349c5324456cce9ea4221075ee04b1f32c94cef18874c8b56e3cc2c5"
+    },
+    "native-review-v2-summary-final.json": {
+      "bytes": 21274,
+      "path": "native-review-v2-summary-final.json",
+      "sha256": "5c7c3334a4578ea2a0e72dd266377010d09f291e957bb96fd5868a38d665ce5c"
+    }
+  },
+  "checks": [
+    {
+      "name": "prior123assertion prepared closure/docs static approval retained exact",
+      "pass": true
+    },
+    {
+      "name": "preclosure README9464B4f6d snapshot immutable",
+      "pass": true
+    },
+    {
+      "name": "latest final README10271B5ed1b4 bound exact",
+      "pass": true
+    },
+    {
+      "name": "README changes only closure/provenance/final authority paragraphs",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding evidence.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding closed-request.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding closure-workflow.yml",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding executed-request.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding profile/request.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding profile/workflow.yml",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding final-refresh.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding inventory.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged prepared-review binding changed-heads-review/report.json",
+      "pass": true
+    },
+    {
+      "name": "corrected compact21274B exact final hash",
+      "pass": true
+    },
+    {
+      "name": "README binds corrected public compact and preserves prior draft privately",
+      "pass": true
+    },
+    {
+      "name": "latest README correct private/public/cache retention limits",
+      "pass": true
+    },
+    {
+      "name": "unchanged completed native/context report native-review-v2-003-report.json",
+      "pass": true
+    },
+    {
+      "name": "unchanged completed native/context report native-review-v2-002-context-report.json",
+      "pass": true
+    },
+    {
+      "name": "original ZIP containing complete RAW/log/receipts/manifest unchanged native-original.zip",
+      "pass": true
+    },
+    {
+      "name": "original ZIP containing complete RAW/log/receipts/manifest unchanged native-job.log",
+      "pass": true
+    },
+    {
+      "name": "original ZIP containing complete RAW/log/receipts/manifest unchanged receipts.json",
+      "pass": true
+    },
+    {
+      "name": "original ZIP containing complete RAW/log/receipts/manifest unchanged evidence-manifest.json",
+      "pass": true
+    },
+    {
+      "name": "original native terminalAPI snapshot unchanged native-api-0.json",
+      "pass": true
+    },
+    {
+      "name": "original native terminalAPI snapshot unchanged native-api-1.json",
+      "pass": true
+    },
+    {
+      "name": "original native terminalAPI snapshot unchanged native-api-2.json",
+      "pass": true
+    },
+    {
+      "name": "original native terminalAPI snapshot unchanged native-api-3.json",
+      "pass": true
+    },
+    {
+      "name": "original native terminalAPI snapshot unchanged native-api-4.json",
+      "pass": true
+    },
+    {
+      "name": "original retained ZIP normal ELF bytes preserved without execution",
+      "pass": true
+    },
+    {
+      "name": "original retained ZIP race ELF bytes preserved without execution",
+      "pass": true
+    },
+    {
+      "name": "root closure publication sole-parent exact118/tree01cd overlaunch9f",
+      "pass": true
+    },
+    {
+      "name": "root closure readback exact three paths request/workflow/state",
+      "pass": true
+    },
+    {
+      "name": "root closure guarded nonforce publication records bind static reviewer approval",
+      "pass": true
+    },
+    {
+      "name": "actual closure run exact118 revision/tree/push/attempt1",
+      "pass": true
+    },
+    {
+      "name": "actual exact closure workflow terminal SKIPPED",
+      "pass": true
+    },
+    {
+      "name": "actual closure complete jobs page1+empty page2",
+      "pass": true
+    },
+    {
+      "name": "actual closure job exact native qualify identity",
+      "pass": true
+    },
+    {
+      "name": "actual closure native job SKIPPED nullrunner emptysteps establishes zero native execution",
+      "pass": true
+    },
+    {
+      "name": "root compact closure record agrees with actual retained API snapshots",
+      "pass": true
+    },
+    {
+      "name": "latest README actual closure proof stated accurately",
+      "pass": true
+    },
+    {
+      "name": "latest README closure limited to exact run no qualification or historical-rerun authority claim",
+      "pass": true
+    },
+    {
+      "name": "latest README closure does not imply final evidence already published or global source authority release",
+      "pass": true
+    },
+    {
+      "name": "latest README preserves host-version and launch-identity distinctions",
+      "pass": true
+    },
+    {
+      "name": "latest README retains census/global-owner/policy/privacy scope limits",
+      "pass": true
+    },
+    {
+      "name": "unexecuted final-oriented006 draft preserved without false final report",
+      "pass": true
+    }
+  ],
+  "closure": "Actual118ca959/tree01cd779 solely over9f9921 with request CLOSED/authfalse and exact launchguard; native qualify jobSKIPPED/runnernull/steps[]/completejobspages. Zero execution for that closure run, not second qualification; historical manual reruns neither authorized nor revoked. close-publication.json PENDING_API_OBSERVATION is preserved earlier chronological publication snapshot; later actual closure API/closure-jobs records establish completed observation. API skipped-job timestamps are not used to derive runtime or host execution duration.",
+  "evidence_limits": "Full1.5MBartifact/context141KB reports and originalZIP/RAW/binaries retained privately with compact paths/SHA;unarchived runner fullsource/SDK/cache not retainedclaim. Six SDK boundary hashes not fullSDK/GCC/system/continuous audit or local unarchived source rehash;implicitbuiltin test2json not separately hashed. Cooperative capacity/process/deadline/output, checkoutSDKsetup outside controllerpolling, no reservation/hardRSS-outputcaps/wholehostaudit/escapingdescendantcontainment. JobimageUbuntu metadata distinct from absent separate artifact OSrelease/kernel/Python sys.version. launch.json mutablelastchild only.",
+  "failed_assertions": [],
+  "review_execution": "Python stdlib passive files only;zero artifact/controller/Go/SDK/Node/browser/wrapper execution and zero preparation re-execution;all native-review-* drafts/attempts/RAW/reports retained;no subagents/publication.",
+  "review_script_sha256": "3ecf130cd9f90da9db5ce25fe0dbde2217702ffd5c93894f438e825588ceced5",
+  "reviewer_state": "EXPLICITLY FINISHED. Independent actual V2 native artifact/context accepted within selected Linux normal/race limits; exact current README5ed1b4/corrected compact/prepared closure and actual closure118/run52090535272/job161068075605 zero-execution API snapshots reviewed. Root alone publishes final evidence/release and owns final publication readbacks; reviewer performed no publication or native rerun.",
+  "scope_of_final_verification": "Retained root API/readback snapshots and exact local bytes reviewed; no independent remote publication Merkle/API census or final evidence-release commit verification. Prior123prepared checks retained; final checks bind only actual closure/latestdocs/preservation.",
+  "status": "EXPLICITLY_FINISHED_V2_SELECTED_NATIVE_CLOSURE_AND_FINAL_DOCS_REVIEW"
+}

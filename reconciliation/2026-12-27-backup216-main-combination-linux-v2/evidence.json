@@ -1,0 +1,89 @@
+{
+  "status": "ROOT_ORIGINAL_EVIDENCE_CHECKED_INDEPENDENT_NATIVE_REVIEW_ACCEPTED",
+  "run": 52089049135,
+  "job": 161063205001,
+  "artifact": 17968190975,
+  "attempt": 1,
+  "launch": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+  "candidate": {
+    "buildvcs": true,
+    "head": "6b1b7f42c0c3cfaf9402b231812072e5fb96aefc",
+    "parent": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "published": false,
+    "runner_local_only": true,
+    "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c"
+  },
+  "modes": {
+    "normal": {
+      "events": 252,
+      "unique_test_sub_ids": 62,
+      "roots": 31,
+      "subtests": 31,
+      "package_PASS": true,
+      "skip": 0,
+      "fail": 0,
+      "terminal_events": 63
+    },
+    "race": {
+      "events": 252,
+      "unique_test_sub_ids": 62,
+      "roots": 31,
+      "subtests": 31,
+      "package_PASS": true,
+      "skip": 0,
+      "fail": 0,
+      "terminal_events": 63
+    }
+  },
+  "receipts": 81,
+  "ordinary_exit_zero": 77,
+  "helper_controls": {
+    "positive_exit_zero": 2,
+    "expected_deadline_output_SIGTERM_minus15": 2
+  },
+  "RAW_streams": 162,
+  "RAW_bytes": 2744768,
+  "stderr_bytes": 49,
+  "stderr_source": "one readonly TRACE freshness diagnostic; test runtime stderr0",
+  "commands_Git": 59,
+  "cleanup_entries": 810,
+  "skip_SIGKILL": 81,
+  "cleanup_errors": 0,
+  "min_observed": {
+    "disk": 89003106304,
+    "memory": 14743134208
+  },
+  "seconds": 236.60645259299997,
+  "trace": {
+    "freshness_commands": 1,
+    "generated_trace_blob": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+    "generated_trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67",
+    "generator_write_commands": 0,
+    "head_argument": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "leaves": 2729,
+    "pretrace_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "reused_v1_generator_write_commands": 1,
+    "reused_v1_trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67",
+    "tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+    "unchanged_nontrace": 2728
+  },
+  "sdk_executables": 6,
+  "sdk_phases": 7,
+  "original_archive": {
+    "bytes": 42796510,
+    "sha256": "7c4e7c0f52cbfb084307d30e7e69f66cc6fc3f324ac83d778ec2d1cfcc7eaa27",
+    "members": 273
+  },
+  "original_log": {
+    "bytes": 191720,
+    "lines": 544,
+    "sha256": "75077eb55376dad4d26ec1abf98d72aa4c08104ec11e6a810dde093472a09b56",
+    "BOM_preserved": true
+  },
+  "full_suite": false,
+  "other_platforms": false,
+  "formal_approval": false,
+  "actual_main_acceptance": false,
+  "source_adoption": false,
+  "limits": "Selected combined Linux normal/race only. Host SDK/source phase hashes are not continuous/fullSDK/system audit or local rehash of unarchived source bodies. Bounds cooperative, no reservations/hardRSS-outputcaps/escaping-descendant containment. Agentreview not formal. Original productrefs/PR/sourceadoption unchanged."
+}

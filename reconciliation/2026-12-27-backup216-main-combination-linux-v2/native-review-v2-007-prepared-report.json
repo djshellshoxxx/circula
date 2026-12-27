@@ -1,0 +1,575 @@
+{
+  "assertions": 123,
+  "authority_resource_limits": "No fullsuite/fullCI/otherplatform/browser/packagedCLI/realdata/formal/protection/main/adoption/heldscope/activation/deployment. Global ACTIVE/workersfalse/xSyncUNRECONCILED and allpolicy/privacy/futureholds unchanged. Source/SDK boundary hashes not continuous/fullSDK/local-unarchivedsource rehash;checkoutSDKsetup outsidepolling;no reservations/hardRSS-outputcaps/wholehostaudit/escapingdescendantcontainment;implicitformatter notseparatelyhashed.",
+  "bindings": {
+    "README.md": {
+      "bytes": 9464,
+      "path": "README.md",
+      "sha256": "4f6d22d11d17ceb3f8b54579b2a47ddff536926760c1ce39eb9edb11ed425330"
+    },
+    "changed-heads-review/report.json": {
+      "bytes": 74228,
+      "path": "changed-heads-review/report.json",
+      "sha256": "59d694ba522387b67415ca4baa742b7aac17bef98640e24e8cb1c2bdd1e2aa0b"
+    },
+    "closed-request.json": {
+      "bytes": 15552,
+      "path": "closed-request.json",
+      "sha256": "23bba59d254077c55f842af49ef22d53f1be7c98ba1d8ac07cecb05e3cd042e7"
+    },
+    "closure-workflow.yml": {
+      "bytes": 4180,
+      "path": "closure-workflow.yml",
+      "sha256": "6f64a4026f01dbb9d075765c99afcfd1b71663b6d9d4184b222facc2424f0e67"
+    },
+    "evidence.json": {
+      "bytes": 2909,
+      "path": "evidence.json",
+      "sha256": "1e5bfaef4f0e87e517247f05c1a877c48960d6d3094e74730b37013631e4903f"
+    },
+    "executed-request.json": {
+      "bytes": 15549,
+      "path": "executed-request.json",
+      "sha256": "0c5af87dd60898c8b3c3df92941cf3e0c04b81c68b969d6fd3622813799c0cdf"
+    },
+    "final-refresh.json": {
+      "bytes": 5712,
+      "path": "final-refresh.json",
+      "sha256": "c57ab500cfdaf09f0b29d8ca2cb7406d5119225327aa68ed53748428bcdda149"
+    },
+    "inventory.json": {
+      "bytes": 41692,
+      "path": "inventory.json",
+      "sha256": "60df6bfc5444a437856a5a206cc57b2ae12816ddeb2305b27d264092bbb4f9f2"
+    },
+    "native-review-v2-002-context-report.json": {
+      "bytes": 141487,
+      "path": "native-review-v2-002-context-report.json",
+      "sha256": "2eebe21b4d0507fda4b3889fa9017baf7cd2287189d18cba77fd44bbf19ec65d"
+    },
+    "native-review-v2-003-report.json": {
+      "bytes": 1517165,
+      "path": "native-review-v2-003-report.json",
+      "sha256": "46ef8643c4c65de1abe8145152b60d1218b872d21a3c87e95b6333cb499a5d60"
+    },
+    "native-review-v2-summary-final.json": {
+      "bytes": 21274,
+      "path": "native-review-v2-summary-final.json",
+      "sha256": "5c7c3334a4578ea2a0e72dd266377010d09f291e957bb96fd5868a38d665ce5c"
+    },
+    "profile/request.json": {
+      "bytes": 15499,
+      "path": "profile/request.json",
+      "sha256": "30fc138853fe1ce03d81d2aa8a9a4d08498f640f146200ded390e75b55d9889c"
+    },
+    "profile/workflow.yml": {
+      "bytes": 4120,
+      "path": "profile/workflow.yml",
+      "sha256": "7a7265d9199c2343d3be140f126027354fd83988fd5c4abd3ff223e0f322fd82"
+    }
+  },
+  "census_review_limit": "Read root-retained inventory/final-refresh and separately completed changed-heads report for document consistency. No fresh remote census or rerun of that source review; no broader semantic consolidation/adoption/status advisory runtime acceptance.",
+  "checks": [
+    {
+      "name": "exact final root README9464B hash4f6d22",
+      "pass": true
+    },
+    {
+      "name": "CLOSED changes only two fields from executed OPEN",
+      "pass": true
+    },
+    {
+      "name": "CLOSED false retains immutable preparation witness",
+      "pass": true
+    },
+    {
+      "name": "local profile original PREPARED remains immutable",
+      "pass": true
+    },
+    {
+      "name": "separate prepared request retained exact",
+      "pass": true
+    },
+    {
+      "name": "executed OPEN exact native archived request",
+      "pass": true
+    },
+    {
+      "name": "original OPEN changed only authorized three authority fields",
+      "pass": true
+    },
+    {
+      "name": "exact75 frozen mandatory pins",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin Go-primary/LICENSE",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin Go-primary/src/cmd/go/internal/load/pkg.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin Go-primary/src/cmd/go/internal/load/test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin Go-primary/src/debug/buildinfo/buildinfo.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin cwd-proof/go-test-primary.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin cwd-proof/upgrade_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin generated-TRACEABILITY.md",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/Makefile",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/cmd/circula/backup_status.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/cmd/circula/ops_readiness_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/go.mod",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/go.sum",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-inputs/scripts/traceability/main.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin main-tree.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin native_controls.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin path-matrix.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/alert_rules_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_path_hardening_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_retention.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_retention_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_rollback_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_schedule_metrics_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_verify.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backup_verify_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/backupcrypt.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/commands.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/config.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/config_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/fileident_link_other.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/fileident_link_unknown.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/fileident_link_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/lock_other.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/lock_unix.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/lock_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/metrics.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/restore_recovery.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/restore_recovery_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/serve.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/snapshot.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_backup216_safety_regression_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_probe_windows_controls_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_retention_current_keeper_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_retention_remove_errors_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_retention_windows_links_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_singlelink_supported_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_singlelink_unknown_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/cmd/circula/zz_singlelink_windows_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin payloads/docs/ops/alerts/circula.rules.yml",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/alert_rules_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/backup_path_hardening_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/backup_rollback_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/backup_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/backupcrypt.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/commands.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/config.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/config_test.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/lock_other.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/lock_unix.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/lock_windows.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/metrics.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/serve.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/cmd/circula/snapshot.go",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin preimages/docs/ops/alerts/circula.rules.yml",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin qualify.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin run_guarded_mocks.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin run_private_git_fixture.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin runtime.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin selection.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin source-feasibility.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin trace-reuse-proof.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin union-proof.json",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin workflow.yml",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin writer-tests/test_controller.py",
+      "pass": true
+    },
+    {
+      "name": "original frozen profile/native pin writer-tests/test_native_controls.py",
+      "pass": true
+    },
+    {
+      "name": "prepared closure workflow changes only exact original9f9921 launch guard",
+      "pass": true
+    },
+    {
+      "name": "closure differentSHA cannot execute guarded native job",
+      "pass": true
+    },
+    {
+      "name": "exact reviewed CLOSED request hash",
+      "pass": true
+    },
+    {
+      "name": "exact reviewed closure workflow hash",
+      "pass": true
+    },
+    {
+      "name": "completed13218assertion original artifact review",
+      "pass": true
+    },
+    {
+      "name": "completed1261assertion context review",
+      "pass": true
+    },
+    {
+      "name": "corrected compact native summary <=25KB",
+      "pass": true
+    },
+    {
+      "name": "compact summary binds exact full private reports",
+      "pass": true
+    },
+    {
+      "name": "compact corrected retention excludes unarchived runner caches/sourceSDK",
+      "pass": true
+    },
+    {
+      "name": "compact distinguishes jobimage metadata from absent artifact kernel/Python version probe",
+      "pass": true
+    },
+    {
+      "name": "compact distinguishes mutable launch.json from GitHub API identity",
+      "pass": true
+    },
+    {
+      "name": "compact does not assert complete public large report bodies",
+      "pass": true
+    },
+    {
+      "name": "root evidence compact exact native identity",
+      "pass": true
+    },
+    {
+      "name": "root evidence compact exact private candidate and TRACE record",
+      "pass": true
+    },
+    {
+      "name": "root evidence exact normal selected outcomes",
+      "pass": true
+    },
+    {
+      "name": "root evidence exact race selected outcomes",
+      "pass": true
+    },
+    {
+      "name": "root evidence exact81receipts162RAW2744768B",
+      "pass": true
+    },
+    {
+      "name": "root evidence77ordinaryexit0 plus4helpers",
+      "pass": true
+    },
+    {
+      "name": "root evidence49TRACEdiagnostic bytes59Git",
+      "pass": true
+    },
+    {
+      "name": "root evidence810cleanup81absenceSkipKILL0KILLerror",
+      "pass": true
+    },
+    {
+      "name": "root evidence actual minima elapsed sixSDK sevenphases",
+      "pass": true
+    },
+    {
+      "name": "README77archived inputs versus76finalrecords plus actualworkflow exact",
+      "pass": true
+    },
+    {
+      "name": "README exact uniqueIDs no mode/package double counting",
+      "pass": true
+    },
+    {
+      "name": "README distinguishes artifact version from jobimage metadata",
+      "pass": true
+    },
+    {
+      "name": "README launch identity uses API OPEN workflow rather than mutable child record",
+      "pass": true
+    },
+    {
+      "name": "README exact source TRACE reuse and bounded ancestry",
+      "pass": true
+    },
+    {
+      "name": "README latest formatting/module/source/compilation/runtime validation sentence present",
+      "pass": true
+    },
+    {
+      "name": "README preserves V1 failure and unchanged assertions",
+      "pass": true
+    },
+    {
+      "name": "README does not prematurely claim current closure verified or authority transfer",
+      "pass": true
+    },
+    {
+      "name": "README preserves private bytes/cache/publication proof limits",
+      "pass": true
+    },
+    {
+      "name": "README cooperative resource fullSDK implicitformatter limits",
+      "pass": true
+    },
+    {
+      "name": "README preserves global owner workers/xSync authority",
+      "pass": true
+    },
+    {
+      "name": "README retains all held activation policy privacy scopes",
+      "pass": true
+    },
+    {
+      "name": "README selected Linux evidence not fullCI/otherplatform/main/adoption/oldplatform transfer",
+      "pass": true
+    },
+    {
+      "name": "root retained final snapshot exact coordinator main PR216 and35+emptyPRpages",
+      "pass": true
+    },
+    {
+      "name": "retained census266branches35PRs",
+      "pass": true
+    },
+    {
+      "name": "README separate changed-heads source review exact report46API144assertions",
+      "pass": true
+    },
+    {
+      "name": "README separate3pathdraftPRs and19+5scanner observation bound to separate report",
+      "pass": true
+    },
+    {
+      "name": "README census/advisory/consolidation claims stay bounded separate from native proof",
+      "pass": true
+    },
+    {
+      "name": "all native reviewer drafts audit RAW reports compact corrections preserved",
+      "pass": true
+    }
+  ],
+  "failed_assertions": [],
+  "host_identity_limits": "Ubuntu24.04.5/jobubuntu-24.04 are API/log image metadata. No separate artifact OS-release/kernel/sys.version capture. No inherited Python3.12.3/kernel claim. launch.json is mutable last-child process record, not launch authority.",
+  "native_acceptance": "Exact711 isolated actual-main+33aid selected Linux normal/race evidence accepted:31roots31subs62uniquePASSIDs EACHmode plus packagePASS/exit0/stderr0/zero skipfail;252events EACHmode. No other qualification transfer.",
+  "private_public_limits": "Full1.5MBartifact and141KBcontext reports remain privately retained with compact exactSHA/path bindings;only corrected compact <=25KB version is proposed public. Unarchived runner source/SDK/cache bodies not claimed retained. Root will validate publication subset separately.",
+  "review_execution": "Python stdlib passive files only;zero artifact/controller/Go/SDK/Node/browser/wrapper execution and zero preparation re-execution. New native-review-* files only;all attempts preserved.",
+  "review_script_sha256": "1311ddbc3ae40503d0fabb4398122b7375ba702214570fd49e731a97a3ab8627",
+  "reviewer_state": "Native artifact/context audits passed and prepared CLOSED request/exactlaunchguard statically approved. Current README4f6d is a preclosure snapshot only. Final reviewer completion/latest authoritative README binding is reserved until root supplies actual zero-execution closure proof. Root sole publisher.",
+  "source_and_artifact": "API9f9921 launch/open/workflow binding;273CRCuniqueprivate0600ZIPfiles/fullBOMlog/API5;81receipts59Git162RAW;exactmain2711+33/15mod18add/28newermain;full2729 final711/all2728nonTRACE;V1TRACEverbatim reuse0generation1readonlycheck;newprivate6b1b7 soleparentMAINclean;normal/race retainedELF exactGo1.26.12/linuxamd64/CGO1/gitprivateclean/racesettings;fourpackagecwd commands ROOTENV;7SDKphases/final2729source76inputs6SDK zero mismatches.",
+  "status": "APPROVED_V2_PREPARED_CLOSURE_STATIC_ONLY"
+}

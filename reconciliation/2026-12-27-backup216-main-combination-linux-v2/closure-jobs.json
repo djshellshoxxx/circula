@@ -1,0 +1,16 @@
+{
+  "run": 52090535272,
+  "job": 161068075605,
+  "head": "118ca959116fe0a1610df9381fa5717fb2ef27a8",
+  "run_status": "completed",
+  "run_conclusion": "skipped",
+  "job_status": "completed",
+  "job_conclusion": "skipped",
+  "runner_id": null,
+  "runner_name": null,
+  "steps": [],
+  "jobs_page2": [],
+  "zero_execution": true,
+  "not_second_qualification": true,
+  "limit": "Exact newlaunch SHAguard does notauthorize/revoke historicalmanualreruns."
+}

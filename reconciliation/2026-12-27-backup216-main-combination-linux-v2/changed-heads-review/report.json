@@ -1,0 +1,1606 @@
+{
+  "API_body_pins": [
+    {
+      "body_sha256": "7fbc7ed7e5b23ace3ff4227cc40690b0f297c4daf4984edf7486faac910310c5",
+      "name": "pr235",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/235",
+      "utf8_bytes": 16982
+    },
+    {
+      "body_sha256": "067b912632b1abdabe63eea624a654ccf8e0e7aa21b68e8a792739afca4d5837",
+      "name": "pr236",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/236",
+      "utf8_bytes": 17109
+    },
+    {
+      "body_sha256": "5675e361b5d6c4c04bb937e566d22fc8064cc7646812caeb4f92f746d0207ca9",
+      "name": "pr235-files",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/235/files?per_page=100&page=1",
+      "utf8_bytes": 7865
+    },
+    {
+      "body_sha256": "85e151eb93a7f80dd69932939e9414515fa1139f4f723141ae54637b11b3193b",
+      "name": "pr236-files",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/236/files?per_page=100&page=1",
+      "utf8_bytes": 7126
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr235-comments",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/235/comments?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr236-comments",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/issues/236/comments?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr235-reviews",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/235/reviews?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr236-reviews",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/236/reviews?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr235-review-comments",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/235/comments?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "pr236-review-comments",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/236/comments?per_page=100&page=1",
+      "utf8_bytes": 2
+    },
+    {
+      "body_sha256": "78482da99c011a03ea48366bdd41a67004722a8713794cd826e9c99973ddad0a",
+      "name": "main",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/main",
+      "utf8_bytes": 340
+    },
+    {
+      "body_sha256": "bea9a9bbc496cd1013dfef0a7e9b049e81b6e5f6500c682ea663ebbaae2a8733",
+      "name": "scanner",
+      "source_file": "api-001-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/nodata/project-thread-wdzfxp",
+      "utf8_bytes": 423
+    },
+    {
+      "body_sha256": "a3d0a2d4718228a39dd6b03d0555627803dfd9f6a5ae8f0d66191bfb013f133a",
+      "name": "pr235-status",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0/status",
+      "utf8_bytes": 4602
+    },
+    {
+      "body_sha256": "f6768f1790bdc777524579d140931072a6559a81e5f42adf3f6f0b45792e26f7",
+      "name": "pr235-checks",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0/check-runs?per_page=100&page=1",
+      "utf8_bytes": 37527
+    },
+    {
+      "body_sha256": "25ab656a9bee2aefc82adb94e7eb0dc6d88f72ebfb9fe7d6b30b0bcf57419adf",
+      "name": "pr235-compare",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/compare/92e00eb4d805d62d62c84956b86c43b3b71a4350...08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "utf8_bytes": 22017
+    },
+    {
+      "body_sha256": "b767e39f75e8f4188f49236cc44175881355ce84634f2bb1d69b01ac36d3ab91",
+      "name": "pr235-commit",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "utf8_bytes": 1213
+    },
+    {
+      "body_sha256": "fcb7939415e882cdf0e01a29edfea30d48bbf400f73b60f0e83b7fa40918ad41",
+      "name": "pr236-status",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a/status",
+      "utf8_bytes": 4602
+    },
+    {
+      "body_sha256": "301c5c2b3a76ce5e38e381a90f3b5aab4f02a250b9e413379a8917b3cae84305",
+      "name": "pr236-checks",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a/check-runs?per_page=100&page=1",
+      "utf8_bytes": 37506
+    },
+    {
+      "body_sha256": "517f7483d1aa2f076de63393a631aff8baba941f6c37cb8c46d27eebd0c82d53",
+      "name": "pr236-compare",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/compare/92e00eb4d805d62d62c84956b86c43b3b71a4350...6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "utf8_bytes": 21283
+    },
+    {
+      "body_sha256": "5331a2126c4a342e2cd5d97e2b784dd49c026b6b1133ae41109d856e88061c8a",
+      "name": "pr236-commit",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "utf8_bytes": 1218
+    },
+    {
+      "body_sha256": "fcdc3468cee1b43482ad709d303f61829a882510200f52be837cd0533972d224",
+      "name": "scanner-commit",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/70a858adea3fc14808c55290fc0cf5f7bfa7dc47",
+      "utf8_bytes": 14780
+    },
+    {
+      "body_sha256": "cdd8aaa1975c097b9619de42d8758e5b9c6972f00651ef0999d3f7d7298b1861",
+      "name": "scanner-old-commit",
+      "source_file": "api-002-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/b5c60",
+      "utf8_bytes": 5229
+    },
+    {
+      "body_sha256": "53d9f7108d93670c501d21b9b975f9439f8f7a461b02c0aaed9ceb63c7a3a6e4",
+      "name": "pr235-base-internal/web/f2_test.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/f2_test.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 17869
+    },
+    {
+      "body_sha256": "617c81a211ac0dc09caf585cd76cc7f18c7c329d7ca8295b396f0aa74dd0d759",
+      "name": "pr235-head-internal/web/f2_test.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/f2_test.go?ref=08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "utf8_bytes": 19594
+    },
+    {
+      "body_sha256": "80ea436bd296f4c95f8ab7169bec131ecbd9e7e765f4f4439f2f9bffddbdc29d",
+      "name": "pr235-base-internal/web/h_admin_f2.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/h_admin_f2.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 13080
+    },
+    {
+      "body_sha256": "5871f8dcf19745e318fefdb20afdb0c5663fa36913851eacad3e620cbef0dbe5",
+      "name": "pr235-head-internal/web/h_admin_f2.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/h_admin_f2.go?ref=08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "utf8_bytes": 13578
+    },
+    {
+      "body_sha256": "6d4e719e9adfbae566b423b9eb1770a7802ea8b37670a63879d4b9a1e2b2fc72",
+      "name": "pr235-base-internal/web/templates/admin_reverse_review.html",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/templates/admin_reverse_review.html?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 1481
+    },
+    {
+      "body_sha256": "4a6e091ac540ffd2087c8c2cfac12f4a981e1a76a4ae54c17e1ea9b8db84bb6a",
+      "name": "pr235-head-internal/web/templates/admin_reverse_review.html",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/web/templates/admin_reverse_review.html?ref=08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "utf8_bytes": 1553
+    },
+    {
+      "body_sha256": "4035c0527e8bbadf98cd937c0c7b3a1b0fe400a0fcd8d5765246fdb307cdbf39",
+      "name": "pr236-base-internal/netimport/import.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/import.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 54621
+    },
+    {
+      "body_sha256": "d021201c5a7a7defa2f0f09dbb08989a46e37d45566ae4779790d972eff9ed13",
+      "name": "pr236-head-internal/netimport/import.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/import.go?ref=6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "utf8_bytes": 56301
+    },
+    {
+      "body_sha256": "df1d7bc6420707d0dbddf7a67f10c39befa30803a3e64bacd7f218a88c23d9d8",
+      "name": "pr236-base-internal/netimport/netimport_test.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/netimport_test.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 46117
+    },
+    {
+      "body_sha256": "40ad3807052eccdc866f69af6f7c0dbd661439c669c83096e76729331b4010f2",
+      "name": "pr236-head-internal/netimport/netimport_test.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/netimport_test.go?ref=6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "utf8_bytes": 48036
+    },
+    {
+      "body_sha256": "8ad73a987b07c7484ac910e9b1ba2499662f7c597129c47131a45cf1932754b1",
+      "name": "pr236-base-internal/netimport/types.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/types.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 10711
+    },
+    {
+      "body_sha256": "a259b669823e044b53fb00afd3614d8d83bc839f9069790c2d33fa09f6517d15",
+      "name": "pr236-head-internal/netimport/types.go",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/internal/netimport/types.go?ref=6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "utf8_bytes": 10893
+    },
+    {
+      "body_sha256": "4fef86e4a867e63e1bbbee85d6e3eddf1d76d84806e6e5adac4d1e2e635e6c0b",
+      "name": "scanner-old-content",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/.duetscan.json?ref=b5c60f153fa025c952193e3aaf496e7367919947",
+      "utf8_bytes": 20271
+    },
+    {
+      "body_sha256": "835be5ea981343ccf67de1ed7147ae6e79e26cc06916f5cc79b473b818ecfa9f",
+      "name": "scanner-new-content",
+      "source_file": "api-003-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/.duetscan.json?ref=70a858adea3fc14808c55290fc0cf5f7bfa7dc47",
+      "utf8_bytes": 27489
+    },
+    {
+      "body_sha256": "2813554dd3ea595679abf7e967e01eceaf35332b465ac3cc0dff2d2974a573aa",
+      "name": "main-backup-status-source",
+      "source_file": "api-004-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/cmd/circula/backup_status.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 4410
+    },
+    {
+      "body_sha256": "4aefde6de0708b74bd7fcc38613dc9e5bfdc491f68b887278f8cd725dd249f8a",
+      "name": "main-restore-source",
+      "source_file": "api-004-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/cmd/circula/commands.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 29933
+    },
+    {
+      "body_sha256": "6bb2d9fcef5cdc65af0a375b92369e6dd1065c833b160d31470b10908fc5b31c",
+      "name": "main-backup-restore-doc",
+      "source_file": "api-004-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/docs/ops/backup-restore.md?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 22716
+    },
+    {
+      "body_sha256": "7fbc7ed7e5b23ace3ff4227cc40690b0f297c4daf4984edf7486faac910310c5",
+      "name": "final-pr235",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/235",
+      "utf8_bytes": 16982
+    },
+    {
+      "body_sha256": "067b912632b1abdabe63eea624a654ccf8e0e7aa21b68e8a792739afca4d5837",
+      "name": "final-pr236",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/pulls/236",
+      "utf8_bytes": 17109
+    },
+    {
+      "body_sha256": "78482da99c011a03ea48366bdd41a67004722a8713794cd826e9c99973ddad0a",
+      "name": "final-main",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/main",
+      "utf8_bytes": 340
+    },
+    {
+      "body_sha256": "bea9a9bbc496cd1013dfef0a7e9b049e81b6e5f6500c682ea663ebbaae2a8733",
+      "name": "final-scanner",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/git/ref/heads/nodata/project-thread-wdzfxp",
+      "utf8_bytes": 423
+    },
+    {
+      "body_sha256": "f6768f1790bdc777524579d140931072a6559a81e5f42adf3f6f0b45792e26f7",
+      "name": "final-pr235-checks",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0/check-runs?per_page=100&page=1",
+      "utf8_bytes": 37527
+    },
+    {
+      "body_sha256": "9df3a807f19901faf86bd96dbf0c162552102cf15c66b077ae8f23ff0497e087",
+      "name": "final-pr236-checks",
+      "source_file": "api-005-final-inputs.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a/check-runs?per_page=100&page=1",
+      "utf8_bytes": 37527
+    },
+    {
+      "body_sha256": "0e04f621ec24d75293971bdbf547048981a3430545ec60320a5775da63dab1ef",
+      "name": "main-restore-binding-helper",
+      "source_file": "api-006-helper-input.json",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/contents/cmd/circula/backup_rollback.go?ref=92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "utf8_bytes": 20453
+    }
+  ],
+  "API_calls": 46,
+  "API_input_pins": {
+    "api-001-inputs.json": {
+      "bytes": 118171,
+      "sha256": "48b10ecce295514c85a6e051a4e30d2cb8d58ce7871261da4c076297f168c00e"
+    },
+    "api-002-inputs.json": {
+      "bytes": 336704,
+      "sha256": "27d24ecfa49f6ae62053f9566ea8c7f5b42bc13667f865fb897c07ac7b2ebd03"
+    },
+    "api-003-inputs.json": {
+      "bytes": 754319,
+      "sha256": "d2bed0bfd8dc0797af2f95fab5c9131cfb98a6e10f246ec24460de4266437409"
+    },
+    "api-004-inputs.json": {
+      "bytes": 123842,
+      "sha256": "9452976e285e6407a05efc3bcf282e89d42702d2d9572f11b90ea9f9db13321b"
+    },
+    "api-005-final-inputs.json": {
+      "bytes": 245917,
+      "sha256": "d2c4f621c00861c2efdf324abb119520412e1406f2d8dde98d2f332ee5ff2ad8"
+    },
+    "api-006-helper-input.json": {
+      "bytes": 44551,
+      "sha256": "6f19bde9bb2fe1c5cb161ddfc4ac0856910f61f5536aadd43409117b72bde006"
+    }
+  },
+  "PRs": {
+    "235": {
+      "ahead_by": 1,
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "behind_by": 0,
+      "body": "Addresses DuetScan duet-66bbf52902, independently confirmed on main 92e00eb4d805d62d62c84956b86c43b3b71a4350. Adjustment/grant system-account side has no member ID; skip only that non-member preview/read while retaining audited real-member reads and refusal of malformed missing-member transactions. Existing service reversal authorization, amount bounds, dual control, transaction posting and ledger policy unchanged. Synthetic full HTTP adjustment credit/debit reversal regression added to existing F2 suite: review is read-only, only real-member preview rows shown, final balance returns to original on explicit confirmation. Go toolchain unavailable on Dot cloud, so no local compiled or executed Go test; hosted exact full CI and independent review required. No scan edits or release.",
+      "check_counts": [
+        {
+          "conclusion": "skipped",
+          "count": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "count": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "count": 1,
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "neutral",
+          "count": 1,
+          "status": "completed"
+        }
+      ],
+      "checks": [
+        {
+          "conclusion": "skipped",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054568843",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "test (${{ matrix.os }})",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566612",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "build release targets",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566550",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566535",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "API contract and load smoke",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566528",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "test (ubuntu-24.04)",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566487",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566485",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566454",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52086342282/job/161054566153",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "neutral",
+          "details_url": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=235",
+          "head_sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+          "name": "Mergify Merge Queue",
+          "status": "completed"
+        }
+      ],
+      "comments_reviews_inline_comments_observed": [
+        0,
+        0,
+        0
+      ],
+      "draft": true,
+      "files": [
+        {
+          "additions": 35,
+          "deletions": 0,
+          "filename": "internal/web/f2_test.go",
+          "sha": "4ed1fd14b5c891c79a48994d0fbfac72014a4deb",
+          "status": "modified"
+        },
+        {
+          "additions": 27,
+          "deletions": 11,
+          "filename": "internal/web/h_admin_f2.go",
+          "sha": "75cfa766c6fe0d55eddc758a12740b72b95076af",
+          "status": "modified"
+        },
+        {
+          "additions": 4,
+          "deletions": 0,
+          "filename": "internal/web/templates/admin_reverse_review.html",
+          "sha": "4909e8f903795efdcaed1fec34303a61d208655c",
+          "status": "modified"
+        }
+      ],
+      "head": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "head_ref": "dot/duetscan-system-reversal-review-20261227",
+      "legacy_commit_status": {
+        "commit_url": "https://api.github.com/repos/djshellshoxxx/circula/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0",
+        "repository": {
+          "archive_url": "https://api.github.com/repos/djshellshoxxx/circula/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/djshellshoxxx/circula/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/djshellshoxxx/circula/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/djshellshoxxx/circula/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/djshellshoxxx/circula/comments{/number}",
+          "commits_url": "https://api.github.com/repos/djshellshoxxx/circula/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/djshellshoxxx/circula/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/djshellshoxxx/circula/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/djshellshoxxx/circula/contributors",
+          "deployments_url": "https://api.github.com/repos/djshellshoxxx/circula/deployments",
+          "description": null,
+          "downloads_url": "https://api.github.com/repos/djshellshoxxx/circula/downloads",
+          "events_url": "https://api.github.com/repos/djshellshoxxx/circula/events",
+          "fork": false,
+          "forks_url": "https://api.github.com/repos/djshellshoxxx/circula/forks",
+          "full_name": "djshellshoxxx/circula",
+          "git_commits_url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/djshellshoxxx/circula/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/djshellshoxxx/circula/git/tags{/sha}",
+          "hooks_url": "https://api.github.com/repos/djshellshoxxx/circula/hooks",
+          "html_url": "https://github.com/djshellshoxxx/circula",
+          "id": 1427759862,
+          "issue_comment_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/djshellshoxxx/circula/issues{/number}",
+          "keys_url": "https://api.github.com/repos/djshellshoxxx/circula/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/djshellshoxxx/circula/labels{/name}",
+          "languages_url": "https://api.github.com/repos/djshellshoxxx/circula/languages",
+          "merges_url": "https://api.github.com/repos/djshellshoxxx/circula/merges",
+          "milestones_url": "https://api.github.com/repos/djshellshoxxx/circula/milestones{/number}",
+          "name": "circula",
+          "node_id": "R_kgDOVRni9g",
+          "notifications_url": "https://api.github.com/repos/djshellshoxxx/circula/notifications{?since,all,participating}",
+          "owner": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+            "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+            "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+            "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+            "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/djshellshoxxx",
+            "id": 127660907,
+            "login": "djshellshoxxx",
+            "node_id": "U_kgDOB5vzaw",
+            "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+            "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+            "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/djshellshoxxx",
+            "user_view_type": "public"
+          },
+          "private": false,
+          "pulls_url": "https://api.github.com/repos/djshellshoxxx/circula/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/djshellshoxxx/circula/releases{/id}",
+          "stargazers_url": "https://api.github.com/repos/djshellshoxxx/circula/stargazers",
+          "statuses_url": "https://api.github.com/repos/djshellshoxxx/circula/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/djshellshoxxx/circula/subscribers",
+          "subscription_url": "https://api.github.com/repos/djshellshoxxx/circula/subscription",
+          "tags_url": "https://api.github.com/repos/djshellshoxxx/circula/tags",
+          "teams_url": "https://api.github.com/repos/djshellshoxxx/circula/teams",
+          "trees_url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees{/sha}",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula"
+        },
+        "sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+        "state": "pending",
+        "statuses": [],
+        "total_count": 0,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/08b2aafad1da3efe09db253c35e725cff39bd5b0/status"
+      },
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "parent": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "payload33_path_overlap": [],
+      "state": "open",
+      "title": "fix(web): review reversals involving system accounts",
+      "url": "https://github.com/djshellshoxxx/circula/pull/235"
+    },
+    "236": {
+      "ahead_by": 1,
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "behind_by": 0,
+      "body": "Addresses the safety aspect of new DuetScan finding duet-7f4a98bb43. Current schema-v1 import does not recreate active suspension or planned closure rows. Before any target write, reject verified exports containing an active admin/platform suspension or still-scheduled closure with a typed, explanatory error. Follow ordered verified lifecycle audit events, preserve resumed/cancelled history, and fail closed on unexpected network target. This is a deliberately bounded guard, NOT complete import preservation of active lifecycle state; rehydrating such state requires separately approved design. Added ordinary synthetic service export/import regression for suspension and closure, target unchanged on refusal and legitimately resolved history accepted. Go compiler unavailable locally, hosted exact tests/passing CI and independent review required before merge. No live network or policy change.",
+      "check_counts": [
+        {
+          "conclusion": "skipped",
+          "count": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "count": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "count": 1,
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "neutral",
+          "count": 1,
+          "status": "completed"
+        }
+      ],
+      "checks": [
+        {
+          "conclusion": "skipped",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058959949",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "test (${{ matrix.os }})",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058959016",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "build release targets",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058959006",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "API contract and load smoke",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958992",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "protocol conformance and Rust SDK (Go, Rust, WASM, Python, Node)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958969",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "e2e (Playwright, axe, keyboard)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958950",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "reproducible build (two builds, same sha256)",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958936",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "fuzz smoke (RB-017)",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958917",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "test (ubuntu-24.04)",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "details_url": "https://github.com/djshellshoxxx/circula/actions/runs/52087718188/job/161058958733",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "vet, gofmt, golangci-lint, govulncheck",
+          "status": "completed"
+        },
+        {
+          "conclusion": "neutral",
+          "details_url": "https://dashboard.mergify.com/orgs/djshellshoxxx/repos/circula/queues/status?branch=main&pull=236",
+          "head_sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+          "name": "Mergify Merge Queue",
+          "status": "completed"
+        }
+      ],
+      "comments_reviews_inline_comments_observed": [
+        0,
+        0,
+        0
+      ],
+      "draft": true,
+      "files": [
+        {
+          "additions": 41,
+          "deletions": 0,
+          "filename": "internal/netimport/import.go",
+          "sha": "4c31df404fc04bb443d613591f01d8672eddd0c6",
+          "status": "modified"
+        },
+        {
+          "additions": 45,
+          "deletions": 0,
+          "filename": "internal/netimport/netimport_test.go",
+          "sha": "1a1a5fa2f5ee69ee5178a27143585a5ab3e97d54",
+          "status": "modified"
+        },
+        {
+          "additions": 3,
+          "deletions": 0,
+          "filename": "internal/netimport/types.go",
+          "sha": "017434e35a0bba0772c7d9db68836af87b94c9f5",
+          "status": "modified"
+        }
+      ],
+      "head": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "head_ref": "dot/duetscan-import-lifecycle-guard-20261227",
+      "legacy_commit_status": {
+        "commit_url": "https://api.github.com/repos/djshellshoxxx/circula/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+        "repository": {
+          "archive_url": "https://api.github.com/repos/djshellshoxxx/circula/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/djshellshoxxx/circula/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/djshellshoxxx/circula/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/djshellshoxxx/circula/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/djshellshoxxx/circula/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/djshellshoxxx/circula/comments{/number}",
+          "commits_url": "https://api.github.com/repos/djshellshoxxx/circula/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/djshellshoxxx/circula/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/djshellshoxxx/circula/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/djshellshoxxx/circula/contributors",
+          "deployments_url": "https://api.github.com/repos/djshellshoxxx/circula/deployments",
+          "description": null,
+          "downloads_url": "https://api.github.com/repos/djshellshoxxx/circula/downloads",
+          "events_url": "https://api.github.com/repos/djshellshoxxx/circula/events",
+          "fork": false,
+          "forks_url": "https://api.github.com/repos/djshellshoxxx/circula/forks",
+          "full_name": "djshellshoxxx/circula",
+          "git_commits_url": "https://api.github.com/repos/djshellshoxxx/circula/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/djshellshoxxx/circula/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/djshellshoxxx/circula/git/tags{/sha}",
+          "hooks_url": "https://api.github.com/repos/djshellshoxxx/circula/hooks",
+          "html_url": "https://github.com/djshellshoxxx/circula",
+          "id": 1427759862,
+          "issue_comment_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/djshellshoxxx/circula/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/djshellshoxxx/circula/issues{/number}",
+          "keys_url": "https://api.github.com/repos/djshellshoxxx/circula/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/djshellshoxxx/circula/labels{/name}",
+          "languages_url": "https://api.github.com/repos/djshellshoxxx/circula/languages",
+          "merges_url": "https://api.github.com/repos/djshellshoxxx/circula/merges",
+          "milestones_url": "https://api.github.com/repos/djshellshoxxx/circula/milestones{/number}",
+          "name": "circula",
+          "node_id": "R_kgDOVRni9g",
+          "notifications_url": "https://api.github.com/repos/djshellshoxxx/circula/notifications{?since,all,participating}",
+          "owner": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/127660907?v=4",
+            "events_url": "https://api.github.com/users/djshellshoxxx/events{/privacy}",
+            "followers_url": "https://api.github.com/users/djshellshoxxx/followers",
+            "following_url": "https://api.github.com/users/djshellshoxxx/following{/other_user}",
+            "gists_url": "https://api.github.com/users/djshellshoxxx/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/djshellshoxxx",
+            "id": 127660907,
+            "login": "djshellshoxxx",
+            "node_id": "U_kgDOB5vzaw",
+            "organizations_url": "https://api.github.com/users/djshellshoxxx/orgs",
+            "received_events_url": "https://api.github.com/users/djshellshoxxx/received_events",
+            "repos_url": "https://api.github.com/users/djshellshoxxx/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/djshellshoxxx/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/djshellshoxxx/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/djshellshoxxx",
+            "user_view_type": "public"
+          },
+          "private": false,
+          "pulls_url": "https://api.github.com/repos/djshellshoxxx/circula/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/djshellshoxxx/circula/releases{/id}",
+          "stargazers_url": "https://api.github.com/repos/djshellshoxxx/circula/stargazers",
+          "statuses_url": "https://api.github.com/repos/djshellshoxxx/circula/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/djshellshoxxx/circula/subscribers",
+          "subscription_url": "https://api.github.com/repos/djshellshoxxx/circula/subscription",
+          "tags_url": "https://api.github.com/repos/djshellshoxxx/circula/tags",
+          "teams_url": "https://api.github.com/repos/djshellshoxxx/circula/teams",
+          "trees_url": "https://api.github.com/repos/djshellshoxxx/circula/git/trees{/sha}",
+          "url": "https://api.github.com/repos/djshellshoxxx/circula"
+        },
+        "sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+        "state": "pending",
+        "statuses": [],
+        "total_count": 0,
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/commits/6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a/status"
+      },
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "parent": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "payload33_path_overlap": [],
+      "state": "open",
+      "title": "fix(netimport): refuse imports that drop active lifecycle restrictions",
+      "url": "https://github.com/djshellshoxxx/circula/pull/236"
+    }
+  },
+  "assertions": [
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-files"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-files"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-comments"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-comments"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-reviews"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-reviews"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-review-comments"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-review-comments"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success main"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-001-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success scanner"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-status"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-checks"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-compare"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-commit"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-status"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-checks"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-compare"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-commit"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success scanner-commit"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-002-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success scanner-old-commit"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-base-internal/web/f2_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-head-internal/web/f2_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-base-internal/web/h_admin_f2.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-head-internal/web/h_admin_f2.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-base-internal/web/templates/admin_reverse_review.html"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr235-head-internal/web/templates/admin_reverse_review.html"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-base-internal/netimport/import.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-head-internal/netimport/import.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-base-internal/netimport/netimport_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-head-internal/netimport/netimport_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-base-internal/netimport/types.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success pr236-head-internal/netimport/types.go"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success scanner-old-content"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-003-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success scanner-new-content"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-004-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success main-backup-status-source"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-004-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success main-restore-source"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-004-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success main-backup-restore-doc"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-pr235"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-pr236"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-main"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-scanner"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-pr235-checks"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-005-final-inputs.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success final-pr236-checks"
+    },
+    {
+      "PASS": true,
+      "check": "API call fulfilled api-006-helper-input.json"
+    },
+    {
+      "PASS": true,
+      "check": "API result success main-restore-binding-helper"
+    },
+    {
+      "PASS": true,
+      "check": "exact33 comparison path scope"
+    },
+    {
+      "PASS": true,
+      "check": "stable exact head/base pr235"
+    },
+    {
+      "PASS": true,
+      "check": "open draft pr235"
+    },
+    {
+      "PASS": true,
+      "check": "one ordinary child exact main pr235"
+    },
+    {
+      "PASS": true,
+      "check": "complete3path compare agrees pr235"
+    },
+    {
+      "PASS": true,
+      "check": "no33payload path collision pr235"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/web/f2_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/web/f2_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/web/h_admin_f2.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/web/h_admin_f2.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/web/templates/admin_reverse_review.html"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/web/templates/admin_reverse_review.html"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr235 comments"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr235 reviews"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr235 review-comments"
+    },
+    {
+      "PASS": true,
+      "check": "complete10 check metadata pr235"
+    },
+    {
+      "PASS": true,
+      "check": "checks exact head pr235"
+    },
+    {
+      "PASS": true,
+      "check": "stable exact head/base pr236"
+    },
+    {
+      "PASS": true,
+      "check": "open draft pr236"
+    },
+    {
+      "PASS": true,
+      "check": "one ordinary child exact main pr236"
+    },
+    {
+      "PASS": true,
+      "check": "complete3path compare agrees pr236"
+    },
+    {
+      "PASS": true,
+      "check": "no33payload path collision pr236"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/netimport/import.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/netimport/import.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/netimport/netimport_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/netimport/netimport_test.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh base source exact main leaf internal/netimport/types.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh head source exact changed blob internal/netimport/types.go"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr236 comments"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr236 reviews"
+    },
+    {
+      "PASS": true,
+      "check": "empty observed pr236 review-comments"
+    },
+    {
+      "PASS": true,
+      "check": "complete10 check metadata pr236"
+    },
+    {
+      "PASS": true,
+      "check": "checks exact head pr236"
+    },
+    {
+      "PASS": true,
+      "check": "PRs distinct paths"
+    },
+    {
+      "PASS": true,
+      "check": "main unchanged at final snapshot"
+    },
+    {
+      "PASS": true,
+      "check": "scanner stable ordinary single parent advance"
+    },
+    {
+      "PASS": true,
+      "check": "scanner only advisory file changed"
+    },
+    {
+      "PASS": true,
+      "check": "scanner19to24 adds5"
+    },
+    {
+      "PASS": true,
+      "check": "all19 previous advisory bodies preserved"
+    },
+    {
+      "PASS": true,
+      "check": "scanner exactmain provenance"
+    },
+    {
+      "PASS": true,
+      "check": "scanner new source exact blob"
+    },
+    {
+      "PASS": true,
+      "check": "fresh narrow advisory source exact main cmd/circula/backup_status.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh narrow advisory source exact main cmd/circula/commands.go"
+    },
+    {
+      "PASS": true,
+      "check": "fresh narrow advisory source exact main docs/ops/backup-restore.md"
+    },
+    {
+      "PASS": true,
+      "check": "fresh narrow advisory source exact main cmd/circula/backup_rollback.go"
+    },
+    {
+      "PASS": true,
+      "check": "current candidate preserves backup-status main bytes"
+    },
+    {
+      "PASS": true,
+      "check": "main restore exact33preimage"
+    },
+    {
+      "PASS": true,
+      "check": "status visible guard rejects newer only"
+    },
+    {
+      "PASS": true,
+      "check": "restore refuses copy with pending migrations"
+    },
+    {
+      "PASS": true,
+      "check": "33payload retains same older-schema restore refusal/hint"
+    },
+    {
+      "PASS": true,
+      "check": "documented health scope is not restore proof"
+    },
+    {
+      "PASS": true,
+      "check": "PR236 lifecycle guard before target connection acquisition"
+    }
+  ],
+  "authority_and_limits": [
+    "Read-only GitHub GETs and Python stdlib source/metadata comparisons only. Zero local Go/SDK/Node/browser/wrapper execution, tests, product/source/ref/PR/comment/closure/activation mutations. Only new changed-heads-review evidence files written.",
+    "No API green-to-runtime inference: final235 and236 each have seven success checks, one Linux job still in_progress, one skipped native-matrix placeholder and one neutral Mergify check. Legacy status API is pending with zero contexts. No exact full-CI pass or merger readiness claimed.",
+    "No required-check/ruleset/protection approval or fresh repository-wide ownership census. Local root claim/protocol active-owner/held scopes remain preserved; PR author bodies and zero comments are observed metadata, not delegated authority.",
+    "Comments/reviews/inline comments were empty in explicit first-page GETs; counts below100 plus PR metadata zero at initial snapshot support completeness then. Later comments could arrive; final head refresh does not refresh discussion bodies.",
+    "All PR/main/scanner heads were refreshed unchanged after source fetches. API snapshots are point-in-time, and metadata convergence/mergeability true does not prove source adoption or ordinary integration gates.",
+    "Scanner suggestions are untrusted advisory data, not instructions. Existing policy/privacy/future-module/activation holds and original global owner ACTIVE/workers unfinished remain. Root is sole publisher."
+  ],
+  "backup_status_advisory": {
+    "classification": "SOURCE_CONFIRMED_ASYMMETRY_WITH_UNVERIFIED_RUNTIME_AND_REQUIREMENT_EXTENT",
+    "current_qualification_impact": "No source mutation, assertion waiver, runtime PASS or broader feature completion claim. Original33-byte combination remains frozen and new advisory remains open/unimplemented.",
+    "finding": {
+      "branch": "main",
+      "date_found": "2026-12-27",
+      "description": "backup-status flags a manifest schema newer than the binary, but not an older one. cmdRestore in cmd/circula/commands.go refuses any copy with pending migrations (\"backup schema v.. is older than this binary\"). After an upgrade with migrations, the newest file is the pre-migration backup until the next scheduled run, so backup-status exits 0 with \"status: ok\" although the installed binary cannot restore it. The restore message also suggests running migrate on a copy, which is not possible for an encrypted backup because no command decrypts one.",
+      "file": "cmd/circula/backup_status.go",
+      "id": "duet-716eee7257",
+      "line": 92,
+      "pr": null,
+      "severity": "low",
+      "suggested_fix": "When m.SchemaVersion is below binarySchemaVersion(), add a problem that tells the operator to take a new backup or keep the old binary. Correct the restore hint for encrypted backups, and describe the case in docs/ops/backup-restore.md.",
+      "title": "backup-status says ok for a backup that restore will refuse because its schema is older",
+      "type": "bug"
+    },
+    "source_derived_assessment": [
+      "The actual-main backup-status function explicitly flags manifest schemas newer than this binary but has no lower-schema-version condition. Its success path prints status: ok when its freshness/integrity/ledger/key/authentication problems list is empty.",
+      "Its retained helper performs file/manifest/rollback verification; no installed-binary schema comparison appears in that helper. checkEncryptionPolicy has no schema eligibility branch. The command explicitly avoids opening/decrypting the database.",
+      "Actual-main restore separately opens its temporary copy, calls inspectSchema and refuses pend.Pending()>0 with the older-schema message. The33payload commands.go retains this same pending-migration refusal and same migration hint. backup_status.go is unchanged exactmain in the full711 combination.",
+      "Therefore an otherwise accepted authenticated backup whose manifest records an older schema can satisfy visible status checks while the restore copy is rejected if that database requires migrations. This is a conditional source-derived observation, not an executed fixture or proof that any actual backup is in that state.",
+      "Current docs define backup-status as checks restore runs first (checksum, signature, rollback anchor and encryption policy), say it does not decrypt, and explicitly require a restore drill for proof of recovery. They separately document restore refusing a copy needing migration. This establishes the present documented limitation; this lane found no explicit requirement that backup-status must prove full current-binary restore eligibility. The scanner proposal to warn on older manifest schema is a concrete operator-readiness improvement to evaluate, not a newly proven runtime failure or automatic waiver/blocker for the selected62 tests.",
+      "The scanner assertion that encrypted backups cannot be migrated through any command was not independently established: this lane did not audit all CLI paths or exercise encrypted recovery. The misleading encrypted-copy hint remains advisory, not a proven whole-product absence.",
+      "The finding belongs to the existing backup/status-readiness feature and conceptually overlaps ours-modified commands.go, while its direct backup_status.go path is main-only preserved. Do not silently fix it in frozen native711 or claim current selection addresses it. Root may evaluate a separately claimed idle follow-up only after current native scope finishes/releases; no source/integration transfer is implied."
+    ],
+    "source_refs": {
+      "health_documented_scope": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/ops/backup-restore.md#L148-L159",
+      "restore_documented_migration_refusal": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/ops/backup-restore.md#L181-L190",
+      "restore_pending_schema": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/cmd/circula/commands.go#L433-L439",
+      "scanner_finding": "https://github.com/djshellshoxxx/circula/blob/70a858adea3fc14808c55290fc0cf5f7bfa7dc47/.duetscan.json",
+      "status_result": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/cmd/circula/backup_status.go#L117-L126",
+      "status_schema_guard": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/cmd/circula/backup_status.go#L92-L110",
+      "status_verification_helper": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/cmd/circula/backup_rollback.go#L536-L547"
+    }
+  },
+  "checks": 144,
+  "classification": {
+    "235": {
+      "intent": "Repair reversal review for exactly one system-account side of adjustment/grant transactions; retain real-member audited reads and hide only absent-system preview rows. Adds synthetic HTTP credit/debit adjustment reversal regression.",
+      "ownership": "Existing Dot PR remains author-owned open draft. No approval, takeover, edit, closure, merge or transfer by this lane. Global integration owner remains ACTIVE.",
+      "review_limits": "Added regression covers adjustment credit/debit; grant, malformed both-missing and DAT-034 audit-count behavior are not added by this patch. Existing tests/code and full exact-head review/CI still need owner assessment; no runtime conclusion here.",
+      "scope": "Web handler/template/test only; no service authorization/amount/dual-control/posting/ledger source changed in this PR. Distinct from backup33 and PR236."
+    },
+    "236": {
+      "intent": "Before target DB acquisition/write, reject active admin/platform suspensions or scheduled closures that importer cannot preserve; typed error plus target identity checks; resolved event history remains eligible.",
+      "ownership": "Existing Dot PR remains author-owned open draft; no integration or global scope transfer.",
+      "review_limits": "Added test covers admin suspension and scheduled closure/resolution. Platform suspension, mixed restrictions and unexpected-target branches are not exercised by the newly added test body. Audit event ordering and full lifecycle correctness were not broadly audited or executed.",
+      "scope": "Bounded safety refusal, not active lifecycle state rehydration or policy activation. Separate approval/design remains for preservation of active state or new identity recovery flows."
+    }
+  },
+  "conflict_assessment": {
+    "conclusion": "No same-path conflicts among these exact deltas based on common actualmain92e; not a native merge-tree/fullcombined-runtime qualification. Semantic cross-feature effects and TRACE regeneration still require owner reconciliation if adopted later. Scanner metadata change is not product repair.",
+    "direct_changed_path_intersections": {
+      "235_vs236": [],
+      "235_vsbackup33": [],
+      "236_vsbackup33": []
+    }
+  },
+  "observed_utc": "2026-12-27T09:41:40.785083+00:00",
+  "reviewer": "main_combo_v2_prelaunch_20261227",
+  "reviewer_state": "EXPLICITLY FINISHED read-only consolidation lane; no takeover/source edits/approval for adoption or integration.",
+  "scanner": {
+    "added_findings": [
+      {
+        "branch": "main",
+        "date_found": "2026-12-27",
+        "description": "deriveNetworkMetadata rebuilds the network status from the audit events network.created, network.activated and network.closed only. The export also carries network.suspended, network.resumed, network.platform_suspended and network.platform_resumed (written at network scope by internal/service/suspend.go), but nothing in internal/netimport reads them and insertNetworkData never writes network_suspensions or network_closures. A network that was suspended by its administrator or by the platform is therefore imported as active with trading open again, and a scheduled closure date disappears. circula import-network prints no warning; it only reports status active.",
+        "file": "internal/netimport/verify.go",
+        "id": "duet-7f4a98bb43",
+        "line": 1849,
+        "pr": null,
+        "severity": "medium",
+        "suggested_fix": "Replay the four suspension actions in audit order and insert the still-open rows into network_suspensions with the audited reason and time. For a scheduled closure and any other state the export does not hold, print a clear warning (and a JSON field) so the operator can set it again. Add a round-trip test with a suspended network.",
+        "title": "Network import drops an active suspension or scheduled closure without telling the operator",
+        "type": "bug"
+      },
+      {
+        "branch": "main",
+        "date_found": "2026-12-27",
+        "description": "GOV-022 says imported members set a new password through recovery or an invitation. The importer gives every member a new person with login imported+<member id>@imported.invalid and an unusable password, and no recovery codes. An invitation creates a new member instead of attaching to the imported one, and the only statement that changes persons.login is the erasure code (internal/store/sqlite_erasure.go line 62). The operator can only run reset-password on the placeholder login, one member at a time, after which the member must sign in with that placeholder for good. import-network does not print this, and docs/ops has no page about the command.",
+        "file": "internal/netimport/import.go",
+        "id": "duet-76d18827ab",
+        "line": 365,
+        "pr": null,
+        "severity": "medium",
+        "suggested_fix": "Add an operator command (or a claim invitation) that binds an imported member to a real login and issues a one-time password, with an audit event. Document import-network and this step in docs/ops, and print the next step after a successful import.",
+        "title": "Imported members have no way to get their account back under a real login",
+        "type": "incomplete_feature"
+      },
+      {
+        "branch": "main",
+        "date_found": "2026-12-27",
+        "description": "checkCurrentPassword reserves one attempt on the shared recgen throttle key before checking the password, but never clears it when the password is right. Password change, recovery-code generation and self-erasure all call DeleteThrottle(recgenKey) on success; BeginMFAEnrolment and ConfirmMFAEnrolment do not, and clearFactorThrottle only clears the mfa key. In the web flow a mistyped app code also calls BeginMFAEnrolment again to redraw the page (showEnrol in internal/web/h_security.go). Starting setup uses attempt 1 and each wrong code uses two more, so two mistyped codes with the right password reach the default limit of 5 and lock the member out of setup, password change and recovery-code generation for the lock period.",
+        "file": "internal/service/mfa.go",
+        "id": "duet-f2d08d8d2c",
+        "line": 208,
+        "pr": null,
+        "severity": "medium",
+        "suggested_fix": "Delete the recgen throttle row inside the enrolment units once the password hash has been re-checked, as EraseMyData does. Add a test that starts setup, enters several wrong codes with the right password, and can still finish.",
+        "title": "Correct passwords count as failed guesses during second-factor setup",
+        "type": "bug"
+      },
+      {
+        "branch": "main",
+        "date_found": "2026-12-27",
+        "description": "backup-status flags a manifest schema newer than the binary, but not an older one. cmdRestore in cmd/circula/commands.go refuses any copy with pending migrations (\"backup schema v.. is older than this binary\"). After an upgrade with migrations, the newest file is the pre-migration backup until the next scheduled run, so backup-status exits 0 with \"status: ok\" although the installed binary cannot restore it. The restore message also suggests running migrate on a copy, which is not possible for an encrypted backup because no command decrypts one.",
+        "file": "cmd/circula/backup_status.go",
+        "id": "duet-716eee7257",
+        "line": 92,
+        "pr": null,
+        "severity": "low",
+        "suggested_fix": "When m.SchemaVersion is below binarySchemaVersion(), add a problem that tells the operator to take a new backup or keep the old binary. Correct the restore hint for encrypted backups, and describe the case in docs/ops/backup-restore.md.",
+        "title": "backup-status says ok for a backup that restore will refuse because its schema is older",
+        "type": "bug"
+      },
+      {
+        "branch": "proto/protocol-integrity-consolidation",
+        "date_found": "2026-12-27",
+        "description": "This PR makes txImpl.TxProblems and ReversalMismatches stricter, for example reporting status reversed when reversed_total is not the full amount, or a full reversed_total with another status. internal/netimport/import.go has its own copy of these queries in connLedgerReader (lines 1226 to 1335), used for the check inside the import transaction, and the PR leaves that copy unchanged. The archive verifier compares reversed_total with the reversals but not with the status. Such an archive passes the check, is committed, and then fails svc.VerifyLedger in runImportNetwork, so the command exits with an error while the network stays in the database. GOV-022 requires the import to be all-or-nothing.",
+        "file": "internal/store/sqlite_verify.go",
+        "id": "duet-a5a994fdee",
+        "line": 515,
+        "pr": 232,
+        "severity": "low",
+        "suggested_fix": "Share one implementation of the ledger queries between txImpl and connLedgerReader, or port the new checks to the importer. Add an import test with an inconsistent reversed status that must leave no rows behind.",
+        "title": "Hardened ledger checks are not applied to the import check before commit",
+        "type": "missing_wiring"
+      }
+    ],
+    "all_prior19_preserved": true,
+    "new_finding_disposition": {
+      "duet-716eee7257": "Narrow source-confirmed status/restore asymmetry; conditional runtime scenario and broader encrypted-migration hint remain unverified; detailed assessment below.",
+      "duet-76d18827ab": "Imported identity/login/recovery/invitation design is separate scope with policy/privacy/audit implications; no implementation or activation authorized here.",
+      "duet-7f4a98bb43": "PR236 is a bounded fail-closed response; does not implement full state replay suggested by scanner. Owner review/CI remains.",
+      "duet-a5a994fdee": "PR232-specific stricter ledger/import in-transaction query consistency advisory; distinct protocol owner/policy scope, not included or qualified by backup33 or PR236.",
+      "duet-f2d08d8d2c": "New MFA throttle advisory requires focused source validation and owner reconciliation; no enrolment/setup/policy execution or modification here."
+    },
+    "new_head": "70a858adea3fc14808c55290fc0cf5f7bfa7dc47",
+    "new_issues": 24,
+    "not_implementation_authority": true,
+    "old_head": "b5c60f153fa025c952193e3aaf496e7367919947",
+    "old_issues": 19,
+    "only_changed_path": ".duetscan.json"
+  },
+  "source_input_pins": {
+    "source-inputs/main-backup-restore-doc.txt": {
+      "bytes": 22716,
+      "git_blob": "cda1bcbb28e6e48412d3de567217d1dcdcfbfa8e",
+      "sha256": "6bb2d9fcef5cdc65af0a375b92369e6dd1065c833b160d31470b10908fc5b31c"
+    },
+    "source-inputs/main-backup-status-source.txt": {
+      "bytes": 4410,
+      "git_blob": "89ab4d9b2d1d1207d28084b4548ea62f96eba823",
+      "sha256": "2813554dd3ea595679abf7e967e01eceaf35332b465ac3cc0dff2d2974a573aa"
+    },
+    "source-inputs/main-restore-binding-helper.txt": {
+      "bytes": 20453,
+      "git_blob": "1545ebdf9c3936d1cea57e88bd36fb85d09dfdda",
+      "sha256": "0e04f621ec24d75293971bdbf547048981a3430545ec60320a5775da63dab1ef"
+    },
+    "source-inputs/main-restore-source.txt": {
+      "bytes": 29933,
+      "git_blob": "8998220e2b2dadafba9c9258356a7f2de6df515e",
+      "sha256": "4aefde6de0708b74bd7fcc38613dc9e5bfdc491f68b887278f8cd725dd249f8a"
+    },
+    "source-inputs/pr235/base/internal/web/f2_test.go": {
+      "bytes": 17869,
+      "git_blob": "50ec696361c599b0bb79eb04ede50087c5d2693b",
+      "sha256": "53d9f7108d93670c501d21b9b975f9439f8f7a461b02c0aaed9ceb63c7a3a6e4"
+    },
+    "source-inputs/pr235/base/internal/web/h_admin_f2.go": {
+      "bytes": 13080,
+      "git_blob": "866164d4f8ce474ad43515f785f808e564c2d898",
+      "sha256": "80ea436bd296f4c95f8ab7169bec131ecbd9e7e765f4f4439f2f9bffddbdc29d"
+    },
+    "source-inputs/pr235/base/internal/web/templates/admin_reverse_review.html": {
+      "bytes": 1481,
+      "git_blob": "3ae45b80ee1ff9610372120389591b595ed55d8b",
+      "sha256": "6d4e719e9adfbae566b423b9eb1770a7802ea8b37670a63879d4b9a1e2b2fc72"
+    },
+    "source-inputs/pr235/head/internal/web/f2_test.go": {
+      "bytes": 19594,
+      "git_blob": "4ed1fd14b5c891c79a48994d0fbfac72014a4deb",
+      "sha256": "617c81a211ac0dc09caf585cd76cc7f18c7c329d7ca8295b396f0aa74dd0d759"
+    },
+    "source-inputs/pr235/head/internal/web/h_admin_f2.go": {
+      "bytes": 13578,
+      "git_blob": "75cfa766c6fe0d55eddc758a12740b72b95076af",
+      "sha256": "5871f8dcf19745e318fefdb20afdb0c5663fa36913851eacad3e620cbef0dbe5"
+    },
+    "source-inputs/pr235/head/internal/web/templates/admin_reverse_review.html": {
+      "bytes": 1553,
+      "git_blob": "4909e8f903795efdcaed1fec34303a61d208655c",
+      "sha256": "4a6e091ac540ffd2087c8c2cfac12f4a981e1a76a4ae54c17e1ea9b8db84bb6a"
+    },
+    "source-inputs/pr236/base/internal/netimport/import.go": {
+      "bytes": 54621,
+      "git_blob": "3216164356be6d8c5c3c2772adf2167bf8963ff1",
+      "sha256": "4035c0527e8bbadf98cd937c0c7b3a1b0fe400a0fcd8d5765246fdb307cdbf39"
+    },
+    "source-inputs/pr236/base/internal/netimport/netimport_test.go": {
+      "bytes": 46117,
+      "git_blob": "889103788c447d2a30c5b27ed0452ae68e781c3c",
+      "sha256": "df1d7bc6420707d0dbddf7a67f10c39befa30803a3e64bacd7f218a88c23d9d8"
+    },
+    "source-inputs/pr236/base/internal/netimport/types.go": {
+      "bytes": 10711,
+      "git_blob": "ae1451badada010b79c1ed06099412f41c8fadb0",
+      "sha256": "8ad73a987b07c7484ac910e9b1ba2499662f7c597129c47131a45cf1932754b1"
+    },
+    "source-inputs/pr236/head/internal/netimport/import.go": {
+      "bytes": 56301,
+      "git_blob": "4c31df404fc04bb443d613591f01d8672eddd0c6",
+      "sha256": "d021201c5a7a7defa2f0f09dbb08989a46e37d45566ae4779790d972eff9ed13"
+    },
+    "source-inputs/pr236/head/internal/netimport/netimport_test.go": {
+      "bytes": 48036,
+      "git_blob": "1a1a5fa2f5ee69ee5178a27143585a5ab3e97d54",
+      "sha256": "40ad3807052eccdc866f69af6f7c0dbd661439c669c83096e76729331b4010f2"
+    },
+    "source-inputs/pr236/head/internal/netimport/types.go": {
+      "bytes": 10893,
+      "git_blob": "017434e35a0bba0772c7d9db68836af87b94c9f5",
+      "sha256": "a259b669823e044b53fb00afd3614d8d83bc839f9069790c2d33fa09f6517d15"
+    },
+    "source-inputs/scanner-new-content.txt": {
+      "bytes": 27489,
+      "git_blob": "660491ff7ea14fe66551ca43566dca77c4d0b51b",
+      "sha256": "835be5ea981343ccf67de1ed7147ae6e79e26cc06916f5cc79b473b818ecfa9f"
+    },
+    "source-inputs/scanner-old-content.txt": {
+      "bytes": 20271,
+      "git_blob": "6d46ee7f9aa4babbac95f34853d1b3b6efc7d186",
+      "sha256": "4fef86e4a867e63e1bbbee85d6e3eddf1d76d84806e6e5adac4d1e2e635e6c0b"
+    }
+  },
+  "status": "FINISHED_READ_ONLY_CHANGED_HEADS_METADATA_SOURCE_REVIEW"
+}

@@ -1,0 +1,121 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 161063205001,
+      "run_id": 52089049135,
+      "workflow_name": "Actual-main plus PR216 full-aid selected Linux V2 package cwd qualification",
+      "head_branch": "automation/circula-coordinator",
+      "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52089049135",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVRni9s8AAAAlgB14iQ",
+      "head_sha": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/161063205001",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52089049135/job/161063205001",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T09:36:12Z",
+      "started_at": "2026-12-27T09:36:14Z",
+      "completed_at": "2026-12-27T09:40:34Z",
+      "name": "qualify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T09:36:14Z",
+          "completed_at": "2026-12-27T09:36:15Z"
+        },
+        {
+          "name": "Check out only the triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T09:36:15Z",
+          "completed_at": "2026-12-27T09:36:19Z"
+        },
+        {
+          "name": "Admit reviewed request and native capacity before source checkout or SDK setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T09:36:19Z",
+          "completed_at": "2026-12-27T09:36:19Z"
+        },
+        {
+          "name": "Check out exact actual-main source separately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T09:36:19Z",
+          "completed_at": "2026-12-27T09:36:20Z"
+        },
+        {
+          "name": "Set up exact native Go SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-27T09:36:20Z",
+          "completed_at": "2026-12-27T09:36:28Z"
+        },
+        {
+          "name": "Qualify native process-group controls then exact selected Linux normal and race tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T09:36:28Z",
+          "completed_at": "2026-12-27T09:40:26Z"
+        },
+        {
+          "name": "Retain complete RAW and receipts even on failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-27T09:40:26Z",
+          "completed_at": "2026-12-27T09:40:29Z"
+        },
+        {
+          "name": "Post Set up exact native Go SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-27T09:40:29Z",
+          "completed_at": "2026-12-27T09:40:30Z"
+        },
+        {
+          "name": "Post Check out exact actual-main source separately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-27T09:40:30Z",
+          "completed_at": "2026-12-27T09:40:30Z"
+        },
+        {
+          "name": "Post Check out only the triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-27T09:40:30Z",
+          "completed_at": "2026-12-27T09:40:30Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-27T09:40:30Z",
+          "completed_at": "2026-12-27T09:40:30Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/161063205001",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000155570,
+      "runner_name": "GitHub Actions 1000155570",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "added": [
+    {
+      "name": "dot/duetscan-import-lifecycle-guard-20261227",
+      "sha": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a"
+    },
+    {
+      "name": "dot/duetscan-system-reversal-review-20261227",
+      "sha": "08b2aafad1da3efe09db253c35e725cff39bd5b0"
+    }
+  ],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "sha": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+      "before": "5079e17ef27c04697084cd4565932338b31b8f8d"
+    },
+    {
+      "name": "nodata/project-thread-wdzfxp",
+      "sha": "70a858adea3fc14808c55290fc0cf5f7bfa7dc47",
+      "before": "b5c60f153fa025c952193e3aaf496e7367919947"
+    }
+  ],
+  "newPRs": [
+    {
+      "number": 236,
+      "head": "6dd62cba3f5f21da4d8e6c526bc6a6112242ce9a",
+      "head_ref": "dot/duetscan-import-lifecycle-guard-20261227",
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "base_ref": "main",
+      "draft": true
+    },
+    {
+      "number": 235,
+      "head": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "head_ref": "dot/duetscan-system-reversal-review-20261227",
+      "base": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "base_ref": "main",
+      "draft": true
+    }
+  ]
+}

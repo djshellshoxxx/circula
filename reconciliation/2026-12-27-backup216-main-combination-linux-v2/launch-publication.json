@@ -1,0 +1,355 @@
+{
+  "commit": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+  "parent": "27e4ddbfb417a390f6ca3fc84d276080c776def1",
+  "tree": "38ba68c9423287e8e31b780ff4f078c4c3188086",
+  "changed_utf_paths": 84,
+  "full_text_readbacks": 84,
+  "native_git_blob_matches": 83,
+  "exact_api_pathset": true,
+  "sole_parent": true,
+  "expected_head_force_false": true,
+  "whole_state_pre_post_exact": true,
+  "foreign_raw_state_preserved": true,
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "pr216_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/Go-primary/LICENSE",
+      "sha": "2a7cf70da6e498df9c11ab6a5eaa2ddd7af34da4"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/Go-primary/src/cmd/go/internal/load/pkg.go",
+      "sha": "1bce986334215968ff6bc8020c0570f47dfc9b39"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/Go-primary/src/cmd/go/internal/load/test.go",
+      "sha": "e5c074fa1930373779003804ccc63c20c383627f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/Go-primary/src/debug/buildinfo/buildinfo.go",
+      "sha": "d202d5050a2786df6a6e3672d12fb962dc3af98b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/cwd-proof/go-test-primary.go",
+      "sha": "1eb7905413a0d04337d574ce65591af0c14fb81e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/cwd-proof/upgrade_test.go",
+      "sha": "a073edde4a677b0da6662b99a90f579a7a41be2c"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/generated-TRACEABILITY.md",
+      "sha": "b872e5389370c9fd0cea825001d33e776f6e5b35"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/Makefile",
+      "sha": "5f64e2ed37815e614f6ba8ebd2ef6a27bf7c666f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/cmd/circula/backup_status.go",
+      "sha": "89ab4d9b2d1d1207d28084b4548ea62f96eba823"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/cmd/circula/ops_readiness_test.go",
+      "sha": "655383e9e96f236334330c618e96b0d48b66d8d0"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/go.mod",
+      "sha": "5942e2d56d896cc7817dd279f6fddc0a7099be9b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/go.sum",
+      "sha": "ff574081e81bd4a2e954be6e6309a2abdf261ae7"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-inputs/scripts/traceability/main.go",
+      "sha": "dc75823a306ba9133bdd16343f9a9a9ebe696b7c"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/main-tree.json",
+      "sha": "4a7861208884d7350ed27d3ba63f042113717eab"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/path-matrix.json",
+      "sha": "d53e3d85577ab052beccae44d70b4f7ead894c9f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/alert_rules_test.go",
+      "sha": "1c77889cda341979e4d4339fed67f08c831af3ca"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_path_hardening_test.go",
+      "sha": "710073ad225356a5c25c7caafe973bc746f91ec6"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_schedule_metrics_test.go",
+      "sha": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backup_verify_test.go",
+      "sha": "3f67304fe320c602604246aa52262ecb4e5c594d"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/commands.go",
+      "sha": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/config.go",
+      "sha": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/config_test.go",
+      "sha": "c0cca087587b9ae62e572532cb2397aca913a70e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/fileident_link_other.go",
+      "sha": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/fileident_link_unknown.go",
+      "sha": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/metrics.go",
+      "sha": "0ab0bd62868b16f4994c18fced73ead4b573e24b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/restore_recovery.go",
+      "sha": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/restore_recovery_test.go",
+      "sha": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/snapshot.go",
+      "sha": "ec8412f9dc1f00f26e172177523a00a64eeb8193"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_backup216_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_retention_remove_errors_test.go",
+      "sha": "db42485f9cce0841e8fdbb9d2a6660e76f065bd7"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_retention_windows_links_test.go",
+      "sha": "3900e8b5aab6ac625a137e5b354bbde7cf27bdfd"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_singlelink_supported_test.go",
+      "sha": "94389b9bb5cfbedfccac213d6739787c890a6b61"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_singlelink_unknown_test.go",
+      "sha": "7b5cd420da943547faf85dda7c38c49ed0b50e0f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/cmd/circula/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/payloads/docs/ops/alerts/circula.rules.yml",
+      "sha": "766feae39dea6b88f37d5a913506759b4d705b0b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/alert_rules_test.go",
+      "sha": "784b5d74fb8c49ecf5bb87bb853982529b7ef9fc"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/backup_path_hardening_test.go",
+      "sha": "62a616ba336f17bff975c66793312896e4280ed8"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/commands.go",
+      "sha": "8998220e2b2dadafba9c9258356a7f2de6df515e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/config.go",
+      "sha": "2d0db3866d5795187b2e1981d7ae597572bfcc70"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/config_test.go",
+      "sha": "e0fdff598a6d604be5700d977e1c41c3327fac62"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/metrics.go",
+      "sha": "5a0fc17bd043088ef99697f43f60748754c0cc2a"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/serve.go",
+      "sha": "ee3f5f1c1eea37875fbf742eac222906c7ce8c78"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/cmd/circula/snapshot.go",
+      "sha": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/preimages/docs/ops/alerts/circula.rules.yml",
+      "sha": "70908f413e7efd36c90829719067becd8fd2ec8f"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/qualify.py",
+      "sha": "1b0d148b2172cfd44073ab8b6ee8315df40364f7"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/run_guarded_mocks.py",
+      "sha": "8e2f0b47c1da3dd516aaea91aa20e437a66112c8"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/run_private_git_fixture.py",
+      "sha": "1e32f859e37308e32352f32e0427cc4e41ddedc8"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/runtime.py",
+      "sha": "2b37e46d517657338cac908348d3b5582038adef"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/selection.json",
+      "sha": "c353a107c929a182278a401a86713de14dd5880c"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/source-feasibility.json",
+      "sha": "10a15a91d09fae71062a418d4766c7bc5205bd97"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/trace-reuse-proof.json",
+      "sha": "d4c874de831377806626124dbb26a5f27f397f1b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/union-proof.json",
+      "sha": "de6a7f53f02e64a64f891d51c1444f7a32f85324"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/workflow.yml",
+      "sha": "6d9fab2f0690f6d26a11959c75047d0ab0dc40a5"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/writer-tests/test_controller.py",
+      "sha": "edf4e19b5110c6256ebbe3f1c19703b270f19c5e"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/writer-tests/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/request.json",
+      "sha": "1d2da646fc37642cdc9b079785f198855315253b"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/writer-freeze.json",
+      "sha": "71dc5842bc98c1ad32035028e566958c06943a83"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md",
+      "sha": "fc917f9fed3404af6d2f87a7a2bc7b1608e42076"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/writer-notes.md",
+      "sha": "c763dc3667f01bb4d3234595a17711dacc4cc669"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/review-prelaunch-final.json",
+      "sha": "0dc08fc029257b27103e1dc7e4f2eb14fdae7097"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/prepared-request.json",
+      "sha": "c9e437bfa901c728a7529eff8178f886aa5b25a7"
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/executed-request.json",
+      "sha": "1d2da646fc37642cdc9b079785f198855315253b"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-main-combination-linux-v2.yml",
+      "sha": "6d9fab2f0690f6d26a11959c75047d0ab0dc40a5"
+    },
+    {
+      "path": "state.json",
+      "sha": "e9d77d85b8a24b4d1e7f005ee2f3d2703673f1e8"
+    }
+  ],
+  "limits": "No complete publication native Merkle/independent publication claim; no product ref/PR adoption or integration authority."
+}

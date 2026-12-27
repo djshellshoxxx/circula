@@ -1,0 +1,18 @@
+{
+  "commit": "118ca959116fe0a1610df9381fa5717fb2ef27a8",
+  "parent": "9f9921f1f0339c8f16b091504483f9fa402c265b",
+  "tree": "01cd779bc4811a3ba1a5e4ea730f9f3c885f7abf",
+  "changed_paths": [
+    "reconciliation/2026-12-27-backup216-main-combination-linux-v2/profile/request.json",
+    ".github/workflows/circula-backup216-main-combination-linux-v2.yml",
+    "state.json"
+  ],
+  "readbacks": 3,
+  "exact_api_pathset": true,
+  "sole_parent": true,
+  "expected_head_force_false": true,
+  "whole_state_pre_post_exact": true,
+  "foreign_raw_preserved": true,
+  "prepared_closure_review": "ddda9366349c5324456cce9ea4221075ee04b1f32c94cef18874c8b56e3cc2c5",
+  "actual_closure": "PENDING_API_OBSERVATION"
+}

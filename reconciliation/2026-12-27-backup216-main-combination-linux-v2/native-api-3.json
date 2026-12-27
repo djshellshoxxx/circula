@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17968190975,
+      "node_id": "MDg6QXJ0aWZhY3QxNzk2ODE5MDk3NQ==",
+      "name": "backup216-main-combination-linux-v2-52089049135-1",
+      "size_in_bytes": 42796510,
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17968190975",
+      "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17968190975/zip",
+      "expired": false,
+      "digest": "sha256:7c4e7c0f52cbfb084307d30e7e69f66cc6fc3f324ac83d778ec2d1cfcc7eaa27",
+      "created_at": "2026-12-27T09:40:29Z",
+      "updated_at": "2026-12-27T09:40:29Z",
+      "expires_at": "2027-01-10T09:40:26Z",
+      "workflow_run": {
+        "id": 52089049135,
+        "repository_id": 1427759862,
+        "head_repository_id": 1427759862,
+        "head_branch": "automation/circula-coordinator",
+        "head_sha": "9f9921f1f0339c8f16b091504483f9fa402c265b"
+      }
+    }
+  ]
+}

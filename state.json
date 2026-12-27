@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-main-combination-linux-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
-      "status": "active_v2_native_accepted_profile_closing",
-      "workers_finished": false,
+      "status": "released_selected_native_actual_main_pr216_combination_linux_normal_race_pass",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -26,11 +26,11 @@
         "local circula-backup216-main-combination-linux-v2-20261227"
       ],
       "acceptance": "Independent source/preparation review beforeOPEN; exactmain2711+33payloads→2729 pretrace479 metadata; all28main-onlypaths preserved; generateTRACEonce/readonlyfreshness; normalGitconfig/GOMOD-explicitGitDirWorkTreeIndex/stampingenabled; selected27retentioncontrols+currentmainreadiness/backup-status/preflight controls normal/race/fullJSONIDs; completeRAW/input/sourceSDK/finalchecks/cooperativebounds/independentnative review. No fullsuite/otherplatform/formal/protection/main/adoption claims.",
-      "next": "Nativeaccepted/independentartifactreviewaccepted; closeexactprofile now thenverifySKIPPED/nullrunner/steps[]zeroexecution; finalcurrentdocsreview andnormalguardedrelease afterproof. No productadoption/integrationtransfer.",
+      "next": "Ownscope released after originalselectedLinuxnative+independentfinalreview. Actualsource/integrationownerACTIVE remains: adopts coherent aidsONCE/correctpreimages/preserves28main-onlypaths, fullcurrentCI/nativeWindowsMac/formal/protection/serializedguardedmerge+SEPARATEactualmain; exact711Linuxevidence not fullqualification. Allholds/RAW preserved.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-linux-20261227",
       "prelaunch_review": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23/3094assertions108ordinaryprivateGit/0SDKchildren; notruntime/formal",
-      "writer": "main_combo_profile_20261227 explicitlyfinished exact71pinfreeze/41guarded/37currentGitmetadata;10draft5mock2Git attempts retained",
+      "writer": "main_combo_profile_20261227 explicitlyFINISHED beforeOPEN",
       "v1_failure": {
         "launch": "5079e17ef27c04697084cd4565932338b31b8f8d",
         "run": 52085645187,
@@ -52,6 +52,8 @@
       "v2_prelaunch_review": "6eaca31daadbc5fb0a879406051032063df2c8ce9cd1e4c485cc6f478d94134f/553assertions41privateGit/0localSDKcommands; worker explicitlyfinished",
       "v2_request": "PREPARED30fc1388/rootOPEN only3authorizedfields/75exactpins",
       "v2_writer": "main_combo_profile_20261227 explicitlyfinished/frozen47guarded37Git",
+      "reviewer": "main_combo_native_review_20261227 explicitlyFINISHED native13218+1261 andfinal44checks; acd5286bb7bfdbf126e7a52baff2fe52a78ea2224a19dfa8d19d47d1cd68ecfd/latestREADME5ed1b4d97583ad851603f14f6913ba4dcfab532a533031df488b58ab2cc0c458; independentreviewnotformal. Preparation/consolidation reviewer explicitlyFINISHED.",
+      "result": "Exactfinal711dadb7c09af8cb98a7990173c243b922cebc7c/2729leaves actualmain92e+33candidatepayloads+originalTRACE; normalAND race each62testsubPASS31root31sub+pkg/252events/0skipfail; no productadoption/fullsuite/otherplatform/formal/protection/actualmain.",
       "v2_native": {
         "launch": "9f9921f1f0339c8f16b091504483f9fa402c265b",
         "run": 52089049135,
@@ -67,6 +69,51 @@
         "RAW_streams": 162,
         "RAW_bytes": 2744768,
         "stderr_bytes": 49
+      },
+      "profile": "CLOSED118ca959116fe0a1610df9381fa5717fb2ef27a8; exact9f9921 launchSHAguard; closure52090535272/job161068075605 COMPLETEDSKIPPED/nullrunner/steps[]/emptyjobs2/zeroexec ROOT+independent verified. Immutable executedOPEN/source/controller/workflow/freeze retained; no oldprofile rerun/cancel.",
+      "metrics": {
+        "branches_metadata": 266,
+        "branch_pages": [
+          100,
+          100,
+          66,
+          0
+        ],
+        "PR_entry": 33,
+        "PR_final": 35,
+        "PR_pages": [
+          35,
+          0
+        ],
+        "new_foreign_branches": 2,
+        "new_own_product_branches": 0,
+        "own_product_ref_changes": 0,
+        "own_PR_changes": 0,
+        "own_PR_closures": 0,
+        "own_merges": 0,
+        "new_native_runs": 2,
+        "Actions_reruns": 0,
+        "Actions_cancels": 0,
+        "activation": 0,
+        "deployment": 0,
+        "semantic_coverage": "Incomplete/29historicaluncertain"
+      },
+      "handoff": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md",
+      "closure": {
+        "run": 52090535272,
+        "job": 161068075605,
+        "head": "118ca959116fe0a1610df9381fa5717fb2ef27a8",
+        "run_status": "completed",
+        "run_conclusion": "skipped",
+        "job_status": "completed",
+        "job_conclusion": "skipped",
+        "runner_id": null,
+        "runner_name": null,
+        "steps": [],
+        "jobs_page2": [],
+        "zero_execution": true,
+        "not_second_qualification": true,
+        "limit": "Exact newlaunch SHAguard does notauthorize/revoke historicalmanualreruns."
       }
     },
     {
