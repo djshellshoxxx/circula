@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-unknown-platform-links-20261226",
+      "owner": "circula-unknown-platform-links-root-20261226",
+      "status": "active_source_repair",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "baseline_candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226",
+      "branch": "automation/circula-coordinator",
+      "scope": "ONE isolated source supplement: split confirmedSingleLink !windows delegates into unix-only and failclosed !unix&&!windows fallback + additive fallback tests. Preserve Windows handlequery and Unix Nlink helpers, all18baselinepayloads exceptfileident_link_other.go buildtag/comment, alloldassertions/holds/oldclosedprofiles. No productref/sourceowner/integrationtransfer.",
+      "acceptance": "Unknownlinkcount never admits overwrite. Unix and Windows source paths remain unchanged behavior; deterministic fallback refusal tests and independent source/tree review. Native/Go formatting-compilation-runtime UNEXECUTED until genuinelynew qualified mode/platform.",
+      "workers_finished": false,
+      "next": "Writer creates isolated3path supplement above5a955; independent review; preserve sourceaid and release. No localGo/browser wrapper probes."
+    },
+    {
       "id": "CORE-backup216-windows-retention-links-20261226",
       "owner": "circula-windows-retention-links-root-20261226",
       "status": "released",
