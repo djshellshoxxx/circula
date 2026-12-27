@@ -1,0 +1,706 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_PRELAUNCH_LINUX_V2_SOURCE942_MOCKS_ONLY_NATIVE_UNEXECUTED",
+  "finished": true,
+  "scope": "Read-only frozen Linux profile and old Linux/controller/source audit comparisons; Python standard-library mocks only. No Go, SDK, native controller, browser, publication or product execution.",
+  "pins": {
+    "README.md": {
+      "bytes": 2694,
+      "sha256": "5521b9d5314d545ab2dc012a1667f31ff62565a53e3306b267715d6902a8cd1b"
+    },
+    "backup_retention.go": {
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "candidate.json": {
+      "bytes": 3997,
+      "sha256": "192a2179f0032bafed09a3747c4927ce7a6b70a33484fc0c9a1ef2ada13c9e53"
+    },
+    "executed-request.json": {
+      "bytes": 10287,
+      "sha256": "7972852a8cb6e20207d81a99bb8b33f89690b9d414afd7a1c1288297d2ad9cb6"
+    },
+    "fileident_link_other.go": {
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "git-fixture-evidence/00.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/00.stdout.raw": {
+      "bytes": 153,
+      "sha256": "0b6522a894dd82d2579f1c199ef592173ac1cabd6a4a4e5d8eef8fcacde723be"
+    },
+    "git-fixture-evidence/01.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/01.stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/02.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/02.stdout.raw": {
+      "bytes": 587,
+      "sha256": "d3b267ab0f6d290bc699264d1f885edd10db427209ee45bc6240df6457cbe077"
+    },
+    "git-fixture-evidence/03.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/03.stdout.raw": {
+      "bytes": 41,
+      "sha256": "176d1823afb6c120d1a99a3c4b4c0a61fa0327eaa3d3a889cd1f28a89248d852"
+    },
+    "git-fixture-evidence/04.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/04.stdout.raw": {
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "git-fixture-evidence/05.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/05.stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/06.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence/06.stdout.raw": {
+      "bytes": 630,
+      "sha256": "c746f0db3ba93eb51bd531c40de454eb2d3b34c252be61c37d8a86fd639261c6"
+    },
+    "git-fixture-evidence/receipts.json": {
+      "bytes": 3791,
+      "sha256": "792b81fb0742ae89401dd9d3e45f4e3210d886f2e4ea6a44140f8075272cad46"
+    },
+    "git-fixture-evidence/scope.json": {
+      "bytes": 1527,
+      "sha256": "f87773a206be5bd9644209904ec6577c45c7d03c8db11966369a3bcc33dd794c"
+    },
+    "git-fixture-evidence-diagnostic1/00.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/00.stdout.raw": {
+      "bytes": 153,
+      "sha256": "96523f708b40b367333ed87587e164d3a0ef3a833aef642076af7f8ffa29596e"
+    },
+    "git-fixture-evidence-diagnostic1/01.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/01.stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/02.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/02.stdout.raw": {
+      "bytes": 587,
+      "sha256": "6797eec17d5155cc4c4bd7bf16ed406a7f53b114f7d6ed957e380be38649d80e"
+    },
+    "git-fixture-evidence-diagnostic1/03.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/03.stdout.raw": {
+      "bytes": 41,
+      "sha256": "953a17a2536428fe945dfb085db58817b56b583e2e4f2455f56fa70299cee083"
+    },
+    "git-fixture-evidence-diagnostic1/04.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/04.stdout.raw": {
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "git-fixture-evidence-diagnostic1/05.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/05.stdout.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/06.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "git-fixture-evidence-diagnostic1/06.stdout.raw": {
+      "bytes": 630,
+      "sha256": "c746f0db3ba93eb51bd531c40de454eb2d3b34c252be61c37d8a86fd639261c6"
+    },
+    "git-fixture-evidence-diagnostic1/receipts.json": {
+      "bytes": 3791,
+      "sha256": "087637ddc411b41ed659b5f0da0c04dc5cc6bc756d99efaac4f72407b29241c6"
+    },
+    "git-fixture-evidence-diagnostic1/scope.json": {
+      "bytes": 1527,
+      "sha256": "5339076e5fc673c1f630b32a2d1cc617fa0880fc4d6e315762e606a6d6dda3b4"
+    },
+    "lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "preimages/backup_retention.go": {
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preimages/backup_retention_test.go": {
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preimages/backup_rollback_test.go": {
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "preimages/backup_test.go": {
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preimages/backup_verify.go": {
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preimages/backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "preimages/lock_other.go": {
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preimages/lock_unix.go": {
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preimages/lock_windows.go": {
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preimages/serve.go": {
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "prepared-request.json": {
+      "bytes": 10483,
+      "sha256": "f341b20301f079971b6c2d7fce7ff35804a7208c84ea1c45e8cb15dc5d73fa3c"
+    },
+    "prior-linux-v1-23.stdout.raw": {
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "qualify.py": {
+      "bytes": 49688,
+      "sha256": "d4a43f875e6898f739dfb8614863b4cf45c98fd3c8f7595797beade5fe1450fa"
+    },
+    "readback-cmd__circula__backup_path_hardening_test.go": {
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "readback-cmd__circula__fileident_other.go": {
+      "bytes": 764,
+      "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c"
+    },
+    "readback-cmd__circula__fileident_unix.go": {
+      "bytes": 2164,
+      "sha256": "8f037f4000f40902abe36d76e19f2ee2c1ad48912ba0b338ffdc37b1abb9a6f0"
+    },
+    "readback-cmd__circula__lock_symlink_unix_test.go": {
+      "bytes": 1365,
+      "sha256": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b"
+    },
+    "readback-go.mod": {
+      "bytes": 863,
+      "sha256": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23"
+    },
+    "readback-go.sum": {
+      "bytes": 6211,
+      "sha256": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330"
+    },
+    "request.json": {
+      "bytes": 10483,
+      "sha256": "f341b20301f079971b6c2d7fce7ff35804a7208c84ea1c45e8cb15dc5d73fa3c"
+    },
+    "run_mock_tests.py": {
+      "bytes": 594,
+      "sha256": "a68bc3426de1dd5de9a0ce3cc256b0027ccfec734328f1befdee7045cd11f60b"
+    },
+    "serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "test_candidate_inventory.py": {
+      "bytes": 8371,
+      "sha256": "1bdb043227e3a93e176491eabe70126b8883d7971a19624f7747f4ddf3db2da4"
+    },
+    "test_controller.py": {
+      "bytes": 20218,
+      "sha256": "7c68edd8f8e70d44b6561f4b0e541cfc4157c0c6fe8f81e4f8ea66e53573886f"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "test_profile_bindings.py": {
+      "bytes": 8169,
+      "sha256": "4d2fb086708f6b51cff93fc8b065d79bd59d5022d38daa32278f0c20024a0975"
+    },
+    "workflow.yml": {
+      "bytes": 3596,
+      "sha256": "096a44bc884357f00cba70c866bc330ef9cdc7143be8c31d8263c116c88fe35a"
+    },
+    "writer-checks.json": {
+      "bytes": 19514,
+      "sha256": "a5f7dd38785934f9dbce72e064354a5d7519bb06943f9ad3ee02a1ce711aab02"
+    },
+    "writer-checks.py": {
+      "bytes": 14518,
+      "sha256": "db79cfaed4dd3ec5f6fd25da4c65662945c4682262502846f5dce612ba79ea81"
+    },
+    "writer-repair-unittest-diagnostic1.stderr.txt": {
+      "bytes": 5012,
+      "sha256": "92b2c3d2a72ea6ea749540b1d4855b82cd64e108a51a56a7b0f7461b2a18e6d6"
+    },
+    "writer-repair-unittest-diagnostic1.stdout.txt": {
+      "bytes": 3215,
+      "sha256": "873b2c5c46ce7ca7d822548f790c6f681e2677b8c2abdaed573d7ce6744782e4"
+    },
+    "writer-repair-unittest.stderr.txt": {
+      "bytes": 5012,
+      "sha256": "0d3fcfc6ad81efb73eccd4bd524ce9187b6b32e980328edefc212ef6710edf94"
+    },
+    "writer-repair-unittest.stdout.txt": {
+      "bytes": 3214,
+      "sha256": "65532e807aadb8107b06fb4aa6795f3412110e2c1e4cb63da1f6febffacad6f1"
+    },
+    "writer-unittest.stderr.txt": {
+      "bytes": 4248,
+      "sha256": "5c13a93aa464ae8c6f3219ecc244bc025a9a9189542204fbf47ee4f04c895b8a"
+    },
+    "writer-unittest.stdout.txt": {
+      "bytes": 3204,
+      "sha256": "4a104bf2b395c159f2c8d330b0d26d7d826ec3f10202b7d021fbbce482b16abc"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    },
+    "zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "main_observed": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "payloads17_byte_exact_windows_candidate": {
+    "cmd/circula/backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "cmd/circula/lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "cmd/circula/lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "cmd/circula/lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "cmd/circula/backup_retention.go": {
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "cmd/circula/serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "cmd/circula/backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "cmd/circula/backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "cmd/circula/backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "cmd/circula/backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "cmd/circula/zz_backup216_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "cmd/circula/zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "cmd/circula/zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "cmd/circula/zz_retention_remove_errors_test.go": {
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    },
+    "cmd/circula/fileident_link_other.go": {
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+    },
+    "cmd/circula/fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "cmd/circula/zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "original_source10_preimages": {
+    "cmd/circula/backup_verify.go": {
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "cmd/circula/lock_unix.go": {
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "cmd/circula/lock_windows.go": {
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "cmd/circula/lock_other.go": {
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "cmd/circula/backup_retention.go": {
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "cmd/circula/serve.go": {
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "cmd/circula/backup_retention_test.go": {
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "cmd/circula/backup_test.go": {
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "cmd/circula/backup_rollback_test.go": {
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "cmd/circula/backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    }
+  },
+  "modulepins_equal_last_closed_linux": true,
+  "original_unix_and_other_helpers_and_positivezero_test_exact_source_bytes": true,
+  "old26roots31subs_preserved": true,
+  "new_root": "TestZeroFileRefusesReplacedName",
+  "required_counts_per_mode": {
+    "roots": 27,
+    "subtests": 31,
+    "identities": 58,
+    "terminals_with_package": 59
+  },
+  "ast_preservation": {
+    "changed_existing": [
+      "create_candidate",
+      "main",
+      "validate_pass_events",
+      "workflow_admission"
+    ],
+    "added": [
+      "validate_go_list"
+    ],
+    "unchanged_existing": [
+      "capacity",
+      "check_retention_result",
+      "cleanup_process_group",
+      "digest",
+      "execute",
+      "git",
+      "initialize",
+      "input_sdk_binding",
+      "interrupted",
+      "native_go_execution",
+      "observed_retention_run",
+      "parse_meminfo",
+      "require",
+      "run",
+      "sample_capacity",
+      "save",
+      "save_bytes",
+      "source_binding",
+      "source_manifest",
+      "sync_dir"
+    ]
+  },
+  "oracle_ast_only_count_and_count_message_updates": true,
+  "V2_vs_V1_AST": {
+    "only_runtime_function_changed": "create_candidate",
+    "only_expression_change": "sort actual full porcelain lines by path using line[3:] before full-line list comparison; no set conversion or status/path removal",
+    "other_runtime_functions_AST_equal": 24,
+    "staged_strict_comparison_unchanged": true,
+    "constant_changes_only": [
+      "MESSAGE",
+      "PREFIX",
+      "WORKFLOW_PATH",
+      "EVIDENCE"
+    ]
+  },
+  "byte_diff_review": {
+    "qualify.py": {
+      "old": {
+        "bytes": 47807,
+        "sha256": "0c67f0e9c0ce7e4cdddd20807e358786f227b6be7582bed9854815068f9f6fa2"
+      },
+      "new": {
+        "bytes": 49688,
+        "sha256": "d4a43f875e6898f739dfb8614863b4cf45c98fd3c8f7595797beade5fe1450fa"
+      },
+      "byte_exact": false,
+      "diff_file": "review-linux-v2-prelaunch-diff-qualify-py.raw",
+      "diff_bytes": 22949,
+      "diff_sha256": "51e80fc93b7263be216404cff4ece8402b6b33827a087cc02f8a9d697375d86b"
+    },
+    "workflow.yml": {
+      "old": {
+        "bytes": 3486,
+        "sha256": "7ca35613109511db70b16b75c8b434b5067b18400a9c32541b1456cdcdd45443"
+      },
+      "new": {
+        "bytes": 3596,
+        "sha256": "096a44bc884357f00cba70c866bc330ef9cdc7143be8c31d8263c116c88fe35a"
+      },
+      "byte_exact": false,
+      "diff_file": "review-linux-v2-prelaunch-diff-workflow-yml.raw",
+      "diff_bytes": 4316,
+      "diff_sha256": "48779c6102b73f70b47644067ff2890eb612f65284e0ae54a9aeeaa3bf6a97a2"
+    },
+    "request.json": {
+      "old": {
+        "bytes": 9072,
+        "sha256": "00e918dc1915ca4a19c3c8276876f59384104116e523a994683b553f7bd61016"
+      },
+      "new": {
+        "bytes": 10483,
+        "sha256": "f341b20301f079971b6c2d7fce7ff35804a7208c84ea1c45e8cb15dc5d73fa3c"
+      },
+      "byte_exact": false,
+      "diff_file": "review-linux-v2-prelaunch-diff-request-json.raw",
+      "diff_bytes": 6614,
+      "diff_sha256": "5cff918d35e3cf632560952bd054cf87f50bdfc33af26a34549060990818165a"
+    },
+    "test_controller.py": {
+      "old": {
+        "bytes": 20022,
+        "sha256": "ae19e1b35dd453161fce670d5e407c9f49d8cb3c216c3279a159307ab6b65947"
+      },
+      "new": {
+        "bytes": 20218,
+        "sha256": "7c68edd8f8e70d44b6561f4b0e541cfc4157c0c6fe8f81e4f8ea66e53573886f"
+      },
+      "byte_exact": false,
+      "diff_file": "review-linux-v2-prelaunch-diff-test_controller-py.raw",
+      "diff_bytes": 2808,
+      "diff_sha256": "acd40bbc361814e727869fb79ed07bca0b30e87611030122d0f07825a6e4a2a8"
+    },
+    "native_controls.py": {
+      "old": {
+        "bytes": 3571,
+        "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+      },
+      "new": {
+        "bytes": 3571,
+        "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+      },
+      "byte_exact": true,
+      "diff_file": "review-linux-v2-prelaunch-diff-native_controls-py.raw",
+      "diff_bytes": 0,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test_native_controls.py": {
+      "old": {
+        "bytes": 2940,
+        "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+      },
+      "new": {
+        "bytes": 2940,
+        "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+      },
+      "byte_exact": true,
+      "diff_file": "review-linux-v2-prelaunch-diff-test_native_controls-py.raw",
+      "diff_bytes": 0,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "independent_execution": {
+    "command": [
+      "python",
+      "-B",
+      "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/review-linux-v2-prelaunch-checks.py"
+    ],
+    "exit": 0,
+    "methods_pass": 40,
+    "author_methods": 32,
+    "independent_methods": 8,
+    "skip": 0,
+    "fail": 0,
+    "error": 0,
+    "unmocked_process_tripwires": true,
+    "temp_writes_relocated": "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/review-linux-v2-prelaunch-RAW",
+    "profile_before_after_equal": true
+  },
+  "execution_raw": {
+    "review-linux-v2-prelaunch-mocks.stdout.raw": {
+      "bytes": 3213,
+      "sha256": "6ea05ffa51591e517823ac1d02ca3571c36758be92bfeac3b92d6a80480d49d1"
+    },
+    "review-linux-v2-prelaunch-mocks.stderr.raw": {
+      "bytes": 6129,
+      "sha256": "90cb4f15f806ac22ee3d853b6397daee7dba2c48ef34689eed9b37744dd8732e"
+    }
+  },
+  "mutation_controls": [
+    "All58 identities missing/duplicate terminal/terminal after package (174 variants)",
+    "New positivezero skip/fail and panic/fatal/forbidden output taint",
+    "Actual workflow symlink refusal before capacity or child",
+    "All10 source preimage mutations rejected before any candidate write/stage",
+    "SDK and input byte mutations refused at phase boundary"
+  ],
+  "V2_independent_inventory_controls": {
+    "retained_V1_RAW_plus_reversed_plus24_seeded_permutations": 26,
+    "all17_each_missing_duplicate_status_rogue_unstaged_mutants": 68,
+    "all17_each_missing_duplicate_status_rogue_staged_mutants": 68,
+    "native_V1_RAW_sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+    "private_real_Git_fixture_rerun_by_reviewer": false
+  },
+  "writer_private_Git_fixture_review": {
+    "receipts": 7,
+    "RAW_streams": 14,
+    "all_exit0_empty_stderr_and_rehashed": true,
+    "actual_status_RAW_exact_V1_647bytes": true,
+    "actual_staged_RAW_exact17_status_paths": true,
+    "control_stops_at_mocked_tree_gate": true,
+    "limits": "Synthetic ten-file private Git baseline and seventeen payload copies; not actual source942 checkout, candidate tree, Go SDK or native qualification."
+  },
+  "workflow": {
+    "prefix": "reconciliation/2026-12-26-backup216-singlelink-repair/linux-profile-v2",
+    "path": ".github/workflows/circula-backup216-singlelink-linux-native-v2.yml",
+    "message": "Qualify isolated PR216 confirmed link callers Linux V2 20261226",
+    "nested_prefix_reaches_receipt_root": true,
+    "pre_sdk_actual_workflow_byte_binding": true,
+    "source_and_receipt_separate": true,
+    "pinned_actions_unchanged": true,
+    "only_request_path_triggered_coordinator_push_exact_message": true
+  },
+  "launch_transition": {
+    "prepared_request_sha256": "f341b20301f079971b6c2d7fce7ff35804a7208c84ea1c45e8cb15dc5d73fa3c",
+    "allowed_changes_only": {
+      "status": [
+        "PREPARED_NOT_OPEN",
+        "OPEN"
+      ],
+      "launch_authorized": [
+        false,
+        true
+      ]
+    },
+    "serialization": "json.dumps(request, indent=2) + newline, existing insertion order preserved",
+    "expected_open_request_sha256": "3aef4a7351595a247f427310236a6d86e63c9e4eca102e0e00697000d86727bd",
+    "root_only_after_fresh_claim": true,
+    "no_transition_performed_by_reviewer": true
+  },
+  "preserved_controls": [
+    "Explicit source GOMOD/GitDir/WorkTree/Index and buildvcs=true; source baseline/candidate manifests and clean sole-parent commit",
+    "Readonly gofmt -l all17 with RAW -d then fail; exact Go1.26.12 Linux/amd64 CGO1 and hashed six tools",
+    "Unix helper compiled; Windows helper/C4/direct Windows test ignored; strict zeroSkipFail normal/race JSON",
+    "Four POSIX process-group controls with RAW/error capture; cleanup errors fatal",
+    "Source/input/SDK boundary and final checks, failure receipts, complete RAW evidence manifest"
+  ],
+  "limits": [
+    "Native Linux acceptance remains unexecuted; old94f4 Linux/Mac qualification does not qualify new942 candidate.",
+    "POSIX groups and cooperative poll/time/output bounds; escaping descendants not contained; no hard RSS/output cap.",
+    "Linux MemAvailable kernel estimate is neither reservation nor immediate availability guarantee.",
+    "No formal approval, protection, adoption, integrationauthority transfer, productrefs/main merge or deployment claim.",
+    "SEC026/GOV021/reviewerrecovery/auditconflict/PR177 defaults/future15/CPS/practicalmail/privacy/licence/release and TLS/stamping boundaries preserved by unchanged source scope; no secret-env reads or oldroot cleanup."
+  ],
+  "findings": []
+}
