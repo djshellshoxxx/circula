@@ -1,0 +1,184 @@
+{
+  "status": "INDEPENDENT_COMPOSED_TREE_METADATA_REVIEW_PASS_ONLY",
+  "baseline": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "before_files": 2707,
+  "candidate_files": 2710,
+  "modified_existing_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backupcrypt.go"
+  ],
+  "added_paths": [
+    "cmd/circula/fileident_link_other.go",
+    "cmd/circula/fileident_link_windows.go",
+    "cmd/circula/zz_singlelink_windows_test.go"
+  ],
+  "unchanged_metadata_entries": 2705,
+  "all14_saved_receipts_checked": [
+    {
+      "index": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 1,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "2064ce637ba820d11160869e2e8798edaa9a3f597b00bf554e72baa486549290"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 3,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "0f25361ef9e1c601833e5f6caebaec4cb09bfd09191a4d9c9b959b7732e82d64"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 4,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 5,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "2653be76eb3783abe1eb25bf007edc2c3390a65267b83fe3c2cdb82f278d1989"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 6,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 7,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "f2214b2197a37071eecd6f4387c8a7a5ed3131d306a6f42ace44c64a1e81e80e"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 8,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 9,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "30d7f9b4468c7ab207c6c131b4903fcf1d91673d7bbd32792f7a0b88c282b80a"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 10,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 11,
+      "stdout": {
+        "bytes": 41,
+        "sha256": "4f3a7c0f504ef70897a875d73465347e30d59e75dc3bce00d811ea7e23699354"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 12,
+      "stdout": {
+        "bytes": 278945,
+        "sha256": "3368cf6a5a87e2b5ae4710494f2f700802a53c755dc81a47b35b4366b902b4a2"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "index": 13,
+      "stdout": {
+        "bytes": 279220,
+        "sha256": "d24a7566d1ca30d26081f90c1fbf05d4cf8566ca68b32848c96011876ffd5a43"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "saved_and_live_ls_tree_identical": true,
+  "both_tree_hashes_rebuilt_from_all_leaf_metadata": true,
+  "all5_changed_blob_identities_recomputed_from_frozen_bodies": true,
+  "preimages_bound_to_patch_baseline": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "original_source_and_SDK_baseline_separate": "6e7c999b7c02ff4f3f85256b68235c8f923a921f/tree5ab754376332c0ca38c0925766450594730c73a0",
+  "original_platform_helpers_and_positivezero_test_metadata_unchanged": true,
+  "tree_proof": {
+    "bytes": 6360,
+    "sha256": "3d0ba2638333c6197f752db8218f5149e07364c2f9e76d970cc7f1640949466a"
+  },
+  "bounds": "Metadata composition proof only; missing unchanged bodies permitted, no full checkout/original commit ancestry/source-all-body/Goformat/native compilation/runtime/SDK acceptance."
+}

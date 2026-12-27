@@ -1,0 +1,161 @@
+{
+  "status": "ACCEPTED_FROZEN_PREPARED_PROFILE_ONLY_NATIVE_UNEXECUTED",
+  "reviewer": "/root/singlelink_review",
+  "reviewer_finished": true,
+  "native_review_finished": false,
+  "formal_approval": false,
+  "native_accepted": false,
+  "native_execution": "UNEXECUTED",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "tracked_paths": 2710,
+  "main_observed": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "source_review": {
+    "bytes": 10202,
+    "sha256": "7140d408304479971fea75b782be6e6e7fa1796cdaaf5023c2a68b85da9d698f"
+  },
+  "checks": {
+    "bytes": 15633,
+    "sha256": "4027881dafc0713048c1e4e2f785abdf124d6cede099a9a7f0cf52c2de00fea0"
+  },
+  "request": {
+    "status": "PREPARED_NOT_OPEN",
+    "launch_authorized": false,
+    "bytes": 3345,
+    "sha256": "f2c76d7d6de2127b13c6340fb99950f3444767c1e853e86f253d9eeb42a48b7f"
+  },
+  "prepared_request_byte_equal": true,
+  "payload_count": 17,
+  "modified_original_paths": 10,
+  "added_paths": 7,
+  "request_input_pins": 24,
+  "controller": {
+    "bytes": 18767,
+    "sha256": "0488e8379c696645c9642266fac3bf15e67d4e8934918c0dfedda8e0cad01260"
+  },
+  "oracle": {
+    "bytes": 5348,
+    "sha256": "e0efdb4462698de6f275d8082e9ee577da7a6591466de117da7e11e471ed557c"
+  },
+  "workflow": {
+    "bytes": 2623,
+    "sha256": "9afc17c2eaaa607f702e6b10a3a593cd77f3905e93b67a1c8792b38c7594a2e4"
+  },
+  "candidate": {
+    "bytes": 3997,
+    "sha256": "192a2179f0032bafed09a3747c4927ce7a6b70a33484fc0c9a1ef2ada13c9e53"
+  },
+  "profile": {
+    "bytes": 6493,
+    "sha256": "d6b6952cf874a8bb2b6caddb2b061ca6d12f70dcbeed79e4daa261e83fee8469"
+  },
+  "writer_checks": {
+    "bytes": 17548,
+    "sha256": "100d2fad4539d87bbefbad34e995e5e22bec70d174674f736e1205377789cdfa"
+  },
+  "mock_tests": [
+    {
+      "label": "author",
+      "methods": 33,
+      "exit": 0,
+      "skips": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 4678,
+        "sha256": "7122f56bee05d1537643f79d79df7708cd6ffea3a1a577f7420c0dde697af44d"
+      },
+      "summary": [
+        "Ran 33 tests in 2.301s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "label": "independent",
+      "methods": 8,
+      "exit": 0,
+      "skips": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 1126,
+        "sha256": "70c79cec819bd0248782d88e1eeda3cb9c77c5cfa27ea17dc1538a34dfe1c5e5"
+      },
+      "summary": [
+        "Ran 8 tests in 0.026s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "source_identity_accounting": {
+    "selected_roots": 31,
+    "actual_source_definitions": 31,
+    "unix_build_excluded": 1,
+    "original_windows_skip": 1,
+    "required_pass_roots": 29,
+    "required_pass_subtests": 35,
+    "required_pass_test_identities": 64,
+    "required_package_pass": 1,
+    "required_terminal_events": 66,
+    "bounds": "Source-derived expectation and synthetic streams only; no Go test discovery/runtime observed."
+  },
+  "independent_findings": [
+    "All17 payload bytes and Git blobs match accepted942tree; 10 nativeprofile preimages are exact original6e7 bodies, separate from the3ca supplement baseline. Original12 otherpayloads and all existing assertions remain exact.",
+    "Every selected root has a unique definition in the combined156-file Go package source. The original29-root selection and35subtests are unchanged; original ordinaryzeroing/replaced-name root and direct Windows hardlink root are both required.",
+    "Native GoList gate requires backupcrypt, originalfileident_other, newWindowshelper, originalpositivehardeningtest and newdirecthardlinktest; nonWindowshelper must be ignored/excluded, alongside existingUnixlock/test exclusions.",
+    "All24 request pins match frozeninputs; request/preparedrequest remain identical and false/notopen. Temp OPEN input copies pass binding, while incomplete/tampered inputs and wrongsource/module/compiler/stamping/workflow reject in mocks.",
+    "Windows runtime/nativecontrols and their two test files are byte equal to the retained oldWindows versions. Whole controller main body is verbatim except2710 pathcounts andresultlabel; manifest/nativeSDKbinding functions unchanged; strictoracle differs only in numericnewidentityaccounting.",
+    "33 author mock methods and8 independent behavioral methods allPASS with zero skips. Independentcontrols reject missing/skipped/failing newroots, invalidnestedlifecycles/duplicates/unknownpackages, missingnewGoListfiles, incompletepins and incorrectnativeGoenv.",
+    "Workflow preserves pinnedactions, contentsread, coordinatorpushscope, noncancellingSHAconcurrency, two LFcheckouts without credentials, preSDKrequest/workflow/capacityadmission and always-artifactcapture. Nestedactualworkflowpath is gated against frozenworkflowbytes.",
+    "PreviousWindows request remains CLOSED/false with original closureSHA2567561bfc09bf15f1d48441e8690684ef58ea7046cf02a6e2a920e3f941035b3b1; oldprofile not mutated/retried."
+  ],
+  "findings": [],
+  "required_next_steps": [
+    "Root alone may authorize/publish the new profile after current ownership/source checks. Actualpublishedworkflow and OPEN request bytes need exact final readback review; this report accepts only the frozen preparedinputs.",
+    "Fresh native Windows execution must reach nativehelpercontrols, source/SDK/Goenv/stamping/GoList/format/compile gates, the exact31-root selection and strict64PASSidentity/66terminal oracle, then final source/SDK/Git/input gates.",
+    "Preserve full original artifact/log/command/helper stdout/stderr RAW and failure evidence. Independent native review must distinguish reached/missing boundaries and observed identities; no oldresulttransfer or unchanged retry."
+  ],
+  "bounds": [
+    "Only Python standard-library mocks and static source/hash/metadata review ran here; no Go/SDK/nativeWindows/browser/actualcontroller/wrapper probe, CI launch or publication.",
+    "No nativeSDK readiness/nativepass/fullsuite/fullPR/race/formalapproval/protection/merge/mainactivation is inferred. PriorWindowsRED3ca and Linux/Mac94f4 remain qualified only within their originalbounds.",
+    "SDK six-file hashes and full tracked source manifests are phase observations, not continuous monitoring/allSDK bodyproof. Setup-Go/artifactactions are outside childpolling.",
+    "Popen precedes JobObject assignment, so spawn window is uncontained; fixture0.5s headroom is not assurance. Disk/RAM/output polling is cooperative, no reservation/hardRSS/outputcap; output overshoot and no separate finaloutputlimitcomparison remain.",
+    "Runtime retains1GiB/3.5GiBadmission,512MiB/2GiBaborts,0.2spoll,128MiBpolledoutput,900schild/1800sroot/40minjob andGo700MiBsoft/p2; no wholehostaudit or continuoussourceSDKmonitoring.",
+    "SelectednormalWindowsCGO0 syntheticfixtures only. Originalpublichelpercontrols do not establish arbitraryACL/backendreparse/junction/pathrace/actualunlinkdenial/realdata/30dayacceptance.",
+    "Sourcefix retains inheritedWindowswrite-open/pathrace/laterhardlinkaddition/SameFileReFSidentity limitations and nonWindowsnonUnix permissivefallbackUNFIXED. Best-effortoverwrite is not physicalerasure."
+  ],
+  "authority_and_holds": "Root solepublisher/coordinator NEVER main. Global/source/integrationowner ACTIVE/workers_finishedfalse/unreconciled; no authoritytransfer. SEC026/GOV021/reviewerrecovery/auditconflict/PR177defaults/15futuremodules/CPS/practicalmail/privacyholds remain. No E2Eglobalsetup, realdata, licensing, paidAPI, secret-env, TLS/stampingweakening, historyrewrite, refdeletion or oldrootcleanup.",
+  "reviewed_request_open_transition": {
+    "accepted": true,
+    "root_may_apply_only_this_delta": true,
+    "from": {
+      "status": "PREPARED_NOT_OPEN",
+      "launch_authorized": false
+    },
+    "to": {
+      "status": "OPEN",
+      "launch_authorized": true
+    },
+    "only_changed_top_level_keys": [
+      "status",
+      "launch_authorized"
+    ],
+    "all24_input_pins_and_all_other_request_values_immutable": true,
+    "frozen_prepared_request": {
+      "bytes": 3345,
+      "sha256": "f2c76d7d6de2127b13c6340fb99950f3444767c1e853e86f253d9eeb42a48b7f"
+    },
+    "exact_expected_open_request": {
+      "bytes": 3331,
+      "sha256": "9061d826e4192b292a0c4a09f490744b07a976963617716b4c327ae2638433a7"
+    },
+    "scope": "Root-only newprofile request admission transition. Source/controller/oracle/profile/workflow/payloads/preimages and24pins remain frozen; no oldrequest/profile mutation. This is prelaunch technical review, not formalapproval or nativeacceptance. Actualpublishedreadback must match before rootlaunch."
+  }
+}

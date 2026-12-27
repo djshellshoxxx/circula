@@ -1,0 +1,149 @@
+{
+  "status": "ACCEPTED_FROZEN_SOURCE_AID_ONLY_NATIVE_UNEXECUTED",
+  "reviewer": "/root/singlelink_review",
+  "reviewer_finished": true,
+  "formal_approval": false,
+  "source_review_accepted": true,
+  "native_accepted": false,
+  "native_execution": "UNEXECUTED",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "apply_after_combination": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "composed_tree_reviewed": true,
+  "composed_tree_bound": "Independent all-leaf metadata hash reconstruction, saved/live Git ls-tree equality,14 original RAW receipts checked; only5 frozen paths differ from3ca and2705 entries unchanged. Metadata-only proof; source/SDK baseline remains6e7/tree5ab.",
+  "review_source": {
+    "bytes": 45244,
+    "sha256": "0e28d0a87cd9c7d07a1e9420708b702016c8a341a3d8f29d69f229187c212521"
+  },
+  "preimages": {
+    "backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259",
+      "git_blob": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "git_blob": "7e45bf275fd0448dc570f960d2230304cc8d1fd7"
+    }
+  },
+  "candidate_sources": {
+    "backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+      "git_blob": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    "backup_retention.go": {
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc",
+      "git_blob": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    "fileident_link_other.go": {
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f",
+      "git_blob": "2f0975158da09e244296f37963097195b994b203"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3",
+      "git_blob": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    }
+  },
+  "new_test": {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "bytes": 1229,
+    "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+    "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+    "root": "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+    "review": "Real nonzero fixture plus os.Link and regular/SameFile witness precede direct zeroFile; both aliases must retain bytes and identity. No skip, mock, query bypass, or existing assertion change. Complementary original TestZeroFileRefusesReplacedName positive assertion must pass; together they reject constant-false overwrite admission."
+  },
+  "patch": {
+    "bytes": 5273,
+    "sha256": "91023a9d341b8c89f324e056b006974eec9939f6d97af3aeda6f4ec0284c3c0a",
+    "git_blob": "28096ff6cdf91488e03dafe2b7988d79146afae6"
+  },
+  "writer_metadata": {
+    "writer-checks.json": {
+      "bytes": 5837,
+      "sha256": "fbdff6bcb98192c1cec43dc97106337fde461955acbe09375e4a5184b60f0f80",
+      "git_blob": "622d9520b513fe5c49f88e1fb3f8fbaa008b03dd"
+    },
+    "writer-notes.json": {
+      "bytes": 5267,
+      "sha256": "b3735982aeeefc76f035c793d701626e36a6ff0c034a2377e03b5eb5547083d4",
+      "git_blob": "19212c967f3152b4de83da9f24777bfe8540e237"
+    },
+    "caller-audit.json": {
+      "bytes": 6097,
+      "sha256": "1b86694f4bdc5375178f7289ca8eb3953e7ab20f17c0c8de36166774905044ac",
+      "git_blob": "20a18e674fb1d6dde1f181268724c0ff17ed0c3b"
+    },
+    "source-derived-acceptance.json": {
+      "bytes": 3941,
+      "sha256": "6f913dbd7d639248fedc55e08b2ac11f83b92d35a3514a650f46c20cfdce91d7",
+      "git_blob": "1115fab5b55284cd55e38f78a7967afe594b0101"
+    }
+  },
+  "independent_evidence": [
+    "All149 original top-level package Go body Git blobs and exact path set independently recomputed and matched pinned source tree metadata; all original singleLink uses audited.",
+    "Only two original backupcrypt overwrite-gate substitutions and one previous-combination retention overwrite-gate substitution; old13 input payload hashes intact, other12 candidate payloads and all existing test assertions unchanged.",
+    "Independent fresh Git apply --check --whitespace=error and apply succeed; exactly5 resulting files match frozen bodies. No Go/SDK/native/wrapper/browser execution occurred.",
+    "Original !unix singleLink true admits hardlink callback in retained Windows run52020117019. Callback t.Fatal proves unsafe admission, not actual byte corruption.",
+    "Rejected constantfalse draft would fail unchanged original positivezeroing assertion. Final Windows-specific helper retains the ordinary count1 path and delegates all non-Windows legacy semantics.",
+    "New test establishes real hardlink fixture, verifies regular/SameFile identity, directly calls zeroFile and checks both aliases bytes/identity. No skip/mock/query waiver; meaningful complementary negative to original positivezeroing assertion."
+  ],
+  "caller_review": {
+    "secureRemove": "Windows nofollow read-only metadata handle must confirm same regular disk file, count1 and nonreparse/nondirectory attributes before zeroFile; handle closes on return. Existing unconditional os.Remove remains outside admission check.",
+    "zeroFile": "Existing inspected/open identity test remains; new helper rechecks regular identity and queries count through SyscallConn.Control on the actual borrowed write handle. Errors or count!=1 refuse writes; existing close, write-size loop and sync unchanged.",
+    "removeRetentionArtifactUsing": "Only callback admission changes. Missing/nonregular handling, checked unlink, errno matching/error privacy, complete-prefix/order/keeper/trust/defaultwipe policy remain unchanged.",
+    "cleanup_transitive": "decryptFile, secureRemoveAll, secureRemoveDB and leased-work cleanup retain existing unlink/recursive cleanup behavior; optional overwrite refusal does not prevent their removal attempts."
+  },
+  "windows_query_review": {
+    "metadata_access": 0,
+    "creation": "OPEN_EXISTING",
+    "share": "READ|WRITE|DELETE",
+    "final_entry": "FILE_FLAG_OPEN_REPARSE_POINT",
+    "api": "GetFileInformationByHandle",
+    "requirements": [
+      "nonnull regular supplied FileInfo",
+      "owned metadatahandle closed; actual writehandle only borrowed",
+      "fresh f.Stat regular and os.SameFile identity",
+      "SyscallConn and Control success",
+      "GetFileType success and FILE_TYPE_DISK",
+      "GetFileInformationByHandle success",
+      "NumberOfLinks exactly1",
+      "neither DIRECTORY nor REPARSE_POINT attributes"
+    ],
+    "failure_policy": "False means refuse optional overwrite; existing unlink attempt remains. No data write, truncate, delete, ACL/security, ownership or privilege mutation in metadata query."
+  },
+  "official_reference_urls": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/ns-fileapi-by_handle_file_information",
+    "https://go.dev/src/os/types_windows.go",
+    "https://go.dev/src/syscall/types_windows.go"
+  ],
+  "remaining_risks_and_bounds": [
+    "Formatting/native compilation/runtime are UNEXECUTED; source review is not SDK readiness, Windows pass, race/fullsuite/fullPR/formal/protection/main or activation acceptance.",
+    "Non-Windows !unix original unconditionaltrue linkcount permissiveness remains UNFIXED under the explicit narrow Windows scope. No all-platform hardlink guarantee.",
+    "Count observation is not atomic against later hardlink creation. Windows write-open retains overwriteOpenFlags0 and remains path based; no universal nofollow/hostile-parent/junction/reparse/pathrace safety is claimed.",
+    "Windows os.SameFile filesystem identity limitations, including documented64-bit ReFS identity bounds, remain inherited.",
+    "Unsupported, inaccessible, long or remote metadata/identity queries may refuse optional overwrite; normal unlink still attempts cleanup. Best-effort overwriting is not physical erasure.",
+    "Old Linux/Mac94f4 and retained WindowsRED3ca results do not qualify this new source composition; no blanket pass transfer or unchanged profile retry.",
+    "Public helper probe controls do not establish arbitrary ACL/backend reparse/junction or real-data behavior; original RAW is preserved and no lost RAW reconstruction promise is made."
+  ],
+  "required_next_evidence": [
+    "Root final composition942eb30bec25c5a236aaeb8d6af31b91702f837a/2710 paths independently metadata-reviewed; native qualification must bind this exact composition and source/SDK baseline6e7, with supplement applied only once.",
+    "Fresh Windows source-bound profile includes unchanged retained hardlink callback assertion, original TestZeroFileRefusesReplacedName positive/replacement checks, and new TestZeroFileLeavesWindowsHardLinkedDataIntact, with updated identity/count/oracle/source/final gates.",
+    "Native GoList confirms Windows helper selection and !windows helper exclusion; readonly formatting and compilation gates precede test acceptance. Affected Unix wrapper behavior needs source-bound native gates.",
+    "No original assertion weakening, new skip, old closed profile mutation, unchanged retry or formal approval inference."
+  ],
+  "findings": [],
+  "authority": "Root sole publisher, coordinator NEVER main. Global/source/integration owner ACTIVE/workers_finished=false/unreconciled; own review completion does not transfer integration or formal approval authority.",
+  "holds": "SEC026/GOV021/reviewer recovery/audit conflict/PR177 default retention/15 future modules/CPS/practical mail/privacy holds preserved. No E2E global setup, real data, license selection, paid API, secret-env, TLS/stamping weakening, history rewrite, ref deletion, old-root cleanup, Go/SDK/browser/wrapper probe or native launch/publication.",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "candidate_tracked_paths": 2710,
+  "review_tree": {
+    "bytes": 5512,
+    "sha256": "efce76e4681f45867d28b8f578a6933af2d497a2eebd40c8d6c3fe1a0b457092"
+  }
+}

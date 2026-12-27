@@ -1,0 +1,207 @@
+{
+  "status": "ROOT_NATIVE_METADATA_TREE_PROOF_ONLY",
+  "baseline": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "before_files": 2707,
+  "candidate_files": 2710,
+  "changed": [
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "file": "backupcrypt.go",
+      "blob": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    {
+      "path": "cmd/circula/backup_retention.go",
+      "file": "backup_retention.go",
+      "blob": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    {
+      "path": "cmd/circula/fileident_link_windows.go",
+      "file": "fileident_link_windows.go",
+      "blob": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    {
+      "path": "cmd/circula/fileident_link_other.go",
+      "file": "fileident_link_other.go",
+      "blob": "2f0975158da09e244296f37963097195b994b203",
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+    },
+    {
+      "path": "cmd/circula/zz_singlelink_windows_test.go",
+      "file": "zz_singlelink_windows_test.go",
+      "blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  ],
+  "unchanged_entries": 2705,
+  "commands": [
+    {
+      "argv": [
+        "read-tree",
+        "3ca60340cae46d5f64b56d809b5afcd09981a906"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/backupcrypt.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "2064ce637ba820d11160869e2e8798edaa9a3f597b00bf554e72baa486549290",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,b57badf380cbb12694f23d998617b484704f8fb4,cmd/circula/backupcrypt.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/backup_retention.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "0f25361ef9e1c601833e5f6caebaec4cb09bfd09191a4d9c9b959b7732e82d64",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,21637bffc20499206eec67b7710352c5c3c0b5b9,cmd/circula/backup_retention.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/fileident_link_windows.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "2653be76eb3783abe1eb25bf007edc2c3390a65267b83fe3c2cdb82f278d1989",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,032e38ba023e7e2182c86eafca17327c11dda5bd,cmd/circula/fileident_link_windows.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/fileident_link_other.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "f2214b2197a37071eecd6f4387c8a7a5ed3131d306a6f42ace44c64a1e81e80e",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,2f0975158da09e244296f37963097195b994b203,cmd/circula/fileident_link_other.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/zz_singlelink_windows_test.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "30d7f9b4468c7ab207c6c131b4903fcf1d91673d7bbd32792f7a0b88c282b80a",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,50e061f3af7f97134b7c9239c2ac2970e058a6af,cmd/circula/zz_singlelink_windows_test.go"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout_bytes": 41,
+      "stdout_sha256": "4f3a7c0f504ef70897a875d73465347e30d59e75dc3bce00d811ea7e23699354",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "3ca60340cae46d5f64b56d809b5afcd09981a906"
+      ],
+      "exit": 0,
+      "stdout_bytes": 278945,
+      "stdout_sha256": "3368cf6a5a87e2b5ae4710494f2f700802a53c755dc81a47b35b4366b902b4a2",
+      "stderr_bytes": 0
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "942eb30bec25c5a236aaeb8d6af31b91702f837a"
+      ],
+      "exit": 0,
+      "stdout_bytes": 279220,
+      "stdout_sha256": "d24a7566d1ca30d26081f90c1fbf05d4cf8566ca68b32848c96011876ffd5a43",
+      "stderr_bytes": 0
+    }
+  ],
+  "bounds": "Freshindex/additiveobjects/no refs;missingunchangedblobcontentsallowed/notfullcheckout-originalancestry/Goformatparsecompile-runtime."
+}

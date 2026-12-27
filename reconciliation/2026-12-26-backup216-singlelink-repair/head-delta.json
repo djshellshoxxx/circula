@@ -1,0 +1,15 @@
+{
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "b4a4d3adf4926ed168a3238552164cc96ad20a04",
+      "after": "2baacd47732ee90c459f8632880ad06db0d26511"
+    }
+  ],
+  "PR_added": [],
+  "PR_removed": [],
+  "PR_changed": [],
+  "bounds": "Metadata census264/33;broadersemanticincomplete29historicaluncertain;quietCI notforeigntermination"
+}

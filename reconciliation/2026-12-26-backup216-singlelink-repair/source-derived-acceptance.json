@@ -1,0 +1,58 @@
+{
+  "status": "REQUIRED_ACCEPTANCE_UNEXECUTED_SOURCE_DERIVED",
+  "native_executed": false,
+  "formal_approval": false,
+  "required_unchanged_assertions": [
+    {
+      "path": "cmd/circula/zz_retention_remove_errors_test.go",
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "roots": [
+        "TestRetentionRemovalStopsAtEveryArtifactFailure",
+        "TestRetentionRemovalCompletedPrefixAndOrder",
+        "TestRetentionRemovalCheckedHelper",
+        "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite",
+        "TestRetentionRemovalFullPositiveControl",
+        "TestRetentionRemovalNestedReportedErrorPrivacy"
+      ],
+      "critical": "TestRetentionRemovalRejectsNonregularAndHardlinkOverwrite callback must never run for established hardlink fixture; unlink succeeds and synthetic target bytes remain intact. TestRetentionRemovalCheckedHelper ordinarywipe must still receive1callback as its original singleLink expectation requires; FullPositiveControl must remove all artifacts."
+    },
+    {
+      "path": "cmd/circula/backup_path_hardening_test.go",
+      "git_blob": "62a616ba336f17bff975c66793312896e4280ed8",
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100",
+      "required_root": "TestZeroFileRefusesReplacedName",
+      "critical": "Original final ordinary-file positivezeroing expectation at lines76-78 stays unchanged and must pass on Windows; replaced-name negative assertion and existing platform-specific branch stay unchanged."
+    },
+    {
+      "path": "cmd/circula/backup_path_hardening_test.go",
+      "required_root": "TestSecureRemoveLeavesHardLinkedDataIntact",
+      "critical": "Original Windows skip remains unmodified; do not claim this original test provesWindows hardlinkbehavior. The retentionhardlinkcallback regression is the existing unskipped Windows acceptance."
+    }
+  ],
+  "required_native_gates": [
+    "New exactcombinedtree with this supplement applied once after combination3ca603; no oldaidsstacking.",
+    "Windows native GoList must select originalfileident_other.go plus newfileident_link_windows.go and exclude new!windowshelper.",
+    "ReadonlyGoformat allaffectedsource; nativecompiler for relevantpackage.",
+    "Preservedselectedretention/cleanup/proberegressiongates plus originalTestZeroFileRefusesReplacedName and newTestZeroFileLeavesWindowsHardLinkedDataIntact; no addedskips/expectationchanges.",
+    "Resultoracle/identity/completed-prefix/privacy/sourcepins/finalsnapshot gates must be updated only by root-owned newprofile and independentlyreviewed.",
+    "Unix selected native gates should establish wrapperrefactor preserved currentsemantics."
+  ],
+  "non_claims": [
+    "No test was executed here.",
+    "No selectedpass qualifies fullsuite/fullPR/race/ReFS/networkfilesystem/junction/hostile-parent/public-helper generalACL behavior.",
+    "No actualbytesoverwrite was proved by prior failing callback; retained RED remains unchanged untilnewqualification."
+  ],
+  "rejected_approach": {
+    "path": "rejected-constantfalse-draft",
+    "reason": "constantfalse preservesunlink but violates original ordinaryzeroingpositive assertion; rejected by root and neverpartofcurrentsupplement."
+  },
+  "required_new_assertion": {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "bytes": 1229,
+    "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+    "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+    "root": "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+    "purpose": "Actual Windows zeroFile write-handle hardlink guard; original ordinarypositive test is retained as complementary acceptance."
+  },
+  "new_assertion_fit": "Direct zeroFile on establishedrealWindows hardlinkpair exercisesactualwritehandleguard, beyond existingretentionoverwritecallbackadmission. Original positivezero test preventsalwaysrefuseoverwriting falsepositive."
+}

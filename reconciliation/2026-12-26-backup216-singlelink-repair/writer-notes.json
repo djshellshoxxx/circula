@@ -1,0 +1,100 @@
+{
+  "status": "FROZEN_SOURCE_AID_FOR_INDEPENDENT_REVIEW_NATIVE_UNEXECUTED",
+  "writer": "/root/singlelink_writer",
+  "writer_finished": true,
+  "root_sole_publisher": true,
+  "claim": "4dfcc72aa34f177547d237f6d1686a4610c68a1d",
+  "scope_adjustment_commit": "2baacd47732ee90c459f8632880ad06db0d26511",
+  "existing_PR_destination": 216,
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "apply_after_combination": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "apply_supplement_exactly_once": true,
+  "production_paths": [
+    "cmd/circula/backupcrypt.go",
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/fileident_link_other.go",
+    "cmd/circula/fileident_link_windows.go"
+  ],
+  "existing_production_substitutions": 3,
+  "scope": "Windows-specific confirmedlinkcountrepair; actualwritehandlecountquery; !windowsdelegatesunchangedlegacysemantics. Sourceaidonly, no refs/PR/main/activation/native execution.",
+  "candidate_sources": [
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+      "git_blob": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "cmd/circula/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc",
+      "git_blob": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    {
+      "path": "cmd/circula/fileident_link_other.go",
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f",
+      "git_blob": "2f0975158da09e244296f37963097195b994b203"
+    },
+    {
+      "path": "cmd/circula/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3",
+      "git_blob": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    }
+  ],
+  "patch": {
+    "bytes": 5273,
+    "sha256": "91023a9d341b8c89f324e056b006974eec9939f6d97af3aeda6f4ec0284c3c0a"
+  },
+  "preimages": {
+    "backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f"
+    }
+  },
+  "verification": [
+    "All149exactsourcebodyGitblobidentitiesrecomputed and matched pinnedtreeentries.",
+    "All13currentinputpayloadhashespreserved; candidatesreplace only authorizedretentiongate and leave other12payloads/assertionsverbatim.",
+    "Freshdirectorygitapply --check --whitespace=error and apply succeeded; reconstructed5files exactlymatch frozenbodies.",
+    "Only2backupcryptgate substitutions plus1retentiongate substitution; unlink/order/keeper/privacy loops remain identical.",
+    "No existing test/assertion/skip/default/config/license/dependency/activation changed; oneWindows-only directzeroFilehardlinktest added. No Go/SDK/native/browser/wrapperexecution.",
+    "New test establishes realhardlinkpair identity, directlycallszeroFile and requiresbothnonzeroaliascontentsandidentitypreserved; containsnoSkip."
+  ],
+  "spec_fit": "Preserve best-effortcleanup while refusingWindowsoverwritewithout confirmedactualhandlelinkcount1, regularidentityanddisknonreparseattributes. Readonlymetadataopen/query doesnotmodifyACLs/privileges orbroadenpolicy.",
+  "required_evidence": [
+    "caller-audit.json",
+    "source-derived-acceptance.json",
+    "writer-checks.json",
+    "audit/source-go-index.json",
+    "audit/source-tree-go-selection.json",
+    "audit/official-api-source-index.json"
+  ],
+  "remaining_risks": [
+    "Nativecompile/format/runtimequalificationpending; sourceonly mustnotbe reported as nativeaccepted.",
+    "Unknown!unixnonWindowsfallbackremainspermissive/unfixed byexplicitrootscopechoice.",
+    "Existingnonhostileparent/pathrace/linkaddition andWindowsSameFilefilesystemidentityboundsremain.",
+    "Windowswriteopenitselfisnotmadenofollow; helpermetadatahandleisnofollow andactualwritehandlecountchecked.",
+    "Optionaloverwritingmaybeskippedifmetadata/path/query/identityunsupportedor fails; existingnormalunlinkattemptpersists.",
+    "Existingbackup-restoredocumentationdescribesthepreviousWindowslinkcountlimitation; rootmayreconcileonlywithintaskscopeaftervalidation."
+  ],
+  "holds": "Global/source/integrationownerremainsACTIVE,workers_finishedfalse,unreconciled; nosource/PR/ref/mainadoptionorintegrationauthoritytransfer. SEC026/GOV021/reviewerrecovery/auditconflict/PR177defaults/15futuremodules/CPS/practicalmailholds preserved.",
+  "rejected_draft_retained": "rejected-constantfalse-draft, not referenced bycurrentsupplement.",
+  "formal_approval": false,
+  "native_executed": false,
+  "product_refs_changed": false,
+  "total_go_file_count": 5,
+  "production_source_file_count": 4,
+  "new_test": {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "bytes": 1229,
+    "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+    "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+    "root": "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+    "purpose": "Actual Windows zeroFile write-handle hardlink guard; original ordinarypositive test is retained as complementary acceptance."
+  }
+}

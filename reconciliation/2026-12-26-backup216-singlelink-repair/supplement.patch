@@ -1,0 +1,159 @@
+--- a/cmd/circula/backupcrypt.go
++++ b/cmd/circula/backupcrypt.go
+@@ -459,7 +459,7 @@
+ // guarantee the old blocks are gone; the file is in a 0700 directory and the
+ // disk should be encrypted too (docs/ops/backup-restore.md).
+ func secureRemove(path string) {
+-	if fi, err := os.Lstat(path); err == nil && fi.Mode().IsRegular() && singleLink(fi) { // #nosec G703 -- operator-controlled backup/restore staging or owned work entries; Lstat does not follow symlinks.
++	if fi, err := os.Lstat(path); err == nil && fi.Mode().IsRegular() && confirmedSingleLink(path, fi) { // #nosec G703 -- operator-controlled backup/restore staging or owned work entries; Lstat does not follow symlinks.
+ 		zeroFile(path, fi)
+ 	}
+ 	_ = os.Remove(path) // #nosec G703 -- removes the operator-controlled staging file or owned directory entry inspected above; Remove unlinks a final symlink itself.
+@@ -476,7 +476,7 @@
+ 	}
+ 	defer func() { _ = f.Close() }()
+ 	got, err := f.Stat()
+-	if err != nil || !got.Mode().IsRegular() || !os.SameFile(want, got) || !singleLink(got) {
++	if err != nil || !got.Mode().IsRegular() || !os.SameFile(want, got) || !confirmedSingleLinkFile(f, got) {
+ 		return
+ 	}
+ 	zero := make([]byte, 64<<10)
+--- a/cmd/circula/backup_retention.go
++++ b/cmd/circula/backup_retention.go
+@@ -381,7 +381,7 @@
+ 	if !fi.Mode().IsRegular() {
+ 		return fmt.Errorf("refusing to remove non-regular retention artifact %s", filepath.Base(path))
+ 	}
+-	if wipe && singleLink(fi) {
++	if wipe && confirmedSingleLink(path, fi) {
+ 		overwrite(path, fi)
+ 	}
+ 	if err := remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+--- /dev/null
++++ b/cmd/circula/fileident_link_other.go
+@@ -0,0 +1,10 @@
++//go:build !windows
++
++package main
++
++import "os"
++
++// Non-Windows targets retain their existing link-count checks.
++func confirmedSingleLink(_ string, fi os.FileInfo) bool { return singleLink(fi) }
++
++func confirmedSingleLinkFile(_ *os.File, fi os.FileInfo) bool { return singleLink(fi) }
+--- /dev/null
++++ b/cmd/circula/fileident_link_windows.go
+@@ -0,0 +1,63 @@
++//go:build windows
++
++package main
++
++import (
++	"os"
++	"syscall"
++)
++
++// confirmedSingleLink opens only a metadata handle to the final entry itself.
++// Unknown link counts or a changed identity cannot authorize an overwrite.
++func confirmedSingleLink(path string, want os.FileInfo) bool {
++	if want == nil || !want.Mode().IsRegular() {
++		return false
++	}
++	p, err := syscall.UTF16PtrFromString(path)
++	if err != nil {
++		return false
++	}
++	h, err := syscall.CreateFile(p, 0, syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
++		nil, syscall.OPEN_EXISTING, syscall.FILE_FLAG_OPEN_REPARSE_POINT, 0)
++	if err != nil {
++		return false
++	}
++	f := os.NewFile(uintptr(h), path)
++	if f == nil {
++		_ = syscall.CloseHandle(h)
++		return false
++	}
++	defer func() { _ = f.Close() }()
++	return confirmedSingleLinkFile(f, want)
++}
++
++// confirmedSingleLinkFile queries the same open handle that zeroFile writes.
++// It borrows the handle; its caller retains ownership and closes it.
++func confirmedSingleLinkFile(f *os.File, want os.FileInfo) bool {
++	if f == nil || want == nil || !want.Mode().IsRegular() {
++		return false
++	}
++	got, err := f.Stat()
++	if err != nil || !got.Mode().IsRegular() || !os.SameFile(want, got) {
++		return false
++	}
++	raw, err := f.SyscallConn()
++	if err != nil {
++		return false
++	}
++	var info syscall.ByHandleFileInformation
++	var queryErr error
++	disk := false
++	err = raw.Control(func(fd uintptr) {
++		h := syscall.Handle(fd)
++		var kind uint32
++		kind, queryErr = syscall.GetFileType(h)
++		if queryErr != nil || kind != syscall.FILE_TYPE_DISK {
++			return
++		}
++		disk = true
++		queryErr = syscall.GetFileInformationByHandle(h, &info)
++	})
++	return err == nil && queryErr == nil && disk && info.NumberOfLinks == 1 &&
++		info.FileAttributes&(syscall.FILE_ATTRIBUTE_DIRECTORY|syscall.FILE_ATTRIBUTE_REPARSE_POINT) == 0
++}
+--- /dev/null
++++ b/cmd/circula/zz_singlelink_windows_test.go
+@@ -0,0 +1,46 @@
++//go:build windows
++
++package main
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestZeroFileLeavesWindowsHardLinkedDataIntact(t *testing.T) {
++	dir := t.TempDir()
++	original := filepath.Join(dir, "original")
++	alias := filepath.Join(dir, "alias")
++	wantBytes := []byte("synthetic Windows hardlink fixture")
++	if err := os.WriteFile(original, wantBytes, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Link(original, alias); err != nil {
++		t.Fatal(err)
++	}
++	originalInfo, err := os.Lstat(original)
++	if err != nil {
++		t.Fatal(err)
++	}
++	aliasInfo, err := os.Lstat(alias)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !originalInfo.Mode().IsRegular() || !aliasInfo.Mode().IsRegular() || !os.SameFile(originalInfo, aliasInfo) {
++		t.Fatal("fixture names do not identify the same regular file")
++	}
++
++	zeroFile(alias, aliasInfo)
++	for _, path := range []string{original, alias} {
++		got, err := os.ReadFile(path)
++		if err != nil || !bytes.Equal(got, wantBytes) {
++			t.Fatalf("hardlink fixture changed at %s: %q %v", filepath.Base(path), got, err)
++		}
++		gotInfo, err := os.Lstat(path)
++		if err != nil || !os.SameFile(originalInfo, gotInfo) {
++			t.Fatalf("hardlink fixture identity changed at %s: %v", filepath.Base(path), err)
++		}
++	}
++}

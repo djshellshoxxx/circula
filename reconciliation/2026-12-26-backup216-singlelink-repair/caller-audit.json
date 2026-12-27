@@ -1,0 +1,134 @@
+{
+  "status": "EXACT_SOURCE_ALL_PACKAGE_GO_CALLERS_REVIEWED_SOURCE_ONLY",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "combination_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "source_body_scope": "All149 top-level cmd/circula .go files, including all platform files and tests, fetched at exact sourceSHA; each SHA1 Git blob identity independently recomputed from saved body and matched pinned recursive tree entries. Nested directories form other Go packages and cannot call this unexported package-local function.",
+  "source_body_bundle": {
+    "path": "audit/source-go.json",
+    "bytes": 1234639,
+    "sha256": "a65352029af209dd54792e47730716304b13ffe691dee45fbfec1855ff9346a9"
+  },
+  "source_hits": [
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "git_blob": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "singleLink_lines": [
+        {
+          "line": 462,
+          "text": "\tif fi, err := os.Lstat(path); err == nil && fi.Mode().IsRegular() && singleLink(fi) { // #nosec G703 -- operator-controlled backup/restore staging or owned work entries; Lstat does not follow symlinks."
+        },
+        {
+          "line": 479,
+          "text": "\tif err != nil || !got.Mode().IsRegular() || !os.SameFile(want, got) || !singleLink(got) {"
+        }
+      ]
+    },
+    {
+      "path": "cmd/circula/fileident_other.go",
+      "git_blob": "6f7418a31855665116d096bbaf1bea13166f7211",
+      "singleLink_lines": [
+        {
+          "line": 15,
+          "text": "// singleLink cannot read a link count portably; the identity check in"
+        },
+        {
+          "line": 17,
+          "text": "func singleLink(os.FileInfo) bool { return true }"
+        }
+      ]
+    },
+    {
+      "path": "cmd/circula/fileident_unix.go",
+      "git_blob": "c7f897cef3cdd37147b2fb778c9f41a652a2efde",
+      "singleLink_lines": [
+        {
+          "line": 42,
+          "text": "// singleLink reports whether the regular file described by fi has exactly"
+        },
+        {
+          "line": 45,
+          "text": "func singleLink(fi os.FileInfo) bool {"
+        }
+      ]
+    }
+  ],
+  "preserved13_payload_hits": [
+    {
+      "local_payload": "backup_retention.go",
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "lines": [
+        {
+          "line": 384,
+          "text": "\tif wipe && singleLink(fi) {"
+        }
+      ]
+    },
+    {
+      "local_payload": "zz_retention_remove_errors_test.go",
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "lines": [
+        {
+          "line": 96,
+          "text": "\t\t\tif wipe && singleLink(fi) {"
+        }
+      ]
+    }
+  ],
+  "production_callers": [
+    {
+      "file": "cmd/circula/backupcrypt.go",
+      "function": "secureRemove",
+      "line": 462,
+      "old": "singleLink(fi)",
+      "new": "confirmedSingleLink(path, fi)",
+      "effect": "Only overwriting is gated; unconditional os.Remove remains byte exact. Metadata handle closes before zeroFile/unlink."
+    },
+    {
+      "file": "cmd/circula/backupcrypt.go",
+      "function": "zeroFile",
+      "line": 479,
+      "old": "singleLink(got)",
+      "new": "confirmedSingleLinkFile(f, got)",
+      "effect": "Existing regular/SameFile check remains and new Windows count is read from the actual borrowed write handle before data writes; close/sync/size/write loop unchanged."
+    },
+    {
+      "file": "cmd/circula/backup_retention.go",
+      "function": "removeRetentionArtifactUsing",
+      "line": 384,
+      "old": "singleLink(fi)",
+      "new": "confirmedSingleLink(path, fi)",
+      "effect": "Only overwrite callback admission changes; regular/absence/refusal/checkedunlink/errorprivacy semantics remain byte exact."
+    }
+  ],
+  "indirect_cleanup": [
+    "decryptFile error cleanup invokes secureRemove.",
+    "secureRemoveAll recursively invokes secureRemove for file entries, then attempts directory removal; symlink/parent bounds unchanged.",
+    "secureRemoveDB invokes secureRemove for WAL,SHM,main.",
+    "Retention removeRetentionItems artifact order/completed-prefix/error reporting and currentkeeper guards unchanged."
+  ],
+  "existing_singleLink_definitions": "fileident_unix.go and fileident_other.go remain verbatim. New !windows helper delegates legacy singleLink semantics; Windows production call sites no longer trust the !unix unconditionaltrue fallback.",
+  "known_bounds": [
+    "Unix semantics unchanged. Non-Windows !unix legacy unconditionaltrue linkcount permissiveness remains UNFIXED; no new cross-platformhardlinkguarantee.",
+    "Windows count/metadata/identity errors cause optionaloverwrite refusal and still attempt existing unlink. Ordinary count1 can authorize positivezeroing.",
+    "No atomic exclusion against concurrent hardlinkcreation after countquery; existing private-directory/nonhostile-parent assumptions still required.",
+    "zeroFile Windows write-open retains overwriteOpenFlags0; metadata nofollow does not make this write-open atomic/nofollow.",
+    "os.SameFile Windows identity inherits64-bit file-ID and filesystem limitations, including documented ReFS identity limits.",
+    "The new metadata query may refuse long/inaccessible/unsupported/remote paths; cleanup still attempts normalunlink.",
+    "No native compile/runtime/race/fullsuite acceptance has occurred."
+  ],
+  "new_test": {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "bytes": 1229,
+    "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+    "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+    "root": "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+    "purpose": "Actual Windows zeroFile write-handle hardlink guard; original ordinarypositive test is retained as complementary acceptance."
+  },
+  "new_test_direct_calls": [
+    {
+      "function": "zeroFile",
+      "context": "realWindows hardlinkpair with originalInfo/aliasInfo SameFile witness; calls actual zeroFile then checks contentsandidentity of bothaliases"
+    }
+  ]
+}

@@ -1,0 +1,1219 @@
+{
+  "reviewer": "/root/singlelink_review",
+  "scope": "Independent source-body, caller, exact-delta and patch-application review only; no Go/SDK/native/wrapper/browser execution.",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "prior_candidate_tree": "3ca60340cae46d5f64b56d809b5afcd09981a906",
+  "source_audit": {
+    "bytes": 1234639,
+    "sha256": "a65352029af209dd54792e47730716304b13ffe691dee45fbfec1855ff9346a9",
+    "git_blob": "e16f5ad1763b3d0fc0d7b1237c98e665a7c374aa"
+  },
+  "source_tree_metadata_sha256": "247e050ef3bb378ba9c603197b13e6c721df56992e02d67b0224248fe36b18f8",
+  "exact_source_go_bodies": 149,
+  "exact_path_set_and_all_recomputed_git_blobs_match": true,
+  "source_go_files": [
+    {
+      "path": "cmd/circula/acceptance_http_test.go",
+      "bytes": 30534,
+      "git_blob": "5e978a92ad24d2fdd361ed8f64a33751c0e7be29",
+      "sha256": "83a2e2c0a793dfad262f0a04904e70039a9fd2498ecd57d2647bd0d2c79fcc70"
+    },
+    {
+      "path": "cmd/circula/acceptance_scenario_test.go",
+      "bytes": 20451,
+      "git_blob": "7ec23599225ff170ba9d9a580ea70d618a51fd17",
+      "sha256": "cb1467449cc096130f5c1ab63b061834d980a36afc11b6e8a7e031ff2cbab85a"
+    },
+    {
+      "path": "cmd/circula/admin_recovery.go",
+      "bytes": 6765,
+      "git_blob": "29a45f3033075da9d07e2a2039c56d9fd15c4b90",
+      "sha256": "158d610d6ab639c289ca4c71792108fb4f6f71d1884e83fcdb6fadfef8a99719"
+    },
+    {
+      "path": "cmd/circula/admin_recovery_job_test.go",
+      "bytes": 2907,
+      "git_blob": "9a60f15805a3795a12f3e392d2877963dd389107",
+      "sha256": "7394eeca302359950ff026c0d6b3a6ea347016bebac906522d5e990edfd426b2"
+    },
+    {
+      "path": "cmd/circula/admin_recovery_test.go",
+      "bytes": 10739,
+      "git_blob": "1fbafe3fb424d7d0e40fd17938f06478c7723e79",
+      "sha256": "374f35b353f701907e6c26383cb6b094d42730b1161b56a13b14f555826b9e14"
+    },
+    {
+      "path": "cmd/circula/alert_rules_test.go",
+      "bytes": 13764,
+      "git_blob": "1c77889cda341979e4d4339fed67f08c831af3ca",
+      "sha256": "b4e571b2ad185a06dcee4dfa588631671a67a5ccc1a02b653cdeb4503a901726"
+    },
+    {
+      "path": "cmd/circula/arc016_shutdown_posting_test.go",
+      "bytes": 23588,
+      "git_blob": "2b635055b5a0d3b779ed51a97b0d4548a2d8e8d7",
+      "sha256": "67ae4ac57e04ac4cced23d5aea7807477596db39d3a2d2c0de1c58568a8dd694"
+    },
+    {
+      "path": "cmd/circula/audit_regress_test.go",
+      "bytes": 5672,
+      "git_blob": "6d5295ece3fab88dc82bd5c4f1f7445422018c66",
+      "sha256": "56b61ed3359889356b0a7c3b58a25992f6e12175a10d94e55946b9e19b47940e"
+    },
+    {
+      "path": "cmd/circula/auditanchor.go",
+      "bytes": 12129,
+      "git_blob": "11e9daba14e97aabacd76e66a0102d9e636f041c",
+      "sha256": "c7a54255c572839adb3251b4cfb05deb99bf9ed787dc2cbd92997477ef611b46"
+    },
+    {
+      "path": "cmd/circula/auditanchor_scope_test.go",
+      "bytes": 8550,
+      "git_blob": "683341a3236953c49357e17daf8fa9967c05a312",
+      "sha256": "009b6d740c9875ab531124015100de39214c03cca6fe84ee33273db70a01512f"
+    },
+    {
+      "path": "cmd/circula/auditanchor_test.go",
+      "bytes": 5920,
+      "git_blob": "63a7436c5c4eb886460f0c0edc0161c17260ed5a",
+      "sha256": "7d0386671d8a839a4677023c191031f7a55d518f49b6a15af7deb2ad49afbcc4"
+    },
+    {
+      "path": "cmd/circula/auditmirror.go",
+      "bytes": 7292,
+      "git_blob": "343351a2657e85634771d460c1767c0f2de6851e",
+      "sha256": "1621b6b0e6b270a55f66ee5729045ff6dcd7801dc4f73983661c0e189cfb0c02"
+    },
+    {
+      "path": "cmd/circula/auditmirror_test.go",
+      "bytes": 11635,
+      "git_blob": "09ce85caa75e0b481e83e9ccd31230ccf3a3b72d",
+      "sha256": "8d2c9ca747e6a0ecdbbe3a5d04b22a64ed778c3a0b9446664bc600d766f9ed72"
+    },
+    {
+      "path": "cmd/circula/auth_metrics_test.go",
+      "bytes": 1949,
+      "git_blob": "6b76fbc2f0a26498335df7377bd781349f96388d",
+      "sha256": "7e1c8aba48e0f634c2f4a6153e9f644eb86a81ecbd9de3d6891c89aad25d2811"
+    },
+    {
+      "path": "cmd/circula/backup_admission_test.go",
+      "bytes": 2707,
+      "git_blob": "65a6e812165b9fe118efb4419006af207aad8388",
+      "sha256": "c9e4063053ba982c285fe48f3e4c0a1b1482daa182707d0d5d2e6491846333e3"
+    },
+    {
+      "path": "cmd/circula/backup_audit_fixes_test.go",
+      "bytes": 8365,
+      "git_blob": "9b70ccbdca13b592d0b0bef8c73dec5cf4949b5b",
+      "sha256": "93c9be9d0e05431656ce49c2be419c927e214017f82c2c3e555fee98a002f0a1"
+    },
+    {
+      "path": "cmd/circula/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "git_blob": "62a616ba336f17bff975c66793312896e4280ed8",
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    {
+      "path": "cmd/circula/backup_plaintext_policy_test.go",
+      "bytes": 12396,
+      "git_blob": "a52e79a8ed51911cf5a0b851c6edecb46ff185ba",
+      "sha256": "734c2de153b8ea4e1ed2bfc430af6bd50ae23f4cf1793653e20e5420879ddf4e"
+    },
+    {
+      "path": "cmd/circula/backup_private_staging_test.go",
+      "bytes": 7517,
+      "git_blob": "cc422305ef6a3d0c084cb5b761bacfd9c0367eac",
+      "sha256": "05f52454f7ff32cbc4f950f5b396192e3ef7293ff30801eefb40a52e7bb2d683"
+    },
+    {
+      "path": "cmd/circula/backup_retention.go",
+      "bytes": 15595,
+      "git_blob": "2cd68047fc791967c077c561fb6104a9cf91d1bb",
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    {
+      "path": "cmd/circula/backup_retention_test.go",
+      "bytes": 16885,
+      "git_blob": "dfeeb36affb903997e11b98e6eda6182c0ee1ba8",
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    {
+      "path": "cmd/circula/backup_rollback.go",
+      "bytes": 20453,
+      "git_blob": "1545ebdf9c3936d1cea57e88bd36fb85d09dfdda",
+      "sha256": "0e04f621ec24d75293971bdbf547048981a3430545ec60320a5775da63dab1ef"
+    },
+    {
+      "path": "cmd/circula/backup_rollback_test.go",
+      "bytes": 44985,
+      "git_blob": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    {
+      "path": "cmd/circula/backup_schedule_metrics_test.go",
+      "bytes": 4251,
+      "git_blob": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f",
+      "sha256": "4ccbe2fce59849420ae83da164337570de6f39cac825070364042a12bea93074"
+    },
+    {
+      "path": "cmd/circula/backup_status.go",
+      "bytes": 4288,
+      "git_blob": "167fd1486fb54f5dfbb1b510034e69540cba3987",
+      "sha256": "4f9da42746583f2114039c8e11d713bd5d115c03e95393432eae32d4efe86d5f"
+    },
+    {
+      "path": "cmd/circula/backup_test.go",
+      "bytes": 14815,
+      "git_blob": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    {
+      "path": "cmd/circula/backup_verify.go",
+      "bytes": 30722,
+      "git_blob": "41179015a148f1597a7476cb9278d9ff17553bc1",
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    {
+      "path": "cmd/circula/backup_verify_test.go",
+      "bytes": 28201,
+      "git_blob": "3f67304fe320c602604246aa52262ecb4e5c594d",
+      "sha256": "a01d509a5d556db2556cadfce4eb6645a4396c56aacb7dc7c2e374101e713489"
+    },
+    {
+      "path": "cmd/circula/backup_work.go",
+      "bytes": 3262,
+      "git_blob": "41c0e5a1ec91f3b013f17a1014045f6380402eb7",
+      "sha256": "0c0234d0b5125ee6346889e71f9c62de713c1b0b06ccd47b6e273ef0331ebe4b"
+    },
+    {
+      "path": "cmd/circula/backup_work_lease_test.go",
+      "bytes": 5046,
+      "git_blob": "75ec67ff20f95856e2564d90e1737891652e8662",
+      "sha256": "76f94ca6bb8e25e98b285f75641d396d090ea5b8498a1ec81cc7957ffe72d645"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "bytes": 15551,
+      "git_blob": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    {
+      "path": "cmd/circula/backupcrypt_test.go",
+      "bytes": 24192,
+      "git_blob": "ce38fda59f18096ed3f62e2db2dd58b88954d330",
+      "sha256": "418dffb545fc1e66f30e87ef5406830cc7cf622bfbc231a9c893d54163c3e050"
+    },
+    {
+      "path": "cmd/circula/backupcrypt_vectors_test.go",
+      "bytes": 2628,
+      "git_blob": "388e605a465bae331a765d326f03bcc9d954120f",
+      "sha256": "58dddb36e089afd37002f165cddfcfde4bb69c1f4b3469375850d0277945bdda"
+    },
+    {
+      "path": "cmd/circula/backupfuzz_test.go",
+      "bytes": 4711,
+      "git_blob": "52921db18937b0cf1fc0fbdbb630588daf2b3de9",
+      "sha256": "9a0b7d7ef4a87188bba66bbe0da318a8705ad7da4399ad0ad0e7fca207b86c5a"
+    },
+    {
+      "path": "cmd/circula/breakglass.go",
+      "bytes": 5324,
+      "git_blob": "a498dbc089ce4ec6842aea2a24803aea34ad322d",
+      "sha256": "c1f1d765b53b0dcbe101dd43209d6b44072b7849a633fa02f7723a325c0ff15b"
+    },
+    {
+      "path": "cmd/circula/breakglass_test.go",
+      "bytes": 3375,
+      "git_blob": "500b0e219d78e7607c38f6b0865377f5f20f2e94",
+      "sha256": "b86fdc93b8a5bcdc519cb241de46a520fdb5ebfbc687fcf82c10079aa3671c31"
+    },
+    {
+      "path": "cmd/circula/cir_fnd_03_cli_test.go",
+      "bytes": 9315,
+      "git_blob": "8236c8795bf6e3b6cf45c2fddfd686b299ea14a2",
+      "sha256": "d9508c0ae0f9639811efaf4dcfb7b443084292c2a21941c9035da93b4b1cb288"
+    },
+    {
+      "path": "cmd/circula/cli_regress_test.go",
+      "bytes": 12888,
+      "git_blob": "faa4a7a59208750566091e6b96dce01d48774cb7",
+      "sha256": "bab6b0efd47635f3349cb74e74bb41a48e29c0b2c2a51d076a267d0d4a3be393"
+    },
+    {
+      "path": "cmd/circula/cmd_secrets.go",
+      "bytes": 2002,
+      "git_blob": "7d6267195844cc60c942012631e45ea3500c3b6c",
+      "sha256": "394607718ebb0c0a690e45f31c650a2b179f1bee6145006387c30bd4c06f90bf"
+    },
+    {
+      "path": "cmd/circula/commands.go",
+      "bytes": 30288,
+      "git_blob": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62",
+      "sha256": "184eb3f2d5b9c452eda605be06db2bd0f6eb2ab62b83ab76f3009b9f165962c8"
+    },
+    {
+      "path": "cmd/circula/config.go",
+      "bytes": 37234,
+      "git_blob": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77",
+      "sha256": "938cb682b715a5f23297470fac86ecc396be42e5903d56adbb7fa9943b81e5fb"
+    },
+    {
+      "path": "cmd/circula/config_auth_test.go",
+      "bytes": 4118,
+      "git_blob": "6b8e67c270c384bcb284e83c49a5ae928fa65d98",
+      "sha256": "77fbaff6830b96c764f94b3b9a165287604623c483ff15e6628f775f70101a27"
+    },
+    {
+      "path": "cmd/circula/config_fuzz_test.go",
+      "bytes": 1688,
+      "git_blob": "efbdb039f691429fbd0f37f7f0ec60ddfbb8d0ae",
+      "sha256": "8046e91aa3f2a37eb6a9f2c855440070b91433c04c12037ec4a26ce6381c0573"
+    },
+    {
+      "path": "cmd/circula/config_test.go",
+      "bytes": 14438,
+      "git_blob": "c0cca087587b9ae62e572532cb2397aca913a70e",
+      "sha256": "fc4c3bed0317daef19f613ab8ce7fa0d519865427cab53176ee6da1d30b4a1a2"
+    },
+    {
+      "path": "cmd/circula/config_throttle_test.go",
+      "bytes": 3166,
+      "git_blob": "3964b2fdf957013c611ea8de829b9b25c2adc864",
+      "sha256": "0eb443bc2f7a5f90bc6caa320c8e9fb213d33525249010159a6f2979bf9a3114"
+    },
+    {
+      "path": "cmd/circula/cookie_policy_adapter_test.go",
+      "bytes": 2272,
+      "git_blob": "ff2f8c1e87d07e52c91cec2265f948bad53fb87a",
+      "sha256": "15a9dec274f8dea1507a0f7c44d2414afd5a4906ab9c20cf898a815ca0309642"
+    },
+    {
+      "path": "cmd/circula/crypto_parity_real_test.go",
+      "bytes": 6504,
+      "git_blob": "3a8255c0b9b60549331c21a0379315aa3120c3b7",
+      "sha256": "fdc9d660ef7309b330bdb08543430e342ae60d4a911a6d05be1365b672e8f56c"
+    },
+    {
+      "path": "cmd/circula/dualcontrol.go",
+      "bytes": 1979,
+      "git_blob": "762af8384261ccd2533f11d5ceb107433b3789be",
+      "sha256": "778d6919f3520e0aa83312fc451d6ad107cdb592287075fd9ddef4aed8dd7fb9"
+    },
+    {
+      "path": "cmd/circula/erase.go",
+      "bytes": 2489,
+      "git_blob": "9533ba57364b3e432dd2997022d981beef51334b",
+      "sha256": "a70b23e74d93ceb3dd6c24b742114128bee25ffbcb895421ed39b86a3797ac79"
+    },
+    {
+      "path": "cmd/circula/erasure_deferred.go",
+      "bytes": 1814,
+      "git_blob": "e46a2a3573d1eb52d6ac75b70c3687be6234cae7",
+      "sha256": "784114ce1497abb09cd5d05003ed0d7d73c571f0ff395abc512792c6b47ec757"
+    },
+    {
+      "path": "cmd/circula/erasure_deferred_test.go",
+      "bytes": 1524,
+      "git_blob": "30a466b7a4d62c01d3b9a68de7501a4edecfc6b6",
+      "sha256": "7071ee529ad20110f4307f1116e38b1e8d26da802b75703a605cae1310cd96bb"
+    },
+    {
+      "path": "cmd/circula/export_http_interruption_test.go",
+      "bytes": 5552,
+      "git_blob": "6aa0cabdcacba00ed3ebc8a663ae0eff66d7704f",
+      "sha256": "e2fb301b713eb96f28256b8b21135858e8c89dbb9ce80a9bdd1f4f5cba19b06e"
+    },
+    {
+      "path": "cmd/circula/exportspool.go",
+      "bytes": 2591,
+      "git_blob": "6459ee0078d4d086e6595a041d9abb1a00de05e9",
+      "sha256": "6a4d5295e3293e57fee7e9e8484bf0734259094ae5b898fc956854e1e8776389"
+    },
+    {
+      "path": "cmd/circula/exportspool_test.go",
+      "bytes": 3246,
+      "git_blob": "ad388cbff026a7e78419601ef24674cb55630d6a",
+      "sha256": "178d8960b1a47fe73d856f2c543f36df6061530f1b35ec990843ff3eb7651ada"
+    },
+    {
+      "path": "cmd/circula/extra_commands.go",
+      "bytes": 446,
+      "git_blob": "e9339798d26b884a98669ae31d7bbbefba2df97a",
+      "sha256": "5c6a3e31841e4880151b7b22ebea552cfe5ad2ffc0eae1de57adc711b5b8ffb6"
+    },
+    {
+      "path": "cmd/circula/fileident_other.go",
+      "bytes": 764,
+      "git_blob": "6f7418a31855665116d096bbaf1bea13166f7211",
+      "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c"
+    },
+    {
+      "path": "cmd/circula/fileident_unix.go",
+      "bytes": 2164,
+      "git_blob": "c7f897cef3cdd37147b2fb778c9f41a652a2efde",
+      "sha256": "8f037f4000f40902abe36d76e19f2ee2c1ad48912ba0b338ffdc37b1abb9a6f0"
+    },
+    {
+      "path": "cmd/circula/fr095_export_config_metrics_test.go",
+      "bytes": 6222,
+      "git_blob": "4920c1dcf190cae31656a15cbddf63e9ce442a24",
+      "sha256": "8a4c5c5700a6fe7c5287a25d346b14ba7a9ebbc3cb5a17cf9a63d5bdf17c9ec6"
+    },
+    {
+      "path": "cmd/circula/freeze_test.go",
+      "bytes": 3386,
+      "git_blob": "0373a2040b96739560ccd6321da8572b18fd6588",
+      "sha256": "69873cd5709a3726935fe7febd08f8c2c9bdf61241678864342a72347d3ba759"
+    },
+    {
+      "path": "cmd/circula/grace.go",
+      "bytes": 4325,
+      "git_blob": "f52a9db703b512e36c29f782d8c6da27cc141a13",
+      "sha256": "00f8f6abc37445221f7d7c75e7af60393205f922699c4cdf2e02c79ac5d7dad6"
+    },
+    {
+      "path": "cmd/circula/hardening_test.go",
+      "bytes": 22785,
+      "git_blob": "3c8b704af415a0094aa722a38de1bda6bfadf70d",
+      "sha256": "260e3d195dd7021af9f14cf3162aaebd90af5a7b4f8c80f7b6046fb371b9aa5d"
+    },
+    {
+      "path": "cmd/circula/historical_coverage.go",
+      "bytes": 1903,
+      "git_blob": "03c1e7523fe9f988b22a305c599fee97f865082f",
+      "sha256": "031bf863255ed6022a650543764c004758c813fab032f1c8cf429ae8873562b3"
+    },
+    {
+      "path": "cmd/circula/historical_coverage_test.go",
+      "bytes": 8999,
+      "git_blob": "9f48044054bbc05b1c7d74ebf6cea854c6fc60f5",
+      "sha256": "e4cdca80c20e3ba459200e7cbe77bf652f9e4cfc96f9b5a1e1621c0bfcc9217a"
+    },
+    {
+      "path": "cmd/circula/import_network.go",
+      "bytes": 7490,
+      "git_blob": "e54ce2a9b135d7642a3fa25e1c91748f12eca002",
+      "sha256": "bbef0a16d749b35c15cb1e7ae922905a0bb707ff2d0ac4e852ce06e4129a7b53"
+    },
+    {
+      "path": "cmd/circula/import_network_test.go",
+      "bytes": 13415,
+      "git_blob": "0af67f9299db48987c67f38cafc75ddfec313094",
+      "sha256": "60db1b6f947921ffcc48163f642bdd7facd4f5b75133bc9a703a796655f617bf"
+    },
+    {
+      "path": "cmd/circula/jobs_closure.go",
+      "bytes": 1570,
+      "git_blob": "e5202738788d0fdd858d7b9eccf8f9e935a8bfa7",
+      "sha256": "2cd56d1e936ef79d0c913e65ba3269c3baa56e624290b7a1dc9bd916468f23af"
+    },
+    {
+      "path": "cmd/circula/jobs_limits.go",
+      "bytes": 888,
+      "git_blob": "2b5a8bf55d20dd4eb104d074322ce8dd28c0493a",
+      "sha256": "8c9e009c3b659d2569843131711d8e33e39c6fc13096c8dde2b30da09d456c59"
+    },
+    {
+      "path": "cmd/circula/jobs_limits_test.go",
+      "bytes": 3215,
+      "git_blob": "6674be57e5220a670b731cbf39cc307de817e4e0",
+      "sha256": "1a5907756f6b9cccc6b4f55604d1dca1f152539b109b3586686fd73de236e774"
+    },
+    {
+      "path": "cmd/circula/jobs_regress_test.go",
+      "bytes": 28567,
+      "git_blob": "c88a390709bf11baced3b6ef7055211bf88569bc",
+      "sha256": "ef093c06c624167392180c907732bd2a31df61d81cb8b4b9b88579bbe2809558"
+    },
+    {
+      "path": "cmd/circula/jobs_scale_test.go",
+      "bytes": 2100,
+      "git_blob": "8f790184d605576716dd4f73d23c8c761640d4c5",
+      "sha256": "5e4df5b0dc4f5ce15774849abc88e0f7307eb357de3b7870068471ea41442832"
+    },
+    {
+      "path": "cmd/circula/limits.go",
+      "bytes": 5182,
+      "git_blob": "f06ba7308365d9cc1067035122486760dd826710",
+      "sha256": "4a3e27cc05bcd80e422b84869e1182f4846ce408627998af82e20db63b794c92"
+    },
+    {
+      "path": "cmd/circula/limits_args_test.go",
+      "bytes": 1959,
+      "git_blob": "27cf9befe35ffb6c0c82781ef5a88258ab20bdb1",
+      "sha256": "67fc8a9ee6bcb26fd2cf5b01274aa4eee7f6c3613c6df3b8c1fc5652f64cfaac"
+    },
+    {
+      "path": "cmd/circula/lock.go",
+      "bytes": 947,
+      "git_blob": "6898e7d874dac7b935bfb245631368b17269b5a0",
+      "sha256": "8c9d01a6ad98d2668467f8e9028e24746b69a0576058a34ce2d8e9341b5afee3"
+    },
+    {
+      "path": "cmd/circula/lock_other.go",
+      "bytes": 378,
+      "git_blob": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    {
+      "path": "cmd/circula/lock_symlink_unix_test.go",
+      "bytes": 1365,
+      "git_blob": "d7b31e97d08fd1ad85f36fae1d8f803fa38f9f9c",
+      "sha256": "a8f02e9b909eeca9c11846cf0cd0669bc3f6df01947dbd1ef9307d6b53303f1b"
+    },
+    {
+      "path": "cmd/circula/lock_unix.go",
+      "bytes": 1017,
+      "git_blob": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    {
+      "path": "cmd/circula/lock_windows.go",
+      "bytes": 944,
+      "git_blob": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    {
+      "path": "cmd/circula/log_retention.go",
+      "bytes": 2294,
+      "git_blob": "1c24953d0020f5434648edea83ebf4d15e4450ea",
+      "sha256": "9c4efb9173d16492d52e1bef6590b9aa7259b0d32114b9f2804cba93d4c83a43"
+    },
+    {
+      "path": "cmd/circula/log_retention_test.go",
+      "bytes": 1099,
+      "git_blob": "ce6f2cb6f73d83874154253553d9b0884d1149e2",
+      "sha256": "62aea1f8cc9465bd0c5a893ba56385dc760b0726ca2a751885a1f1e9c0c923a6"
+    },
+    {
+      "path": "cmd/circula/log_safety_test.go",
+      "bytes": 7578,
+      "git_blob": "6192924fd049e99477badd30501ed01ab5517f87",
+      "sha256": "acdd6e38db6b872125ae49bf7c2b54d9c4d33142b3450f1963a45266351437dd"
+    },
+    {
+      "path": "cmd/circula/main.go",
+      "bytes": 3739,
+      "git_blob": "8555d50a004a3a04a749474b29cff8118cef581e",
+      "sha256": "494ffb7db1c49c767f2750314026f942adda0e1c02df298216423c8ef7718c7d"
+    },
+    {
+      "path": "cmd/circula/maintenance.go",
+      "bytes": 5843,
+      "git_blob": "24a03ef13d1e94c9cc1b68e5ab310a978af710bc",
+      "sha256": "fca6f4879858e6408e7dfa2a259a824f7f46c8ae1ad85e5e30fd96df1fed96af"
+    },
+    {
+      "path": "cmd/circula/maintenance_test.go",
+      "bytes": 4023,
+      "git_blob": "48d3af631dcd8b1dea1e4ae54cdac874e933a0bf",
+      "sha256": "4dfa289f5a258cdb56a14530a3634681f943b23f1ffd1acea762c1441cb8fc37"
+    },
+    {
+      "path": "cmd/circula/manifest_signature_version_test.go",
+      "bytes": 6006,
+      "git_blob": "97a3c47d14376329e4310f7dd537da7629f8f879",
+      "sha256": "fd5fd9605b19bd30cfb3d5b085564dfebacebe0585fad7dca972a386db09eead"
+    },
+    {
+      "path": "cmd/circula/metrics.go",
+      "bytes": 16013,
+      "git_blob": "0ab0bd62868b16f4994c18fced73ead4b573e24b",
+      "sha256": "6c94f05480b2687b7573befc6b93bf202f586480f2495b036117a196c7e2768d"
+    },
+    {
+      "path": "cmd/circula/metrics_hooks_test.go",
+      "bytes": 4646,
+      "git_blob": "73016836ea372c369f0e8f839e917407c3a4ab9e",
+      "sha256": "5460a9be5b6f63af905efa927fec14060f5c4b3216bf82c9e6dd6ce3022fcca3"
+    },
+    {
+      "path": "cmd/circula/operator_gates_test.go",
+      "bytes": 7915,
+      "git_blob": "f54a2372c029830a2bb47b159a2f5d7571542a8c",
+      "sha256": "a7518b0a9761eca9f2f88248aa03040c37f3d4a984b13a41a0c958f01e32cb5a"
+    },
+    {
+      "path": "cmd/circula/operator_json_test.go",
+      "bytes": 5389,
+      "git_blob": "dd47ea29acfbaa046f6f6e6f341a2f8fc7eaea94",
+      "sha256": "151db1b2d17df70cfbe6c0747cf8c5d4bed0d1750daf9783ab38dbbf545671cf"
+    },
+    {
+      "path": "cmd/circula/ops004_staging_refresh_pii_test.go",
+      "bytes": 5432,
+      "git_blob": "7b23b55057bcaca3c3ecf0d6b3c4e50df4883e73",
+      "sha256": "1b6c73bc192e155721a9c05dfea2ea808895bdc518917a0f1abfe055d7383ea0"
+    },
+    {
+      "path": "cmd/circula/ops010_key_rotation_test.go",
+      "bytes": 8064,
+      "git_blob": "43d6d7ac66a37d0ba277393f8cb70b110955af3b",
+      "sha256": "20cf7ff8df3eee3ea502e440d30e11b8f6ab20797a4ab193a09c2900b8a890c6"
+    },
+    {
+      "path": "cmd/circula/ops014_metrics_migrate_test.go",
+      "bytes": 9923,
+      "git_blob": "2f6426a71e6adb55f6629f5fd35e431dfc72775b",
+      "sha256": "7be55cfdffc2158d83830170835d0207fbf5a4ee67d5555542c3d94478b46e17"
+    },
+    {
+      "path": "cmd/circula/ops014_metrics_series_test.go",
+      "bytes": 2871,
+      "git_blob": "c4dc8eb81c0f00dce04c14c6758ef1a23ea06e99",
+      "sha256": "e7ae9bf138bbb2d88db29703b468e3394322102b1d5830e276066310c1ead70b"
+    },
+    {
+      "path": "cmd/circula/ops024_upgrade_test.go",
+      "bytes": 2858,
+      "git_blob": "677e600cf4fbdb9922c2bbfec51af7c353db7b36",
+      "sha256": "44b943638699e6c9edb9de7ca9b4bdca99533a818a88b79ee8e810b595466802"
+    },
+    {
+      "path": "cmd/circula/ops_http.go",
+      "bytes": 10232,
+      "git_blob": "f4fdb21316ee2ae41afd87ab3ea14c2803194915",
+      "sha256": "5abdec893e2506763f021c82a898ebb15512125ee5a49992673a925100f13c60"
+    },
+    {
+      "path": "cmd/circula/ops_readiness_test.go",
+      "bytes": 4032,
+      "git_blob": "34dc50f9cf34ba0d07112ceb77995b6e6bf71952",
+      "sha256": "a4e09f2074d11982e50aa6795af98dc22028d99089bcba62b31d082ba9eef931"
+    },
+    {
+      "path": "cmd/circula/ops_test.go",
+      "bytes": 7104,
+      "git_blob": "13b5c0450cb7d462ff0bfe16e815b890cf716f0b",
+      "sha256": "6b2fab041690cc4e624de97f5b834fc030b842297ecc5c72e0e35211d656ca77"
+    },
+    {
+      "path": "cmd/circula/password_denylist_test.go",
+      "bytes": 3860,
+      "git_blob": "87c53b50f63f81a816e69c3ba3c50809dea90254",
+      "sha256": "6e9bb5f42896a02b664b8d0e18765db9b8373f663f3219545f27fb6206c88dc8"
+    },
+    {
+      "path": "cmd/circula/perm_unix_test.go",
+      "bytes": 1839,
+      "git_blob": "6567cd6da7cf346a82316c40bb9f7d51a8aa24e7",
+      "sha256": "75d8fa232e52176d30363909724eed10050c1108c7b2031060c950a90aad0a20"
+    },
+    {
+      "path": "cmd/circula/platform_audit_test.go",
+      "bytes": 7121,
+      "git_blob": "b1d85c7b1e897fb9d43ff35653a0462fbe4b1b28",
+      "sha256": "c5c0acb4f9722baacad6ca6a16677059287e50db2a0ff37d4946e559b45ebe30"
+    },
+    {
+      "path": "cmd/circula/preflight.go",
+      "bytes": 4463,
+      "git_blob": "2438e7a426bf2b2be0c998b25420146621f214aa",
+      "sha256": "e7a72f23ccf3fd05cedf70fd6915eab42a6030de131b7fed1a91c9725a6372ac"
+    },
+    {
+      "path": "cmd/circula/premigrate.go",
+      "bytes": 3312,
+      "git_blob": "b1fa938e26c57b2f0fab55924ba51a470400e404",
+      "sha256": "8b4bc4f09f27cc343e844300ada7554c7773de8ee1f50371a752a8fde285ba94"
+    },
+    {
+      "path": "cmd/circula/premigrate_encrypted_test.go",
+      "bytes": 3487,
+      "git_blob": "b1fc647a8f20d5a4ce6ab55757f69a1ef8cc815b",
+      "sha256": "b2e98a0124faabe6dd25f681e2dfc7f45fb447075a7bfd4b47b3b237a908398d"
+    },
+    {
+      "path": "cmd/circula/premigrate_test.go",
+      "bytes": 2577,
+      "git_blob": "eea6f25cf220d5b64793b966903f323631a247b7",
+      "sha256": "9bacce6ae9b265235370676f656659f1302043ff3f78a824fc728c63bcac93da"
+    },
+    {
+      "path": "cmd/circula/proxywarn_test.go",
+      "bytes": 1004,
+      "git_blob": "29696193a808c3d8e01fe16dd6a436cb13944ed3",
+      "sha256": "d7c62006f8ed4f1426a2668510806cd1381dcba20bad5bc72985176bf6d183b3"
+    },
+    {
+      "path": "cmd/circula/qa026_upgrade_rollback_test.go",
+      "bytes": 9773,
+      "git_blob": "dcb6ffab5378ce916293dcb13d9dd413d3bab15d",
+      "sha256": "07c62640d013139cb2b4f6857ff67f0764d2ecfb23d7dbdda4e3ef95e0a3504b"
+    },
+    {
+      "path": "cmd/circula/qa028_backup_load_test.go",
+      "bytes": 13710,
+      "git_blob": "44755aa36deb71b722bc9967ed4f27fed72ae6ba",
+      "sha256": "0331f04a36ad6a473bb9f8ef1781c4a0ffbb1c9fb17f356d6311d2e83a12a5c1"
+    },
+    {
+      "path": "cmd/circula/recover.go",
+      "bytes": 2690,
+      "git_blob": "4769cb0901d210017541145d49a792edf5a7ca63",
+      "sha256": "342aedbc528fb60fad0d65a18bb18fb49bf69ba6da907fdcf0772f42662a69d6"
+    },
+    {
+      "path": "cmd/circula/recover_test.go",
+      "bytes": 3326,
+      "git_blob": "e573940b65bee987f453a4d48015601fba60fe23",
+      "sha256": "131e245e9f11fd8aa05f228c339253fbdeca676632fd9c6f40d6318a6f4fb1f1"
+    },
+    {
+      "path": "cmd/circula/rename_noreplace_test.go",
+      "bytes": 1125,
+      "git_blob": "fea4fb5c2cff8c20ba57c3cd4875778d618c6d39",
+      "sha256": "f27436f223dd18639e1abbc06e777cda6186ee6fec46fc83ccd8bdc0a8cf508a"
+    },
+    {
+      "path": "cmd/circula/reset_mfa.go",
+      "bytes": 2456,
+      "git_blob": "f14892c7aa83935137f575cde84a4aea13e58e71",
+      "sha256": "c88b8ef07524d0d392a5adfe0be858331a530583ee2a4a7009a3005acfaa8f23"
+    },
+    {
+      "path": "cmd/circula/reset_mfa_test.go",
+      "bytes": 2790,
+      "git_blob": "804a7bf8999b823724e1e4d471eb86b93b7c1ffb",
+      "sha256": "27ab60550c4bec69fa4dca570d1032292f4971ec0f1530f6a251ae1cf45748b3"
+    },
+    {
+      "path": "cmd/circula/restore_credentials_test.go",
+      "bytes": 7830,
+      "git_blob": "19a418ea0363fb7962dc54192edc9035d0a68594",
+      "sha256": "28d3eece382dcde88799ef238d50cbfa37465384e7722481a9963f3fcdd7e30d"
+    },
+    {
+      "path": "cmd/circula/restore_drill_test.go",
+      "bytes": 3269,
+      "git_blob": "c757fc2fb51eb72e5f90f59615fe697af33d6ded",
+      "sha256": "92ec3b2ee4f78229416bb7092489b4c319ca08362e2e4a23632041faa8f6d2f9"
+    },
+    {
+      "path": "cmd/circula/restore_recovery.go",
+      "bytes": 17273,
+      "git_blob": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34",
+      "sha256": "0e21112df673be843db85cdcfb97ac5b2b76fd3887510bad89df2fb74a828573"
+    },
+    {
+      "path": "cmd/circula/restore_recovery_test.go",
+      "bytes": 13681,
+      "git_blob": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0",
+      "sha256": "9236f4afefdb2a0ff6a556a687672dee7bba390881f4ea53cb60a4de469746fe"
+    },
+    {
+      "path": "cmd/circula/restore_security.go",
+      "bytes": 811,
+      "git_blob": "f77cdf68946bcc78c903e8ce97298c165e51bf89",
+      "sha256": "4db74ff9de2a5938d1d1319a08b22366f5e9382950ecdec6504f86ec2f1ae4ec"
+    },
+    {
+      "path": "cmd/circula/restore_swap.go",
+      "bytes": 9840,
+      "git_blob": "5e30153936b5212dc46a7770f6614c2795dca568",
+      "sha256": "d283b709ed978a1435a7086ab7dceda5e457d0657e14a6123aa75939f69bd744"
+    },
+    {
+      "path": "cmd/circula/restore_swap_crash_test.go",
+      "bytes": 9757,
+      "git_blob": "f9b0cccc9c267b4d4690756bcccd23f8bce23bfe",
+      "sha256": "a98222d7a997b1d330e910a345970af726e1d87047aefe896eb0e5de6ca8fdaa"
+    },
+    {
+      "path": "cmd/circula/restore_toctou_test.go",
+      "bytes": 1830,
+      "git_blob": "51c09cb3e335dea6d97a599c2fa4c679dc6a3b8e",
+      "sha256": "2db5763f3538b4bfd80ec518a33209d3c55671b74c4e782633b39bf1ef578f14"
+    },
+    {
+      "path": "cmd/circula/revoke_sessions.go",
+      "bytes": 5265,
+      "git_blob": "faa163e20fcd14f826257c6d271c417e2c7d6ea9",
+      "sha256": "9b5a61fad4594732dd411f03c5f9648675b18bb58eb0b94b0ad3043cb6b1d0f2"
+    },
+    {
+      "path": "cmd/circula/revoke_sessions_test.go",
+      "bytes": 5128,
+      "git_blob": "40f1a064a37766a31eed8a018f902234ba67b6b4",
+      "sha256": "e4d9c3f2f74002ef2f790d8af3e747e38bf7a8beca14794c04dd77da9396c608"
+    },
+    {
+      "path": "cmd/circula/rust_rollback_parity_test.go",
+      "bytes": 1014,
+      "git_blob": "d9984530f78dbe0b4586cedc5917e03832a8dded",
+      "sha256": "2b365b10fc27b632ffe92832e9b7775715049bc537e061b33fd5b278614f539f"
+    },
+    {
+      "path": "cmd/circula/rust_signed_backup_test.go",
+      "bytes": 4974,
+      "git_blob": "b6ab4d28ae188d1e50e9247bb4358e697d3de306",
+      "sha256": "1db9852d32436e143fdf39f36aa5697ab4bb8970eb7f30c7b636a11aabb04b42"
+    },
+    {
+      "path": "cmd/circula/safeio.go",
+      "bytes": 1731,
+      "git_blob": "3ec8717e8bb2a34024dc8367b8b9db604eb39971",
+      "sha256": "7080fb86a9e4417975f46f3dd6a2f1884e6f178e383382959952ac223fcedf2d"
+    },
+    {
+      "path": "cmd/circula/safeio_test.go",
+      "bytes": 3432,
+      "git_blob": "f436a85325ff7d4ef5a730d0184c20c52867bc13",
+      "sha256": "8340b56022ce9d6e75aa59e908999abcbb2a0f3196293535e01a98f1ba6e9375"
+    },
+    {
+      "path": "cmd/circula/scheduled_verify_test.go",
+      "bytes": 4110,
+      "git_blob": "68726d064b17d8e2f24be7a5831ac1ba300736a7",
+      "sha256": "90a49b0718b8a16605514c7c82837f8bcf6a39873e3dd87f46c8526b3ff905d3"
+    },
+    {
+      "path": "cmd/circula/schema.go",
+      "bytes": 4152,
+      "git_blob": "161cf6c60ee7b832f617c86ffc4dd51b292da252",
+      "sha256": "a0498ba25faf7893d785b110edc4888c35254dfde89d335a399500fed90533da"
+    },
+    {
+      "path": "cmd/circula/secret_canary_test.go",
+      "bytes": 13221,
+      "git_blob": "d83fcb93ff1a860130295ff63ba24fce2fec059b",
+      "sha256": "2d5d8a455bfea551e52d880c7c851cf94ec69c75c498f51433e29128810f80b5"
+    },
+    {
+      "path": "cmd/circula/serve.go",
+      "bytes": 28577,
+      "git_blob": "34d1e6f51c83eea1f0edab65cad8c41d0a39671c",
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    {
+      "path": "cmd/circula/serve_test.go",
+      "bytes": 5166,
+      "git_blob": "0be1bbfcd69c41edfbf4174ce992152fc576b610",
+      "sha256": "8949aee5d6e8322879e86fcee8d2f2e83de44e0b392e91a4c11b1180dcc595f9"
+    },
+    {
+      "path": "cmd/circula/signals_log_test.go",
+      "bytes": 1970,
+      "git_blob": "a6e5e7029519baa6bb9ac0d77d4b9a23d5b2ddeb",
+      "sha256": "a7944af714ba901c3a22bded628976698f7ebe6f9775d9d88ee783b73a42aa0e"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "bytes": 23582,
+      "git_blob": "ec8412f9dc1f00f26e172177523a00a64eeb8193",
+      "sha256": "204a050860467a3da584075a92f50dd7fd6a6d463d187041b08241dfe9c2d497"
+    },
+    {
+      "path": "cmd/circula/statekey.go",
+      "bytes": 3355,
+      "git_blob": "919277cbb64c4b5908e70e0336647a42b6c5b975",
+      "sha256": "b035d6a6e83a80ba211ed644d382e5b3cd9c6358122fc26e81af7300eb0d3469"
+    },
+    {
+      "path": "cmd/circula/statekey_test.go",
+      "bytes": 6118,
+      "git_blob": "e35fc9b86b49ba7927699b04e87d01235123dcb1",
+      "sha256": "c6a10559b6a66930b495c3ff9d33ca55fd9fc657d11a652321a1596b94a614e6"
+    },
+    {
+      "path": "cmd/circula/suspend.go",
+      "bytes": 2215,
+      "git_blob": "7d0e4d92e98d3f741d1630a879bc2ce64038f246",
+      "sha256": "e5055e4102e792bd62297bb8a7458feb82d9a91cc72420de2eb1c310bceef0ff"
+    },
+    {
+      "path": "cmd/circula/tls.go",
+      "bytes": 3983,
+      "git_blob": "c40050cfa5c1627665a60fd57624209c0ace67a9",
+      "sha256": "7b19259ec1ca9b34c8ad79eb1acea1ca6b97d75cfcfbc117d1fe05c1dba22709"
+    },
+    {
+      "path": "cmd/circula/tls_test.go",
+      "bytes": 6271,
+      "git_blob": "4a512c89b4c9216ce4a471e6b50ff2440ee429a6",
+      "sha256": "c5b8c7266a52642115a97f6d2522c672f92b74cbfcdf2acfb23776daee7e767e"
+    },
+    {
+      "path": "cmd/circula/umask_other.go",
+      "bytes": 161,
+      "git_blob": "02d94bd73ce71a511d549504b85032d97e00b9e8",
+      "sha256": "5fd81e82cfdf6cd46c83848013ad127e7c34501f0be2163abb9f4c26be6826a6"
+    },
+    {
+      "path": "cmd/circula/umask_unix.go",
+      "bytes": 295,
+      "git_blob": "53a264a134711903300637ab86fb89cbce8d3d8d",
+      "sha256": "eb5cd482ff5d9f5e55ab9b93331c20fd8e867fcc46260a8625df8c935a5e01b7"
+    },
+    {
+      "path": "cmd/circula/unlock.go",
+      "bytes": 2082,
+      "git_blob": "f9c40b9fd4589ea21ae0b43f3816a0953168b006",
+      "sha256": "7feb5f6d8811057f3273fd21e43b485564d1e8bd18bd706b5e23716eeae9cf9a"
+    },
+    {
+      "path": "cmd/circula/unlock_test.go",
+      "bytes": 2330,
+      "git_blob": "9024ec29a30f551dbfb03053755b0bd9bdce4d37",
+      "sha256": "4fe736f2bb9b565812a98ce8c332b82495239cda36ccec5c3456791e5f9e5816"
+    },
+    {
+      "path": "cmd/circula/upgrade_test.go",
+      "bytes": 7315,
+      "git_blob": "a073edde4a677b0da6662b99a90f579a7a41be2c",
+      "sha256": "f87faf996477423bcb1981d6ae7557b6b783dd7710a677b8b3fe534637b8444b"
+    },
+    {
+      "path": "cmd/circula/util.go",
+      "bytes": 4971,
+      "git_blob": "beac3c5c1add53ae95d02c2a83fef7df6448b367",
+      "sha256": "0ef5f60d27cf8e8a45113eaef87c4933fbd167d30534bb8bdb3a096c09eb80e4"
+    },
+    {
+      "path": "cmd/circula/util_atomic_test.go",
+      "bytes": 1882,
+      "git_blob": "7cadf421aba4c78dc3ec13c2b6f3c68f36964bc9",
+      "sha256": "26682c95c4a14e0a17c2a597deaf59fc86b263ef1403fd822ed2b1ab6728d1ee"
+    },
+    {
+      "path": "cmd/circula/verify_export.go",
+      "bytes": 8224,
+      "git_blob": "bb00a63f67b0c2beee23db030643e7d0f55f26ae",
+      "sha256": "d20103fca426d0c69558517b22784537e6af7bc204facc00804db45912249f31"
+    },
+    {
+      "path": "cmd/circula/verify_export_ambiguity_test.go",
+      "bytes": 6092,
+      "git_blob": "8d3e9d71e108035c693f04588db99291fbc61dc4",
+      "sha256": "5328b2606df4ee187bf228cf106fbc9bc1c268492ef3741d1b187923b7e4999d"
+    },
+    {
+      "path": "cmd/circula/verify_export_boundary_test.go",
+      "bytes": 4939,
+      "git_blob": "9ce07c566ab4130f22b05f53100eb749ff763955",
+      "sha256": "e77bb98e5c7b5d7b79e116aae705081cd5725a49014ae04534b47aa5f3e0a124"
+    },
+    {
+      "path": "cmd/circula/verify_export_completion_test.go",
+      "bytes": 2792,
+      "git_blob": "a95e76a6eaa2caacc9f66bbc2ca9e6a5651b68f3",
+      "sha256": "0895d20211528ca5e1000a1a0e3ff0e739bccf487e9f457e796278bc114bbf6e"
+    },
+    {
+      "path": "cmd/circula/verify_export_test.go",
+      "bytes": 2673,
+      "git_blob": "f4d363b1b0d27d56cea419e21e2dc34d943991fc",
+      "sha256": "64a834bb0b4f0d614265093f6a450c620503890a0d48c14ea7b7f6afbd9c7653"
+    }
+  ],
+  "original_singleLink_occurrences": [
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 462,
+      "text": "\tif fi, err := os.Lstat(path); err == nil && fi.Mode().IsRegular() && singleLink(fi) { // #nosec G703 -- operator-controlled backup/restore staging or owned work entries; Lstat does not follow symlinks."
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 479,
+      "text": "\tif err != nil || !got.Mode().IsRegular() || !os.SameFile(want, got) || !singleLink(got) {"
+    },
+    {
+      "path": "cmd/circula/fileident_other.go",
+      "line": 15,
+      "text": "// singleLink cannot read a link count portably; the identity check in"
+    },
+    {
+      "path": "cmd/circula/fileident_other.go",
+      "line": 17,
+      "text": "func singleLink(os.FileInfo) bool { return true }"
+    },
+    {
+      "path": "cmd/circula/fileident_unix.go",
+      "line": 42,
+      "text": "// singleLink reports whether the regular file described by fi has exactly"
+    },
+    {
+      "path": "cmd/circula/fileident_unix.go",
+      "line": 45,
+      "text": "func singleLink(fi os.FileInfo) bool {"
+    }
+  ],
+  "production_cleanup_call_sites": [
+    {
+      "path": "cmd/circula/backup_verify.go",
+      "line": 284,
+      "text": "defer secureRemoveAll(rootTmp)"
+    },
+    {
+      "path": "cmd/circula/backup_work.go",
+      "line": 28,
+      "text": "secureRemoveAll(work)"
+    },
+    {
+      "path": "cmd/circula/backup_work.go",
+      "line": 56,
+      "text": "secureRemoveAll(path)"
+    },
+    {
+      "path": "cmd/circula/backup_work.go",
+      "line": 58,
+      "text": "secureRemove(path)"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 430,
+      "text": "secureRemove(dst)"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 461,
+      "text": "func secureRemove(path string) {"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 463,
+      "text": "zeroFile(path, fi)"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 472,
+      "text": "func zeroFile(path string, want os.FileInfo) {"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 497,
+      "text": "func secureRemoveAll(dir string) {"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 509,
+      "text": "secureRemoveAll(p)"
+    },
+    {
+      "path": "cmd/circula/backupcrypt.go",
+      "line": 511,
+      "text": "secureRemove(p)"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "line": 459,
+      "text": "secureRemove(path + \"-wal\")"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "line": 460,
+      "text": "secureRemove(path + \"-shm\")"
+    },
+    {
+      "path": "cmd/circula/snapshot.go",
+      "line": 461,
+      "text": "secureRemove(path)"
+    }
+  ],
+  "preimages": {
+    "backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259",
+      "git_blob": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    "backup_retention.go": {
+      "bytes": 26589,
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "git_blob": "7e45bf275fd0448dc570f960d2230304cc8d1fd7"
+    }
+  },
+  "candidate_sources": {
+    "backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+      "git_blob": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    "backup_retention.go": {
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc",
+      "git_blob": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    "fileident_link_other.go": {
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f",
+      "git_blob": "2f0975158da09e244296f37963097195b994b203"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3",
+      "git_blob": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    }
+  },
+  "patch": {
+    "bytes": 5273,
+    "sha256": "91023a9d341b8c89f324e056b006974eec9939f6d97af3aeda6f4ec0284c3c0a",
+    "git_blob": "28096ff6cdf91488e03dafe2b7988d79146afae6"
+  },
+  "only_three_existing_gate_substitutions": true,
+  "all_unlink_lines_and_order_keeper_trust_default_policy_bytes_preserved": true,
+  "prior13_inputs": [
+    {
+      "name": "backup_verify.go",
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "lock_unix.go",
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "lock_windows.go",
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "lock_other.go",
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "backup_retention.go",
+      "sha256": "55aae1381da9ed6e36c3a83e5da1ecf73a8f8213a42b020769b67f0c75e83c6f",
+      "unchanged_input": true,
+      "proposed_delta": "one gate substitution"
+    },
+    {
+      "name": "serve.go",
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "backup_retention_test.go",
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "backup_test.go",
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "backup_rollback_test.go",
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "backup_safety_regression_test.go",
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "zz_retention_current_keeper_test.go",
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "zz_retention_remove_errors_test.go",
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    },
+    {
+      "name": "zz_probe_windows_controls_test.go",
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+      "unchanged_input": true,
+      "proposed_delta": "none"
+    }
+  ],
+  "prior13_inputs_all_intact": true,
+  "prior12_candidate_payloads_unchanged": true,
+  "all_prior_assertions_unchanged": true,
+  "original_nonUnix_fallback": {
+    "bytes": 764,
+    "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c",
+    "git_blob": "6f7418a31855665116d096bbaf1bea13166f7211"
+  },
+  "original_nonUnix_fallback_matches_source": true,
+  "independent_fresh_patch_check_and_application": [
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "--whitespace=error",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--whitespace=error",
+        "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/supplement.patch"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "native_execution": "UNEXECUTED",
+  "formal_approval": false,
+  "fresh_patch_result_exact5files": true,
+  "production_source_file_count": 4,
+  "source_and_test_file_count": 5,
+  "new_test": {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "bytes": 1229,
+    "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+    "git_blob": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+    "root": "TestZeroFileLeavesWindowsHardLinkedDataIntact",
+    "review": "Real nonzero fixture plus os.Link and regular/SameFile witness precede direct zeroFile; both aliases must retain bytes and identity. No skip, mock, query bypass, or existing assertion change. Complementary original TestZeroFileRefusesReplacedName positive assertion must pass; together they reject constant-false overwrite admission."
+  },
+  "reviewed_writer_metadata": {
+    "writer-checks.json": {
+      "bytes": 5837,
+      "sha256": "fbdff6bcb98192c1cec43dc97106337fde461955acbe09375e4a5184b60f0f80",
+      "git_blob": "622d9520b513fe5c49f88e1fb3f8fbaa008b03dd"
+    },
+    "writer-notes.json": {
+      "bytes": 5267,
+      "sha256": "b3735982aeeefc76f035c793d701626e36a6ff0c034a2377e03b5eb5547083d4",
+      "git_blob": "19212c967f3152b4de83da9f24777bfe8540e237"
+    },
+    "caller-audit.json": {
+      "bytes": 6097,
+      "sha256": "1b86694f4bdc5375178f7289ca8eb3953e7ab20f17c0c8de36166774905044ac",
+      "git_blob": "20a18e674fb1d6dde1f181268724c0ff17ed0c3b"
+    },
+    "source-derived-acceptance.json": {
+      "bytes": 3941,
+      "sha256": "6f913dbd7d639248fedc55e08b2ac11f83b92d35a3514a650f46c20cfdce91d7",
+      "git_blob": "1115fab5b55284cd55e38f78a7967afe594b0101"
+    }
+  },
+  "prior_four_file_draft_metadata": {
+    "bytes": 43270,
+    "sha256": "c33bf19fd10a77396b82e59ad685682adba209068a99c4b16b78e0ab9af5f454",
+    "git_blob": "a4c0bf1c963432d03da6680fdc179b0b349fceee"
+  },
+  "composed_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "composed_tree_metadata_review": {
+    "bytes": 5512,
+    "sha256": "efce76e4681f45867d28b8f578a6933af2d497a2eebd40c8d6c3fe1a0b457092"
+  }
+}
