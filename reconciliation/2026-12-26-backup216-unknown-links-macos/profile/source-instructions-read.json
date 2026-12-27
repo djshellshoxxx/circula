@@ -1,0 +1,41 @@
+{
+  "source": "GitHub immutable source instructions; user/root task holds take precedence over stale approval prose",
+  "files": [
+    {
+      "path": "CONTRIBUTING.md",
+      "sha": "ea78caa766d80c5553c52bea22ce828c1ec4e8dc",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/CONTRIBUTING.md"
+    },
+    {
+      "path": "00-conventions.md",
+      "sha": "d7838d6469e862f7bcf6a7bc51ffa7385c5d2433",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/specs/00-conventions.md"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha": "3fa38299a74812156edd66ded18596b8982906c7",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/HANDOFF.md"
+    },
+    {
+      "path": "TODO.md",
+      "sha": "19eed1f2d752bfbebeb754f4ff8b7221d01af925",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/TODO.md"
+    },
+    {
+      "path": "DECISIONS.md",
+      "sha": "0664ffa45f021e936beb1f545b4a623c9412e93e",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/DECISIONS.md"
+    },
+    {
+      "path": "11-deployment-operations.md",
+      "sha": "fb4420824df8262c8dcb8273110ed4e631a5946d",
+      "ref": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/docs/specs/11-deployment-operations.md"
+    }
+  ]
+}

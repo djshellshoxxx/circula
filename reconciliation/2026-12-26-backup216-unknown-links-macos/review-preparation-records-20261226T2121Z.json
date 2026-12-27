@@ -1,0 +1,1565 @@
+{
+  "decision": "APPROVED_PRESERVED_PREPARATION_AND_PRIVATE_GIT_RECORDS",
+  "reviewer": "/root/current_macos_review",
+  "check_count": 116,
+  "checks": [
+    "guarded preparation nochild37 methods 001",
+    "preserved original preparation classification 001",
+    "original preparation RAW intact 001/writer-unittest.stdout.raw",
+    "original preparation RAW intact 001/prior-linux-v1-23.stdout.raw",
+    "original preparation RAW intact 001/writer-unittest.stderr.raw",
+    "full scripts/source/preimages snapshot preserved 001",
+    "guarded preparation nochild37 methods 002",
+    "preserved original preparation classification 002",
+    "original preparation RAW intact 002/writer-unittest.stdout.raw",
+    "original preparation RAW intact 002/prior-linux-v1-23.stdout.raw",
+    "original preparation RAW intact 002/writer-unittest.stderr.raw",
+    "full scripts/source/preimages snapshot preserved 002",
+    "guarded preparation nochild37 methods 003",
+    "preserved original preparation classification 003",
+    "original preparation RAW intact 003/writer-unittest.stdout.raw",
+    "original preparation RAW intact 003/prior-linux-v1-23.stdout.raw",
+    "original preparation RAW intact 003/writer-unittest.stderr.raw",
+    "full scripts/source/preimages snapshot preserved 003",
+    "initial failure exact synthetic fixture host mismatch; not native evidence",
+    "test fixture host correction preserved in distinct source snapshots",
+    "one original private Git fixture pass",
+    "seven ordinary recorded local Git commands",
+    "ordinary local Git command bound 0",
+    "no hook/signing bypass command 0",
+    "full original privateGit RAW 00.stdout.raw",
+    "full original privateGit RAW 00.stderr.raw",
+    "privateGit stderr empty 0",
+    "ordinary local Git command bound 1",
+    "no hook/signing bypass command 1",
+    "full original privateGit RAW 01.stdout.raw",
+    "full original privateGit RAW 01.stderr.raw",
+    "privateGit stderr empty 1",
+    "ordinary local Git command bound 2",
+    "no hook/signing bypass command 2",
+    "full original privateGit RAW 02.stdout.raw",
+    "full original privateGit RAW 02.stderr.raw",
+    "privateGit stderr empty 2",
+    "ordinary local Git command bound 3",
+    "no hook/signing bypass command 3",
+    "full original privateGit RAW 03.stdout.raw",
+    "full original privateGit RAW 03.stderr.raw",
+    "privateGit stderr empty 3",
+    "ordinary local Git command bound 4",
+    "no hook/signing bypass command 4",
+    "full original privateGit RAW 04.stdout.raw",
+    "full original privateGit RAW 04.stderr.raw",
+    "privateGit stderr empty 4",
+    "ordinary local Git command bound 5",
+    "no hook/signing bypass command 5",
+    "full original privateGit RAW 05.stdout.raw",
+    "full original privateGit RAW 05.stderr.raw",
+    "privateGit stderr empty 5",
+    "ordinary local Git command bound 6",
+    "no hook/signing bypass command 6",
+    "full original privateGit RAW 06.stdout.raw",
+    "full original privateGit RAW 06.stderr.raw",
+    "privateGit stderr empty 6",
+    "privateGit test RAW intact private-git.stdout.raw",
+    "privateGit test RAW intact private-git.stderr.raw",
+    "fixture stops before actual pinned tree gate with no controller runtime",
+    "synthetic nativeGit interleaved22 inventory exact",
+    "private staged22 inventory eleven modified eleven added",
+    "writer latest record claims scope accurately",
+    "writer frozen top-level file hash README.md",
+    "writer frozen top-level file hash backup_path_hardening_test.go",
+    "writer frozen top-level file hash backup_retention.go",
+    "writer frozen top-level file hash backup_retention_test.go",
+    "writer frozen top-level file hash backup_rollback_test.go",
+    "writer frozen top-level file hash backup_safety_regression_test.go",
+    "writer frozen top-level file hash backup_test.go",
+    "writer frozen top-level file hash backup_verify.go",
+    "writer frozen top-level file hash backupcrypt.go",
+    "writer frozen top-level file hash candidate.json",
+    "writer frozen top-level file hash claim-PROTOCOL.json",
+    "writer frozen top-level file hash claim-state.json",
+    "writer frozen top-level file hash fileident_link_other.go",
+    "writer frozen top-level file hash fileident_link_unknown.go",
+    "writer frozen top-level file hash fileident_link_windows.go",
+    "writer frozen top-level file hash lock_other.go",
+    "writer frozen top-level file hash lock_unix.go",
+    "writer frozen top-level file hash lock_windows.go",
+    "writer frozen top-level file hash native_controls.py",
+    "writer frozen top-level file hash preimages/backup_path_hardening_test.go",
+    "writer frozen top-level file hash preimages/backup_retention.go",
+    "writer frozen top-level file hash preimages/backup_retention_test.go",
+    "writer frozen top-level file hash preimages/backup_rollback_test.go",
+    "writer frozen top-level file hash preimages/backup_test.go",
+    "writer frozen top-level file hash preimages/backup_verify.go",
+    "writer frozen top-level file hash preimages/backupcrypt.go",
+    "writer frozen top-level file hash preimages/lock_other.go",
+    "writer frozen top-level file hash preimages/lock_unix.go",
+    "writer frozen top-level file hash preimages/lock_windows.go",
+    "writer frozen top-level file hash preimages/serve.go",
+    "writer frozen top-level file hash preparation-environment.json",
+    "writer frozen top-level file hash prepare_profile.py",
+    "writer frozen top-level file hash prepared-request.json",
+    "writer frozen top-level file hash prior-linux-v1-23.stdout.raw",
+    "writer frozen top-level file hash qualify.py",
+    "writer frozen top-level file hash request.json",
+    "writer frozen top-level file hash run_guarded_mocks.py",
+    "writer frozen top-level file hash run_private_git_fixture.py",
+    "writer frozen top-level file hash run_source_checks.py",
+    "writer frozen top-level file hash serve.go",
+    "writer frozen top-level file hash source-instructions-read.json",
+    "writer frozen top-level file hash test_candidate_inventory.py",
+    "writer frozen top-level file hash test_controller.py",
+    "writer frozen top-level file hash test_native_controls.py",
+    "writer frozen top-level file hash test_profile_bindings.py",
+    "writer frozen top-level file hash workflow.yml",
+    "writer frozen top-level file hash zz_probe_windows_controls_test.go",
+    "writer frozen top-level file hash zz_retention_current_keeper_test.go",
+    "writer frozen top-level file hash zz_retention_remove_errors_test.go",
+    "writer frozen top-level file hash zz_retention_windows_links_test.go",
+    "writer frozen top-level file hash zz_singlelink_supported_test.go",
+    "writer frozen top-level file hash zz_singlelink_unknown_test.go",
+    "writer frozen top-level file hash zz_singlelink_windows_test.go"
+  ],
+  "actual_reviewer_children": [],
+  "reviewer_native_executed": false,
+  "formal_acceptance": false,
+  "worker_finished": false,
+  "writer_mock_runs": {
+    "001": "FAIL one test-fixture host mismatch; zero children",
+    "002": "PASS37zerochild",
+    "003": "PASS37zerochild"
+  },
+  "writer_private_fixture": {
+    "methods": 1,
+    "git_commands": 7,
+    "RAW_streams": 14,
+    "actual_source_tree_proven": false,
+    "Go_SDK_or_product_executed": false
+  },
+  "own_script": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/review-preparation-records-20261226T2121Z.py",
+    "bytes": 5708,
+    "sha256": "a0d546fa8919c725571ce2908ba03e88c43b2a42e19b2f4db3d739050c50f7d7"
+  },
+  "files": {
+    "private-git-runs/001/private-git-fixture.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/private-git-fixture.json",
+      "bytes": 3812,
+      "sha256": "313a9e2bde4fa27f6e878ba3a28a468ad40933babe285e96a8708d1d8b4f1497"
+    },
+    "private-git-runs/001/private-git.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/private-git.stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/prepared-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/prepared-request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "private-git-runs/001/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "private-git-runs/001/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "private-git-runs/001/zz_singlelink_unknown_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "private-git-runs/001/qualify.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/qualify.py",
+      "bytes": 52625,
+      "sha256": "ace0e8a761601929a7b7b9b23db71395e516ea4e0040c49f770b1249be8d331e"
+    },
+    "private-git-runs/001/run_private_git_fixture.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/run_private_git_fixture.py",
+      "bytes": 2497,
+      "sha256": "326afe689ce3c716c72afbb252e89464fbda6b852ba54ca1f68ff72cd296a634"
+    },
+    "private-git-runs/001/zz_retention_current_keeper_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "private-git-runs/001/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "private-git-runs/001/fileident_link_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "private-git-runs/001/zz_probe_windows_controls_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "private-git-runs/001/preparation-environment.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preparation-environment.json",
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "private-git-runs/001/zz_singlelink_windows_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    "private-git-runs/001/zz_singlelink_supported_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "private-git-runs/001/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "private-git-runs/001/test_native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/test_native_controls.py",
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "private-git-runs/001/test_profile_bindings.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/test_profile_bindings.py",
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "private-git-runs/001/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "private-git-runs/001/candidate.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/candidate.json",
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "private-git-runs/001/zz_retention_remove_errors_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "private-git-runs/001/fileident_link_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "private-git-runs/001/zz_retention_windows_links_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "private-git-runs/001/claim-state.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/claim-state.json",
+      "bytes": 408433,
+      "sha256": "adb742fe826de9b942b75227421c5239d4f451c11e71413f3131827907d632a9"
+    },
+    "private-git-runs/001/workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/workflow.yml",
+      "bytes": 3506,
+      "sha256": "0476edf8a7d594ab784c7fa9c59af8461c15f484977135b1a9caa0be868949c6"
+    },
+    "private-git-runs/001/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "private-git-runs/001/test_controller.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/test_controller.py",
+      "bytes": 17504,
+      "sha256": "19aeea73b5fe7ee08c26e875eaa60b119101fe7b275f68e693d0aff461f824eb"
+    },
+    "private-git-runs/001/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "private-git-runs/001/test_candidate_inventory.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/test_candidate_inventory.py",
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "private-git-runs/001/claim-PROTOCOL.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/claim-PROTOCOL.json",
+      "bytes": 1766,
+      "sha256": "dc89ec9494bf98c7d203eedefa4fad9cb6084ce636aa9cca6ccac06951fb99d4"
+    },
+    "private-git-runs/001/prior-linux-v1-23.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/prior-linux-v1-23.stdout.raw",
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "private-git-runs/001/native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "private-git-runs/001/private-git.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/private-git.stderr.raw",
+      "bytes": 302,
+      "sha256": "149a40808f26ff99861a1c00492a2636b9fe4ca966edfe0f4c8bd3060cdad872"
+    },
+    "private-git-runs/001/run_guarded_mocks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/run_guarded_mocks.py",
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "private-git-runs/001/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "private-git-runs/001/fileident_link_unknown.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "private-git-runs/001/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "private-git-runs/001/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "private-git-runs/001/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "private-git-runs/001/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "private-git-runs/001/backup_safety_regression_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "private-git-runs/001/prepare_profile.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/prepare_profile.py",
+      "bytes": 7252,
+      "sha256": "8f2053550ad257728a80a23ae9bb94be4edf696ec49ca574f1bceeb60cec3a43"
+    },
+    "private-git-runs/001/preimages/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "private-git-runs/001/preimages/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "private-git-runs/001/preimages/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "private-git-runs/001/preimages/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "private-git-runs/001/preimages/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "private-git-runs/001/preimages/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "private-git-runs/001/preimages/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "private-git-runs/001/preimages/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "private-git-runs/001/preimages/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "private-git-runs/001/preimages/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "private-git-runs/001/preimages/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "private-git-runs/001/git-fixture-evidence/02.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/02.stdout.raw",
+      "bytes": 649,
+      "sha256": "01620464675fa3452ab9adcbdb6d62a659a6ce3403687508f9de1af6851f9dfa"
+    },
+    "private-git-runs/001/git-fixture-evidence/05.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/05.stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/00.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/00.stdout.raw",
+      "bytes": 146,
+      "sha256": "f5715ecc6229e20d11dd76350b1ef8cc3afa7362d35ec21ee6128c8bb17f3571"
+    },
+    "private-git-runs/001/git-fixture-evidence/03.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/03.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/01.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/01.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/02.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/02.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/06.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/06.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/06.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/06.stdout.raw",
+      "bytes": 853,
+      "sha256": "85baafb9f6875a7750debe197cf165a7ef62e79d3d10d22987dd2fa7d241202c"
+    },
+    "private-git-runs/001/git-fixture-evidence/00.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/00.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/receipts.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/receipts.json",
+      "bytes": 3755,
+      "sha256": "f9883ba5a2155189c15e6f5fca21accd673287fe8bd93e403662dfaaadff6a0f"
+    },
+    "private-git-runs/001/git-fixture-evidence/01.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/01.stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/03.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/03.stdout.raw",
+      "bytes": 41,
+      "sha256": "82c8673f9bab9790243dc69423192ccb7604e1a40f01c3eb1e39715b142ed45e"
+    },
+    "private-git-runs/001/git-fixture-evidence/05.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/05.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/04.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/04.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-git-runs/001/git-fixture-evidence/04.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/04.stdout.raw",
+      "bytes": 875,
+      "sha256": "ba2ac73bad9a756c181dd7e3109728fc40d30960f14a92853c8af46688c43111"
+    },
+    "private-git-runs/001/git-fixture-evidence/scope.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/private-git-runs/001/git-fixture-evidence/scope.json",
+      "bytes": 1794,
+      "sha256": "371f770ab95ca7486c550779933d98d69632c4e9a81e526f62fcc41b22c3b842"
+    },
+    "preparation-runs/001/prepared-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/prepared-request.json",
+      "bytes": 11600,
+      "sha256": "9f581728d4741ed050f64549ea699d0463b02e0ef8ce904dcb3bb3cc6d3363c4"
+    },
+    "preparation-runs/001/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "preparation-runs/001/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "preparation-runs/001/zz_singlelink_unknown_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "preparation-runs/001/qualify.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/qualify.py",
+      "bytes": 52537,
+      "sha256": "5eabc5220f4376962198fb435346080af1b5df14d025dd780df47de4555d7e6c"
+    },
+    "preparation-runs/001/zz_retention_current_keeper_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "preparation-runs/001/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "preparation-runs/001/fileident_link_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "preparation-runs/001/zz_probe_windows_controls_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "preparation-runs/001/preparation-environment.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preparation-environment.json",
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "preparation-runs/001/guarded-mocks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/guarded-mocks.json",
+      "bytes": 788,
+      "sha256": "d5ed90ba373ad0546aec51e2d7b7661a33fb727a455149f792c1e305d208fda9"
+    },
+    "preparation-runs/001/zz_singlelink_windows_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    "preparation-runs/001/zz_singlelink_supported_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "preparation-runs/001/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/request.json",
+      "bytes": 11600,
+      "sha256": "9f581728d4741ed050f64549ea699d0463b02e0ef8ce904dcb3bb3cc6d3363c4"
+    },
+    "preparation-runs/001/test_native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/test_native_controls.py",
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "preparation-runs/001/test_profile_bindings.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/test_profile_bindings.py",
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "preparation-runs/001/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "preparation-runs/001/candidate.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/candidate.json",
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "preparation-runs/001/zz_retention_remove_errors_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "preparation-runs/001/fileident_link_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "preparation-runs/001/zz_retention_windows_links_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "preparation-runs/001/workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/workflow.yml",
+      "bytes": 3507,
+      "sha256": "22747111b5700c93a28cd5e3d0897b0fbb05981fdb523fdedf989b47208161df"
+    },
+    "preparation-runs/001/writer-unittest.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/writer-unittest.stdout.raw",
+      "bytes": 3191,
+      "sha256": "d1a2280d20fc6df17f037c5697f277350a770e7458f265719f5af1bd48105736"
+    },
+    "preparation-runs/001/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "preparation-runs/001/test_controller.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/test_controller.py",
+      "bytes": 17503,
+      "sha256": "b3f5222f0f3e37a2a48bf7d03a1b8ee7cb2af59c9c5f0420efaa841279d4b94f"
+    },
+    "preparation-runs/001/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "preparation-runs/001/test_candidate_inventory.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/test_candidate_inventory.py",
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "preparation-runs/001/prior-linux-v1-23.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/prior-linux-v1-23.stdout.raw",
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "preparation-runs/001/native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "preparation-runs/001/run_guarded_mocks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/run_guarded_mocks.py",
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "preparation-runs/001/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "preparation-runs/001/writer-unittest.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/writer-unittest.stderr.raw",
+      "bytes": 6588,
+      "sha256": "4670d846a5a73dc23711278286838a23fe96907113f9638482868ffe163081d5"
+    },
+    "preparation-runs/001/fileident_link_unknown.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "preparation-runs/001/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "preparation-runs/001/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "preparation-runs/001/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "preparation-runs/001/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "preparation-runs/001/backup_safety_regression_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "preparation-runs/001/prepare_profile.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/prepare_profile.py",
+      "bytes": 6667,
+      "sha256": "edab123970591cd3949d64e7ea356a56522e3c35b7f6c989d3cd378bb434e1a6"
+    },
+    "preparation-runs/003/prepared-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/prepared-request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "preparation-runs/003/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "preparation-runs/003/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "preparation-runs/003/zz_singlelink_unknown_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "preparation-runs/003/qualify.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/qualify.py",
+      "bytes": 52625,
+      "sha256": "ace0e8a761601929a7b7b9b23db71395e516ea4e0040c49f770b1249be8d331e"
+    },
+    "preparation-runs/003/run_private_git_fixture.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/run_private_git_fixture.py",
+      "bytes": 2497,
+      "sha256": "326afe689ce3c716c72afbb252e89464fbda6b852ba54ca1f68ff72cd296a634"
+    },
+    "preparation-runs/003/zz_retention_current_keeper_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "preparation-runs/003/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "preparation-runs/003/fileident_link_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "preparation-runs/003/zz_probe_windows_controls_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "preparation-runs/003/preparation-environment.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preparation-environment.json",
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "preparation-runs/003/source-instructions-read.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/source-instructions-read.json",
+      "bytes": 1832,
+      "sha256": "4ca27c527c66c5e15d385cd36c6398b0e707800c43e8310ffc2d60e974d38c42"
+    },
+    "preparation-runs/003/guarded-mocks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/guarded-mocks.json",
+      "bytes": 809,
+      "sha256": "ac6a4766e63262e5f7fb191a77f2b57e4c3fac361eedb133e23c50e0e5be6cd9"
+    },
+    "preparation-runs/003/zz_singlelink_windows_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    "preparation-runs/003/zz_singlelink_supported_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "preparation-runs/003/run_source_checks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/run_source_checks.py",
+      "bytes": 8645,
+      "sha256": "6aa20b560110e6b716be6a56c86b751f0ba743c96cddf956f39f0888da8bbb83"
+    },
+    "preparation-runs/003/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "preparation-runs/003/test_native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/test_native_controls.py",
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "preparation-runs/003/test_profile_bindings.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/test_profile_bindings.py",
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "preparation-runs/003/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "preparation-runs/003/candidate.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/candidate.json",
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "preparation-runs/003/zz_retention_remove_errors_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "preparation-runs/003/fileident_link_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "preparation-runs/003/zz_retention_windows_links_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "preparation-runs/003/claim-state.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/claim-state.json",
+      "bytes": 408433,
+      "sha256": "adb742fe826de9b942b75227421c5239d4f451c11e71413f3131827907d632a9"
+    },
+    "preparation-runs/003/workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/workflow.yml",
+      "bytes": 3506,
+      "sha256": "0476edf8a7d594ab784c7fa9c59af8461c15f484977135b1a9caa0be868949c6"
+    },
+    "preparation-runs/003/writer-unittest.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/writer-unittest.stdout.raw",
+      "bytes": 3193,
+      "sha256": "a17449cd067895f58090b26ad2500b05b6cf31d5f4e40ff0f313f86d2a4071e9"
+    },
+    "preparation-runs/003/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "preparation-runs/003/test_controller.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/test_controller.py",
+      "bytes": 17504,
+      "sha256": "19aeea73b5fe7ee08c26e875eaa60b119101fe7b275f68e693d0aff461f824eb"
+    },
+    "preparation-runs/003/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "preparation-runs/003/test_candidate_inventory.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/test_candidate_inventory.py",
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "preparation-runs/003/claim-PROTOCOL.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/claim-PROTOCOL.json",
+      "bytes": 1766,
+      "sha256": "dc89ec9494bf98c7d203eedefa4fad9cb6084ce636aa9cca6ccac06951fb99d4"
+    },
+    "preparation-runs/003/prior-linux-v1-23.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/prior-linux-v1-23.stdout.raw",
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "preparation-runs/003/native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "preparation-runs/003/README.md": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/README.md",
+      "bytes": 4677,
+      "sha256": "aa4bc1efe09b2a273b6cd0279d91e27177643b0ce77d64af43e67301daa0dbb1"
+    },
+    "preparation-runs/003/run_guarded_mocks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/run_guarded_mocks.py",
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "preparation-runs/003/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "preparation-runs/003/writer-unittest.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/writer-unittest.stderr.raw",
+      "bytes": 5760,
+      "sha256": "2556a5359c40698aa28e52d8bbfbeaa57b8a454ca35a6a0eb7cf24138d065800"
+    },
+    "preparation-runs/003/fileident_link_unknown.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "preparation-runs/003/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "preparation-runs/003/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "preparation-runs/003/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "preparation-runs/003/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "preparation-runs/003/backup_safety_regression_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "preparation-runs/003/prepare_profile.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/prepare_profile.py",
+      "bytes": 7252,
+      "sha256": "8f2053550ad257728a80a23ae9bb94be4edf696ec49ca574f1bceeb60cec3a43"
+    },
+    "preparation-runs/002/prepared-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/prepared-request.json",
+      "bytes": 11600,
+      "sha256": "c6cb2856d302294a9407437d3637afb694cfbcc6de3fd486dacb7fabc2e312d5"
+    },
+    "preparation-runs/002/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "preparation-runs/002/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "preparation-runs/002/zz_singlelink_unknown_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "preparation-runs/002/qualify.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/qualify.py",
+      "bytes": 52625,
+      "sha256": "ace0e8a761601929a7b7b9b23db71395e516ea4e0040c49f770b1249be8d331e"
+    },
+    "preparation-runs/002/zz_retention_current_keeper_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "preparation-runs/002/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "preparation-runs/002/fileident_link_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "preparation-runs/002/zz_probe_windows_controls_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "preparation-runs/002/preparation-environment.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preparation-environment.json",
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "preparation-runs/002/guarded-mocks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/guarded-mocks.json",
+      "bytes": 809,
+      "sha256": "1d65fd6eb02602c1fc68f81678ec7908123bb84d8ee945ce13925bdd8b443f18"
+    },
+    "preparation-runs/002/zz_singlelink_windows_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    "preparation-runs/002/zz_singlelink_supported_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "preparation-runs/002/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/request.json",
+      "bytes": 11600,
+      "sha256": "c6cb2856d302294a9407437d3637afb694cfbcc6de3fd486dacb7fabc2e312d5"
+    },
+    "preparation-runs/002/test_native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/test_native_controls.py",
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "preparation-runs/002/test_profile_bindings.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/test_profile_bindings.py",
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "preparation-runs/002/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "preparation-runs/002/candidate.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/candidate.json",
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "preparation-runs/002/zz_retention_remove_errors_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "preparation-runs/002/fileident_link_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "preparation-runs/002/zz_retention_windows_links_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "preparation-runs/002/claim-state.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/claim-state.json",
+      "bytes": 408433,
+      "sha256": "adb742fe826de9b942b75227421c5239d4f451c11e71413f3131827907d632a9"
+    },
+    "preparation-runs/002/workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/workflow.yml",
+      "bytes": 3507,
+      "sha256": "22747111b5700c93a28cd5e3d0897b0fbb05981fdb523fdedf989b47208161df"
+    },
+    "preparation-runs/002/writer-unittest.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/writer-unittest.stdout.raw",
+      "bytes": 3193,
+      "sha256": "395665dcab184b3dbcc58d3e138409547275aeb2413dda0aaa15d2059773cbbf"
+    },
+    "preparation-runs/002/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "preparation-runs/002/test_controller.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/test_controller.py",
+      "bytes": 17504,
+      "sha256": "19aeea73b5fe7ee08c26e875eaa60b119101fe7b275f68e693d0aff461f824eb"
+    },
+    "preparation-runs/002/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "preparation-runs/002/test_candidate_inventory.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/test_candidate_inventory.py",
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "preparation-runs/002/claim-PROTOCOL.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/claim-PROTOCOL.json",
+      "bytes": 1766,
+      "sha256": "dc89ec9494bf98c7d203eedefa4fad9cb6084ce636aa9cca6ccac06951fb99d4"
+    },
+    "preparation-runs/002/prior-linux-v1-23.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/prior-linux-v1-23.stdout.raw",
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "preparation-runs/002/native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "preparation-runs/002/run_guarded_mocks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/run_guarded_mocks.py",
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "preparation-runs/002/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "preparation-runs/002/writer-unittest.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/writer-unittest.stderr.raw",
+      "bytes": 5760,
+      "sha256": "e7b93dd3ac79bb99175ad4f6d22152e6b7671f391ebcc2d21f8ab815d7154736"
+    },
+    "preparation-runs/002/fileident_link_unknown.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "preparation-runs/002/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "preparation-runs/002/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "preparation-runs/002/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "preparation-runs/002/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "preparation-runs/002/backup_safety_regression_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "preparation-runs/002/prepare_profile.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/prepare_profile.py",
+      "bytes": 7224,
+      "sha256": "ed17f2e2b9b3e3c7e7ebc3ed287bb2f3023736978589ec84889c8f591b18ee67"
+    },
+    "preparation-runs/001/preimages/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "preparation-runs/001/preimages/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preparation-runs/001/preimages/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "preparation-runs/001/preimages/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preparation-runs/001/preimages/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preparation-runs/001/preimages/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preparation-runs/001/preimages/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preparation-runs/001/preimages/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preparation-runs/001/preimages/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "preparation-runs/001/preimages/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preparation-runs/001/preimages/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/001/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "preparation-runs/003/preimages/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "preparation-runs/003/preimages/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preparation-runs/003/preimages/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "preparation-runs/003/preimages/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preparation-runs/003/preimages/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preparation-runs/003/preimages/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preparation-runs/003/preimages/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preparation-runs/003/preimages/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preparation-runs/003/preimages/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "preparation-runs/003/preimages/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preparation-runs/003/preimages/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/003/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "preparation-runs/002/preimages/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "preparation-runs/002/preimages/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preparation-runs/002/preimages/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "preparation-runs/002/preimages/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preparation-runs/002/preimages/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preparation-runs/002/preimages/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preparation-runs/002/preimages/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preparation-runs/002/preimages/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preparation-runs/002/preimages/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "preparation-runs/002/preimages/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preparation-runs/002/preimages/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/preparation-runs/002/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "source-check-runs/001/prepared-request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/prepared-request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "source-check-runs/001/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backupcrypt.go",
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "source-check-runs/001/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/lock_unix.go",
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "source-check-runs/001/zz_singlelink_unknown_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "source-check-runs/001/qualify.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/qualify.py",
+      "bytes": 52625,
+      "sha256": "ace0e8a761601929a7b7b9b23db71395e516ea4e0040c49f770b1249be8d331e"
+    },
+    "source-check-runs/001/run_private_git_fixture.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/run_private_git_fixture.py",
+      "bytes": 2497,
+      "sha256": "326afe689ce3c716c72afbb252e89464fbda6b852ba54ca1f68ff72cd296a634"
+    },
+    "source-check-runs/001/zz_retention_current_keeper_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_retention_current_keeper_test.go",
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "source-check-runs/001/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "source-check-runs/001/fileident_link_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/fileident_link_windows.go",
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "source-check-runs/001/zz_probe_windows_controls_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_probe_windows_controls_test.go",
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "source-check-runs/001/preparation-environment.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preparation-environment.json",
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "source-check-runs/001/source-instructions-read.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/source-instructions-read.json",
+      "bytes": 1832,
+      "sha256": "4ca27c527c66c5e15d385cd36c6398b0e707800c43e8310ffc2d60e974d38c42"
+    },
+    "source-check-runs/001/zz_singlelink_windows_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_singlelink_windows_test.go",
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    },
+    "source-check-runs/001/zz_singlelink_supported_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "source-check-runs/001/run_source_checks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/run_source_checks.py",
+      "bytes": 8645,
+      "sha256": "6aa20b560110e6b716be6a56c86b751f0ba743c96cddf956f39f0888da8bbb83"
+    },
+    "source-check-runs/001/request.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/request.json",
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "source-check-runs/001/test_native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/test_native_controls.py",
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "source-check-runs/001/test_profile_bindings.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/test_profile_bindings.py",
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "source-check-runs/001/source-checks.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/source-checks.stdout.raw",
+      "bytes": 1021,
+      "sha256": "609cbbd1f45a3b4064cf4db1a07d3fd54a9292a6ce578c11e2a6254a1e52f100"
+    },
+    "source-check-runs/001/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/lock_other.go",
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "source-check-runs/001/candidate.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/candidate.json",
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "source-check-runs/001/zz_retention_remove_errors_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "source-check-runs/001/fileident_link_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "source-check-runs/001/zz_retention_windows_links_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/zz_retention_windows_links_test.go",
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "source-check-runs/001/claim-state.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/claim-state.json",
+      "bytes": 408433,
+      "sha256": "adb742fe826de9b942b75227421c5239d4f451c11e71413f3131827907d632a9"
+    },
+    "source-check-runs/001/source-checks.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/source-checks.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-check-runs/001/workflow.yml": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/workflow.yml",
+      "bytes": 3506,
+      "sha256": "0476edf8a7d594ab784c7fa9c59af8461c15f484977135b1a9caa0be868949c6"
+    },
+    "source-check-runs/001/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_test.go",
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "source-check-runs/001/test_controller.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/test_controller.py",
+      "bytes": 17504,
+      "sha256": "19aeea73b5fe7ee08c26e875eaa60b119101fe7b275f68e693d0aff461f824eb"
+    },
+    "source-check-runs/001/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_retention_test.go",
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "source-check-runs/001/test_candidate_inventory.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/test_candidate_inventory.py",
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "source-check-runs/001/claim-PROTOCOL.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/claim-PROTOCOL.json",
+      "bytes": 1766,
+      "sha256": "dc89ec9494bf98c7d203eedefa4fad9cb6084ce636aa9cca6ccac06951fb99d4"
+    },
+    "source-check-runs/001/prior-linux-v1-23.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/prior-linux-v1-23.stdout.raw",
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "source-check-runs/001/native_controls.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/native_controls.py",
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "source-check-runs/001/README.md": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/README.md",
+      "bytes": 4677,
+      "sha256": "aa4bc1efe09b2a273b6cd0279d91e27177643b0ce77d64af43e67301daa0dbb1"
+    },
+    "source-check-runs/001/writer-checks.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/writer-checks.json",
+      "bytes": 9963,
+      "sha256": "5fb023ced0055ce262f8aea08dacc6299ba0f2317b56388c1f2a0a1630b7b5c9"
+    },
+    "source-check-runs/001/run_guarded_mocks.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/run_guarded_mocks.py",
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "source-check-runs/001/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/lock_windows.go",
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "source-check-runs/001/fileident_link_unknown.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "source-check-runs/001/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_verify.go",
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "source-check-runs/001/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/serve.go",
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "source-check-runs/001/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_retention.go",
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "source-check-runs/001/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_rollback_test.go",
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "source-check-runs/001/backup_safety_regression_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/backup_safety_regression_test.go",
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "source-check-runs/001/prepare_profile.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/prepare_profile.py",
+      "bytes": 7252,
+      "sha256": "8f2053550ad257728a80a23ae9bb94be4edf696ec49ca574f1bceeb60cec3a43"
+    },
+    "source-check-runs/001/preimages/backupcrypt.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backupcrypt.go",
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "source-check-runs/001/preimages/lock_unix.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/lock_unix.go",
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "source-check-runs/001/preimages/backup_path_hardening_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "source-check-runs/001/preimages/lock_other.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/lock_other.go",
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "source-check-runs/001/preimages/backup_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_test.go",
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "source-check-runs/001/preimages/backup_retention_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_retention_test.go",
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "source-check-runs/001/preimages/lock_windows.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/lock_windows.go",
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "source-check-runs/001/preimages/backup_verify.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_verify.go",
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "source-check-runs/001/preimages/serve.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/serve.go",
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "source-check-runs/001/preimages/backup_retention.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_retention.go",
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "source-check-runs/001/preimages/backup_rollback_test.go": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/profile/source-check-runs/001/preimages/backup_rollback_test.go",
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    }
+  },
+  "limits": [
+    "Records reviewed offline; cached private fixture is synthetic eleven-file baseline, stops before actual801b tree. No new Git/Go/native probes run.",
+    "All first-failed/successful raw/script snapshots preserved; no artifact reconstruction or alias overwrite. Agent review not formal acceptance."
+  ]
+}

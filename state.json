@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-macos-20261226",
       "owner": "circula-unknown-links-macos-root-20261226",
-      "status": "active_profile_preparation",
+      "status": "active_native_macos_qualification",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -19,7 +19,8 @@
       "scope": "ONE isolatednewMacIntel801bCGO1normalrace qualification. PreviousWindowsownscope released/terminal/zeroexecclosure; serializeplatformbuilds. Ownnewprefix/newworkflow ONLY; immutable22Go11preimages/801b2714, alloldsources-profiles-workflows untouched. No productref/adoption/activation/sourceintegrationtransfer.",
       "acceptance": "StrictgofmtALL22/nativeDarwinGo1.26.12CGO1 compile/GoList supportedhelper+Unix included/unknownWindowsignored/58sameIDsnormalrace withcompleteRAW/process-resourcecontrols/sourceSDK-Git-stamping. Independentprelaunch/artifact/finalreview. Actualunknownfallback/fullsuite/formal/protection/mainNOTqualified.",
       "workers_finished": false,
-      "next": "Prepare newreviewedMacprofile fromcurrentLinux22payloadcontroller plusoldfrozenMacruntime/admissionbounds. No localGo-SDK-browser-wrapperprobes. OnlyrootpublishesfreshguardednormalFF; preserveallpreparationRAWuniquely; closeexactlaunchguard/releaseownscope afterterminal."
+      "next": "Execute newlyreviewedMacIntel qualification; preservefulloriginalZIP-log-RAW/independentartifactfinalreview; closeexactlaunchguard/releaseownscope. No source/globalintegrationtransfer.",
+      "prelaunch_review": "465checks/37guardedmocks/0child/APPROVED_PRELAUNCH_SOURCE_ONLY1ab67782dcd8584acc99e58f6248b1e3d8219b51dc68cd95bc964e0bb511d19a"
     },
     {
       "id": "CORE-backup216-unknown-links-windows-20261226",

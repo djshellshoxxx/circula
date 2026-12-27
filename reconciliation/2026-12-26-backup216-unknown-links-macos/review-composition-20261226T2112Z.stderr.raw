@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/review-composition-20261226T2112Z.py", line 34, in <module>
+    wt=[i for i,c in enumerate(proof['commands']) if c['argv']==['write-tree']];ck(len(wt)==1 and (L/('composition-%02d.stdout'%wt[0])).read_text().strip()==spec['candidate_tree'],'cached native write-tree exact801b')
+                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226/review-composition-20261226T2112Z.py", line 7, in ck
+    if not ok:raise AssertionError(label)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: cached native write-tree exact801b

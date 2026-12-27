@@ -1,0 +1,286 @@
+{
+  "status": "SOURCE_PREPARED_NOT_OPEN_NATIVE_UNEXECUTED",
+  "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "payloads": 22,
+  "original_preimages": 11,
+  "modified": 11,
+  "added": 11,
+  "tracked_paths": 2714,
+  "input_pins": 26,
+  "inputs_including_request": 27,
+  "actualworkflow_extra_binding": 1,
+  "selected_roots": 27,
+  "required_subtests": 31,
+  "pass_identities_each_mode": 58,
+  "package_terminal_each_mode": 1,
+  "stdlib_guarded_mock_methods": 37,
+  "mock_run": "preparation-runs/003",
+  "private_git_fixture_methods": 1,
+  "private_git_children": 7,
+  "Go_or_native_execution": false,
+  "changed_controller_functions_vs_old_Mac": [
+    "create_candidate",
+    "main",
+    "validate_go_list",
+    "workflow_admission"
+  ],
+  "new_controller_functions": [
+    "compile_candidate",
+    "validate_test_command_accounting"
+  ],
+  "runtime_functions_unchanged": [
+    "capacity",
+    "check_retention_result",
+    "cleanup_process_group",
+    "digest",
+    "execute",
+    "git",
+    "initialize",
+    "input_sdk_binding",
+    "interrupted",
+    "native_go_execution",
+    "observed_retention_run",
+    "parse_vm_stat",
+    "require",
+    "run",
+    "sample_capacity",
+    "save",
+    "save_bytes",
+    "source_binding",
+    "source_manifest",
+    "sync_dir",
+    "validate_pass_events"
+  ],
+  "metadata": "Direct os.uname system call fields plus sys.version. No implicit platform.platform/mac_ver probe; kernel release does not assert macOS patch release.",
+  "files": {
+    "README.md": {
+      "bytes": 4677,
+      "sha256": "aa4bc1efe09b2a273b6cd0279d91e27177643b0ce77d64af43e67301daa0dbb1"
+    },
+    "backup_path_hardening_test.go": {
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    "backup_retention.go": {
+      "bytes": 26604,
+      "sha256": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc"
+    },
+    "backup_retention_test.go": {
+      "bytes": 19279,
+      "sha256": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773"
+    },
+    "backup_rollback_test.go": {
+      "bytes": 45183,
+      "sha256": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd"
+    },
+    "backup_safety_regression_test.go": {
+      "bytes": 8504,
+      "sha256": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e"
+    },
+    "backup_test.go": {
+      "bytes": 15865,
+      "sha256": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd"
+    },
+    "backup_verify.go": {
+      "bytes": 31831,
+      "sha256": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811"
+    },
+    "backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "candidate.json": {
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "claim-PROTOCOL.json": {
+      "bytes": 1766,
+      "sha256": "dc89ec9494bf98c7d203eedefa4fad9cb6084ce636aa9cca6ccac06951fb99d4"
+    },
+    "claim-state.json": {
+      "bytes": 408433,
+      "sha256": "adb742fe826de9b942b75227421c5239d4f451c11e71413f3131827907d632a9"
+    },
+    "fileident_link_other.go": {
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "fileident_link_unknown.go": {
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "lock_other.go": {
+      "bytes": 616,
+      "sha256": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3"
+    },
+    "lock_unix.go": {
+      "bytes": 2397,
+      "sha256": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b"
+    },
+    "lock_windows.go": {
+      "bytes": 3958,
+      "sha256": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d"
+    },
+    "native_controls.py": {
+      "bytes": 3571,
+      "sha256": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a"
+    },
+    "preimages/backup_path_hardening_test.go": {
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    "preimages/backup_retention.go": {
+      "bytes": 15595,
+      "sha256": "3784fc09900456dc83fd914afad2dd9ff6d44fe684c023312e4f59d0454e6954"
+    },
+    "preimages/backup_retention_test.go": {
+      "bytes": 16885,
+      "sha256": "b6347ac9e29be379d00dff45198603a50a5b9a5a9e2a326ba8b46e03f836b95e"
+    },
+    "preimages/backup_rollback_test.go": {
+      "bytes": 44985,
+      "sha256": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f"
+    },
+    "preimages/backup_test.go": {
+      "bytes": 14815,
+      "sha256": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68"
+    },
+    "preimages/backup_verify.go": {
+      "bytes": 30722,
+      "sha256": "dcacdc7849465d2ab62085a301ef5b665cacb87401d15b31deb8a0692d224cde"
+    },
+    "preimages/backupcrypt.go": {
+      "bytes": 15551,
+      "sha256": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259"
+    },
+    "preimages/lock_other.go": {
+      "bytes": 378,
+      "sha256": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4"
+    },
+    "preimages/lock_unix.go": {
+      "bytes": 1017,
+      "sha256": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0"
+    },
+    "preimages/lock_windows.go": {
+      "bytes": 944,
+      "sha256": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e"
+    },
+    "preimages/serve.go": {
+      "bytes": 28577,
+      "sha256": "4ebd8e1bb6dad30acfd86a0f7bb96cb0a14782c748ff3b74c276b1c521ca474d"
+    },
+    "preparation-environment.json": {
+      "bytes": 251,
+      "sha256": "872dfb2dc6acdb1ed3690ee5f656144feacc58b2e6a599afd3a8744304767a54"
+    },
+    "prepare_profile.py": {
+      "bytes": 7252,
+      "sha256": "8f2053550ad257728a80a23ae9bb94be4edf696ec49ca574f1bceeb60cec3a43"
+    },
+    "prepared-request.json": {
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "prior-linux-v1-23.stdout.raw": {
+      "bytes": 647,
+      "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+    },
+    "qualify.py": {
+      "bytes": 52625,
+      "sha256": "ace0e8a761601929a7b7b9b23db71395e516ea4e0040c49f770b1249be8d331e"
+    },
+    "request.json": {
+      "bytes": 11600,
+      "sha256": "20b1ecd2aed29b2e2228c6013718571c949716a04c50088122562bb60ba2fda7"
+    },
+    "run_guarded_mocks.py": {
+      "bytes": 2897,
+      "sha256": "13b6928b25b6a27c2e2901b4b7ea98317d800fcdcfcbd17afd9a100c63b366b5"
+    },
+    "run_private_git_fixture.py": {
+      "bytes": 2497,
+      "sha256": "326afe689ce3c716c72afbb252e89464fbda6b852ba54ca1f68ff72cd296a634"
+    },
+    "run_source_checks.py": {
+      "bytes": 8645,
+      "sha256": "6aa20b560110e6b716be6a56c86b751f0ba743c96cddf956f39f0888da8bbb83"
+    },
+    "serve.go": {
+      "bytes": 28578,
+      "sha256": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba"
+    },
+    "source-instructions-read.json": {
+      "bytes": 1832,
+      "sha256": "4ca27c527c66c5e15d385cd36c6398b0e707800c43e8310ffc2d60e974d38c42"
+    },
+    "test_candidate_inventory.py": {
+      "bytes": 9027,
+      "sha256": "88a3535b5e10deeecb31476719945c9cf56872768597a458bdef056bc04dc802"
+    },
+    "test_controller.py": {
+      "bytes": 17504,
+      "sha256": "19aeea73b5fe7ee08c26e875eaa60b119101fe7b275f68e693d0aff461f824eb"
+    },
+    "test_native_controls.py": {
+      "bytes": 2940,
+      "sha256": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "test_profile_bindings.py": {
+      "bytes": 15053,
+      "sha256": "d0b0b126d06815a18cddc75caf1f159045c243376be70ca563a2e849f01d4263"
+    },
+    "workflow.yml": {
+      "bytes": 3506,
+      "sha256": "0476edf8a7d594ab784c7fa9c59af8461c15f484977135b1a9caa0be868949c6"
+    },
+    "zz_probe_windows_controls_test.go": {
+      "bytes": 10974,
+      "sha256": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211"
+    },
+    "zz_retention_current_keeper_test.go": {
+      "bytes": 11139,
+      "sha256": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3"
+    },
+    "zz_retention_remove_errors_test.go": {
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    "zz_retention_windows_links_test.go": {
+      "bytes": 6742,
+      "sha256": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533"
+    },
+    "zz_singlelink_supported_test.go": {
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "zz_singlelink_unknown_test.go": {
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "limitations": [
+    "Source/mock/private Git only. No local Go, gofmt, compilation, native tests or readiness probes.",
+    "Native Mac bounds remain cooperative: free+inactive heuristic is not MemAvailable/immediate availability/reservation; product process groups do not contain escaping descendants; no hard RSS/output caps.",
+    "Only future selected macOS normal/race is scoped. Unknown fallback/Windows/Linux/full suite/formal/protection/main/adoption excluded."
+  ],
+  "real_process_attempts": [],
+  "passed": true,
+  "raw": {
+    "source-checks.stdout.raw": {
+      "bytes": 1021,
+      "sha256": "609cbbd1f45a3b4064cf4db1a07d3fd54a9292a6ce578c11e2a6254a1e52f100"
+    },
+    "source-checks.stderr.raw": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
