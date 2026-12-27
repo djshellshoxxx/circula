@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair macOS 20261226'
+    if: github.sha == 'a1424408b2eacee9dafe1a71a9144efd9a2ac819' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair macOS 20261226'
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:

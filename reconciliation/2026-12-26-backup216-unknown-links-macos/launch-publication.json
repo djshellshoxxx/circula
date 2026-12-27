@@ -1,0 +1,12 @@
+{
+  "sha": "a1424408b2eacee9dafe1a71a9144efd9a2ac819",
+  "parent": "9f3aacf8080b2db409f303ba0dbddd4002b293cc",
+  "tree": "48a9257212527a28cfc99d8666f78c2d4cb777ef",
+  "paths": 75,
+  "readbacks": 75,
+  "native_git_blob_matches": 74,
+  "whole_state_verified": true,
+  "foreign_raw_preserved": true,
+  "expected_head_force_false": true,
+  "source_unchanged": true
+}

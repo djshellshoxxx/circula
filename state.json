@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-macos-20261226",
       "owner": "circula-unknown-links-macos-root-20261226",
-      "status": "active_native_macos_qualification",
+      "status": "released",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -18,9 +18,17 @@
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-macos-20261226",
       "scope": "ONE isolatednewMacIntel801bCGO1normalrace qualification. PreviousWindowsownscope released/terminal/zeroexecclosure; serializeplatformbuilds. Ownnewprefix/newworkflow ONLY; immutable22Go11preimages/801b2714, alloldsources-profiles-workflows untouched. No productref/adoption/activation/sourceintegrationtransfer.",
       "acceptance": "StrictgofmtALL22/nativeDarwinGo1.26.12CGO1 compile/GoList supportedhelper+Unix included/unknownWindowsignored/58sameIDsnormalrace withcompleteRAW/process-resourcecontrols/sourceSDK-Git-stamping. Independentprelaunch/artifact/finalreview. Actualunknownfallback/fullsuite/formal/protection/mainNOTqualified.",
-      "workers_finished": false,
-      "next": "Execute newlyreviewedMacIntel qualification; preservefulloriginalZIP-log-RAW/independentartifactfinalreview; closeexactlaunchguard/releaseownscope. No source/globalintegrationtransfer.",
-      "prelaunch_review": "465checks/37guardedmocks/0child/APPROVED_PRELAUNCH_SOURCE_ONLY1ab67782dcd8584acc99e58f6248b1e3d8219b51dc68cd95bc964e0bb511d19a"
+      "workers_finished": true,
+      "next": "Actual owner reconciles and adopts coherent aids once, intended composition/TRACE/full required CI-native-formal-protection/serialized guarded merge and separate actual-main checks. Unknown fallback runtime/fullsuite/Windowsrace/adoption remain unqualified. Root verifies exact-launch metadata-only zero-execution closure after release publication. No source/global integration transfer.",
+      "prelaunch_review": "465checks/37guardedmocks/0child/APPROVED_PRELAUNCH_SOURCE_ONLY1ab67782dcd8584acc99e58f6248b1e3d8219b51dc68cd95bc964e0bb511d19a",
+      "acceptance_status": "SELECTED_NATIVE_MACOS_INTEL_801B_CGO1_NORMAL_RACE_PASS_UNKNOWN_FALLBACK_EXCLUDED",
+      "native_run": 52061929691,
+      "native_job": 160976741446,
+      "native_artifact": 17957067599,
+      "native_attempt": 1,
+      "native_review": "3912checks/APPROVED_SELECTED_NATIVE_MACOS_INTEL_NORMAL_RACE/eaad91252ec97569bc0939902df39f0a0da0c43c2a423917c397985c1ee0581d",
+      "final_review": "355checks/APPROVED_FINAL_DOC_AND_LOCAL_CLOSURE_SOURCE/7eb65f170a55ad89bec976807b7f4944f9abeb36e0e3c2740a68b28d625ac633",
+      "handoff": "reconciliation/2026-12-26-backup216-unknown-links-macos/README.md"
     },
     {
       "id": "CORE-backup216-unknown-links-windows-20261226",

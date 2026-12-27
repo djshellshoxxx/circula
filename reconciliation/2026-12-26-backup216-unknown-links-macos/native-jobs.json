@@ -1,0 +1,121 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 160976741446,
+      "run_id": 52061929691,
+      "workflow_name": "PR 216 isolated native macOS unknown link repair qualification",
+      "head_branch": "automation/circula-coordinator",
+      "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52061929691",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVRni9s8AAAAlevYkRg",
+      "head_sha": "a1424408b2eacee9dafe1a71a9144efd9a2ac819",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/160976741446",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52061929691/job/160976741446",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T05:19:13Z",
+      "started_at": "2026-12-27T05:19:16Z",
+      "completed_at": "2026-12-27T05:24:51Z",
+      "name": "qualify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T05:19:17Z",
+          "completed_at": "2026-12-27T05:19:19Z"
+        },
+        {
+          "name": "Check out only the triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T05:19:19Z",
+          "completed_at": "2026-12-27T05:19:25Z"
+        },
+        {
+          "name": "Admit reviewed request and native capacity before source checkout or SDK setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T05:19:25Z",
+          "completed_at": "2026-12-27T05:19:26Z"
+        },
+        {
+          "name": "Check out exact PR216 source separately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T05:19:26Z",
+          "completed_at": "2026-12-27T05:19:33Z"
+        },
+        {
+          "name": "Set up exact native Go SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-27T05:19:33Z",
+          "completed_at": "2026-12-27T05:19:35Z"
+        },
+        {
+          "name": "Qualify native process-group controls then exact selected macOS normal and race tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T05:19:35Z",
+          "completed_at": "2026-12-27T05:24:44Z"
+        },
+        {
+          "name": "Retain complete RAW and receipts even on failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-27T05:24:44Z",
+          "completed_at": "2026-12-27T05:24:45Z"
+        },
+        {
+          "name": "Post Set up exact native Go SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-27T05:24:45Z",
+          "completed_at": "2026-12-27T05:24:45Z"
+        },
+        {
+          "name": "Post Check out exact PR216 source separately",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-27T05:24:45Z",
+          "completed_at": "2026-12-27T05:24:46Z"
+        },
+        {
+          "name": "Post Check out only the triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-27T05:24:46Z",
+          "completed_at": "2026-12-27T05:24:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-27T05:24:47Z",
+          "completed_at": "2026-12-27T05:24:48Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/160976741446",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000155470,
+      "runner_name": "GitHub Actions 1000155470",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

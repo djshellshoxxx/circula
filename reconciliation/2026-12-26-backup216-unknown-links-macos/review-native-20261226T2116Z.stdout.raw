@@ -1,0 +1,1 @@
+{"decision": "APPROVED_SELECTED_NATIVE_MACOS_INTEL_NORMAL_RACE", "checks": 3912, "receipts": 92, "RAWbytes": 2413337, "stderr": 0, "summaries": [{"mode": "normal", "GoJSONevents": 237, "test_subPASS": 58, "packagePASS": 1, "terminal_events": 59}, {"mode": "race", "GoJSONevents": 237, "test_subPASS": 58, "packagePASS": 1, "terminal_events": 59}]}

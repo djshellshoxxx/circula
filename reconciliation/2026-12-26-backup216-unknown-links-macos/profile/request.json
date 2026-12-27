@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "prefix": "reconciliation/2026-12-26-backup216-unknown-links-macos/profile",
   "head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "tree": "5ab754376332c0ca38c0925766450594730c73a0",
@@ -179,5 +179,8 @@
   "zz_singlelink_unknown_test_sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d",
   "zz_singlelink_supported_test_sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62",
   "backup_path_hardening_test_preimage_sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100",
-  "candidate_sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+  "candidate_sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf",
+  "closed_after_run": 52061929691,
+  "closed_after_attempt": 1,
+  "closure_scope": "Selected native macOS Intel CGO1 normal/race exact801b acceptance only; actual unknown fallback, fullPR, formal/protection/main and adoption excluded. Exact launch SHA guard prepared; root must verify remote zero-execution closure separately."
 }

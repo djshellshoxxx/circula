@@ -1,0 +1,12 @@
+{
+  "receipts": 92,
+  "ordinary_commands_exit0": 88,
+  "native_helpers": 4,
+  "RAW_streams": 184,
+  "RAW_bytes": 2413337,
+  "stderr": 0,
+  "cleanup_entries": 920,
+  "proven_absence_skip_KILL": 92,
+  "KILL_signals": 0,
+  "OS_errors": 0
+}

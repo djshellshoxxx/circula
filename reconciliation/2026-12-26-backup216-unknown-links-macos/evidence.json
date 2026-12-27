@@ -1,0 +1,75 @@
+{
+  "status": "APPROVED_SELECTED_NATIVE_MACOS_INTEL_NORMAL_RACE",
+  "run": 52061929691,
+  "job": 160976741446,
+  "artifact": 17957067599,
+  "attempt": 1,
+  "launch": "a1424408b2eacee9dafe1a71a9144efd9a2ac819",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "runner_local_commit": "1e4bb4caff03e6b37a29c8fa37bbc6dafb94c5f1",
+  "runner_commit_published": false,
+  "host": {
+    "macOS": "15.8.3",
+    "Darwin": "24.6.0",
+    "architecture": "Intel amd64",
+    "Python": "3.14.7"
+  },
+  "Go": "1.26.12darwinamd64CGO1",
+  "ZIP": {
+    "bytes": 2195932,
+    "sha256": "c92ba8664d915b03ad820ccbc628860e9df3d7d197be9b86e6b343922f09bea7",
+    "members": 247
+  },
+  "private_full_UTF8_log": {
+    "bytes": 239586,
+    "sha256": "884a1d0f462bbdd56110a86f61bc41847fc382e8c46793b2c88615875f128992",
+    "lines": 814
+  },
+  "counts": {
+    "receipts": 92,
+    "ordinary_commands_exit0": 88,
+    "native_helpers": 4,
+    "RAW_streams": 184,
+    "RAW_bytes": 2413337,
+    "stderr": 0,
+    "cleanup_entries": 920,
+    "proven_absence_skip_KILL": 92,
+    "KILL_signals": 0,
+    "OS_errors": 0
+  },
+  "compile_commands": 1,
+  "JSON_test_selections": 2,
+  "go_test_invocations_including_compile": 3,
+  "normal_race_same_test_sub_PASS_identities": 58,
+  "terminal_each_mode_including_package": 59,
+  "GoJSONevents_each_mode": 237,
+  "skips_failures": 0,
+  "payloads": 22,
+  "modified": 11,
+  "added": 11,
+  "source_paths": 2714,
+  "original_preimages": 11,
+  "archived_input_bindings": 39,
+  "SDK_components_stable": 6,
+  "encoded_testbinary_buildinfo_separately_extracted": false,
+  "seconds": 307.44054722,
+  "minimum_observed": {
+    "disk": 110135562240,
+    "memory": 4901175296
+  },
+  "formal_acceptance": false,
+  "source_adopted": false,
+  "bounds": [
+    "Selected native macOS Intel normal/race on exact801b only. Actual unknown fallback/fullsuite/Windows race/packaged CLI/authenticated app/browser/device/realdata/fullPR/formal/protection/main not qualified.",
+    "Memory free+inactive heuristic and cooperative bounds; observations not reservations or hard RSS/output caps; escaping descendants uncontained.",
+    "Host source/SDK boundary hashes plus independent archived bytes/metadata/RAW do not constitute local rehash of unarchived whole source/SDK or continuous monitoring; caches excluded."
+  ],
+  "independent_native_checks": 3912,
+  "independent_native_report": {
+    "file": "review-native-20261226T2116Z.json",
+    "bytes": 254592,
+    "sha256": "eaad91252ec97569bc0939902df39f0a0da0c43c2a423917c397985c1ee0581d"
+  }
+}

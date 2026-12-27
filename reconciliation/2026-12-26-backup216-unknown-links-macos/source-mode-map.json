@@ -1,0 +1,52 @@
+{
+  "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "paths": 2714,
+  "source_adopted": false,
+  "full_PR_qualified": false,
+  "main_qualified": false,
+  "modes": [
+    {
+      "platform": "Linux amd64",
+      "CGO": 1,
+      "normal": "SELECTED_PASS",
+      "race": "SELECTED_PASS",
+      "unique_test_sub_ids_per_mode": 58,
+      "run": 52053202063,
+      "job": 160948863057,
+      "artifact": 17953123164,
+      "checkpoint": "https://github.com/djshellshoxxx/circula/blob/b25e5ffb629fdef3f308ccd9025dc6b92a0d28be/reconciliation/2026-12-26-backup216-unknown-links-linux/README.md"
+    },
+    {
+      "platform": "Windows amd64",
+      "CGO": 0,
+      "normal": "SELECTED_PASS",
+      "race": "UNEXECUTED",
+      "unique_test_sub_PASS_ids": 67,
+      "original_skip": 1,
+      "Unix_build_exclusion": 1,
+      "run": 52059264725,
+      "job": 160968238293,
+      "artifact": 17955803001,
+      "checkpoint": "https://github.com/djshellshoxxx/circula/blob/1ecba2e1c40fb4b915ffdc21b111467e2311bade/reconciliation/2026-12-26-backup216-unknown-links-windows/README.md"
+    },
+    {
+      "platform": "macOS Intel amd64",
+      "CGO": 1,
+      "normal": "SELECTED_PASS",
+      "race": "SELECTED_PASS",
+      "run": 52061929691,
+      "job": 160976741446,
+      "launch": "a1424408b2eacee9dafe1a71a9144efd9a2ac819",
+      "artifact": 17957067599,
+      "unique_test_sub_ids_per_mode": 58
+    }
+  ],
+  "unqualified": [
+    "Actual !unix && !windows fallback runtime",
+    "Windows race",
+    "Full required intended PR combination",
+    "Packaged CLI/authenticated app/browser/device/real data",
+    "Formal review/protection/main integration"
+  ],
+  "holds": "All activation/privacy/policy holds preserved; global source and integration ownership not transferred. Separately green modes qualify only their precise archived selection on this tree."
+}

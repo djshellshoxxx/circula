@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17957067599,
+      "node_id": "MDg6QXJ0aWZhY3QxNzk1NzA2NzU5OQ==",
+      "name": "backup216-unknown-links-macos-52061929691-1",
+      "size_in_bytes": 2195932,
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17957067599",
+      "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17957067599/zip",
+      "expired": false,
+      "digest": "sha256:c92ba8664d915b03ad820ccbc628860e9df3d7d197be9b86e6b343922f09bea7",
+      "created_at": "2026-12-27T05:24:45Z",
+      "updated_at": "2026-12-27T05:24:45Z",
+      "expires_at": "2027-01-10T05:24:44Z",
+      "workflow_run": {
+        "id": 52061929691,
+        "repository_id": 1427759862,
+        "head_repository_id": 1427759862,
+        "head_branch": "automation/circula-coordinator",
+        "head_sha": "a1424408b2eacee9dafe1a71a9144efd9a2ac819"
+      }
+    }
+  ]
+}
