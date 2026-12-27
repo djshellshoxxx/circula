@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-main-combination-macos-20261227",
       "owner": "circula-main-combination-macos-root-20261227",
-      "status": "released_editing_metadata_original_macos_hosted_job_pending",
+      "status": "active_original_terminal_evidence_capture_and_independent_review",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
@@ -24,7 +24,7 @@
       "acceptance": "Fresh independent source+guardedprelaunch beforeOPEN; exactMAIN2711+33overlays15preimages/preserved28main-only/TRACEreuse0generation1readonly/final7112729; nativeMacIntelGo1.26.12CGO1/ROOTGOMOD-GitDirWorkTreeIndex/stamps/ordinaryGitconfig; strict32Goformat/modules/GoList, two retainedMachO compiles+nativego-version-m/passivedecode/list/packagecwd normal+race selected31roots31subs62uniquePASS+pkg each/0skipfail. Actualsupportedbuiltinformatterdiscovery/source/hash/MachO/readiness0product; originalRAW/resource-process/sourceSDK/finals/fullarchivecoverage; output exclusionsTOPLEVELonly. Independentactualreview/terminalCLOSEDexactlaunchguard/zeroexecverify/preserve/release. No fullsuite/formal/protection/main/adoption claims.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227",
-      "next": "Explicitediting/metadatarelease after preserving coherent source/privatecapsules. Read SAMEactualoriginaljob; whilequeued leaveprofile/source/workflow/authorization unchanged, neverduplicate/rerun/cancel. Afterterminalclaim freshnormalguardedstatechild fororiginalcompleteAPI/ZIP/log/RAW/independentactualreview; closeONLYnewprofile exact04bblaunchSHAguard+verifyactualzeroexecclosure/preserve/release. GlobalownerACTIVE/xSyncUNRECONCILEDunchanged.",
+      "next": "Capture SAME original terminal52120568543/job161164240625/art17981502358 full API/archive/log/RAW; independently review before acceptance. Preserve executed source/OPEN/workflow until reviewedterminalclosure; no rerun/cancel/duplicate/productadoption/globalownertransfer.",
       "previous_Windows_release": "5c45a87dc017444e8336aa813be411a37053b0c1",
       "previous_Windows_closure": {
         "run": 52114800940,
@@ -37,7 +37,7 @@
       "source_workers_finished": true,
       "prelaunch_review_workers_finished": true,
       "passive_native_verifier_preparation_worker_active": false,
-      "hosted_worker_terminal": false,
+      "hosted_worker_terminal": true,
       "profile": {
         "PREPARED_sha256": "bdab369b4d300cb3bbda8555ff2da5631d6e9ce00c275d22ead6bd6f062084ca",
         "executed_OPEN_sha256": "21ef634c49927514f24fe7f32014bc721ac6e468e0f00faf078422b54ea572c3",
@@ -46,16 +46,17 @@
         "MachO_sha256": "8d4d6984de5db8dd9e2e7c01e1127fbbf2548fc40c450a96fe86de71389eebb1",
         "workflow_sha256": "234aaa7fe4aed0eec31467f025be74895f3db9a8b3286baea5768d410e6d13b9",
         "pins": 92,
-        "status": "OPEN_AUTHORIZED_SAME_ORIGINAL_QUEUED_2026-12-27T14:14:31Z",
+        "status": "ORIGINAL_COMPLETED_SUCCESS_NATIVE_EVIDENCE_UNREVIEWED",
         "mode": "nativeMacIntelGo1.26.12CGO1normalAND race selected62IDs+pkg each not124distinct",
         "launch": "04bb6b7c53bfd95ab5a45faa6a5db2dd3e698e95",
         "launch_tree": "7923de503d82e27bf55f1c396edd3c031ea6e797",
         "run": 52120568543,
         "job": 161164240625,
         "attempt": 1,
-        "observed_runner_id": 0,
+        "observed_runner_id": 1000156694,
         "observed_steps": [],
-        "jobs_page2": []
+        "jobs_page2": [],
+        "artifact": 17981502358
       },
       "handoff": "reconciliation/2026-12-27-backup216-main-combination-macos/README.md",
       "passive_native_verifier_preparation_worker_finished": true,
@@ -70,7 +71,7 @@
         "shared_parser_implementation_limit": true,
         "native_evidence_verified": false
       },
-      "result": "Actual-main711 MacCGO1 retainednormal/race controller complete/frozen/reviewed/published101UTF/readbacks100PythonGitblobmatches/exactpathset; writer00531/sourcecontract00768/parser00234/final00892pins93inputs94paths. AllAIworkersFINISHED. SAMEoriginal52120568543/job161164240625 stillQUEUED/no runner/steps[] at14:14:31Z, nativeunexecuted/no acceptance; OPEN preserved, no duplicate/rerun/cancel. No sourceadoption/globalintegrationtransfer.",
+      "result": "Original attempt1 API completedSUCCESS at exact04bblaunch; no native acceptance claimed until full original evidence review. Released AIeditingworkers reconciled; fresh own evidencecapture claim, globalownerunchanged.",
       "metrics": {
         "branches_metadata": 266,
         "branch_pages": [
