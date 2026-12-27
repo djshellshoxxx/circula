@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17958088592,
+      "node_id": "MDg6QXJ0aWZhY3QxNzk1ODA4ODU5Mg==",
+      "name": "backup216-unknown-links-wasm-52066123149-1",
+      "size_in_bytes": 1178,
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17958088592",
+      "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17958088592/zip",
+      "expired": false,
+      "digest": "sha256:81f5b3981673972203699d4937b885b54d5ffb998420802385cafed0b96fa739",
+      "created_at": "2026-12-27T06:01:17Z",
+      "updated_at": "2026-12-27T06:01:17Z",
+      "expires_at": "2027-01-10T06:01:17Z",
+      "workflow_run": {
+        "id": 52066123149,
+        "repository_id": 1427759862,
+        "head_repository_id": 1427759862,
+        "head_branch": "automation/circula-coordinator",
+        "head_sha": "198fed085e1b348ddb2c70d19a80b63f66e8813e"
+      }
+    }
+  ]
+}

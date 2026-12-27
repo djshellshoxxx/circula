@@ -1,0 +1,9 @@
+# V1 controller admission failure
+
+Run52066123149/job160990006933/art17958088592 attempt1 FAILED on exact launch198fed085e1b348ddb2c70d19a80b63f66e8813e. SDK setup and qualification steps were skipped. No controller Go, target Node/WASM, process-helper or test execution occurred; GitHub Actions itself uses Node, so this is not a claim of zero Node execution in the whole job.
+
+The one capacity observation records successfully parsed Linux MemAvailable15472033792 bytes, disk=null and FileNotFoundError. The source calls disk_usage on the yet-uncreated evidence directory; observation logging creates it after that failed probe. Independent classification and a controlled private-filesystem regression are pending. This is not fallback product failure, memory shortage, passing qualification, or an unchanged-retry authorization.
+
+Original ZIP1178 bytes/SHA25681f5b3981673972203699d4937b885b54d5ffb998420802385cafed0b96fa739:2 unique CRC-valid members retained exactly with0600 extraction under failed-native. Full private UTF8 log21120 bytes/238lines/SHA256737a5069501d5f8f3cc2f4a34135db94a8270ef624692525fc6542c991a1e8ce. Full terminal APIs are failed-api-{0..4}.json; zero next-page jobs/artifacts. Both complete JSON payloads are retained; there are no controller command receipts or compiled WASM to claim.
+
+Latest V1 request is locally CLOSED and actual V1 workflow closure adds only the exact launch198 guard; immutable OPEN77a32c8300363629018ce9792b2d457b665f03a9bc07665f4d6d46d2060cfdc9/prepared/source/controller/workflow snapshots stay unchanged. Root must publish guarded closure and verify zero-execution metadata separately. No Actions rerun/cancel. V2 requires a genuinely changed controller mkdir-before-capacity with regression and independent review; source/module/assertions/resource thresholds/process controls remain unchanged. No Go/Node/native runtime acceptance, source adoption, new platform support or integration authority is inferred.

@@ -1,0 +1,4 @@
+{
+  "status": "BLOCKED_BEFORE_SDK_SETUP",
+  "error": "RuntimeError('native Linux capacity observation failed')"
+}
