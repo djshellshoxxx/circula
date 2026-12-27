@@ -1,0 +1,22 @@
+{
+  "decision": "INDEPENDENT_V2_ADMISSION_FILESYSTEM_REGRESSION_PASS_ONLY",
+  "check_count": 11,
+  "checks": [
+    "unchanged sampler fails closed on absent disk path",
+    "unchanged missing-path reproduction records disk error with separately valid memory",
+    "real prepared request rejects before runtime and output creation",
+    "prepared admission leaves output directory absent",
+    "V2 creates private0700 output before real capacity sample",
+    "V2 actual filesystem admission reaches one real valid sample",
+    "real local disk and memory sampled without admission threshold claims",
+    "private ordering fixture admission record labels synthetic admitted values",
+    "regular-file obstruction fails during mkdir before disk observation",
+    "obstruction preserved unchanged",
+    "zero child attempts under independent process audit guard"
+  ],
+  "real_child_attempts": [],
+  "controller_sha256": "708d8fa5b35bc6af66fe70fbfa48b0bf35eb18ca241e9420cc57cce7b1ba47b4",
+  "runtime_sha256": "3b240ab6a7ffdbfb14f07f30382b6fc5116e0d72c1901833bb1818e853527349",
+  "Go_Node_SDK_browser_wrapper_native_tests_executed": false,
+  "limits": "Only private Python files/directories and real disk/proc observations; request validation and admitted threshold values are synthetic ordering fixtures, not resource qualification or launch authorization."
+}

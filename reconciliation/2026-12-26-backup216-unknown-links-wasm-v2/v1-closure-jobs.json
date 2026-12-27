@@ -1,0 +1,46 @@
+{
+  "closure_run": 52066724213,
+  "jobs_page1": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 160991943181,
+        "run_id": 52066724213,
+        "workflow_name": "PR 216 isolated unknown fallback JS WASM source-slice qualification",
+        "head_branch": "automation/circula-coordinator",
+        "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52066724213",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVRni9s8AAAAle94aDQ",
+        "head_sha": "9d444871717588cc268c06bfee6bad2fc662f141",
+        "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/160991943181",
+        "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52066724213/job/160991943181",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-12-27T06:06:59Z",
+        "started_at": "2026-12-27T06:06:59Z",
+        "completed_at": "2026-12-27T06:06:58Z",
+        "name": "qualify",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/160991943181",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      }
+    ]
+  },
+  "jobs_page2": {
+    "total_count": 1,
+    "jobs": []
+  },
+  "zero_execution": true,
+  "failed_native_run_unchanged": 52066123149,
+  "not_second_qualification": true,
+  "coordinator": "9d444871717588cc268c06bfee6bad2fc662f141",
+  "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "base": "3ad8ff2db73f197b8e7e474d9a00635d1dd10e34"
+}

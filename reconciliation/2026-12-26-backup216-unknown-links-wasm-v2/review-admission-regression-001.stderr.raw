@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v2-20261226/review-admission-regression-001.py", line 38, in <module>
+    returned=q.workflow_admission(P,fresh,P/'workflow.yml')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v2-20261226/profile/qualify.py", line 148, in workflow_admission
+    require(current['disk'] >= 1 << 30 and current['memory'] >= 7 << 29,
+  File "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v2-20261226/profile/qualify.py", line 38, in require
+    raise RuntimeError(message)
+RuntimeError: admission requires 1GiB disk and 3.5GiB Linux MemAvailable

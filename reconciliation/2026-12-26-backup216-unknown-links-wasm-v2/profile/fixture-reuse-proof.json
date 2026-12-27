@@ -1,0 +1,76 @@
+{
+  "archive_sha256": {
+    "00.stderr.raw": "3e70934f1909b0f5a846d62237fcc1509d733b9fb0321187024723dfc67176d3",
+    "00.stdout.raw": "0f3b58a3cff107afcd1462f0b30e6f3aab844832b47c138e4bcfe2e7c2134bc9",
+    "01.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "01.stdout.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "02.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "02.stdout.raw": "fd120e148c7bcab4b2915e138047be70b12684bb7ea3267337adffeddb795971",
+    "03.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "03.stdout.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "04.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "04.stdout.raw": "d66ebdefc3e958ac19a1074951d310b555fc333b273bd14d78a42a16cad756c3",
+    "05.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "05.stdout.raw": "4c919f66ef41b84152ec083b7f5c2e8293995fd47a329436156df88cd6f42075",
+    "06.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "06.stdout.raw": "4c919f66ef41b84152ec083b7f5c2e8293995fd47a329436156df88cd6f42075",
+    "07.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "07.stdout.raw": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "checks.json": "cce07a427b88324bfdf8a21379cbda9a3696a7a611f330a6a31886e52feca0a6",
+    "receipts.json": "986b40b870dfacdf8811ef39eae95eed4a11838d7f953a59549f94d5d08d971a"
+  },
+  "commands": 8,
+  "module_binding": {
+    "ancestry": "ordinary private synthetic root commit; no original Circula source ancestry/tree assertion",
+    "source_origin_candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+    "synthetic_module_head": "4c699207469f79bd3eac98ec91889fe6a8cdab1e",
+    "synthetic_module_tree": "d43402166bd241e45fce01aa694b57f27a185097"
+  },
+  "new_Git_execution": false,
+  "origin": "circula-backup216-unknown-links-wasm-20261226/profile/git-fixture-runs/002",
+  "original_checks_sha256": "cce07a427b88324bfdf8a21379cbda9a3696a7a611f330a6a31886e52feca0a6",
+  "reuse_condition": "synthetic module exact inventory and configure_runtime/host_environment AST unchanged except EVIDENCE/prefix references; fixture script bytes unchanged",
+  "source_inventory": {
+    "fileident_link_other.go": {
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "fileident_link_unknown.go": {
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "fileident_other.go": {
+      "bytes": 764,
+      "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c"
+    },
+    "go.mod": {
+      "bytes": 70,
+      "sha256": "92b38f9eb4e3ff0e05fc4c4b3bbc488b76a652beac329b154efe4ae866f714c8"
+    },
+    "zero_file_slice.go": {
+      "bytes": 674,
+      "sha256": "d638a5aab7f87afaaa9d369dc964ee80fc07e2d542fb2e81c614db5160238486"
+    },
+    "zz_qualification_identity_test.go": {
+      "bytes": 918,
+      "sha256": "360071e8babd8ed42a644c7931a3b82ec792793c981c1dfc991711e64c7914b1"
+    },
+    "zz_singlelink_supported_test.go": {
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "zz_singlelink_unknown_test.go": {
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "status": "REUSED_VALID_V1_NORMAL_CONFIG_FIXTURE_NOT_NEW_EXECUTION"
+}

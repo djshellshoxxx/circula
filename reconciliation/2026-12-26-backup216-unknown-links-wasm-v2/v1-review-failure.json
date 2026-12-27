@@ -1,0 +1,160 @@
+{
+  "decision": "REVIEWED_V1_FAILED_BEFORE_SDK_SETUP_NO_TARGET_QUALIFICATION",
+  "acceptance": false,
+  "formal_acceptance": false,
+  "source_adopted": false,
+  "classification": "ADMISSION_OUTPUT_DIRECTORY_ORDERING_DEFECT",
+  "run": 52066123149,
+  "job": 160990006933,
+  "artifact": 17958088592,
+  "attempt": 1,
+  "head": "198fed085e1b348ddb2c70d19a80b63f66e8813e",
+  "check_count": 68,
+  "checks": [
+    "original failure ZIP exact size and SHA256",
+    "exact two unique original archive members",
+    "all original archive CRCs valid",
+    "safe ordinary ZIP member capacity-observations.jsonl",
+    "extracted file exact original ZIP bytes capacity-observations.jsonl",
+    "private0600 extracted member capacity-observations.jsonl",
+    "extracted original failure file hash capacity-observations.jsonl",
+    "safe ordinary ZIP member workflow-blocked.json",
+    "extracted file exact original ZIP bytes workflow-blocked.json",
+    "private0600 extracted member workflow-blocked.json",
+    "extracted original failure file hash workflow-blocked.json",
+    "extraction contains only original archive files",
+    "private0700 extraction root",
+    "original admission blocked failure exact",
+    "one original pre-SDK capacity observation",
+    "disk path observation failed with FileNotFound and no numeric disk value",
+    "original Linux MemAvailable parses independently to 15472033792 bytes",
+    "observed memory exceeds admission threshold; not a low-memory failure",
+    "capacity failure occurs during immediate observation",
+    "original complete job log exact bytes/hash",
+    "all238 full UTF8 job log lines retained",
+    "full original job log source/error/artifact marker 198fed085e1b348ddb2c70d19a80b63f66e8813e",
+    "full original job log source/error/artifact marker Traceback (most recent call last):",
+    "full original job log source/error/artifact marker current = runtime.sample_capacity(out)",
+    "full original job log source/error/artifact marker RuntimeError: native Linux capacity observation failed",
+    "full original job log source/error/artifact marker Process completed with exit code 1.",
+    "full original job log source/error/artifact marker With the provided path, there will be 2 files uploaded",
+    "full original job log source/error/artifact marker Artifact ID 17958088592",
+    "full original job log source/error/artifact marker Final size is 1178 bytes.",
+    "no qualification runtime child receipts printed before early admission failure",
+    "independent live API equals handed-off terminal run",
+    "independent live API equals handed-off terminal jobs",
+    "independent live API equals handed-off terminal artifacts",
+    "exact terminal V1 run failed on attempt1",
+    "terminal run bound exact launch push head/ref",
+    "terminal run exact workflow/launch message",
+    "complete job enumeration one job and empty continuation",
+    "exact failed job metadata bound attempt/head",
+    "terminal actual step outcome Check out only triggering receipt revision success",
+    "terminal actual step outcome Admit reviewed OPEN request and Linux capacity before SDK setup failure",
+    "terminal actual step outcome Set up exact Linux host Go SDK for JS WASM target skipped",
+    "terminal actual step outcome Qualify process controls and source-slice JS WASM runtime skipped",
+    "terminal actual step outcome Retain complete RAW receipts and inputs even on failure success",
+    "complete artifact enumeration one original artifact and empty continuation",
+    "exact original artifact identity/name/size",
+    "original artifact API cryptographic digest matches retained ZIP",
+    "original artifact tied exact launch run/head",
+    "independent exact launch source read qualify.py",
+    "independent launch Git blob exact qualify.py",
+    "launched source exact reviewed/authorized pin qualify.py",
+    "independent exact launch source read runtime.py",
+    "independent launch Git blob exact runtime.py",
+    "launched source exact reviewed/authorized pin runtime.py",
+    "independent exact launch source read workflow.yml",
+    "independent launch Git blob exact workflow.yml",
+    "launched source exact reviewed/authorized pin workflow.yml",
+    "independent exact launch source read request.json",
+    "independent launch Git blob exact request.json",
+    "launched source exact reviewed/authorized pin request.json",
+    "executed OPEN request exact authorized three-field delta",
+    "executed OPEN binds current690-check review",
+    "launched admission samples absent output path before any directory creation",
+    "unchanged runtime probes disk path before later observation-log mkdir",
+    "source workflow admission precedes SDK setup",
+    "private real disk/path fixture independently reproduces missingdir failure and mkdir success with zero children",
+    "reproducer uses byte-exact unchanged reviewed runtime",
+    "private reproduction stderr empty",
+    "zero process attempts in passive original evidence review"
+  ],
+  "real_child_attempts": [],
+  "qualification_runtime_child_receipts": 0,
+  "Go_SDK_setup": "skipped",
+  "qualification_process_controls": "skipped",
+  "qualification_Go_compile": "not executed",
+  "target_Node_WASM_tests": "not executed",
+  "positive_PASS_ids": 0,
+  "expected_failure_controls_executed": 0,
+  "memory_observed_bytes": 15472033792,
+  "disk_observation": null,
+  "cause": "workflow_admission calls unchanged sample_capacity(out) while out is absent; disk_usage(out) raises FileNotFoundError; sampler creates output only afterwards for failure logging. Memory parsing succeeded.",
+  "archive": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/failed-original.zip",
+    "bytes": 1178,
+    "sha256": "81f5b3981673972203699d4937b885b54d5ffb998420802385cafed0b96fa739"
+  },
+  "archive_members": {
+    "capacity-observations.jsonl": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/failed-native/capacity-observations.jsonl",
+      "bytes": 2002,
+      "sha256": "01d154b31da41416028803bb9617a2d5d4c096be0372ed6afc7311a78ea86542"
+    },
+    "workflow-blocked.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/failed-native/workflow-blocked.json",
+      "bytes": 114,
+      "sha256": "5ed2207176f83fe8dd61ad4e147dcf748532dd2cad6452c99ee215312c8e6577"
+    }
+  },
+  "complete_UTF8_log": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/failed-native-job.log",
+    "bytes": 21120,
+    "sha256": "737a5069501d5f8f3cc2f4a34135db94a8270ef624692525fc6542c991a1e8ce",
+    "lines": 238
+  },
+  "review_inputs": {
+    "review-failed-live-api-001.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-failed-live-api-001.json",
+      "bytes": 36176,
+      "sha256": "fa29ba982b44785ab313694c75a417eed989a6d4a8bc0cf18a7a63880ab081b6"
+    },
+    "review-failed-launch-source-001.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-failed-launch-source-001.json",
+      "bytes": 92553,
+      "sha256": "6419c502da76cf12fcde4a52c8adcaf90dd7b4953074810bcbae9b47dfc8283f"
+    },
+    "review-admission-fixture-001.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-admission-fixture-001.py",
+      "bytes": 3007,
+      "sha256": "e4a213aa04f22c0281c4922524d116c0fb99962d64511ada8a18555e9eea4368"
+    },
+    "review-admission-fixture-001.json": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-admission-fixture-001.json",
+      "bytes": 4594,
+      "sha256": "9a36352ff57c9529f67b1343e3bccb251b1370e082045999a3b906c502a3f335"
+    },
+    "review-admission-fixture-001.stdout.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-admission-fixture-001.stdout.raw",
+      "bytes": 109,
+      "sha256": "303e57881266622e59c8220ceaf33dabb6c467947671cc340885931c7a7b71c4"
+    },
+    "review-admission-fixture-001.stderr.raw": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-admission-fixture-001.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "review-failure-001.py": {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226/review-failure-001.py",
+      "bytes": 11736,
+      "sha256": "860e3cac3114ef722fba6ee506fd6f5cd012f3d7761f07b353577abc25b09bb4"
+    }
+  },
+  "limits": [
+    "Original attempt1 failure review, not qualification pass or permission to retry/waive assertions.",
+    "No Go SDK setup, qualification Go/Node/WASM execution or native process controls occurred. GitHub checkout/upload Actions may internally use Node; no whole-job zero-Node claim.",
+    "Failure is admission setup sequencing, not a product assertion failure or proof of disk/memory shortage.",
+    "Any new V2 profile needs distinct source review and fresh root launch guards; V1 original artifacts/log/source remain immutable except root closure authorization delta."
+  ]
+}

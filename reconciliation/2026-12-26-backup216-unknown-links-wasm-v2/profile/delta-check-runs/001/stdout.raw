@@ -1,0 +1,150 @@
+{
+  "Go_Node_native_browser_wrapper_executed": false,
+  "checks": [
+    {
+      "check": "only exact four regression input additions",
+      "ok": true
+    },
+    {
+      "check": "one exact mkdir with parents/exist_ok/mode0700 in workflow_admission",
+      "ok": true
+    },
+    {
+      "check": "mkdir immediately before capacity helper",
+      "ok": true
+    },
+    {
+      "check": "one workflow_admission function",
+      "ok": true
+    },
+    {
+      "check": "full controller AST exact after only authorized normalizations and mkdir removal",
+      "ok": true
+    },
+    {
+      "check": "exact module bytes and inventory unchanged",
+      "ok": true
+    },
+    {
+      "check": "exact source-inputs bytes and inventory unchanged",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact runtime.py",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact native_controls.py",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact extraction-proof.json",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact run_private_git_fixture.py",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact test_runtime.py",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact test_native_controls.py",
+      "ok": true
+    },
+    {
+      "check": "unchanged exact reference/Go-LICENSE",
+      "ok": true
+    },
+    {
+      "check": "normal-config configure_runtime AST unchanged",
+      "ok": true
+    },
+    {
+      "check": "normal-config host_environment AST unchanged",
+      "ok": true
+    },
+    {
+      "check": "reused fixture002 exact module inventory",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 00.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 00.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 01.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 01.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 02.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 02.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 03.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 03.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 04.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 04.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 05.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 05.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 06.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 06.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 07.stderr.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW 07.stdout.raw",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW checks.json",
+      "ok": true
+    },
+    {
+      "check": "reused historical fixture RAW receipts.json",
+      "ok": true
+    }
+  ],
+  "controller_after": "708d8fa5b35bc6af66fe70fbfa48b0bf35eb18ca241e9420cc57cce7b1ba47b4",
+  "controller_before": "e16e1baba4ef5bae148bc60120a96e4eeb83d340c40cf56c914719eb48c63009",
+  "count": 35,
+  "new_Git_execution": false,
+  "status": "PASS_MINIMAL_V2_AST_AND_FIXTURE_REUSE_SOURCE_ONLY"
+}

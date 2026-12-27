@@ -1,0 +1,62 @@
+{
+  "Go_Node_native_browser_wrapper_executed": false,
+  "checks": [
+    {
+      "check": "helper precondition output absent",
+      "ok": true
+    },
+    {
+      "check": "missing directory rejects despite valid MemAvailable; not resource shortage",
+      "ok": true
+    },
+    {
+      "check": "created directory permits real disk_usage and MemAvailable sampling",
+      "ok": true
+    },
+    {
+      "check": "prepared request blocked before admission side effects",
+      "ok": true
+    },
+    {
+      "check": "prepared request creates no evidence directory",
+      "ok": true
+    },
+    {
+      "check": "V2 creates private0700 output before capacity call",
+      "ok": true
+    },
+    {
+      "check": "one real capacity helper reached after mkdir; admission receipt retained",
+      "ok": true
+    },
+    {
+      "check": "obstruction fails before capacity helper",
+      "ok": true
+    },
+    {
+      "check": "obstruction bytes untouched",
+      "ok": true
+    },
+    {
+      "check": "zero actual child attempts",
+      "ok": true
+    }
+  ],
+  "count": 10,
+  "created_capacity": {
+    "disk": 455573504,
+    "memory": 4436606976,
+    "memory_metric": "Linux /proc/meminfo MemAvailable kernel estimate; not a reservation"
+  },
+  "fixed_order_actual_capacity": [
+    {
+      "disk": 455561216,
+      "memory": 4436606976,
+      "memory_metric": "Linux /proc/meminfo MemAvailable kernel estimate; not a reservation"
+    }
+  ],
+  "missing_error": "RuntimeError('native Linux capacity observation failed')",
+  "real_process_attempts": [],
+  "scope": "private filesystem helper/order only; synthetic reviewed-request return and admitted threshold values in order fixture; production predicates and thresholds unchanged",
+  "status": "PASS_V2_REAL_PRIVATE_FILESYSTEM_ADMISSION_REGRESSION"
+}
