@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "scanned": {
     "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
     "prs": {
@@ -20,9 +20,11 @@
       "228": "16cc4b1dc15e7a0ef384e2f1f7806db34b027812",
       "229": "b094a16ded8cea26c870789425eaf8a5b35af153",
       "230": "df54156ba2515fa20f44263c547889aa9dfa65a5",
-      "234": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a"
+      "234": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
+      "225": "370cadf45ebdb1a11268532d4e290a5092979268",
+      "226": "2e61aeda5659250b401ba56eb21d7a4021e0a44a"
     },
-    "notes": "Main covered: service layer (posting, disputes, adjustments, membership, joining, limits, reports, announcements, recovery, erasure), web handlers, much of the API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader. PR diffs read: non-test Go of 208-212, 214-217 and 228-230; non-test Rust of 222-224. Partly read: 209 (last helpers unread), 216 (part of backup_verify unread), 217 (diag-report, storage-report, filesystem and lock-probe helpers and store inspection unread), 224 (tests unread). Not covered on main: internal/netimport, mfa and export services, store SQL in depth, internal/econ, most backup and restore commands, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: PRs 219 (skimmed only), 220, 221, 225, 226, 231, 232; consolidation PRs 213 and 218 were checked only for carried-over findings. 177 (owner hold), dependabot and docs-only PRs skipped."
+    "notes": "Main covered: service layer (posting, disputes, adjustments, membership, joining, limits, reports, announcements, recovery, erasure), web handlers, much of the API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader. Added 2026-12-27: export service, writers, SQL, API and web wiring, spool and verify-export; mfa service, login step and web handlers; backup, restore, backup-status, work lease and database swap commands; import-network command and internal/netimport relation checks, metadata and insert logic. PR diffs read: non-test Go of 208-212, 214-217 and 228-230; non-test Rust of 222-224; 225 script; 226 non-test Rust (last lines of eval.rs unread). Partly read: 209 (last helpers unread), 216 (part of backup_verify unread), 217 (diag-report, storage-report, filesystem and lock-probe helpers and store inspection unread), 224 (tests unread), 232 (only internal/store/sqlite_verify.go read, so not in the prs list). Not covered on main: netimport archive parsing (row parsers, zip and directory sources, credit witness, audit subjects), backup_rollback.go, backupcrypt.go, snapshot.go, scripts/read-export.py, store SQL in depth, internal/econ, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: PRs 219 (skimmed only), 220, 221, 231, 232 (statecommit, disclosure, circula-verify-proto, integrity report); consolidation PRs 213 and 218 were checked only for carried-over findings. 177 (owner hold), dependabot and docs-only PRs skipped."
   },
   "issues": [
     {
@@ -271,6 +273,71 @@
       "title": "Circulation metrics report normal when debt exists with zero credit capacity",
       "description": "ComputeCirculationMetrics computes aggregate utilization only when total capacity is above zero. If every credit limit is zero but some members are still in debt, for example after limits were lowered, utilization stays 0 and UtilizationStatus is \"normal\". That is the worst case for this indicator, not a normal one. The file is also in consolidation PR #213.",
       "suggested_fix": "When capacity is zero and debt is above zero, report full utilization and status \"critical\", and add a test for it."
+    },
+    {
+      "id": "duet-7f4a98bb43",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-27",
+      "file": "internal/netimport/verify.go",
+      "line": 1849,
+      "title": "Network import drops an active suspension or scheduled closure without telling the operator",
+      "description": "deriveNetworkMetadata rebuilds the network status from the audit events network.created, network.activated and network.closed only. The export also carries network.suspended, network.resumed, network.platform_suspended and network.platform_resumed (written at network scope by internal/service/suspend.go), but nothing in internal/netimport reads them and insertNetworkData never writes network_suspensions or network_closures. A network that was suspended by its administrator or by the platform is therefore imported as active with trading open again, and a scheduled closure date disappears. circula import-network prints no warning; it only reports status active.",
+      "suggested_fix": "Replay the four suspension actions in audit order and insert the still-open rows into network_suspensions with the audited reason and time. For a scheduled closure and any other state the export does not hold, print a clear warning (and a JSON field) so the operator can set it again. Add a round-trip test with a suspended network."
+    },
+    {
+      "id": "duet-76d18827ab",
+      "type": "incomplete_feature",
+      "severity": "medium",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-27",
+      "file": "internal/netimport/import.go",
+      "line": 365,
+      "title": "Imported members have no way to get their account back under a real login",
+      "description": "GOV-022 says imported members set a new password through recovery or an invitation. The importer gives every member a new person with login imported+<member id>@imported.invalid and an unusable password, and no recovery codes. An invitation creates a new member instead of attaching to the imported one, and the only statement that changes persons.login is the erasure code (internal/store/sqlite_erasure.go line 62). The operator can only run reset-password on the placeholder login, one member at a time, after which the member must sign in with that placeholder for good. import-network does not print this, and docs/ops has no page about the command.",
+      "suggested_fix": "Add an operator command (or a claim invitation) that binds an imported member to a real login and issues a one-time password, with an audit event. Document import-network and this step in docs/ops, and print the next step after a successful import."
+    },
+    {
+      "id": "duet-f2d08d8d2c",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-27",
+      "file": "internal/service/mfa.go",
+      "line": 208,
+      "title": "Correct passwords count as failed guesses during second-factor setup",
+      "description": "checkCurrentPassword reserves one attempt on the shared recgen throttle key before checking the password, but never clears it when the password is right. Password change, recovery-code generation and self-erasure all call DeleteThrottle(recgenKey) on success; BeginMFAEnrolment and ConfirmMFAEnrolment do not, and clearFactorThrottle only clears the mfa key. In the web flow a mistyped app code also calls BeginMFAEnrolment again to redraw the page (showEnrol in internal/web/h_security.go). Starting setup uses attempt 1 and each wrong code uses two more, so two mistyped codes with the right password reach the default limit of 5 and lock the member out of setup, password change and recovery-code generation for the lock period.",
+      "suggested_fix": "Delete the recgen throttle row inside the enrolment units once the password hash has been re-checked, as EraseMyData does. Add a test that starts setup, enters several wrong codes with the right password, and can still finish."
+    },
+    {
+      "id": "duet-716eee7257",
+      "type": "bug",
+      "severity": "low",
+      "branch": "main",
+      "pr": null,
+      "date_found": "2026-12-27",
+      "file": "cmd/circula/backup_status.go",
+      "line": 92,
+      "title": "backup-status says ok for a backup that restore will refuse because its schema is older",
+      "description": "backup-status flags a manifest schema newer than the binary, but not an older one. cmdRestore in cmd/circula/commands.go refuses any copy with pending migrations (\"backup schema v.. is older than this binary\"). After an upgrade with migrations, the newest file is the pre-migration backup until the next scheduled run, so backup-status exits 0 with \"status: ok\" although the installed binary cannot restore it. The restore message also suggests running migrate on a copy, which is not possible for an encrypted backup because no command decrypts one.",
+      "suggested_fix": "When m.SchemaVersion is below binarySchemaVersion(), add a problem that tells the operator to take a new backup or keep the old binary. Correct the restore hint for encrypted backups, and describe the case in docs/ops/backup-restore.md."
+    },
+    {
+      "id": "duet-a5a994fdee",
+      "type": "missing_wiring",
+      "severity": "low",
+      "branch": "proto/protocol-integrity-consolidation",
+      "pr": 232,
+      "date_found": "2026-12-27",
+      "file": "internal/store/sqlite_verify.go",
+      "line": 515,
+      "title": "Hardened ledger checks are not applied to the import check before commit",
+      "description": "This PR makes txImpl.TxProblems and ReversalMismatches stricter, for example reporting status reversed when reversed_total is not the full amount, or a full reversed_total with another status. internal/netimport/import.go has its own copy of these queries in connLedgerReader (lines 1226 to 1335), used for the check inside the import transaction, and the PR leaves that copy unchanged. The archive verifier compares reversed_total with the reversals but not with the status. Such an archive passes the check, is committed, and then fails svc.VerifyLedger in runImportNetwork, so the command exits with an error while the network stays in the database. GOV-022 requires the import to be all-or-nothing.",
+      "suggested_fix": "Share one implementation of the ledger queries between txImpl and connLedgerReader, or port the new checks to the importer. Add an import test with an inconsistent reversed status that must leave no rows behind."
     }
   ]
 }
