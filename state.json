@@ -10,17 +10,20 @@
     {
       "id": "CORE-backup216-windows-original-evidence-20261227",
       "owner": "circula-windows-original-evidence-root-20261227",
-      "status": "active_failed_original_profile_closing",
+      "status": "active_v2_builtin_formatter_discovery_preparation",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
-      "scope": "ONE explicitly released metadata/evidence follow-up for SAMEoriginal52104475708/job161112866171, nowAPIterminalFAILURE. Captureoriginalartifact17975715245/full decodedlog/API; independentpassivefailure review; closeONLYnewprofile exactlaunchguard andverifyzeroexecutionclosure. No rerun/cancel/duplicate/sourceadoption/globalintegrationtransfer. Repairpreparation only afterconcretefailurediagnosis/newownednamespace if warranted.",
+      "scope": "ONE explicitly released metadata/evidence follow-up for SAMEoriginal52104475708/job161112866171, nowAPIterminalFAILURE. Captureoriginalartifact17975715245/full decodedlog/API; independentpassivefailure review; closeONLYnewprofile exactlaunchguard andverifyzeroexecutionclosure. No rerun/cancel/duplicate/sourceadoption/globalintegrationtransfer. Repairpreparation only afterconcretefailurediagnosis/newownednamespace if warranted. Extend ONLY new reconciliation/2026-12-27-backup216-main-windows-controller-v2 and matchingnewworkflow/localroot AFTERoriginalterminalfailure+CLOSEDzeroexecverified. Concretefix removesfalsefixedtest2json.exe SDKpath assumption: actualbounded go tool -n test2json resolution, validatedcachedPE/hash/source+functionalreadiness beforetarget, sixSDK executables separate. Preserve33payloads/711/allassertions/mode/processbounds; no oldprofile edits or unchangedretry.",
       "owned_paths": [
         "reconciliation/2026-12-27-backup216-main-windows-controller",
         ".github/workflows/circula-backup216-main-windows-controller.yml",
-        "local circula-backup216-windows-original-evidence-20261227"
+        "local circula-backup216-windows-original-evidence-20261227",
+        "reconciliation/2026-12-27-backup216-main-windows-controller-v2",
+        ".github/workflows/circula-backup216-main-windows-controller-v2.yml",
+        "local circula-backup216-main-windows-controller-v2-20261227"
       ],
       "acceptance": "OriginalZIP1059230B/SHA9316470c7c9c496e4d0dc5400e1e7a47e18318e598a3cf686499fe661aa616b3/log/API retained exact and independentlyreviewed; distinguishactualphase/testexecution/failurecause; no passfrompartial/result-only; profileCLOSEDguard/actualzeroexecclosure verified; preservealloriginals/checkpointrelease.",
-      "next": "Verify zero-execution closure afterCLOSED exact5flaunchguard; independentoriginalfailure review; only thennewsource/method V2 preparation, no unchangedretry.",
+      "next": "Independentoriginalfailure review continues; newV2writer/reviewer implementrealbuiltinformatterdiscovery andguardedregressions/freeze before any eligibleOPEN/nativeattempt.",
       "native_failure": {
         "run": 52104475708,
         "job": 161112866171,
@@ -28,6 +31,17 @@
         "status": "terminalFAILURE",
         "observed_error": "FileNotFoundError static SDK pkg/tool/windows_amd64/test2json.exe",
         "source_phase": "Pending independent artifactphase review; no productpass claimed"
+      },
+      "original_closure": {
+        "run": 52110141070,
+        "job": 161130999938,
+        "head": "085cf9bc7c3a57c069a56940ccd5a3232e45eb6c",
+        "status": "completed",
+        "conclusion": "skipped",
+        "runner_id": null,
+        "steps": [],
+        "job_page2": [],
+        "zero_execution": true
       }
     },
     {
