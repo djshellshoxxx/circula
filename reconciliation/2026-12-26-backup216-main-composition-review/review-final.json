@@ -1,0 +1,65 @@
+{
+  "status": "APPROVED_SOURCE_METADATA_ASSESSMENT_ONLY",
+  "worker_finished": true,
+  "product_or_formal_acceptance": false,
+  "readme_review": "Current README source claims and limits consistent; suggested product-source wording clarification applied by root",
+  "files": {
+    "README.md": {
+      "bytes": 5006,
+      "sha256": "ef2e3326c091fde851daaf07a1b100ec2860892df698c496543ffaa1ca35a71e"
+    },
+    "review-report.md": {
+      "bytes": 6768,
+      "sha256": "8ac364429fda480105f191fa556c5605d11f2b33f15651bc701a72a95208f79e"
+    },
+    "review-compose.py": {
+      "bytes": 5911,
+      "sha256": "bcab7667e58a1dabbbd25a665ba2266db3d483ea66aa86fd628c4eb7c0885288"
+    },
+    "review-native.py": {
+      "bytes": 6872,
+      "sha256": "a721e7b5b07441d2bb675556a82923412315dbddb5cebbce4c0adb0f8baedc64"
+    },
+    "review-results.json": {
+      "bytes": 12414,
+      "sha256": "9c3b2057f07e5e3e76829b4308504202b0732f88f669f467a7dc7ea69d71a79d"
+    },
+    "review-native-results.json": {
+      "bytes": 6355,
+      "sha256": "a864a622dce8c5f991c589cb96cea54116dba01efb676f5666049b278b83987e"
+    },
+    "compare.json": {
+      "bytes": 206189,
+      "sha256": "43eb50ddeba4a9ca48fab96d8f4537cf761d7a62906320cc49c9217386aa09b2"
+    },
+    "path-matrix.json": {
+      "bytes": 11801,
+      "sha256": "e4ca2df2361bac823ec9cff8986d12fdbd0901957eda31981f216c7e1a71cec5"
+    },
+    "union-proof.json": {
+      "bytes": 3293,
+      "sha256": "6b656fa5a4e2bafd5bc25ab58aa35d944d12f631ee3d7bf5550d026995edb00e"
+    },
+    "trace-merge.json": {
+      "bytes": 591,
+      "sha256": "f10f30479335cf29c56fb49fed470ab0efec5bddb60fdac2fa3020300d398064"
+    },
+    "inventory.json": {
+      "bytes": 37282,
+      "sha256": "498eb6f312763b1a7eb7394f137e36ed943a2cb410ebaadee90feb62d385e7d2"
+    },
+    "head-delta.json": {
+      "bytes": 128,
+      "sha256": "52210bfe2fee022ffa3483b109012084314ee05dbebc85c7763b62c80ba8ddb5"
+    },
+    "private-input-manifest.json": {
+      "bytes": 1336,
+      "sha256": "f4d156974b2c574d3f88a4edef3e1041f1c1bdd421a033719dc6c47aee0a5b42"
+    }
+  },
+  "limits": [
+    "Saved inputs reviewed, not independent fresh API access",
+    "Sparse metadata only; actual base tree absent natively, unchanged blob contents mostly missing",
+    "No runtime/full combined qualification, full checkout, original commit ancestry, source adoption or integration authority"
+  ]
+}

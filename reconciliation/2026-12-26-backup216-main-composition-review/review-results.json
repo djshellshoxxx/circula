@@ -1,0 +1,298 @@
+{
+  "method": "Python standard library; exact (mode,type,sha) leaf identities; Git tree object Merkle reconstruction, not content/runtime qualification",
+  "inputs": {
+    "base-tree.json": {
+      "bytes": 913316,
+      "sha256": "5d6649a406f3feec135293752aeb6f072b52980d2c04ddc1805a5721d4c94998"
+    },
+    "main-tree.json": {
+      "bytes": 919076,
+      "sha256": "d616e8a0de3a649dfdd3507a0d0fa650f20a83e099f5ca6a883763f2c52e8e8c"
+    },
+    "candidate-tree.json": {
+      "bytes": 428876,
+      "sha256": "633800b60dab8802be25eeadb17e4debca5d986ba2f78a73e047c7db216e82f2"
+    },
+    "candidate-ls-tree.raw": {
+      "bytes": 279603,
+      "sha256": "d49dbf71acb87181146ddf5e648a9de424b42555eca7502f83c116a0894fc626"
+    },
+    "compare.json": {
+      "bytes": 206189,
+      "sha256": "43eb50ddeba4a9ca48fab96d8f4537cf761d7a62906320cc49c9217386aa09b2"
+    },
+    "path-matrix.json": {
+      "bytes": 11801,
+      "sha256": "e4ca2df2361bac823ec9cff8986d12fdbd0901957eda31981f216c7e1a71cec5"
+    }
+  },
+  "maps": {
+    "base": {
+      "leaves": 2696,
+      "tree_nodes": 179,
+      "reconstructed_root_tree": "02d1b8845e4f4468284e7d0faaf03b05d0f5a6a8",
+      "types": {
+        "blob": 2696
+      },
+      "modes": {
+        "100644": 2676,
+        "100755": 20
+      },
+      "path_prefix_collisions": 0
+    },
+    "main": {
+      "leaves": 2711,
+      "tree_nodes": 182,
+      "reconstructed_root_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+      "types": {
+        "blob": 2711
+      },
+      "modes": {
+        "100644": 2690,
+        "100755": 21
+      },
+      "path_prefix_collisions": 0
+    },
+    "candidate": {
+      "leaves": 2714,
+      "tree_nodes": 179,
+      "reconstructed_root_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "types": {
+        "blob": 2714
+      },
+      "modes": {
+        "100644": 2694,
+        "100755": 20
+      },
+      "path_prefix_collisions": 0
+    }
+  },
+  "changes": {
+    "candidate_vs_base": {
+      "paths": [
+        "cmd/circula/alert_rules_test.go",
+        "cmd/circula/backup_path_hardening_test.go",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/backup_retention_test.go",
+        "cmd/circula/backup_rollback_test.go",
+        "cmd/circula/backup_schedule_metrics_test.go",
+        "cmd/circula/backup_test.go",
+        "cmd/circula/backup_verify.go",
+        "cmd/circula/backup_verify_test.go",
+        "cmd/circula/backupcrypt.go",
+        "cmd/circula/commands.go",
+        "cmd/circula/config.go",
+        "cmd/circula/config_test.go",
+        "cmd/circula/fileident_link_other.go",
+        "cmd/circula/fileident_link_unknown.go",
+        "cmd/circula/fileident_link_windows.go",
+        "cmd/circula/lock_other.go",
+        "cmd/circula/lock_unix.go",
+        "cmd/circula/lock_windows.go",
+        "cmd/circula/metrics.go",
+        "cmd/circula/restore_recovery.go",
+        "cmd/circula/restore_recovery_test.go",
+        "cmd/circula/serve.go",
+        "cmd/circula/snapshot.go",
+        "cmd/circula/zz_backup216_safety_regression_test.go",
+        "cmd/circula/zz_probe_windows_controls_test.go",
+        "cmd/circula/zz_retention_current_keeper_test.go",
+        "cmd/circula/zz_retention_remove_errors_test.go",
+        "cmd/circula/zz_retention_windows_links_test.go",
+        "cmd/circula/zz_singlelink_supported_test.go",
+        "cmd/circula/zz_singlelink_unknown_test.go",
+        "cmd/circula/zz_singlelink_windows_test.go",
+        "docs/TRACEABILITY.md",
+        "docs/ops/alerts/circula.rules.yml"
+      ],
+      "modified": 16,
+      "added": 18
+    },
+    "main_vs_base": {
+      "paths": [
+        "cmd/circula/backup_status.go",
+        "cmd/circula/ops_readiness_test.go",
+        "docs/TRACEABILITY.md",
+        "docs/ops/backup-restore.md",
+        "sdk/rust/Cargo.lock",
+        "sdk/rust/crates/circula-conformance/src/acceptance.rs",
+        "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
+        "sdk/rust/crates/circula-conformance/tests/go_json_differential.rs",
+        "sdk/rust/crates/circula-conformance/tools/gen_go_json_vectors.go",
+        "sdk/rust/crates/circula-core/src/ledger.rs",
+        "sdk/rust/crates/circula-core/src/lib.rs",
+        "sdk/rust/crates/circula-core/src/snapshot.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_proposal_gates.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_proposals.rs",
+        "sdk/rust/crates/circula-core/tests/snapshot_verify.rs",
+        "sdk/rust/crates/circula-crypto/Cargo.toml",
+        "sdk/rust/crates/circula-crypto/src/backup.rs",
+        "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs",
+        "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs",
+        "sdk/rust/crates/circula-crypto/tests/known_answer.rs",
+        "sdk/rust/crates/circula-wasm/README.md",
+        "sdk/rust/crates/circula-wasm/src/eval.rs",
+        "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
+        "sdk/rust/crates/circula-wasm/src/ffi.rs",
+        "sdk/rust/crates/circula-wasm/tests/canonical_integers.rs",
+        "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
+        "sdk/rust/scripts/portability-matrix.sh"
+      ],
+      "modified": 14,
+      "added": 15
+    },
+    "candidate_vs_main": {
+      "paths": [
+        "cmd/circula/alert_rules_test.go",
+        "cmd/circula/backup_path_hardening_test.go",
+        "cmd/circula/backup_retention.go",
+        "cmd/circula/backup_retention_test.go",
+        "cmd/circula/backup_rollback_test.go",
+        "cmd/circula/backup_schedule_metrics_test.go",
+        "cmd/circula/backup_status.go",
+        "cmd/circula/backup_test.go",
+        "cmd/circula/backup_verify.go",
+        "cmd/circula/backup_verify_test.go",
+        "cmd/circula/backupcrypt.go",
+        "cmd/circula/commands.go",
+        "cmd/circula/config.go",
+        "cmd/circula/config_test.go",
+        "cmd/circula/fileident_link_other.go",
+        "cmd/circula/fileident_link_unknown.go",
+        "cmd/circula/fileident_link_windows.go",
+        "cmd/circula/lock_other.go",
+        "cmd/circula/lock_unix.go",
+        "cmd/circula/lock_windows.go",
+        "cmd/circula/metrics.go",
+        "cmd/circula/ops_readiness_test.go",
+        "cmd/circula/restore_recovery.go",
+        "cmd/circula/restore_recovery_test.go",
+        "cmd/circula/serve.go",
+        "cmd/circula/snapshot.go",
+        "cmd/circula/zz_backup216_safety_regression_test.go",
+        "cmd/circula/zz_probe_windows_controls_test.go",
+        "cmd/circula/zz_retention_current_keeper_test.go",
+        "cmd/circula/zz_retention_remove_errors_test.go",
+        "cmd/circula/zz_retention_windows_links_test.go",
+        "cmd/circula/zz_singlelink_supported_test.go",
+        "cmd/circula/zz_singlelink_unknown_test.go",
+        "cmd/circula/zz_singlelink_windows_test.go",
+        "docs/TRACEABILITY.md",
+        "docs/ops/alerts/circula.rules.yml",
+        "docs/ops/backup-restore.md",
+        "sdk/rust/Cargo.lock",
+        "sdk/rust/crates/circula-conformance/src/acceptance.rs",
+        "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
+        "sdk/rust/crates/circula-conformance/tests/go_json_differential.rs",
+        "sdk/rust/crates/circula-conformance/tools/gen_go_json_vectors.go",
+        "sdk/rust/crates/circula-core/src/ledger.rs",
+        "sdk/rust/crates/circula-core/src/lib.rs",
+        "sdk/rust/crates/circula-core/src/snapshot.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_proposal_gates.rs",
+        "sdk/rust/crates/circula-core/tests/ledger_proposals.rs",
+        "sdk/rust/crates/circula-core/tests/snapshot_verify.rs",
+        "sdk/rust/crates/circula-crypto/Cargo.toml",
+        "sdk/rust/crates/circula-crypto/src/backup.rs",
+        "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs",
+        "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs",
+        "sdk/rust/crates/circula-crypto/tests/known_answer.rs",
+        "sdk/rust/crates/circula-wasm/README.md",
+        "sdk/rust/crates/circula-wasm/src/eval.rs",
+        "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
+        "sdk/rust/crates/circula-wasm/src/ffi.rs",
+        "sdk/rust/crates/circula-wasm/tests/canonical_integers.rs",
+        "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
+        "sdk/rust/scripts/portability-matrix.sh"
+      ],
+      "modified": 29,
+      "added": 18,
+      "deleted": 15
+    },
+    "shared_changed_paths": [
+      "docs/TRACEABILITY.md"
+    ],
+    "candidate_only_change_paths": [
+      "cmd/circula/alert_rules_test.go",
+      "cmd/circula/backup_path_hardening_test.go",
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/backup_schedule_metrics_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/backup_verify_test.go",
+      "cmd/circula/backupcrypt.go",
+      "cmd/circula/commands.go",
+      "cmd/circula/config.go",
+      "cmd/circula/config_test.go",
+      "cmd/circula/fileident_link_other.go",
+      "cmd/circula/fileident_link_unknown.go",
+      "cmd/circula/fileident_link_windows.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/metrics.go",
+      "cmd/circula/restore_recovery.go",
+      "cmd/circula/restore_recovery_test.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/snapshot.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_probe_windows_controls_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go",
+      "cmd/circula/zz_retention_remove_errors_test.go",
+      "cmd/circula/zz_retention_windows_links_test.go",
+      "cmd/circula/zz_singlelink_supported_test.go",
+      "cmd/circula/zz_singlelink_unknown_test.go",
+      "cmd/circula/zz_singlelink_windows_test.go",
+      "docs/ops/alerts/circula.rules.yml"
+    ],
+    "main_only_change_paths": [
+      "cmd/circula/backup_status.go",
+      "cmd/circula/ops_readiness_test.go",
+      "docs/ops/backup-restore.md",
+      "sdk/rust/Cargo.lock",
+      "sdk/rust/crates/circula-conformance/src/acceptance.rs",
+      "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
+      "sdk/rust/crates/circula-conformance/tests/go_json_differential.rs",
+      "sdk/rust/crates/circula-conformance/tools/gen_go_json_vectors.go",
+      "sdk/rust/crates/circula-core/src/ledger.rs",
+      "sdk/rust/crates/circula-core/src/lib.rs",
+      "sdk/rust/crates/circula-core/src/snapshot.rs",
+      "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
+      "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
+      "sdk/rust/crates/circula-core/tests/ledger_proposal_gates.rs",
+      "sdk/rust/crates/circula-core/tests/ledger_proposals.rs",
+      "sdk/rust/crates/circula-core/tests/snapshot_verify.rs",
+      "sdk/rust/crates/circula-crypto/Cargo.toml",
+      "sdk/rust/crates/circula-crypto/src/backup.rs",
+      "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs",
+      "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs",
+      "sdk/rust/crates/circula-crypto/tests/known_answer.rs",
+      "sdk/rust/crates/circula-wasm/README.md",
+      "sdk/rust/crates/circula-wasm/src/eval.rs",
+      "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
+      "sdk/rust/crates/circula-wasm/src/ffi.rs",
+      "sdk/rust/crates/circula-wasm/tests/canonical_integers.rs",
+      "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
+      "sdk/rust/scripts/portability-matrix.sh"
+    ],
+    "union_leaf_paths": 2729,
+    "union_prefix_collisions": [],
+    "candidate_native_raw_matches_json": true,
+    "path_matrix_matches_independent_reconstruction": true
+  },
+  "preservation": {
+    "unresolved_paths": [
+      "docs/TRACEABILITY.md"
+    ],
+    "nonshared_main_changed_leaves_preserved": 28,
+    "all_main_leaves_outside_candidate_delta_preserved": 2695,
+    "candidate_only_delta_exact_identities_transplantable": 33,
+    "partial_composition_leaves_with_main_TRACE_left_in_place": 2729,
+    "partial_only_not_product_tree_or_qualification": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "git",
+    "merge-file",
+    "-p",
+    "--diff3",
+    "circula-backup216-main-composition-review-20261226/main-TRACEABILITY.md",
+    "circula-backup216-main-composition-review-20261226/base-TRACEABILITY.md",
+    "circula-backup216-main-composition-review-20261226/candidate-TRACEABILITY.md"
+  ],
+  "exit": 1,
+  "stdout_bytes": 333619,
+  "stdout_sha256": "1456aa9252198a1f2df16cfdee05052a450be8a4bf7d5d37b265d6e377e2a9f8",
+  "stderr_bytes": 0,
+  "conflict_regions": 1,
+  "limits": "Textual threewayonly; no producttree/sourceadoption/tracegeneration/Go qualification."
+}

@@ -1,0 +1,176 @@
+{
+  "commands": [
+    {
+      "label": "native-base",
+      "argv": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-rz",
+        "02d1b8845e4f4468284e7d0faaf03b05d0f5a6a8"
+      ],
+      "exit": 128,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 25,
+      "stderr_sha256": "4553ebb0b92a3724b9e71db431d91234f0493e1b96afda9f3d0068fb4617be71"
+    },
+    {
+      "label": "native-main",
+      "argv": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-rz",
+        "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+      ],
+      "exit": 0,
+      "stdout_bytes": 279561,
+      "stdout_sha256": "ee0305cf3903195539595033cc831f6d197abab496e3d9811a11430e38b7f726",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "native-candidate",
+      "argv": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-rz",
+        "801bffd8d25ba35a7e30454c21bdae743f8e6476"
+      ],
+      "exit": 0,
+      "stdout_bytes": 279603,
+      "stdout_sha256": "d49dbf71acb87181146ddf5e648a9de424b42555eca7502f83c116a0894fc626",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "native-partial-union",
+      "argv": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "ls-tree",
+        "-rz",
+        "479486432b510561974c956a48d0ef79783bdd3a"
+      ],
+      "exit": 0,
+      "stdout_bytes": 281239,
+      "stdout_sha256": "e001500a92ef78e2443924a50c41dd6cc47f8460b5cba888df0d8c05abfb0715",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "sparse-objects",
+      "argv": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "cat-file",
+        "--batch-check"
+      ],
+      "exit": 0,
+      "stdout_bytes": 132132,
+      "stdout_sha256": "e937befbc43c8791b4ed21a271534bd07db200dbdc8ee079d9adc68c17aa6075",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "trace-merge",
+      "argv": [
+        "git",
+        "merge-file",
+        "-p",
+        "--diff3",
+        "circula-backup216-main-composition-review-20261226/main-TRACEABILITY.md",
+        "circula-backup216-main-composition-review-20261226/base-TRACEABILITY.md",
+        "circula-backup216-main-composition-review-20261226/candidate-TRACEABILITY.md"
+      ],
+      "exit": 1,
+      "stdout_bytes": 333619,
+      "stdout_sha256": "1456aa9252198a1f2df16cfdee05052a450be8a4bf7d5d37b265d6e377e2a9f8",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "native_tree_presence": {
+    "base": {
+      "tree": "02d1b8845e4f4468284e7d0faaf03b05d0f5a6a8",
+      "present": false,
+      "limit": "Not imported: API leafmap Merkle reconstruction verified separately"
+    },
+    "main": {
+      "tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+      "present": true,
+      "exact_map_match": true
+    },
+    "candidate": {
+      "tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "present": true,
+      "exact_map_match": true
+    }
+  },
+  "partial_union": {
+    "tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "leaves": 2729,
+    "main_TRACE_left_unregenerated": true,
+    "product_or_qualification": false
+  },
+  "sparse_blob_coverage": {
+    "distinct_union_blob_ids": 2695,
+    "missing": 2662,
+    "present_blob": 33,
+    "all_unchanged_content_present": false,
+    "no_lazy_fetch": true
+  },
+  "trace": {
+    "inputs": {
+      "base": {
+        "bytes": 332648,
+        "git_blob": "930a66572a4b4623be45b510329e2bc7964ee911",
+        "sha256": "0520f0623d802bd74dd7ef999212aa114297fad36a56cd0bd7359d8567ac35da"
+      },
+      "main": {
+        "bytes": 332648,
+        "git_blob": "a17cc1660840c8a16b7cbe5ac7cec20511698079",
+        "sha256": "3fe30c0783514740d62d9737f5070bf541ee7afda2f2f0c501793c85bb96efd8"
+      },
+      "candidate": {
+        "bytes": 332896,
+        "git_blob": "a65b228659335db93a2d9468d586ec5ef050e7ec",
+        "sha256": "f046ea2d54daed5c91d17ae17d0a36453fb757dadc0a90bf4920547c2533b379"
+      }
+    },
+    "same_saved_merge_stdout": true,
+    "exit": 1,
+    "conflict_regions": 1,
+    "conflict_content_lines": 3,
+    "only_conflicted_content": "generated Input: git HEAD line",
+    "requires_owner_regeneration_on_complete_intended_combination": true
+  },
+  "cached_origin_witness": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-linux-20261226/composition-proof.json",
+    "sha256": "190a736faaf6cfc03468d1a1e790f9a12f15a4d87f93d2ed2fc8bbb9c4f03216",
+    "commands_with_all_saved_no_suffix_stream_hashes_rechecked": 59,
+    "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+    "baseline_candidate_paths": [
+      2703,
+      2714
+    ],
+    "payloads": 22,
+    "modified": 11,
+    "added": 11,
+    "original_preimages": 11,
+    "reexecuted_historical_commands": false,
+    "original_commit_ancestry_or_full_checkout_established": false,
+    "separate_current_RAW_inventory_rechecked_streams": 118,
+    "RAW_inventory_status": "CURRENT_RETAINED_RAW_HASH_INVENTORY_NOT_RECONSTRUCTED_ORIGINAL_METADATA",
+    "same_index_dot_raw_streams_are_not_original_command_mapping": true
+  },
+  "limits": [
+    "Sparse metadata and text merge source assessment only",
+    "No Go, Node, SDK, browser, profile, runtime, full combination CI, formal or protection execution",
+    "No product/ref/PR changes, source adoption, owner transfer, full checkout, or original commit ancestry claim"
+  ]
+}

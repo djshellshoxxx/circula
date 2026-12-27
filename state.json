@@ -10,8 +10,8 @@
     {
       "id": "CORE-backup216-main-composition-review-20261226",
       "owner": "circula-main-composition-review-root-20261226",
-      "status": "active_isolated_source_composition_review",
-      "workers_finished": false,
+      "status": "released_source_metadata_composition_assessment_only",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -22,7 +22,34 @@
         "local circula-backup216-main-composition-review-20261226"
       ],
       "acceptance": "Fresh heads/mergebase/complete leafmetadata, exactcandidateaid origins; native bounded Git three-way text checks for all sourcechanged paths, explicit structural/contentconflicts/newer-main behavior to preserve; independent review/reproduce; no Go/native/fullcombinedqualification or sourceadoption claim. Preserve result and release.",
-      "next": "Prepare/read exact mergebase/main/candidate paths, classify compatibility/conflicts without editing product or choosing owner policy."
+      "next": "Actualsource/integrationownerACTIVE remains; owneradopts aidsONCE whilepreserving28newermain-onlypaths, generatesTRACEonce/fullintendedcombination inclbackup-status-readiness andretentioncontrols/fullCI-native-formal-protection/serializedguardedmerge+separateactualmain. No oldprofile reruns. Ownscope released; allholds/sourceprivacy remain.",
+      "reviewer": "main216_composition_review_2341 explicitlyfinished/source-metadata-only approval; review-final14fe79ca570a5af7a7bd9308f1ac3dffff6d53222349704e2b933493d3bea21c/report8ac364429fda480105f191fa556c5605d11f2b33f15651bc701a72a95208f79e. SavedAPIinputs reviewed, not independent freshAPI/fullruntime/formal.",
+      "result": "Actualmergebasefa291037(head1ahead43behind), NOT displayedPRbase3ad. Candidate34changes16mod18add; actualmain29changes14mod15add. OnlysharedpathTRACE; other33 exactmain==base preimages. Gitmergefile1conflict solelygeneratedInputHEADline/0stderr. Partialmain-trace-UNREGENERATEDunion479486432b510561974c956a48d0ef79783bdd3a/2729leaves preserves28main-onlychanges+2695mainleavesoutsidecandidate delta/0pathcollisions. Notmergeready/sourceadoption/fullcombinedqualification.",
+      "handoff": "reconciliation/2026-12-26-backup216-main-composition-review/README.md",
+      "metrics": {
+        "branches_metadata": 264,
+        "branch_pages": [
+          100,
+          100,
+          64,
+          0
+        ],
+        "PR_before": 33,
+        "PR_after": 33,
+        "PR_pages": [
+          33,
+          0
+        ],
+        "new_product_branches": 0,
+        "product_ref_changes": 0,
+        "PR_changes": 0,
+        "PR_closures": 0,
+        "merges": 0,
+        "Go_commands": 0,
+        "new_workflows": 0,
+        "Actions_runs": 0
+      },
+      "limits": "Sparsemetadata/boundlocalfullleafmaps; base tree absent native, API Merkle reconstructed. Native main/candidate/partialunion verified; mostlymissingunchangedblobcontents. No originalcommitancestry/fullcheckout/Goformat-compile-tests/fullruntime/formal/adoption. Historicalsourcewitness suffixambiguity andreviewerharness assumptions retained separately; no originalRAWreconstruction. Publicsubset notfullprivatebodies/completepublicationMerkle."
     },
     {
       "id": "CORE-backup216-unknown-links-wasm-20261226",

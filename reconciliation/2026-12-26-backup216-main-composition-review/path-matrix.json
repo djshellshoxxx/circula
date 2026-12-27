@@ -1,0 +1,504 @@
+[
+  {
+    "path": "cmd/circula/alert_rules_test.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "784b5d74fb8c49ecf5bb87bb853982529b7ef9fc"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "784b5d74fb8c49ecf5bb87bb853982529b7ef9fc"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c77889cda341979e4d4339fed67f08c831af3ca"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_path_hardening_test.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62a616ba336f17bff975c66793312896e4280ed8"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62a616ba336f17bff975c66793312896e4280ed8"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "710073ad225356a5c25c7caafe973bc746f91ec6"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_retention.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_retention_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_rollback_test.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_schedule_metrics_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_test.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_verify.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backup_verify_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f67304fe320c602604246aa52262ecb4e5c594d"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/backupcrypt.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/commands.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8998220e2b2dadafba9c9258356a7f2de6df515e"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8998220e2b2dadafba9c9258356a7f2de6df515e"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/config.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d0db3866d5795187b2e1981d7ae597572bfcc70"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d0db3866d5795187b2e1981d7ae597572bfcc70"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/config_test.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0fdff598a6d604be5700d977e1c41c3327fac62"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0fdff598a6d604be5700d977e1c41c3327fac62"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0cca087587b9ae62e572532cb2397aca913a70e"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/fileident_link_other.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/fileident_link_unknown.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/fileident_link_windows.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/lock_other.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/lock_unix.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/lock_windows.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/metrics.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a0fc17bd043088ef99697f43f60748754c0cc2a"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a0fc17bd043088ef99697f43f60748754c0cc2a"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ab0bd62868b16f4994c18fced73ead4b573e24b"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/restore_recovery.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/restore_recovery_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/serve.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee3f5f1c1eea37875fbf742eac222906c7ce8c78"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee3f5f1c1eea37875fbf742eac222906c7ce8c78"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/snapshot.go",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec8412f9dc1f00f26e172177523a00a64eeb8193"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_backup216_safety_regression_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_probe_windows_controls_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_retention_current_keeper_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_retention_remove_errors_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db42485f9cce0841e8fdbb9d2a6660e76f065bd7"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_retention_windows_links_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3900e8b5aab6ac625a137e5b354bbde7cf27bdfd"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_singlelink_supported_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94389b9bb5cfbedfccac213d6739787c890a6b61"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_singlelink_unknown_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b5cd420da943547faf85dda7c38c49ed0b50e0f"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "cmd/circula/zz_singlelink_windows_test.go",
+    "base": null,
+    "main": null,
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    "main_changed": false
+  },
+  {
+    "path": "docs/TRACEABILITY.md",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "930a66572a4b4623be45b510329e2bc7964ee911"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a17cc1660840c8a16b7cbe5ac7cec20511698079"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a65b228659335db93a2d9468d586ec5ef050e7ec"
+    },
+    "main_changed": true
+  },
+  {
+    "path": "docs/ops/alerts/circula.rules.yml",
+    "base": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70908f413e7efd36c90829719067becd8fd2ec8f"
+    },
+    "main": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70908f413e7efd36c90829719067becd8fd2ec8f"
+    },
+    "candidate": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "766feae39dea6b88f37d5a913506759b4d705b0b"
+    },
+    "main_changed": false
+  }
+]
