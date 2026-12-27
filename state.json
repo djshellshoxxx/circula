@@ -8,6 +8,23 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-export-memory-fixture-preparation-20261227",
+      "owner": "circula-export-memory-fixture-preparation-root-20261227",
+      "status": "active_isolated_source_aid_preparation",
+      "workers_finished": false,
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "scope": "ONE new isolated unheld fixture source-aid preparation only for observed mainMacrace export-memory application-duration collision. Own new reconciliation namespace/localroot; do not edit product checkout/refs/PRs/adopt or transfer global source/integration authority. Preserve production30s/default duration and all existing memory/bytes/checksum/buffer controls. No Go/native/Actions/workflow/profile execution or oldprofile edits.",
+      "owned_paths": [
+        "reconciliation/2026-12-27-export-memory-fixture-preparation",
+        "local circula-export-memory-fixture-preparation-20261227"
+      ],
+      "acceptance": "Pinned exact source; minimal finite test-only duration fixture hook through existing NewEnvConfig; exact inverse patch preservation of every assertion/150000rows/control; independent source+Python preservation review; nativeUNEXECUTED explicit; durable aid and release.",
+      "ownership_basis": "Own priorMacscope explicitlyreleased/allownworkersFINISHED; newnamespaceabsent/no existing active fixture-preparation record, no product-source ownership claimed. GlobalACTIVE/unreconciled and allholds preserved.",
+      "next": "Prepare exact isolated aid; independent review; release for actualowner adoption/native qualification on intended combinedsource.",
+      "branch": "automation/circula-coordinator",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227"
+    },
+    {
       "id": "CORE-backup216-main-combination-macos-20261227",
       "owner": "circula-main-combination-macos-root-20261227",
       "status": "released_selected_native_actual_main711_macos_intel_cgo1_normal_race_pass",
