@@ -1,0 +1,20 @@
+{
+  "errors": 0,
+  "failures": 0,
+  "forbidden_native_process_network_attempts": [],
+  "input_sha256": {
+    "frozen-contract.json": "3f2955e39128dd1981d503cd3fcdb0e001ff056c34dcb33c32a7c611b6220bfa",
+    "product-contract.json": "aac4848584b7160fd842edbfa835b8e29a30f6e8110c4dbf6f5c347803b4cc2d",
+    "run_guarded_tests.py": "dbd66c1e3ec0d1f923461f9f62b21951de2cfee2104f1ff9bf1e4132c0600243",
+    "run_review.py": "f43ba150b217151fd9850a6b2e54b4e5bacad8bff79fe8f3da7bbee0144437b9",
+    "test_verifier.py": "b147de05ccbc7c7e7274f24dfd43330540561f45cfce7feff4980b92ed5941dd",
+    "verify_native.py": "3e9ac5a9a0bb0db305aefabe0f7112d5a1d1a35dd8a4ee7257d723dde82a3d7a"
+  },
+  "native_code_executed": false,
+  "native_evidence_verified": false,
+  "skips": 0,
+  "status": "PASS",
+  "synthetic_tests_only": true,
+  "unittest_methods": 17,
+  "writer_pins_unchanged": true
+}

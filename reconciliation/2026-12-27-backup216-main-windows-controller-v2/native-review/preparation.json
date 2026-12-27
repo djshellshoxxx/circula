@@ -1,0 +1,83 @@
+{
+  "all_final_writer_pins_unchanged": true,
+  "attempts": {
+    "001": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "PASS",
+      "unittest_methods": 15,
+      "writer_pins_unchanged": true
+    },
+    "002": {
+      "errors": 1,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "FAIL",
+      "unittest_methods": 16,
+      "writer_pins_unchanged": true
+    },
+    "003": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "PASS",
+      "unittest_methods": 16,
+      "writer_pins_unchanged": true
+    },
+    "004": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "PASS",
+      "unittest_methods": 16,
+      "writer_pins_unchanged": true
+    },
+    "005": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "PASS",
+      "unittest_methods": 17,
+      "writer_pins_unchanged": true
+    },
+    "006": {
+      "errors": 0,
+      "failures": 0,
+      "forbidden_native_process_network_attempts": [],
+      "skips": 0,
+      "status": "PASS",
+      "unittest_methods": 17,
+      "writer_pins_unchanged": true
+    }
+  },
+  "failure_002_resolution": "Inherited helper used eagerly evaluated default when rows were already injected. Changed helper to read fallback only when needed; no acceptance requirement removed. All exact failed inputs/report/RAW retained.",
+  "final_errors": 0,
+  "final_failures": 0,
+  "final_new_coverage": "Whole formatter original evidence-shape and literal product-runtime original evidence-shape with 15 controller Go commands and readiness excluded; root-supplied original job binding frozen.",
+  "final_preparation_attempt": "006",
+  "final_skips": 0,
+  "final_unittest_methods": 17,
+  "forbidden_native_process_network_attempts": [],
+  "frozen_writer_attempt": "007",
+  "holds_unchanged": true,
+  "native_code_executed": false,
+  "original_V2_native_evidence_verified": false,
+  "original_closure": "SEPARATE_ROOT_SUPPLIED_PROVENANCE_NOT_V2_ACCEPTANCE",
+  "queued_API_review_attempted": false,
+  "root_supplied_OPEN_request_sha256": "3984ffc48c0a29083ac5b756ec9f9ca9e6aa4aef9523b596ed4e61edf168a5a5",
+  "root_supplied_state": "QUEUED_AT_1259Z_NO_TERMINAL_ORIGINAL_EVIDENCE",
+  "scope_released": "native-review only; no writer/reviewer/root/shared catalogue mutations",
+  "status": "FINISHED_PREPARED_PASSIVE_VERIFIER_NATIVE_OUTSTANDING",
+  "target_launch_head": "b94c41435027aa0cd5eed33be462275a2f42f5b7",
+  "target_original_job": 161136260326,
+  "target_original_run": 52111786136,
+  "writer_controller_sha256": "2722d816a8cab1c0571e86230bc6ce620cc96f4310d2884800977d90a6fd4cda",
+  "writer_prepared_request_sha256": "0414bca552032052d526f597881346a6a44464d174b5d9415000c5640e03a0d9",
+  "writer_workflow_sha256": "cabb3ec6a3338f6cd0f9a5eb6bdc6fa95d026d0666bb5fd2bebeecda5a629c20"
+}

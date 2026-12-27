@@ -1,0 +1,562 @@
+{
+  "launch": "b94c41435027aa0cd5eed33be462275a2f42f5b7",
+  "soleparent": "afdddfafa5771157887e0a2a99914556dd3f8602",
+  "tree": "7de1ec9910425544e7581854dc28185da0f091ea",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/LICENSE",
+      "sha": "2a7cf70da6e498df9c11ab6a5eaa2ddd7af34da4",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/go/internal/cache/cache.go",
+      "sha": "67f8202c06a55c99cfb88467574aadc0494f9b1f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/go/internal/load/pkg.go",
+      "sha": "1bce986334215968ff6bc8020c0570f47dfc9b39",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/go/internal/load/test.go",
+      "sha": "e5c074fa1930373779003804ccc63c20c383627f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/go/internal/tool/tool.go",
+      "sha": "92e8a803105f8d1b8f6c9f6fcc530f4f65475aef",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/go/internal/work/build.go",
+      "sha": "75d05d65de24cf3c2ba1f571f98c4088265dfd86",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/internal/test2json/test2json.go",
+      "sha": "f28051e1771db89d7c007c42aee760636022cb3b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/cmd/test2json/main.go",
+      "sha": "dc033b1d5cb1651b5d394b4884486bf7d6ebc7dd",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/Go-primary/src/debug/buildinfo/buildinfo.go",
+      "sha": "d202d5050a2786df6a6e3672d12fb962dc3af98b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/README.md",
+      "sha": "5261f4525b53f489e62ecac09164b5f02caba847",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/admission-contract.json",
+      "sha": "8199d91da525f7967e58b19396a6b047e05558ca",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/admission.py",
+      "sha": "dd735a98a67000de994c09e3a4c4899e8b9c30f1",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/cwd-proof/go-test-primary.go",
+      "sha": "1eb7905413a0d04337d574ce65591af0c14fb81e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/cwd-proof/upgrade_test.go",
+      "sha": "a073edde4a677b0da6662b99a90f579a7a41be2c",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/formatter_fixture.py",
+      "sha": "2ee7eb919498d69b4daaed0502c7510c441bf19a",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/generated-TRACEABILITY.md",
+      "sha": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/Makefile",
+      "sha": "5f64e2ed37815e614f6ba8ebd2ef6a27bf7c666f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/cmd/circula/backup_status.go",
+      "sha": "89ab4d9b2d1d1207d28084b4548ea62f96eba823",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/cmd/circula/ops_readiness_test.go",
+      "sha": "655383e9e96f236334330c618e96b0d48b66d8d0",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/go.mod",
+      "sha": "5942e2d56d896cc7817dd279f6fddc0a7099be9b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/go.sum",
+      "sha": "ff574081e81bd4a2e954be6e6309a2abdf261ae7",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-inputs/scripts/traceability/main.go",
+      "sha": "dc75823a306ba9133bdd16343f9a9a9ebe696b7c",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/main-tree.json",
+      "sha": "4a7861208884d7350ed27d3ba63f042113717eab",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/native_controls.py",
+      "sha": "ef7e594df8bd9e8b015cd7ece30d4c01bdf2c5f1",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/path-matrix.json",
+      "sha": "d53e3d85577ab052beccae44d70b4f7ead894c9f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/alert_rules_test.go",
+      "sha": "1c77889cda341979e4d4339fed67f08c831af3ca",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_path_hardening_test.go",
+      "sha": "710073ad225356a5c25c7caafe973bc746f91ec6",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_retention.go",
+      "sha": "21637bffc20499206eec67b7710352c5c3c0b5b9",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_retention_test.go",
+      "sha": "2faaab128c54dde7c5e733161de54618df18cb5e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_rollback_test.go",
+      "sha": "1dd37a971194059e1f42ac17ba0ee047bf09f34f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_schedule_metrics_test.go",
+      "sha": "dc73cc9bbf1a2e98dbbad03e4d1f6f71bb55b04f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_test.go",
+      "sha": "27d3daa7437adbbb5f0939d9d508c9e6e802cc5f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_verify.go",
+      "sha": "ecc6b449eae28a29cdf0d662b4565412ae17b59f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backup_verify_test.go",
+      "sha": "3f67304fe320c602604246aa52262ecb4e5c594d",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/commands.go",
+      "sha": "220d4bac0d8cdf49dc721c37e6f46af2703d4c62",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/config.go",
+      "sha": "eae34fb7765abb10a62486b1fdd5b4a6a2e20b77",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/config_test.go",
+      "sha": "c0cca087587b9ae62e572532cb2397aca913a70e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/fileident_link_other.go",
+      "sha": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/fileident_link_unknown.go",
+      "sha": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/lock_other.go",
+      "sha": "fc05c51207c466547e209a2748be80992c9a3c32",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/lock_unix.go",
+      "sha": "c79ea44a429375bb4dc8aa25e760e3dc6147a5e3",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/lock_windows.go",
+      "sha": "7c5bbc7da5e9b6f31dd1c00b14610608ce276969",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/metrics.go",
+      "sha": "0ab0bd62868b16f4994c18fced73ead4b573e24b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/restore_recovery.go",
+      "sha": "3a0b4486c235d9a6e05bf1dda3725db79fd64e34",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/restore_recovery_test.go",
+      "sha": "24cf357887c2fc4764f6f0d5b86e4058a05b0af0",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/serve.go",
+      "sha": "4ff5d4fbe72df3087ae9e7740c83b6a7740e43f5",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/snapshot.go",
+      "sha": "ec8412f9dc1f00f26e172177523a00a64eeb8193",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_backup216_safety_regression_test.go",
+      "sha": "14ce2828024e611e9bc97aa211945e91674c6df1",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_probe_windows_controls_test.go",
+      "sha": "5cd6845893e24e01af818480a6762b48b2566c1e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_retention_current_keeper_test.go",
+      "sha": "6817cd41c755291c1d1e134b573bc1a2889dfabf",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_retention_remove_errors_test.go",
+      "sha": "db42485f9cce0841e8fdbb9d2a6660e76f065bd7",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_retention_windows_links_test.go",
+      "sha": "3900e8b5aab6ac625a137e5b354bbde7cf27bdfd",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_singlelink_supported_test.go",
+      "sha": "94389b9bb5cfbedfccac213d6739787c890a6b61",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_singlelink_unknown_test.go",
+      "sha": "7b5cd420da943547faf85dda7c38c49ed0b50e0f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/cmd/circula/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/payloads/docs/ops/alerts/circula.rules.yml",
+      "sha": "766feae39dea6b88f37d5a913506759b4d705b0b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/pe_buildinfo.py",
+      "sha": "5143015dd9dc6cbb02fa6b1d2bb442c90e91ff77",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/alert_rules_test.go",
+      "sha": "784b5d74fb8c49ecf5bb87bb853982529b7ef9fc",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/backup_path_hardening_test.go",
+      "sha": "62a616ba336f17bff975c66793312896e4280ed8",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/backup_rollback_test.go",
+      "sha": "9bf2571542485c1be4f085b728692433f51bea5f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/backup_test.go",
+      "sha": "b52716142dca87fb9ebdb079354538afe67a3354",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/backupcrypt.go",
+      "sha": "991ac009c05cc7b6f0e77b6b39d7215ab5158901",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/commands.go",
+      "sha": "8998220e2b2dadafba9c9258356a7f2de6df515e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/config.go",
+      "sha": "2d0db3866d5795187b2e1981d7ae597572bfcc70",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/config_test.go",
+      "sha": "e0fdff598a6d604be5700d977e1c41c3327fac62",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/lock_other.go",
+      "sha": "e67e57ad7d8161cb29c2263433965ceff72b2289",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/lock_unix.go",
+      "sha": "9b0fb114a86e924e8b1bb06156b8b830883fac39",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/lock_windows.go",
+      "sha": "73b927241a14bbf1f1394ed56521bd263cc34d9c",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/metrics.go",
+      "sha": "5a0fc17bd043088ef99697f43f60748754c0cc2a",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/serve.go",
+      "sha": "ee3f5f1c1eea37875fbf742eac222906c7ce8c78",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/cmd/circula/snapshot.go",
+      "sha": "69661b3856f377377a6c03bc6bbb4d3846ad5e4e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/preimages/docs/ops/alerts/circula.rules.yml",
+      "sha": "70908f413e7efd36c90829719067becd8fd2ec8f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/public-files.json",
+      "sha": "9d64fcfb063256b121a239e1ae3ac7b033bbb6bc",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/qualify_windows.py",
+      "sha": "050452f8634fecc6f4514bc758734c3341af3909",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/reference/native_controls.py",
+      "sha": "ef7e594df8bd9e8b015cd7ece30d4c01bdf2c5f1",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/reference/source-records.json",
+      "sha": "36784871d3939e1478e0b74598231a7605de853e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/reference/windows_runtime.py",
+      "sha": "6f84f47b05d2d472e979a14576028972a4193649",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/request.json",
+      "sha": "6d50cc1de02fdcc8d777f3f8906c180c3c450d2e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/run_guarded.py",
+      "sha": "ad0ae8cb097d9acd3ec4b7bb7789c5b2a8f9598d",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/runtime.py",
+      "sha": "244db9c94379728d74e64031182e4b80095c4a5c",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/selection.json",
+      "sha": "0100a6d20e9ba4d9f6c940d1464ea6bf899dea28",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/test_controller.py",
+      "sha": "cbe4b7d56f2010cac8daf5bf3acdb8e83c72cffd",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/trace-reuse-proof.json",
+      "sha": "d4c874de831377806626124dbb26a5f27f397f1b",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/union-proof.json",
+      "sha": "de6a7f53f02e64a64f891d51c1444f7a32f85324",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/windows_runtime.py",
+      "sha": "bc2f20d628d56a1ad289d146380fd3a48939dee5",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": ".github/workflows/circula-backup216-main-windows-controller-v2.yml",
+      "sha": "6703ffe4a634276905df170697dea3ac6338d5e5",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/writer-notes.json",
+      "sha": "d5fa497120aeba1c4f1a05035083783752693455",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/README.md",
+      "sha": "80cf6292b36b3fc7b827132530ab452613085473",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/prepared-request.json",
+      "sha": "0a86140679684ff4c2612d6549366cac81ae373f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/executed-request.json",
+      "sha": "6d50cc1de02fdcc8d777f3f8906c180c3c450d2e",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/original-failure.json",
+      "sha": "3b7f2539ac8cee2be6a6cf9c22d3da03be5dbd49",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/inventory.json",
+      "sha": "3dded9e659bff9c55f2af0bb9669a59434b25cd0",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/head-delta.json",
+      "sha": "136ebeb2614720d559e56fa02bbd6317b5036094",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/independent-review.json",
+      "sha": "3e10560adc4b02eec3239e017312d44478792b7f",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/independent-review.md",
+      "sha": "dc13d41469da202a134cf410491e9e2e21dd6644",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/reviewer-manifest.json",
+      "sha": "48ef277bd4d9f2f33eda005a666712129262e9af",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/findings.json",
+      "sha": "846f72379a88c4ac8294db14e934d16166477205",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/run_guarded.py",
+      "sha": "f3a4f636a3458e2d40cafc19790c1bd0ffd95bd5",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/test_controller.py",
+      "sha": "0688e352e5793ecda77290d0df9700eaa5b62fbc",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/test_formatter.py",
+      "sha": "178ecc146ab8b829c31b026586136b3562662b77",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/test_original_boundary.py",
+      "sha": "040b6a81f356bcd34f09329639422ac3d9c6a114",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/test_pe_buildinfo.py",
+      "sha": "ec8977d4ef38cf0ea5c4e2261e6212519c39d119",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/test_source_integrity.py",
+      "sha": "3d03134aded95cc80c11540b0270a21aa92fdc29",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/finalize_review.py",
+      "sha": "e8df70d625f281013d733cb1bab38c179e90ab0a",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/reviewer/attempts/006/report.json",
+      "sha": "51043f0eacdc3b8d3f4ea6b17accba53e37ed2b4",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile/workflow.yml",
+      "sha": "6703ffe4a634276905df170697dea3ac6338d5e5",
+      "full_UTF8_equal": true
+    },
+    {
+      "path": "state.json",
+      "sha": "8ecef092e78ed9246bbaececcbf79ce7c3fd3abd",
+      "full_UTF8_equal": true
+    }
+  ],
+  "API_exact_changed_pathset": 109,
+  "post_whole_state_exact": true,
+  "post_ref_exact": true,
+  "foreign_raw_state_preserved": true,
+  "fresh_main_PR_head_base_guards": true,
+  "force": false,
+  "independent_publication_claim": false,
+  "complete_native_publication_Merkle": false,
+  "standard_Git_blob_SHA1_matches_computed_in_Python": 108,
+  "native_Git_CLI_publication_hash_claim": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "RELEASED_EDITING_METADATA_SAME_ORIGINAL_V2_QUEUED",
+  "run": 52111786136,
+  "job": 161136260326,
+  "attempt": 1,
+  "launch": "b94c41435027aa0cd5eed33be462275a2f42f5b7",
+  "launch_tree": "7de1ec9910425544e7581854dc28185da0f091ea",
+  "soleparent": "afdddfafa5771157887e0a2a99914556dd3f8602",
+  "observed_UTC": "2026-12-27 13:04:22 UTC",
+  "API_status": "queued",
+  "conclusion": null,
+  "runner_id": 0,
+  "steps": [],
+  "jobs_page2": [],
+  "native_qualification": false,
+  "editing_workers_finished": true,
+  "prelaunch_review_workers_finished": true,
+  "passive_verifier_preparation_worker_finished": true,
+  "hosted_worker_terminal": false,
+  "workers_finished": false,
+  "native_review_preparation": {
+    "status": "FINISHED_PREPARATION_ONLY",
+    "final_attempt": "006",
+    "guarded_methods": 17,
+    "forbidden_actions": 0,
+    "native_evidence_accepted": false,
+    "verify_native_sha256": "3e9ac5a9a0bb0db305aefabe0f7112d5a1d1a35dd8a4ee7257d723dde82a3d7a",
+    "frozen_contract_sha256": "3f2955e39128dd1981d503cd3fcdb0e001ff056c34dcb33c32a7c611b6220bfa",
+    "preparation_manifest_sha256": "02f0337f23aebec050dc9914cee5f3f6f28d62a91230936838a5dd07d9d693e7"
+  },
+  "next": "Read LIVE PROTOCOL/state and SAME original run/job. If queued, leave authorized source/profile/workflow unchanged and never duplicate/rerun/cancel. After terminal claim fresh guarded child for original complete API/ZIP/log/RAW capture, independent passive review, exactlaunchSHA profileclosure/zeroexecverify, preserve and release. No global/source/integration transfer."
+}
