@@ -1,0 +1,14 @@
+{
+  "status": "READONLY_LISTING_TOOL_SESSION_PENDING_REVIEW_COMPLETED_SEPARATELY",
+  "session_id": 39713,
+  "command": "ls circula-backup216-unknown-links-wasm-v4-20261226/profile/*freeze* circula-backup216-unknown-links-wasm-v4-20261226/profile/run_formatter_regression.py 2>/dev/null",
+  "last_bounded_poll": "No output; session remained pending. No duplicate listing was launched after root hold.",
+  "root_authorization": "Distinct required independent read-only source-review scripts may use login=false while old read-only listing remains tool-pending. No frozen/profile or native-runtime environment mutation is authorized.",
+  "observations": "Non-login source-review scripts all completed normally; read-only process inventory previously showed only its own command. Listing contains no writer, SDK, target, source-write or approval operation.",
+  "completed_review": "APPROVED_PRELAUNCH_SOURCE_ONLY",
+  "prelaunch_review_sha256": "4490837984b6f46450d37031cc2515180795b61e2004b11a80ae06a6b7e76d98",
+  "counts": {"static": 511, "guarded_methods": 31, "event_oracles": 42, "metadata_oracles": 53, "formatter_oracles": 62, "ordinary_config": 98, "primary_method": 26},
+  "real_review_child_attempts": 0,
+  "Go_Node_formatter_SDK_wrapper_native_browser_target_executed_locally": false,
+  "limits": "No claim that the tool-pending listing has terminated. Its state is independent of the completed immutable-source review and gives no native or target-runtime approval. Preserve this original pending observation."
+}

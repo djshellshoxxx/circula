@@ -1,0 +1,26 @@
+{
+  "scope": "independent frozen stdlib mocks, temporary directories redirected to review-owned root",
+  "tests": 31,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "real_child_attempts": [],
+  "profile_unchanged": true,
+  "runtime_methods": [
+    "test_memavailable_estimate_and_bounded_read",
+    "test_meminfo_parse_rejects_malformed_controls",
+    "test_meminfo_read_error_preserves_observation",
+    "test_linux_capacity_rejects_wrong_arch_before_read",
+    "test_low_capacity_child_abort_precedes_popen",
+    "test_fast_child_final_output_budget_rejected",
+    "test_control_exception_requires_exact_pinned_command",
+    "test_reap_then_absent_group_skips_unnecessary_sigkill",
+    "test_remaining_group_requires_sigkill_after_reap_probe",
+    "test_group_drains_during_grace_without_sigkill",
+    "test_group_drain_timeout_is_bounded_and_fails_closed",
+    "test_permission_error_at_each_cleanup_stage_remains_failure"
+  ],
+  "target_executed": false,
+  "static_input_count": 324,
+  "passed": true
+}

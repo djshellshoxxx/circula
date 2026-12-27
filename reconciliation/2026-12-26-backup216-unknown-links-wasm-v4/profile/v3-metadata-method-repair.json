@@ -1,0 +1,18 @@
+{
+  "cause": "native go version -m uses debug/buildinfo file readers without WASM format support; this establishes no target metadata or original test failure",
+  "claim": "e8e57464dd0fcf20c220976e972358096f7cfd03",
+  "claim_sole_parent": "b353ed1c523779efecb46d9858deb26d539bf80d",
+  "claim_tree": "6f928fb10d80b6a45c69aac699808aeda9a76aaf",
+  "method": "runtime/debug.ReadBuildInfo witness executed from actual retained WASM through official SDK runner/test2json before original positive suite",
+  "primary_method_source": "independent Go1.26.12 cmd/test2json/main.go and testing/testing.go source review confirms command/flags; no local probe",
+  "status": "V3_PREPARED_FORMAT_INDEPENDENT_METADATA_METHOD",
+  "target_execution_local": false,
+  "unchanged": "all original ten module entries/product source/assertions/runtime/resource thresholds/process controls/Git configuration/GoBSD license",
+  "v2_classification": "FAILED_UNSUPPORTED_WASM_FILE_READER_AFTER_COMPILE_BEFORE_TARGET_RUNTIME",
+  "v2_failure_artifact": 17959018924,
+  "v2_failure_job": 160995521229,
+  "v2_failure_run": 52067843581,
+  "v2_failure_zip_sha256": "d97be29b40bb9b6cd04c292e92885675e7128a4a977ab76d41b47328b90a3fb6",
+  "v2_retained_compile_artifact_bytes": 5054574,
+  "v2_source_controller_sha256": "708d8fa5b35bc6af66fe70fbfa48b0bf35eb18ca241e9420cc57cce7b1ba47b4"
+}

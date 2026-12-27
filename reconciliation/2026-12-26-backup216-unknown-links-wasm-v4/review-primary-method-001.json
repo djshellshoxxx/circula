@@ -1,0 +1,40 @@
+{
+  "decision": "PRIMARY_SOURCE_METHOD_FEASIBLE_ONLY",
+  "checks": [
+    "primary fetch succeeded 0",
+    "primary exact Git blob 0",
+    "exact Go1.26.12 primary 0",
+    "primary fetch succeeded 1",
+    "primary exact Git blob 1",
+    "exact Go1.26.12 primary 1",
+    "converter exact primary Git blob",
+    "builtin tool uses host target",
+    "builtin tool ignores source module as tool root",
+    "builtin tool caches executable",
+    "builtin tool performs bounded-invocation build action",
+    "minus-n uses actual cached executable",
+    "minus-n prints exact command path",
+    "minus-n returns before tool process execution",
+    "formatter dispatches exact supplied child command",
+    "formatter converts both child streams into event output",
+    "formatter records child outcome and closes converter",
+    "converter emits initial package start",
+    "converter maps nil child outcome to package pass",
+    "converter closes with exact result event",
+    "timestamp mode includes terminal elapsed",
+    "event package and timestamps originate from converter; no test when unnamed",
+    "unused help draft correctly classified exit2 source-specific assumption",
+    "live owned task active V4",
+    "global active ownership retained",
+    "zero real child attempts"
+  ],
+  "check_count": 26,
+  "real_child_attempts": [],
+  "Go_Node_formatter_native_or_wrapper_executed": false,
+  "primary_inputs": {
+    "review-live-primary-001.json": "461517a85db5f58c9d78cc1e2e46b31949c3f072ea09963126401f3564f8cdc1",
+    "review-converter-primary-001.json": "0ed967a2901e82eca4593912fc11fdc4dbe7883593de943a324d530b8775168c"
+  },
+  "readiness": "Resolved SDK formatter -p PACKAGE.formatter-readiness -t sys.executable -I -c pass: expect only exact package start/pass, zero test IDs; host functional readiness only.",
+  "limits": "Static exact upstream source only. Actual SDK discovery/readiness and both strict metadata target observations plus original tests and fault controls remain mandatory."
+}
