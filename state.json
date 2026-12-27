@@ -8,6 +8,23 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-main-combination-windows-controller-20261227",
+      "owner": "circula-windows-combination-controller-root-20261227",
+      "status": "active_controller_preparation",
+      "workers_finished": false,
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "candidate_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "scope": "ONE isolated new exact711 Windows CGO0 normal controller/profile implementation, guarded preparation, independent review and eligible hosted qualification. Own new prefix/workflow/localroot only. Preserve old CLOSED profiles, product refs/source/adoption/global activeintegration owner/holds. Actualmeasurements required; prior declarationchecker alone cannot qualify.",
+      "owned_paths": [
+        "reconciliation/2026-12-27-backup216-main-windows-controller",
+        ".github/workflows/circula-backup216-main-windows-controller.yml",
+        "local circula-backup216-main-windows-controller-20261227"
+      ],
+      "acceptance": "Actual-main2711+33payloads/preserved28newermainpaths/exact711TRACEreuse0generation1readonly; retainedPEcompile/buildinfo/list/runtime packagecwd and ROOTmodule/GitENV/stamping; explicitWindowsGo1.26.12CGO0normal; source-derived71PASSIDs+originalskip+pkg73 actualGo-discovery/eventqualification; completeRAW/input/sourceSDK/finals and nativeJobObjectcontrols, independentprelaunch+native review. Native execution only after independently reviewed frozen OPEN; no fullsuite/formal/main/adoption claims.",
+      "next": "Prepare and independently review new controller/profile; repair findings before any native launch. Preserve work/release afterqualification or concrete prepared-only limitation."
+    },
+    {
       "id": "CORE-backup216-main-combination-windows-feasibility-20261227",
       "owner": "circula-windows-combination-feasibility-root-20261227",
       "status": "released_source_feasibility_contract_tested_windows_native_unexecuted",
