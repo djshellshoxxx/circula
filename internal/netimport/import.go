@@ -96,6 +96,10 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		return nil, fail(ErrInvalidManifest, "invalid_status", "derived network status %q is invalid", status)
 	}
 
+	if err := checkImportLifecycle(v); err != nil {
+		return nil, err
+	}
+
 	parsedPolicies, err := decodePolicyIndex(v.Policies)
 	if err != nil {
 		return nil, err
@@ -194,6 +198,43 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		Operator:      op,
 		Summary:       v.Summary,
 	}, nil
+}
+
+// The archive carries lifecycle audit events, but the current importer cannot
+// recreate suspension/closure records. Do not silently drop an active restriction.
+// The verified audit events are in chain sequence order, not wall-clock order.
+func checkImportLifecycle(v *VerifiedArchive) error {
+	var adminSuspended, platformSuspended, closureScheduled bool
+	for _, ev := range v.AuditEvents {
+		switch ev.Action {
+		case domain.ActNetworkSuspended, domain.ActNetworkResumed,
+			domain.ActNetworkPlatformSuspended, domain.ActNetworkPlatformResumed,
+			"network.closure_scheduled", "network.closure_cancelled", domain.ActNetworkClosed:
+			if ev.TargetType != "network" || ev.TargetID != v.Manifest.NetworkID {
+				return fail(ErrUnsupportedNetworkState, "unexpected_lifecycle_target",
+					"archive lifecycle event has an unexpected network target; import refused")
+			}
+		}
+		switch ev.Action {
+		case domain.ActNetworkSuspended:
+			adminSuspended = true
+		case domain.ActNetworkResumed:
+			adminSuspended = false
+		case domain.ActNetworkPlatformSuspended:
+			platformSuspended = true
+		case domain.ActNetworkPlatformResumed:
+			platformSuspended = false
+		case "network.closure_scheduled":
+			closureScheduled = true
+		case "network.closure_cancelled", domain.ActNetworkClosed:
+			closureScheduled = false
+		}
+	}
+	if adminSuspended || platformSuspended || closureScheduled {
+		return fail(ErrUnsupportedNetworkState, "active_lifecycle_restriction",
+			"archive contains an active suspension or scheduled closure that this importer cannot preserve; import refused before any target write")
+	}
+	return nil
 }
 
 func rollbackOrDiscard(conn *sql.Conn) {

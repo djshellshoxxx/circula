@@ -630,6 +630,51 @@ func TestVerifyArchiveRejectsTamperingAndUnsafeArchives(t *testing.T) {
 	})
 }
 
+func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
+	for _, kind := range []string{"suspension", "closure"} {
+		t.Run(kind, func(t *testing.T) {
+			e := tu.NewEnv(t)
+			admin := e.Person("admin@example.org")
+			net, _ := e.Network(admin, "lifecycle-export", nil)
+			e.Member(admin, net, "member@example.org")
+			switch kind {
+			case "suspension":
+				tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
+			case "closure":
+				tu.Must(e.Svc.ScheduleClosure(e.Ctx, admin, net.ID, service.ClosureInput{Reason: "scheduled closure"}))
+			}
+			export := func() *netimport.VerifiedArchive {
+				var buf bytes.Buffer
+				zs := service.NewZipSink(&buf)
+				tu.Must(e.Svc.Export(e.Ctx, domain.SystemActor("test-export"), net.ID, service.ExportFull, service.FormatJSON, zs))
+				if err := zs.Close(); err != nil {
+					t.Fatal(err)
+				}
+				return tu.Must(netimport.VerifyZipBytes(buf.Bytes(), netimport.VerifyOptions{}))
+			}
+			target, _, clk := openFreshTarget(t)
+			before := tu.Snapshot(t, target.DB())
+			opts := netimport.ImportOptions{NetworkSlug: "restored-lifecycle", Now: clk.Now}
+			if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
+				t.Fatalf("want unsupported active state, got %v", err)
+			}
+			if after := tu.Snapshot(t, target.DB()); !reflect.DeepEqual(after, before) {
+				t.Fatal("refused lifecycle import mutated target")
+			}
+			// Historical restrictions do not block import once legitimately lifted.
+			switch kind {
+			case "suspension":
+				tu.Must(0, e.Svc.ResumeNetwork(e.Ctx, admin, net.ID, "maintenance complete"))
+			case "closure":
+				tu.Must(0, e.Svc.CancelClosure(e.Ctx, admin, net.ID, "closure cancelled"))
+			}
+			if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); err != nil {
+				t.Fatalf("import after resolved restriction: %v", err)
+			}
+		})
+	}
+}
+
 func TestImportRefusesNonEmptyTargetAndLeavesDBUnchanged(t *testing.T) {
 	fx := buildRichExportFixture(t)
 	ctx := context.Background()
