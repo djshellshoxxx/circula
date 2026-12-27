@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-linux-20261226",
       "owner": "circula-unknown-links-linux-root-20261226",
-      "status": "active_native_linux_qualification",
+      "status": "released",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -18,9 +18,18 @@
       "branch": "automation/circula-coordinator",
       "scope": "ONE newsource-boundLinux qualification profile for unchanged801b/2714. Ownnewprefix and newworkflow only. Immutable22payload composition/11originalpreimages; strictformat thennativecompile/selectednormalrace/GoList/stamping/RAW/serialSQLite. No oldprofile edits/sourcechanges/productrefs/adoption/integrationtransfer.",
       "acceptance": "NewLinuxnative source-bound format/compile and affected58retention-lock-removal IDs normal+race; new supportedcapabilitytesthelperGoList included/unknownWindowsfilesexcluded. DoesNOTqualifyactualunknownOS fallback/Windows/Mac/fullsuite/formal/protection/main. Independent prelaunch/artifact review, boundedprocess-resourcecontrols andcompleteoriginalRAW.",
-      "workers_finished": false,
-      "next": "Execute newreviewedLinux qualification only; preserveallRAW thenindependentartifactreview/closeprofile/release. No source/integrationtransfer.",
-      "prelaunch_review": "411checks/36guardedmocks/nochild/APPROVED_PRELAUNCH_SOURCE_ONLY40b368e7518c2d2fe44447952d345204a6cb666a9f85da7772c5f8e82209d67b"
+      "workers_finished": true,
+      "next": "Actualowner reconciles/adopts sourceaidONCE/currentintendedcomposition/TRACEonce/fullrequiredCI-native-formal-protection/serializedguardedmerge+SEPARATEactualmain. Actualunknownfallback/Windows/Mac/fullsuiteNOTqualified. Alloldclosedprofilesimmutable; ownprofileCLOSED/noActionsrerun. No global/source/integrationtransfer.",
+      "prelaunch_review": "411checks/36guardedmocks/nochild/APPROVED_PRELAUNCH_SOURCE_ONLY40b368e7518c2d2fe44447952d345204a6cb666a9f85da7772c5f8e82209d67b",
+      "result": "SELECTED_NATIVE_LINUX_801B_NORMAL_RACE_PASS_UNKNOWN_FALLBACK_EXCLUDED",
+      "native_run": 52053202063,
+      "native_job": 160948863057,
+      "native_artifact": 17953123164,
+      "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "source_adopted": false,
+      "formal_approval": false,
+      "checkpoint": "reconciliation/2026-12-26-backup216-unknown-links-linux/README.md",
+      "released_at": "2026-12-26 Pacific"
     },
     {
       "id": "CORE-backup216-unknown-platform-links-20261226",

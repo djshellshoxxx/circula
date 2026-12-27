@@ -1,0 +1,33 @@
+{
+  "scope": "Independentread-onlyhistoricalCIclassification, outsideLinuxprelaunchreview. No rerun/sourcefix/approval/authoritytransfer.",
+  "PR188": {
+    "run": 51464633871,
+    "job": 159038356358,
+    "observed_failure": "Generated docs/legal/DEPENDENCIES.md out of date in approved-licence step, like189.",
+    "other_API_jobs": "7success/1nativeconditionalSKIP, notcurrentqualification",
+    "private_log": {
+      "bytes": 24555,
+      "sha256": "06077c5270f0bbc63ee7507b4045cd85c070d47dedb31ad05b440bfab561ebdf"
+    }
+  },
+  "PR190": {
+    "run": 51464701369,
+    "job": 159038581693,
+    "observed_failure": "TestFR095WebExportDurationLimitAbortsCleanly under race suite (not proof of a data race); internal/web failed. Fullrecordedassertion context in privatefulljoblog. Cause andcurrentmainstatus NOTestablished.",
+    "other_API_jobs": "7success/1nativeconditionalSKIP, notcurrentqualification",
+    "private_log": {
+      "bytes": 26239,
+      "sha256": "55ec9e1e33df552271569024acab505cadfdb6fbeefb25e3844d76c3d816bf12"
+    },
+    "assertion": "fr095_export_bounds_test.go:145: expected ErrAbortHandler on mid-stream duration breach, got <nil> (status 503)",
+    "classification": "Observed test-contract failure in raced suite; no DATA RACE finding in this log. Timing/prestream-admission explanation remains hypothesis, not reproduced/root-caused.",
+    "current_main_source_reconciliation": {
+      "old_test_blob": "219018b9aa0d0e624b06af0ffd315f98b156a015",
+      "current_test_blob": "fe8cd849dead393d8cfbf78b72951fde4fa71125",
+      "change": "Currentmain already changes midstream duration fixture10ms->2s with explicit loadedrunner snapshot-setup rationale. Preserve existing correction; do not requeue/reimplement as freshlymissingfeature.",
+      "bounds": "Sourcepresence verified, notfresh targeted runtime/reproduction or blanketqualification ofPR190 oncurrentmain.",
+      "classification": "Historicaloldbase failure; currentcompositionneedsfreshgates."
+    }
+  },
+  "next": "Existingowner reconciles intendeddependencycomposition. Generateapprovedinventoryonce for188/189; retain currentmain FR095 fixturecorrection when refreshing190 and qualifyactualcombination. No duplicatefix, assertionweakening orlicenceselection."
+}

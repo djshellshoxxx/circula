@@ -1,0 +1,28 @@
+{
+  "receipts": 92,
+  "ordinary_commands_exit0": 88,
+  "native_controls": 4,
+  "RAW_streams": 184,
+  "RAW_bytes": 2438528,
+  "stderr": [],
+  "mode_summaries": [
+    {
+      "mode": "normal",
+      "roots": 27,
+      "subs": 31,
+      "terminal_including_package": 59
+    },
+    {
+      "mode": "race",
+      "roots": 27,
+      "subs": 31,
+      "terminal_including_package": 59
+    }
+  ],
+  "runtime_seconds": 233.378528799,
+  "runner_local_commit": "535bcb30db0ff25ccf9344f7cdfaf3fca3d301c2",
+  "resource_min_observations": {
+    "disk": 88929546240,
+    "memory": 14705827840
+  }
+}

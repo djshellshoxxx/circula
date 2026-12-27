@@ -1,0 +1,34 @@
+import hashlib,json,runpy,sys
+from pathlib import Path
+R=Path(__file__).resolve().parent;N=R/'native';P=R/'profile';read=lambda p:json.loads(p.read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();checks=[];attempts=[]
+def audit(event,args):
+ if event in {'subprocess.Popen','os.system','os.fork','os.posix_spawn','os.posix_spawnp','pty.spawn'}:attempts.append(event);raise RuntimeError('finalreviewnochildren')
+sys.addaudithook(audit)
+def ck(x,s):
+ if not x:raise AssertionError(s)
+ checks.append(s)
+def fp(p):return {'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)}
+e=read(R/'evidence.json');n=read(R/'review-native.json');r=read(R/'root-artifact-checks.json');s=(R/'README.md').read_text()
+for k,v in {'run':52053202063,'job':160948863057,'artifact':17953123164,'attempt':1,'candidate':'801bffd8d25ba35a7e30454c21bdae743f8e6476','compile_commands':1,'JSON_test_selections':2,'go_test_invocations_including_compile':3,'normal_race_same_test_sub_PASS_identities':58,'terminal_each_mode_including_package':59,'skips_failures':0,'payloads':22,'archived_input_bindings':39,'original_preimages':11,'SDK_components_stable':6,'encoded_testbinary_buildinfo_separately_extracted':False,'cleanup_journal_entries':920,'skipKILL_group_absent_decisions':92,'nativeKILL_orEPERM_acceptance':False}.items():ck(e[k]==v,'evidence field exact: '+k)
+ck(e['host_Python_version']==read(N/'tools-before.json')['python'] and e['host_platform']==read(N/'tools-before.json')['host_platform'],'explicit capturedPython/kernelmetadata, no inference')
+ck(e['ZIP']['sha256']==n['archive']['sha256'] and e['ZIP']['bytes']==n['archive']['bytes'] and e['ZIP']['members']==247,'original ZIP summary matches independent review')
+ck(e['private_full_UTF8_log']['sha256']==n['full_utf8_log']['sha256'] and e['private_full_UTF8_log']['bytes']==n['full_utf8_log']['bytes'],'full UTF8log summary matches independent review')
+ck(e['counts']==r and r['receipts']==n['receipts']==92 and r['RAW_bytes']==n['completeRAWbytes']==2438528 and r['ordinary_commands_exit0']==n['product_exit0']==88 and r['RAW_streams']==n['completeRAWfiles']==184 and not r['stderr'],'all root mode/RAW count summaries agree')
+manifest=read(R/'native-evidence-manifest.json');ck(len(manifest)==247,'root full247membermanifest')
+for v in manifest:
+ p=N/v['path'];ck(p.stat().st_size==v['bytes'] and sha(p)==v['sha256'],'root native membermanifest exact: '+v['path'])
+opened=read(R/'executed-request.json');closed=read(P/'request.json');ck(sha(R/'executed-request.json')=='ff559d25a9438a7eb213db104ca3f120e76399467ea463708a9b5e670330a2de','immutable executedOPENff559 preserved')
+expected=dict(opened,status='CLOSED',launch_authorized=False,closed_after_run=52053202063,closed_after_attempt=1,closure_scope=closed['closure_scope']);ck(closed==expected,'latest request only authorized closure delta')
+m=runpy.run_path(str(P/'qualify.py'),run_name='passive_final_review');ck(all(sha(P/f)==closed[k] for f,k in m['INPUT_PINS']),'all26source/controller/runtime input pins remain exact')
+a=(P/'workflow.yml').read_text();b=(R/'closure-workflow.yml').read_text();needle="    if: github.repository == 'djshellshoxxx/circula'";ck(b==a.replace(needle,"    if: github.sha == '60799587e53a796220fdfbeedf6c700c38107a87' && github.repository == 'djshellshoxxx/circula'"),'closure exactone-line launchguard only')
+for marker in ['UNADOPTED','Actualunknownfallback','NOT116independenttests','NOTlocalfullunarchivedsource/allSDK','NOTclaimedretained','POSIXescapingdescendantsUNCONTAINED','encodedtestbinarybuildinfoNOTseparatelyextracted','37a5metadataJSONnotretained','earlierpassingpreparationmocklogs','actualmetadata-onlyclosurezeroexecution verifiedseparatelyafterpublication','nottransfer','currentmain','SourcepresenceNOTfreshPR190/currentcompositionruntimequalification']:
+ ck(marker in s,'README accurate scope/retention marker: '+marker)
+ck('Only this genuinely new reviewed profile was opened; latest request is now closed.' in s,'README latest closure tense accurate')
+fresh=read(R/'final-refresh.json');ck(fresh['PR_pages']==[33,0] and not fresh['changed_PR_heads_bases'] and fresh['not_foreign_worker_termination'],'targeted census/read-only ownership bounds')
+# Ancillary historical dependency observations are outside native acceptance.
+for pr,digest,marker in [('188','06077c5270f0bbc63ee7507b4045cd85c070d47dedb31ad05b440bfab561ebdf','docs/legal/DEPENDENCIES.md is out of date'),('189','ed3f69302b49379632279094e5d81f537e8f9cc6255a7ec74b5754bdbcd41007','docs/legal/DEPENDENCIES.md is out of date'),('190','55ec9e1e33df552271569024acab505cadfdb6fbeefb25e3844d76c3d816bf12','expected ErrAbortHandler on mid-stream duration breach, got <nil> (status 503)')]:
+ p=R/('dependency'+pr+'-historical-job.log');ck(sha(p)==digest and marker in p.read_text(),'historical private log exact and observed failure: '+pr)
+ck('WARNING: DATA RACE' not in (R/'dependency190-historical-job.log').read_text(),'no DATA RACE warning finding in this one historical log')
+p=R/'review-current-fr095-source.go';body=p.read_bytes();blob=hashlib.sha1(b'blob '+str(len(body)).encode()+b'\0'+body).hexdigest();ck(blob=='fe8cd849dead393d8cfbf78b72951fde4fa71125' and '2*time.Second' in body.decode() and 'outlast that setup on a loaded runner' in body.decode(),'fresh primary currentmainFR095source correction already present; source-only notruntime')
+report={'decision':'APPROVED_FINAL_DOC_AND_LOCAL_CLOSURE_SOURCE','native_decision':n['decision'],'worker_finished':True,'no_known_blockers':True,'formal_acceptance':False,'source_adopted':False,'reviewer':'/root/unknown_linux_review','checks':checks,'check_count':len(checks),'real_child_attempts':attempts,'files':{p.name:fp(p) for p in [R/'README.md',R/'evidence.json',R/'review-native.json',R/'review-native-checks.json',R/'root-artifact-checks.json',R/'native-evidence-manifest.json',R/'profile-notes.json',R/'executed-request.json',P/'request.json',P/'workflow.yml',R/'closure-workflow.yml',R/'final-refresh.json',R/'dependency-observation.json',R/'dependency-additional-observations.json']},'limits':['Agent review not formal approval/adoption. Native acceptance limited exact selected Linux normal/race supported branch.','Historical dependency/current FR095 source observations explicitly outside Linux native qualification; no new dependency/currentcomposition runtime or cause/reproduction claim.','Root retains fresh ownership/wholeforeignstate/main/PR headbase/protection and exact guarded publication/postreadbacks duties. Actual closure zeroexecution metadata verified separately after publication, not secondqualification.']}
+(R/'review-final.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'decision':report['decision'],'checks':len(checks),'bytes':(R/'review-final.json').stat().st_size,'sha256':sha(R/'review-final.json')}))

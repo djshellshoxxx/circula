@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair Linux 20261226'
+    if: github.sha == '60799587e53a796220fdfbeedf6c700c38107a87' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair Linux 20261226'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

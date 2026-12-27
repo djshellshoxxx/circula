@@ -1,0 +1,91 @@
+{
+  "status": "SELECTED_NATIVE_LINUX_NORMAL_RACE_INDEPENDENT_ARTIFACT_REVIEW_ACCEPTED",
+  "run": 52053202063,
+  "job": 160948863057,
+  "artifact": 17953123164,
+  "attempt": 1,
+  "launch": "60799587e53a796220fdfbeedf6c700c38107a87",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "runner_local_commit": "535bcb30db0ff25ccf9344f7cdfaf3fca3d301c2",
+  "runner_commit_published": false,
+  "native_OS": "Ubuntu24.04.5 runnermetadata",
+  "Go": "go1.26.12 linux/amd64 CGO1",
+  "host_Python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "local_tools": "Python3.12.16stdlib/Git2.56.1 executed; no local Go/browser/SDK readiness/probes",
+  "ZIP": {
+    "artifact": 17953123164,
+    "bytes": 2215947,
+    "sha256": "e42f6fc3f9c3a910d8b6f1c7303ec77f994bcdb252e2f1761f25d246dc33d79a",
+    "members": 247,
+    "unique_CRC_valid": true,
+    "private0600_exact_extraction": true
+  },
+  "private_full_UTF8_log": {
+    "bytes": 238090,
+    "sha256": "a96dd7766e250eccbb244df59a6c9a5a8bc1ed186cda22fa95ff0e6cf3b3b98e",
+    "lines": 805
+  },
+  "counts": {
+    "receipts": 92,
+    "ordinary_commands_exit0": 88,
+    "native_controls": 4,
+    "RAW_streams": 184,
+    "RAW_bytes": 2438528,
+    "stderr": [],
+    "mode_summaries": [
+      {
+        "mode": "normal",
+        "roots": 27,
+        "subs": 31,
+        "terminal_including_package": 59
+      },
+      {
+        "mode": "race",
+        "roots": 27,
+        "subs": 31,
+        "terminal_including_package": 59
+      }
+    ],
+    "runtime_seconds": 233.378528799,
+    "runner_local_commit": "535bcb30db0ff25ccf9344f7cdfaf3fca3d301c2",
+    "resource_min_observations": {
+      "disk": 88929546240,
+      "memory": 14705827840
+    }
+  },
+  "compile_commands": 1,
+  "JSON_test_selections": 2,
+  "go_test_invocations_including_compile": 3,
+  "normal_race_same_test_sub_PASS_identities": 58,
+  "terminal_each_mode_including_package": 59,
+  "skips_failures": 0,
+  "source_paths": [
+    2703,
+    2714
+  ],
+  "payloads": 22,
+  "modified": 11,
+  "added": 11,
+  "archived_input_bindings": 39,
+  "original_preimages": 11,
+  "SDK_components_stable": 6,
+  "encoded_testbinary_buildinfo_separately_extracted": false,
+  "cleanup_journal_entries": 920,
+  "skipKILL_group_absent_decisions": 92,
+  "nativeKILL_orEPERM_acceptance": false,
+  "bounds": [
+    "Selected Linux normal/race and supported-platform delegate/callers ONLY. Unknown-platform fallback and Windows/Mac excluded. No fullsuite/browser/device/packagedCLI/realuserdata/fullPR/formal/protection/main acceptance.",
+    "SourceSDKboundaryhashes plus independentarchivedbytes/metadata/RAW not fullunarchivedsourceSDK localrehash/continuousmonitoring. Unarchivedrunner source/SDK/cache bodies notclaimedretained.",
+    "Cooperative resources/output polling, process-group escaping descendants uncontained; no hardRSS/outputcaps/reservations/wholehostaudit. SDKaction outsidecontinuouspolling.",
+    "OriginalZIP/log/fullRAW retainedlocally; commitments notlostRAWreconstruction. Preparation lostmetadataJSON/earliermocklogs disclosed separately inprofile-notes.",
+    "Sourceadoption/integrationauthority nottransferred; allownerholds preserved."
+  ],
+  "host_platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "independent_review": {
+    "path": "review-native.json",
+    "checks": 1385,
+    "decision": "Native selectedLinux normalrace accepted, formalfalse"
+  }
+}

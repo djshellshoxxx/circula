@@ -1,0 +1,9 @@
+{
+  "decision": "APPROVED_CLOSURE_TEMPLATE_SOURCE_ONLY",
+  "launch_sha": "60799587e53a796220fdfbeedf6c700c38107a87",
+  "original_sha256": "96dd03800fc3c93ca4efd81d261260164e12dd6c0e385668f91c5ba67941bc21",
+  "closure_sha256": "966bc80102cc2b373258e45115dfe0aa15a3ef1b2abd0328b2a93e815cbc45c2",
+  "delta": "one if expression prepends exact launch SHA",
+  "native_terminal_or_closure_outcome_verified": false,
+  "limits": "Actual remote latest workflow closure and zero-execution metadata remain root responsibility; does not authorize/revoke historical manual reruns."
+}
