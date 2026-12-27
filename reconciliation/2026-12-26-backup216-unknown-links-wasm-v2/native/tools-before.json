@@ -1,0 +1,33 @@
+{
+  "goenv": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "wasm",
+    "GOFLAGS": "-buildvcs=true -mod=readonly -p=2",
+    "GOMOD": "/home/runner/work/_temp/backup216-unknown-links-wasm-v2-evidence/synthetic-module/go.mod",
+    "GOOS": "js",
+    "GOROOT": "/opt/hostedtoolcache/go/1.26.12/x64",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.12"
+  },
+  "host": "linux/amd64",
+  "node": {
+    "image_advisory": "Node 22.23.5 inventory is advisory; actual installed path/version/hash govern receipt",
+    "path": "/usr/local/bin/node",
+    "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+    "version": "v22.23.5"
+  },
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "sdk": {
+    "/opt/hostedtoolcache/go/1.26.12/x64/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "/opt/hostedtoolcache/go/1.26.12/x64/bin/go": "1ab3b2ed59d179838467f14adbbbb9d0a852b203653aead268356465c3d4039f",
+    "/opt/hostedtoolcache/go/1.26.12/x64/bin/gofmt": "8623d5c91696df8aa3d3ca55916ae7605e80ca41659c6d1a69aeaaabf53c8457",
+    "/opt/hostedtoolcache/go/1.26.12/x64/lib/wasm/go_js_wasm_exec": "f8b767afd9cb2a4a0d0dedc9cacd8069481b00dac3adf8b8da39b1350d7014b2",
+    "/opt/hostedtoolcache/go/1.26.12/x64/lib/wasm/wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+    "/opt/hostedtoolcache/go/1.26.12/x64/lib/wasm/wasm_exec_node.js": "86b8ce546ecaa462544f3736adc4c19264eedd257c2ec427c9abc6debc1ee184",
+    "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/asm": "cb4db46653709a50471bae36a138072474946b3bfe368d9c234d34bfd4d44328",
+    "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/cgo": "5b340d71cef954147e6ed93d8604217a6c1f22de0194724f60219d6e07713a11",
+    "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/compile": "b4a8564fd701e5974dc7d9caf27f6aa2f22102c0f256c2eab7869f409983b50e",
+    "/opt/hostedtoolcache/go/1.26.12/x64/pkg/tool/linux_amd64/link": "70ef3588237a483723d7956a71cb0cb33054b85373c5717e2fd01e418194d89d"
+  },
+  "target": "js/wasm CGO0"
+}

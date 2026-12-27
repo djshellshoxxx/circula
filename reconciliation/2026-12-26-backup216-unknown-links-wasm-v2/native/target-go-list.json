@@ -1,0 +1,100 @@
+{
+  "Deps": [
+    "cmp",
+    "errors",
+    "internal/abi",
+    "internal/asan",
+    "internal/bisect",
+    "internal/bytealg",
+    "internal/byteorder",
+    "internal/chacha8rand",
+    "internal/coverage/rtcov",
+    "internal/cpu",
+    "internal/filepathlite",
+    "internal/goarch",
+    "internal/godebug",
+    "internal/godebugs",
+    "internal/goexperiment",
+    "internal/goos",
+    "internal/msan",
+    "internal/oserror",
+    "internal/poll",
+    "internal/profilerecord",
+    "internal/race",
+    "internal/reflectlite",
+    "internal/runtime/atomic",
+    "internal/runtime/exithook",
+    "internal/runtime/gc",
+    "internal/runtime/gc/scan",
+    "internal/runtime/maps",
+    "internal/runtime/math",
+    "internal/runtime/pprof/label",
+    "internal/runtime/sys",
+    "internal/strconv",
+    "internal/stringslite",
+    "internal/sync",
+    "internal/synctest",
+    "internal/syscall/execenv",
+    "internal/syscall/unix",
+    "internal/testlog",
+    "internal/trace/tracev2",
+    "internal/unsafeheader",
+    "io",
+    "io/fs",
+    "iter",
+    "math/bits",
+    "os",
+    "path",
+    "runtime",
+    "slices",
+    "sync",
+    "sync/atomic",
+    "syscall",
+    "syscall/js",
+    "time",
+    "unicode/utf8",
+    "unsafe"
+  ],
+  "Dir": "/home/runner/work/_temp/backup216-unknown-links-wasm-v2-evidence/synthetic-module",
+  "GoFiles": [
+    "fileident_link_unknown.go",
+    "fileident_other.go",
+    "zero_file_slice.go"
+  ],
+  "IgnoredGoFiles": [
+    "fileident_link_other.go",
+    "fileident_link_windows.go",
+    "zz_singlelink_supported_test.go",
+    "zz_singlelink_windows_test.go"
+  ],
+  "ImportPath": "qualification.invalid/circula-unknown-source-slice",
+  "Imports": [
+    "os"
+  ],
+  "Match": [
+    "."
+  ],
+  "Module": {
+    "Dir": "/home/runner/work/_temp/backup216-unknown-links-wasm-v2-evidence/synthetic-module",
+    "GoMod": "/home/runner/work/_temp/backup216-unknown-links-wasm-v2-evidence/synthetic-module/go.mod",
+    "GoVersion": "1.26.12",
+    "Main": true,
+    "Path": "qualification.invalid/circula-unknown-source-slice"
+  },
+  "Name": "main",
+  "Root": "/home/runner/work/_temp/backup216-unknown-links-wasm-v2-evidence/synthetic-module",
+  "Stale": true,
+  "StaleReason": "stale dependency: internal/goarch",
+  "Target": "/home/runner/go/bin/js_wasm/circula-unknown-source-slice",
+  "TestGoFiles": [
+    "zz_qualification_identity_test.go",
+    "zz_singlelink_unknown_test.go"
+  ],
+  "TestImports": [
+    "bytes",
+    "os",
+    "path/filepath",
+    "testing",
+    "time"
+  ]
+}
