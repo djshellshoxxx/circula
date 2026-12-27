@@ -8,6 +8,20 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-unknown-links-wasm-20261226",
+      "owner": "circula-unknown-links-wasm-root-20261226",
+      "status": "active_feasibility_and_profile_preparation",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "branch": "automation/circula-coordinator",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226",
+      "scope": "ONE isolated unknown-fallback JS/WASM source-slice feasibility/qualification. New prefix/workflow only; exact801b unknown helper/tests and zeroFile body plus unchanged fileident_other source in stdlib-only module. ActualGOOSjsGOARCHwasm Node/GoSDK runner, NOTwholeCircula package/nativeOS/browser/support expansion. Preservealloldsource/closedprofiles/holds/productrefs/globalownership. No concurrentcoldbuilds/sourceadoption.",
+      "acceptance": "Independent prepared source/extraction/controller review; strictformat/module-GOMOD-GitDirWorkTree-stamping/GoList target selection; source-exact original fallback tests and explicit filesystem identity witness; bounded targetruntime/positive and expected-failure admission controls withcompleteRAW/SDK-Node-input hashes. No product source/assertion weakening; unknown wholepackage/dependency/nativeOS support remains unestablished.",
+      "workers_finished": false,
+      "next": "Prepare exactsource-slice reviewed profile with native capacity/Node inventory admission before execution. Only launch if independently admitted; actualtargetruntime evidence precisely bounded. Rootsolepublisher; closeexactlaunchguard/releaseafterpreservingwork; no global/source/integrationtransfer."
+    },
+    {
       "id": "CORE-backup216-unknown-links-macos-20261226",
       "owner": "circula-unknown-links-macos-root-20261226",
       "status": "released",
