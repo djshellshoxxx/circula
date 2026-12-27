@@ -1,0 +1,27 @@
+{
+  "decision": "APPROVED_SELECTED_NATIVE_WINDOWS_NORMAL_ATTEMPT1",
+  "checks": 949,
+  "new_ids": 3,
+  "old_ids": 67,
+  "native_summary": {
+    "applicable_top_pass": 30,
+    "explicit_platform_skip": "TestBackupRetentionRefusesSymlinks",
+    "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "subtest_pass": 37,
+    "pass_test_identities": 67,
+    "skip_test_identities": 1,
+    "package_pass": 1,
+    "terminal_events": 69,
+    "native_execution_claim": false
+  },
+  "report": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-windows-20261226/review-native.json",
+    "bytes": 51163,
+    "sha256": "f4d60d7dcdf138460ffe1238dac1a04ce5928a06f143a473014b1ad61f3d5bb3"
+  },
+  "checks_file": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-windows-20261226/review-native-checks.json",
+    "bytes": 54390,
+    "sha256": "b13409573980a205a5c28bb3cfe8c8bcf43d99462bb6bae037d7bc57433d3108"
+  }
+}

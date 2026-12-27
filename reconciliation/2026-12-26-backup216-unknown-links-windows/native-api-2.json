@@ -1,0 +1,121 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 160968238293,
+      "run_id": 52059264725,
+      "workflow_name": "Isolated PR216 native Windows unknown-link repair qualification",
+      "head_branch": "automation/circula-coordinator",
+      "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52059264725",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVRni9s8AAAAlenRk1Q",
+      "head_sha": "7f008e5d863942fe9954eac690b337045182e759",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/160968238293",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52059264725/job/160968238293",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T04:52:47Z",
+      "started_at": "2026-12-27T04:52:49Z",
+      "completed_at": "2026-12-27T04:55:05Z",
+      "name": "qualify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T04:52:50Z",
+          "completed_at": "2026-12-27T04:52:51Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T04:52:51Z",
+          "completed_at": "2026-12-27T04:52:59Z"
+        },
+        {
+          "name": "Admit reviewed inputs and capacity before SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T04:52:59Z",
+          "completed_at": "2026-12-27T04:53:01Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T04:53:01Z",
+          "completed_at": "2026-12-27T04:53:07Z"
+        },
+        {
+          "name": "Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-27T04:53:07Z",
+          "completed_at": "2026-12-27T04:53:10Z"
+        },
+        {
+          "name": "Execute exact native normal selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T04:53:10Z",
+          "completed_at": "2026-12-27T04:54:56Z"
+        },
+        {
+          "name": "Preserve complete command receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-27T04:54:56Z",
+          "completed_at": "2026-12-27T04:54:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-27T04:54:59Z",
+          "completed_at": "2026-12-27T04:54:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-27T04:54:59Z",
+          "completed_at": "2026-12-27T04:55:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-27T04:55:01Z",
+          "completed_at": "2026-12-27T04:55:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-27T04:55:03Z",
+          "completed_at": "2026-12-27T04:55:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/160968238293",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000155469,
+      "runner_name": "GitHub Actions 1000155469",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

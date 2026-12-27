@@ -1,0 +1,31 @@
+{
+  "ordinary_commands_exit0": 29,
+  "native_helpers": 4,
+  "receipts": 33,
+  "RAW_files": 66,
+  "RAW_bytes": 491242,
+  "stderr": [
+    {
+      "receipt": "command-007/receipt.json",
+      "bytes": 2833,
+      "lines": 22
+    }
+  ],
+  "runtime_seconds": 105.31300000000005,
+  "resource_min_observations": {
+    "disk_bytes": 156899196928,
+    "memory_bytes": 13659688960
+  },
+  "summary": {
+    "applicable_top_pass": 30,
+    "explicit_platform_skip": "TestBackupRetentionRefusesSymlinks",
+    "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+    "subtest_pass": 37,
+    "pass_test_identities": 67,
+    "skip_test_identities": 1,
+    "package_pass": 1,
+    "terminal_events": 69,
+    "native_execution_claim": false
+  },
+  "runner_local_commit": "da26dbef0cfb349bdf3fd93490af9455aa6cc9a2"
+}

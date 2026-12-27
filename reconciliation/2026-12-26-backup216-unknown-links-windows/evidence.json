@@ -1,0 +1,90 @@
+{
+  "status": "SELECTED_NATIVE_WINDOWS_NORMAL_INDEPENDENT_REVIEW_ACCEPTED",
+  "run": 52059264725,
+  "job": 160968238293,
+  "artifact": 17955803001,
+  "attempt": 1,
+  "launch": "7f008e5d863942fe9954eac690b337045182e759",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "runner_local_commit": "da26dbef0cfb349bdf3fd93490af9455aa6cc9a2",
+  "runner_commit_published": false,
+  "host": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "Go": "go1.26.12 windows/amd64 CGO0 NORMAL ONLY",
+  "ZIP": {
+    "artifact": 17955803001,
+    "bytes": 1414463,
+    "sha256": "923989742d14b7f10acd5672406d406076364da84369311362163654216df46a",
+    "members": 165,
+    "unique_CRC_valid": true,
+    "private0600_exact_extraction": true
+  },
+  "private_full_UTF8_log": {
+    "bytes": 37111,
+    "sha256": "4159ad99bb084f6521c4a0498e8a8d1a741f502bb675b1f79a908c9153ed3c21",
+    "lines": 406
+  },
+  "counts": {
+    "ordinary_commands_exit0": 29,
+    "native_helpers": 4,
+    "receipts": 33,
+    "RAW_files": 66,
+    "RAW_bytes": 491242,
+    "stderr": [
+      {
+        "receipt": "command-007/receipt.json",
+        "bytes": 2833,
+        "lines": 22
+      }
+    ],
+    "runtime_seconds": 105.31300000000005,
+    "resource_min_observations": {
+      "disk_bytes": 156899196928,
+      "memory_bytes": 13659688960
+    },
+    "summary": {
+      "applicable_top_pass": 30,
+      "explicit_platform_skip": "TestBackupRetentionRefusesSymlinks",
+      "unix_excluded": "TestAcquireLockDoesNotFollowSymlink",
+      "subtest_pass": 37,
+      "pass_test_identities": 67,
+      "skip_test_identities": 1,
+      "package_pass": 1,
+      "terminal_events": 69,
+      "native_execution_claim": false
+    },
+    "runner_local_commit": "da26dbef0cfb349bdf3fd93490af9455aa6cc9a2"
+  },
+  "native_Go_test_compile_commands": 1,
+  "native_JSON_normal_test_commands": 1,
+  "GoJSONevents": 278,
+  "independent_native_checks": 1124,
+  "source_paths": [
+    2703,
+    2714
+  ],
+  "Go_payloads": 22,
+  "modified": 11,
+  "added": 11,
+  "archived_inputs": 31,
+  "original_preimages": 11,
+  "total_bindings": 42,
+  "SDK6_stable": true,
+  "bounds": [
+    "67testsubPASS identities+package+originalWindowsSKIP=69terminals, NOT69passedtests. Unixbuildexclusion, originalskipunqualified.",
+    "ActualsupportedhelperGoListincluded, unknownUnixignored. No actualunknownfallback/Mac/race/fullsuite/packagedCLI/authbrowser/device/realdata/fullPR/formal/protection/main acceptance.",
+    "Publicprobe/actualretentionregular-dangling/nativeACLrestoration assertions passed underexactsource; notgeneraljunction/backendreparse/arbitraryACL/pathrace/hostilefilesystemguarantee or perassertiontelemetry.",
+    "HostfullsourceSDKboundaryhashes+independentarchivedbytes/metadata/RAW notlocalfullunarchivedsource/allSDK rehash/continuousmonitoring; unarchivedrunner bodies/cache notclaimedretained.",
+    "Cooperative resource/output polling, Popen-to-JobObjectassignmentwindowUNCONTAINED; nohardRSS-outputcaps/reservations/wholehostaudit. SDKactionoutsidecontinuouspolling.",
+    "EncodedtestbinarybuildinfoNOTseparatelyextracted; module/GitDir/WorkTree/Index/stampingenabled.",
+    "FulloriginalZIP/log/RAW retainedlocally; commitments NOTlostRAWreconstruction. Prep reviewerfirstsuccessfulrecordlost disclosed separately; writer001002snapshots partial,003full29.",
+    "No productrefs/adoption/PRchanges/merges/activation/deployment/formal/protection/ownertransfer."
+  ]
+}

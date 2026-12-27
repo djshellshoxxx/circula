@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
   "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -39,5 +39,8 @@
     "zz_singlelink_unknown_test.go": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d",
     "zz_singlelink_windows_test.go": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
   },
-  "scope": "NEW exact801b/2714 Windows2022 Go1.26.12windowsamd64CGO0 NORMAL ONLY;67required test/subPASS identities pluspackagePASS+originalWindowsSKIP=69terminals/oneUnixbuildexclusion. Unknown-platform fallback is ignored and NOTqualified. No race/Mac/fullsuite/formal/protection/main/adoption claim."
+  "scope": "NEW exact801b/2714 Windows2022 Go1.26.12windowsamd64CGO0 NORMAL ONLY;67required test/subPASS identities pluspackagePASS+originalWindowsSKIP=69terminals/oneUnixbuildexclusion. Unknown-platform fallback is ignored and NOTqualified. No race/Mac/fullsuite/formal/protection/main/adoption claim.",
+  "closed_after_run": 52059264725,
+  "closed_after_attempt": 1,
+  "closure_scope": "Newsource/mode/platform requiresseparatereview; noActionsrerun/cancel; guarddoesnotauthorize/revokehistoricalmanualreruns."
 }

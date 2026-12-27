@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair Windows 20261226'
+    if: github.sha == '7f008e5d863942fe9954eac690b337045182e759' && github.event.head_commit.message == 'Qualify isolated PR216 unknown-link repair Windows 20261226'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

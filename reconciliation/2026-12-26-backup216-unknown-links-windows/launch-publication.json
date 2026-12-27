@@ -1,0 +1,14 @@
+{
+  "launch": "7f008e5d863942fe9954eac690b337045182e759",
+  "sole_parent": "863efca0e43c0445e9f99eab3a782db4c7cd8e7d",
+  "tree": "3af4f09ab42b0aaa4317f080320869e45fd381ba",
+  "changed_UTF8_paths": 242,
+  "full_UTF8_readbacks": 242,
+  "native_git_blob_matches": 241,
+  "exact_API_pathset": true,
+  "fresh_owner_wholestate_main216head_base": true,
+  "expected_head_force_false_FF": true,
+  "post_whole_state_exact": true,
+  "complete_native_publication_Merkle": false,
+  "independent_publication_claim": false
+}

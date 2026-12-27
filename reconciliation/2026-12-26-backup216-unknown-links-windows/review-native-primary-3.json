@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17955803001,
+      "node_id": "MDg6QXJ0aWZhY3QxNzk1NTgwMzAwMQ==",
+      "name": "backup216-unknown-links-windows-native-evidence",
+      "size_in_bytes": 1414463,
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17955803001",
+      "archive_download_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/artifacts/17955803001/zip",
+      "expired": false,
+      "digest": "sha256:923989742d14b7f10acd5672406d406076364da84369311362163654216df46a",
+      "created_at": "2026-12-27T04:54:59Z",
+      "updated_at": "2026-12-27T04:54:59Z",
+      "expires_at": "2027-01-10T04:54:58Z",
+      "workflow_run": {
+        "id": 52059264725,
+        "repository_id": 1427759862,
+        "head_repository_id": 1427759862,
+        "head_branch": "automation/circula-coordinator",
+        "head_sha": "7f008e5d863942fe9954eac690b337045182e759"
+      }
+    }
+  ]
+}

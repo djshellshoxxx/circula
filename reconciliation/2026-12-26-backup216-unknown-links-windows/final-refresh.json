@@ -1,0 +1,11 @@
+{
+  "PR_pages": [
+    33,
+    0
+  ],
+  "changed_PR_heads_bases": [],
+  "active_first100": 0,
+  "queued_first100": 0,
+  "not_foreign_worker_termination": true,
+  "coverage": "Targetedrefresh NOTsecondfullbranchsemanticcensus.264metadata snapshot/broadercoverageincomplete/29historicaluncertain."
+}
