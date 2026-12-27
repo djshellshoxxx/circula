@@ -1,0 +1,6 @@
+{
+  "status": "SUPERSEDED_NOT_AUTHORIZED_FOR_LAUNCH",
+  "superseded_receipt": "prelaunch-review-superseded-001.json",
+  "sha256": "db26e7a93a3cecf7a499bff7c0f589d9d22906723785d24543f8cd90394d0e6e",
+  "reason": "Root identified configuration policy defect: draft configure_runtime and private Git fixture suppress normal global/system Git configuration. Corrected freeze and independent review required. No target/native execution or publication occurred."
+}

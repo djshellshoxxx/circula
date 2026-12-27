@@ -1,0 +1,97 @@
+{
+  "bounds": "Source origin metadata separate from ordinary private synthetic module Git root commit. Not full Circula checkout/tree/runtime.",
+  "classification": "SOURCE_SLICE_JS_WASM_RUNTIME_ONLY",
+  "module_inputs": {
+    "fileident_link_other.go": {
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "fileident_link_unknown.go": {
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "fileident_other.go": {
+      "bytes": 764,
+      "sha256": "58f68bb67282d1a82ff1e30721544c0fb8925a061527ef98a5eb26fd7e38683c"
+    },
+    "go.mod": {
+      "bytes": 70,
+      "sha256": "92b38f9eb4e3ff0e05fc4c4b3bbc488b76a652beac329b154efe4ae866f714c8"
+    },
+    "zero_file_slice.go": {
+      "bytes": 674,
+      "sha256": "d638a5aab7f87afaaa9d369dc964ee80fc07e2d542fb2e81c614db5160238486"
+    },
+    "zz_qualification_identity_test.go": {
+      "bytes": 918,
+      "sha256": "360071e8babd8ed42a644c7931a3b82ec792793c981c1dfc991711e64c7914b1"
+    },
+    "zz_singlelink_supported_test.go": {
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "zz_singlelink_unknown_test.go": {
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "source_candidate_tracked_paths": 2714,
+  "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_inputs": {
+    "backupcrypt.go": {
+      "bytes": 15582,
+      "sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365"
+    },
+    "candidate.json": {
+      "bytes": 5055,
+      "sha256": "74223d236bad165c28588d234953fdf5991851bf35d2d5c83e8b63330272d7bf"
+    },
+    "fileident_link_other.go": {
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    "fileident_link_unknown.go": {
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    "fileident_link_windows.go": {
+      "bytes": 1807,
+      "sha256": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3"
+    },
+    "zz_singlelink_supported_test.go": {
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    "zz_singlelink_unknown_test.go": {
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    },
+    "zz_singlelink_windows_test.go": {
+      "bytes": 1229,
+      "sha256": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e"
+    }
+  },
+  "zero_file": {
+    "boundary": {
+      "end_byte_exclusive": 14701,
+      "end_line_1based_inclusive": 494,
+      "extraction": "exact contiguous declaration and function body including closing-brace newline",
+      "start_byte_inclusive": 14054,
+      "start_line_1based": 472
+    },
+    "origin": "cmd/circula/backupcrypt.go",
+    "origin_file_sha256": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+    "scaffolding": "package main + import os only; exact contiguous declaration/body bytes retained",
+    "slice_bytes": 647,
+    "slice_sha256": "bfbb14e115a6c71a867c4c3811006c56c2ad26262995e396e0def0429d8453fd"
+  }
+}

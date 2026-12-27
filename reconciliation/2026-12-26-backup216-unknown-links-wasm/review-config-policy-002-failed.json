@@ -1,0 +1,6 @@
+{
+  "status": "REVIEW_FIXTURE_ERROR_NOT_PRODUCT_FAILURE",
+  "error": "AttributeError: fake SimpleNamespace runtime lacked interrupted callback needed during configure_runtime",
+  "target_executed": false,
+  "source_modified": false
+}

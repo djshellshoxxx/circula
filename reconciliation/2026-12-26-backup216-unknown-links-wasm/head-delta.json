@@ -1,0 +1,13 @@
+{
+  "names_added": [],
+  "names_removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "old": "9f3aacf8080b2db409f303ba0dbddd4002b293cc",
+      "new": "3a249c13fb611a5762d81bf00dd7e69ae3400db7"
+    }
+  ],
+  "PR_heads_bases_equal": true,
+  "comparison": "Prior macOS-entry metadata census vs fresh WASM-entry metadata census; not semantic proof/foreign worker termination."
+}

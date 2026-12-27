@@ -1,0 +1,33 @@
+test_clean_exit1_is_only_expected_failure (test_profile.Profile.test_clean_exit1_is_only_expected_failure) ... ok
+test_each_missing_duplicate_skip_fail_extra_unknown_late_event_rejected (test_profile.Profile.test_each_missing_duplicate_skip_fail_extra_unknown_late_event_rejected) ... ok
+test_exact_go_license_archived_and_sdk_boundary_failclosed (test_profile.Profile.test_exact_go_license_archived_and_sdk_boundary_failclosed) ... ok
+test_exact_source_extraction_and_prepared_request (test_profile.Profile.test_exact_source_extraction_and_prepared_request) ... ok
+test_mutated_body_boundary_full_file_inventory_rejected (test_profile.Profile.test_mutated_body_boundary_full_file_inventory_rejected) ... ok
+test_open_requires_review_and_exact_hashes (test_profile.Profile.test_open_requires_review_and_exact_hashes) ... ok
+test_ordinary_git_config_locations_preserved_without_suppression (test_profile.Profile.test_ordinary_git_config_locations_preserved_without_suppression) ... ok
+test_original_specific_fail_messages_and_ids (test_profile.Profile.test_original_specific_fail_messages_and_ids) ... ok
+test_positive_exact_six_pass_identities (test_profile.Profile.test_positive_exact_six_pass_identities) ... ok
+test_prepared_stops_before_runtime_capacity (test_profile.Profile.test_prepared_stops_before_runtime_capacity) ... ok
+test_runtime_and_native_fixtures_verbatim (test_profile.Profile.test_runtime_and_native_fixtures_verbatim) ... ok
+test_strict_json_duplicate_nonfinite_malformed (test_profile.Profile.test_strict_json_duplicate_nonfinite_malformed) ... ok
+test_all_four_exact_control_scopes (test_native_controls.NativeControlTests.test_all_four_exact_control_scopes) ... ok
+test_group_cleanup_not_confirmed_fails (test_native_controls.NativeControlTests.test_group_cleanup_not_confirmed_fails) ... ok
+test_missing_setup_marker_fails (test_native_controls.NativeControlTests.test_missing_setup_marker_fails) ... ok
+test_wrong_abort_acceptance_fails (test_native_controls.NativeControlTests.test_wrong_abort_acceptance_fails) ... ok
+test_memavailable_estimate_and_bounded_read (test_runtime.ControllerTests.test_memavailable_estimate_and_bounded_read) ... ok
+test_meminfo_parse_rejects_malformed_controls (test_runtime.ControllerTests.test_meminfo_parse_rejects_malformed_controls) ... ok
+test_meminfo_read_error_preserves_observation (test_runtime.ControllerTests.test_meminfo_read_error_preserves_observation) ... ok
+test_linux_capacity_rejects_wrong_arch_before_read (test_runtime.ControllerTests.test_linux_capacity_rejects_wrong_arch_before_read) ... ok
+test_low_capacity_child_abort_precedes_popen (test_runtime.ControllerTests.test_low_capacity_child_abort_precedes_popen) ... ok
+test_fast_child_final_output_budget_rejected (test_runtime.ControllerTests.test_fast_child_final_output_budget_rejected) ... ok
+test_control_exception_requires_exact_pinned_command (test_runtime.ControllerTests.test_control_exception_requires_exact_pinned_command) ... ok
+test_reap_then_absent_group_skips_unnecessary_sigkill (test_runtime.ControllerTests.test_reap_then_absent_group_skips_unnecessary_sigkill) ... ok
+test_remaining_group_requires_sigkill_after_reap_probe (test_runtime.ControllerTests.test_remaining_group_requires_sigkill_after_reap_probe) ... ok
+test_group_drains_during_grace_without_sigkill (test_runtime.ControllerTests.test_group_drains_during_grace_without_sigkill) ... ok
+test_group_drain_timeout_is_bounded_and_fails_closed (test_runtime.ControllerTests.test_group_drain_timeout_is_bounded_and_fails_closed) ... ok
+test_permission_error_at_each_cleanup_stage_remains_failure (test_runtime.ControllerTests.test_permission_error_at_each_cleanup_stage_remains_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.178s
+
+OK

@@ -1,0 +1,33 @@
+{
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "claim": "3a249c13fb611a5762d81bf00dd7e69ae3400db7",
+  "refs": [
+    {
+      "name": "fileident_other.go",
+      "blob": "6f7418a31855665116d096bbaf1bea13166f7211",
+      "url": "https://github.com/djshellshoxxx/circula/blob/6e7c999b7c02ff4f3f85256b68235c8f923a921f/cmd/circula/fileident_other.go"
+    },
+    {
+      "name": "go_js_wasm_exec",
+      "blob": "ff592579e034166c5337bbe2c60dd75c56e6713f",
+      "url": "https://github.com/golang/go/blob/go1.26.12/lib/wasm/go_js_wasm_exec"
+    },
+    {
+      "name": "wasm_exec_node.js",
+      "blob": "dd65b19867dcf4dc98931e6ba8ba5f595f95fe62",
+      "url": "https://github.com/golang/go/blob/go1.26.12/lib/wasm/wasm_exec_node.js"
+    },
+    {
+      "name": "zgoos_js.go",
+      "blob": "481874189199116e973c1ae562648ff6ef060c8a",
+      "url": "https://github.com/golang/go/blob/go1.26.12/src/internal/goos/zgoos_js.go"
+    },
+    {
+      "name": "Ubuntu2404-Readme.md",
+      "blob": "d8d8a04be2bed68f5856f7dcf4fe59bdb8a174bb",
+      "url": "https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md"
+    }
+  ],
+  "bounds": "Feasibility source review only. InstalledNode must be observed onhost before targetexecution. GoSDK runner used in place; not copied/imported into product. ActualJSWASM source-slice only, notnativeOS/fullCircula/dependencyportability/browser acceptance."
+}

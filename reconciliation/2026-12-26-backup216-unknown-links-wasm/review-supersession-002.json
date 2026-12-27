@@ -1,0 +1,6 @@
+{
+  "status": "SUPERSEDED_PACKAGING_UPDATE_PENDING",
+  "receipt": "prelaunch-review-superseded-002.json",
+  "sha256": "db8b22030c066bc1691d9d4b36865c22173e0e22eab10dcd279f09b85e8b20a2",
+  "reason": "Root requires retained Go BSD license packaging and SDK LICENSE equality/hash. No launch or target execution occurred; prior source review preserved, current inputs require final review."
+}

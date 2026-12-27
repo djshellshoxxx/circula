@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-wasm-20261226",
       "owner": "circula-unknown-links-wasm-root-20261226",
-      "status": "active_feasibility_and_profile_preparation",
+      "status": "active_js_wasm_source_slice_qualification",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -19,7 +19,9 @@
       "scope": "ONE isolated unknown-fallback JS/WASM source-slice feasibility/qualification. New prefix/workflow only; exact801b unknown helper/tests and zeroFile body plus unchanged fileident_other source in stdlib-only module. ActualGOOSjsGOARCHwasm Node/GoSDK runner, NOTwholeCircula package/nativeOS/browser/support expansion. Preservealloldsource/closedprofiles/holds/productrefs/globalownership. No concurrentcoldbuilds/sourceadoption.",
       "acceptance": "Independent prepared source/extraction/controller review; strictformat/module-GOMOD-GitDirWorkTree-stamping/GoList target selection; source-exact original fallback tests and explicit filesystem identity witness; bounded targetruntime/positive and expected-failure admission controls withcompleteRAW/SDK-Node-input hashes. No product source/assertion weakening; unknown wholepackage/dependency/nativeOS support remains unestablished.",
       "workers_finished": false,
-      "next": "Prepare exactsource-slice reviewed profile with native capacity/Node inventory admission before execution. Only launch if independently admitted; actualtargetruntime evidence precisely bounded. Rootsolepublisher; closeexactlaunchguard/releaseafterpreservingwork; no global/source/integrationtransfer."
+      "next": "Execute newly source-reviewed JS/WASM extracted source-slice only, strictoriginal6PASSidentities+3expected-admissionfault controls; preserveoriginalZIP/log/WASM/RAW/sourceSDK-Node-Git metadata; independentartifact/finalreview thencloseexactlaunchguard/releaseownscope. No source/globalintegrationtransfer.",
+      "prelaunch_review": "APPROVED_PRELAUNCH_SOURCE_ONLY/690static/28guarded/42oracles/93config/110licensechecks/0children/0efb4a8f24e1e6ba2d639441ef4dc424b998bd6d05f09b2e6a4692fe606b1fa0",
+      "preparation_limits": "Historical config-suppressed draft approval/fixture preserved NOTvalidforlaunch. Corrected normal-config fixture0028commands retained; licence-only packaging didnotchange module/ENV so fixture reused. Snapshot005/current39pins; no localGo-Node-wrapper/browser execution."
     },
     {
       "id": "CORE-backup216-unknown-links-macos-20261226",
