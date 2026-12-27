@@ -8,6 +8,21 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-singlelink-macos-native-20261226",
+      "owner": "circula-backup216-singlelink-macos-root-20261226",
+      "status": "active_prepared_native_qualification",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "baseline_candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/macos-profile",
+      "branch": "automation/circula-coordinator",
+      "scope": "ONE isolatedNEW exact942/2710MacIntelnormalrace qualification;ownmacos-profile/newMacworkflowonly. All17sourcepayloads/10original6e7preimages immutable;source5/Win/Linux/oldMacprofilesuntouched. UnpublishedMacdraft1 preserved54files beforeinventorycanonicalization;no productadoption/integrationtransfer.",
+      "acceptance": "Afterindependentpreparedreview/rootfreshguard:17samepayload942source,27roots31subs58testsubPASS+pkg59term EACHnativeDarwinamd64CGO1normalrace0skipfail. NativeGOMODGitDirWorkTreeIndex/stampingenabled/GoListUnixhelper+originalzeroingpositiveWindowsignored/SDK6sourceboundaries/readonlyformatcompile/fourPOSIXcontrols/RAW/log/artifactindependentreview. Macvm_statheuristic/cooperativegroupboundsexplicit;EPERMfatal;notLinuxMemAvailable/fullsuite/formal/protection.",
+      "workers_finished": false,
+      "claimed_at": "2026-12-26 Pacific",
+      "next": "PreparedMac499deea.../controller699fea... correctedinventorybeforeANYMaclaunch;writer33contractsPASS inclprivateGitfixture, independent33author(replay1Gitcase)+14additionalmethodsPASS. RootserializesnativeafterLinuxV2terminal;noGo/nativeMacproofyet. Allglobalowner/privacy/policyholdsremain."
+    },
+    {
       "id": "CORE-backup216-singlelink-linux-native-20261226",
       "owner": "circula-backup216-singlelink-linux-root-20261226",
       "status": "active_native_qualification_v2",
