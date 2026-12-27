@@ -1,0 +1,39 @@
+{
+  "controls": [
+    {
+      "exit": 0,
+      "group_empty_confirmed": true,
+      "kind": "positive",
+      "ok": true,
+      "reason": null,
+      "receipt": 0
+    },
+    {
+      "exit": 0,
+      "group_empty_confirmed": true,
+      "kind": "descendant",
+      "ok": true,
+      "reason": null,
+      "receipt": 1
+    },
+    {
+      "exit": -15,
+      "group_empty_confirmed": true,
+      "kind": "deadline",
+      "ok": false,
+      "reason": "deadline_abort",
+      "receipt": 2
+    },
+    {
+      "exit": -15,
+      "group_empty_confirmed": true,
+      "kind": "output",
+      "ok": false,
+      "reason": "output_budget_abort",
+      "receipt": 3
+    }
+  ],
+  "limits": "POSIX process group only; escaping descendants not contained; cooperative polling/timeout/output bounds, no hard RSS/output cap or reservation",
+  "product_tests": false,
+  "status": "PASS_FOUR_NATIVE_PROCESS_GROUP_CONTROLS"
+}

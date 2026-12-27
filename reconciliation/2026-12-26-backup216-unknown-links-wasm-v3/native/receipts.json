@@ -1,0 +1,685 @@
+[
+  {
+    "accepted_expected_control": false,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2245,
+        "result": "group_absent",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": 0,
+        "pid": 2245,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2245,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2245,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2245,
+        "result": "group_drained",
+        "seconds": 0.05021399700000018,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2245,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": 0,
+        "pid": 2245,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2245,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2245,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2245,
+        "result": "group_drained",
+        "seconds": 0.05015157100000067,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/native_controls.py",
+      "--fixture",
+      "positive",
+      "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/tmp/native-controls"
+    ],
+    "control": "positive",
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": 0,
+    "group_empty_confirmed": true,
+    "ok": true,
+    "output_budget": 134217728,
+    "reason": null,
+    "seconds": 0.303429598000001,
+    "stderr": {
+      "bytes": 0,
+      "file": "00.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 22,
+      "file": "00.stdout",
+      "sha256": "84226d1da1f3b7dfa272478d2e9ddcd2c9cf58eef6029c92158637b8e95c3a6f"
+    }
+  },
+  {
+    "accepted_expected_control": false,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2246,
+        "result": "signal_delivered",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": 0,
+        "pid": 2246,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2246,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2246,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2246,
+        "result": "group_drained",
+        "seconds": 0.05010770999999892,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2246,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": 0,
+        "pid": 2246,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2246,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2246,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2246,
+        "result": "group_drained",
+        "seconds": 0.05016251299999652,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/native_controls.py",
+      "--fixture",
+      "descendant",
+      "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/tmp/native-controls"
+    ],
+    "control": "descendant",
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": 0,
+    "group_empty_confirmed": true,
+    "ok": true,
+    "output_budget": 134217728,
+    "reason": null,
+    "seconds": 0.30313787200000064,
+    "stderr": {
+      "bytes": 0,
+      "file": "01.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 29,
+      "file": "01.stdout",
+      "sha256": "d9f01d759e503bac56d15dad8f270c96c8b85a69e5b2641eb40a26626fcf9444"
+    }
+  },
+  {
+    "accepted_expected_control": true,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2248,
+        "result": "signal_delivered",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": -15,
+        "pid": 2248,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2248,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2248,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2248,
+        "result": "group_drained",
+        "seconds": 0.05012824399999971,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2248,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": -15,
+        "pid": 2248,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2248,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2248,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2248,
+        "result": "group_drained",
+        "seconds": 0.05020557499999967,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/native_controls.py",
+      "--fixture",
+      "deadline",
+      "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/tmp/native-controls"
+    ],
+    "control": "deadline",
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": -15,
+    "group_empty_confirmed": true,
+    "ok": false,
+    "output_budget": 134217728,
+    "reason": "deadline_abort",
+    "seconds": 2.114447554999998,
+    "stderr": {
+      "bytes": 0,
+      "file": "02.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 22,
+      "file": "02.stdout",
+      "sha256": "a2921165d25847f03051f5d7f3766fccfb9f149ad08b8d492ffd94b12f600ebb"
+    }
+  },
+  {
+    "accepted_expected_control": true,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2250,
+        "result": "signal_delivered",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": -15,
+        "pid": 2250,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2250,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2250,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2250,
+        "result": "group_drained",
+        "seconds": 0.05013539100000486,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2250,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": -15,
+        "pid": 2250,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2250,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2250,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2250,
+        "result": "group_drained",
+        "seconds": 0.05012330299999945,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/runner/work/circula/circula/receipt/reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/native_controls.py",
+      "--fixture",
+      "output",
+      "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/tmp/native-controls"
+    ],
+    "control": "output",
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": -15,
+    "group_empty_confirmed": true,
+    "ok": false,
+    "output_budget": 1024,
+    "reason": "output_budget_abort",
+    "seconds": 0.304926322,
+    "stderr": {
+      "bytes": 0,
+      "file": "03.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 73766,
+      "file": "03.stdout",
+      "sha256": "a0559270ffe0cd8112d7c5c4ca347fbfb5381cbee862c56ac8065da567c07778"
+    }
+  },
+  {
+    "accepted_expected_control": false,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2257,
+        "result": "group_absent",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": 0,
+        "pid": 2257,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2257,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2257,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2257,
+        "result": "group_drained",
+        "seconds": 0.05029552700000295,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2257,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": 0,
+        "pid": 2257,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2257,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2257,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2257,
+        "result": "group_drained",
+        "seconds": 0.05016746300000108,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "/usr/local/bin/node",
+      "--version"
+    ],
+    "control": null,
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": 0,
+    "group_empty_confirmed": true,
+    "ok": true,
+    "output_budget": 134217728,
+    "reason": null,
+    "seconds": 0.30408174800000154,
+    "stderr": {
+      "bytes": 0,
+      "file": "04.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 9,
+      "file": "04.stdout",
+      "sha256": "17e666b140e321b57eec7d7066da9f774ad2457620dc275d6386b5224ab416ac"
+    }
+  },
+  {
+    "accepted_expected_control": false,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2258,
+        "result": "group_absent",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": 0,
+        "pid": 2258,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2258,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2258,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2258,
+        "result": "group_drained",
+        "seconds": 0.0501310530000012,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2258,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": 0,
+        "pid": 2258,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2258,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2258,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2258,
+        "result": "group_drained",
+        "seconds": 0.050147527999996555,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "go",
+      "version"
+    ],
+    "control": null,
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": 0,
+    "group_empty_confirmed": true,
+    "ok": true,
+    "output_budget": 134217728,
+    "reason": null,
+    "seconds": 0.3037246809999985,
+    "stderr": {
+      "bytes": 0,
+      "file": "05.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 33,
+      "file": "05.stdout",
+      "sha256": "16786534b3f9b86388a2a8cec9bd30656ede36985087ac7cacede25b2456272c"
+    }
+  },
+  {
+    "accepted_expected_control": false,
+    "allowed_exits": [
+      0
+    ],
+    "cleanup_errors": [],
+    "cleanup_journal": [
+      {
+        "pid": 2262,
+        "result": "group_absent",
+        "signal": 15,
+        "stage": "send_sigterm"
+      },
+      {
+        "exit": 0,
+        "pid": 2262,
+        "result": "direct_child_reaped",
+        "stage": "reap_after_sigterm"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2262,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "probe_after_reap_grace",
+        "timeout": 0.5
+      },
+      {
+        "pid": 2262,
+        "result": "group_absent",
+        "stage": "probe_after_reap"
+      },
+      {
+        "pid": 2262,
+        "result": "group_drained",
+        "seconds": 0.050188186999996276,
+        "stage": "probe_after_reap_grace"
+      },
+      {
+        "pid": 2262,
+        "result": "skip_sigkill_group_demonstrably_absent",
+        "stage": "escalation_decision"
+      },
+      {
+        "exit": 0,
+        "pid": 2262,
+        "result": "direct_child_reaped",
+        "stage": "final_reap"
+      },
+      {
+        "initial_settle_seconds": 0.05,
+        "pid": 2262,
+        "poll_seconds": 0.05,
+        "result": "bounded_group_drain_started",
+        "stage": "final_group_probe_grace",
+        "timeout": 5
+      },
+      {
+        "pid": 2262,
+        "result": "group_absent",
+        "stage": "final_group_probe"
+      },
+      {
+        "pid": 2262,
+        "result": "group_drained",
+        "seconds": 0.05011778499999764,
+        "stage": "final_group_probe_grace"
+      }
+    ],
+    "command": [
+      "go",
+      "env",
+      "-json",
+      "GOROOT",
+      "GOMOD",
+      "GOOS",
+      "GOARCH",
+      "CGO_ENABLED",
+      "GOVERSION",
+      "GOFLAGS",
+      "GOTOOLCHAIN"
+    ],
+    "control": null,
+    "cwd": "/home/runner/work/_temp/backup216-unknown-links-wasm-v3-evidence/synthetic-module",
+    "environment_overrides": {},
+    "error": null,
+    "exit": 0,
+    "group_empty_confirmed": true,
+    "ok": true,
+    "output_budget": 134217728,
+    "reason": null,
+    "seconds": 0.3042341280000045,
+    "stderr": {
+      "bytes": 0,
+      "file": "06.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 311,
+      "file": "06.stdout",
+      "sha256": "4de57fa316d2aa453742ab3e3992b2a2ca261c4e239bab0a09495bc90b20b678"
+    }
+  }
+]

@@ -1,0 +1,68 @@
+name: PR 216 isolated unknown fallback JS WASM source-slice qualification
+
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup216-unknown-links-wasm-v3-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.sha == '3306b4f707d0caf90f3823e68d5369ee96346bdc' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown fallback JS WASM V3 20261226'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out only triggering receipt revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: receipt
+          persist-credentials: false
+      - name: Admit reviewed OPEN request and Linux capacity before SDK setup
+        shell: bash
+        env:
+          RECEIPT: ${{ github.workspace }}/receipt
+        run: |
+          python3 -I - <<'PY'
+          import json, os, runpy
+          from pathlib import Path
+          os.umask(0o077)
+          out = Path(os.environ['RUNNER_TEMP']) / 'backup216-unknown-links-wasm-v3-evidence'
+          folder = Path(os.environ['RECEIPT']) / 'reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile'
+          try:
+              module = runpy.run_path(str(folder / 'qualify.py'), run_name='wasm_admission')
+              module['workflow_admission'](folder, out, Path(os.environ['RECEIPT']) / '.github/workflows/circula-backup216-unknown-links-wasm-v3.yml')
+          except BaseException as exc:
+              out.mkdir(parents=True, exist_ok=True)
+              (out / 'workflow-blocked.json').write_text(json.dumps({'status': 'BLOCKED_BEFORE_SDK_SETUP', 'error': repr(exc)}, indent=2) + '\n')
+              raise
+          PY
+      - name: Set up exact Linux host Go SDK for JS WASM target
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Qualify process controls and source-slice JS WASM runtime
+        shell: bash
+        run: python3 -I "${{ github.workspace }}/receipt/reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile/qualify.py"
+      - name: Retain complete RAW receipts and inputs even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-unknown-links-wasm-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/*.json
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/*.jsonl
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/*.stdout
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/*.stderr
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/qualified.test.wasm
+            ${{ runner.temp }}/backup216-unknown-links-wasm-v3-evidence/inputs
+          if-no-files-found: warn
+          retention-days: 14

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown fallback JS WASM V3 20261226'
+    if: github.sha == '3306b4f707d0caf90f3823e68d5369ee96346bdc' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 unknown fallback JS WASM V3 20261226'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

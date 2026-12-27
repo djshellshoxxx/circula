@@ -1,0 +1,105 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 161000977611,
+      "run_id": 52069551645,
+      "workflow_name": "PR 216 isolated unknown fallback JS WASM source-slice qualification",
+      "head_branch": "automation/circula-coordinator",
+      "run_url": "https://api.github.com/repos/djshellshoxxx/circula/actions/runs/52069551645",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVRni9s8AAAAlfGf0yw",
+      "head_sha": "3306b4f707d0caf90f3823e68d5369ee96346bdc",
+      "url": "https://api.github.com/repos/djshellshoxxx/circula/actions/jobs/161000977611",
+      "html_url": "https://github.com/djshellshoxxx/circula/actions/runs/52069551645/job/161000977611",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-27T06:34:13Z",
+      "started_at": "2026-12-27T06:34:16Z",
+      "completed_at": "2026-12-27T06:34:41Z",
+      "name": "qualify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T06:34:16Z",
+          "completed_at": "2026-12-27T06:34:18Z"
+        },
+        {
+          "name": "Check out only triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T06:34:18Z",
+          "completed_at": "2026-12-27T06:34:24Z"
+        },
+        {
+          "name": "Admit reviewed OPEN request and Linux capacity before SDK setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T06:34:24Z",
+          "completed_at": "2026-12-27T06:34:25Z"
+        },
+        {
+          "name": "Set up exact Linux host Go SDK for JS WASM target",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T06:34:25Z",
+          "completed_at": "2026-12-27T06:34:31Z"
+        },
+        {
+          "name": "Qualify process controls and source-slice JS WASM runtime",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-27T06:34:31Z",
+          "completed_at": "2026-12-27T06:34:39Z"
+        },
+        {
+          "name": "Retain complete RAW receipts and inputs even on failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T06:34:39Z",
+          "completed_at": "2026-12-27T06:34:40Z"
+        },
+        {
+          "name": "Post Set up exact Linux host Go SDK for JS WASM target",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-27T06:34:40Z",
+          "completed_at": "2026-12-27T06:34:40Z"
+        },
+        {
+          "name": "Post Check out only triggering receipt revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-27T06:34:40Z",
+          "completed_at": "2026-12-27T06:34:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-27T06:34:40Z",
+          "completed_at": "2026-12-27T06:34:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/djshellshoxxx/circula/check-runs/161000977611",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000155473,
+      "runner_name": "GitHub Actions 1000155473",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

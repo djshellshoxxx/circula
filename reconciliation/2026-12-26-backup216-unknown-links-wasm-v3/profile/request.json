@@ -56,7 +56,7 @@
     "v3-metadata-method-repair.json": "d54f28d1cb95460598eed08a9954749ea70d57683c77febfe51dd099315a031b",
     "workflow.yml": "ced34a07f6865cd8851f29dde2795561f54aef79b5042b0fa6d4dc4bffb90685"
   },
-  "launch_authorized": true,
+  "launch_authorized": false,
   "launch_message": "Qualify isolated PR216 unknown fallback JS WASM V3 20261226",
   "main_observed": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
   "prefix": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v3/profile",
@@ -124,7 +124,10 @@
   "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
   "source_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
   "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
-  "status": "OPEN",
+  "status": "CLOSED",
   "stdlib_only": true,
-  "workflow_path": ".github/workflows/circula-backup216-unknown-links-wasm-v3.yml"
+  "workflow_path": ".github/workflows/circula-backup216-unknown-links-wasm-v3.yml",
+  "closed_after_run": 52069551645,
+  "closed_after_attempt": 1,
+  "closure_scope": "FAILED missing assumed static SDK test2json path before compile/target runtime. Actual go tool builtin command not attempted. Preserve allRAW/no missingstamp/productfailure inference; new bounded SDKreadiness method required."
 }

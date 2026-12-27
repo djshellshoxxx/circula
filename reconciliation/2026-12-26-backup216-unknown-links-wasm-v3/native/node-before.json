@@ -1,0 +1,6 @@
+{
+  "image_advisory": "Node 22.23.5 inventory is advisory; actual installed path/version/hash govern receipt",
+  "path": "/usr/local/bin/node",
+  "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+  "version": "v22.23.5"
+}
