@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify actual-main PR216 Windows formatter V2 20261227'
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify actual-main PR216 Windows formatter V2 20261227' && github.sha == 'b94c41435027aa0cd5eed33be462275a2f42f5b7'
     runs-on: windows-2022
     timeout-minutes: 40
     steps:

@@ -1,6 +1,6 @@
 {
-  "status": "OPEN",
-  "launch_authorized": true,
+  "status": "CLOSED",
+  "launch_authorized": false,
   "independent_review_sha256": "c9ac7c1b9e53a1792137faeaa06e2e1f26f5909f728fdbf169ae7d9a3437ee3f",
   "prefix": "reconciliation/2026-12-27-backup216-main-windows-controller-v2/profile",
   "workflow_path": ".github/workflows/circula-backup216-main-windows-controller-v2.yml",
