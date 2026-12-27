@@ -1,0 +1,97 @@
+{
+  "decision": "APPROVED_FINAL_SOURCE_DOCUMENTATION_NATIVE_UNEXECUTED",
+  "worker_finished": true,
+  "no_known_blockers": true,
+  "native_executed": false,
+  "formal_acceptance": false,
+  "adopted": false,
+  "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "source_checks": 97,
+  "final_document_checks": [
+    "doc explicit UNEXECUTED",
+    "doc explicit UNADOPTED",
+    "doc explicit 801bffd8d25ba35a7e30454c21bdae743f8e6476/2714",
+    "doc explicit 5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de/2711",
+    "doc explicit Unlink and removal-error reporting remain unchanged",
+    "doc explicit NOT runtime failures",
+    "doc explicit No skip, waiver or supported assertion removal",
+    "doc explicit No qualification transfers",
+    "doc explicit not a full checkout/original ancestry or Go acceptance",
+    "doc explicit Broader semantic classification incomplete",
+    "doc explicit 29 inherited historical dispositions",
+    "doc explicit Agent source review is not formal approval",
+    "source decision source-only",
+    "97independent source/tree checks",
+    "native/formal false",
+    "both draft source conflicts resolved",
+    "exact sixpath patch bytes/digest",
+    "referenced current/historical artifact exists README.md",
+    "referenced current/historical artifact exists writer-notes.json",
+    "referenced current/historical artifact exists supplement.patch",
+    "referenced current/historical artifact exists tree-v2-proof.json",
+    "referenced current/historical artifact exists review-source.json",
+    "referenced current/historical artifact exists review-source.py",
+    "referenced current/historical artifact exists review-draft1-source.json",
+    "referenced current/historical artifact exists review-draft1-source.py",
+    "referenced current/historical artifact exists head-delta.json",
+    "referenced current/historical artifact exists changed-branch-review.json"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5818,
+      "sha256": "4331a10ead8e67d6cd1591227e525d93ea6b2a35aa968d07853be4e386b23803"
+    },
+    {
+      "path": "writer-notes.json",
+      "bytes": 5109,
+      "sha256": "5c71b4ae63ebda3106b9c0028b94cec954c3272e546b11d2600afa8bb69516ba"
+    },
+    {
+      "path": "supplement.patch",
+      "bytes": 5093,
+      "sha256": "3062de0a2c2a1cfeec6db94fd4b0b32c9ce10fe3c777df2a52063037e222f468"
+    },
+    {
+      "path": "tree-v2-proof.json",
+      "bytes": 6890,
+      "sha256": "6ce1ec571988539ad7af926ddb9a880b04c394495e56a8d4ba8133756ae7d2aa"
+    },
+    {
+      "path": "review-source.json",
+      "bytes": 10448,
+      "sha256": "8b0a1b1edc5625194e8b87779a8cc80d7e0a4a3b49ed918e4f5c1a3e1460a6a3"
+    },
+    {
+      "path": "review-source.py",
+      "bytes": 8875,
+      "sha256": "981864b2e0567a817add522c4757c6526fb05550ff0d26a907053325e8a78a27"
+    },
+    {
+      "path": "review-draft1-source.json",
+      "bytes": 4490,
+      "sha256": "259e4c789212517f19e96f64961a60dd317d98a84d8b8b23f9ab2a2239724bca"
+    },
+    {
+      "path": "review-draft1-source.py",
+      "bytes": 4794,
+      "sha256": "29c78839cb0449bdb6924456dc4d9179c6072e6c498af399603a5e279819f932"
+    },
+    {
+      "path": "head-delta.json",
+      "bytes": 716,
+      "sha256": "d7b187c8a0bcdfec43a8aebcc1e88b0fdbc4887fcd312e0e832f62283df10b25"
+    },
+    {
+      "path": "changed-branch-review.json",
+      "bytes": 1923,
+      "sha256": "a49d0eaad015383ebee071eb207a8dd929b556a152c0dd958298417081e4225b"
+    }
+  ],
+  "limits": [
+    "Independent source/tree/document consistency review only. No Go/gofmt/buildconstraint parser/compiler/discovery/tests/native runtime executed.",
+    "Parent remains responsible for fresh remote ownership/main/PR guards, publication/readbacks and exact foreign-state preservation. No independent publication or merge approval.",
+    "Draft1 conflicts were source-derived, repaired before any native execution; historical blocked report remains preserved.",
+    "Full unknown-platform package/dependency support is unqualified; compile-time expected capability is independent of tested predicate, not a new OS support or filesystem guarantee."
+  ]
+}

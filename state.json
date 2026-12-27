@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-platform-links-20261226",
       "owner": "circula-unknown-platform-links-root-20261226",
-      "status": "active_source_repair",
+      "status": "released",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "baseline_candidate_tree": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
@@ -18,8 +18,14 @@
       "branch": "automation/circula-coordinator",
       "scope": "ONE isolated source supplement: split confirmedSingleLink !windows delegates into unix-only and failclosed !unix&&!windows fallback + additive fallback tests. Preserve Windows handlequery and Unix Nlink helpers, all18baselinepayloads exceptfileident_link_other.go buildtag/comment, alloldassertions/holds/oldclosedprofiles. No productref/sourceowner/integrationtransfer. Scope extended to reconcile2unchangedgeneric tests backup_path_hardening_test.go and zz_retention_remove_errors_test.go with explicit compile-time capability expectation, plusnew supported-platform test helper. Preserve all Unix/Windows assertion branches; unknownfallback asserts bytespreserved/callback0, never skip or derive expectedcapability from functionundertest. Original3pathdraft preserved.",
       "acceptance": "Six-path coherent source supplement: fallback refusesoverwrite; Unix/Windows production unchanged; exact previous supported assertions retained; unknowncapability gets strictpreservation/no callback expectations. Independent source/tree review. No Go/nativequalification yet.",
-      "workers_finished": false,
-      "next": "Writer creates isolated3path supplement above5a955; independent review; preserve sourceaid and release. No localGo/browser wrapper probes."
+      "workers_finished": true,
+      "next": "Existingowner reconciles/adopts coherentV2sixpath supplementONCE above5a955 afterfreshownership-head-main-preimages-newerwork. Strictgofmt/compile thennativequalification required; alloldGREEN sourcebounds unchanged. No oldclosedprofile reruns/authoritytransfer. Fullintendedcomposition/TRACEonce/fullCI-formal-protection/serializedmerge+SEPARATEactualmain remain actualowner.",
+      "result": "SOURCE_REPAIR_REVIEW_ACCEPTED_NATIVE_UNEXECUTED",
+      "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "source_adopted": false,
+      "formal_approval": false,
+      "checkpoint": "reconciliation/2026-12-26-backup216-unknown-platform-links/README.md",
+      "released_at": "2026-12-26 Pacific"
     },
     {
       "id": "CORE-backup216-windows-retention-links-20261226",

@@ -1,0 +1,87 @@
+{
+  "decision": "BLOCKED_SOURCE_TEST_CONTRACT_CONFLICT",
+  "safe_failclosed_production_source": true,
+  "complete_source_test_acceptance": false,
+  "native_executed": false,
+  "formal_acceptance": false,
+  "checks": [
+    "exact frozen5a955 preimage",
+    "baseline nonWindows tag",
+    "new Unix delegate tag",
+    "Unix both delegate bodies byte identical",
+    "unknown fallback tag",
+    "fallback tests same tag",
+    "explicit fallback func confirmedSingleLink(_ string, _ os.FileInfo) bool { return false }",
+    "explicit fallback func confirmedSingleLinkFile(_ *os.File, _ os.FileInfo) bool { return false }",
+    "normal builtin class one implementation Unix",
+    "normal builtin class one implementation Windows",
+    "normal builtin class one implementation other",
+    "frozen Windows handle helper buildtag",
+    "new proposed test TestUnknownPlatformLinkCountRefusesOverwriteAdmission",
+    "new proposed test TestUnknownPlatformZeroFilePreservesBytes",
+    "metadata fixture nil_info",
+    "metadata fixture uninspectable_info",
+    "metadata fixture regular_file_info",
+    "actual zeroFile call with required bytes preservation",
+    "no new test skip",
+    "unchanged legacy nonUnix permissive helper documents conflict",
+    "unconditional prior positive zeroFile assertion exists",
+    "prior callback expectation uses legacy singleLink"
+  ],
+  "check_count": 22,
+  "normal_tag_domain": "Boolean evaluation of normal builtin classes Unix/nonWindows, Windows/nonUnix, neither. Not actual Go build-constraint parsing/compiler execution; custom contradictory unix+windows tags excluded.",
+  "files": [
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/zz_singlelink_unknown_test.go",
+      "bytes": 2577,
+      "sha256": "bc269fcd44fd93e21b03da8e923d2b727fc41039b93479fab009ede91c835d34"
+    }
+  ],
+  "preimage": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/preimages/fileident_link_other.go",
+    "bytes": 283,
+    "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+  },
+  "conflicts": [
+    {
+      "id": "UNKNOWN-POSITIVE-ZERO",
+      "file": {
+        "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/readback-cmd__circula__backup_path_hardening_test.go",
+        "bytes": 7793,
+        "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+      },
+      "test": "TestZeroFileRefusesReplacedName",
+      "line": 76,
+      "finding": "Its final unconditional all-zero byte requirement contradicts the new unsupported-platform zeroFile preservation requirement if setup reaches that assertion.",
+      "runtime_observed": false
+    },
+    {
+      "id": "UNKNOWN-CALLBACK-EXPECTATION",
+      "file": {
+        "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/zz_retention_remove_errors_test.go",
+        "bytes": 6243,
+        "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+      },
+      "test": "TestRetentionRemovalCheckedHelper/true",
+      "line": 96,
+      "finding": "Legacy !unix singleLink returns true, so old test expects one overwrite callback. New fallback confirmedSingleLink returns false, so production invokes zero callbacks.",
+      "runtime_observed": false
+    }
+  ],
+  "limits": [
+    "No Go/gofmt/parser/compiler/test/native runtime execution.",
+    "Existing zeroFile preservation test can return early before the fallback on some unknown targets; direct predicate tests establish separate refusal source expectations.",
+    "No full tree proof yet; root must provide exact candidate/unchanged metadata before any complete tree acceptance.",
+    "Neither conflict is a newly observed runtime failure. Do not waive, skip, or weaken original assertions; reconcile changed unsupported-platform behavior in a separately owned extended scope."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "status": "SOURCE_ONLY_WRITER_FINISHED",
+  "baseline_candidate": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "baseline_paths": 2711,
+  "source_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "files": [
+    {
+      "path": "cmd/circula/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249",
+      "git_blob": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4",
+      "action": "modify"
+    },
+    {
+      "path": "cmd/circula/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c",
+      "git_blob": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad",
+      "action": "add"
+    },
+    {
+      "path": "cmd/circula/zz_singlelink_unknown_test.go",
+      "bytes": 2577,
+      "sha256": "bc269fcd44fd93e21b03da8e923d2b727fc41039b93479fab009ede91c835d34",
+      "git_blob": "f58b4c45f4ab6aa85ccf5f2cbfae659264e6b0c1",
+      "action": "add"
+    }
+  ],
+  "patch": {
+    "bytes": 3673,
+    "sha256": "c3b432c726874154d23c3c031e70d82fbd380353d866d15cd8634b8fa1891f5c"
+  },
+  "python_source_assertions_passed": [
+    "Unix helper function bodies byte exact",
+    "Unknown fallback both returnfalse",
+    "Unknown fallback exact !unix&&!windows tag",
+    "Canonical Unix/Windows/other selection truth table unique"
+  ],
+  "canonical_platform_truth_table": [
+    {
+      "unix": true,
+      "windows": false,
+      "unix_delegate_selected": true,
+      "windows_existing_selected": false,
+      "unknown_selected": false
+    },
+    {
+      "unix": false,
+      "windows": true,
+      "unix_delegate_selected": false,
+      "windows_existing_selected": true,
+      "unknown_selected": false
+    },
+    {
+      "unix": false,
+      "windows": false,
+      "unix_delegate_selected": false,
+      "windows_existing_selected": false,
+      "unknown_selected": true
+    }
+  ],
+  "proposed_test_roots": [
+    "TestUnknownPlatformLinkCountRefusesOverwriteAdmission",
+    "TestUnknownPlatformZeroFilePreservesBytes"
+  ],
+  "proposed_subtests": [
+    "nil_info",
+    "uninspectable_info",
+    "regular_file_info"
+  ],
+  "tests_go_discovered_or_executed": false,
+  "gofmt_parse_compile_native_runtime_executed": false,
+  "unknown_platform_behavior": "Refuse best-effort path/handle overwrite admission when no supported link-count mechanism exists. Unlink/cleanup remains outside these predicates and unchanged.",
+  "non_guarantees": [
+    "No physical-erasure, transactional deletion, rollback or hostile-parent/pathrace guarantee.",
+    "No unsupported-platform fullpackage build or runtime readiness established.",
+    "zeroFile byte-preservation proposed test may return before the predicate due to identity behavior; direct path/open/nil-file predicate checks separately require refusal.",
+    "Global/source/integration ownership not transferred; no product refs, PR changes, old profile edits or activation."
+  ],
+  "existing_windows_and_unix_sources_unchanged": true,
+  "legacy_fileident_other_unchanged": true,
+  "all_other_baseline_entries_intended_unchanged": true,
+  "native_tree_proof": "Parent coordinator constructs independently; this source report makes no candidate tree claim."
+}

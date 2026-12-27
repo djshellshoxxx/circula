@@ -1,0 +1,21 @@
+{
+  "prior_snapshot": "Previous frozen retention-links inventory, during its native qualification",
+  "current_snapshot": "Current round paginated metadata after own initial claim",
+  "branches": 264,
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "dfc2efe232630f89fb4d80cb846edf5654a3ecfc",
+      "after": "2913c550f0426916c3b26f1c703feda59fe0cb50"
+    },
+    {
+      "name": "nodata/project-thread-wdzfxp",
+      "before": "5bd2a34160ae159518375702c93becd73589b21f",
+      "after": "b5c60f153fa025c952193e3aaf496e7367919947"
+    }
+  ],
+  "openPRs": 33,
+  "semantic_classification": "incomplete;29 inherited historical dispositions uncertain"
+}

@@ -1,0 +1,206 @@
+{
+  "decision": "APPROVED_SOURCE_TREE_ONLY_NATIVE_UNEXECUTED",
+  "safe_failclosed_production_source": true,
+  "source_test_contract_review_complete": true,
+  "native_executed": false,
+  "formal_acceptance": false,
+  "candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+  "candidate_paths": 2714,
+  "baseline": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "baseline_paths": 2711,
+  "modified": 3,
+  "added": 3,
+  "preserved_other_entries": 2708,
+  "checks": [
+    "exact frozen5a955 preimage",
+    "baseline nonWindows tag",
+    "new Unix delegate tag",
+    "Unix both delegate bodies byte identical",
+    "unknown fallback tag",
+    "fallback tests same tag",
+    "explicit fallback func confirmedSingleLink(_ string, _ os.FileInfo) bool { return false }",
+    "explicit fallback func confirmedSingleLinkFile(_ *os.File, _ os.FileInfo) bool { return false }",
+    "normal builtin class one implementation Unix",
+    "normal builtin class one implementation Windows",
+    "normal builtin class one implementation other",
+    "frozen Windows handle helper buildtag",
+    "new proposed test TestUnknownPlatformLinkCountRefusesOverwriteAdmission",
+    "new proposed test TestUnknownPlatformZeroFilePreservesBytes",
+    "metadata fixture nil_info",
+    "metadata fixture uninspectable_info",
+    "metadata fixture regular_file_info",
+    "actual zeroFile call with required bytes preservation",
+    "no new test skip",
+    "unchanged legacy nonUnix permissive helper documents conflict",
+    "unconditional prior positive zeroFile assertion exists",
+    "prior callback expectation uses legacy singleLink",
+    "known-platform expectation tag",
+    "independent known-platform expectation true",
+    "independent unknown-platform expectation false",
+    "exactly one test expectation Unix",
+    "exactly one test expectation Windows",
+    "exactly one test expectation other",
+    "exact frozen hardening test preimage",
+    "exact frozen callback test preimage",
+    "callback test only independent expected-capability substitution",
+    "known-platform positive zeroing assertion remains selected",
+    "original known-platform allzero assertion preserved",
+    "unknown-platform strict original bytes assertion",
+    "read failure explicitly fatal",
+    "all prior negative zeroFile controls unchanged",
+    "all later hardening tests unchanged",
+    "root native Git command exit0 0",
+    "root complete Git RAW hash 0stdout",
+    "root complete Git RAW hash 0stderr",
+    "root native Git command exit0 1",
+    "root complete Git RAW hash 1stdout",
+    "root complete Git RAW hash 1stderr",
+    "root native Git command exit0 2",
+    "root complete Git RAW hash 2stdout",
+    "root complete Git RAW hash 2stderr",
+    "root native Git command exit0 3",
+    "root complete Git RAW hash 3stdout",
+    "root complete Git RAW hash 3stderr",
+    "root native Git command exit0 4",
+    "root complete Git RAW hash 4stdout",
+    "root complete Git RAW hash 4stderr",
+    "root native Git command exit0 5",
+    "root complete Git RAW hash 5stdout",
+    "root complete Git RAW hash 5stderr",
+    "root native Git command exit0 6",
+    "root complete Git RAW hash 6stdout",
+    "root complete Git RAW hash 6stderr",
+    "root native Git command exit0 7",
+    "root complete Git RAW hash 7stdout",
+    "root complete Git RAW hash 7stderr",
+    "root native Git command exit0 8",
+    "root complete Git RAW hash 8stdout",
+    "root complete Git RAW hash 8stderr",
+    "root native Git command exit0 9",
+    "root complete Git RAW hash 9stdout",
+    "root complete Git RAW hash 9stderr",
+    "root native Git command exit0 10",
+    "root complete Git RAW hash 10stdout",
+    "root complete Git RAW hash 10stderr",
+    "root native Git command exit0 11",
+    "root complete Git RAW hash 11stdout",
+    "root complete Git RAW hash 11stderr",
+    "root native Git command exit0 12",
+    "root complete Git RAW hash 12stdout",
+    "root complete Git RAW hash 12stderr",
+    "root native Git command exit0 13",
+    "root complete Git RAW hash 13stdout",
+    "root complete Git RAW hash 13stderr",
+    "root native Git command exit0 14",
+    "root complete Git RAW hash 14stdout",
+    "root complete Git RAW hash 14stderr",
+    "root native Git command exit0 15",
+    "root complete Git RAW hash 15stdout",
+    "root complete Git RAW hash 15stderr",
+    "full native tree leaf counts",
+    "exact sixpath tree metadata delta",
+    "no removed baseline entries",
+    "exact three added entries",
+    "2708 other entries exact",
+    "candidate exactsource blob backup_path_hardening_test.go",
+    "candidate exactsource blob fileident_link_other.go",
+    "candidate exactsource blob fileident_link_unknown.go",
+    "candidate exactsource blob zz_retention_remove_errors_test.go",
+    "candidate exactsource blob zz_singlelink_supported_test.go",
+    "candidate exactsource blob zz_singlelink_unknown_test.go",
+    "exact V2 tree bound"
+  ],
+  "check_count": 97,
+  "normal_tag_domain": "Boolean evaluation of normal builtin Unix/nonWindows, Windows/nonUnix, neither classes; not actualGo build-constraint parser/compiler execution. Contradictory custom Unix+Windows excluded.",
+  "files": [
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/backup_path_hardening_test.go",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/fileident_link_other.go",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/fileident_link_unknown.go",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/zz_retention_remove_errors_test.go",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/zz_singlelink_supported_test.go",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/source/zz_singlelink_unknown_test.go",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d"
+    }
+  ],
+  "preimages": [
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/preimages/backup_path_hardening_test.go",
+      "bytes": 7793,
+      "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/preimages/fileident_link_other.go",
+      "bytes": 283,
+      "sha256": "9e6f4cf3a845e927b1bba704ac8967158dd87cda64e3051708417d1897d33f7f"
+    },
+    {
+      "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/preimages/zz_retention_remove_errors_test.go",
+      "bytes": 6243,
+      "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "UNKNOWN-POSITIVE-ZERO",
+      "file": {
+        "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/readback-cmd__circula__backup_path_hardening_test.go",
+        "bytes": 7793,
+        "sha256": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100"
+      },
+      "test": "TestZeroFileRefusesReplacedName",
+      "line": 76,
+      "finding": "Its final unconditional all-zero byte requirement contradicts the new unsupported-platform zeroFile preservation requirement if setup reaches that assertion.",
+      "runtime_observed": false,
+      "status": "resolved in sixpath V2 before any native execution",
+      "resolution": "independent complementary compile-time expectations preserve known-platform positive assertions and require exact bytes/callback0 on unknown platforms; no skips or predicate-derived expected result"
+    },
+    {
+      "id": "UNKNOWN-CALLBACK-EXPECTATION",
+      "file": {
+        "path": "/workspace/scratch/7b1543290b2c/circula-backup216-windows-retention-links-20261226/native-profile/zz_retention_remove_errors_test.go",
+        "bytes": 6243,
+        "sha256": "494ff67078541ce993f81e7884466068fbe617f3f1bb689a8a1a2aaa3b85e871"
+      },
+      "test": "TestRetentionRemovalCheckedHelper/true",
+      "line": 96,
+      "finding": "Legacy !unix singleLink returns true, so old test expects one overwrite callback. New fallback confirmedSingleLink returns false, so production invokes zero callbacks.",
+      "runtime_observed": false,
+      "status": "resolved in sixpath V2 before any native execution",
+      "resolution": "independent complementary compile-time expectations preserve known-platform positive assertions and require exact bytes/callback0 on unknown platforms; no skips or predicate-derived expected result"
+    }
+  ],
+  "tree_proof": {
+    "path": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-platform-links-20261226/tree-v2-proof.json",
+    "bytes": 6890,
+    "sha256": "6ce1ec571988539ad7af926ddb9a880b04c394495e56a8d4ba8133756ae7d2aa"
+  },
+  "limits": [
+    "No Go/gofmt/parser/compiler/test/native runtime executed; proposed2newroots/3subs are source-derived only.",
+    "Unknown-platform zeroFile test may return early before fallback; separate directpredicate controls assert fallback refusal. No per-assertion native telemetry exists.",
+    "Tree proof permits missing unchanged blob bodies; it is not full checkout/originalancestry/whole-source runtime qualification.",
+    "No platform support expansion, unlink restriction, hostile-parent/pathrace/hardlink actualOS qualification, erasure, rollback, transaction or universal filesystem guarantee.",
+    "Original supported-platform positive zeroing and callback expectations remain; unknown expectations intentionally follow changed conservative behavior. Initial conflicts were source findings, never observed runtime failures."
+  ]
+}

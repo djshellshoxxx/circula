@@ -1,0 +1,117 @@
+{
+  "status": "SOURCE_ONLY_WRITER_FINISHED_V2",
+  "baseline_candidate": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "baseline_paths": 2711,
+  "source_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "files": [
+    {
+      "path": "cmd/circula/backup_path_hardening_test.go",
+      "action": "modify",
+      "bytes": 7980,
+      "sha256": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15",
+      "git_blob": "710073ad225356a5c25c7caafe973bc746f91ec6"
+    },
+    {
+      "path": "cmd/circula/fileident_link_other.go",
+      "action": "modify",
+      "bytes": 279,
+      "sha256": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249",
+      "git_blob": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4"
+    },
+    {
+      "path": "cmd/circula/fileident_link_unknown.go",
+      "action": "add",
+      "bytes": 369,
+      "sha256": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c",
+      "git_blob": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad"
+    },
+    {
+      "path": "cmd/circula/zz_retention_remove_errors_test.go",
+      "action": "modify",
+      "bytes": 6251,
+      "sha256": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38",
+      "git_blob": "db42485f9cce0841e8fdbb9d2a6660e76f065bd7"
+    },
+    {
+      "path": "cmd/circula/zz_singlelink_supported_test.go",
+      "action": "add",
+      "bytes": 161,
+      "sha256": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62",
+      "git_blob": "94389b9bb5cfbedfccac213d6739787c890a6b61"
+    },
+    {
+      "path": "cmd/circula/zz_singlelink_unknown_test.go",
+      "action": "add",
+      "bytes": 2698,
+      "sha256": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d",
+      "git_blob": "7b5cd420da943547faf85dda7c38c49ed0b50e0f"
+    }
+  ],
+  "patch": {
+    "bytes": 5093,
+    "sha256": "3062de0a2c2a1cfeec6db94fd4b0b32c9ce10fe3c777df2a52063037e222f468"
+  },
+  "python_source_assertions_passed": [
+    "Unix helperfuncbodies byteexact",
+    "Unknownfallback bothfalse",
+    "Buildtagpartition canonicalunique (draft1proof retained)",
+    "Independent compiletime capability true/false matchedtags",
+    "Supported allzeropositive retained; unknown exactpreservation asserted",
+    "Callbackexpectation independent of predicate"
+  ],
+  "canonical_platform_truth_table": [
+    {
+      "unix": true,
+      "windows": false,
+      "unix_delegate_selected": true,
+      "windows_existing_selected": false,
+      "unknown_selected": false
+    },
+    {
+      "unix": false,
+      "windows": true,
+      "unix_delegate_selected": false,
+      "windows_existing_selected": true,
+      "unknown_selected": false
+    },
+    {
+      "unix": false,
+      "windows": false,
+      "unix_delegate_selected": false,
+      "windows_existing_selected": false,
+      "unknown_selected": true
+    }
+  ],
+  "proposed_test_roots": [
+    "TestUnknownPlatformLinkCountRefusesOverwriteAdmission",
+    "TestUnknownPlatformZeroFilePreservesBytes"
+  ],
+  "proposed_subtests": [
+    "nil_info",
+    "uninspectable_info",
+    "regular_file_info"
+  ],
+  "tests_go_discovered_or_executed": false,
+  "gofmt_parse_compile_native_runtime_executed": false,
+  "unknown_platform_behavior": "Refuse best-effort path/handle overwrite admission when no supported link-count mechanism exists. Unlink/cleanup remains outside these predicates and unchanged.",
+  "non_guarantees": [
+    "No physical-erasure, transactional deletion, rollback or hostile-parent/pathrace guarantee.",
+    "No unsupported-platform fullpackage build or runtime readiness established.",
+    "zeroFile byte-preservation proposed test may return before the predicate due to identity behavior; direct path/open/nil-file predicate checks separately require refusal.",
+    "Global/source/integration ownership not transferred; no product refs, PR changes, old profile edits or activation."
+  ],
+  "legacy_fileident_other_unchanged": true,
+  "all_other_baseline_entries_intended_unchanged": true,
+  "native_tree_proof": "Parent coordinator constructs independently; this source report makes no candidate tree claim.",
+  "revision": "2",
+  "source_conflicts_reconciled": [
+    "TestZeroFileRefusesReplacedName retains supported-platform exact all-zero positive and now checks exact prewrite bytes on unknown targets; read error now explicit fatal.",
+    "TestRetentionRemovalCheckedHelper uses independent compile-time native-link-count capability, preserving supported-platform1 callback and unknown0 callback; predicate-under-test does not determine expected count."
+  ],
+  "capability": "test-only tagged const true for unix||windows; const false for !unix&&!windows",
+  "scope": "6productpaths:3modified/3added; original3pathdraft and all32then-existing root entries retained under draft1 before changes.",
+  "test_assertion_waivers": false,
+  "tests_skipped_or_weakened": false,
+  "existing_windows_and_unix_production_checks_unchanged": true,
+  "existing_supported_tests": "Two exact test expectation regions changed with independent build-tag capability; supported-platform positive assertions retained, no skip introduced."
+}

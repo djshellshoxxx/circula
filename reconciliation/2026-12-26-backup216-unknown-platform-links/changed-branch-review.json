@@ -1,0 +1,17 @@
+{
+  "branch": "nodata/project-thread-wdzfxp",
+  "previous": "5bd2a34160ae159518375702c93becd73589b21f",
+  "current": "b5c60f153fa025c952193e3aaf496e7367919947",
+  "PR": 233,
+  "status": "ahead",
+  "ahead": 1,
+  "files": [
+    {
+      "path": ".duetscan.json",
+      "status": "modified",
+      "patch": "@@ -19,7 +19,8 @@\n       \"224\": \"564c6b0c9997d4313289c8ec49dbe0452cd0b904\",\n       \"228\": \"16cc4b1dc15e7a0ef384e2f1f7806db34b027812\",\n       \"229\": \"b094a16ded8cea26c870789425eaf8a5b35af153\",\n-      \"230\": \"df54156ba2515fa20f44263c547889aa9dfa65a5\"\n+      \"230\": \"df54156ba2515fa20f44263c547889aa9dfa65a5\",\n+      \"234\": \"6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a\"\n     },\n     \"notes\": \"Main covered: service layer (posting, disputes, adjustments, membership, joining, limits, reports, announcements, recovery, erasure), web handlers, much of the API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader. PR diffs read: non-test Go of 208-212, 214-217 and 228-230; non-test Rust of 222-224. Partly read: 209 (last helpers unread), 216 (part of backup_verify unread), 217 (diag-report, storage-report, filesystem and lock-probe helpers and store inspection unread), 224 (tests unread). Not covered on main: internal/netimport, mfa and export services, store SQL in depth, internal/econ, most backup and restore commands, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: PRs 219 (skimmed only), 220, 221, 225, 226, 231, 232; consolidation PRs 213 and 218 were checked only for carried-over findings. 177 (owner hold), dependabot and docs-only PRs skipped.\"\n   },"
+    }
+  ],
+  "classification": "Unique scanner metadata update records PR234 head; separately owned automation/advisory metadata. Not a product change, not redundant-closure proof or review/merge authority.",
+  "runtime_tests_executed": false
+}

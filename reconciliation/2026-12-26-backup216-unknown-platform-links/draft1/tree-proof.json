@@ -1,0 +1,122 @@
+{
+  "baseline": "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de",
+  "candidate": "23d405040ad839937d2507cfc76eda8f2e16caa5",
+  "baseline_paths": 2711,
+  "candidate_paths": 2713,
+  "changed": [
+    "cmd/circula/fileident_link_other.go",
+    "cmd/circula/fileident_link_unknown.go",
+    "cmd/circula/zz_singlelink_unknown_test.go"
+  ],
+  "preserved_entries": 2710,
+  "commands": [
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de"
+      ],
+      "exit": 0,
+      "stdout_sha256": "51383876f34d5be5052929df25bf67e91568e32ed6ecd088f3b1e692dd06d452",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "read-tree",
+        "5a955b8fd67ada5f69a5470e76da0b2cd6dbd0de"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fe1d0c34dfda5b89fcd77baa36d29822bd6ae020fb57a5013464e1d50a914193",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644",
+        "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4",
+        "cmd/circula/fileident_link_other.go"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2f538db16d03ec5b12385c4f392a434d137e2948f188915b297ccbd7d9e9c637",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644",
+        "fcd30bacc60b5242e160b79961c7a2b10b42b7ad",
+        "cmd/circula/fileident_link_unknown.go"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e69c744d7f11464c7506329283651fa9ba8d7cb029c8bb49e12822ab1f7bbe32",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644",
+        "f58b4c45f4ab6aa85ccf5f2cbfae659264e6b0c1",
+        "cmd/circula/zz_singlelink_unknown_test.go"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a08db2c767a7c3800696b83eee3552dfb8e39dd1ed6255c8cba9e22fc1576a10",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "23d405040ad839937d2507cfc76eda8f2e16caa5"
+      ],
+      "exit": 0,
+      "stdout_sha256": "29b309dc41fa992f6d34fb8ddb1dfc8275d953c68fccade2421686b59d3868f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limits": "Sparse native Git metadata proof with missing unchanged blob contents allowed; not full checkout/originalancestry/Goformat-parse-compile-test/nativeacceptance."
+}
