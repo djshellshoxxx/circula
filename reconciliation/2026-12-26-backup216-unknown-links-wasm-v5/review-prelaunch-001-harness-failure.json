@@ -1,0 +1,6 @@
+{
+  "decision": "REVIEW_HARNESS_SOURCE_CASE_MISMATCH",
+  "script_sha256": "d94464902bb2dbb0fbb04625b0c1208a8a47df2582e3ba0ed018e831d0478dd5",
+  "failure": "AssertionError: mutant revision supplied from own observed commit",
+  "reason": "Reviewer searched R.ENV while frozen execute uses its local alias r.ENV; correction in unique attempt002. No target execution, source change, or product failure."
+}

@@ -1,0 +1,14 @@
+{
+  "Go_Node_native_browser_wrapper_executed": false,
+  "correction": "Remove both explicit suppressions from qualification configure_runtime and private Git fixture. Preserve host HOME, XDG_CONFIG_HOME and existing global/system config override paths without reading or printing their contents. Retain explicit private Git directory/worktree/index, author metadata and buildvcs=true. Hooks/signing failures are fatal and never bypassed.",
+  "historical_evidence_limit": "Old eight-command private fixture and old freeze remain historical local-only draft evidence; they do not qualify unsuppressed config behavior.",
+  "issue": "Draft orchestration explicitly assigned GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1, suppressing ordinary global/system Git config, potentially hooks/signing. This did not meet the ordinary-Git/no-bypass assignment.",
+  "launch_occurred": false,
+  "previous_controller_sha256": "518851326b129bcea3089ffd83e8a823394363f476e346acf248529477f9e18a",
+  "previous_fixture": "git-fixture-runs/001",
+  "previous_freeze": "freeze-history/001-writer-freeze.json",
+  "previous_frozen_request_sha256": "b6ee5d7bcdf029e0afc66d4ab025d11eaa24ef38c6f1cda4b94e94864716364b",
+  "previous_snapshot": "preparation-runs/003/inputs",
+  "product_or_native_failure": false,
+  "status": "PRELAUNCH_DRAFT_CONFIG_CORRECTION"
+}

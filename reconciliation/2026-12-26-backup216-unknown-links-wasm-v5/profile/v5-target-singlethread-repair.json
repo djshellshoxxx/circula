@@ -1,0 +1,19 @@
+{
+  "claim": "58ac806075d5d7c246b479d00ebbeb26dae2a40c",
+  "claim_sole_parent": "9848ecab18c71b6414b7377be4c93fb3cfbdcd77",
+  "claim_tree": "275966de3414dd676d278a842bceb665017ebc52",
+  "host_unchanged": "GOMAXPROCS2 for Go build/native formatter; p2/process/resource/SDK/Node/license/VCS/source gates unchanged",
+  "local_execution": "stdlib mocks/private filesystem and ordinary fresh Git fixture only; audit guards reject os.exec/Popen/spawn/fork/system; no local target/SDK/Node/formatter execution",
+  "method": "target-only pinned Python exec launcher copies environment and sets GOMAXPROCS1 immediately before execve of explicit bound absolute SDK runner; same launcher for explicit retained WASM and implicit positive/mutant Go -exec paths; no new process group",
+  "primary_source": "Go1.26.12 wasm getCPUCount1/newosproc fatal; schedinit accepts inherited GOMAXPROCS2 without clamping; V4 review-wasm-fatal-primary-001.json",
+  "qualification_witness_change": "runtime.GOMAXPROCS(0) must be1, emitted as strict integer gomaxprocs JSON field; all original product assertions unchanged",
+  "status": "V5_PREPARED_TARGET_ONLY_SINGLETHREAD_LAUNCHER",
+  "v4_classification": "FAILED_TARGET_WASM_RUNTIME_STARTUP_GOMAXPROCS2_BEFORE_ANY_TEST_BODY",
+  "v4_controller_sha256": "e4ac1af72164448ae12fd25be3142214028b9cfea07081bde3384d969b0258d0",
+  "v4_failure_artifact": 17961141538,
+  "v4_failure_job": 161008520734,
+  "v4_failure_review_checks": 828,
+  "v4_failure_review_sha256": "5b363314fda87156c69c3f89a0b352e6820429fc42f461230b87a8e08f0e13d7",
+  "v4_failure_run": 52071925391,
+  "v4_failure_zip_sha256": "ff758ba97d878a70c9f0b261062d01c01adecf62f8f4910994857423510cb425"
+}

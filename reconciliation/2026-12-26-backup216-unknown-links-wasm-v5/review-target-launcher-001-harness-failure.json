@@ -1,0 +1,6 @@
+{
+  "decision": "REVIEW_HARNESS_FALSE_POSITIVE",
+  "source_sha256": "860d84b4358d511f704071e49ba25a09f3173589aa5f3bff2cc1ca39bb7f9b2b",
+  "reason": "Text search matched docstring phrase No subprocess; replace with AST imports and call-site checks in unique attempt002. All executed launcher entrypoints had execve mocked; no actual target or process execution.",
+  "failure": "AssertionError: launcher lacks process escape primitive subprocess"
+}

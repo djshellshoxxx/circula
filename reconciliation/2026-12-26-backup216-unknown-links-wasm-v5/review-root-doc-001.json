@@ -1,0 +1,24 @@
+{
+  "decision": "REVIEWED_ROOT_PREPARED_README_SOURCE_ONLY",
+  "check_count": 13,
+  "checks": [
+    "prepared only",
+    "host target split",
+    "exact positive identities",
+    "retained witness repetition",
+    "mutation scope",
+    "artifact pin count",
+    "old closure is not qualification",
+    "old failures retained",
+    "global ownership",
+    "no source adoption",
+    "held scope",
+    "cooperative resource limits",
+    "formal review limitation"
+  ],
+  "README_sha256": "349fa5db221d1c7a1e5d854ee69f086c4d60794223d7f073c06ab9f5f2b2e8bf",
+  "prelaunch_review_sha256": "5021b71f581cac6ec43950330a17af999d38db08e906b42c3a58eb1b75e9dafd",
+  "root_document_not_static_profile_pin": true,
+  "target_executed": false,
+  "scope": "Source claims, history and bounds checked against frozen prelaunch review; root README is separate from51 source inputs. No hosted result acceptance."
+}
