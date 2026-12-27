@@ -1,0 +1,140 @@
+[
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "init",
+      "--initial-branch=fixture"
+    ],
+    "exit": 0,
+    "stdout_bytes": 150,
+    "stdout_sha256": "06b5531ad890392aa5ad6248d2b2241af7e146b8e0412be3310d5d512e853602",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "add",
+      "--",
+      "cmd/circula"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "-c",
+      "user.name=Private fixture",
+      "-c",
+      "user.email=fixture@invalid",
+      "commit",
+      "-m",
+      "Synthetic inventory baseline"
+    ],
+    "exit": 0,
+    "stdout_bytes": 587,
+    "stdout_sha256": "acdd19d5f62e26bc1ef25244ae7e744503b439f0e8790fa179fb2efa00fdcfae",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "stdout_bytes": 41,
+    "stdout_sha256": "1a6b3733beec881585022c36849f16746b000ebc7d71f849f472cdf0d24257ed",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    "exit": 0,
+    "stdout_bytes": 647,
+    "stdout_sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "add",
+      "--",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/backupcrypt.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go",
+      "cmd/circula/zz_probe_windows_controls_test.go",
+      "cmd/circula/zz_retention_remove_errors_test.go",
+      "cmd/circula/fileident_link_other.go",
+      "cmd/circula/fileident_link_windows.go",
+      "cmd/circula/zz_singlelink_windows_test.go"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "diff",
+      "--cached",
+      "--name-status",
+      "bf7ef558d0491b0a2c3aae6b5fdf9091b29e319b"
+    ],
+    "exit": 0,
+    "stdout_bytes": 630,
+    "stdout_sha256": "c746f0db3ba93eb51bd531c40de454eb2d3b34c252be61c37d8a86fd639261c6",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

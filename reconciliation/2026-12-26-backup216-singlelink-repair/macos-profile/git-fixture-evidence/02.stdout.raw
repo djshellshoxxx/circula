@@ -1,0 +1,12 @@
+[fixture (root-commit) bf7ef55] Synthetic inventory baseline
+ 10 files changed, 4662 insertions(+)
+ create mode 100644 cmd/circula/backup_retention.go
+ create mode 100644 cmd/circula/backup_retention_test.go
+ create mode 100644 cmd/circula/backup_rollback_test.go
+ create mode 100644 cmd/circula/backup_test.go
+ create mode 100644 cmd/circula/backup_verify.go
+ create mode 100644 cmd/circula/backupcrypt.go
+ create mode 100644 cmd/circula/lock_other.go
+ create mode 100644 cmd/circula/lock_unix.go
+ create mode 100644 cmd/circula/lock_windows.go
+ create mode 100644 cmd/circula/serve.go

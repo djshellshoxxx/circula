@@ -1,0 +1,243 @@
+{
+  "status": "ACCEPTED_REVISED_FROZEN_MACOS_PRELAUNCH_PREPARED_ONLY",
+  "reviewer": "/root/singlelink_review",
+  "reviewer_finished": true,
+  "native_review_finished": false,
+  "formal_approval": false,
+  "native_accepted": false,
+  "native_execution": "UNEXECUTED",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "source_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+  "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "candidate_paths": 2710,
+  "profile_target": "macos-15-intel, native Darwin/amd64, Go1.26.12, CGO1; selected normal and race modes",
+  "prepared_request": {
+    "bytes": 10495,
+    "sha256": "499deea2f8e72dbc1d7999042c025e411b33b95a967f19bbd54a420e8cf1ad59"
+  },
+  "controller": {
+    "bytes": 50741,
+    "sha256": "699fea9e17b5dcb67f33ab3e213be3562c38cfd5339c3fd6139a3687f4fc0ffe"
+  },
+  "workflow": {
+    "bytes": 3559,
+    "sha256": "771a8d9a8cc2ed5c1d2e56eb98824b3cfc54e9dccb6bc4a415862ceb849210ea"
+  },
+  "checks": {
+    "bytes": 21574,
+    "sha256": "0bebfd7c9b0f6732a81beedaae81252fef7ec75aad98c8220476c9f961a5ca10"
+  },
+  "check_script": {
+    "bytes": 16135,
+    "sha256": "18b1f392309bd53ddcae41a51e3c1395210be63f5776f868f0c64171521757b2"
+  },
+  "writer_checks": {
+    "bytes": 20478,
+    "sha256": "5c87ad51a96df81dc9ba01797739c23e4e9c3d8720623abe2d73c5600a9d6fd5"
+  },
+  "README": {
+    "bytes": 4641,
+    "sha256": "122e57d821be6be9677c42224384f4e03e8bd56d2e04a32292702de7ef116c68"
+  },
+  "source_contract": {
+    "payloads": 17,
+    "modified": 10,
+    "added": 7,
+    "original6e7_preimages": 10,
+    "native_required_inputs": 21,
+    "hash_pins": 20,
+    "source_package_Go_files": 156,
+    "every_selected_root_has_unique_source_definition": true
+  },
+  "per_mode_counts": {
+    "roots": 27,
+    "subtests": 31,
+    "PASS_test_sub_ids": 58,
+    "package_PASS": 1,
+    "terminals": 59,
+    "skip_fail": 0,
+    "modes": [
+      "normal",
+      "race"
+    ]
+  },
+  "tests": [
+    {
+      "label": "author",
+      "methods": 33,
+      "failures": 0,
+      "skips": 0,
+      "stdout": {
+        "bytes": 1747,
+        "sha256": "ec4d47c08f71e93a3cd8f9fa1c0a5f5669f6ff7545d7614321065861f926790f"
+      },
+      "stderr": {
+        "bytes": 5102,
+        "sha256": "b3dcb3b9d217ef639917979cdbe27d5ef85bd66ab50ba9137f1109e63281351d"
+      },
+      "summary": [
+        "Ran 33 tests in 0.314s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "label": "independent",
+      "methods": 14,
+      "failures": 0,
+      "skips": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 2201,
+        "sha256": "be59ec7071bdd25b234330eb33c970ed63acd2080cbd8faab834473b3d463ab2"
+      },
+      "summary": [
+        "Ran 14 tests in 0.168s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "test_scope": "All33author methods passed with7preservedGitresponses replayed for the one private-Gitfixture; no freshGit/ref/probe. Other32 contracts used their originalmocks.14independentpuremock methods passed, including full syntheticcreate_candidate positive and invalidinventory refusal-before-staging cases. Writer actualprivate7Git/14RAW fixture independently hashed/read; not freshnativeMac evidence.",
+  "initial_ordering_blocker": {
+    "status": "RESOLVED_IN_UNPUBLISHED_PREPARED_MAC_PROFILE_ONLY",
+    "description": "LinuxV1 exposed tracked-then-untracked Gitporcelain order, while initialMacdraft compared it directly with a globally path-sorted expected list. No Mac native launch; Linux failure was pre-staging/pre-Go-test controller failure.",
+    "preserved_initial_draft": {
+      "files": 54,
+      "all_bytes_exact": true,
+      "manifest": {
+        "bytes": 8240,
+        "sha256": "0ee6215441aae58f649defd092f6b6547a02758567e634be124a4d6070e3a9f5"
+      },
+      "reviewer_blocked_draft": {
+        "bytes": 2799,
+        "sha256": "ecb294d9efa67d0e254a3ac4100425fe25a0720495976302934f0619127de63b"
+      }
+    },
+    "exact_repair": "Only fullactualporcelain.splitlines() is canonicalsorted byline[3:] before equality with unchanged full expected list. Multiplicity/status/path exactness remains; no filtering/set/deduplication/waiver.",
+    "evidence": {
+      "retained_status_sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316",
+      "lines": 17,
+      "tracked": 10,
+      "untracked": 7,
+      "retained_status_equals_saved_private_Git_status": true,
+      "writer_private_Git_receipts": 7,
+      "writer_private_Git_RAW_streams": 14,
+      "streams": {
+        "00.stdout.raw": {
+          "bytes": 150,
+          "sha256": "06b5531ad890392aa5ad6248d2b2241af7e146b8e0412be3310d5d512e853602"
+        },
+        "00.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "01.stdout.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "01.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "02.stdout.raw": {
+          "bytes": 587,
+          "sha256": "acdd19d5f62e26bc1ef25244ae7e744503b439f0e8790fa179fb2efa00fdcfae"
+        },
+        "02.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "03.stdout.raw": {
+          "bytes": 41,
+          "sha256": "1a6b3733beec881585022c36849f16746b000ebc7d71f849f472cdf0d24257ed"
+        },
+        "03.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "04.stdout.raw": {
+          "bytes": 647,
+          "sha256": "f4ae930734c0b9627fda8c3801e0840552c50ef5c2c6e124bf9ee41532f26316"
+        },
+        "04.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "05.stdout.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "05.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "06.stdout.raw": {
+          "bytes": 630,
+          "sha256": "c746f0db3ba93eb51bd531c40de454eb2d3b34c252be61c37d8a86fd639261c6"
+        },
+        "06.stderr.raw": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "reviewer_fresh_Git_executed": false,
+      "author_Git_scenario_replayed": {
+        "bytes": 2464,
+        "sha256": "3d3af883f2b1c80a75dc64b648ecc4a954a5ec187fa92eba6d31fe2ec6385f2a"
+      },
+      "independent_full_create_candidate_positive_and_before_staging_mutants_PASS": true,
+      "staged_inventory_strict_unchanged": true
+    },
+    "other_controller_functions": "Every function exceptcreate_candidate is byteexact initialsavedMacdraft. Entirecontroller equals saveddraft plus exactlyone sortingwrapper. Initialdraftsourcepins cb955/cbc895 are superseded and never launched."
+  },
+  "independent_review_findings": [
+    "All17payload bytes/Gitblobs match accepted942tree and frozenWindows payloads. Tenpreimages are exact original6e7, separate from3ca supplementpreimages. Originalassertions unchanged.",
+    "Original26selectedroots and31subtests stay exact; original TestZeroFileRefusesReplacedName adds positivezeroing/replacement coverage. Normal andrace independently require27rootPASS+31subPASS=58PASSIDs pluspackagePASS59terminals, zero skip/fail.",
+    "NativeDarwinGoList gate requires Unixfileident and !Windowsdelegate plusoriginalhardeningtest/Unixlocktest; Windowshelper, C4 anddirectWindows-hardlink test must beignored.",
+    "Twenty MacV2functions are byteexact, including vm_stat/parser/capacity/processgroup EPERM/RAW/source-manifest/Gitstamping/input-SDK/final-integrity functions. Fouroriginalsource/path/pin/count adapters plusnewpureGoListvalidator remain scoped; strictoracle differs only in numericidentityaccounting.",
+    "Readonlyformatting coversall17payloads. Originalmodule/sourcepreimages, detachedclean singleparent exacttree, serializedSQLite, nativeGoenv/SDK6, normal/race oracle, phaseandfinal source/input/SDK checks remain.",
+    "Nativecontrols andtheirtest remain byteexact oldMacV2. PrivatefixtureRAW and completeinventory mutations independently support the orderingrepair; stagedinventory strictcomparison stays unchanged.",
+    "Workflow retains pinnedactions/readpermissions/credential-free separatecheckouts/SHAconcurrency/noautocancel, pre-source/preSDKadmission, exactsource/nativeIntelSDK, normal/race andalwaysRAW upload. Nested actualworkflow binding resolves to receipt repository root.",
+    "Currentrequest remains PREPARED_NOT_OPEN/false and matchesprepared copy. OldMacV2closedrequest and saved54-fileinitialdraft are byteexact. No source/profile/oldroot/ref/native/action mutation was made by reviewer."
+  ],
+  "reviewed_OPEN_transition": {
+    "only_keys": [
+      "status",
+      "launch_authorized"
+    ],
+    "from": {
+      "status": "PREPARED_NOT_OPEN",
+      "launch_authorized": false
+    },
+    "to": {
+      "status": "OPEN",
+      "launch_authorized": true
+    },
+    "all20pins_and_allother_request_values_immutable": true,
+    "expected_bytes": 10481,
+    "expected_sha256": "4aa2871010f160d34e53530c1d294ff5a363e79e802a6785d5be7d2d310c8907",
+    "accepted": true,
+    "root_only": true,
+    "prerequisite": "Root freshclaim/currentownership/source guards and Linux lane terminal before serial cold build. ActualpublishedOPEN/workflow readback must match before native launch.",
+    "scope": "Onlystatus PREPARED_NOT_OPEN\u2192OPEN andlaunch_authorized false\u2192true. All20hashpins,10preimagepins,modulepins,selectedidentities,allotherrequestvalues/controller/workflow/sourcefiles immutable."
+  },
+  "required_future_evidence": [
+    "Fresh root-owned source-bound Mac launch after Linuxterminal and actualpublication/readback guard. No unchanged retry of executedfailedprofiles.",
+    "NativeDarwinGoList/SDK/readonlyformat/sourceGit/compile and both exact normal/race streams must reach their original acceptance/final-integrity gates, with all required58test-subIDs pluspackagePASS per mode and zero skip/fail.",
+    "Preserve originalZIP/log/completeRAW/receipts/inputs/sourceSDK/final evidence; independent native review must report actual reached/missing boundaries. Python mocks/source review do not establish runtime readiness."
+  ],
+  "bounds": [
+    "No Go/SDK/nativeMac/controller-runtime/browser/probe/ref/publication operation was executed during this review. Source is UNADOPTED; formalapprovalfalse.",
+    "Darwin free+inactive page-count heuristic excludespurgeable and is not MemAvailable/immediateavailability/reservation. Nativevm_stat2stimeout/postcapture64KiB guard arecooperative; no Linuxmemorysubstitution.",
+    "Processgroups excludeescapeddescendants. EPERM/otherobservationerrors remainfatal; boundeddrain is not universalcontainment or proof of historicalMacV1cause.",
+    "Resourcepolling/outputbudgets/Go700MiBsoftp2/900schild1800sroot40minjob arecooperative; SDKsetup/artifactactions outsidecontrollerchildtracking, no hardRSS/outputreservation/wholehostaudit/continuoussourceSDK monitoring.",
+    "Same17payloadtree includes Windowsfiles butDarwinignores them. Windows942selectedPASS and oldMac/Linux94f4results do not qualify this newMacprofile.",
+    "No fullsuite/packagedapp/E2Eglobalsetup/realdata/backendhostileFS/physicalerasure/formal/protection/fullPR/serializedmerge/actualmain/activation qualification. NonWindowsnonUnixpermissivefallback remainsUNFIXED."
+  ],
+  "findings": [],
+  "authority_and_holds": "Rootsolepublisher/coordinator NEVERmain; global/source/integrationowner ACTIVE/workers_finishedfalse/unreconciled. No formalapproval,adoption,integrationtransfer. PreserveSEC026/GOV021/reviewerrecovery/auditconflict/PR177defaults/15futuremodules/CPS/practicalmail/privacyholds andalloldRAW/SDK/cache/drafts/indices. No paidAPI/licenseselection/secretenv/TLSstampingweakening/historyrewrite/refdeletion/oldrootcleanup."
+}

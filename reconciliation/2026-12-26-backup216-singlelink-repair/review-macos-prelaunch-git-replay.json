@@ -1,0 +1,99 @@
+{
+  "scope": "33 author contract methods executed. The one private-Git fixture used7 preserved Git responses; no actual Git/refs/Go/SDK/native/controller-runtime launch.32 other contracts run with their original mocks. Preserved writer real-Git RAW reviewed separately.",
+  "methods": 33,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "private_git_calls_replayed": [
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "init",
+      "--initial-branch=fixture"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "add",
+      "--",
+      "cmd/circula"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "-c",
+      "user.name=Private fixture",
+      "-c",
+      "user.email=fixture@invalid",
+      "commit",
+      "-m",
+      "Synthetic inventory baseline"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "add",
+      "--",
+      "cmd/circula/backup_verify.go",
+      "cmd/circula/lock_unix.go",
+      "cmd/circula/lock_windows.go",
+      "cmd/circula/lock_other.go",
+      "cmd/circula/backup_retention.go",
+      "cmd/circula/serve.go",
+      "cmd/circula/backup_retention_test.go",
+      "cmd/circula/backup_test.go",
+      "cmd/circula/backup_rollback_test.go",
+      "cmd/circula/backupcrypt.go",
+      "cmd/circula/zz_backup216_safety_regression_test.go",
+      "cmd/circula/zz_retention_current_keeper_test.go",
+      "cmd/circula/zz_probe_windows_controls_test.go",
+      "cmd/circula/zz_retention_remove_errors_test.go",
+      "cmd/circula/fileident_link_other.go",
+      "cmd/circula/fileident_link_windows.go",
+      "cmd/circula/zz_singlelink_windows_test.go"
+    ],
+    [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "commit.gpgsign=false",
+      "diff",
+      "--cached",
+      "--name-status",
+      "bf7ef558d0491b0a2c3aae6b5fdf9091b29e319b"
+    ]
+  ],
+  "source_receipts_sha256": "897cc3c406a10533d8aeea9d52d54cf9862b6b4be5d041150224a27fcc7a297d"
+}
