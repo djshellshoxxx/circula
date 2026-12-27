@@ -1,0 +1,15 @@
+{
+  "status": "FINISHED_RETAINED_COMPOSITION_PREIMAGE_PASS",
+  "manifest_sha256": "12aa342d17b4d24893c2b7c7e24cd4bdbfbc55b0de711e91cabf892dd895281e",
+  "path": "internal/api/export_memory_test.go",
+  "exact_entry": {
+    "bytes": 5834,
+    "git_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+    "git_mode": "100644",
+    "sha256": "3771c80ff4896133e4fe5e929e6977745b4e7c59b2daa89d81ade58e9944d9e4"
+  },
+  "source": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/original-native-capture/original-native/candidate-final-manifest.json",
+  "native_execution": false,
+  "native_qualification_transfer": false,
+  "denied_actions": []
+}

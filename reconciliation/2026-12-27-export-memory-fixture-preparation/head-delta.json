@@ -1,0 +1,15 @@
+{
+  "added_names": [],
+  "removed_names": [],
+  "changed_heads": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "5c83f803a86c01b8a1c9994f02d3437e276d2305",
+      "after": "e78d463468dacbcd1e524954d28bef72a5046ead"
+    }
+  ],
+  "changed_PR_heads_bases": [],
+  "PR_before": 35,
+  "PR_after": 35,
+  "semantic_coverage": "metadata only/incomplete29historicaluncertain"
+}

@@ -1,0 +1,25 @@
+{
+  "status": "SOURCE_PREPARATION_ONLY_NATIVE_UNEXECUTED",
+  "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "path": "internal/api/export_memory_test.go",
+  "old_sha256": "3771c80ff4896133e4fe5e929e6977745b4e7c59b2daa89d81ade58e9944d9e4",
+  "new_sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2",
+  "patch_sha256": "cbdf89083c8135484b9dc92d9484426c928226946044f23b3f04a864d5c277b6",
+  "old_Git_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+  "new_Git_blob": "40e47a3434f8cac7f29ca89defdaefebd817d190",
+  "fixture_duration_seconds": 120,
+  "production_duration_seconds_unchanged": 30,
+  "product_default_changed": false,
+  "rows_unchanged": 150000,
+  "native_or_Go_execution": false,
+  "exact_inverse_recovers_original": true,
+  "two_minute_budget_is_measured_sufficient": false,
+  "policy_threshold_approval": false,
+  "required_native_evidence": [
+    "Exact final intended combined source gofmt/compile with VCS stamping and correct package cwd",
+    "Native MacIntel CGO1 race TestExportStreamsWithBoundedMemory completes201 and every original size/digest/heap/buffer assertion",
+    "Native API TestFR095APIExportSizeAndDurationBounds including duration_limit503/spool cleanup and service TestFR095ExportDurationLimitFailsHonestly",
+    "Full current required CI and applicable native platforms before ordinary owner serialized integration"
+  ],
+  "not_adoption_or_source_owner_transfer": true
+}

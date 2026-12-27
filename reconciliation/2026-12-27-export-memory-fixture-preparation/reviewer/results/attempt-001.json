@@ -1,0 +1,95 @@
+{
+  "status": "FINISHED_SOURCE_ONLY_PRESERVATION_PASS",
+  "formal_review": false,
+  "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "checks": [
+    "origin path/ref and exact Git blob: internal/api/export_memory_test.go",
+    "origin path/ref and exact Git blob: internal/service/export.go",
+    "origin path/ref and exact Git blob: internal/service/service.go",
+    "origin path/ref and exact Git blob: internal/testutil/testutil.go",
+    "origin path/ref and exact Git blob: internal/service/fr095_bounds_test.go",
+    "origin path/ref and exact Git blob: internal/api/fr095_export_bounds_test.go",
+    "strict forward patch equals writer candidate",
+    "strict reverse patch recovers exact source",
+    "reject changed preimage without fuzzy matching",
+    "reject altered deletion even with correct preimage hash",
+    "reject incorrect hunk count",
+    "only the exact existing fixture setup and comment changed",
+    "all bytes before setup preserved",
+    "all bytes after setup preserved (every assertion and export body)",
+    "all assertion/skip call lines preserved exactly",
+    "protected region byte identical: synthetic_rows",
+    "protected region byte identical: sampler",
+    "protected region byte identical: digest_writer",
+    "protected region byte identical: export_download_buffered_assertions",
+    "150000 rows, archive floor, digest, buffered control and structural bounds retained",
+    "existing fixture hook accepts service.Config modifier and applies before service.New",
+    "production default remains 30 seconds with zero-only defaulting",
+    "service config zero defaulting intact",
+    "service duration refusal coverage intact",
+    "API duration 503 cleanup and privacy coverage intact",
+    "candidate remains test-only; duration is positive and finite; no added imports",
+    "passive guard observed no forbidden actions"
+  ],
+  "preimages": {
+    "internal/api/export_memory_test.go": {
+      "bytes": 5834,
+      "sha256": "3771c80ff4896133e4fe5e929e6977745b4e7c59b2daa89d81ade58e9944d9e4",
+      "git_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9"
+    },
+    "internal/service/export.go": {
+      "bytes": 19787,
+      "sha256": "ad71b7f33a8181a91127a715bb87e091058eda58f0041046697a2a54fdd51b53",
+      "git_blob": "c80ca641c549e4c5aa46d217a7c93e3c5d6e444b"
+    },
+    "internal/service/service.go": {
+      "bytes": 10378,
+      "sha256": "0cb24028b910d45d89a5bfc577c6211a937155f8ca086271641b5c28da96824a",
+      "git_blob": "f60a2bc8e11bce260ffd6256286d01ef141e9823"
+    },
+    "internal/testutil/testutil.go": {
+      "bytes": 5430,
+      "sha256": "3e6c19d3b4765b20f5be77287b277fc4bb03e9b09a2243458b3df2323f0a5728",
+      "git_blob": "d9d8f97fd86fb9677e1b9ed8a9af2cbd9f4b0c1d"
+    },
+    "internal/service/fr095_bounds_test.go": {
+      "bytes": 11222,
+      "sha256": "5bf8691503bc6600823cee28e3764f45942d7204eb786e0467163ec02df093fa",
+      "git_blob": "8aef8c91c6629906bb580ccd335627cb1da22d19"
+    },
+    "internal/api/fr095_export_bounds_test.go": {
+      "bytes": 15962,
+      "sha256": "99e54df1c35b4b196722c609b802bfa9990bd526bd0d3b587628f9d8a83ebc17",
+      "git_blob": "f0e66bb2a3e792b3f642ce2e2419c9f6c14c3d1a"
+    }
+  },
+  "patch_sha256": "cbdf89083c8135484b9dc92d9484426c928226946044f23b3f04a864d5c277b6",
+  "candidate_sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2",
+  "candidate_git_blob": "40e47a3434f8cac7f29ca89defdaefebd817d190",
+  "prefix_sha256": "52d0a5730bd297d6d6b00779271ac05710f228ed985805e450bae2c5384ba088",
+  "suffix_sha256": "2d4f53deba5b96c59aabef1b7d5905d48c8facd0888c0eba815927122722eafb",
+  "protected_region_sha256": {
+    "synthetic_rows": "8fa727db95fd26614f7d6fa9824cb937b3a0da280445db1d6ba7f32fac90f2f2",
+    "sampler": "bc14b4d2922c286b594163f23b7ba93c011bc7f0773bccb595e53ffdb85f80be",
+    "digest_writer": "2b82d48145f7e12a2a153611df47415126b9c280e07f373f00d47bc2ca34c823",
+    "export_download_buffered_assertions": "30fa8a4e6a7510dd8de5df1b1249adb5d157bfeab799b7aa6bdf19773be79cad"
+  },
+  "assertion_call_lines": [
+    "\t\tt.Skip(\"writes a large export\")",
+    "\t\twantStatus(t, rec, 201)",
+    "\t\tt.Fatalf(\"test premise: archive of %d bytes is too small to measure\", ex.Bytes)",
+    "\t\tt.Fatalf(\"download: %d, %d bytes, checksum match %v\", dl.code, dl.n, hex.EncodeToString(dl.h.Sum(nil)) == *ex.SHA256)",
+    "\t\t\tt.Error(err)",
+    "\t\tt.Fatalf(\"test premise: the sampler missed a buffered export (%d of %d bytes)\", buffered, held)",
+    "\t\tt.Errorf(\"export not streamed: heap grew %d (create) / %d (download) bytes for a %d byte archive\", create, download, ex.Bytes)"
+  ],
+  "rejection_results": {
+    "wrong_preimage": "wrong exact preimage",
+    "wrong_context": "context/deletion mismatch",
+    "wrong_count": "hunk counts mismatch"
+  },
+  "native_go_format_compile_runtime_executed": false,
+  "120_seconds_measured_sufficient": false,
+  "denied_actions": [],
+  "scope": "new reviewer directory only; no product adoption or integration authority"
+}

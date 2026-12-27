@@ -1,0 +1,23 @@
+{
+  "status": "FINISHED_METADATA_SCOPE_CONSISTENCY_PASS",
+  "checks": [
+    "writer-preservation not overwritten",
+    "composition main/path and exact old entry agree with independent source result",
+    "composition disclaims application and qualification",
+    "writer hashes agree with independent result",
+    "writer declares unexecuted native and unmeasured sufficiency",
+    "README: source-only scope",
+    "README: unmeasured finite budget",
+    "README: no acceptance transfer",
+    "no forbidden actions",
+    "attempt result not overwritten"
+  ],
+  "sha256": {
+    "README.md": "912d06cb6327e90274355dadd900dca87fa450a122c8f7319e9cd30b75a46729",
+    "composition-preimage.json": "eac03b07b4fe636d5cbec13f4e080a326812edc9c4347d4da79452640f348982",
+    "writer/preservation.json": "129c0ea1fae56923ad2b09ebc51e1cea297f65a3c80fbf290fda8aef37cef26a"
+  },
+  "historical_original_map_crosscheck": "pending separate retained evidence if supplied; no runtime acceptance transfer",
+  "denied_actions": [],
+  "native_execution": false
+}

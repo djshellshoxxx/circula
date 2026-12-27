@@ -10,8 +10,8 @@
     {
       "id": "CORE-export-memory-fixture-preparation-20261227",
       "owner": "circula-export-memory-fixture-preparation-root-20261227",
-      "status": "active_isolated_source_aid_preparation",
-      "workers_finished": false,
+      "status": "released_reviewed_fixture_source_aid_native_unexecuted",
+      "workers_finished": true,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "scope": "ONE new isolated unheld fixture source-aid preparation only for observed mainMacrace export-memory application-duration collision. Own new reconciliation namespace/localroot; do not edit product checkout/refs/PRs/adopt or transfer global source/integration authority. Preserve production30s/default duration and all existing memory/bytes/checksum/buffer controls. No Go/native/Actions/workflow/profile execution or oldprofile edits.",
       "owned_paths": [
@@ -20,9 +20,25 @@
       ],
       "acceptance": "Pinned exact source; minimal finite test-only duration fixture hook through existing NewEnvConfig; exact inverse patch preservation of every assertion/150000rows/control; independent source+Python preservation review; nativeUNEXECUTED explicit; durable aid and release.",
       "ownership_basis": "Own priorMacscope explicitlyreleased/allownworkersFINISHED; newnamespaceabsent/no existing active fixture-preparation record, no product-source ownership claimed. GlobalACTIVE/unreconciled and allholds preserved.",
-      "next": "Prepare exact isolated aid; independent review; release for actualowner adoption/native qualification on intended combinedsource.",
+      "next": "Source-preparation scope RELEASED/allownworkersFINISHED. Preserve aid/originalreview inputs. Next eligible isolated genuineNEWsource nativeprofile feasibility/preparation may qualify exactfixtureaid+fullintended711 source with independentcontrolreview and freshclaim/admission; neverrerunoldCLOSEDprofiles/mainCI ortransferoldacceptance. Actualsource/integrationowner adoptscoherent aidsONCE/freshpreimages/newerwork/TRACEasneeded/fullcurrentCI/nativeformalprotection/serializedguardedmerge+separateactualmain. 120s unmeasured per-export, not totaltestcap orproductthresholdapproval.",
       "branch": "automation/circula-coordinator",
-      "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227"
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227",
+      "writer_finished": true,
+      "independent_reviewer_finished": true,
+      "result": "Minimal one-testsetup sourceaid prepared: existingNewEnvConfig/finite120sper-exportfixture only; allother5834Bpreimageoutsidehunk/existing150000rows/assertions/sampler/digest/buffercontrol preserved.6sourcepreimages/strictpatchinverse+malformedpreimage-context-countreject/27Pythonpreservationchecks+metadata+old711preimagechecksPASS. No Go-format-compile-native/runtime pass;120s sufficiencyUNMEASURED. Productdefault30s/negativeboundscoverage unchanged. No productsource/ref/PR/adoption/globaltransfer/CIrerun/workflow/profile/activation/deploy.",
+      "review": {
+        "report_sha256": "a306d608a40b80b857ed4656b209286a9fc8d3cf8a13cb7f0f6052f97e8c7af8",
+        "manifest_sha256": "9f9836babb88704565f3ee3ee79a5ee1d57a31c149f2ae6fc2ed79cdca38290e",
+        "preservation_checks": 27,
+        "validation_attempts": 3,
+        "forbidden_actions": 0,
+        "Go_native_executed": false,
+        "formal_approval": false
+      },
+      "patch_sha256": "cbdf89083c8135484b9dc92d9484426c928226946044f23b3f04a864d5c277b6",
+      "source_preimage_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+      "candidate_blob": "40e47a3434f8cac7f29ca89defdaefebd817d190",
+      "handoff": "reconciliation/2026-12-27-export-memory-fixture-preparation/README.md"
     },
     {
       "id": "CORE-backup216-main-combination-macos-20261227",

@@ -1,0 +1,6 @@
+{
+  "status": "FINISHED_SOURCE_ONLY_PRESERVATION_PASS",
+  "check_count": 27,
+  "patch_sha256": "cbdf89083c8135484b9dc92d9484426c928226946044f23b3f04a864d5c277b6",
+  "candidate_sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2"
+}

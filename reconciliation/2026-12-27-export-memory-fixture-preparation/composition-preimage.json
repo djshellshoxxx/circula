@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE_PREIMAGE_COMPATIBILITY_ONLY",
+  "actual_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "prior_selected_native_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "prior_original_mac_artifact": 17981502358,
+  "manifest_sha256": "12aa342d17b4d24893c2b7c7e24cd4bdbfbc55b0de711e91cabf892dd895281e",
+  "path": "internal/api/export_memory_test.go",
+  "old_entry": {
+    "bytes": 5834,
+    "git_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+    "git_mode": "100644",
+    "sha256": "3771c80ff4896133e4fe5e929e6977745b4e7c59b2daa89d81ade58e9944d9e4"
+  },
+  "same_preimage_in_main_and_711": true,
+  "aid_application_or_tree_produced": false,
+  "native_qualification_transfer": false,
+  "TRACE_regeneration_or_check": false,
+  "next": "Actual owner composes once with latest sources and checks/regenerates TRACE only as required on final intended source; native/fullCI required."
+}
