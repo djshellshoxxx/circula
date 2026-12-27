@@ -8,6 +8,24 @@
   "integration_owner": "codex-autonomous-01a2318d-20261201",
   "tasks": [
     {
+      "id": "CORE-backup216-main-combination-linux-20261227",
+      "owner": "circula-main-combination-linux-root-20261227",
+      "status": "active_isolated_combination_qualification_preparation",
+      "workers_finished": false,
+      "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+      "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+      "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+      "source_union_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+      "scope": "ONE new isolated actual-main+33PR216candidate source-entry combination preparation/selectedLinuxnormal-race qualification only. New own prefix/workflow/localroot; no productref/PR/sourceadoption/integrationtransfer/heldscope/oldprofile edits. Existing activeglobalowner unchanged. TRACE generatedONCE on complete intended private source combination plusreadonlyfreshness; finalderivedTRACE/tree observed/boundbeforetests.",
+      "owned_paths": [
+        "reconciliation/2026-12-27-backup216-main-combination-linux",
+        ".github/workflows/circula-backup216-main-combination-linux.yml",
+        "local circula-backup216-main-combination-linux-20261227"
+      ],
+      "acceptance": "Independent source/preparation review beforeOPEN; exactmain2711+33payloads→2729 pretrace479 metadata; all28main-onlypaths preserved; generateTRACEonce/readonlyfreshness; normalGitconfig/GOMOD-explicitGitDirWorkTreeIndex/stampingenabled; selected27retentioncontrols+currentmainreadiness/backup-status/preflight controls normal/race/fullJSONIDs; completeRAW/input/sourceSDK/finalchecks/cooperativebounds/independentnative review. No fullsuite/otherplatform/formal/protection/main/adoption claims.",
+      "next": "Stage exact33payloads +originalmain preimages andfreshmainreadinesssource; reuse unchanged validcontroller helpers, adaptnewcombination/TRACEstage/selection withguardedmocks/privateGitfixture; reviewbeforeanyhostedexecution."
+    },
+    {
       "id": "CORE-backup216-main-composition-review-20261226",
       "owner": "circula-main-composition-review-root-20261226",
       "status": "released_source_metadata_composition_assessment_only",
