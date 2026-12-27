@@ -1,0 +1,72 @@
+{
+  "classification": "SOURCE_UNION_METADATA_ONLY_MAIN_TRACE_UNREGENERATED_NOT_MERGE_READY",
+  "candidate_changed": 34,
+  "modified": 16,
+  "added": 18,
+  "shared_changed": [
+    "docs/TRACEABILITY.md"
+  ],
+  "other33_main_matches_base": true,
+  "main_only_changed": [
+    "cmd/circula/backup_status.go",
+    "cmd/circula/ops_readiness_test.go",
+    "docs/ops/backup-restore.md",
+    "sdk/rust/Cargo.lock",
+    "sdk/rust/crates/circula-conformance/src/acceptance.rs",
+    "sdk/rust/crates/circula-conformance/tests/fixtures/go_json_vectors.json",
+    "sdk/rust/crates/circula-conformance/tests/go_json_differential.rs",
+    "sdk/rust/crates/circula-conformance/tools/gen_go_json_vectors.go",
+    "sdk/rust/crates/circula-core/src/ledger.rs",
+    "sdk/rust/crates/circula-core/src/lib.rs",
+    "sdk/rust/crates/circula-core/src/snapshot.rs",
+    "sdk/rust/crates/circula-core/tests/ledger_error_codes.rs",
+    "sdk/rust/crates/circula-core/tests/ledger_exit.rs",
+    "sdk/rust/crates/circula-core/tests/ledger_proposal_gates.rs",
+    "sdk/rust/crates/circula-core/tests/ledger_proposals.rs",
+    "sdk/rust/crates/circula-core/tests/snapshot_verify.rs",
+    "sdk/rust/crates/circula-crypto/Cargo.toml",
+    "sdk/rust/crates/circula-crypto/src/backup.rs",
+    "sdk/rust/crates/circula-crypto/tests/backup_scrub.rs",
+    "sdk/rust/crates/circula-crypto/tests/cps013_worked_examples.rs",
+    "sdk/rust/crates/circula-crypto/tests/known_answer.rs",
+    "sdk/rust/crates/circula-wasm/README.md",
+    "sdk/rust/crates/circula-wasm/src/eval.rs",
+    "sdk/rust/crates/circula-wasm/src/eval/preflight.rs",
+    "sdk/rust/crates/circula-wasm/src/ffi.rs",
+    "sdk/rust/crates/circula-wasm/tests/canonical_integers.rs",
+    "sdk/rust/crates/circula-wasm/tests/error_hygiene.rs",
+    "sdk/rust/scripts/portability-matrix.sh"
+  ],
+  "preserved_main_only_changed": 28,
+  "union_leaves": 2729,
+  "union_metadata_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+  "source_payload_delta": 33,
+  "unresolved_derived_trace": "docs/TRACEABILITY.md remains exactmain blob, MUST regenerate once on complete intended combination; notresolved/fullcandidate qualification",
+  "structural_collisions": [],
+  "commands": [
+    {
+      "command": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "update-index",
+        "-z",
+        "--index-info"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "--git-dir=/workspace/scratch/7b1543290b2c/circula-currentmain-preservation-20261225/native-objects.git",
+        "write-tree",
+        "--missing-ok"
+      ],
+      "exit": 0,
+      "stdout_sha256": "bb7a6e9dfaf683cd1a50ccb5b3f9c55de5476f437505ece0697ee233e52c99c6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limits": "Sparse Git leafmetadata with missing unchangedblobcontents allowed; no fullcheckout/originalcommitancestry/Goformat-build-runtime/fullCI/formal/adoption. Additive nativeobjects/newindex only; alloldrefs/worktrees/indices/RAW preserved."
+}

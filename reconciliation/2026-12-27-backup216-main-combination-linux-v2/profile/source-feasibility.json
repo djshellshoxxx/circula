@@ -1,0 +1,12 @@
+{
+  "status": "PREPARATION_SOURCE_FEASIBILITY_ONLY",
+  "primary_tag": "go1.26.12",
+  "VCS_test_support": "Go-primary/src/cmd/go/internal/load/test.go lines277-304 inherits package BuildInfo or calls setBuildInfo. pkg.go explicit buildvcs=true includes VCS even for tests (issue52648) and records vcs/revision/modified. Original package is main; BuildInfo path can be original PACKAGE or generated PACKAGE.test on the documented DefaultGODEBUG branch.",
+  "ELF_reader_support": "Go-primary/src/debug/buildinfo/buildinfo.go ReadFile and ELF NewFile branch support native Linux retained test binaries. Actual go version -m output must independently pass strict metadata predicates.",
+  "generator_flags": "Actual-main scripts/traceability/main.go: -head, -o, -check. -check overrides option head with header recorded in existing report; generation receives full exact MAIN and check receives same explicit argument, so recorded and supplied input provenance are identical.",
+  "SDK_binding": "Six native binaries go/gofmt/compile/link/asm/cgo hashed at binding and each phase. go tool test2json is resolved by the exact SDK driver; no guessed static path. Derived builtin formatter executable/source is not independently archived or hashed by this profile.",
+  "limitations": "Static source feasibility and private Git/mocks do not establish native test outcomes. No local Go/Node/SDK/browser/wrapper execution or probe. No whole SDK source rehash or continuous monitor. Source/input/SDK phase gates plus final read-only direct integrity snapshot; cooperative resource/poll/group bounds only.",
+  "V2_cwd_fix": "Go1.26.12 cmd/go/internal/test/test.go cmd.Dir=a.Package.Dir. Actual-main upgrade_test.go seedV1Database reads ../../internal/store/migrations/0001_init.sql. Retained binary list/runtime must run from SOURCE/cmd/circula; root Git/module ENV is unchanged and SOURCE restored in finally. Compile/metadata/GoList/source guards remain repository root. No product/test assertion changes.",
+  "V2_TRACE_reuse": "Reuse native V1 generated full bytes SHA24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67/blob b872e5389370c9fd0cea825001d33e776f6e5b35. V2 Go write/generation commands zero, read-only freshness one, final tree must equal711dadb7c09af8cb98a7990173c243b922cebc7c. V1 original generator proof remains frozen.",
+  "V2_fetch_depth": "Source fetch-depth1 contains exact MAIN original commit and tree; ordinary private candidate sole parent MAIN needs no earlier ancestry. No full original ancestry claim."
+}

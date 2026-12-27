@@ -1,0 +1,794 @@
+{
+  "approved_changes": [
+    "New V2 namespace/message/workflow/evidence roots only; PREPARED authority remains frozen.",
+    "Retained-binary test-list and test2json calls alone use SOURCE/cmd/circula via narrow helper; complete root ENV remains unchanged; SOURCE restored in finally after success, RuntimeError and KeyboardInterrupt. Compile/buildinfo/GoList/Git/source/final hashing remain root.",
+    "Actual-main seedV1Database relative migration fixture and Go1.26.12 primary cmd.Dir=a.Package.Dir source bytes are pinned; source/test bodies and all62 selected IDs unchanged.",
+    "Reuse exact original V1 native TRACE332920B/SHA24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67/blob b872e5389370c9fd0cea825001d33e776f6e5b35 and original observed tree proof. V2 generator writes0, exact read-only freshness1, known711 tree before ordinary new sole-parent MAIN candidate.",
+    "Source fetch-depth1 retains original MAIN object/tree sufficient for fresh private candidate sole-parent binding; no original full ancestry claim.",
+    "Ordinary global/system configuration retained without suppression or hook/signing bypass; GOMOD/GitDirWorkTreeIndex remain root, Go1.26.12 linuxamd64 CGO1/stamping/clean VCS/discovery/sourceSDK phase gates unchanged.",
+    "Each fresh normal/race binary requires exact31roots31subs (62 named PASS identities) plus package PASS/exit0/stderr0/zero skipfailunknownduplicate, separate strict metadata/race settings and exact two compiles/two target runtimes.",
+    "Admission, cooperative capacity/deadline/output/process controls, original complete RAW/input/binary retention, malformed event failure accounting and nonoverwrite retained."
+  ],
+  "bindings": {
+    "V1_reused_preparation_review_sha256": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23",
+    "controller_sha256": "d0fca61d206cb442d6808e90c89fcdc3c8cb66ec867891a9724b3b2b77d0936d",
+    "independent_PREPARED_report_sha256": "49baf518c3c3d2dcf5c8540349c93962fd59768c653957851277938af0ce0dca",
+    "independent_delta_report_sha256": "0f8aa2b6205eef0f4ff31dbb3947bbe9ca1571491bdc18e2b7fca776fd7325f0",
+    "request_PREPARED_sha256": "30fc138853fe1ce03d81d2aa8a9a4d08498f640f146200ded390e75b55d9889c",
+    "reviewer_final_script_sha256": "d08dca1e45dce2e343d4d761678aa29fc8b5aae81c5738caf448822b51d6b3c4",
+    "workflow_sha256": "7a7265d9199c2343d3be140f126027354fd83988fd5c4abd3ff223e0f322fd82",
+    "writer_freeze_sha256": "7cfb762104eee46a66dfc2c15f38dd53f33932a0feccfd210d473e2bb03fef08",
+    "writer_notes_sha256": "ac3dbed4bd975f9fa37f38dc1c62e28065de36b2ba4419a72715a8747306ef1f"
+  },
+  "failure_integrity_bounds": {
+    "after_verified_full_stage": "Full2729 expected paths are observed, including18 additions and exact reused TRACE; freshness failure remains failure, never PASS.",
+    "before_full_stage": "Baseline plus each intended/touched source path is directly hashed; no claim that not-yet-created untouched additions were directly observed before creation.",
+    "package_runtime_failure": "Helper restores root before failure accounting/final source observations."
+  },
+  "limits": [
+    "Source/preparation approval only. No V2 native/fullsuite/fullCI/formal/protection/other-platform/main/adoption/held-scope acceptance. Root must independently inspect original hosted artifact/API/log/RAW, executed OPEN inputs, retained binaries/SDK/source and strict62-ID normal/race outcomes later.",
+    "Private ordinary Git fixtures and synthetic event/composition/failure mocks are preparation only; no original actual-main checkout/full ancestry or local Go/SDK execution.",
+    "Six SDK executable phase hashes are not whole-SDK/source-module rehash or continuous audit; derived builtin test2json formatter executable/source is not separately hashed/archived.",
+    "Capacity/deadline/output/process groups are cooperative bounds, not reservation/hard RSS-output limits/whole-host cleanup/escaping descendant containment. Uncatchable controller loss and spawn windows remain outside guarantees.",
+    "Full private original source/RAW/binaries/cache remain private; source/integration owner ACTIVE and all policy/privacy/future/activation holds unchanged. V1 failed result and closure stay frozen.",
+    "Reviewer attempts001/002/004/006 failed only reviewer harness assumptions; scripts and failure records retained. Successful independent reports003/005 supersede those assumptions. Import-created __pycache__ preserved and excluded from pinned/native/publication inputs; later imports disable bytecode. Earlier reviewer stdout/stderr exist in original tool responses rather than separately captured original filesystem RAW; real Git RAW streams were separately retained."
+  ],
+  "pins": {
+    "all_hashes": {
+      "Go-primary/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "Go-primary/src/cmd/go/internal/load/pkg.go": "491a48b7370d0ecb2913baeb549d4c659bc2acd83979162a253b170778db7ffa",
+      "Go-primary/src/cmd/go/internal/load/test.go": "eda795c8e745df03c8265b9f030dc057900104dfa2df89cfc5112fc77b0dc42e",
+      "Go-primary/src/debug/buildinfo/buildinfo.go": "cbc672615b67d47a32ddb5b193edd31603bf6c5e30b3497e9d33c91760f2a003",
+      "cwd-proof/go-test-primary.go": "3dfaccd644f4ac97129b3112834018216eba50fd8359d831b103633656e2314c",
+      "cwd-proof/upgrade_test.go": "f87faf996477423bcb1981d6ae7557b6b783dd7710a677b8b3fe534637b8444b",
+      "generated-TRACEABILITY.md": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67",
+      "main-inputs/Makefile": "3760ba8223ccc6f6f0362070c2b4b73be11e7b19ad7471667111d233fd2e32a2",
+      "main-inputs/cmd/circula/backup_status.go": "2813554dd3ea595679abf7e967e01eceaf35332b465ac3cc0dff2d2974a573aa",
+      "main-inputs/cmd/circula/ops_readiness_test.go": "b9d91e52cc6addf98f21b322a22f2e81de65d07357a3ecbf0f514161994a8e40",
+      "main-inputs/go.mod": "480aca5014dec7512c91a41349afc49cbd9c8add0056ce6437bac8a99417ef23",
+      "main-inputs/go.sum": "06cdbc3daf057563e68b6b1d8e46d3427163cb3ecf11b5c0d070710580227330",
+      "main-inputs/scripts/traceability/main.go": "b4e9966a719999e74b3edeff284b5a95f50a0dbb11fdf9ef35c15457e51c5c97",
+      "main-tree.json": "d616e8a0de3a649dfdd3507a0d0fa650f20a83e099f5ca6a883763f2c52e8e8c",
+      "native_controls.py": "48d0d29a3bb75c9c10264b844ba066bcfb4e0a4dd46b7d6d46f52e547d1caa3a",
+      "path-matrix.json": "2cb8b8322ec332431ac7dd9c8852f2d4167d72d0a99ebb1fa7385881e0f9dd6d",
+      "payloads/cmd/circula/alert_rules_test.go": "b4e571b2ad185a06dcee4dfa588631671a67a5ccc1a02b653cdeb4503a901726",
+      "payloads/cmd/circula/backup_path_hardening_test.go": "d86eae5a88307c68ae7a57a61da5e19c02f545e5d1d284255f4d47fb6fb69b15",
+      "payloads/cmd/circula/backup_retention.go": "afe37254c1244b7b5c90e232626fbf51d0750e8262c54d7b449b21606ccb2fbc",
+      "payloads/cmd/circula/backup_retention_test.go": "57c9ee33f34730fb194367d0d80b85a4b6df5390ab52fa526f66c827dc806773",
+      "payloads/cmd/circula/backup_rollback_test.go": "b6261f56c059dbb35114417817cba4380c9f758454e6e1ef37e59da603174afd",
+      "payloads/cmd/circula/backup_schedule_metrics_test.go": "4ccbe2fce59849420ae83da164337570de6f39cac825070364042a12bea93074",
+      "payloads/cmd/circula/backup_test.go": "b5a7024d2d511cdefa5ea7fac977655695b8748c9357a34ab6464c4e7f0e1ffd",
+      "payloads/cmd/circula/backup_verify.go": "319d993804c1a8f85341dc3f6cbff93f5786356ba190d596663aa18928605811",
+      "payloads/cmd/circula/backup_verify_test.go": "a01d509a5d556db2556cadfce4eb6645a4396c56aacb7dc7c2e374101e713489",
+      "payloads/cmd/circula/backupcrypt.go": "2e3a1699ced2510e6975ca6ab7f8c0fd8d4205c9e73d9afe23682de410837365",
+      "payloads/cmd/circula/commands.go": "184eb3f2d5b9c452eda605be06db2bd0f6eb2ab62b83ab76f3009b9f165962c8",
+      "payloads/cmd/circula/config.go": "938cb682b715a5f23297470fac86ecc396be42e5903d56adbb7fa9943b81e5fb",
+      "payloads/cmd/circula/config_test.go": "fc4c3bed0317daef19f613ab8ce7fa0d519865427cab53176ee6da1d30b4a1a2",
+      "payloads/cmd/circula/fileident_link_other.go": "3ceb2dc807125acf60e8150a91587f7e825a4bea1330e519a126bc9fc17ee249",
+      "payloads/cmd/circula/fileident_link_unknown.go": "1cd41c2b2f1ec4b58465cd695b02957634bb1a3b69ba8523cc3781cc97b0107c",
+      "payloads/cmd/circula/fileident_link_windows.go": "fec92a16d5d116a130b9de79e04eb9893642db0c71ea9d0e351463d112f7d2e3",
+      "payloads/cmd/circula/lock_other.go": "a48b1ec567ceca151d3e205f9014d77c434470284de97eba1a8275d19eca9ef3",
+      "payloads/cmd/circula/lock_unix.go": "cd356c2d9712ed0f2787747479ea77dbf031f62e55b1e47eaaac8d43b9383f7b",
+      "payloads/cmd/circula/lock_windows.go": "a4361cc441159af1ef8f5738c5edbe1d4b5eb286c11f612e5b887531e485114d",
+      "payloads/cmd/circula/metrics.go": "6c94f05480b2687b7573befc6b93bf202f586480f2495b036117a196c7e2768d",
+      "payloads/cmd/circula/restore_recovery.go": "0e21112df673be843db85cdcfb97ac5b2b76fd3887510bad89df2fb74a828573",
+      "payloads/cmd/circula/restore_recovery_test.go": "9236f4afefdb2a0ff6a556a687672dee7bba390881f4ea53cb60a4de469746fe",
+      "payloads/cmd/circula/serve.go": "94bc9beb66ab3d27145992fcf5570cc7af7d3f5955c7a18ac8bebddf6800c4ba",
+      "payloads/cmd/circula/snapshot.go": "204a050860467a3da584075a92f50dd7fd6a6d463d187041b08241dfe9c2d497",
+      "payloads/cmd/circula/zz_backup216_safety_regression_test.go": "485f8a0e0e815648cd4750a6519708cd5061a957b22fba3aa6d5bb5ee9e8f06e",
+      "payloads/cmd/circula/zz_probe_windows_controls_test.go": "c4efeeb2d04c6e1a40e6cfc36b7cd7038caa079b2eac016eb6e236970a51b211",
+      "payloads/cmd/circula/zz_retention_current_keeper_test.go": "bc67951c16438ae94ef25f644bee5d3c77bfb7084b6d1227055e01632deb1ac3",
+      "payloads/cmd/circula/zz_retention_remove_errors_test.go": "fc968efc88a7ae6eec0b2b4670b85faac4c5ae2e37fa696db4b85cc4d6010d38",
+      "payloads/cmd/circula/zz_retention_windows_links_test.go": "a3421a329f3ee626fccf0857f482c202c3be4f939f7396b806cf8690f5927533",
+      "payloads/cmd/circula/zz_singlelink_supported_test.go": "4a732ef20a602a157851f90690dde5e930f4093f544bdf4a43b5edd7e544de62",
+      "payloads/cmd/circula/zz_singlelink_unknown_test.go": "65ca081dbac8bc21d1b047af48ebaee531f09397ad4064359654e8adedc8044d",
+      "payloads/cmd/circula/zz_singlelink_windows_test.go": "27cf239f82c52d03d8fbbf99d970b05aaf27c3e7270735f69a5ab7cbce6bd13e",
+      "payloads/docs/ops/alerts/circula.rules.yml": "084eae21148e432f63040d0f2616e980ccafaee26792a8d0f8579c5d4d2d66cf",
+      "preimages/cmd/circula/alert_rules_test.go": "ff66980a48aeb332ad87bee53e004806dfb4f8574990194808be9bd6db13ee6b",
+      "preimages/cmd/circula/backup_path_hardening_test.go": "fe0f3f67bff022b81abda2b74a62c45faca1ae6d6b8725e86507073b26c51100",
+      "preimages/cmd/circula/backup_rollback_test.go": "270c0b4e8253ad6a17639da9bc2c80518c9112fc4be45a985d544de9fc419c4f",
+      "preimages/cmd/circula/backup_test.go": "d051e8dc492dc5337a56bf3eb0a7fd53c01b2bbb6d1d71fded7b70edacc76c68",
+      "preimages/cmd/circula/backupcrypt.go": "e46270ab7f07f32895fc00d2c8967ebbffe4e180cc21320c6d9a40841d284259",
+      "preimages/cmd/circula/commands.go": "4aefde6de0708b74bd7fcc38613dc9e5bfdc491f68b887278f8cd725dd249f8a",
+      "preimages/cmd/circula/config.go": "e447cee692311bfec047363faf0106d662ab2792aae6283029ab94dcfaa5cca6",
+      "preimages/cmd/circula/config_test.go": "837508e76d19caf67a3cc9d444266bb087a8e616ab08c9c40646bae84c939662",
+      "preimages/cmd/circula/lock_other.go": "ae3a17c77ab7b51b125c05ba11ebba271c4469ea3339383d0621df8df1d9b9a4",
+      "preimages/cmd/circula/lock_unix.go": "7b22d70aead0ff1098b2e346379059f81231fd5ca121c882f7af33b5d2f6cfe0",
+      "preimages/cmd/circula/lock_windows.go": "8534bb46e4bd7b024e04dc5d2b451bbc9a6a52df687948318e5bcd43c08df73e",
+      "preimages/cmd/circula/metrics.go": "38abab6da29d9bfe5c3bba781bcac29a32978f4c59389c3b0352158993c8fae3",
+      "preimages/cmd/circula/serve.go": "76dc53a9c6f52926365f557970849ed69a3db37bbd4be1520c4a3b63f2bdbe49",
+      "preimages/cmd/circula/snapshot.go": "54e2f6b9a21965c91e754c788c797c5c9cba79ccc6d8ca4faae92d21a001a952",
+      "preimages/docs/ops/alerts/circula.rules.yml": "8eb503a4e92a3f5edd36fa230ed84a2b959ad5bc7e6102c8f72c26bb66cfaab5",
+      "qualify.py": "d0fca61d206cb442d6808e90c89fcdc3c8cb66ec867891a9724b3b2b77d0936d",
+      "request.json": "30fc138853fe1ce03d81d2aa8a9a4d08498f640f146200ded390e75b55d9889c",
+      "run_guarded_mocks.py": "4ac43d3ba910f08bd5b684f36fa5f79bd1a11c6b51a883d7ea9cf8cb011c963c",
+      "run_private_git_fixture.py": "039a277d8aa004da4b69c2ea8621edd365b84a126000a8f5b3513849468792ce",
+      "runtime.py": "3b240ab6a7ffdbfb14f07f30382b6fc5116e0d72c1901833bb1818e853527349",
+      "selection.json": "b53f865897a34d8b648e25af245a9371a35d88774a2cf99d41b409934952cf44",
+      "source-feasibility.json": "a6143daef02206bb11599beab967c405f06c068298504d8c0f4fca460ce30dd9",
+      "trace-reuse-proof.json": "d0d95f2d7c5ab0fe0d79fdae6edc0d214077b7ef20b2d8a8ee4a4a7742d46e0f",
+      "union-proof.json": "6b656fa5a4e2bafd5bc25ab58aa35d944d12f631ee3d7bf5550d026995edb00e",
+      "workflow.yml": "7a7265d9199c2343d3be140f126027354fd83988fd5c4abd3ff223e0f322fd82",
+      "writer-tests/test_controller.py": "7c68edd8f8e70d44b6561f4b0e541cfc4157c0c6fe8f81e4f8ea66e53573886f",
+      "writer-tests/test_native_controls.py": "be46ce6b12650a43b63c47bdd3b4e4c1b4e019b7549fdabf260ff7a15dd2ec00"
+    },
+    "all_immutable_freeze_snapshot_files_match": true,
+    "mandatory_inputs": 75,
+    "request_plus_pins": 76
+  },
+  "prelaunch_blockers": [],
+  "reviewer": "main_combo_v2_prelaunch_20261227",
+  "reviewer_state": "EXPLICITLY_FINISHED exact frozen PREPARED review before root OPEN; root sole publisher; no edits to profile/source/old profile.",
+  "source": {
+    "added_absent_paths": 18,
+    "aid_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
+    "final_nonTRACE_unchanged": 2728,
+    "full_final_leaves": 2729,
+    "full_final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+    "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "main_leaves": 2711,
+    "main_only_paths_preserved": 28,
+    "main_paths_outside_aid_TRACE_preserved": 2695,
+    "main_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "preTRACE_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "pure_stdlib_full_Merkle_reconstruction": "PASS",
+    "unchanged_current_main_reference_inputs": 6,
+    "unchanged_main_preimages": 15,
+    "unchanged_original_payloads": 33
+  },
+  "status": "APPROVED_PRELAUNCH_SOURCE_AND_PREPARATION_ONLY",
+  "task": "CORE-backup216-main-combination-linux-20261227",
+  "verification": {
+    "final_freeze_assertions": 159,
+    "final_freeze_checks": [
+      {
+        "PASS": true,
+        "check": "writer explicitly finished freeze"
+      },
+      {
+        "PASS": true,
+        "check": "authority remains root PREPARED"
+      },
+      {
+        "PASS": true,
+        "check": "exact frozen request prior guarded admission"
+      },
+      {
+        "PASS": true,
+        "check": "exact75 frozen mandatory pins"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin Go-primary/LICENSE"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot Go-primary/LICENSE"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin Go-primary/src/cmd/go/internal/load/pkg.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot Go-primary/src/cmd/go/internal/load/pkg.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin Go-primary/src/cmd/go/internal/load/test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot Go-primary/src/cmd/go/internal/load/test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin Go-primary/src/debug/buildinfo/buildinfo.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot Go-primary/src/debug/buildinfo/buildinfo.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin cwd-proof/go-test-primary.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot cwd-proof/go-test-primary.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin cwd-proof/upgrade_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot cwd-proof/upgrade_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin generated-TRACEABILITY.md"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot generated-TRACEABILITY.md"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/Makefile"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/Makefile"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/cmd/circula/backup_status.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/cmd/circula/backup_status.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/cmd/circula/ops_readiness_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/cmd/circula/ops_readiness_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/go.mod"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/go.mod"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/go.sum"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/go.sum"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-inputs/scripts/traceability/main.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-inputs/scripts/traceability/main.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin main-tree.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot main-tree.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin native_controls.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot native_controls.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin path-matrix.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot path-matrix.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/alert_rules_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/alert_rules_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_path_hardening_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_path_hardening_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_retention.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_retention.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_retention_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_retention_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_rollback_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_rollback_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_schedule_metrics_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_schedule_metrics_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_verify.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_verify.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backup_verify_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backup_verify_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/backupcrypt.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/backupcrypt.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/commands.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/commands.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/config.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/config.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/config_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/config_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/fileident_link_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/fileident_link_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/fileident_link_unknown.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/fileident_link_unknown.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/fileident_link_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/fileident_link_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/lock_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/lock_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/lock_unix.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/lock_unix.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/lock_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/lock_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/metrics.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/metrics.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/restore_recovery.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/restore_recovery.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/restore_recovery_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/restore_recovery_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/serve.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/serve.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/snapshot.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/snapshot.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_backup216_safety_regression_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_backup216_safety_regression_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_probe_windows_controls_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_probe_windows_controls_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_retention_current_keeper_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_retention_current_keeper_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_retention_remove_errors_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_retention_remove_errors_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_retention_windows_links_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_retention_windows_links_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_singlelink_supported_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_singlelink_supported_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_singlelink_unknown_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_singlelink_unknown_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/cmd/circula/zz_singlelink_windows_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/cmd/circula/zz_singlelink_windows_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin payloads/docs/ops/alerts/circula.rules.yml"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot payloads/docs/ops/alerts/circula.rules.yml"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/alert_rules_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/alert_rules_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/backup_path_hardening_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/backup_path_hardening_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/backup_rollback_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/backup_rollback_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/backup_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/backup_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/backupcrypt.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/backupcrypt.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/commands.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/commands.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/config.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/config.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/config_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/config_test.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/lock_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/lock_other.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/lock_unix.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/lock_unix.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/lock_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/lock_windows.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/metrics.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/metrics.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/serve.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/serve.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/cmd/circula/snapshot.go"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/cmd/circula/snapshot.go"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin preimages/docs/ops/alerts/circula.rules.yml"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot preimages/docs/ops/alerts/circula.rules.yml"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin qualify.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot qualify.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin run_guarded_mocks.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot run_guarded_mocks.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin run_private_git_fixture.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot run_private_git_fixture.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin runtime.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot runtime.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin selection.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot selection.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin source-feasibility.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot source-feasibility.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin trace-reuse-proof.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot trace-reuse-proof.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin union-proof.json"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot union-proof.json"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin workflow.yml"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot workflow.yml"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin writer-tests/test_controller.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot writer-tests/test_controller.py"
+      },
+      {
+        "PASS": true,
+        "check": "unchanged tested frozen pin writer-tests/test_native_controls.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable frozen snapshot writer-tests/test_native_controls.py"
+      },
+      {
+        "PASS": true,
+        "check": "immutable PREPARED request snapshot"
+      },
+      {
+        "PASS": true,
+        "check": "writer notes exact freeze"
+      },
+      {
+        "PASS": true,
+        "check": "writer47 guarded report bound"
+      },
+      {
+        "PASS": true,
+        "check": "writer37 fresh Git report bound"
+      },
+      {
+        "PASS": true,
+        "check": "writer fresh Git exact final controller"
+      }
+    ],
+    "forbidden_process_attempts": [],
+    "fresh_private_ordinary_Git_commands": 41,
+    "independent_PREPARED_assertions": 122,
+    "independent_delta_assertions": 272,
+    "native_Go_Node_SDK_browser_wrapper_commands": 0,
+    "unchanged_V1_prep_reused_bounds": {
+      "assertions": 3094,
+      "ordinary_private_Git_commands": 108,
+      "scope": "Original unchanged controls/source metadata only; not rerun/new native qualification."
+    },
+    "writer_fresh_private_Git_commands": 37,
+    "writer_guarded_methods": 47
+  }
+}

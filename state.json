@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-main-combination-linux-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
-      "status": "active_v2_package_cwd_combination_qualification_preparation",
+      "status": "active_v2_reviewed_package_cwd_combination_native_qualification",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
@@ -20,10 +20,13 @@
       "owned_paths": [
         "reconciliation/2026-12-27-backup216-main-combination-linux",
         ".github/workflows/circula-backup216-main-combination-linux.yml",
-        "local circula-backup216-main-combination-linux-20261227"
+        "local circula-backup216-main-combination-linux-20261227",
+        "reconciliation/2026-12-27-backup216-main-combination-linux-v2",
+        ".github/workflows/circula-backup216-main-combination-linux-v2.yml",
+        "local circula-backup216-main-combination-linux-v2-20261227"
       ],
       "acceptance": "Independent source/preparation review beforeOPEN; exactmain2711+33payloads→2729 pretrace479 metadata; all28main-onlypaths preserved; generateTRACEonce/readonlyfreshness; normalGitconfig/GOMOD-explicitGitDirWorkTreeIndex/stampingenabled; selected27retentioncontrols+currentmainreadiness/backup-status/preflight controls normal/race/fullJSONIDs; completeRAW/input/sourceSDK/finalchecks/cooperativebounds/independentnative review. No fullsuite/otherplatform/formal/protection/main/adoption claims.",
-      "next": "V1CLOSED exactlaunch5079guard; verifyzeroexec thenprepare/reviewV2packagecwd repair, oldTRACEreuse+readonlyfreshness/fullsource711pin/62IDsnormalrace/completeRAW/finals. No sourceadoption/oldprofile rerun/assertionwaiver.",
+      "next": "V2 sourceprepared/independentapproved; newoneattempt native62IDsnormal-race exact711 source/TRACEreadonlyreuse; inspectoriginalnative evidence independently thenclose/release. No productadoption.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-linux-20261227",
       "prelaunch_review": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23/3094assertions108ordinaryprivateGit/0SDKchildren; notruntime/formal",
@@ -45,7 +48,10 @@
       },
       "v1_source_review": "native-review-003-failure-report168a837f/12378assertions +context42d5ff8c/45assertions; notnativeacceptance",
       "v2_worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-linux-v2-20261227",
-      "v2_handoff": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md"
+      "v2_handoff": "reconciliation/2026-12-27-backup216-main-combination-linux-v2/README.md",
+      "v2_prelaunch_review": "6eaca31daadbc5fb0a879406051032063df2c8ce9cd1e4c485cc6f478d94134f/553assertions41privateGit/0localSDKcommands; worker explicitlyfinished",
+      "v2_request": "PREPARED30fc1388/rootOPEN only3authorizedfields/75exactpins",
+      "v2_writer": "main_combo_profile_20261227 explicitlyfinished/frozen47guarded37Git"
     },
     {
       "id": "CORE-backup216-main-composition-review-20261226",
