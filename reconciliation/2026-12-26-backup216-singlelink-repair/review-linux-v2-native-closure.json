@@ -1,0 +1,64 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_LINUX_V2_FINAL_DOCUMENTATION_AND_LOCAL_CLOSURE_ONLY",
+  "finished": true,
+  "run": 52032341584,
+  "job": 160881565656,
+  "artifact": 17944532694,
+  "checks": {
+    "root_evidence_all_material_counts_hashes_source_scope_equal_independent_artifact_review": true,
+    "both_root_evidence237_event_arrays_and59_terminal_maps_equal_actual_RAW_and_summaries": true,
+    "README_native_selected_mode_source_resource_and_no_authority_transfer_claims_consistent": true,
+    "Ubuntu24_04_5_and_native_host_bound_to_job_log": true,
+    "V1_retained_failure_and_V2_success_kept_distinct": true,
+    "writer_diagnostic_retained_and_final33_contracts_plus_reviewer40_mock_log_retained": true,
+    "root_checker_adapter_notes_are_postprocessing_not_native_product_failures": true,
+    "CLOSED_request_only_changes_status_and_launch_authorized": true,
+    "executed_OPEN_and_archived_input_bytes_immutable": true,
+    "all20_other_executed_controller_workflow_helper_payload_inputs_unchanged": true,
+    "closure_workflow_only_adds_exact_executed_launch_SHA_guard": true,
+    "native_KILL_EPERM_fullsuite_formal_integration_main_acceptance_not_claimed": true,
+    "product_source_and_global_owner_authority_remain_unadopted_active_unreconciled": true
+  },
+  "pins": {
+    "linux-profile-v2/README.md": {
+      "bytes": 4224,
+      "sha256": "9d88765d7f68bbc1111ccef80d0e248a8f6d2b75377be4df60b91540f3bf6a55"
+    },
+    "linux-v2-evidence.json": {
+      "bytes": 164399,
+      "sha256": "17af75f6ea0ebf05afb7f03103a234169a0cfe751d35b13fd2491053b2974463"
+    },
+    "linux-v2-closure-workflow.yml": {
+      "bytes": 3656,
+      "sha256": "97928b98fc71438f1ff6f89e46db45a67bf847486ca2d15ebc2d9c8d29cb4feb"
+    },
+    "linux-profile-v2/request.json": {
+      "bytes": 10472,
+      "sha256": "0bda4090e67e3b94d060774f6e862b9c2116722c54ab62a6ba4842cd8219564b"
+    },
+    "linux-profile-v2/executed-request.json": {
+      "bytes": 10469,
+      "sha256": "3aef4a7351595a247f427310236a6d86e63c9e4eca102e0e00697000d86727bd"
+    },
+    "review-linux-v2-native.json": {
+      "bytes": 6205,
+      "sha256": "38da728f429266b186a52b054ff10cd02728e6d7fab2452179be216677a1af18"
+    },
+    "review-linux-v2-native-checks.json": {
+      "bytes": 4758,
+      "sha256": "9d5ec47956cc3beb5386b80229e70c87221862c6051c1e79261f4c2be491fc9c"
+    },
+    "review-linux-v2-native-closure.py": {
+      "bytes": 8049,
+      "sha256": "2c73bed742ebc3c3a327c512a7119305de96c4e6e0afe9fb60a88b7feb19ec2e"
+    }
+  },
+  "limits": [
+    "Local documentation and staged closure guard reviewed; publication and any closure job outcome must be observed separately.",
+    "Closure is not a second qualification, Actions rerun, rollback of historical execution, or revocation of manual historical reruns.",
+    "Root-specific additional three prelaunch regressions and root postprocessing adapter correction notes are root-reported ancillary context; independent40-method suite and complete native evidence were separately verified.",
+    "No Go/SDK/native/controller execution, source/profile/ref mutation, authority transfer, or deployment performed by this review."
+  ],
+  "findings": []
+}

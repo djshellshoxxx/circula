@@ -1,0 +1,134 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_LINUX_V2_CONFIRMED_LINK_CALLERS_NORMAL_RACE_ARTIFACT_REVIEW",
+  "zip": {
+    "bytes": 2112391,
+    "sha256": "12faf953f30f27c4d6a288558c5cec159a5a659b813cb6bd184c792fee8308b3",
+    "crc_unique_safe_members": 219
+  },
+  "log": {
+    "bytes": 220337,
+    "sha256": "aaeefb1d036ba022cc36378d5722b748f6a3e700d1f9c2dc030b321486bdb562",
+    "lines": 795,
+    "all_printed_receipts_equal_archive": true
+  },
+  "manifest_bindings": 218,
+  "receipts": 82,
+  "raw_streams": 164,
+  "raw_bytes": 2155916,
+  "stderr_bytes": 0,
+  "tests": [
+    {
+      "events": 237,
+      "top_pass": 27,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": false
+    },
+    {
+      "events": 237,
+      "top_pass": 27,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip_fail": 0,
+      "race": true
+    }
+  ],
+  "controller_result": {
+    "baseline_head": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_head": "69eb1061fe8bd0a0243175d003eae01a0f748ac7",
+    "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+    "commands": 82,
+    "minimum": {
+      "disk": 88970989568,
+      "memory": 14829703168
+    },
+    "native_controller_executed": true,
+    "native_go_test_commands_attempted": 2,
+    "native_go_test_events_started": true,
+    "native_go_test_started_events": 116,
+    "packaged_application_started": false,
+    "published": false,
+    "race_requested": true,
+    "retention_tests_executed": true,
+    "runner_local_only": true,
+    "seconds": 247.82058053699998,
+    "status": "QUALIFIED_SELECTED_NATIVE_LINUX_CONFIRMED_LINK_CALLERS_NORMAL_RACE",
+    "test_fixtures_may_use_loopback": true
+  },
+  "source_counts": [
+    2703,
+    2710
+  ],
+  "only_seventeen_changed_paths": [
+    "cmd/circula/backup_retention.go",
+    "cmd/circula/backup_retention_test.go",
+    "cmd/circula/backup_rollback_test.go",
+    "cmd/circula/backup_test.go",
+    "cmd/circula/backup_verify.go",
+    "cmd/circula/backupcrypt.go",
+    "cmd/circula/fileident_link_other.go",
+    "cmd/circula/fileident_link_windows.go",
+    "cmd/circula/lock_other.go",
+    "cmd/circula/lock_unix.go",
+    "cmd/circula/lock_windows.go",
+    "cmd/circula/serve.go",
+    "cmd/circula/zz_backup216_safety_regression_test.go",
+    "cmd/circula/zz_probe_windows_controls_test.go",
+    "cmd/circula/zz_retention_current_keeper_test.go",
+    "cmd/circula/zz_retention_remove_errors_test.go",
+    "cmd/circula/zz_singlelink_windows_test.go"
+  ],
+  "inputs": 22,
+  "preimages": 10,
+  "SDK_boundary_hashes": 6,
+  "native_host": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "machine": "x86_64",
+    "host_platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "system": "Linux"
+  },
+  "cleanup": {
+    "entries": 820,
+    "absence_skip_kill": 82,
+    "justified_kill": 0
+  },
+  "capacity_observations": 1261,
+  "capacity_minima_all_observed": {
+    "disk": 88970989568,
+    "MemAvailable": 14829703168
+  },
+  "capacity_read_max_observed_seconds": 0.0031978800000018737,
+  "bounds": [
+    "Linux V1 retained ordering failure remains not qualified; this review concerns only the new exact V2 revision and retained run.",
+    "Archived byte rehash, complete RAW/ZIP/log and metadata equality review; source/SDK host-hashed metadata is not an independent local rehash of unarchived full source or all SDK bytes.",
+    "Selected same58identities normal/race on942 only; no fullsuite/formal/protection/product integration/main qualification. Windows-only helper/C4/direct test are ignored on Linux; all17 candidate payloads retained.",
+    "Four observed native helper controls only; process groups do not contain escaping descendants. Linux MemAvailable kernel estimate/polled output/time limits and boundary hashes are cooperative observations, no reservations, hard caps or continuous wholehost audit."
+  ],
+  "terminal": {
+    "run": 52032341584,
+    "job": 160881565656,
+    "artifact": 17944532694,
+    "attempt": 1,
+    "launch_head": "7b6c478ef077efaf6eb5e71152773fcb038130b1",
+    "conclusion": "success",
+    "runner_name": "GitHub Actions 1000155454",
+    "api_pin": {
+      "linux-v2-run-api.json": {
+        "bytes": 13897,
+        "sha256": "a4a59e39bd5d4ac1135663baf56f0178309e14f80db53caaa1856567861fd2e6"
+      },
+      "linux-v2-jobs-api.json": {
+        "bytes": 4241,
+        "sha256": "99c20514d2a7355906cf14ea7f3d5959b34bec07997fbc8eae58c15b1fec7c17"
+      },
+      "linux-v2-artifacts-api.json": {
+        "bytes": 955,
+        "sha256": "db2e82c47bcc300db5a7ae7c88ef65fef0febf064aea01a05bff70be97abc8e3"
+      }
+    }
+  },
+  "finished_artifact_review": true
+}

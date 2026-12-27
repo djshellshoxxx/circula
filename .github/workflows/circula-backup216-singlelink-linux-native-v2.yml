@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   qualify:
-    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 confirmed link callers Linux V2 20261226'
+    if: github.sha == '7b6c478ef077efaf6eb5e71152773fcb038130b1' && github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify isolated PR216 confirmed link callers Linux V2 20261226'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

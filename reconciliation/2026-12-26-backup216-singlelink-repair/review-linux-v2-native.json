@@ -1,0 +1,139 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_SELECTED_NATIVE_LINUX_V2_CONFIRMED_LINK_CALLERS_NORMAL_RACE_ARTIFACT_REVIEW",
+  "finished_artifact_review": true,
+  "pending_final_doc_closure_review": true,
+  "run": 52032341584,
+  "job": 160881565656,
+  "artifact": 17944532694,
+  "attempt": 1,
+  "launch": "7b6c478ef077efaf6eb5e71152773fcb038130b1",
+  "checks": {
+    "review-linux-v2-native-checks.py": {
+      "bytes": 36024,
+      "sha256": "c0e1ea840bddbd8d78cd4aa8e2234fb526fe2e846209d5ad847a7ffaf7c9a797"
+    },
+    "review-linux-v2-native-checks.json": {
+      "bytes": 4758,
+      "sha256": "9d5ec47956cc3beb5386b80229e70c87221862c6051c1e79261f4c2be491fc9c"
+    },
+    "review-linux-v2-native-finalize.py": {
+      "bytes": 8853,
+      "sha256": "c7a78a942fb1eb0751114338e354e85af54074bbcd737e609ab09e661868572e"
+    }
+  },
+  "native_scope": {
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "hostPython": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "go": "go1.26.12 linux/amd64",
+    "cgo": "1",
+    "source_parent": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+    "baseline_tree": "5ab754376332c0ca38c0925766450594730c73a0",
+    "candidate_tree": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+    "runner_local_commit": "69eb1061fe8bd0a0243175d003eae01a0f748ac7",
+    "published_product_commit": false,
+    "modes": [
+      "normal",
+      "race"
+    ],
+    "each_mode": {
+      "root_pass": 27,
+      "sub_pass": 31,
+      "package_pass": 1,
+      "skip": 0,
+      "fail": 0,
+      "GoJSONevents": 237
+    },
+    "same_test_sub_identities_each_mode": 58,
+    "both_mode_test_sub_outcomes": 116,
+    "package_outcomes": 2,
+    "terminal_events": 118,
+    "terminal_events_are_not_independent_tests": true,
+    "original_positivezero": [
+      {
+        "race": false,
+        "action": "pass"
+      },
+      {
+        "race": true,
+        "action": "pass"
+      }
+    ],
+    "Unix_link_wrapper_selected_and_original_Unix_singleLink_compiled": true,
+    "Windows_link_helper_C4_and_direct_Windows_test_ignored": true
+  },
+  "runtime_controls": {
+    "controller_product_commands_exit0_ok": 78,
+    "helper_positive_exit0_ok": 2,
+    "helper_expected_abort_exit_minus15_okfalse": 2,
+    "expected_reasons": [
+      "deadline_abort",
+      "output_budget_abort"
+    ],
+    "receipts": 82,
+    "RAW_streams": 164,
+    "RAW_bytes": 2155916,
+    "stderr_bytes": 0,
+    "cleanup_entries": 820,
+    "proved_absence_skipKILL": 82,
+    "KILL": 0,
+    "OS_errors": 0,
+    "observations": "All four fresh native Linux helper controls passed including descendant setup marker and controller-observed stopped heartbeat. All82 direct-child reaps and groupabsence journals checked. Native KILL/EPERM/error branches remain unexecuted; their mock coverage is separate."
+  },
+  "source_integrity": {
+    "baseline_files": 2703,
+    "candidate_files": 2710,
+    "modified_originals": 10,
+    "added_paths": 7,
+    "baseline_all2703_metadata_equal_prior_original_source": true,
+    "candidate_all2710_metadata_equal_original_plus_frozen17_payloads": true,
+    "both_git_tree_IDs_rebuilt_from_all_leaf_metadata": true,
+    "only17_changed_paths": true,
+    "all_other2693_original_entries_unchanged": true,
+    "four_phase_candidate_maps_equal": true,
+    "final_source2710_inputs21_SDK6_mismatches": [],
+    "executed_OPEN_sha256": "3aef4a7351595a247f427310236a6d86e63c9e4eca102e0e00697000d86727bd",
+    "archived_executed_inputs_with_actual_workflow": 22,
+    "archived_original_preimages": 10,
+    "SDK6_before_after_and_final_integrity_equal": true,
+    "SDK6_final_executable_metadata_checked": true,
+    "actual_workflow_verified_beforeSDK": true,
+    "GOMOD_GitDir_WorkTree_Index_and_all82childcwd_explicit": true,
+    "readonly_modules": true,
+    "VCSstamping_enabled": true,
+    "RAW_sole_parent_candidate_tree_index_clean_status_GoList_verified": true,
+    "actual_unsorted17_full_status_tuples_canonicalize_exactly": true,
+    "staged17_full_status_tuples_multiplicity_and_order_strict": true,
+    "strict_readonly_gofmt_all17_clean": true,
+    "encoded_testbinary_buildinfo_extracted": false,
+    "rehash_scope": "Every archived byte, source payload, original preimage, RAW, ZIP and log locally rehashed. Fullsource/SDK6 remain host-hashed metadata plus boundary/final cross-checks; their unarchived complete bodies were not locally rehashed."
+  },
+  "resources": {
+    "runtime_seconds": 247.82058053699998,
+    "minimum_disk_bytes": 88970989568,
+    "minimum_MemAvailable_kernel_estimate_bytes": 14829703168,
+    "capacity_observations_reparsed_from_complete_raw": 1261,
+    "preSDK_and_root_admission_match_corresponding_raw": true,
+    "maximum_observed_capacity_read_seconds": 0.0031978800000018737,
+    "bounds": "MemAvailable estimate not reservation; cooperative polling/time/output and Go soft700MiB/p2 controls, no hard RSS/outputcap or immediate availability guarantee. SDK setup outside controller polling; no wholehost/continuous fullSDK audit."
+  },
+  "archive": {
+    "bytes": 2112391,
+    "sha256": "12faf953f30f27c4d6a288558c5cec159a5a659b813cb6bd184c792fee8308b3",
+    "crc_unique_safe_members": 219
+  },
+  "log": {
+    "bytes": 220337,
+    "sha256": "aaeefb1d036ba022cc36378d5722b748f6a3e700d1f9c2dc030b321486bdb562",
+    "lines": 795,
+    "all_printed_receipts_equal_archive": true
+  },
+  "preserved_limits": [
+    "Linux V1 ordering failure is retained and remains not qualified; V2 is a new changed controller and new exact launch.",
+    "This selected58identity normal/race qualification applies to exact942 source and hosted Linux/amd64 CGO1 only; no fullsuite/fullPR/formal/protection/adoption/integration/main qualification.",
+    "POSIX process group only; escaping descendants are not contained. Native KILL/EPERM/error branch acceptance is not inferred.",
+    "Global/source/integration owner remains ACTIVE/unreconciled; no authority transfer, product refs, main merge, deployment or held activation.",
+    "SEC026/GOV021/reviewerrecovery/auditconflict/PR177 defaults/future15/CPS/practicalmail/privacy/licence/release and TLS/stamping boundaries preserved; no secret-env reads or oldroot cleanup."
+  ],
+  "findings": []
+}

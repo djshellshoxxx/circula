@@ -1,0 +1,55 @@
+{
+  "status": "ROOT_ACCEPTED_SELECTED_POSIX_NORMAL_RACE_ONLY",
+  "folder": "/workspace/scratch/7b1543290b2c/circula-backup216-singlelink-repair-20261226/linux-v2-native",
+  "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
+  "candidate": "942eb30bec25c5a236aaeb8d6af31b91702f837a",
+  "runner_local_commit": "69eb1061fe8bd0a0243175d003eae01a0f748ac7",
+  "receipts": 82,
+  "product_commands_exit0": 78,
+  "native_helpers": 4,
+  "complete_RAW_files": 164,
+  "complete_RAW_bytes": 2155916,
+  "stderr_bytes": 0,
+  "summaries": [
+    {
+      "mode": "normal",
+      "events": 237,
+      "roots": 27,
+      "subtests": 31,
+      "package_PASS": 1,
+      "oracle": {
+        "validated": true,
+        "events": 237,
+        "terminals": 59,
+        "RAW_sha256": "ca806165e53502316f14a35c791de4715d981bb41c35f2f0650d16ab0267a882"
+      }
+    },
+    {
+      "mode": "race",
+      "events": 237,
+      "roots": 27,
+      "subtests": 31,
+      "package_PASS": 1,
+      "oracle": {
+        "validated": true,
+        "events": 237,
+        "terminals": 59,
+        "RAW_sha256": "1e95d1dc8d529c38d2dddf03e881ca859a06aec9e1e7278161fd287895401238"
+      }
+    }
+  ],
+  "baseline_paths": 2703,
+  "candidate_paths": 2710,
+  "archived_inputs_including10preimages": 32,
+  "stable_final_input_files": 21,
+  "stable_SDK6": 6,
+  "seconds": 247.82058053699998,
+  "minimum": {
+    "disk": 88970989568,
+    "memory": 14829703168
+  },
+  "source_adopted": false,
+  "formal": false,
+  "main_merge": false,
+  "bounds": "Selected native mode only; hostsource/SDK6boundarymetadata plus archivedbytes/RAW not localfullunarchivedsource/allSDK/continuousmonitoring. Cooperativepolling/groupcontainment noreservation/hardcap/escapeguarantee. No fullsuite/formal/protection/deployment/adoption."
+}

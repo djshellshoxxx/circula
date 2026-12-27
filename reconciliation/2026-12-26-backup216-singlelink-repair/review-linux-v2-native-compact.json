@@ -1,0 +1,82 @@
+{
+  "reviewer": "/root/singlelink_linux_review",
+  "status": "ACCEPTED_REPORT_ONLY_COMPACTION_NATIVE_AND_LOCAL_CLOSURE_UNCHANGED",
+  "finished": true,
+  "run": 52032341584,
+  "checks": {
+    "before_after_all_non_summary_metadata_equal": true,
+    "before_after_all_non_oracle_summary_metadata_equal": true,
+    "full_reports_preserved_private0600": true,
+    "original_full_evidence_bytes_match_prior_review_pin": true,
+    "full_strict_frozen_oracle_still_called": true,
+    "frozen_controller_and_native_assertions_unchanged": true,
+    "CLOSED_request_executed_OPEN_README_and_exact_launch_closure_guard_pins_unchanged": true,
+    "native_source_mode_resource_authority_claims_unchanged": true,
+    "full_native_checker_rerun_by_reviewer": false
+  },
+  "summary_bindings": [
+    {
+      "report": "root-linux-v2-artifact-checks.json",
+      "mode": "normal",
+      "events": 237,
+      "terminals": 59,
+      "RAW_sha256": "ca806165e53502316f14a35c791de4715d981bb41c35f2f0650d16ab0267a882",
+      "all_non_oracle_summary_metadata_equal": true
+    },
+    {
+      "report": "root-linux-v2-artifact-checks.json",
+      "mode": "race",
+      "events": 237,
+      "terminals": 59,
+      "RAW_sha256": "1e95d1dc8d529c38d2dddf03e881ca859a06aec9e1e7278161fd287895401238",
+      "all_non_oracle_summary_metadata_equal": true
+    },
+    {
+      "report": "linux-v2-evidence.json",
+      "mode": "normal",
+      "events": 237,
+      "terminals": 59,
+      "RAW_sha256": "ca806165e53502316f14a35c791de4715d981bb41c35f2f0650d16ab0267a882",
+      "all_non_oracle_summary_metadata_equal": true
+    },
+    {
+      "report": "linux-v2-evidence.json",
+      "mode": "race",
+      "events": 237,
+      "terminals": 59,
+      "RAW_sha256": "1e95d1dc8d529c38d2dddf03e881ca859a06aec9e1e7278161fd287895401238",
+      "all_non_oracle_summary_metadata_equal": true
+    }
+  ],
+  "pins": {
+    "root-linux-v2-artifact-checks-full.json": {
+      "bytes": 163636,
+      "sha256": "69f90fe77f5a222a1791da62a0db293332444ebd63afa17168c3cb84c75ff7f9"
+    },
+    "linux-v2-evidence-full.json": {
+      "bytes": 164399,
+      "sha256": "17af75f6ea0ebf05afb7f03103a234169a0cfe751d35b13fd2491053b2974463"
+    },
+    "root-linux-v2-artifact-checks.json": {
+      "bytes": 1768,
+      "sha256": "20acf3f7718307ca5dfcba9cd1fc224dd58f99c532e9f44793e69b15523c858d"
+    },
+    "linux-v2-evidence.json": {
+      "bytes": 2615,
+      "sha256": "508f242ca0ad5e4038ae201516c2353899785228e5595b1152437977e5c692b6"
+    },
+    "root-posix-artifact-checks.py": {
+      "bytes": 5291,
+      "sha256": "58dca6e5a0aacc9bc9e56b44093149cda7cff881739b5deec7ebeec2362bb003"
+    },
+    "review-linux-v2-native-compact.py": {
+      "bytes": 5413,
+      "sha256": "49cd266fe6716ac5220645a93a3b5b3e8e4509aba777b07210e25ea0debb961b"
+    }
+  },
+  "limits": [
+    "Representation-only review. Full native qualification and local closure remain as independently reviewed; publication and closure job outcome require separate observation.",
+    "No source/profile/RAW/oracle/native execution, Go/Git action, ref or authority change performed."
+  ],
+  "findings": []
+}
