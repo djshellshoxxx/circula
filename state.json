@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-main-combination-linux-20261227",
       "owner": "circula-main-combination-linux-root-20261227",
-      "status": "active_isolated_combination_qualification_preparation",
+      "status": "active_reviewed_combination_linux_qualification",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
@@ -23,7 +23,11 @@
         "local circula-backup216-main-combination-linux-20261227"
       ],
       "acceptance": "Independent source/preparation review beforeOPEN; exactmain2711+33payloads→2729 pretrace479 metadata; all28main-onlypaths preserved; generateTRACEonce/readonlyfreshness; normalGitconfig/GOMOD-explicitGitDirWorkTreeIndex/stampingenabled; selected27retentioncontrols+currentmainreadiness/backup-status/preflight controls normal/race/fullJSONIDs; completeRAW/input/sourceSDK/finalchecks/cooperativebounds/independentnative review. No fullsuite/otherplatform/formal/protection/main/adoption claims.",
-      "next": "Stage exact33payloads +originalmain preimages andfreshmainreadinesssource; reuse unchanged validcontroller helpers, adaptnewcombination/TRACEstage/selection withguardedmocks/privateGitfixture; reviewbeforeanyhostedexecution."
+      "next": "One actual newprofile attempt thenindependentoriginalartifact/log/API/RAW/source-SDK/finaltree/metadata/62normal-raceIDs review; close exactlaunchguard/release afterpreservingwork. No originalprofile rerun/sourceadoption/integrationtransfer.",
+      "branch": "automation/circula-coordinator",
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-linux-20261227",
+      "prelaunch_review": "0bbd187401c6a42474dae6e9c2375cb074be8f44625dc8c381c185a72dbc0e23/3094assertions108ordinaryprivateGit/0SDKchildren; notruntime/formal",
+      "writer": "main_combo_profile_20261227 explicitlyfinished exact71pinfreeze/41guarded/37currentGitmetadata;10draft5mock2Git attempts retained"
     },
     {
       "id": "CORE-backup216-main-composition-review-20261226",

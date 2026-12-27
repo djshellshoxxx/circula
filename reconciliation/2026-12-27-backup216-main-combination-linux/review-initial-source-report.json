@@ -1,0 +1,28 @@
+{
+  "added": 18,
+  "candidate": {
+    "leaves": 2714,
+    "tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476"
+  },
+  "checks": 217,
+  "current_main_roots": [
+    "TestMigratePreflight",
+    "TestCheckConfigRefusesUnloadableTLS",
+    "TestBackupStatus",
+    "TestBackupStatusUnsignedIsNotHealthy"
+  ],
+  "limits": "Saved source metadata and selected bytes only; no independently refreshed API, full checkout, native Go/SDK/runtime/formal/main qualification or adoption.",
+  "main": {
+    "leaves": 2711,
+    "tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd"
+  },
+  "main_preserved_paths": 28,
+  "modified": 15,
+  "native_children": 0,
+  "payloads": 33,
+  "pretrace_union": {
+    "leaves": 2729,
+    "tree": "479486432b510561974c956a48d0ef79783bdd3a"
+  },
+  "status": "PASS_INITIAL_SOURCE_METADATA_ONLY"
+}

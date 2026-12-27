@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_SOURCE_FEASIBILITY_ONLY",
+  "primary_tag": "go1.26.12",
+  "VCS_test_support": "Go-primary/src/cmd/go/internal/load/test.go lines277-304 inherits package BuildInfo or calls setBuildInfo. pkg.go explicit buildvcs=true includes VCS even for tests (issue52648) and records vcs/revision/modified. Original package is main; BuildInfo path can be original PACKAGE or generated PACKAGE.test on the documented DefaultGODEBUG branch.",
+  "ELF_reader_support": "Go-primary/src/debug/buildinfo/buildinfo.go ReadFile and ELF NewFile branch support native Linux retained test binaries. Actual go version -m output must independently pass strict metadata predicates.",
+  "generator_flags": "Actual-main scripts/traceability/main.go: -head, -o, -check. -check overrides option head with header recorded in existing report; generation receives full exact MAIN and check receives same explicit argument, so recorded and supplied input provenance are identical.",
+  "SDK_binding": "Six native binaries go/gofmt/compile/link/asm/cgo hashed at binding and each phase. go tool test2json is resolved by the exact SDK driver; no guessed static path. Derived builtin formatter executable/source is not independently archived or hashed by this profile.",
+  "limitations": "Static source feasibility and private Git/mocks do not establish native test outcomes. No local Go/Node/SDK/browser/wrapper execution or probe. No whole SDK source rehash or continuous monitor. Source/input/SDK phase gates plus final read-only direct integrity snapshot; cooperative resource/poll/group bounds only."
+}
