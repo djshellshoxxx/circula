@@ -1,0 +1,6 @@
+{
+  "decision": "FINAL_ROOT_DOCUMENT_CHANGED_BEFORE_REVIEW_FREEZE",
+  "script_sha256": "7893235dd112be7ed175840313f912b68690da0fe248f0f18a34e7b69114d9d1",
+  "failure": "AssertionError: exact final root source README.md",
+  "reason": "Root explicitly appended interim root-document retention limitation and sent new frozen README SHA before review completion; no profile/source/runtime change. Attempt002 will bind current exact root document."
+}

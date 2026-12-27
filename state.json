@@ -10,7 +10,7 @@
     {
       "id": "CORE-backup216-unknown-links-wasm-20261226",
       "owner": "circula-unknown-links-wasm-root-20261226",
-      "status": "active_v5_reviewed_target_singlethread_qualification",
+      "status": "released_source_slice_js_wasm_fallback_normal_cgo0_pass",
       "source": "6e7c999b7c02ff4f3f85256b68235c8f923a921f",
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "source_candidate_tree": "801bffd8d25ba35a7e30454c21bdae743f8e6476",
@@ -18,8 +18,8 @@
       "worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-20261226",
       "scope": "ONE isolated unknown-fallback JS/WASM source-slice feasibility/qualification. New prefix/workflow only; exact801b unknown helper/tests and zeroFile body plus unchanged fileident_other source in stdlib-only module. ActualGOOSjsGOARCHwasm Node/GoSDK runner, NOTwholeCircula package/nativeOS/browser/support expansion. Preservealloldsource/closedprofiles/holds/productrefs/globalownership. No concurrentcoldbuilds/sourceadoption. Extend only owned scope to separate reconciliation/2026-12-26-backup216-unknown-links-wasm-v2 prefix and .github/workflows/circula-backup216-unknown-links-wasm-v2.yml after V1 failed capacity admission. Close V1 first and preserve immutable inputs/RAW; V2 controller only mkdir-before-capacity plus namespace/ref-binding and regression changes. No source/module/assertion/resource-threshold/process-control changes. Extend owned scope only to reconciliation/2026-12-26-backup216-unknown-links-wasm-v3 and matchingnewworkflow. CloseV2/preserveallfailedRAW first. Addqualification-only runtime/debug embeddedmetadata witness +ownexpectedrevision ENV +SDKtest2json formatting/execution ofretainedWASM; replaceunsupportedgo-version-m, preservestrictVCS/target/cleanconditions/alloriginalproductassertions/runtimecontrols/thresholds. NewmoduleGitfixture needed foradditivequalificationtest; no sourceproductchanges. ExtendONLYownednewV4prefix/workflow: bounded go tool -n test2json build/discover actualSDKbuiltin hosttool; validatecachepath/ELF/hash/functional-Pythonpass/source/retainedcopy separatelySDKbase10+Node. No guessedstatictoolpath. PreserveV3module/witness/originalassertions/runtime/env/thresholds; actualreadiness firstphase beforetarget. ExtendONLYownedV5prefix/workflow after V4 runtime startup fatal. CloseV4 first; target-only Pythonexec shim setsGOMAXPROCS1 forSDKNode, hostcompiler2 unchanged. Add strict observed targetparallelism1 toqualificationmetadata witness; preservealloriginalproductassertions/SDK/process/resource/Gitcontrols. FreshmoduleGitfixture required.",
       "acceptance": "Independent prepared source/extraction/controller review; strictformat/module-GOMOD-GitDirWorkTree-stamping/GoList target selection; source-exact original fallback tests and explicit filesystem identity witness; bounded targetruntime/positive and expected-failure admission controls withcompleteRAW/SDK-Node-input hashes. No product source/assertion weakening; unknown wholepackage/dependency/nativeOS support remains unestablished.",
-      "workers_finished": false,
-      "next": "Execute reviewedV5 target-onlyGOMAXPROCS1 shim; strict retainedWASMmetadata then7positiveIDs+pkg/3originaladmissionmutants. Independentlyreviewfullnativeoriginals/54bindings/SDK-Node-formatter/sourcephases; closeexactlaunchguard/releaseownscope. No fullapp/nativeunknownOS/formal/adoption/integrationtransfer.",
+      "workers_finished": true,
+      "next": "Ownscope released. Source/integrationownerACTIVE/workers_finished=false/xSyncUNRECONCILED; no takeover/blanketqualification/adoption. Owneradopts coherent801baidsONCE/correctpreimages/newerwork/intendedcombination/TRACEonce/fullcurrentCI-native-formal-protection/ordinaryserializedmerge+separateactualmain. Fullapp/dependency/nativeunknownOS portability remainsunestablished. Preserveholds/closedprofiles/artifacts; no unchangedreruns. Coreunfinished/UX047partial/taskenabled/scheduleunchanged.",
       "prelaunch_review": "APPROVED_PRELAUNCH_SOURCE_ONLY/690static/28guarded/42oracles/93config/110licensechecks/0children/0efb4a8f24e1e6ba2d639441ef4dc424b998bd6d05f09b2e6a4692fe606b1fa0",
       "preparation_limits": "Historical config-suppressed draft approval/fixture preserved NOTvalidforlaunch. Corrected normal-config fixture0028commands retained; licence-only packaging didnotchange module/ENV so fixture reused. Snapshot005/current39pins; no localGo-Node-wrapper/browser execution.",
       "v1_failure": {
@@ -88,7 +88,59 @@
         "zero_execution": true,
         "second_qualification": false
       },
-      "v5_prelaunch_review": "APPROVED_SOURCE_ONLY/516final+32guarded42event53metadata62formatter98config96launcher46delta/0children/5021b71f581cac6ec43950330a17af999d38db08e906b42c3a58eb1b75e9dafd"
+      "v5_prelaunch_review": "APPROVED_SOURCE_ONLY/516final+32guarded42event53metadata62formatter98config96launcher46delta/0children/5021b71f581cac6ec43950330a17af999d38db08e906b42c3a58eb1b75e9dafd",
+      "writer": "wasm_profile_writer explicitly finished frozenV5; productsource unchanged",
+      "reviewer": "wasm_v5_review explicitly finished: prelaunch5021b71f/516; native993fd40ffe7ceafa496867c3475d7a76f0b6093c1685c5a912ed3a4d71e2d4a1/1893checks; finald9f74c8a4b81c64430d183a6ac6ac944c991110462f0c0e552357211a25c28ce/159checks. Notformal; rootpostpublication/closureAPI separate.",
+      "released_at": "2026-12-27 07:29:49 UTC",
+      "current_worktree": "/workspace/scratch/7b1543290b2c/circula-backup216-unknown-links-wasm-v5-20261226",
+      "handoff": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/README.md",
+      "result": "V5run52074249665/job161015847328/art17961282998 attempt1SUCCESS. ActualLinuxamd64 Go1.26.12/Node22.23.5 executes stdlib-only jswasmCGO0normal slice; original5testsubIDs+2witnesses=7uniquePASS+pkg/33events/0skipfail. Retainedexplicitmetadata repeats1+pkg/8events.3separatecleanGitmutants exact4testsubFAIL+pkg/23events each expectedexit1/nozeroFilemutants. Runtime metadata Go-target-VCS-independentrevision/vcs.modified=false/targetGOMAXPROCS1; host2 boundsource. Notwholeapp/nativeunknownOS/dependencies/fullPR/formal/protection/main/adoption.",
+      "v5_native": {
+        "launch": "314ef392bf2bf0e7260fc3dbbf9140a6ff1b8692",
+        "tree": "4f1eec1d41608c953b5c0444d6ad8ae998288487",
+        "run": 52074249665,
+        "job": 161015847328,
+        "artifact": 17961282998,
+        "attempt": 1,
+        "ZIP_sha256": "581a9282664bb8b45163711316bd7b11bb5721a3bcf2c5ccd7de16925939cd10",
+        "positive_unique_test_sub_ids": 7,
+        "original_ids": 5,
+        "witness_ids": 2,
+        "receipts": 73,
+        "RAW_files": 146,
+        "RAW_bytes": 109880,
+        "stderr_bytes": 2344,
+        "bindings": 54,
+        "staticpins": 51
+      },
+      "v5_closure": "CLOSEDrequest033acdf29aa720d20960e238f9af07d8096b5970b1f41d739342e18b9158d43f + actualworkflow exact314ef launchSHAguard. ImmutableexecutedOPEN20448c021b2f26e89617f46a1bc3e8422f71bb50b204b088c449f26167d277bc. RootverifieszeroexecAPI afterrelease; notqualification/manualrerunauthority.",
+      "limits": "Synthetic11entrymodule root9891/treee299 notCirculaancestry/full801b. SDKbase10+formatter6sources+Node/5phases notwholeSDK localrehash/continuousmonitoring. Cooperativecapacity/deadline/output/groupbounds: nohardRSS-outputcaps/reservation/wholehostaudit/escapingdescendantcontainment/SDKcontinuouspoll.730cleanup73skipKILL0KILL0errors notKILL-EPERMacceptance. FullprivateoriginalZIP/log/RAW/binaries/preparation/cache/indices preserved. Interim UNEXECUTED rootREADME pending snapshot overwrittenbeforecopy/disclosed; immutableexecutedinputs/RAW unaffected/nooriginalinterimbytes-retention-or-reconstructionclaim. Reviewer-onlyharnessassumptions/close001inputmovement retained, no native/product assertionwaiver. Oldreadonly39713 pendingtoolnotterminationclaim. Oldprofilesfrozen/closed/noActionsrerun-cancel.",
+      "metrics": {
+        "branches_metadata": 264,
+        "branch_pages": [
+          100,
+          100,
+          64,
+          0
+        ],
+        "open_PR_entry": 33,
+        "open_PR_terminal": 33,
+        "PR_pages": [
+          33,
+          0
+        ],
+        "broader_semantics": "incomplete/29historicaluncertain",
+        "product_branches": 0,
+        "product_ref_changes": 0,
+        "PR_changes": 0,
+        "PR_closures": 0,
+        "merges": 0,
+        "activation": 0,
+        "deployment": 0,
+        "distinct_profile_attempts": 5,
+        "failed_distinct_revisions_retained": 4,
+        "source_slice_runtime_accepted": 1
+      }
     },
     {
       "id": "CORE-backup216-unknown-links-macos-20261226",

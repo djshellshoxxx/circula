@@ -1,0 +1,6 @@
+{
+  "decision": "REVIEW_HARNESS_CONTROL_BUDGET_ASSUMPTION",
+  "script_sha256": "d52afbf89ac3432d1a1d832f114416047d85889c13184d8410ab52ad2f2cd02a",
+  "failure": "AssertionError: actual bounded child time/output accounting 3",
+  "reason": "Reviewer assumed64KiB output fixture threshold; unchanged runtime explicitly uses1024bytes. Original receipt has expected output_budget_abort and polled overshoot, consistent with source. Correct unique attempt002 to exact1024; no source mutation, product failure, or local target execution."
+}

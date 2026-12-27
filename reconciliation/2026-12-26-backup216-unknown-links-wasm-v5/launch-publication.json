@@ -1,0 +1,341 @@
+{
+  "commit": "314ef392bf2bf0e7260fc3dbbf9140a6ff1b8692",
+  "tree": "4f1eec1d41608c953b5c0444d6ad8ae998288487",
+  "parent": "58ac806075d5d7c246b479d00ebbeb26dae2a40c",
+  "readbacks": [
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/README.md",
+      "sha": "795bf99b56b8c7ab9677ef3430e7a803b2f270c6"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/claim-PROTOCOL.md",
+      "sha": "ec6c6e8b82294eae4bb80f379429edbcf68f5f76"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/claim-state.json",
+      "sha": "5fe63c245ea6f29ae2838ab07b4eaea39fb6a76c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/extraction-proof.json",
+      "sha": "2ebf556cc516f577f60efacb2bfbd44a3b78ffbd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/fileident_link_other.go",
+      "sha": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/fileident_link_unknown.go",
+      "sha": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/fileident_other.go",
+      "sha": "6f7418a31855665116d096bbaf1bea13166f7211"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/go.mod",
+      "sha": "39f73c0a7116630980c5a8b296a22c536a1d9942"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zero_file_slice.go",
+      "sha": "abfb6f60dc5e298a99454cdf164d0d2ec0f59351"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zz_qualification_buildinfo_test.go",
+      "sha": "099f2b839c7553cf859660effec679a49f0f940e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zz_qualification_identity_test.go",
+      "sha": "5b6cb1a2f085e9d69e46e18e1c3e4a3522eeb50e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zz_singlelink_supported_test.go",
+      "sha": "94389b9bb5cfbedfccac213d6739787c890a6b61"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zz_singlelink_unknown_test.go",
+      "sha": "7b5cd420da943547faf85dda7c38c49ed0b50e0f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/module/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/native_controls.py",
+      "sha": "151acc39be6c581531f68388035efa25d9673f6f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/preparation-correction.json",
+      "sha": "2629c020f68ccb2ce1284a30b933aca89e448e09"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/prepare_profile.py",
+      "sha": "4c6e392be85f3d7c7192bc38e918a566af1f9114"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/prepared-request.json",
+      "sha": "506ed2603b34d94d2220923fcf4f4237850a0917"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/qualify.py",
+      "sha": "5d69b84a0eece4a59095457a91e8d88fca4d9fc9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/Go-LICENSE",
+      "sha": "2a7cf70da6e498df9c11ab6a5eaa2ddd7af34da4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/Ubuntu2404-Readme.md",
+      "sha": "d8d8a04be2bed68f5856f7dcf4fe59bdb8a174bb"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/fileident_other.go",
+      "sha": "6f7418a31855665116d096bbaf1bea13166f7211"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/go-tool-primary.go",
+      "sha": "92e8a803105f8d1b8f6c9f6fcc530f4f65475aef"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/go_js_wasm_exec",
+      "sha": "ff592579e034166c5337bbe2c60dd75c56e6713f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/test2json-main.go",
+      "sha": "dc033b1d5cb1651b5d394b4884486bf7d6ebc7dd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/wasm_exec_node.js",
+      "sha": "dd65b19867dcf4dc98931e6ba8ba5f595f95fe62"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/reference/zgoos_js.go",
+      "sha": "481874189199116e973c1ae562648ff6ef060c8a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/request.json",
+      "sha": "49339e6b93bdd5331c32fd841cbbbebaa3a5f3c2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_admission_regression.py",
+      "sha": "13ca7fa1d0a830a188b06b154019c5a0e118a750"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_delta_checks.py",
+      "sha": "9ba4bc85d1c5188b540a1e14f2032768d27f2fd6"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_formatter_regression.py",
+      "sha": "74494fc57433580324b94a978077696473a5ed10"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_guarded_mocks.py",
+      "sha": "1cf017c2ab8809b8f182706a6a485e92ba452c54"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_private_git_fixture.py",
+      "sha": "e6680bf76f3f877bc59f616b6950f77c1779446f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/run_target_launcher_regression.py",
+      "sha": "8f7041880ea2cd13a2c2fc2bafb29736c436f9c0"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/runtime.py",
+      "sha": "2b37e46d517657338cac908348d3b5582038adef"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/backupcrypt.go",
+      "sha": "b57badf380cbb12694f23d998617b484704f8fb4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/candidate.json",
+      "sha": "b98afba3ca71eb74be7542b8a57955b9d9dfd30d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/fileident_link_other.go",
+      "sha": "bc7f487c4b4dffb3a23c79dd9a86a1eb496185e4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/fileident_link_unknown.go",
+      "sha": "fcd30bacc60b5242e160b79961c7a2b10b42b7ad"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/fileident_link_windows.go",
+      "sha": "032e38ba023e7e2182c86eafca17327c11dda5bd"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/zz_singlelink_supported_test.go",
+      "sha": "94389b9bb5cfbedfccac213d6739787c890a6b61"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/zz_singlelink_unknown_test.go",
+      "sha": "7b5cd420da943547faf85dda7c38c49ed0b50e0f"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/source-inputs/zz_singlelink_windows_test.go",
+      "sha": "50e061f3af7f97134b7c9239c2ac2970e058a6af"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/target_exec.py",
+      "sha": "6b2cdcbe691302ede304e6c7048757ac03fc2cd0"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/test_native_controls.py",
+      "sha": "54a7874a640cb316851401565ed52e45ea39b293"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/test_profile.py",
+      "sha": "f17acd7d59cfd07f622ea696d47007494547f70c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/test_runtime.py",
+      "sha": "f444983ecfe1ecf1b8a25a2a29ca3dfc770feab9"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/v2-controller-repair.json",
+      "sha": "dd16427dcbada30629b55c6019969d7ee30ed58a"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/v3-metadata-method-repair.json",
+      "sha": "577f7d674250b3218c6dcc41b8b4737d2aace01b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/v4-sdk-readiness-repair.json",
+      "sha": "6ab1321c7e605df35609f9732ef50bf3d167f630"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/v5-target-singlethread-repair.json",
+      "sha": "6ae8d48ad194067f69f57dcdb9d50c9b3c160bdf"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/workflow.yml",
+      "sha": "f9824903af5dc52f9dca78ad715e12752f4333ee"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/writer-freeze.json",
+      "sha": "c1013e6fe50731ce3780de1abd8e7cc876aac69e"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-root-doc-001.json",
+      "sha": "3ded520f4cd168e424773942023d487a69e33076"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-guarded-suite-001.stdout.raw",
+      "sha": "c318ba537a23919dc7592b306cd68b5571795e92"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/executed-request.json",
+      "sha": "49339e6b93bdd5331c32fd841cbbbebaa3a5f3c2"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-buildinfo-oracles-001.py",
+      "sha": "da2063b01bc025a8bb8e32842bc075625ba80a0c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-prelaunch-001-harness-failure.json",
+      "sha": "57d9716b88ad0dc646b4882f7a791b978f9f33af"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-oracles-001.py",
+      "sha": "cb8e2388481216c5418092d5374567959c0ccf9d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-formatter-oracles-001.py",
+      "sha": "a7c1e6aeef611291dfdc67eec46b4c8669796c00"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-prelaunch-002.json",
+      "sha": "295b0a4e16a20899c32a78c286bd622c099093fc"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-target-launcher-002.py",
+      "sha": "e21be9e695555785df2c36700e75830ce32a0c94"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-prelaunch-001.py",
+      "sha": "a4bca95bd1121ee16189e5b15842e98f887cdb4d"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-guarded-suite-001.json",
+      "sha": "962a6f8f53348b1c62c8a1d0340d02a3890e8b8c"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-target-launcher-001-harness-failure.json",
+      "sha": "cde42cd1caa2daea4428188b8497c8409eceb161"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-config-policy-001.py",
+      "sha": "c886c33ed2cea08597f33b07900cbf500f69b233"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-guarded-suite-001.stderr.raw",
+      "sha": "baf116106db9d3b4e25ea056bf7672ef299725ab"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/README.md",
+      "sha": "0a32f55c665491c4f4ee564f00f2480d51444b40"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-formatter-oracles-001.json",
+      "sha": "698467a5d5c30e02c594518606beadf8db8fc132"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-guarded-suite-001.py",
+      "sha": "2e45f542d4c392f7d3f11370f11add7e47fa8ecb"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-buildinfo-oracles-001.json",
+      "sha": "ed3297a6dbf6e8d8e6631dc6e225e351272d36e4"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-prelaunch-002.py",
+      "sha": "195df286a3b09f14a6077660e99dcc9627a0248b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-target-launcher-001.py",
+      "sha": "ce97949e481f1791e21a5386c3b3d47a5aa63312"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-delta-001.py",
+      "sha": "07d27ca2f7653c8305dd8d51a2e9cf28e46dce7b"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-target-launcher-002.json",
+      "sha": "eb72321713c6170de521c7910201ad76337b6d71"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-config-policy-001.json",
+      "sha": "b27c557af6c25679bc5e9705f72469ab79b7cc52"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/prelaunch-review.json",
+      "sha": "295b0a4e16a20899c32a78c286bd622c099093fc"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/review-oracles-001.json",
+      "sha": "5992ef3704abf21db53cacc3e953eda0b36f1fba"
+    },
+    {
+      "path": "reconciliation/2026-12-26-backup216-unknown-links-wasm-v5/profile/prelaunch-review.json",
+      "sha": "295b0a4e16a20899c32a78c286bd622c099093fc"
+    },
+    {
+      "path": ".github/workflows/circula-backup216-unknown-links-wasm-v5.yml",
+      "sha": "f9824903af5dc52f9dca78ad715e12752f4333ee"
+    },
+    {
+      "path": "state.json",
+      "sha": "1851a9b19f71f5eb0673f6489e3d776d491fa3a3"
+    }
+  ],
+  "native_git_blob_matches": 81,
+  "expected_head_force_false": true,
+  "fresh_main_source_base_whole_state_guards": true,
+  "foreign_raw_state_preserved": true,
+  "post_ref_whole_state_exact": true,
+  "limitations": "No complete native-publication Merkle or independent publication claim"
+}

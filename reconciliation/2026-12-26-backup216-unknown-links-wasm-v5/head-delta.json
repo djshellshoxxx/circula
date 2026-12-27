@@ -1,0 +1,13 @@
+{
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "3a249c13fb611a5762d81bf00dd7e69ae3400db7",
+      "after": "314ef392bf2bf0e7260fc3dbbf9140a6ff1b8692"
+    }
+  ],
+  "pr_heads_bases_unchanged": true,
+  "limits": "Metadata only; not new full semantic proof or global termination."
+}

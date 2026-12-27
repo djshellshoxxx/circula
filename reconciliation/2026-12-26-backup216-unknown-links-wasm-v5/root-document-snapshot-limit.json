@@ -1,0 +1,8 @@
+{
+  "classification": "UNEXECUTED_ROOT_DOCUMENT_SNAPSHOT_LIMIT_ONLY",
+  "limit": "Root README interim native-review-pending snapshot was overwritten by final accepted-status wording/doc corrections before a separate byte copy was retained. It was not an executed input; immutable profile README, prepared/open requests, archived inputs, native RAW/ZIP/log, source and existing README.pre-native.md remain unchanged. No original interim-document-byte retention or lostRAW reconstruction claim. Source construction commands remain in conversation, not a replacement for original retained bytes.",
+  "readme_before_limit_append_metadata_only": {
+    "bytes": 9519,
+    "sha256": "7be39dc5e5f7420551c19d766e8445c0376e44caa939abf71044277e08573fa6"
+  }
+}
