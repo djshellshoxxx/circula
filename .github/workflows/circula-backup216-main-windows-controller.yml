@@ -1,0 +1,66 @@
+name: Actual-main PR216 Windows retained candidate qualification
+on:
+  push:
+    branches: [automation/circula-coordinator]
+    paths:
+      - reconciliation/2026-12-27-backup216-main-windows-controller/profile/**
+      - .github/workflows/circula-backup216-main-windows-controller.yml
+permissions:
+  contents: read
+concurrency:
+  group: backup216-main-windows-retained-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'djshellshoxxx/circula' && github.ref == 'refs/heads/automation/circula-coordinator' && github.event.head_commit.message == 'Qualify actual-main PR216 Windows retained candidate 20261227'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.sha }}
+          path: tools
+      - name: Admit reviewed inputs and cooperative capacity before SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/reconciliation/2026-12-27-backup216-main-windows-controller/profile/qualify_windows.py --admit "$env:RUNNER_TEMP/backup216-main-windows-controller-evidence"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 92e00eb4d805d62d62c84956b86c43b3b71a4350
+          path: source
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Execute exact native CGO0 retained normal selection
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/reconciliation/2026-12-27-backup216-main-windows-controller/profile/qualify_windows.py source tools/reconciliation/2026-12-27-backup216-main-windows-controller/profile "$env:RUNNER_TEMP/backup216-main-windows-controller-evidence"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all original evidence including failed attempts and retained PE
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup216-main-windows-controller-evidence
+          path: |
+            ${{ runner.temp }}/backup216-main-windows-controller-evidence
+            !${{ runner.temp }}/backup216-main-windows-controller-evidence/cache/**
+            !${{ runner.temp }}/backup216-main-windows-controller-evidence/modules/**
+            !${{ runner.temp }}/backup216-main-windows-controller-evidence/tmp/**
+          if-no-files-found: warn
+          retention-days: 14

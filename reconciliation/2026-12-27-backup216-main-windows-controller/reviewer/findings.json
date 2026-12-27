@@ -1,0 +1,75 @@
+{
+  "scope": "Independent source and prelaunch controller review only; no native Windows, Go, SDK, controller entrypoint or workflow execution.",
+  "status": "FINISHED_PREPARED_SOURCE_REVIEW_ONLY",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "blocking",
+      "observed": "PE string parser decoded binary-framed module blob as UTF-8 before stripping 16-byte binary Go sentinels.",
+      "effect": "A valid Go-built native PE can fail UnicodeDecodeError before independent metadata validation.",
+      "retained_reproduction": "attempts/002: 4 stdlib unittest methods, 1 ERROR, no failures/skips or forbidden actions; frozen pe_buildinfo.py sha256 47cb425bbbe65e77e3c1a2dc9008f93c6ccbcc0953817ec4218464e3080365d3.",
+      "requested": "Strip framing as bytes before UTF-8 decode; validate eligible initialized writable PE data section, section/header/file bounds and uint64 varint.",
+      "status": "RESOLVED_IN_FINAL_REVIEWED_SOURCE"
+    },
+    {
+      "id": "R2",
+      "priority": "blocking",
+      "observed": "Historical Windows helper checks output size before poll and has no final flushed combined RAW size check.",
+      "effect": "Last-moment output can exceed the cooperative output budget while the underlying receipt reports ok.",
+      "requested": "Adapter must retain original receipt and complete RAW, independently check final bytes and final capacity, and fail qualification on breach.",
+      "status": "RESOLVED_IN_FINAL_REVIEWED_SOURCE"
+    },
+    {
+      "id": "R3",
+      "priority": "blocking",
+      "observed": "Initial final-integrity omitted retained PE expectations; PASS was written before the final finally integrity observation without a status downgrade on new mismatch.",
+      "effect": "Late retained-PE or input/source/SDK/workflow mutation can leave a PASS result adjacent to mismatching final evidence.",
+      "requested": "Bind retained PE hash/size in phase/final/failure checks and gate/downgrade final result on the final integrity observation.",
+      "status": "RESOLVED_IN_FINAL_REVIEWED_SOURCE"
+    },
+    {
+      "id": "R4",
+      "priority": "blocking",
+      "observed": "Initial admission_only created archived attempt state without failure result/final-integrity/evidence-manifest on exceptions.",
+      "effect": "Blocked admission can leave incomplete failure accounting, although later execution generally refuses partial output.",
+      "requested": "Retain admission failure identity/accounting and final artifact manifest; never reuse the failed attempt.",
+      "status": "RESOLVED_IN_FINAL_REVIEWED_SOURCE"
+    },
+    {
+      "id": "R5",
+      "priority": "review",
+      "observed": "SDK/passive buildinfo cross-check initially compared only Settings; each parser independently allowed PACKAGE or PACKAGE.test and ignored module version fields.",
+      "effect": "A disagreement in parsed package/module records could evade the advertised SDK/passive metadata agreement check.",
+      "requested": "Compare parsed SDK/passive package and module records as well as exact settings.",
+      "status": "RESOLVED_IN_FINAL_REVIEWED_SOURCE"
+    }
+  ],
+  "verified_source_preparation": {
+    "attempt": "attempts/001",
+    "unittest_methods": 2,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "forbidden_actions": [],
+    "main_leaves": 2711,
+    "nontrace_payloads": 33,
+    "modified_preimages": 15,
+    "go_payloads": 32,
+    "preserved_main_only_paths": 28,
+    "final_leaves": 2729,
+    "recomputed_main_tree": "4257381893b828d1a0e14989bb2c81bd3ca9cfcd",
+    "recomputed_pretrace_tree": "479486432b510561974c956a48d0ef79783bdd3a",
+    "recomputed_final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+    "trace_bytes": 332920,
+    "trace_sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+  },
+  "native_Windows_Go_tests_executed": 0,
+  "activation_authority": false,
+  "additional_resolved_findings": [
+    "Reserved Windows NUL device paths refused without reading or printing configuration contents.",
+    "Malformed request raw and mismatching actual workflow bytes archived before their rejection gates.",
+    "Workflow repository/ref/message guards and receipt checkout github.sha binding added before freeze.",
+    "Writer guarded runner now also denies socket audit events; all executed attempts retained."
+  ],
+  "final_attempt": "005"
+}

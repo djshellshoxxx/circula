@@ -1,0 +1,95 @@
+{
+  "status": "FINISHED",
+  "scope": "Read-only existing main CI baseline review; no source adoption or qualification transfer",
+  "repo": "djshellshoxxx/circula",
+  "run_id": 52093015560,
+  "run_attempt": 1,
+  "head_sha": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+  "run_status": "completed",
+  "run_conclusion": "failure",
+  "jobs_total": 10,
+  "jobs_success": 9,
+  "jobs_failure": 1,
+  "jobs_page2_empty": true,
+  "failed_job_id": 161075981565,
+  "failed_job_name": "test (macos-15-intel)",
+  "failed_step_number": 4,
+  "failed_step_name": "test with race detector (macOS Intel, bounded parallelism)",
+  "toolchain": "go1.26.12 darwin/amd64",
+  "CGO_ENABLED": "1",
+  "command": "go test -race -count=1 -p 2 -timeout=75m ./...",
+  "failed_package": "github.com/djshellshoxxx/circula/internal/api",
+  "failed_test": "TestExportStreamsWithBoundedMemory",
+  "test_elapsed_seconds": 33.5,
+  "assertion_source": "internal/api/export_memory_test.go:148",
+  "actual_status": 503,
+  "expected_status": 201,
+  "observed_export_outcome": "duration_limit",
+  "observed_export_duration_ms": 30033,
+  "observed_export_bytes": 8003584,
+  "classification": "Application export duration-limit refusal causing a test status assertion failure",
+  "cause_limit": "Underlying performance cause unestablished; no logged memory assertion failure, OOM termination, race report, Go test alarm, or job timeout diagnostic",
+  "original_decoded_log": {
+    "bytes": 34692,
+    "sha256": "c528474a59fe5d73b0e421bbe526673410b34ba5067ed36e2e8444f45d4afbf9",
+    "encoding": "UTF-8 with BOM retained",
+    "LF": 355,
+    "CR": 0,
+    "CRLF": 0,
+    "wire_bytes_exposed": false
+  },
+  "run_url": "https://github.com/djshellshoxxx/circula/actions/runs/52093015560",
+  "job_url": "https://github.com/djshellshoxxx/circula/actions/runs/52093015560/job/161075981565",
+  "source_blob_shas": [
+    {
+      "key": "export-memory-source",
+      "sha": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/api/export_memory_test.go"
+    },
+    {
+      "key": "workflow-source",
+      "sha": "0bdecf50fd5a88e592230d13e66dcb8f4802cccd",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/.github/workflows/ci.yml"
+    },
+    {
+      "key": "api-source",
+      "sha": "e138757b657179410bfe82f2962421558ba97e59",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/api/api.go"
+    },
+    {
+      "key": "export-handler-source",
+      "sha": "71cde4a76f7c2ebd021462a4ae0106d377f10d4d",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/api/h_export.go"
+    },
+    {
+      "key": "export-spool-source",
+      "sha": "101e883bd23647f252dead49f697fab937dd2ea2",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/api/export_spool.go"
+    },
+    {
+      "key": "service-export-source",
+      "sha": "c80ca641c549e4c5aa46d217a7c93e3c5d6e444b",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/service/export.go"
+    },
+    {
+      "key": "service-source",
+      "sha": "f60a2bc8e11bce260ffd6256286d01ef141e9823",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/service/service.go"
+    },
+    {
+      "key": "testutil-source",
+      "sha": "d9d8f97fd86fb9677e1b9ed8a9af2cbd9f4b0c1d",
+      "url": "https://github.com/djshellshoxxx/circula/blob/92e00eb4d805d62d62c84956b86c43b3b71a4350/internal/testutil/testutil.go"
+    }
+  ],
+  "closure": "Authorized source decision on the memory test versus production deadline; execute intended assertions and full native macOS gate on exact intended revision with full final evidence. Not performed by this lane.",
+  "holds": "Combined711 unadopted; no transfer from mainWindowsCGO1 to combinedCGO0; oldprofilesCLOSED; globalactiveowner/workersfalse and SEC026/GOV021-15/future-SDKgov/CPS/mail/privacy holds unchanged",
+  "publication_exclusions": [
+    "Original logs and bodies",
+    "Request identifiers",
+    "Runner paths and local private paths",
+    "API envelopes",
+    "Source contents beyond reviewed line references",
+    "Any passing CI, adoption, readiness, or hold closure assertion"
+  ]
+}

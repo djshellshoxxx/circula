@@ -1,0 +1,104 @@
+{
+  "status": "PREPARED_NOT_OPEN",
+  "writer_state": "AWAITING_INDEPENDENT_FINAL_REVIEW",
+  "request_status": "PREPARED_NOT_OPEN",
+  "input_pins": 79,
+  "baseline_leaves": 2711,
+  "nontrace_payloads": 33,
+  "main_preimages": 15,
+  "preserved_main_only_paths": 28,
+  "final_leaves": 2729,
+  "final_tree": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "native_windows_executed": false,
+  "local_go_sdk_node_browser_wrappers_probes_executed": false,
+  "stdlib_ready": true,
+  "third_party_libraries_installed": [],
+  "attempts": {
+    "001": {
+      "status": "PASS",
+      "unittest_methods": 16,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "002": {
+      "status": "FAIL",
+      "unittest_methods": 18,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "003": {
+      "status": "PASS",
+      "unittest_methods": 18,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "004": {
+      "status": "PASS",
+      "unittest_methods": 19,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "005": {
+      "status": "PASS",
+      "unittest_methods": 19,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    },
+    "006": {
+      "status": "PASS",
+      "unittest_methods": 19,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "forbidden_process_or_native_library_attempts": [],
+      "input_sha256": "Exact complete bindings retained in attempt report.",
+      "native_windows_go_tests_executed": 0,
+      "scope": "Guarded stdlib preparation and injected/extracted-function synthetic tests only; no native/process/SDK execution."
+    }
+  },
+  "old_runtime_reference_sha256": "93b334021f4caea45694875f146d6d8013c399ef1e8521fdc51ed88e29a454c1",
+  "native_controls_unchanged_sha256": "74dbbdad32c72ea9a5f09a90fb26a0b6653af05fb188fe193bdc4c1db4140efb",
+  "runtime_delta": "Final RAW byte-budget and native abort-capacity observation before receipt.ok. Old controls/bounds unchanged. New branch proven only synthetic locally.",
+  "public_scope": "New preparation metadata only; root solepublisher/open after independent freeze approval.",
+  "limits": [
+    "No native Go discovery/compile/test or process-control execution locally.",
+    "Historical801b does not qualify711; currentmainCGO1 does not qualifyCGO0.",
+    "Popen-to-JobObject assignment window uncontained; bounds cooperative not hard caps/reservation.",
+    "No source adoption/integration/merge/deployment/formal/protection/fullsuite/otherplatform/race or standard E2E acceptance.",
+    "Attempt002 failing guarded reserved-device negative retained; no assertion waiver.",
+    "Unexecuted draft edits not individually snapshotted except independent reviewer copies; all executed attempts retained."
+  ],
+  "profile_owner": "circula-windows-combination-controller-root-20261227",
+  "task": "CORE-backup216-main-combination-windows-controller-20261227",
+  "task_claim_commit": "52127525726213a0725b5f5cf853479fa4cc8282",
+  "open_mutable_authority_fields": [
+    "status",
+    "launch_authorized",
+    "independent_review_sha256"
+  ]
+}
