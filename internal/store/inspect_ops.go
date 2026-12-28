@@ -62,7 +62,16 @@ func InspectSchemaReadOnly(ctx context.Context, path string) (SchemaState, error
 		return st, err
 	}
 	defer func() { _ = db.Close() }()
-	applied, err := AppliedVersion(ctx, db)
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return st, fmt.Errorf("connect read-only %s: %w", path, err)
+	}
+	defer func() { _ = conn.Close() }()
+	if _, err := conn.ExecContext(ctx, `PRAGMA query_only = ON`); err != nil {
+		return st, fmt.Errorf("enable query_only on %s: %w", path, err)
+	}
+	var applied int
+	err = conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&applied)
 	if err != nil && strings.Contains(err.Error(), "no such table") {
 		applied, err = 0, nil
 	}
@@ -100,6 +109,10 @@ func InspectDBHealthAt(ctx context.Context, path string, now time.Time) (*DBHeal
 		return nil, fmt.Errorf("connect read-only %s: %w", path, err)
 	}
 	defer func() { _ = conn.Close() }()
+
+	if _, err := conn.ExecContext(ctx, `PRAGMA query_only = ON`); err != nil {
+		return nil, fmt.Errorf("enable query_only on %s: %w", path, err)
+	}
 
 	rep := &DBHealthReport{
 		Schema: SchemaState{Exists: true, Known: known},

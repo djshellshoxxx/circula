@@ -201,3 +201,100 @@ func TestDiagReportFailClosedRedactionGate(t *testing.T) {
 		t.Fatalf("emitDiagReport wrote to stdout on gate failure: %s", out.String())
 	}
 }
+
+func TestDiagReportScrubsManifestErrorAndBackupParentPaths(t *testing.T) {
+	allowSyntheticPlaintext(t)
+	root := t.TempDir()
+	dbDir := filepath.Join(root, "secret-db-host-layout", "data")
+	if err := os.MkdirAll(dbDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	db := seedDatabaseAdminAndMember(t, dbDir)
+
+	// 1. Corrupt manifest whose readManifest error embeds the full host path.
+	bkDir := filepath.Join(root, "secret-backup-host-layout", "backups")
+	if err := os.MkdirAll(bkDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	bkFile := filepath.Join(bkDir, "circula-20260615T120000Z.db")
+	if err := os.WriteFile(bkFile, []byte("stub"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bkFile+".manifest.json", []byte("{not valid json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var out, errOut bytes.Buffer
+	code := run([]string{"diag-report", "-database", db, "-backup-dir", bkDir}, &out, &errOut)
+	if code != exitOK {
+		t.Fatalf("diag-report code = %d, want 0; err=%s", code, errOut.String())
+	}
+	body := out.String()
+	for _, leaked := range []string{root, "secret-db-host-layout", "secret-backup-host-layout", bkDir} {
+		if strings.Contains(body, leaked) {
+			t.Fatalf("diag-report leaked host path %q:\n%s", leaked, body)
+		}
+	}
+	var parsed diagReport
+	if err := json.Unmarshal(out.Bytes(), &parsed); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	if len(parsed.Storage.Backups.Items) != 1 {
+		t.Fatalf("expected 1 backup item, got %d", len(parsed.Storage.Backups.Items))
+	}
+	mfErr := parsed.Storage.Backups.Items[0].ManifestError
+	if mfErr == "" {
+		t.Fatal("expected non-empty ManifestError for corrupt manifest")
+	}
+	if !strings.Contains(mfErr, "<path:backups>") {
+		t.Errorf("ManifestError = %q, want redacted <path:backups> prefix", mfErr)
+	}
+
+	// 2. Missing backup-dir whose parent volume triggers a usage warning:
+	// filepath.Dir(cfg.BackupDir) must be scrubbed from warnings and volume stats.
+	missingParent := filepath.Join(root, "secret-missing-bk-host", "parent-vol")
+	if err := os.MkdirAll(missingParent, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	missingBkDir := filepath.Join(missingParent, "missing-backups")
+
+	cfg := &Config{
+		Database:       db,
+		BackupDir:      missingBkDir,
+		StateDir:       filepath.Join(root, "secret-state-host", "state"),
+		ExportSpoolDir: filepath.Join(root, "secret-spool-host", "spool"),
+	}
+
+	rep := buildDiagReportWithFSStats(t.Context(), cfg, nil, false, parsed.GeneratedAt, func(p string) volumeStats {
+		return volumeStats{
+			Path:           p,
+			Supported:      true,
+			TotalBytes:     1000,
+			AvailableBytes: 50,
+			UsedBytes:      950,
+			UsedPercent:    95.0,
+		}
+	})
+	raw, err := json.Marshal(rep)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawStr := string(raw)
+	if len(rep.Storage.Warnings) == 0 {
+		t.Fatal("expected volume usage warnings to trigger")
+	}
+	foundBackupWarn := false
+	for _, w := range rep.Storage.Warnings {
+		if strings.Contains(w, "backup volume (<path:parent-vol>)") {
+			foundBackupWarn = true
+		}
+	}
+	if !foundBackupWarn {
+		t.Errorf("expected redacted backup parent volume warning, got %v", rep.Storage.Warnings)
+	}
+	for _, leaked := range []string{root, "secret-missing-bk-host", missingParent, missingBkDir, "secret-db-host-layout"} {
+		if strings.Contains(rawStr, leaked) {
+			t.Fatalf("diag-report leaked missing backup parent host path %q:\n%s", leaked, rawStr)
+		}
+	}
+}

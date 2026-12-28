@@ -256,3 +256,71 @@ func TestInspectDBHealthDetectsCorruption(t *testing.T) {
 		t.Fatalf("corrupt database unexpectedly passed: %+v", rep)
 	}
 }
+
+func TestInspectSchemaReadOnlyQueryOnly(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+
+	// Missing file.
+	missing, err := store.InspectSchemaReadOnly(ctx, filepath.Join(dir, "missing.db"))
+	if err != nil || missing.Exists || missing.Applied != 0 || missing.Known != store.SchemaVersion() {
+		t.Fatalf("missing InspectSchemaReadOnly = %+v, err=%v", missing, err)
+	}
+
+	// Empty SQLite file without schema_migrations table.
+	emptyPath := filepath.Join(dir, "empty.db")
+	raw, err := store.OpenRaw(emptyPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := raw.ExecContext(ctx, `CREATE TABLE t (id INTEGER PRIMARY KEY)`); err != nil {
+		_ = raw.Close()
+		t.Fatal(err)
+	}
+	if err := raw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	emptyState, err := store.InspectSchemaReadOnly(ctx, emptyPath)
+	if err != nil || !emptyState.Exists || emptyState.Applied != 0 {
+		t.Fatalf("empty InspectSchemaReadOnly = %+v, err=%v", emptyState, err)
+	}
+
+	// Live WAL database + chmod 0400 read-only file.
+	path := filepath.Join(dir, "live.db")
+	s, err := store.Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB().ExecContext(ctx, `INSERT INTO networks(id,name,slug,status,ledger_seq,created_at) VALUES ('n1','Net','net','active',0,?)`, inspectOpsNow.UnixMilli()); err != nil {
+		_ = s.Close()
+		t.Fatal(err)
+	}
+	dbBefore, _ := fileHashIfExists(t, path)
+	walBefore, walExisted := fileHashIfExists(t, path+"-wal")
+
+	liveState, err := store.InspectSchemaReadOnly(ctx, path)
+	if err != nil || !liveState.Exists || liveState.Applied != store.SchemaVersion() {
+		_ = s.Close()
+		t.Fatalf("live InspectSchemaReadOnly = %+v, err=%v", liveState, err)
+	}
+	dbAfter, _ := fileHashIfExists(t, path)
+	walAfter, _ := fileHashIfExists(t, path+"-wal")
+	if dbBefore != dbAfter || (walExisted && walBefore != walAfter) {
+		_ = s.Close()
+		t.Fatal("InspectSchemaReadOnly modified database or WAL")
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if runtime.GOOS != "windows" {
+		if err := os.Chmod(path, 0o400); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(path, 0o600) })
+		roState, err := store.InspectSchemaReadOnly(ctx, path)
+		if err != nil || !roState.Exists || roState.Applied != store.SchemaVersion() {
+			t.Fatalf("0400 InspectSchemaReadOnly = %+v, err=%v", roState, err)
+		}
+	}
+}

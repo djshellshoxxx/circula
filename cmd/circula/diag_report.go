@@ -140,12 +140,16 @@ func cmdDiagReport(ctx context.Context, args []string, stdout, stderr io.Writer)
 }
 
 func buildDiagReport(ctx context.Context, cfg *Config, vals map[string]resolved, forServe bool, now time.Time) *diagReport {
+	return buildDiagReportWithFSStats(ctx, cfg, vals, forServe, now, fsStats)
+}
+
+func buildDiagReportWithFSStats(ctx context.Context, cfg *Config, vals map[string]resolved, forServe bool, now time.Time, statFn func(string) volumeStats) *diagReport {
 	doc := runDoctor(ctx, cfg, forServe, now)
 	dbc, _ := runDBCheck(ctx, cfg, false, now)
 	sto, _ := runStorageReport(ctx, cfg, storageReportOptions{
 		WarnUsedPercent: defaultStorageWarnUsedPercent,
 		Now:             now,
-		FSStats:         fsStats,
+		FSStats:         statFn,
 	})
 
 	// Replace full host paths in sub-reports with clean basename summaries so
@@ -161,6 +165,11 @@ func buildDiagReport(ctx context.Context, cfg *Config, vals map[string]resolved,
 		cfg.PasswordDenylistFile,
 		filepath.Dir(cfg.Database),
 	}
+	if strings.TrimSpace(cfg.BackupDir) != "" {
+		if bkParent := filepath.Dir(filepath.Clean(cfg.BackupDir)); bkParent != "" && bkParent != "." && bkParent != string(filepath.Separator) && filepath.Dir(bkParent) != bkParent {
+			sensitivePaths = append(sensitivePaths, bkParent)
+		}
+	}
 	for i := range doc.Checks {
 		doc.Checks[i].Summary = sanitizePathsInString(doc.Checks[i].Summary, sensitivePaths...)
 	}
@@ -174,9 +183,14 @@ func buildDiagReport(ctx context.Context, cfg *Config, vals map[string]resolved,
 	sto.StateDir.Path = redactPathSummary(sto.StateDir.Path)
 	sto.ExportSpool.Path = redactPathSummary(sto.ExportSpool.Path)
 	sto.Volumes.DatabaseDir.Path = redactPathSummary(sto.Volumes.DatabaseDir.Path)
+	sto.Volumes.DatabaseDir.Error = sanitizePathsInString(sto.Volumes.DatabaseDir.Error, sensitivePaths...)
 	sto.Volumes.BackupDir.Path = redactPathSummary(sto.Volumes.BackupDir.Path)
+	sto.Volumes.BackupDir.Error = sanitizePathsInString(sto.Volumes.BackupDir.Error, sensitivePaths...)
 	sto.Backups.Dir = redactPathSummary(sto.Backups.Dir)
 	sto.Backups.Error = sanitizePathsInString(sto.Backups.Error, sensitivePaths...)
+	for i := range sto.Backups.Items {
+		sto.Backups.Items[i].ManifestError = sanitizePathsInString(sto.Backups.Items[i].ManifestError, sensitivePaths...)
+	}
 	for i := range sto.Warnings {
 		sto.Warnings[i] = sanitizePathsInString(sto.Warnings[i], sensitivePaths...)
 	}

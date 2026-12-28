@@ -174,6 +174,11 @@ func runDBCheck(ctx context.Context, cfg *Config, verifyLedger bool, now time.Ti
 		return rep, exitFailure
 	}
 	rep.Exists = true
+	if err := validateRegularSidecars(cfg.Database); err != nil {
+		rep.Status = "failed"
+		rep.Error = err.Error()
+		return rep, exitFailure
+	}
 
 	if err := checkInterruptedRestore(ctx, cfg.Database); err != nil {
 		rep.InterruptedRestore = true
@@ -313,7 +318,26 @@ func verifyLedgerOnSnapshot(ctx context.Context, cfg *Config) ([]networkCheck, e
 	return verifyCopy(ctx, snap, cfg)
 }
 
+func validateRegularSidecars(src string) error {
+	for _, suf := range []string{"-wal", "-shm"} {
+		fi, err := os.Lstat(src + suf) // #nosec G703 -- fixed SQLite sidecar suffix from operator configuration.
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("stat database sidecar %s: %w", suf, err)
+		}
+		if !fi.Mode().IsRegular() {
+			return fmt.Errorf("refusing non-regular database sidecar %s", suf)
+		}
+	}
+	return nil
+}
+
 func snapshotReadOnlyForCheck(ctx context.Context, src, dest string) error {
+	if err := validateRegularSidecars(src); err != nil {
+		return err
+	}
 	// First attempt a read-only VACUUM INTO snapshot (reads WAL consistently
 	// without writing to src).
 	if ro, err := openReadOnly(src); err == nil {
@@ -324,26 +348,25 @@ func snapshotReadOnlyForCheck(ctx context.Context, src, dest string) error {
 		}
 		secureRemoveDB(dest)
 	}
-	// Fallback: online VACUUM INTO via openRaw (consistent SQLite snapshot
-	// without taking <database>.lock, matching cmdBackup).
-	if raw, err := openRaw(src); err == nil {
-		vErr := vacuumInto(ctx, raw, dest)
-		_ = raw.Close()
-		if vErr == nil {
-			return nil
-		}
-		secureRemoveDB(dest)
-	}
-	// Final fallback for read-only filesystem/permissions (e.g. chmod 0400):
-	// copy database and WAL sidecars into the private temp dir.
+	// Fallback for read-only filesystem/permissions (e.g. chmod 0400) or when
+	// read-only VACUUM INTO is unavailable: copy database and regular WAL
+	// sidecars into the private temp dir without opening src read-write.
 	if err := copyFileSync(src, dest); err != nil {
 		return fmt.Errorf("snapshot copy failed: %w", err)
 	}
 	for _, suf := range []string{"-wal", "-shm"} {
-		if _, err := os.Stat(src + suf); err == nil {
-			if err := copyFileSync(src+suf, dest+suf); err != nil {
-				return fmt.Errorf("snapshot copy %s failed: %w", suf, err)
-			}
+		fi, err := os.Lstat(src + suf) // #nosec G703 -- fixed SQLite sidecar suffix from operator configuration.
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("stat database sidecar %s: %w", suf, err)
+		}
+		if !fi.Mode().IsRegular() {
+			return fmt.Errorf("refusing non-regular database sidecar %s", suf)
+		}
+		if err := copyFileSync(src+suf, dest+suf); err != nil {
+			return fmt.Errorf("snapshot copy %s failed: %w", suf, err)
 		}
 	}
 	return nil

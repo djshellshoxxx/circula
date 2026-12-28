@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -178,5 +179,101 @@ func TestDBCheckErrorAndPendingMigrationCases(t *testing.T) {
 	stAfter, err := store.InspectSchemaReadOnly(ctx, oldDB)
 	if err != nil || stAfter.Applied != 1 {
 		t.Fatalf("db-check migrated database: %+v err=%v", stAfter, err)
+	}
+}
+
+func TestDBCheckSnapshotRefusesSymlinkSidecarAndNeverMutatesLiveDB(t *testing.T) {
+	allowSyntheticPlaintext(t)
+	ctx := context.Background()
+
+	// 1. Live WAL database with open writer + chmod 0400 read-only DB:
+	// db-check -verify-ledger must never mutate DB or WAL files.
+	dir := t.TempDir()
+	db := seedDatabase(t, dir)
+
+	// Open a writer to create uncheckpointed WAL frames and hold it open while
+	// db-check -verify-ledger runs.
+	st, err := store.Open(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().ExecContext(ctx, `UPDATE networks SET name = name WHERE id IS NOT NULL`); err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	dbHashBefore := sha(t, db)
+	walPath := db + "-wal"
+	walExisted := false
+	var walHashBefore string
+	if _, serr := os.Stat(walPath); serr == nil {
+		walExisted = true
+		walHashBefore = sha(t, walPath)
+	}
+
+	var out, errOut bytes.Buffer
+	code := run([]string{"db-check", "-database", db, "-verify-ledger", "-json"}, &out, &errOut)
+	if code != exitOK {
+		_ = st.Close()
+		t.Fatalf("db-check -verify-ledger with active WAL code = %d, want 0; out=%s err=%s", code, out.String(), errOut.String())
+	}
+	if sha(t, db) != dbHashBefore {
+		_ = st.Close()
+		t.Fatal("db-check -verify-ledger mutated live database file")
+	}
+	if walExisted && sha(t, walPath) != walHashBefore {
+		_ = st.Close()
+		t.Fatal("db-check -verify-ledger mutated or checkpointed live WAL file")
+	}
+	if err := st.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	// 2. On Unix: verify chmod 0400 read-only DB works without read-write open,
+	// and verify a symlinked -wal sidecar is refused by both snapshotReadOnlyForCheck
+	// and db-check.
+	if runtime.GOOS != "windows" {
+		if err := os.Chmod(db, 0o400); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(db, 0o600) })
+
+		out.Reset()
+		errOut.Reset()
+		if code := run([]string{"db-check", "-database", db, "-verify-ledger", "-json"}, &out, &errOut); code != exitOK {
+			t.Fatalf("db-check -verify-ledger on 0400 db code = %d, want 0; out=%s err=%s", code, out.String(), errOut.String())
+		}
+
+		// Plant a symlink at <db>-wal pointing to a secret file.
+		symDir := t.TempDir()
+		symDB := seedDatabase(t, symDir)
+		secretTarget := filepath.Join(symDir, "secret-target.txt")
+		if err := os.WriteFile(secretTarget, []byte("sensitive-host-data"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_ = os.Remove(symDB + "-wal")
+		if err := os.Symlink(secretTarget, symDB+"-wal"); err != nil {
+			t.Fatal(err)
+		}
+
+		snapDest := filepath.Join(t.TempDir(), "snap.db")
+		if err := snapshotReadOnlyForCheck(ctx, symDB, snapDest); err == nil || !strings.Contains(err.Error(), "non-regular database sidecar -wal") {
+			t.Fatalf("snapshotReadOnlyForCheck with symlinked -wal err = %v, want non-regular sidecar error", err)
+		}
+		if _, err := os.Stat(snapDest + "-wal"); !os.IsNotExist(err) {
+			t.Fatalf("snapshotReadOnlyForCheck copied symlinked -wal target")
+		}
+
+		out.Reset()
+		errOut.Reset()
+		if code := run([]string{"db-check", "-database", symDB, "-verify-ledger", "-json"}, &out, &errOut); code != exitFailure {
+			t.Fatalf("db-check with symlinked -wal code = %d, want %d; out=%s err=%s", code, exitFailure, out.String(), errOut.String())
+		}
+		var rep dbCheckReport
+		if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
+			t.Fatalf("invalid db-check JSON: %v", err)
+		}
+		if !strings.Contains(rep.Error, "non-regular database sidecar -wal") {
+			t.Fatalf("db-check error = %q, want non-regular database sidecar -wal", rep.Error)
+		}
 	}
 }
