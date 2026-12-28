@@ -1,0 +1,19 @@
+{
+  "status": "EXPECTED_SOURCE_METADATA_ONLY_NATIVE_UNEXECUTED",
+  "records": {
+    "pretrace-manifest.json": {
+      "source_manifest_sha256": "aee5d998e5ec7a7a87aa19404b6227b2008ee9744fcc695f63e3b7d9068a7d16",
+      "original_tree_recomputed": "479486432b510561974c956a48d0ef79783bdd3a",
+      "new_fixture_overlay_expected_tree": "3585e0f52f91a912ada6767286cf7b34825e2694",
+      "leaves": 2729
+    },
+    "candidate-final-manifest.json": {
+      "source_manifest_sha256": "12aa342d17b4d24893c2b7c7e24cd4bdbfbc55b0de711e91cabf892dd895281e",
+      "original_tree_recomputed": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+      "new_fixture_overlay_expected_tree": "5ee0e0a3a4e7401863c0a3fbb004b0ded4fa1e84",
+      "leaves": 2729
+    }
+  },
+  "TRACEpolicy": "final-tree applies ONLYif oldTRACEreuse proven and native-readonlyfreshness succeeds; no TRACEgenerator executed here",
+  "fixture_sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2"
+}

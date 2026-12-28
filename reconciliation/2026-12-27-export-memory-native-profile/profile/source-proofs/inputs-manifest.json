@@ -1,0 +1,112 @@
+{
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/original-native-capture/original-native/candidate-final-manifest.json": {
+    "bytes": 676938,
+    "git_blob": "61b486100d070298c151faa58cfbca55ccf5337b",
+    "sha256": "12aa342d17b4d24893c2b7c7e24cd4bdbfbc55b0de711e91cabf892dd895281e"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/load/pkg.go": {
+    "bytes": 126857,
+    "git_blob": "1bce986334215968ff6bc8020c0570f47dfc9b39",
+    "sha256": "491a48b7370d0ecb2913baeb549d4c659bc2acd83979162a253b170778db7ffa"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/load/test.go": {
+    "bytes": 27020,
+    "git_blob": "e5c074fa1930373779003804ccc63c20c383627f",
+    "sha256": "eda795c8e745df03c8265b9f030dc057900104dfa2df89cfc5112fc77b0dc42e"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/modfetch/coderepo.go": {
+    "bytes": 39912,
+    "git_blob": "7cec96a307012d8a52fa2f3660fc97bc442020e9",
+    "sha256": "59d2651c103d429023cf282f71a2f34930e9a164fc3510b0759377ec9a134ccd"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/vendor/golang.org/x/mod/module/pseudo.go": {
+    "bytes": 8630,
+    "git_blob": "9cf19d3254eb3e9c1f5328d18edbef170f918aef",
+    "sha256": "55f36593e394a3595a52f636028442f6be9ed010a6a7e0403dac980b545a374d"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/generated-TRACEABILITY.md": {
+    "bytes": 332920,
+    "git_blob": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+    "sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/main-inputs/scripts/traceability/main.go": {
+    "bytes": 20086,
+    "git_blob": "dc75823a306ba9133bdd16343f9a9a9ebe696b7c",
+    "sha256": "b4e9966a719999e74b3edeff284b5a95f50a0dbb11fdf9ef35c15457e51c5c97"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/main-tree.json": {
+    "bytes": 919076,
+    "git_blob": "4a7861208884d7350ed27d3ba63f042113717eab",
+    "sha256": "d616e8a0de3a649dfdd3507a0d0fa650f20a83e099f5ca6a883763f2c52e8e8c"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/trace-reuse-proof.json": {
+    "bytes": 457,
+    "git_blob": "d4c874de831377806626124dbb26a5f27f397f1b",
+    "sha256": "d0d95f2d7c5ab0fe0d79fdae6edc0d214077b7ef20b2d8a8ee4a4a7742d46e0f"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/composition-preimage.json": {
+    "bytes": 905,
+    "git_blob": "420071f8175c2b1888f5e8864a96c0ecef3b8e3d",
+    "sha256": "eac03b07b4fe636d5cbec13f4e080a326812edc9c4347d4da79452640f348982"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/inputs/internal/api/export_memory_test.go": {
+    "bytes": 5834,
+    "git_blob": "2b6bb913b31c2141d50945a6f21fbcbceb68e4e9",
+    "sha256": "3771c80ff4896133e4fe5e929e6977745b4e7c59b2daa89d81ade58e9944d9e4"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/inputs/internal/api/fr095_export_bounds_test.go": {
+    "bytes": 15962,
+    "git_blob": "f0e66bb2a3e792b3f642ce2e2419c9f6c14c3d1a",
+    "sha256": "99e54df1c35b4b196722c609b802bfa9990bd526bd0d3b587628f9d8a83ebc17"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/inputs/internal/service/fr095_bounds_test.go": {
+    "bytes": 11222,
+    "git_blob": "8aef8c91c6629906bb580ccd335627cb1da22d19",
+    "sha256": "5bf8691503bc6600823cee28e3764f45942d7204eb786e0467163ec02df093fa"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/reviewer/guard.py": {
+    "bytes": 1018,
+    "git_blob": "85dd03ff48ee70e186810cfbe3f37c36fe07f36d",
+    "sha256": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/writer/fixture.patch": {
+    "bytes": 804,
+    "git_blob": "9bac10c6b9f0147a0537e7ad93530b14d68dc4e9",
+    "sha256": "cbdf89083c8135484b9dc92d9484426c928226946044f23b3f04a864d5c277b6"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-fixture-preparation-20261227/writer/internal/api/export_memory_test.go": {
+    "bytes": 6130,
+    "git_blob": "40e47a3434f8cac7f29ca89defdaefebd817d190",
+    "sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/legacy-citations.origin.json": {
+    "bytes": 151,
+    "git_blob": "4cef7a8fabccf9b435fd5aa77d9118bfc28c6ea6",
+    "sha256": "a4a56aa1d4df54deea5c971c6b52fa896e59b4c03bed41c054d1510777ef6423"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/legacy-citations.tsv": {
+    "bytes": 52598,
+    "git_blob": "bc123794aa326a3239611133387edf38509efd38",
+    "sha256": "e85f9491e98f43e0bec8cb2d82ece185d2036366b992d03e4107fb01f4dbeb1b"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/parse.go": {
+    "bytes": 11472,
+    "git_blob": "eefc2bed98108216da3bc0390db492bdcf8a3bc4",
+    "sha256": "ccd79a9dbd26533fd8b84f9f85d7c69fce78cf92c31a348ba44cd17be87cf4fc"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/parse.go.origin.json": {
+    "bytes": 139,
+    "git_blob": "3b44ab0d77d0b8e9f9d16fcad4f5b2e9222cd63c",
+    "sha256": "0f7dbca6875e50c632cfb0e7642e3900737f444eb694206e28819873c34a77df"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/scan.go": {
+    "bytes": 9144,
+    "git_blob": "41e18901933cff15862e3aef0f263f3dbd8064ea",
+    "sha256": "76e82f04ad8fad1e927918a7dc1f65dc3cbe6602f0a6d499e8a8b4086ef32d0f"
+  },
+  "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/scan.go.origin.json": {
+    "bytes": 138,
+    "git_blob": "35f180fba153cc8eb6b46c464a008bfd6ce27036",
+    "sha256": "8a9975993466c71acd08a428ad37bf0606c8eef20c0b95f3159aa91427720791"
+  }
+}

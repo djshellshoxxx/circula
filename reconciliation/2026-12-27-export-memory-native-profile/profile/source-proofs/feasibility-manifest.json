@@ -1,0 +1,58 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 5240,
+      "sha256": "bae91023d4e43f99e2500b87bb23d629e24f2b797eb939040b16989d1e1cc5df"
+    },
+    "analyze.py": {
+      "bytes": 12133,
+      "sha256": "d2bd430a536972866c16c6f807fe670998e07806fa2c5367552d84b5b3e4189c"
+    },
+    "composition-observations.json": {
+      "bytes": 906,
+      "sha256": "5dae1436a42f43a392bd40051d402067c90053a9d33c14fc7ed5330c5a86bf24"
+    },
+    "guard.py": {
+      "bytes": 1018,
+      "sha256": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2"
+    },
+    "inputs-manifest.json": {
+      "bytes": 6423,
+      "sha256": "b8155c771dfdd10081290533167cb33f2ea1d0483e91a9a32bb2de7289300666"
+    },
+    "metadata-source-proof.json": {
+      "bytes": 1675,
+      "sha256": "c600f71dc3c34de564217a47cd2157e51f930ac12724d7779033471383e7a4d0"
+    },
+    "read-only-observations.json": {
+      "bytes": 415,
+      "sha256": "19a7fa0c2d7466603fed70c98f74d8f4a0078c47f41d7f9684437312deb0cf02"
+    },
+    "run_passive.py": {
+      "bytes": 838,
+      "sha256": "3fd7baee24069138aaebd0a6970c1fa19f6cb1fbc1594e433b524f8b78d2509d"
+    },
+    "selection-source-proof.json": {
+      "bytes": 2876,
+      "sha256": "3ad6db231524de56fe0da473b050b5fb5e043b90d82ba54405e54554f54c6b24"
+    },
+    "source-excerpts.txt": {
+      "bytes": 17347,
+      "sha256": "fcf0dd271f0b15dbcd14886ce2d736ce70aff8f8b6321790032e62340e59e94f"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout.txt": {
+      "bytes": 295,
+      "sha256": "485680a00a680e3a1dbd0f00e1ba73211b67b2e66e0117b0ef954ad5ebaf5cf4"
+    },
+    "trace-source-proof.json": {
+      "bytes": 2388,
+      "sha256": "bc7799e9db36cabe5704f6957b0690e6f1a79096afe5079d55b14965709aae45"
+    }
+  },
+  "guard_denied": [],
+  "status": "FINISHED"
+}

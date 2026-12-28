@@ -1,0 +1,16 @@
+--- a/internal/api/export_memory_test.go
++++ b/internal/api/export_memory_test.go
+@@ -128,7 +128,12 @@
+ 		t.Skip("writes a large export")
+ 	}
+ 	const rows = 150_000
+-	env := testutil.NewEnvWith(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows} })
++	// This fixture measures heap growth under race instrumentation, not the
++	// production export deadline. Keep a finite budget for its 150,000 rows;
++	// FR-095 duration refusal is covered separately by the bounds tests.
++	env := testutil.NewEnvConfig(t, func(s store.Store) store.Store { return &bigLedger{Store: s, n: rows} }, func(cfg *service.Config) {
++		cfg.ExportMaxDuration = 2 * time.Minute
++	})
+ 	admin := env.Person("admin")
+ 	net, _ := env.Network(admin, "acme", nil)
+ 	alice, aliceM := env.Member(admin, net, "alice")

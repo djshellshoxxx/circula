@@ -1,0 +1,40 @@
+{
+  "Go_source_version_provenance": "Read-only retained prior controller Go-primary source, identified there as official Go1.26.12; no refetch or SDK execution in this lane.",
+  "classification": "SOURCE_DERIVED_REQUIRED_ORACLE_NOT_OBSERVED_BINARY_METADATA",
+  "initial_devel_is_not_sufficient": true,
+  "no_acceptance_expansion": [
+    "no bare package path for libraries",
+    "no generic (devel)",
+    "no foreign/repeated path/module",
+    "no dirty/arbitrary/tagged/stale version"
+  ],
+  "reason": "library original BuildInfo nil -> load/test.go 297-305 setBuildInfo on pmain; pmain ImportPath is package+.test at278; pkg.go2393-2400 embeds that path.",
+  "required_clean_untagged_root_module_version": "v0.0.0-YYYYMMDDHHMMSS-<candidate_head_first12>",
+  "required_exact_library_testmain_paths": [
+    "github.com/djshellshoxxx/circula/internal/api.test",
+    "github.com/djshellshoxxx/circula/internal/service.test"
+  ],
+  "required_native_target": [
+    "go1.26.12",
+    "GOOS=darwin",
+    "GOARCH=amd64",
+    "CGO_ENABLED=1",
+    "-race=true"
+  ],
+  "required_root_module": "github.com/djshellshoxxx/circula",
+  "required_vcs_fields": [
+    "vcs=git",
+    "vcs.revision=<candidate_full_head>",
+    "vcs.modified=false",
+    "vcs.time=<exact_candidate_committer_UTC>"
+  ],
+  "version_conditions": [
+    "-buildvcs=true",
+    "one clean ordinary candidate commit",
+    "same repository for cwd/package/root module",
+    "empty read-only local tag inventory",
+    "root go.mod module path matches",
+    "observed committer time and raw commit object bind head",
+    "source-derived root module Stat/PseudoVersion succeeds; failure is failure, no generic fallback"
+  ]
+}

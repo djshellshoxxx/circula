@@ -1,0 +1,14 @@
+{
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "before": "e78d463468dacbcd1e524954d28bef72a5046ead",
+      "after": "9be351d099577bb6498ba6840adc1bed80b92966"
+    }
+  ],
+  "PR_before": 35,
+  "PR_after": 35,
+  "semantic_coverage": "incomplete/29historicaluncertain"
+}

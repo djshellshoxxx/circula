@@ -10,7 +10,7 @@
     {
       "id": "CORE-export-memory-native-profile-preparation-20261227",
       "owner": "circula-export-memory-native-preparation-root-20261227",
-      "status": "active_new_source_native_controller_preparation",
+      "status": "released_source_metadata_PREPARED_launch_held_passive_preparation_unreconciled",
       "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
       "scope": "ONE genuinelyNEW source nativeMacIntelCGO1race controller/profile preparation for exact711+reviewedfixtureaid. Ownnewnamespace/newworkflow/localroot only; no launch until independentreview/source-freeze/freshadmission/ownership guards. Preserve oldCLOSEDprofiles/productrefs/globalowner/holds. Reuse inert reviewedPOSIXhelpers with explicit limits; newmulti-package API/service race selection, newfull-source composition/TRACE generationonce ifneeded, retainedMachO/sourceSDK/RAW/resources/finals. No oldmainCI rerun/cancel/duplicate.",
@@ -21,9 +21,32 @@
       ],
       "ownership_basis": "Priorfixturepreparation RELEASED/writer-reviewerexplicitlyFINISHED; previousMacscopeclosedzeroexec/finished; newnamespaceabsent; source/integrationglobalACTIVE preserved. Onlyisolatednative-profile ownership.",
       "acceptance": "Exact fixturepreservation/default30s; bounded actual newsource controller preparation/guarded tests/independentreview before anyOPEN. NativefutureMacrace memoryfixture+APIbounds+serviceDuration refusal together/sourcebuildinfo/retainedbinaries/packagecwd/rootENV/VCS/originalRAW/fullmanifest/sourceSDK/processresource/finals; no sourceadoption/fullCI claims.",
-      "next": "Prepare and independently review genuinelynewmulti-package nativecontroller; record honest stage/readiness, freezebeforeeligiblelaunch; no nativepassfromPython/source tests.",
+      "next": "Preserve all source/snapshots/RAW/unpublishedOPENdraft. Do not edit interruptednative-reviewuntilownworkerownership/work reconciled. No native launch before final envelope review/native verifier completion/capacity evidence/freshstate-main-head-base-preimages guards. No blind usage retry or paid retry. ExistingglobalownerACTIVE/xSyncUNRECONCILED unchanged; taskunfinished/transientcapacityhold, not integration authority transfer.",
       "branch": "automation/circula-coordinator",
-      "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227"
+      "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227",
+      "source_writer_finished": true,
+      "controller_source_reviewer_finished": true,
+      "feasibility_source_worker_finished": true,
+      "launch_envelope_followup_terminal_error": true,
+      "launch_envelope_review_complete": false,
+      "passive_evidence_preparation_finished": false,
+      "passive_evidence_preparation_status": "INTERRUPTED_UNRECONCILED_no_completion_report_preserved_readonly",
+      "hosted_native_started": false,
+      "preparation": {
+        "freeze": "1ef23d16a7e590dca7e3cca9bd300fc275da8433581c737ed7d821ea142f7e43",
+        "request": "84fd286faf82ac572ee9b580465c11414a15aa94afb5be12348a180c52b1fec4",
+        "pins": 124,
+        "source_review": "7f0bde1ed5cd6514920fc89e136de5e2344365a4e964ab728cc7ca951423d802",
+        "guarded_methods": 34,
+        "writer_methods_included": 24,
+        "formal_review": false,
+        "native_qualified": false,
+        "tree": "5ee0e0a3a4e7401863c0a3fbb004b0ded4fa1e84",
+        "OPEN_published": false,
+        "actual_workflow_registered": false
+      },
+      "handoff": "reconciliation/2026-12-27-export-memory-native-profile/README.md",
+      "result": "Reviewed124pin new-source two-libraryMacrace controller preserved PREPAREDonly. Canonicalidentity correction independent34methodsPASS/sourceTRACEsupported. Finallaunch-envelope followup terminatedusage-limit; native-evidence verifier interrupted/unreconciled, not accepted. No paid/blindretry/OPEN/actualworkflow/nativejob/productref/PR/adoption/globaltransfer. Source/metadataeditingreleased; unknownpassiveworkerfinish NOTinferred."
     },
     {
       "id": "CORE-export-memory-fixture-preparation-20261227",

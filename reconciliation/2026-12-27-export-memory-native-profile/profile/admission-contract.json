@@ -1,0 +1,32 @@
+{
+  "actual_Go_discovery": false,
+  "packages": {
+    "internal/api": {
+      "package": "github.com/djshellshoxxx/circula/internal/api",
+      "required_subtests": [
+        "TestFR095APIExportSizeAndDurationBounds/bounded_complete",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/service_payload_cap",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/api_archive_cap",
+        "TestFR095APIExportSizeAndDurationBounds/duration_limit"
+      ],
+      "selected_roots": [
+        "TestExportStreamsWithBoundedMemory",
+        "TestFR095APIExportSizeAndDurationBounds"
+      ]
+    },
+    "internal/service": {
+      "package": "github.com/djshellshoxxx/circula/internal/service",
+      "required_subtests": [],
+      "selected_roots": [
+        "TestFR095ExportDurationLimitFailsHonestly"
+      ]
+    }
+  },
+  "readiness_product_tests": 0,
+  "total_identities": 8,
+  "total_package_PASS": 2,
+  "total_roots": 3,
+  "total_subtests": 5,
+  "total_terminals": 10
+}

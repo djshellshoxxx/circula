@@ -1,0 +1,53 @@
+{
+  "already_present_mention_count_same_function": 2,
+  "citation_key": [
+    "id",
+    "path",
+    "sym",
+    "test"
+  ],
+  "classification": "SOURCE_DERIVED_FIXTURE_ONLY_INVARIANCE_NOT_NATIVE_FRESHNESS",
+  "code_citation_line_numbers": false,
+  "expected_TRACE_bytes": {
+    "bytes": 332920,
+    "git_blob": "b872e5389370c9fd0cea825001d33e776f6e5b35",
+    "git_mode": "100644",
+    "sha256": "24b51083faf6ba6cf62396128c2875b059af4b6c4adf647993036d3c77985b67"
+  },
+  "freshness_commands_executed": 0,
+  "future_required": "Reuse exact retained TRACE only after complete fixture-only map proof; execute exactly one read-only native generator -check on full intended tree before tests.",
+  "generation_commands_executed": 0,
+  "generator_bindings": {
+    "scripts/traceability/legacy-citations.tsv": {
+      "git_blob": "bc123794aa326a3239611133387edf38509efd38",
+      "sha256": "e85f9491e98f43e0bec8cb2d82ece185d2036366b992d03e4107fb01f4dbeb1b",
+      "source": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/legacy-citations.tsv"
+    },
+    "scripts/traceability/main.go": {
+      "git_blob": "dc75823a306ba9133bdd16343f9a9a9ebe696b7c",
+      "sha256": "b4e9966a719999e74b3edeff284b5a95f50a0dbb11fdf9ef35c15457e51c5c97",
+      "source": "/workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/main-inputs/scripts/traceability/main.go"
+    },
+    "scripts/traceability/parse.go": {
+      "git_blob": "eefc2bed98108216da3bc0390db492bdcf8a3bc4",
+      "sha256": "ccd79a9dbd26533fd8b84f9f85d7c69fce78cf92c31a348ba44cd17be87cf4fc",
+      "source": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/parse.go"
+    },
+    "scripts/traceability/scan.go": {
+      "git_blob": "41e18901933cff15862e3aef0f263f3dbd8064ea",
+      "sha256": "76e82f04ad8fad1e927918a7dc1f65dc3cbe6602f0a6d499e8a8b4086ef32d0f",
+      "source": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/scan.go"
+    }
+  },
+  "legacy_rows_for_changed_file": 0,
+  "new_mention": {
+    "ID": "FR-095",
+    "Path": "internal/api/export_memory_test.go",
+    "Source": "mention",
+    "Symbol": "TestExportStreamsWithBoundedMemory",
+    "Test": true
+  },
+  "new_mention_count_same_function": 3,
+  "source_keys_deduplicated": true,
+  "unchanged_spec_and_other_leaf_metadata": true
+}

@@ -1,0 +1,81 @@
+{
+  "TestGoFiles_and_XTestGoFiles_both_required": true,
+  "classification": "SOURCE_DERIVED_REQUIRED_SELECTION_NOT_DISCOVERED_OR_PASSED_TESTS",
+  "memory_existing_short_skip_requires_short_disabled": true,
+  "packages": {
+    "github.com/djshellshoxxx/circula/internal/api": {
+      "Name": "api",
+      "roots": [
+        "TestExportStreamsWithBoundedMemory",
+        "TestFR095APIExportSizeAndDurationBounds"
+      ],
+      "selected_TestGoFiles": [
+        "fr095_export_bounds_test.go"
+      ],
+      "selected_XTestGoFiles": [
+        "export_memory_test.go"
+      ],
+      "subtests": [
+        "TestFR095APIExportSizeAndDurationBounds/bounded_complete",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/service_payload_cap",
+        "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/api_archive_cap",
+        "TestFR095APIExportSizeAndDurationBounds/duration_limit"
+      ]
+    },
+    "github.com/djshellshoxxx/circula/internal/service": {
+      "Name": "service",
+      "roots": [
+        "TestFR095ExportDurationLimitFailsHonestly"
+      ],
+      "selected_XTestGoFiles": [
+        "fr095_bounds_test.go"
+      ],
+      "subtests": []
+    }
+  },
+  "required_FAIL_count": 0,
+  "required_SKIP_count": 0,
+  "required_package_PASS": [
+    "github.com/djshellshoxxx/circula/internal/api",
+    "github.com/djshellshoxxx/circula/internal/service"
+  ],
+  "required_product_ids": [
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestExportStreamsWithBoundedMemory"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds/bounded_complete"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/service_payload_cap"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds/size_limit_service_and_spool/api_archive_cap"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/api",
+      "Test": "TestFR095APIExportSizeAndDurationBounds/duration_limit"
+    },
+    {
+      "Package": "github.com/djshellshoxxx/circula/internal/service",
+      "Test": "TestFR095ExportDurationLimitFailsHonestly"
+    }
+  ],
+  "required_root_count": 3,
+  "required_subtest_count": 5,
+  "required_terminal_PASS_count": 10,
+  "unique_product_IDs": 8
+}

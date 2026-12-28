@@ -1,0 +1,21 @@
+{
+  "Git_executed": false,
+  "blob_contents_not_materialized": true,
+  "classification": "PASSIVE_METADATA_COMMITMENT_ONLY_NOT_A_FINAL_OR_QUALIFIED_TREE",
+  "fixture_entry": {
+    "bytes": 6130,
+    "git_blob": "40e47a3434f8cac7f29ca89defdaefebd817d190",
+    "git_mode": "100644",
+    "sha256": "3a9a110fea8aa38b37ca8168c9e3a01b67046e67ac2f57ce3f5579cb347fcba2"
+  },
+  "fixture_only_changed_path": [
+    "internal/api/export_memory_test.go"
+  ],
+  "leaves": 2729,
+  "nonTRACE_only_leaves": 2728,
+  "nonTRACE_only_metadata_commitment": "e61dd3b8eec925081b58ba488333d648bc3e922a",
+  "old_trace_retained_metadata_commitment": "5ee0e0a3a4e7401863c0a3fbb004b0ded4fa1e84",
+  "pretrace_main_TRACE_retained_metadata_commitment": "3585e0f52f91a912ada6767286cf7b34825e2694",
+  "retained_prior_candidate_tree_verified": "711dadb7c09af8cb98a7990173c243b922cebc7c",
+  "source_adoption_or_native_qualification": false
+}

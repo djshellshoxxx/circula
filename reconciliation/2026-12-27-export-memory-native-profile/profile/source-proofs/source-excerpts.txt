@@ -1,0 +1,378 @@
+
+FILE /workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/load/test.go
+SHA256 eda795c8e745df03c8265b9f030dc057900104dfa2df89cfc5112fc77b0dc42e
+85: // TestPackagesAndErrors returns three packages:
+86: //   - pmain, the package main corresponding to the test binary (running tests in ptest and pxtest).
+87: //   - ptest, the package p compiled with added "package p" test files.
+88: //   - pxtest, the result of compiling any "package p_test" (external) test files.
+89: //
+90: // If the package has no "package p_test" test files, pxtest will be nil.
+91: // If the non-test compilation of package p can be reused
+92: // (for example, if there are no "package p" test files and
+93: // package p need not be instrumented for coverage or any other reason),
+94: // then the returned ptest == p.
+272: 	// Build main package.
+273: 	pmain = &Package{
+274: 		PackagePublic: PackagePublic{
+275: 			Name:       "main",
+276: 			Dir:        p.Dir,
+277: 			GoFiles:    []string{"_testmain.go"},
+278: 			ImportPath: p.ImportPath + ".test",
+279: 			Root:       p.Root,
+280: 			Imports:    str.StringList(TestMainDeps),
+281: 			Module:     p.Module,
+282: 		},
+283: 		Internal: PackageInternal{
+284: 			Build:          &build.Package{Name: "main"},
+285: 			BuildInfo:      p.Internal.BuildInfo,
+286: 			Asmflags:       p.Internal.Asmflags,
+287: 			Gcflags:        p.Internal.Gcflags,
+288: 			Ldflags:        ldflags,
+289: 			Gccgoflags:     gccgoflags,
+290: 			OrigImportPath: p.Internal.OrigImportPath,
+291: 			PGOProfile:     p.Internal.PGOProfile,
+292: 		},
+293: 	}
+294: 
+295: 	pb := p.Internal.Build
+296: 	pmain.DefaultGODEBUG = defaultGODEBUG(loaderstate, pmain, pb.Directives, pb.TestDirectives, pb.XTestDirectives)
+297: 	if pmain.Internal.BuildInfo == nil || pmain.DefaultGODEBUG != p.DefaultGODEBUG {
+298: 		// Either we didn't generate build info for the package under test (because it wasn't package main), or
+299: 		// the DefaultGODEBUG used to build the test main package is different from the DefaultGODEBUG
+300: 		// used to build the package under test. If we didn't set build info for the package under test
+301: 		// pmain won't have buildinfo set (since we copy it from the package under test). If the default GODEBUG
+302: 		// used for the package under test is different from that of the test main, the BuildInfo assigned above from the package
+303: 		// under test incorrect for the test main package. Either set or correct pmain's build info.
+304: 		pmain.setBuildInfo(ctx, loaderstate.Fetcher(), opts.AutoVCS)
+305: 	}
+
+FILE /workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/load/pkg.go
+SHA256 491a48b7370d0ecb2913baeb549d4c659bc2acd83979162a253b170778db7ffa
+2341: 	var debugModFromModinfo func(*modinfo.ModulePublic) *debug.Module
+2342: 	debugModFromModinfo = func(mi *modinfo.ModulePublic) *debug.Module {
+2343: 		version := mi.Version
+2344: 		if version == "" {
+2345: 			version = "(devel)"
+2346: 		}
+2347: 		dm := &debug.Module{
+2348: 			Path:    mi.Path,
+2349: 			Version: version,
+2350: 		}
+2351: 		if mi.Replace != nil {
+2352: 			dm.Replace = debugModFromModinfo(mi.Replace)
+2353: 		} else if mi.Version != "" && cfg.BuildMod != "vendor" {
+2354: 			dm.Sum = modfetch.Sum(ctx, module.Version{Path: mi.Path, Version: mi.Version})
+2355: 		}
+2356: 		return dm
+2357: 	}
+2358: 
+2359: 	var main debug.Module
+2360: 	if p.Module != nil {
+2361: 		main = *debugModFromModinfo(p.Module)
+2362: 	}
+2393: 	pkgPath := p.ImportPath
+2394: 	if p.Internal.CmdlineFiles {
+2395: 		pkgPath = "command-line-arguments"
+2396: 	}
+2397: 	info := &debug.BuildInfo{
+2398: 		Path: pkgPath,
+2399: 		Main: main,
+2400: 		Deps: deps,
+2401: 	}
+2492: 	// Add VCS status if all conditions are true:
+2493: 	//
+2494: 	// - -buildvcs is enabled.
+2495: 	// - p is a non-test contained within a main module (there may be multiple
+2496: 	//   main modules in a workspace, but local replacements don't count).
+2497: 	// - Both the current directory and p's module's root directory are contained
+2498: 	//   in the same local repository.
+2499: 	// - We know the VCS commands needed to get the status.
+2500: 	setVCSError := func(err error) {
+2501: 		setPkgErrorf("error obtaining VCS status: %v\n\tUse -buildvcs=false to disable VCS stamping.", err)
+2502: 	}
+2503: 
+2504: 	var repoDir string
+2505: 	var vcsCmd *vcs.Cmd
+2506: 	var err error
+2507: 
+2508: 	wantVCS := false
+2509: 	switch cfg.BuildBuildvcs {
+2510: 	case "true":
+2511: 		wantVCS = true // Include VCS metadata even for tests if requested explicitly; see https://go.dev/issue/52648.
+2512: 	case "auto":
+2513: 		wantVCS = autoVCS && !p.IsTestOnly()
+2514: 	case "false":
+2515: 	default:
+2516: 		panic(fmt.Sprintf("unexpected value for cfg.BuildBuildvcs: %q", cfg.BuildBuildvcs))
+2517: 	}
+2518: 
+2519: 	if wantVCS && p.Module != nil && p.Module.Version == "" && !p.Standard {
+2520: 		if p.Module.Path == "bootstrap" && cfg.GOROOT == os.Getenv("GOROOT_BOOTSTRAP") {
+2586: 		appendSetting("vcs", vcsCmd.Cmd)
+2587: 		if st.Revision != "" {
+2588: 			appendSetting("vcs.revision", st.Revision)
+2589: 		}
+2590: 		if !st.CommitTime.IsZero() {
+2591: 			stamp := st.CommitTime.UTC().Format(time.RFC3339Nano)
+2592: 			appendSetting("vcs.time", stamp)
+2593: 		}
+2594: 		appendSetting("vcs.modified", strconv.FormatBool(st.Uncommitted))
+2595: 		// Determine the correct version of this module at the current revision and update the build metadata accordingly.
+2596: 		rootModPath := goModPath(repoDir)
+2597: 		// If no root module is found, skip embedding VCS data since we cannot determine the module path of the root.
+2598: 		if rootModPath == "" {
+2599: 			goto omitVCS
+2600: 		}
+2601: 		codeRoot, _, ok := module.SplitPathVersion(rootModPath)
+2602: 		if !ok {
+2603: 			goto omitVCS
+2604: 		}
+2605: 		repo := f.LookupLocal(ctx, codeRoot, p.Module.Path, repoDir)
+2606: 		revInfo, err := repo.Stat(ctx, st.Revision)
+2607: 		if err != nil {
+2608: 			goto omitVCS
+2609: 		}
+2610: 		vers := revInfo.Version
+2611: 		if vers != "" {
+2612: 			if st.Uncommitted {
+2613: 				// SemVer build metadata is dot-separated https://semver.org/#spec-item-10
+2614: 				if strings.HasSuffix(vers, "+incompatible") {
+2615: 					vers += ".dirty"
+2616: 				} else {
+2617: 					vers += "+dirty"
+2618: 				}
+2619: 			}
+2620: 			info.Main.Version = vers
+2621: 		}
+2622: 	}
+2623: omitVCS:
+2624: 
+2625: 	p.Internal.BuildInfo = info
+
+FILE /workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/go/internal/modfetch/coderepo.go
+SHA256 59d2651c103d429023cf282f71a2f34930e9a164fc3510b0759377ec9a134ccd
+648: 		if v == "" {
+649: 			return false
+650: 		}
+651: 		if !module.MatchPathMajor(v, r.pathMajor) && !canUseIncompatible(v) {
+652: 			return false
+653: 		}
+654: 		return !isRetracted(v)
+655: 	}
+656: 	if pseudoBase == "" {
+657: 		tag, err := r.code.RecentTag(ctx, info.Name, tagPrefix, tagAllowed)
+658: 		if err != nil && !errors.Is(err, errors.ErrUnsupported) {
+659: 			return nil, err
+660: 		}
+661: 		if tag != "" {
+662: 			pseudoBase, _ = tagToVersion(tag)
+663: 		}
+664: 	}
+665: 
+666: 	return checkCanonical(module.PseudoVersion(r.pseudoMajor, pseudoBase, info.Time, info.Short))
+
+FILE /workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/Go-primary/src/cmd/vendor/golang.org/x/mod/module/pseudo.go
+SHA256 55f36593e394a3595a52f636028442f6be9ed010a6a7e0403dac980b545a374d
+51: // PseudoVersion returns a pseudo-version for the given major version ("v1")
+52: // preexisting older tagged version ("" or "v1.2.3" or "v1.2.3-pre"), revision time,
+53: // and revision identifier (usually a 12-byte commit hash prefix).
+54: func PseudoVersion(major, older string, t time.Time, rev string) string {
+55: 	if major == "" {
+56: 		major = "v0"
+57: 	}
+58: 	segment := fmt.Sprintf("%s-%s", t.UTC().Format(PseudoVersionTimestampFormat), rev)
+59: 	build := semver.Build(older)
+60: 	older = semver.Canonical(older)
+61: 	if older == "" {
+62: 		return major + ".0.0-" + segment // form (1)
+63: 	}
+
+FILE /workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227/reference/scan.go
+SHA256 76e82f04ad8fad1e927918a7dc1f65dc3cbe6602f0a6d499e8a8b4086ef32d0f
+24: // Cite is one code or test citation of a requirement ID.
+25: type Cite struct {
+26: 	ID, Path, Symbol string
+27: 	Test             bool
+28: 	Source           string
+29: }
+124: func declSpans(fset *token.FileSet, f *ast.File) []span {
+125: 	off := func(p token.Pos) int { return fset.Position(p).Offset }
+126: 	var spans []span
+127: 	for _, d := range f.Decls {
+128: 		switch d := d.(type) {
+129: 		case *ast.FuncDecl:
+130: 			start := d.Pos()
+131: 			if d.Doc != nil {
+132: 				start = d.Doc.Pos()
+133: 			}
+134: 			spans = append(spans, span{off(start), off(d.End()), d.Name.Name})
+187: // symbolAt returns the name of the smallest declaration span holding offset o ("" at file level).
+188: func symbolAt(spans []span, o int) string {
+189: 	best, bestLen := "", -1
+190: 	for _, s := range spans {
+191: 		if o >= s.start && o < s.end && (bestLen < 0 || s.end-s.start < bestLen) {
+192: 			best, bestLen = s.name, s.end-s.start
+193: 		}
+194: 	}
+195: 	return best
+196: }
+197: 
+198: func scanGo(rel string, src []byte, testFuncs map[string][]string) []Cite {
+199: 	isTest := strings.HasSuffix(rel, "_test.go")
+200: 	fset := token.NewFileSet()
+201: 	f, err := parser.ParseFile(fset, rel, src, parser.ParseComments)
+202: 	if err != nil {
+203: 		var out []Cite
+204: 		for _, id := range uniqueIDs(string(src)) {
+205: 			out = append(out, Cite{ID: id, Path: rel, Test: isTest, Source: srcMention})
+206: 		}
+207: 		return out
+208: 	}
+209: 	spans := declSpans(fset, f)
+210: 	var out []Cite
+211: 	for _, loc := range findIDs(src) {
+212: 		out = append(out, Cite{ID: string(src[loc[0]:loc[1]]), Path: rel, Symbol: symbolAt(spans, loc[0]), Test: isTest, Source: srcMention})
+213: 	}
+214: 	if isTest {
+215: 		for _, d := range f.Decls {
+216: 			fd, ok := d.(*ast.FuncDecl)
+217: 			if !ok || fd.Recv != nil {
+218: 				continue
+219: 			}
+220: 			name := fd.Name.Name
+221: 			for _, p := range []string{"Test", "Fuzz", "Benchmark"} {
+222: 				if strings.HasPrefix(name, p) {
+223: 					testFuncs[name] = append(testFuncs[name], rel)
+224: 					for _, m := range compactRe.FindAllStringSubmatch(name[len(p):], -1) {
+225: 						out = append(out, Cite{ID: m[1] + "-" + m[2], Path: rel, Symbol: name, Test: true, Source: srcName})
+226: 					}
+227: 					break
+228: 				}
+229: 			}
+230: 		}
+231: 	}
+232: 	return out
+279: // resolveLegacy keeps the legacy rows whose file exists and, for a Go test, whose function is declared in it;
+280: // for other rows with a symbol, the file must contain that symbol as a word (Go) or as text (other files).
+281: func resolveLegacy(root string, rows []legacyRow) []Cite {
+282: 	cache := map[string]*string{}
+283: 	read := func(p string) *string {
+284: 		if c, ok := cache[p]; ok {
+285: 			return c
+286: 		}
+287: 		b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(p)))
+288: 		var s *string
+289: 		if err == nil {
+290: 			t := string(b)
+291: 			s = &t
+292: 		}
+293: 		cache[p] = s
+294: 		return s
+295: 	}
+296: 	var out []Cite
+297: 	for _, r := range rows {
+298: 		src := read(r.Path)
+299: 		if src == nil {
+300: 			continue
+301: 		}
+302: 		if r.Symbol != "" {
+303: 			q := regexp.QuoteMeta(r.Symbol)
+304: 			switch {
+305: 			case strings.HasSuffix(r.Path, ".go") && r.Kind == "test":
+306: 				if !regexp.MustCompile(`(?m)^func\s+` + q + `\s*\(`).MatchString(*src) {
+307: 					continue
+308: 				}
+309: 			case strings.HasSuffix(r.Path, ".go"):
+310: 				if !regexp.MustCompile(`\b` + q + `\b`).MatchString(*src) {
+311: 					continue
+312: 				}
+313: 			default:
+314: 				if !strings.Contains(*src, r.Symbol) {
+315: 					continue
+316: 				}
+317: 			}
+318: 		}
+319: 		out = append(out, Cite{ID: r.ID, Path: r.Path, Symbol: r.Symbol, Test: r.Kind == "test", Source: srcLegacy})
+320: 	}
+
+FILE /workspace/scratch/7b1543290b2c/circula-backup216-main-combination-macos-20261227/writer/main-inputs/scripts/traceability/main.go
+SHA256 b4e9966a719999e74b3edeff284b5a95f50a0dbb11fdf9ef35c15457e51c5c97
+224: 	unknownSet := map[string]map[string]bool{}
+225: 	type key struct {
+226: 		id, path, sym string
+227: 		test          bool
+228: 	}
+229: 	merged := map[key]map[string]bool{}
+230: 	for _, c := range cites {
+231: 		if reqMap[c.ID] == nil {
+232: 			if c.Source == srcMention && !known[c.ID] {
+233: 				if unknownSet[c.ID] == nil {
+234: 					unknownSet[c.ID] = map[string]bool{}
+235: 				}
+236: 				unknownSet[c.ID][c.Path] = true
+237: 			}
+238: 			continue
+239: 		}
+240: 		k := key{c.ID, c.Path, c.Symbol, c.Test}
+241: 		if merged[k] == nil {
+242: 			merged[k] = map[string]bool{}
+243: 		}
+244: 		merged[k][c.Source] = true
+245: 	}
+246: 	// A bare file citation adds nothing when the same file is cited with a symbol for the same ID.
+247: 	withSym := map[key]bool{}
+248: 	for k := range merged {
+249: 		if k.sym != "" {
+250: 			withSym[key{k.id, k.path, "", k.test}] = true
+251: 		}
+252: 	}
+253: 	for k, srcs := range merged {
+254: 		if k.sym == "" && withSym[k] {
+255: 			continue
+256: 		}
+257: 		c := Cite{ID: k.id, Path: k.path, Symbol: k.sym, Test: k.test, Source: srcMention}
+258: 		if len(srcs) == 1 && srcs[srcLegacy] {
+259: 			c.Source = srcLegacy
+260: 		} else if !srcs[srcMention] && !srcs[srcName] && srcs[srcSpec] {
+261: 			c.Source = srcSpec
+262: 		}
+263: 		r := reqMap[k.id]
+264: 		if k.test {
+265: 			r.Tests = append(r.Tests, c)
+266: 		} else {
+267: 			r.Code = append(r.Code, c)
+268: 		}
+269: 	}
+358: func fmtCite(c Cite) string {
+359: 	var s string
+360: 	switch {
+361: 	case c.Symbol == "":
+362: 		s = "`" + c.Path + "`"
+363: 	case c.Test && strings.HasSuffix(c.Path, ".go"):
+364: 		s = "`" + c.Path + ":" + c.Symbol + "`"
+365: 	default:
+366: 		s = "`" + c.Path + "` (" + c.Symbol + ")"
+367: 	}
+368: 	if c.Source == srcLegacy {
+369: 		s += " †"
+370: 	}
+371: 	return s
+442: 	w("# Traceability matrix\n\n")
+443: 	w("Generated file (QA-042); do not edit by hand. Regenerate with `make traceability`, which runs `go run ./scripts/traceability -head \"$(git rev-parse --short HEAD)\" -o docs/TRACEABILITY.md`. `make traceability-check` fails when this file does not match the specs and code.\n\n")
+444: 	w("Input: git HEAD `%s` (base commit supplied by the caller; this inventory can include working-tree edits and is not a tested-build claim). Without -evidence the generator reads no clock: the same tree and head give the same file.\n\n", o.head)
+445: 	w("Depends on: the spec files in [specs/](specs/), [DECISIONS.md](DECISIONS.md) (DEC-028 onward count as known IDs), the source tree outside docs/, and the frozen citations in `scripts/traceability/legacy-citations.tsv`.\n\n")
+446: 
+447: 	if res.evidence != nil {
+448: 		e := res.evidence
+449: 		w("Execution evidence: build `%s`, dirty tree `%t`, source SHA-256 `%s`, exit code `%d`. Command: `%s`. Dates below are actual terminal test-event timestamps; results describe cited tests, not whole-requirement acceptance.\n\n", e.Head, e.Dirty, e.SourceDigest, e.ExitCode, esc(strings.Join(e.Command, " ")))
+450: 	} else {
+451: 		w("Execution evidence: not supplied. This committed inventory contains no last-run or build qualification claims. Generate a separate runtime report with `-evidence`; do not replace this inventory with runtime results.\n\n")
+452: 	}
+453: 	w("## How to read this file\n\n")
+454: 	w("- **ID, Pri, Requirement (short)**: from the spec's requirement heading, bold block line or rule row, else from the ID table row (07 operations). Titles are cut at 90 characters.\n")
+455: 	w("- **Status, Note**: the spec's build status table, verbatim. `-` where the spec has no status row (the 07 API IDs: their status lives in 07 section 12 prose, not in a table).\n")
+456: 	w("- **Code** and **Tests**: `path` (Symbol) for code, `path:TestName` for Go tests, `path` (test title) for browser tests. A file is cited when it names the ID in a comment, string, route comment or test title (Symbol is the enclosing Go declaration or the nearest preceding JavaScript test title), when a Go test function carries the ID in its name (`TestUX002...` cites UX-002), or when the spec's status note names the test function.\n")
+457: 	w("- **Layer**: test location (domain, service, store, API/web, contract, CLI, browser or tooling); this is not a claim about every layer covered. **Last recorded test result**: terminal events only from explicit matching execution evidence; `not recorded` means unqualified. A passing cited test does not establish whole-requirement acceptance; manual and external gates remain in the notes.\n")
+458: 	w("- **†**: citation from the hand-made matrix of 2026-10-21 (HEAD `925f637`), kept only while its file and symbol still exist. It was matched by meaning, not by the ID string.\n")
+459: 	w("- A citation shows that the code or test exists and refers to the requirement. It does not show that the test passes, when it last ran, or that it covers the whole requirement. Cells list at most %d citations, then \"+N more\".\n", o.maxCites)
+460: 	w("- Scanned: `*.go`, `*.sql`, `*.html`, `*.tmpl`, `*.gohtml`, `*.sh`, `*.py`, `*.js` outside `docs/`, `prompts/`, hidden directories, `node_modules/`, `bin/`, `testdata/`, `vendor/` and `scripts/traceability/`.\n\n")

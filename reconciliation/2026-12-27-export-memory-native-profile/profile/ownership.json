@@ -1,0 +1,11 @@
+{
+  "global_owner_state": "ACTIVE",
+  "owner": "codex-autonomous-01a2318d-20261201",
+  "owner_role": "Existing global integration owner; not owner of this isolated profile",
+  "profile_owner": "circula-export-memory-native-preparation-root-20261227",
+  "task": "CORE-export-memory-native-profile-preparation-20261227",
+  "task_claim_commit": "9be351d099577bb6498ba6840adc1bed80b92966",
+  "task_claim_state_blob": "2e61e17b6337dfebbc8cd2eb7508312a3e6c26b6",
+  "workers_finished": false,
+  "xSync": "UNRECONCILED"
+}

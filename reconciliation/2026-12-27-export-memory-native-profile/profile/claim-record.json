@@ -1,0 +1,27 @@
+{
+  "claim_commit": "9be351d099577bb6498ba6840adc1bed80b92966",
+  "claim_parent": "db29a1dca826d887ec174414771195774dcefecc",
+  "claim_tree": "9d25494e5cadce6260c5b924ea8b4d23df629389",
+  "state_blob": "2e61e17b6337dfebbc8cd2eb7508312a3e6c26b6",
+  "state_path": "state.json",
+  "ref": "automation/circula-coordinator",
+  "task": {
+    "id": "CORE-export-memory-native-profile-preparation-20261227",
+    "owner": "circula-export-memory-native-preparation-root-20261227",
+    "status": "active_new_source_native_controller_preparation",
+    "workers_finished": false,
+    "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
+    "scope": "ONE genuinelyNEW source nativeMacIntelCGO1race controller/profile preparation for exact711+reviewedfixtureaid. Ownnewnamespace/newworkflow/localroot only; no launch until independentreview/source-freeze/freshadmission/ownership guards. Preserve oldCLOSEDprofiles/productrefs/globalowner/holds. Reuse inert reviewedPOSIXhelpers with explicit limits; newmulti-package API/service race selection, newfull-source composition/TRACE generationonce ifneeded, retainedMachO/sourceSDK/RAW/resources/finals. No oldmainCI rerun/cancel/duplicate.",
+    "owned_paths": [
+      "reconciliation/2026-12-27-export-memory-native-profile",
+      ".github/workflows/circula-export-memory-native.yml",
+      "local circula-export-memory-native-profile-20261227"
+    ],
+    "ownership_basis": "Priorfixturepreparation RELEASED/writer-reviewerexplicitlyFINISHED; previousMacscopeclosedzeroexec/finished; newnamespaceabsent; source/integrationglobalACTIVE preserved. Onlyisolatednative-profile ownership.",
+    "acceptance": "Exact fixturepreservation/default30s; bounded actual newsource controller preparation/guarded tests/independentreview before anyOPEN. NativefutureMacrace memoryfixture+APIbounds+serviceDuration refusal together/sourcebuildinfo/retainedbinaries/packagecwd/rootENV/VCS/originalRAW/fullmanifest/sourceSDK/processresource/finals; no sourceadoption/fullCI claims.",
+    "next": "Prepare and independently review genuinelynewmulti-package nativecontroller; record honest stage/readiness, freezebeforeeligiblelaunch; no nativepassfromPython/source tests.",
+    "branch": "automation/circula-coordinator",
+    "worktree": "/workspace/scratch/7b1543290b2c/circula-export-memory-native-profile-20261227"
+  },
+  "read_scope": "root fresh pinned GitHub API read; not independent reviewer API read"
+}

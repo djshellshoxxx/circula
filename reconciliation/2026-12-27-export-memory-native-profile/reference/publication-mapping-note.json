@@ -1,0 +1,6 @@
+{
+  "root_unexecuted_mapping_error": "Local-path-keyed dictionary collapsed two intentional publications of writer/workflow.yml (profile copy and actual workflow); 126remoteallowlist entries became125dict entries. Failed expectedcount beforepublication; fixed array preserves multiplicity. Allsource/request/freeze untouched. Earlier provisionaldiagnosis note retained separately.",
+  "exact_remote_paths": 126,
+  "shared_local_workflow_paths": 2,
+  "native_or_product_failure": false
+}

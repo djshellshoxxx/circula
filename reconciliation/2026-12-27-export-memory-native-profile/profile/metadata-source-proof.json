@@ -1,0 +1,16 @@
+{
+  "derivation": [
+    "load/pkg.go setBuildInfo only for main packages; library package begins without BuildInfo",
+    "load/test.go pmain ImportPath=p.ImportPath+.test, Module=p.Module, Name=main",
+    "load/test.go nil inherited BuildInfo triggers pmain.setBuildInfo",
+    "load/pkg.go setBuildInfo Path=p.ImportPath; -buildvcs=true includes tests; clean VCS status and repository Stat determine exact module pseudoversion"
+  ],
+  "library_path": "<module>/<target>.test",
+  "native_metadata_not_yet_observed": true,
+  "primary_sources": {
+    "Go-primary/src/cmd/go/internal/load/pkg.go": "491a48b7370d0ecb2913baeb549d4c659bc2acd83979162a253b170778db7ffa",
+    "Go-primary/src/cmd/go/internal/load/test.go": "eda795c8e745df03c8265b9f030dc057900104dfa2df89cfc5112fc77b0dc42e"
+  },
+  "status": "SOURCE_DERIVED_NOT_NATIVE_OBSERVED",
+  "test_go_files": "internal/api package api TestGoFiles; internal/service package service_test XTestGoFiles allowed and bound"
+}
