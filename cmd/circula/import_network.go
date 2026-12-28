@@ -35,6 +35,7 @@ type importNetworkOutput struct {
 	Summary        *netimport.Summary        `json:"summary,omitempty"`
 	Reconciliation *netimport.Reconciliation `json:"reconciliation,omitempty"`
 	Error          string                    `json:"error,omitempty"`
+	LifecycleError string                    `json:"lifecycle_import_error,omitempty"`
 }
 
 // runImportNetwork implements `circula import-network` (GOV-022): verifies a
@@ -84,7 +85,7 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			_ = enc.Encode(out)
 			return
 		}
-		if !out.OK {
+		if !out.OK && (!verifyOnly || out.NetworkID == "") {
 			return
 		}
 		if verifyOnly {
@@ -128,6 +129,7 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 	if err != nil {
 		return failWith(exitFailure, err.Error())
 	}
+	lifecycleErr := netimport.CheckImportLifecycle(verified)
 
 	effectiveSlug := strings.TrimSpace(networkSlug)
 	if effectiveSlug == "" {
@@ -140,8 +142,8 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 
 	if verifyOnly {
 		summary := verified.Summary
-		writeResult(importNetworkOutput{
-			OK:             true,
+		out := importNetworkOutput{
+			OK:             lifecycleErr == nil,
 			Mode:           mode,
 			NetworkID:      verified.Manifest.NetworkID,
 			NetworkName:    effectiveName,
@@ -151,8 +153,29 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			LedgerSeq:      verified.Manifest.LedgerSeq,
 			Summary:        &summary,
 			Reconciliation: verified.Manifest.Reconciliation,
-		})
+		}
+		if lifecycleErr != nil {
+			out.Error = lifecycleErr.Error()
+			out.LifecycleError = lifecycleErr.Error()
+			writeResult(out)
+			fmt.Fprintf(stderr, "circula: import-network: %s\n", out.Error)
+			return exitFailure
+		}
+		writeResult(out)
 		return exitOK
+	}
+
+	if lifecycleErr != nil {
+		fmt.Fprintf(stderr, "circula: import-network: %s\n", lifecycleErr.Error())
+		if asJSON {
+			writeResult(importNetworkOutput{
+				OK:             false,
+				Mode:           mode,
+				Error:          lifecycleErr.Error(),
+				LifecycleError: lifecycleErr.Error(),
+			})
+		}
+		return exitFailure
 	}
 
 	ctx, stop := withInterrupt(ctx)
