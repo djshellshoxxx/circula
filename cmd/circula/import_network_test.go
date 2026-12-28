@@ -165,13 +165,53 @@ func TestImportNetworkVerifyOnly(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
 		t.Fatalf("invalid json output: %v\n%s", err, stdout.String())
 	}
-	if !out.OK || out.Mode != "verify-only" || out.NetworkID != netID || out.LedgerSeq != wantSeq || out.Summary == nil || int64(out.Summary.AuditEvents) != wantAudit {
+	if !out.OK || out.Mode != "verify-only" || out.NetworkID != netID || out.LedgerSeq != wantSeq || out.Summary == nil || int64(out.Summary.AuditEvents) != wantAudit || out.LifecycleError != "" {
 		t.Fatalf("unexpected json result: %+v", out)
 	}
 
 	// Verify-only must never touch or create the configured database.
 	if _, err := os.Stat(unusedDB); !os.IsNotExist(err) {
 		t.Fatalf("verify-only created or touched database file %s: err=%v", unusedDB, err)
+	}
+}
+
+func TestImportNetworkVerifyOnlyWarnsAboutLifecycleRefusal(t *testing.T) {
+	e := tu.NewEnv(t)
+	admin := e.Person("admin@example.org")
+	net, _ := e.Network(admin, "restricted-export", nil)
+	e.Member(admin, net, "member@example.org")
+	tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
+	var zb bytes.Buffer
+	zs := service.NewZipSink(&zb)
+	tu.Must(e.Svc.Export(e.Ctx, domain.SystemActor("cli-test-export"), net.ID, service.ExportFull, service.FormatJSON, zs))
+	if err := zs.Close(); err != nil {
+		t.Fatal(err)
+	}
+	archive := filepath.Join(t.TempDir(), "restricted.zip")
+	if err := os.WriteFile(archive, zb.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unusedDB := filepath.Join(t.TempDir(), "never-created.db")
+	cfg := testConfigFor(unusedDB)
+	var stdout, stderr bytes.Buffer
+	code := runImportNetwork(e.Ctx, cfg, []string{"-archive", archive, "-verify-only"}, &stdout, &stderr)
+	if code != exitOK || !strings.Contains(stdout.String(), "export verified:") ||
+		!strings.Contains(stdout.String(), "cannot be imported by this importer") {
+		t.Fatalf("verify-only text: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+	stdout.Reset()
+	stderr.Reset()
+	code = runImportNetwork(e.Ctx, cfg, []string{"-archive", archive, "-verify-only", "-json"}, &stdout, &stderr)
+	var out importNetworkOutput
+	if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if code != exitOK || !out.OK || out.Mode != "verify-only" ||
+		!strings.Contains(out.LifecycleError, "active suspension") {
+		t.Fatalf("verify-only JSON: code=%d output=%+v", code, out)
+	}
+	if _, err := os.Stat(unusedDB); !os.IsNotExist(err) {
+		t.Fatalf("verify-only touched target database: %v", err)
 	}
 }
 
