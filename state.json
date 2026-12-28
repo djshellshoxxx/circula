@@ -10,11 +10,11 @@
     {
       "id": "CORE-export-native-verifier-snapshot-audit-20261227",
       "owner": "circula-export-native-verifier-snapshot-audit-root-20261227",
-      "status": "released_snapshot_audit_tested_unadopted_repair_independent_review_pending",
-      "workers_finished": true,
+      "status": "active_observation_duration_snapshot_audit",
+      "workers_finished": false,
       "baseline_main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
-      "baseline_coordinator": "fc6c794748311b783661d5269f095494166a056d",
-      "scope": "ONE independent nonconflicting read-only audit of a stable COPY of incomplete native-review preparation. Own new reconciliation snapshot-audit namespace/localroot only. Do not edit or recover original worker/native-review ownership, alter124writerpins/PREPARED/workflow, launch native/Go, retry usage-limitedworkers, or take product/global integration authority.",
+      "baseline_coordinator": "0da1726cc215650c6d31b4f6b1d423a0d39a63db",
+      "scope": "ONE independent nonconflicting read-only audit of a stable COPY of incomplete native-review preparation. Own new reconciliation snapshot-audit namespace/localroot only. Do not edit or recover original worker/native-review ownership, alter124writerpins/PREPARED/workflow, launch native/Go, retry usage-limitedworkers, or take product/global integration authority. Continue same released isolated audit namespace: test finite observation-child duration declaration gap on separate copy only; do not overwrite original partial or124writerpins.",
       "branch": "automation/circula-coordinator",
       "worktree": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227",
       "acceptance": "Stable pre/post hash snapshot, guarded stdlib-only synthetic checks with retained attempts; concrete findings or tested repair patch against exact snapshot. Native acceptance/launch-envelope approval not established. Explicit release and preserved originals.",
@@ -27,7 +27,8 @@
       "native_execution": false,
       "launch_held": true,
       "launch_envelope_review_complete": false,
-      "next": "Actual originalowner reconciles passive continuation; independently reviews source status repair and final envelope; refreshes all guards/admission before eligible launch. PreservePREPARED/no usage retry/no source/global takeover."
+      "next": "Actual originalowner reconciles passive continuation; independently reviews source status repair and final envelope; refreshes all guards/admission before eligible launch. PreservePREPARED/no usage retry/no source/global takeover.",
+      "run": "20261227-observation-duration-audit"
     },
     {
       "id": "CORE-export-memory-native-profile-preparation-20261227",
