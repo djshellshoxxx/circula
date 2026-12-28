@@ -726,3 +726,69 @@ fn negotiate_version_enforces_cps017_semver_only_and_redacts_invalid_inputs() {
     let ok_obj = ok_v1.result.unwrap();
     assert!(ok_obj.get("capabilities").is_none());
 }
+
+#[test]
+fn negotiate_version_rejects_capabilities_and_new_ops_deny_unknown_fields() {
+    // Owner decision D4: passing `"capabilities": 7` to `negotiate_version` must
+    // fail closed with `invalid_request` instead of being silently ignored.
+    let raw = call_raw(&json!({
+        "op": "negotiate_version",
+        "local": "1.0.0",
+        "peer": "1.0.0",
+        "capabilities": 7
+    }));
+    let res: EvalResponse = serde_json::from_str(&raw).expect("valid EvalResponse JSON");
+    assert!(!res.ok);
+    assert_eq!(res.error.unwrap().code, "invalid_request");
+
+    // All other new PR #226 struct variants also fail closed on unknown fields.
+    let anchor_str = include_str!("../../circula-crypto/tests/rollback-anchor.json");
+    let manifest_val: Value = serde_json::from_str(include_str!(
+        "../../circula-crypto/tests/rollback-manifest.json"
+    ))
+    .unwrap();
+    let cases = [
+        json!({"op": "add_checked", "a": "1", "b": "2", "extra": 1}),
+        json!({
+            "op": "reserved_outgoing",
+            "network_id": "net-1",
+            "payer_account_id": "acc-1",
+            "now_ms": 0,
+            "rows": [],
+            "extra": 1
+        }),
+        json!({
+            "op": "budget_step",
+            "budget": {"limit": "10", "committed": "0", "spent": "0"},
+            "action": "reserve",
+            "amount": "1",
+            "extra": 1
+        }),
+        json!({
+            "op": "verify_rollback_anchor",
+            "manifest": manifest_val,
+            "anchor": anchor_str,
+            "key_utf8": "rollback-parity-fixture",
+            "extra": 1
+        }),
+        json!({
+            "op": "service_payload_fingerprint",
+            "payload": {"TxID": "tx-1"},
+            "extra": 1
+        }),
+        json!({
+            "op": "audit_key_ref",
+            "key": "idem-1",
+            "extra": 1
+        }),
+    ];
+    for req in cases {
+        let res = call(&req);
+        assert!(!res.ok, "expected invalid_request for {req}");
+        assert_eq!(
+            res.error.unwrap().code,
+            "invalid_request",
+            "unexpected error code for {req}"
+        );
+    }
+}

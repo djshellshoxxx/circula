@@ -725,7 +725,10 @@ pub struct BudgetInput {
 
 /// Wire input for CPS-002 §7.1 Go-compatible service idempotency payloads.
 ///
-/// Redacts all fields in [`fmt::Debug`] and scrubs string buffers on drop.
+/// Redacts all fields in [`fmt::Debug`]. Parsed string fields are stored in
+/// [`RedactedSecretString`] (scrubbed on drop), though `#[serde(untagged)]`
+/// deserialization buffers intermediate values inside `serde` before variant
+/// matching, so scrubbing of the deserialization buffer itself is not guaranteed.
 #[derive(Clone, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 pub enum ServicePayloadInput {
@@ -805,6 +808,88 @@ impl ServicePayloadInput {
     }
 }
 
+/// Wire input for `add_checked` (CPS-001).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddCheckedInput {
+    /// First signed operand (`i64` or canonical decimal string).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub a: i64,
+    /// Second signed operand (`i64` or canonical decimal string).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub b: i64,
+}
+
+/// Wire input for `reserved_outgoing` (CPS-004).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReservedOutgoingInput {
+    /// Owning network identifier to match.
+    pub network_id: String,
+    /// Payer account identifier to match.
+    pub payer_account_id: String,
+    /// Evaluation timestamp in Unix milliseconds (`i64` or canonical decimal string).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub now_ms: i64,
+    /// Joined transaction and payer-account rows from one consistent snapshot.
+    pub rows: Vec<ReservationRowInput>,
+}
+
+/// Wire input for `budget_step` (CPS-007).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BudgetStepInput {
+    /// Current period budget state.
+    pub budget: BudgetInput,
+    /// Transition action (`"reserve"`, `"settle"`, or `"release"`).
+    pub action: BudgetAction,
+    /// Transition amount in minor units (`i64` or canonical decimal string).
+    #[serde(deserialize_with = "de_money_i64")]
+    pub amount: i64,
+}
+
+/// Wire input for `verify_rollback_anchor` (CPS-013).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyRollbackAnchorInput {
+    /// Candidate v2 backup manifest object.
+    pub manifest: BackupManifest,
+    /// Independently retained rollback anchor JSON object or raw JSON string.
+    pub anchor: Value,
+    /// Hex-encoded HMAC key bytes (mutually exclusive with `key_utf8`).
+    #[serde(default)]
+    pub key_hex: Option<RedactedSecretString>,
+    /// UTF-8 HMAC key bytes (mutually exclusive with `key_hex`).
+    #[serde(default)]
+    pub key_utf8: Option<RedactedSecretString>,
+}
+
+/// Wire input for `service_payload_fingerprint` (CPS-002 §7.1).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServicePayloadFingerprintInput {
+    /// Go-compatible `ProposeInput`, `TxRef`, or `ReverseInput` payload object.
+    pub payload: ServicePayloadInput,
+}
+
+/// Wire input for `audit_key_ref` (CPS-002 §7.1).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuditKeyRefInput {
+    /// Caller-supplied idempotency key (redacted in `Debug` and zeroized on drop).
+    pub key: RedactedSecretString,
+}
+
+/// Wire input for `negotiate_version` (CPS-017 §1.1).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NegotiateVersionInput {
+    /// Local node protocol version string (`"MAJOR.MINOR.PATCH"`).
+    pub local: String,
+    /// Remote peer protocol version string (`"MAJOR.MINOR.PATCH"`).
+    pub peer: String,
+}
+
 /// Tagged JSON protocol evaluation request.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -838,14 +923,7 @@ pub enum EvalRequest {
         decimals: i64,
     },
     /// CPS-001: checked 64-bit signed integer addition (`a + b` without wrapping).
-    AddChecked {
-        /// First signed operand (`i64` or canonical decimal string).
-        #[serde(deserialize_with = "de_money_i64")]
-        a: i64,
-        /// Second signed operand (`i64` or canonical decimal string).
-        #[serde(deserialize_with = "de_money_i64")]
-        b: i64,
-    },
+    AddChecked(AddCheckedInput),
     /// CPS-001: checked addition bounded to `[-MAX_BALANCE, MAX_BALANCE]`.
     AddBounded {
         /// Current balance (`i64` or decimal string).
@@ -1009,57 +1087,17 @@ pub enum EvalRequest {
         header_hex: String,
     },
     /// CPS-004: compute `ReservedOutgoing` over joined snapshot rows matching Go SQL semantics.
-    ReservedOutgoing {
-        /// Owning network identifier to match.
-        network_id: String,
-        /// Payer account identifier to match.
-        payer_account_id: String,
-        /// Evaluation timestamp in Unix milliseconds (`i64` or canonical decimal string).
-        #[serde(deserialize_with = "de_money_i64")]
-        now_ms: i64,
-        /// Joined transaction and payer-account rows from one consistent snapshot.
-        rows: Vec<ReservationRowInput>,
-    },
+    ReservedOutgoing(ReservedOutgoingInput),
     /// CPS-007: apply one period incentive budget transition (`reserve`, `settle`, or `release`).
-    BudgetStep {
-        /// Current period budget state.
-        budget: BudgetInput,
-        /// Transition action (`"reserve"`, `"settle"`, or `"release"`).
-        action: BudgetAction,
-        /// Transition amount in minor units (`i64` or canonical decimal string).
-        #[serde(deserialize_with = "de_money_i64")]
-        amount: i64,
-    },
+    BudgetStep(BudgetStepInput),
     /// CPS-013: authenticate a v2 backup manifest against a signed rollback anchor v1.
-    VerifyRollbackAnchor {
-        /// Candidate v2 backup manifest object.
-        manifest: BackupManifest,
-        /// Independently retained rollback anchor JSON object or raw JSON string.
-        anchor: Value,
-        /// Hex-encoded HMAC key bytes (mutually exclusive with `key_utf8`).
-        #[serde(default)]
-        key_hex: Option<RedactedSecretString>,
-        /// UTF-8 HMAC key bytes (mutually exclusive with `key_hex`).
-        #[serde(default)]
-        key_utf8: Option<RedactedSecretString>,
-    },
+    VerifyRollbackAnchor(VerifyRollbackAnchorInput),
     /// CPS-002 §7.1: compute the Go-compatible SHA-256 fingerprint of a service command payload.
-    ServicePayloadFingerprint {
-        /// Go-compatible `ProposeInput`, `TxRef`, or `ReverseInput` payload object.
-        payload: ServicePayloadInput,
-    },
+    ServicePayloadFingerprint(ServicePayloadFingerprintInput),
     /// CPS-002 §7.1: compute the non-reversible 16-hex-character audit reference for an idempotency key.
-    AuditKeyRef {
-        /// Caller-supplied idempotency key (redacted in `Debug` and zeroized on drop).
-        key: RedactedSecretString,
-    },
+    AuditKeyRef(AuditKeyRefInput),
     /// CPS-017 §1.1: parse and negotiate wire-compatible SemVer protocol versions.
-    NegotiateVersion {
-        /// Local node protocol version string (`"MAJOR.MINOR.PATCH"`).
-        local: String,
-        /// Remote peer protocol version string (`"MAJOR.MINOR.PATCH"`).
-        peer: String,
-    },
+    NegotiateVersion(NegotiateVersionInput),
 }
 
 #[derive(Serialize)]
@@ -1410,7 +1448,7 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             EvalResponse::success(FormatAmountOutput { formatted })
         }
 
-        EvalRequest::AddChecked { a, b } => match add_checked(a, b) {
+        EvalRequest::AddChecked(AddCheckedInput { a, b }) => match add_checked(a, b) {
             Some(v) => EvalResponse::success(AddBoundedOutput {
                 ok: true,
                 value: v.to_string(),
@@ -1835,12 +1873,12 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::ReservedOutgoing {
+        EvalRequest::ReservedOutgoing(ReservedOutgoingInput {
             network_id,
             payer_account_id,
             now_ms,
             rows,
-        } => {
+        }) => {
             let borrowed = rows.iter().map(|r| ReservationRow {
                 network_id: r.network_id.as_str(),
                 payer_account_id: r.payer_account_id.as_str(),
@@ -1862,11 +1900,11 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::BudgetStep {
+        EvalRequest::BudgetStep(BudgetStepInput {
             budget,
             action,
             amount,
-        } => {
+        }) => {
             let mut b = Budget {
                 limit: budget.limit,
                 committed: budget.committed,
@@ -1889,12 +1927,12 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::VerifyRollbackAnchor {
+        EvalRequest::VerifyRollbackAnchor(VerifyRollbackAnchorInput {
             manifest,
             anchor,
             key_hex,
             key_utf8,
-        } => {
+        }) => {
             let key = match (key_hex, key_utf8) {
                 (Some(hex_str), None) => match SecretBytes::from_hex(hex_str.as_str()) {
                     Ok(k) => k,
@@ -1936,7 +1974,7 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::ServicePayloadFingerprint { payload } => {
+        EvalRequest::ServicePayloadFingerprint(ServicePayloadFingerprintInput { payload }) => {
             let mut service_payload = payload.into_service_payload();
             let res = service_payload.fingerprint();
             // Scrub temporary payload strings before returning.
@@ -1970,7 +2008,7 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::AuditKeyRef { key } => {
+        EvalRequest::AuditKeyRef(AuditKeyRefInput { key }) => {
             let res = audit_key_ref(key.as_str());
             drop(key);
             match res {
@@ -1979,7 +2017,7 @@ pub fn eval_request(req: EvalRequest) -> EvalResponse {
             }
         }
 
-        EvalRequest::NegotiateVersion { local, peer } => {
+        EvalRequest::NegotiateVersion(NegotiateVersionInput { local, peer }) => {
             let local_v = match ProtocolVersion::parse(&local) {
                 Ok(v) => v,
                 Err(_) => {
