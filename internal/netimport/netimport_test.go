@@ -631,7 +631,7 @@ func TestVerifyArchiveRejectsTamperingAndUnsafeArchives(t *testing.T) {
 }
 
 func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
-	for _, kind := range []string{"suspension", "closure"} {
+	for _, kind := range []string{"suspension", "closure", "platform", "overlap"} {
 		t.Run(kind, func(t *testing.T) {
 			e := tu.NewEnv(t)
 			admin := e.Person("admin@example.org")
@@ -642,6 +642,13 @@ func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
 				tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
 			case "closure":
 				tu.Must(e.Svc.ScheduleClosure(e.Ctx, admin, net.ID, service.ClosureInput{Reason: "scheduled closure"}))
+			case "platform", "overlap":
+				tu.Must(0, e.Svc.PlatformSuspendNetwork(e.Ctx, domain.SystemActor("test-operator"), service.PlatformSuspendInput{
+					Network: net.ID, Operator: "test-operator", Category: domain.SuspendLegalOrder, Reason: "test order",
+				}))
+				if kind == "overlap" {
+					tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "also pause"))
+				}
 			}
 			export := func() *netimport.VerifiedArchive {
 				var buf bytes.Buffer
@@ -655,18 +662,29 @@ func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
 			target, _, clk := openFreshTarget(t)
 			before := tu.Snapshot(t, target.DB())
 			opts := netimport.ImportOptions{NetworkSlug: "restored-lifecycle", Now: clk.Now}
-			if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
-				t.Fatalf("want unsupported active state, got %v", err)
+			assertRefused := func() {
+				t.Helper()
+				if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
+					t.Fatalf("want unsupported active state, got %v", err)
+				}
+				if after := tu.Snapshot(t, target.DB()); !reflect.DeepEqual(after, before) {
+					t.Fatal("refused lifecycle import mutated target")
+				}
 			}
-			if after := tu.Snapshot(t, target.DB()); !reflect.DeepEqual(after, before) {
-				t.Fatal("refused lifecycle import mutated target")
-			}
+			assertRefused()
 			// Historical restrictions do not block import once legitimately lifted.
 			switch kind {
 			case "suspension":
 				tu.Must(0, e.Svc.ResumeNetwork(e.Ctx, admin, net.ID, "maintenance complete"))
 			case "closure":
 				tu.Must(0, e.Svc.CancelClosure(e.Ctx, admin, net.ID, "closure cancelled"))
+			case "platform", "overlap":
+				tu.Must(0, e.Svc.PlatformResumeNetwork(e.Ctx, domain.SystemActor("test-operator"), net.ID, "test-operator", "order lifted"))
+				if kind == "overlap" {
+					// Lifting the platform restriction does not lift the administrator restriction.
+					assertRefused()
+					tu.Must(0, e.Svc.ResumeNetwork(e.Ctx, admin, net.ID, "maintenance complete"))
+				}
 			}
 			if _, err := netimport.ImportVerified(e.Ctx, target.DB(), export(), opts); err != nil {
 				t.Fatalf("import after resolved restriction: %v", err)
