@@ -17,7 +17,7 @@ use alloc::vec::Vec;
 use core::fmt;
 use hkdf::Hkdf;
 use sha2::{Digest, Sha256};
-use zeroize::Zeroizing;
+use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 /// Container magic prefix (`"CIRCBK1"`).
 pub const BACKUP_MAGIC: &[u8; 7] = b"CIRCBK1";
@@ -117,6 +117,9 @@ impl fmt::Display for BackupError {
 impl core::error::Error for BackupError {}
 
 /// Classified backup encryption secret returned by [`parse_backup_secret`].
+///
+/// Every variant wraps [`SecretBytes`], which zeroizes its exact-sized heap
+/// allocation on drop.
 #[derive(Debug, PartialEq, Eq)]
 pub enum BackupSecretKind {
     /// 32 random bytes decoded from base64 (used with [`KDF_HKDF`]).
@@ -124,6 +127,9 @@ pub enum BackupSecretKind {
     /// Raw UTF-8/byte passphrase after trimming whitespace (used with [`KDF_ARGON2`]).
     Passphrase(SecretBytes),
 }
+
+// Both variants wrap `SecretBytes`, which derives `Zeroize` + `ZeroizeOnDrop`.
+impl ZeroizeOnDrop for BackupSecretKind {}
 
 fn trim_ascii_whitespace(mut bytes: &[u8]) -> &[u8] {
     while let Some(&first) = bytes.first() {
@@ -143,17 +149,34 @@ fn trim_ascii_whitespace(mut bytes: &[u8]) -> &[u8] {
     bytes
 }
 
-fn decode_b64_val(b: u8, url_safe: bool) -> Option<u8> {
-    match b {
-        b'A'..=b'Z' => Some(b - b'A'),
-        b'a'..=b'z' => Some(b - b'a' + 26),
-        b'0'..=b'9' => Some(b - b'0' + 52),
-        b'+' if !url_safe => Some(62),
-        b'/' if !url_safe => Some(63),
-        b'-' if url_safe => Some(62),
-        b'_' if url_safe => Some(63),
-        _ => None,
-    }
+/// Returns `-1` (all bits set) iff `lo <= x <= hi`, and `0` otherwise, using
+/// branchless arithmetic without overflow for all `x`, `lo`, `hi` in `0..=255`.
+#[inline]
+fn ct_in_range(x: i16, lo: u8, hi: u8) -> i16 {
+    (((i16::from(lo) - 1) - x) & (x - (i16::from(hi) + 1))) >> 15
+}
+
+/// Branchless constant-time base64 sextet decoder.
+///
+/// Returns `(value, valid_mask)` where `value` is in `0..=63` for valid
+/// alphabet bytes (and `0` otherwise), and `valid_mask` is `0xFF` iff `b` is
+/// in the selected alphabet (`0x00` otherwise).
+fn decode_b64_val(b: u8, url_safe: bool) -> (u8, u8) {
+    let x = i16::from(b);
+    let is_upper = ct_in_range(x, b'A', b'Z');
+    let is_lower = ct_in_range(x, b'a', b'z');
+    let is_digit = ct_in_range(x, b'0', b'9');
+    let (ch62, ch63) = if url_safe { (b'-', b'_') } else { (b'+', b'/') };
+    let is_62 = ct_in_range(x, ch62, ch62);
+    let is_63 = ct_in_range(x, ch63, ch63);
+
+    let val = (is_upper & (x - i16::from(b'A')))
+        | (is_lower & (x - i16::from(b'a') + 26))
+        | (is_digit & (x - i16::from(b'0') + 52))
+        | (is_62 & 62)
+        | (is_63 & 63);
+    let valid = is_upper | is_lower | is_digit | is_62 | is_63;
+    ((val & valid) as u8, valid as u8)
 }
 
 /// Decodes a 32-byte key in any of Go's four base64 encodings (`Std`, `RawStd`,
@@ -175,12 +198,9 @@ fn decode_base64_key32(trimmed: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
         body if body.len() == 43 => body,
         _ => return None,
     };
-    for url_safe in [false, true] {
-        if let Some(decoded) = decode_43_chars(data, url_safe) {
-            return Some(decoded);
-        }
-    }
-    None
+    let std_decoded = decode_43_chars(data, false);
+    let url_decoded = decode_43_chars(data, true);
+    std_decoded.or(url_decoded)
 }
 
 fn decode_43_chars(data: &[u8], url_safe: bool) -> Option<Zeroizing<[u8; 32]>> {
@@ -188,27 +208,36 @@ fn decode_43_chars(data: &[u8], url_safe: bool) -> Option<Zeroizing<[u8; 32]>> {
         return None;
     }
     let mut out = Zeroizing::new([0u8; 32]);
+    let mut all_valid = 0xFFu8;
     let mut o = 0usize;
     let mut i = 0usize;
     while i < 40 {
-        let c0 = u32::from(decode_b64_val(data[i], url_safe)?);
-        let c1 = u32::from(decode_b64_val(data[i + 1], url_safe)?);
-        let c2 = u32::from(decode_b64_val(data[i + 2], url_safe)?);
-        let c3 = u32::from(decode_b64_val(data[i + 3], url_safe)?);
-        let v = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+        let (b0, v0) = decode_b64_val(data[i], url_safe);
+        let (b1, v1) = decode_b64_val(data[i + 1], url_safe);
+        let (b2, v2) = decode_b64_val(data[i + 2], url_safe);
+        let (b3, v3) = decode_b64_val(data[i + 3], url_safe);
+        all_valid &= v0 & v1 & v2 & v3;
+        let v =
+            (u32::from(b0) << 18) | (u32::from(b1) << 12) | (u32::from(b2) << 6) | u32::from(b3);
         out[o] = (v >> 16) as u8;
         out[o + 1] = (v >> 8) as u8;
         out[o + 2] = v as u8;
         o += 3;
         i += 4;
     }
-    let c0 = u32::from(decode_b64_val(data[40], url_safe)?);
-    let c1 = u32::from(decode_b64_val(data[41], url_safe)?);
-    let c2 = u32::from(decode_b64_val(data[42], url_safe)?);
-    let v = (c0 << 18) | (c1 << 12) | (c2 << 6);
+    let (b0, v0) = decode_b64_val(data[40], url_safe);
+    let (b1, v1) = decode_b64_val(data[41], url_safe);
+    let (b2, v2) = decode_b64_val(data[42], url_safe);
+    all_valid &= v0 & v1 & v2;
+    let v = (u32::from(b0) << 18) | (u32::from(b1) << 12) | (u32::from(b2) << 6);
     out[30] = (v >> 16) as u8;
     out[31] = (v >> 8) as u8;
-    Some(out)
+
+    if all_valid == 0xFF {
+        Some(out)
+    } else {
+        None
+    }
 }
 
 /// Parses and validates a 36-byte `CIRCBK1` container header.
@@ -296,13 +325,10 @@ fn derive_backup_key_argon2(
     Ok(SecretKey32::from_array_mut(&mut okm))
 }
 
-/// Derives the AES-256 key for `header` from `secret`, rejecting secret-kind
-/// mismatches with [`BackupError::WrongKey`].
-///
-/// Passphrase derivation ([`KDF_ARGON2`]) requires the optional `argon2`
-/// crate feature; otherwise [`BackupError::UnsupportedKdf`] is returned.
-pub fn derive_backup_key(secret: &[u8], header: &BackupHeader) -> Result<SecretKey32, BackupError> {
-    let kind = parse_backup_secret(secret)?;
+fn derive_backup_key_from_kind(
+    kind: BackupSecretKind,
+    header: &BackupHeader,
+) -> Result<SecretKey32, BackupError> {
     match (kind, header.kdf) {
         (BackupSecretKind::HkdfKey(ikm), KDF_HKDF) => {
             let mut arr = Zeroizing::new([0u8; SecretKey32::LEN]);
@@ -326,6 +352,16 @@ pub fn derive_backup_key(secret: &[u8], header: &BackupHeader) -> Result<SecretK
         (_, KDF_HKDF) | (_, KDF_ARGON2) => Err(BackupError::WrongKey),
         (_, other) => Err(BackupError::UnsupportedKdf(other)),
     }
+}
+
+/// Derives the AES-256 key for `header` from `secret`, rejecting secret-kind
+/// mismatches with [`BackupError::WrongKey`].
+///
+/// Passphrase derivation ([`KDF_ARGON2`]) requires the optional `argon2`
+/// crate feature; otherwise [`BackupError::UnsupportedKdf`] is returned.
+pub fn derive_backup_key(secret: &[u8], header: &BackupHeader) -> Result<SecretKey32, BackupError> {
+    let kind = parse_backup_secret(secret)?;
+    derive_backup_key_from_kind(kind, header)
 }
 
 /// Builds the 12-byte AES-GCM nonce `prefix || idx_be32`.
@@ -402,9 +438,11 @@ pub fn encrypt_backup(
         BackupSecretKind::Passphrase(_) => KDF_ARGON2,
     };
     let header = build_header(kdf, effective_chunk, salt, nonce_prefix);
-    let key = derive_backup_key(secret, &header)?;
+    // Consumes and zeroizes `kind` before expanding the cipher or looping over chunks.
+    let key = derive_backup_key_from_kind(kind, &header)?;
     let cipher =
         Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+    drop(key);
 
     let chunk_size_usize = effective_chunk as usize;
     let total_chunks = if plaintext.is_empty() {
@@ -413,7 +451,7 @@ pub fn encrypt_backup(
         ((plaintext.len() - 1) / chunk_size_usize) + 1
     };
     // Matches Go's guard rejecting chunk index u32::MAX.
-    if total_chunks > u32::MAX as usize {
+    if u32::try_from(total_chunks).is_err() {
         return Err(BackupError::ChunkOverflow);
     }
 
@@ -445,20 +483,16 @@ pub fn encrypt_backup(
     Ok(out)
 }
 
-fn process_backup_chunks(
-    container: &[u8],
-    secret: &[u8],
+fn process_backup_body(
+    header: BackupHeader,
+    key: SecretKey32,
+    body: &[u8],
     mut on_chunk: impl FnMut(&[u8]),
 ) -> Result<(BackupHeader, u64, u64), BackupError> {
-    let header = parse_backup_header(container)?;
-    let key = derive_backup_key(secret, &header)?;
     let cipher =
         Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+    drop(key);
 
-    let body = &container[BACKUP_HEADER_LEN..];
-    if body.is_empty() {
-        return Err(BackupError::Truncated);
-    }
     let max_ct = (header.chunk_size as usize)
         .checked_add(GCM_TAG_LEN)
         .ok_or_else(|| BackupError::InvalidHeader("chunk size overflow".to_string()))?;
@@ -522,6 +556,20 @@ fn process_backup_chunks(
     Ok((header, chunk_count, plaintext_len))
 }
 
+fn process_backup_chunks(
+    container: &[u8],
+    secret: &[u8],
+    on_chunk: impl FnMut(&[u8]),
+) -> Result<(BackupHeader, u64, u64), BackupError> {
+    let header = parse_backup_header(container)?;
+    let body = &container[BACKUP_HEADER_LEN..];
+    if body.is_empty() {
+        return Err(BackupError::Truncated);
+    }
+    let key = derive_backup_key(secret, &header)?;
+    process_backup_body(header, key, body, on_chunk)
+}
+
 /// Allocates the plaintext buffer for `container` at an upper bound of the
 /// plaintext size, so appending chunks never reallocates and never frees an
 /// unscrubbed partial copy.
@@ -531,6 +579,7 @@ fn plaintext_buffer(container: &[u8]) -> Zeroizing<Vec<u8>> {
     ))
 }
 
+#[cfg(test)]
 fn decrypt_backup_into(
     container: &[u8],
     secret: &[u8],
@@ -542,15 +591,38 @@ fn decrypt_backup_into(
     Ok(())
 }
 
+/// Authenticates and decrypts a complete `CIRCBK1` container into a zeroizing
+/// plaintext buffer.
+///
+/// Validates the header, non-empty body, and derived key before allocating the
+/// plaintext buffer. Partial plaintext is scrubbed on error, and the returned
+/// [`Zeroizing`] wrapper scrubs the plaintext buffer on drop.
+pub fn decrypt_backup_zeroizing(
+    container: &[u8],
+    secret: &[u8],
+) -> Result<Zeroizing<Vec<u8>>, BackupError> {
+    let header = parse_backup_header(container)?;
+    let body = &container[BACKUP_HEADER_LEN..];
+    if body.is_empty() {
+        return Err(BackupError::Truncated);
+    }
+    let key = derive_backup_key(secret, &header)?;
+    let mut plaintext = plaintext_buffer(container);
+    process_backup_body(header, key, body, |chunk| {
+        plaintext.extend_from_slice(chunk);
+    })?;
+    Ok(plaintext)
+}
+
 /// Authenticates and decrypts a complete `CIRCBK1` container into plaintext.
 ///
 /// Partial plaintext is zeroized when an error is returned. On success the
 /// caller owns the only accumulated copy and must scrub it, for example by
-/// wrapping it in [`zeroize::Zeroizing`]. Its capacity can exceed its length;
-/// growing it reallocates and can leave an unscrubbed copy behind.
+/// wrapping it in [`zeroize::Zeroizing`] (or using [`decrypt_backup_zeroizing`]).
+/// Its capacity can exceed its length; growing it reallocates and can leave an
+/// unscrubbed copy behind.
 pub fn decrypt_backup(container: &[u8], secret: &[u8]) -> Result<Vec<u8>, BackupError> {
-    let mut plaintext = plaintext_buffer(container);
-    decrypt_backup_into(container, secret, &mut plaintext)?;
+    let mut plaintext = decrypt_backup_zeroizing(container, secret)?;
     Ok(core::mem::take(&mut *plaintext))
 }
 
@@ -604,6 +676,7 @@ fn process_backup_reader<R: std::io::Read>(
     let key = derive_backup_key(secret, &header)?;
     let cipher =
         Aes256Gcm::new_from_slice(key.expose_secret()).map_err(|_| BackupError::CryptoError)?;
+    drop(key);
 
     let max_ct = (header.chunk_size as usize)
         .checked_add(GCM_TAG_LEN)
@@ -1104,5 +1177,34 @@ mod tests {
             verify_backup_reader(FailingReader, SECRET_B64.as_bytes()),
             Err(BackupError::CryptoError)
         );
+    }
+
+    #[test]
+    fn ct_base64_sextet_decoder_matches_reference_for_all_256_bytes() {
+        for url_safe in [false, true] {
+            for b in 0u8..=255 {
+                let want = match b {
+                    b'A'..=b'Z' => Some(b - b'A'),
+                    b'a'..=b'z' => Some(b - b'a' + 26),
+                    b'0'..=b'9' => Some(b - b'0' + 52),
+                    b'+' if !url_safe => Some(62),
+                    b'/' if !url_safe => Some(63),
+                    b'-' if url_safe => Some(62),
+                    b'_' if url_safe => Some(63),
+                    _ => None,
+                };
+                let (val, valid) = decode_b64_val(b, url_safe);
+                match want {
+                    Some(expected) => {
+                        assert_eq!(valid, 0xFF, "byte {b:#04x} url_safe={url_safe}");
+                        assert_eq!(val, expected, "byte {b:#04x} url_safe={url_safe}");
+                    }
+                    None => {
+                        assert_eq!(valid, 0x00, "byte {b:#04x} url_safe={url_safe}");
+                        assert_eq!(val, 0, "byte {b:#04x} url_safe={url_safe}");
+                    }
+                }
+            }
+        }
     }
 }
