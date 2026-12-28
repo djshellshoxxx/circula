@@ -35,3 +35,5 @@ Original incomplete verifier files and full local snapshots remain private. The 
 The global integration owner remains ACTIVE/workers_finished=false/xSyncUNRECONCILED. This scope does not transfer that authority. SEC-026, GOV-021/reviewer-recovery/audit-conflict, fifteen future modules and all other owner/privacy/activation holds remain. UX-047 and the core remain unfinished; task enablement and schedule are unchanged.
 
 A later [capacity-observation duration audit](observation-duration/README.md) reproduced eleven invalid-duration acceptances and prepared a separate one-line validation repair. It also remains unadopted pending independent review; the original verifier and held launch are unchanged.
+
+Both repairs now passed a separate [combined preparation check](combined-repair/README.md): 16 existing plus seven status and seven duration methods. This remains unadopted, without independent repair/envelope review or native qualification.

@@ -1,0 +1,46 @@
+{
+  "status": "PASS_COMBINED_PREPARATION_ONLY_UNADOPTED",
+  "suites": [
+    {
+      "path": "snapshot/native-review/preparation-attempts/Combined001/report.json",
+      "sha256": "f7bd6f491dc41f1c0c42edfe17a4bdd77a59b36aed2a4797563ac8092f796ff2",
+      "methods": 16,
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "forbidden_actions": []
+    },
+    {
+      "path": "entry001/report.json",
+      "sha256": "0ebd707a9b98e72d192f393db1abc802eb8b0db60334f4d8e5976b27aca3047d",
+      "methods": 7,
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "forbidden_actions": []
+    },
+    {
+      "path": "observation-duration/duration001/report.json",
+      "sha256": "ae7a5bdab2ce0fa3f6c742dafed92e10c433caa5002369d32af3aaa0aeb48927",
+      "methods": 7,
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "forbidden_actions": []
+    }
+  ],
+  "preparation_methods": 30,
+  "original20_and_writer124_unchanged_at_boundaries": true,
+  "only_verifier_files_changed": [
+    "run_review.py",
+    "verify_native.py"
+  ],
+  "independent_review": false,
+  "native_evidence_verified": false,
+  "native_capture_exists": false,
+  "review_entrypoint_executed": false,
+  "original_worker_recovered": false,
+  "repairs_adopted": false,
+  "launch_authorized": false,
+  "patch_sha256": "ad8896a07517d0f2f790bd02c210f857a29bae6963b510b9942a7cf62614d556"
+}

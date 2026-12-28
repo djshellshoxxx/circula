@@ -1,0 +1,18 @@
+{
+  "errors": 0,
+  "failures": 0,
+  "forbidden_actions": [],
+  "inputs": {
+    "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+    "selected-run-review.py": "1be4df635912373c767f55adc333592ac8f52d50bc04f829c291a5f978d352dd",
+    "test_entrypoint_contract.py": "1bb7e75303b2c6cad41da5ef3c2b9528737f47689922471efa7a18148a90ad58",
+    "verify_native.py": "f4ced9ded70d20cef370bbabff1344c84ec1717d8f9df2fa25ecb10a6a35d698"
+  },
+  "methods": 7,
+  "native_artifact_created": false,
+  "native_evidence_verified": false,
+  "review_entrypoint_executed": false,
+  "skips": 0,
+  "source_AST_contract_only": true,
+  "status": "PASS"
+}

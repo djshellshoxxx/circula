@@ -1,0 +1,19 @@
+--- a/native-review/run_review.py
++++ b/native-review/run_review.py
+@@ -24,5 +24,5 @@
+         if guard.denied:report['status']='NOT_QUALIFIED_FORBIDDEN_ACTION'
+         print(json.dumps({'status':report['status']}))
+     (folder/'report.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n');print(json.dumps({'status':report['status'],'report_sha256':sha((folder/'report.json').read_bytes())}))
+-    return 0 if report['status']=='PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE' else 1
++    return 0 if report['status']=='PASS_PASSIVE_ORIGINAL_EXPORT_MEMORY_MAC_RACE' else 1
+ if __name__=='__main__':raise SystemExit(main())
+--- a/native-review/verify_native.py
++++ b/native-review/verify_native.py
+@@ -124,6 +124,7 @@
+             require(r['observation_index']==index and r['command']==['/usr/bin/vm_stat'] and r['classification']=='capacity_observation_child_NOT_product_test' and r['exit']==0 and r['error'] is None and not r.get('parse_error'),'separate sequential vm_stat child')
+             for stream in ('stdout','stderr'):
+                 e=r[stream];require(e['file']=='observations/%06d.%s.raw'%(index,stream),'observation RAW index');b=self.read(e['file']);require(e['bytes']==len(b) and e['sha256']==sha(b),'complete observation RAW')
++            require(type(r.get('seconds')) in (int,float) and math.isfinite(r['seconds']) and r['seconds']>=0,'finite observation child time')
+             require(r['stderr']['bytes']==0 and r['stdout']['bytes']<=65536,'postcapture vm_stat bound');parsed=parse_vm_stat(self.read(r['stdout']['file']))
+             require(all(r['capacity'][k]==v for k,v in parsed.items()) and r['capacity']['disk']>0,'heuristic original page counts')
+         require(self.data('result.json')['capacity_observation_children']==len(obs),'all admission and runtime observation count')
