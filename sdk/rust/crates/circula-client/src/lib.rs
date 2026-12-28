@@ -15,7 +15,9 @@
 
 pub mod client;
 pub mod error;
+pub mod paging;
 pub mod request;
+pub mod retry;
 pub mod transport;
 pub mod types;
 pub mod vocab;
@@ -53,10 +55,12 @@ pub use error::{
     ClientError, ErrorCode, FieldProblem, ProblemDetails, WireFormatError,
     ALL_CANONICAL_ERROR_CODES, ALL_DOMAIN_ERROR_CODES, PROBLEM_CONTENT_TYPE, PROBLEM_TYPE_PREFIX,
 };
+pub use paging::{collect_all, pages, Pages};
 pub use request::{
     parse_api_response, validate_path_segment, ApiResult, HttpMethod, HttpRequest, HttpResponse,
     RequestBuilder, API_V1_PREFIX, MAX_PAGE_LIMIT, MAX_REQUEST_BODY_BYTES,
 };
+pub use retry::RetryPolicy;
 pub use transport::{
     Http1Transport, Transport, DEFAULT_CONNECT_TIMEOUT, DEFAULT_IO_TIMEOUT,
     DEFAULT_MAX_RESPONSE_BYTES,

@@ -199,12 +199,47 @@ pub fn audit_hash(event: &AuditEventRecord) -> String {
     hex::encode(hasher.finalize())
 }
 
+/// Verification options for [`verify_audit_chain_with_options`].
+///
+/// Ordinary verification MUST use [`AuditVerifyOptions::default()`], which fails
+/// closed when a non-empty chain lacks a matching `audit_heads` record (SA-09).
+/// Setting [`Self::legacy_audit_without_head`] to `true` is intended ONLY for
+/// pre-migration-0002 (schema v1) databases that lack the `audit_heads` table
+/// (SA-13).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AuditVerifyOptions {
+    /// Skip `audit_heads` comparison while still enforcing full per-event chain
+    /// integrity (`SequenceGap`, `BrokenPrevHash`, `ContentHashMismatch`).
+    ///
+    /// Defaults to `false` (fail-closed). Set to `true` ONLY for
+    /// pre-migration-0002 schema v1 databases lacking `audit_heads`.
+    pub legacy_audit_without_head: bool,
+}
+
 /// Verifies an ordered audit event chain and its recorded `audit_heads` anchor.
 ///
-/// All digest comparisons use constant-time equality ([`crate::secret::ct_eq_slices`]).
+/// Fails closed when a non-empty chain lacks a matching `audit_heads` record
+/// (equivalent to [`verify_audit_chain_with_options`] with
+/// [`AuditVerifyOptions::default()`]). All digest comparisons use constant-time
+/// equality ([`crate::secret::ct_eq_slices`]).
 pub fn verify_audit_chain(
     events: &[AuditEventRecord],
     expected_head: Option<(i64, &str)>,
+) -> AuditChainReport {
+    verify_audit_chain_with_options(events, expected_head, AuditVerifyOptions::default())
+}
+
+/// Verifies an ordered audit event chain with explicit [`AuditVerifyOptions`].
+///
+/// All digest comparisons use constant-time equality ([`crate::secret::ct_eq_slices`]).
+/// When `options.legacy_audit_without_head` is `true`, all per-event chain
+/// checks still execute and populate `events_checked`, `last_seq`, and
+/// `last_hash`, while the `expected_head` check is skipped verbatim per Go
+/// `internal/integrity/check.go` (`LegacyAuditWithoutHead`, SA-13).
+pub fn verify_audit_chain_with_options(
+    events: &[AuditEventRecord],
+    expected_head: Option<(i64, &str)>,
+    options: AuditVerifyOptions,
 ) -> AuditChainReport {
     let mut findings = Vec::new();
     let mut after: i64 = 0;
@@ -231,25 +266,27 @@ pub fn verify_audit_chain(
         prev = &event.hash;
     }
 
-    match expected_head {
-        None if events_checked > 0 => {
-            findings.push(AuditFinding::MissingAuditHead {
-                chain_end_seq: after,
-            });
+    if !options.legacy_audit_without_head {
+        match expected_head {
+            None if events_checked > 0 => {
+                findings.push(AuditFinding::MissingAuditHead {
+                    chain_end_seq: after,
+                });
+            }
+            None => {}
+            Some((head_seq, _)) if head_seq <= 0 => {
+                findings.push(AuditFinding::InvalidAuditHeadSeq { head_seq });
+            }
+            Some((head_seq, head_hash))
+                if head_seq != after || !ct_eq_slices(head_hash.as_bytes(), prev.as_bytes()) =>
+            {
+                findings.push(AuditFinding::HeadMismatch {
+                    chain_end_seq: after,
+                    head_seq,
+                });
+            }
+            Some(_) => {}
         }
-        None => {}
-        Some((head_seq, _)) if head_seq <= 0 => {
-            findings.push(AuditFinding::InvalidAuditHeadSeq { head_seq });
-        }
-        Some((head_seq, head_hash))
-            if head_seq != after || !ct_eq_slices(head_hash.as_bytes(), prev.as_bytes()) =>
-        {
-            findings.push(AuditFinding::HeadMismatch {
-                chain_end_seq: after,
-                head_seq,
-            });
-        }
-        Some(_) => {}
     }
 
     AuditChainReport {
@@ -563,5 +600,100 @@ mod tests {
         ev.hash = digest.clone();
         let rep = verify_audit_chain(&[ev], Some((1, &digest)));
         assert!(rep.is_valid());
+    }
+
+    #[test]
+    fn sa13_default_options_fail_closed_when_head_missing() {
+        let opts = AuditVerifyOptions::default();
+        assert!(!opts.legacy_audit_without_head);
+
+        let chain = build_valid_chain(3);
+        let rep = verify_audit_chain_with_options(&chain, None, opts);
+        assert!(!rep.is_valid());
+        assert_eq!(rep.events_checked, 3);
+        assert_eq!(rep.last_seq, 3);
+        assert_eq!(rep.last_hash, chain[2].hash);
+        assert_eq!(
+            rep.findings,
+            vec![AuditFinding::MissingAuditHead { chain_end_seq: 3 }]
+        );
+    }
+
+    #[test]
+    fn sa13_legacy_mode_accepts_valid_nonempty_and_empty_chains_without_head() {
+        let legacy = AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        };
+
+        let chain = build_valid_chain(4);
+        let rep = verify_audit_chain_with_options(&chain, None, legacy);
+        assert!(rep.is_valid(), "unexpected findings: {:?}", rep.findings);
+        assert_eq!(rep.events_checked, 4);
+        assert_eq!(rep.last_seq, 4);
+        assert_eq!(rep.last_hash, chain[3].hash);
+
+        let empty_rep = verify_audit_chain_with_options(&[], None, legacy);
+        assert!(empty_rep.is_valid());
+        assert_eq!(empty_rep.events_checked, 0);
+        assert_eq!(empty_rep.last_seq, 0);
+        assert_eq!(empty_rep.last_hash, "");
+    }
+
+    #[test]
+    fn sa13_legacy_mode_still_catches_chain_tampering_without_missing_head() {
+        let legacy = AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        };
+
+        // SequenceGap
+        let mut gap = build_valid_chain(2);
+        gap[1].seq = 3;
+        gap[1].hash = audit_hash(&gap[1]);
+        let rep_gap = verify_audit_chain_with_options(&gap, None, legacy);
+        assert_eq!(
+            rep_gap.findings,
+            vec![AuditFinding::SequenceGap {
+                expected_seq: Some(2),
+                actual_seq: 3,
+            }]
+        );
+
+        // BrokenPrevHash
+        let mut broken = build_valid_chain(3);
+        broken[2].prev_hash = "0".repeat(64);
+        broken[2].hash = audit_hash(&broken[2]);
+        let rep_broken = verify_audit_chain_with_options(&broken, None, legacy);
+        assert_eq!(
+            rep_broken.findings,
+            vec![AuditFinding::BrokenPrevHash { seq: 3 }]
+        );
+
+        // ContentHashMismatch
+        let mut tampered = build_valid_chain(3);
+        tampered[1].reason = "tampered".to_string();
+        let rep_tampered = verify_audit_chain_with_options(&tampered, None, legacy);
+        assert_eq!(
+            rep_tampered.findings,
+            vec![AuditFinding::ContentHashMismatch { seq: 2 }]
+        );
+    }
+
+    #[test]
+    fn sa13_legacy_mode_skips_head_check_even_when_expected_head_supplied() {
+        let legacy = AuditVerifyOptions {
+            legacy_audit_without_head: true,
+        };
+        let chain = build_valid_chain(3);
+
+        // Mismatched head sequence and hash are skipped verbatim per Go check.go:124-126.
+        let rep_mismatch = verify_audit_chain_with_options(&chain, Some((99, "deadbeef")), legacy);
+        assert!(rep_mismatch.is_valid());
+        assert_eq!(rep_mismatch.events_checked, 3);
+        assert_eq!(rep_mismatch.last_seq, 3);
+        assert_eq!(rep_mismatch.last_hash, chain[2].hash);
+
+        // Non-positive head sequence is also skipped in legacy mode.
+        let rep_nonpos = verify_audit_chain_with_options(&chain, Some((0, "")), legacy);
+        assert!(rep_nonpos.is_valid());
     }
 }

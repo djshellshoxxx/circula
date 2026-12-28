@@ -441,8 +441,13 @@ impl ProblemDetails {
     }
 
     /// Reports whether the problem represents a transient retryable error.
+    ///
+    /// Unknown codes fall back to the HTTP status (429 or 503), per CPS-017 §1.1.
     pub fn is_retryable(&self) -> bool {
-        self.code.is_retryable_unchanged()
+        match self.code {
+            ErrorCode::Unknown(_) => matches!(self.status, 429 | 503),
+            _ => self.code.is_retryable_unchanged(),
+        }
     }
 }
 
@@ -451,10 +456,13 @@ impl fmt::Display for ProblemDetails {
         write!(
             f,
             "HTTP {} {} ({}): {}",
-            self.status, self.code, self.title, self.detail
+            self.status,
+            printable(self.code.as_str()),
+            printable(&self.title),
+            printable(&self.detail)
         )?;
         if !self.request_id.is_empty() {
-            write!(f, " [request_id={}]", self.request_id)?;
+            write!(f, " [request_id={}]", printable(&self.request_id))?;
         }
         Ok(())
     }
@@ -607,13 +615,15 @@ impl fmt::Display for ClientError {
             } => {
                 write!(f, "unexpected HTTP status {status}")?;
                 if let Some(rid) = request_id {
-                    write!(f, " [request_id={rid}]")?;
+                    write!(f, " [request_id={}]", printable(rid))?;
                 }
                 Ok(())
             }
             Self::Transport(msg) => write!(f, "transport error: {msg}"),
             Self::TlsUnsupported(msg) => write!(f, "TLS not supported: {msg}"),
-            Self::InvalidResponse(msg) => write!(f, "invalid server response: {msg}"),
+            Self::InvalidResponse(msg) => {
+                write!(f, "invalid server response: {}", printable(msg))
+            }
             Self::Serialization(msg) => write!(f, "request serialization error: {msg}"),
             Self::InvalidRequest(msg) => write!(f, "invalid request: {msg}"),
             Self::WireFormat(err) => fmt::Display::fmt(err, f),
@@ -628,6 +638,19 @@ impl std::error::Error for ClientError {
             _ => None,
         }
     }
+}
+
+/// Escapes control characters so server text cannot forge log lines.
+fn printable(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_control() {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 fn find_header_ci<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {

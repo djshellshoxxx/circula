@@ -145,8 +145,7 @@ impl fmt::Display for CapacityError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for CapacityError {}
+impl core::error::Error for CapacityError {}
 
 /// Computes the credit limit magnitude in force at `now` (DOM-007).
 ///
@@ -357,6 +356,23 @@ pub fn evaluate_capacity_profile(
 mod tests {
     use super::*;
     use crate::money::MAX_BALANCE;
+    use alloc::string::ToString;
+
+    #[test]
+    fn capacity_error_is_core_error() {
+        let errors = [
+            CapacityError::NonPositiveAmount,
+            CapacityError::ArithmeticOverflow,
+            CapacityError::PayerBalanceBound,
+            CapacityError::PayeeBalanceBound,
+            CapacityError::InsufficientCredit { available: 0 },
+        ];
+        for e in errors {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     #[test]
     fn sql_reservations_require_live_payer_consent_in_the_same_network() {

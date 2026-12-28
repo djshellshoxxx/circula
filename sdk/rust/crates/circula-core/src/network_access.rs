@@ -2,6 +2,8 @@
 //! Resolve all facts from authoritative state. A successful preflight still
 //! requires lifecycle, role, MFA, freeze and command-specific checks.
 
+use core::fmt;
+
 /// Independent capability required by the operation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
@@ -31,6 +33,18 @@ pub enum Refusal {
     NotFound,
 }
 
+impl fmt::Display for Refusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::PasswordChangeRequired => "password change required",
+            Self::Forbidden => "missing capability",
+            Self::NotFound => "not found",
+        })
+    }
+}
+
+impl core::error::Error for Refusal {}
+
 /// Check SEC-008, required scope and tenant visibility. Membership is resolved
 /// lazily only after checking scope and network binding.
 pub fn preflight(
@@ -54,4 +68,39 @@ pub fn preflight(
         return Err(Refusal::NotFound);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::string::ToString;
+
+    #[test]
+    fn refusal_is_core_error_with_fixed_display() {
+        for (e, text) in [
+            (Refusal::PasswordChangeRequired, "password change required"),
+            (Refusal::Forbidden, "missing capability"),
+            (Refusal::NotFound, "not found"),
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert_eq!(dyn_err.to_string(), text);
+            assert!(dyn_err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn refusal_display_never_echoes_network_identifier() {
+        const SECRET: &str = "secret-network-7f3a";
+        let err = preflight(
+            &[Scope::Read],
+            false,
+            Binding::Only("another-network"),
+            SECRET,
+            Scope::Read,
+            |_| true,
+        )
+        .unwrap_err();
+        assert_eq!(err, Refusal::NotFound);
+        assert!(!err.to_string().contains(SECRET));
+    }
 }

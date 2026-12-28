@@ -374,8 +374,7 @@ impl fmt::Display for ControllerError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for ControllerError {}
+impl core::error::Error for ControllerError {}
 
 /// Purely evaluates one closed window according to CPS-006 (`internal/econ/controller.go`).
 ///
@@ -609,8 +608,25 @@ pub fn oscillating(deltas: &[i64], max_flips: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
     use alloc::vec;
     use proptest::prelude::*;
+
+    #[test]
+    fn controller_error_is_core_error() {
+        let errors = [
+            ControllerError::InvalidPolicy,
+            ControllerError::StalePolicy,
+            ControllerError::InvalidState,
+            ControllerError::InvalidSnapshot,
+            ControllerError::Overflow,
+        ];
+        for e in errors {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert!(!dyn_err.to_string().is_empty());
+            assert!(dyn_err.source().is_none());
+        }
+    }
 
     fn one_policy(mutator: impl FnOnce(&mut Policy)) -> Policy {
         let mut p = Policy {

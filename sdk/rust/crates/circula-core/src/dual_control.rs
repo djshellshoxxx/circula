@@ -5,6 +5,8 @@
 //! conflict checks, and validate the amount, target and credit capacity.
 //! Revalidate at approval. A pass here alone never authorizes posting.
 
+use core::fmt;
+
 /// SEC-011 option C rolling window, exclusive at exactly 24 hours.
 pub const WINDOW_MS: u64 = 86_400_000;
 
@@ -90,6 +92,19 @@ pub enum InvalidAmount {
     /// Qualifying totals exceed signed 64-bit storage.
     HistoryOverflow,
 }
+
+impl fmt::Display for InvalidAmount {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Threshold => "threshold outside policy range",
+            Self::Command => "amount outside positive policy range",
+            Self::History => "history posting outside positive policy range",
+            Self::HistoryOverflow => "history totals exceed signed 64-bit storage",
+        })
+    }
+}
+
+impl core::error::Error for InvalidAmount {}
 
 impl DualControl {
     /// Evaluates D1, D6, D8 and options A.1, B.1 and C. Supply complete
@@ -207,4 +222,54 @@ pub fn independent_decider(
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::string::ToString;
+
+    #[test]
+    fn invalid_amount_is_core_error_with_fixed_display() {
+        for (e, text) in [
+            (InvalidAmount::Threshold, "threshold outside policy range"),
+            (
+                InvalidAmount::Command,
+                "amount outside positive policy range",
+            ),
+            (
+                InvalidAmount::History,
+                "history posting outside positive policy range",
+            ),
+            (
+                InvalidAmount::HistoryOverflow,
+                "history totals exceed signed 64-bit storage",
+            ),
+        ] {
+            let dyn_err: &dyn core::error::Error = &e;
+            assert_eq!(dyn_err.to_string(), text);
+            assert!(dyn_err.source().is_none());
+        }
+    }
+
+    #[test]
+    fn invalid_amount_display_never_echoes_amounts() {
+        let policy = DualControl {
+            threshold: -123_456_789_012,
+            active_admins: 2,
+        };
+        let err = policy.route(Command::Direct, 5, &[]).unwrap_err();
+        assert_eq!(err, InvalidAmount::Threshold);
+        assert!(!err.to_string().contains("123456789012"));
+
+        let policy = DualControl {
+            threshold: 100,
+            active_admins: 2,
+        };
+        let err = policy
+            .route(Command::Direct, -987_654_321_098, &[])
+            .unwrap_err();
+        assert_eq!(err, InvalidAmount::Command);
+        assert!(!err.to_string().contains("987654321098"));
+    }
 }

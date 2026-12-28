@@ -8,6 +8,7 @@ members = [
     "crates/circula-conformance",
     "crates/circula-verify",
     "crates/circula-client",
+    "crates/circula-sdk",
 ]
 
 [workspace.package]
@@ -21,6 +22,7 @@ repository = "https://github.com/djshellshoxxx/circula"
 circula-core = { version = "=0.1.0", path = "crates/circula-core", default-features = false }
 circula-econ = { version = "=0.1.0", path = "crates/circula-econ", default-features = false }
 circula-crypto = { version = "=0.1.0", path = "crates/circula-crypto", default-features = false }
+circula-sdk = { version = "=0.1.0", path = "crates/circula-sdk", default-features = false }
 ed25519-dalek = { version = "2.1", default-features = false, features = ["zeroize"] }
 hex = { version = "0.4", default-features = false, features = ["alloc"] }
 hmac = { version = "0.12", default-features = false }

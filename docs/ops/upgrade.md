@@ -15,6 +15,12 @@ previous binary.
    curl -s http://127.0.0.1:8080/readyz
    ```
 
+   Before the maintenance window, rehearse the upgrade with the new binary (see [Migration preflight](#migration-preflight)):
+
+   ```sh
+   /path/to/new/circula migrate -preflight
+   ```
+
 3. Take a verified backup:
 
    ```sh
@@ -61,6 +67,21 @@ previous binary.
 6. Record the upgrade: version, time, backup file, and the result of `verify-ledger`.
 
 Rolling upgrades are not supported for a single-node embedded deployment.
+
+## Migration preflight
+
+`circula migrate -preflight` answers whether `circula migrate` would succeed, without changing the database. It can run
+while `serve` is running. It:
+
+1. refuses an interrupted restore, a database that fails `integrity_check` and a schema newer than the binary;
+2. lists the pending migrations and reports maintenance mode and whether another process is using the database;
+3. checks the conditions under which the pre-migration backup is refused (encryption policy, rollback anchor);
+4. copies the database into a private directory under `backup-dir`, migrates the copy, verifies every network and the
+   platform audit, and removes the copy.
+
+Exit codes: `0` would succeed, `1` blocked (the reason is printed), `3` the ledger check would fail after migration.
+The copy is the unencrypted database, held only for the run, so `backup-dir` needs the same free space and protection as
+for a backup. The preflight does not write the pre-migration backup, so it cannot show that there is room for both.
 
 ## Maintenance mode
 

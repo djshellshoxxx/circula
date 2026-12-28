@@ -41,6 +41,18 @@ func openRaw(path string) (*sql.DB, error) {
 	return store.OpenRaw(path)
 }
 
+// openReadOnly opens an existing SQLite file without write access (migration
+// preflight).
+func openReadOnly(path string) (*sql.DB, error) {
+	if err := checkInterruptedRestore(context.Background(), path); err != nil {
+		return nil, err
+	}
+	return store.OpenReadOnly(path)
+}
+
+// pendingMigrations names the migrations above version applied.
+func pendingMigrations(applied int) ([]string, error) { return store.PendingMigrations(applied) }
+
 // binarySchemaVersion is the highest schema version this binary knows.
 func binarySchemaVersion() int { return store.SchemaVersion() }
 
