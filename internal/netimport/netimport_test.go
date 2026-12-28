@@ -693,6 +693,44 @@ func TestImportRefusesActiveLifecycleRestrictions(t *testing.T) {
 	}
 }
 
+func TestImportAllowsClosedSuspendedNetwork(t *testing.T) {
+	for _, kind := range []string{"admin", "platform"} {
+		t.Run(kind, func(t *testing.T) {
+			e := tu.NewEnv(t)
+			admin := e.Person("admin@example.org")
+			net, _ := e.Network(admin, "closed-lifecycle-export", nil)
+			e.Member(admin, net, "member@example.org")
+			tu.Must(e.Svc.ScheduleClosure(e.Ctx, admin, net.ID, service.ClosureInput{Reason: "scheduled closure"}))
+			if kind == "admin" {
+				tu.Must(0, e.Svc.SuspendNetwork(e.Ctx, admin, net.ID, "maintenance"))
+			} else {
+				tu.Must(0, e.Svc.PlatformSuspendNetwork(e.Ctx, domain.SystemActor("test-operator"), service.PlatformSuspendInput{
+					Network: net.ID, Operator: "test-operator", Category: domain.SuspendLegalOrder, Reason: "test order",
+				}))
+			}
+			e.Clock.Advance(31 * 24 * time.Hour)
+			if closed := tu.Must(e.Svc.FinaliseClosures(e.Ctx, domain.SystemActor("test-closure"))); closed != 1 {
+				t.Fatalf("want one closed network, got %d", closed)
+			}
+			verified := tu.Must(netimport.VerifyZipBytes(exportNetworkZip(t, e, net.ID), netimport.VerifyOptions{}))
+			if verified.DerivedStatus != string(domain.NetworkClosed) {
+				t.Fatalf("want closed export, got %q", verified.DerivedStatus)
+			}
+			target, _, clk := openFreshTarget(t)
+			result := tu.Must(netimport.ImportVerified(e.Ctx, target.DB(), verified, netimport.ImportOptions{
+				NetworkSlug: "restored-closed-lifecycle", Now: clk.Now,
+			}))
+			var status string
+			if err := target.DB().QueryRow("SELECT status FROM networks WHERE id = ?", result.NetworkID).Scan(&status); err != nil {
+				t.Fatal(err)
+			}
+			if result.NetworkStatus != string(domain.NetworkClosed) || status != string(domain.NetworkClosed) {
+				t.Fatalf("closed network imported as %q (stored %q)", result.NetworkStatus, status)
+			}
+		})
+	}
+}
+
 func TestImportRefusesNonEmptyTargetAndLeavesDBUnchanged(t *testing.T) {
 	fx := buildRichExportFixture(t)
 	ctx := context.Background()
