@@ -1,5 +1,45 @@
 //! Domain-separated canonical idempotency fingerprinting and constant-time
 //! replay / payload-mismatch verification.
+//!
+//! # Examples
+//!
+//! ```
+//! use circula_crypto::replay::{
+//!     check_idempotency_request, compute_idempotency_fingerprint, ReplayError,
+//! };
+//!
+//! let fp = compute_idempotency_fingerprint(
+//!     "net-1",
+//!     "member-7",
+//!     "transaction.propose",
+//!     "idem-001",
+//!     br#"{"amount":500}"#,
+//! )
+//! .expect("fingerprint");
+//!
+//! assert_eq!(
+//!     check_idempotency_request(
+//!         &fp.to_hex(),
+//!         "net-1",
+//!         "member-7",
+//!         "transaction.propose",
+//!         "idem-001",
+//!         br#"{"amount":500}"#,
+//!     ),
+//!     Ok(())
+//! );
+//! assert_eq!(
+//!     check_idempotency_request(
+//!         &fp.to_hex(),
+//!         "net-1",
+//!         "member-7",
+//!         "transaction.propose",
+//!         "idem-001",
+//!         br#"{"amount":999}"#,
+//!     ),
+//!     Err(ReplayError::PayloadMismatch)
+//! );
+//! ```
 
 use crate::framing::{push_len_prefixed, update_len_prefixed};
 use alloc::string::String;
@@ -10,7 +50,7 @@ use sha2::{Digest, Sha256};
 use subtle::{Choice, ConstantTimeEq};
 
 /// Proposal direction in a Go service idempotency payload.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ServiceDirection {
     /// The proposing member pays.
@@ -495,5 +535,13 @@ mod tests {
             ),
             Err(ReplayError::InvalidFingerprintHex)
         );
+    }
+
+    #[test]
+    fn service_direction_derives_debug_and_eq() {
+        assert_eq!(ServiceDirection::Pay, ServiceDirection::Pay);
+        assert_ne!(ServiceDirection::Pay, ServiceDirection::Request);
+        let debug = alloc::format!("{:?}", ServiceDirection::Pay);
+        assert_eq!(debug, "Pay");
     }
 }

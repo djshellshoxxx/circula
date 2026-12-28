@@ -122,11 +122,12 @@ type reverseTrade struct {
 
 type reverseReview struct {
 	reverseTrade
-	Reverse, Reason, Unit   string
-	PayerBefore, PayerAfter balanceVM
-	PayeeBefore, PayeeAfter balanceVM
-	PayerName, PayeeName    string
-	Full                    bool
+	Reverse, Reason, Unit    string
+	PayerBefore, PayerAfter  balanceVM
+	PayeeBefore, PayeeAfter  balanceVM
+	PayerName, PayeeName     string
+	SystemPayer, SystemPayee bool
+	Full                     bool
 }
 
 // reversibleTrade loads a trade an administrator may reverse and explains refusals in words.
@@ -223,16 +224,31 @@ func (s *server) reversePost(w http.ResponseWriter, r *http.Request, c *rc) {
 	unit := c.Net.Policy.CurrencyName
 	rv := &reverseReview{reverseTrade: *rt, Reverse: domain.FormatAmount(amt, dec), Reason: reason, Unit: unitFor(unit, amt, dec),
 		PayerName: rt.Payer, PayeeName: rt.Payee, Full: amt == t.Amount-t.ReversedTotal}
-	// The confirmation renders both members' current and resulting balances.
-	// Each disclosure uses the audited administrator balance read (DAT-034).
-	pb, perr := s.svc.AdminGetMemberBalance(r.Context(), c.actor, c.netID(), t.PayerMemberID)
-	yb, yerr := s.svc.AdminGetMemberBalance(r.Context(), c.actor, c.netID(), t.PayeeMemberID)
+	// Adjustments and grants have one system-account side, which has no member
+	// balance to disclose. Keep each actual member read audited (DAT-034).
+	// A missing member on any other kind, or on both sides, still fails closed.
+	systemEntry := t.Kind == domain.KindAdjustment || t.Kind == domain.KindGrant
+	rv.SystemPayer = systemEntry && t.PayerMemberID == "" && t.PayeeMemberID != ""
+	rv.SystemPayee = systemEntry && t.PayeeMemberID == "" && t.PayerMemberID != ""
+	var perr, yerr error
+	if !rv.SystemPayer {
+		pb, err := s.svc.AdminGetMemberBalance(r.Context(), c.actor, c.netID(), t.PayerMemberID)
+		perr = err
+		if err == nil {
+			rv.PayerBefore, rv.PayerAfter = makeBalance(pb.Balance, dec, unit), makeBalance(pb.Balance+amt, dec, unit)
+		}
+	}
+	if !rv.SystemPayee {
+		yb, err := s.svc.AdminGetMemberBalance(r.Context(), c.actor, c.netID(), t.PayeeMemberID)
+		yerr = err
+		if err == nil {
+			rv.PayeeBefore, rv.PayeeAfter = makeBalance(yb.Balance, dec, unit), makeBalance(yb.Balance-amt, dec, unit)
+		}
+	}
 	if perr != nil || yerr != nil {
 		s.fail(w, r, firstErr(perr, yerr))
 		return
 	}
-	rv.PayerBefore, rv.PayerAfter = makeBalance(pb.Balance, dec, unit), makeBalance(pb.Balance+amt, dec, unit)
-	rv.PayeeBefore, rv.PayeeAfter = makeBalance(yb.Balance, dec, unit), makeBalance(yb.Balance-amt, dec, unit)
 	if step != "confirm" {
 		p.Title, p.D = messages.Text("admin.reverse.review_title"), &reverseForm{Trade: rt, Review: rv}
 		s.render(w, r, c, "admin_reverse_review", 200, p)
