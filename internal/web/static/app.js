@@ -114,13 +114,17 @@
     endTimer = setTimeout(over, Math.max(0, expires - Date.now()));
   }
   function over() {
+    clearTimeout(endTimer);
     extend.hidden = true;
     msg.textContent = box.getAttribute('data-ended-message');
     box.hidden = false;
   }
   function schedule() {
     clearTimeout(warnTimer);
-    var ms = expires - Date.now() - lead;
+    var now = Date.now();
+    var ms = expires - now - lead;
+    if (!isFinite(ms)) { return; }
+    if (expires <= now) { next(); over(); return; }
     if (ms <= 0) { show(); } else { warnTimer = setTimeout(schedule, Math.min(ms, 2147483647)); }
   }
   function token() {
@@ -131,6 +135,7 @@
     fetch('/session/extend', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token() } })
       .then(function (r) { if (!r.ok) { throw new Error('status ' + r.status); } return r.json(); })
       .then(function (j) {
+        if (!j || typeof j.expires !== 'number' || !isFinite(j.expires * 1000)) { throw new Error('invalid expiry'); }
         expires = j.expires * 1000; extendable = !!j.extendable;
         // Old cached pages/servers may omit the new presentation field.
         expiryText = typeof j.expires_text === 'string' ? j.expires_text : null;

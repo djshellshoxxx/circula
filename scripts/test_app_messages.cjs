@@ -25,7 +25,7 @@ function element(attributes = {}, textContent = '') {
   };
 }
 
-function run({ online = true, session = false, extendable = true, remaining = 180000, response, expiryText, pathname = '/n/one/trades/new' } = {}) {
+function run({ online = true, session = false, extendable = true, remaining = 180000, expiresAttr, response, expiryText, pathname = '/n/one/trades/new' } = {}) {
   let current = now;
   let timerID = 0;
   const timers = new Map();
@@ -42,7 +42,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
   };
   if (session) {
     elements['session-warning'] = element({
-      'data-expires': String((now + remaining) / 1000),
+      'data-expires': expiresAttr === undefined ? String((now + remaining) / 1000) : expiresAttr,
       'data-expires-text': expiryText,
       'data-extendable': String(extendable),
       'data-extendable-message': 'Continue before {time}; use the stay button.',
@@ -83,6 +83,7 @@ function run({ online = true, session = false, extendable = true, remaining = 18
   }, { filename: 'app.js' });
   return {
     elements, requests, draft, location, timers,
+    get scheduled() { return timerID; },
     dispatch(name, event = {}) { events.get(name)?.(event); },
     fireTimer(delay) {
       const matches = [...timers].filter(([, timer]) => timer.delay === delay);
@@ -168,6 +169,57 @@ test('long session warning rechecks the clock instead of warning at the timer li
   assertDraftRetained(app);
 });
 
+test('very long session warning rechecks across multiple timer clamps with a single active timer', () => {
+  const remaining = 60 * 24 * 60 * 60 * 1000;
+  const maxTimer = 2147483647;
+  const app = run({ session: true, remaining, expiryText: 'much later' });
+  assert.equal(app.elements['session-warning'].hidden, true);
+  assert.equal(app.timers.size, 1);
+  app.fireTimer(maxTimer);
+  assert.equal(app.elements['session-warning'].hidden, true, 'first clamp must not show an early warning');
+  assert.equal(app.timers.size, 1, 'only one timer stays active after first reschedule');
+  app.fireTimer(maxTimer);
+  assert.equal(app.elements['session-warning'].hidden, true, 'second clamp must not show an early warning');
+  assert.equal(app.timers.size, 1, 'only one timer stays active after second reschedule');
+  app.fireTimer(remaining - 2 * maxTimer - 120000);
+  assert.equal(app.elements['session-warning'].hidden, false);
+  assert.equal(app.elements['session-msg'].textContent, 'Continue before much later; use the stay button.');
+  assert.equal(app.timers.size, 1, 'only the expiry timer stays active once warning is shown');
+  app.fireTimer(120000);
+  assert.equal(app.elements['session-extend'].hidden, true);
+  assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
+  assert.equal(app.timers.size, 0);
+  assertDraftRetained(app);
+});
+
+test('non-finite data-expires schedules zero timers without looping', () => {
+  for (const expiresAttr of [null, '', 'not-a-number', 'NaN', 'Infinity', '9'.repeat(309), '-' + '9'.repeat(309)]) {
+    const app = run({ session: true, expiresAttr });
+    assert.equal(app.timers.size, 0, `expected zero active timers for data-expires=${String(expiresAttr)}`);
+    assert.equal(app.scheduled, 0, `expected zero scheduled timers for data-expires=${String(expiresAttr)}`);
+    assert.equal(app.elements['session-warning'].hidden, true);
+    assertDraftRetained(app);
+  }
+});
+
+test('already-expired session skips the pre-expiry warning and shows ended state immediately', () => {
+  for (const remaining of [0, -5000]) {
+    for (const extendable of [true, false]) {
+      const app = run({ session: true, remaining, extendable });
+      assert.equal(app.elements['session-warning'].hidden, false);
+      assert.equal(app.elements['session-extend'].hidden, true);
+      assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
+      assert.equal(app.elements['session-login'].getAttribute('href'), '/login?next=' + encodeURIComponent('/n/one/trades/new?member=Zo%C3%AB&keep=1'));
+      assert.equal(app.timers.size, 0);
+      assert.equal(app.scheduled, 0, 'already-expired session must not schedule a transient timer');
+      assertDraftRetained(app);
+    }
+  }
+  const unsafe = run({ session: true, remaining: -1000, pathname: '//other.example/path' });
+  assert.equal(unsafe.elements['session-login'].getAttribute('href'), '/login');
+  assert.equal(unsafe.timers.size, 0);
+});
+
 test('fixed sessions hide extension and retain the draft when they expire', () => {
   const app = run({ session: true, extendable: false, remaining: 30000 });
   assert.equal(app.elements['session-extend'].hidden, true);
@@ -210,6 +262,37 @@ test('failed extension uses the supplied failure message without navigation or f
     assert.equal(app.elements['session-warning'].hidden, false);
     assert.equal(app.elements['session-extend'].hidden, true);
     assert.equal(app.elements['session-msg'].textContent, 'Extension failed; sign in again.');
+    assertDraftRetained(app);
+  }
+});
+
+test('malformed extension response falls back to failure message and schedules zero timers', async () => {
+  for (const payload of [
+    null,
+    {},
+    { extendable: true },
+    { expires: 'soon', extendable: true },
+    { expires: null, extendable: true },
+    { expires: NaN, extendable: true },
+    { expires: Infinity, extendable: true },
+    { expires: 1e308, extendable: true },
+  ]) {
+    const app = run({
+      session: true, remaining: 30000,
+      response: () => Promise.resolve({ ok: true, json: () => Promise.resolve(payload) }),
+    });
+    const beforeScheduled = app.scheduled;
+    const beforeTimers = [...app.timers.entries()];
+    app.elements['session-extend'].dispatch('click');
+    await new Promise(setImmediate);
+    assert.equal(app.elements['session-warning'].hidden, false);
+    assert.equal(app.elements['session-extend'].hidden, true);
+    assert.equal(app.elements['session-msg'].textContent, 'Extension failed; sign in again.');
+    assert.equal(app.scheduled, beforeScheduled, 'malformed extend response must schedule zero new timers');
+    assert.deepEqual([...app.timers.entries()], beforeTimers, 'existing expiry timer must remain untouched');
+    app.fireTimer(30000);
+    assert.equal(app.elements['session-msg'].textContent, 'The session ended; the draft remains here.');
+    assert.equal(app.timers.size, 0);
     assertDraftRetained(app);
   }
 });
