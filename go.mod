@@ -5,7 +5,7 @@ go 1.26.12
 require (
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/google/uuid v1.6.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/text v0.45.0
 	modernc.org/libc v1.83.2
 	modernc.org/sqlite v1.64.0
