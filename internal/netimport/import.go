@@ -96,7 +96,7 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		return nil, fail(ErrInvalidManifest, "invalid_status", "derived network status %q is invalid", status)
 	}
 
-	if err := checkImportLifecycle(v); err != nil {
+	if err := CheckImportLifecycle(v); err != nil {
 		return nil, err
 	}
 
@@ -200,10 +200,10 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 	}, nil
 }
 
-// The archive carries lifecycle audit events, but the current importer cannot
-// recreate suspension/closure records. Do not silently drop an active restriction.
+// CheckImportLifecycle reports whether this importer can preserve the lifecycle
+// restrictions of an already verified archive, without consulting a target DB.
 // The verified audit events are in chain sequence order, not wall-clock order.
-func checkImportLifecycle(v *VerifiedArchive) error {
+func CheckImportLifecycle(v *VerifiedArchive) error {
 	var adminSuspended, platformSuspended, closureScheduled bool
 	for _, ev := range v.AuditEvents {
 		switch ev.Action {
@@ -226,8 +226,15 @@ func checkImportLifecycle(v *VerifiedArchive) error {
 			platformSuspended = false
 		case "network.closure_scheduled":
 			closureScheduled = true
-		case "network.closure_cancelled", domain.ActNetworkClosed:
+		case "network.closure_cancelled":
 			closureScheduled = false
+		case domain.ActNetworkClosed:
+			closureScheduled = false
+			// A legitimately closed network imports as closed: trading remains
+			// disabled and earlier suspension events are historical restrictions.
+			if v.DerivedStatus == string(domain.NetworkClosed) {
+				adminSuspended, platformSuspended = false, false
+			}
 		}
 	}
 	if adminSuspended || platformSuspended || closureScheduled {
