@@ -35,6 +35,7 @@ type importNetworkOutput struct {
 	Summary        *netimport.Summary        `json:"summary,omitempty"`
 	Reconciliation *netimport.Reconciliation `json:"reconciliation,omitempty"`
 	Error          string                    `json:"error,omitempty"`
+	LifecycleError string                    `json:"lifecycle_import_error,omitempty"`
 }
 
 // runImportNetwork implements `circula import-network` (GOV-022): verifies a
@@ -90,6 +91,9 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 		if verifyOnly {
 			fmt.Fprintf(stdout, "export verified: network %s (slug %s, status %s, schema v%d, ledger_seq %d)\n",
 				out.NetworkID, out.NetworkSlug, out.NetworkStatus, out.SchemaVersion, out.LedgerSeq)
+			if out.LifecycleError != "" {
+				fmt.Fprintf(stdout, "warning: verified archive cannot be imported by this importer: %s\n", out.LifecycleError)
+			}
 		} else {
 			fmt.Fprintf(stdout, "imported network %s (name %q, slug %s, status %s, ledger_seq %d)\n",
 				out.NetworkID, out.NetworkName, out.NetworkSlug, out.NetworkStatus, out.LedgerSeq)
@@ -140,6 +144,10 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 
 	if verifyOnly {
 		summary := verified.Summary
+		lifecycleImportError := ""
+		if err := netimport.CheckImportLifecycle(verified); err != nil {
+			lifecycleImportError = err.Error()
+		}
 		writeResult(importNetworkOutput{
 			OK:             true,
 			Mode:           mode,
@@ -151,6 +159,7 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			LedgerSeq:      verified.Manifest.LedgerSeq,
 			Summary:        &summary,
 			Reconciliation: verified.Manifest.Reconciliation,
+			LifecycleError: lifecycleImportError,
 		})
 		return exitOK
 	}
