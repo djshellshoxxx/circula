@@ -154,6 +154,7 @@ func (c *rc) ruleRows(log []service.PolicyLogEntry, dec int) []ruleRow {
 }
 
 type rulesData struct {
+	Summary  *policySummary
 	Rows     []ruleRow
 	Terms    *domain.Terms
 	CanLeave bool
@@ -170,8 +171,12 @@ func (s *server) rulesPage(w http.ResponseWriter, r *http.Request, c *rc) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, c, "rules", 200, &page{Title: messages.Text("rules.title"), D: &rulesData{Rows: c.ruleRows(log, c.Net.Policy.Decimals), Terms: tv.Current,
-		CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended}})
+	s.render(w, r, c, "rules", 200, &page{Title: messages.Text("rules.title"), D: &rulesData{
+		Summary:  buildPolicySummary(c),
+		Rows:     c.ruleRows(log, c.Net.Policy.Decimals),
+		Terms:    tv.Current,
+		CanLeave: c.Me.Status == domain.MemberActive || c.Me.Status == domain.MemberSuspended,
+	}})
 }
 
 // ---- administrator: terms and scheduled policy changes ----

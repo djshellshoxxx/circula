@@ -1,6 +1,17 @@
 {{define "content"}}
 <p>{{msg "privacy.intro"}}</p>
 
+<section class="card" aria-labelledby="privacy-visibility">
+<h2 id="privacy-visibility">{{msg "privacy.visibility.heading"}}</h2>
+<dl class="kv">
+  <dt>{{msg "privacy.status.label"}}</dt><dd>{{template "privacy-member-status" .D.Status}}</dd>
+  {{if .D.DisplayName}}<dt>{{msg "privacy.visibility.display_name"}}</dt><dd>{{.D.DisplayName}}</dd>{{end}}
+  {{if .D.MemberRef}}<dt>{{msg "privacy.visibility.member_ref"}}</dt><dd><strong>{{.D.MemberRef}}</strong></dd>{{end}}
+  <dt>{{msg "privacy.visibility.members_label"}}</dt><dd>{{msg "privacy.visibility.members_text"}}</dd>
+  <dt>{{msg "privacy.visibility.reviewers_label"}}</dt><dd>{{msg "privacy.visibility.reviewers_text"}}</dd>
+</dl>
+</section>
+
 <section aria-labelledby="privacy-terms">
 <h2 id="privacy-terms">{{msg "privacy.terms_heading"}}</h2>
 {{if .D.HasTerms}}
@@ -32,4 +43,16 @@
 <h2 id="privacy-admin">{{msg "privacy.admin_heading"}}</h2>
 <p>{{msg "privacy.admin_text"}}</p>
 </section>
+
+<section aria-labelledby="privacy-controls">
+<h2 id="privacy-controls">{{msg "privacy.links.heading"}}</h2>
+<ul class="rows">
+  <li><a href="/n/{{.Slug}}/audit">{{msg "privacy.links.audit"}}</a></li>
+  <li><a href="/account/time-zone">{{msg "privacy.links.time_zone"}}</a></li>
+  <li><a href="/account/security">{{msg "privacy.links.security"}}</a></li>
+  {{if .D.CanLeave}}<li><a href="/n/{{.Slug}}/leave">{{msg "privacy.links.leave"}}</a></li>{{end}}
+</ul>
+</section>
 {{end}}
+
+{{define "privacy-member-status"}}{{if eq (printf "%s" .) "active"}}{{msg "privacy.status.active"}}{{else if eq (printf "%s" .) "suspended"}}{{msg "privacy.status.suspended"}}{{else if eq (printf "%s" .) "departed"}}{{msg "privacy.status.departed"}}{{else if eq (printf "%s" .) "pending"}}{{msg "privacy.status.pending"}}{{else}}{{.}}{{end}}{{end}}

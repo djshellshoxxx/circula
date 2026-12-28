@@ -2,7 +2,22 @@
 {{with .D}}
 <div class="actions">{{if not $.ReadOnly}}<a class="btn" href="/n/{{$.Slug}}/listings/new">{{msg "listing.new"}}</a>
 {{end}}{{if .Mine}}<a class="btn secondary" href="/n/{{$.Slug}}/listings">{{msg "listing.all"}}</a>{{else}}<a class="btn secondary" href="/n/{{$.Slug}}/listings?mine=1">{{msg "listing.mine"}}</a>{{end}}</div>
-{{if not .Mine}}
+{{if .Mine}}
+<form method="get" action="/n/{{$.Slug}}/listings" role="search">
+  <input type="hidden" name="mine" value="1">
+  <div class="field"><label for="f-type">{{msg "listing.kind"}}</label>
+  <select id="f-type" name="type"><option value="">{{msg "listing.types"}}</option>
+    <option value="offer"{{if eq ($.Val "type") "offer"}} selected{{end}}>{{msg "listing.offers"}}</option>
+    <option value="request"{{if eq ($.Val "type") "request"}} selected{{end}}>{{msg "listing.requests"}}</option></select></div>
+  <div class="field"><label for="f-status">{{msg "listing.status_label"}}</label>
+  <select id="f-status" name="status"><option value="">{{msg "listing.mine_status_all"}}</option>
+    <option value="active"{{if eq ($.Val "status") "active"}} selected{{end}}>{{msg "listing.status.active"}}</option>
+    <option value="paused"{{if eq ($.Val "status") "paused"}} selected{{end}}>{{msg "listing.status.paused"}}</option>
+    <option value="archived"{{if eq ($.Val "status") "archived"}} selected{{end}}>{{msg "listing.status.archived"}}</option></select></div>
+  <div class="field"><label for="f-q">{{msg "listing.search"}}</label><input id="f-q" name="q" type="search" value="{{$.Val "q"}}"></div>
+  <div class="actions"><button type="submit">{{msg "listing.filter"}}</button></div>
+</form>
+{{else}}
 <form method="get" action="/n/{{$.Slug}}/listings" role="search">
   <div class="field"><label for="f-type">{{msg "listing.kind"}}</label>
   <select id="f-type" name="type"><option value="">{{msg "listing.types"}}</option>
@@ -16,11 +31,12 @@
 {{end}}
 {{if .Items}}
 <ul class="rows">{{range .Items}}<li>
-  <p><strong>{{if eq (printf "%s" .Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> {{.Title}} <span class="tag">{{msg (printf "listing.tag.%s" .Status)}}</span></p>
+  <p><strong>{{if eq (printf "%s" .Type) "offer"}}{{msg "listing.offer_prefix"}}{{else}}{{msg "listing.request_prefix"}}{{end}}</strong> <a href="/n/{{$.Slug}}/listings/{{.ID}}">{{.Title}}</a> <span class="tag">{{msg (printf "listing.tag.%s" .Status)}}</span></p>
   <p>{{.Description}}</p>
   <p>{{if .Price}}{{msg "listing.owner_price" .Owner .Price (unit $.Unit (deref .Listing.Price) $.Dec)}}{{else}}{{msg "listing.by_owner" .Owner}}{{end}}</p>
-  {{if not $.ReadOnly}}<p>{{if .Own}}<a href="/n/{{$.Slug}}/listings/{{.ID}}/edit" aria-label="{{msg "listing.edit_named" .Title}}">{{msg "listing.edit"}}</a>{{else}}<a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}&amp;listing={{.ID}}" aria-label="{{msg "listing.propose_about" .Title}}">{{msg "listing.propose"}}</a> &middot; <a href="/n/{{$.Slug}}/report?type=listing&amp;id={{.ID}}" aria-label="{{msg "listing.report_named" .Title}}">{{msg "listing.report"}}</a>{{end}}</p>{{end}}
+  {{if not $.ReadOnly}}<p>{{if .Own}}{{if not .Archived}}<a href="/n/{{$.Slug}}/listings/{{.ID}}/edit" aria-label="{{msg "listing.edit_named" .Title}}">{{msg "listing.edit"}}</a>{{else}}<a href="/n/{{$.Slug}}/listings/{{.ID}}">{{msg "listing.detail.view"}}</a>{{end}}{{else}}<a href="/n/{{$.Slug}}/trades/new?to={{.MemberID}}&amp;listing={{.ID}}&amp;direction={{if eq (printf "%s" .Type) "request"}}request{{else}}pay{{end}}" aria-label="{{msg "listing.propose_about" .Title}}">{{msg "listing.propose"}}</a> &middot; <a href="/n/{{$.Slug}}/report?type=listing&amp;id={{.ID}}" aria-label="{{msg "listing.report_named" .Title}}">{{msg "listing.report"}}</a>{{end}}</p>{{end}}
 </li>{{end}}</ul>
+{{else if .Mine}}{{if .HasFilter}}<p>{{msg "listing.mine_filter_empty"}} <a href="/n/{{$.Slug}}/listings?mine=1">{{msg "listing.mine_clear_filter"}}</a></p>{{else}}<p>{{msg "listing.mine_empty"}}{{if not $.ReadOnly}} <a href="/n/{{$.Slug}}/listings/new">{{msg "listing.publish_first"}}</a>{{end}}</p>{{end}}
 {{else}}<p>{{msg "listing.empty"}}{{if not $.ReadOnly}} <a href="/n/{{$.Slug}}/listings/new">{{msg "listing.publish_first"}}</a>{{end}}</p>{{end}}
 {{if .Next}}<p><a href="{{.Next}}">{{msg "pager.next"}}</a></p>{{end}}
 {{end}}

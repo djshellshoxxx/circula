@@ -1,6 +1,12 @@
 {{define "content"}}
 {{if .D}}
-<ul class="rows">{{range .D}}<li><a href="/n/{{.Slug}}">{{.Name}}</a> <span class="tag">{{template "network-picker-status" .Status}}</span>{{if .Role}} <span>{{msg "onboarding.networks.role" .Role}}</span>{{end}}{{if .Balance}} <span>{{msg "onboarding.networks.balance" .Balance}}</span>{{end}}</li>{{end}}</ul>
+{{$hasActive := false}}{{$hasPast := false}}{{range .D}}{{if eq .Status "departed"}}{{$hasPast = true}}{{else}}{{$hasActive = true}}{{end}}{{end}}
+{{if $hasActive}}<ul class="rows">{{range .D}}{{if ne .Status "departed"}}<li><a href="/n/{{.Slug}}">{{.Name}}</a> <span class="tag">{{template "network-picker-status" .Status}}</span>{{if .Role}} <span>{{msg "onboarding.networks.role" .Role}}</span>{{end}}{{if .Balance}} <span>{{msg "onboarding.networks.balance" .Balance}}</span>{{end}}</li>{{end}}{{end}}</ul>{{end}}
+{{if $hasPast}}<section aria-labelledby="past-networks-h">
+  <h2 id="past-networks-h">{{msg "onboarding.networks.past_title"}}</h2>
+  <p>{{msg "onboarding.networks.past_hint"}}</p>
+  <ul class="rows">{{range .D}}{{if eq .Status "departed"}}<li><a href="/n/{{.Slug}}">{{.Name}}</a> <span class="tag">{{template "network-picker-status" .Status}}</span> &middot; <a href="/n/{{.Slug}}/history">{{msg "onboarding.networks.past_history"}}</a> &middot; <a href="/n/{{.Slug}}/privacy">{{msg "onboarding.networks.past_privacy"}}</a> &middot; <a href="/n/{{.Slug}}/erase-my-data">{{msg "onboarding.networks.past_erase"}}</a></li>{{end}}{{end}}</ul>
+</section>{{end}}
 {{else}}
 <p>{{msg "onboarding.networks.empty"}}</p>
 {{end}}
