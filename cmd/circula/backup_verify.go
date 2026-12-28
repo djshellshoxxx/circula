@@ -169,7 +169,7 @@ func verifyOneBackupAt(ctx context.Context, src string, cfg *Config, opts backup
 	if m.SchemaVersion > entry.BinarySchema {
 		addFinding("incompatible", fmt.Sprintf("backup schema v%d is newer than this binary (v%d)", m.SchemaVersion, entry.BinarySchema))
 	} else if m.SchemaVersion < entry.BinarySchema {
-		addFinding("incompatible", fmt.Sprintf("backup schema v%d is older than this binary (v%d); restore requires the matching binary or migrating a copy first", m.SchemaVersion, entry.BinarySchema))
+		addFinding("incompatible", olderSchemaMessage(m.SchemaVersion, entry.BinarySchema, m.Encrypted))
 	}
 
 	// Manifest-recorded integrity and ledger verification status.
@@ -329,7 +329,7 @@ func runDeepBackupCheck(ctx context.Context, src string, m *Manifest, cfg *Confi
 		return res
 	}
 	if stSchema.Pending() > 0 {
-		add("incompatible", fmt.Sprintf("backup schema v%d is older than this binary (v%d); restore requires the matching binary or migrating a copy first", stSchema.Applied, stSchema.Known))
+		add("incompatible", olderSchemaMessage(stSchema.Applied, stSchema.Known, m.Encrypted))
 		return res
 	}
 
@@ -516,32 +516,15 @@ func isBackupWorkLeaseActive(workDir string) (bool, error) {
 	return probeLockHeld(leasePath)
 }
 
-// probeLockHeld reports whether a lock file at path is currently held by another
-// process. If path does not exist, it returns (false, nil) without creating any
-// file. Symlinks and non-regular files fail closed.
-func probeLockHeld(path string) (bool, error) {
-	fi, err := os.Lstat(path) // #nosec G703 -- fixed operator lock filename; Lstat does not follow symlinks.
-	if errors.Is(err, fs.ErrNotExist) {
-		return false, nil
+// olderSchemaMessage returns an operator-actionable incompatibility message
+// when a backup's SQLite schema is older than this binary. Encrypted .db.enc
+// backups cannot be migrated in place with `circula migrate`, so the hint only
+// suggests migrating a copy for plaintext backups.
+func olderSchemaMessage(backupSchema, binSchema int, encrypted bool) string {
+	if encrypted {
+		return fmt.Sprintf("backup schema v%d is older than this binary (v%d); restore with the matching binary version or take a fresh backup after upgrade", backupSchema, binSchema)
 	}
-	if err != nil {
-		return false, fmt.Errorf("inspect lock %s: %w", filepath.Base(path), err)
-	}
-	if fi.Mode()&os.ModeSymlink != 0 {
-		return false, fmt.Errorf("lock file %s must not be a symlink", filepath.Base(path))
-	}
-	if !fi.Mode().IsRegular() {
-		return false, fmt.Errorf("lock file %s is not a regular file", filepath.Base(path))
-	}
-	lock, err := acquireLock(path)
-	if errors.Is(err, ErrLocked) {
-		return true, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	_ = lock.Release()
-	return false, nil
+	return fmt.Sprintf("backup schema v%d is older than this binary (v%d); restore requires the matching binary or migrating a copy first", backupSchema, binSchema)
 }
 
 func cmdBackupVerify(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -690,8 +673,40 @@ func runRestoreDryRun(ctx context.Context, cfg *Config, src string, overwrite, a
 	var warnings []string
 	ledgerFailed := false
 
+	hasBlocker := func(msg string) bool {
+		for _, existing := range blockers {
+			if existing == msg {
+				return true
+			}
+		}
+		return false
+	}
 	addBlocker := func(msg string) {
-		blockers = append(blockers, msg)
+		if !hasBlocker(msg) {
+			blockers = append(blockers, msg)
+		}
+	}
+
+	srcFI, statSrcErr := os.Lstat(src) // #nosec G703 -- operator-selected backup file; Lstat does not follow symlinks.
+	if errors.Is(statSrcErr, fs.ErrNotExist) {
+		addBlocker(fmt.Sprintf("backup file %s does not exist", filepath.Base(src)))
+		printRestoreDryRunSummary(stdout, cfg, src, nil, overwrite, false, false, now, warnings, blockers, false)
+		return exitFailure
+	}
+	if statSrcErr != nil {
+		addBlocker(fmt.Sprintf("stat backup file: %v", statSrcErr))
+		printRestoreDryRunSummary(stdout, cfg, src, nil, overwrite, false, false, now, warnings, blockers, false)
+		return exitFailure
+	}
+	if srcFI.Mode()&os.ModeSymlink != 0 {
+		addBlocker(fmt.Sprintf("backup file %s must not be a symlink", filepath.Base(src)))
+		printRestoreDryRunSummary(stdout, cfg, src, nil, overwrite, false, false, now, warnings, blockers, false)
+		return exitFailure
+	}
+	if !srcFI.Mode().IsRegular() {
+		addBlocker(fmt.Sprintf("backup file %s is not a regular file", filepath.Base(src)))
+		printRestoreDryRunSummary(stdout, cfg, src, nil, overwrite, false, false, now, warnings, blockers, false)
+		return exitFailure
 	}
 
 	m, err := readManifest(src + ".manifest.json")
@@ -739,8 +754,11 @@ func runRestoreDryRun(ctx context.Context, cfg *Config, src string, overwrite, a
 		}
 	}
 
-	if m.SchemaVersion > binarySchemaVersion() {
-		addBlocker(fmt.Sprintf("backup schema v%d is newer than this binary (v%d)", m.SchemaVersion, binarySchemaVersion()))
+	binSchema := binarySchemaVersion()
+	if m.SchemaVersion > binSchema {
+		addBlocker(fmt.Sprintf("backup schema v%d is newer than this binary (v%d)", m.SchemaVersion, binSchema))
+	} else if m.SchemaVersion < binSchema {
+		addBlocker(olderSchemaMessage(m.SchemaVersion, binSchema, m.Encrypted))
 	}
 
 	// Full deep backup check in an isolated private 0700 temp directory (scrubbed on exit).
@@ -753,6 +771,9 @@ func runRestoreDryRun(ctx context.Context, cfg *Config, src string, overwrite, a
 			printChecks(stdout, deepRes.checks)
 		}
 		for _, f := range deepRes.findings {
+			if hasBlocker(f.Message) {
+				continue
+			}
 			addBlocker(fmt.Sprintf("[%s] %s", f.Category, f.Message))
 		}
 	}

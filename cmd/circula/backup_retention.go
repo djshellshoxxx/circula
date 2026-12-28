@@ -106,7 +106,8 @@ func planBackupRetention(dir string, policy retentionPolicy, now time.Time) (*re
 	}
 
 	// Classify each backup entry (newest first from listBackups).
-	for _, e := range entries {
+	unprunableReasons := make([]string, len(entries))
+	for i, e := range entries {
 		name := filepath.Base(e.path)
 		item := retentionItem{
 			File:      name,
@@ -115,19 +116,37 @@ func planBackupRetention(dir string, policy retentionPolicy, now time.Time) (*re
 			Encrypted: strings.HasSuffix(name, encryptedSuffix),
 			Action:    "prune",
 		}
-		fi, serr := os.Lstat(e.path) // #nosec G703 -- operator-configured backup directory entry; Lstat does not follow symlinks.
-		if serr == nil {
-			item.Bytes = fi.Size()
+		for idx, candidate := range []string{e.path, e.path + ".manifest.json", e.path + ".anchor.json"} {
+			fi, serr := os.Lstat(candidate) // #nosec G703 -- operator-configured backup directory entry; Lstat does not follow symlinks.
+			if serr != nil {
+				if idx > 0 && errors.Is(serr, fs.ErrNotExist) {
+					continue
+				}
+				if unprunableReasons[i] == "" {
+					unprunableReasons[i] = "non-regular-unprunable"
+				}
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: cannot inspect %s (%v); kept outside retention counts", name, filepath.Base(candidate), serr))
+				continue
+			}
+			if idx == 0 {
+				item.Bytes = fi.Size()
+			}
 			if fi.Mode()&os.ModeSymlink != 0 {
 				item.IsSymlink = true
-				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: symlink backup entry cannot be pruned", name))
+				unprunableReasons[i] = "symlink-unprunable"
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: symlink %s cannot be pruned", name, filepath.Base(candidate)))
+			} else if !fi.Mode().IsRegular() {
+				if unprunableReasons[i] == "" {
+					unprunableReasons[i] = "non-regular-unprunable"
+				}
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: non-regular file %s cannot be pruned", name, filepath.Base(candidate)))
 			}
 		}
 		mf, merr := readManifest(e.path + ".manifest.json")
 		if merr == nil {
 			item.ManifestValid = true
 			item.BackupReason = mf.Reason
-			item.Healthy = !item.IsSymlink && mf.Integrity == "ok" && mf.Ledger.Status == "ok"
+			item.Healthy = unprunableReasons[i] == "" && mf.Integrity == "ok" && mf.Ledger.Status == "ok"
 		} else {
 			item.ManifestError = merr.Error()
 			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: manifest unreadable or missing (%v)", name, merr))
@@ -146,9 +165,19 @@ func planBackupRetention(dir string, policy retentionPolicy, now time.Time) (*re
 		it.Reasons = append(it.Reasons, reason)
 	}
 
-	// Future-dated entries are always kept and consume zero tier slots (A3-F10, OPS-018).
+	// Symlink, non-regular, and future-dated entries are always kept and consume
+	// zero tier slots so they neither displace valid backups nor block pruning (A3-F10, OPS-018).
 	var pastIndices []int
 	for i := range plan.Items {
+		if unprunableReasons[i] != "" {
+			addKeep(i, unprunableReasons[i])
+			if plan.Items[i].Timestamp.After(now) {
+				addKeep(i, "future-dated")
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: future-dated (%s > %s); kept outside retention counts",
+					plan.Items[i].File, plan.Items[i].Timestamp.Format(time.RFC3339), now.Format(time.RFC3339)))
+			}
+			continue
+		}
 		if plan.Items[i].Timestamp.After(now) {
 			addKeep(i, "future-dated")
 			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: future-dated (%s > %s); kept outside retention counts",
@@ -270,9 +299,10 @@ func planBackupRetention(dir string, policy retentionPolicy, now time.Time) (*re
 }
 
 // applyRetentionPlan executes a previously planned retention decision. It
-// refuses symlinks (checked via Lstat before any deletion), refuses to prune
-// all healthy backups unless allowPruneLastHealthy is set, and securely
-// overwrites plaintext .db backups before unlinking them.
+// skips symlinks and non-regular files (checked via Lstat before any deletion),
+// refuses paths outside dir and refuses to prune all healthy backups unless
+// allowPruneLastHealthy is set, and securely overwrites plaintext .db backups
+// before unlinking them.
 func applyRetentionPlan(dir string, plan *retentionPlan, allowPruneLastHealthy bool) ([]string, error) {
 	if plan == nil {
 		return nil, errors.New("retention plan is nil")
@@ -293,6 +323,11 @@ func applyRetentionPlan(dir string, plan *retentionPlan, allowPruneLastHealthy b
 		if filepath.Dir(filepath.Clean(p)) != cleanDir {
 			return nil, fmt.Errorf("refusing to prune path outside backup directory: %s", it.File)
 		}
+		name := it.File
+		if name == "" {
+			name = filepath.Base(p)
+		}
+		skip := false
 		for _, candidate := range []string{p, p + ".manifest.json", p + ".anchor.json"} {
 			fi, err := os.Lstat(candidate) // #nosec G703 -- backup directory entry verified under cleanDir; Lstat does not follow symlinks.
 			if errors.Is(err, fs.ErrNotExist) {
@@ -302,11 +337,18 @@ func applyRetentionPlan(dir string, plan *retentionPlan, allowPruneLastHealthy b
 				return nil, fmt.Errorf("inspect %s before prune: %w", filepath.Base(candidate), err)
 			}
 			if fi.Mode()&os.ModeSymlink != 0 {
-				return nil, fmt.Errorf("refusing to prune symlink %s", filepath.Base(candidate))
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: skipping prune of symlink %s", name, filepath.Base(candidate)))
+				skip = true
+				break
 			}
 			if !fi.Mode().IsRegular() {
-				return nil, fmt.Errorf("refusing to prune non-regular file %s", filepath.Base(candidate))
+				plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s: skipping prune of non-regular file %s", name, filepath.Base(candidate)))
+				skip = true
+				break
 			}
+		}
+		if skip {
+			continue
 		}
 		it.Path = p
 		toPrune = append(toPrune, it)
@@ -441,6 +483,10 @@ func cmdBackupPrune(ctx context.Context, args []string, stdout, stderr io.Writer
 		plan.Policy.Hourly, plan.Policy.Daily, plan.Policy.Weekly, plan.Policy.Monthly, plan.Mode)
 	fmt.Fprintf(stdout, "summary: keep=%d (%d bytes), prune=%d (%d bytes reclaimable), healthy=%d/%d\n",
 		plan.KeepCount, plan.BytesKept, plan.PruneCount, plan.BytesReclaimable, plan.HealthyKept, plan.HealthyTotal)
+	removedSet := make(map[string]bool, len(removed))
+	for _, r := range removed {
+		removedSet[r] = true
+	}
 	for _, it := range plan.Items {
 		if it.Action == "keep" {
 			fmt.Fprintf(stdout, "KEEP  %s  %s  %dB  [%s]\n",
@@ -448,7 +494,11 @@ func cmdBackupPrune(ctx context.Context, args []string, stdout, stderr io.Writer
 		} else {
 			verb := "PRUNE"
 			if apply {
-				verb = "REMOVED"
+				if removedSet[it.File] {
+					verb = "REMOVED"
+				} else {
+					verb = "SKIPPED"
+				}
 			}
 			fmt.Fprintf(stdout, "%s %s  %s  %dB\n",
 				verb, it.File, it.Timestamp.Format(time.RFC3339), it.Bytes)

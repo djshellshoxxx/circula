@@ -242,30 +242,312 @@ func TestBackupRetentionRefusesSymlinks(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("symlink privileges vary on Windows")
 	}
-	dir := t.TempDir()
-	outside := t.TempDir()
-	victim := filepath.Join(outside, "victim.db")
-	if err := os.WriteFile(victim, []byte("must survive"), 0o600); err != nil {
-		t.Fatal(err)
-	}
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
-	_ = writeRetentionFixtureBackup(t, dir, now.Add(-1*time.Hour), false, false, healthyRetentionManifest("scheduled"))
-	linkName := backupFileName(now.Add(-48 * time.Hour))
-	linkPath := filepath.Join(dir, linkName)
-	if err := os.Symlink(victim, linkPath); err != nil {
-		t.Fatal(err)
+
+	findItem := func(t *testing.T, plan *retentionPlan, path string) retentionItem {
+		t.Helper()
+		for _, it := range plan.Items {
+			if it.Path == path {
+				return it
+			}
+		}
+		t.Fatalf("item %s not found in plan", filepath.Base(path))
+		return retentionItem{}
 	}
 
-	plan, err := planBackupRetention(dir, retentionPolicy{Daily: 1, Monthly: 0}, now)
-	if err != nil {
-		t.Fatalf("planBackupRetention: %v", err)
-	}
-	if _, err := applyRetentionPlan(dir, plan, false); err == nil || !strings.Contains(err.Error(), "symlink") {
-		t.Fatalf("applyRetentionPlan did not refuse symlink: %v", err)
-	}
-	if got, err := os.ReadFile(victim); err != nil || string(got) != "must survive" {
-		t.Fatalf("victim changed: %q %v", got, err)
-	}
+	t.Run("symlink_survives_and_older_regular_backup_is_pruned", func(t *testing.T) {
+		dir := t.TempDir()
+		outside := t.TempDir()
+		victim := filepath.Join(outside, "victim.db")
+		if err := os.WriteFile(victim, []byte("must survive"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		keepPath := writeRetentionFixtureBackup(t, dir, now.Add(-1*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		linkPath := filepath.Join(dir, backupFileName(now.Add(-48*time.Hour)))
+		if err := os.Symlink(victim, linkPath); err != nil {
+			t.Fatal(err)
+		}
+		prunePath := writeRetentionFixtureBackup(t, dir, now.Add(-72*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		pruneInfo, err := os.Stat(prunePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		plan, err := planBackupRetention(dir, retentionPolicy{Daily: 1, Monthly: 0}, now)
+		if err != nil {
+			t.Fatalf("planBackupRetention: %v", err)
+		}
+		linkItem := findItem(t, plan, linkPath)
+		if linkItem.Action != "keep" || !linkItem.IsSymlink || linkItem.Healthy || !slices.Contains(linkItem.Reasons, "symlink-unprunable") {
+			t.Fatalf("unexpected symlink item: %+v", linkItem)
+		}
+		if plan.PruneCount != 1 || plan.KeepCount != 2 || plan.BytesReclaimable != pruneInfo.Size() {
+			t.Fatalf("unexpected plan counts: keep=%d prune=%d reclaimable=%d (want 2/1/%d)",
+				plan.KeepCount, plan.PruneCount, plan.BytesReclaimable, pruneInfo.Size())
+		}
+		if len(plan.Warnings) == 0 {
+			t.Fatal("expected symlink warning in plan.Warnings")
+		}
+
+		removed, err := applyRetentionPlan(dir, plan, false)
+		if err != nil {
+			t.Fatalf("applyRetentionPlan: %v", err)
+		}
+		if !slices.Equal(removed, []string{filepath.Base(prunePath)}) {
+			t.Fatalf("removed = %v, want [%s]", removed, filepath.Base(prunePath))
+		}
+		if fi, err := os.Lstat(linkPath); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+			t.Fatalf("symlink entry did not survive: fi=%v err=%v", fi, err)
+		}
+		if got, err := os.ReadFile(victim); err != nil || string(got) != "must survive" {
+			t.Fatalf("victim changed: %q %v", got, err)
+		}
+		if _, err := os.Stat(keepPath); err != nil {
+			t.Fatalf("kept backup missing: %v", err)
+		}
+		if _, err := os.Stat(prunePath); !os.IsNotExist(err) {
+			t.Fatalf("older regular backup was not pruned: %v", err)
+		}
+	})
+
+	t.Run("newer_symlink_does_not_consume_retention_slot", func(t *testing.T) {
+		for _, tc := range []struct {
+			name   string
+			policy retentionPolicy
+		}{
+			{name: "legacy_count", policy: retentionPolicy{Daily: 1, Monthly: 0}},
+			{name: "tiered_gfs", policy: retentionPolicy{Hourly: 1, Daily: 1}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				dir := t.TempDir()
+				outside := t.TempDir()
+				victim := filepath.Join(outside, "victim.db")
+				if err := os.WriteFile(victim, []byte("must survive"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				// Symlink has the NEWEST timestamp; it must not consume the single daily/hourly slot.
+				linkPath := filepath.Join(dir, backupFileName(now.Add(-30*time.Minute)))
+				if err := os.Symlink(victim, linkPath); err != nil {
+					t.Fatal(err)
+				}
+				regKeep := writeRetentionFixtureBackup(t, dir, now.Add(-2*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+				regPrune := writeRetentionFixtureBackup(t, dir, now.Add(-48*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+
+				plan, err := planBackupRetention(dir, tc.policy, now)
+				if err != nil {
+					t.Fatalf("planBackupRetention: %v", err)
+				}
+				linkItem := findItem(t, plan, linkPath)
+				if linkItem.Action != "keep" || !linkItem.IsSymlink || linkItem.Healthy || !slices.Contains(linkItem.Reasons, "symlink-unprunable") {
+					t.Fatalf("unexpected symlink item: %+v", linkItem)
+				}
+				keepItem := findItem(t, plan, regKeep)
+				if keepItem.Action != "keep" || !slices.Contains(keepItem.Reasons, "daily") {
+					t.Fatalf("regular backup lost retention slot to symlink: %+v", keepItem)
+				}
+				pruneItem := findItem(t, plan, regPrune)
+				if pruneItem.Action != "prune" {
+					t.Fatalf("older regular backup not marked prune: %+v", pruneItem)
+				}
+				if plan.PruneCount != 1 || plan.HealthyTotal != 2 || plan.HealthyKept != 1 {
+					t.Fatalf("unexpected counters: prune=%d healthy=%d/%d", plan.PruneCount, plan.HealthyKept, plan.HealthyTotal)
+				}
+
+				removed, err := applyRetentionPlan(dir, plan, false)
+				if err != nil {
+					t.Fatalf("applyRetentionPlan: %v", err)
+				}
+				if !slices.Equal(removed, []string{filepath.Base(regPrune)}) {
+					t.Fatalf("removed = %v, want [%s]", removed, filepath.Base(regPrune))
+				}
+				if _, err := os.Stat(regKeep); err != nil {
+					t.Fatalf("regKeep missing: %v", err)
+				}
+				if got, err := os.ReadFile(victim); err != nil || string(got) != "must survive" {
+					t.Fatalf("victim changed: %q %v", got, err)
+				}
+			})
+		}
+	})
+
+	t.Run("symlink_manifest_and_anchor_sidecars_skipped_without_blocking_prunes", func(t *testing.T) {
+		dir := t.TempDir()
+		outside := t.TempDir()
+		victimManifest := filepath.Join(outside, "manifest.json")
+		victimAnchor := filepath.Join(outside, "anchor.json")
+		if err := os.WriteFile(victimManifest, []byte(`{"victim":"manifest"}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(victimAnchor, []byte(`{"victim":"anchor"}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		regKeep := writeRetentionFixtureBackup(t, dir, now.Add(-1*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		// Regular backup whose .manifest.json sidecar is a symlink.
+		symManifestBk := writeRetentionFixtureBackup(t, dir, now.Add(-24*time.Hour), false, false, nil)
+		if err := os.Symlink(victimManifest, symManifestBk+".manifest.json"); err != nil {
+			t.Fatal(err)
+		}
+		// Regular backup with valid regular manifest whose .anchor.json sidecar is a symlink.
+		symAnchorBk := writeRetentionFixtureBackup(t, dir, now.Add(-36*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		if err := os.Symlink(victimAnchor, symAnchorBk+".anchor.json"); err != nil {
+			t.Fatal(err)
+		}
+		// Older regular backup that MUST still be pruned.
+		regPrune := writeRetentionFixtureBackup(t, dir, now.Add(-72*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+
+		plan, err := planBackupRetention(dir, retentionPolicy{Daily: 1, Monthly: 0}, now)
+		if err != nil {
+			t.Fatalf("planBackupRetention: %v", err)
+		}
+		for _, p := range []string{symManifestBk, symAnchorBk} {
+			it := findItem(t, plan, p)
+			if it.Action != "keep" || !it.IsSymlink || it.Healthy || !slices.Contains(it.Reasons, "symlink-unprunable") {
+				t.Fatalf("sidecar-symlink backup %s not kept as symlink-unprunable unhealthy: %+v", filepath.Base(p), it)
+			}
+		}
+		if plan.PruneCount != 1 || plan.HealthyTotal != 2 || plan.HealthyKept != 1 {
+			t.Fatalf("unexpected counts: prune=%d healthy=%d/%d", plan.PruneCount, plan.HealthyKept, plan.HealthyTotal)
+		}
+
+		removed, err := applyRetentionPlan(dir, plan, false)
+		if err != nil {
+			t.Fatalf("applyRetentionPlan: %v", err)
+		}
+		if !slices.Equal(removed, []string{filepath.Base(regPrune)}) {
+			t.Fatalf("removed = %v, want [%s]", removed, filepath.Base(regPrune))
+		}
+		if _, err := os.Stat(regPrune); !os.IsNotExist(err) {
+			t.Fatalf("regPrune was not pruned: %v", err)
+		}
+		for _, survive := range []string{regKeep, symManifestBk, symAnchorBk, victimManifest, victimAnchor} {
+			if _, err := os.Stat(survive); err != nil {
+				t.Fatalf("expected %s to survive: %v", survive, err)
+			}
+		}
+		if fi, err := os.Lstat(symManifestBk + ".manifest.json"); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+			t.Fatalf("manifest symlink did not survive: fi=%v err=%v", fi, err)
+		}
+		if fi, err := os.Lstat(symAnchorBk + ".anchor.json"); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+			t.Fatalf("anchor symlink did not survive: fi=%v err=%v", fi, err)
+		}
+	})
+
+	t.Run("non_regular_sidecar_kept_unprunable_without_blocking_prunes", func(t *testing.T) {
+		dir := t.TempDir()
+		regKeep := writeRetentionFixtureBackup(t, dir, now.Add(-1*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		nonRegBk := writeRetentionFixtureBackup(t, dir, now.Add(-24*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		if err := os.Mkdir(nonRegBk+".anchor.json", 0o700); err != nil {
+			t.Fatal(err)
+		}
+		regPrune := writeRetentionFixtureBackup(t, dir, now.Add(-72*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+
+		plan, err := planBackupRetention(dir, retentionPolicy{Daily: 1, Monthly: 0}, now)
+		if err != nil {
+			t.Fatalf("planBackupRetention: %v", err)
+		}
+		it := findItem(t, plan, nonRegBk)
+		if it.Action != "keep" || it.IsSymlink || it.Healthy || !slices.Contains(it.Reasons, "non-regular-unprunable") {
+			t.Fatalf("unexpected non-regular item: %+v", it)
+		}
+		if plan.PruneCount != 1 {
+			t.Fatalf("PruneCount = %d, want 1", plan.PruneCount)
+		}
+		removed, err := applyRetentionPlan(dir, plan, false)
+		if err != nil {
+			t.Fatalf("applyRetentionPlan: %v", err)
+		}
+		if !slices.Equal(removed, []string{filepath.Base(regPrune)}) {
+			t.Fatalf("removed = %v, want [%s]", removed, filepath.Base(regPrune))
+		}
+		if _, err := os.Stat(regKeep); err != nil {
+			t.Fatalf("regKeep missing: %v", err)
+		}
+		if _, err := os.Stat(nonRegBk); err != nil {
+			t.Fatalf("nonRegBk missing: %v", err)
+		}
+	})
+
+	t.Run("manual_plan_skips_toctou_symlink_and_non_regular_with_warning_while_pruning_others", func(t *testing.T) {
+		dir := t.TempDir()
+		outside := t.TempDir()
+		victim := filepath.Join(outside, "victim.db")
+		victimAnchor := filepath.Join(outside, "victim-anchor.json")
+		if err := os.WriteFile(victim, []byte("toctou survive"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(victimAnchor, []byte(`{"keep":true}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		keepPath := writeRetentionFixtureBackup(t, dir, now.Add(-1*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		toctouLink := filepath.Join(dir, backupFileName(now.Add(-24*time.Hour)))
+		if err := os.Symlink(victim, toctouLink); err != nil {
+			t.Fatal(err)
+		}
+		toctouSidecar := writeRetentionFixtureBackup(t, dir, now.Add(-36*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		if err := os.Symlink(victimAnchor, toctouSidecar+".anchor.json"); err != nil {
+			t.Fatal(err)
+		}
+		toctouNonReg := writeRetentionFixtureBackup(t, dir, now.Add(-40*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+		if err := os.Mkdir(toctouNonReg+".anchor.json", 0o700); err != nil {
+			t.Fatal(err)
+		}
+		validPrune := writeRetentionFixtureBackup(t, dir, now.Add(-72*time.Hour), false, false, healthyRetentionManifest("scheduled"))
+
+		manualPlan := &retentionPlan{
+			Dir:          dir,
+			HealthyTotal: 2,
+			HealthyKept:  1,
+			Items: []retentionItem{
+				{File: filepath.Base(keepPath), Path: keepPath, Healthy: true, Action: "keep"},
+				{File: filepath.Base(toctouLink), Path: toctouLink, Action: "prune"},
+				{File: filepath.Base(toctouSidecar), Path: toctouSidecar, Action: "prune"},
+				{File: filepath.Base(toctouNonReg), Path: toctouNonReg, Action: "prune"},
+				{File: filepath.Base(validPrune), Path: validPrune, Healthy: true, Action: "prune"},
+			},
+		}
+
+		removed, err := applyRetentionPlan(dir, manualPlan, false)
+		if err != nil {
+			t.Fatalf("applyRetentionPlan on manual TOCTOU plan failed: %v", err)
+		}
+		if !slices.Equal(removed, []string{filepath.Base(validPrune)}) {
+			t.Fatalf("removed = %v, want [%s]", removed, filepath.Base(validPrune))
+		}
+		if len(manualPlan.Warnings) < 3 {
+			t.Fatalf("expected warnings for skipped symlink/non-regular entries, got %v", manualPlan.Warnings)
+		}
+		if got, err := os.ReadFile(victim); err != nil || string(got) != "toctou survive" {
+			t.Fatalf("victim changed: %q %v", got, err)
+		}
+		if got, err := os.ReadFile(victimAnchor); err != nil || string(got) != `{"keep":true}` {
+			t.Fatalf("victimAnchor changed: %q %v", got, err)
+		}
+		if _, err := os.Lstat(toctouLink); err != nil {
+			t.Fatalf("toctouLink removed: %v", err)
+		}
+		if _, err := os.Stat(toctouSidecar); err != nil {
+			t.Fatalf("toctouSidecar removed: %v", err)
+		}
+		if _, err := os.Stat(toctouNonReg); err != nil {
+			t.Fatalf("toctouNonReg removed: %v", err)
+		}
+		if _, err := os.Stat(validPrune); !os.IsNotExist(err) {
+			t.Fatalf("validPrune was not removed: %v", err)
+		}
+
+		// Path containment remains a hard error.
+		escapePlan := &retentionPlan{
+			Dir:          dir,
+			HealthyTotal: 1,
+			HealthyKept:  1,
+			Items:        []retentionItem{{File: "../outside.db", Action: "prune"}},
+		}
+		if _, err := applyRetentionPlan(dir, escapePlan, false); err == nil || !strings.Contains(err.Error(), "outside backup directory") {
+			t.Fatalf("applyRetentionPlan did not reject path outside backup directory: %v", err)
+		}
+	})
 }
 
 func TestBackupPruneCLIDryRunByDefaultApplyAndInterruptedRestoreGate(t *testing.T) {

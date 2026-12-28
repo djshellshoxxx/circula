@@ -689,6 +689,242 @@ func TestRestoreDryRunNonDestructiveAndChecksReadiness(t *testing.T) {
 	}
 }
 
+func TestProbeLockHeldIsReadOnlyAndNonMutating(t *testing.T) {
+	dir := t.TempDir()
+	missing := filepath.Join(dir, "missing.lock")
+	held, err := probeLockHeld(missing)
+	if err != nil || held {
+		t.Fatalf("missing lock: held=%t err=%v, want false/nil", held, err)
+	}
+	if _, statErr := os.Lstat(missing); !os.IsNotExist(statErr) {
+		t.Fatalf("probeLockHeld created missing lock file: %v", statErr)
+	}
+
+	// Unheld lock file with sentinel PID and backdated mtime must NOT be truncated or modified.
+	unheld := filepath.Join(dir, "circula.db.lock")
+	sentinel := "987654\n"
+	if err := os.WriteFile(unheld, []byte(sentinel), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	past := time.Date(2025, 6, 15, 10, 0, 0, 0, time.UTC)
+	if err := os.Chtimes(unheld, past, past); err != nil {
+		t.Fatal(err)
+	}
+	beforeInfo, err := os.Stat(unheld)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	held, err = probeLockHeld(unheld)
+	if err != nil || held {
+		t.Fatalf("unheld lock: held=%t err=%v, want false/nil", held, err)
+	}
+	afterBytes, err := os.ReadFile(unheld)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(afterBytes) != sentinel {
+		t.Fatalf("probeLockHeld mutated unheld lock contents: got %q, want %q", string(afterBytes), sentinel)
+	}
+	afterInfo, err := os.Stat(unheld)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !afterInfo.ModTime().Equal(beforeInfo.ModTime()) || afterInfo.Size() != beforeInfo.Size() {
+		t.Fatalf("probeLockHeld mutated unheld lock metadata: before=(%d,%v) after=(%d,%v)",
+			beforeInfo.Size(), beforeInfo.ModTime(), afterInfo.Size(), afterInfo.ModTime())
+	}
+
+	// Held lock reports true without error.
+	lock, err := acquireLock(unheld)
+	if err != nil {
+		t.Fatalf("acquireLock: %v", err)
+	}
+	defer func() { _ = lock.Release() }()
+	held, err = probeLockHeld(unheld)
+	if err != nil || !held {
+		t.Fatalf("held lock: held=%t err=%v, want true/nil", held, err)
+	}
+
+	// Non-regular path (directory) fails closed.
+	dirLock := filepath.Join(dir, "dir.lock")
+	if err := os.Mkdir(dirLock, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if held, err := probeLockHeld(dirLock); err == nil || held {
+		t.Fatalf("directory lock: held=%t err=%v, want false/error", held, err)
+	}
+
+	// Symlink lock fails closed without touching target.
+	if runtime.GOOS != "windows" {
+		victim := filepath.Join(dir, "victim.txt")
+		if err := os.WriteFile(victim, []byte("untouched"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		symLock := filepath.Join(dir, "sym.lock")
+		if err := os.Symlink(victim, symLock); err != nil {
+			t.Fatal(err)
+		}
+		if held, err := probeLockHeld(symLock); err == nil || held || !strings.Contains(err.Error(), "symlink") {
+			t.Fatalf("symlink lock: held=%t err=%v, want false/symlink error", held, err)
+		}
+		if got, err := os.ReadFile(victim); err != nil || string(got) != "untouched" {
+			t.Fatalf("victim altered: %q %v", got, err)
+		}
+	}
+}
+
+func TestRestoreDryRunRejectsSymlinkNonRegularAndOlderSchemaEarly(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+
+	t.Run("rejects_symlink_and_non_regular_src", func(t *testing.T) {
+		dir := t.TempDir()
+		db := fastSeedVerifyDB(t, dir)
+		bkDir := filepath.Join(dir, "backups")
+		encKey := testKey(t)
+		signKey := []byte(strings.Repeat("k", 32))
+		encKeyFile := writeKeyFile(t, dir, "enc.key", encKey)
+		signKeyFile := writeSecret(t, string(signKey), 0o600)
+		bkPath, _ := makeSignedEncryptedBackupAt(t, db, bkDir, encKey, signKey, now.Add(-time.Hour))
+
+		freshDB := filepath.Join(t.TempDir(), "fresh.db")
+
+		// Non-regular directory passed as backup source.
+		dirSrc := filepath.Join(dir, "not-a-file.db.enc")
+		if err := os.Mkdir(dirSrc, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		var out, errOut bytes.Buffer
+		code := run([]string{
+			"restore", "-dry-run", "-database", freshDB, "-backup-dir", bkDir,
+			"-backup-encryption-key-file", encKeyFile, "-backup-key-file", signKeyFile, dirSrc,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(out.String(), "BLOCKED") || !strings.Contains(out.String(), "not a regular file") {
+			t.Fatalf("directory src not rejected in dry-run: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+		}
+
+		// Symlink backup source pointing to a real backup with matching sidecar manifest.
+		if runtime.GOOS != "windows" {
+			symSrc := filepath.Join(dir, "linked.db.enc")
+			if err := os.Symlink(bkPath, symSrc); err != nil {
+				t.Fatal(err)
+			}
+			mfBytes, err := os.ReadFile(bkPath + ".manifest.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(symSrc+".manifest.json", mfBytes, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			out.Reset()
+			errOut.Reset()
+			code = run([]string{
+				"restore", "-dry-run", "-database", freshDB, "-backup-dir", bkDir,
+				"-backup-encryption-key-file", encKeyFile, "-backup-key-file", signKeyFile, symSrc,
+			}, &out, &errOut)
+			if code != exitFailure || !strings.Contains(out.String(), "BLOCKED") || !strings.Contains(out.String(), "must not be a symlink") {
+				t.Fatalf("symlink src not rejected in dry-run: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+			}
+		}
+	})
+
+	t.Run("older_schema_hint_conditional_on_encrypted_and_checked_early_in_dry_run", func(t *testing.T) {
+		allowSyntheticPlaintext(t)
+		dir := t.TempDir()
+		v1DB := seedV1Database(t, dir)
+		encKey := testKey(t)
+		signKey := []byte(strings.Repeat("s", 32))
+		signKeyFile := writeSecret(t, string(signKey), 0o600)
+		encKeyFile := writeKeyFile(t, dir, "enc.key", encKey)
+
+		// 1. Encrypted older-schema backup: must NOT tell operator to migrate a copy first.
+		encDir := filepath.Join(dir, "enc-backups")
+		encBk, _ := makeSignedEncryptedBackupAt(t, v1DB, encDir, encKey, signKey, now.Add(-time.Hour))
+
+		cfgEnc := encConfig(v1DB, encKey)
+		cfgEnc.BackupDir = encDir
+		cfgEnc.BackupKey = signKey
+		for _, deep := range []bool{false, true} {
+			rep := verifyOneBackupAt(ctx, encBk, cfgEnc, backupVerifyOpts{Deep: deep, MaxAge: 26 * time.Hour}, now)
+			if rep.OK || !hasVerifyCategory(rep.Findings, "incompatible") {
+				t.Fatalf("encrypted older schema (deep=%t) not flagged incompatible: %+v", deep, rep)
+			}
+			for _, f := range rep.Findings {
+				if strings.Contains(f.Message, "migrating a copy first") {
+					t.Fatalf("encrypted older schema finding (deep=%t) should not suggest migrating a copy: %q", deep, f.Message)
+				}
+			}
+			if !hasFindingContaining(rep.Findings, "take a fresh backup after upgrade") {
+				t.Fatalf("encrypted older schema finding (deep=%t) missing encrypted hint: %+v", deep, rep.Findings)
+			}
+		}
+
+		// Dry-run WITHOUT decryption key (deep check cannot run): early manifest check MUST still report older schema!
+		freshDB := filepath.Join(t.TempDir(), "fresh.db")
+		var out, errOut bytes.Buffer
+		code := run([]string{
+			"restore", "-dry-run", "-database", freshDB, "-backup-dir", encDir,
+			"-backup-key-file", signKeyFile, encBk,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(out.String(), "BLOCKED") ||
+			!strings.Contains(out.String(), "older than this binary") ||
+			!strings.Contains(out.String(), "take a fresh backup after upgrade") ||
+			strings.Contains(out.String(), "migrating a copy first") {
+			t.Fatalf("encrypted dry-run without key did not report early encrypted older-schema blocker: code=%d stdout=%s stderr=%s",
+				code, out.String(), errOut.String())
+		}
+
+		// Dry-run WITH decryption key: also uses encrypted hint without duplicating or mentioning migrate.
+		out.Reset()
+		errOut.Reset()
+		code = run([]string{
+			"restore", "-dry-run", "-database", freshDB, "-backup-dir", encDir,
+			"-backup-encryption-key-file", encKeyFile, "-backup-key-file", signKeyFile, encBk,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(out.String(), "BLOCKED") ||
+			!strings.Contains(out.String(), "take a fresh backup after upgrade") ||
+			strings.Contains(out.String(), "migrating a copy first") {
+			t.Fatalf("encrypted dry-run with key unexpected output: code=%d stdout=%s stderr=%s",
+				code, out.String(), errOut.String())
+		}
+
+		// 2. Plaintext older-schema backup: DOES suggest migrating a copy first.
+		plainDir := filepath.Join(dir, "plain-backups")
+		plainCfg := testConfigFor(v1DB)
+		plainCfg.BackupDir = plainDir
+		plainCfg.BackupKey = signKey
+		_, plainBk, err := backupToWithAnchorAt(ctx, plainCfg, plainDir, "scheduled", nil, RollbackAnchorPath(plainDir), now.Add(-time.Hour))
+		if err != nil {
+			t.Fatalf("plaintext v1 backup: %v", err)
+		}
+		for _, deep := range []bool{false, true} {
+			rep := verifyOneBackupAt(ctx, plainBk, plainCfg, backupVerifyOpts{Deep: deep, MaxAge: 26 * time.Hour}, now)
+			if rep.OK || !hasFindingContaining(rep.Findings, "migrating a copy first") {
+				t.Fatalf("plaintext older schema (deep=%t) missing migrate hint: %+v", deep, rep.Findings)
+			}
+		}
+		out.Reset()
+		errOut.Reset()
+		code = run([]string{
+			"restore", "-dry-run", "-database", freshDB, "-backup-dir", plainDir,
+			"-backup-key-file", signKeyFile, plainBk,
+		}, &out, &errOut)
+		if code != exitFailure || !strings.Contains(out.String(), "BLOCKED") || !strings.Contains(out.String(), "migrating a copy first") {
+			t.Fatalf("plaintext dry-run missing migrate hint: code=%d stdout=%s stderr=%s", code, out.String(), errOut.String())
+		}
+	})
+}
+
+func hasFindingContaining(findings []backupVerifyFinding, substr string) bool {
+	for _, f := range findings {
+		if strings.Contains(f.Message, substr) {
+			return true
+		}
+	}
+	return false
+}
+
 func hasVerifyCategory(findings []backupVerifyFinding, cat string) bool {
 	for _, f := range findings {
 		if f.Category == cat {
