@@ -1,0 +1,10 @@
+{
+  "original_sha256": "d085d1f20ecee738ad35258a7895ad88d68d0166c69960e06290fd183fa12986",
+  "candidate_sha256": "f4ced9ded70d20cef370bbabff1344c84ec1717d8f9df2fa25ecb10a6a35d698",
+  "inverse_exact": true,
+  "lines_added": 1,
+  "original_edited": false,
+  "adopted": false,
+  "independent_repair_review": false,
+  "native_execution": false
+}

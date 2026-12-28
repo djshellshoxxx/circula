@@ -33,3 +33,5 @@ The incremental branch metadata census covered 266 heads in pages 100+100+66+0, 
 Original incomplete verifier files and full local snapshots remain private. The public subset contains the new patch, regression source, concise reports and metadata, not those private original bodies or captured logs. All accessible prior evidence/source/RAW/SDK/cache/drafts/indices remain preserved. Public source/hash commitments do not reconstruct missing older RAW.
 
 The global integration owner remains ACTIVE/workers_finished=false/xSyncUNRECONCILED. This scope does not transfer that authority. SEC-026, GOV-021/reviewer-recovery/audit-conflict, fifteen future modules and all other owner/privacy/activation holds remain. UX-047 and the core remain unfinished; task enablement and schedule are unchanged.
+
+A later [capacity-observation duration audit](observation-duration/README.md) reproduced eleven invalid-duration acceptances and prepared a separate one-line validation repair. It also remains unadopted pending independent review; the original verifier and held launch are unchanged.

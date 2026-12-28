@@ -1,0 +1,12 @@
+{
+  "status": "FAIL",
+  "methods": 7,
+  "errors": 0,
+  "failures": 11,
+  "skips": 0,
+  "forbidden_actions": [],
+  "partial_synthetic_only": true,
+  "native_evidence_verified": false,
+  "native_success_artifact_created": false,
+  "source_sha256": "d085d1f20ecee738ad35258a7895ad88d68d0166c69960e06290fd183fa12986"
+}

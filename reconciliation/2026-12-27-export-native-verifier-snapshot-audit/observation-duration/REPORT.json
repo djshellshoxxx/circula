@@ -1,0 +1,39 @@
+{
+  "status": "TESTED_UNADOPTED_OBSERVATION_DURATION_REPAIR",
+  "original_verifier_sha256": "d085d1f20ecee738ad35258a7895ad88d68d0166c69960e06290fd183fa12986",
+  "candidate_sha256": "f4ced9ded70d20cef370bbabff1344c84ec1717d8f9df2fa25ecb10a6a35d698",
+  "original_methods": 7,
+  "original_invalid_case_assertion_failures": 11,
+  "original_errors": 0,
+  "candidate_methods": 7,
+  "candidate_failures": 0,
+  "candidate_errors": 0,
+  "candidate_skips": 0,
+  "forbidden_actions": [],
+  "native_evidence_verified": false,
+  "native_success_artifact_created": false,
+  "independent_repair_review": false,
+  "original_passive_worker_recovered": false,
+  "original_20_files_and_124_writer_pins_unchanged": true,
+  "limits": "Partial synthetic observation records only; no native/Go/SDK/entrypoint execution; no authenticity or hostile-runner attestation; original interrupted scope untouched.",
+  "valid_durations_tested": [
+    0,
+    0.01,
+    2.5,
+    900
+  ],
+  "invalid_cases": [
+    "NaN",
+    "+Infinity",
+    "-Infinity",
+    "-0.01",
+    "true",
+    "false",
+    "string",
+    "null",
+    "array",
+    "object",
+    "missing"
+  ],
+  "source_repair": "One finite nonnegative numeric duration validation line. No upper bound added; native timeout and postcapture latency are distinct."
+}

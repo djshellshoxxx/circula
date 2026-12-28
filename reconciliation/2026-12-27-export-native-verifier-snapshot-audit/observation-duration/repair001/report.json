@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "methods": 7,
+  "errors": 0,
+  "failures": 0,
+  "skips": 0,
+  "forbidden_actions": [],
+  "partial_synthetic_only": true,
+  "native_evidence_verified": false,
+  "native_success_artifact_created": false,
+  "source_sha256": "f4ced9ded70d20cef370bbabff1344c84ec1717d8f9df2fa25ecb10a6a35d698"
+}
