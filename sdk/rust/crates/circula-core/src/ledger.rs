@@ -386,13 +386,22 @@ pub struct LedgerVerificationReport {
     pub entry_amount_sum: i128,
 }
 
-/// Point-in-time historical account balance snapshot (CPS-002 §9.2).
+/// Point-in-time historical account balance snapshot (FR-054, DAT-050, CPS-002 §9.2).
+///
+/// Contains only historical posted balance data from one fixed ledger snapshot.
+/// Callers MUST NOT project current credit limits, reservations, or availability
+/// onto `as_of`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BalanceAtTime {
     /// Reconstructed account balance from entries with `posted_at <= as_of`.
     pub balance: i64,
-    /// Maximum `ledger_seq` among posted entries on or before `as_of` (`0` if none).
-    pub ledger_seq: i64,
+    /// Snapshot high-water [`LedgerKernel::ledger_seq`] at the time of the read,
+    /// independent of `as_of` (`0` if the ledger has no postings yet).
+    ///
+    /// This is a snapshot boundary rather than a timestamp cursor or the latest
+    /// included posting sequence; posting timestamps need not be monotonic with
+    /// `ledger_seq`.
+    pub ledger_seq: u64,
     /// Whether the account has at least one posted entry with `posted_at <= as_of`.
     pub has_postings: bool,
 }
@@ -749,11 +758,20 @@ impl LedgerKernel {
             .map_err(|_| LedgerError::BalanceBoundExceeded)
     }
 
-    /// CPS-002 §9.2 point-in-time historical account balance at inclusive timestamp `as_of`.
+    /// Point-in-time historical account balance at inclusive timestamp `as_of`
+    /// (FR-054, DAT-050, CPS-002 §9.2, matching Go `Service.HistoricalBalance`).
     ///
-    /// Sums entries for `account_id` with `posted_at <= as_of` without relying on
-    /// `ledger_seq` monotonicity, and records the maximum `ledger_seq` among all posted
-    /// entries on or before `as_of` (`0` if none).
+    /// Sums entries for `account_id` with `posted_at <= as_of` without assuming
+    /// `ledger_seq` monotonicity with respect to `posted_at`, and reports the
+    /// snapshot high-water `self.ledger_seq` independent of `as_of`. Pending
+    /// proposals have no entries and never contribute; reversals and adjustments
+    /// take effect only at or after their own `posted_at`.
+    ///
+    /// Because the pure kernel has no wall clock or RFC 3339 parser, API and HTML
+    /// adapters MUST validate and normalize `as_of` before calling this method:
+    /// enforce millisecond precision (no sub-millisecond fractional digits),
+    /// explicit UTC / numeric offset normalization, and `as_of <= now` (rejecting
+    /// future instants per API-083 / CPS-002 §9.2).
     pub fn balance_at_time(
         &self,
         account_id: &str,
@@ -763,24 +781,17 @@ impl LedgerKernel {
             return Err(LedgerError::AccountNotFound(account_id.to_string()));
         }
         let mut sum: i128 = 0;
-        let mut max_seq: u64 = 0;
         let mut has_postings = false;
         for e in &self.entries {
-            if e.posted_at <= as_of {
-                if e.ledger_seq > max_seq {
-                    max_seq = e.ledger_seq;
-                }
-                if e.account_id == account_id {
-                    sum += i128::from(e.amount);
-                    has_postings = true;
-                }
+            if e.account_id == account_id && e.posted_at <= as_of {
+                sum += i128::from(e.amount);
+                has_postings = true;
             }
         }
         let balance = i64::try_from(sum).map_err(|_| LedgerError::BalanceBoundExceeded)?;
-        let ledger_seq = i64::try_from(max_seq).map_err(|_| LedgerError::BalanceBoundExceeded)?;
         Ok(BalanceAtTime {
             balance,
-            ledger_seq,
+            ledger_seq: self.ledger_seq,
             has_postings,
         })
     }
@@ -817,8 +828,13 @@ impl LedgerKernel {
     /// (CPS-002 §5.2, matching Go `PendingIncoming`).
     ///
     /// Sums all live non-expired `Proposed` `Trade` transactions where
-    /// `payee_account_id == account_id`. Displayed separately; MUST NOT increase
-    /// [`Self::available_balance`].
+    /// `payee_account_id == account_id` (`expires_at > now` or `expires_at: None`).
+    /// Displayed separately; MUST NOT increase [`Self::available_balance`].
+    ///
+    /// As with [`Self::reserved_outgoing`], the kernel models `expires_at: None` as a
+    /// perpetual proposal, whereas Go SQL `PendingIncoming` (`internal/store/sqlite_account.go`)
+    /// filters with `expires_at > ?` and therefore excludes rows with SQL `NULL` expiry
+    /// (mirroring [`crate::reserved_outgoing_sql`]).
     pub fn pending_incoming(&self, account_id: &str, now: i64) -> i64 {
         let mut total: i128 = 0;
         for tx in self.transactions.values() {
@@ -2591,6 +2607,8 @@ mod tests {
             pair_cap in 0_u32..=3_u32,
             steps in prop::collection::vec(full_step_strategy(), 1..=35),
         ) {
+            use alloc::collections::BTreeSet;
+
             let names = ["m0", "m1", "m2", "sys"];
             let mut k = LedgerKernel::with_idempotency_ttl(
                 LedgerConfig {
@@ -2620,7 +2638,10 @@ mod tests {
             let mut now = 100_i64;
             let mut tx_ids: Vec<String> = Vec::new();
             let mut seq_num = 0_u64;
-            let mut checkpoints: Vec<(i64, u64, [i64; 4])> = Vec::new();
+            let mut seq_checkpoints: Vec<(u64, [i64; 4])> = Vec::new();
+            let mut observed_times: BTreeSet<i64> = BTreeSet::new();
+            observed_times.insert(now);
+            let mut recorded_exits: Vec<(bool, ExitTransferRequest, Transaction)> = Vec::new();
 
             for step in steps {
                 seq_num += 1;
@@ -2652,7 +2673,7 @@ mod tests {
                             tx_ids.push(tx.id);
                         }
                     }
-                    FullStep::Accept { idx } => {
+                    FullStep::Accept { idx, post_offset } => {
                         if !tx_ids.is_empty() {
                             let id = tx_ids[idx % tx_ids.len()].clone();
                             if let Some(tx) = k.transaction(&id).cloned() {
@@ -2661,11 +2682,13 @@ mod tests {
                                 } else {
                                     tx.payer_account_id
                                 };
+                                // Non-monotonic posting timestamp (clock rollback / ties / forward).
+                                let post_now = now + post_offset;
                                 let _ = k.accept_transfer(AcceptTransferRequest {
                                     tx_id: id,
                                     actor_account_id: actor,
                                     idempotency_key: format!("a-{seq_num}"),
-                                    now,
+                                    now: post_now,
                                 });
                             }
                         }
@@ -2687,8 +2710,23 @@ mod tests {
                                         now,
                                     };
                                     if let Ok(done) = k.decline_transfer_keyed(req.clone()) {
-                                        // Same-key replay returns the exact result.
-                                        prop_assert_eq!(k.decline_transfer_keyed(req), Ok(done));
+                                        // Same-key replay at creation and final in-TTL instant
+                                        // returns the exact result without mutating state.
+                                        let before = k.clone();
+                                        prop_assert_eq!(
+                                            k.decline_transfer_keyed(req.clone()),
+                                            Ok(done.clone())
+                                        );
+                                        let edge_req = ExitTransferRequest {
+                                            now: now + idem_ttl - 1,
+                                            ..req.clone()
+                                        };
+                                        prop_assert_eq!(
+                                            k.decline_transfer_keyed(edge_req),
+                                            Ok(done.clone())
+                                        );
+                                        prop_assert_eq!(&k, &before);
+                                        recorded_exits.push((true, req, done));
                                     }
                                 } else {
                                     let _ = k.decline_transfer(&id, &actor);
@@ -2708,11 +2746,66 @@ mod tests {
                                         now,
                                     };
                                     if let Ok(done) = k.cancel_transfer_keyed(req.clone()) {
-                                        prop_assert_eq!(k.cancel_transfer_keyed(req), Ok(done));
+                                        let before = k.clone();
+                                        prop_assert_eq!(
+                                            k.cancel_transfer_keyed(req.clone()),
+                                            Ok(done.clone())
+                                        );
+                                        let edge_req = ExitTransferRequest {
+                                            now: now + idem_ttl - 1,
+                                            ..req.clone()
+                                        };
+                                        prop_assert_eq!(
+                                            k.cancel_transfer_keyed(edge_req),
+                                            Ok(done.clone())
+                                        );
+                                        prop_assert_eq!(&k, &before);
+                                        recorded_exits.push((false, req, done));
                                     }
                                 } else {
                                     let _ = k.cancel_transfer(&id, &tx.created_by);
                                 }
+                            }
+                        }
+                    }
+                    FullStep::ReplayExit { idx, reuse_other } => {
+                        if !recorded_exits.is_empty() {
+                            let (is_decline, req, done) =
+                                &recorded_exits[idx % recorded_exits.len()];
+                            let in_ttl = now.saturating_sub(req.now) < idem_ttl;
+                            let before = k.clone();
+                            if reuse_other && in_ttl {
+                                let other_req = ExitTransferRequest {
+                                    tx_id: "tx-999999".into(),
+                                    now,
+                                    ..req.clone()
+                                };
+                                let res = if *is_decline {
+                                    k.decline_transfer_keyed(other_req)
+                                } else {
+                                    k.cancel_transfer_keyed(other_req)
+                                };
+                                prop_assert_eq!(res, Err(LedgerError::IdempotencyKeyReused));
+                                prop_assert_eq!(&k, &before);
+                            } else {
+                                let replay_req = ExitTransferRequest {
+                                    now,
+                                    ..req.clone()
+                                };
+                                let res = if *is_decline {
+                                    k.decline_transfer_keyed(replay_req)
+                                } else {
+                                    k.cancel_transfer_keyed(replay_req)
+                                };
+                                if in_ttl {
+                                    prop_assert_eq!(res, Ok(done.clone()));
+                                } else {
+                                    prop_assert_eq!(
+                                        res.unwrap_err().code(),
+                                        "invalid-transaction-state"
+                                    );
+                                }
+                                prop_assert_eq!(&k, &before);
                             }
                         }
                     }
@@ -2724,16 +2817,21 @@ mod tests {
                             let _ = k.expire_transfer(&id, now);
                         }
                     }
-                    FullStep::Reverse { idx, amount } => {
+                    FullStep::Reverse {
+                        idx,
+                        amount,
+                        post_offset,
+                    } => {
                         if !tx_ids.is_empty() {
                             let id = tx_ids[idx % tx_ids.len()].clone();
+                            let post_now = now + post_offset;
                             if let Ok(rev) = k.reverse_transfer(ReverseTransferRequest {
                                 original_tx_id: id,
                                 amount,
                                 reason: "prop-rev".into(),
                                 actor_id: "operator".into(),
                                 idempotency_key: format!("r-{seq_num}"),
-                                now,
+                                now: post_now,
                             }) {
                                 tx_ids.push(rev.id);
                             }
@@ -2754,15 +2852,50 @@ mod tests {
                     k.account("m2").unwrap().balance,
                     k.account("sys").unwrap().balance,
                 ];
-                checkpoints.push((now, k.ledger_seq(), bals));
+                seq_checkpoints.push((k.ledger_seq(), bals));
+                observed_times.insert(now);
+
+                let before_all = k
+                    .entries()
+                    .iter()
+                    .map(|e| e.posted_at)
+                    .min()
+                    .unwrap_or(now)
+                    - 1;
+                let after_all = k
+                    .entries()
+                    .iter()
+                    .map(|e| e.posted_at)
+                    .max()
+                    .map_or(now, |m| m.max(now));
 
                 for (i, &name) in names.iter().enumerate() {
                     prop_assert_eq!(k.balance_at(name, 0).unwrap(), bals[i]);
-                    let bat = k.balance_at_time(name, now).unwrap();
-                    prop_assert_eq!(bat.balance, bals[i]);
-                    prop_assert_eq!(bat.ledger_seq, k.ledger_seq() as i64);
+
+                    // Snapshot high-water ledger_seq is independent of as_of on every cutoff.
+                    let bat_before = k.balance_at_time(name, before_all).unwrap();
+                    prop_assert_eq!(bat_before.balance, 0);
+                    prop_assert!(!bat_before.has_postings);
+                    prop_assert_eq!(bat_before.ledger_seq, k.ledger_seq());
+
+                    let bat_all = k.balance_at_time(name, after_all).unwrap();
+                    prop_assert_eq!(bat_all.balance, bals[i]);
+                    prop_assert_eq!(bat_all.ledger_seq, k.ledger_seq());
                     let any_entry = k.entries().iter().any(|e| e.account_id == name);
-                    prop_assert_eq!(bat.has_postings, any_entry);
+                    prop_assert_eq!(bat_all.has_postings, any_entry);
+
+                    let bat_now = k.balance_at_time(name, now).unwrap();
+                    let mut want_now: i128 = 0;
+                    let mut has_now = false;
+                    for e in k.entries() {
+                        if e.account_id == name && e.posted_at <= now {
+                            want_now += i128::from(e.amount);
+                            has_now = true;
+                        }
+                    }
+                    prop_assert_eq!(i128::from(bat_now.balance), want_now);
+                    prop_assert_eq!(bat_now.has_postings, has_now);
+                    prop_assert_eq!(bat_now.ledger_seq, k.ledger_seq());
 
                     // Pending incoming matches exact sum of live proposed trades where payee == name.
                     let want_in: i64 = k
@@ -2786,15 +2919,119 @@ mod tests {
                 }
             }
 
-            // Historical checkpoints remain reconstructable via both balance_at and balance_at_time.
-            for (ts, seq, bals) in checkpoints {
-                for (i, &name) in names.iter().enumerate() {
-                    if seq > 0 {
+            // Sequence-based checkpoints remain reconstructable via balance_at.
+            for (seq, bals) in seq_checkpoints {
+                if seq > 0 {
+                    for (i, &name) in names.iter().enumerate() {
                         prop_assert_eq!(k.balance_at(name, seq as i64).unwrap(), bals[i]);
                     }
+                }
+            }
+
+            // Timestamp-based cutoffs (including before-any-posting, rollback instants,
+            // ties, and cutoffs with later postings) match exact entry sums, zero-sum
+            // across accounts, and always report snapshot high-water k.ledger_seq().
+            for e in k.entries() {
+                observed_times.insert(e.posted_at - 1);
+                observed_times.insert(e.posted_at);
+                observed_times.insert(e.posted_at + 1);
+            }
+            for ts in observed_times {
+                let mut cutoff_sum: i128 = 0;
+                for &name in &names {
+                    let mut want_bal: i128 = 0;
+                    let mut want_has = false;
+                    for e in k.entries() {
+                        if e.account_id == name && e.posted_at <= ts {
+                            want_bal += i128::from(e.amount);
+                            want_has = true;
+                        }
+                    }
                     let bat = k.balance_at_time(name, ts).unwrap();
-                    prop_assert_eq!(bat.balance, bals[i]);
-                    prop_assert_eq!(bat.ledger_seq, seq as i64);
+                    prop_assert_eq!(i128::from(bat.balance), want_bal);
+                    prop_assert_eq!(bat.has_postings, want_has);
+                    prop_assert_eq!(bat.ledger_seq, k.ledger_seq());
+                    cutoff_sum += i128::from(bat.balance);
+                }
+                prop_assert_eq!(cutoff_sum, 0);
+            }
+
+            // Post-TTL keyed exit replay: both unpurged and purged replays at created_at + idem_ttl
+            // fail with invalid-transaction-state without mutating state, while the expired key
+            // becomes reusable on a fresh proposal.
+            for (is_decline, req, _) in &recorded_exits {
+                let post_ttl_now = req.now + idem_ttl;
+                let before = k.clone();
+                let replay_req = ExitTransferRequest {
+                    now: post_ttl_now,
+                    ..req.clone()
+                };
+                let res = if *is_decline {
+                    k.decline_transfer_keyed(replay_req)
+                } else {
+                    k.cancel_transfer_keyed(replay_req)
+                };
+                prop_assert_eq!(res.unwrap_err().code(), "invalid-transaction-state");
+                prop_assert_eq!(&k, &before);
+
+                let mut k_reuse = k.clone();
+                let actor = req.actor_account_id.as_str();
+                let (proposer, payee) = if *is_decline {
+                    if actor == "sys" {
+                        ("m0", "m0")
+                    } else {
+                        ("sys", actor)
+                    }
+                } else if actor == "sys" {
+                    ("sys", "m0")
+                } else {
+                    (actor, actor)
+                };
+                let fresh = k_reuse
+                    .propose_transfer(ProposeTransferRequest {
+                        proposer_account_id: proposer.into(),
+                        payer_account_id: "sys".into(),
+                        payee_account_id: payee.into(),
+                        amount: 1,
+                        idempotency_key: format!("fresh-post-ttl-{}", req.idempotency_key),
+                        now: post_ttl_now,
+                        expires_at: None,
+                        note: None,
+                    })
+                    .unwrap();
+                let reuse_req = ExitTransferRequest {
+                    tx_id: fresh.id,
+                    actor_account_id: req.actor_account_id.clone(),
+                    idempotency_key: req.idempotency_key.clone(),
+                    now: post_ttl_now,
+                };
+                if *is_decline {
+                    prop_assert_eq!(
+                        k_reuse.decline_transfer_keyed(reuse_req).unwrap().status,
+                        TxStatus::Declined
+                    );
+                } else {
+                    prop_assert_eq!(
+                        k_reuse.cancel_transfer_keyed(reuse_req).unwrap().status,
+                        TxStatus::Cancelled
+                    );
+                }
+            }
+            if let Some(purge_now) = recorded_exits.iter().map(|(_, r, _)| r.now + idem_ttl).max() {
+                k.purge_expired_keys(purge_now);
+                let before = k.clone();
+                for (is_decline, req, _) in &recorded_exits {
+                    let replay_req = ExitTransferRequest {
+                        now: purge_now,
+                        ..req.clone()
+                    };
+                    let res = if *is_decline {
+                        k.decline_transfer_keyed(replay_req)
+                    } else {
+                        k.cancel_transfer_keyed(replay_req)
+                    };
+                    prop_assert_eq!(res.unwrap_err().code(), "invalid-transaction-state");
+                    prop_assert_eq!(&k, &before);
                 }
             }
         }
@@ -2811,6 +3048,7 @@ mod tests {
         },
         Accept {
             idx: usize,
+            post_offset: i64,
         },
         Decline {
             idx: usize,
@@ -2820,6 +3058,10 @@ mod tests {
             idx: usize,
             keyed: bool,
         },
+        ReplayExit {
+            idx: usize,
+            reuse_other: bool,
+        },
         Expire {
             idx: usize,
             advance: i64,
@@ -2827,6 +3069,7 @@ mod tests {
         Reverse {
             idx: usize,
             amount: Option<i64>,
+            post_offset: i64,
         },
         Override {
             account: usize,
@@ -2851,7 +3094,8 @@ mod tests {
                     amount,
                     ttl,
                 }),
-            3 => (0usize..32).prop_map(|idx| FullStep::Accept { idx }),
+            3 => (0usize..32, -35_i64..=10_i64)
+                .prop_map(|(idx, post_offset)| FullStep::Accept { idx, post_offset }),
             2 => (0usize..32, any::<bool>()).prop_map(|(idx, keyed)| FullStep::Decline {
                 idx,
                 keyed,
@@ -2860,10 +3104,18 @@ mod tests {
                 idx,
                 keyed,
             }),
+            2 => (0usize..32, any::<bool>()).prop_map(|(idx, reuse_other)| FullStep::ReplayExit {
+                idx,
+                reuse_other,
+            }),
             2 => (0usize..32, 10_i64..=120_i64)
                 .prop_map(|(idx, advance)| FullStep::Expire { idx, advance }),
-            2 => (0usize..32, prop::option::of(1_i64..=150_i64))
-                .prop_map(|(idx, amount)| FullStep::Reverse { idx, amount }),
+            2 => (0usize..32, prop::option::of(1_i64..=150_i64), -35_i64..=10_i64)
+                .prop_map(|(idx, amount, post_offset)| FullStep::Reverse {
+                    idx,
+                    amount,
+                    post_offset,
+                }),
             1 => (
                 0usize..3,
                 prop::option::of(0_i64..=400_i64),

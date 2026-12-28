@@ -200,14 +200,26 @@ fn pending_incoming_sums_live_proposed_trades_without_increasing_availability() 
         })
         .unwrap();
     assert_eq!(kernel.pending_incoming("bob", 10), 0);
+
+    // Kernel models `expires_at: None` as perpetual (unlike SQL `expires_at > ?` which excludes NULL).
+    kernel
+        .propose_transfer(ProposeTransferRequest {
+            expires_at: None,
+            ..pay("alice", "bob", 12, "perpetual-to-bob")
+        })
+        .unwrap();
+    assert_eq!(kernel.pending_incoming("bob", 1_000_000), 12);
 }
 
-/// CPS-002 §9.2: `balance_at` and `balance_at_time` reconstruct historical balances accurately.
+/// FR-054 / CPS-002 §9.2: `balance_at` and `balance_at_time` reconstruct historical balances
+/// accurately, and `balance_at_time` always returns the snapshot high-water `kernel.ledger_seq()`.
 #[test]
 fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_monotonic_times() {
     use circula_core::ledger::BalanceAtTime;
+    use circula_core::ReverseTransferRequest;
 
     let mut kernel = kernel();
+    assert_eq!(kernel.ledger_seq(), 0);
     assert_eq!(
         kernel.balance_at_time("missing", 0),
         Err(LedgerError::AccountNotFound("missing".into()))
@@ -216,7 +228,7 @@ fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_mo
         kernel.balance_at_time("alice", 0),
         Ok(BalanceAtTime {
             balance: 0,
-            ledger_seq: 0,
+            ledger_seq: kernel.ledger_seq(),
             has_postings: false,
         })
     );
@@ -230,7 +242,7 @@ fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_mo
         .unwrap();
     kernel
         .accept_transfer(AcceptTransferRequest {
-            tx_id: t1.id,
+            tx_id: t1.id.clone(),
             actor_account_id: "bob".into(),
             idempotency_key: "a1".into(),
             now: 100,
@@ -254,6 +266,26 @@ fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_mo
         })
         .unwrap();
 
+    // Even before any posting has occurred by `as_of = 99`, snapshot high-water seq is 2.
+    assert_eq!(kernel.ledger_seq(), 2);
+    assert_eq!(
+        kernel.balance_at_time("bob", 99),
+        Ok(BalanceAtTime {
+            balance: 0,
+            ledger_seq: kernel.ledger_seq(),
+            has_postings: false,
+        })
+    );
+
+    // Pending proposal at t = 100: never accepted, so it must never contribute to balance_at_time.
+    kernel
+        .propose_transfer(ProposeTransferRequest {
+            now: 100,
+            expires_at: Some(500),
+            ..pay("alice", "bob", 20, "pending-only")
+        })
+        .unwrap();
+
     // Posting 3 (seq 3) with clock rollback at t = 50: carol -> bob 5
     let t3 = kernel
         .propose_transfer(ProposeTransferRequest {
@@ -271,22 +303,42 @@ fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_mo
         })
         .unwrap();
 
-    // At t = 49: no entries posted on or before 49.
-    assert_eq!(
-        kernel.balance_at_time("bob", 49),
-        Ok(BalanceAtTime {
-            balance: 0,
-            ledger_seq: 0,
-            has_postings: false,
+    // Posting 4 (seq 4) at later timestamp t = 200: full reversal of t1 (bob -40, alice +40).
+    kernel
+        .reverse_transfer(ReverseTransferRequest {
+            original_tx_id: t1.id,
+            amount: None,
+            reason: "duplicate entry".into(),
+            actor_id: "operator".into(),
+            idempotency_key: "rev-t1".into(),
+            now: 200,
         })
-    );
-    // At t = 50: includes seq 3 (posted_at = 50) even though seq 1 & 2 had posted_at = 100.
-    // Alice has no postings at or before 50, while network high-water seq at t=50 is 3.
+        .unwrap();
+
+    // FR-054: snapshot high-water ledger_seq is 4 on EVERY cutoff, distinct from the latest
+    // included posting sequence (0 at t=49, 3 at t=50/99/100/199, 4 at t=200/500).
+    let snap_seq = kernel.ledger_seq();
+    assert_eq!(snap_seq, 4);
+
+    // Before any posting in the ledger (latest included posting: none, snapshot seq: 4).
+    for acct in ["alice", "bob", "carol"] {
+        assert_eq!(
+            kernel.balance_at_time(acct, 49),
+            Ok(BalanceAtTime {
+                balance: 0,
+                ledger_seq: snap_seq,
+                has_postings: false,
+            })
+        );
+    }
+
+    // At t = 50: includes seq 3 (posted_at = 50) even though seq 1 & 2 had posted_at = 100
+    // and seq 4 had posted_at = 200; snapshot high-water seq is still 4.
     assert_eq!(
         kernel.balance_at_time("bob", 50),
         Ok(BalanceAtTime {
             balance: 5,
-            ledger_seq: 3,
+            ledger_seq: snap_seq,
             has_postings: true,
         })
     );
@@ -294,24 +346,103 @@ fn balance_at_and_balance_at_time_reconstruct_history_including_equal_and_non_mo
         kernel.balance_at_time("alice", 50),
         Ok(BalanceAtTime {
             balance: 0,
-            ledger_seq: 3,
+            ledger_seq: snap_seq,
             has_postings: false,
         })
     );
-    // At t = 100: includes all three postings (seq 1, 2, 3).
+
+    // Just before tie at t = 100: still only seq 3 included, snapshot seq = 4.
+    assert_eq!(
+        kernel.balance_at_time("bob", 99),
+        Ok(BalanceAtTime {
+            balance: 5,
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+
+    // At t = 100: includes complete tie set (seq 1 & 2) plus rolled-back seq 3;
+    // excludes pending proposal and later reversal seq 4 (t = 200).
+    // Latest included posting seq is 3, strictly less than snapshot high-water seq 4.
     assert_eq!(
         kernel.balance_at_time("bob", 100),
         Ok(BalanceAtTime {
             balance: 30, // +40 - 15 + 5
-            ledger_seq: 3,
+            ledger_seq: snap_seq,
             has_postings: true,
         })
     );
-    // Sequence-based balance_at follows ledger_seq order.
+    assert_eq!(
+        kernel.balance_at_time("alice", 100),
+        Ok(BalanceAtTime {
+            balance: -40,
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+    assert_eq!(
+        kernel.balance_at_time("carol", 100),
+        Ok(BalanceAtTime {
+            balance: 10, // +15 - 5
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+
+    // Just before reversal seq 4 at t = 200: reversal still excluded, snapshot seq = 4.
+    assert_eq!(
+        kernel.balance_at_time("bob", 199),
+        Ok(BalanceAtTime {
+            balance: 30,
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+    assert_eq!(
+        kernel.balance_at_time("alice", 199),
+        Ok(BalanceAtTime {
+            balance: -40,
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+
+    // At t = 200: reversal seq 4 takes effect at its own posting instant.
+    // Alice's balance nets back to 0, while has_postings remains true.
+    assert_eq!(
+        kernel.balance_at_time("bob", 200),
+        Ok(BalanceAtTime {
+            balance: -10, // +40 - 15 + 5 - 40
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+    assert_eq!(
+        kernel.balance_at_time("alice", 200),
+        Ok(BalanceAtTime {
+            balance: 0, // -40 + 40
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+
+    // Well past all postings: still returns snapshot high-water seq 4.
+    assert_eq!(
+        kernel.balance_at_time("bob", 500),
+        Ok(BalanceAtTime {
+            balance: -10,
+            ledger_seq: snap_seq,
+            has_postings: true,
+        })
+    );
+
+    // Sequence-based balance_at follows ledger_seq order (prefix seq<=2 gives 25 and misses
+    // rolled-back seq 3, proving timestamp cutoff is never translated to a ledger_seq prefix).
     assert_eq!(kernel.balance_at("bob", 1), Ok(40));
     assert_eq!(kernel.balance_at("bob", 2), Ok(25));
     assert_eq!(kernel.balance_at("bob", 3), Ok(30));
-    assert_eq!(kernel.balance_at("bob", 0), Ok(30));
+    assert_eq!(kernel.balance_at("bob", 4), Ok(-10));
+    assert_eq!(kernel.balance_at("bob", 0), Ok(-10));
 }
 
 /// CPS-002 §3.2: trade notes and trimmed reversal reasons are bounded to 500 Unicode scalar values.
