@@ -9,7 +9,7 @@
 //! A refusal is always `ok: false` with the stable domain code in
 //! `error.code`, so a caller that checks only `ok` fails closed.
 
-use super::{EvalError, EvalResponse, RedactedSecretString};
+use super::{canonical_i64, EvalError, EvalResponse, RedactedSecretString};
 use circula_core::{
     dispute::{plan_decision, Decision, Participation, ReReviewOutcome, Reviewer, Role},
     dual_control::{Command, DualControl, Posting, PostingKind, Route},
@@ -30,8 +30,7 @@ fn invalid() -> EvalResponse {
 }
 
 fn units(raw: &str) -> Option<i64> {
-    let value = raw.parse::<i64>().ok()?;
-    (value >= 0 && value.to_string() == raw).then_some(value)
+    canonical_i64(raw).filter(|value| *value >= 0)
 }
 
 #[derive(Clone, Deserialize)]

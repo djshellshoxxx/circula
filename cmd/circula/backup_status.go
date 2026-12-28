@@ -107,6 +107,7 @@ func cmdBackupStatus(_ context.Context, args []string, stdout, stderr io.Writer)
 			fmt.Fprintln(stdout, "checksum: matches manifest\nsignature: verified")
 		default:
 			fmt.Fprintln(stdout, "checksum: matches manifest\nsignature: not checked (no backup-key configured)")
+			problems = append(problems, "restore refuses this backup without -allow-unsigned because no backup-key is configured")
 		}
 	}
 
