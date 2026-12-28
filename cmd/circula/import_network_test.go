@@ -175,7 +175,7 @@ func TestImportNetworkVerifyOnly(t *testing.T) {
 	}
 }
 
-func TestImportNetworkVerifyOnlyWarnsAboutLifecycleRefusal(t *testing.T) {
+func TestImportNetworkRefusesActiveLifecycleRestrictions(t *testing.T) {
 	e := tu.NewEnv(t)
 	admin := e.Person("admin@example.org")
 	net, _ := e.Network(admin, "restricted-export", nil)
@@ -191,28 +191,97 @@ func TestImportNetworkVerifyOnlyWarnsAboutLifecycleRefusal(t *testing.T) {
 	if err := os.WriteFile(archive, zb.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	unusedDB := filepath.Join(t.TempDir(), "never-created.db")
-	cfg := testConfigFor(unusedDB)
-	var stdout, stderr bytes.Buffer
-	code := runImportNetwork(e.Ctx, cfg, []string{"-archive", archive, "-verify-only"}, &stdout, &stderr)
-	if code != exitOK || !strings.Contains(stdout.String(), "export verified:") ||
-		!strings.Contains(stdout.String(), "cannot be imported by this importer") {
-		t.Fatalf("verify-only text: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+
+	assertUntouched := func(t *testing.T, dbPath string) {
+		t.Helper()
+		if _, err := os.Stat(dbPath); !os.IsNotExist(err) {
+			t.Fatalf("refused command created or touched target database %s: err=%v", dbPath, err)
+		}
+		if _, err := os.Stat(lockPath(dbPath)); !os.IsNotExist(err) {
+			t.Fatalf("refused command created or touched lock file %s: err=%v", lockPath(dbPath), err)
+		}
 	}
-	stdout.Reset()
-	stderr.Reset()
-	code = runImportNetwork(e.Ctx, cfg, []string{"-archive", archive, "-verify-only", "-json"}, &stdout, &stderr)
-	var out importNetworkOutput
-	if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
-		t.Fatal(err)
-	}
-	if code != exitOK || !out.OK || out.Mode != "verify-only" ||
-		!strings.Contains(out.LifecycleError, "active suspension") {
-		t.Fatalf("verify-only JSON: code=%d output=%+v", code, out)
-	}
-	if _, err := os.Stat(unusedDB); !os.IsNotExist(err) {
-		t.Fatalf("verify-only touched target database: %v", err)
-	}
+
+	t.Run("verify_only_text", func(t *testing.T) {
+		unusedDB := filepath.Join(t.TempDir(), "never-created.db")
+		var stdout, stderr bytes.Buffer
+		code := runImportNetwork(e.Ctx, testConfigFor(unusedDB), []string{"-archive", archive, "-verify-only"}, &stdout, &stderr)
+		if code != exitFailure {
+			t.Fatalf("verify-only text: got code=%d, want %d (stdout=%q stderr=%q)", code, exitFailure, stdout.String(), stderr.String())
+		}
+		if !strings.Contains(stdout.String(), "export verified: network "+net.ID) || !strings.Contains(stdout.String(), "counts:") {
+			t.Fatalf("verify-only text missing verified summary: stdout=%q", stdout.String())
+		}
+		if !strings.Contains(stderr.String(), "circula: import-network:") || !strings.Contains(stderr.String(), "active suspension") {
+			t.Fatalf("verify-only text missing stderr lifecycle error: stderr=%q", stderr.String())
+		}
+		assertUntouched(t, unusedDB)
+	})
+
+	t.Run("verify_only_json", func(t *testing.T) {
+		unusedDB := filepath.Join(t.TempDir(), "never-created.db")
+		var stdout, stderr bytes.Buffer
+		code := runImportNetwork(e.Ctx, testConfigFor(unusedDB), []string{"-archive", archive, "-verify-only", "-json"}, &stdout, &stderr)
+		if code != exitFailure {
+			t.Fatalf("verify-only JSON: got code=%d, want %d (stdout=%q stderr=%q)", code, exitFailure, stdout.String(), stderr.String())
+		}
+		var out importNetworkOutput
+		if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+			t.Fatalf("verify-only JSON decode failed: %v\n%s", err, stdout.String())
+		}
+		if out.OK || out.Mode != "verify-only" ||
+			!strings.Contains(out.Error, "active suspension") ||
+			out.LifecycleError != out.Error ||
+			out.NetworkID != net.ID ||
+			out.NetworkStatus != string(domain.NetworkActive) ||
+			out.NetworkSlug != "restricted-export" ||
+			out.Summary == nil || out.Summary.Members == 0 ||
+			out.Reconciliation == nil {
+			t.Fatalf("verify-only JSON output mismatch: %+v", out)
+		}
+		if !strings.Contains(stderr.String(), "circula: import-network:") {
+			t.Fatalf("verify-only JSON missing stderr diagnostic: stderr=%q", stderr.String())
+		}
+		assertUntouched(t, unusedDB)
+	})
+
+	t.Run("import_fail_fast_text", func(t *testing.T) {
+		unusedDB := filepath.Join(t.TempDir(), "never-created.db")
+		var stdout, stderr bytes.Buffer
+		code := runImportNetwork(e.Ctx, testConfigFor(unusedDB), []string{"-archive", archive}, &stdout, &stderr)
+		if code != exitFailure {
+			t.Fatalf("import text: got code=%d, want %d (stdout=%q stderr=%q)", code, exitFailure, stdout.String(), stderr.String())
+		}
+		if stdout.Len() != 0 {
+			t.Fatalf("import text refusal should not write stdout: %q", stdout.String())
+		}
+		if !strings.Contains(stderr.String(), "circula: import-network:") || !strings.Contains(stderr.String(), "active suspension") {
+			t.Fatalf("import text missing stderr lifecycle error: stderr=%q", stderr.String())
+		}
+		assertUntouched(t, unusedDB)
+	})
+
+	t.Run("import_fail_fast_json", func(t *testing.T) {
+		unusedDB := filepath.Join(t.TempDir(), "never-created.db")
+		var stdout, stderr bytes.Buffer
+		code := runImportNetwork(e.Ctx, testConfigFor(unusedDB), []string{"-archive", archive, "-json"}, &stdout, &stderr)
+		if code != exitFailure {
+			t.Fatalf("import JSON: got code=%d, want %d (stdout=%q stderr=%q)", code, exitFailure, stdout.String(), stderr.String())
+		}
+		var out importNetworkOutput
+		if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+			t.Fatalf("import JSON decode failed: %v\n%s", err, stdout.String())
+		}
+		if out.OK || out.Mode != "import" ||
+			!strings.Contains(out.Error, "active suspension") ||
+			out.LifecycleError != out.Error {
+			t.Fatalf("import JSON output mismatch: %+v", out)
+		}
+		if !strings.Contains(stderr.String(), "circula: import-network:") {
+			t.Fatalf("import JSON missing stderr diagnostic: stderr=%q", stderr.String())
+		}
+		assertUntouched(t, unusedDB)
+	})
 }
 
 func TestImportNetworkRoundTrip(t *testing.T) {

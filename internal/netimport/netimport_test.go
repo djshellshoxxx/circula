@@ -731,6 +731,47 @@ func TestImportAllowsClosedSuspendedNetwork(t *testing.T) {
 	}
 }
 
+func TestCheckImportLifecycleNilArchive(t *testing.T) {
+	err := netimport.CheckImportLifecycle(nil)
+	if !errors.Is(err, netimport.ErrInvalidManifest) {
+		t.Fatalf("CheckImportLifecycle(nil): want ErrInvalidManifest, got %v", err)
+	}
+	var ve *netimport.ValidationError
+	if !errors.As(err, &ve) || ve.Code != "nil_archive" {
+		t.Fatalf("CheckImportLifecycle(nil): want ValidationError code nil_archive, got %v", err)
+	}
+}
+
+func TestCheckImportLifecycleRejectsUnexpectedTarget(t *testing.T) {
+	actions := []string{
+		domain.ActNetworkSuspended,
+		domain.ActNetworkResumed,
+		domain.ActNetworkPlatformSuspended,
+		domain.ActNetworkPlatformResumed,
+		service.ActClosureScheduled,
+		service.ActClosureCancelled,
+		domain.ActNetworkClosed,
+	}
+	for _, action := range actions {
+		t.Run(action, func(t *testing.T) {
+			v := &netimport.VerifiedArchive{
+				Manifest: netimport.Manifest{NetworkID: "net-expected"},
+				AuditEvents: []netimport.AuditRecord{
+					{Action: action, TargetType: "network", TargetID: "net-other"},
+				},
+			}
+			err := netimport.CheckImportLifecycle(v)
+			if !errors.Is(err, netimport.ErrUnsupportedNetworkState) {
+				t.Fatalf("action %q: want ErrUnsupportedNetworkState, got %v", action, err)
+			}
+			var ve *netimport.ValidationError
+			if !errors.As(err, &ve) || ve.Code != "unexpected_lifecycle_target" {
+				t.Fatalf("action %q: want ValidationError code unexpected_lifecycle_target, got %v", action, err)
+			}
+		})
+	}
+}
+
 func TestImportRefusesNonEmptyTargetAndLeavesDBUnchanged(t *testing.T) {
 	fx := buildRichExportFixture(t)
 	ctx := context.Background()

@@ -85,15 +85,12 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			_ = enc.Encode(out)
 			return
 		}
-		if !out.OK {
+		if !out.OK && (!verifyOnly || out.NetworkID == "") {
 			return
 		}
 		if verifyOnly {
 			fmt.Fprintf(stdout, "export verified: network %s (slug %s, status %s, schema v%d, ledger_seq %d)\n",
 				out.NetworkID, out.NetworkSlug, out.NetworkStatus, out.SchemaVersion, out.LedgerSeq)
-			if out.LifecycleError != "" {
-				fmt.Fprintf(stdout, "warning: verified archive cannot be imported by this importer: %s\n", out.LifecycleError)
-			}
 		} else {
 			fmt.Fprintf(stdout, "imported network %s (name %q, slug %s, status %s, ledger_seq %d)\n",
 				out.NetworkID, out.NetworkName, out.NetworkSlug, out.NetworkStatus, out.LedgerSeq)
@@ -132,6 +129,7 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 	if err != nil {
 		return failWith(exitFailure, err.Error())
 	}
+	lifecycleErr := netimport.CheckImportLifecycle(verified)
 
 	effectiveSlug := strings.TrimSpace(networkSlug)
 	if effectiveSlug == "" {
@@ -144,12 +142,8 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 
 	if verifyOnly {
 		summary := verified.Summary
-		lifecycleImportError := ""
-		if err := netimport.CheckImportLifecycle(verified); err != nil {
-			lifecycleImportError = err.Error()
-		}
-		writeResult(importNetworkOutput{
-			OK:             true,
+		out := importNetworkOutput{
+			OK:             lifecycleErr == nil,
 			Mode:           mode,
 			NetworkID:      verified.Manifest.NetworkID,
 			NetworkName:    effectiveName,
@@ -159,9 +153,29 @@ func runImportNetwork(ctx context.Context, cfg *Config, args []string, stdout, s
 			LedgerSeq:      verified.Manifest.LedgerSeq,
 			Summary:        &summary,
 			Reconciliation: verified.Manifest.Reconciliation,
-			LifecycleError: lifecycleImportError,
-		})
+		}
+		if lifecycleErr != nil {
+			out.Error = lifecycleErr.Error()
+			out.LifecycleError = lifecycleErr.Error()
+			writeResult(out)
+			fmt.Fprintf(stderr, "circula: import-network: %s\n", out.Error)
+			return exitFailure
+		}
+		writeResult(out)
 		return exitOK
+	}
+
+	if lifecycleErr != nil {
+		fmt.Fprintf(stderr, "circula: import-network: %s\n", lifecycleErr.Error())
+		if asJSON {
+			writeResult(importNetworkOutput{
+				OK:             false,
+				Mode:           mode,
+				Error:          lifecycleErr.Error(),
+				LifecycleError: lifecycleErr.Error(),
+			})
+		}
+		return exitFailure
 	}
 
 	ctx, stop := withInterrupt(ctx)

@@ -33,6 +33,13 @@ const minTargetSchemaVersion = 27
 // credentials explicitly (SEC-017, GOV-022).
 const importedPasswordMarker = "!imported-credential-not-exported" //nolint:gosec // G101: unusable hash marker, never a real credential
 
+// Closure schedule audit actions mirrored from internal/service without
+// introducing a dependency on internal/service.
+const (
+	actClosureScheduled = "network.closure_scheduled"
+	actClosureCancelled = "network.closure_cancelled"
+)
+
 // ImportArchive verifies the full JSON export package at archivePath and
 // atomically imports it into an empty target network inside db.
 func ImportArchive(ctx context.Context, db *sql.DB, archivePath string, opts ImportOptions) (*ImportResult, error) {
@@ -204,17 +211,11 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 // restrictions of an already verified archive, without consulting a target DB.
 // The verified audit events are in chain sequence order, not wall-clock order.
 func CheckImportLifecycle(v *VerifiedArchive) error {
+	if v == nil {
+		return fail(ErrInvalidManifest, "nil_archive", "verified archive is required")
+	}
 	var adminSuspended, platformSuspended, closureScheduled bool
 	for _, ev := range v.AuditEvents {
-		switch ev.Action {
-		case domain.ActNetworkSuspended, domain.ActNetworkResumed,
-			domain.ActNetworkPlatformSuspended, domain.ActNetworkPlatformResumed,
-			"network.closure_scheduled", "network.closure_cancelled", domain.ActNetworkClosed:
-			if ev.TargetType != "network" || ev.TargetID != v.Manifest.NetworkID {
-				return fail(ErrUnsupportedNetworkState, "unexpected_lifecycle_target",
-					"archive lifecycle event has an unexpected network target; import refused")
-			}
-		}
 		switch ev.Action {
 		case domain.ActNetworkSuspended:
 			adminSuspended = true
@@ -224,9 +225,9 @@ func CheckImportLifecycle(v *VerifiedArchive) error {
 			platformSuspended = true
 		case domain.ActNetworkPlatformResumed:
 			platformSuspended = false
-		case "network.closure_scheduled":
+		case actClosureScheduled:
 			closureScheduled = true
-		case "network.closure_cancelled":
+		case actClosureCancelled:
 			closureScheduled = false
 		case domain.ActNetworkClosed:
 			closureScheduled = false
@@ -235,6 +236,12 @@ func CheckImportLifecycle(v *VerifiedArchive) error {
 			if v.DerivedStatus == string(domain.NetworkClosed) {
 				adminSuspended, platformSuspended = false, false
 			}
+		default:
+			continue
+		}
+		if ev.TargetType != "network" || ev.TargetID != v.Manifest.NetworkID {
+			return fail(ErrUnsupportedNetworkState, "unexpected_lifecycle_target",
+				"archive lifecycle event has an unexpected network target; import refused")
 		}
 	}
 	if adminSuspended || platformSuspended || closureScheduled {
