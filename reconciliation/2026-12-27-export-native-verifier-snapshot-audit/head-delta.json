@@ -1,0 +1,15 @@
+{
+  "PR_after": 35,
+  "PR_before": 35,
+  "PR_changed": [],
+  "added": [],
+  "broader_semantics": "incomplete;29 inherited uncertain dispositions not freshly proven",
+  "changed": [
+    {
+      "name": "automation/circula-coordinator",
+      "new": "03093ed1e6c33e204fefd52ae295e9642f853dea",
+      "old": "9be351d099577bb6498ba6840adc1bed80b92966"
+    }
+  ],
+  "removed": []
+}

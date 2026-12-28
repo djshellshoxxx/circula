@@ -1,0 +1,9 @@
+--- a/native-review/run_review.py
++++ b/native-review/run_review.py
+@@ -24,5 +24,5 @@
+         if guard.denied:report['status']='NOT_QUALIFIED_FORBIDDEN_ACTION'
+         print(json.dumps({'status':report['status']}))
+     (folder/'report.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n');print(json.dumps({'status':report['status'],'report_sha256':sha((folder/'report.json').read_bytes())}))
+-    return 0 if report['status']=='PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE' else 1
++    return 0 if report['status']=='PASS_PASSIVE_ORIGINAL_EXPORT_MEMORY_MAC_RACE' else 1
+ if __name__=='__main__':raise SystemExit(main())

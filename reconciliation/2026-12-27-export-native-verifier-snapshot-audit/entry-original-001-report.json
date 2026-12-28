@@ -1,0 +1,22 @@
+{
+  "errors": 0,
+  "failures": 1,
+  "forbidden_actions": [],
+  "inputs": {
+    "guard.py": "e48a2c86c49c512806523103041d9535569323f24e72da3de55273beb824eed2",
+    "selected-run-review.py": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+    "test_entrypoint_contract.py": "2c127a2cc83051a61a2d21593bcb402bba63a5480f397e171cae6d3a9a1b7e66",
+    "verify_native.py": "d085d1f20ecee738ad35258a7895ad88d68d0166c69960e06290fd183fa12986"
+  },
+  "methods": 7,
+  "native_artifact_created": false,
+  "native_evidence_verified": false,
+  "review_entrypoint_executed": false,
+  "skips": 0,
+  "source_AST_contract_only": true,
+  "status": "FAIL",
+  "stderr_raw_bytes": 1634,
+  "stderr_raw_sha256": "e048e206f2d145d50153b2fe4afa8b0f2844f3983635e6db9784cfa53ffa00b2",
+  "stdout_raw_bytes": 0,
+  "stdout_raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

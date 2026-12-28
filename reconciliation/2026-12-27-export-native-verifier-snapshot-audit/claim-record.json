@@ -1,0 +1,9 @@
+{
+  "claim": "03093ed1e6c33e204fefd52ae295e9642f853dea",
+  "owner": "circula-export-native-verifier-snapshot-audit-root-20261227",
+  "scope": "Read-only separate snapshot audit only; original unresolved passive worker excluded; no source/global integration transfer",
+  "sole_parent": "fc6c794748311b783661d5269f095494166a056d",
+  "state_blob": "dbdced797378822d61cc5b59c40fcea8e399f86f",
+  "task": "CORE-export-native-verifier-snapshot-audit-20261227",
+  "tree": "6447606e5f7699994cbec5f6e9e1d4d55a7e14c4"
+}

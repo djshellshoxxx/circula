@@ -1,0 +1,59 @@
+{
+  "checks_limits": "Root-authored regression and repair; no independent repair or publication review. Snapshot/pre/post hashes are boundary observations, not continuous monitoring or evidence worker termination.",
+  "claim": "03093ed1e6c33e204fefd52ae295e9642f853dea",
+  "finding": {
+    "consumer": "PASS_PASSIVE_ORIGINAL_MAC711_SELECTED_NORMAL_RACE",
+    "id": "ENTRYPOINT-STATUS-001",
+    "impact": "Current verifier success would be written to report but command would exit1; no native success has occurred. Existing16 preparation methods do not cover main return status.",
+    "independent_repair_review_complete": false,
+    "producer": "PASS_PASSIVE_ORIGINAL_EXPORT_MEMORY_MAC_RACE",
+    "repair": "One status literal in an UNADOPTED copy; original untouched",
+    "type": "future qualification CLI false-negative"
+  },
+  "formal_review": false,
+  "launch_authorized": false,
+  "launch_envelope_review_complete": false,
+  "native_execution": false,
+  "original_snapshot_preparation": {
+    "errors": 0,
+    "failures": 0,
+    "forbidden_actions": [],
+    "methods": 16,
+    "native_evidence_verified": false,
+    "skips": 0
+  },
+  "original_worker_status": "UNRECONCILED; not recovered or transferred",
+  "product_source_adopted": false,
+  "regression": {
+    "candidate_errors": 0,
+    "candidate_failures": 0,
+    "candidate_skips": 0,
+    "forbidden_actions": [],
+    "methods": 7,
+    "native_artifact_created": false,
+    "native_evidence_verified": false,
+    "original_errors": 0,
+    "original_expected_failures": 1,
+    "review_entrypoint_executed": false,
+    "source_AST_contract_only": true
+  },
+  "repair_preservation": {
+    "candidate_bytes": 2407,
+    "candidate_sha256": "1be4df635912373c767f55adc333592ac8f52d50bc04f829c291a5f978d352dd",
+    "constant_replacements": 1,
+    "independent_repair_review_complete": false,
+    "inverse_exact": true,
+    "native_execution": false,
+    "original_bytes": 2412,
+    "original_edited": false,
+    "original_sha256": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+    "patch_sha256": "d70b4832aab438f588dd881c25215a21e96fcfc6228fbcc6414a2847d9efe531",
+    "source_adoption": false
+  },
+  "request_status": "PREPARED_NOT_OPEN",
+  "snapshot_native_review_files": 20,
+  "source_checkpoint": "fc6c794748311b783661d5269f095494166a056d",
+  "status": "SNAPSHOT_AUDIT_CONCRETE_FINDING_TESTED_UNADOPTED_REPAIR",
+  "workflow_registered": false,
+  "writer_mandatory_pins": 124
+}

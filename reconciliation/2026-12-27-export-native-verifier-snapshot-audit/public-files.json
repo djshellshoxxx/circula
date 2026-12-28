@@ -1,0 +1,80 @@
+[
+  {
+    "bytes": 5717,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/README.md",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/README.md",
+    "sha256": "1054536cd53055029e910d24b36bac4d920ee8a0498c18e595634639ab2bebd4"
+  },
+  {
+    "bytes": 2457,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/REPORT.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/REPORT.json",
+    "sha256": "7c57a5363b7ccb8e8da657be128556666b7fc4cde0d77130c411a5363eceb16f"
+  },
+  {
+    "bytes": 642,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/repair/entrypoint.patch",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/repair/entrypoint.patch",
+    "sha256": "d70b4832aab438f588dd881c25215a21e96fcfc6228fbcc6414a2847d9efe531"
+  },
+  {
+    "bytes": 508,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/repair/preservation.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/repair/preservation.json",
+    "sha256": "d96d75baa8312bae4153b345ec0c58177470ddb92b18d62063bb50d92a37ce6f"
+  },
+  {
+    "bytes": 6268,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/test_entrypoint_contract.py",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/test_entrypoint_contract.py",
+    "sha256": "2c127a2cc83051a61a2d21593bcb402bba63a5480f397e171cae6d3a9a1b7e66"
+  },
+  {
+    "bytes": 277,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/post-audit-preservation.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/post-audit-preservation.json",
+    "sha256": "f2fcdf75e109a4c90919c1676e078ab4621c64a899b68e34d43e9269c49dd732"
+  },
+  {
+    "bytes": 377,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/head-delta.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/head-delta.json",
+    "sha256": "bf85e8d82ec092d73f6a77ec462bb8326aad411054aefd6ee81d78e2fa714763"
+  },
+  {
+    "bytes": 38657,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/inventory.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/inventory.json",
+    "sha256": "65d7b65d2f25db32480ca3c9d58e78fde284259ce8841ac7100ce283f7cec0c1"
+  },
+  {
+    "bytes": 1472,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/preparation-report.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/preparation-report.json",
+    "sha256": "e7dffc4d2daba69b467e4c1233b96508ad2cbfcb9f0ff6325458c40cb459d0c9"
+  },
+  {
+    "bytes": 890,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/entry-original-001-report.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/entry-original-001-report.json",
+    "sha256": "ce3427801ed8fd7968af165dbea9dc8604efa78da0a7f8f3dfb639b3435afb94"
+  },
+  {
+    "bytes": 889,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/entry-repair-001-report.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/entry-repair-001-report.json",
+    "sha256": "b6e29f823b569fa08475fb0b750a5e4dab255da2b16ecfaf1a7adabc51f23656"
+  },
+  {
+    "bytes": 16809,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/snapshot-proof-public.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/snapshot-proof-public.json",
+    "sha256": "9d731cb9e95968e5ba140389bad2973043725db634723ef209a0244bc85eeb22"
+  },
+  {
+    "bytes": 509,
+    "local": "/workspace/scratch/7b1543290b2c/circula-export-native-verifier-snapshot-audit-20261227/claim-record.json",
+    "remote": "reconciliation/2026-12-27-export-native-verifier-snapshot-audit/claim-record.json",
+    "sha256": "beef822282b911260af788b07f217a4b1e0ebaddb33afefc64a9e9097ae9f4f8"
+  }
+]

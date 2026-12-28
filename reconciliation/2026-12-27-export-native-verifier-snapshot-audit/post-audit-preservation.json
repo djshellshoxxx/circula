@@ -1,0 +1,10 @@
+{
+  "continuous_monitoring": false,
+  "mandatory_pins": 124,
+  "native_execution": false,
+  "original_files_edited": false,
+  "original_native_review_files": 20,
+  "original_worker_completion_inferred": false,
+  "status": "PASS_STABLE_BOUNDARY_HASHES",
+  "writer_files": 126
+}

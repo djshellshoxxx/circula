@@ -1,0 +1,13 @@
+{
+  "candidate_bytes": 2407,
+  "candidate_sha256": "1be4df635912373c767f55adc333592ac8f52d50bc04f829c291a5f978d352dd",
+  "constant_replacements": 1,
+  "independent_repair_review_complete": false,
+  "inverse_exact": true,
+  "native_execution": false,
+  "original_bytes": 2412,
+  "original_edited": false,
+  "original_sha256": "0a1dee6af44d5521e88857c481c183cea8b4c60c11406bccde5133e6263c720f",
+  "patch_sha256": "d70b4832aab438f588dd881c25215a21e96fcfc6228fbcc6414a2847d9efe531",
+  "source_adoption": false
+}
