@@ -20,7 +20,7 @@ Whole crates are re-exported, so new public items in those crates show up here w
 
 | Feature | Default | Effect |
 |---|---|---|
-| `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto`, `std::error::Error` on `LedgerError`, and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
+| `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto` and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
 | `argon2` | no | Forwards to `circula-crypto/argon2` for passphrase-derived `CIRCBK1` backup containers. |
 | `verify` | no | Adds `verify`. Implies `std`. |
 | `client` | no | Adds `client`. Implies `std`. |
@@ -56,7 +56,7 @@ assert_eq!(format_amount(1234, 2), "12.34");
 
 ## no_std
 
-With `default-features = false` the crate is `#![no_std]` and uses `alloc` only. It exposes `protocol`, `econ`, and `crypto`. Error types across `protocol`, `econ`, and `crypto` implement `core::error::Error` unconditionally (except `protocol::LedgerError`, which currently implements `std::error::Error` under `std`). Disabling `std` omits streaming `std::io::Read` backup verifiers and `std` crate back ends. `verify` and `client` require `std`, so enabling either turns `std` back on.
+With `default-features = false` the crate is `#![no_std]` and uses `alloc` only. It exposes `protocol`, `econ`, and `crypto`. Error types across `protocol` (including `LedgerError` and `snapshot::SnapshotError`), `econ`, and `crypto` implement `core::error::Error` unconditionally. Disabling `std` omits streaming `std::io::Read` backup verifiers and `std` crate back ends. `verify` and `client` require `std`, so enabling either turns `std` back on.
 
 ```toml
 circula-sdk = { path = "../circula/sdk/rust/crates/circula-sdk", default-features = false }

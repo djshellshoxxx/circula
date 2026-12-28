@@ -152,13 +152,15 @@ fn client_module_exposes_the_api_prefix() {
 #[test]
 fn argon2_passphrase_backup_roundtrip() {
     use circula_sdk::crypto::backup::{
-        decrypt_backup, encrypt_backup, parse_backup_header, verify_backup_digest, BackupError,
-        KDF_ARGON2,
+        decrypt_backup_zeroizing, encrypt_backup, parse_backup_header, verify_backup_digest,
+        BackupError, KDF_ARGON2,
     };
 
     let phrase = ["demo", "argon2", "backup", "phrase"].join("-");
     let wrong_phrase = ["other", "argon2", "backup", "phrase"].join("-");
     let plaintext = b"synthetic circula backup payload for argon2 roundtrip verification";
+    // TEST FIXTURE ONLY: never reuse a static salt or nonce prefix in production;
+    // generate fresh cryptographic randomness per backup file.
     let salt = [0x11u8; 16];
     let nonce_prefix = [0x22u8; 8];
 
@@ -176,11 +178,12 @@ fn argon2_passphrase_backup_roundtrip() {
     assert_eq!(verified_len, plaintext.len() as u64);
     assert_ne!(digest, [0u8; 32]);
 
-    let decrypted = decrypt_backup(&container, phrase.as_bytes()).expect("decryption succeeds");
-    assert_eq!(decrypted, plaintext);
+    let decrypted =
+        decrypt_backup_zeroizing(&container, phrase.as_bytes()).expect("decryption succeeds");
+    assert_eq!(decrypted.as_slice(), plaintext);
 
     assert_eq!(
-        decrypt_backup(&container, wrong_phrase.as_bytes()),
+        decrypt_backup_zeroizing(&container, wrong_phrase.as_bytes()),
         Err(BackupError::WrongKey)
     );
 }
@@ -196,6 +199,10 @@ fn protocol_econ_and_crypto_errors_implement_core_error() {
     // protocol (`circula-core`) errors
     assert_core_error(&MoneyError::TooManyDecimalPlaces);
     assert_core_error(&VersionError::InvalidFormat);
+    assert_core_error(&LedgerError::Validation("invalid config"));
+    assert_core_error(
+        &circula_sdk::protocol::snapshot::SnapshotError::InvalidPolicyRow { version: 1 },
+    );
     assert_core_error(&circula_sdk::protocol::StateError::InvalidTxTransition {
         from: circula_sdk::protocol::TxStatus::Reversed,
         cmd: circula_sdk::protocol::TxCommand::Accept,

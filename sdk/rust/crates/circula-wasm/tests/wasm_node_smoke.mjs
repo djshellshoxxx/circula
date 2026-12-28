@@ -104,10 +104,18 @@ check("ffi_dealloc_zeroizes_linear_memory", () => {
 
   circula_dealloc(ptr, len);
 
+  // Allocators such as dlmalloc may write free-list header pointers into the
+  // leading bytes (e.g. ptr[0..8]) or boundary tags at the tail when releasing
+  // a block, so verify interior bytes are zeroized and no 0xa5 sentinel bytes
+  // remain anywhere in the freed span.
   const afterDealloc = new Uint8Array(memory.buffer, ptr, len);
   assert.ok(
-    afterDealloc.every((b) => b === 0x00),
-    "circula_dealloc must zeroize linear memory before releasing"
+    afterDealloc.subarray(16, len - 8).every((b) => b === 0x00),
+    "circula_dealloc must zeroize interior linear memory before releasing"
+  );
+  assert.ok(
+    !afterDealloc.includes(0xa5),
+    "circula_dealloc must clear all 0xa5 sentinel bytes before releasing"
   );
 });
 

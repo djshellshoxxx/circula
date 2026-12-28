@@ -23,15 +23,15 @@
 //!
 //! | Feature | Default | Effect |
 //! |---|---|---|
-//! | `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto`, `std::error::Error` on [`protocol::LedgerError`], and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
+//! | `std` | yes | Enables streaming `std::io::Read` backup verifiers in `circula-crypto` and forwards `std` to `serde`, `sha2`, `hex`, and `serde_json`. |
 //! | `argon2` | no | Forwards to `circula-crypto/argon2` (passphrase-derived `CIRCBK1` backup containers). |
 //! | `verify` | no | Adds the `verify` module. Implies `std`. |
 //! | `client` | no | Adds the `client` module. Implies `std`. |
 //!
 //! With `default-features = false` the crate is `#![no_std]` + `alloc` and exposes
-//! [`protocol`], [`econ`], and [`crypto`]. Error types across [`protocol`], [`econ`],
-//! and [`crypto`] implement [`core::error::Error`] unconditionally (except
-//! [`protocol::LedgerError`], which currently requires `std`).
+//! [`protocol`], [`econ`], and [`crypto`]. Error types across [`protocol`]
+//! (including [`protocol::LedgerError`] and [`protocol::snapshot::SnapshotError`]),
+//! [`econ`], and [`crypto`] implement [`core::error::Error`] unconditionally.
 //!
 //! Verified feature and target combinations include default (`std`),
 //! `--no-default-features` (`wasm32-unknown-unknown`, `aarch64-unknown-linux-gnu`,

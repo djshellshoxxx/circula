@@ -20,8 +20,8 @@ Implements CPS-001, CPS-002, CPS-003, CPS-004, CPS-011, CPS-012, CPS-014 and CPS
 
 ## Features
 
-- `std` (default): enables `serde/std` and `sha2/std`, and provides `std::error::Error` for `LedgerError`.
-- Build without `std` with `--no-default-features`. The crate then uses `alloc` only; protocol error types (`MoneyError`, `VersionError`, `StateError`, `CapacityError`, `dual_control::InvalidAmount`, `dispute::DecisionError`, `export::ExportError`, and `network_access::Refusal`) implement `core::error::Error` unconditionally (Rust 1.81+).
+- `std` (default): enables `serde/std` and `sha2/std`.
+- Build without `std` with `--no-default-features`. The crate then uses `alloc` only; protocol error types (`MoneyError`, `VersionError`, `StateError`, `CapacityError`, `LedgerError`, `snapshot::SnapshotError`, `dual_control::InvalidAmount`, `dispute::DecisionError`, `export::ExportError`, and `network_access::Refusal`) implement `core::error::Error` unconditionally (Rust 1.81+).
 
 ## Dependency
 

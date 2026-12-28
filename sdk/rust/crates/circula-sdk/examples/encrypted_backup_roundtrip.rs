@@ -5,7 +5,7 @@
 //! All inputs, keys, and rollback anchors are synthetic and computed offline.
 
 use circula_sdk::crypto::backup::{
-    decrypt_backup, encrypt_backup, parse_backup_header, verify_backup_digest,
+    decrypt_backup_zeroizing, encrypt_backup, parse_backup_header, verify_backup_digest,
     verify_backup_digest_reader, BackupError, KDF_HKDF,
 };
 use circula_sdk::crypto::manifest::{
@@ -169,6 +169,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let hkdf_secret = encode_base64_32(&raw_material);
     let plaintext =
         b"synthetic circula sqlite snapshot fixture for offline CIRCBK1 chunked AEAD verification";
+    // DEMO ONLY: never reuse a static salt or nonce prefix in production; generate
+    // fresh cryptographic randomness per backup file (reusing a salt + nonce prefix
+    // under the same key breaks AES-GCM confidentiality and integrity).
     let salt = [0x10u8; 16];
     let nonce_prefix = [0x20u8; 8];
 
@@ -205,15 +208,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         hex_lower(&ct_sha256)
     );
 
-    // 4. Decrypt and verify roundtrip fidelity plus ciphertext tamper rejection.
-    let recovered = decrypt_backup(&container, hkdf_secret.as_bytes())?;
-    assert_eq!(recovered, plaintext);
+    // 4. Decrypt into a zeroizing buffer and verify roundtrip fidelity plus ciphertext tamper rejection.
+    let recovered = decrypt_backup_zeroizing(&container, hkdf_secret.as_bytes())?;
+    assert_eq!(recovered.as_slice(), plaintext);
 
     let mut tampered_ct = container.clone();
     let last = tampered_ct.len() - 1;
     tampered_ct[last] ^= 0x01;
     assert_eq!(
-        decrypt_backup(&tampered_ct, hkdf_secret.as_bytes()),
+        decrypt_backup_zeroizing(&tampered_ct, hkdf_secret.as_bytes()),
         Err(BackupError::WrongKey)
     );
     println!("decrypted roundtrip ok; tampered ciphertext rejected");
