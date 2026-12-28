@@ -232,7 +232,8 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 			args = []any{"Reset password", "Zoë"}
 		case "admin.member_action.confirm_title", "admin.member_action.done", "admin.members.action_for", "admin.invitations.row":
 			args = []any{"example", "Zoë"}
-		case "admin.members.caption", "admin.inactive.caption", "admin.inactive.no_rule", "admin.invitations.revoke_named":
+		case "admin.members.caption", "admin.inactive.caption", "admin.inactive.no_rule", "admin.invitations.revoke_named",
+			"admin.member_action.expires_hint", "admin.member_action.expires_invalid":
 			args = []any{"example"}
 		case "erasure.member_title", "erasure.member_heading":
 			args = []any{"example"}
@@ -254,7 +255,7 @@ func TestEveryCatalogueEntryFormats(t *testing.T) {
 		case "dispute.decision.waiting", "dispute.decision.change_for", "dispute.decision.balance_now", "dispute.decision.balance_after",
 			"dispute.decision.amount_max", "dispute.rereview.amount_max":
 			args = []any{"example"}
-		case "admin.adjust.queued", "admin.adjust.caption", "admin.adjust.related_sentence", "admin.adjust.expires_suffix",
+		case "admin.adjust.member_suspended", "admin.adjust.queued", "admin.adjust.caption", "admin.adjust.related_sentence", "admin.adjust.expires_suffix",
 			"admin.adjust.review_named", "admin.adjust.reject_named", "admin.adjust.cancel_named",
 			"admin.reverse.reference_status", "admin.reverse.amount_max", "admin.reverse.insufficient_credit",
 			"admin.reverse.balance_now", "admin.reverse.balance_after":

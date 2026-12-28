@@ -11,7 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/httpx"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/testutil"
 )
 
@@ -130,4 +132,95 @@ func TestSessionWarningHTTPUsesSavedDisplayZone(t *testing.T) {
 			}
 		})
 	}
+}
+
+// UX-030 / SEC-003: shorter administrator and reviewer lifetimes drive both
+// the page warning attributes and /session/extend responses, while ordinary
+// members keep the full member window; no response names the role that
+// shortened the session.
+func TestSessionWarningHTTPReflectsRoleSpecificLifetimes(t *testing.T) {
+	const (
+		memberIdle, memberMax     = 8 * time.Hour, 48 * time.Hour
+		adminIdle, adminMax       = time.Hour, 3 * time.Hour
+		reviewerIdle, reviewerMax = 2 * time.Hour, 6 * time.Hour
+	)
+	w := newWorldCfg(t, func(c *service.Config) {
+		c.SessionIdle, c.SessionMax = memberIdle, memberMax
+		c.AdminSessionIdle, c.AdminSessionMax = adminIdle, adminMax
+		c.ReviewerSessionIdle, c.ReviewerSessionMax = reviewerIdle, reviewerMax
+	}, func(o *Options) {
+		o.SessionIdle, o.SessionMax = memberIdle, memberMax
+	})
+	testutil.Must(0, w.env.Svc.AssignRole(w.env.Ctx, w.admin, w.net.ID, w.bobM.ID, domain.RoleReviewer))
+
+	t0 := w.env.Clock.Now()
+	adm := w.browser(t)
+	adm.login("admin@example.org")
+	rev := w.browser(t)
+	rev.login("bob@example.org")
+	mem := w.browser(t)
+	mem.login("alice@example.org")
+
+	checkPageAndExtend := func(label string, b *browser, wantAt time.Time, wantExt bool) {
+		t.Helper()
+		wantUnix := strconv.FormatInt(wantAt.Unix(), 10)
+		wantExtStr := strconv.FormatBool(wantExt)
+		for _, path := range []string{w.base(), "/account/password"} {
+			pg := b.get(path)
+			if pg.Status != http.StatusOK {
+				t.Fatalf("%s GET %s status=%d", label, path, pg.Status)
+			}
+			b.mustContain(pg, `data-expires="`+wantUnix+`"`, `data-extendable="`+wantExtStr+`"`)
+			// Extract the #session-warning element and verify it never names the role.
+			if idx := strings.Index(pg.Body, `id="session-warning"`); idx >= 0 {
+				seg := pg.Body[idx:]
+				if end := strings.Index(seg, "</div>"); end > 0 {
+					seg = strings.ToLower(seg[:end])
+					if strings.Contains(seg, "admin") || strings.Contains(seg, "reviewer") {
+						t.Errorf("%s warning markup disclosed role: %s", label, seg)
+					}
+				}
+			}
+		}
+		pg := b.get("/account/password")
+		ext := b.post("/session/extend", pg, nil)
+		if ext.Status != http.StatusOK {
+			t.Fatalf("%s POST /session/extend status=%d body=%s", label, ext.Status, ext.Body)
+		}
+		lowBody := strings.ToLower(ext.Body)
+		if strings.Contains(lowBody, "admin") || strings.Contains(lowBody, "reviewer") {
+			t.Errorf("%s /session/extend disclosed role: %s", label, ext.Body)
+		}
+		var resp struct {
+			Expires     int64  `json:"expires"`
+			Extendable  bool   `json:"extendable"`
+			ExpiresText string `json:"expires_text"`
+		}
+		if err := json.Unmarshal([]byte(ext.Body), &resp); err != nil {
+			t.Fatalf("%s unmarshal extend: %v", label, err)
+		}
+		if resp.Expires != wantAt.Unix() || resp.Extendable != wantExt {
+			t.Errorf("%s /session/extend = %+v, want expires=%d extendable=%v", label, resp, wantAt.Unix(), wantExt)
+		}
+	}
+
+	// Initially all three are bounded by their respective idle lifetimes.
+	checkPageAndExtend("admin@t0", adm, t0.Add(adminIdle), true)
+	checkPageAndExtend("reviewer@t0", rev, t0.Add(reviewerIdle), true)
+	checkPageAndExtend("member@t0", mem, t0.Add(memberIdle), true)
+
+	// Advance in active 45-minute steps to t0 + 2h15m: admin stays alive across
+	// each idle step, then reaches within 45m (< 1h idle) of the 3h absolute cap.
+	for i := 0; i < 3; i++ {
+		w.env.Clock.Advance(45 * time.Minute)
+		for _, b := range []*browser{adm, rev, mem} {
+			if pg := b.get("/account/password"); pg.Status != http.StatusOK {
+				t.Fatalf("step %d keepalive failed: %d", i+1, pg.Status)
+			}
+		}
+	}
+	now := w.env.Clock.Now() // t0 + 2h15m
+	checkPageAndExtend("admin@cap", adm, t0.Add(adminMax), false)
+	checkPageAndExtend("reviewer@active", rev, now.Add(reviewerIdle), true)
+	checkPageAndExtend("member@active", mem, now.Add(memberIdle), true)
 }

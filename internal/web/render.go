@@ -13,6 +13,7 @@ import (
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/httpx"
+	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/web/messages"
 )
 
@@ -109,6 +110,14 @@ func (p *page) SessionExpiryText() string {
 // ISODate preserves date-only precision for membership join dates.
 func (p *page) ISODate(t time.Time) string {
 	return p.localTime(t).Format(time.DateOnly)
+}
+
+// DisplayZoneName returns the viewer's display time zone name, defaulting to UTC.
+func (p *page) DisplayZoneName() string {
+	if p == nil || p.displayZone == nil || p.displayZone.String() == "" {
+		return "UTC"
+	}
+	return p.displayZone.String()
 }
 
 func (p *page) localTime(t time.Time) time.Time {
@@ -266,18 +275,26 @@ func (s *server) render(w http.ResponseWriter, r *http.Request, c *rc, name stri
 		p.displayZone = c.loc
 	}
 	if p.Authed {
-		if at, ext, ok := s.expiry(r); ok {
+		var actor domain.Actor
+		var win *service.SessionWindow
+		var hasActor bool
+		if c != nil && c.actor.PersonID != "" && c.session != nil {
+			actor, win, hasActor = c.actor, c.session, true
+		} else if a, sw, _, ok := s.authenticateSession(r); ok {
+			actor, win, hasActor = a, &sw, true
+		}
+		if at, ext, ok := s.expiry(r, win); ok {
 			p.ExpiresAt, p.Extendable = at, ext
 		}
-		if a, _, ok := s.authenticate(r); ok {
+		if hasActor {
 			// Shared pages may omit the viewer context. Reuse the shell's
 			// authenticated actor for their zone; failed reads retain UTC.
 			if c == nil {
-				viewer := &rc{s: s, ctx: r.Context(), actor: a}
+				viewer := &rc{s: s, ctx: r.Context(), actor: actor}
 				viewer.loadDisplayZone()
 				p.displayZone = viewer.loc
 			}
-			s.secBanner(r, a, p)
+			s.secBanner(r, actor, p)
 		}
 	}
 	if p.V == nil {

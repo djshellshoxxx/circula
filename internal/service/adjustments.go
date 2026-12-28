@@ -27,12 +27,14 @@ type AdjustInput struct {
 	IdempotencyKey string `json:"-"`
 }
 
-// AdjustResult is the outcome of CreateAdjustmentRequest: exactly one field is
-// set. Tx when the adjustment was posted at once, Pending when it is waiting
-// for a second administrator (SEC-011).
+// AdjustResult is the outcome of CreateAdjustmentRequest: either Tx (when the
+// adjustment was posted at once) or Pending (when it is waiting for a second
+// administrator, SEC-011) is set. When Tx is set, Balance carries the adjusted
+// member's current position read inside the same unit of work (SVC-05).
 type AdjustResult struct {
 	Tx      *domain.Transaction
 	Pending *domain.PendingAdjustment
+	Balance *BalanceView `json:"-"`
 }
 
 // CreateAdjustment posts one entry on the member and the equal opposite entry
@@ -119,6 +121,7 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 		if err := p.requireLasting(); err != nil { // A3-F02, DEC-014: break-glass moves no value
 			return err
 		}
+		var target *domain.Member
 		out, err = idempotent(s, tx, netID, actor, "adjustment.create", in.IdempotencyKey, in, func() (string, error) {
 			if err := p.requireNetworkActive(); err != nil {
 				return "", err
@@ -129,7 +132,8 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 			if err := requireReason(in.Reason); err != nil {
 				return "", err
 			}
-			target, err := s.validateAdjustTarget(tx, netID, in.MemberID, in.Amount, in.Direction)
+			var err error
+			target, err = s.validateAdjustTarget(tx, netID, in.MemberID, in.Amount, in.Direction)
 			if err != nil {
 				return "", err
 			}
@@ -159,7 +163,21 @@ func (s *Service) createAdjustment(ctx context.Context, actor domain.Actor, netI
 				return &AdjustResult{Pending: pa}, err
 			}
 			t, err := tx.GetTransaction(netID, strings.TrimPrefix(ref, "t:"))
-			return &AdjustResult{Tx: t}, err
+			if err != nil {
+				return nil, err
+			}
+			var bal *BalanceView
+			if t != nil {
+				if target == nil {
+					if target, err = tx.GetMember(netID, in.MemberID); err != nil {
+						return nil, err
+					}
+				}
+				if bal, err = s.balanceView(tx, p.net, target); err != nil {
+					return nil, err
+				}
+			}
+			return &AdjustResult{Tx: t, Balance: bal}, nil
 		})
 		return err
 	})

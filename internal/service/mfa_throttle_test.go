@@ -104,3 +104,73 @@ func TestMFASessionThrottleBoundAndUnlock(t *testing.T) {
 		t.Fatalf("regenerate after operator unlock: %v", err)
 	}
 }
+
+// Correct passwords shown during BeginMFAEnrolment and ConfirmMFAEnrolment must
+// clear the recgen throttle even when ConfirmMFAEnrolment subsequently fails on
+// a bad TOTP code; bad TOTP codes remain throttled by mfaManageKey and wrong
+// passwords still lock recgenKey at AuthThrottleAttempts.
+func TestMFACorrectPasswordDoesNotLockRecgenThrottle(t *testing.T) {
+	t.Run("repeated wrong TOTP with correct password keeps recgen unlocked", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		a := e.Person("ana@example.org")
+		en := tu.Must(e.Svc.BeginMFAEnrolment(e.Ctx, a, pw))
+		// Four wrong TOTP codes with the right password (5 total password checks
+		// including BeginMFAEnrolment, matching AuthThrottleAttempts=5).
+		for i := 0; i < 4; i++ {
+			if _, err := e.Svc.ConfirmMFAEnrolment(e.Ctx, a, pw, "000000"); domain.CodeOf(err) != domain.CodeValidation {
+				t.Fatalf("wrong TOTP %d: got %v, want validation error", i+1, err)
+			}
+		}
+		// recgenKey is not locked: recovery-code generation still works.
+		if codes, err := e.Svc.GenerateRecoveryCodes(e.Ctx, a, pw); err != nil || len(codes) == 0 {
+			t.Fatalf("GenerateRecoveryCodes unexpectedly failed: %v", err)
+		}
+		// Enrolment can still complete with the right password and valid TOTP code.
+		if codes, err := e.Svc.ConfirmMFAEnrolment(e.Ctx, a, pw, totpAt(t, en.Secret, now(e))); err != nil || len(codes) != 10 {
+			t.Fatalf("ConfirmMFAEnrolment after wrong TOTP attempts: %v (codes=%d)", err, len(codes))
+		}
+		// Password change (which shares recgenKey) still works.
+		if err := e.Svc.ChangePassword(e.Ctx, a, pw, "another strong passphrase"); err != nil {
+			t.Fatalf("ChangePassword after MFA enrolment: %v", err)
+		}
+	})
+
+	t.Run("mfaManageKey locks bad TOTP while recgenKey stays open", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		a := e.Person("ben@example.org")
+		en := tu.Must(e.Svc.BeginMFAEnrolment(e.Ctx, a, pw))
+		for i := 0; i < 5; i++ {
+			if _, err := e.Svc.ConfirmMFAEnrolment(e.Ctx, a, pw, "000000"); domain.CodeOf(err) != domain.CodeValidation {
+				t.Fatalf("wrong TOTP %d: got %v, want validation error", i+1, err)
+			}
+		}
+		// Sixth confirmation attempt is throttled by mfaManageKey even with a valid TOTP code.
+		if _, err := e.Svc.ConfirmMFAEnrolment(e.Ctx, a, pw, totpAt(t, en.Secret, now(e))); domain.CodeOf(err) != domain.CodeRateLimited {
+			t.Fatalf("mfaManageKey should throttle after 5 wrong TOTP codes: %v", err)
+		}
+		// recgenKey was cleared on every valid password check, so recovery codes
+		// and password changes remain unblocked.
+		if _, err := e.Svc.GenerateRecoveryCodes(e.Ctx, a, pw); err != nil {
+			t.Fatalf("GenerateRecoveryCodes blocked by bad TOTP attempts: %v", err)
+		}
+		if err := e.Svc.ChangePassword(e.Ctx, a, pw, "another strong passphrase"); err != nil {
+			t.Fatalf("ChangePassword blocked by bad TOTP attempts: %v", err)
+		}
+	})
+
+	t.Run("wrong passwords still lock recgenKey at AuthThrottleAttempts", func(t *testing.T) {
+		e := tu.NewEnv(t)
+		a := e.Person("cara@example.org")
+		for i := 0; i < 5; i++ {
+			if _, err := e.Svc.BeginMFAEnrolment(e.Ctx, a, "not the right password"); domain.CodeOf(err) != domain.CodeValidation {
+				t.Fatalf("wrong password %d: got %v, want validation error", i+1, err)
+			}
+		}
+		if _, err := e.Svc.BeginMFAEnrolment(e.Ctx, a, pw); domain.CodeOf(err) != domain.CodeRateLimited {
+			t.Fatalf("BeginMFAEnrolment after 5 wrong passwords: got %v, want rate limited", err)
+		}
+		if _, err := e.Svc.GenerateRecoveryCodes(e.Ctx, a, pw); domain.CodeOf(err) != domain.CodeRateLimited {
+			t.Fatalf("GenerateRecoveryCodes after 5 wrong passwords: got %v, want rate limited", err)
+		}
+	})
+}

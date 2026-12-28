@@ -196,26 +196,46 @@ type adjustReview struct {
 	Before, After                          balanceVM
 }
 
-// activeMemberOptions lists every active member except the caller, paging without a cap.
-func (c *rc) activeMemberOptions() []option {
+// adjustableMemberOptions lists every active or suspended member except the
+// caller, paging without a cap (matches service.validateAdjustTarget).
+func (c *rc) adjustableMemberOptions() []option {
 	o := []option{{"", messages.Text("admin.adjust.choose_member")}}
 	after := ""
 	for {
-		pg, err := c.s.svc.AdminMemberPage(c.ctx, c.actor, c.netID(), []domain.MemberStatus{domain.MemberActive},
+		pg, err := c.s.svc.AdminMemberPage(c.ctx, c.actor, c.netID(),
+			[]domain.MemberStatus{domain.MemberActive, domain.MemberSuspended},
 			service.MemberPageQuery{AfterID: after, Limit: 500})
 		if err != nil {
 			return o
 		}
 		for _, m := range pg.Members {
-			if m.ID != c.Me.ID {
-				o = append(o, option{m.ID, m.DisplayName})
+			if m.ID == c.Me.ID {
+				continue
 			}
+			lbl := m.DisplayName
+			if m.Status == domain.MemberSuspended {
+				lbl = messages.Text("admin.adjust.member_suspended", m.DisplayName)
+			}
+			o = append(o, option{m.ID, lbl})
 		}
 		if !pg.HasNext || len(pg.Members) == 0 {
 			return o
 		}
 		after = pg.Members[len(pg.Members)-1].ID
 	}
+}
+
+// adjustableOther returns the display name of an active or suspended member
+// other than the caller (matches service.validateAdjustTarget).
+func (c *rc) adjustableOther(id string) (string, bool) {
+	if id == "" || id == c.Me.ID {
+		return "", false
+	}
+	m, err := c.s.svc.GetMember(c.ctx, c.actor, c.netID(), id)
+	if err != nil || (m.Status != domain.MemberActive && m.Status != domain.MemberSuspended) {
+		return "", false
+	}
+	return m.DisplayName, true
 }
 
 func (s *server) adjustForm(w http.ResponseWriter, r *http.Request, c *rc) {
@@ -225,9 +245,9 @@ func (s *server) adjustForm(w http.ResponseWriter, r *http.Request, c *rc) {
 func (s *server) renderAdjust(w http.ResponseWriter, r *http.Request, c *rc, st int, p *page) {
 	p.Title = messages.Text("admin.adjust.title")
 	if d, ok := p.D.(*adjustData); ok {
-		d.Members = c.activeMemberOptions()
+		d.Members = c.adjustableMemberOptions()
 	} else {
-		p.D = &adjustData{Members: c.activeMemberOptions()}
+		p.D = &adjustData{Members: c.adjustableMemberOptions()}
 	}
 	s.render(w, r, c, "admin_adjust", st, p)
 }
@@ -242,7 +262,7 @@ func (s *server) adjustPost(w http.ResponseWriter, r *http.Request, c *rc) {
 	}
 	dec := c.Net.Policy.Decimals
 	var fe []fieldErr
-	name, _ := c.activeOther(v["member_id"])
+	name, _ := c.adjustableOther(v["member_id"])
 	if name == "" {
 		fe = append(fe, fieldErr{"member_id", messages.Text("admin.adjust.member_required")})
 	}
@@ -303,7 +323,11 @@ func (s *server) adjustPost(w http.ResponseWriter, r *http.Request, c *rc) {
 		http.Redirect(w, r, c.base()+"/admin/adjustments/pending", http.StatusSeeOther)
 		return
 	}
-	s.setFlash(w, r, messages.Text("admin.adjust.posted", name, rv.After.Signed, rv.After.State))
+	posted := rv.After
+	if res.Balance != nil {
+		posted = makeBalance(res.Balance.Balance, dec, c.Net.Policy.CurrencyName)
+	}
+	s.setFlash(w, r, messages.Text("admin.adjust.posted", name, posted.Signed, posted.State))
 	http.Redirect(w, r, c.base()+"/admin/adjust", http.StatusSeeOther)
 }
 

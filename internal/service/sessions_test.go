@@ -282,3 +282,60 @@ func TestRoleSessionTimeoutsDefaultUnchanged(t *testing.T) {
 		t.Errorf("default administrator session ended before the member idle timeout: %v", err)
 	}
 }
+
+// SEC-003 / UX-030: SessionWindow returns the effective role-specific lifetimes
+// without touching last_seen, while AuthenticateSession refreshes last_seen
+// after the one-minute throttle and reports the updated timestamp.
+func TestSessionWindowReflectsRoleLifetimesAndIsReadOnly(t *testing.T) {
+	w := newWorldCfg(t, nil, func(c *service.Config) {
+		c.SessionIdle, c.SessionMax = 8*time.Hour, 48*time.Hour
+		c.AdminSessionIdle, c.AdminSessionMax = time.Hour, 12*time.Hour
+		c.ReviewerSessionIdle, c.ReviewerSessionMax = 2*time.Hour, 24*time.Hour
+	})
+	tu.Must(0, w.Svc.AssignRole(w.Ctx, w.admin, w.net.ID, w.bM.ID, domain.RoleReviewer))
+	login := func(l string) string {
+		tok, _, err := w.Svc.Login(w.Ctx, l, pw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tok
+	}
+	admTok := login("admin@example.org")
+	revTok := login("ben@example.org")
+	memTok := login("ana@example.org")
+	start := w.Clock.Now()
+
+	admWin := tu.Must(w.Svc.SessionWindow(w.Ctx, admTok))
+	if admWin.Idle != time.Hour || admWin.MaxAge != 12*time.Hour || !admWin.CreatedAt.Equal(start) || !admWin.LastSeenAt.Equal(start) {
+		t.Fatalf("admin SessionWindow = %+v", admWin)
+	}
+	revWin := tu.Must(w.Svc.SessionWindow(w.Ctx, revTok))
+	if revWin.Idle != 2*time.Hour || revWin.MaxAge != 24*time.Hour {
+		t.Fatalf("reviewer SessionWindow = %+v", revWin)
+	}
+	memWin := tu.Must(w.Svc.SessionWindow(w.Ctx, memTok))
+	if memWin.Idle != 8*time.Hour || memWin.MaxAge != 48*time.Hour {
+		t.Fatalf("member SessionWindow = %+v", memWin)
+	}
+
+	// SessionWindow is read-only: advancing past 1 minute does not touch last_seen.
+	w.Clock.Advance(10 * time.Minute)
+	afterRead := tu.Must(w.Svc.SessionWindow(w.Ctx, admTok))
+	if !afterRead.LastSeenAt.Equal(start) {
+		t.Fatalf("SessionWindow modified LastSeenAt: got %v, want %v", afterRead.LastSeenAt, start)
+	}
+	// AuthenticateSession refreshes last_seen and reflects the new timestamp.
+	actor, authWin, err := w.Svc.AuthenticateSession(w.Ctx, admTok)
+	if err != nil || actor.PersonID != w.admin.PersonID {
+		t.Fatalf("AuthenticateSession: actor=%+v err=%v", actor, err)
+	}
+	if !authWin.LastSeenAt.Equal(w.Clock.Now()) || authWin.Idle != time.Hour || authWin.MaxAge != 12*time.Hour {
+		t.Fatalf("AuthenticateSession window = %+v, want LastSeenAt=%v", authWin, w.Clock.Now())
+	}
+
+	// Revoked sessions fail SessionWindow with ErrUnauthenticated.
+	tu.Must(0, w.Svc.Logout(w.Ctx, admTok))
+	if _, err := w.Svc.SessionWindow(w.Ctx, admTok); domain.CodeOf(err) != domain.CodeUnauthenticated {
+		t.Fatalf("revoked SessionWindow: %v", err)
+	}
+}

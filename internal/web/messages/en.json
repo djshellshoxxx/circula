@@ -2747,6 +2747,9 @@
   "admin.adjust.choose_member": {
     "other": "Choose a member"
   },
+  "admin.adjust.member_suspended": {
+    "other": "%[1]s (suspended)"
+  },
   "admin.adjust.member_required": {
     "other": "Member: choose a member other than yourself."
   },
@@ -3972,6 +3975,15 @@
   "admin.member_action.amount_hint": {
     "one": "Amount in %[2]s, up to %[1]d decimal place. Leave empty to use the network default.",
     "other": "Amount in %[2]s, up to %[1]d decimal places. Leave empty to use the network default."
+  },
+  "admin.member_action.expires_label": {
+    "other": "Expiry (optional)"
+  },
+  "admin.member_action.expires_hint": {
+    "other": "Optional. Uses your display time zone (%[1]s). Leave empty for no expiry."
+  },
+  "admin.member_action.expires_invalid": {
+    "other": "Expiry: enter a date and time in %[1]s (for example 2026-12-31T17:00), or leave it empty."
   },
   "admin.member_action.removal_hint": {
     "other": "Required. A member can be removed only for one of these reasons. The member's notice names it, and they can challenge the removal."

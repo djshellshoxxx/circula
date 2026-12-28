@@ -48,7 +48,7 @@ func TestMemberCatalogueRowsAndActions(t *testing.T) {
 		{domain.MemberPending, nil, false, []string{"approve", "deny"}},
 		{domain.MemberActive, nil, false, []string{"limit", "suspend", "remove", "reset-password", "grant-admin", "grant-reviewer", "flag"}},
 		{domain.MemberActive, []domain.Role{domain.RoleAdmin, domain.RoleReviewer}, true, []string{"limit", "suspend", "remove", "reset-password", "revoke-admin", "revoke-reviewer", "unflag"}},
-		{domain.MemberSuspended, nil, false, []string{"restore", "remove"}},
+		{domain.MemberSuspended, nil, false, []string{"limit", "restore", "remove"}},
 		{domain.MemberDeparted, nil, false, []string{"erase"}},
 		{domain.MemberStatus(memberCatalogueUnsafe), []domain.Role{domain.Role(memberCatalogueUnsafe)}, false, nil},
 	} {
@@ -101,20 +101,22 @@ func TestMemberActionCatalogueControls(t *testing.T) {
 		t.Run(key, func(t *testing.T) {
 			def := memberActions[key]
 			p := &page{Slug: "town", CSRF: "csrf-token", Title: messages.Text("admin.member_action.confirm_title", def.Verb, m.DisplayName),
-				Dec: 1, Unit: "Hour", D: newMemberAct(key, def, m), V: map[string]string{"amount": "90071992547409.93", "reason": memberCatalogueUnsafe,
-					"transaction_id": memberCatalogueUnsafe, "reason_code": domain.RemovalConfirmedFraud}}
+				Dec: 1, Unit: "Hour", D: newMemberAct(key, def, m), V: map[string]string{"amount": "90071992547409.93", "expires_at": "2026-12-31T17:00",
+					"reason": memberCatalogueUnsafe, "transaction_id": memberCatalogueUnsafe, "reason_code": domain.RemovalConfirmedFraud}}
 			if key == "remove" {
 				p.Errors = []fieldErr{{"reason_code", "Choose a reason."}}
 			}
 			body := renderMemberCatalogue(t, "admin_member_act", p)
 			wantMemberCatalogue(t, body, `method="post" action="/n/town/admin/members/member-1000/`+key+`"`, `name="csrf" value="csrf-token"`,
 				template.HTMLEscapeString(def.Consequence), template.HTMLEscapeString(m.DisplayName), ">"+template.HTMLEscapeString(def.Verb)+"</button>", ">Go back</a>")
-			if strings.Contains(body, `id="f-amount"`) != def.Amount || strings.Contains(body, `id="f-reason_code"`) != (key == "remove") {
-				t.Fatal("action gained or lost its amount/removal fields")
+			if strings.Contains(body, `id="f-amount"`) != def.Amount || strings.Contains(body, `id="f-expires_at"`) != def.Amount || strings.Contains(body, `id="f-reason_code"`) != (key == "remove") {
+				t.Fatal("action gained or lost its amount/expiry/removal fields")
 			}
 			if def.Amount {
 				wantMemberCatalogue(t, body, `for="f-amount">Credit limit</label>`, `value="90071992547409.93" inputmode="decimal"`,
-					"Amount in Hours, up to 1 decimal place. Leave empty to use the network default.")
+					"Amount in Hours, up to 1 decimal place. Leave empty to use the network default.",
+					`for="f-expires_at">Expiry (optional)</label>`, `id="f-expires_at" name="expires_at" type="datetime-local" value="2026-12-31T17:00"`,
+					"Optional. Uses your display time zone (UTC). Leave empty for no expiry.")
 			}
 			if def.Reason {
 				wantMemberCatalogue(t, body, `aria-describedby="h-reason" required`, `value="`+template.HTMLEscapeString(memberCatalogueUnsafe)+`"`)

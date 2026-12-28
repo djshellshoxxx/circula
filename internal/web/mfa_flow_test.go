@@ -174,3 +174,75 @@ func TestWebSecurityPagesNeedLogin(t *testing.T) {
 		}
 	}
 }
+
+// Mistyping TOTP codes during MFA setup with the right password must not burn
+// the account's recgen password throttle (even though each 422 re-renders the
+// pending secret through BeginMFAEnrolment); wrong passwords still lock out.
+func TestWebMFAEnrolWrongTOTPWithCorrectPasswordDoesNotLockAccount(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser(t)
+	b.login("alice@example.org")
+
+	pg1 := b.get("/account/security/mfa/enrol")
+	pg2 := b.post("/account/security/mfa/enrol", pg1, url.Values{"password": {testPW}})
+	m := secretRe.FindStringSubmatch(pg2.Body)
+	if pg2.Status != 200 || m == nil {
+		t.Fatalf("enrol begin: %d %s", pg2.Status, snippet(pg2.Body))
+	}
+	secret := m[1]
+
+	// Three consecutive wrong TOTP codes with the right password (7 calls to
+	// checkCurrentPassword total including begin + confirm + re-render).
+	cur := pg2
+	for i := 0; i < 3; i++ {
+		bad := b.post("/account/security/mfa/enrol/confirm", cur, url.Values{"password": {testPW}, "code": {"000000"}})
+		if bad.Status != 422 {
+			t.Fatalf("wrong TOTP %d: got status %d (expected 422, not 429): %s", i+1, bad.Status, snippet(bad.Body))
+		}
+		if !strings.Contains(bad.Body, secret) {
+			t.Fatalf("wrong TOTP %d lost pending secret", i+1)
+		}
+		cur = bad
+	}
+
+	// Account recovery-code generation (shares recgenKey) is still unlocked.
+	rcPage := b.get("/account/recovery-codes")
+	rcRes := b.post("/account/recovery-codes", rcPage, url.Values{"password": {testPW}})
+	acctCodeRe := regexp.MustCompile(`<code>([A-Z2-7]{4}(?:-[A-Z2-7]{4}){3})</code>`)
+	if rcRes.Status != 200 || !strings.Contains(rcRes.Body, "Your new recovery codes") || len(acctCodeRe.FindAllString(rcRes.Body, -1)) != 10 {
+		t.Fatalf("recovery codes blocked after wrong TOTP attempts: %d %s", rcRes.Status, snippet(rcRes.Body))
+	}
+
+	// Enrolment still completes cleanly with the right password and valid TOTP code.
+	ok := b.post("/account/security/mfa/enrol/confirm", cur, url.Values{"password": {testPW}, "code": {webTOTP(t, secret, w.env.Clock.Now())}})
+	if ok.Status != 200 || len(codeRe.FindAllString(ok.Body, -1)) != 10 {
+		t.Fatalf("enrolment confirm failed after wrong TOTP attempts: %d %s", ok.Status, snippet(ok.Body))
+	}
+
+	// Password change (shares recgenKey) still works.
+	pwForm := b.get("/account/password")
+	pwRes := b.post("/account/password", pwForm, url.Values{
+		"current_password": {testPW},
+		"password":         {"new correct horse battery"},
+		"password2":        {"new correct horse battery"},
+	})
+	if pwRes.Status != 200 || pwRes.URL != "/login" {
+		t.Fatalf("password change after MFA setup: status=%d url=%s %s", pwRes.Status, pwRes.URL, snippet(pwRes.Body))
+	}
+
+	// Wrong passwords still lock recgenKey at AuthThrottleAttempts (5).
+	bob := w.browser(t)
+	bob.login("bob@example.org")
+	bf := bob.get("/account/security/mfa/enrol")
+	for i := 0; i < 5; i++ {
+		bad := bob.post("/account/security/mfa/enrol", bf, url.Values{"password": {"wrong password attempt"}})
+		if bad.Status != 422 {
+			t.Fatalf("bob wrong password %d: got %d, want 422", i+1, bad.Status)
+		}
+		bf = bad
+	}
+	locked := bob.post("/account/security/mfa/enrol", bf, url.Values{"password": {testPW}})
+	if locked.Status != 429 {
+		t.Fatalf("bob after 5 wrong passwords: got %d, want 429", locked.Status)
+	}
+}

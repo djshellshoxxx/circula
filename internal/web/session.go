@@ -132,10 +132,11 @@ func (s *server) takeFlash(w http.ResponseWriter, r *http.Request) string {
 
 // rc is the per-request context of an authenticated handler.
 type rc struct {
-	s     *server
-	ctx   context.Context
-	actor domain.Actor
-	token string
+	s       *server
+	ctx     context.Context
+	actor   domain.Actor
+	token   string
+	session *service.SessionWindow
 	// Set by net():
 	Info                *service.NetworkInfo
 	Net                 *domain.Network
@@ -161,17 +162,22 @@ func (c *rc) isReviewer() bool {
 }
 func (c *rc) isActive() bool { return c.Me != nil && c.Me.Status == domain.MemberActive }
 
-func (s *server) authenticate(r *http.Request) (domain.Actor, string, bool) {
+func (s *server) authenticateSession(r *http.Request) (domain.Actor, service.SessionWindow, string, bool) {
 	tok := s.opts.Edge.SessionToken(r)
 	if tok == "" {
-		return domain.Actor{}, "", false
+		return domain.Actor{}, service.SessionWindow{}, "", false
 	}
-	a, err := s.svc.Authenticate(r.Context(), tok)
+	a, win, err := s.svc.AuthenticateSession(r.Context(), tok)
 	if err != nil {
-		return domain.Actor{}, "", false
+		return domain.Actor{}, service.SessionWindow{}, "", false
 	}
 	a.RequestID = reqID(r)
-	return a, tok, true
+	return a, win, tok, true
+}
+
+func (s *server) authenticate(r *http.Request) (domain.Actor, string, bool) {
+	a, _, tok, ok := s.authenticateSession(r)
+	return a, tok, ok
 }
 
 // safeNext returns next when it is a plain local path, else "" (SEC-024).
@@ -188,7 +194,7 @@ func (s *server) toLogin(w http.ResponseWriter, r *http.Request) {
 // auth wraps a handler that needs a signed-in person.
 func (s *server) auth(h func(http.ResponseWriter, *http.Request, *rc)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		a, tok, ok := s.authenticate(r)
+		a, win, tok, ok := s.authenticateSession(r)
 		if !ok {
 			s.toLogin(w, r)
 			return
@@ -197,7 +203,7 @@ func (s *server) auth(h func(http.ResponseWriter, *http.Request, *rc)) http.Hand
 			s.mustChange(w, r)
 			return
 		}
-		h(w, r, &rc{s: s, ctx: r.Context(), actor: a, token: tok})
+		h(w, r, &rc{s: s, ctx: r.Context(), actor: a, token: tok, session: &win})
 	}
 }
 

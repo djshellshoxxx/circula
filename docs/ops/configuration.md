@@ -159,7 +159,9 @@ recommendation:
 {"session-idle-admin": "1h", "session-max-admin": "12h", "session-idle-reviewer": "1h", "session-max-reviewer": "12h"}
 ```
 
-The web page's "you will be signed out soon" warning (UX-030) still counts with the member values.
+The web page's "you will be signed out soon" warning (UX-030) and its "Stay signed in" extension endpoint reflect the
+session's effective lifetimes, including any shorter administrator or reviewer values, without disclosing which role
+shortened the lifetime.
 
 ### Rate limits (SEC-006)
 

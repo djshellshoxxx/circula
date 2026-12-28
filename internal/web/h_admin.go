@@ -118,7 +118,7 @@ func actionsFor(m *domain.Member) []option {
 			keys = append(keys, "flag")
 		}
 	case domain.MemberSuspended:
-		keys = []string{"restore", "remove"}
+		keys = []string{"limit", "restore", "remove"}
 	case domain.MemberDeparted:
 		keys = []string{"erase"} // SEC-018; see h_erasure.go
 	}
@@ -210,6 +210,24 @@ func (c *rc) findMember(id string) *domain.Member {
 	return m
 }
 
+// parseLimitExpiry parses an optional credit-limit expiry submitted from an
+// HTML datetime-local control (interpreted in loc) or an RFC 3339 timestamp,
+// returning the instant in UTC.
+func parseLimitExpiry(raw string, loc *time.Location) (time.Time, error) {
+	if loc == nil {
+		loc = time.UTC
+	}
+	for _, layout := range []string{"2006-01-02T15:04", "2006-01-02T15:04:05"} {
+		if at, err := time.ParseInLocation(layout, raw, loc); err == nil {
+			return at.UTC(), nil
+		}
+	}
+	if at, err := time.Parse(time.RFC3339, raw); err == nil {
+		return at.UTC(), nil
+	}
+	return time.Time{}, domain.Invalid("expires_at", "invalid date and time")
+}
+
 func (s *server) memberActionForm(w http.ResponseWriter, r *http.Request, c *rc) {
 	def, ok := memberActions[r.PathValue("action")]
 	m := c.findMember(r.PathValue("id"))
@@ -263,15 +281,32 @@ func (s *server) memberActionPost(w http.ResponseWriter, r *http.Request, c *rc)
 		err = s.svc.SetDefaultFlag(ctx, c.actor, nid, id, key == "flag", reason)
 	case "limit":
 		in := service.SetLimitInput{MemberID: id, Reason: reason}
+		var fe []fieldErr
 		if strings.TrimSpace(v["amount"]) != "" {
 			n, perr := domain.ParseAmount(v["amount"], c.Net.Policy.Decimals)
 			if perr != nil {
-				p.Errors = []fieldErr{{"amount", c.amountHelp()}}
-				p.Summary = messages.Text("admin.member_action.invalid")
-				s.render(w, r, c, "admin_member_act", 422, p)
-				return
+				fe = append(fe, fieldErr{"amount", c.amountHelp()})
+			} else {
+				in.Limit = &n
 			}
-			in.Limit = &n
+		}
+		if raw := strings.TrimSpace(v["expires_at"]); raw != "" {
+			loc := c.loc
+			if loc == nil {
+				loc = time.UTC
+			}
+			at, perr := parseLimitExpiry(raw, loc)
+			if perr != nil {
+				fe = append(fe, fieldErr{"expires_at", messages.Text("admin.member_action.expires_invalid", loc.String())})
+			} else {
+				in.ExpiresAt = &at
+			}
+		}
+		if len(fe) > 0 {
+			p.Errors = fe
+			p.Summary = messages.Text("admin.member_action.invalid")
+			s.render(w, r, c, "admin_member_act", 422, p)
+			return
 		}
 		err = s.svc.SetCreditLimit(ctx, c.actor, nid, in)
 	default:

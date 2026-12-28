@@ -183,8 +183,12 @@ func (s *Service) MFAStatus(ctx context.Context, actor domain.Actor) (*MFAStatus
 // stolen session alone must not be able to bind an attacker's authenticator.
 // Guesses share the recgen throttle with GenerateRecoveryCodes and are counted
 // before the hash is compared. A wrong password is a validation error on the
-// "password" field. The returned hash must still match inside the caller's
-// protected write, since a password change/reset can commit during hashing.
+// "password" field; a right password clears the recgen throttle in its own
+// committed unit (provided the stored hash did not change meanwhile), so a
+// later failure in the caller such as a mistyped TOTP code does not leave
+// correct passwords counted as failed guesses. The returned hash must still
+// match inside the caller's protected write, since a password change/reset can
+// commit between this check and that write.
 func (s *Service) checkCurrentPassword(ctx context.Context, work *passwordwork.Ticket, actor domain.Actor, password string) (string, error) {
 	var hash string
 	err := s.update(ctx, func(tx store.Tx) error {
@@ -204,6 +208,18 @@ func (s *Service) checkCurrentPassword(ctx context.Context, work *passwordwork.T
 	}
 	if !ok {
 		return "", domain.Invalid("password", "is not correct") // the attempt was counted above
+	}
+	if err := s.update(ctx, func(tx store.Tx) error {
+		_, currentHash, err := tx.GetPerson(actor.PersonID)
+		if err != nil {
+			return authnErr(err)
+		}
+		if currentHash != hash {
+			return domain.Invalid("password", "is not correct")
+		}
+		return tx.DeleteThrottle(recgenKey(actor.PersonID))
+	}); err != nil {
+		return "", err
 	}
 	return hash, nil
 }

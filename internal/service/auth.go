@@ -257,18 +257,19 @@ func authnErr(err error) error {
 	return err
 }
 
-// Authenticate resolves a session token to an Actor. Revoked, idle-expired or
-// absolutely expired sessions are rejected (SEC-003). A person who holds the
-// administrator or reviewer role in any network gets the role-specific idle
-// and absolute lifetimes when those are shorter (Config.AdminSessionIdle and
-// friends, DEC-005); the role is judged on every request, so a role granted
-// after sign-in shortens the running session at once. last_seen is refreshed
-// at most once a minute.
-func (s *Service) Authenticate(ctx context.Context, token string) (result domain.Actor, resultErr error) {
-	defer func() { s.observeAuthentication("session", resultErr) }()
-	id := hashToken(token)
-	var sess *domain.Session
-	var must bool
+// SessionWindow describes a live session's timestamps and effective idle and
+// absolute lifetimes, including any shorter administrator or reviewer timeouts
+// (SEC-003, DEC-005). It carries no role names or credential material.
+type SessionWindow struct {
+	CreatedAt  time.Time
+	LastSeenAt time.Time
+	ExpiresAt  time.Time
+	Idle       time.Duration
+	MaxAge     time.Duration
+}
+
+func (s *Service) loadSession(ctx context.Context, token string) (id string, sess *domain.Session, must bool, win SessionWindow, err error) {
+	id = hashToken(token)
 	var idle, maxAge time.Duration
 	if err := s.view(ctx, func(tx store.Tx) (err error) {
 		if sess, err = tx.GetSession(id); err != nil {
@@ -280,17 +281,59 @@ func (s *Service) Authenticate(ctx context.Context, token string) (result domain
 		must, err = tx.MustChangePassword(sess.PersonID)
 		return err
 	}); err != nil {
-		return domain.Actor{}, authnErr(err)
+		return "", nil, false, SessionWindow{}, authnErr(err)
 	}
 	now := s.now()
 	if sess.RevokedAt != nil || !now.Before(sess.ExpiresAt) || !now.Before(sess.CreatedAt.Add(maxAge)) ||
 		!now.Before(sess.LastSeenAt.Add(idle)) {
-		return domain.Actor{}, domain.ErrUnauthenticated
+		return "", nil, false, SessionWindow{}, domain.ErrUnauthenticated
 	}
+	return id, sess, must, SessionWindow{
+		CreatedAt:  sess.CreatedAt,
+		LastSeenAt: sess.LastSeenAt,
+		ExpiresAt:  sess.ExpiresAt,
+		Idle:       idle,
+		MaxAge:     maxAge,
+	}, nil
+}
+
+// SessionWindow returns the live timing window for token without refreshing
+// last_seen or recording authentication observations. Unknown, revoked or
+// expired sessions return domain.ErrUnauthenticated.
+func (s *Service) SessionWindow(ctx context.Context, token string) (SessionWindow, error) {
+	_, _, _, win, err := s.loadSession(ctx, token)
+	return win, err
+}
+
+// AuthenticateSession resolves a session token to an Actor together with the
+// session's effective timing window (including any shorter role-specific
+// lifetimes, SEC-003 / DEC-005). It has the same validation, last_seen refresh
+// and observability semantics as Authenticate.
+func (s *Service) AuthenticateSession(ctx context.Context, token string) (result domain.Actor, win SessionWindow, resultErr error) {
+	defer func() { s.observeAuthentication("session", resultErr) }()
+	id, sess, must, win, err := s.loadSession(ctx, token)
+	if err != nil {
+		return domain.Actor{}, SessionWindow{}, err
+	}
+	now := s.now()
 	if now.Sub(sess.LastSeenAt) > time.Minute {
-		_ = s.update(ctx, func(tx store.Tx) error { return tx.TouchSession(id, now) })
+		if err := s.update(ctx, func(tx store.Tx) error { return tx.TouchSession(id, now) }); err == nil {
+			win.LastSeenAt = now
+		}
 	}
-	return domain.Actor{PersonID: sess.PersonID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}, MustChangePassword: must, SessionID: id}, nil
+	return domain.Actor{PersonID: sess.PersonID, Scopes: []domain.Scope{domain.ScopeRead, domain.ScopeWrite}, MustChangePassword: must, SessionID: id}, win, nil
+}
+
+// Authenticate resolves a session token to an Actor. Revoked, idle-expired or
+// absolutely expired sessions are rejected (SEC-003). A person who holds the
+// administrator or reviewer role in any network gets the role-specific idle
+// and absolute lifetimes when those are shorter (Config.AdminSessionIdle and
+// friends, DEC-005); the role is judged on every request, so a role granted
+// after sign-in shortens the running session at once. last_seen is refreshed
+// at most once a minute.
+func (s *Service) Authenticate(ctx context.Context, token string) (domain.Actor, error) {
+	a, _, err := s.AuthenticateSession(ctx, token)
+	return a, err
 }
 
 // Logout revokes the session behind token. Unknown tokens are ignored.

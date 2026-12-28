@@ -86,12 +86,39 @@ func (s *server) passwordPost(w http.ResponseWriter, r *http.Request, c *rc) {
 
 // expiry returns the Unix time at which the current session is expected to
 // end and whether staying active can extend it (UX-030). It is advisory: the
-// service decides. The absolute limit comes from the signed start cookie.
-func (s *server) expiry(r *http.Request) (at int64, extendable, ok bool) {
+// service decides. When win is present it uses the session's effective idle
+// and absolute lifetimes (including shorter administrator or reviewer limits,
+// SEC-003 / DEC-005) without disclosing which role shortened them.
+func (s *server) expiry(r *http.Request, win *service.SessionWindow) (at int64, extendable, ok bool) {
 	if s.opts.SessionIdle <= 0 || s.opts.Edge.SessionToken(r) == "" {
 		return 0, false, false
 	}
 	now := s.opts.Clock.Now()
+	if win != nil {
+		effIdle := s.opts.SessionIdle
+		if win.Idle > 0 && win.Idle < effIdle {
+			effIdle = win.Idle
+		}
+		effMax := win.MaxAge
+		if s.opts.SessionMax > 0 && (effMax <= 0 || s.opts.SessionMax < effMax) {
+			effMax = s.opts.SessionMax
+		}
+		base := win.LastSeenAt
+		if base.IsZero() {
+			base = now
+		}
+		idleEnd := base.Add(effIdle)
+		absEnd := win.ExpiresAt
+		if effMax > 0 {
+			if capEnd := win.CreatedAt.Add(effMax); absEnd.IsZero() || capEnd.Before(absEnd) {
+				absEnd = capEnd
+			}
+		}
+		if !absEnd.IsZero() && !idleEnd.Before(absEnd) {
+			return absEnd.Unix(), false, true
+		}
+		return idleEnd.Unix(), true, true
+	}
 	end, extendable := now.Add(s.opts.SessionIdle), true
 	if c, err := r.Cookie(cookieStart); err == nil && s.opts.SessionMax > 0 {
 		v, sig, found := strings.Cut(c.Value, ".")
@@ -105,11 +132,11 @@ func (s *server) expiry(r *http.Request) (at int64, extendable, ok bool) {
 }
 
 // sessionExtend is the target of the "Stay signed in" button. Reaching it
-// already refreshed the session's idle timer (Authenticate); it reports the
-// new expected end.
+// already refreshed the session's idle timer (AuthenticateSession); it reports
+// the new expected end.
 func (s *server) sessionExtend(w http.ResponseWriter, r *http.Request, c *rc) {
 	c.loadDisplayZone()
-	at, ext, ok := s.expiry(r)
+	at, ext, ok := s.expiry(r, c.session)
 	w.Header().Set("Content-Type", "application/json")
 	if !ok {
 		http.Error(w, `{"error":"unavailable"}`, http.StatusNotFound)
