@@ -221,6 +221,10 @@ func ComputeCirculationMetrics(p CirculationPolicy, accounts []AccountSnapshot, 
 		if err != nil {
 			return CirculationMetrics{}, err
 		}
+	} else if totalDebt.Sign() > 0 {
+		// Posted debt against zero aggregate capacity is at/beyond full
+		// utilization, matching the per-account EffectiveLimit == 0 check.
+		aggUtilBP = BPScale
 	}
 	utilStatus := "normal"
 	switch {

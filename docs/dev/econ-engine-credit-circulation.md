@@ -128,8 +128,12 @@ encoded as a named constructor:
   negative balances). `TotalPositiveMinor + TotalNegativeMinor + SystemBalanceMinor == 0`
   whenever `ZeroSumOK == true`.
 - `AggregateUtilizationBP = floor(TotalDebtUtilizedMinor * 10000 / TotalCreditCapacityMinor)`
-  (`0` when capacity is `0`). `UtilizationStatus` is `"normal"`, `"high"`
-  (`>= HighUtilizationBP`), or `"critical"` (`>= CriticalUtilizationBP`).
+  when `TotalCreditCapacityMinor > 0`; when `TotalCreditCapacityMinor == 0`, it
+  is `10000` (`BPScale`) if `TotalDebtUtilizedMinor > 0` (matching the per-account
+  `EffectiveLimit == 0` at-limit rule so `UtilizationStatus` deterministically
+  reports `"critical"`), or `0` if `TotalDebtUtilizedMinor == 0` (`"normal"`).
+  `UtilizationStatus` is `"normal"`, `"high"` (`>= HighUtilizationBP`), or
+  `"critical"` (`>= CriticalUtilizationBP`).
 - `VelocityBP = floor(CompletedTradeVolume * 10000 / TotalPositiveMinor)`;
   `VelocityDefined = false` when suppressed or `TotalPositiveMinor <= 0`.
   For multi-snapshot windows, a future caller can supply window-averaged positive

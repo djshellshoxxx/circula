@@ -1,8 +1,6 @@
 package web
 
 import (
-	"net/http"
-
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 	"github.com/djshellshoxxx/circula/internal/web/messages"
@@ -119,45 +117,4 @@ func buildBalanceContext(c *rc, b *service.BalanceView) *balanceContext {
 		return nil
 	}
 	return bc
-}
-
-// dashboardMemberUX serves GET /n/{slug}/{$} with the same read-only service
-// calls as dashboard plus CardContext for personal limit and restriction clarity.
-func (s *server) dashboardMemberUX(w http.ResponseWriter, r *http.Request, c *rc) {
-	d := &dash{}
-	b, err := s.svc.GetBalance(r.Context(), c.actor, c.netID())
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	d.Card = makeCard(b, c.Net.Policy.CurrencyName)
-	d.CardContext = buildBalanceContext(c, b)
-	pending, perr := c.allPending()
-	d.Notices = c.announcementRows()
-	recent, rerr := s.svc.ListTransactions(r.Context(), c.actor, c.netID(), nil, service.Page{Limit: 30})
-	if perr != nil || rerr != nil {
-		d.Err = messages.Text("home.activity_unavailable")
-	}
-	if act, aerr := s.memberActivity(r.Context(), c, s.opts.Clock.Now()); aerr != nil {
-		d.Err = messages.Text("home.activity_unavailable")
-	} else {
-		d.Activity = act
-	}
-	d.Onboard = c.onboarding(d.Activity)
-	n := c.memberNames()
-	for _, t := range pending {
-		row := c.row(t, n)
-		if row.Needs {
-			d.Needs = append(d.Needs, row)
-		} else {
-			d.Outgoing = append(d.Outgoing, row)
-		}
-	}
-	for _, t := range recent {
-		row := c.row(t, n)
-		if !row.Needs && !row.Pending && len(d.Recent) < 5 {
-			d.Recent = append(d.Recent, row)
-		}
-	}
-	s.render(w, r, c, "dashboard", 200, &page{Title: messages.Text("navigation.home"), D: d, Warn: c.limitNotice()})
 }

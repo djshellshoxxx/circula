@@ -311,6 +311,78 @@ func TestComputeCirculationMetricsReservedAndUtilizationAlerts(t *testing.T) {
 	}
 }
 
+func TestComputeCirculationMetricsZeroCapacityUtilization(t *testing.T) {
+	p := fixtureCirculationPolicy() // MinCohort=10, High=8000, Critical=9500
+
+	// totalCap == 0 && totalDebt > 0 -> AggregateUtilizationBP == BPScale, UtilizationStatus == "critical".
+	debtAccs := make([]AccountSnapshot, 0, 11)
+	for i := 0; i < 10; i++ {
+		bal := int64(1000)
+		if i%2 == 1 {
+			bal = -1000
+		}
+		debtAccs = append(debtAccs, AccountSnapshot{
+			ID:             fmt.Sprintf("zc%02d", i+1),
+			Balance:        bal,
+			EffectiveLimit: 0,
+		})
+	}
+	debtAccs = append(debtAccs, AccountSnapshot{ID: "sys", Balance: 0, IsSystem: true})
+
+	mDebt, err := ComputeCirculationMetrics(p, debtAccs, WindowTradeSummary{EligibleMembers: 10})
+	if err != nil {
+		t.Fatalf("zero capacity with debt: %v", err)
+	}
+	if !mDebt.ZeroSumOK || mDebt.TotalCreditCapacityMinor != 0 || mDebt.TotalDebtUtilizedMinor != 5000 {
+		t.Fatalf("zero capacity with debt totals: %+v", mDebt)
+	}
+	if mDebt.AggregateUtilizationBP != BPScale || mDebt.UtilizationStatus != "critical" {
+		t.Fatalf("zero capacity with debt utilization = %d / %q, want %d / %q",
+			mDebt.AggregateUtilizationBP, mDebt.UtilizationStatus, BPScale, "critical")
+	}
+	if mDebt.AtLimitCount != 5 {
+		t.Fatalf("zero capacity with debt AtLimitCount = %d, want 5", mDebt.AtLimitCount)
+	}
+
+	// Boundary policy where CriticalUtilizationBP == BPScale must still report "critical".
+	pMaxCrit := p
+	pMaxCrit.CriticalUtilizationBP = BPScale
+	mDebtMax, err := ComputeCirculationMetrics(pMaxCrit, debtAccs, WindowTradeSummary{EligibleMembers: 10})
+	if err != nil {
+		t.Fatalf("zero capacity with debt (max critical threshold): %v", err)
+	}
+	if mDebtMax.AggregateUtilizationBP != BPScale || mDebtMax.UtilizationStatus != "critical" {
+		t.Fatalf("max critical threshold utilization = %d / %q, want %d / %q",
+			mDebtMax.AggregateUtilizationBP, mDebtMax.UtilizationStatus, BPScale, "critical")
+	}
+
+	// totalCap == 0 && totalDebt == 0 -> AggregateUtilizationBP == 0, UtilizationStatus == "normal".
+	zeroAccs := make([]AccountSnapshot, 0, 11)
+	for i := 0; i < 10; i++ {
+		zeroAccs = append(zeroAccs, AccountSnapshot{
+			ID:             fmt.Sprintf("zn%02d", i+1),
+			Balance:        0,
+			EffectiveLimit: 0,
+		})
+	}
+	zeroAccs = append(zeroAccs, AccountSnapshot{ID: "sys", Balance: 0, IsSystem: true})
+
+	mZero, err := ComputeCirculationMetrics(p, zeroAccs, WindowTradeSummary{EligibleMembers: 10})
+	if err != nil {
+		t.Fatalf("zero capacity without debt: %v", err)
+	}
+	if !mZero.ZeroSumOK || mZero.TotalCreditCapacityMinor != 0 || mZero.TotalDebtUtilizedMinor != 0 {
+		t.Fatalf("zero capacity without debt totals: %+v", mZero)
+	}
+	if mZero.AggregateUtilizationBP != 0 || mZero.UtilizationStatus != "normal" {
+		t.Fatalf("zero capacity without debt utilization = %d / %q, want 0 / %q",
+			mZero.AggregateUtilizationBP, mZero.UtilizationStatus, "normal")
+	}
+	if mZero.AtLimitCount != 0 || mZero.NearLimitCount != 0 {
+		t.Fatalf("zero capacity without debt limit counts = %d/%d, want 0/0", mZero.AtLimitCount, mZero.NearLimitCount)
+	}
+}
+
 func TestComputeCirculationMetricsSeededProperties(t *testing.T) {
 	const seed1, seed2 uint64 = 0xC1AC_0001, 0xC1AC_0002
 	t.Logf("using deterministic seeds %#x %#x", seed1, seed2)

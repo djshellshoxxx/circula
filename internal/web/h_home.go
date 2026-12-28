@@ -18,7 +18,7 @@ const perPage = 25
 
 func (s *server) homeRoutes() {
 	s.mux.HandleFunc("GET /{$}", s.home)
-	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboardMemberUX))
+	s.mux.HandleFunc("GET /n/{slug}/{$}", s.netH(s.dashboard))
 	s.mux.HandleFunc("GET /n/{slug}/about", s.netH(s.aboutNetwork))
 	s.mux.HandleFunc("GET /n/{slug}/history", s.netH(s.history))
 	s.mux.HandleFunc("GET /n/{slug}/audit", s.netH(s.myAuditPage)) // FR-082
@@ -310,6 +310,7 @@ func (s *server) dashboard(w http.ResponseWriter, r *http.Request, c *rc) {
 		return
 	}
 	d.Card = makeCard(b, c.Net.Policy.CurrencyName)
+	d.CardContext = buildBalanceContext(c, b)
 	// Open proposals come from a filtered query, so an old proposal is never
 	// hidden behind a window of newer activity (WEB-02, FR-053).
 	pending, perr := c.allPending()
