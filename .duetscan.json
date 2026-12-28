@@ -1,7 +1,7 @@
 {
   "about": "Open issues found by the nightly Duet scan. Fix one, then delete its object from issues. Keep the file valid JSON.",
   "repo": "djshellshoxxx/circula",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "scanned": {
     "main": "92e00eb4d805d62d62c84956b86c43b3b71a4350",
     "prs": {
@@ -22,9 +22,13 @@
       "230": "df54156ba2515fa20f44263c547889aa9dfa65a5",
       "234": "6ad5a5153fc7c1960ce6c2a0e548b3ed0255421a",
       "225": "370cadf45ebdb1a11268532d4e290a5092979268",
-      "226": "2e61aeda5659250b401ba56eb21d7a4021e0a44a"
+      "226": "2e61aeda5659250b401ba56eb21d7a4021e0a44a",
+      "220": "ec4aae13da8ff375c08846915d19acd6fdedc9cf",
+      "231": "ce0765cc7e7ce9c6780dcf81889887c6e7ca270e",
+      "235": "08b2aafad1da3efe09db253c35e725cff39bd5b0",
+      "236": "b3eb1f6aed5ae562d5cdc7259d3b0c667b579959"
     },
-    "notes": "Main covered: service layer (posting, disputes, adjustments, membership, joining, limits, reports, announcements, recovery, erasure), web handlers, much of the API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader. Added 2026-12-27: export service, writers, SQL, API and web wiring, spool and verify-export; mfa service, login step and web handlers; backup, restore, backup-status, work lease and database swap commands; import-network command and internal/netimport relation checks, metadata and insert logic. PR diffs read: non-test Go of 208-212, 214-217 and 228-230; non-test Rust of 222-224; 225 script; 226 non-test Rust (last lines of eval.rs unread). Partly read: 209 (last helpers unread), 216 (part of backup_verify unread), 217 (diag-report, storage-report, filesystem and lock-probe helpers and store inspection unread), 224 (tests unread), 232 (only internal/store/sqlite_verify.go read, so not in the prs list). Not covered on main: netimport archive parsing (row parsers, zip and directory sources, credit witness, audit subjects), backup_rollback.go, backupcrypt.go, snapshot.go, scripts/read-export.py, store SQL in depth, internal/econ, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: PRs 219 (skimmed only), 220, 221, 231, 232 (statecommit, disclosure, circula-verify-proto, integrity report); consolidation PRs 213 and 218 were checked only for carried-over findings. 177 (owner hold), dependabot and docs-only PRs skipped."
+    "notes": "Main covered: service layer, web handlers, much of API and CLI, message keys, route and OpenAPI match, config readers, script and workflow references, site loader; export, spool, verify-export; mfa; backup, restore, backup-status, work lease, database swap; import-network and internal/netimport (relations, metadata, insert; added 2026-12-28: zip and directory sources, manifest, all row parsers); internal/econ non-test Go incl. sim (added 2026-12-28; no service, API or CLI caller by design; of the conformance adapters only budget was read). PRs read, non-test code: 208-212, 214-217, 222-226, 228-230, 234; added 2026-12-28: 220 (src only, its two new integration test files unread), 231 (statecommit; tests only skimmed), 235, 236. Partly read: 209 (last helpers), 216 (part of backup_verify), 217 (diag-report, storage-report, filesystem and lock-probe helpers, store inspection), 226 (last lines of eval.rs), 232 (only internal/store/sqlite_verify.go; not in prs list). Not covered on main: netimport credit witness and audit subjects, backup_rollback.go, backupcrypt.go, snapshot.go, scripts/read-export.py, store SQL in depth, most of the Rust SDK, e2e tests, script logic, deploy. Not reviewed: 219 (skimmed), 221, 232 (disclosure, circula-verify-proto, verifyevidence, integrity report); 213 and 218 checked only for carried-over findings. Skipped: 177 (owner hold), dependabot, docs-only PRs."
   },
   "issues": [
     {
@@ -338,6 +342,45 @@
       "title": "Hardened ledger checks are not applied to the import check before commit",
       "description": "This PR makes txImpl.TxProblems and ReversalMismatches stricter, for example reporting status reversed when reversed_total is not the full amount, or a full reversed_total with another status. internal/netimport/import.go has its own copy of these queries in connLedgerReader (lines 1226 to 1335), used for the check inside the import transaction, and the PR leaves that copy unchanged. The archive verifier compares reversed_total with the reversals but not with the status. Such an archive passes the check, is committed, and then fails svc.VerifyLedger in runImportNetwork, so the command exits with an error while the network stays in the database. GOV-022 requires the import to be all-or-nothing.",
       "suggested_fix": "Share one implementation of the ledger queries between txImpl and connLedgerReader, or port the new checks to the importer. Add an import test with an inconsistent reversed status that must leave no rows behind."
+    },
+    {
+      "id": "duet-bd6659c7b4",
+      "type": "bug",
+      "severity": "medium",
+      "branch": "dot/duetscan-import-lifecycle-guard-20261227",
+      "pr": 236,
+      "date_found": "2026-12-28",
+      "file": "internal/netimport/import.go",
+      "line": 229,
+      "title": "Import guard refuses closed networks that were suspended when they closed",
+      "description": "checkImportLifecycle clears closureScheduled when it reads network.closed, but leaves adminSuspended and platformSuspended set. The scheduled closure job (finaliseOne in internal/service/closure_schedule.go) closes a network whose status is active even while a suspension is in place, and it writes no resume event and does not lift the suspension. The full export of such a network therefore ends with network.suspended followed by network.closed, and the new check refuses it as an active suspension. On main the same archive imports as a closed network, where trading is off anyway, so this is a regression for archived networks.",
+      "suggested_fix": "Reset adminSuspended and platformSuspended as well when network.closed is read. Add a test that suspends a network, lets its scheduled closure finish, exports it and imports it as closed."
+    },
+    {
+      "id": "duet-66eba75a2c",
+      "type": "missing_wiring",
+      "severity": "low",
+      "branch": "dot/duetscan-import-lifecycle-guard-20261227",
+      "pr": 236,
+      "date_found": "2026-12-28",
+      "file": "internal/netimport/import.go",
+      "line": 99,
+      "title": "import-network -verify-only passes an archive that the import will refuse",
+      "description": "The new lifecycle check is called only from ImportVerified. The -verify-only branch of runImportNetwork (cmd/circula/import_network.go) returns after netimport.VerifyArchive and never reaches it. For an archive with an active suspension or scheduled closure, the command prints \"export verified ... status active\" and exits 0, and with -json it reports ok true. The operator learns that the archive cannot be imported only when running the real import.",
+      "suggested_fix": "Export the lifecycle check and call it in the -verify-only branch too, or store its result on VerifiedArchive, and report the restriction in both the text and the JSON output. Add a command test for a suspended network."
+    },
+    {
+      "id": "duet-92ac78dc9d",
+      "type": "incomplete_feature",
+      "severity": "medium",
+      "branch": "proto/swarm-a-verifiable-state",
+      "pr": 231,
+      "date_found": "2026-12-28",
+      "file": "internal/statecommit/commitment.go",
+      "line": 623,
+      "title": "Ledger transition chain breaks when anything other than a posting changes the state",
+      "description": "VerifyTransitionChain requires each prev_commitment_hash to equal the previous next_commitment_hash, and every LedgerTransition must be a posted transaction with the next ledger_seq. The commitment hash also covers the accounts root, account count, audit_seq and audit root. In a real network a member joining, a role change or a policy change adds an account or audit events between two postings, so the commitment before the next posting differs from the one after the last posting. No transition type can record that step, and the check fails with ErrTransitionChainBroken on an honest history. The test fixture hides this because it creates all accounts at genesis and adds audit events only together with a posting. Consolidation PR #232 carries the same code, and nothing outside tests calls the function in either PR.",
+      "suggested_fix": "Add a transition kind for state changes without a posting (same ledger_seq, audit_seq that advances, no payer, payee or amount), or link transitions by a hash that covers only ledger state. Add a test with a member joining between two trades, and correct the claims in doc.go if the scope stays limited to postings."
     }
   ]
 }
