@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
@@ -46,10 +47,13 @@ func (t *txImpl) AuditHead(netID string) (int64, string, bool, error) {
 	var seq int64
 	var hash string
 	err := t.row(`SELECT seq, hash FROM audit_heads WHERE network_id = ?`, netID).Scan(&seq, &hash)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", false, nil
 	}
-	return seq, hash, err == nil, err
+	if err != nil {
+		return 0, "", false, err
+	}
+	return seq, hash, true, nil
 }
 
 // CountAuditSince counts a scope's events with the given action and actor at

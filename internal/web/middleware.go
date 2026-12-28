@@ -10,6 +10,8 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+
+	"github.com/djshellshoxxx/circula/internal/httpx"
 )
 
 type ctxKey int
@@ -44,7 +46,7 @@ func (s *server) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := r.Header.Get("X-Request-Id")
 		if !reqIDPattern.MatchString(id) {
-			id = randHex(8)
+			id = httpx.NewRequestID()
 		}
 		h := w.Header()
 		h.Set("Content-Security-Policy", csp)

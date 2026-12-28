@@ -1,23 +1,17 @@
 package api
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/djshellshoxxx/circula/internal/httpx"
 )
 
 var ridPattern = regexp.MustCompile(`^[A-Za-z0-9._-]{8,64}$`)
-
-func newRequestID() string {
-	b := make([]byte, 16)
-	_, _ = rand.Read(b)
-	return hex.EncodeToString(b)
-}
 
 // credentialParams are query names that must never carry credentials (API-012).
 var credentialParams = []string{"token", "access_token", "api_key", "apikey", "session", "session_id",
@@ -29,7 +23,7 @@ func (s *server) edge(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rid := r.Header.Get("X-Request-Id")
 		if !ridPattern.MatchString(rid) {
-			rid = newRequestID()
+			rid = httpx.NewRequestID()
 		}
 		h := w.Header()
 		h.Set("X-Request-Id", rid)

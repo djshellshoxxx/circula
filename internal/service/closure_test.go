@@ -329,3 +329,41 @@ func TestChallengeRemovalAndLimit(t *testing.T) {
 	id = tu.Must(w.challenge(w.a, service.ChallengeCreditLimit, ""))
 	noErr(t, w.decideChallenge(rev, id, service.ChallengeRejected, "limit stands"))
 }
+
+func TestChallengeReasonValidation(t *testing.T) {
+	w := newWorld(t, nil)
+	lim := int64(100)
+	tu.Must(0, w.Svc.SetCreditLimit(w.Ctx, w.admin, w.net.ID, service.SetLimitInput{MemberID: w.aM.ID, Limit: &lim, Reason: "risk"}))
+
+	// Blank and whitespace-only reasons return validation error with "required".
+	for _, blank := range []string{"", "   \t\n"} {
+		_, err := w.Svc.OpenChallenge(w.Ctx, w.a, w.net.ID, service.ChallengeInput{
+			Kind:   service.ChallengeCreditLimit,
+			Reason: blank,
+		})
+		wantCode(t, err, domain.ErrValidation)
+		if !strings.Contains(err.Error(), "required") {
+			t.Fatalf("blank reason error = %v, want 'required'", err)
+		}
+	}
+
+	// Reason up to 2000 runes (OpenAPI maxLength: 2000) succeeds and is trimmed.
+	longOK := strings.Repeat("a", 600)
+	ch, err := w.Svc.OpenChallenge(w.Ctx, w.a, w.net.ID, service.ChallengeInput{
+		Kind:   service.ChallengeCreditLimit,
+		Reason: "  " + longOK + "  ",
+	})
+	if err != nil {
+		t.Fatalf("600-rune challenge reason refused: %v", err)
+	}
+	if ch.Reason != longOK {
+		t.Fatalf("stored reason not trimmed: len=%d", len(ch.Reason))
+	}
+
+	// Reason exceeding 2000 runes is refused.
+	_, err = w.Svc.OpenChallenge(w.Ctx, w.a, w.net.ID, service.ChallengeInput{
+		Kind:   service.ChallengeCreditLimit,
+		Reason: strings.Repeat("b", 2001),
+	})
+	wantCode(t, err, domain.ErrValidation)
+}

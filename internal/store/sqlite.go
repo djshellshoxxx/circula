@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/djshellshoxxx/circula/internal/domain"
+	"github.com/djshellshoxxx/circula/internal/integrity"
 	sqlite "modernc.org/sqlite" // pure-Go driver, no cgo (DEC-001)
 )
 
@@ -241,6 +242,13 @@ func (s *SQLite) run(ctx context.Context, begin string, readOnly bool, fn func(T
 	return nil
 }
 
+// RollbackOrDiscard rolls back the active transaction on conn, discarding the
+// pooled connection if cleanup fails so no uncertain transaction is returned
+// to the pool.
+func RollbackOrDiscard(conn *sql.Conn) {
+	rollbackOrDiscard(conn)
+}
+
 // rollbackOrDiscard leaves no uncertain transaction available to the next
 // pooled request, even if cleanup fails or the caller's context was cancelled.
 // The original operation error or panic remains the caller's result.
@@ -248,6 +256,13 @@ func rollbackOrDiscard(conn *sql.Conn) {
 	if _, err := conn.ExecContext(context.Background(), "ROLLBACK"); err != nil {
 		_ = conn.Raw(func(any) error { return driver.ErrBadConn })
 	}
+}
+
+// NewConnLedgerReader adapts an open *sql.Conn (such as a caller's uncommitted
+// transaction) to integrity.LedgerReader using the canonical SQLite verification
+// queries.
+func NewConnLedgerReader(ctx context.Context, conn *sql.Conn) integrity.LedgerReader {
+	return &txImpl{ctx: ctx, q: conn}
 }
 
 type querier interface {

@@ -88,11 +88,8 @@ func (s *Service) OpenChallenge(ctx context.Context, actor domain.Actor, netID s
 		if p.member == nil || p.member.Status == domain.MemberPending {
 			return domain.Forbidden("membership cannot perform this action")
 		}
-		reason := strings.TrimSpace(in.Reason)
-		if reason == "" {
-			return domain.Invalid("reason", "required")
-		}
-		if err := boundedText("reason", reason, maxTextLen); err != nil {
+		reason, err := requireReasonMax(in.Reason, maxTextLen)
+		if err != nil {
 			return err
 		}
 		me := p.member.ID

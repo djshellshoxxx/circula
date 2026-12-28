@@ -1462,6 +1462,10 @@ func verifyRelationsAndReconcile(v *VerifiedArchive) (*archiveIndex, error) {
 	}
 	for _, t := range v.Transactions {
 		if t.Kind == string(domain.KindReversal) {
+			if t.ReversedTotal != 0 || t.Status == string(domain.TxReversed) {
+				return nil, fail(ErrReconciliation, "invalid_reversal_status",
+					"reversal transaction %s cannot be reversed (status=%s, reversed_total=%d)", t.ID, t.Status, t.ReversedTotal)
+			}
 			continue
 		}
 		got := reversalSums[t.ID]
@@ -1471,6 +1475,14 @@ func verifyRelationsAndReconcile(v *VerifiedArchive) (*archiveIndex, error) {
 		if got.Cmp(big.NewInt(t.ReversedTotal)) != 0 {
 			return nil, fail(ErrReconciliation, "reversal_total_mismatch",
 				"transaction %s reversed_total %d does not match completed reversals sum %s", t.ID, t.ReversedTotal, got.String())
+		}
+		if t.Status == string(domain.TxReversed) && t.ReversedTotal != t.Amount {
+			return nil, fail(ErrReconciliation, "reversal_status_mismatch",
+				"transaction %s has status reversed but reversed_total %d != amount %d", t.ID, t.ReversedTotal, t.Amount)
+		}
+		if t.Status != string(domain.TxReversed) && t.ReversedTotal == t.Amount {
+			return nil, fail(ErrReconciliation, "reversal_status_mismatch",
+				"transaction %s has reversed_total %d == amount %d but status is %s", t.ID, t.ReversedTotal, t.Amount, t.Status)
 		}
 	}
 

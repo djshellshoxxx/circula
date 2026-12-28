@@ -1292,3 +1292,155 @@ func TestVerifyArchiveDirectoryRejectsSymlinkMembersAndMaxInt64Bounds(t *testing
 		}
 	})
 }
+
+func TestImportRefusesInconsistentReversedStatus(t *testing.T) {
+	fx := buildRichExportFixture(t)
+	ctx := context.Background()
+
+	assertZeroRows := func(t *testing.T, db *sql.DB) {
+		t.Helper()
+		for _, tbl := range []string{"networks", "persons", "members", "accounts", "transactions", "entries", "audit_events", "audit_heads"} {
+			var n int
+			if err := db.QueryRow(`SELECT COUNT(*) FROM ` + tbl).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if n != 0 {
+				t.Fatalf("table %s has %d leftover rows after refused import", tbl, n)
+			}
+		}
+	}
+
+	craftStatusZip := func(t *testing.T, match func(tx map[string]any) bool, newStatus string) string {
+		t.Helper()
+		files := extractZipMap(t, fx.zipData)
+		dec := json.NewDecoder(bytes.NewReader(files["full.json"]))
+		dec.UseNumber()
+		var doc map[string]any
+		if err := dec.Decode(&doc); err != nil {
+			t.Fatal(err)
+		}
+		tables := doc["tables"].(map[string]any)
+		txs := tables["transactions"].([]any)
+		patched := false
+		for _, raw := range txs {
+			tx := raw.(map[string]any)
+			if match(tx) {
+				tx["status"] = newStatus
+				patched = true
+				break
+			}
+		}
+		if !patched {
+			t.Fatal("fixture had no matching transaction to mutate")
+		}
+		fullBytes, err := json.Marshal(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files["full.json"] = fullBytes
+		zipBytes := rehashManifest(t, files, nil)
+		zipPath := filepath.Join(t.TempDir(), "inconsistent-reversed.zip")
+		if err := os.WriteFile(zipPath, zipBytes, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return zipPath
+	}
+
+	t.Run("archive_reversed_status_without_full_reversals", func(t *testing.T) {
+		zipPath := craftStatusZip(t, func(tx map[string]any) bool {
+			rt, _ := tx["reversed_total"].(json.Number).Int64()
+			return tx["kind"] == string(domain.KindTrade) && tx["status"] == string(domain.TxCompleted) && rt == 0
+		}, string(domain.TxReversed))
+
+		targetSt, _, clk := openFreshTarget(t)
+		before := tu.Snapshot(t, targetSt.DB())
+		_, err := netimport.ImportArchive(ctx, targetSt.DB(), zipPath, netimport.ImportOptions{
+			NetworkSlug: "bad-reversed-archive",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrReconciliation) || !strings.Contains(err.Error(), "reversal_status_mismatch") {
+			t.Fatalf("want ErrReconciliation(reversal_status_mismatch), got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("refused inconsistent-reversed archive mutated target database")
+		}
+		assertZeroRows(t, targetSt.DB())
+	})
+
+	t.Run("archive_full_reversals_without_reversed_status", func(t *testing.T) {
+		zipPath := craftStatusZip(t, func(tx map[string]any) bool {
+			amt, _ := tx["amount"].(json.Number).Int64()
+			rt, _ := tx["reversed_total"].(json.Number).Int64()
+			return tx["kind"] == string(domain.KindTrade) && tx["status"] == string(domain.TxReversed) && rt == amt
+		}, string(domain.TxCompleted))
+
+		targetSt, _, clk := openFreshTarget(t)
+		before := tu.Snapshot(t, targetSt.DB())
+		_, err := netimport.ImportArchive(ctx, targetSt.DB(), zipPath, netimport.ImportOptions{
+			NetworkSlug: "bad-completed-archive",
+			Now:         clk.Now,
+		})
+		if !errors.Is(err, netimport.ErrReconciliation) || !strings.Contains(err.Error(), "reversal_status_mismatch") {
+			t.Fatalf("want ErrReconciliation(reversal_status_mismatch), got %v", err)
+		}
+		if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+			t.Fatal("refused full-reversal completed archive mutated target database")
+		}
+		assertZeroRows(t, targetSt.DB())
+	})
+
+	// Prove the pre-commit store.NewConnLedgerReader check catches inconsistent
+	// reversed status even when ImportVerified is called directly and rolls back
+	// leaving zero rows behind (duet-a5a994fdee).
+	for _, tc := range []struct {
+		name      string
+		match     func(netimport.TransactionRecord) bool
+		newStatus string
+	}{
+		{
+			name: "post_verify_reversed_without_full_reversals",
+			match: func(tx netimport.TransactionRecord) bool {
+				return tx.Kind == string(domain.KindTrade) && tx.Status == string(domain.TxCompleted) && tx.ReversedTotal == 0
+			},
+			newStatus: string(domain.TxReversed),
+		},
+		{
+			name: "post_verify_full_reversals_without_reversed_status",
+			match: func(tx netimport.TransactionRecord) bool {
+				return tx.Kind == string(domain.KindTrade) && tx.Status == string(domain.TxReversed) && tx.ReversedTotal == tx.Amount
+			},
+			newStatus: string(domain.TxCompleted),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			verified, err := netimport.VerifyArchive(fx.zipPath, netimport.VerifyOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			patched := false
+			for i := range verified.Transactions {
+				if tc.match(verified.Transactions[i]) {
+					verified.Transactions[i].Status = tc.newStatus
+					patched = true
+					break
+				}
+			}
+			if !patched {
+				t.Fatal("fixture had no matching transaction to mutate")
+			}
+			targetSt, _, clk := openFreshTarget(t)
+			before := tu.Snapshot(t, targetSt.DB())
+			_, err = netimport.ImportVerified(ctx, targetSt.DB(), verified, netimport.ImportOptions{
+				NetworkSlug: "post-verify-rev-status",
+				Now:         clk.Now,
+			})
+			if !errors.Is(err, netimport.ErrPostVerifyFailed) {
+				t.Fatalf("want ErrPostVerifyFailed, got %v", err)
+			}
+			if after := tu.Snapshot(t, targetSt.DB()); !reflect.DeepEqual(after, before) {
+				t.Fatal("failed post-verify import left partial rows in target database")
+			}
+			assertZeroRows(t, targetSt.DB())
+		})
+	}
+}

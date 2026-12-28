@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
@@ -145,6 +146,34 @@ func collect[T any](c *reqCtx, p pageReq, fetch func(pg service.Page) ([]T, erro
 		return out, &n, nil
 	}
 	return out, nil, nil
+}
+
+// serveAuditPage paginates sequence-ordered audit events using signed decimal
+// sequence cursors.
+func serveAuditPage(c *reqCtx, p pageReq, fetch func(afterSeq int64, limit int) ([]*domain.AuditEvent, error)) error {
+	var afterSeq int64
+	if p.after != "" {
+		n, err := strconv.ParseInt(p.after, 10, 64)
+		if err != nil || n < 0 {
+			return &apiError{status: 400, code: "invalid-cursor", detail: "cursor is not valid for this request"}
+		}
+		afterSeq = n
+	}
+	rows, err := fetch(afterSeq, p.limit+1)
+	if err != nil {
+		return err
+	}
+	var next *string
+	if len(rows) > p.limit {
+		rows = rows[:p.limit]
+		n := c.s.sealCursor(strconv.FormatInt(rows[len(rows)-1].Seq, 10), p.filter)
+		next = &n
+	}
+	out := make([]auditDTO, 0, len(rows))
+	for _, e := range rows {
+		out = append(out, toAudit(e))
+	}
+	return listOK(c, out, next)
 }
 
 func ok(c *reqCtx, status int, v any) error {

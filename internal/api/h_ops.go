@@ -3,6 +3,7 @@ package api
 import (
 	"time"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
@@ -65,29 +66,11 @@ func (s *server) auditList(c *reqCtx) error {
 	if err != nil {
 		return err
 	}
-	if p.after != "" {
-		n, ok := atoiNonNeg(p.after)
-		if !ok {
-			return &apiError{status: 400, code: "invalid-cursor", detail: "cursor is not valid for this request"}
-		}
-		q.AfterSeq = int64(n)
-	}
-	q.Limit = p.limit + 1
-	rows, err := s.svc.ListAudit(c.r.Context(), c.actor, c.netID, q)
-	if err != nil {
-		return err
-	}
-	var next *string
-	if len(rows) > p.limit {
-		rows = rows[:p.limit]
-		n := s.sealCursor(itoa(int(rows[len(rows)-1].Seq)), p.filter)
-		next = &n
-	}
-	out := make([]auditDTO, 0, len(rows))
-	for _, e := range rows {
-		out = append(out, toAudit(e))
-	}
-	return listOK(c, out, next)
+	return serveAuditPage(c, p, func(afterSeq int64, limit int) ([]*domain.AuditEvent, error) {
+		q.AfterSeq = afterSeq
+		q.Limit = limit
+		return s.svc.ListAudit(c.r.Context(), c.actor, c.netID, q)
+	})
 }
 
 type checkDTO struct {

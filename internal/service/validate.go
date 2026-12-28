@@ -30,14 +30,21 @@ func cleanName(n string) (string, error) {
 
 // requireReason enforces a mandatory bounded reason (adjustments, overrides, suspensions...).
 func requireReason(r string) error {
+	_, err := requireReasonMax(r, maxReasonLen)
+	return err
+}
+
+// requireReasonMax trims r, enforces that it is non-empty, and bounds its rune
+// count to max.
+func requireReasonMax(r string, max int) (string, error) {
 	r = strings.TrimSpace(r)
 	if r == "" {
-		return domain.Invalid("reason", "required")
+		return "", domain.Invalid("reason", "required")
 	}
-	if utf8.RuneCountInString(r) > maxReasonLen {
-		return domain.Invalid("reason", "too long")
+	if err := boundedText("reason", r, max); err != nil {
+		return "", err
 	}
-	return nil
+	return r, nil
 }
 
 func boundedText(field, v string, max int) error {

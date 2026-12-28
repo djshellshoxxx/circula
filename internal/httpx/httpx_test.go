@@ -133,3 +133,19 @@ func TestIsBusy(t *testing.T) {
 		}
 	}
 }
+
+func TestNewRequestID(t *testing.T) {
+	a := NewRequestID()
+	b := NewRequestID()
+	if len(a) != 32 || len(b) != 32 {
+		t.Fatalf("unexpected request id lengths: %q, %q", a, b)
+	}
+	if a == b {
+		t.Fatalf("duplicate request ids generated: %q", a)
+	}
+	for _, c := range a {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			t.Fatalf("non-hex byte %q in request id %q", c, a)
+		}
+	}
+}

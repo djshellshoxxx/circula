@@ -108,37 +108,9 @@ func validateRollbackAnchor(a *RollbackAnchor) (time.Time, error) {
 // fields, invalid values, tampered HMAC, wrong key, an unsigned anchor when
 // key is non-empty, or a signed anchor when key is empty.
 func LoadRollbackAnchor(path string, key []byte) (*RollbackAnchor, error) {
-	fi, err := os.Lstat(path) // #nosec G703 -- path is the operator-configured rollback anchor file; Lstat does not follow symlinks.
+	b, err := readBoundedRegularFile(path, maxRollbackAnchorBytes)
 	if err != nil {
-		return nil, fmt.Errorf("read rollback anchor: %w", err)
-	}
-	if fi.Mode()&os.ModeSymlink != 0 {
-		return nil, fmt.Errorf("rollback anchor %s must not be a symlink", filepath.Base(path))
-	}
-	if !fi.Mode().IsRegular() {
-		return nil, fmt.Errorf("rollback anchor %s is not a regular file", filepath.Base(path))
-	}
-	if fi.Size() > maxRollbackAnchorBytes {
-		return nil, fmt.Errorf("rollback anchor %s exceeds maximum size (%d bytes)", filepath.Base(path), maxRollbackAnchorBytes)
-	}
-	f, err := os.Open(path) // #nosec G703 -- path was verified as a non-symlink regular file above and identity-checked below.
-	if err != nil {
-		return nil, fmt.Errorf("read rollback anchor: %w", err)
-	}
-	defer func() { _ = f.Close() }()
-	openFI, err := f.Stat()
-	if err != nil {
-		return nil, fmt.Errorf("stat rollback anchor: %w", err)
-	}
-	if !openFI.Mode().IsRegular() || !os.SameFile(fi, openFI) {
-		return nil, fmt.Errorf("rollback anchor %s changed during open or is not a regular file", filepath.Base(path))
-	}
-	b, err := io.ReadAll(io.LimitReader(f, maxRollbackAnchorBytes+1))
-	if err != nil {
-		return nil, fmt.Errorf("read rollback anchor: %w", err)
-	}
-	if len(b) > maxRollbackAnchorBytes {
-		return nil, fmt.Errorf("rollback anchor %s exceeds maximum size (%d bytes)", filepath.Base(path), maxRollbackAnchorBytes)
+		return nil, fmt.Errorf("rollback anchor: %w", err)
 	}
 	var a *RollbackAnchor
 	dec := json.NewDecoder(bytes.NewReader(b))

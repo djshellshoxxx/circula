@@ -2,11 +2,9 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"log/slog"
 	"net"
@@ -18,6 +16,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/djshellshoxxx/circula/internal/httpx"
 )
 
 // opsServer wires the HTTP edge: request policy (ID, body limit, deadline),
@@ -73,7 +73,7 @@ func (o *opsServer) observe(next http.Handler) http.Handler {
 		start := time.Now()
 		reqID := r.Header.Get("X-Request-Id")
 		if !validRequestID(reqID) {
-			reqID = newRequestID()
+			reqID = httpx.NewRequestID()
 			r.Header.Set("X-Request-Id", reqID)
 		}
 		w.Header().Set("X-Request-Id", reqID)
@@ -294,14 +294,6 @@ var requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9._-]{8,64}$`)
 
 // validRequestID accepts a caller-supplied ID only in requestIDPattern form.
 func validRequestID(id string) bool { return requestIDPattern.MatchString(id) }
-
-func newRequestID() string {
-	b := make([]byte, 12)
-	if _, err := rand.Read(b); err != nil {
-		return "req-unavailable"
-	}
-	return hex.EncodeToString(b)
-}
 
 // statusRecorder captures the status code and passes Flush and Unwrap through.
 type statusRecorder struct {

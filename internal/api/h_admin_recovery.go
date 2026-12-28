@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 
+	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/service"
 )
 
@@ -94,27 +95,10 @@ func (s *server) listAdminRecoveryEvents(c *reqCtx) error {
 	if err != nil {
 		return err
 	}
-	q := service.AuditQuery{Limit: p.limit + 1}
-	if p.after != "" {
-		n, ok := atoiNonNeg(p.after)
-		if !ok {
-			return &apiError{status: 400, code: "invalid-cursor", detail: "cursor is not valid for this request"}
-		}
-		q.AfterSeq = int64(n)
-	}
-	rows, err := s.svc.ListAdminRecoveryEvents(c.r.Context(), c.actor, c.netID, q)
-	if err != nil {
-		return err
-	}
-	var next *string
-	if len(rows) > p.limit {
-		rows = rows[:p.limit]
-		n := s.sealCursor(itoa(int(rows[len(rows)-1].Seq)), p.filter)
-		next = &n
-	}
-	out := make([]auditDTO, 0, len(rows))
-	for _, e := range rows {
-		out = append(out, toAudit(e))
-	}
-	return listOK(c, out, next)
+	return serveAuditPage(c, p, func(afterSeq int64, limit int) ([]*domain.AuditEvent, error) {
+		return s.svc.ListAdminRecoveryEvents(c.r.Context(), c.actor, c.netID, service.AuditQuery{
+			AfterSeq: afterSeq,
+			Limit:    limit,
+		})
+	})
 }

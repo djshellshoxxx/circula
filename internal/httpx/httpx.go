@@ -7,9 +7,11 @@ package httpx
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"net"
 	"net/http"
@@ -246,4 +248,14 @@ func SafeNext(next string) string {
 		return ""
 	}
 	return next
+}
+
+// NewRequestID returns a freshly generated 128-bit lowercase hex request
+// identifier matching the edge X-Request-Id format (^[A-Za-z0-9._-]{8,64}$).
+func NewRequestID() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return "req-unavailable"
+	}
+	return hex.EncodeToString(b[:])
 }

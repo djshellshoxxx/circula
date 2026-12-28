@@ -102,24 +102,36 @@ func (t *txImpl) sumSaturating(table, col, netID string) (int64, error) {
 }
 
 func (t *txImpl) ReversalMismatches(netID string) ([]string, error) {
-	rows, err := t.query(`SELECT o.id, o.reversed_total,
+	rows, err := t.query(`SELECT o.id, o.status, o.amount, o.reversed_total,
 		COALESCE((SELECT SUM(r.amount) FROM transactions r WHERE r.original_tx_id = o.id
 		          AND r.kind = 'reversal' AND r.status = 'completed'), 0)
 		FROM transactions o WHERE o.network_id = ? AND o.kind <> 'reversal'
-		AND o.reversed_total <> COALESCE((SELECT SUM(r.amount) FROM transactions r WHERE r.original_tx_id = o.id
-		          AND r.kind = 'reversal' AND r.status = 'completed'), 0)`, netID)
+		AND (o.reversed_total <> COALESCE((SELECT SUM(r.amount) FROM transactions r WHERE r.original_tx_id = o.id
+		          AND r.kind = 'reversal' AND r.status = 'completed'), 0)
+		     OR (o.amount > 0 AND ((o.status = 'reversed' AND o.reversed_total <> o.amount)
+		                           OR (o.status <> 'reversed' AND o.reversed_total = o.amount))))`, netID)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = rows.Close() }()
 	var out []string
 	for rows.Next() {
-		var id string
-		var rt, sum int64
-		if err := rows.Scan(&id, &rt, &sum); err != nil {
+		var id, status string
+		var amount, rt, sum int64
+		if err := rows.Scan(&id, &status, &amount, &rt, &sum); err != nil {
 			return nil, err
 		}
-		out = append(out, fmt.Sprintf("transaction %s reversed_total %d but reversals sum to %d", id, rt, sum))
+		if rt != sum {
+			out = append(out, fmt.Sprintf("transaction %s reversed_total %d but reversals sum to %d", id, rt, sum))
+		}
+		if amount > 0 {
+			switch {
+			case status == "reversed" && rt != amount:
+				out = append(out, fmt.Sprintf("transaction %s has status reversed but reversed_total %d != amount %d", id, rt, amount))
+			case status != "reversed" && rt == amount:
+				out = append(out, fmt.Sprintf("transaction %s has reversed_total %d == amount %d but status is %s", id, rt, amount, status))
+			}
+		}
 	}
 	return out, rows.Err()
 }

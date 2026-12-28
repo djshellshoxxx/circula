@@ -1,11 +1,9 @@
 package netimport
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"database/sql"
-	"database/sql/driver"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -19,7 +17,7 @@ import (
 
 	"github.com/djshellshoxxx/circula/internal/domain"
 	"github.com/djshellshoxxx/circula/internal/integrity"
-	"github.com/djshellshoxxx/circula/internal/repository"
+	"github.com/djshellshoxxx/circula/internal/store"
 )
 
 // minTargetSchemaVersion is the earliest database schema version containing
@@ -125,7 +123,7 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		if committed {
 			return
 		}
-		rollbackOrDiscard(conn)
+		store.RollbackOrDiscard(conn)
 		if r := recover(); r != nil {
 			panic(r)
 		}
@@ -152,7 +150,7 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 	// Post-insert verification BEFORE COMMIT (GOV-022): run canonical
 	// integrity.CheckLedger inside the uncommitted transaction. Any finding
 	// aborts and triggers full ROLLBACK.
-	reader := &connLedgerReader{ctx: ctx, conn: conn}
+	reader := store.NewConnLedgerReader(ctx, conn)
 	rep, err := integrity.CheckLedger(reader, netID, integrity.Options{})
 	if err != nil {
 		return nil, fail(ErrPostVerifyFailed, "verify_query_failed", "post-import ledger check error: %v", err)
@@ -194,12 +192,6 @@ func ImportVerified(ctx context.Context, db *sql.DB, v *VerifiedArchive, opts Im
 		Operator:      op,
 		Summary:       v.Summary,
 	}, nil
-}
-
-func rollbackOrDiscard(conn *sql.Conn) {
-	if _, err := conn.ExecContext(context.Background(), `ROLLBACK`); err != nil {
-		_ = conn.Raw(func(any) error { return driver.ErrBadConn })
-	}
 }
 
 func checkTargetSchema(ctx context.Context, conn *sql.Conn) error {
@@ -1212,305 +1204,4 @@ func nullableInt64(v *int64) any {
 		return nil
 	}
 	return *v
-}
-
-// connLedgerReader implements integrity.LedgerReader directly against an open
-// transaction on *sql.Conn so integrity.CheckLedger runs BEFORE COMMIT.
-type connLedgerReader struct {
-	ctx  context.Context
-	conn *sql.Conn
-}
-
-var _ integrity.LedgerReader = (*connLedgerReader)(nil)
-
-func (r *connLedgerReader) BalanceMismatches(netID string) ([]repository.BalanceMismatch, error) {
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT a.id, a.balance, COALESCE(SUM(e.amount),0) FROM accounts a
-		LEFT JOIN entries e ON e.account_id = a.id WHERE a.network_id = ?
-		GROUP BY a.id HAVING a.balance <> COALESCE(SUM(e.amount),0)`, netID)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var out []repository.BalanceMismatch
-	for rows.Next() {
-		var m repository.BalanceMismatch
-		if err := rows.Scan(&m.AccountID, &m.Cached, &m.Summed); err != nil {
-			return nil, err
-		}
-		out = append(out, m)
-	}
-	return out, rows.Err()
-}
-
-func (r *connLedgerReader) TxProblems(netID string) ([]string, error) {
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT t.id, t.status, COUNT(e.id), COALESCE(SUM(e.amount),0) FROM transactions t
-		LEFT JOIN entries e ON e.tx_id = t.id WHERE t.network_id = ? GROUP BY t.id`, netID)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var out []string
-	for rows.Next() {
-		var id, status string
-		var n int
-		var sum int64
-		if err := rows.Scan(&id, &status, &n, &sum); err != nil {
-			return nil, err
-		}
-		posted := isPostedStatus(status)
-		switch {
-		case posted && (n != 2 || sum != 0):
-			out = append(out, fmt.Sprintf("transaction %s (%s) has %d entries summing to %d", id, status, n, sum))
-		case !posted && n != 0:
-			out = append(out, fmt.Sprintf("transaction %s (%s) must have no entries but has %d", id, status, n))
-		}
-	}
-	return out, rows.Err()
-}
-
-func (r *connLedgerReader) Totals(netID string) (int64, int64, error) {
-	b, err := r.sumSaturating("accounts", "balance", netID)
-	if err != nil {
-		return 0, 0, err
-	}
-	e, err := r.sumSaturating("entries", "amount", netID)
-	return b, e, err
-}
-
-func (r *connLedgerReader) sumSaturating(table, col, netID string) (int64, error) {
-	var s int64
-	err := r.conn.QueryRowContext(r.ctx, `SELECT COALESCE(SUM(`+col+`),0) FROM `+table+` WHERE network_id = ?`, netID).Scan(&s) //nolint:gosec // G202: table and col are package constants
-	if err == nil {
-		return s, nil
-	}
-	if !strings.Contains(err.Error(), "integer overflow") {
-		return 0, err
-	}
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT `+col+` FROM `+table+` WHERE network_id = ?`, netID) //nolint:gosec // G202: table and col are package constants
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = rows.Close() }()
-	var total, val big.Int
-	for rows.Next() {
-		var v int64
-		if err := rows.Scan(&v); err != nil {
-			return 0, err
-		}
-		total.Add(&total, val.SetInt64(v))
-	}
-	if err := rows.Err(); err != nil {
-		return 0, err
-	}
-	if total.IsInt64() {
-		return total.Int64(), nil
-	}
-	if total.Sign() > 0 {
-		return math.MaxInt64, nil
-	}
-	return math.MinInt64, nil
-}
-
-func (r *connLedgerReader) ReversalMismatches(netID string) ([]string, error) {
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT o.id, o.reversed_total,
-		COALESCE((SELECT SUM(r.amount) FROM transactions r WHERE r.original_tx_id = o.id
-		          AND r.kind = 'reversal' AND r.status = 'completed'), 0)
-		FROM transactions o WHERE o.network_id = ? AND o.kind <> 'reversal'
-		AND o.reversed_total <> COALESCE((SELECT SUM(r.amount) FROM transactions r WHERE r.original_tx_id = o.id
-		          AND r.kind = 'reversal' AND r.status = 'completed'), 0)`, netID)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var out []string
-	for rows.Next() {
-		var id string
-		var rt, sum int64
-		if err := rows.Scan(&id, &rt, &sum); err != nil {
-			return nil, err
-		}
-		out = append(out, fmt.Sprintf("transaction %s reversed_total %d but reversals sum to %d", id, rt, sum))
-	}
-	return out, rows.Err()
-}
-
-func (r *connLedgerReader) CreditLimitHistory(netID string, visit func(repository.CreditLimitHistoryRow) error) error {
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT e.id,e.network_id,e.tx_id,e.account_id,e.amount,e.ledger_seq,e.posted_at,
-		a.is_system,w.entry_id,w.network_id,w.legacy_unverified,w.checked_at,w.policy_version,
-		w.balance_before,w.is_system,w.limit_override,w.limit_override_until,w.effective_limit,p.policy_json
-		FROM entries e LEFT JOIN accounts a ON a.id=e.account_id AND a.network_id=e.network_id
-		LEFT JOIN posting_credit_checks w ON w.entry_id=e.id
-		LEFT JOIN network_policies p ON p.network_id=w.network_id AND p.version=w.policy_version
-		WHERE e.network_id=? ORDER BY e.account_id,e.ledger_seq,e.id`, netID)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = rows.Close() }()
-	for rows.Next() {
-		row, err := scanCreditLimitRow(rows)
-		if err != nil {
-			return err
-		}
-		if err := visit(row); err != nil {
-			return err
-		}
-	}
-	return rows.Err()
-}
-
-func scanCreditLimitRow(rows *sql.Rows) (repository.CreditLimitHistoryRow, error) {
-	var row repository.CreditLimitHistoryRow
-	var posted int64
-	var accountSystem, legacy, checked, version, before, system, override, until, effective sql.NullInt64
-	var entryID, networkID, policyJSON sql.NullString
-	if err := rows.Scan(&row.Entry.ID, &row.Entry.NetworkID, &row.Entry.TxID, &row.Entry.AccountID,
-		&row.Entry.Amount, &row.Entry.LedgerSeq, &posted, &accountSystem, &entryID, &networkID,
-		&legacy, &checked, &version, &before, &system, &override, &until, &effective, &policyJSON); err != nil {
-		return row, err
-	}
-	row.Entry.PostedAt = time.UnixMilli(posted).UTC()
-	if !accountSystem.Valid || (accountSystem.Int64 != 0 && accountSystem.Int64 != 1) {
-		row.Problem = "entry account has a missing or invalid system marker"
-	} else {
-		row.AccountIsSystem = accountSystem.Int64 == 1
-	}
-	if entryID.Valid {
-		if !networkID.Valid || networkID.String != row.Entry.NetworkID {
-			row.Problem = "credit evidence belongs to a different network"
-		}
-		if legacy.Valid && legacy.Int64 == 1 {
-			row.LegacyUnverified = true
-			if checked.Valid || version.Valid || before.Valid || system.Valid || override.Valid || until.Valid || effective.Valid {
-				row.Problem = "legacy credit marker contains invented decision inputs"
-			}
-		} else if !legacy.Valid || legacy.Int64 != 0 || !checked.Valid || !version.Valid || version.Int64 <= 0 ||
-			int64(int(version.Int64)) != version.Int64 || !before.Valid || !system.Valid ||
-			(system.Int64 != 0 && system.Int64 != 1) || !effective.Valid || effective.Int64 < 0 || effective.Int64 > domain.MaxPolicyAmount ||
-			(override.Valid && (override.Int64 < 0 || override.Int64 > domain.MaxPolicyAmount)) || (until.Valid && !override.Valid) {
-			row.Problem = "credit witness has missing or invalid decision inputs"
-		} else {
-			c := &repository.PostingCreditCheck{
-				EntryID:        entryID.String,
-				NetworkID:      networkID.String,
-				CheckedAt:      time.UnixMilli(checked.Int64).UTC(),
-				PolicyVersion:  int(version.Int64),
-				BalanceBefore:  before.Int64,
-				IsSystem:       system.Int64 == 1,
-				EffectiveLimit: effective.Int64,
-			}
-			if override.Valid {
-				v := override.Int64
-				c.LimitOverride = &v
-			}
-			if until.Valid {
-				t := time.UnixMilli(until.Int64).UTC()
-				c.LimitOverrideUntil = &t
-			}
-			row.Check = c
-			if policyJSON.Valid {
-				var fields map[string]json.RawMessage
-				if err := json.Unmarshal([]byte(policyJSON.String), &fields); err != nil {
-					return row, fmt.Errorf("credit witness policy for entry %s: %w", row.Entry.ID, err)
-				}
-				invalid := fields == nil
-				for k, v := range fields {
-					if strings.EqualFold(k, "default_credit_limit") && bytes.Equal(bytes.TrimSpace(v), []byte("null")) {
-						invalid = true
-						break
-					}
-				}
-				if invalid {
-					row.Problem = "credit witness policy has a missing object or invalid default limit"
-					return row, nil
-				}
-				pol := domain.DefaultPolicy()
-				if err := json.Unmarshal([]byte(policyJSON.String), &pol); err != nil {
-					return row, fmt.Errorf("credit witness policy for entry %s: %w", row.Entry.ID, err)
-				}
-				if pol.DefaultCreditLimit < 0 || pol.DefaultCreditLimit > domain.MaxPolicyAmount {
-					row.Problem = "credit witness policy has an invalid default limit"
-					return row, nil
-				}
-				row.Policy = &pol
-			}
-		}
-	}
-	return row, nil
-}
-
-func (r *connLedgerReader) ListAudit(netID string, f repository.AuditFilter) ([]*domain.AuditEvent, error) {
-	limit := f.Limit
-	if limit <= 0 || limit > 500 {
-		limit = 500
-	}
-	rows, err := r.conn.QueryContext(r.ctx, `SELECT id,network_id,seq,occurred_at,actor_type,actor_id,action,target_type,
-		target_id,request_id,idem_ref,summary_before,summary_after,reason,prev_hash,hash
-		FROM audit_events WHERE network_id = ? AND seq > ? ORDER BY seq LIMIT ?`, netID, f.AfterSeq, limit)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var out []*domain.AuditEvent
-	idx := map[string]*domain.AuditEvent{}
-	var ids []string
-	for rows.Next() {
-		var e domain.AuditEvent
-		var at int64
-		var actorType string
-		if err := rows.Scan(&e.ID, &e.NetworkID, &e.Seq, &at, &actorType, &e.ActorID, &e.Action,
-			&e.TargetType, &e.TargetID, &e.RequestID, &e.IdemRef, &e.SummaryBefore, &e.SummaryAfter,
-			&e.Reason, &e.PrevHash, &e.Hash); err != nil {
-			return nil, err
-		}
-		e.OccurredAt = time.UnixMilli(at).UTC()
-		e.ActorType = domain.ActorType(actorType)
-		out = append(out, &e)
-		idx[e.ID] = &e
-		ids = append(ids, e.ID)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	if len(ids) == 0 {
-		return out, nil
-	}
-	ph := make([]string, len(ids))
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		ph[i] = "?"
-		args[i] = id
-	}
-	srows, err := r.conn.QueryContext(r.ctx,
-		`SELECT audit_id, member_id FROM audit_subjects WHERE audit_id IN (`+strings.Join(ph, ",")+`) ORDER BY member_id`, args...) //nolint:gosec // G202: placeholder list contains only "?" markers
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = srows.Close() }()
-	for srows.Next() {
-		var aid, mid string
-		if err := srows.Scan(&aid, &mid); err != nil {
-			return nil, err
-		}
-		idx[aid].SubjectIDs = append(idx[aid].SubjectIDs, mid)
-	}
-	return out, srows.Err()
-}
-
-func (r *connLedgerReader) AuditHead(netID string) (int64, string, bool, error) {
-	var seq int64
-	var hash string
-	err := r.conn.QueryRowContext(r.ctx, `SELECT seq, hash FROM audit_heads WHERE network_id = ?`, netID).Scan(&seq, &hash)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, "", false, nil
-	}
-	if err != nil {
-		return 0, "", false, err
-	}
-	return seq, hash, true, nil
-}
-
-func (r *connLedgerReader) LedgerSeq(netID string) (int64, error) {
-	var seq int64
-	err := r.conn.QueryRowContext(r.ctx, `SELECT ledger_seq FROM networks WHERE id = ?`, netID).Scan(&seq)
-	return seq, err
 }
