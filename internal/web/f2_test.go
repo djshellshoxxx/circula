@@ -128,6 +128,41 @@ func TestAdminReversalUI(t *testing.T) {
 	}
 }
 
+func TestAdminReversalUIForSystemAdjustment(t *testing.T) {
+	for _, direction := range []service.AdjustDirection{service.AdjustCredit, service.AdjustDebit} {
+		t.Run(string(direction), func(t *testing.T) {
+			w := newWorld(t)
+			b := w.base()
+			before := tu.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID)).Balance
+			tx := tu.Must(w.env.Svc.CreateAdjustment(w.env.Ctx, w.admin, w.net.ID, service.AdjustInput{
+				MemberID: w.bobM.ID, Amount: 500, Direction: direction, Reason: "test adjustment", IdempotencyKey: w.env.Key(),
+			}))
+			adjusted := tu.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID)).Balance
+			adm := w.browser(t)
+			adm.login("admin@example.org")
+			path := b + "/admin/reverse"
+			values := url.Values{"tx": {tx.ID}, "reason": {"undo adjustment"}, "step": {"review"}}
+			review := adm.post(path, adm.get(path+"?tx="+tx.ID), values)
+			if review.Status != 200 {
+				t.Fatalf("review status %d: %s", review.Status, review.Body)
+			}
+			adm.mustContain(review, "Nothing is posted until you confirm", "bob@example.org now", "bob@example.org after")
+			if strings.Count(review.Body, " now</dt>") != 1 || strings.Count(review.Body, " after</dt>") != 1 {
+				t.Fatal("review must display exactly the real member's two balance rows")
+			}
+			if bal := tu.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID)); bal.Balance != adjusted {
+				t.Fatalf("review posted early: %d", bal.Balance)
+			}
+			values.Set("step", "confirm")
+			done := adm.post(path, review, values)
+			adm.mustContain(done, "Reversal posted")
+			if bal := tu.Must(w.env.Svc.GetBalance(w.env.Ctx, w.bob, w.net.ID)); bal.Balance != before {
+				t.Fatalf("reversal balance %d, want original %d", bal.Balance, before)
+			}
+		})
+	}
+}
+
 func TestDisputeDecisionNeedsConfirmation(t *testing.T) {
 	w := newWorld(t)
 	b := w.base()
